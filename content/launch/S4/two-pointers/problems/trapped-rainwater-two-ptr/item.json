@@ -1,0 +1,215 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "trapped-rainwater-two-ptr",
+  "version": 1,
+  "title": "Rain on the school roof",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["two-pointers", "arrays", "prefix-max"], "patterns": ["opposite-ends", "prefix-max-suffix-max", "drop-the-limiting-end"], "extra": ["running-maximum", "64-bit", "overflow", "o1-extra-space"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school roof and brick columns story, statement, tests, solutions and editorial; the prefix-max idea and the two-pointer version of it are common knowledge, the roof, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 315 }],
+  "statement": "The flat roof of a government school in Jaipur is being repaired. The masons left `n` columns of bricks in a straight row across the roof, side by side. Each column is 1 unit wide, and column `i` is `h[i]` units tall. A column of height 0 is bare roof.\n\nAt night it rains hard. In the morning water stands between the columns. Above column `i` the water rises to the level `min(L, R)`, where `L` is the tallest column among columns `1..i` and `R` is the tallest column among columns `i..n`. So column `i` holds `min(L, R) - h[i]` units of water, which is 0 when the column is as tall as that level. Water beyond the first and the last column runs off the roof, so nothing outside the row is counted.\n\n**Print the total units of water standing on the roof.**",
+  "input_format": "The first line has 1 integer `n`, the number of columns.\n\nThe second line has `n` integers `h[1] h[2] ... h[n]`, the heights of the columns from left to right.",
+  "output_format": "Print 1 integer: the total water over all `n` columns. It can be 0.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ h[i] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "h[i]", "type": "int", "min": 0, "max": 1000000000, "note": "not sorted; heights can repeat" }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no water stands anywhere (for example, 1 or 2 columns only, or heights that only rise, or only fall), print 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-global-max.py" }, "expect": "WA", "why": "Fills every column up to the tallest column of the whole roof, so it counts water outside the tallest column that has only 1 wall and runs off the roof." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-clamp.cpp" }, "expect": "WA", "why": "Uses the tallest column strictly left and strictly right of each column and adds min(...) - h[i] without clamping at 0, so the outer walls and every peak add negative water." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-overflow.java" }, "expect": "WA", "why": "Keeps the total water in int; totals reach about 2 · 10^14 and wrap around." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-scan-each-cell.cpp" }, "expect": "TLE", "why": "Scans the whole row to the left and right of every column to find its walls: about 4 · 10^10 steps for 2 · 10^5 columns." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8\n3 0 2 0 4 1 0 2\n", "expected": "10\n", "explanation": "Columns 2 to 4 sit between walls of 3 and 4, so the level there is 3: they hold 3 + 1 + 3 = 7. Columns 6 and 7 sit between walls of 4 and 2, so the level is 2: they hold 1 + 2 = 3. The total is 10." },
+        { "input": "5\n5 4 3 2 1\n", "expected": "0\n", "explanation": "The columns only get lower to the right. Every column has no taller column on its right, so all water runs off the right edge of the roof: 0." },
+        { "input": "5\n1000000000 0 0 0 1000000000\n", "expected": "3000000000\n", "explanation": "2 columns of height 10^9 hold water 10^9 deep over the 3 bare cells between them: 3 · 10^9 = 3000000000. This is more than 2^31 - 1, so it needs a 64-bit type." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n7\n", "note": "1 column: no water" },
+        { "input": "2\n5 9\n", "note": "2 columns: nothing between them" },
+        { "input": "3\n2 0 2\n", "note": "the smallest pool: 2 units" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, "digit"], [102, 75000, "big"], [103, 75000, "equal"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n0 5 0\n", "note": "1 peak with bare roof on both sides: 0" },
+        { "input": "5\n4 1 1 1 4\n", "note": "equal walls at both ends" },
+        { "input": "7\n2 0 2 0 2 0 2\n", "note": "3 separate pools" },
+        { "input": "6\n0 3 0 0 3 0\n", "note": "bare roof at both ends holds nothing" },
+        { "input": "5\n9 0 9 0 1\n", "note": "the last pool is limited by a short right wall" },
+        { "input": "6\n5 0 0 0 0 9\n", "note": "the shorter end wall sets the level" },
+        { "input": "4\n3 3 3 3\n", "note": "all columns equal: 0" },
+        { "input": "6\n2 7 1 4 0 3\n", "note": "the tallest column is not the level for anything to its right" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, "peakleft"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "digit"], [2, 8, "small"], [3, 10, "big"], [4, 12, "zigzag"], [5, 20, "spikes"], [6, 30, "mountain"], [7, 50, "valley"], [8, 100, "small"], [9, 300, "digit"], [10, 500, "big"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "digit"], [202, 200000, "spikes"], [203, 150000, "mountain"], [204, 75000, "big"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, "peakleft"], [302, 200000, "zigzag"], [303, 200000, "dec"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 200000, "endsbig"], [402, 200000, "zeros"], [403, 200000, "inc"], [404, 70000, "valley"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Work out the water above 1 column only. It depends on 2 numbers: the tallest column on its left and the tallest column on its right (the column itself included).",
+    "Those 2 numbers are a running maximum from the left and a running maximum from the right. Build both arrays in O(n), and each column's water is min(prefix max, suffix max) - h[i].",
+    "To drop the arrays: 2 fingers at both ends with left_max and right_max. If h[l] < h[r], a wall at least h[r] stands on the right, so column l holds left_max - h[l] (after updating left_max); move l. Otherwise do the same for r. Keep the total in 64-bit."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1)", "summary": "For every column scan the whole row to find the tallest column on each side, and add min(left, right) - h[i]. Correct, but about 4 · 10^10 steps for 2 · 10^5 columns." },
+    { "name": "better", "time": "O(n)", "space": "O(n)", "summary": "Build a prefix-max array from the left and a suffix-max array from the right; column i holds min(pre[i], suf[i]) - h[i]. 3 passes, 2 extra arrays." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "2 fingers at both ends with left_max and right_max. The side with the lower column is settled by its own running maximum, because a taller wall is known to stand on the other side; add its water and move that finger. 64-bit total." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "school-roof-dry-run",
+      "kind": "dry-run",
+      "alt": "The heights are 3, 0, 2, 0, 4, 1, 0, 2. The right finger settles columns 8, 7 and 6 with right_max 2, adding 0, 2 and 1. Then the left finger settles columns 1 to 4 with left_max 3, adding 0, 3, 1 and 3. The total is 10.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["h", "l", "r", "left_max", "right_max", "water"],
+        "steps": {
+          "left": { "caption": "Column {l + 1} (height {h[l]}) is lower than column {r + 1} (height {h[r]}), so the left side decides. Tallest on the left: {left_max}. Water here: {left_max - h[l]}. Total {water}.", "focus": { "layer": "h", "at": "l" } },
+          "right": { "caption": "Column {r + 1} (height {h[r]}) is not taller than column {l + 1} (height {h[l]}), so the right side decides. Tallest on the right: {right_max}. Water here: {right_max - h[r]}. Total {water}.", "focus": { "layer": "h", "at": "r" } }
+        },
+        "end": { "caption": "The fingers met at the tallest column. Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["l", "r", "left_max", "right_max", "water"] },
+          { "id": "h", "layer": "array", "label": "h: column heights (index 0 is column 1)", "value": "h" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Columns h[1..n]; water above column i is min(tallest in 1..i, tallest in i..n) - h[i]. Total water in O(n) time and O(1) extra space: how, and why is it safe?",
+    "back": "Fingers l, r at both ends; left_max, right_max. If h[l] < h[r]: a wall ≥ h[r] stands on the right, so left_max (updated with h[l]) is the level; add left_max - h[l], l++. Else the same on the right. Or: prefix max + suffix max arrays, O(n) space. 64-bit total (about 2 · 10^14). Traps: global max as the level, no clamp at 0 (negative water at the edges), int overflow, O(n^2) scans."
+  },
+  "related": ["container-max-water", "two-strings-backspace-compare", "squares-of-sorted-signed"],
+  "translations": {
+    "hi-Latn": {
+      "title": "School ki chhat par baarish",
+      "statement": "Jaipur ke ek sarkari school ki samtal chhat ki marammat ho rahi hai. Mistri chhat par `n` eenton ke column ek seedhi line me, agal-bagal chhod gaye hain. Har column 1 unit chauda hai, aur column `i` `h[i]` unit ooncha hai. 0 oonchai ka column khaali chhat hai.\n\nRaat ko zor ki baarish hoti hai. Subah columns ke beech paani khada hai. Column `i` ke upar paani level `min(L, R)` tak chadhta hai, jahan `L` columns `1..i` me sabse ooncha column hai aur `R` columns `i..n` me sabse ooncha column. To column `i` `min(L, R) - h[i]` unit paani rokta hai, jo 0 hai jab column us level jitna ooncha ho. Pehle aur aakhri column ke baahar ka paani chhat se beh jaata hai, to line ke baahar kuch nahi gina jaata.\n\n**Chhat par khade paani ki kul units print karo.**",
+      "input_format": "Pehli line me 1 integer `n`, columns ki ginti.\n\nDoosri line me `n` integers `h[1] h[2] ... h[n]`, baayen se daayen columns ki oonchaiyan.",
+      "output_format": "1 integer print karo: saare `n` columns par kul paani. Ye 0 ho sakta hai.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ h[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar kahin paani nahi rukta (jaise, sirf 1 ya 2 columns, ya oonchaiyan jo sirf badhti hain, ya sirf ghatti hain), to 0 print karo."
+      },
+      "hints": [
+        "Sirf 1 column ke upar ka paani nikaalo. Ye 2 numbers par tika hai: uske baayen sabse ooncha column aur uske daayen sabse ooncha column (column khud shaamil).",
+        "Ye 2 numbers baayen se running maximum aur daayen se running maximum hain. Dono arrays O(n) me banao, aur har column ka paani min(prefix max, suffix max) - h[i] hai.",
+        "Arrays hataane ke liye: dono siron par 2 ungliyan, left_max aur right_max ke saath. Agar h[l] < h[r], to daayen kam se kam h[r] ki deewar khadi hai, to column l left_max - h[l] rokta hai (left_max update karne ke baad); l khiskao. Warna r ke liye yahi karo. Total 64-bit me rakho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har column ke liye poori line scan karke har taraf ka sabse ooncha column dhoondho, aur min(left, right) - h[i] jodo. Sahi hai, par 2 · 10^5 columns ke liye lagbhag 4 · 10^10 steps." },
+        { "name": "better", "summary": "Baayen se prefix-max array aur daayen se suffix-max array banao; column i min(pre[i], suf[i]) - h[i] rokta hai. 3 pass, 2 extra arrays." },
+        { "name": "optimal", "summary": "Dono siron par 2 ungliyan, left_max aur right_max ke saath. Neeche column wali taraf apne running maximum se tay hoti hai, kyunki doosri taraf ek oonchi deewar pakki khadi hai; uska paani jodo aur wo ungli khiskao. 64-bit total." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Columns 2 se 4 3 aur 4 ki deewaron ke beech hain, to wahan level 3 hai: wo 3 + 1 + 3 = 7 rokte hain. Columns 6 aur 7 4 aur 2 ki deewaron ke beech hain, to level 2 hai: wo 1 + 2 = 3 rokte hain. Kul 10 hai." },
+            { "explanation": "Columns daayen jaate hue sirf neeche hote hain. Kisi column ke daayen usse ooncha column nahi, to saara paani chhat ke daayen kinaare se beh jaata hai: 0." },
+            { "explanation": "10^9 oonchai ke 2 columns apne beech ki 3 khaali cells par 10^9 gehra paani rokte hain: 3 · 10^9 = 3000000000. Ye 2^31 - 1 se zyada hai, to iske liye 64-bit type chahiye." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "school-roof-dry-run",
+          "alt": "Oonchaiyan 3, 0, 2, 0, 4, 1, 0, 2 hain. Daayin ungli right_max 2 ke saath columns 8, 7 aur 6 tay karti hai, 0, 2 aur 1 jodkar. Phir baayin ungli left_max 3 ke saath columns 1 se 4 tay karti hai, 0, 3, 1 aur 3 jodkar. Kul 10 hai.",
+          "data": {
+            "steps": {
+              "left": { "caption": "Column {l + 1} (oonchai {h[l]}) column {r + 1} (oonchai {h[r]}) se neeche hai, to baayin taraf tay karti hai. Baayen sabse ooncha: {left_max}. Yahan paani: {left_max - h[l]}. Kul {water}." },
+              "right": { "caption": "Column {r + 1} (oonchai {h[r]}) column {l + 1} (oonchai {h[l]}) se ooncha nahi, to daayin taraf tay karti hai. Daayen sabse ooncha: {right_max}. Yahan paani: {right_max - h[r]}. Kul {water}." }
+            },
+            "end": { "caption": "Ungliyan sabse oonche column par mil gayin. {join($out)} print hua." },
+            "view": [{ "id": "h", "label": "h: columns ki oonchai (index 0 column 1 hai)" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Columns h[1..n]; column i ke upar paani min(1..i me sabse ooncha, i..n me sabse ooncha) - h[i]. O(n) time aur O(1) extra space me kul paani: kaise, aur ye surakshit kyun hai?",
+        "back": "Dono siron par ungliyan l, r; left_max, right_max. Agar h[l] < h[r]: daayen ≥ h[r] ki deewar khadi hai, to left_max (h[l] se update) level hai; left_max - h[l] jodo, l++. Warna daayin taraf yahi. Ya: prefix max + suffix max arrays, O(n) space. 64-bit total (lagbhag 2 · 10^14). Jaal: global max ko level maanna, 0 par clamp nahi (kinaaron par negative paani), int overflow, O(n^2) scans."
+      }
+    }
+  }
+}

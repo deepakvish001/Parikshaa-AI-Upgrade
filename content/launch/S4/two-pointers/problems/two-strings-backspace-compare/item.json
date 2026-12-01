@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-strings-backspace-compare",
+  "version": 1,
+  "title": "Backspaces at the cyber cafe",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["two-pointers", "strings"], "patterns": ["walk-from-the-back", "two-sequences", "skip-counter"], "extra": ["stack-simulation", "o1-extra-space", "multiple-test-cases", "reset-per-test"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own cyber cafe and keystroke log story, statement, tests, solutions and editorial; walking 2 strings from the back with skip counters is common knowledge, the logs, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 316 }],
+  "statement": "At a cyber cafe in Ranchi, students fill in exam forms on an old billing computer. Its keyboard logs every key that is pressed. A letter key adds that letter at the end of the text. The backspace key is logged as `#`: it deletes the last letter of the text. If the text is empty, a `#` does nothing.\n\nRavi and Meena were asked to type the same code into the form. The owner has their 2 keystroke logs, `a` (Ravi's) and `b` (Meena's), for `t` different forms. **For each pair of logs, print `YES` if the 2 final texts are exactly the same, and `NO` otherwise.**",
+  "input_format": "The first line has 1 integer `t`, the number of pairs.\n\nThen come `t` pairs. Each pair is 2 lines: the first line is the log `a`, the second line is the log `b`. A log is a non-empty string of lowercase letters `a` to `z` and the character `#`.",
+  "output_format": "Print `t` lines. Line `k` is `YES` if the 2 logs of pair `k` leave the same final text, and `NO` otherwise.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ |a|, |b| ≤ 4.5 · 10^5` for every pair\n- The total length of all `2t` logs is at most `9 · 10^5`\n- Every log has only the characters `a` to `z` and `#`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "a", "type": "string", "note": "length 1 to 450000; characters a-z and #" },
+    { "name": "b", "type": "string", "note": "length 1 to 450000; characters a-z and #; the total length of all logs is at most 900000" }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A final text can be empty (for example, the log `#` or `ab##`). 2 empty texts are equal, so that pair prints YES. An empty text and a non-empty text print NO."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-pop-empty.py" }, "expect": "RE", "why": "Pops the last letter on every '#', even when the text is empty, so a log like ##a crashes with pop from an empty list." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-skip-not-reset.java" }, "expect": "WA", "why": "Declares the skip counters once, outside the loop over the pairs; extra '#' presses left over from one pair delete letters of the next pair." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-compare-lengths.cpp" }, "expect": "WA", "why": "Compares only the lengths of the 2 final texts, so ac and ab count as equal." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-erase-each.cpp" }, "expect": "TLE", "why": "Erases from the string itself at every '#'; each erase shifts the rest of the string, about 10^11 byte moves for 2 logs of 4.5 · 10^5 backspaces." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "len", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "4\nab#c\nad#c\n##ka#m\nkm\nxy#z\nxw\npq##r\nr#pr\n", "expected": "YES\nYES\nNO\nNO\n", "explanation": "Pair 1: both logs leave ac, because the # deletes b in one and d in the other. Pair 2: the 2 # at the start press backspace on an empty text and do nothing, then ka# leaves k, so the text is km. Pair 3: xz and xw differ in the last letter. Pair 4: pq## deletes both letters, so a leaves r, while b leaves pr." },
+        { "input": "4\n##a\na#a\na##b\nb\nc#d#\n#\nab\nba\n", "expected": "YES\nYES\nYES\nNO\n", "explanation": "Pair 1: both leave a; the first log starts with 2 backspaces on an empty text. Pair 2: a## deletes a and then presses 1 backspace on an empty text, so a##b leaves b. Pair 3: both texts end empty, and 2 empty texts are equal. Pair 4: ab and ba have the same letters in a different order." },
+        { "input": "3\na##\nb#\nxy\nxy\nabc\nabd\n", "expected": "YES\nYES\nNO\n", "explanation": "Pair 1: both texts end empty. The log a## has 1 backspace more than it needs; that extra press belongs to this pair only. Pair 2: xy and xy are equal. Pair 3: abc and abd have the same length but differ in the last letter." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\na\na\n", "note": "1 letter each, equal" },
+        { "input": "1\n#\n#\n", "note": "1 backspace each on an empty text: both empty" },
+        { "input": "1\na\nb\n", "note": "1 letter each, different" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 1, 450000, "rand"], [102, 10000, 44, "rand"], [103, 2, 225000, "samefinal"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n###\na#\n", "note": "both texts empty, one by backspaces on an empty text" },
+        { "input": "1\n##a\na\n", "note": "backspaces at the start do nothing" },
+        { "input": "1\na##b\n#b\n", "note": "1 backspace more than letters, then a letter" },
+        { "input": "1\nabc#\nab\n", "note": "a backspace at the very end" },
+        { "input": "1\nab\nab#\n", "note": "b runs out of letters first: NO" },
+        { "input": "1\nxy#\nx#y\n", "note": "the same keys in a different order give x and y" },
+        { "input": "2\na##\nb#\nxy\nxy\n", "note": "an extra backspace in pair 1 must not reach pair 2" },
+        { "input": "1\nabc\nacb\n", "note": "same length, different text" },
+        { "input": "1\nq#q#q#\n####\n", "note": "typed and deleted 3 times against 4 backspaces" }
+      ],
+      "gen": "gen",
+      "args": [[11, 200, 20, "overkill"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 6, "rand"], [2, 10, 8, "leading"], [3, 20, 10, "overkill"], [4, 20, 12, "lengths"], [5, 30, 20, "rand"], [6, 50, 30, "leading"], [7, 100, 40, "overkill"], [8, 10, 200, "rand"], [9, 5, 500, "samefinal"], [10, 200, 30, "lengths"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1, 450000, "rand"], [202, 100, 4400, "leading"], [203, 1000, 450, "overkill"], [204, 2, 225000, "lengths"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 1, 450000, "allhash"], [302, 1, 450000, "front"], [303, 2000, 200, "overkill"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 10000, 44, "samefinal"], [402, 10000, 40, "lengths"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Typing the log into a list is correct and O(n): a letter is pushed, a '#' pops if the list is not empty. Make it work first, and be careful with '#' on an empty text.",
+    "To use no extra memory, read each log from the END. A '#' you meet there deletes a letter further to the left, so count it: skip += 1. A letter with skip > 0 is deleted (skip -= 1); a letter with skip = 0 survives.",
+    "Walk both logs from the back with i and j. Move each to its next surviving letter, compare them, step both left, repeat. If 1 log runs out (index -1) and the other does not, print NO; if both run out together, YES. Reset the skip counters for each search and for each pair."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1)", "summary": "Erase the deleted letter and the '#' from the string itself at every '#'. Correct, but every erase shifts the rest of the string: about 10^11 byte moves for 2 logs of 4.5 · 10^5 backspaces." },
+    { "name": "better", "time": "O(n)", "space": "O(n)", "summary": "Type each log into a stack (a list or a string used as a stack): push letters, pop on '#' if not empty. Compare the 2 final texts." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "Walk both logs from the back. A skip counter per log counts '#' presses still to apply; find the next surviving letter of each, compare, step left. Both must run out at the same time for YES." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "backspace-dry-run",
+      "kind": "dry-run",
+      "alt": "Pair 1, ab#c and ad#c: c matches c, a matches a, and both logs run out together: YES. Pair 2, ##ka#m and km: m and k match, both run out: YES. Pair 3, xy#z and xw: z and w differ: NO. Pair 4, pq##r and r#pr: r matches r, then the first log runs out while the second still has p: NO.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "b", "i", "j", "equal"],
+        "steps": {
+          "match": { "caption": "The last surviving letters are a[{i + 1}] = {a[i + 1]} and b[{j}] = {b[j]}. They match, so both fingers step left.", "focus": { "layer": "a", "at": "i + 1" } },
+          "differ": { "caption": "The last surviving letters are a[{i}] = {a[i]} and b[{j}] = {b[j]}. They differ, so the texts differ: NO.", "focus": { "layer": "a", "at": "i" } },
+          "end": { "caption": "A log has no letters left: i = {i}, j = {j}. The texts are equal only when both are -1 at the same time.", "focus": { "layer": "b", "at": "j" } }
+        },
+        "end": { "caption": "All pairs done. Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "j", "equal"] },
+          { "id": "a", "layer": "array", "label": "a: Ravi's keys", "value": "a" },
+          { "id": "b", "layer": "array", "label": "b: Meena's keys", "value": "b" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "2 keystroke logs with '#' as backspace (no effect on an empty text). Are the final texts equal? Give the O(n), O(1)-space method and the 3 traps.",
+    "back": "Walk both logs from the back. For each, skip = 0; on '#' skip++, on a letter with skip > 0 skip--, else stop: that letter survives. Compare the 2 surviving letters, step left, repeat; YES only if both run out together. Or a stack, O(n) space. Traps: popping an empty text (##a), skip counters not reset per pair, comparing lengths only; erasing inside the string is O(n^2)."
+  },
+  "related": ["is-subsequence-word", "remove-repeat-tokens", "clean-palindrome-first-mismatch", "common-in-two-sorted"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cyber cafe ke backspace",
+      "statement": "Ranchi ke ek cyber cafe me students ek purane billing computer par exam form bharte hain. Uska keyboard har dabaya gaya key log karta hai. Letter key text ke ant me wo letter jodta hai. Backspace key `#` ki tarah log hota hai: wo text ka aakhri letter mita deta hai. Agar text khaali hai, to `#` kuch nahi karta.\n\nRavi aur Meena ko form me ek hi code type karna tha. Maalik ke paas `t` alag forms ke liye unke 2 keystroke logs hain, `a` (Ravi ka) aur `b` (Meena ka). **Logs ki har jodi ke liye `YES` print karo agar 2 final texts bilkul ek jaise hain, warna `NO`.**",
+      "input_format": "Pehli line me 1 integer `t`, jodiyon ki ginti.\n\nPhir `t` jodiyan aati hain. Har jodi 2 lines hai: pehli line log `a` hai, doosri line log `b`. Log lowercase letters `a` se `z` aur character `#` ki ek non-empty string hai.",
+      "output_format": "`t` lines print karo. Line `k` `YES` hai agar jodi `k` ke 2 logs ek hi final text chhodte hain, warna `NO`.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- har jodi ke liye `1 ≤ |a|, |b| ≤ 4.5 · 10^5`\n- Saare `2t` logs ki kul lambai zyada se zyada `9 · 10^5`\n- Har log me sirf `a` se `z` aur `#` characters",
+      "statement_rules": {
+        "output_when_empty": "Final text khaali ho sakta hai (jaise log `#` ya `ab##`). 2 khaali texts barabar hain, to wo jodi YES print karti hai. Ek khaali aur ek non-empty text NO print karte hain."
+      },
+      "hints": [
+        "Log ko ek list me type karna sahi aur O(n) hai: letter push hota hai, '#' pop karta hai agar list khaali nahi. Pehle ise chalao, aur khaali text par '#' ka dhyaan rakho.",
+        "Bina extra memory ke liye har log ko ANT se padho. Wahan mila '#' aur baayen ka ek letter mitata hai, to use gino: skip += 1. skip > 0 wala letter mit jaata hai (skip -= 1); skip = 0 wala letter bachta hai.",
+        "Dono logs ko i aur j ke saath peechhe se chalo. Har ek ko uske agle bache letter tak le jao, tulna karo, dono ko baayen khiskao, dohraao. Agar 1 log khatam ho (index -1) aur doosra nahi, to NO print karo; agar dono saath khatam hon, to YES. Skip counters ko har khoj aur har jodi ke liye reset karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har '#' par mitaaya letter aur '#' string se hi erase karo. Sahi hai, par har erase baaki string khiskaata hai: 4.5 · 10^5 backspaces ke 2 logs ke liye lagbhag 10^11 byte moves." },
+        { "name": "better", "summary": "Har log ko ek stack me type karo (list ya stack ki tarah string): letters push, '#' par pop agar khaali nahi. 2 final texts ki tulna karo." },
+        { "name": "optimal", "summary": "Dono logs ko peechhe se chalo. Har log ka skip counter ab bhi lagne wale '#' ginta hai; har ek ka agla bacha letter dhoondho, tulna karo, baayen khiskao. YES ke liye dono ek saath khatam hone chahiye." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Jodi 1: dono logs ac chhodte hain, kyunki # ek me b aur doosre me d mitata hai. Jodi 2: shuru ke 2 # khaali text par backspace dabaate hain aur kuch nahi karte, phir ka# k chhodta hai, to text km hai. Jodi 3: xz aur xw aakhri letter me alag hain. Jodi 4: pq## dono letters mitata hai, to a r chhodta hai, jabki b pr chhodta hai." },
+            { "explanation": "Jodi 1: dono a chhodte hain; pehla log khaali text par 2 backspaces se shuru hota hai. Jodi 2: a## a mitata hai aur phir khaali text par 1 backspace dabaata hai, to a##b b chhodta hai. Jodi 3: dono texts khaali khatam hote hain, aur 2 khaali texts barabar hain. Jodi 4: ab aur ba me wahi letters alag kram me hain." },
+            { "explanation": "Jodi 1: dono texts khaali khatam hote hain. Log a## me zaroorat se 1 backspace zyada hai; wo faltu press sirf isi jodi ka hai. Jodi 2: xy aur xy barabar hain. Jodi 3: abc aur abd ki lambai ek hai par aakhri letter alag hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "backspace-dry-run",
+          "alt": "Jodi 1, ab#c aur ad#c: c c se milta hai, a a se, aur dono logs saath khatam hote hain: YES. Jodi 2, ##ka#m aur km: m aur k milte hain, dono khatam: YES. Jodi 3, xy#z aur xw: z aur w alag hain: NO. Jodi 4, pq##r aur r#pr: r r se milta hai, phir pehla log khatam ho jaata hai jabki doosre me abhi p hai: NO.",
+          "data": {
+            "steps": {
+              "match": { "caption": "Aakhri bache letters a[{i + 1}] = {a[i + 1]} aur b[{j}] = {b[j]} hain. Ye milte hain, to dono ungliyan baayen khisakti hain." },
+              "differ": { "caption": "Aakhri bache letters a[{i}] = {a[i]} aur b[{j}] = {b[j]} hain. Ye alag hain, to texts alag hain: NO." },
+              "end": { "caption": "Ek log me koi letter nahi bacha: i = {i}, j = {j}. Texts tabhi barabar hain jab dono ek saath -1 hon." }
+            },
+            "end": { "caption": "Saari jodiyan ho gayin. {join($out)} print hua." },
+            "view": [{ "id": "a", "label": "a: Ravi ke keys" }, { "id": "b", "label": "b: Meena ke keys" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "'#' ko backspace maanne wale 2 keystroke logs (khaali text par koi asar nahi). Kya final texts barabar hain? O(n), O(1)-space tareeka aur 3 jaal batao.",
+        "back": "Dono logs ko peechhe se chalo. Har ek ke liye skip = 0; '#' par skip++, skip > 0 wale letter par skip--, warna ruko: wo letter bachta hai. 2 bache letters ki tulna karo, baayen khiskao, dohraao; YES tabhi jab dono saath khatam hon. Ya stack, O(n) space. Jaal: khaali text se pop (##a), skip counters har jodi par reset nahi, sirf lambai ki tulna; string ke andar erase O(n^2) hai."
+      }
+    }
+  }
+}
