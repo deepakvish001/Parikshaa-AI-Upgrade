@@ -20,7 +20,7 @@ integrator; validator v1.1 runs on this folder directly).
 - Chapters done: 16 of 23: `monotonic-deque` (lesson + 13), `expression-evaluation` (lesson + 8), `queue-deque-applications` (lesson + 10), `stack-applications` (lesson + 16), `doubly-and-circular-lists` (lesson + 8), `linked-list-reversal` (lesson + 12), `linked-list-fast-slow` (lesson + 12), `linked-list-basics` (lesson + 12), `pointers-and-references` (lesson + 12), `dohraao-recursion-and-backtracking` (lesson + 12), `backtracking-with-pruning` (lesson + 16), `recursion-tree-and-leap-of-faith` (lesson + 14), `subsets-and-subsequences` (lesson + 12),
   `permutations-and-combinations` (lesson + 11), `merge-sort-and-inversions` (lesson + 11),
   `quick-sort-and-quickselect` (lesson + 9)
-- Problems done: 202 of 306 (modules 1-2 complete; module 3: chapters 13-15 and 17 done, chapter 16 301-307) (validated; chapters 1-3 merged, the rest pushed on this branch, PR #108)
+- Problems done: 195 of 306 (modules 1-2 complete; module 3: chapters 13-15 and 17 done, chapter 16 301-307) (validated; chapters 1-3 merged, the rest pushed on this branch, PR #108)
 - Lessons done and PASS ahead of their problems: chapters 16-18 (monotonic-stack 300, monotonic-deque 400, amortized-and-recurrence-analysis 500 (being written) in module "Stack, queue and monotonic structures")
 - Being written (subagents): chapter 16 problems 301-316, chapter 17 problems 401-413
 - Lane lead rule since chapter 10's lesson: commit only when the validator prints an explicit `PASS` line
