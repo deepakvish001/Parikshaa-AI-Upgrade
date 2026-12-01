@@ -1234,6 +1234,11 @@ export class PrepService {
     return this.#store.lessons(practiceStaff(orgId));
   }
 
+  /** Whether a lesson is shown to learners now; null when there is none. A route asks before it lets a save show or hide one (VS6). */
+  async lessonShown(orgId: OrgId, id: string): Promise<boolean | null> {
+    return (await this.#store.lessons(practiceStaff(orgId))).find((l) => l.id === id)?.published ?? null;
+  }
+
   async saveLesson(orgId: OrgId, id: string | null, input: { title: string; slug?: string; body: string; videoUrl: string; estMinutes: number; published: boolean }): Promise<Lesson> {
     const title = input.title.trim();
     if (title.length < 1 || title.length > 160) throw new PracticeError("invalid", "A title is 1 to 160 characters");

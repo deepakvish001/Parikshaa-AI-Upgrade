@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { pgliteExecutor } from "@parikshaa/store";
 import type { ContentUploads } from "./content-uploads.js";
 import { bundleJson, dsaItem, fakeRunner, lessonItem, MANIFEST, mcqItem, sqlItem } from "./testing/content-fixtures.js";
-import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
  * The console's bulk content upload, through the API (row 141 part B): a
@@ -42,6 +42,8 @@ beforeEach(async () => {
   await addStaff(identity, org, "viewer@parikshaa.test", "viewer");
   await db.exec(`SET ROLE parikshaa_app`);
   owner = await signIn(app, "owner@parikshaa.test");
+  // Publishing Learn content needs two-step sign-in (D32).
+  await enrolTotp(app, owner);
   viewer = await signIn(app, "viewer@parikshaa.test");
   expect((await call("PUT", owner, "/practice-admin/site", { slug: "learn", title: "Parikshaa Learn", welcome: "", open: true })).statusCode).toBe(200);
 });

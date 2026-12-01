@@ -1,0 +1,242 @@
+import type Anthropic from "@anthropic-ai/sdk";
+import type { PGlite } from "@electric-sql/pglite";
+import type { FastifyInstance } from "fastify";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { orgId, type OrgId } from "@parikshaa/core";
+import { pgliteExecutor, type ApiKeyRole, type IdentityStore, type StaffRole } from "@parikshaa/store";
+import { can, NEEDS_TWO_FACTOR, permissionsOf, refusalOf, TWO_FACTOR_MESSAGE, waitingOnTwoFactor, type Actor, type Permission } from "./staff-auth.js";
+import { bundleJson, mcqItem } from "./testing/content-fixtures.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
+
+/**
+ * Learn content's own roles and two-step sign-in (docs/learn/launch/PLAN.md
+ * P06; F4 §3.8 with F4-A1, A2, A3): who may read, edit, review, publish,
+ * delete and export; and every older Learn-content write off the exam write
+ * permission (VS6).
+ */
+
+const ORG: OrgId = orgId("acme");
+const CONTENT: readonly Permission[] = ["content:read", "content:edit", "content:review", "content:publish", "content:delete", "content:export"];
+const user = (role: StaffRole, extra: Partial<Extract<Actor, { kind: "user" }>> = {}): Actor => ({
+  kind: "user",
+  id: `u-${role}`,
+  orgId: ORG,
+  role,
+  name: role,
+  email: `${role}@acme.test`,
+  totpEnabled: true,
+  ...extra,
+});
+const key = (role: ApiKeyRole): Actor => ({ kind: "api_key", id: `k-${role}`, orgId: ORG, role, name: "Pipeline" });
+const contentOf = (actor: Actor) => CONTENT.filter((p) => can(actor, p));
+
+describe("content permissions (F4 §3.8)", () => {
+  it("go to each person's role as the table gives them, with two-step sign-in on", () => {
+    const expected: Record<StaffRole, readonly Permission[]> = {
+      owner: CONTENT,
+      author: ["content:read", "content:edit"],
+      reviewer: ["content:read"],
+      content_editor: ["content:read", "content:edit"],
+      content_reviewer: ["content:read", "content:review", "content:publish", "content:delete", "content:export"],
+      viewer: [],
+      invigilator: [],
+      recruiter: [],
+      hiring_manager: [],
+    };
+    for (const [role, permissions] of Object.entries(expected)) expect(contentOf(user(role as StaffRole)), role).toEqual(permissions);
+  });
+
+  it("give a key only uploads and drafts, and only a content_editor key (D31)", () => {
+    const expected: Record<ApiKeyRole, readonly Permission[]> = {
+      content_editor: ["content:edit"],
+      author: [],
+      reviewer: [],
+      viewer: [],
+      invigilator: [],
+      recruiter: [],
+    };
+    for (const [role, permissions] of Object.entries(expected)) expect(contentOf(key(role as ApiKeyRole)), role).toEqual(permissions);
+  });
+
+  it("give the two new roles nothing of exams or hiring", () => {
+    expect(permissionsOf(user("content_editor"))).toEqual(["content:read", "content:edit"]);
+    expect(permissionsOf(user("content_reviewer"))).toEqual(["content:read", "content:review", "content:publish", "content:delete", "content:export"]);
+  });
+
+  it("take Learn content away from the exam write permission: a recruiter keeps exams, loses content (VS6)", () => {
+    expect(can(user("recruiter"), "exam:read")).toBe(true);
+    expect(contentOf(user("recruiter"))).toEqual([]);
+  });
+
+  it("refuse publishing, review, delete and export without two-step sign-in, saying so (D32)", () => {
+    expect([...NEEDS_TWO_FACTOR]).toEqual(["content:review", "content:publish", "content:delete", "content:export"]);
+    for (const role of ["owner", "content_reviewer"] as const) {
+      const without = user(role, { totpEnabled: false });
+      expect(contentOf(without), role).toEqual(role === "owner" ? ["content:read", "content:edit"] : ["content:read"]);
+      expect(waitingOnTwoFactor(without), role).toEqual(CONTENT.slice(2));
+      expect(refusalOf(without, "content:publish")).toEqual({ error: "two_factor_required", message: TWO_FACTOR_MESSAGE });
+    }
+    // An absent flag reads as off: fail closed.
+    const { totpEnabled: _, ...unknown } = user("owner") as Extract<Actor, { kind: "user" }>;
+    expect(can(unknown, "content:publish")).toBe(false);
+    expect(waitingOnTwoFactor(user("owner"))).toEqual([]);
+  });
+
+  it("name the role, not the second factor, to someone whose role could never publish", () => {
+    expect(refusalOf(user("content_editor", { totpEnabled: false }), "content:publish")?.error).toBe("forbidden");
+    expect(waitingOnTwoFactor(user("content_editor", { totpEnabled: false }))).toEqual([]);
+  });
+
+  it("wait, for publishing, deleting and exporting, until an owner's address is confirmed", () => {
+    expect(contentOf(user("owner", { emailUnverified: true }))).toEqual(["content:read", "content:edit", "content:review"]);
+  });
+
+  it("never let a key review, publish, delete or export, whatever its role", () => {
+    for (const p of NEEDS_TWO_FACTOR) for (const role of ["content_editor", "author", "recruiter"] as const) expect(can(key(role), p), `${role} ${p}`).toBe(false);
+  });
+});
+
+describe("the content routes and the older Learn writes", () => {
+  let db: PGlite;
+  let app: FastifyInstance;
+  let identity: IdentityStore;
+  const tokens: Record<string, string> = {};
+  const call = (method: "GET" | "POST" | "PUT" | "PATCH", token: string, url: string, payload?: object) =>
+    app.inject({ method, url, headers: bearer(token), ...(payload === undefined ? {} : { payload }) });
+
+  const TRACK = { title: "Arrays", description: "", published: false, modules: [] };
+  const LESSON = { title: "Two pointers", body: "Walk from both ends.", estMinutes: 10, published: false };
+  /** Every Learn-content write route, with a body its schema accepts. */
+  const WRITES: readonly (readonly ["POST" | "PUT" | "PATCH", string, object])[] = [
+    ["POST", "/practice-admin/problems", { bankQuestionId: "q-1", published: false }],
+    ["PATCH", "/practice-admin/problems/p-1", { title: "Renamed" }],
+    ["POST", "/practice-admin/tracks", TRACK],
+    ["PUT", "/practice-admin/tracks/t-1", TRACK],
+    ["POST", "/practice-admin/lessons", LESSON],
+    ["PUT", "/practice-admin/lessons/l-1", LESSON],
+    ["PUT", "/practice-admin/lessons/l-1/quiz", { problemIds: [] }],
+    ["PUT", "/practice-admin/potd/2026-12-01", { problemId: null }],
+    ["POST", "/practice-admin/content/uploads", { name: "bundle.json", file: Buffer.from("{}").toString("base64") }],
+    ["POST", "/practice-admin/content/publish", { upload: "no-such-upload" }],
+  ];
+  const READS = ["/practice-admin/problems", "/practice-admin/tracks", "/practice-admin/lessons", "/practice-admin/lessons/l-1/quiz", "/practice-admin/potd", "/practice-admin/content/uploads"];
+
+  beforeEach(async () => {
+    db = await freshDatabase();
+    ({ app, identity } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic }));
+    const org = await addOrganisation(identity, "acme", "Acme");
+    for (const role of ["owner", "recruiter", "content_editor", "content_reviewer", "author", "viewer"] as const) {
+      await addStaff(identity, org, `${role}@acme.test`, role);
+      tokens[role] = await signIn(app, `${role}@acme.test`);
+    }
+    await db.exec(`SET ROLE parikshaa_app`);
+    await enrolTotp(app, tokens["owner"]!);
+    for (const role of ["author", "recruiter", "content_editor"] as const) {
+      const made = await call("POST", tokens["owner"]!, "/api-keys", { name: `${role} key`, role });
+      expect(made.statusCode, role).toBe(201);
+      tokens[`key:${role}`] = (made.json() as { secret: string }).secret;
+    }
+  });
+
+  afterEach(async () => {
+    await app.close();
+    await db.close();
+  });
+
+  it("refuse a recruiter and an author key on every Learn-content route (VS6, F4-A1)", async () => {
+    for (const who of ["recruiter", "key:author", "key:recruiter", "viewer"]) {
+      for (const [method, url, body] of WRITES) {
+        const res = await call(method, tokens[who]!, url, body);
+        expect(res.statusCode, `${who} ${method} ${url}`).toBe(403);
+        expect(res.json().error, `${who} ${method} ${url}`).toBe("forbidden");
+      }
+      for (const url of READS) expect((await call("GET", tokens[who]!, url)).statusCode, `${who} GET ${url}`).toBe(403);
+    }
+  });
+
+  it("let the owner with two-step sign-in past every route's permission", async () => {
+    for (const [method, url, body] of WRITES) expect((await call(method, tokens["owner"]!, url, body)).statusCode, `${method} ${url}`).not.toBe(403);
+    for (const url of READS) expect((await call("GET", tokens["owner"]!, url)).statusCode, url).not.toBe(403);
+  });
+
+  it("refuse a content reviewer without two-step sign-in, and allow them once it is on (D32)", async () => {
+    const publish = () => call("POST", tokens["content_reviewer"]!, "/practice-admin/content/publish", { upload: "no-such-upload" });
+    const refused = await publish();
+    expect(refused.statusCode).toBe(403);
+    expect(refused.json()).toEqual({ error: "two_factor_required", message: TWO_FACTOR_MESSAGE });
+    const potd = await call("PUT", tokens["content_reviewer"]!, "/practice-admin/potd/2026-12-01", { problemId: null });
+    expect(potd.json().error).toBe("two_factor_required");
+    const me = await call("GET", tokens["content_reviewer"]!, "/auth/me");
+    expect(me.json().waitingOnTwoFactor).toEqual(["content:review", "content:publish", "content:delete", "content:export"]);
+
+    await enrolTotp(app, tokens["content_reviewer"]!);
+    expect((await publish()).statusCode).toBe(404);
+    expect((await call("GET", tokens["content_reviewer"]!, "/auth/me")).json().waitingOnTwoFactor).toEqual([]);
+    // A reviewer publishes; writing drafts is an editor's.
+    expect((await call("POST", tokens["content_reviewer"]!, "/practice-admin/lessons", LESSON)).statusCode).toBe(403);
+  });
+
+  it("let a content editor write drafts but not show them to learners", async () => {
+    const editor = tokens["content_editor"]!;
+    const draft = await call("POST", editor, "/practice-admin/lessons", LESSON);
+    expect(draft.statusCode).toBe(201);
+    const id = (draft.json() as { id: string }).id;
+    expect((await call("PUT", editor, `/practice-admin/lessons/${id}`, { ...LESSON, body: "Walk inwards." })).statusCode).toBe(200);
+    const shown = await call("PUT", editor, `/practice-admin/lessons/${id}`, { ...LESSON, published: true });
+    expect(shown.statusCode).toBe(403);
+    expect(shown.json().error).toBe("forbidden");
+    expect((await call("POST", editor, "/practice-admin/lessons", { ...LESSON, title: "Shown at once", published: true })).statusCode).toBe(403);
+    expect((await call("POST", editor, "/practice-admin/tracks", TRACK)).statusCode).toBe(403);
+    expect((await call("PUT", editor, "/practice-admin/potd/2026-12-01", { problemId: null })).statusCode).toBe(403);
+    // Showing a problem: POST shows it unless it says hidden.
+    expect((await call("POST", editor, "/practice-admin/problems", { bankQuestionId: "q-1" })).statusCode).toBe(403);
+    expect((await call("POST", editor, "/practice-admin/problems", { bankQuestionId: "q-1", published: false })).statusCode).not.toBe(403);
+    expect((await call("PATCH", editor, "/practice-admin/problems/p-1", { published: true })).statusCode).toBe(403);
+  });
+
+  it("let the owner show a lesson an editor wrote", async () => {
+    const id = ((await call("POST", tokens["content_editor"]!, "/practice-admin/lessons", LESSON)).json() as { id: string }).id;
+    expect((await call("PUT", tokens["owner"]!, `/practice-admin/lessons/${id}`, { ...LESSON, published: true })).statusCode).toBe(200);
+    // Editing it while it is shown, visibility unchanged, is still an edit.
+    expect((await call("PUT", tokens["content_editor"]!, `/practice-admin/lessons/${id}`, { ...LESSON, body: "Again.", published: true })).statusCode).toBe(200);
+    // Hiding it is a reviewer's step.
+    expect((await call("PUT", tokens["content_editor"]!, `/practice-admin/lessons/${id}`, { ...LESSON, published: false })).statusCode).toBe(403);
+  });
+
+  it("refuse every key on publishing, and on the older pages (D31)", async () => {
+    const k = tokens["key:content_editor"]!;
+    const publish = await call("POST", k, "/practice-admin/content/publish", { upload: "no-such-upload" });
+    expect(publish.statusCode).toBe(403);
+    expect(publish.json().error).toBe("forbidden");
+    for (const [method, url, body] of WRITES.slice(0, 8)) expect((await call(method, k, url, body)).statusCode, `${method} ${url}`).toBe(403);
+    for (const url of READS.slice(0, 5)) expect((await call("GET", k, url)).statusCode, url).toBe(403);
+  });
+
+  it("let a content_editor key upload and read only its own uploads' reports", async () => {
+    const k = tokens["key:content_editor"]!;
+    const bundle = (slug: string) => ({ name: "bundle.json", file: Buffer.from(bundleJson([mcqItem({ slug })])).toString("base64") });
+    const mine = await call("POST", k, "/practice-admin/content/uploads", bundle("apt-mine"));
+    expect(mine.statusCode).toBe(201);
+    const theirs = await call("POST", tokens["owner"]!, "/practice-admin/content/uploads", bundle("apt-theirs"));
+    expect(theirs.statusCode).toBe(201);
+    const listed = (await call("GET", k, "/practice-admin/content/uploads")).json() as { uploads: { id: string }[] };
+    expect(listed.uploads.map((u) => u.id)).toEqual([mine.json().id]);
+    expect((await call("GET", k, `/practice-admin/content/uploads/${mine.json().id}`)).statusCode).toBe(200);
+    expect((await call("GET", k, `/practice-admin/content/uploads/${theirs.json().id}`)).statusCode).toBe(404);
+    // A person with content:read sees both.
+    const all = (await call("GET", tokens["content_reviewer"]!, "/practice-admin/content/uploads")).json() as { uploads: unknown[] };
+    expect(all.uploads).toHaveLength(2);
+  });
+
+  it("never let a key be made a content reviewer", async () => {
+    expect((await call("POST", tokens["owner"]!, "/api-keys", { name: "Reviewer", role: "content_reviewer" })).statusCode).toBe(400);
+  });
+
+  it("record who added a member of staff (VS29)", async () => {
+    const made = await call("POST", tokens["owner"]!, "/staff", { email: "new@acme.test", name: "New", role: "content_reviewer", password: "a long enough password" });
+    expect(made.statusCode).toBe(201);
+    const rows = await db.query<{ created_by_id: string | null }>(`SELECT created_by_id FROM staff_users WHERE email = 'new@acme.test'`);
+    const owner = await identity.findUserByEmail("owner@acme.test");
+    expect(rows.rows[0]?.created_by_id).toBe(owner?.id);
+  });
+});

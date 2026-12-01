@@ -59,7 +59,7 @@ export interface AttemptReview {
 }
 
 export type StaffRole = "owner" | "author" | "invigilator" | "reviewer" | "viewer" | "recruiter" | "hiring_manager";
-export type ApiKeyRole = Exclude<StaffRole, "owner" | "hiring_manager">;
+export type ApiKeyRole = Exclude<StaffRole, "owner" | "hiring_manager" | "content_reviewer">;
 
 export interface StaffUser {
   readonly id: string;

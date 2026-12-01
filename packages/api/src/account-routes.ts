@@ -12,7 +12,7 @@ import type { IdentityStore } from "@parikshaa/store";
 import * as S from "./schemas.js";
 import type { ExamService } from "./service.js";
 import type { Operators } from "./operator.js";
-import { hashPassword, permissionsOf, type Actor, type LoginThrottle, type Permission, type StaffAuth } from "./staff-auth.js";
+import { hashPassword, permissionsOf, waitingOnTwoFactor, type Actor, type LoginThrottle, type Permission, type StaffAuth } from "./staff-auth.js";
 
 type Routes = FastifyInstance<
   RawServerDefault,
@@ -141,6 +141,7 @@ export function registerAccountRoutes(routes: Routes, deps: AccountRouteDeps): v
         organisation: { id: actor.orgId, publicId: org?.publicId ?? "", name: org?.name ?? actor.orgId, kind: org?.kind ?? "institution" },
         operator: deps.operators?.is(actor) ?? false,
         permissions: permissionsOf(actor),
+        waitingOnTwoFactor: waitingOnTwoFactor(actor),
         emailVerified: !(actor.kind === "user" && actor.emailUnverified === true),
         mustEnrol2fa: actor.kind === "user" && actor.mustEnrol2fa === true,
       });
@@ -217,6 +218,7 @@ export function registerAccountRoutes(routes: Routes, deps: AccountRouteDeps): v
         name,
         role,
         passwordHash: await hashPassword(password),
+        createdById: actor.kind === "user" ? actor.id : null,
       });
       await service.recordAudit(actor, "staff.created", user.id, { email: user.email, role });
       return reply.code(201).send(user);

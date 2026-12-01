@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { execute, type CodeRunner } from "@parikshaa/runner";
 import { pgliteExecutor } from "@parikshaa/store";
 import { scoreboard, streaks } from "./practice.js";
-import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
  * Practice sites (ROADMAP §15), through the HTTP API: an institution publishes
@@ -70,6 +70,8 @@ beforeEach(async () => {
     string,
     string,
   ];
+  // Publishing Learn content needs two-step sign-in (D32).
+  for (const token of [owner, otherOwner]) await enrolTotp(app, token);
   for (const [name, question, difficulty] of [
     ["mcq", MCQ, "easy"],
     ["sum", SUM, "medium"],
@@ -96,8 +98,9 @@ async function openSite(slug = "nit-practice") {
   expect(res.statusCode, res.payload).toBe(200);
 }
 
+/** Publishing shows a problem to learners: the owner, with two-step sign-in (P06); an author writes drafts only. */
 async function publish(name: string, extra: object = {}) {
-  const res = await call("POST", author, "/practice-admin/problems", { bankQuestionId: bank[name], ...extra });
+  const res = await call("POST", owner, "/practice-admin/problems", { bankQuestionId: bank[name], ...extra });
   expect(res.statusCode, res.payload).toBe(201);
   return res.json() as { id: string; slug: string };
 }
@@ -139,7 +142,7 @@ describe("publishing", () => {
     const sum = await publish("sum");
     expect(sum.slug).toBe("sum-of-two");
 
-    const essay = await call("POST", author, "/practice-admin/problems", { bankQuestionId: bank.essay });
+    const essay = await call("POST", owner, "/practice-admin/problems", { bankQuestionId: bank.essay });
     expect(essay.statusCode).toBe(422);
     expect(essay.json().error).toBe("not_practicable");
 
@@ -155,7 +158,7 @@ describe("publishing", () => {
 
   it("can be edited and hidden from learners", async () => {
     const mcq = await publish("mcq");
-    const patched = await call("PATCH", author, `/practice-admin/problems/${mcq.id}`, { title: "Stable sorting", slug: "stable-sort", published: false, tags: ["sorting", "basics"] });
+    const patched = await call("PATCH", owner, `/practice-admin/problems/${mcq.id}`, { title: "Stable sorting", slug: "stable-sort", published: false, tags: ["sorting", "basics"] });
     expect(patched.statusCode, patched.payload).toBe(200);
     expect(patched.json()).toMatchObject({ slug: "stable-sort", title: "Stable sorting", published: false });
     expect((await call("GET", null, "/practice/nit-practice/problems")).json().problems).toEqual([]);
