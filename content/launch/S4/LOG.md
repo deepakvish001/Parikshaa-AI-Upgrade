@@ -5,13 +5,14 @@
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 10 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+- Chapters done: 11 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
   array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques;
-  hashing-patterns) — module "Array techniques" complete; module "Hashing patterns" 1 of 4; next: prefix-sum-with-hashmap
-- Problems done: 158 of 446 (validated and pushed)
+  hashing-patterns, prefix-sum-with-hashmap) — module "Array techniques" complete; module "Hashing patterns" 2 of 4;
+  next: hash-set-tricks
+- Problems done: 173 of 446 (validated and pushed)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; all 168 S4 items pass `--no-run`. Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; all 184 S4 items pass `--no-run`. Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
@@ -76,6 +77,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 8 | matrix-patterns | PASS (12 sections, grid dry run, 7 quiz, hands-on task) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS (direct); 31–45 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 9 | dohraao-array-techniques | PASS (10 sections, 10 code blocks, 8-frame dry run, 6 quiz, 4 Q&A, hands-on 15 tests) | 12 / 12 (4 L1, 8 L2) | 13/13 PASS (direct, no warnings); 37–42 tests each; 4–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 10 | hashing-patterns (module 2, index 0) | PASS (12 sections, 12 code blocks, 9-frame dry run, 7 quiz, 4 Q&A, hands-on 14 tests) | 16 / 16 (10 L1, 6 L2) | 17/17 PASS (direct); 36–40 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 11 | prefix-sum-with-hashmap (module 2, index 1) | PASS (12 sections, 12 code blocks, 9-frame dry run, 6 quiz, hands-on 14 tests) | 15 / 15 (3 L1, 10 L2, 2 L3) | 16/16 PASS (direct, no warnings); 34–49 tests each; 4–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -300,3 +302,21 @@ None so far (S4 uses text and dry runs).
   layer of its frames@1 dry run reuses the `vars` layer type; section 2 hints the XOR complement used by problem 15.
 - matching-domino-pairs' Hinglish visual missed its `view` ids (the lane's parity tool did not catch it; the validator
   did); fixed before push.
+
+### prefix-sum-with-hashmap (chapter 11; module "Hashing patterns", positions 100–115)
+
+- Problems (position: slug): 101 longest-zero-total-stretch (blank-file), 102 equal-vowel-consonant-stretches, 103
+  first-stretch-hitting-k (L1); 104 longest-target-stretch-signed, 105 longest-even-team-line, 106
+  stretches-divisible-by-k, 107 longest-divisible-stretch, 108 equal-odd-even-stretches, 109 xor-target-stretches, 110
+  target-sum-rectangles, 111 longest-good-mood-stretch, 112 smallest-cut-for-fair-share, 113 count-equal-three-letters
+  (L2); 114 longest-all-even-letters, 115 rearrange-to-palindrome-substrings (L3).
+- target-sum-rectangles limits changed from the plan: n ≤ 30 rows, m ≤ 5000 (at 120×120 the O(n²m²) brute ran in
+  0.05 s; now 4.6x). longest-even-team-line also prints the 1-based start (earliest on ties).
+- 106 and 107 share a generator design and most literal edge tests (count vs longest). 107's random answers are
+  usually close to n; short answers come from literal and boundary/anti tests.
+- C references avoid a hash map (sorting, offset arrays or a small open-addressing table); 105's C++/Java use an
+  offset array too (the balance stays in −n..n), explained in an extra `###` subsection of its editorial.
+- 113 and 114/115 Python references pack keys into ints (tuple keys may not serialise in the trace runtime).
+- Lesson: worked example 1 is the "count total k" idea of S3 subarray-sum-count (a comparison demo, other story and
+  numbers). Section 9 says `seen.put(0, 1)` does not compile for a `HashMap<Long,Integer>` (true: 0 boxes to Integer;
+  not run). Lesson item.json is 1.6 MB because the big hands-on tests are inline (hashing-patterns' is 2.3 MB).
