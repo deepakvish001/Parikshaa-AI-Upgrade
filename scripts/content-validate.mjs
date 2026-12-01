@@ -36,7 +36,7 @@
  */
 import { spawn, spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, fstatSync, lstatSync, mkdtempSync, openSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { cpus, tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
@@ -157,6 +157,11 @@ function readText(path) {
     if (e.code === "EISDIR") return null;
     throw e;
   }
+  return decodeText(bytes);
+}
+
+/** UTF-8 without a byte-order mark, or NOT_UTF8. */
+function decodeText(bytes) {
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/^\uFEFF/, "");
   } catch {
@@ -216,14 +221,24 @@ export async function loadContent(paths) {
   };
   for (const p of paths) {
     const full = resolve(p);
-    let stat;
+    // One handle for a path given on the command line: whether it is a folder, and a file's bytes, come from what
+    // was opened, not from a second look at the path.
+    let fd;
     try {
-      stat = statSync(full);
+      fd = openSync(full, "r");
     } catch {
       problems.push(`${p}: not found`);
       continue;
     }
-    if (stat.isDirectory()) {
+    let isFolder = false;
+    let bytes = null;
+    try {
+      isFolder = fstatSync(fd).isDirectory();
+      if (!isFolder) bytes = new Uint8Array(readFileSync(fd));
+    } finally {
+      closeSync(fd);
+    }
+    if (isFolder) {
       const manifestPath = join(full, "manifest.json");
       const assets = new Map();
       // In the order the upload reads a ZIP: every path below the folder sorted as one list (so a-b/ comes before
@@ -260,12 +275,11 @@ export async function loadContent(paths) {
       if (count > BUNDLE_LIMITS.items) problems.push(`${p}: the bundle has ${count} items; at most ${BUNDLE_LIMITS.items} go in one upload`);
       continue;
     }
-    const bytes = new Uint8Array(readFileSync(full));
     if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
       fromBundle(p, full, bytes);
       continue;
     }
-    const doc = parse(full, readText(full));
+    const doc = parse(full, decodeText(bytes));
     if (doc === null) continue;
     if (doc.data?.schema === "parikshaa.content/bundle@1") fromBundle(p, full, bytes);
     else {
