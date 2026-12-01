@@ -150,19 +150,19 @@ describe("Learn v2's shell", () => {
 
   it("goes to a screen in the page: its placeholder, its address, the focus on the new content; back works", async () => {
     renderLearn();
-    await userEvent.click(within(sideNav()).getByRole("link", { name: "Courses" }));
-    expect(window.location.pathname).toBe(`/practice/${SITE}/courses`);
-    expect(screen.getByRole("heading", { level: 1, name: "Courses" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Goal aur subject se courses" })).toBeInTheDocument();
+    await userEvent.click(within(sideNav()).getByRole("link", { name: "Roadmaps" }));
+    expect(window.location.pathname).toBe(`/practice/${SITE}/roadmap`);
+    expect(screen.getByRole("heading", { level: 1, name: "Roadmaps" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Role ka roadmap" })).toBeInTheDocument();
     expect(screen.getByText("Kadam 2 me asli data se judega.")).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveFocus();
-    expect(within(sideNav()).getByRole("link", { name: "Courses" })).toHaveAttribute("aria-current", "page");
+    expect(within(sideNav()).getByRole("link", { name: "Roadmaps" })).toHaveAttribute("aria-current", "page");
     expect(screen.queryByRole("complementary", { name: hg(T.rail) })).not.toBeInTheDocument();
-    expect(document.title).toBe("Courses · Parikshaa Learn");
+    expect(document.title).toBe("Roadmaps · Parikshaa Learn");
 
-    window.history.pushState(null, "", `/practice/${SITE}/roadmap`);
+    window.history.pushState(null, "", `/practice/${SITE}/ai-track`);
     act(() => window.dispatchEvent(new PopStateEvent("popstate")));
-    expect(screen.getByRole("heading", { level: 1, name: "Roadmaps" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "AI ke saath kaam" })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("link", { name: hg(T.toToday) }));
     expect(await screen.findByRole("heading", { level: 1, name: /Shubh sandhya/ })).toBeInTheDocument();
@@ -224,9 +224,9 @@ describe("Learn v2's shell", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Bhoolne se pehle 2 cards." })).toBeInTheDocument();
     expect(within(tabs).getByRole("link", { name: "Aaj" })).not.toHaveAttribute("aria-current");
 
-    // Seekho stands for its whole group.
+    // Seekho stands for its whole group: it opens the Courses page.
     await userEvent.click(within(tabs).getByRole("link", { name: "Seekho" }));
-    expect(screen.getByRole("heading", { level: 1, name: "Courses" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Jo bhi poocha jaayega, seekho." })).toBeInTheDocument();
     expect(within(tabs).getByRole("link", { name: "Seekho" })).toHaveClass("ln-on");
 
     await userEvent.click(within(tabs).getByRole("button", { name: "Sahayak" }));

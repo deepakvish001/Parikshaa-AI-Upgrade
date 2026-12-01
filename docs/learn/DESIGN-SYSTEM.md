@@ -318,6 +318,17 @@ Mock me `#problem`, `#editorial`, `#lesson`, `#apt-set`, `#checkpoint`, `#adm-co
 - **`ReasonDialog`**: kya hoga, kis par asar, wajah (zaroori, kam se kam 10 akshar, audit me), tab tak button band;
   retire jaise kaam `dang`. **`BulkBar`**: "N chune", "Saare N chuno (600 tak)", kaam, Hatao; phone par lapet jaata.
   **`FourEyes`**: wahi purana, ab content hatane aur picture block karne par bhi.
+- **Courses page aur course page** (owner, 1 Dec 2026; `packages/web/src/learn/courses.ts`, `LearnCourse.tsx`):
+  Courses page mock ka `#courses` hai: `PageHead` ("Jo bhi poocha jaayega, seekho."), ek-ek karke dabne wale chips
+  (`.lc-chip`, mock ka `.chip`) aur kitab ke cover wale cards ki grid (`.lc-cover`, mock ka `Cover`). Cover ka rang kind
+  se: track `--pen`, bhasha ke course `--coin` (mock jaisa: Kaagaz me gehra amber safed text ke saath, Raat me
+  `--on-coin` gehra text), DSA `--info-solid`, CP `--ai`; card ka meter bhi cover ke rang me (mock ka `--mc`). Pattern
+  bhasha se: C++ grid, Java dots. Label, spine aur pattern ke `--cover-*` tokens dono theme me ek jaise (cover chhapi hui
+  cheez hai); kone ka text tone ke on-rang (`--on-*`) me, apne rang ki patti par, taaki pattern uske peeche na aaye.
+  Card poora ek link: hover par sirf cover uthta hai, underline nahi. Naap §4 ke: chip 12.5 (`--text-label`), page ki
+  sub-line 14.5 (`--text-read`), card title 15 (`--text-card`); header ke neeche 24 + 24, chips se grid 24. Sirf wahi
+  course dikhta jisme kuch publish hua ho. Course page har course ke liye launch ka Course screen hi hai (uske stage,
+  "Jald aa raha"); tab aur crumb me course ka apna naam.
 
 ## 9. Niyam jo har screen par lagte hain
 

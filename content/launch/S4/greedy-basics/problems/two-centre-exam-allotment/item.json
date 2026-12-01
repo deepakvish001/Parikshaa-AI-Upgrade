@@ -1,0 +1,225 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-centre-exam-allotment",
+  "version": 1,
+  "title": "Two exam centres, equal seats",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["greedy", "sorting"], "patterns": ["sort-by-difference", "exchange-argument"], "extra": ["fixed-group-size", "baseline-then-adjust", "64-bit", "counter-example"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own district scholarship test and bus fare story, statement, tests, solutions and editorial; sorting by the cost difference is common knowledge, the centres, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Sorting thinking, binary search and the basics of greedy", "position": 409 }],
+  "statement": "The district runs a scholarship test for `2n` students. There are 2 exam centres: centre A in the town school and centre B in the college across the river. Each centre has exactly `n` seats, so **exactly `n` students go to each centre**.\n\nStudent `i` pays a bus fare of `a[i]` rupees to reach centre A and `b[i]` rupees to reach centre B. The district office pays all the fares. **Print the least total fare for the whole test**: every student gets a seat at one centre, and each centre gets exactly `n` students.",
+  "input_format": "The first line has 1 integer `n`.\n\nEach of the next `2n` lines has 2 integers `a[i]` and `b[i]`: the fare of student `i` to centre A and to centre B.",
+  "output_format": "Print 1 integer: the least total fare. It can be 0.",
+  "constraints": "- `1 ≤ n ≤ 10^5` (so there are `2n ≤ 2 · 10^5` students)\n- `0 ≤ a[i], b[i] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000, "note": "there are 2n students" },
+    { "name": "a[i]", "type": "int", "min": 0, "max": 1000000000 },
+    { "name": "b[i]", "type": "int", "min": 0, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "There are 2n students and 2n seats, so a full split always exists and there is always an answer.",
+    "multiple_answers": "Several splits can give the least total. Only the total is printed, and it is unique.",
+    "ties": "If a student has the same fare to both centres, either centre is fine for that student; the least total does not change.",
+    "output_when_empty": "If every fare is 0, the least total is 0: print 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-own-cost.cpp" }, "expect": "WA", "why": "Sends the n students with the smallest fare to A to centre A, without looking at their fare to B, so a student who is cheap at A but even cheaper at B wastes a seat at A." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-cheaper-then-fix.py" }, "expect": "WA", "why": "Sends everyone to their cheaper centre, then moves the overflow by the smallest fare at the other centre instead of by the smallest loss |a[i] - b[i]|." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-total.java" }, "expect": "WA", "why": "Uses the right greedy but keeps the total in int; with 38000 fares near 10^9 the total is about 3.6 · 10^13 and wraps past 2^31 - 1." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-dp-every-count.cpp" }, "expect": "TLE", "why": "A table of the least cost for every count of students at A is correct but takes 2n · (n + 1) steps, about 2 · 10^10 for n = 10^5." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "vmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n40 10\n15 35\n30 32\n8 20\n25 5\n12 50\n", "expected": "82\n", "explanation": "With everyone at B the fares add up to 152. Moving a student to A changes the total by a - b: 30, -20, -2, -12, 20, -38. The 3 biggest savings are -38, -20 and -12 (students 6, 2 and 4), so they go to A: 152 - 70 = 82. Check: A pays 12 + 15 + 8 = 35 and B pays 10 + 32 + 5 = 47." },
+        { "input": "1\n5 5\n7 3\n", "expected": "8\n", "explanation": "Student 1 pays 5 at either centre, student 2 saves 4 by going to B. So student 1 takes the seat at A and student 2 the seat at B: 5 + 3 = 8." },
+        { "input": "2\n1 100\n2 50\n3 90\n4 10\n", "expected": "64\n", "explanation": "Every student is cheaper at A, but only 2 seats are there. Students 1 and 3 save the most (99 and 87), so they go to A: 1 + 3 + 50 + 10 = 64. Taking the 2 smallest A fares (students 1 and 2) would give 1 + 2 + 90 + 10 = 103." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0 0\n0 0\n", "note": "2 students, every fare 0: the answer is 0" },
+        { "input": "1\n1000000000 0\n0 1000000000\n", "note": "the 2 students must split the right way, or the total is 2 * 10^9" },
+        { "input": "1\n3 7\n2 9\n", "note": "both prefer A; the one who saves more (student 2) gets it" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 100000, "digit"], [102, 19000, "rand"], [103, 1, "rand"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1 9\n2 8\n3 7\n4 6\n5 5\n0 9\n", "note": "every student is cheaper at A or equal: the 3 biggest savings win the seats" },
+        { "input": "2\n10 1\n20 2\n30 3\n40 4\n", "note": "every student is cheaper at B: the 2 who lose least go to A" },
+        { "input": "3\n5 5\n7 7\n0 0\n9 9\n1 1\n2 2\n", "note": "a = b for everyone: any split gives the same total" },
+        { "input": "2\n1 0\n2 0\n50 100\n60 200\n", "note": "the 2 smallest A fares are students who pay 0 at B: catches sorting by the A fare" },
+        { "input": "1\n50 60\n1 40\n", "note": "both prefer A; moving the one who is cheapest at B is wrong: catches the fix-up by the other fare" },
+        { "input": "2\n3 1\n5 3\n2 0\n7 5\n", "note": "every difference is the same (2): ties in the sort do not change the total" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, "trap"], [12, 300, "prefB"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 1, "small"], [2, 2, "digit"], [3, 3, "small"], [4, 5, "trap"], [5, 8, "prefA"], [6, 10, "rand"], [7, 20, "small"], [8, 50, "trap"], [9, 100, "rand"], [10, 200, "prefA"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, "digit"], [202, 100000, "trap"], [203, 19000, "rand"], [204, 100000, "prefB"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, "prefA"], [302, 19000, "big"], [303, 19000, "trap"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        { "input": "4\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n", "note": "every fare is 0: the smallest answer" }
+      ],
+      "gen": "gen",
+      "args": [[401, 19000, "max"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Picture everyone at centre B first. What does it cost, or save, to move 1 student from B to A?",
+    "Moving student i to A changes the total by d[i] = a[i] - b[i]. Exactly n students must move, and each move is independent of the others. Which n moves give the smallest total change?",
+    "Total = (sum of all b[i]) + (the n smallest values of a[i] - b[i]). Sort the differences, add the first n. Keep the total in long long (C++) or long (Java): it reaches about 4 · 10^13."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(C(2n, n) · n)", "space": "O(n)", "summary": "Try every way to choose the n students who go to A and keep the cheapest. Exact, but C(40, 20) is already about 1.4 · 10^11 choices." },
+    { "name": "better", "time": "O(n^2)", "space": "O(n)", "summary": "A table dp[j]: the least cost with j students at A among the students seen so far. Each student sits at A or B. Correct, but about 2 · 10^10 steps for n = 10^5." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Start with everyone at B (sum of b[i]). Moving student i to A adds d[i] = a[i] - b[i]. Sort d and add the n smallest. An exchange argument shows no other choice of n students can be cheaper." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "exam-centre-dry-run",
+      "kind": "dry-run",
+      "alt": "Six students. With everyone at centre B the fares add up to 152. The differences a - b are 30, -20, -2, -12, 20, -38. After sorting, the 3 smallest are -38, -20 and -12; adding them moves 3 students to A and brings the total to 114, 94 and then 82.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["n", "a", "b", "i", "d", "total", "k"],
+        "steps": {
+          "diff": { "caption": "Student {i + 1}: A costs {a[i]}, B costs {b[i]}, so moving to A changes the total by {d[i]}. Sum of the B fares so far: {total}.", "focus": { "layer": "d", "at": "i" } },
+          "move": { "caption": "Move number {k + 1} of {n}: the student with difference {d[k]} goes to A. Total now {total}.", "focus": { "layer": "d", "at": "k" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "k", "total"] },
+          { "id": "a", "layer": "array", "label": "a[i]: fare to centre A", "value": "a" },
+          { "id": "b", "layer": "array", "label": "b[i]: fare to centre B", "value": "b" },
+          { "id": "d", "layer": "array", "label": "d: a[i] - b[i], sorted before the moves", "value": "d" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "2n people, cost a[i] for group A and b[i] for group B, exactly n in each group. What is the least total, how do you prove it, and which tempting greedy fails?",
+    "back": "Total = sum of b[i] + the n smallest values of d[i] = a[i] - b[i]: sort d, add the first n. O(n log n). Proof: if a chosen student has a bigger d than an unchosen one, swapping them never costs more. Fails: taking the n smallest a[i], or 'cheaper centre first, then fix by the other fare'. 64-bit total."
+  },
+  "related": ["most-shows-one-hall", "cheapest-pairing-of-rates", "kabaddi-lineup-most-wins"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do exam centre, barabar seats",
+      "statement": "District `2n` students ke liye ek scholarship test karata hai. 2 exam centre hain: centre A town ke school me aur centre B nadi ke paar college me. Har centre me theek `n` seats hain, isliye **har centre me theek `n` students jaate hain**.\n\nStudent `i` centre A tak pahunchne ka `a[i]` rupaye bus kiraya deta hai aur centre B tak `b[i]` rupaye. Saare kiraye district office bharta hai. **Poore test ka sabse kam total kiraya print karo**: har student ko kisi ek centre par seat milti hai, aur har centre ko theek `n` students milte hain.",
+      "input_format": "Pehli line me 1 integer `n`.\n\nAgli `2n` lines me se har ek me 2 integers `a[i]` aur `b[i]`: student `i` ka centre A tak aur centre B tak ka kiraya.",
+      "output_format": "1 integer print karo: sabse kam total kiraya. Ye 0 ho sakta hai.",
+      "constraints": "- `1 ≤ n ≤ 10^5` (yaani `2n ≤ 2 · 10^5` students hain)\n- `0 ≤ a[i], b[i] ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "2n students aur 2n seats hain, isliye poora batwara hamesha ho sakta hai aur jawab hamesha hai.",
+        "multiple_answers": "Kai batware sabse kam total de sakte hain. Sirf total print hota hai, aur wo unique hai.",
+        "ties": "Agar kisi student ka dono centre tak kiraya same hai, to us student ke liye koi bhi centre chalega; sabse kam total nahi badalta.",
+        "output_when_empty": "Agar har kiraya 0 hai, to sabse kam total 0 hai: 0 print karo."
+      },
+      "hints": [
+        "Socho pehle sab centre B par hain. 1 student ko B se A bhejne me kitna lagta hai, ya kitna bachta hai?",
+        "Student i ko A bhejne se total d[i] = a[i] - b[i] se badalta hai. Theek n students ko bhejna hai, aur har move baaki se alag hai. Kaunse n moves total ko sabse kam badalte hain?",
+        "Total = (saare b[i] ka jod) + (a[i] - b[i] ki n sabse chhoti values). Differences sort karo, pehle n jodo. Total long long (C++) ya long (Java) me rakho: ye lagbhag 4 · 10^13 tak jaata hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "A jaane wale n students chunne ka har tareeka try karo aur sabse sasta rakho. Sahi hai, par C(40, 20) hi lagbhag 1.4 · 10^11 choices hai." },
+        { "name": "better", "summary": "Ek table dp[j]: ab tak dekhe students me j students A par hon to sabse kam cost. Har student A ya B par baithta hai. Sahi hai, par n = 10^5 ke liye lagbhag 2 · 10^10 steps." },
+        { "name": "optimal", "summary": "Sabko B par rakh kar shuru karo (saare b[i] ka jod). Student i ko A bhejna d[i] = a[i] - b[i] jodta hai. d sort karo aur n sabse chhote jodo. Exchange argument dikhata hai ki n students ka koi aur chunaav sasta nahi ho sakta." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sab B par hon to kiraye ka jod 152 hai. Ek student ko A bhejne se total a - b se badalta hai: 30, -20, -2, -12, 20, -38. 3 sabse badi bachat -38, -20 aur -12 hain (students 6, 2 aur 4), to wo A jaate hain: 152 - 70 = 82. Jaanch: A 12 + 15 + 8 = 35 deta hai aur B 10 + 32 + 5 = 47." },
+            { "explanation": "Student 1 dono centre par 5 deta hai, student 2 B jaa kar 4 bachata hai. To student 1 A ki seat leta hai aur student 2 B ki: 5 + 3 = 8." },
+            { "explanation": "Har student A par sasta hai, par wahan sirf 2 seats hain. Students 1 aur 3 sabse zyada bachate hain (99 aur 87), to wo A jaate hain: 1 + 3 + 50 + 10 = 64. 2 sabse chhote A kiraye (students 1 aur 2) lene se 1 + 2 + 90 + 10 = 103 aata." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "exam-centre-dry-run",
+          "alt": "Chhe students. Sab centre B par hon to kiraye ka jod 152 hai. Differences a - b hain 30, -20, -2, -12, 20, -38. Sort ke baad 3 sabse chhote -38, -20 aur -12 hain; inhe jodne se 3 students A jaate hain aur total 114, 94 aur phir 82 banta hai.",
+          "data": {
+            "steps": {
+              "diff": { "caption": "Student {i + 1}: A ka kiraya {a[i]}, B ka {b[i]}, to A bhejne se total {d[i]} se badlega. Ab tak B ke kirayon ka jod: {total}." },
+              "move": { "caption": "Move number {k + 1} of {n}: difference {d[k]} wala student A jaata hai. Ab total {total}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "a", "label": "a[i]: centre A ka kiraya" }, { "id": "b", "label": "b[i]: centre B ka kiraya" }, { "id": "d", "label": "d: a[i] - b[i], moves se pehle sort" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "2n log, group A ke liye cost a[i] aur group B ke liye b[i], har group me theek n. Sabse kam total kya hai, proof kaise karoge, aur kaunsa lalchaata greedy fail hota hai?",
+        "back": "Total = saare b[i] ka jod + d[i] = a[i] - b[i] ki n sabse chhoti values: d sort karo, pehle n jodo. O(n log n). Proof: agar chune hue student ka d na chune hue se bada hai, to dono ko swap karna kabhi mehenga nahi. Fail: n sabse chhote a[i] lena, ya 'pehle sasta centre, phir doosre kiraye se theek karo'. 64-bit total."
+      }
+    }
+  }
+}

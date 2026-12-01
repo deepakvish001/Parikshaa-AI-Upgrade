@@ -101,7 +101,7 @@ export const T = {
   tabToday: ["Today", "Aaj", "आज"],
   tabLearn: ["Learn", "Seekho", "सीखो"],
   tabPractice: ["Practice", "Abhyas", "अभ्यास"],
-  tabCourse: ["Course", "Course", "कोर्स"],
+  tabCourses: ["Courses", "Courses", "कोर्स"],
   signedIn: ["Signed in", "Sign in ho", "साइन इन हैं"],
   phoneNav: ["Main tabs", "Mukhya tabs", "मुख्य टैब"],
   rail: ["Beside the page", "Page ke saath", "पेज के साथ"],

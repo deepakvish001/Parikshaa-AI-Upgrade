@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fair-share-of-chikki-bar",
+  "version": 1,
+  "title": "Fair share of the chikki bar",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["binary-search", "greedy"], "patterns": ["binary-search-on-answer", "maximise-the-minimum"], "extra": ["monotone-check", "greedy-partition", "contiguous-parts", "last-true", "64-bit"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Lonavala chikki story with the host taking the last part, statement, tests, solutions and editorial; maximising the smallest of k + 1 contiguous parts is common knowledge, the numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Sorting thinking, binary search and the basics of greedy", "position": 515 }],
+  "statement": "Nani has brought a long groundnut chikki bar from Lonavala. It is marked into `n` pieces in a row, and piece `i` has sweetness `s[i]` (some pieces got more jaggery than others).\n\nRiya will share the bar with her `k` cousins. She makes exactly `k` cuts, each between 2 neighbouring pieces, so the bar falls into `k + 1` parts. Every part is a run of whole pieces next to each other, and the sweetness of a part is the sum of its pieces. The cousins choose first, so Riya, as the host, always ends up with the least sweet part.\n\nRiya chooses where to cut. **Print the largest sweetness the least sweet part can have.**",
+  "input_format": "The first line has 2 integers `n` and `k`.\n\nThe second line has `n` integers `s[1] s[2] ... s[n]`, the sweetness of each piece in order.",
+  "output_format": "Print 1 integer: the largest possible sweetness of the least sweet part.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ k ≤ n - 1`\n- `1 ≤ s[i] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "k", "type": "int", "min": 0, "max": 99999, "note": "at most n - 1" },
+    { "name": "s[i]", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Since k ≤ n - 1, the k cuts always fit, and every part has at least 1 piece, so there is always an answer.",
+    "multiple_answers": "Many ways to cut may give the same least sweet part; print only its sweetness, which is unique.",
+    "ties": "If 2 or more parts are equally the least sweet, that sweetness is the answer.",
+    "output_when_empty": "With k = 0 there is no cut: Riya gets the whole bar, so print the sum of all pieces."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-count-tail.cpp" }, "expect": "WA", "why": "Counts the leftover tail as 1 more part even when it is less sweet than x, so the check says yes too often and the answer comes out too large." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-part.java" }, "expect": "WA", "why": "Keeps the sweetness of the part being built in an int; with pieces near 10^9 it passes 2^31 - 1, wraps negative, and the greedy cuts too late." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-first-true.py" }, "expect": "WA", "why": "Uses the minimise template (ans = mid; hi = mid - 1) on a maximise problem, so it finds the smallest x that works, which is 1, instead of the largest." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-try-every-x.cpp" }, "expect": "TLE", "why": "Tries x = 1, 2, 3, ... with an O(n) check each until the cut fails: about 10^5 · 5 · 10^10 steps when k = 0." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "vmax", "mode", "k"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7 2\n40 25 70 15 60 30 50\n", "expected": "75\n", "explanation": "Cut after 70 and after 60: the parts are 40 + 25 + 70 = 135, 15 + 60 = 75 and 30 + 50 = 80, so Riya gets 75. No 2 cuts make every part 76 or more." },
+        { "input": "3 0\n5 1 4\n", "expected": "10\n", "explanation": "With 0 cuts the whole bar is 1 part, and Riya gets all of it: 5 + 1 + 4 = 10." },
+        { "input": "4 3\n6 2 9 4\n", "expected": "2\n", "explanation": "3 cuts in a bar of 4 pieces leave every piece on its own, so the least sweet part is the least sweet piece, 2." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 0\n7\n", "note": "1 piece, no cut" },
+        { "input": "2 1\n3 5\n", "note": "1 cut between 2 pieces" },
+        { "input": "2 0\n1000000000 1000000000\n", "note": "no cut, the sum 2 · 10^9 passes int" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 100000, 1000000, "rand", 0], [102, 100000, 1000000, "rand", 99999], [103, 75000, 1000000000, "big", 2], [104, 100000, 1000000, "rand", 50000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 1\n1 1 1 1 10\n", "note": "the sweetest piece is last: the best cut is just before it, giving 4" },
+        { "input": "5 1\n10 1 1 1 1\n", "note": "the sweetest piece is first: a tail of 4 is the least sweet part" },
+        { "input": "6 2\n5 5 5 5 5 5\n", "note": "equal pieces split evenly: 10" },
+        { "input": "4 1\n1 9 9 1\n", "note": "the best cut is in the middle: 10 and 10" },
+        { "input": "3 2\n4 4 4\n", "note": "k = n - 1: every piece alone" },
+        { "input": "3 1\n1000000000 1000000000 1000000000\n", "note": "parts of 10^9 and 2 · 10^9" }
+      ],
+      "gen": "gen",
+      "args": [[11, 12, 9, "tail", 3], [12, 14, 1000, "spike", 4]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 10, "rand"], [2, 5, 20, "rand"], [3, 6, 100, "rand"], [4, 8, 50, "tail"], [5, 10, 1000, "rand"], [6, 12, 9, "rand"], [7, 13, 1000, "spike"], [8, 14, 30, "rand", 6], [9, 15, 1000000000, "big"], [10, 16, 100, "rand", 7]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 1000000, "rand"], [202, 100000, 1000000, "rand", 1000], [203, 75000, 1000000000, "big"], [204, 100000, 1000000, "spike", 300]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 1000000, "rand", 0], [302, 75000, 1000000000, "big", 0], [303, 100000, 1000000, "tail", 10], [304, 75000, 1000000000, "big", 20]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1 0\n1\n", "note": "the smallest answer, 1" }
+      ],
+      "gen": "gen",
+      "args": [[401, 12, 1000000000, "equal", 0], [402, 15, 1000000000, "big", 14]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Ask a yes/no question instead: can Riya cut the bar into k + 1 parts so that every part has sweetness at least x? If she can do it for x, can she do it for x - 1?",
+    "For a fixed x, walk the bar from the left and close a part as soon as it reaches x. If this greedy makes at least k + 1 parts, the answer to the question is yes; the leftover tail joins the last part.",
+    "Binary search the largest x with a yes (the \"last true\": ans = mid; lo = mid + 1). lo = 1 works because every piece is at least 1; hi = total / (k + 1), because the least sweet part is at most the average. Sums reach 10^14: use long long / long."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(answer · n)", "space": "O(n)", "summary": "Try x = 1, 2, 3, ... and run the greedy check for each, until it fails; the last x that worked is the answer. Correct, but the answer can be 10^14, far too many tries." },
+    { "name": "optimal", "time": "O(n · log(total / (k + 1)))", "space": "O(n)", "summary": "The check \"k + 1 parts each at least x\" only turns from yes to no as x grows, so binary search the last yes in [1, total / (k + 1)]. Each check is 1 greedy pass that closes a part once it reaches x, in 64-bit." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "chikki-share-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1: pieces 40, 25, 70, 15, 60, 30 and 50, k = 2, so 3 parts are needed and hi = 290 / 3 = 96. x = 48 and x = 72 give 3 parts, x = 84 and x = 78 give only 2, x = 75 gives 3 and x = 76 gives 2. The answer is 75.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["s", "need", "lo", "hi", "mid", "c", "ans"],
+        "steps": {
+          "yes": { "caption": "Every part at least {mid}? The greedy makes {c} parts, enough for {need}. Yes, so ans = {mid}; try sweeter: lo = {mid + 1}.", "focus": { "layer": "vars", "at": "mid" } },
+          "no": { "caption": "Every part at least {mid}? The greedy makes only {c} parts, fewer than {need}. No, and no x above works either: hi = {mid - 1}.", "focus": { "layer": "vars", "at": "mid" } }
+        },
+        "end": { "caption": "lo passed hi. The largest x with a yes is {ans}; printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["lo", "hi", "mid", "c", "need", "ans"] },
+          { "id": "s", "layer": "array", "label": "s[i]: sweetness of piece i", "value": "s" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A row of n pieces, exactly k cuts into k + 1 contiguous parts, you get the least sweet part. What is the check, which binary search pattern, and what are lo and hi?",
+    "back": "Decision: can every part be ≥ x? A yes for x is a yes for x - 1, so binary search the last true: ans = mid; lo = mid + 1. Check: greedy, close a part once it reaches x, count ≥ k + 1 (the tail joins the last part, extra parts merge). lo = 1, hi = total / (k + 1). 64-bit sums. O(n log(total / (k + 1))). Traps: counting the tail, int sums, the minimise template."
+  },
+  "related": ["stall-spacing-for-cows", "chapter-split-for-k-readers", "new-poles-shortest-gap"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chikki bar me apna hissa",
+      "statement": "Nani Lonavala se ek lambi moongphali chikki bar laayi hain. Uspar ek line me `n` pieces ke nishaan hain, aur piece `i` ki mithaas `s[i]` hai (kuch pieces me baakiyon se zyada gud pada hai).\n\nRiya bar ko apne `k` cousins ke saath baantegi. Wo theek `k` cuts lagati hai, har ek 2 padosi pieces ke beech, to bar `k + 1` hisson me bant jaata hai. Har hissa saath-saath ke poore pieces ki ek line hai, aur hisse ki mithaas uske pieces ka jod hai. Cousins pehle chunte hain, to Riya, host hone ke naate, hamesha sabse kam meetha hissa paati hai.\n\nRiya chunti hai ki kahan kaate. **Sabse kam meethe hisse ki sabse badi mumkin mithaas print karo.**",
+      "input_format": "Pehli line me 2 integers `n` aur `k`.\n\nDoosri line me `n` integers `s[1] s[2] ... s[n]`, order me har piece ki mithaas.",
+      "output_format": "1 integer print karo: sabse kam meethe hisse ki sabse badi mumkin mithaas.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ k ≤ n - 1`\n- `1 ≤ s[i] ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Kyunki k ≤ n - 1, k cuts hamesha fit hote hain, aur har hisse me kam se kam 1 piece hai, to jawab hamesha hai.",
+        "multiple_answers": "Kaatne ke kai tareeke same sabse kam meetha hissa de sakte hain; sirf uski mithaas print karo, jo unique hai.",
+        "ties": "Agar 2 ya zyada hisse barabar sabse kam meethe hain, to wahi mithaas jawab hai.",
+        "output_when_empty": "k = 0 par koi cut nahi: Riya ko poora bar milta hai, to saare pieces ka jod print karo."
+      },
+      "hints": [
+        "Uski jagah ek haan/na sawaal poochho: kya Riya bar ko k + 1 hisson me aise kaat sakti hai ki har hisse ki mithaas kam se kam x ho? Agar x ke liye kar sakti hai, to kya x - 1 ke liye kar sakti hai?",
+        "Fixed x ke liye bar par left se chalo aur hissa x tak pahunchte hi band karo. Agar ye greedy kam se kam k + 1 hisse banata hai, to sawaal ka jawab haan hai; bacha hua tail aakhri hisse me jud jaata hai.",
+        "Haan wala sabse bada x binary search karo (\"last true\": ans = mid; lo = mid + 1). lo = 1 chalta hai kyunki har piece kam se kam 1 hai; hi = total / (k + 1), kyunki sabse kam meetha hissa average se zyada nahi ho sakta. Jod 10^14 tak jaate hain: long long / long use karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "x = 1, 2, 3, ... try karo aur har ek ke liye greedy check chalao, jab tak wo fail na ho; aakhri kaam karne wala x jawab hai. Sahi hai, par jawab 10^14 tak ho sakta hai, bahut zyada koshishein." },
+        { "name": "optimal", "summary": "Check \"k + 1 hisse, har ek kam se kam x\" x badhne par sirf haan se na me badalta hai, to [1, total / (k + 1)] me aakhri haan binary search karo. Har check 1 greedy pass hai jo hissa x tak pahunchte hi band karta hai, 64-bit me." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "70 ke baad aur 60 ke baad kaato: hisse 40 + 25 + 70 = 135, 15 + 60 = 75 aur 30 + 50 = 80 hain, to Riya ko 75 milta hai. Koi 2 cuts har hisse ko 76 ya zyada nahi banaate." },
+            { "explanation": "0 cuts ke saath poora bar 1 hissa hai, aur Riya ko poora milta hai: 5 + 1 + 4 = 10." },
+            { "explanation": "4 pieces ke bar me 3 cuts har piece ko akela chhod dete hain, to sabse kam meetha hissa sabse kam meetha piece hai, 2." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "chikki-share-dry-run",
+          "alt": "Sample 1: pieces 40, 25, 70, 15, 60, 30 aur 50, k = 2, to 3 hisse chahiye aur hi = 290 / 3 = 96. x = 48 aur x = 72 3 hisse dete hain, x = 84 aur x = 78 sirf 2, x = 75 3 deta hai aur x = 76 2. Jawab 75 hai.",
+          "data": {
+            "steps": {
+              "yes": { "caption": "Har hissa kam se kam {mid}? Greedy {c} hisse banata hai, {need} ke liye kaafi. Haan, to ans = {mid}; aur meetha try karo: lo = {mid + 1}." },
+              "no": { "caption": "Har hissa kam se kam {mid}? Greedy sirf {c} hisse banata hai, {need} se kam. Na, aur upar ka koi x bhi kaam nahi karta: hi = {mid - 1}." }
+            },
+            "end": { "caption": "lo, hi se aage nikal gaya. Haan wala sabse bada x {ans} hai; {join($out)} print hua." },
+            "view": [{ "id": "s", "label": "s[i]: piece i ki mithaas" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n pieces ki ek line, theek k cuts se k + 1 saath-saath wale hisse, tumhe sabse kam meetha hissa milta hai. Check kya hai, kaunsa binary search pattern, aur lo aur hi kya hain?",
+        "back": "Decision: kya har hissa ≥ x ho sakta hai? x ke liye haan, x - 1 ke liye bhi haan hai, to last true binary search karo: ans = mid; lo = mid + 1. Check: greedy, hissa x tak pahunchte hi band, ginti ≥ k + 1 (tail aakhri hisse me judta hai, extra hisse mil jaate hain). lo = 1, hi = total / (k + 1). 64-bit jod. O(n log(total / (k + 1))). Jaal: tail ginna, int jod, minimise wala template."
+      }
+    }
+  }
+}

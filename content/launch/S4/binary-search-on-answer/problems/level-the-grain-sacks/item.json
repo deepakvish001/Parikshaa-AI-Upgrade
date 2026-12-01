@@ -1,0 +1,691 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "level-the-grain-sacks",
+  "version": 1,
+  "title": "Lightest heaviest sack in the godown",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "binary-search",
+      "greedy",
+      "arrays"
+    ],
+    "patterns": [
+      "binary-search-on-answer",
+      "minimise-the-maximum",
+      "greedy-check",
+      "carry-from-the-right"
+    ],
+    "extra": [
+      "prefix-averages",
+      "64-bit",
+      "monotone-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Hapur wheat godown and loader story, statement, tests, solutions and editorial; levelling an array when units may only move one step to the left is a known idea, and the check with a carry from the right, its proof and the prefix-average bound are explained here in our own words.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Sorting thinking, binary search and the basics of greedy",
+      "position": 517
+    }
+  ],
+  "statement": "In a wheat godown in Hapur, `n` sacks stand in one line from the door to the back wall. Sack 1 is next to the door, and sack `n` is at the back wall. Sack `i` holds `a[i]` kilos of wheat.\n\nThe loader Shamim can make a **move**: he takes 1 kilo out of a sack `i` with `i ≥ 2` that is not empty, and pours it into sack `i - 1`, the sack just in front of it. So wheat only ever moves 1 sack towards the door. He can make as many moves as he likes, or none. No wheat is lost and no sack is added.\n\nThe crane that loads the truck is slow with a heavy sack, so the godown owner wants the heaviest sack to be as light as possible. **Print the smallest possible weight of the heaviest sack after Shamim's moves.**",
+  "input_format": "The first line has 1 integer `n`, the number of sacks.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`: the kilos in each sack, from the door to the back wall.",
+  "output_format": "Print 1 integer: the smallest possible weight, in kilos, of the heaviest sack.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ a[i] ≤ 10^9`\n- The total of all sacks can reach `2 · 10^14`: use 64-bit integers for sums.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000,
+      "note": "number of sacks"
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "kilos in sack i; the total can reach 2 * 10^14"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least 1 sack. If every sack is empty, the heaviest sack weighs 0: print 0.",
+    "multiple_answers": "Many different sets of moves can reach the best weight. Print only that weight, which is unique.",
+    "ties": "If several sacks are equally heavy at the end, the heaviest weight is that common weight."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average.py"
+      },
+      "expect": "WA",
+      "why": "Prints the total divided evenly over all sacks, rounded up, as if wheat could also move to the back; on sample 2 it prints 2, but sack 1 can never get lighter than 6."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pour-to-back.py"
+      },
+      "expect": "WA",
+      "why": "Writes the check from the door to the back wall and pushes the extra wheat into sack i + 1, a move the rules do not allow, so the check answers a different question."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-carry.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the carried wheat in an int: when 5 sacks of 10^9 kilos at the back pass their extra forward, the carry passes 2^31 - 1, wraps to a negative number, and a too small weight looks possible."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-try-every-x.cpp"
+      },
+      "expect": "TLE",
+      "why": "Uses the right check but tries x = 0, 1, 2, ... one by one; with an answer near 10^9 and 7 · 10^4 sacks that is far more than 10^13 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "mode",
+        "V"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n3 1 9 4\n",
+          "expected": "5\n",
+          "explanation": "Pour 4 kilos from sack 3 into sack 2: the sacks become 3 5 5 4, and the heaviest weighs 5. A weight of 4 is impossible: sacks 1 to 3 hold 13 kilos, wheat can enter them from sack 4 but never leave them, and 3 sacks of at most 4 kilos hold only 12."
+        },
+        {
+          "input": "5\n6 2 0 0 1\n",
+          "expected": "6\n",
+          "explanation": "Sack 1 is next to the door. No move takes wheat out of it, so it keeps at least its 6 kilos, and the answer is at least 6. Making no move at all already gives a heaviest sack of 6."
+        },
+        {
+          "input": "3\n0 0 1000000000\n",
+          "expected": "333333334\n",
+          "explanation": "All the wheat is in the last sack. It can be shared over the 3 sacks, but 1000000000 is not a multiple of 3, so one sack keeps 333333334 kilos: for example 333333333, 333333333 and 333333334."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n",
+          "note": "1 empty sack"
+        },
+        {
+          "input": "1\n7\n",
+          "note": "1 sack: no move is possible"
+        },
+        {
+          "input": "2\n0 5\n",
+          "note": "2 sacks, the back one heavy: 2 and 3, rounded up"
+        },
+        {
+          "input": "2\n5 0\n",
+          "note": "2 sacks, the front one heavy: nothing can help it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000\n",
+          "note": "1 sack of the largest weight"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          "rand",
+          99
+        ],
+        [
+          102,
+          70000,
+          "equal",
+          1000000000
+        ],
+        [
+          103,
+          70000,
+          "back",
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n0 0 0 0 0 1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "the carried wheat passes 2^31 - 1: breaks an int carry"
+        },
+        {
+          "input": "6\n0 0 0 0 0 0\n",
+          "note": "every sack empty: the answer is 0"
+        },
+        {
+          "input": "5\n9 8 7 6 5\n",
+          "note": "weights fall towards the back: the answer is sack 1"
+        },
+        {
+          "input": "10\n0 0 0 0 0 0 0 0 0 10\n",
+          "note": "all wheat at the back wall, shared over 10 sacks"
+        },
+        {
+          "input": "3\n0 0 7\n",
+          "note": "7 over 3 sacks rounds up to 3"
+        },
+        {
+          "input": "6\n1 1 20 0 0 0\n",
+          "note": "the answer comes from the first 3 sacks, not from all 6"
+        },
+        {
+          "input": "4\n1 2 3 4\n",
+          "note": "rising weights: the whole line sets the answer"
+        },
+        {
+          "input": "2\n1000000000 1000000000\n",
+          "note": "the largest weights: the answer is 10^9"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          "spikes",
+          1000000000
+        ],
+        [
+          12,
+          50,
+          "back",
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "rand",
+          10
+        ],
+        [
+          2,
+          5,
+          "rand",
+          20
+        ],
+        [
+          3,
+          8,
+          "rand",
+          100
+        ],
+        [
+          4,
+          10,
+          "back",
+          50
+        ],
+        [
+          5,
+          12,
+          "front",
+          50
+        ],
+        [
+          6,
+          15,
+          "spikes",
+          30
+        ],
+        [
+          7,
+          20,
+          "inc",
+          100
+        ],
+        [
+          8,
+          20,
+          "dec",
+          100
+        ],
+        [
+          9,
+          30,
+          "rand",
+          1000
+        ],
+        [
+          10,
+          40,
+          "high",
+          1000
+        ],
+        [
+          13,
+          60,
+          "rand",
+          1000000000
+        ],
+        [
+          14,
+          60,
+          "back",
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          "rand",
+          99999
+        ],
+        [
+          202,
+          100000,
+          "back",
+          99999
+        ],
+        [
+          203,
+          70000,
+          "rand",
+          1000000000
+        ],
+        [
+          204,
+          100000,
+          "inc",
+          99999
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          70000,
+          "high",
+          1000000000
+        ],
+        [
+          302,
+          70000,
+          "back",
+          1000000000
+        ],
+        [
+          303,
+          100000,
+          "dec",
+          99999
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n0 0 0 0 1\n",
+          "note": "the smallest positive answer, 1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          60,
+          "equal",
+          1000000000
+        ],
+        [
+          402,
+          50,
+          "front",
+          1000000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Turn the question around. Instead of searching for the best set of moves, fix a weight x and ask: can Shamim make every sack weigh at most x? If x works, does x + 1 work too?",
+    "To test one x, start at the back wall. Sack n can only give wheat, so it must pass forward exactly what it has above x. Add that to sack n - 1, pass forward what that sack now has above x, and so on. At the end, sack 1 cannot pass anything: x works only if it holds at most x.",
+    "The answer lies between 0 and the heaviest sack today (no move at all is already allowed). Binary search that range for the first x that works, about 30 checks of O(n) each, and keep the carried wheat in a 64-bit integer: it can reach 2 · 10^14."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · max a)",
+      "space": "O(n)",
+      "summary": "Try x = 0, 1, 2, ... and run the carry-from-the-back check for each, stopping at the first x that works. Correct, but the answer can be near 10^9, so it can take about 10^9 checks of n sacks each."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · log(max a))",
+      "space": "O(n)",
+      "summary": "The check \"can every sack end at most x?\" is false and then true as x grows. Binary search x in 0..max(a) with the closed template; each check walks from the back wall with a 64-bit carry, so about 30 checks of O(n)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "grain-sacks-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1, sacks 3 1 9 4. The search range is 0 to 9. Test x = 4: from the back, sack 4 holds 4 and passes nothing, sack 3 holds 9 and passes 5, sack 2 then holds 6 and passes 2, and sack 1 would hold 5, more than 4: x = 4 fails, so lo = 5. Test x = 7: sack 3 passes 2, sack 2 holds 3 and passes nothing, sack 1 holds 3: it works, ans = 7. Test x = 5: sack 3 passes 4, sack 2 holds 5 and passes nothing, sack 1 holds 3: it works, ans = 5. The range is empty and the program prints 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "lo",
+          "hi",
+          "mid",
+          "ans",
+          "x",
+          "i",
+          "v",
+          "carry"
+        ],
+        "steps": {
+          "pour": {
+            "caption": "Test x = {x}: sack {i + 1} holds {v} kilos, counting what came from behind. It passes {carry} kilos forward to sack {i}.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          },
+          "yes": {
+            "caption": "Every sack can end at most {mid} kilos, so save ans = {ans} and look for a lighter weight: the range becomes {lo} to {mid - 1}."
+          },
+          "no": {
+            "caption": "With x = {mid}, sack 1 would end too heavy, so {mid} and every lighter weight fail: the range becomes {lo} to {hi}."
+          }
+        },
+        "end": {
+          "caption": "The range is empty. The smallest weight that works is printed: {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "lo",
+              "hi",
+              "mid",
+              "ans",
+              "x",
+              "v",
+              "carry"
+            ]
+          },
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "a: kilos in each sack, door first (0-based)",
+            "value": "a"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Units may move only 1 step to the left (from i to i - 1), any number of times. How do you find the smallest possible maximum, how do you test one candidate x, and why is that test correct?",
+    "back": "Binary search x in 0..max(a), first true. Check(x): walk from the right with a 64-bit carry; at each i the value is a[i] + carry, and it must pass forward max(0, value - x); x works if a[0] + carry ≤ x. The last element can only give, so passing exactly its excess is forced, and passing less is never possible; x works ⇒ x + 1 works. Same answer as max over i of ceil(prefix[i] / i). O(n · log(max a))."
+  },
+  "related": [
+    "raise-lowest-wall",
+    "chapter-split-for-k-readers",
+    "sweet-boxes-split-k-times",
+    "new-poles-shortest-gap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Godown ka sabse halka sabse bhaari bora",
+      "statement": "Hapur ke ek gehun ke godown me `n` bore darwaze se peeche ki deewar tak ek line me khade hain. Bora 1 darwaze ke paas hai, aur bora `n` peeche ki deewar ke paas. Bore `i` me `a[i]` kilo gehun hai.\n\nLoader Shamim ek **move** kar sakta hai: wo kisi aise bore `i` se, jahan `i ≥ 2` aur bora khaali nahi, 1 kilo nikaalta hai aur use bore `i - 1` me daalta hai, jo theek uske aage hai. Yaani gehun hamesha sirf 1 bora darwaze ki taraf chalta hai. Wo jitne chahe utne moves kar sakta hai, ya ek bhi nahi. Na gehun kam hota hai, na koi bora judta hai.\n\nTruck me load karne wali crane bhaari bore ke saath dheemi hai, isliye godown ka maalik chahta hai ki sabse bhaari bora jitna ho sake utna halka ho. **Shamim ke moves ke baad sabse bhaari bore ka sabse kam mumkin wazan print karo.**",
+      "input_format": "Pehli line me 1 integer `n`, boron ki ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`: har bore ke kilo, darwaze se peeche ki deewar tak.",
+      "output_format": "1 integer print karo: sabse bhaari bore ka sabse kam mumkin wazan, kilo me.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ a[i] ≤ 10^9`\n- Saare boron ka total `2 · 10^14` tak ja sakta hai: sums ke liye 64-bit integers lo.",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam 1 bora hai. Agar har bora khaali hai, to sabse bhaari bora 0 ka hai: 0 print karo.",
+        "multiple_answers": "Sabse achhe wazan tak kai alag moves se pahuncha ja sakta hai. Sirf wo wazan print karo, jo unique hai.",
+        "ties": "Agar aakhir me kai bore barabar bhaari hain, to sabse bhaari wazan wahi common wazan hai."
+      },
+      "hints": [
+        "Sawaal ko palto. Moves ka sabse achha set dhoondhne ke bajaye ek wazan x fix karo aur poochho: kya Shamim har bore ko zyada se zyada x kar sakta hai? Agar x chalta hai, to kya x + 1 bhi chalta hai?",
+        "Ek x jaanchne ke liye peeche ki deewar se shuru karo. Bora n sirf gehun de sakta hai, isliye use theek utna aage dena hai jitna uske paas x se upar hai. Use bore n - 1 me jodo, wo bora ab x se upar jitna rakhta hai utna aage do, aur aise hi chalte raho. Aakhir me bora 1 kuch aage nahi de sakta: x tabhi chalta hai jab usme zyada se zyada x ho.",
+        "Answer 0 aur aaj ke sabse bhaari bore ke beech hai (bina koi move kiye bhi chalta hai). Us range me pehla chalne wala x binary search se dhoondho, lagbhag 30 checks, har ek O(n), aur aage jaate gehun ko 64-bit integer me rakho: wo 2 · 10^14 tak pahunch sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "x = 0, 1, 2, ... try karo aur har ek ke liye peeche se carry wala check chalao, pehle chalne wale x par ruko. Sahi hai, par answer 10^9 ke paas ho sakta hai, to lagbhag 10^9 checks lag sakte hain, har ek n boron ka."
+        },
+        {
+          "name": "optimal",
+          "summary": "Check \"kya har bora zyada se zyada x par khatam ho sakta hai?\" x badhne par pehle false phir true hai. Closed template se 0..max(a) me x ka binary search karo; har check 64-bit carry ke saath peeche ki deewar se chalta hai, to lagbhag 30 checks, har ek O(n)."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bore 3 se 4 kilo bore 2 me daalo: bore 3 5 5 4 ban jaate hain, aur sabse bhaari 5 ka hai. Wazan 4 mumkin nahi: bore 1 se 3 me 13 kilo hain, gehun unme bore 4 se aa sakta hai par kabhi nikal nahi sakta, aur zyada se zyada 4 kilo ke 3 bore sirf 12 rakhte hain."
+            },
+            {
+              "explanation": "Bora 1 darwaze ke paas hai. Koi move usme se gehun nahi nikaalta, isliye wo kam se kam apne 6 kilo rakhta hai, aur answer kam se kam 6 hai. Bina koi move kiye bhi sabse bhaari bora 6 ka hai."
+            },
+            {
+              "explanation": "Saara gehun aakhri bore me hai. Use 3 boron me baanta ja sakta hai, par 1000000000 3 ka multiple nahi, isliye ek bora 333333334 kilo rakhta hai: jaise 333333333, 333333333 aur 333333334."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "grain-sacks-dry-run",
+          "alt": "Sample 1, bore 3 1 9 4. Search range 0 se 9 hai. x = 4 jaancho: peeche se, bora 4 me 4 hai aur wo kuch aage nahi deta, bora 3 me 9 hai aur wo 5 aage deta hai, bora 2 me ab 6 hai aur wo 2 aage deta hai, aur bora 1 me 5 ho jaata, jo 4 se zyada hai: x = 4 fail, to lo = 5. x = 7 jaancho: bora 3 2 aage deta hai, bora 2 me 3 hai aur wo kuch nahi deta, bora 1 me 3: chalta hai, ans = 7. x = 5 jaancho: bora 3 4 aage deta hai, bora 2 me 5 hai aur wo kuch nahi deta, bora 1 me 3: chalta hai, ans = 5. Range khaali hai aur program 5 print karta hai.",
+          "data": {
+            "steps": {
+              "pour": {
+                "caption": "x = {x} jaancho: bore {i + 1} me {v} kilo hain, peeche se aaya gehun milakar. Wo {carry} kilo aage bore {i} ko deta hai."
+              },
+              "yes": {
+                "caption": "Har bora zyada se zyada {mid} kilo par khatam ho sakta hai, to ans = {ans} save karo aur halka wazan dhoondho: range {lo} se {mid - 1} ho jaati hai."
+              },
+              "no": {
+                "caption": "x = {mid} par bora 1 bahut bhaari reh jaata, to {mid} aur usse halka har wazan fail hai: range {lo} se {hi} ho jaati hai."
+              }
+            },
+            "end": {
+              "caption": "Range khaali hai. Sabse kam chalne wala wazan print hua: {join($out)}."
+            },
+            "view": [
+              {
+                "id": "a",
+                "label": "a: har bore ke kilo, darwaza pehle (0-based)"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Units sirf 1 kadam left ja sakti hain (i se i - 1), kitni bhi baar. Sabse chhota mumkin maximum kaise dhoondhoge, ek candidate x kaise jaanchoge, aur wo jaanch sahi kyun hai?",
+        "back": "0..max(a) me x ka binary search, first true. Check(x): 64-bit carry ke saath right se chalo; har i par value a[i] + carry hai, aur use max(0, value - x) aage dena hai; x chalta hai agar a[0] + carry ≤ x. Aakhri element sirf de sakta hai, isliye theek apna extra dena majboori hai, aur kam dena kabhi mumkin nahi; x chalta hai ⇒ x + 1 chalta hai. Answer wahi hai jo i par max ceil(prefix[i] / i). O(n · log(max a))."
+      }
+    }
+  }
+}

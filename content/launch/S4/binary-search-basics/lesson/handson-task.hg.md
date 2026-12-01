@@ -1,0 +1,7 @@
+Indore ka ek inter-school quiz ek leaderboard rakhta hai. n scores sab alag hain aur **sabse zyada se sabse kam** tak likhe hain, to position 1 wale player ka score sabse zyada hai. Parents ek score x type karte hain aur jaanna chahte hain ki wo kahan khada hai. **Har query ke liye score x wale player ka rank print karo, ya, agar kisi player ka score theek x nahi hai, to -1 aur un players ki ginti print karo jinka score x se zyada hai.**
+
+Input me pehli line par n, doosri par strictly decreasing order me n scores, teesri par q, aur chauthi par q query scores hain. 1 ≤ n ≤ 10^4, 1 ≤ q ≤ 10^4, aur har score 0 se 10^9 tak ka integer hai. q lines print karo. Mila hua score 1 number print karta hai, uska rank 1 se n tak. Gayab score `-1` aur phir 0 se n tak ki ek ginti print karta hai, 1 space se alag.
+
+Scores `980 875 760 715 600 412` aur queries `760 900 412 1000 100 600` ke liye 6 lines par `3`, `-1 1`, `6`, `-1 0`, `-1 6` aur `5` print karo. 900 gayab hai aur sirf 980 zyada hai, to ginti 1 hai. 1000 sabse upar hai, to ginti 0 hai. 100 sabse neeche hai, to saare 6 players zyada hain.
+
+Lesson ka template `lo = 0`, `hi = n - 1` aur `mid = lo + (hi - lo) / 2` ke saath use karo, par moves ke baare me dobara socho: array **neeche** jaata hai. Agar `s[mid] > x`, to x kis taraf ho sakta hai? Jab loop bina match ke khatam ho, template section ka bonus use karo: ab `lo` kya ginta hai? Starter input padhta hai; 0 print karne wali line badlo.

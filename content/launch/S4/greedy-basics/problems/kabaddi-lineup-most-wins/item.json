@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "kabaddi-lineup-most-wins",
+  "version": 1,
+  "title": "Raid duels against the rival college",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["greedy", "sorting", "two-pointers"], "patterns": ["weakest-that-wins", "exchange-argument"], "extra": ["strict-comparison", "matching-two-sorted-lists", "counter-example"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own inter-college kabaddi duel story, statement, tests, solutions and editorial; matching each opponent with the weakest player who beats it is common knowledge, the teams, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Sorting thinking, binary search and the basics of greedy", "position": 411 }],
+  "statement": "Our college plays a friendly kabaddi series against the rival college. The series has `n` raid duels. In each duel 1 of our raiders faces 1 of their defenders, and every player plays exactly 1 duel. Our coach knows every player's strength from the practice ratings, and the rival college has already handed in its defenders. Our coach decides which raider faces which defender.\n\nA duel is a win for us only if our raider is **strictly stronger** than the defender. If the strengths are equal, the defender holds the raider and it is not a win. **Print the most duels our college can win.**",
+  "input_format": "The first line has 1 integer `n`.\n\nThe second line has `n` integers `r[1] r[2] ... r[n]`: the strengths of our raiders.\n\nThe third line has `n` integers `d[1] d[2] ... d[n]`: the strengths of their defenders.",
+  "output_format": "Print 1 integer: the most duels we can win. It can be 0.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ r[i], d[i] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "r[i]", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "d[i]", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "Equal strengths are not a win: our raider must be strictly stronger.",
+    "no_answer": "Every raider plays exactly 1 defender, so a full lineup always exists and there is always an answer.",
+    "multiple_answers": "Several lineups can win the most duels. Only the number of wins is printed, and it is unique.",
+    "output_when_empty": "If no raider is stronger than any defender, no duel can be won: print 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-pair-by-rank.cpp" }, "expect": "WA", "why": "Plays the k-th weakest raider against the k-th weakest defender; 1 very strong defender shifts the whole pairing and raiders lose duels they could have won." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-tie-is-win.py" }, "expect": "WA", "why": "Uses the right greedy but compares with >=, so a duel between equal strengths counts as a win." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-best-on-weakest.java" }, "expect": "WA", "why": "Sends our strongest raiders first against the weakest defenders left, which spends a strong raider on a defender a weak raider could also beat." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-scan-each-defender.cpp" }, "expect": "TLE", "why": "For each defender scans our sorted raiders from the start for the weakest unused winner: correct, but O(n^2), up to about 2 · 10^10 steps for 2 · 10^5 players." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n7 3 9 5 6 2\n4 8 5 1 6 6\n", "expected": "5\n", "explanation": "Sorted, our raiders are 2 3 5 6 7 9 and their defenders 1 4 5 6 6 8. Raider 2 beats defender 1, raider 3 cannot beat 4, raider 5 beats 4, 6 beats 5, 7 beats 6 and 9 beats the other 6. Raider 3 faces defender 8 and loses. 6 wins are impossible: nobody beats 8 except 9, and then nobody is left for the second 6 who is stronger than 6." },
+        { "input": "3\n4 4 4\n4 4 4\n", "expected": "0\n", "explanation": "Every duel is between equal strengths, and a tie is not a win. Every lineup wins 0 duels." },
+        { "input": "2\n5 3\n1 4\n", "expected": "2\n", "explanation": "Raider 3 beats defender 1 and raider 5 beats defender 4: 2 wins. Sending our strongest raider, 5, against their weakest, 1, leaves raider 3 against defender 4: only 1 win." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n4\n", "note": "1 duel, our raider is stronger" },
+        { "input": "1\n4\n4\n", "note": "1 duel, equal strength: 0" },
+        { "input": "1\n1\n1000000000\n", "note": "1 duel at the smallest and largest strengths: 0" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, "digit"], [102, 38000, "big"], [103, 1, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1 4 5\n2 3 6\n", "note": "pairing by rank wins 1, the right lineup wins 2" },
+        { "input": "4\n10 10 10 10\n9 9 9 10\n", "note": "3 wins; the defender of strength 10 cannot be beaten" },
+        { "input": "4\n1 2 3 4\n5 6 7 8\n", "note": "every defender is stronger: 0" },
+        { "input": "4\n5 6 7 8\n1 2 3 4\n", "note": "every raider is stronger: 4" },
+        { "input": "5\n1000000000 2 2 2 2\n1 1 1 1 999999999\n", "note": "only our strongest raider can beat the strongest defender, and the others still beat the 1s" },
+        { "input": "5\n6 7 8 9 2\n1 5 6 7 8\n", "note": "spending 9 on the defender of strength 1 wastes a win" },
+        { "input": "6\n3 3 3 5 5 5\n3 3 3 4 4 4\n", "note": "the 3s tie with the 3s; the 5s beat the 4s or the 3s, never both" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, "shift"], [12, 300, "bait"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 1, "tiny"], [2, 2, "tiny"], [3, 3, "digit"], [4, 5, "tiny"], [5, 8, "digit"], [6, 10, "big"], [7, 20, "tiny"], [8, 50, "digit"], [9, 100, "big"], [10, 200, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "digit"], [202, 100000, "small"], [203, 38000, "big"], [204, 100000, "shift"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, "weaker"], [302, 200000, "bait"], [303, 38000, "shift"], [304, 200000, "equal"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 200000, "stronger"], [402, 200000, "equal"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Look at their weakest defender. If we can beat them at all, which of our raiders should do it: the strongest, or the weakest one who still wins?",
+    "Beat each defender with the weakest raider who is strictly stronger. A raider who cannot beat the weakest defender left cannot beat anyone left: send them against a defender we will lose to anyway.",
+    "Sort both teams. Walk our raiders from weakest to strongest with 1 pointer w on their defenders: if r[k] > d[w], it is a win and w moves on; otherwise this raider is a sacrifice. The answer is w at the end. Use > , not >=."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2) to O(n^3)", "space": "O(n^2)", "summary": "Build the graph 'raider i beats defender j' and find a maximum matching with augmenting paths, or, after sorting, scan for each defender the weakest unused raider who beats it. Correct, but up to about 2 · 10^10 steps for 2 · 10^5 players." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Sort both teams. Walk the raiders from weakest to strongest; a raider who is strictly stronger than the weakest unbeaten defender beats them, any other raider is sent to lose against a strong defender. An exchange argument shows the weakest winning raider is always a safe choice." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "raid-duels-dry-run",
+      "kind": "dry-run",
+      "alt": "Sorted raiders 2 3 5 6 7 9 and sorted defenders 1 4 5 6 6 8. Raider 2 beats defender 1. Raider 3 is not stronger than 4 and is saved to lose against a strong defender. Raiders 5, 6, 7 and 9 beat defenders 4, 5, 6 and 6. The answer is 5 wins.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["n", "r", "d", "k", "wins", "rest"],
+        "steps": {
+          "win": { "caption": "Raider {r[k]} is stronger than defender {d[wins - 1]}, the weakest defender left unbeaten until now: a win. Wins so far: {wins}.", "focus": { "layer": "r", "at": "k" } },
+          "rest": { "caption": "Raider {r[k]} is not stronger than {d[wins]}, the weakest unbeaten defender, so it cannot win any duel left. It will face a strong defender and lose. Raiders saved like this: {rest}.", "focus": { "layer": "r", "at": "k" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["k", "wins", "rest"] },
+          { "id": "r", "layer": "array", "label": "r: our raiders, sorted", "value": "r" },
+          { "id": "d", "layer": "array", "label": "d: their defenders, sorted", "value": "d" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Our n players against their n players, 1 match each, a win needs strictly stronger. The most wins: which greedy, why is it safe, and which 3 tempting versions fail?",
+    "back": "Sort both. Walk ours weakest first with a pointer w on theirs: if r[k] > d[w], win and w++; else r[k] is a sacrifice. Answer w. O(n log n). Proof: the weakest raider who beats a defender can replace any other raider in that match without losing a win (exchange). Fails: pairing by rank, >= for ties, strongest-on-weakest. Scanning for each defender is O(n^2)."
+  },
+  "related": ["two-centre-exam-allotment", "cheapest-pairing-of-rates", "token-power-game"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rival college se raid ke muqable",
+      "statement": "Hamara college rival college ke khilaaf ek friendly kabaddi series khelta hai. Series me `n` raid duels hain. Har duel me hamara 1 raider unke 1 defender se bhidta hai, aur har khiladi theek 1 duel khelta hai. Hamare coach ko practice ratings se har khiladi ki taakat pata hai, aur rival college apne defenders pehle hi de chuka hai. Hamara coach tay karta hai ki kaunsa raider kis defender se bhidega.\n\nDuel hamari jeet tabhi hai jab hamara raider defender se **strictly zyada taakatwar** ho. Agar taakat barabar hai, to defender raider ko pakad leta hai aur wo jeet nahi hai. **Hamara college zyada se zyada kitne duels jeet sakta hai, wo print karo.**",
+      "input_format": "Pehli line me 1 integer `n`.\n\nDoosri line me `n` integers `r[1] r[2] ... r[n]`: hamare raiders ki taakat.\n\nTeesri line me `n` integers `d[1] d[2] ... d[n]`: unke defenders ki taakat.",
+      "output_format": "1 integer print karo: hum zyada se zyada kitne duels jeet sakte hain. Ye 0 ho sakta hai.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ r[i], d[i] ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Barabar taakat jeet nahi hai: hamara raider strictly zyada taakatwar hona chahiye.",
+        "no_answer": "Har raider theek 1 defender se khelta hai, isliye poori lineup hamesha ban sakti hai aur jawab hamesha hai.",
+        "multiple_answers": "Kai lineups sabse zyada duels jeet sakti hain. Sirf jeet ki ginti print hoti hai, aur wo unique hai.",
+        "output_when_empty": "Agar koi raider kisi defender se zyada taakatwar nahi, to koi duel nahi jeeta ja sakta: 0 print karo."
+      },
+      "hints": [
+        "Unke sabse kamzor defender ko dekho. Agar hum use hara sakte hain, to hamara kaunsa raider ye kare: sabse taakatwar, ya sabse kamzor jo phir bhi jeet jaaye?",
+        "Har defender ko us sabse kamzor raider se harao jo strictly zyada taakatwar ho. Jo raider bache hue sabse kamzor defender ko nahi hara sakta, wo bache hue kisi ko nahi hara sakta: use us defender ke khilaaf bhejo jisse hum waise bhi haarenge.",
+        "Dono teams sort karo. Unke defenders par 1 pointer w ke saath apne raiders ko sabse kamzor se sabse taakatwar tak chalo: agar r[k] > d[w], to jeet hai aur w aage badhta hai; warna ye raider qurbaani hai. Aakhir me jawab w hai. > use karo, >= nahi."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Graph 'raider i defender j ko harata hai' banao aur augmenting paths se maximum matching nikalo, ya sort ke baad har defender ke liye sabse kamzor unused raider scan karo jo use harata hai. Sahi hai, par 2 · 10^5 khiladiyon ke liye lagbhag 2 · 10^10 steps tak." },
+        { "name": "optimal", "summary": "Dono teams sort karo. Raiders ko sabse kamzor se sabse taakatwar tak chalo; jo raider sabse kamzor unbeaten defender se strictly zyada taakatwar hai wo use harata hai, baaki har raider ek taakatwar defender se haarne bheja jaata hai. Exchange argument dikhata hai ki sabse kamzor jeetne wala raider hamesha surakshit choice hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sort karke hamare raiders 2 3 5 6 7 9 hain aur unke defenders 1 4 5 6 6 8. Raider 2 defender 1 ko harata hai, raider 3 4 ko nahi hara sakta, raider 5 4 ko harata hai, 6 5 ko, 7 6 ko aur 9 doosre 6 ko. Raider 3 defender 8 se bhidta hai aur haarta hai. 6 jeet namumkin hain: 8 ko 9 ke alawa koi nahi harata, aur tab doosre 6 ke liye koi nahi bachta jo 6 se zyada taakatwar ho." },
+            { "explanation": "Har duel barabar taakat ke beech hai, aur tie jeet nahi hai. Har lineup 0 duels jeetti hai." },
+            { "explanation": "Raider 3 defender 1 ko harata hai aur raider 5 defender 4 ko: 2 jeet. Hamare sabse taakatwar raider, 5, ko unke sabse kamzor, 1, ke khilaaf bhejne se raider 3 defender 4 ke saamne bachta hai: sirf 1 jeet." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "raid-duels-dry-run",
+          "alt": "Sorted raiders 2 3 5 6 7 9 aur sorted defenders 1 4 5 6 6 8. Raider 2 defender 1 ko harata hai. Raider 3 4 se zyada taakatwar nahi aur ek taakatwar defender se haarne ke liye bachaya jaata hai. Raiders 5, 6, 7 aur 9 defenders 4, 5, 6 aur 6 ko harate hain. Jawab 5 jeet hai.",
+          "data": {
+            "steps": {
+              "win": { "caption": "Raider {r[k]} defender {d[wins - 1]} se zyada taakatwar hai, jo ab tak na hara sabse kamzor defender tha: jeet. Ab tak jeet: {wins}." },
+              "rest": { "caption": "Raider {r[k]} {d[wins]} se zyada taakatwar nahi, jo sabse kamzor na hara defender hai, to wo bacha hua koi duel nahi jeet sakta. Wo ek taakatwar defender se bhidega aur haarega. Aise bachaye gaye raiders: {rest}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "r", "label": "r: hamare raiders, sorted" }, { "id": "d", "label": "d: unke defenders, sorted" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Hamare n khiladi unke n khiladiyon ke khilaaf, har ek ka 1 match, jeet ke liye strictly zyada taakat chahiye. Sabse zyada jeet: kaunsa greedy, wo surakshit kyun hai, aur kaunse 3 lalchaate versions fail hote hain?",
+        "back": "Dono sort karo. Hamare khiladiyon ko sabse kamzor se chalo, unke par pointer w ke saath: agar r[k] > d[w], jeet aur w++; warna r[k] qurbaani hai. Jawab w. O(n log n). Proof: defender ko harane wala sabse kamzor raider us match me kisi bhi doosre raider ki jagah le sakta hai bina jeet khoye (exchange). Fail: rank se jodi, ties ke liye >=, sabse-taakatwar-sabse-kamzor-par. Har defender ke liye scan O(n^2) hai."
+      }
+    }
+  }
+}

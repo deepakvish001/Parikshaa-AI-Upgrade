@@ -1,0 +1,225 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "new-poles-shortest-gap",
+  "version": 1,
+  "title": "New solar poles on the highway",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["binary-search", "greedy"], "patterns": ["binary-search-on-answer", "minimise-the-maximum"], "extra": ["monotone-check", "ceil-division", "gaps", "mid-overflow", "64-bit"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own highway solar-pole story, statement, tests, solutions and editorial; minimising the largest gap by binary search is common knowledge, the numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Sorting thinking, binary search and the basics of greedy", "position": 514 }],
+  "statement": "The highway department has put up `n` solar lamp poles along a state highway. Pole `i` stands `p[i]` mm from the toll plaza, and the list is sorted: `p[1] < p[2] < ... < p[n]`. The darkest stretch at night is the longest gap between 2 neighbouring poles.\n\nThis year the department can put up **at most** `k` new poles. A new pole can stand at any whole number of mm that has no pole yet. It does not have to use all `k`. **Print the smallest possible length of the longest gap between 2 neighbouring poles after the new poles are up.**",
+  "input_format": "The first line has 2 integers `n` and `k`.\n\nThe second line has `n` integers `p[1] p[2] ... p[n]` in increasing order, the positions of the old poles.",
+  "output_format": "Print 1 integer: the smallest possible longest gap.",
+  "constraints": "- `2 ≤ n ≤ 10^5`\n- `0 ≤ k ≤ 2 · 10^9`\n- `0 ≤ p[1] < p[2] < ... < p[n] ≤ 2 · 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 2, "max": 100000 },
+    { "name": "k", "type": "int64", "min": 0, "max": 2000000000 },
+    { "name": "p[i]", "type": "int64", "min": 0, "max": 2000000000, "note": "strictly increasing" }
+  ],
+  "statement_rules": {
+    "no_answer": "There is always an answer: with 0 new poles the longest gap is the largest gap of the old poles.",
+    "multiple_answers": "Many placements can give the same longest gap; print only that length, which is unique.",
+    "ties": "If 2 or more gaps are equally the longest, the length is printed once. A gap of exactly the answer is allowed.",
+    "output_when_empty": "With k = 0 no pole is added: print the largest gap of the old poles. The answer is never 0, because 2 poles never stand at the same place."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-floor-cuts.cpp" }, "expect": "WA", "why": "Counts g / x new poles for a gap g instead of (g - 1) / x, 1 pole too many whenever x divides g, so the answer comes out too large." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-mid-overflow.java" }, "expect": "WA", "why": "Keeps lo, hi and mid in int with mid = (lo + hi) / 2; when the answer is near 2 · 10^9, lo + hi passes 2^31 - 1 and mid turns negative." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-lo-zero.py" }, "expect": "RE", "why": "Starts the search at lo = 0; when every gap can be cut down to 1, the search tries mid = 0 and divides by 0." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-try-every-gap.cpp" }, "expect": "TLE", "why": "Tries x = 1, 2, 3, ... with an O(n) count for each: about 2 · 10^9 · 10^5 steps when 1 huge gap and k = 0 make the answer 2 · 10^9." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "span", "mode", "x"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "4 3\n0 30 100 120\n", "expected": "24\n", "explanation": "The gaps are 30, 70 and 20. With a longest gap of 24, the gap of 30 needs 1 new pole (24 + 6) and the gap of 70 needs 2 (24 + 24 + 22): 3 poles in all. A longest gap of 23 would need 1 + 3 = 4 poles, more than 3." },
+        { "input": "3 0\n5 6 20\n", "expected": "14\n", "explanation": "No new pole may be added, so the longest gap stays the gap from 6 to 20, which is 14." },
+        { "input": "2 1000\n1 10\n", "expected": "1\n", "explanation": "8 new poles at 2, 3, ..., 9 make every gap 1. The department may add up to 1000 but does not have to use them all, and a gap can never be smaller than 1." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "2 0\n0 1\n", "note": "2 poles 1 mm apart, nothing to add" },
+        { "input": "2 1\n0 2\n", "note": "1 pole in the middle of a gap of 2" },
+        { "input": "2 5\n3 4\n", "note": "the gap is already 1: the 5 poles are not needed" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "2 2000000000\n0 2000000000\n", "note": "k = 2 · 10^9 is more than enough: the answer is 1" },
+        { "input": "2 1\n0 2000000000\n", "note": "1 pole halves the largest gap: 10^9" },
+        { "input": "2 0\n0 2000000000\n", "note": "the largest gap there can be, with k = 0" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 1000000, "rand"], [102, 70000, 2000000000, "tight"], [103, 100000, 1000000, "kbig"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 2\n0 10 20\n", "note": "gaps of 10 that x = 5 divides: 1 pole each, not 2" },
+        { "input": "4 3\n0 6 12 18\n", "note": "every gap cut exactly in half: the answer is 3" },
+        { "input": "5 0\n1 4 9 16 25\n", "note": "k = 0: the answer is the last gap, 9" },
+        { "input": "3 1\n0 100 101\n", "note": "the only new pole goes into the long gap" },
+        { "input": "4 2\n0 1 2 3\n", "note": "every gap is already 1: the extra poles cannot help" },
+        { "input": "3 5\n10 20 21\n", "note": "the answer is 2: 5 poles cut the gap of 10 into 6 pieces" }
+      ],
+      "gen": "gen",
+      "args": [[11, 50, 500, "even", 5], [12, 60, 1000, "k0"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 2, 20, "rand"], [2, 3, 30, "tight"], [3, 5, 50, "rand"], [4, 8, 100, "tight"], [5, 10, 200, "rand"], [6, 20, 500, "kbig"], [7, 30, 1000, "tight"], [8, 40, 2000, "rand"], [9, 25, 600, "even", 3], [10, 50, 3000, "tight"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 1000000, "rand"], [202, 100000, 1000000, "tight"], [203, 70000, 2000000000, "rand"], [204, 70000, 2000000000, "tight", 1500000000]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 2000000000, "farlast", 0], [302, 100000, 1999999999, "farlast", 1], [303, 99999, 1000000, "even", 4]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 1\n0 7 2000\n", "note": "the answer 1000 comes from the last gap, the first gap is small" }
+      ],
+      "gen": "gen",
+      "args": [[401, 30, 900, "kbig"], [402, 40, 4000, "k0"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Turn it around: instead of asking for the smallest longest gap, ask \"can every gap be made at most x with at most k new poles?\" If it can be done for x, can it be done for x + 1?",
+    "For 1 gap of length g and a limit x, how many new poles are needed? Put them x apart from the left end: you need ceil(g / x) - 1 of them, which is (g - 1) / x in integer division. Add this over all gaps and compare with k.",
+    "Binary search the smallest x in [1, max gap] with need(x) ≤ k. lo = 1 because a gap is never 0; hi = the largest old gap, which needs 0 poles. Positions reach 2 · 10^9, so use long long / long and mid = lo + (hi - lo) / 2."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(answer · n)", "space": "O(n)", "summary": "Try x = 1, 2, 3, ... and count the poles each x needs, stopping at the first x that needs at most k. Correct, but the answer can be 2 · 10^9, so it can take 10^14 steps." },
+    { "name": "optimal", "time": "O(n · log(max gap))", "space": "O(n)", "summary": "need(x) = sum of (g - 1) / x over the gaps only goes down as x goes up, so binary search the smallest x in [1, max gap] with need(x) ≤ k, in 64-bit, stopping the sum once it passes k." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "new-poles-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1: poles at 0, 30, 100 and 120, so the gaps are 30, 70 and 20, and k = 3. The search runs over x from 1 to 70. x = 35 needs 1 pole, x = 17 needs 6, x = 26 needs 3, x = 21 needs 4, x = 23 needs 4 and x = 24 needs 3, so the answer is 24.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["gaps", "k", "lo", "hi", "mid", "c", "ans"],
+        "steps": {
+          "yes": { "caption": "Longest gap at most {mid}: new poles needed: {c}, and {c} ≤ {k}. It works, so ans = {mid}; try smaller: hi = {mid - 1}.", "focus": { "layer": "vars", "at": "mid" } },
+          "no": { "caption": "Longest gap at most {mid}: new poles needed: {c}, more than {k}. Every x up to {mid} fails, so lo = {mid + 1}.", "focus": { "layer": "vars", "at": "mid" } }
+        },
+        "end": { "caption": "lo passed hi. The smallest longest gap is {ans}; printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["lo", "hi", "mid", "c", "k", "ans"] },
+          { "id": "gaps", "layer": "array", "label": "gaps between neighbouring old poles", "value": "gaps" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sorted poles, at most k new poles at whole positions, minimise the longest gap. What is the check, how many poles does a gap g need for a limit x, and what are lo and hi?",
+    "back": "Decision: can every gap be ≤ x with ≤ k poles? A bigger x never needs more poles, so it is monotone: first true. A gap g needs ceil(g / x) - 1 = (g - 1) / x poles. lo = 1 (gaps are ≥ 1), hi = max gap (0 poles). 64-bit, mid = lo + (hi - lo) / 2, stop the sum once it passes k. O(n log(max gap)). Traps: g / x, lo = 0, int mid."
+  },
+  "related": ["chapter-split-for-k-readers", "sweet-boxes-split-k-times", "stall-spacing-for-cows"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Highway par naye solar poles",
+      "statement": "Highway department ne ek state highway ke kinaare `n` solar lamp poles lagaye hain. Pole `i` toll plaza se `p[i]` mm door khada hai, aur list sorted hai: `p[1] < p[2] < ... < p[n]`. Raat me sabse andhera hissa 2 padosi poles ke beech ka sabse lamba gap hai.\n\nIs saal department **zyada se zyada** `k` naye poles laga sakta hai. Naya pole kisi bhi poore mm par khada ho sakta hai jahan abhi pole nahi hai. Saare `k` use karna zaroori nahi. **Naye poles lagne ke baad 2 padosi poles ke beech ke sabse lambe gap ki sabse chhoti mumkin lambai print karo.**",
+      "input_format": "Pehli line me 2 integers `n` aur `k`.\n\nDoosri line me badhte order me `n` integers `p[1] p[2] ... p[n]`, purane poles ki positions.",
+      "output_format": "1 integer print karo: sabse chhota mumkin sabse lamba gap.",
+      "constraints": "- `2 ≤ n ≤ 10^5`\n- `0 ≤ k ≤ 2 · 10^9`\n- `0 ≤ p[1] < p[2] < ... < p[n] ≤ 2 · 10^9`",
+      "statement_rules": {
+        "no_answer": "Jawab hamesha hai: 0 naye poles ke saath sabse lamba gap purane poles ka sabse bada gap hai.",
+        "multiple_answers": "Kai placements same sabse lamba gap de sakti hain; sirf wo lambai print karo, jo unique hai.",
+        "ties": "Agar 2 ya zyada gaps barabar sabse lambe hain, to lambai ek baar print hoti hai. Theek jawab jitna gap allowed hai.",
+        "output_when_empty": "k = 0 par koi pole nahi judta: purane poles ka sabse bada gap print karo. Jawab kabhi 0 nahi, kyunki 2 poles kabhi ek jagah nahi khade."
+      },
+      "hints": [
+        "Ulta socho: sabse chhota sabse lamba gap maangne ki jagah poochho \"kya zyada se zyada k naye poles se har gap ko zyada se zyada x banaya ja sakta hai?\" Agar x ke liye ho sakta hai, to kya x + 1 ke liye ho sakta hai?",
+        "Lambai g ke 1 gap aur limit x ke liye kitne naye poles chahiye? Unhe left siren se x ki doori par lagao: tumhe ceil(g / x) - 1 chahiye, jo integer division me (g - 1) / x hai. Ise saare gaps par jodo aur k se compare karo.",
+        "[1, max gap] me sabse chhota x binary search karo jiske liye need(x) ≤ k. lo = 1 kyunki gap kabhi 0 nahi; hi = sabse bada purana gap, jise 0 poles chahiye. Positions 2 · 10^9 tak jaati hain, to long long / long aur mid = lo + (hi - lo) / 2 use karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "x = 1, 2, 3, ... try karo aur har x ke liye chahiye poles gino, pehle x par ruko jise zyada se zyada k chahiye. Sahi hai, par jawab 2 · 10^9 tak ho sakta hai, to ye 10^14 steps tak le sakta hai." },
+        { "name": "optimal", "summary": "need(x) = gaps par (g - 1) / x ka jod, x badhne par sirf ghatta hai, to [1, max gap] me sabse chhota x binary search karo jiske liye need(x) ≤ k, 64-bit me, jod k paar karte hi rok kar." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Gaps 30, 70 aur 20 hain. Sabse lamba gap 24 rakhne par 30 wale gap ko 1 naya pole chahiye (24 + 6) aur 70 wale ko 2 (24 + 24 + 22): kul 3 poles. Sabse lamba gap 23 rakhne par 1 + 3 = 4 poles chahiye, 3 se zyada." },
+            { "explanation": "Koi naya pole nahi jod sakte, to sabse lamba gap 6 se 20 wala gap hi rehta hai, jo 14 hai." },
+            { "explanation": "2, 3, ..., 9 par 8 naye poles har gap ko 1 bana dete hain. Department 1000 tak jod sakta hai par sab use karna zaroori nahi, aur gap kabhi 1 se chhota nahi ho sakta." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "new-poles-dry-run",
+          "alt": "Sample 1: poles 0, 30, 100 aur 120 par, to gaps 30, 70 aur 20 hain, aur k = 3. Search x par 1 se 70 tak chalti hai. x = 35 ko 1 pole chahiye, x = 17 ko 6, x = 26 ko 3, x = 21 ko 4, x = 23 ko 4 aur x = 24 ko 3, to jawab 24 hai.",
+          "data": {
+            "steps": {
+              "yes": { "caption": "Sabse lamba gap zyada se zyada {mid}: chahiye naye poles: {c}, aur {c} ≤ {k}. Ye kaam karta hai, to ans = {mid}; chhota try karo: hi = {mid - 1}." },
+              "no": { "caption": "Sabse lamba gap zyada se zyada {mid}: chahiye naye poles: {c}, {k} se zyada. {mid} tak har x fail hai, to lo = {mid + 1}." }
+            },
+            "end": { "caption": "lo, hi se aage nikal gaya. Sabse chhota sabse lamba gap {ans} hai; {join($out)} print hua." },
+            "view": [{ "id": "gaps", "label": "padosi purane poles ke beech ke gaps" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sorted poles, poori positions par zyada se zyada k naye poles, sabse lamba gap minimise karo. Check kya hai, limit x ke liye gap g ko kitne poles chahiye, aur lo aur hi kya hain?",
+        "back": "Decision: kya ≤ k poles se har gap ≤ x ho sakta hai? Bada x kabhi zyada poles nahi maangta, to ye monotone hai: first true. Gap g ko ceil(g / x) - 1 = (g - 1) / x poles chahiye. lo = 1 (gaps ≥ 1 hain), hi = max gap (0 poles). 64-bit, mid = lo + (hi - lo) / 2, jod k paar karte hi roko. O(n log(max gap)). Jaal: g / x, lo = 0, int mid."
+      }
+    }
+  }
+}

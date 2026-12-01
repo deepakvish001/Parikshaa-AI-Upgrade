@@ -60,10 +60,11 @@ for (const [name, viewport] of [
     }
     expect(await seriousOrCritical(page)).toEqual([]);
 
-    // A placeholder screen, reached as a learner would.
+    // The Courses page, reached as a learner would: this address has no practice site behind it, and the page says so.
     if (phone) await page.getByRole("navigation", { name: "Mukhya tabs" }).getByRole("link", { name: "Seekho" }).click();
     else await page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: "Courses" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Courses" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Ye practice site band hai ya maujood nahi" })).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`/practice/${SITE}/courses$`));
     expect(await seriousOrCritical(page)).toEqual([]);
 

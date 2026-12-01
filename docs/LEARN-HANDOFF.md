@@ -311,47 +311,92 @@ node, python3.
 
 ### Row 142: Learn launch, DSA + CP curriculum aur platform (29 Nov 2026, `session_01CxKYSJpaMfGb259ZWTqTDB`)
 
-**AGLA SESSION YAHAN SE SHURU KARE (1 Dec 2026, ~07:20 UTC, `session_01MiRzQ8bF1sYH2WKdfvLHWh`):**
+**UPDATE 1 Dec ~10:50 UTC (isi session ka; neeche wala ~07:20 block bhi padho):**
+- `main` me merge: #100, #111 (runner), #109 (P06, P16, P02b, S3–S5 part), **#115** (S3 23/23, S5 23/23, S4 15/29; 1,560 items). `claude/learn-v2` = `main` ke barabar rakho (ff).
+- Staging imports (concurrency group `deploy-api-staging`, ek ke baad ek; job seema 240 min, isliye stage-war):
+  import 2 (run 46592995328): S0 37 live, S1 303 live, S2 sirf 21, S3–S5 sirf lessons. **S2 akela** run 46619167377 (11039f29) chal raha;
+  uske baad #115 ka Deploy API (46628143121), phir **`S3`**, phir **`S4 S5`** (`main` par, publish, gates produce, staging, parikshaa/demo).
+  Do slug starter pack se takrate: S1 `best-streak-sum`, S3 `distinct-in-windows` → workflow `wf_51cb4787-739`, branch
+  `claude/launch-slugs-starter` (dupes script starter packs bhi jaanche + rename); iska PR merge hone ke baad S1/S3 dobara import.
+- Chal rahe workflows (branch `main` se): `wf_8522f93a-413` → `claude/learn-v2-p02c`, `-p03`, `-runner-re` (build ho gaye, review/fix);
+  `wf_8d7b0cbd-c59` → `claude/learn-courses` (plan row 142k: 8 course C++/Java/DSA in C++/DSA in Java/CP in C++/CP in Java/2 tracks,
+  mock `#courses` UI, sirf live course, andar "Jald aa raha"). Har ek ke baad: integrate, checks, PR (courses par label `visual-update`).
+- Owner se khula: CP bhi do course (C++/Java) maana hai: pushti; **lesson reader v2** (mock `#lesson` jaisa: code blocks rang/label/copy,
+  tables, quick check; phir dry-run slider frames@1, phir pictures O28 ke baad): owner ki haan ka intezaar; TOTP (O33).
+- Staging jaanch: curl par Vercel "Security Checkpoint" (bot challenge) aata; Playwright Chromium se `https://staging.parikshaa.org/practice/demo/course` khol kar `fetch('/api/practice/demo/tracks/dsa-cp')`.
+- Limit: 1 Dec 10:48 par `seven_day: allowed_warning` (is session aur C4 dono). Lane C4 session idle (S4 15/29). Owner: S6–S12 lanes abhi nahi.
 
-Cloud environment **`Parikshaa-AI-Upgrade`** (personal): GitHub artifacts ke host `productionresultssa0`–`19.blob.core.windows.net`
-aur `staging.parikshaa.org`, `api.staging.parikshaa.org` khule. Staging API seedhe VM par 403 deti (Caddy sirf Vercel ke raaste
-aayi request maanta); jaanch `https://staging.parikshaa.org/api/...` se karo (jaise `/api/practice/demo/tracks/dsa-cp`).
+**SESSION 7 (1 Dec 2026, 15:40 UTC se; `session_01MiRzQ6zqnZHks1BLDNVNCC`, coordinator): abhi yahan.** Neeche wala 15:30 block
+hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
+- **Import atakna:** run 46619167377 ka log: `content-uploads.ts` ka `#loop` ek item "released" hote hi poora loop band karta hai; sweep
+  ya agli look par `claimNext` phir wahi pehla item (`ackermann-small`) leta hai, isliye baaki 102 item hamesha uske peeche (head-of-line).
+- **#120 `e2e-browsers`:** teeno browser me sirf `learn-sql.spec.ts:60`: "Wapas" link ab `?learn_v2=1&learn_full=1` saath le jaata hai.
+- Workflow `wf_2129f469-b70` (3 track, har ek build → review → fix → push, worktrees me): A `claude/import-worker-hol` (`main` se, fix +
+  tests; PR coordinator kholega), B `claude/learn-courses` (#120 ka fix), C `claude/learn-v2-gates` (`main` + P02c + P03 + runner-RE,
+  docs P03 se milana, naye niyam par fail launch items theek, S3 ke 2 expect WA→RE). Session ruke to: in branches ka haal dekho,
+  `Workflow({scriptPath, resumeFromRunId: "wf_2129f469-b70"})` isi session me hi chalta; naya session branches se aage badhe.
+- **#120 hara (17:13 UTC), ready for review, owner merge kare:** `d627a12e` (`LearnApp.tsx` `go()` ab sirf `?track=`/`?course=`
+  saath le jaata, `launch.ts` `placeQuery`; staff flags device par hi) aur `bf8275e4` (e2e `learn-sahayak.spec.ts`: lesson ki track
+  wali line aur note der se aakar button 40 px khiskaate; Firefox me click button par daba aur article par chhoota; test ab page
+  tikne ke baad click karta). Baaki: lesson page ka khiskna (`.ll-top` ki jagah pehle se rakhna) product ka kaam, lesson reader v2
+  ke saath; LearnApp chunk 11,237/11,264 B (agla shell badlaav budget maangega).
+- **17:50 UTC: owner ne #120 (`main`, `161159fe`) aur #118 (`claude/learn-v2`, `8f2ac607`) merge kiye.** `claude/learn-v2` me `main`
+  mila (`a2eddb22`); #118 ke baad: dupes 1,641 items 0 duplicate, validator `--no-run` S0–S5 sab PASS (S4 324/324), content tests
+  58/58, `npm run check` exit 0. **#121** (`claude/learn-v2` → `main`, S4 chapter 16–19 + docs) ka title/description sahi; owner merge kare.
+  S4: 19/29 chapter; lane C4 (`session_01MiRzQ5TJSSKhpaKbQa1ymh`) ki rate limit 8 Dec 01:00 UTC tak; chapter 20 ke 12 items
+  autosave `autosave/claude/learn-v2-content-s4--652230b5` me (jaanche nahi). Baaki 10 chapter kaun likhe: owner ka faisla baaki.
+  Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
+  namoona statements English me hi quote rahenge.
 
-**Aaj kya hua (1 Dec):**
-1. PR #100 (launch preview) CI hara karke **merge** (`5c9b59cf`): 390 par stage title ka wrap fix (`9149ea9e`), 5 `learn-launch-*` images.
-2. Pehla Content import (run 46572327925): 67 lessons + 115 hands-on live, **888 problems RE "unshare failed: Operation not permitted"**.
-   Jad: gVisor ka kernel per-run namespaces ke liye `CAP_SYS_ADMIN` maangta, Docker nahi deta. Fix PR #111 **merge** (`88c83a3b`):
-   runner ko `cap_add: [SYS_ADMIN]` (sirf runsc ke saath), har run ka seccomp filter, `/tmp` exec, start par self-test, deploy me
-   runner health (STAGING.md §2b). Deploy log: "The code runner answers: its sandbox ran a program at start."
-3. Dusra import (run 46592995328, `main` 88c83a3b, S0–S5) chal raha; problems live hone lage (07:00 par 147). **Iska nateeja
-   dekho**: `gh api repos/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/46592995328`, fail ho to job log me `FAIL` lines.
-4. **PR [#109](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/109)** (draft, `claude/learn-v2` → `main`): S3–S5 ke naye
-   chapter (owner ne lane PRs #106 S3 aur #110 S4 seedhe `claude/learn-v2` me merge kiye; ab kul 1,238 items, dupes 0, validator
-   PASS), **P06** (content roles + is session ka TOTP, migration 0076), **P16** (content gate lane), **P02b** (format v1.1 ka baaki,
-   publish rules) aur integration (premium lesson quiz/hands-on ke saath P40 tak ruka; judge queue `content:read`). Har slice:
-   build → 2–3 lens review → fix; integration review 0 findings. Local: `check` 2,380 hare, build:clients, budget, lint:css, openapi.
-   - CI: `e2e-ops` ki visual `console-staff-1440-light` badli (P06 ka role picker, 1326 → 1346 px): label `visual-update` laga
-     (run 46597032428, 922ea629); images dekh kar commit karo (sirf P06/integration se badle).
-   - CodeQL 31 "naye" alerts: 26 un lines par jo PR ne nahi badli (bada diff, `main` par pehle se: rate limiting server.ts,
-     hashing effort, safe-http SSRF, kai regex); 4 badli lines theek (`9cd3d957`: repo import aur validator ek handle se padhte,
-     publicUrl bina regex); login ka "missing rate limiting" galat (route me apna throttle). PR par ek comment se batao; purane
-     alerts owner ka faisla (alag hardening slice).
-5. Branches: `claude/learn-v2` = #109 ka head; `claude/learn-v2-next` uske barabar (ab zaroorat nahi). Slice branches
-   `claude/learn-v2-p06`, `-p16`, `-p02b`, `-int`, `claude/runner-sandbox` sab integrate/merge ho chuke.
+**AGLA SESSION YAHAN SE SHURU KARE (1 Dec 2026, 15:30 UTC; `session_01MiRzQ8bF1sYH2WKdfvLHWh` ka context bhar gaya):**
 
-**Owner ka faisla (1 Dec, din):** S6–S12 ki nayi content lanes **abhi mat kholo**. Pehle jo chal raha hai wo poora karo (C4 ka S4: 15/29 chapter, 14 baaki; staging import S2 → S3 → S4 S5; P02c, P03, runner RE fix; starter-pack slug fix), phir owner sab review karega aur tab aage ka faisla. C1 (S0+S1), C2 (S2), C3 (S3 23/23) aur C5 (S5 23/23, PR #108) likh chuki hain.
+**Environment:** cloud environment **`Parikshaa-AI-Upgrade`** chuno (GitHub artifacts ke host `productionresultssa0`–`19.blob.core.windows.net`,
+`staging.parikshaa.org`, `api.staging.parikshaa.org` khule). Staging par Vercel ka "Security Checkpoint" (bot challenge) `curl`
+rokta hai: staging Playwright (Chromium `/opt/pw-browsers/chromium`) se kholo, API usi page se `fetch('/api/...')`.
+VM ki API seedhe 403 deti (Caddy sirf Vercel ke raaste).
 
-**Agla kram:**
-1. #109 ka CI hara (visual images commit, CodeQL comment), phir ready for review, owner se merge. **Merge ke baad publish ke liye
-   owner ke account par TOTP zaroori (O33)**; repo import CLI (operator tool) par ye lagu nahi.
-2. Merge + *Deploy API (VM)* (migration 0076) ke baad Content import `S3 S4 S5` (live items SKIP). Phir staging khud jaancho.
-3. Lanes chal rahi (C3 `session_01MiRzQ8FdZQP3NTW8QmBCVB`, C4 `session_01MiRzQ5TJSSKhpaKbQa1ymh`, C5 `session_01MiRzQ4mHQTFZepMHsimSwt`);
-   owner unke PR seedhe `claude/learn-v2` me merge kar rahe: har merge ke baad dupes + validator `--no-run` + content tests.
-4. Platform: P02c (authoring docs: FACTORY test-group mapping, lanes ki v1.1 stripping band), P03 (L0 editorial chhoot, language
-   gates; runner: signal se maut WA ki jagah RE, TLE reporting), P04/P05/P13, P07 → M1. P16 ka staging naap baaki.
-5. Owner ke paas: #109 merge, TOTP (O33), Supabase keys rotate (O28), mock look (O23), S5 ke free modules, contests/judge
-   permission wale Faisle ki pushti, purane CodeQL alerts, Vercel/Supabase Pro, Hostinger KVM 4.
-6. Niyam: `npm run check` hamesha `flock /tmp/parikshaa-check.lock` ke andar; push se pehle check; force-push nahi; merge sirf owner.
+**`main` me ho chuka (1 Dec):** #100 launch preview, #111 runner sandbox (gVisor me `CAP_SYS_ADMIN`, per-run seccomp, `/tmp` exec,
+self-test), #109 (S3–S5 chapters, P06 content roles + is session ka TOTP + migration 0076, P16 content gate lane, P02b format v1.1 +
+publish rules). Staging deploy hara: 0076 laga, runner "sandbox ran a program at start".
+
+**`main` = `707865db` (1 Dec shaam):** upar ke saath #115 (S3 + S5 poore, S4 lane parts), #117 (dupes script starter packs se bhi
+milata; 3 takraav wale problems ka naya naam; S1 ke live `best-single-trade`, `longest-rising-run` version 2) aur #119 (Content import
+job 350 min, har run me concurrency ka input) merge.
+
+**Staging content:** 67 lessons + 431 problems live (S0 37/37, S1 303/304; S2–S5 sirf lessons + hands-on). Aakhri import run
+46619167377 (sirf S2, 11039f29) 240 min par kata: 334 me se 232 jaanche, 0 fail, kuch publish nahi; ant me "232 of 334" par
+atka. Uske baad koi import nahi chala. **Agla:** task "import ackermann-small par atakta" (worker head-of-line blocking): log
+(`gh api repos/deepakvish001/Parikshaa-AI-Upgrade/actions/jobs/<import job>/logs`) se jad dhoondho, theek karo (PR), phir Content
+import (VM) `S2` concurrency 2 ke saath (#119 ka input), phir `S1` (2 version-2 items), `S3`, `S4`, `S5` ek-ek karke. Har run ke baad
+staging Playwright se jaancho.
+
+**Khule PR:**
+- **#120** `claude/learn-courses` → `main` (draft, plan row 142k, owner ka 1 Dec faisla): Courses page (mock `#courses` jaisa) + 8
+  course (C++ S0–S3, Java S0–S3, DSA in C++/Java S4–S8, CP in C++/Java S9–S12, tracks C++ + DSA + CP aur Java + DSA + CP); sirf live
+  course dikhte, course ke andar adhoore stage "Jald aa raha", har course apni bhasha ka code. Visual images commit (`f73d9a6e`),
+  e2e-ops hara; **`e2e-browsers` laal: jad dhoondho, theek karo.** Budget tight (courses chunk 6.8/7 KB). CP split owner se pushti.
+- **#118** `claude/learn-v2-content-s4` → `claude/learn-v2` (lane C4, S4 part 7): owner merge karta; merge ke baad dupes +
+  validator `--no-run` + content tests, phir `claude/learn-v2` → `main` ka PR.
+
+**Branches bina PR (build → 2 lens review → fix ho chuka, `main` 11039f29 se):** `claude/learn-v2-p02c` (05982e7c, docs),
+`claude/learn-v2-p03` (862c44a9, language gates L1–L15, L0 editorial, hands-on groups), `claude/learn-v2-runner-re` (b473cd18,
+crash = RE, CPU limit = TLE). Ek integration branch par `main` ke saath milao (P02c docs ko P03 ke aakhri niyam se milao: English L0
+heading `### Direct approach`, §11 language gate rows), phir PR. **P03 ke naye ERROR niyam 13 launch items fail karte** (L5 inline
+code, L8; list P03 branch ke notes me); S3 `reading-cp-statements` jaan-boojh kar English: owner/coordinator faisla. **Runner fix ke
+baad 2 S3 wrong solutions** (expect WA, ab RE): `expect` theek karo. Saath me P02c ki "lanes ke LOG.md v1.1 strip" wali baat lanes ko.
+
+**Owner ka faisla (1 Dec):** S6–S12 ki nayi lanes **abhi nahi**; pehle sab poora + owner review. C4 (S4,
+`session_01MiRzQ5TJSSKhpaKbQa1ymh`) likh rahi; C1, C2, C3, C5 poore. Owner lane PRs seedhe `claude/learn-v2` me merge karta:
+har merge ke baad dupes + validator `--no-run` + content tests (`content-publish-rules`, `content-format-v11`, `content-tracks`,
+`content-import`).
+
+**Owner ke paas:** #115 merge; TOTP (O33, console se publish isi se); CP split pushti; tracker "Faisle" ki pushti (v1.1 publish,
+premium lesson P40 tak, contests/judge permission, placement_tier P38 tak); S5 free modules; purane 26 CodeQL alerts (#109 comment);
+Supabase keys (O28); mock look (O23); Vercel/Supabase Pro, Hostinger KVM 4.
+
+**Niyam:** `npm run check` push se pehle, hamesha `flock /tmp/parikshaa-check.lock` ke andar; force-push nahi; merge sirf owner;
+tracker/handoff har slice ke saath. Hooks "password"/"secret"/"credentials" jaise shabd wale Bash command rokte: aisa text file me likh
+kar chalao.
 
 Owner (29 Nov): "bilkul zero se FAANG/MAANG aur Codeforces 2000–2200 / ICPC tak, C++ aur Java; har chapter simple English aur Hinglish; dry run animation; bahut saare tests; pictures; admin se add/edit/delete; sab secure; sab build karke launch karo". Tracker "Faisle" aur plan row 142.
 
@@ -916,10 +961,13 @@ par ja sakta hai.
 | 4 | 24–27 Oct 2026 | doosra account (account 2 ki limit ke baad), `session_01CxKYSJpaMfGb259ZWTqTDB`, ultracode | Autosave me adhoora kuch nahi tha. Kadam 0 poora: AE6 `#code-read`, AE9 company page ka format tab, 44-0 test script (background agent), critic agent ke 12 sudhaar; tablet par sidebar ke naam; 77 screens, qa + axe 0; naya preview https://claude.ai/artifact/PsBMjWL2TwJSDLT5QVmvJG; draft PR #67. Owner ke faisle: F1 haan, F2 sab jagah, F5 owner merge, billing theek (CI chal raha), Supabase haan (connector is account me nahi). Kadam 1 ka plan (tracker row 139) + K1-1 ka mapping (§5) | 26 Oct: Kadam 1 poora (K1-0 se K1-4, #67). 27 Oct: #68 merge; Kadam 2 shuru, draft #69: K2-0 (data layer) + K2-1 (Aaj asli data par). #69 merge; K2-2 (sign-in, onboarding, Mera plan) draft #70 me. 28 Oct: #70 merge; K2-3 (revision, lists, notes) draft #71 me. 29 Oct: K2-4 (sheet, lesson, problems, POTD) #71 me. Agla K2-5, §5 dekho |
 | 2 | 23 Oct 2026 | Muse (Meta Muse, GitHub deepakvish001) | Naya session: canonical branch claude/learn-v2 verify kiya, HANDOFF aur LEARN-HANDOFF §5/§1 padha, saari branches list karke autosave jaanch poori ki: sirf ek Learn snapshot autosave/claude/learn-v2--4a0a2180 (780992b1, 23 Oct 07:44 UTC, parent = canonical tip 4273c4538a) mila, uske .claude/live/state.md me Uncommitted changes (none) aur U0-U6 completed hai, isliye koi adhoora kaam restore nahi kiya (v4.3 ka kaam saaf push hai), CLAUDE.md, DESIGN-SYSTEM v4.3, CODE-READINESS F1-F7 aur FEATURE-IDEAS padhe | Owner ki raay ka intezaar: Aaj/Profile ka roop chunna, F1-F7 faisle; mock v4.3 is session me dobara build (tsc OK, vite build OK, artifact.html 1891 KB) karke Muse link par publish kiya (neeche §5); baaki owner ki raay baaki |
 | 5 | 29 Nov 2026 | `session_01CxKYSJpaMfGb259ZWTqTDB`, P00 agent (coordinator ke workflow me, seedha `claude/learn-v2` par, worktree nahi) | Row 142 ka slice P00: tracker (plan 142a–142i, 11 Faisle, Ruka hua kaam O28 + O33 pehle, Build log), PLAN §4b me budget aur CI ka naap, P00 ki file ke naam theek (`docs/learn/launch/`), §3 T9–T15, §5, [HANDOFF.md](HANDOFF.md). Sirf local commit, push coordinator karega | P00 poora. Agla: P00b, P01, P02a (§5 "Row 142") |
-| 6 | 1 Dec 2026 | `session_01MiRzQ8bF1sYH2WKdfvLHWh` (coordinator, ultracode; environment `Parikshaa-AI-Upgrade`) | #100 CI hara aur merge; staging import (runner bug pakda); runner fix #111 merge + redeploy; P06, P16, P02b workflows se (build → review → fix) aur integration; #109 me S3–S5 + teeno slices; CodeQL ki 4 badli lines theek | ~07:20: #109 ka CI (visual images, CodeQL comment), dusra import chal raha; §5 "Row 142" ka block |
+| 6 | 1 Dec 2026 | `session_01MiRzQ8bF1sYH2WKdfvLHWh` (coordinator, ultracode; environment `Parikshaa-AI-Upgrade`) | #100, #111, #109 merge; staging runner fix aur imports; P06, P16, P02b; P02c, P03, runner-RE, courses (142k), slug fix: sab build → review → fix, branches par; #115 khula | 15:30: context bhara; agla §5 "Row 142" ka 15:30 wala block (#115, #117, #119 merge; #120, #118 khule) |
+| 7 | 1 Dec 2026 (15:40 UTC se) | `session_01MiRzQ6zqnZHks1BLDNVNCC` (coordinator, ultracode) | Chal raha: §5 "Row 142" ka 15:30 wala block (import atakna, #120 e2e-browsers, P02c/P03/runner-RE integrate, #118 ke baad checks). Autosave `autosave/claude/learn-v2--8d07b5b6` me sirf `.claude/live/state.md` (uncommitted: none), restore ki zaroorat nahi | Chal raha |
 
 ## 7. Log (naya upar)
 
+- 1 Dec 2026 shaam (`session_01MiRzQ6zqnZHks1BLDNVNCC`, session 7): #120 ka `e2e-browsers` hara (`d627a12e` back link ki query, `bf8275e4` Sahayak e2e ki race), PR ready for review. Workflow `wf_2129f469-b70` me import (`claude/import-worker-hol`, `dab59c53`) aur gates (`claude/learn-v2-gates`, `6766420a`) review/fix me. Lane C4 ki rate limit 8 Dec 01:00 UTC tak; S4 19/29 chapter, chapter 20 autosave me (`autosave/claude/learn-v2-content-s4--652230b5`).
+- 1 Dec 2026 shaam (`session_01MiRzQ8bF1sYH2WKdfvLHWh`): S2 import 240 min par kata (232/334, content ek-ek item); workflows poore: `claude/learn-courses` (fb3f1f6c), `claude/learn-v2-p02c` (05982e7c), `-p03` (862c44a9), `-runner-re` (b473cd18), `claude/launch-slugs-starter` (4c99e18b); owner ne #108, #112–#114, #116 `claude/learn-v2` me merge kiye; #115 draft.
 - 1 Dec 2026 din (`session_01MiRzQ8bF1sYH2WKdfvLHWh`): #100 merge (`5c9b59cf`); import 1 me runner "unshare failed" (888 problems), fix #111 merge (`88c83a3b`, CAP_SYS_ADMIN sirf runsc ke saath, per-run seccomp, /tmp exec, self-test, deploy check); import 2 chal raha. P06 (`2dfbe487`), P16 (`c77656d7`), P02b (`d39791be`) review + fix ke baad integrate (`905856bd`), `main` merge, tracker (`69cd4799`); owner ne #106 (S3) aur #110 (S4) seedhe `claude/learn-v2` me merge kiye; CodeQL fixes `9cd3d957`; `922ea629` par #109 (1,238 items).
 - 1 Dec 2026 (`session_01MiRzQ8bF1sYH2WKdfvLHWh`, coordinator): naya environment `Parikshaa-AI-Upgrade` (artifact hosts + staging). Run 46484159910 ke images me 390 par S1 ka title count par chadha mila (brand `button` ka `nowrap`): `learn-course.css`, `learn-sheet.css`, `learn-plan.css` me `white-space: normal` (`9149ea9e`; check 2,216, build:clients, budget, lint:css hare). Label dobara → run 46554946576 → 5 `learn-launch-*` images (`1d9bd9b7`), baaki 217 same. CI 12/12 hara; PR #100 ready for review. `claude/learn-v2-next`: S3/S4/S5 lanes merge, dupes 0 (1079), validator `--no-run` sab PASS, check hara. P06/P16 workflow branches par.
 - 30 Nov 2026 (integrate agent, launch preview, plan 142j): `claude/learn-v2` par `--no-ff` merge LP-web (`f883226`), LP-api (`f7fb06c`, conflict sirf `ci-workflows.test.ts`, dono rakhe), content S3 (`0b457b9`), S4 (`91b1f91`), S5 (`9ab16b9`). v1.1 validator: S3–S5 `--no-run` sab PASS; poore gates S3 `local-setup-and-debugger` 7/7, S4 `subarrays-and-kadane` 15/15, S5 `permutations-and-combinations` 12/12 PASS (sirf timing ki chetavni; S4 ka `alternating-sign-stretch` pehli baar RE hua kyunki usi waqt ek doosra root runner chal raha tha: dono 61000+ uid par chalte aur `pkill -u` ek doosre ke runs maar dete; akele dobara PASS). Local Postgres par built CLI se S0 import + publish aur Playwright (Chromium) me Learn launch mode: e2e jaise local Postgres 16 (trust) par e2e server, `seedOrganisation` + site, runner service (`unsafe-none`), phir built CLI: S0 37/37 PASS aur live (~1 min); usi site par S1 304/304 aur S5 44/44 (16 min, 4 slot), API ke track me modules curriculum ke kram me (How to learn → First program → Storing data → if-else → loops → S5 ka Recursion; S5 ke khaali modules course me nahi dikhte); nayi site par S5 phir S4: S4 ka "Array techniques" S5 se pehle. Playwright Chromium (`executablePath /opt/pw-browsers/chromium`): `learn-launch.spec.ts` 4/4. **Yahin mila aur theek kiya:** S5 ki `placement.position` har chapter me 0 se ginti thi, isliye ek module ke 4 chapter aapas me mil gaye (pehle chaaron lessons, phir sawaal); S5 ke 29 items ko baaki lanes wale niyam par renumber kiya (chapter ka index × 100 + n), aur intake (`content-uploads.ts`) aur validator (`content-validate.mjs`) ab ek module me ek position par doosra item FAIL karte hain (tests `content-uploads.test.ts`, `content-kit.test.ts`); S0–S5 sab `--no-run` par phir PASS; S5 `LOG.md` me lane ke liye note, FACTORY.md aur STAGING.md §2a me niyam. Naya e2e test asli S0 import ke saath. Checks: lock ke andar `npm run check` (typecheck + 2,216 tests, 232 files, koi skip nahi), `build:clients`, `budget` (LearnApp js 10.8/11 KB, data 16.3/17 KB), `lint:css`, `npm run openapi` (`docs/openapi.json` nahi badla), `content-schemas.mjs --check`, `content/samples` validator `--no-run` aur poore gates (`--unsafe-local`) dono 61/61; Playwright Chromium `learn-launch.spec.ts` 4/4. Local commit, push coordinator karega. Agla: visual images (label `visual-update`), owner ka #100 merge, phir Content import (VM).

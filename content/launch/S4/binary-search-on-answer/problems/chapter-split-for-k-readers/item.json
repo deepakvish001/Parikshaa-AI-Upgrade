@@ -1,0 +1,725 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "chapter-split-for-k-readers",
+  "version": 1,
+  "title": "Audiobook chapters for k volunteers",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "binary-search",
+      "greedy",
+      "arrays"
+    ],
+    "patterns": [
+      "binary-search-on-answer",
+      "first-true",
+      "minimise-the-maximum",
+      "greedy-check",
+      "construct-the-answer"
+    ],
+    "extra": [
+      "64-bit",
+      "contiguous-groups",
+      "lexicographic-tie-rule",
+      "print-the-split"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own library audiobook story, statement, numbers, tests, solutions and editorial; minimising the largest contiguous block is a classic binary-search-on-the-answer idea, the printed split with its tie rule and the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Sorting thinking, binary search and the basics of greedy",
+      "position": 504
+    }
+  ],
+  "statement": "The library in Kolkata's Shyambazar para is recording a long novel as an audiobook for readers who cannot see. The novel has `n` chapters, and chapter `i` has `p[i]` pages. `k` volunteers will read it aloud.\n\nThe chapters are shared out in order: volunteer 1 reads the first few chapters, volunteer 2 the next few, and so on, up to volunteer `k`, who reads the last few. Every volunteer reads **at least 1 chapter**, a chapter is never split, and every chapter is read by exactly 1 volunteer. A volunteer's **load** is the total number of pages of the chapters they read.\n\n**Print the smallest possible largest load, and a split that reaches it.** If several splits reach it, print the one in which volunteer 1 reads as many chapters as possible; among those, volunteer 2 reads as many as possible; and so on.",
+  "input_format": "The first line has 2 integers `n` and `k`: the number of chapters and the number of volunteers.\n\nThe second line has `n` integers `p[1] p[2] ... p[n]`, the pages of each chapter in order, separated by spaces.",
+  "output_format": "Print 2 lines. The first line has 1 integer: the smallest possible largest load. The second line has `k` integers separated by spaces: for each volunteer in order, the number of the first chapter they read (chapters are numbered from 1).",
+  "constraints": "- `1 ≤ k ≤ n ≤ 10^5`\n- `1 ≤ p[i] ≤ 10^9`\n- A load can be as large as `10^14`: use a 64-bit type for every sum.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "k ≤ n"
+    },
+    {
+      "name": "p[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Since k ≤ n, a split always exists; both lines are always printed, and the second line has exactly k numbers.",
+    "no_answer": "There is always an answer: k ≤ n, so every volunteer can get at least 1 chapter.",
+    "ties": "Among the splits with the smallest largest load, volunteer 1 reads as many chapters as possible, then volunteer 2, and so on.",
+    "multiple_answers": "The tie rule picks exactly 1 split, so the output is unique."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-linear-scan.cpp"
+      },
+      "expect": "TLE",
+      "why": "Tries every page limit from max(p) upwards; the answer can be about 2.5 · 10^8 above max(p), and every try is a pass over up to 10^5 chapters."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-sums.java"
+      },
+      "expect": "WA",
+      "why": "Keeps sum(p), the block totals, lo and hi in int; with long chapters the total passes 2^31 - 1 and wraps, so the search goes wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lo-one.py"
+      },
+      "expect": "WA",
+      "why": "Searches from lo = 1 and never checks that a chapter fits, so a limit below the longest chapter seems to work."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-split-plain-greedy.cpp"
+      },
+      "expect": "WA",
+      "why": "Finds the right limit, but splits with the plain greedy that ignores the readers still to come, so when fewer than k blocks are enough it prints fewer than k starts."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "k",
+        "maxv",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 3\n4 2 6 3 5 1\n",
+          "expected": "9\n1 3 5\n",
+          "explanation": "With a limit of 9 pages the loads are 4 + 2 = 6, 6 + 3 = 9 and 5 + 1 = 6. With 8 pages, 4 volunteers would be needed: 4 + 2, 6, 3 + 5, 1. Volunteer 1 cannot also take chapter 3 (6 + 6 = 12), so the split starts at chapters 1, 3 and 5."
+        },
+        {
+          "input": "5 4\n1 1 1 1 10\n",
+          "expected": "10\n1 3 4 5\n",
+          "explanation": "Chapter 5 alone has 10 pages, so the answer is 10. 2 volunteers would be enough, but all 4 must read. Volunteer 1 takes chapters 1 and 2, the most possible while leaving 1 chapter for each of the other 3; then chapters 3, 4 and 5 go 1 each."
+        },
+        {
+          "input": "3 2\n1000000000 1000000000 1000000000\n",
+          "expected": "2000000000\n1 3\n",
+          "explanation": "1 volunteer must read 2 of the 3 chapters, so the largest load is 2000000000, more than a 32-bit int holds. Volunteer 1 takes chapters 1 and 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n",
+          "note": "1 chapter, 1 volunteer"
+        },
+        {
+          "input": "2 2\n3 4\n",
+          "note": "k = n = 2: 1 chapter each"
+        },
+        {
+          "input": "2 1\n3 4\n",
+          "note": "k = 1: 1 volunteer reads everything"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "1 1\n1000000000\n",
+          "note": "the longest single chapter"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          1,
+          9999,
+          "random"
+        ],
+        [
+          102,
+          100000,
+          100000,
+          9999,
+          "random"
+        ],
+        [
+          103,
+          60000,
+          2,
+          1000000000,
+          "random"
+        ],
+        [
+          104,
+          60000,
+          60000,
+          1000000000,
+          "equal"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\n1 1 1 1 10\n",
+          "note": "the longest chapter is the answer; a search from 1 goes below it"
+        },
+        {
+          "input": "4 2\n5 5 5 5\n",
+          "note": "equal chapters, 2 each"
+        },
+        {
+          "input": "5 3\n1 1 1 1 1\n",
+          "note": "all 1: loads 2, 2, 1"
+        },
+        {
+          "input": "6 2\n10 1 1 1 1 10\n",
+          "note": "long chapters at both ends"
+        },
+        {
+          "input": "6 6\n3 1 4 1 5 9\n",
+          "note": "k = n: 1 chapter each, the answer is max(p)"
+        },
+        {
+          "input": "7 3\n2 2 2 2 2 2 9\n",
+          "note": "the last chapter decides; the first volunteers take as much as fits"
+        },
+        {
+          "input": "4 3\n1 2 3 4\n",
+          "note": "rising chapters"
+        },
+        {
+          "input": "8 5\n1 1 1 1 1 1 1 20\n",
+          "note": "2 blocks are enough, but 5 volunteers must read"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          2,
+          10,
+          "random"
+        ],
+        [
+          2,
+          8,
+          3,
+          20,
+          "random"
+        ],
+        [
+          3,
+          10,
+          4,
+          100,
+          "onebig"
+        ],
+        [
+          4,
+          10,
+          7,
+          50,
+          "tiny"
+        ],
+        [
+          5,
+          12,
+          5,
+          100,
+          "rise"
+        ],
+        [
+          6,
+          12,
+          1,
+          1000,
+          "random"
+        ],
+        [
+          7,
+          13,
+          13,
+          1000,
+          "random"
+        ],
+        [
+          8,
+          14,
+          6,
+          1000000000,
+          "random"
+        ],
+        [
+          9,
+          14,
+          9,
+          3,
+          "tiny"
+        ],
+        [
+          10,
+          9,
+          3,
+          7,
+          "equal"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          50,
+          9999,
+          "random"
+        ],
+        [
+          202,
+          60000,
+          1000,
+          1000000000,
+          "random"
+        ],
+        [
+          203,
+          100000,
+          99999,
+          9999,
+          "random"
+        ],
+        [
+          204,
+          100000,
+          3,
+          9999,
+          "rise"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          2,
+          9999,
+          "random"
+        ],
+        [
+          302,
+          60000,
+          3,
+          1000000000,
+          "random"
+        ],
+        [
+          303,
+          100000,
+          70000,
+          3,
+          "tiny"
+        ],
+        [
+          304,
+          100000,
+          5,
+          9999,
+          "onebig"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "3 3\n7 7 7\n",
+          "note": "every volunteer reads 1 chapter"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          100000,
+          100000,
+          9999,
+          "equal"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Ask the yes or no question first: if nobody may read more than x pages, how few volunteers can do it? Hand out chapters in order while they fit. How does that number change as x grows?",
+    "A larger x never needs more volunteers, so binary search the smallest x that needs at most k, between lo = max(p) and hi = sum(p). Why is \"at most k\" enough, when every volunteer must read?",
+    "For the split, go volunteer by volunteer: take chapters while the load stays within the answer AND at least 1 chapter is left for each volunteer still to come. Keep every sum in 64 bits, and stop the check once more than k volunteers are needed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((sum(p) - max(p)) · n)",
+      "space": "O(n)",
+      "summary": "Try every limit x from max(p) upwards and count the volunteers greedily; the first x that needs at most k is the answer. The gap can be about 2.5 · 10^8 limits of up to 10^5 chapters each."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · log(sum(p)))",
+      "space": "O(n)",
+      "summary": "blocks(x) <= k is false, ..., false, true, ..., true, so binary search the first true x in max(p)..sum(p) with a 64-bit greedy count. Then build the split: each volunteer takes as many chapters as fit, leaving 1 chapter for every volunteer still to come."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "chapter-split-dry-run",
+      "kind": "dry-run",
+      "alt": "The chapters have 4, 2, 6, 3, 5 and 1 pages and k = 3. The limits go from 6 to 21. 13 needs 2 volunteers and 9 needs 3, so hi drops to 8. 7 and 8 need 4 volunteers, so lo climbs to 9. With 9 pages, volunteer 1 reads chapters 1 and 2, volunteer 2 reads 3 and 4, and volunteer 3 reads 5 and 6.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "p",
+          "k",
+          "lo",
+          "hi",
+          "mid",
+          "blocks",
+          "ans",
+          "starts",
+          "pos",
+          "cur"
+        ],
+        "steps": {
+          "range": {
+            "caption": "Limits go from {lo} (the longest chapter) to {hi} (1 volunteer reads all). {hi} always works, so ans = {ans}."
+          },
+          "mid": {
+            "caption": "Try a limit of {mid} pages in {lo}..{hi}: handing out chapters in order needs {blocks} volunteers (we stop once it passes {k}).",
+            "focus": {
+              "layer": "vars",
+              "at": "mid"
+            }
+          },
+          "yes": {
+            "caption": "{blocks} ≤ {k}: a limit of {ans} works, and so does every larger one. Look lower: hi = {hi}."
+          },
+          "no": {
+            "caption": "More than {k} volunteers: {mid} pages is too few, and so is every smaller limit. Look higher: lo = {lo}."
+          },
+          "reader": {
+            "caption": "Volunteer {len(starts)} starts at chapter {starts[len(starts) - 1]} and reads up to chapter {pos}: {cur} pages, at most {ans}.",
+            "focus": {
+              "layer": "p",
+              "at": "pos - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the smallest largest load, then where each volunteer starts."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "lo",
+              "hi",
+              "mid",
+              "blocks",
+              "ans",
+              "pos",
+              "cur"
+            ]
+          },
+          {
+            "id": "p",
+            "layer": "array",
+            "label": "pages of each chapter",
+            "value": "p"
+          },
+          {
+            "id": "starts",
+            "layer": "array",
+            "label": "first chapter of each volunteer",
+            "value": "starts"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Chapters p[i] in order, k ≤ n readers, each reads a non-empty contiguous block: minimise the largest block and print the split (earlier readers take as many chapters as possible). Check, bounds, split rule, traps?",
+    "back": "Check: greedy fewest blocks with limit x, 64-bit sums, stop when > k; works if blocks ≤ k (fewer blocks can be cut into exactly k since k ≤ n). Monotone: a bigger x never needs more blocks. lo = max(p), hi = sum(p); first true. Split: take chapters while cur + p ≤ ans AND chapters left ≥ readers left. O(n · log(sum p)). Traps: int sums, lo = 1, plain greedy split, scanning x one by one (TLE)."
+  },
+  "related": [
+    "tempo-capacity-in-d-days",
+    "mango-eating-speed-for-guests",
+    "ration-packet-size"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "k volunteers ke liye audiobook ke chapters",
+      "statement": "Kolkata ke Shyambazar para ki library ek lambe novel ko un readers ke liye audiobook me record kar rahi hai jo dekh nahi sakte. Novel me `n` chapters hain, aur chapter `i` me `p[i]` pages hain. `k` volunteers use zor se padhenge.\n\nChapters order me baante jaate hain: volunteer 1 pehle kuch chapters padhta hai, volunteer 2 agle kuch, aur aise hi, volunteer `k` tak, jo aakhri kuch padhta hai. Har volunteer **kam se kam 1 chapter** padhta hai, chapter kabhi toota nahi jaata, aur har chapter theek 1 volunteer padhta hai. Volunteer ka **load** uske padhe chapters ke pages ka total hai.\n\n**Sabse bada load jitna chhota ho sake utna print karo, aur ek split jo us tak pahunche.** Agar kai splits us tak pahunchte hain, to wo print karo jisme volunteer 1 jitne ho sake utne chapters padhe; unme se, volunteer 2 jitne ho sake utne; aur aise hi.",
+      "input_format": "Pehli line me 2 integers `n` aur `k`: chapters ki ginti aur volunteers ki ginti.\n\nDoosri line me `n` integers `p[1] p[2] ... p[n]`, order me har chapter ke pages, spaces se alag.",
+      "output_format": "2 lines print karo. Pehli line me 1 integer: sabse bade load ki sabse chhoti mumkin value. Doosri line me `k` integers spaces se alag: har volunteer ke liye order me, us pehle chapter ka number jo wo padhta hai (chapters 1 se gine jaate hain).",
+      "constraints": "- `1 ≤ k ≤ n ≤ 10^5`\n- `1 ≤ p[i] ≤ 10^9`\n- Ek load `10^14` jitna bada ho sakta hai: har sum ke liye 64-bit type use karo.",
+      "statement_rules": {
+        "output_when_empty": "Kyunki k ≤ n, split hamesha maujood hai; dono lines hamesha print hoti hain, aur doosri line me theek k numbers hote hain.",
+        "no_answer": "Jawab hamesha hai: k ≤ n, to har volunteer ko kam se kam 1 chapter mil sakta hai.",
+        "ties": "Sabse chhote sabse bade load wale splits me, volunteer 1 jitne ho sake utne chapters padhta hai, phir volunteer 2, aur aise hi.",
+        "multiple_answers": "Tie ka niyam theek 1 split chunta hai, to output unique hai."
+      },
+      "hints": [
+        "Pehle haan ya na wala sawaal poochho: agar koi x pages se zyada na padhe, to kam se kam kitne volunteers ye kar sakte hain? Chapters order me baanto jab tak wo fit hon. x badhne par wo ginti kaise badalti hai?",
+        "Bada x kabhi zyada volunteers nahi maangta, to us sabse chhote x ke liye binary search karo jise zyada se zyada k chahiye, lo = max(p) aur hi = sum(p) ke beech. \"Zyada se zyada k\" kaafi kyun hai, jab har volunteer ko padhna hai?",
+        "Split ke liye volunteer dar volunteer chalo: chapters tab tak lo jab tak load jawab ke andar rahe AUR aane wale har volunteer ke liye kam se kam 1 chapter bache. Har sum 64 bits me rakho, aur check ko k se zyada volunteers lagte hi rok do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "max(p) se upar har limit x aazmao aur greedy se volunteers gino; pehla x jise zyada se zyada k chahiye wahi jawab hai. Farq lagbhag 2.5 · 10^8 limits ka ho sakta hai, har ek me 10^5 tak chapters."
+        },
+        {
+          "name": "optimal",
+          "summary": "blocks(x) <= k false, ..., false, true, ..., true hai, to max(p)..sum(p) me 64-bit greedy ginti ke saath pehle true x ke liye binary search karo. Phir split banao: har volunteer jitne fit hon utne chapters leta hai, aane wale har volunteer ke liye 1 chapter chhod kar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "9 pages ki limit ke saath loads 4 + 2 = 6, 6 + 3 = 9 aur 5 + 1 = 6 hain. 8 pages ke saath 4 volunteers chahiye honge: 4 + 2, 6, 3 + 5, 1. Volunteer 1 chapter 3 bhi nahi le sakta (6 + 6 = 12), to split chapters 1, 3 aur 5 par shuru hota hai."
+            },
+            {
+              "explanation": "Chapter 5 akele me 10 pages hain, to jawab 10 hai. 2 volunteers kaafi hote, par saare 4 ko padhna hai. Volunteer 1 chapters 1 aur 2 leta hai, baaki 3 me se har ek ke liye 1 chapter chhodte hue jitna zyada ho sake; phir chapters 3, 4 aur 5 me se har ek 1 volunteer ko jaata hai."
+            },
+            {
+              "explanation": "1 volunteer ko 3 me se 2 chapters padhne hain, to sabse bada load 2000000000 hai, jo 32-bit int se zyada hai. Volunteer 1 chapters 1 aur 2 leta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "chapter-split-dry-run",
+          "alt": "Chapters me 4, 2, 6, 3, 5 aur 1 pages hain aur k = 3. Limits 6 se 21 tak hain. 13 ko 2 volunteers chahiye aur 9 ko 3, to hi 8 tak girta hai. 7 aur 8 ko 4 volunteers chahiye, to lo 9 tak chadhta hai. 9 pages ke saath volunteer 1 chapters 1 aur 2 padhta hai, volunteer 2 chapters 3 aur 4, aur volunteer 3 chapters 5 aur 6.",
+          "data": {
+            "steps": {
+              "range": {
+                "caption": "Limits {lo} (sabse lamba chapter) se {hi} (1 volunteer sab padhe) tak hain. {hi} hamesha kaam karti hai, to ans = {ans}."
+              },
+              "mid": {
+                "caption": "{lo}..{hi} me {mid} pages ki limit aazmao: chapters order me baantne par {blocks} volunteers chahiye (wo {k} paar hote hi hum ruk jaate hain)."
+              },
+              "yes": {
+                "caption": "{blocks} ≤ {k}: {ans} ki limit kaam karti hai, aur har badi limit bhi. Neeche dekho: hi = {hi}."
+              },
+              "no": {
+                "caption": "{k} se zyada volunteers: {mid} pages bahut kam hain, aur har chhoti limit bhi. Upar dekho: lo = {lo}."
+              },
+              "reader": {
+                "caption": "Volunteer {len(starts)} chapter {starts[len(starts) - 1]} se shuru karta hai aur chapter {pos} tak padhta hai: {cur} pages, zyada se zyada {ans}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: sabse chhota sabse bada load, phir har volunteer kahan se shuru karta hai."
+            },
+            "view": [
+              {
+                "id": "p",
+                "label": "har chapter ke pages"
+              },
+              {
+                "id": "starts",
+                "label": "har volunteer ka pehla chapter"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Chapters p[i] order me, k ≤ n readers, har ek ek non-empty lagaatar block padhta hai: sabse bada block chhota karo aur split print karo (pehle readers jitne ho sake utne chapters lete hain). Check, bounds, split ka niyam, jaal?",
+        "back": "Check: limit x ke saath greedy sabse kam blocks, 64-bit sums, > k par ruko; kaam karta hai agar blocks ≤ k (kam blocks theek k me kaate ja sakte hain kyunki k ≤ n). Monotone: bada x kabhi zyada blocks nahi maangta. lo = max(p), hi = sum(p); first true. Split: chapters lo jab tak cur + p ≤ ans AUR bache chapters ≥ bache readers. O(n · log(sum p)). Jaal: int sums, lo = 1, seedha greedy split, x ek ek karke scan karna (TLE)."
+      }
+    }
+  }
+}

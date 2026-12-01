@@ -317,6 +317,15 @@ describe("the SQL screen", () => {
     expect(screen.getByRole("link", { name: hg(LW.back) })).toHaveAttribute("href", `/practice/${SITE}/sql`);
   });
 
+  it("opened with the staff flags in the address, the way back leaves them behind (the device keeps them)", async () => {
+    at("/sql?learn_v2=1&learn_full=1");
+    api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [summary("big-countries", "Big countries", ["sql"])] } });
+    renderLearn();
+    await userEvent.click(await screen.findByRole("link", { name: "Big countries" }));
+    expect(await screen.findByRole("heading", { level: 1, name: BIG.title })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: hg(LW.back) })).toHaveAttribute("href", `/practice/${SITE}/sql`);
+  });
+
   it("says when the site has no SQL problems, and when the list failed to load", async () => {
     api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [summary("pair-sum", "Pair with target sum", ["python"])] } });
     const first = renderLearn();
