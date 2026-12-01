@@ -7,13 +7,13 @@
   sorting-with-comparators, hash-sets-and-maps, ordered-sets-and-maps, stack-queue-deque-pq-apis,
   library-algorithms-and-utilities, dohraao-containers, local-setup-and-debugger, fast-io-and-template,
   language-pitfalls, problem-solving-framework, interview-basics-and-mock-rubric,
-  reading-cp-statements, simulation-and-implementation). Next: cf-800-archetypes (in progress in the lane's
-  staging folder).
+  reading-cp-statements, simulation-and-implementation, cf-800-archetypes). Next: first-virtual-contest (in
+  progress in the lane's staging folder).
 - Resumed 1 Dec 2026 01:15 UTC after the seven-day reset (paused 30 Nov 03:40 UTC for the staging rollout). PR #102
   is merged; this branch continues in draft PR #106.
-- Problems done: 238 of 290 (validated)
+- Problems done: 258 of 290 (validated)
 - Validator (29 Nov – 1 Dec 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
-  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9, chapter 16 13/13, chapter 17 15/15, chapter 18 5/5, chapter 19 13/13, chapter 20 23/23 PASS
+  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9, chapter 16 13/13, chapter 17 15/15, chapter 18 5/5, chapter 19 13/13, chapter 20 23/23, chapter 21 21/21 PASS
   (chapter 16 on the v1.1 validator with `--unsafe-local`)
 - Owner/reviewer: see "For the reviewer" below
 
@@ -654,3 +654,45 @@ None so far.
     `string::insert` was only about 1.4× the limit).
   - The lane fixed five sibling descriptions (ration-queue-rounds, pass-the-parcel-circle, gravity-drop-grid,
     tile-pattern-check, spiral-seat-numbers), in both languages.
+
+### 21. cf-800-archetypes: done (1 Dec 2026)
+
+- Lesson: 14 sections, 2,645 English / 2,767 Hinglish words (32% over the 2,000 target, past the 10–25% aim after two
+  rounds of cuts; other S3 lessons run 2,439–3,048; the validator accepts it). The curriculum's 8 shapes are taught
+  as 6 families (greedy sits with min/max and sorting, digits with counting), each ending with "the first question to
+  ask yourself". 5 programs in C++ and Java with identical output (4 worked examples: lamps flipped in neighbour pairs,
+  the closest team of k, delete the fewest to make all equal, the matching clock in at most 1440 tries). Dry run:
+  coins 1, 3, 4 tabulated by a brute force next to the greedy guess; it breaks at n = 6 (checked: at every n = 4k + 2
+  from 6). Misconception: n·n + n + 41 is prime for n = 0..39, and 1681 = 41·41 at n = 40 (checked). 6 quiz MCQs,
+  4 interview Q&A, hands-on "steps of two" (8 tests).
+- Problems 20/20 (all L1, CF 800): odd-sum-split, parity-swap-sort, equal-after-doubling, min-max-gap-fix,
+  sort-and-pair-heights, two-smallest-cost, most-common-colour, count-to-balance, single-out-odd-one,
+  greedy-coin-gifts, fewest-moves-to-target, earliest-finish-order, build-yes-array, alternating-string-make,
+  distinct-digit-year, digit-sum-steps-small, lucky-digits-count, small-range-brute-pair, triple-under-limit,
+  pattern-proof-tiles (30–42 tests each). Every editorial names its archetype and has "The first question to ask",
+  small cases by hand, the guess and a proof; every problem has at least 1 wrong that fits all samples and fails only
+  on hidden tests.
+- Validator (v1.1, `--unsafe-local`): 21/21 PASS, no warnings. Own parity check: 0 errors (1 warning:
+  fewest-moves-to-target's constraints are formula-only). Dupes: 0.
+- For the reviewer:
+  - Quiz 5 of the lesson quotes the circle-chord sequence (1, 2, 4, 8, 16, then 31) as a known fact; it was not
+    checked by code.
+  - Twists beyond the one-line ideas: two-smallest-cost (the 2 items must come from different stalls);
+    most-common-colour (also prints how many colours tie for the most common, because S2–S3 already have several
+    "smallest mode" problems); odd-sum-split (negative values); parity-swap-sort (only neighbours with an odd sum may
+    swap); equal-after-doubling (minimum moves or -1); fewest-moves-to-target (UP adds any odd number, DOWN subtracts
+    exactly 2); earliest-finish-order (ties kept in input order, so the output is unique); build-yes-array (n
+    different positive numbers with sum exactly s ≤ 10^18); distinct-digit-year (the special year before and after,
+    for y ≤ 9000); lucky-digits-count (the 2 allowed digits are given per test); small-range-brute-pair (area and
+    perimeter given, sides ≤ 100); pattern-proof-tiles (dominoes plus 2×2 squares, ways(60) needs 64 bits).
+  - Close to older problems, with the twists above: most-common-colour (mode-per-test, most-common-mark,
+    top-frequency-value) and single-out-odd-one (odd-one-out-id).
+  - distinct-digit-year bounds its search by the largest gap between special years (105), measured over the whole
+    finite range rather than proved by hand; the editorial says why that counts.
+  - earliest-finish-order's `wrong-unstable-ties.cpp` relies on libstdc++ `std::sort` being unstable on the large
+    tests (library behaviour, not a language rule; its `why` says so).
+  - pattern-proof-tiles' dry run: for sample n = 1 the loop never runs, so `k` and `cur` have no value in the frames
+    (the vars view lists `cur`); the captions only use `n` and `prev1`. The v1.1 gate does not run traces.
+  - The C references of min-max-gap-fix and sort-and-pair-heights measured 23–24% of the time limit in agent runs
+    under machine load; 0.01–0.03 s alone.
+  - The lane fixed one sibling description (min-max-gap-fix → two-smallest-cost), in both languages.
