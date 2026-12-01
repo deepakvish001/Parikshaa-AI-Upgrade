@@ -1,0 +1,660 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cycle-rally-overtakes",
+  "version": 1,
+  "title": "Overtakes in the Leh time trial",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "sorting",
+      "divide-and-conquer",
+      "recursion"
+    ],
+    "patterns": [
+      "inversion-count",
+      "count-during-merge",
+      "merge-sort"
+    ],
+    "extra": [
+      "long-long",
+      "ties-not-counted",
+      "model-the-story",
+      "finish-time-key",
+      "constant-speed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own staggered-start cycling story with its overtake proof, statement, tests, solutions and editorial; no text from any site, book or course.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 606
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `g` and `D`: the number of riders, the start gap in seconds and the length of the road in km.\n\nThe second line has `n` integers `p_1 … p_n`: the paces in seconds per km, in start order.",
+  "output_format": "Print one integer: the number of overtakes during the race.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ g ≤ 60`\n- `1 ≤ D ≤ 100`\n- `1 ≤ p_k ≤ 999999`\n- The answer can reach `4999950000`: use a 64-bit integer.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "p_k",
+      "type": "int",
+      "min": 1,
+      "max": 999999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one rider, or when nobody passes anybody, print 0.",
+    "ties": "Two riders who reach the finish at the same second have not overtaken each other."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-all-pairs.cpp"
+      },
+      "expect": "TLE",
+      "why": "Checks every pair of riders; correct, but 10^5 riders make about 5 · 10^9 pairs, more than double the time limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pace-only.py"
+      },
+      "expect": "WA",
+      "why": "Counts the pairs where an earlier rider has a slower pace than a later one, forgetting the start gaps, so riders who never close the gap are counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ties-counted.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the left item in the merge only when it is strictly smaller, so riders who finish at the same second are counted as an overtake."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-count.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the count in an int, so races with more than 2147483647 overtakes wrap around to a wrong number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "g",
+        "D",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 60 10\n200 180 195 170\n",
+          "expected": "3\n",
+          "explanation": "Finish seconds: 2000, 1860, 2070, 1880. Rider 2 passes rider 1, rider 4 passes riders 1 and 3. Rider 4 is faster than rider 2 but starts 120 seconds later and gains only 100."
+        },
+        {
+          "input": "5 30 2\n100 85 120 100 90\n",
+          "expected": "1\n",
+          "explanation": "Finish seconds: 200, 200, 300, 290, 300. Riders 1 and 2, and riders 3 and 5, arrive together: no overtake. Only rider 4 passes rider 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 60 10\n100\n",
+          "note": "one rider"
+        },
+        {
+          "input": "2 1 1\n5 3\n",
+          "note": "two riders, one overtake"
+        },
+        {
+          "input": "2 10 2\n50 45\n",
+          "note": "two riders who finish at the same second"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n1\n",
+          "note": "the smallest values"
+        },
+        {
+          "input": "3 60 100\n999999 999999 999999\n",
+          "note": "largest paces, same pace: nobody passes"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          60,
+          100,
+          1,
+          999999,
+          "reverse"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 10 2\n50 40 30 20\n",
+          "note": "every later rider passes every earlier one"
+        },
+        {
+          "input": "4 10 1\n40 30 20 10\n",
+          "note": "all four finish at the same second"
+        },
+        {
+          "input": "3 60 10\n100 95 94\n",
+          "note": "faster riders who never close the gap"
+        },
+        {
+          "input": "4 5 1\n10 10 10 10\n",
+          "note": "the same pace for all"
+        },
+        {
+          "input": "6 3 2\n10 8 9 5 7 4\n",
+          "note": "overtakes and ties mixed"
+        },
+        {
+          "input": "8 1 1\n8 6 7 4 5 2 3 1\n",
+          "note": "a gap of 1 second with many ties"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          30,
+          2,
+          50,
+          150
+        ],
+        [
+          2,
+          12,
+          10,
+          3,
+          20,
+          60,
+          "close"
+        ],
+        [
+          3,
+          20,
+          50,
+          12,
+          10,
+          30,
+          "ties"
+        ],
+        [
+          4,
+          25,
+          5,
+          5,
+          1,
+          40
+        ],
+        [
+          5,
+          30,
+          60,
+          1,
+          100,
+          200,
+          "down"
+        ],
+        [
+          6,
+          30,
+          30,
+          3,
+          20,
+          80,
+          "ties"
+        ],
+        [
+          7,
+          15,
+          1,
+          1,
+          1,
+          10
+        ],
+        [
+          8,
+          30,
+          7,
+          10,
+          1000,
+          1100,
+          "close"
+        ],
+        [
+          9,
+          20,
+          60,
+          100,
+          1,
+          999999
+        ],
+        [
+          10,
+          30,
+          2,
+          4,
+          5,
+          20,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          60,
+          100,
+          1,
+          999999
+        ],
+        [
+          202,
+          100000,
+          7,
+          10,
+          1000,
+          1100,
+          "close"
+        ],
+        [
+          203,
+          100000,
+          30,
+          3,
+          20,
+          80,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          60,
+          100,
+          1,
+          999999,
+          "reverse"
+        ],
+        [
+          302,
+          100000,
+          60,
+          100,
+          100,
+          999999,
+          "down"
+        ],
+        [
+          303,
+          100000,
+          50,
+          12,
+          10,
+          30,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "20 1 2\n40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23 22 21\n",
+          "note": "every pair is an overtake: 190"
+        },
+        {
+          "input": "5 60 1\n10 20 30 40 50\n",
+          "note": "nobody passes: 0"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When does a rider who started later pass one who started earlier? Compare where each one is at the finish line.",
+    "Rider k finishes at f_k = (k − 1)·g + D·p_k. A later rider passes an earlier one exactly when he finishes strictly earlier. So count the pairs a < b with f_a > f_b.",
+    "Merge sort the finish times; when the merge takes a right item before the left ones, add mid − i. Take the left item on <= so ties don't count, and keep the count in a 64-bit long long / long."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Compute every finish time (k − 1)·g + D·p_k and check every pair of riders, counting the pairs where the later starter finishes strictly earlier."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Overtakes are the pairs out of order in the list of finish times. Merge sort it: count inside each half by recursion, and across the halves by adding mid − i when a right item goes first (left wins ties). 64-bit count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "cycle-overtakes-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, finish times 2000 1860 2070 1880. The four single riders return 0. The merge of 2000 and 1860 counts 1, the merge of 2070 and 1880 counts 1, and the last merge counts 1 more when 1880 passes the waiting 2000: 3 in all.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "lo",
+          "hi",
+          "left",
+          "right",
+          "cross",
+          "total"
+        ],
+        "steps": {
+          "base": {
+            "caption": "sortCount({lo}, {hi}) has one rider: no pair, so it returns 0.",
+            "focus": {
+              "layer": "vars",
+              "at": "'lo'"
+            }
+          },
+          "merge": {
+            "caption": "sortCount({lo}, {hi}): {left} overtakes inside the left half, {right} inside the right half, {cross} across them while merging. Returns {total}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "lo",
+              "hi",
+              "left",
+              "right",
+              "cross",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Riders start g seconds apart and ride D km at constant paces p_k. How do you count the overtakes (catching on the line does not count) for 10^5 riders?",
+    "back": "f_k = (k − 1)·g + D·p_k; a later rider passes iff he finishes strictly earlier, so the answer is the inversions of f. Merge sort, add mid − i when a right item goes first, left wins ties, 64-bit count. O(n log n). Traps: all pairs (TLE), counting paces, < in the merge, int count."
+  },
+  "related": [
+    "inversion-count-basic",
+    "swap-count-to-sort",
+    "crossing-ropes-count",
+    "count-smaller-to-right"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Leh time trial ke overtakes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `g` aur `D`: riders ki ginti, seconds me start ka antar aur km me sadak ki lambai.\n\nDoosri line me `n` integers `p_1 … p_n`: seconds per km me paces, start ke kram me.",
+      "output_format": "Ek integer print karo: race me hue overtakes ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ g ≤ 60`\n- `1 ≤ D ≤ 100`\n- `1 ≤ p_k ≤ 999999`\n- Jawab `4999950000` tak pahunch sakta hai: 64-bit integer lo.",
+      "statement_rules": {
+        "output_when_empty": "Ek rider ke saath, ya jab koi kisi ko paar na kare, 0 print karo.",
+        "ties": "Jo do riders finish par ek hi second par pahunchte hain unhone ek doosre ko overtake nahi kiya."
+      },
+      "hints": [
+        "Baad me shuru karne wala rider pehle wale ko kab paar karta hai? Finish line par dono kahan hain, milao.",
+        "Rider k f_k = (k − 1)·g + D·p_k par finish karta hai. Baad wala rider pehle wale ko theek tab paar karta hai jab wo sakht roop se pehle finish kare. To a < b wali wo jodiyan gino jahan f_a > f_b.",
+        "Finish times ko merge sort karo; jab merge baayen walon se pehle daayan item le, to mid − i jodo. <= par baayan item lo taaki ties na ginein, aur ginti 64-bit long long / long me rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har finish time (k − 1)·g + D·p_k nikaalo aur riders ki har jodi jaancho, wo jodiyan ginte hue jahan baad me shuru karne wala sakht roop se pehle finish kare."
+        },
+        {
+          "name": "optimal",
+          "summary": "Overtakes finish times ki list me galat kram wali jodiyan hain. Use merge sort karo: har aadhe ke andar recursion se gino, aur aadhon ke paar jab daayan item pehle jaaye to mid − i jod kar (tie par baayan jeetta hai). 64-bit ginti."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Finish seconds: 2000, 1860, 2070, 1880. Rider 2 rider 1 ko paar karta hai, rider 4 riders 1 aur 3 ko. Rider 4 rider 2 se tez hai par 120 seconds baad shuru karta hai aur sirf 100 kamaata hai."
+            },
+            {
+              "explanation": "Finish seconds: 200, 200, 300, 290, 300. Riders 1 aur 2, aur riders 3 aur 5, saath pahunchte hain: overtake nahi. Sirf rider 4 rider 3 ko paar karta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cycle-overtakes-dry-run",
+          "alt": "Pehla sample, finish times 2000 1860 2070 1880. Chaar akele riders 0 lautate hain. 2000 aur 1860 ka merge 1 ginta hai, 2070 aur 1880 ka merge 1, aur aakhri merge 1 aur ginta hai jab 1880 intezaar kar rahe 2000 ko paar karta hai: kul 3.",
+          "data": {
+            "steps": {
+              "base": {
+                "caption": "sortCount({lo}, {hi}) me ek rider hai: koi jodi nahi, to ye 0 lautata hai."
+              },
+              "merge": {
+                "caption": "sortCount({lo}, {hi}): baayen aadhe ke andar {left} overtakes, daayen ke andar {right}, merge karte waqt dono ke paar {cross}. {total} lautata hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Riders g seconds ke antar par shuru karte hain aur ek jaisi paces p_k se D km chalate hain. 10^5 riders ke overtakes (line par pakadna nahi ginta) kaise ginoge?",
+        "back": "f_k = (k − 1)·g + D·p_k; baad wala rider tabhi paar karta hai jab wo sakht roop se pehle finish kare, to jawab f ke inversions hai. Merge sort, daayan item pehle jaaye to mid − i jodo, tie par baayan jeete, 64-bit ginti. O(n log n). Jaal: saari jodiyan (TLE), paces ginna, merge me <, int ginti."
+      }
+    }
+  }
+}

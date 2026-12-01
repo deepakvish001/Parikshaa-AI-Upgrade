@@ -1,0 +1,651 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "merge-k-sorted-lists-small",
+  "version": 1,
+  "title": "Godown lists in rounds",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "sorting",
+      "divide-and-conquer",
+      "recursion"
+    ],
+    "patterns": [
+      "merge-two-sorted",
+      "bottom-up-merge",
+      "merge-sort"
+    ],
+    "extra": [
+      "k-way-merge",
+      "cost-counting",
+      "odd-one-out"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mithai-godown story, statement, tests, solutions and editorial; merging k sorted lists in rounds of pairs is a classic public idea, the words, the exact move count as defined here and the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 410
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `k`: the number of lists.\n\nEach of the next `k` lines describes one list: first its size `m`, then its `m` weights, sorted from light to heavy. A line with only `0` is an empty list.",
+  "output_format": "Print two lines. The first line has all `N` weights in sorted order, separated by spaces. The second line has the total number of moves.",
+  "constraints": "- `1 ≤ k ≤ 1000`\n- `0 ≤ m` for every list, and the total `N` of all sizes is `1 ≤ N ≤ 7 · 10^4`\n- `1 ≤ weight ≤ 10^9`, and every list is sorted from light to heavy (equal weights may repeat)\n- There are at most `⌈log2 k⌉ = 10` rounds, so the moves are at most `N · 10 = 7 · 10^5`: an `int` is enough, a 64-bit counter is also fine.\n- The rounds are a loop, with no recursion.",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 70000,
+      "note": "lists may be empty; the sizes add up to N"
+    },
+    {
+      "name": "N",
+      "type": "int",
+      "min": 1,
+      "max": 70000
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "each list is sorted from light to heavy"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If k = 1 there is no round: print the only list as it is, and 0 moves. Empty lists take part in the rounds like any other list.",
+    "ties": "Equal weights may appear in one list or in several lists; the sorted list simply has them next to each other."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-by-one.py"
+      },
+      "expect": "WA",
+      "why": "Merges the lists one by one into a growing result: the final list is right, but the growing result is written again in every step, so the move count is different (and with 1000 lists it is also far too slow)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-drop-odd.cpp"
+      },
+      "expect": "WA",
+      "why": "Forgets to carry the odd last list into the next round, so the numbers of that list never reach the final list."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-odd-to-front.java"
+      },
+      "expect": "WA",
+      "why": "Puts the waiting odd list at the front of the next round instead of the end; every pair of that round shifts by one, so the merges and the move count change."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-carry-costs.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts the waiting odd list as moves when it goes into the next round, although a list that waits is not written and costs nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "k",
+        "N",
+        "vmax",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n2 3 9\n3 1 4 4\n1 7\n3 2 8 10\n2 5 6\n",
+          "expected": "1 2 3 4 4 5 6 7 8 9 10\n29\n",
+          "explanation": "Round 1: [3, 9] + [1, 4, 4] costs 5, [7] + [2, 8, 10] costs 4, [5, 6] waits. Round 2: the lists of 5 and 4 merge for 9, [5, 6] waits again. Round 3: 9 + 2 = 11. Total 5 + 4 + 9 + 11 = 29."
+        },
+        {
+          "input": "4\n1 5\n0\n2 1 2\n1 3\n",
+          "expected": "1 2 3 5\n8\n",
+          "explanation": "Round 1: [5] + [] writes 1 number, [1, 2] + [3] writes 3. Round 2: [5] + [1, 2, 3] writes 4. Total 1 + 3 + 4 = 8. The empty list is merged like any other, and costs only the numbers of its partner."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 42\n",
+          "note": "one list of one weight: no round, 0 moves"
+        },
+        {
+          "input": "2\n1 7\n1 7\n",
+          "note": "two equal weights: one merge, 2 moves"
+        },
+        {
+          "input": "1\n3 4 4 9\n",
+          "note": "one list: printed as it is, 0 moves"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1000000000\n1 1\n1 1000000000\n",
+          "note": "the smallest and largest weights; an odd count"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1000,
+          70000,
+          1000000000
+        ],
+        [
+          102,
+          1,
+          70000,
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 1 5\n2 2 6\n2 3 7\n",
+          "note": "three lists: the third waits once"
+        },
+        {
+          "input": "5\n0\n0\n3 2 4 6\n0\n0\n",
+          "note": "only one list has numbers"
+        },
+        {
+          "input": "2\n0\n4 1 2 3 4\n",
+          "note": "an empty list merged with a full one"
+        },
+        {
+          "input": "7\n1 9\n1 8\n1 7\n1 6\n1 5\n1 4\n1 3\n",
+          "note": "seven lists of one: like merge sort on a falling list, with a carry in two rounds"
+        },
+        {
+          "input": "4\n3 5 5 5\n2 5 5\n1 5\n3 5 5 5\n",
+          "note": "every weight equal"
+        },
+        {
+          "input": "6\n2 1 2\n2 3 4\n2 5 6\n2 7 8\n2 9 10\n2 11 12\n",
+          "note": "the lists are already in global order; six lists, so round 2 has an odd count"
+        },
+        {
+          "input": "5\n10 1 2 3 4 5 6 7 8 9 10\n1 11\n1 12\n1 13\n1 14\n",
+          "note": "one big list first, small lists after"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          10,
+          20
+        ],
+        [
+          2,
+          5,
+          30,
+          100,
+          "empties"
+        ],
+        [
+          3,
+          6,
+          60,
+          10,
+          "dup"
+        ],
+        [
+          4,
+          9,
+          200,
+          1000000000,
+          "skew"
+        ],
+        [
+          5,
+          17,
+          17,
+          1000,
+          "ones"
+        ],
+        [
+          6,
+          33,
+          500,
+          1000000000
+        ],
+        [
+          7,
+          100,
+          1000,
+          50,
+          "equal"
+        ],
+        [
+          8,
+          129,
+          2000,
+          1000000000,
+          "chain"
+        ],
+        [
+          9,
+          257,
+          1500,
+          7,
+          "dup"
+        ],
+        [
+          10,
+          64,
+          2000,
+          1000000000,
+          "empties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1000,
+          70000,
+          1000000000,
+          "equal"
+        ],
+        [
+          202,
+          999,
+          70000,
+          1000000000,
+          "skew"
+        ],
+        [
+          203,
+          513,
+          70000,
+          1000000000,
+          "empties"
+        ],
+        [
+          204,
+          2,
+          70000,
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1000,
+          70000,
+          1000000000
+        ],
+        [
+          302,
+          1000,
+          1000,
+          1000000000,
+          "ones"
+        ],
+        [
+          303,
+          997,
+          70000,
+          1000000000,
+          "dup"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1000000000\n1 1000000000\n",
+          "note": "the largest weight twice"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          1000,
+          70000,
+          1000000000,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First write mergeTwo for two sorted lists with two pointers. Then do one round by hand on the sample: which lists are paired, and what happens to the fifth list?",
+    "One round: for t = 0, 2, 4, ... while t + 1 < number of lists, merge lists t and t + 1 and add their sizes to the moves; if the count is odd, append the last list unchanged. Repeat until one list is left.",
+    "Keep the waiting list at the END of the next round, and do not add its size. With k lists there are about log2 k rounds, and each round writes at most N numbers, so the total is O(N log k). Merging one by one into a growing result gives the same list but different moves."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N · k)",
+      "space": "O(N)",
+      "summary": "Merge the lists one by one into a growing result. The final list is right, but each step rewrites the whole result: about N · k / 2 writes, 3.5 · 10^7 for k = 1000, and the move count it gives is not the one the rounds give."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N log k)",
+      "space": "O(N)",
+      "summary": "Rounds of pairs: merge lists (1, 2), (3, 4), ... with two pointers and add p + q moves for each; an odd last list goes unchanged to the end of the next round. Each round writes at most N numbers and the number of lists halves, so there are ⌈log2 k⌉ rounds."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "merge-rounds-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: in round 1 the lists [3, 9] and [1, 4, 4] merge for 5 moves, [7] and [2, 8, 10] for 4, and [5, 6] waits. In round 2 the two new lists merge for 9 and [5, 6] waits again. In round 3 the last two lists merge for 11. The moves add up to 29.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "rnd",
+          "t",
+          "cost",
+          "moves",
+          "nxt"
+        ],
+        "steps": {
+          "merge": {
+            "caption": "Round {rnd}: lists {t + 1} and {t + 2} merge into {nxt[-1]}, which costs {cost} moves; total {moves}.",
+            "focus": {
+              "layer": "built",
+              "at": "0"
+            }
+          },
+          "carry": {
+            "caption": "Round {rnd}: the last list {nxt[-1]} has no partner. It waits at the end of the next round, for 0 moves.",
+            "focus": {
+              "layer": "built",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "built",
+            "layer": "array",
+            "label": "the list just placed in the next round",
+            "value": "nxt[-1]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "rnd",
+              "t",
+              "cost",
+              "moves"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Merge k sorted lists (total N) in rounds of pairs and count the moves (every number written costs 1): what is one round, what happens to an odd list, and how fast is it?",
+    "back": "One round merges lists (1, 2), (3, 4), ... with two pointers, adding p + q per merge; an odd last list goes unchanged, for free, to the end of the next round. ⌈log2 k⌉ rounds, each writing at most N numbers: O(N log k). The moves depend only on the sizes. Traps: merging one by one (O(N k), other moves), dropping the odd list, putting it in front, charging for the wait."
+  },
+  "related": [
+    "merge-two-queues",
+    "sort-with-merge",
+    "stable-marksheet-sort"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Godown ki lists rounds me",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `k`: lists ki ginti.\n\nAgli `k` lines me har line ek list batati hai: pehle uska size `m`, phir uske `m` vazan, halke se bhaari ki taraf sorted. Jis line me sirf `0` hai, wo khaali list hai.",
+      "output_format": "Do lines print karo. Pehli line me saare `N` vazan sorted kram me, spaces se alag. Doosri line me kul moves.",
+      "constraints": "- `1 ≤ k ≤ 1000`\n- Har list ke liye `0 ≤ m`, aur saare sizes ka jod `N` hai, `1 ≤ N ≤ 7 · 10^4`\n- `1 ≤ weight ≤ 10^9`, aur har list halke se bhaari ki taraf sorted hai (barabar vazan dohraaye ja sakte hain)\n- Zyada se zyada `⌈log2 k⌉ = 10` rounds hain, to moves zyada se zyada `N · 10 = 7 · 10^5` hain: `int` kaafi hai, 64-bit counter bhi theek hai.\n- Rounds ek loop hain, koi recursion nahi.",
+      "statement_rules": {
+        "output_when_empty": "Agar k = 1 hai to koi round nahi: akeli list jaisi hai waisi print karo, aur 0 moves. Khaali lists rounds me baaki lists ki tarah hi hissa leti hain.",
+        "ties": "Barabar vazan ek list me ya kai lists me aa sakte hain; sorted list me wo bas paas-paas hote hain."
+      },
+      "hints": [
+        "Pehle do sorted lists ke liye two pointers se mergeTwo likho. Phir sample par haath se ek round karo: kaunsi lists jodi banti hain, aur paanchvi list ka kya hota hai?",
+        "Ek round: t = 0, 2, 4, ... jab tak t + 1 lists ki ginti se kam hai, lists t aur t + 1 merge karo aur unke sizes moves me jodo; agar ginti odd hai, to aakhri list bina badle jod do. Ek list bachne tak dohraao.",
+        "Intezaar wali list ko agle round ke AAKHIR me rakho, aur uska size mat jodo. k lists ke saath lagbhag log2 k rounds hain, aur har round zyada se zyada N numbers likhta hai, to kul O(N log k) hai. Ek-ek karke badhte result me merge karne se list wahi milti hai par moves alag."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Lists ko ek-ek karke badhte result me merge karo. Aakhri list sahi hai, par har kadam poora result dobara likhta hai: lagbhag N · k / 2 writes, k = 1000 par 3.5 · 10^7, aur jo move ginti ye deta hai wo rounds wali nahi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jodiyon ke rounds: lists (1, 2), (3, 4), ... ko two pointers se merge karo aur har ek ke liye p + q moves jodo; odd aakhri list bina badle agle round ke aakhir me jaati hai. Har round zyada se zyada N numbers likhta hai aur lists ki ginti aadhi hoti hai, to ⌈log2 k⌉ rounds hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Round 1: [3, 9] + [1, 4, 4] ka kharcha 5, [7] + [2, 8, 10] ka 4, [5, 6] intezaar karti hai. Round 2: 5 aur 4 wali lists 9 me merge hoti hain, [5, 6] phir intezaar karti hai. Round 3: 9 + 2 = 11. Kul 5 + 4 + 9 + 11 = 29."
+            },
+            {
+              "explanation": "Round 1: [5] + [] 1 number likhta hai, [1, 2] + [3] 3 likhta hai. Round 2: [5] + [1, 2, 3] 4 likhta hai. Kul 1 + 3 + 4 = 8. Khaali list baaki lists ki tarah merge hoti hai, aur sirf apne saathi ke numbers jitna kharcha karti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "merge-rounds-dry-run",
+          "alt": "Pehla sample: round 1 me lists [3, 9] aur [1, 4, 4] 5 moves me merge hoti hain, [7] aur [2, 8, 10] 4 me, aur [5, 6] intezaar karti hai. Round 2 me do nayi lists 9 me merge hoti hain aur [5, 6] phir intezaar karti hai. Round 3 me aakhri do lists 11 me merge hoti hain. Moves jud kar 29 bante hain.",
+          "data": {
+            "steps": {
+              "merge": {
+                "caption": "Round {rnd}: lists {t + 1} aur {t + 2} merge hokar {nxt[-1]} banti hain, kharcha {cost} moves; total {moves}."
+              },
+              "carry": {
+                "caption": "Round {rnd}: aakhri list {nxt[-1]} ka koi saathi nahi. Wo agle round ke aakhir me intezaar karti hai, 0 moves me."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "built",
+                "label": "agle round me abhi rakhi gayi list"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "k sorted lists (kul N) ko jodiyon ke rounds me merge karo aur moves gino (har likha number 1): ek round kya hai, odd list ka kya hota hai, aur ye kitna tez hai?",
+        "back": "Ek round lists (1, 2), (3, 4), ... ko two pointers se merge karta hai, har merge par p + q jodta hai; odd aakhri list bina badle, muft, agle round ke aakhir me jaati hai. ⌈log2 k⌉ rounds, har ek zyada se zyada N numbers likhta hai: O(N log k). Moves sirf sizes par tike hain. Jaal: ek-ek karke merge (O(N k), alag moves), odd list chhodna, use aage rakhna, intezaar ka kharcha lagana."
+      }
+    }
+  }
+}

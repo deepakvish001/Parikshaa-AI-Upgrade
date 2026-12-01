@@ -1,0 +1,8 @@
+- **"Main result `long long` me rakhta hoon, to overflow nahi ho sakta."** Right side pehle banti hai, apne hisson ke type me. 2 `int`s `int` me multiply hote hain.
+- **"C++ bhi Java ki tarah wrap around karta hai."** Kabhi-kabhi aisa lagta hai. Ye UB hai, aur `-O2` `if (x + 1 < x)` jaise check ko kuch nahi bana sakta.
+- **"`-1 < v.size()` to saaf true hai."** C++ me -1 bahut bada unsigned number ban jaata hai, to ye false hai.
+- **"`%` remainder deta hai, to kabhi negative nahi."** Dono bhashaon me ye left side ka sign rakhta hai.
+- **"Mere samples par `==` chala, to `Integer` ke liye chalega."** Sirf -128 se 127 tak, cache ki wajah se.
+- **"Exception nahi aaya, matlab loop ne sahi hataya."** Java loop jaldi khatam hokar aakhri element chhod sakta hai.
+- **"Integer ka `sqrt` exact hota hai."** 10^18 ke paas ki values ke liye ye 1 se chook sakta hai.
+- **"`m[key]` padhna bekhatra hai."** C++ me ye key insert kar deta hai.

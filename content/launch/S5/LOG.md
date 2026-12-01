@@ -14,33 +14,20 @@ position another item of the bundle holds in the same module, so run it on the w
 
 ## Status (top; updated whenever the lane stops)
 
-**Paused 30 Nov 2026, about 03:50 UTC, on the coordinating session's request** (weekly usage 0.84; the owner wants the
-budget until the seven-day reset for putting finished content live on staging). Resume is scheduled for
-2026-12-01T01:15Z.
+Resumed 1 Dec 2026, 01:15 UTC (after the seven-day reset); `claude/learn-v2` merged in (positions renumbered by the
+integrator; validator v1.1 runs on this folder directly).
 
-- Chapters done: 3 of 23 (`recursion-tree-and-leap-of-faith` lesson + 14, `subsets-and-subsequences` lesson + 12,
-  `permutations-and-combinations` lesson + 11)
-- Problems done: 37 of 306 (validated and pushed)
-- Validator: every pushed item PASS. Timing warnings only, under machine load (boss-chain-depths C 351 ms;
-  count-target-split-search C/C++ about 260 ms; the 25% mark is 250 ms)
-- Whole-chapter checks on chapters 1-3: parity 0 errors, 0 warnings; viz markers 0 errors
-
-### Exact stop point (chapter 4, `backtracking-with-pruning`, 16 problems: 3 L1, 10 L2, 3 L3)
-
-- Lesson: written, PASS, pushed.
-- L1 done, PASS, pushed: `colour-the-stalls` (1), `queens-on-a-small-board` (2), `word-trail-in-grid` (3).
-- L2 drafts, NOT validated, NOT in this branch: `queens-with-blocked-cells` (4), `knight-tour-count` (5),
-  `rat-maze-all-paths` (6), `mini-sudoku-solver` (7), `crossword-word-fit` (8), `split-into-equal-groups` (9),
-  `expression-to-target` (10), `additive-number-split` (11), `ip-like-splits` (12), `longest-simple-path-grid` (13).
-  The two writers were stopped mid-way (one was on the Hinglish sudoku editorial, the other on the Hinglish editorial
-  of problem 4 of its list, `ip-like-splits`). The drafts are only in the autosave snapshot
-  `autosave/claude/learn-v2-content-s5--bedcd2b3`. On resume: restore them from there, run the lane's mini-judge,
-  parity and viz checks on each, finish what is missing, then the validator one at a time.
-- L3 not started: positions 14-16. Planned slugs: `partition-k-equal-boxes`, `exam-hall-seating`, `cryptarithm-solver`
-  (hard, 40+ tests, 5,000-word editorials).
-- Specs for every chapter 4 problem are in this lane's scratchpad briefs (`brief-ch4.md` plus the task text). If the
-  scratchpad is gone, rebuild them from `AUTHORING.md`, the chapter 4 lesson and the slug list above.
-- Then chapters 5-23 in curriculum order.
+- Chapters done: 6 of 23: `backtracking-with-pruning` (lesson + 16), `recursion-tree-and-leap-of-faith` (lesson + 14), `subsets-and-subsequences` (lesson + 12),
+  `permutations-and-combinations` (lesson + 11), `merge-sort-and-inversions` (lesson + 11),
+  `quick-sort-and-quickselect` (lesson + 9)
+- Problems done: 73 of 306 (validated; chapters 1-3 merged, the rest pushed on this branch, PR #108)
+- Lessons also done and PASS: `dohraao-recursion-and-backtracking` (600) and the module 2 lesson
+  `pointers-and-references` (Linked lists, position 0); their problems are being written
+- Validator: `node scripts/content-validate.mjs --unsafe-local <item>` one item at a time (no Docker in this cloud
+  container; `--unsafe-local` is the validator's own option for a disposable container), then
+  `node scripts/content-validate.mjs content/launch/S5 --no-run` on the whole stage (68/68 PASS) and
+  `node scripts/content-launch-dupes.mjs` (0 duplicates in 979 items) before every push
+- Timing warnings only, under machine load (C/C++ references 250-490 ms on a 1000 ms limit in a few problems)
 
 ## How this lane checks its work
 
@@ -86,7 +73,11 @@ behaviour as `FAIL`, Java `In` class). New in S5:
 | 1 | recursion-tree-and-leap-of-faith | written, PASS | 14 / 14 | lesson PASS (16 code blocks, 2 hands-on, 10 quiz); 14 problems PASS (2 L0, 8 L1, 4 L2; 24-41 tests each; 3-5 wrong solutions caught each); parity 0 errors; viz OK | done |
 | 2 | subsets-and-subsequences | written, PASS | 12 / 12 | lesson PASS (12 code blocks, 2 hands-on, 7 quiz); 12 problems PASS (5 L1, 7 L2; 31-44 tests each; 3-4 wrong solutions caught each); parity 0 errors; viz OK | done |
 | 3 | permutations-and-combinations | written, PASS | 11 / 11 | lesson PASS (14 code blocks, 2 hands-on, 7 quiz); 11 problems PASS (4 L1, 7 L2; 30-41 tests each; 3-4 wrong solutions caught each); parity 0 errors; viz OK | done |
-| 4 | backtracking-with-pruning | written, PASS | 3 / 16 | lesson PASS (20 code blocks, 2 hands-on, 7 quiz; 4,533 words against 2,400: s04, s06, s10 could be trimmed) | paused: 3 L1 PASS; 10 L2 drafts in the autosave snapshot only; 3 L3 not started |
+| 4 | backtracking-with-pruning | written, PASS | 16 / 16 | lesson PASS (20 code blocks, 2 hands-on, 7 quiz; 4,533 words against 2,400: s04, s06, s10 could be trimmed); 3 L1 + 10 L2 + 3 L3 PASS; parity 0 errors; viz OK | done |
+| 5 | merge-sort-and-inversions | written, PASS | 11 / 11 | lesson PASS (18 code blocks); 11 problems PASS (3 L1, 7 L2, 1 L3); parity 0 errors; viz OK | done |
+| 6 | quick-sort-and-quickselect | written, PASS | 9 / 9 | lesson PASS (18 code blocks); 9 problems PASS (3 L1, 6 L2); parity 0 errors; viz OK | done |
+| 7 | dohraao-recursion-and-backtracking | written, PASS | 0 / 12 | lesson PASS (10 code blocks) | problems being written |
+| 8 | pointers-and-references | written, PASS | 0 / 12 | lesson PASS (12 code blocks, 8 quiz; about 3,500 words against 2,200) | problems being written |
 
 ## Pictures needed
 
@@ -145,6 +136,49 @@ Chapter 4 (L1 so far):
 
 - `word-trail-in-grid`: the letter-count prune is taught but not required (an unpruned Python run is about 2.6 s of 3 s).
 - `queens-on-a-small-board`: the Java wrong solution hard-codes 0 / none for n < 4.
+
+Chapter 4 (L2, after the resume):
+
+- The 10 L2 drafts were restored from the autosave snapshot; 8 were complete and passed as they were; crossword-word-fit
+  and longest-simple-path-grid were rewritten from scratch.
+- additive-number-split: the C++ wrong solution that dies on an uncaught stoll exception is `FAIL` (the runner reports
+  it as WA), as lane C2 decided.
+- crossword-word-fit has no TLE anti test (every word order is fast at these limits); longest-simple-path-grid's TLE
+  wrong solution relies on Python speed (about 3× over the limit here): check on the real runner.
+
+Chapter 4 (L3):
+
+- partition-k-equal-boxes: n ≤ 22 (not 24); search truck by truck with symmetry, equal-weight skip and a free-weight
+  bound; "smallest assignment" ordered truck by truck (the first packing the search finds, proved and brute-checked).
+- no-cheating-seat-plans (first named exam-hall-seating, which clashed with an S2 slug and title; renamed before it was
+  committed): the answers in one test add up to at most 10^5, because the no-DP search visits every placement; c ≤ 10.
+- cryptarithm-solver: t ≤ 3 puzzles per test (worst puzzles need about 1.4·10^6 calls in Python).
+
+Chapter 5 (`merge-sort-and-inversions`):
+
+- `closer-than-k-pairs` was renamed `gap-above-k-pairs` (the problem counts a[i] − a[j] > k; the old slug said the
+  opposite).
+- double-trouble-pairs, range-sum-count and gap-above-k-pairs state n ≤ 10^5 or 2·10^5 with values up to 10^9 or
+  2·10^9, which allows inputs over 900 KB; the actual tests stay under 900 KB (large n with small values). Lower n would
+  make the C++ O(n^2) TLE unreliable.
+- crossing-ropes-count: n ≤ 10^5 (so int counts overflow) and the sum of |x − y| ≤ 10^7 (Python reference about 0.9 s).
+- merge-k-sorted-lists-small defines its move count by rounds; a top-down split gives a different count (27 vs 29 on
+  the sample), shown in the editorial.
+
+Chapter 6 (`quick-sort-and-quickselect`):
+
+- sort-colours-three-way: a swap of a place with itself is skipped and not counted (otherwise the answer is just
+  #R + #B and the algorithm is not needed).
+- median-of-hostel-heights (sum n ≤ 10^5, heights in micrometres), top-k-closest-stalls (positions ±1.5·10^9 so the
+  int distance overflows), anti-pivot-sort (n ≤ 10^5) and wiggle-arrange (total n ≤ 10^5): limits raised so the
+  fixed-pivot wrong solutions TLE reliably; the big tests use small values to stay under 900 KB.
+- wiggle-arrange has no custom checker: the statement fixes one answer (the "shop rule"), proved to be a wave whenever
+  any wave exists (checked by brute force for n ≤ 8).
+- kth-smallest-mark and median-of-hostel-heights overlap (the median is the k-th smallest); the editorials say so.
+- Python references in three problems use a fixed-seed random generator (stable dry-run frames); the others seed
+  from the clock.
+
+Chapter 7 lesson: about 470 KB item.json because one hands-on test has 70000 numbers (so an int count overflows).
 
 - The lesson's Java hands-on (`java-fast-power`) reads input with `Scanner` (one line, three numbers); problems use the
   `In` class.

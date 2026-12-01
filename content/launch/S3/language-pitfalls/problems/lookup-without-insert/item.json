@@ -1,0 +1,341 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lookup-without-insert",
+  "version": 1,
+  "title": "The word-game dictionary",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["hashing", "sorting", "implementation"],
+    "patterns": ["read-only-lookup", "sort-by-two-keys"],
+    "extra": [
+      "map-bracket-inserts",
+      "find-vs-operator-bracket",
+      "null-unboxing",
+      "integer-cache",
+      "defaultdict-inserts",
+      "tie-break-alphabetical"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Bhopal school word-game story, statement, tests, solutions and editorial; looking up words in a map and sorting by 2 keys are common knowledge, the words, examples and measurements are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [
+    {"track": "dsa-cp", "module": "Fast I/O and language traps", "position": 207}
+  ],
+  "statement": "A school in Bhopal runs a word game on a tablet. The tablet's dictionary has `n` words, and each word has points: positive for a good word, negative for a word that costs a penalty. No word has 0 points. During the game, children type `q` words, 1 at a time, and the tablet shows the word's points, or `unknown` if the word is not in the dictionary. Looking up a word must never change the dictionary. At the end of the day the tablet prints a check line: the number of words in its dictionary, and the `k` words with the most points, where equal points go in alphabetical order.\n\n**Print the answer to each of the `q` lookups, and then the check line.**",
+  "input_format": "The first line has 3 integers `n`, `q` and `k`.\n\nEach of the next `n` lines has a word and its points, separated by 1 space. The `n` words are all different.\n\nEach of the next `q` lines has 1 word: a lookup.\n\nEvery word has 1 to 8 lowercase letters `a` to `z`.",
+  "output_format": "Print `q + 1` lines. For each lookup, in order, print the word's points, or `unknown` if it is not in the dictionary. On the last line print the number of words in the dictionary, then the `k` words with the most points, all separated by 1 space; equal points are ordered alphabetically.",
+  "constraints": "- `1 ≤ n ≤ 3 · 10^4`\n- `1 ≤ q ≤ 3 · 10^4`\n- `1 ≤ k ≤ n`\n- `-10^6 ≤ points ≤ 10^6`, and points are never 0\n- every word has 1 to 8 letters from `a` to `z`; the dictionary words are all different",
+  "constraints_structured": [
+    {"name": "n", "type": "int", "min": 1, "max": 30000},
+    {"name": "q", "type": "int", "min": 1, "max": 30000},
+    {"name": "k", "type": "int", "min": 1, "max": 30000},
+    {"name": "points", "type": "int", "min": -1000000, "max": 1000000},
+    {"name": "word_length", "type": "int", "min": 1, "max": 8}
+  ],
+  "statement_rules": {
+    "no_answer": "Every lookup has an answer: the word's points or unknown.",
+    "multiple_answers": "Ties in points are broken alphabetically and the words are different, so the ranking, and the whole output, is unique.",
+    "output_when_empty": "There is always at least 1 lookup and at least 1 word, so the output has at least 2 lines."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-bracket-read.cpp"},
+      "expect": "WA",
+      "why": "Looks up with int s = dict[w] and treats 0 as unknown. Every lookup answer is right, but dict[w] inserts each unknown word with 0 points: on sample 1 the check line becomes 7 apple mango kite banana instead of 5 apple mango kite ruler."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-null-unbox.java"},
+      "expect": "RE",
+      "why": "Writes int s = dict.get(w). For an unknown word get returns null, and unboxing null to int throws NullPointerException on the 2nd lookup of sample 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-integer-eq.java"},
+      "expect": "WA",
+      "why": "The ranking compares 2 Integer points with ==, which compares objects. For equal points past 127 it is false, the comparator returns 0, and the HashMap order stays: sample 2 prints kamal bela chameli gulab juhi."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-defaultdict.py"},
+      "expect": "WA",
+      "why": "Uses a defaultdict(int), and reading score[w] adds every unknown word with 0 points, exactly like C++ map[]: sample 3 prints 3 veena dhol instead of 2 dhol tabla."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {"$file": "gen.py"},
+      "params": ["seed", "n", "q", "k", "mode"]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {"$file": "validator.py"}
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 4 4\nmango 7\nkite 3\nruler -2\nzebra -5\napple 7\nkite\nbanana\nruler\ncat\n",
+          "expected": "3\nunknown\n-2\nunknown\n5 apple mango kite ruler\n",
+          "explanation": "kite and ruler are in the dictionary; banana and cat are not. The dictionary still has 5 words. apple and mango tie at 7, so apple comes first; then kite with 3 and ruler with -2."
+        },
+        {
+          "input": "6 2 5\ngulab 500\nkamal 500\njuhi 500\nbela 500\nchameli 500\ngenda -200\njuhi\nmogra\n",
+          "expected": "500\nunknown\n6 bela chameli gulab juhi kamal\n",
+          "explanation": "5 flowers tie at 500 points, so the top 5 are in alphabetical order. genda with -200 is 6th and is not printed."
+        },
+        {
+          "input": "2 3 2\ndhol -1\ntabla -3\nveena\nveena\ndhol\n",
+          "expected": "unknown\nunknown\n-1\n2 dhol tabla\n",
+          "explanation": "veena is asked 2 times and is unknown both times. The dictionary still has 2 words, and both have negative points: dhol with -1 ranks above tabla with -3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1 1 1\na 1\na\n", "note": "1 word, asked once"},
+        {"input": "1 1 1\nz -1\nb\n", "note": "1 negative word, 1 unknown lookup"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 2\nzzzzzzzz 1000000\naaaaaaaa -1000000\naaaaaaaa\nzzzzzzzz\n",
+          "note": "8-letter words and the extreme points"
+        }
+      ],
+      "gen": "gen",
+      "args": [[101, 30000, 30000, 0, "random"], [102, 30000, 30000, 1, "neg"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4 3\nnaan -4\nroti -2\ndal -9\npuri\npuri\npuri\nkheer\n",
+          "note": "every lookup unknown and every word negative: phantom 0-point words would top the list"
+        },
+        {
+          "input": "4 3 1\npen 9\nink 9\nnib 2\ncap -1\nink\npencil\npe\n",
+          "note": "k = 1 with a tie at the top; prefixes of a word are unknown"
+        },
+        {
+          "input": "4 1 4\nb 100\na 100\nd 127\nc 127\nzz\n",
+          "note": "ties at 100 and 127, inside the Integer cache range"
+        },
+        {
+          "input": "3 1 3\nx -500\ny -500\nw -500\nv\n",
+          "note": "a 3-way tie at -500, outside the Integer cache range"
+        },
+        {"input": "3 3 3\nab 5\nabc 5\na 5\nabcd\nab\nb\n", "note": "shorter words come first alphabetically"},
+        {"input": "2 2 2\nraja 3\nrani -3\nrani\nraja\n", "note": "every lookup is a dictionary word"},
+        {
+          "input": "3 2 2\nmor 128\nhans 128\nkoel -128\nmor\nmor\n",
+          "note": "128, the first value past the Integer cache"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 6, 0, "small"], [2, 8, 10, 3, "ties"], [3, 12, 12, 0, "neg"], [4, 15, 20, 5, "known"], [5, 10, 30, 0, "repeat"], [6, 20, 25, 7, "random"], [7, 6, 15, 0, "small"], [8, 25, 25, 25, "ties"], [9, 30, 30, 10, "neg"], [10, 12, 40, 0, "repeat"], [11, 30, 20, 30, "random"], [12, 9, 9, 0, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 30000, 30000, 0, "random"], [202, 30000, 30000, 30000, "ties"], [203, 20000, 30000, 500, "neg"], [204, 30000, 30000, 100, "known"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 30000, 30000, 0, "neg"], [302, 30000, 30000, 0, "repeat"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {"input": "4 1 4\nsa -2\nre -1\nga 1\nma 2\nni\n", "note": "k = n: the whole ranking, from 2 down to -2"}
+      ],
+      "gen": "gen",
+      "args": [[401, 30, 30, 0, "ties"]]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {
+    "time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000},
+    "memory_mb": 256
+  },
+  "hints": [
+    "A lookup should only read. In your language, which ways of reading a map can quietly add the key you asked for?",
+    "In C++ use find or count, never dict[w], for a word that may be missing. In Java, keep the result of get in an Integer and test it for null before you use it as an int. In Python, use dict.get, not a defaultdict.",
+    "For the check line, sort by points from high to low and break ties with the word. In Java compare the points as int values (Integer.compare), never 2 Integer objects with ==."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q + n · k)",
+      "space": "O(n)",
+      "summary": "Keep the dictionary as a list of pairs and scan it for each lookup; for the check line pick the best remaining word k times. Correct, but up to about 10^9 steps."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) · L + n log n · L)",
+      "space": "O(n · L)",
+      "summary": "A hash map from word to points, read only with find / get / dict.get, so the dictionary never grows. Sort the words once by (points high to low, word) and print the size and the first k. L ≤ 8 is the word length."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "dictionary-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. kite is found with 3 points, banana is unknown, ruler is found with -2, cat is unknown; after every lookup the dictionary still has 5 words. The ranking is apple, mango, kite, ruler, zebra, and the first 4 are printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["j", "w", "s", "k", "score", "ranked", "out"],
+        "steps": {
+          "ask": {
+            "caption": "Lookup {j + 1}: {w} is in the dictionary with {s} points. The dictionary has {len(score)} words.",
+            "focus": {"layer": "printed", "at": "len(out) - 1"}
+          },
+          "unknown": {
+            "caption": "Lookup {j + 1}: {w} is missing, so the answer is unknown. Nothing was added: the dictionary still has {len(score)} words.",
+            "focus": {"layer": "printed", "at": "len(out) - 1"}
+          },
+          "rank": {
+            "caption": "All {len(ranked)} words sorted by points, ties alphabetical: {ranked}. The first {k} go on the check line.",
+            "focus": {"layer": "ranked", "at": "0"}
+          }
+        },
+        "end": {"caption": "The check line is {out[len(out) - 1]}."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["j", "w", "s", "k"]},
+          {"id": "dict", "layer": "map", "label": "dictionary: word → points", "value": "score"},
+          {"id": "ranked", "layer": "array", "label": "words by rank", "value": "ranked"},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Answer lookups in a word → points map (\"unknown\" if missing), then print the map's size and the top k by points, ties alphabetical. Which reads change the map, and how do you compare the points safely?",
+    "back": "C++ dict[w] inserts a missing key with 0 (so does a Python defaultdict): use find / count. Java int s = map.get(w) throws NullPointerException for a missing key: keep an Integer and test null. In the comparator compare int values (Integer.compare), never Integer == Integer, which is true only inside -128..127. Sort by (-points, word) once; O((n + q) + n log n)."
+  },
+  "related": ["boxed-score-equals", "purge-while-scanning"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Word game ki dictionary",
+      "statement": "Bhopal ka ek school tablet par ek word game chalaata hai. Tablet ki dictionary me `n` words hain, aur har word ke points hain: achhe word ke liye positive, penalty wale word ke liye negative. Kisi word ke 0 points nahi hain. Game ke dauraan bachche `q` words type karte hain, har baar 1 word, aur tablet word ke points dikhata hai, ya `unknown` agar word dictionary me nahi hai. Word dhoondhne se dictionary kabhi nahi badalni chahiye. Din ke end me tablet ek check line print karta hai: uski dictionary me words ki ginti, aur sabse zyada points wale `k` words, jahan barabar points alphabetical order me jaate hain.\n\n**Har `q` lookup ka jawab print karo, aur phir check line.**",
+      "input_format": "Pehli line me 3 integers `n`, `q` aur `k`.\n\nAgli `n` lines me se har ek me ek word aur uske points, 1 space se alag. `n` words sab alag hain.\n\nAgli `q` lines me se har ek me 1 word: ek lookup.\n\nHar word me `a` se `z` tak ke 1 se 8 lowercase letters hain.",
+      "output_format": "`q + 1` lines print karo. Har lookup ke liye, order me, word ke points print karo, ya `unknown` agar wo dictionary me nahi hai. Aakhri line me dictionary ke words ki ginti print karo, phir sabse zyada points wale `k` words, sab 1 space se alag; barabar points alphabetical order me.",
+      "constraints": "- `1 ≤ n ≤ 3 · 10^4`\n- `1 ≤ q ≤ 3 · 10^4`\n- `1 ≤ k ≤ n`\n- `-10^6 ≤ points ≤ 10^6`, aur points kabhi 0 nahi\n- har word me `a` se `z` tak ke 1 se 8 letters; dictionary ke words sab alag hain",
+      "statement_rules": {
+        "no_answer": "Har lookup ka jawab hai: word ke points ya unknown.",
+        "multiple_answers": "Points ke tie alphabetically toote hain aur words alag hain, isliye ranking, aur poora output, unique hai.",
+        "output_when_empty": "Hamesha kam se kam 1 lookup aur kam se kam 1 word hai, isliye output me kam se kam 2 lines hain."
+      },
+      "hints": [
+        "Lookup ko sirf padhna chahiye. Tumhari language me map padhne ke kaun se tareeke chupchaap wo key jod sakte hain jo tumne poochi?",
+        "C++ me jo word missing ho sakta hai uske liye find ya count use karo, kabhi dict[w] nahi. Java me get ka result Integer me rakho aur int ki tarah use karne se pehle null check karo. Python me dict.get use karo, defaultdict nahi.",
+        "Check line ke liye points ke hisaab se bade se chhote sort karo aur tie word se todo. Java me points ko int values ki tarah compare karo (Integer.compare), kabhi 2 Integer objects ko == se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dictionary ko pairs ki list ki tarah rakho aur har lookup ke liye use scan karo; check line ke liye k baar bacha hua best word chuno. Sahi hai, par lagbhag 10^9 steps tak."
+        },
+        {
+          "name": "optimal",
+          "summary": "Word se points tak ek hash map, jise sirf find / get / dict.get se padha jaata hai, isliye dictionary kabhi nahi badhti. Words ko ek baar (points bade se chhote, word) se sort karo aur size aur pehle k print karo. L ≤ 8 word ki length hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "kite aur ruler dictionary me hain; banana aur cat nahi. Dictionary me ab bhi 5 words hain. apple aur mango 7 par tie hain, isliye apple pehle aata hai; phir 3 ke saath kite aur -2 ke saath ruler."
+            },
+            {
+              "explanation": "5 phool 500 points par tie hain, isliye top 5 alphabetical order me hain. -200 wala genda 6th hai aur print nahi hota."
+            },
+            {
+              "explanation": "veena 2 baar poocha gaya aur dono baar unknown hai. Dictionary me ab bhi 2 words hain, aur dono ke negative points hain: -1 wala dhol -3 wale tabla se upar rank karta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "dictionary-dry-run",
+          "alt": "Sample 1. kite 3 points ke saath milta hai, banana unknown hai, ruler -2 ke saath milta hai, cat unknown hai; har lookup ke baad dictionary me ab bhi 5 words hain. Ranking apple, mango, kite, ruler, zebra hai, aur pehle 4 print hote hain.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "Lookup {j + 1}: {w} dictionary me {s} points ke saath hai. Dictionary me {len(score)} words hain."
+              },
+              "unknown": {
+                "caption": "Lookup {j + 1}: {w} missing hai, isliye jawab unknown hai. Kuch nahi juda: dictionary me ab bhi {len(score)} words hain."
+              },
+              "rank": {
+                "caption": "Saare {len(ranked)} words points se sorted, tie alphabetical: {ranked}. Pehle {k} check line par jaate hain."
+              }
+            },
+            "end": {"caption": "Check line {out[len(out) - 1]} hai."},
+            "view": [
+              {"id": "dict", "label": "dictionary: word → points"},
+              {"id": "ranked", "label": "rank ke hisaab se words"}
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Word → points map me lookups ka jawab do (missing ho to \"unknown\"), phir map ka size aur points ke hisaab se top k print karo, tie alphabetical. Kaunse reads map badalte hain, aur points safely kaise compare karte ho?",
+        "back": "C++ dict[w] missing key ko 0 ke saath jod deta hai (Python defaultdict bhi): find / count use karo. Java int s = map.get(w) missing key par NullPointerException throw karta hai: Integer rakho aur null check karo. Comparator me int values compare karo (Integer.compare), kabhi Integer == Integer nahi, jo sirf -128..127 ke andar true hai. (-points, word) se ek baar sort karo; O((n + q) + n log n)."
+      }
+    }
+  }
+}

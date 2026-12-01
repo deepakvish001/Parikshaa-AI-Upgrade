@@ -1,0 +1,663 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-simple-path-grid",
+  "version": 1,
+  "title": "Kabir's longest walk at the mela",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking",
+      "grids",
+      "graphs"
+    ],
+    "patterns": [
+      "grid-search",
+      "pruning",
+      "choose-explore-unchoose"
+    ],
+    "extra": [
+      "flood-fill-bound",
+      "branch-and-bound",
+      "visited-marking",
+      "call-counts"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Diwali mela story, statement, grids, tests, solutions and editorial; the longest simple path in a small grid is a classic public exercise, the grids, numbers and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 313
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `rows` and `cols`.\n\nEach of the next `rows` lines has `cols` characters: `.` for a free tile, `#` for a stall, `S` for the start and `E` for the gate.",
+  "output_format": "Print one integer: the number of tiles on the longest walk from `S` to `E`, or `-1` if `E` cannot be reached.",
+  "constraints": "- `1 ≤ rows, cols ≤ 8`\n- There is exactly one `S` and exactly one `E`.\n- At most `36` tiles are open: the `.` tiles together with `S` and `E`.\n- The recursion is at most `36` calls deep, safe for every language.",
+  "constraints_structured": [
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "cols",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "open",
+      "type": "int",
+      "min": 2,
+      "max": 36,
+      "note": "the number of tiles that are not '#', S and E included"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no walk reaches E, print -1.",
+    "no_answer": "E cut off from S by stalls is the only case with no walk; the answer is then -1.",
+    "ties": "Only the length is printed, so when several walks have the longest length, any of them gives the same answer."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-moves.py"
+      },
+      "expect": "WA",
+      "why": "Starts the walk at length 0 instead of 1, so it counts the moves, one less than the tiles, and prints an answer 1 too small whenever E can be reached."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-never-unmarks.cpp"
+      },
+      "expect": "WA",
+      "why": "Marks a tile used before the call but never marks it free again, so tiles used by an earlier walk or a dead end stay blocked and the longest walk is often missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-diagonal-moves.java"
+      },
+      "expect": "WA",
+      "why": "Allows the four diagonal steps as well, so it walks through gaps between stalls that Kabir cannot pass and finds walks that do not exist."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-pruning.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every simple walk from S with no flood-fill check at all; it is correct, but an open block of 35 tiles has about 17 million walks and it runs for many seconds."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "rows",
+        "cols",
+        "p",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 4\n.#..\nE...\n.S..\n",
+          "expected": "9\n",
+          "explanation": "Kabir goes right twice, up twice, left, down, and left twice into E: 9 tiles. Only 2 open tiles are left out. The top-left tile can only be reached through E, where every walk ends. The tile left of S touches only S and E, so a walk that steps there must end at E at once, with 3 tiles. So 9 is the most."
+        },
+        {
+          "input": "4 5\n#..#.\n#....\nE..#.\n#..S.\n",
+          "expected": "11\n",
+          "explanation": "One longest walk goes right, up twice, left twice, down twice, left, up and left into E: 11 tiles out of the 15 open ones. The tile in the top-right corner is a dead end: a walk that enters it cannot get out. The three top-left tiles cannot be added without cutting off the way down to E."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\nSE\n",
+          "note": "E right next to S: 2"
+        },
+        {
+          "input": "2 1\nS\nE\n",
+          "note": "E right below S: 2"
+        },
+        {
+          "input": "1 3\nS#E\n",
+          "note": "a stall between them: -1"
+        },
+        {
+          "input": "2 2\nS.\n.E\n",
+          "note": "four open tiles but only 3 can be used: the colours of a chessboard"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 8\nS......E\n",
+          "note": "one long row: all 8 tiles"
+        },
+        {
+          "input": "8 1\nS\n.\n.\n.\n.\n.\n.\nE\n",
+          "note": "one long column: all 8 tiles"
+        },
+        {
+          "input": "6 6\n......\n....S.\n......\n......\n......\nE.....\n",
+          "note": "36 open tiles with the start inside: the hardest grid we know for the pruned search, about 300000 calls"
+        },
+        {
+          "input": "8 8\nS.......\n#######.\n........\n.#######\n........\n#######.\n........\nE#######\n",
+          "note": "8 × 8 with exactly 36 open tiles in one winding corridor: all 36"
+        },
+        {
+          "input": "6 6\nS.....\n......\n......\n......\n......\nE.....\n",
+          "note": "the largest possible answer on an open block: all 36 tiles, about 18 million walks without pruning"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\nS#\n#E\n",
+          "note": "E only touches S at a corner: -1, a diagonal step is not allowed"
+        },
+        {
+          "input": "1 5\nS.E..\n",
+          "note": "the tiles behind E can never be used: 3"
+        },
+        {
+          "input": "3 3\nS..\n...\n..E\n",
+          "note": "an open 3 × 3 from corner to corner: all 9 tiles"
+        },
+        {
+          "input": "3 3\nS.E\n...\n...\n",
+          "note": "E two steps away, but the longest walk takes all 9 tiles"
+        },
+        {
+          "input": "3 4\nSE..\n....\n....\n",
+          "note": "E right next to S, yet the longest walk uses all 12 tiles"
+        },
+        {
+          "input": "3 3\nS#.\n##.\n..E\n",
+          "note": "stalls cut S off completely: -1"
+        },
+        {
+          "input": "3 3\n...\n.S.\n.E.\n",
+          "note": "S in the middle: the walk must loop round"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3,
+          3,
+          10
+        ],
+        [
+          32,
+          3,
+          4,
+          20
+        ],
+        [
+          33,
+          4,
+          4,
+          25
+        ],
+        [
+          34,
+          4,
+          5,
+          15
+        ],
+        [
+          35,
+          5,
+          4,
+          30
+        ],
+        [
+          36,
+          5,
+          5,
+          20
+        ],
+        [
+          37,
+          5,
+          5,
+          35
+        ],
+        [
+          38,
+          4,
+          6,
+          10
+        ],
+        [
+          39,
+          5,
+          5,
+          45
+        ],
+        [
+          40,
+          3,
+          6,
+          0,
+          "open"
+        ],
+        [
+          41,
+          4,
+          5,
+          0,
+          "corners"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          8,
+          8,
+          36,
+          "blob"
+        ],
+        [
+          7,
+          8,
+          8,
+          36,
+          "blob"
+        ],
+        [
+          8,
+          8,
+          8,
+          36,
+          "blob"
+        ],
+        [
+          17,
+          8,
+          8,
+          30
+        ],
+        [
+          18,
+          7,
+          7,
+          20
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          14,
+          6,
+          7,
+          0,
+          "room"
+        ],
+        [
+          15,
+          7,
+          7,
+          0,
+          "cutoff"
+        ],
+        [
+          13,
+          6,
+          6,
+          0,
+          "corners"
+        ],
+        [
+          11,
+          6,
+          6,
+          0,
+          "open"
+        ],
+        [
+          21,
+          5,
+          7,
+          0,
+          "corners"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n....\n.S..\n##.#\n.E##\n",
+          "note": "open tiles on both sides, but E and its one neighbour are walled off: -1"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "This is a grid search: mark a tile, recurse, unmark it. At E, compare the length with the best. What is the length of the very first call, at S?",
+    "Plain search tries every simple walk, and an open 6 × 6 block has millions of them. Before going on from a tile, ask: how many free tiles can I still reach from here, and is E one of them?",
+    "Flood fill from the current tile through free tiles, not going on past E. If E is not reached, stop. If length plus the number of reachable tiles is not more than best, stop: even using every one of them cannot beat best. Otherwise try the four moves."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(number of simple walks from S), up to about 1.8 · 10^7 here",
+      "space": "O(rows · cols)",
+      "summary": "Depth-first search over every simple walk from S with a visited mark and its undo; at E, keep the longest. Correct, but an open block of 35 or 36 tiles has 10 to 18 million walks, which is many seconds in Python."
+    },
+    {
+      "name": "optimal",
+      "time": "O(calls · open tiles), about 3 · 10^5 calls in the worst test",
+      "space": "O(rows · cols)",
+      "summary": "The same search with a bound: at every tile, flood-fill the free tiles still reachable (not past E). Stop if E is not among them, or if length plus their number cannot beat the best walk found so far. The checks cost a fill per call but cut the calls by a factor of 60 or more on open grids, and to a handful on dead-end rooms."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "longest-walk-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The walk left from S reaches E with 3 tiles. The walk right, up and round the right side reaches E with 7 tiles. A branch into the top row finds E cut off and stops. The walk through the top-right corner reaches E with 9 tiles. Then two branches are cut by the bound: from them at most 9 tiles are possible, and 9 is already found. 9 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "p",
+          "length",
+          "cnt",
+          "found",
+          "best"
+        ],
+        "steps": {
+          "arrive": {
+            "caption": "Reached E at ({row[p]}, {col[p]}) with a walk of {length} tiles. The best is now {best}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'best'"
+            }
+          },
+          "blocked": {
+            "caption": "At ({row[p]}, {col[p]}) after {length} tiles, E cannot be reached any more. Stop this branch.",
+            "focus": {
+              "layer": "vars",
+              "at": "'found'"
+            }
+          },
+          "cut": {
+            "caption": "At ({row[p]}, {col[p]}) after {length} tiles, only {cnt} more tiles are reachable: {length + cnt} is not more than {best}. Stop this branch.",
+            "focus": {
+              "layer": "vars",
+              "at": "'cnt'"
+            }
+          }
+        },
+        "end": {
+          "caption": "The search is over and prints {$best}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "p",
+              "length",
+              "cnt",
+              "found",
+              "best"
+            ]
+          },
+          {
+            "id": "stdout",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Longest simple walk from S to E in a small grid, counted in tiles: the search, the bound, and the four traps?",
+    "back": "Backtracking with mark and unmark, first call walk(S, 1). Bound: flood-fill the free tiles reachable from the current tile, not past E; stop if E is missing or length + count ≤ best. Traps: counting moves instead of tiles, forgetting the unmark, diagonal steps, and no bound at all (millions of walks)."
+  },
+  "related": [
+    "rat-maze-all-paths",
+    "knight-tour-count",
+    "word-trail-in-grid"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mela me Kabir ki sabse lambi walk",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `rows` aur `cols`.\n\nAgli `rows` lines me har line `cols` characters ki hai: free tile ke liye `.`, stall ke liye `#`, start ke liye `S` aur gate ke liye `E`.",
+      "output_format": "Ek integer print karo: `S` se `E` tak ki sabse lambi walk par tiles ki ginti, ya `-1` agar `E` tak nahi pahuncha ja sakta.",
+      "constraints": "- `1 ≤ rows, cols ≤ 8`\n- Theek ek `S` aur theek ek `E` hai.\n- Zyada se zyada `36` tiles khuli hain: `.` tiles, `S` aur `E` milakar.\n- Recursion zyada se zyada `36` calls gehri hai, har language ke liye surakshit.",
+      "statement_rules": {
+        "output_when_empty": "Agar koi walk E tak nahi pahunchti, to -1 print karo.",
+        "no_answer": "Stalls se S se kata hua E hi akela case hai jisme koi walk nahi; tab jawaab -1 hai.",
+        "ties": "Sirf length print hoti hai, to jab kai walks ki length sabse lambi ho, unme se koi bhi wahi jawaab deti hai."
+      },
+      "hints": [
+        "Ye grid search hai: tile mark karo, recurse karo, unmark karo. E par length ko best se milao. Sabse pehli call, S par, ki length kya hai?",
+        "Seedha search har simple walk try karta hai, aur khule 6 × 6 block me unki ginti millions me hai. Kisi tile se aage badhne se pehle poochho: yahan se main abhi kitni free tiles tak pahunch sakta hoon, aur kya unme E hai?",
+        "Current tile se free tiles par flood fill karo, E ke aage mat jao. Agar E nahi mila, ruko. Agar length plus pahunchne waali tiles ki ginti best se zyada nahi, ruko: un sab ko use karke bhi best nahi toot sakta. Warna chaaron moves try karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "S se har simple walk par depth-first search, visited mark aur uske undo ke saath; E par sabse lambi rakho. Sahi hai, par 35 ya 36 tiles ke khule block me 10 se 18 million walks hain, jo Python me kai seconds hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Wahi search ek bound ke saath: har tile par abhi bhi pahunchne waali free tiles ko flood-fill karo (E ke aage nahi). Ruko agar unme E nahi, ya agar length plus unki ginti ab tak mili best walk ko nahi hara sakti. Checks har call par ek fill lete hain par khule grids par calls ko 60 guna ya zyada kaat dete hain, aur dead-end rooms par bas kuch calls bachti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kabir do baar right, do baar upar, left, neeche, aur do baar left karke E me jaata hai: 9 tiles. Sirf 2 khuli tiles chhoot-ti hain. Upar-left tile tak sirf E se hokar pahuncha ja sakta hai, jahan har walk khatam hoti hai. S ke left waali tile sirf S aur E ko chhooti hai, to jo walk wahan jaati hai use turant E par khatam hona padta hai, 3 tiles ke saath. To 9 sabse zyada hai."
+            },
+            {
+              "explanation": "Ek sabse lambi walk right, do baar upar, do baar left, do baar neeche, left, upar aur left karke E me jaati hai: 15 khuli tiles me se 11 tiles. Upar-right kone ki tile dead end hai: jo walk usme ghusti hai wo bahar nahi nikal sakti. Upar-left ki teen tiles neeche E tak ka raasta kaate bina nahi jodi ja sakti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "longest-walk-dry-run",
+          "alt": "Pehla sample. S se left jaane waali walk 3 tiles ke saath E tak pahunchti hai. Right, upar aur right side se ghoom kar jaane waali walk 7 tiles ke saath E tak pahunchti hai. Upar ki row me jaane waali ek branch paati hai ki E kat gaya aur ruk jaati hai. Upar-right kone se jaane waali walk 9 tiles ke saath E tak pahunchti hai. Phir do branches bound se kat jaati hain: unse zyada se zyada 9 tiles mumkin hain, aur 9 pehle hi mil chuka hai. 9 print hota hai.",
+          "data": {
+            "steps": {
+              "arrive": {
+                "caption": "({row[p]}, {col[p]}) par E tak {length} tiles ki walk se pahunche. Best ab {best} hai."
+              },
+              "blocked": {
+                "caption": "({row[p]}, {col[p]}) par {length} tiles ke baad E tak ab nahi pahuncha ja sakta. Ye branch roko."
+              },
+              "cut": {
+                "caption": "({row[p]}, {col[p]}) par {length} tiles ke baad sirf {cnt} aur tiles tak pahuncha ja sakta hai: {length + cnt} {best} se zyada nahi. Ye branch roko."
+              }
+            },
+            "end": {
+              "caption": "Search khatam aur {$best} print hota hai: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Chhote grid me S se E tak sabse lambi simple walk, tiles me gini hui: search, bound, aur chaar jaal?",
+        "back": "Mark aur unmark ke saath backtracking, pehli call walk(S, 1). Bound: current tile se pahunchne waali free tiles flood-fill karo, E ke aage nahi; ruko agar E gayab ho ya length + ginti ≤ best. Jaal: tiles ki jagah moves ginna, unmark bhoolna, diagonal steps, aur bilkul bound nahi (millions walks)."
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+1st line me n hai (1 ≤ n ≤ 2 · 10^5). 2nd line me n integers a_1, ..., a_n hain (-10^9 ≤ a_i ≤ 10^9). 1 number chhapo: kitne pairs (i, j) me i < j hai aur a_i + a_j 3 se divisible hai. Input `5` aur `1 2 3 4 5` ke liye `4` chhapo: pairs hain 1 + 2, 1 + 5, 2 + 4 aur 4 + 5. Input `4` aur `-1 1 -3 6` ke liye `2` chhapo: pairs hain -1 + 1 = 0 aur -3 + 6 = 3.
