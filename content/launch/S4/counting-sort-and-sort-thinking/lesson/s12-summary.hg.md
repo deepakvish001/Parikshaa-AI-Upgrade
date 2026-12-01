@@ -1,0 +1,9 @@
+- **Counting sort:** har value ke liye `cnt[v]++`, phir har v ko `cnt[v]` baar print karo. O(n + K) time, O(K) memory, koi comparison nahi. Jab range K chhoti ho tab use karo; negative values ke liye minimum se shift karo.
+- **Stable counting sort:** gino, phir prefix sums se `start[k]`, phir records ko baayen se daayen `start[key]++` par rakho. Barabar keys input order rakhti hain.
+- **Sort ke baad:** closest pair 2 padosi hain; repeats runs banate hain; distinct = runs ki ginti; gaps aur gayab numbers padosiyon ke beech hain; median = `a[n / 2]`.
+- **Pairing:** sabse bade gap ko chhota karne ke liye padosi; sabse bade total ko chhota karne ke liye sabse chhota sabse bade ke saath. Exchange argument se saabit karo.
+- **Index rakho:** C++ me (value, index) ke saath `vector<pair<int,int>>`; Java me `int[][]`, ya 1 `long` = `(long) v * n + i`. Nateeje purane index par waapas likho.
+- **Sort mat karo** jab jawab order par nirbhar ho: contiguous subarrays, "pehla", "agla", inversions.
+- **Radix sort:** har digit se stable counting sort, aakhri digit pehle. **Bucket sort:** barabar faili values ke liye average me O(n).
+- **O(n) me sabse bada gap:** width max(1, (mx - mn) / (n - 1)) ke buckets; jawab buckets ke beech hai, kabhi ek ke andar nahi.
+- **Aazmaane wale tests:** n = 1, sab barabar, sab alag, sabse badi aur sabse chhoti value, negative values, 2^31 - 1 se bada total.

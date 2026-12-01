@@ -1,0 +1,625 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "laddoo-box-lightest",
+  "version": 1,
+  "title": "The lightest laddoo box",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "stack",
+      "design"
+    ],
+    "patterns": [
+      "min-stack"
+    ],
+    "extra": [
+      "count-of-minimum",
+      "ties",
+      "o1-query",
+      "empty-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sweet-shop story, statement, tests, solutions and editorial; the min stack is a standard design, the count of the minimum, words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`: the number of commands.\n\nEach of the next `q` lines has one command: `add w`, `sell` or `light`.",
+  "output_format": "For every `sell`, print the weight of the box sold, or `EMPTY`. For every `light`, print the lightest weight and how many boxes have it, separated by a space, or `EMPTY`. `add` prints nothing.",
+  "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ w ≤ 10^9`\n- At least one command is `sell` or `light`, so the output is not empty.\n- Every command must take O(1) time: the pile can hold `2.5 · 10^4` boxes while `2.5 · 10^4` `light` commands come.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "weights can repeat"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "sell and light on an empty pile print EMPTY and change nothing.",
+    "ties": "Boxes of the same weight are all counted: if three boxes weigh 2 and 2 is the lightest, print 2 3."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-count.py"
+      },
+      "expect": "TLE",
+      "why": "Gives correct answers but walks the whole pile on every light, so 25000 light commands on a pile of 25000 boxes take over 6 · 10^8 steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-global-min.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps one lightest weight and one count for the whole pile; after the last box of that weight is sold it cannot know the next lightest weight and keeps printing the old one."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-empty-check.java"
+      },
+      "expect": "RE",
+      "why": "sell calls ArrayDeque.pop() without checking that the pile has a box, so sell on an empty pile throws NoSuchElementException."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "padd",
+        "psell",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\nadd 5\nadd 3\nlight\nadd 3\nlight\nsell\nlight\nsell\nlight\nsell\nsell\n",
+          "expected": "3 1\n3 2\n3\n3 1\n3\n5 1\n5\nEMPTY\n",
+          "explanation": "After 5 and 3 the lightest is 3, once. A second 3 makes it 3 twice. Selling one 3 leaves one. Selling the other 3 leaves only 5, so the lightest comes back to 5. The last sell finds the pile empty."
+        },
+        {
+          "input": "14\nlight\nadd 8\nadd 2\nadd 9\nadd 2\nadd 2\nlight\nsell\nsell\nlight\nsell\nlight\nsell\nlight\n",
+          "expected": "EMPTY\n2 3\n2\n2\n2 1\n9\n2 1\n2\n8 1\n",
+          "explanation": "The first light finds no boxes. The pile 8, 2, 9, 2, 2 has three boxes of 2. Two sells leave one 2, under the 9. Selling 9 does not change the lightest. Selling the last 2 leaves only 8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nsell\n",
+          "note": "sell on an empty pile"
+        },
+        {
+          "input": "1\nlight\n",
+          "note": "light on an empty pile"
+        },
+        {
+          "input": "3\nadd 7\nlight\nsell\n",
+          "note": "one box"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nadd 1000000000\nadd 1\nlight\nsell\nlight\nsell\n",
+          "note": "the largest and smallest weights"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50000,
+          0,
+          0,
+          "tall"
+        ],
+        [
+          12,
+          50000,
+          60,
+          20,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nadd 4\nadd 4\nadd 4\nlight\nsell\nlight\nsell\nlight\n",
+          "note": "all boxes the same weight: the count goes 3, 2, 1"
+        },
+        {
+          "input": "9\nadd 2\nadd 9\nadd 1\nlight\nsell\nlight\nsell\nlight\nsell\n",
+          "note": "the lightest box sold: the old lightest 2 must come back"
+        },
+        {
+          "input": "10\nadd 9\nadd 8\nadd 7\nadd 6\nlight\nsell\nlight\nsell\nlight\nlight\n",
+          "note": "falling weights: every sell changes the answer"
+        },
+        {
+          "input": "7\nadd 3\nadd 5\nadd 3\nsell\nlight\nsell\nlight\n",
+          "note": "a tie that is not on top of the first one"
+        },
+        {
+          "input": "6\nsell\nadd 6\nsell\nsell\nlight\nlight\n",
+          "note": "sell past empty and back"
+        },
+        {
+          "input": "7\nadd 5\nadd 5\nsell\nsell\nadd 9\nlight\nsell\n",
+          "note": "after the pile empties, an old lightest must not stay"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          50,
+          25
+        ],
+        [
+          2,
+          15,
+          50,
+          25,
+          "small"
+        ],
+        [
+          3,
+          15,
+          60,
+          20,
+          "desc"
+        ],
+        [
+          4,
+          20,
+          40,
+          30,
+          "small"
+        ],
+        [
+          5,
+          20,
+          0,
+          0,
+          "drain"
+        ],
+        [
+          6,
+          10,
+          30,
+          40
+        ],
+        [
+          7,
+          25,
+          45,
+          25,
+          "small"
+        ],
+        [
+          8,
+          30,
+          0,
+          0,
+          "drain"
+        ],
+        [
+          9,
+          18,
+          70,
+          10,
+          "desc"
+        ],
+        [
+          10,
+          20,
+          34,
+          33,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50000,
+          50,
+          25
+        ],
+        [
+          202,
+          50000,
+          0,
+          0,
+          "drain"
+        ],
+        [
+          203,
+          50000,
+          55,
+          20,
+          "desc"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          50000,
+          0,
+          0,
+          "tall"
+        ],
+        [
+          302,
+          50000,
+          45,
+          30,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd 1000000000\nadd 1000000000\nlight\nsell\n",
+          "note": "the largest weight, twice"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A pile only changes at the top. While a box sits in the pile, can the boxes below it change?",
+    "So the lightest weight of the boxes below and including a box, and its count, never change while that box stays. Work them out once, when the box is added, and store them with the box.",
+    "For each box store (w, mn, cnt): if the pile is empty or w < mn below, then (w, w, 1); if w == mn below, then (w, w, cnt + 1); else copy mn and cnt from below. light reads the top's mn and cnt; sell just pops."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per light",
+      "space": "O(n)",
+      "summary": "Keep only the weights. For light, walk the whole pile to find the smallest weight and count it. Correct, but a tall pile with many light commands needs about 6 · 10^8 steps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per command",
+      "space": "O(n)",
+      "summary": "Store with every box the lightest weight of the boxes from the bottom up to it, and how many have it. Adding works them out from the entry below; sell just pops; light reads the top entry."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "laddoo-lightest-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Box 5 is added with lightest 5, count 1. Box 3 is lighter: lightest 3, count 1. A second 3 ties: count 2. Selling pops whole entries, so the entry below already holds the right lightest weight and count: 3 once, then 5 once. The last sell finds the pile empty.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "w",
+          "mn",
+          "cnt"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Box {w} goes on top. From the bottom up to it, the lightest weight is {mn}, held by {cnt} box(es).",
+            "focus": {
+              "layer": "mins",
+              "at": "len(mins) - 1"
+            }
+          },
+          "sell": {
+            "caption": "Sold the top box, weight {w}. The entry below it already knows its own lightest weight and count.",
+            "focus": {
+              "layer": "wts",
+              "at": "len(wts) - 1"
+            }
+          },
+          "light": {
+            "caption": "The top entry says: lightest {mn}, held by {cnt} box(es). No walk through the pile.",
+            "focus": {
+              "layer": "cnts",
+              "at": "len(cnts) - 1"
+            }
+          },
+          "empty": {
+            "caption": "The pile has no boxes: print EMPTY and change nothing.",
+            "focus": {
+              "layer": "wts",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "w",
+              "mn",
+              "cnt"
+            ]
+          },
+          {
+            "id": "wts",
+            "layer": "array",
+            "label": "wts (weight of each box, bottom to top)",
+            "value": "wts"
+          },
+          {
+            "id": "mins",
+            "layer": "array",
+            "label": "mins (lightest weight from the bottom up to this box)",
+            "value": "mins"
+          },
+          {
+            "id": "cnts",
+            "layer": "array",
+            "label": "cnts (how many boxes have that weight)",
+            "value": "cnts"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A stack with O(1) \"smallest value and how many times it appears\": what do you store per entry, and the three traps?",
+    "back": "Per entry (w, mn, cnt) for the entries from the bottom up to it: empty or w < mn below → (w, 1); w == mn below → (w, cnt + 1); else copy. light reads the top; pop needs no work. Traps: one global min (cannot recover after a pop), scanning the stack (O(n)), pop on an empty stack."
+  },
+  "related": [
+    "steel-plate-rack",
+    "shared-shelf-two-stacks",
+    "scorer-undo-redo"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Laddoo ka sabse halka dibba",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q`: commands ki ginti.\n\nAgli `q` lines me har line par ek command: `add w`, `sell` ya `light`.",
+      "output_format": "Har `sell` ke liye bike dibbe ka wazan print karo, ya `EMPTY`. Har `light` ke liye sabse halka wazan aur kitne dibbon ka wo wazan hai, ek space se alag, print karo, ya `EMPTY`. `add` kuch print nahi karta.",
+      "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ w ≤ 10^9`\n- Kam se kam ek command `sell` ya `light` hai, to output khaali nahi hai.\n- Har command O(1) time le: dher me `2.5 · 10^4` dibbe ho sakte hain jab `2.5 · 10^4` `light` commands aate hain.",
+      "statement_rules": {
+        "output_when_empty": "Khaali dher par sell aur light EMPTY print karte hain aur kuch nahi badalte.",
+        "ties": "Ek jaise wazan ke saare dibbe gine jaate hain: agar teen dibbe 2 ke hain aur 2 sabse halka hai, to 2 3 print karo."
+      },
+      "hints": [
+        "Dher sirf upar se badalta hai. Jab tak koi dibba dher me hai, kya uske neeche ke dibbe badal sakte hain?",
+        "To kisi dibbe tak (neeche se lekar) ka sabse halka wazan, aur uski ginti, tab tak nahi badalte jab tak wo dibba rehta hai. Inhe ek baar nikaalo, jab dibba add ho, aur dibbe ke saath rakh do.",
+        "Har dibbe ke liye (w, mn, cnt) rakho: agar dher khaali hai ya neeche ke mn se w < mn, to (w, w, 1); agar neeche ke mn ke barabar w == mn, to (w, w, cnt + 1); warna neeche se mn aur cnt copy karo. light top ka mn aur cnt padhta hai; sell bas pop karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf wazan rakho. light ke liye poore dher par chalo, sabse chhota wazan dhoondho aur use gino. Sahi hai, par bahut saare light commands wale oonche dher ko lagbhag 6 · 10^8 steps chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har dibbe ke saath neeche se us dibbe tak ka sabse halka wazan, aur kitne dibbon ka wo hai, rakho. Add neeche wali entry se inhe nikaalta hai; sell bas pop karta hai; light top entry padhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5 aur 3 ke baad sabse halka 3 hai, ek baar. Doosra 3 use 3 do baar bana deta hai. Ek 3 bechne par ek bachta hai. Doosra 3 bechne par sirf 5 bachta hai, to sabse halka wapas 5 ho jaata hai. Aakhri sell ko dher khaali milta hai."
+            },
+            {
+              "explanation": "Pehle light ko koi dibba nahi milta. Dher 8, 2, 9, 2, 2 me 2 ke teen dibbe hain. Do sell ke baad 9 ke neeche ek 2 bachta hai. 9 bechne se sabse halka nahi badalta. Aakhri 2 bechne par sirf 8 bachta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "laddoo-lightest-dry-run",
+          "alt": "Pehla sample. Dibba 5 sabse halka 5, ginti 1 ke saath add hota hai. Dibba 3 halka hai: sabse halka 3, ginti 1. Doosra 3 barabar hai: ginti 2. Bechna poori entries pop karta hai, to neeche wali entry ke paas pehle se sahi sabse halka wazan aur ginti hai: 3 ek baar, phir 5 ek baar. Aakhri sell ko dher khaali milta hai.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Dibba {w} upar jaata hai. Neeche se is tak sabse halka wazan {mn} hai, jo {cnt} dibbe(on) ka hai."
+              },
+              "sell": {
+                "caption": "Upar wala dibba becha, wazan {w}. Uske neeche wali entry ko apna sabse halka wazan aur ginti pehle se pata hai."
+              },
+              "light": {
+                "caption": "Top entry kehti hai: sabse halka {mn}, {cnt} dibbe(on) ka. Dher par chalna nahi pada."
+              },
+              "empty": {
+                "caption": "Dher me koi dibba nahi: EMPTY print karo aur kuch mat badlo."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "O(1) me \"sabse chhoti value aur wo kitni baar hai\" wala stack: har entry me kya rakhte ho, aur teen jaal?",
+        "back": "Har entry me neeche se us tak ki entries ke liye (w, mn, cnt): khaali ya neeche ke mn se w < mn → (w, 1); w == mn → (w, cnt + 1); warna copy. light top padhta hai; pop ko koi kaam nahi. Jaal: ek global min (pop ke baad wapas nahi aata), stack scan karna (O(n)), khaali stack par pop."
+      }
+    }
+  }
+}

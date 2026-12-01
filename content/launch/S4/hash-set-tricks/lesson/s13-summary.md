@@ -1,0 +1,8 @@
+- **A set answers "is it there?"** in O(1) on average. Choose what goes in: the value, a pair, the window, a bucket or a direction.
+- **Longest run:** put all values in a set; walk up only from x with `x - 1` missing, once per start. O(n).
+- **Pair keys:** `(long long)x * M + y` with M bigger than every y; `(x + OFF) * M + (y + OFF)` for negatives; `set<pair<int,int>>` in C++; `record Point(int x, int y)` in Java.
+- **Window:** ask, add `a[i]`, remove `a[i - k]`; counts, not a plain set, when values repeat.
+- **Buckets:** width t + 1, `floor(x / w)`, check b - 1, b and b + 1; `Math.floorDiv` in Java.
+- **Sort or hash:** sort for ordered output and one-time questions; hash for online questions, neighbours and windows.
+- **Slope key:** (dx, dy) divided by gcd(|dx|, |dy|); fix the sign for lines, keep it for rays; never a double.
+- **Tests to try:** repeats, negative values, a run of length 1, vertical and horizontal steps, keys that collide with a weak M.

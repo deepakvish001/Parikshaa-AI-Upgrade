@@ -1,0 +1,622 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "station-rush-swing-total",
+  "version": 1,
+  "title": "Total rush swing at the junction",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stack",
+      "arrays",
+      "modulo"
+    ],
+    "patterns": [
+      "monotonic-stack",
+      "contribution-technique",
+      "subarray-min-max-sum"
+    ],
+    "extra": [
+      "sum-of-max-minus-min",
+      "tie-rule",
+      "modular-subtraction",
+      "64-bit-counts",
+      "linearity"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own railway-junction footfall story, statement, tests, solutions and editorial; summing subarray maximums and minimums by contribution is a known idea, the words, examples, tests and proofs are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 305
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of days.\n\nThe second line has `n` integers `a[1] ... a[n]`: the passenger counts.",
+  "output_format": "Print one integer: the sum of `max - min` over all stretches of consecutive days, modulo `10^9 + 7` (a number from `0` to `10^9 + 6`).",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a[i] ≤ 10^6`\n- the number of stretches one day is the maximum of can pass `2^31`: use 64-bit counts\n- visiting every stretch, `O(n^2)`, is too slow on the biggest tests",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A single day, or days that are all equal, have swing 0: print 0.",
+    "ties": "When a stretch has several days with the same biggest (or smallest) count, its swing is still just max - min; it must be counted once."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-both-strict.py"
+      },
+      "expect": "WA",
+      "why": "Stops on both sides only at a strictly bigger (smaller) day, so a stretch with two equal maximums or minimums is counted for both: 2 5 2 5 2 gives a wrong sum."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-negative-remainder.cpp"
+      },
+      "expect": "WA",
+      "why": "Reduces both sums modulo 10^9 + 7 and prints their difference without adding MOD back, so it prints a negative number when the reduced sum of minimums is bigger."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-count.java"
+      },
+      "expect": "WA",
+      "why": "Computes (t - p) * (i - t) in int; a peak in the middle of 10^5 days owns about 2.5 * 10^9 stretches, which wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/slow-every-stretch.py"
+      },
+      "expect": "TLE",
+      "why": "Visits every stretch with a running max and min: O(n^2), about 5 * 10^9 steps for 10^5 days."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "maxv",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n3 1 2 4\n",
+          "expected": "13\n",
+          "explanation": "The pairs have swings 2, 1, 2, the triples 2 and 3, and all four days 3; single days add 0. The total is 13. As sums: the maximums add to 30 and the minimums to 17."
+        },
+        {
+          "input": "5\n2 5 2 5 2\n",
+          "expected": "30\n",
+          "explanation": "Ties on both sides: the maximums add to 66 and the minimums to 36. A stretch like 5 2 5 has two days with the maximum, and it must be counted once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n",
+          "note": "one day"
+        },
+        {
+          "input": "2\n7 7\n",
+          "note": "two equal days"
+        },
+        {
+          "input": "2\n1 2\n",
+          "note": "two different days"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0 1000000\n",
+          "note": "the smallest and the largest count"
+        },
+        {
+          "input": "3\n1000000 0 1000000\n",
+          "note": "largest counts around a zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n7 7 7 7 7\n",
+          "note": "all equal: 0"
+        },
+        {
+          "input": "3\n4 1 4\n",
+          "note": "equal maximums at both ends"
+        },
+        {
+          "input": "3\n5 5 1\n",
+          "note": "equal maximums next to each other"
+        },
+        {
+          "input": "6\n4 4 1 4 4 1\n",
+          "note": "ties on both sides"
+        },
+        {
+          "input": "5\n1 2 3 4 5\n",
+          "note": "a rising row"
+        },
+        {
+          "input": "5\n5 4 3 2 1\n",
+          "note": "a falling row"
+        },
+        {
+          "input": "4\n0 0 0 1\n",
+          "note": "zeros"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          3,
+          "equal"
+        ],
+        [
+          2,
+          8,
+          10
+        ],
+        [
+          3,
+          7,
+          5,
+          "mountain"
+        ],
+        [
+          4,
+          9,
+          5,
+          "valley"
+        ],
+        [
+          5,
+          10,
+          3,
+          "zigzag"
+        ],
+        [
+          6,
+          12,
+          100
+        ],
+        [
+          7,
+          15,
+          2,
+          "equal"
+        ],
+        [
+          8,
+          20,
+          1000
+        ],
+        [
+          9,
+          25,
+          4
+        ],
+        [
+          10,
+          30,
+          1000000
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          1000000
+        ],
+        [
+          202,
+          100000,
+          1000000,
+          "equal"
+        ],
+        [
+          203,
+          100000,
+          1000000,
+          "zigzag"
+        ],
+        [
+          204,
+          100000,
+          1000000,
+          "valley"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          1000000,
+          "mountain"
+        ],
+        [
+          302,
+          100000,
+          1000000
+        ],
+        [
+          303,
+          100000,
+          3,
+          "equal"
+        ],
+        [
+          304,
+          100000,
+          1000000,
+          "asc"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n9 9 9 9\n",
+          "note": "every swing is 0"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Split the sum: the sum of (max - min) over all stretches is the sum of the maximums minus the sum of the minimums.",
+    "Day t is the maximum of (t - p) * (i - t) stretches, where p is the previous day with a strictly bigger count and i the next day with a bigger or equal count. One stack pass gives both at the pop of t.",
+    "Pop while a[top] <= a[i] (and at i = n), add a[t] * (t - p) * (i - t) with 64-bit counts; do the same for minimums with >=. Answer ((sumMax - sumMin) % MOD + MOD) % MOD."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "summary": "For every start, walk right with a running max and min and add max - min. Correct, but about 5 * 10^9 stretches for 10^5 days."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Sum of maximums minus sum of minimums. One stack pass each: a popped day t owns (t - p) * (i - t) stretches (strict on the left, not strict on the right), counts in 64 bits, sums reduced modulo 10^9 + 7, and + MOD before the last %."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "station-swing-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The maximum pass pops 1 (1 stretch), 2 (2 stretches), 3 (3 stretches) and 4 at the end (4 stretches): the sum of maximums is 30. The minimum pass pops 3 (1 stretch), then at the end 4 (1), 2 (2) and 1 (6): the sum of minimums is 17. The answer is 30 - 17 = 13.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "t",
+          "p",
+          "sum_max",
+          "sum_min",
+          "stack"
+        ],
+        "steps": {
+          "own_max": {
+            "caption": "Max pass: day {t} (count {a[t]}) is popped at i = {i}. Its left stop is {p}, so it is the maximum of {(t - p) * (i - t)} stretches. sum_max = {sum_max}.",
+            "focus": {
+              "layer": "a",
+              "at": "t"
+            }
+          },
+          "own_min": {
+            "caption": "Min pass: day {t} (count {a[t]}) is popped at i = {i}. Its left stop is {p}, so it is the minimum of {(t - p) * (i - t)} stretches. sum_min = {sum_min}.",
+            "focus": {
+              "layer": "a",
+              "at": "t"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "a (passenger counts, index from 0)",
+            "value": "a",
+            "pointers": [
+              {
+                "name": "i",
+                "at": "i",
+                "tone": "pen"
+              }
+            ]
+          },
+          {
+            "id": "stack",
+            "layer": "stack",
+            "label": "stack (days that still own stretches)",
+            "value": "stack"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "t",
+              "p",
+              "sum_max",
+              "sum_min"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sum of (max - min) over all subarrays, modulo 10^9 + 7: the split, the count per element, the tie rule, and the three traps?",
+    "back": "Sum of maxima minus sum of minima. A popped t owns (t - p) * (i - t): p = previous strictly bigger, i = next bigger or equal (pop on <=, flush at i = n); flip for minima. O(n). Traps: same comparison on both sides (double count), int count (2.5 * 10^9), negative remainder (add MOD)."
+  },
+  "related": [
+    "terrace-drying-patch",
+    "mandi-price-pattern-day",
+    "monsoon-pillar-water"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Junction par rush swing ka jod",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: dinon ki ginti.\n\nDoosri line me `n` integers `a[1] ... a[n]`: passengers ki gintiyan.",
+      "output_format": "Ek integer print karo: lagaatar dinon ke saare hisson par `max - min` ka jod, `10^9 + 7` ke modulo me (`0` se `10^9 + 6` tak ka number).",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a[i] ≤ 10^6`\n- ek din jitne hisson ka maximum hai wo ginti `2^31` paar kar sakti hai: 64-bit gintiyan lo\n- har hissa dekhna, `O(n^2)`, sabse bade tests par bahut slow hai",
+      "statement_rules": {
+        "output_when_empty": "Ek din, ya saare barabar din, ka swing 0 hai: 0 print karo.",
+        "ties": "Jab ek hisse me kai din ek hi sabse badi (ya sabse chhoti) ginti ke hon, to uska swing phir bhi bas max - min hai; use ek hi baar ginna hai."
+      },
+      "hints": [
+        "Jod ko todo: saare hisson par (max - min) ka jod maximums ka jod minus minimums ka jod hai.",
+        "Din t (t - p) * (i - t) hisson ka maximum hai, jahan p pichhla din hai jiski ginti strictly badi hai aur i agla din jiski ginti badi ya barabar hai. Ek stack pass t ke pop par dono deta hai.",
+        "Jab tak a[top] <= a[i] (aur i = n par) pop karo, 64-bit gintiyon ke saath a[t] * (t - p) * (i - t) jodo; minimums ke liye >= ke saath wahi karo. Jawab ((sumMax - sumMin) % MOD + MOD) % MOD."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shuruaat se running max aur min ke saath right chalo aur max - min jodo. Sahi hai, par 10^5 dinon ke liye lagbhag 5 * 10^9 hisse."
+        },
+        {
+          "name": "optimal",
+          "summary": "Maximums ka jod minus minimums ka jod. Har ek ke liye ek stack pass: pop hua din t (t - p) * (i - t) hisson ka maalik hai (left par strict, right par nahi), gintiyan 64 bits me, jod 10^9 + 7 modulo me reduce, aur aakhri % se pehle + MOD."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Jodiyon ke swings 2, 1, 2 hain, teen-teen ke 2 aur 3, aur chaaron dinon ka 3; akele din 0 jodte hain. Kul 13. Jodon ki tarah: maximums jodkar 30 aur minimums jodkar 17."
+            },
+            {
+              "explanation": "Dono taraf ties: maximums jodkar 66 aur minimums jodkar 36. 5 2 5 jaise hisse me do din maximum wale hain, aur use ek hi baar ginna hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "station-swing-dry-run",
+          "alt": "Pehla sample. Maximum pass 1 (1 hissa), 2 (2 hisse), 3 (3 hisse) aur aakhir me 4 (4 hisse) pop karta hai: maximums ka jod 30. Minimum pass 3 (1 hissa) pop karta hai, phir aakhir me 4 (1), 2 (2) aur 1 (6): minimums ka jod 17. Jawab 30 - 17 = 13.",
+          "data": {
+            "steps": {
+              "own_max": {
+                "caption": "Max pass: din {t} (ginti {a[t]}) i = {i} par pop hota hai. Uska left stop {p} hai, to wo {(t - p) * (i - t)} hisson ka maximum hai. sum_max = {sum_max}."
+              },
+              "own_min": {
+                "caption": "Min pass: din {t} (ginti {a[t]}) i = {i} par pop hota hai. Uska left stop {p} hai, to wo {(t - p) * (i - t)} hisson ka minimum hai. sum_min = {sum_min}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "a",
+                "label": "a (passengers ki gintiyan, index 0 se)"
+              },
+              {
+                "id": "stack",
+                "label": "stack (din jo abhi bhi hisson ke maalik hain)"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Saare subarrays par (max - min) ka jod, 10^9 + 7 modulo me: todna, har element ki ginti, tie ka rule, aur teen jaal?",
+        "back": "Maxima ka jod minus minima ka jod. Pop hua t (t - p) * (i - t) ka maalik: p = pichhla strictly bada, i = agla bada ya barabar (<= par pop, i = n par flush); minima ke liye ulta. O(n). Jaal: dono sides ek comparison (double count), int ginti (2.5 * 10^9), negative remainder (MOD jodo)."
+      }
+    }
+  }
+}

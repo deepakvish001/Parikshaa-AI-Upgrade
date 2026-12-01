@@ -256,7 +256,7 @@ Common mistakes:
 - Printing the start from 0.
 - Trying to use an array of size 10^9.
 
-Related problems in this chapter: `duplicate-within-k` (a last-seen map tells if a value came back within `k` steps) and `distinct-in-windows` (a count map tracks how many different values a fixed-size window holds).
+Related problems in this chapter: `duplicate-within-k` (a last-seen map tells if a value came back within `k` steps) and `mithai-box-flavours` (a count map tracks how many different values a fixed-size window holds).
 
 Interview follow-ups:
 

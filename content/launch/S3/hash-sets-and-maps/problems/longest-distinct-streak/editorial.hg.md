@@ -256,7 +256,7 @@ Aam galtiyan:
 - Start 0 se print karna.
 - 10^9 size ka array use karne ki koshish.
 
-Is chapter ke related problems: `duplicate-within-k` (last-seen map batata hai ki koi value `k` steps ke andar waapas aayi ya nahi) aur `distinct-in-windows` (count map track karta hai ki fixed-size window me kitni alag values hain).
+Is chapter ke related problems: `duplicate-within-k` (last-seen map batata hai ki koi value `k` steps ke andar waapas aayi ya nahi) aur `mithai-box-flavours` (count map track karta hai ki fixed-size window me kitni alag values hain).
 
 Interview follow-ups:
 

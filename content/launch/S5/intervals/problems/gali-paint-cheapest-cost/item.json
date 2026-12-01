@@ -1,0 +1,654 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "gali-paint-cheapest-cost",
+  "version": 1,
+  "title": "Cheapest way to paint the gali",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "intervals",
+      "sorting",
+      "heap"
+    ],
+    "patterns": [
+      "sweep-line"
+    ],
+    "extra": [
+      "min-heap-lazy-deletion",
+      "cheapest-cover",
+      "half-open-interval",
+      "long-long-total",
+      "no-answer-minus-one",
+      "multiple-test-cases"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Diwali lane-painting story, statement, tests, solutions and editorial; a sweep with a heap of running intervals is a standard idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Priority queue patterns and greedy II",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of lanes.\n\nEach lane starts with a line with two integers `L` and `n`: the length of the lane and the number of offers. Each of the next `n` lines has three integers `l`, `r` and `c`: this painter can paint any metre of `[l, r)` for `c` rupees per metre.",
+  "output_format": "Print `t` lines. Line `q` has the cheapest total cost for the `q`-th lane, or `-1` if some metre of `[0, L)` has no offer.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ L ≤ 10^6`\n- `1 ≤ n`, and the sum of `n` over all lanes is at most `3 · 10^4`\n- `0 ≤ l < r ≤ L` and `1 ≤ c ≤ 10^4`\n- The total can reach `10^10`: keep it in a 64-bit integer.\n- Checking every offer for every piece of the lane is about `1.8 · 10^9` steps: too slow.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "sum of n over all lanes ≤ 3 · 10^4"
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 0,
+      "max": 999999
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "l < r ≤ L"
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "the total can reach 10^10"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one offer and at least one metre; the total is at least 1 when the lane can be painted.",
+    "no_answer": "If some metre of [0, L) is not covered by any offer, print -1.",
+    "ties": "An offer [l, r) does not cover metre r: an offer that ends at r cannot paint the metre where the next offer starts."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slow-scan.py"
+      },
+      "expect": "TLE",
+      "why": "For every piece between two neighbouring cut points it checks all offers: about 6 · 10^4 pieces times 3 · 10^4 offers."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-expired-at-end.cpp"
+      },
+      "expect": "WA",
+      "why": "Throws an offer out of the heap only when r < a, so an offer that ended exactly at the start of a piece keeps its cheap price for metres it does not cover."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-total.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the total and the product c · length in an int; long costly lanes pass 2147483647 and the value wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-gap-check.py"
+      },
+      "expect": "WA",
+      "why": "When no offer covers a metre it jumps to the next offer and goes on, so a lane with an unpainted metre gets a number instead of -1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "n",
+        "L",
+        "maxc",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n10 4\n0 6 5\n2 8 3\n5 10 4\n7 9 1\n4 2\n0 2 5\n3 4 1\n",
+          "expected": "31\n-1\n",
+          "explanation": "Lane 1: the cheapest price is 5 on [0, 2), 3 on [2, 7), 1 on [7, 9) and 4 on [9, 10): 10 + 15 + 2 + 4 = 31. Lane 2: no offer covers metre 2, so the lane cannot be painted."
+        },
+        {
+          "input": "2\n1000000 2\n0 1000000 10000\n0 1000000 9999\n6 3\n0 3 1\n3 6 7\n0 6 5\n",
+          "expected": "9999000000\n18\n",
+          "explanation": "Lane 1: 1000000 metres at 9999 rupees is 9999000000, far above 2147483647, so the total needs 64 bits. Lane 2: the 1-rupee offer ends at metre 3, so metres 3, 4 and 5 cost 5 each: 3 + 15 = 18."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0 1 7\n",
+          "note": "one metre, one offer"
+        },
+        {
+          "input": "1\n2 1\n0 1 3\n",
+          "note": "the last metre has no offer"
+        },
+        {
+          "input": "1\n2 2\n0 1 3\n1 2 4\n",
+          "note": "two offers that touch"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000 1\n0 1000000 10000\n",
+          "note": "the largest total, 10^10"
+        },
+        {
+          "input": "1\n1000000 2\n0 999999 1\n999999 1000000 10000\n",
+          "note": "only the last metre is costly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 3\n0 3 1\n3 6 7\n0 6 5\n",
+          "note": "the cheap offer ends exactly where a pricey one starts"
+        },
+        {
+          "input": "1\n5 1\n1 5 2\n",
+          "note": "metre 0 has no offer"
+        },
+        {
+          "input": "1\n5 1\n0 4 2\n",
+          "note": "the last metre has no offer"
+        },
+        {
+          "input": "1\n9 2\n0 4 1\n5 9 1\n",
+          "note": "metre 4 in the middle has no offer"
+        },
+        {
+          "input": "1\n10 3\n0 5 3\n2 8 3\n5 10 3\n",
+          "note": "equal prices"
+        },
+        {
+          "input": "1\n10 2\n0 10 9\n4 6 1\n",
+          "note": "a cheap offer inside a costly one"
+        },
+        {
+          "input": "3\n3 1\n0 3 2\n3 2\n0 1 5\n1 3 4\n4 2\n0 2 1\n2 4 1\n",
+          "note": "three small lanes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          0,
+          0,
+          20
+        ],
+        [
+          2,
+          4,
+          0,
+          0,
+          20,
+          "gap"
+        ],
+        [
+          3,
+          3,
+          6,
+          40,
+          10,
+          "handover"
+        ],
+        [
+          4,
+          3,
+          6,
+          50,
+          10000,
+          "costly"
+        ],
+        [
+          5,
+          6,
+          0,
+          0,
+          9,
+          "mixed"
+        ],
+        [
+          6,
+          5,
+          0,
+          0,
+          3
+        ],
+        [
+          7,
+          3,
+          8,
+          15,
+          5,
+          "handover"
+        ],
+        [
+          8,
+          5,
+          0,
+          0,
+          100,
+          "mixed"
+        ],
+        [
+          9,
+          4,
+          5,
+          12,
+          6,
+          "gap"
+        ],
+        [
+          10,
+          6,
+          0,
+          0,
+          2
+        ],
+        [
+          11,
+          3,
+          7,
+          25,
+          50
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1,
+          30000,
+          1000000,
+          10000
+        ],
+        [
+          202,
+          10,
+          3000,
+          1000000,
+          10000,
+          "handover"
+        ],
+        [
+          203,
+          800,
+          30,
+          1000,
+          100,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1,
+          30000,
+          1000000,
+          10000,
+          "costly"
+        ],
+        [
+          302,
+          1,
+          30000,
+          1000000,
+          10000,
+          "handover"
+        ],
+        [
+          303,
+          1,
+          25000,
+          1000000,
+          10000,
+          "gap"
+        ],
+        [
+          304,
+          3000,
+          0,
+          0,
+          20,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1000000 3\n0 500000 10000\n500000 1000000 10000\n0 1000000 10000\n1 1\n0 1 1\n",
+          "note": "the largest total and the smallest total"
+        },
+        {
+          "input": "2\n3 1\n1 3 1\n3 2\n0 1 1\n2 3 1\n",
+          "note": "two lanes that both print -1"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Cut the lane at every l and r. Inside one piece every metre has the same offers, so the same cheapest price. What question do you ask for each piece?",
+    "Sort the offers by l and walk along the lane. Keep the offers that have started in a min-heap by price. Before using the top, throw it away if it has already ended.",
+    "Pop the top while its r <= x (an offer [l, r) does not cover metre r). Empty heap: return -1. Otherwise paint up to nxt = min(r, next start, L) at the top's price, adding c · (nxt - x) in 64 bits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Cut the lane at 0, L and every l and r; for each piece look at all offers and take the cheapest one that covers it; a piece with no offer means -1."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sweep with a min-heap of (c, r) over the offers sorted by start: push started offers, pop the top while r <= x, return -1 if the heap is empty, else paint to min(r, next start, L). Lazy deletion keeps every offer to one push and one pop."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "paint-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Lane 1: from metre 0 the only running offer costs 5 and paints up to 2, where the 3-rupee offer starts (10). From 2 the 3-rupee offer paints to 5 (19) and, after the 4-rupee offer starts, on to 7 (25). From 7 the 1-rupee offer paints to 9 (27). At 9 the ended offers are popped and the 4-rupee offer paints the last metre: 31. Lane 2: the 5-rupee offer paints [0, 2), then the heap is empty at metre 2, so the answer is -1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "c",
+          "r",
+          "nxt",
+          "total"
+        ],
+        "steps": {
+          "paint": {
+            "caption": "The cheapest running offer costs {c} per metre. It paints metres {x} up to {nxt}, where something can change: total {total}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "c",
+              "r",
+              "nxt",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Cheapest cost to paint [0, L) when each offer [l, r) costs c per metre: the sweep, the pop rule and the traps?",
+    "back": "Sort offers by l; min-heap of (c, r); at x push offers with l <= x, pop while top r <= x, empty heap means -1; paint to min(r, next start, L) adding c · (nxt - x) in 64 bits. O(n log n). Traps: popping only when r < x, an int total, skipping uncovered metres, not stopping at the next start."
+  },
+  "related": [
+    "mithai-oven-turned-away",
+    "tv-room-k-viewers-minutes",
+    "teachers-common-free-gaps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gali paint karne ka sabse sasta tareeka",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: galiyon ki ginti.\n\nHar gali ek line se shuru hoti hai jisme do integers `L` aur `n` hain: gali ki lambai aur offers ki ginti. Agli `n` lines me har line par teen integers `l`, `r` aur `c`: ye painter `[l, r)` ka koi bhi metre `c` rupaye prati metre me paint kar sakta hai.",
+      "output_format": "`t` lines print karo. Line `q` me `q`-vi gali ka sabse sasta kul kharch, ya `-1` agar `[0, L)` ke kisi metre ka koi offer nahi.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ L ≤ 10^6`\n- `1 ≤ n`, aur saari galiyon ke `n` ka jod zyada se zyada `3 · 10^4`\n- `0 ≤ l < r ≤ L` aur `1 ≤ c ≤ 10^4`\n- Total `10^10` tak ja sakta hai: ise 64-bit integer me rakho.\n- Gali ke har tukde ke liye har offer jaanchna lagbhag `1.8 · 10^9` kadam hai: bahut dheema.",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam ek offer aur kam se kam ek metre hota hai; jab gali paint ho sake to total kam se kam 1 hai.",
+        "no_answer": "Agar [0, L) ka koi metre kisi offer se nahi dhaka, to -1 print karo.",
+        "ties": "Offer [l, r) metre r ko nahi dhakta: r par khatam hone wala offer us metre ko paint nahi kar sakta jahan agla offer shuru hota hai."
+      },
+      "hints": [
+        "Gali ko har l aur r par kaato. Ek tukde ke andar har metre ke offers same hain, to sabse sasti keemat bhi same. Har tukde ke liye kaunsa sawaal poochhte ho?",
+        "Offers ko l se sort karo aur gali par chalo. Shuru ho chuke offers ko keemat se min-heap me rakho. Top use karne se pehle, agar wo khatam ho chuka ho to use phenk do.",
+        "Jab tak top ka r <= x ho, use nikaalo (offer [l, r) metre r ko nahi dhakta). Khaali heap: -1 lautao. Warna top ki keemat par nxt = min(r, next start, L) tak paint karo, c · (nxt - x) 64 bits me jodte hue."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Gali ko 0, L aur har l aur r par kaato; har tukde ke liye saare offers dekho aur jo use dhakta ho unme sabse sasta lo; bina offer wala tukda matlab -1."
+        },
+        {
+          "name": "optimal",
+          "summary": "Start se sorted offers par (c, r) ke min-heap ke saath sweep: shuru hue offers daalo, jab tak top ka r <= x use nikaalo, heap khaali ho to -1, warna min(r, next start, L) tak paint karo. Lazy deletion har offer ko ek push aur ek pop tak rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gali 1: sabse sasti keemat [0, 2) par 5, [2, 7) par 3, [7, 9) par 1 aur [9, 10) par 4 hai: 10 + 15 + 2 + 4 = 31. Gali 2: metre 2 ko koi offer nahi dhakta, to gali paint nahi ho sakti."
+            },
+            {
+              "explanation": "Gali 1: 9999 rupaye par 1000000 metre 9999000000 hai, 2147483647 se kahin upar, to total ko 64 bits chahiye. Gali 2: 1 rupaye wala offer metre 3 par khatam hota hai, to metres 3, 4 aur 5 me se har ek 5 ka hai: 3 + 15 = 18."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "paint-dry-run",
+          "alt": "Pehla sample. Gali 1: metre 0 se akela chalta offer 5 ka hai aur 2 tak paint karta hai, jahan 3 rupaye wala offer shuru hota hai (10). 2 se 3 rupaye wala offer 5 tak paint karta hai (19) aur, 4 rupaye wale ke shuru hone ke baad, 7 tak (25). 7 se 1 rupaye wala offer 9 tak paint karta hai (27). 9 par khatam hue offers nikalte hain aur 4 rupaye wala offer aakhri metre paint karta hai: 31. Gali 2: 5 rupaye wala offer [0, 2) paint karta hai, phir metre 2 par heap khaali hai, to jawab -1 hai.",
+          "data": {
+            "steps": {
+              "paint": {
+                "caption": "Sabse sasta chalta offer {c} prati metre ka hai. Ye metres {x} se {nxt} tak paint karta hai, jahan kuch badal sakta hai: total {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "[0, L) paint karne ka sabse sasta kharch jab har offer [l, r) c prati metre ka ho: sweep, nikaalne ka niyam aur jaal?",
+        "back": "Offers l se sort; (c, r) ka min-heap; x par l <= x wale offers daalo, jab tak top ka r <= x nikaalo, khaali heap matlab -1; min(r, next start, L) tak paint karo, c · (nxt - x) 64 bits me jodo. O(n log n). Jaal: sirf r < x par nikaalna, int total, bina dhake metres chhodna, agle start par na rukna."
+      }
+    }
+  }
+}

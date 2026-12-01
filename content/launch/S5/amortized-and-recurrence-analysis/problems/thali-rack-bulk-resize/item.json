@@ -1,0 +1,585 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "thali-rack-bulk-resize",
+  "version": 1,
+  "title": "The thali rack that grows and shrinks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "complexity",
+      "arrays"
+    ],
+    "patterns": [
+      "dynamic-array",
+      "amortized-analysis",
+      "potential-method",
+      "operation-counting"
+    ],
+    "extra": [
+      "grow-and-shrink",
+      "quarter-rule",
+      "bulk-operations",
+      "long-long"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own catering-kitchen story, statement, tests, solutions and editorial; an array that doubles when full and halves at a quarter is a standard example, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 508
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`: the number of commands.\n\nEach of the next `q` lines is `+ k` or `- k`.",
+  "output_format": "Print one line with two integers: the total number of moves and the number of slots of the final rack.",
+  "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ k ≤ 10^9`\n- A `- k` never removes more thalis than are on the rack.\n- The moves can pass `2^31` (up to about `10^14`): use 64-bit integers.\n- Handling the thalis one by one can take `5 · 10^13` steps, far too slow.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "a removal never exceeds the thalis on the rack; the moves can reach about 10^14"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no rack change ever happens (for example only + 1), print 0 moves and the rack size 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/slow-one-by-one.cpp"
+      },
+      "expect": "TLE",
+      "why": "Follows the rules thali by thali: correct, but one command can bring 10^9 thalis and there are 5 · 10^4 commands."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shrink-at-half.py"
+      },
+      "expect": "WA",
+      "why": "Halves the rack when it is half empty (2 · thalis ≤ slots) instead of a quarter full, so on sample 2 the rack of 16 shrinks at 8 thalis and the +1 / -1 at the edge pays 8 or 16 moves every time: 47 moves instead of 15."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-shrink-at-end.java"
+      },
+      "expect": "WA",
+      "why": "Removes all k thalis first and halves the rack afterwards, moving the final number of thalis at every halving; one by one, each halving moves the thalis present at that moment (sample 1 gives 11 instead of 12)."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-copy-per-add.py"
+      },
+      "expect": "WA",
+      "why": "For + k it doubles the rack until everything fits but counts only one move of the old thalis, as if the rack jumped to its final size; the thalis come one by one, so every doubling moves them again (+ 5 gives 0 instead of 7)."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "maxk",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n+ 5\n- 4\n+ 3\n",
+          "expected": "12 4\n",
+          "explanation": "+ 5: the rack doubles 1 → 2 → 4 → 8, moving 1 + 2 + 4 = 7. - 4: at 2 thalis the rack of 8 is a quarter full and halves to 4 (2 moves); at 1 thali it halves to 2 (1 move). + 3: the second thali fills the rack of 2, the third doubles it to 4 (2 moves). Total 7 + 3 + 2 = 12, final rack 4."
+        },
+        {
+          "input": "6\n+ 8\n+ 1\n- 1\n+ 1\n- 1\n+ 1\n",
+          "expected": "15 16\n",
+          "explanation": "8 thalis fill a rack of 8 (7 moves). The 9th doubles it to 16 (8 moves). After that the count goes 8, 9, 8, 9: a rack of 16 with 8 thalis is half full, not a quarter, so it does not shrink, and the +1 / -1 at the edge costs nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n+ 1\n",
+          "note": "one thali: no move"
+        },
+        {
+          "input": "2\n+ 1\n- 1\n",
+          "note": "the rack of 1 never shrinks"
+        },
+        {
+          "input": "2\n+ 2\n- 2\n",
+          "note": "a rack of 2 halves when it becomes empty"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n+ 1000000000\n- 1000000000\n",
+          "note": "the largest command: 30 doublings, then 30 halvings"
+        },
+        {
+          "input": "1\n+ 1000000000\n",
+          "note": "the moves pass 2^30"
+        },
+        {
+          "input": "4\n+ 1000000000\n+ 1000000000\n- 1000000000\n- 999999999\n",
+          "note": "the moves pass 2^31"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n+ 8\n",
+          "note": "8 thalis exactly fill the rack: no ninth doubling"
+        },
+        {
+          "input": "1\n+ 9\n",
+          "note": "one thali more doubles again"
+        },
+        {
+          "input": "2\n+ 8\n- 6\n",
+          "note": "halving inside a removal command"
+        },
+        {
+          "input": "4\n+ 16\n- 12\n+ 1\n- 1\n",
+          "note": "right at the quarter line"
+        },
+        {
+          "input": "3\n+ 3\n- 3\n+ 3\n",
+          "note": "empty the rack and fill it again"
+        },
+        {
+          "input": "5\n+ 1\n+ 1\n+ 1\n+ 1\n+ 1\n",
+          "note": "the same as + 5 in single steps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          3
+        ],
+        [
+          2,
+          8,
+          20
+        ],
+        [
+          3,
+          10,
+          20,
+          "grow"
+        ],
+        [
+          4,
+          12,
+          70,
+          "wave"
+        ],
+        [
+          5,
+          15,
+          70,
+          "edge"
+        ],
+        [
+          6,
+          20,
+          20,
+          "drain"
+        ],
+        [
+          7,
+          25,
+          70,
+          "mixed"
+        ],
+        [
+          8,
+          30,
+          3,
+          "mixed"
+        ],
+        [
+          9,
+          30,
+          20
+        ],
+        [
+          10,
+          30,
+          70,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50000,
+          1000000000
+        ],
+        [
+          202,
+          50000,
+          1000000000,
+          "wave"
+        ],
+        [
+          203,
+          50000,
+          1000000000,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          50000,
+          1000000000,
+          "grow"
+        ],
+        [
+          302,
+          50000,
+          1000000000,
+          "wave"
+        ],
+        [
+          303,
+          50000,
+          1000,
+          "edge"
+        ],
+        [
+          304,
+          50000,
+          1000000000,
+          "drain"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n+ 1000000\n",
+          "note": "a single big command: 2^20 - 1 moves and a rack of 2^20"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Inside one + k, most thalis just fill free slots. Which thalis cause a move? How many such moments can one command have?",
+    "For + k: while k > 0, double the rack if it is full (moves += size), then put min(free slots, k) thalis at once. For - k: the next halving happens when size drops to cap / 4; jump there in one step if k is big enough (moves += cap / 4, cap halves), else just subtract.",
+    "Each loop round doubles or halves the rack, so a command takes O(log) rounds. Keep cap > 1 in the halving test, and use 64-bit for the moves. The quarter rule means a rack is half full right after any change, so the +1 / -1 at the edge is cheap."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(sum of k)",
+      "space": "O(1)",
+      "summary": "Apply the two rules for every single thali. Correct, but the thalis add up to 5 · 10^13."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q · log(sum of k))",
+      "space": "O(1)",
+      "summary": "Per command, loop over rack changes only: on + k fill the free slots in one step and double when full; on - k jump straight to size cap / 4 and halve. Every round changes the rack size by a factor of 2, so each command needs at most about 47 rounds."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "thali-rack-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. + 5 doubles the rack three times: to 2, 4 and 8, moving 1, 2 and 4 thalis. - 4 halves it twice: to 4 at 2 thalis and to 2 at 1 thali. + 3 doubles it once, to 4, moving 2 thalis. Total 12 moves, final rack 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "k",
+          "size",
+          "cap",
+          "copies"
+        ],
+        "steps": {
+          "grow": {
+            "caption": "The rack was full, so it doubles to {cap} slots. Moves so far: {copies}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'cap'"
+            }
+          },
+          "shrink": {
+            "caption": "Only {size} thalis are left, a quarter of the rack, so it halves to {cap} slots. Moves so far: {copies}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'cap'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "size",
+              "cap",
+              "copies"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A dynamic array doubles when full and halves at a quarter; how do you count the copies of bulk + k / - k commands fast, and why is the quarter rule safe?",
+    "back": "Loop over rack changes, not items: on + k fill min(free, k) at once and double when full (copies += size); on - k jump to size cap / 4, then copies += cap / 4 and cap halves. O(log) rounds per command. After any resize the array is half full, so many cheap operations come before the next resize: O(1) amortized. Halving at half full instead lets +1 / -1 at the edge copy the whole array every time."
+  },
+  "related": [
+    "mess-tumbler-shelf-moves",
+    "piggy-bank-fair-fee",
+    "dabba-queue-bulk-moves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badhta aur ghatta thali rack",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q`: commands ki ginti.\n\nAgli `q` lines me har line `+ k` ya `- k` hai.",
+      "output_format": "Do integers ke saath ek line print karo: kul moves aur aakhri rack ke slots.",
+      "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ k ≤ 10^9`\n- `- k` kabhi rack par maujood thalis se zyada nahi hatata.\n- Moves `2^31` paar kar sakte hain (lagbhag `10^14` tak): 64-bit integers lo.\n- Thalis ko ek-ek karke sambhaalna `5 · 10^13` steps le sakta hai, bahut slow.",
+      "statement_rules": {
+        "output_when_empty": "Agar rack kabhi nahi badalta (jaise sirf + 1), to 0 moves aur rack size 1 print karo."
+      },
+      "hints": [
+        "Ek + k ke andar zyadatar thalis bas khaali slots bharti hain. Kaunsi thalis move karwati hain? Ek command me aise kitne pal ho sakte hain?",
+        "+ k ke liye: jab tak k > 0, bhara ho to rack double karo (moves += size), phir min(khaali slots, k) thalis ek saath rakho. - k ke liye: agla aadha hona tab hota hai jab size cap / 4 tak gire; k kaafi bada ho to ek step me wahan kudo (moves += cap / 4, cap aadha), warna bas ghatao.",
+        "Har loop round rack ko double ya aadha karta hai, to ek command O(log) rounds leta hai. Aadha karne ke test me cap > 1 rakho, aur moves ke liye 64-bit lo. Chauthai niyam ka matlab hai ki kisi bhi badlaav ke turant baad rack aadha bhara hai, to kinare par +1 / -1 sasta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ek thali ke liye dono niyam lagao. Sahi hai, par thalis milkar 5 · 10^13 hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har command me sirf rack badlaavon par loop karo: + k par khaali slots ek step me bharo aur bhara ho to double karo; - k par seedha size cap / 4 par kudo aur aadha karo. Har round rack ka size 2 ke factor se badalta hai, to har command ko zyada se zyada lagbhag 47 rounds chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "+ 5: rack 1 → 2 → 4 → 8 double hota hai, 1 + 2 + 4 = 7 move karke. - 4: 2 thalis par 8 ka rack ek chauthai bhara hai aur 4 ho jaata hai (2 moves); 1 thali par wo 2 ho jaata hai (1 move). + 3: doosri thali 2 ka rack bharti hai, teesri use 4 karti hai (2 moves). Kul 7 + 3 + 2 = 12, aakhri rack 4."
+            },
+            {
+              "explanation": "8 thalis 8 ka rack bharti hain (7 moves). 9vi use 16 karti hai (8 moves). Uske baad ginti 8, 9, 8, 9 chalti hai: 8 thalis ke saath 16 ka rack aadha bhara hai, chauthai nahi, to wo chhota nahi hota, aur kinare par +1 / -1 ki koi cost nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "thali-rack-dry-run",
+          "alt": "Pehla sample. + 5 rack ko teen baar double karta hai: 2, 4 aur 8 tak, 1, 2 aur 4 thalis move karke. - 4 use do baar aadha karta hai: 2 thalis par 4 tak aur 1 thali par 2 tak. + 3 use ek baar double karta hai, 4 tak, 2 thalis move karke. Kul 12 moves, aakhri rack 4.",
+          "data": {
+            "steps": {
+              "grow": {
+                "caption": "Rack bhara tha, to wo {cap} slots tak double hota hai. Ab tak moves: {copies}."
+              },
+              "shrink": {
+                "caption": "Sirf {size} thalis bachi hain, rack ki ek chauthai, to wo {cap} slots tak aadha hota hai. Ab tak moves: {copies}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Dynamic array bhara hone par double aur chauthai par aadha hota hai; thok + k / - k commands ki copies tez kaise gino, aur chauthai niyam surakshit kyun hai?",
+        "back": "Items par nahi, rack badlaavon par loop karo: + k par min(khaali, k) ek saath bharo aur bhara ho to double (copies += size); - k par size cap / 4 par kudo, phir copies += cap / 4 aur cap aadha. Har command O(log) rounds. Kisi bhi resize ke baad array aadha bhara hai, to agle resize se pehle bahut saste operations aate hain: amortized O(1). Iski jagah aadha khaali hone par aadha karna kinare ke +1 / -1 ko har baar poora array copy karwata hai."
+      }
+    }
+  }
+}

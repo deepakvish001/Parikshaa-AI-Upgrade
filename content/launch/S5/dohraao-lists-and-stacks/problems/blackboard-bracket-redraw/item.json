@@ -1,0 +1,673 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "blackboard-bracket-redraw",
+  "version": 1,
+  "title": "Redraw the brackets on the blackboard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stack",
+      "greedy",
+      "strings"
+    ],
+    "patterns": [
+      "balanced-brackets",
+      "stack-as-counter",
+      "greedy-with-proof",
+      "cancel-matched-pairs",
+      "amortized-analysis"
+    ],
+    "extra": [
+      "odd-length-impossible",
+      "round-up-halves",
+      "two-costs",
+      "long-long"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own blackboard-and-duster story with two redraw costs, statement, tests, solutions and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 608
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of blackboards.\n\nEach blackboard takes two lines. The first has two integers `a b`: the seconds to turn a `(` into a `)`, and to turn a `)` into a `(`. The second line is the string `s` of brackets on that board, made only of `(` and `)`.",
+  "output_format": "Print `t` lines. Line `q` is the smallest total time, in seconds, that makes the brackets of board `q` balanced, or `-1` if that is impossible.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ a, b ≤ 10^9`\n- `1 ≤ |s|`, and the lengths of all strings together are at most `8 · 10^5`\n- An answer can reach `4 · 10^{14}`: use 64-bit integers.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "a, b",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "answers need 64 bits"
+    },
+    {
+      "name": "|s|",
+      "type": "int",
+      "min": 1,
+      "max": 800000,
+      "note": "total length of all strings at most 8 · 10^5"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the brackets are already balanced, the answer is 0. If no redrawing can balance them (an odd number of brackets), print -1.",
+    "no_answer": "A string of odd length can never be balanced: print -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-remove-pairs.py"
+      },
+      "expect": "TLE",
+      "why": "Rubs out every \"()\" again and again until none is left; on \"((((...))))\" each round removes only the innermost pair, so 8 · 10^5 brackets need 4 · 10^5 rounds over the whole string."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-half-leftovers.cpp"
+      },
+      "expect": "WA",
+      "why": "Redraws half of each leftover group rounded down, so for \")(\" (one lonely ')' and one waiting '(') it pays nothing instead of a + b."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-swapped-costs.java"
+      },
+      "expect": "WA",
+      "why": "Charges a for turning the lonely ')' and b for the waiting '(', the wrong way round; in the first sample \"((((\" with a = 4, b = 1 it pays 2 instead of 8."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-odd-check.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that an odd number of brackets can never be balanced and prints a cost instead of -1."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-cost.cpp"
+      },
+      "expect": "WA",
+      "why": "Computes the cost in int; with a and b near 10^9 even two redraws pass 2^31 - 1 and wrap."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "maxlen",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n2 3\n())(\n4 1\n((((\n1 1\n(()\n",
+          "expected": "5\n8\n-1\n",
+          "explanation": "Board 1: \"()\" is fine; then a ')' with no partner and a '(' with no partner are left. Both must be redrawn: 3 + 2 = 5. Board 2: four '(' wait; turn two of them into ')': 2 · 4 = 8. Board 3 has 3 brackets, an odd number, so it can never be balanced: -1."
+        },
+        {
+          "input": "3\n1000000000 1000000000\n))))((((\n7 2\n)(\n5 5\n(())()\n",
+          "expected": "4000000000\n9\n0\n",
+          "explanation": "Board 1: four lonely ')' (turn 2 of them) and four waiting '(' (turn 2 of them): 4 redraws of 10^9 seconds, which needs 64 bits. Board 2: \")(\" needs both turned: 2 + 7 = 9. Board 3 is already balanced: 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 5\n(\n",
+          "note": "one bracket: impossible"
+        },
+        {
+          "input": "1\n3 4\n()\n",
+          "note": "already balanced"
+        },
+        {
+          "input": "1\n3 4\n)(\n",
+          "note": "both turned: a + b"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000 1000000000\n)(\n",
+          "note": "two redraws at the largest cost: 2 · 10^9 passes 2^31 - 1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          800000,
+          1000000000,
+          1000000000,
+          "lonely"
+        ],
+        [
+          102,
+          10000,
+          80,
+          1,
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n))))\n",
+          "note": "only lonely ')': turn half"
+        },
+        {
+          "input": "1\n5 9\n((((((\n",
+          "note": "only waiting '(': turn half, at cost a"
+        },
+        {
+          "input": "1\n2 3\n)))(((\n",
+          "note": "both groups odd: one extra of each"
+        },
+        {
+          "input": "1\n1 100\n())(()\n",
+          "note": "a cheap and an expensive direction, one of each needed"
+        },
+        {
+          "input": "2\n2 2\n)))\n6 1\n((()))((\n",
+          "note": "an odd string, then a balanced part followed by waiting '('"
+        },
+        {
+          "input": "1\n9 4\n)()()()(\n",
+          "note": "matched pairs between a lonely ')' and a waiting '('"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          6,
+          1,
+          10
+        ],
+        [
+          2,
+          8,
+          8,
+          1,
+          5,
+          "even"
+        ],
+        [
+          3,
+          10,
+          10,
+          1,
+          100,
+          "lonely"
+        ],
+        [
+          4,
+          10,
+          12,
+          1,
+          100,
+          "nearly"
+        ],
+        [
+          5,
+          12,
+          14,
+          1,
+          3
+        ],
+        [
+          6,
+          15,
+          7,
+          1,
+          1000
+        ],
+        [
+          7,
+          20,
+          10,
+          1,
+          1000000000,
+          "even"
+        ],
+        [
+          8,
+          20,
+          14,
+          1,
+          20,
+          "nearly"
+        ],
+        [
+          9,
+          25,
+          9,
+          1,
+          9
+        ],
+        [
+          10,
+          30,
+          12,
+          1,
+          50,
+          "lonely"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          80,
+          1,
+          1000000000
+        ],
+        [
+          202,
+          1,
+          800000,
+          1,
+          1000000000,
+          "nearly"
+        ],
+        [
+          203,
+          1000,
+          800,
+          1,
+          1000,
+          "lonely"
+        ],
+        [
+          204,
+          10000,
+          80,
+          1,
+          1000000000,
+          "even"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1,
+          800000,
+          1,
+          1000000000,
+          "deep"
+        ],
+        [
+          302,
+          5,
+          799000,
+          1,
+          1000000000,
+          "deep"
+        ],
+        [
+          303,
+          1,
+          800000,
+          1000000000,
+          1000000000,
+          "lonely"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000 1000000000\n))))))((((((\n",
+          "note": "a big answer, 6 · 10^9"
+        },
+        {
+          "input": "2\n1 1\n((((((((((((((\n1 1\n(\n",
+          "note": "7 redraws, then -1"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Brackets that already match each other never need to be touched. Walk the string and cancel every '(' with a later ')', as the balanced-brackets stack does. What can the brackets that are left over look like?",
+    "After cancelling, the leftovers are always some ')' followed by some '(' : \")))...(((\". The ')' group must fix itself: turn every second one into '('. The '(' group likewise: turn every second one into ')'.",
+    "With lonely ')' count c and waiting '(' count o: the answer is b · ⌈c / 2⌉ + a · ⌈o / 2⌉ (if both are odd, the middle \")(\" needs both turned, which the rounding up already counts). An odd length gives -1. All brackets look alike, so the stack is just a counter; use 64-bit for the total."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n)",
+      "summary": "Try every set of brackets to redraw and keep the cheapest one that leaves a balanced string. Correct, only for strings of a dozen brackets."
+    },
+    {
+      "name": "better",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Rub out every \"()\" again and again until none is left, then use the formula on what remains. Right answers, but deep nesting needs n / 2 rounds."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "One pass with the bracket stack, kept as a counter: '(' waits, ')' cancels a waiting '(' or becomes lonely. Then the answer is b · ⌈lonely / 2⌉ + a · ⌈waiting / 2⌉, or -1 for an odd length. The exchange argument shows no plan can do better."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "bracket-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Board 1, ())( : the '(' waits, the ')' cancels it, the next ')' finds nobody and is lonely, and the last '(' waits. One of each is left, so both are redrawn: 3 + 2 = 5. Board 2, (((( : four '(' wait, half of them are redrawn: 8. Board 3 has an odd length and gives -1 at once.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "ch",
+          "waiting",
+          "lonely"
+        ],
+        "steps": {
+          "open": {
+            "caption": "'(' goes on the stack: {waiting} '(' now wait for a partner.",
+            "focus": {
+              "layer": "vars",
+              "at": "'waiting'"
+            }
+          },
+          "match": {
+            "caption": "')' cancels the newest waiting '(': {waiting} still wait.",
+            "focus": {
+              "layer": "vars",
+              "at": "'waiting'"
+            }
+          },
+          "lonely": {
+            "caption": "')' finds no '(' to cancel: {lonely} lonely ')' so far.",
+            "focus": {
+              "layer": "vars",
+              "at": "'lonely'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "ch",
+              "waiting",
+              "lonely"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A string of '(' and ')'; turning '(' to ')' costs a, ')' to '(' costs b. Cheapest way to balance it: which tool, which formula, which traps?",
+    "back": "Cancel matched pairs with the bracket stack (a counter is enough): c lonely ')' and o waiting '(' remain, as \")))(((\". Answer b · ⌈c / 2⌉ + a · ⌈o / 2⌉; odd length → -1. O(n). Traps: rounding down (\")(\" needs 2 redraws), swapping a and b, forgetting -1, int costs, rubbing out \"()\" in O(n^2) rounds."
+  },
+  "related": [
+    "dangal-bout-prize-total",
+    "udhaar-diary-strike-off",
+    "toran-longest-balanced-run",
+    "magazine-tag-check"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Blackboard ke brackets dobara banao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: blackboards ki ginti.\n\nHar blackboard do lines leta hai. Pehli me do integers `a b`: `(` ko `)` banane ke seconds, aur `)` ko `(` banane ke seconds. Doosri line us board ke brackets ki string `s` hai, sirf `(` aur `)` se bani.",
+      "output_format": "`t` lines print karo. Line `q` wo sabse kam kul samay hai, seconds me, jo board `q` ke brackets ko balanced banata hai, ya `-1` agar ye namumkin hai.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ a, b ≤ 10^9`\n- `1 ≤ |s|`, aur saari strings ki lambai milkar zyada se zyada `8 · 10^5`\n- Jawab `4 · 10^{14}` tak ja sakta hai: 64-bit integers lo.",
+      "statement_rules": {
+        "output_when_empty": "Agar brackets pehle se balanced hain, to jawab 0 hai. Agar koi bhi dobara banana unhe balanced nahi kar sakta (brackets ki ginti odd), to -1 print karo.",
+        "no_answer": "Odd lambai ki string kabhi balanced nahi ho sakti: -1 print karo."
+      },
+      "hints": [
+        "Jo brackets pehle se aapas me milte hain unhe kabhi chhoona nahi padta. String par chalo aur har '(' ko baad ke ek ')' se kaato, jaise balanced-brackets stack karta hai. Bache hue brackets kaise dikh sakte hain?",
+        "Kaatne ke baad bache hue hamesha kuch ')' ke baad kuch '(' hote hain: \")))...(((\". ')' wala group khud ko theek kare: har doosre ko '(' banao. '(' wala group bhi: har doosre ko ')' banao.",
+        "Akele ')' ki ginti c aur rukte '(' ki ginti o ke saath: jawab b · ⌈c / 2⌉ + a · ⌈o / 2⌉ hai (agar dono odd hon, to beech ka \")(\" dono ko palatna maangta hai, jo upar round karna pehle hi ginta hai). Odd lambai -1 deti hai. Saare brackets ek jaise hain, to stack bas ek counter hai; total ke liye 64-bit lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dobara banane ke liye brackets ka har set try karo aur sabse sasta rakho jo balanced string chhode. Sahi hai, sirf darjan bhar brackets ki strings ke liye."
+        },
+        {
+          "name": "better",
+          "summary": "Har \"()\" ko tab tak baar-baar mitaao jab tak koi na bache, phir bache hue par formula lagao. Jawab sahi, par gehri nesting ko n / 2 rounds chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bracket stack ke saath ek pass, counter ki tarah rakha: '(' rukta hai, ')' kisi rukte '(' ko kaatta hai ya akela ho jaata hai. Phir jawab b · ⌈lonely / 2⌉ + a · ⌈waiting / 2⌉ hai, ya odd lambai ke liye -1. Exchange argument dikhata hai ki koi plan isse behtar nahi kar sakta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Board 1: \"()\" theek hai; phir ek bina saathi ka ')' aur ek bina saathi ka '(' bachta hai. Dono dobara banane padte hain: 3 + 2 = 5. Board 2: chaar '(' rukte hain; unme se do ko ')' banao: 2 · 4 = 8. Board 3 me 3 brackets hain, odd ginti, to wo kabhi balanced nahi ho sakta: -1."
+            },
+            {
+              "explanation": "Board 1: chaar akele ')' (unme se 2 palto) aur chaar rukte '(' (unme se 2 palto): 10^9 seconds ke 4 redraw, jise 64 bits chahiye. Board 2: \")(\" ko dono palatne padte hain: 2 + 7 = 9. Board 3 pehle se balanced hai: 0."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "bracket-dry-run",
+          "alt": "Pehla sample. Board 1, ())( : '(' rukta hai, ')' use kaatta hai, agle ')' ko koi nahi milta aur wo akela hai, aur aakhri '(' rukta hai. Har ek ka ek bachta hai, to dono dobara bante hain: 3 + 2 = 5. Board 2, (((( : chaar '(' rukte hain, unme se aadhe dobara bante hain: 8. Board 3 ki lambai odd hai aur wo turant -1 deta hai.",
+          "data": {
+            "steps": {
+              "open": {
+                "caption": "'(' stack par jaata hai: ab {waiting} '(' saathi ka intezaar kar rahe hain."
+              },
+              "match": {
+                "caption": "')' sabse naye rukte '(' ko kaatta hai: {waiting} abhi bhi rukte hain."
+              },
+              "lonely": {
+                "caption": "')' ko kaatne ke liye koi '(' nahi milta: ab tak {lonely} akele ')'."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "'(' aur ')' ki string; '(' ko ')' banana a, ')' ko '(' banana b ka padta hai. Use balanced karne ka sabse sasta tareeka: kaunsa tool, kaunsa formula, kaunse jaal?",
+        "back": "Bracket stack se mile jode kaato (counter kaafi hai): c akele ')' aur o rukte '(' bachte hain, \")))(((\" ki tarah. Jawab b · ⌈c / 2⌉ + a · ⌈o / 2⌉; odd lambai → -1. O(n). Jaal: neeche round karna (\")(\" ko 2 redraw chahiye), a aur b ulat dena, -1 bhoolna, int costs, O(n^2) rounds me \"()\" mitaana."
+      }
+    }
+  }
+}

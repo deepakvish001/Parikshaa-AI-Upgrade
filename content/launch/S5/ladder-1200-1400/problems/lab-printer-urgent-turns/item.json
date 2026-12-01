@@ -1,0 +1,582 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lab-printer-urgent-turns",
+  "version": 1,
+  "title": "The urgent lab printer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "queue",
+      "sorting",
+      "simulation",
+      "arrays"
+    ],
+    "patterns": [
+      "circular-order-invariant",
+      "process-by-level",
+      "moving-pointer",
+      "simulation-shortcut"
+    ],
+    "extra": [
+      "strict-comparison",
+      "inverse-permutation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own college-lab printer story, statement, tests, solutions and editorial; a rotating queue that serves the highest priority first is a known puzzle, the turn-for-every-job question, the words and the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S5 ladder",
+      "position": 18
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of jobs.\n\nThe second line has `n` integers `u[0] u[1] ... u[n − 1]`: the urgencies, from the front of the line to the back.",
+  "output_format": "Print `n` integers on one line: the `i`-th is the turn at which job `i` is printed.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ u[i] ≤ 10^6`\n- Any number of jobs may share an urgency.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "u[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one job. With one job, the answer is 1.",
+    "ties": "Only a strictly higher urgency sends the front job to the back, so jobs of equal urgency are printed in the order they reach the front."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-restart-each-level.py"
+      },
+      "expect": "WA",
+      "why": "Prints the jobs of every urgency starting from the front of the original line, instead of just after the last printed job."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-first-not-last.java"
+      },
+      "expect": "WA",
+      "why": "After an urgency is done, remembers its first printed job instead of its last, so the next urgency starts at the wrong place."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-simulate-the-line.cpp"
+      },
+      "expect": "TLE",
+      "why": "Turns the real line job by job; even with an O(log n) check of the highest urgency waiting, growing urgencies need about 5 · 10^9 moves."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "maxu",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n2 1 3 2 1 3\n",
+          "expected": "3 6 1 4 5 2\n",
+          "explanation": "Jobs 2 and 5 (urgency 3) are printed first, at turns 1 and 2. Then the line starts at job 0: jobs 0 and 3 (urgency 2) at turns 3 and 4. After job 3 the line starts at job 4, so job 4 comes before job 1: turns 5 and 6."
+        },
+        {
+          "input": "5\n5 5 1 5 9\n",
+          "expected": "2 3 5 4 1\n",
+          "explanation": "Job 4 (urgency 9) is printed first. The line then starts again at job 0, so the urgency-5 jobs 0, 1, 3 get turns 2, 3, 4, and job 2 comes last with turn 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7\n",
+          "note": "one job"
+        },
+        {
+          "input": "2\n1 2\n",
+          "note": "the second job is more urgent"
+        },
+        {
+          "input": "2\n3 3\n",
+          "note": "two equal jobs keep their order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000000 1 1000000\n",
+          "note": "the largest urgency twice"
+        },
+        {
+          "input": "4\n1 1 1 1000000\n",
+          "note": "the most urgent job at the very back"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          1000000,
+          "rising"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 3 2 2\n",
+          "note": "after the top job the level starts in the middle"
+        },
+        {
+          "input": "4\n2 3 1 2\n",
+          "note": "the level wraps past the end of the line"
+        },
+        {
+          "input": "3\n4 4 4\n",
+          "note": "all equal: printed in line order"
+        },
+        {
+          "input": "5\n5 4 3 2 1\n",
+          "note": "falling urgencies: printed in line order"
+        },
+        {
+          "input": "5\n1 2 3 4 5\n",
+          "note": "rising urgencies: printed from the back"
+        },
+        {
+          "input": "7\n2 1 2 3 1 2 3\n",
+          "note": "three levels with wraps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          3,
+          "random"
+        ],
+        [
+          2,
+          10,
+          5,
+          "few"
+        ],
+        [
+          3,
+          9,
+          4,
+          "zigzag"
+        ],
+        [
+          4,
+          12,
+          6,
+          "random"
+        ],
+        [
+          5,
+          10,
+          9,
+          "rising"
+        ],
+        [
+          6,
+          6,
+          2,
+          "random"
+        ],
+        [
+          7,
+          12,
+          3,
+          "few"
+        ],
+        [
+          8,
+          11,
+          100,
+          "random"
+        ],
+        [
+          9,
+          10,
+          5,
+          "same"
+        ],
+        [
+          10,
+          12,
+          4,
+          "zigzag"
+        ],
+        [
+          11,
+          9,
+          2,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          1000000,
+          "random"
+        ],
+        [
+          202,
+          100000,
+          10,
+          "few"
+        ],
+        [
+          203,
+          100000,
+          1000000,
+          "zigzag"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          1000000,
+          "rising"
+        ],
+        [
+          302,
+          100000,
+          50000,
+          "rising"
+        ],
+        [
+          303,
+          100000,
+          1000,
+          "rising"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 2 3 4 5 6\n",
+          "note": "the turns run from n down to 1"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the line around a circle. What does moving the front job to the back change on the circle?",
+    "Nothing but the starting point: the circle order never changes. So the jobs of the highest urgency left are printed next, one after another, in circle order starting just after the last printed job.",
+    "Sort positions by (urgency descending, position ascending). For each urgency block, find k, the first position after last; give turns to block[k:] then block[:k]; set last to the last of them. Start with last = −1. Print the turn of every job in input order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2) moves",
+      "space": "O(n)",
+      "summary": "Simulate the line with a queue: the front job goes to the back while a more urgent job waits, else it is printed. Correct, but rising urgencies need about n^2 / 2 moves."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Moves never change the circle order. Sort by urgency; print each urgency level in circle order starting just after the last printed job, and carry that position to the next level."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "printer-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Urgency 3 has jobs 2 and 5; nothing was printed yet, so they get turns 1 and 2, and the pointer is at job 5. Urgency 2 has jobs 0 and 3; nothing comes after job 5, so the order wraps: turns 3 and 4, pointer at job 3. Urgency 1 has jobs 1 and 4; job 4 comes after job 3, so job 4 gets turn 5 and job 1 turn 6.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "level",
+          "last",
+          "j",
+          "t"
+        ],
+        "steps": {
+          "print": {
+            "caption": "Urgency {level}: this level started just after place {last} (−1 means before place 0). Next in circle order is job {j}, printed at turn {t}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'t'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "u",
+            "layer": "array",
+            "label": "u (urgency of each job)",
+            "value": "u"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "level",
+              "last",
+              "j",
+              "t"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A rotating queue: the front item goes to the back if a strictly higher priority waits, else it leaves. The turn of every item, n up to 10^5. The method and the traps?",
+    "back": "Rotation keeps the circle order. Sort by (priority desc, position asc); for each level start at the first position after last, give turns to block[k:] then block[:k], set last to the last one printed. O(n log n). Traps: restarting each level at 0, last = first printed, 'equal or higher' (never ends), printing jobs per turn instead of turns per job, simulating (about 5 · 10^9 moves)."
+  },
+  "related": [
+    "carrom-turn-queue",
+    "washing-machine-turns",
+    "lab-server-priority-runs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lab ka urgent printer",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: jobs ki ginti.\n\nDoosri line me `n` integers `u[0] u[1] ... u[n − 1]`: urgencies, line ke aage se peeche tak.",
+      "output_format": "Ek line par `n` integers print karo: `i`-va number wo turn hai jisme job `i` print hoti hai.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ u[i] ≤ 10^6`\n- Ek urgency kitni bhi jobs share kar sakti hain.",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam ek job hai. Ek job ke saath answer 1 hai.",
+        "ties": "Sirf strictly zyada urgency aage wali job ko peeche bhejti hai, to barabar urgency wali jobs us order me print hoti hain jisme wo aage pahunchti hain."
+      },
+      "hints": [
+        "Line ko circle par likho. Aage wali job ko peeche bhejne se circle par kya badalta hai?",
+        "Sirf shuruaati point: circle order kabhi nahi badalta. To bachi sabse oonchi urgency ki jobs agli print hoti hain, ek ke baad ek, aakhri print hui job ke theek baad se circle order me.",
+        "Positions ko (urgency descending, position ascending) se sort karo. Har urgency block ke liye k dhoondho, last ke baad pehli position; block[k:] phir block[:k] ko turns do; last ko unme aakhri par set karo. last = −1 se shuru karo. Har job ka turn input order me print karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Queue se line simulate karo: jab tak zyada urgent job intezaar me ho, aage wali peeche jaati hai, warna print hoti hai. Sahi, par badhti urgencies ko lagbhag n^2 / 2 moves chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Moves circle order kabhi nahi badalte. Urgency se sort karo; har urgency level ko aakhri print hui job ke theek baad se circle order me print karo, aur wo position agle level tak le jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Jobs 2 aur 5 (urgency 3) pehle print hoti hain, turns 1 aur 2 par. Phir line job 0 se shuru hoti hai: jobs 0 aur 3 (urgency 2) turns 3 aur 4 par. Job 3 ke baad line job 4 se shuru hoti hai, to job 4 job 1 se pehle aati hai: turns 5 aur 6."
+            },
+            {
+              "explanation": "Job 4 (urgency 9) pehle print hoti hai. Phir line job 0 se dobara shuru hoti hai, to urgency-5 wali jobs 0, 1, 3 ko turns 2, 3, 4 milte hain, aur job 2 aakhir me turn 5 ke saath aati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "printer-dry-run",
+          "alt": "Pehla sample. Urgency 3 me jobs 2 aur 5 hain; abhi kuch print nahi hua, to unhe turns 1 aur 2 milte hain, aur pointer job 5 par hai. Urgency 2 me jobs 0 aur 3 hain; job 5 ke baad kuch nahi, to order ghoomta hai: turns 3 aur 4, pointer job 3 par. Urgency 1 me jobs 1 aur 4 hain; job 4 job 3 ke baad aati hai, to job 4 ko turn 5 aur job 1 ko turn 6.",
+          "data": {
+            "steps": {
+              "print": {
+                "caption": "Urgency {level}: ye level jagah {last} ke theek baad shuru hua (−1 ka matlab jagah 0 se pehle). Circle order me agli job {j} hai, jo turn {t} par print hoti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ghoomti queue: strictly zyada priority intezaar me ho to aage wala item peeche, warna nikalta hai. Har item ka turn, n 10^5 tak. Method aur jaal?",
+        "back": "Ghumaav circle order bachata hai. (Priority desc, position asc) se sort; har level last ke baad pehli position se shuru, block[k:] phir block[:k] ko turns, last = aakhri print hua. O(n log n). Jaal: har level 0 se, last = pehla print hua, 'barabar ya zyada' (kabhi khatam nahi), turn ki jobs print karna, simulation (lagbhag 5 · 10^9 moves)."
+      }
+    }
+  }
+}

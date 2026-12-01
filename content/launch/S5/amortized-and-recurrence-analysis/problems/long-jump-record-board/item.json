@@ -1,0 +1,561 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "long-jump-record-board",
+  "version": 1,
+  "title": "The long jump record board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "complexity",
+      "stack"
+    ],
+    "patterns": [
+      "amortized-analysis",
+      "operation-counting"
+    ],
+    "extra": [
+      "monotonic-stack",
+      "ties",
+      "pushed-once-popped-once"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sports-day story, statement, tests, solutions and editorial; a stack that wipes smaller entries is a standard idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 503
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of jumps.\n\nThe second line has `n` integers `h[1..n]`: the jumps in centimetres, in the order they happen.",
+  "output_format": "Print one line with three integers: the total number of wiped entries, the largest number of entries wiped by one jump, and the number of entries on the board at the end.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ h[i] ≤ 900`; jumps may be equal",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "h[i]",
+      "type": "int",
+      "min": 1,
+      "max": 900,
+      "note": "jumps may be equal"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no jump ever wipes anything (the jumps only fall), print 0 0 n.",
+    "ties": "An entry equal to the new jump is wiped: only a strictly longer entry stops the wiping."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strict-less.py"
+      },
+      "expect": "WA",
+      "why": "Wipes only entries strictly shorter than the new jump, so an equal entry stays on the board and the counts are too small (sample 1: the second 400)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-if-not-while.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses if instead of while, so one jump wipes at most one entry: the 450 of sample 1 wipes only 350."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/slow-wipe-flags.java"
+      },
+      "expect": "TLE",
+      "why": "Never really removes entries: it keeps the whole history with flags and walks back over wiped entries again and again, which is O(n^2) on tests like 10^5 rising or 10^5 equal jumps, where every jump walks back over the whole history."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "mode",
+        "maxh"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n420 380 400 400 350 450\n",
+          "expected": "5 3 1\n",
+          "explanation": "380 is written under 420. The first 400 wipes 380. The second 400 wipes the equal 400. 350 is written. 450 wipes 350, 400 and 420 (3 entries) and stays alone. Wiped: 1 + 1 + 3 = 5; the most by one jump: 3; left: 1."
+        },
+        {
+          "input": "8\n510 505 500 495 490 485 480 600\n",
+          "expected": "7 7 1\n",
+          "explanation": "The first 7 jumps only fall, so nothing is wiped and the board has 7 entries. Then 600 wipes all 7 at once: one jump can be expensive, but the total is still at most the number of jumps."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n500\n",
+          "note": "one jump: nothing to wipe"
+        },
+        {
+          "input": "2\n300 300\n",
+          "note": "an equal jump wipes the first"
+        },
+        {
+          "input": "2\n300 200\n",
+          "note": "a shorter jump wipes nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          "up"
+        ],
+        [
+          102,
+          100000,
+          "down"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n100 100 100 100 100\n",
+          "note": "all equal: every jump wipes exactly one"
+        },
+        {
+          "input": "5\n500 400 300 200 100\n",
+          "note": "only falling: nothing is wiped"
+        },
+        {
+          "input": "5\n100 200 300 400 500\n",
+          "note": "only rising: every jump wipes the one before"
+        },
+        {
+          "input": "6\n900 1 2 3 4 900\n",
+          "note": "the last 900 wipes 4 and the equal 900"
+        },
+        {
+          "input": "7\n50 40 30 40 30 20 60\n",
+          "note": "a wipe in the middle, then one big wipe of 4"
+        },
+        {
+          "input": "4\n1 900 1 900\n",
+          "note": "the largest and smallest jumps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          8,
+          "ties",
+          5
+        ],
+        [
+          3,
+          10,
+          "up",
+          20
+        ],
+        [
+          4,
+          10,
+          "down",
+          6
+        ],
+        [
+          5,
+          12,
+          "steps"
+        ],
+        [
+          6,
+          20
+        ],
+        [
+          7,
+          30,
+          "ties",
+          3
+        ],
+        [
+          8,
+          40,
+          "saw",
+          900
+        ],
+        [
+          9,
+          50,
+          "steps"
+        ],
+        [
+          10,
+          60
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000
+        ],
+        [
+          202,
+          100000,
+          "ties"
+        ],
+        [
+          203,
+          100000,
+          "steps"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          "up"
+        ],
+        [
+          302,
+          100000,
+          "ties",
+          1
+        ],
+        [
+          303,
+          100000,
+          "saw"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n6 5 4 3 2 900\n",
+          "note": "one jump wipes everything before it: the most is n - 1"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the board after each jump of sample 1. Which entry does a new jump look at first, and when does it stop wiping?",
+    "The board is a stack: pop while the top is <= h, then push h. Count the pops of each jump; the answer needs their sum, their maximum and the final size.",
+    "Use while, not if, and <=, not <. It is fast because every jump is pushed once and popped at most once: at most 2n stack steps in all, however many one jump pops."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Keep every jump ever written with a flag; for a new jump walk back over the whole history, skipping wiped entries, until a longer live entry is found. Correct, but the walk can pass the same wiped entries again and again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) total",
+      "space": "O(n)",
+      "summary": "Keep only the live entries in a stack: pop while the top is <= h, push h. Each jump is pushed once and popped at most once, so all the while loops together run at most n times."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "record-board-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. 420 and 380 are written. The first 400 wipes 380, the second 400 wipes the first 400, 350 is written, and 450 wipes 350, 400 and 420. In all 5 entries are wiped, 3 by the last jump, and 1 entry is left.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "h",
+          "removed",
+          "board"
+        ],
+        "steps": {
+          "remove": {
+            "caption": "The newest entry is not longer than {h}, so it is wiped. This jump has wiped {removed} so far.",
+            "focus": {
+              "layer": "stack",
+              "at": "len(board) - 1"
+            }
+          },
+          "write": {
+            "caption": "{h} is written as the newest entry, after wiping {removed}.",
+            "focus": {
+              "layer": "stack",
+              "at": "len(board) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "h",
+              "removed"
+            ]
+          },
+          {
+            "id": "stack",
+            "layer": "stack",
+            "label": "board (newest entry on top)",
+            "value": "board"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A stack where each new value pops every top value <= it: why is the whole run O(n), and the traps?",
+    "back": "while top <= h: pop; push h. One push may pop many, but each value is pushed once and popped at most once, so all pops together are at most n (total wiped = n - final size). Traps: < instead of <= (equal values stay), if instead of while (one pop only), and keeping wiped values with flags (O(n^2) walks)."
+  },
+  "related": [
+    "dabba-line-two-stacks",
+    "peda-box-sell-k",
+    "mess-tumbler-shelf-moves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Long jump ka record board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: jumps ki ginti.\n\nDoosri line me `n` integers `h[1..n]`: centimetre me jumps, jis kram me wo hote hain.",
+      "output_format": "Teen integers ke saath ek line print karo: kul mitaayi gayi entries, ek jump dwara mitaayi gayi sabse zyada entries, aur ant me board par entries ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ h[i] ≤ 900`; jumps barabar ho sakte hain",
+      "statement_rules": {
+        "output_when_empty": "Agar koi jump kabhi kuch na mitaaye (jumps sirf ghatein), to 0 0 n print karo.",
+        "ties": "Naye jump ke barabar entry mitaayi jaati hai: sirf strictly lambi entry mitaana rokti hai."
+      },
+      "hints": [
+        "Sample 1 ke har jump ke baad board banao. Naya jump pehle kaunsi entry dekhta hai, aur mitaana kab rokta hai?",
+        "Board ek stack hai: jab tak top <= h hai pop karo, phir h push karo. Har jump ke pops gino; jawab ko unka jod, unka maximum aur final size chahiye.",
+        "if nahi, while lo, aur < nahi, <= lo. Ye tez isliye hai kyunki har jump ek baar push aur zyada se zyada ek baar pop hota hai: kul zyada se zyada 2n stack steps, chahe ek jump kitne bhi pop kare."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kabhi bhi likhe gaye har jump ko flag ke saath rakho; naye jump ke liye poori history me peeche chalo, mitaayi entries chhodte hue, jab tak koi lambi zinda entry na mile. Sahi hai, par ye chalna wahi mitaayi entries baar-baar paar kar sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf zinda entries ek stack me rakho: jab tak top <= h pop karo, h push karo. Har jump ek baar push aur zyada se zyada ek baar pop hota hai, to saare while loops milkar zyada se zyada n baar chalte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "380 420 ke neeche likha jaata hai. Pehla 400 380 mitata hai. Doosra 400 barabar wale 400 ko mitata hai. 350 likha jaata hai. 450 350, 400 aur 420 (3 entries) mitata hai aur akela rehta hai. Mitaayi: 1 + 1 + 3 = 5; ek jump se sabse zyada: 3; bachi: 1."
+            },
+            {
+              "explanation": "Pehle 7 jumps sirf ghatte hain, to kuch nahi mitta aur board par 7 entries hain. Phir 600 ek saath saari 7 mita deta hai: ek jump mehenga ho sakta hai, par total phir bhi jumps ki ginti se zyada nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "record-board-dry-run",
+          "alt": "Pehla sample. 420 aur 380 likhe jaate hain. Pehla 400 380 mitata hai, doosra 400 pehle 400 ko mitata hai, 350 likha jaata hai, aur 450 350, 400 aur 420 mitata hai. Kul 5 entries mitti hain, 3 aakhri jump se, aur 1 entry bachti hai.",
+          "data": {
+            "steps": {
+              "remove": {
+                "caption": "Sabse nayi entry {h} se lambi nahi hai, to wo mitaayi jaati hai. Is jump ne ab tak {removed} mitaayi hain."
+              },
+              "write": {
+                "caption": "{removed} mitaane ke baad {h} sabse nayi entry ki tarah likha jaata hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aisa stack jahan har nayi value apne se <= har top value pop karti hai: poora run O(n) kyun hai, aur jaal?",
+        "back": "while top <= h: pop; push h. Ek push bahut pop kar sakta hai, par har value ek baar push aur zyada se zyada ek baar pop hoti hai, to saare pops milkar zyada se zyada n (kul mitaayi = n - final size). Jaal: <= ki jagah < (barabar values bachti hain), while ki jagah if (sirf ek pop), aur mitaayi values flags ke saath rakhna (O(n^2) chalna)."
+      }
+    }
+  }
+}

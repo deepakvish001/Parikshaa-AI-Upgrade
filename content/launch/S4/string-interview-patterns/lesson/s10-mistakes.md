@@ -1,0 +1,13 @@
+- **A weak anagram key.** The sum, product or XOR of the letter codes gives "ad" and "bc" the same key. Use the sorted copy or the full counts.
+- **Counts joined with nothing between them.** 26 raw counts run together, and 2 different count lists can give the same text. Put a separator or a letter between them.
+- **Sorting the word itself.** In C++ `sort(w.begin(), w.end())` on the original changes the word you print later. Sort a copy.
+- **A separator instead of a length.** Joining with `,` or `|` breaks as soon as a string holds that character, and empty strings vanish. Use the length prefix.
+- **Decoding by searching for `#`.** After you read the length, take exactly that many characters. Do not look for the next `#`: it may be inside the data.
+- **Parsing in a 32-bit `int` without a check.** v * 10 + d wraps silently past 2147483647. Check before multiplying, or keep v in 64 bits and stop early.
+- **Treating +2147483648 like -2147483648.** Only the negative one fits.
+- **Trusting `stoi` to reject junk.** `stoi("12x")` returns 12. Check `pos`.
+- **Only odd centres.** "abba" has no odd centre that grows past 1 character. Try all 2n - 1 centres.
+- **Building substrings to test them.** `s.substr(lo, len) == reversed(...)` inside the loop turns O(n²) into O(n³). Compare 2 characters at a time.
+- **Writing past the read pointer.** In place is safe only while w ≤ r. Before you write in place, check that the new form is never longer than the part already read.
+- **`String` changes in Java.** `s.replace(...)` or `s.toUpperCase()` returns a new string; `s` itself stays the same. Store the result, or work on a `char[]`.
+- **Misconception: "a palindrome search must be O(n³) or need Manacher."** The centre method is O(n²) with O(1) space and is enough up to a few thousand characters.

@@ -43,6 +43,36 @@ type AnyPack = PackName | PendingPack;
 /** A pack the API offers (not one waiting for approval). */
 export const isOffered = (pack: PackSummary): pack is PackSummary & { readonly name: PackName } => (PACKS as readonly string[]).includes(pack.name);
 
+/**
+ * The address a pack's problem gets: the one it wants, or, when the site has
+ * that already, the same with -2, -3, ... The address is then taken.
+ */
+function freeSlug(taken: Set<string>, wanted: string): string {
+  let slug = wanted.slice(0, 80).replace(/-+$/, "");
+  for (let n = 2; taken.has(slug); n++) slug = `${wanted.slice(0, 74).replace(/-+$/, "")}-${n}`;
+  taken.add(slug);
+  return slug;
+}
+
+/**
+ * The addresses a pack puts on a site that has no problem of its own yet,
+ * waiting packs included: its lessons' slugs and its problems', as import()
+ * gives them. An upload may not take any of them on a site that took the pack
+ * in (the store refuses a slug a problem or lesson made another way has), so
+ * scripts/content-launch-dupes.mjs checks the launch content against them.
+ */
+export function packAddresses(name: AnyPack): { readonly lessons: readonly string[]; readonly problems: readonly string[] } {
+  const taken = new Set<string>();
+  const free = (wanted: readonly string[]) => wanted.map((slug) => freeSlug(taken, slug));
+  if (name === "cs-fundamentals") {
+    const lessons = csLessons(CS_FUNDAMENTALS);
+    return { lessons: lessons.map((l) => l.slug), problems: free(lessons.flatMap((l) => l.topic.questions.map((q) => slugOf(q.title)))) };
+  }
+  if (name === "aptitude-starter") return { lessons: [], problems: free(APTITUDE_STARTER.questions.map((q) => q.slug)) };
+  if (name === "dsa-starter") return { lessons: [], problems: free(DSA_STARTER.problems.map((p) => p.slug)) };
+  return { lessons: [], problems: free(SQL_STARTER.problems.map((p) => p.slug)) };
+}
+
 export interface PackSummary {
   readonly name: AnyPack;
   readonly title: string;
@@ -215,12 +245,7 @@ export class StarterPacks {
     const scope = practiceStaff(orgId);
     const taken = new Set((await this.#practice.problems(scope)).map((p) => p.slug));
     let position = taken.size;
-    const free = (wanted: string) => {
-      let slug = wanted.slice(0, 80).replace(/-+$/, "");
-      for (let n = 2; taken.has(slug); n++) slug = `${wanted.slice(0, 74).replace(/-+$/, "")}-${n}`;
-      taken.add(slug);
-      return slug;
-    };
+    const free = (wanted: string) => freeSlug(taken, wanted);
     const addProblem = async (p: { slug: string; title: string; question: Question; difficulty: "easy" | "medium" | "hard"; tags: readonly string[]; editorial: string; hint?: string }) =>
       (await this.#practice.addProblem(orgId, { ...p, slug: free(p.slug), fromBank: null, position: position++, published: true })).id;
 

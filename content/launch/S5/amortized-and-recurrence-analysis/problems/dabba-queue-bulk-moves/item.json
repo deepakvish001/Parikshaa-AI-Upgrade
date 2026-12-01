@@ -1,0 +1,595 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "dabba-queue-bulk-moves",
+  "version": 1,
+  "title": "Dabba crates at rush hour",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "complexity",
+      "queue",
+      "stack"
+    ],
+    "patterns": [
+      "two-stack-queue",
+      "amortized-analysis",
+      "operation-counting",
+      "potential-method"
+    ],
+    "extra": [
+      "bulk-operations",
+      "lazy-transfer",
+      "worst-single-operation",
+      "long-long"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own dabbawala story, statement, tests, solutions and editorial; a queue built from two stacks is a standard idea, the bulk counting version and its words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 509
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`: the number of commands.\n\nEach of the next `q` lines is `+ k`, `- k` or `?`.",
+  "output_format": "For every `?`, print one line: the number of the oldest waiting dabba, or `EMPTY`. Then print one more line with two integers: the total moves and the most moves made during one command.",
+  "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ k ≤ 10^9`\n- A `- k` never gives out more dabbas than are waiting.\n- The moves and the dabba numbers can pass `2^31` (up to `5 · 10^13`): use 64-bit integers.\n- Following the dabbas one by one can take `5 · 10^13` steps, far too slow.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "a removal never exceeds the waiting dabbas; totals can reach about 5 · 10^13"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A ? with no waiting dabba prints EMPTY and moves nothing. The last line is always printed; if nothing ever moved it is 0 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/slow-one-by-one.cpp"
+      },
+      "expect": "TLE",
+      "why": "Follows the dabbas one at a time with two counters: correct, but a single command can involve 10^9 dabbas and there are 5 · 10^4 commands."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-carry-early.py"
+      },
+      "expect": "WA",
+      "why": "Carries crate A over as soon as crate B becomes empty after a removal, instead of when a dabba is really needed, so dabbas that are never asked for are carried too (sample 2: 7 moves instead of 4)."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-carry-needed.java"
+      },
+      "expect": "WA",
+      "why": "When crate B runs out it carries only the dabbas the command still needs, but those are at the bottom of crate A: every dabba above them must be carried too (sample 1: the first - 1 carries 1 dabba instead of 3)."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "maxk",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\n+ 3\n- 1\n+ 2\n?\n- 3\n?\n- 1\n?\n",
+          "expected": "2\n5\nEMPTY\n5 3\n",
+          "explanation": "- 1 finds B empty and carries dabbas 3, 2, 1 (3 moves), then gives out 1. ? sees 2 on top of B. - 3 gives out 2 and 3 from B, then B is empty: dabbas 5 and 4 are carried (2 moves) and 4 goes out. ? sees 5. - 1 gives out 5, and the last ? finds nothing. Moves 3 + 2 = 5; the most in one command is 3."
+        },
+        {
+          "input": "4\n+ 4\n- 2\n+ 3\n- 2\n",
+          "expected": "4 4\n",
+          "explanation": "The first - 2 carries all 4 dabbas and gives out 2 of them. The 3 new dabbas go to A. The second - 2 takes the last 2 from B and leaves B empty, but nobody asks for more, so the 3 dabbas in A are never carried. Total 4 moves, all in one command."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n?\n",
+          "note": "a question with no dabba: EMPTY and 0 0"
+        },
+        {
+          "input": "2\n+ 1\n- 1\n",
+          "note": "one dabba in, one out: 1 move"
+        },
+        {
+          "input": "2\n+ 5\n?\n",
+          "note": "a question carries all 5 dabbas"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n+ 1000000000\n- 1000000000\n?\n",
+          "note": "the largest command: 10^9 moves in one command"
+        },
+        {
+          "input": "7\n+ 1000000000\n+ 1000000000\n+ 1000000000\n- 1000000000\n- 1000000000\n- 999999999\n?\n",
+          "note": "the moves and the dabba number pass 2^31"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n+ 2\n- 1\n+ 5\n- 1\n?\n",
+          "note": "B runs dry exactly at the end of a removal; the question carries the 5"
+        },
+        {
+          "input": "3\n+ 3\n- 3\n?\n",
+          "note": "everything given out, then EMPTY"
+        },
+        {
+          "input": "6\n+ 1\n?\n?\n?\n- 1\n?\n",
+          "note": "questions do not move a dabba twice"
+        },
+        {
+          "input": "5\n+ 2\n+ 2\n- 3\n+ 1\n- 1\n",
+          "note": "a dabba left in A at the end is never carried"
+        },
+        {
+          "input": "4\n+ 6\n- 2\n- 2\n- 2\n",
+          "note": "one carry pays for three removals"
+        },
+        {
+          "input": "7\n+ 1\n- 1\n+ 1\n- 1\n+ 1\n- 1\n?\n",
+          "note": "each dabba carried alone"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          3
+        ],
+        [
+          2,
+          8,
+          20
+        ],
+        [
+          3,
+          10,
+          20,
+          "drip"
+        ],
+        [
+          4,
+          12,
+          70,
+          "waves"
+        ],
+        [
+          5,
+          15,
+          70,
+          "asks"
+        ],
+        [
+          6,
+          20,
+          20,
+          "tail"
+        ],
+        [
+          7,
+          25,
+          70,
+          "mixed"
+        ],
+        [
+          8,
+          30,
+          3,
+          "mixed"
+        ],
+        [
+          9,
+          30,
+          20
+        ],
+        [
+          10,
+          30,
+          70,
+          "waves"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50000,
+          1000000000
+        ],
+        [
+          202,
+          50000,
+          1000000000,
+          "waves"
+        ],
+        [
+          203,
+          50000,
+          1000000000,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          50000,
+          1000000000,
+          "waves"
+        ],
+        [
+          302,
+          50000,
+          1000000000,
+          "asks"
+        ],
+        [
+          303,
+          50000,
+          1000000000,
+          "tail"
+        ],
+        [
+          304,
+          50000,
+          1000,
+          "drip"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n+ 1000000\n?\n",
+          "note": "one question carries a million dabbas"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You never need to know which dabba is in which crate, only how many. Which numbers describe the whole state?",
+    "Keep a (dabbas in A), b (in B), gone (given out) and moves. + k: a += k. - k: if b >= k just b -= k; else the b dabbas of B leave, then B is empty, so carry all of A once (moves += a, b = a, a = 0) and take the rest from B. ?: if a + b == 0 EMPTY; if b == 0 carry; the oldest is gone + 1.",
+    "Each dabba is carried at most once, so the moves are at most the dabbas added. For the second number, remember moves before each command and take the largest difference. Use 64-bit counters."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(sum of k)",
+      "space": "O(sum of k)",
+      "summary": "Keep two real stacks of dabba numbers and move them one at a time. Correct, but the dabbas add up to 5 · 10^13."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Keep only the counts a and b, the number of dabbas gone and the moves. Every command is O(1): a removal carries all of A at most once, and a question carries only when B is empty. The oldest waiting dabba is gone + 1."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "dabba-bulk-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. 3 dabbas go to A. - 1 finds B empty, carries all 3 (3 moves) and takes 1. 2 dabbas go to A. ? reads dabba 2 on top of B. - 3 empties B, carries the 2 dabbas of A (5 moves) and takes the last one. ? reads dabba 5. - 1 empties everything, and the last ? finds no dabba.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "k",
+          "a",
+          "b",
+          "gone",
+          "moves"
+        ],
+        "steps": {
+          "add": {
+            "caption": "{k} dabbas go on top of crate A: A has {a}, B has {b}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'a'"
+            }
+          },
+          "move": {
+            "caption": "Crate B was empty, so crate A is carried over: now B has {b}. Moves so far: {moves}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'moves'"
+            }
+          },
+          "take": {
+            "caption": "The oldest dabbas leave from crate B: A has {a}, B has {b}, {gone} given out.",
+            "focus": {
+              "layer": "vars",
+              "at": "'b'"
+            }
+          },
+          "ask": {
+            "caption": "The oldest waiting dabba is number {gone} + 1.",
+            "focus": {
+              "layer": "vars",
+              "at": "'gone'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "a",
+              "b",
+              "gone",
+              "moves"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Two-stack queue with bulk + k / - k and a peek: what state is enough, and when exactly do you carry?",
+    "back": "Only the counts: a (in A), b (in B), gone, moves. + k: a += k. - k: if b < k, the b leave, then carry all of A once (moves += a) and take the rest from B; else b -= k. Peek carries only if b == 0. Each item is carried at most once: moves ≤ items added, O(1) per command. Traps: carrying as soon as B empties (items never asked for get carried), carrying only the needed items (they are at the bottom of A), one by one (10^13 steps), 32-bit counters."
+  },
+  "related": [
+    "dabba-line-two-stacks",
+    "thali-rack-bulk-resize",
+    "peda-box-sell-k"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rush hour me dabba crates",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q`: commands ki ginti.\n\nAgli `q` lines me har line `+ k`, `- k` ya `?` hai.",
+      "output_format": "Har `?` ke liye ek line print karo: sabse purane intezaar karte dabbe ka number, ya `EMPTY`. Phir do integers ke saath ek aur line print karo: kul moves aur ek command ke dauraan hue sabse zyada moves.",
+      "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ k ≤ 10^9`\n- `- k` kabhi intezaar karte dabbon se zyada nahi deta.\n- Moves aur dabba numbers `2^31` paar kar sakte hain (`5 · 10^13` tak): 64-bit integers lo.\n- Dabbon ko ek-ek karke follow karna `5 · 10^13` steps le sakta hai, bahut slow.",
+      "statement_rules": {
+        "output_when_empty": "Koi intezaar karta dabba na ho to ? EMPTY print karta hai aur kuch move nahi karta. Aakhri line hamesha print hoti hai; agar kabhi kuch move nahi hua to wo 0 0 hai."
+      },
+      "hints": [
+        "Tumhe kabhi nahi jaanna ki kaunsa dabba kis crate me hai, sirf kitne. Kaunse numbers poori haalat batate hain?",
+        "a (A me dabbe), b (B me), gone (diye gaye) aur moves rakho. + k: a += k. - k: agar b >= k to bas b -= k; warna B ke b dabbe jaate hain, phir B khaali hai, to poora A ek baar le jaao (moves += a, b = a, a = 0) aur baaki B se lo. ?: agar a + b == 0 to EMPTY; agar b == 0 to le jaao; sabse purana gone + 1 hai.",
+        "Har dabba zyada se zyada ek baar le jaaya jaata hai, to moves zyada se zyada jode gaye dabbe hain. Doosre number ke liye har command se pehle moves yaad rakho aur sabse bada farak lo. 64-bit counters lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dabba numbers ke do asli stacks rakho aur unhe ek-ek karke move karo. Sahi hai, par dabbe milkar 5 · 10^13 hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf counts a aur b, diye gaye dabbon ki ginti aur moves rakho. Har command O(1) hai: hataav poora A zyada se zyada ek baar le jaata hai, aur sawaal sirf tab le jaata hai jab B khaali ho. Sabse purana intezaar karta dabba gone + 1 hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "- 1 B ko khaali paata hai aur dabbe 3, 2, 1 le jaata hai (3 moves), phir 1 deta hai. ? B ke upar 2 dekhta hai. - 3 B se 2 aur 3 deta hai, phir B khaali hai: dabbe 5 aur 4 le jaaye jaate hain (2 moves) aur 4 jaata hai. ? 5 dekhta hai. - 1 5 deta hai, aur aakhri ? ko kuch nahi milta. Moves 3 + 2 = 5; ek command me sabse zyada 3."
+            },
+            {
+              "explanation": "Pehla - 2 saare 4 dabbe le jaata hai aur unme se 2 deta hai. 3 naye dabbe A me jaate hain. Doosra - 2 B ke aakhri 2 leta hai aur B khaali chhodta hai, par koi aur nahi maangta, to A ke 3 dabbe kabhi nahi le jaaye jaate. Kul 4 moves, sab ek command me."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "dabba-bulk-dry-run",
+          "alt": "Pehla sample. 3 dabbe A me jaate hain. - 1 B ko khaali paata hai, saare 3 le jaata hai (3 moves) aur 1 leta hai. 2 dabbe A me jaate hain. ? B ke upar dabba 2 padhta hai. - 3 B khaali karta hai, A ke 2 dabbe le jaata hai (5 moves) aur aakhri wala leta hai. ? dabba 5 padhta hai. - 1 sab khaali kar deta hai, aur aakhri ? ko koi dabba nahi milta.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "{k} dabbe crate A ke upar jaate hain: A me {a}, B me {b}."
+              },
+              "move": {
+                "caption": "Crate B khaali tha, to crate A le jaaya gaya: ab B me {b}. Ab tak moves: {moves}."
+              },
+              "take": {
+                "caption": "Sabse purane dabbe crate B se jaate hain: A me {a}, B me {b}, {gone} diye gaye."
+              },
+              "ask": {
+                "caption": "Sabse purana intezaar karta dabba number {gone} + 1 hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Thok + k / - k aur peek wali two-stack queue: kaunsi haalat kaafi hai, aur theek kab le jaate ho?",
+        "back": "Sirf counts: a (A me), b (B me), gone, moves. + k: a += k. - k: agar b < k, to b jaate hain, phir poora A ek baar le jaao (moves += a) aur baaki B se lo; warna b -= k. Peek sirf b == 0 par le jaata hai. Har item zyada se zyada ek baar le jaaya jaata hai: moves ≤ jode gaye items, har command O(1). Jaal: B khaali hote hi le jaana (kabhi na maange items bhi jaate hain), sirf zaroori items le jaana (wo A ke neeche hain), ek-ek karke (10^13 steps), 32-bit counters."
+      }
+    }
+  }
+}

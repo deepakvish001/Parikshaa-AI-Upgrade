@@ -1,0 +1,630 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ledger-one-sign-flip",
+  "version": 1,
+  "title": "One sign changed in the ledger",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stack",
+      "strings",
+      "expressions"
+    ],
+    "patterns": [
+      "expression-evaluation",
+      "sign-propagation",
+      "contribution-counting",
+      "one-pass-parse",
+      "iterative-instead-of-recursive"
+    ],
+    "extra": [
+      "change-nothing-allowed",
+      "deep-nesting",
+      "long-long",
+      "ladder-mixed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Chandni Chowk ledger story, statement, tests, solutions and editorial; evaluating + and - with brackets is standard, and the one-change question, the words and the examples here are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S5 ladder",
+      "position": 28
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line: the account `s`, made of digits and the characters `+ - ( )`, with no spaces.",
+  "output_format": "Print one integer: the largest value the line can have after changing at most one `+` into `-` or one `-` into `+`.",
+  "constraints": "- `1 ≤ |s| ≤ 200000`\n- Every number is from `0` to `10^9`, with no leading zero.\n- Every sign stands between two parts; brackets are never empty and always match.\n- Brackets can be nested up to `100000` deep: a recursive parser can overflow the stack, so walk the line with your own stack.\n- Values can reach about `2 · 10^14` in size: use 64-bit integers.\n- Trying each of up to `100000` changes and working out the line again is about `2 · 10^10` steps: too slow.",
+  "constraints_structured": [
+    {
+      "name": "|s|",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "no leading zero; values reach about 2 · 10^14"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the line has no sign at all (for example `7` or `((5))`), nothing can be changed: print its value.",
+    "multiple_answers": "Several changes can give the same largest value; only the value is printed. Changing nothing counts as one of the choices."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/slow-try-every-flip.cpp"
+      },
+      "expect": "TLE",
+      "why": "Changes each sign in turn and works out the whole line again: about 10^5 changes times 2 · 10^5 characters."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-local-sign.py"
+      },
+      "expect": "WA",
+      "why": "Judges a change only by the sign itself (a '-' in front of v gains 2v), forgetting the minus signs of the brackets around it, which turn the effect round."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-must-change.java"
+      },
+      "expect": "WA",
+      "why": "Always changes exactly one sign, even when every change makes the account smaller; changing nothing is allowed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-numbers-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Only tries the signs in front of numbers, never the sign in front of a bracket, which flips everything inside it at once."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "L",
+        "maxv",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1-(2-(3-4))\n",
+          "expected": "6\n",
+          "explanation": "The line is 1 - (2 - (-1)) = -2. Changing the first '-' gives 1 + 3 = 4. Changing the second gives 1 - (2 + (-1)) = 0. Changing the last gives 1 - (2 - 7) = 6, the best. The 4 sits inside two minus brackets and one minus sign: three minus signs in all, so it counts as -4, and changing its own sign turns that into +4."
+        },
+        {
+          "input": "10-(2-7)\n",
+          "expected": "15\n",
+          "explanation": "The line is 10 - (-5) = 15. Changing the first '-' gives 10 + (-5) = 5, and changing the second gives 10 - 9 = 1. Both are worse, so the best is to change nothing: 15."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n",
+          "note": "one number, nothing to change"
+        },
+        {
+          "input": "1-2\n",
+          "note": "change the only sign: 3"
+        },
+        {
+          "input": "2+1\n",
+          "note": "the only change makes it worse: 3"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000000000-1000000000\n",
+          "note": "the biggest numbers"
+        },
+        {
+          "input": "0\n",
+          "note": "the smallest line"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          1000000000,
+          "flat"
+        ],
+        [
+          102,
+          200000,
+          9,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "(((5)))\n",
+          "note": "brackets but no sign"
+        },
+        {
+          "input": "5-(3-2)+4\n",
+          "note": "the best change is in front of a bracket"
+        },
+        {
+          "input": "0-0\n",
+          "note": "zeros: no change helps"
+        },
+        {
+          "input": "1-(1-(1-(1-1)))\n",
+          "note": "a chain of minus brackets"
+        },
+        {
+          "input": "(1+2)-(3+4)\n",
+          "note": "change the sign between two brackets"
+        },
+        {
+          "input": "10-(20-(30-(40-50)))\n",
+          "note": "deeper chain with growing numbers"
+        },
+        {
+          "input": "5+(0-7)\n",
+          "note": "a minus inside a plus bracket"
+        },
+        {
+          "input": "(0-5)\n",
+          "note": "a sign inside the only bracket"
+        },
+        {
+          "input": "9-(8)-(7-(6))\n",
+          "note": "brackets around single numbers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          9,
+          "random"
+        ],
+        [
+          2,
+          15,
+          9,
+          "minus"
+        ],
+        [
+          3,
+          20,
+          99,
+          "groups"
+        ],
+        [
+          4,
+          25,
+          9,
+          "deep"
+        ],
+        [
+          5,
+          30,
+          99,
+          "random"
+        ],
+        [
+          6,
+          40,
+          9,
+          "allplus"
+        ],
+        [
+          7,
+          50,
+          999,
+          "minus"
+        ],
+        [
+          8,
+          60,
+          9,
+          "groups"
+        ],
+        [
+          9,
+          70,
+          99,
+          "random"
+        ],
+        [
+          10,
+          80,
+          9,
+          "deep"
+        ],
+        [
+          11,
+          90,
+          1000000000,
+          "random"
+        ],
+        [
+          12,
+          100,
+          9,
+          "flat"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000,
+          1000000000,
+          "random"
+        ],
+        [
+          202,
+          200000,
+          999,
+          "minus"
+        ],
+        [
+          203,
+          200000,
+          99,
+          "groups"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          9,
+          "flat"
+        ],
+        [
+          302,
+          200000,
+          99,
+          "allplus"
+        ],
+        [
+          303,
+          200000,
+          9,
+          "minus"
+        ],
+        [
+          304,
+          199999,
+          1000000000,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000000000-1000000000-1000000000\n",
+          "note": "the answer is 10^9 after one change"
+        },
+        {
+          "input": "0-(0)\n",
+          "note": "the answer is 0"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the line as a sum of its terms, each with a sign. Which sign does a number deep inside brackets get in the whole line? What happens to that sign when you change the operator right in front of it?",
+    "Every term (a number, or a whole bracket) has a value v and a sign e in the whole line: the product of its own operator and the operators in front of every bracket around it. Changing its operator changes the total by exactly -2 · e · v.",
+    "One pass with a stack of open brackets: each frame stores the value inside so far, the bracket's sign in the whole line, its operator, and whether it had one. On a number or a ')', you know v and e: keep the largest -2 · e · v (start at 0 for no change). Answer = total + best. No recursion, 64-bit values."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L^2)",
+      "space": "O(L)",
+      "summary": "Try each sign: change it, work out the whole line with a stack, and keep the largest value (and the value with no change). Right, but about 10^5 · 2 · 10^5 steps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L)",
+      "space": "O(L)",
+      "summary": "Changing the operator in front of a term with value v and sign e in the whole line changes the total by -2 · e · v. One stack pass gives every bracket's value when it closes and every term's sign, so all candidates are known in one walk."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "ledger-flip-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample 1-(2-(3-4)). The 1 has no sign in front, so it cannot be changed. The 2 has sign -1 in the whole line; changing its operator would lose 4. The 3 has sign +1, and its first place in the bracket means no operator. The 4 has sign -1 three times over, so changing its operator gains 8. When the inner bracket closes with value -1 and sign +1, changing its minus gains 2; when the outer bracket closes with value 3 and sign -1, it gains 6. The best gain is 8, and -2 + 8 = 6.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "eff",
+          "best"
+        ],
+        "steps": {
+          "num": {
+            "caption": "Number {v}: in the whole line it counts with sign {eff}. If a sign stands in front of it, changing that sign would change the total by {-2 * eff * v}. Best change before this number: {best}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'eff'"
+            }
+          },
+          "close": {
+            "caption": "A bracket closes with value {v}. In the whole line it counts with sign {eff}, so changing the sign in front of it changes the total by {-2 * eff * v}. Best change so far: {best}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'best'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "eff",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "An expression with numbers, + , - and brackets: largest value after changing at most one sign, length 2 · 10^5. How?",
+    "back": "Each term (number or bracket) has value v and sign e in the whole line = its operator × the operators of all enclosing brackets. Changing its operator adds -2 · e · v. One iterative stack pass (frame: value, sign, operator, had-operator) gives v and e for every term; best = max(0, max of -2 · e · v); answer = total + best. Traps: local sign only, forcing a change, skipping brackets, recursion depth, O(L^2) retries."
+  },
+  "related": [
+    "munim-ledger-expression",
+    "club-rulebook-operators",
+    "blackboard-bracket-redraw"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ledger me badla ek nishaan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line: hisaab `s`, digits aur characters `+ - ( )` se bana, bina spaces ke.",
+      "output_format": "Ek integer print karo: zyada se zyada ek `+` ko `-` ya ek `-` ko `+` badalne ke baad line ki sabse badi value.",
+      "constraints": "- `1 ≤ |s| ≤ 200000`\n- Har number `0` se `10^9` tak hai, bina leading zero ke.\n- Har nishaan do hisson ke beech khada hai; brackets kabhi khaali nahi aur hamesha match karte hain.\n- Brackets `100000` gehre tak ek ke andar ek ho sakte hain: recursive parser stack overflow kar sakta hai, to line par apne stack ke saath chalo.\n- Values ka size lagbhag `2 · 10^14` tak ja sakta hai: 64-bit integers lo.\n- `100000` tak badlav har ek aazma kar line dobara nikalna lagbhag `2 · 10^10` steps hai: bahut dheema.",
+      "statement_rules": {
+        "output_when_empty": "Agar line me koi nishaan hi nahi (jaise `7` ya `((5))`), to kuch badla nahi ja sakta: uski value print karo.",
+        "multiple_answers": "Kai badlav same sabse badi value de sakte hain; sirf value print hoti hai. Kuch na badalna bhi ek choice gina jaata hai."
+      },
+      "hints": [
+        "Line ko uske terms ka jod likho, har ek ek nishaan ke saath. Brackets ke andar gehre number ko poori line me kaunsa nishaan milta hai? Uske theek aage ka operator badalne par us nishaan ka kya hota hai?",
+        "Har term (ek number, ya poora bracket) ki ek value v aur poori line me ek nishaan e hai: uske apne operator aur uske aas-paas ke har bracket ke aage ke operators ka guna. Uska operator badalne se total theek -2 · e · v badalta hai.",
+        "Khule brackets ke stack ke saath ek pass: har frame ab tak ki andar ki value, poori line me bracket ka nishaan, uska operator, aur kya uske aage operator tha, rakhta hai. Number ya ')' par tumhe v aur e pata hai: sabse bada -2 · e · v rakho (kuch na badalne ke liye 0 se shuru). Jawab = total + best. Recursion nahi, 64-bit values."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har nishaan aazmao: use badlo, stack se poori line nikalo, aur sabse badi value rakho (aur bina badlav wali value bhi). Sahi hai, par lagbhag 10^5 · 2 · 10^5 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poori line me value v aur nishaan e wale term ke aage ka operator badalne se total -2 · e · v badalta hai. Ek stack pass har bracket ki value uske band hone par aur har term ka nishaan deta hai, to saare ummeedwaar ek chaal me pata chal jaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Line 1 - (2 - (-1)) = -2 hai. Pehla '-' badalne se 1 + 3 = 4. Doosra badalne se 1 - (2 + (-1)) = 0. Aakhri badalne se 1 - (2 - 7) = 6, sabse accha. 4 do minus brackets aur ek minus nishaan ke andar hai: kul teen minus, to wo -4 ginta hai, aur uska apna nishaan badalne se wo +4 ban jaata hai."
+            },
+            {
+              "explanation": "Line 10 - (-5) = 15 hai. Pehla '-' badalne se 10 + (-5) = 5, aur doosra badalne se 10 - 9 = 1. Dono bure hain, to sabse accha kuch na badalna hai: 15."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ledger-flip-dry-run",
+          "alt": "Pehla sample 1-(2-(3-4)). 1 ke aage koi nishaan nahi, to wo badla nahi ja sakta. 2 ka poori line me nishaan -1 hai; uska operator badalne se 4 ka nuksaan. 3 ka nishaan +1 hai, aur bracket me pehli jagah ka matlab koi operator nahi. 4 ka nishaan teen baar -1 hai, to uska operator badalne se 8 ka faayda. Jab andar ka bracket value -1 aur nishaan +1 ke saath band hota hai, uska minus badalne se 2 ka faayda; jab bahar ka bracket value 3 aur nishaan -1 ke saath band hota hai, 6 ka faayda. Sabse bada faayda 8 hai, aur -2 + 8 = 6.",
+          "data": {
+            "steps": {
+              "num": {
+                "caption": "Number {v}: poori line me ye nishaan {eff} ke saath ginta hai. Agar iske aage koi nishaan hai, to use badalne se total {-2 * eff * v} badlega. Is number se pehle ka sabse accha badlav: {best}."
+              },
+              "close": {
+                "caption": "Ek bracket value {v} ke saath band hota hai. Poori line me wo nishaan {eff} ke saath ginta hai, to uske aage ka nishaan badalne se total {-2 * eff * v} badalta hai. Ab tak sabse accha badlav: {best}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Numbers, + , - aur brackets wala expression: zyada se zyada ek nishaan badalne ke baad sabse badi value, lambai 2 · 10^5. Kaise?",
+        "back": "Har term (number ya bracket) ki value v aur poori line me nishaan e = uska operator × saare bahari brackets ke operators. Uska operator badalne se -2 · e · v judta hai. Ek iterative stack pass (frame: value, nishaan, operator, had-operator) har term ke v aur e deta hai; best = max(0, -2 · e · v ka max); jawab = total + best. Jaal: sirf local nishaan, zabardasti badlav, brackets chhodna, recursion depth, O(L^2) dobara koshishein."
+      }
+    }
+  }
+}

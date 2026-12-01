@@ -1,0 +1,666 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "highway-closure-register",
+  "version": 1,
+  "title": "The highway closure register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "intervals",
+      "sorting",
+      "binary-search"
+    ],
+    "patterns": [
+      "ordered-map",
+      "insert-interval",
+      "merge-intervals"
+    ],
+    "extra": [
+      "interval-remove",
+      "split-in-two",
+      "point-query",
+      "amortized",
+      "touching-joins"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own highway-register story, statement, tests, solutions and editorial; keeping a union of intervals in an ordered map under adds, removes and point queries is a known technique, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Priority queue patterns and greedy II",
+      "position": 114
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`: the number of lines in the register.\n\nEach of the next `q` lines is one of:\n\n- `C l r`: close the road `[l, r)`;\n- `O l r`: open the road `[l, r)`;\n- `Q p`: ask which closed stretch contains point `p`.",
+  "output_format": "Print `q` lines, one per operation. After `C` or `O`: two integers, the number of closed stretches and the total closed length. After `Q p`: two integers `a b`, the closed stretch `[a, b)` with `a ≤ p < b`, or `-1` if point `p` is open.",
+  "constraints": "- `1 ≤ q ≤ 2 · 10^4`\n- `0 ≤ l < r ≤ 10^9`\n- `0 ≤ p ≤ 10^9`\n- The total closed length is at most `10^9`.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 0,
+      "max": 999999999,
+      "note": "l < r"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no road is closed, a C or O line prints 0 0 and every question prints -1.",
+    "ties": "Closed road that only touches, like [100, 250) and [250, 400), is one stretch. Opening road that only touches a stretch does not change it. The point at the end of a stretch is open."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-touch-stays-apart.py"
+      },
+      "expect": "WA",
+      "why": "A closure joins only stretches it really overlaps (start < r and end > l), so closed stretches that just touch stay two stretches."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-right-part.cpp"
+      },
+      "expect": "WA",
+      "why": "When an open cuts closed road, it keeps only the part on the left of the opened road, so a hole in the middle of one stretch loses the right part."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-open-whole-only.cpp"
+      },
+      "expect": "WA",
+      "why": "An open removes only the stretches that lie completely inside [l, r); stretches that are only partly inside keep their full length instead of being cut."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-query-lower-bound.java"
+      },
+      "expect": "WA",
+      "why": "A question looks for the last stretch that starts strictly before p (lowerEntry), so a stretch that starts exactly at p is missed and -1 is printed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-full-rebuild.py"
+      },
+      "expect": "TLE",
+      "why": "Builds a whole new list of stretches for every C and O by walking all stretches: correct, but O(q) per line, hundreds of millions of Python steps for 2 · 10^4 lines."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "maxx",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nC 10 20\nC 30 40\nQ 15\nC 20 30\nO 18 22\nQ 20\nQ 22\nO 0 100\n",
+          "expected": "1 10\n2 20\n10 20\n1 30\n2 26\n-1\n22 40\n0 0\n",
+          "explanation": "Closing [20, 30) touches [10, 20) and [30, 40), so the road becomes one stretch [10, 40). Opening [18, 22) cuts a hole in its middle: [10, 18) and [22, 40), 26 metres. Point 20 is in the hole; point 22 is the first point of [22, 40). Opening [0, 100) opens everything."
+        },
+        {
+          "input": "5\nC 0 100\nO 40 60\nO 60 70\nC 40 70\nQ 100\n",
+          "expected": "1 100\n2 80\n2 70\n1 100\n-1\n",
+          "explanation": "Opening [40, 60) splits [0, 100) into two stretches. Opening [60, 70) only trims [60, 100) to [70, 100). Closing [40, 70) touches both stretches, and they join into [0, 100) again. Point 100 is the end of that stretch, so it is open."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nQ 5\n",
+          "note": "a question on an empty register"
+        },
+        {
+          "input": "1\nC 0 1\n",
+          "note": "one closure of 1 metre"
+        },
+        {
+          "input": "2\nO 0 10\nQ 0\n",
+          "note": "opening open road"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nC 0 1000000000\nQ 0\nQ 999999999\nQ 1000000000\n",
+          "note": "the whole road closed; questions at both ends"
+        },
+        {
+          "input": "3\nC 0 1000000000\nO 1 999999999\nQ 500000000\n",
+          "note": "one huge stretch split, leaving 1 metre on each side"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          20000,
+          1000000000,
+          "split"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nC 0 5\nC 5 9\n",
+          "note": "closures that touch join"
+        },
+        {
+          "input": "2\nC 0 100\nO 40 60\n",
+          "note": "a hole in the middle splits a stretch"
+        },
+        {
+          "input": "3\nC 0 10\nC 20 30\nO 5 25\n",
+          "note": "an open trims two stretches from inside"
+        },
+        {
+          "input": "4\nC 10 20\nQ 10\nQ 19\nQ 20\n",
+          "note": "questions at the first point, the last point and the end"
+        },
+        {
+          "input": "3\nC 0 10\nO 10 20\nO 20 30\n",
+          "note": "opens that only touch change nothing"
+        },
+        {
+          "input": "4\nC 0 10\nC 20 30\nC 40 50\nC 10 40\n",
+          "note": "one closure fills two holes exactly"
+        },
+        {
+          "input": "5\nC 0 100\nC 10 20\nO 30 40\nC 30 40\nQ 35\n",
+          "note": "a closure inside, a hole, and the hole closed again"
+        },
+        {
+          "input": "4\nC 0 10\nC 0 10\nO 0 10\nQ 5\n",
+          "note": "closing twice and opening once leaves the road open"
+        },
+        {
+          "input": "6\nC 50 60\nC 10 20\nC 30 40\nO 15 55\nQ 12\nQ 57\n",
+          "note": "an open across three stretches keeps the outer parts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          20,
+          "edges"
+        ],
+        [
+          2,
+          10,
+          30,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          40,
+          "split"
+        ],
+        [
+          4,
+          10,
+          25,
+          "churn"
+        ],
+        [
+          5,
+          9,
+          20,
+          "random"
+        ],
+        [
+          6,
+          10,
+          12,
+          "edges"
+        ],
+        [
+          7,
+          10,
+          50,
+          "grow"
+        ],
+        [
+          8,
+          10,
+          16,
+          "mix"
+        ],
+        [
+          9,
+          8,
+          10,
+          "edges"
+        ],
+        [
+          10,
+          10,
+          1000000000,
+          "mix"
+        ],
+        [
+          11,
+          10,
+          35,
+          "churn"
+        ],
+        [
+          12,
+          10,
+          24,
+          "split"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          20000,
+          1000000000,
+          "random"
+        ],
+        [
+          202,
+          20000,
+          1000000000,
+          "mix"
+        ],
+        [
+          203,
+          20000,
+          100000,
+          "edges"
+        ],
+        [
+          204,
+          20000,
+          1000000000,
+          "churn"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          20000,
+          1000000000,
+          "grow"
+        ],
+        [
+          302,
+          20000,
+          1000000000,
+          "split"
+        ],
+        [
+          303,
+          20000,
+          10000,
+          "edges"
+        ],
+        [
+          304,
+          20000,
+          1000000,
+          "grow"
+        ],
+        [
+          305,
+          20000,
+          1000000000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "3\nC 0 1000000000\nO 0 1000000000\nQ 0\n",
+          "note": "the largest total, then nothing closed"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          20000,
+          1000000000,
+          "grow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep only the current closed stretches, sorted by start; they never overlap or touch. A C or an O changes only one run of neighbouring stretches. Which ones, and what is put back?",
+    "C l r joins the stretches with start ≤ r and end ≥ l into [min(l, first start), max(r, last end)). O l r cuts the stretches with start < r and end > l, and keeps at most two pieces: [first start, l) and [r, last end), when they stick out. Q p looks only at the last stretch with start ≤ p.",
+    "Find each run with one binary search (an upper bound of r for C, a lower bound of r for O) and walk left while the end passes the test. Change the count and the total only by what you remove and insert. Each line creates at most two stretches, so all walks together cost O(q). In C++ and Java, insert the pieces of an O after the walk."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep the stretches in a list and build a whole new list for every C and O, walking all stretches with the join and cut rules; answer questions by scanning. Correct, but O(q) per line."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "An ordered map of disjoint, non-touching stretches. C joins the run with start ≤ r and end ≥ l; O removes the run with start < r and end > l and puts back at most two pieces; Q checks the last stretch with start ≤ p. Count and total change by the difference. At most two stretches are created per line, so all walks cost O(q)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 5000
+  },
+  "visuals": [
+    {
+      "id": "closure-register-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Two closures make [10, 20) and [30, 40). A question at 15 finds [10, 20). Closing [20, 30) joins everything into [10, 40). Opening [18, 22) splits it into [10, 18) and [22, 40). Point 20 is open, point 22 is in [22, 40), and the last open clears the register.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "k",
+          "kind",
+          "count",
+          "total"
+        ],
+        "steps": {
+          "op": {
+            "caption": "Line {k + 1} is {kind} and prints {line}. Now there are {count} closed stretches and {total} metres of closed road.",
+            "focus": {
+              "layer": "vars",
+              "at": "'count'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {len($out)} lines, one per operation: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "starts",
+            "layer": "array",
+            "label": "starts of the closed stretches",
+            "value": "starts"
+          },
+          {
+            "id": "ends",
+            "layer": "array",
+            "label": "ends of the closed stretches",
+            "value": "ends"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "kind",
+              "count",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Closed road under close [l, r), open [l, r) and point questions: how to keep it, and the traps?",
+    "back": "Ordered map of disjoint, non-touching stretches. Close: join the run with start ≤ r and end ≥ l into [min(l, first start), max(r, last end)). Open: remove the run with start < r and end > l, put back [first start, l) and [r, last end) if they stick out. Question: last stretch with start ≤ p, closed if its end > p. O(q log q), at most 2 stretches created per line. Traps: strict compare on close, losing the right piece, only removing fully covered stretches, lower bound for questions, counting closures with +1/−1."
+  },
+  "related": [
+    "flood-reports-live-stretches",
+    "night-market-stalls-open-count",
+    "museum-solo-guard-duty"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Highway ki bandi ka register",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q`: register ki lines ki ginti.\n\nAgli `q` lines me se har ek inme se ek hai:\n\n- `C l r`: sadak `[l, r)` band karo;\n- `O l r`: sadak `[l, r)` kholo;\n- `Q p`: poochho ki point `p` kis band stretch me hai.",
+      "output_format": "`q` lines print karo, har operation ki ek. `C` ya `O` ke baad: do integers, band stretches ki ginti aur kul band lambai. `Q p` ke baad: do integers `a b`, band stretch `[a, b)` jahan `a ≤ p < b`, ya `-1` agar point `p` khula hai.",
+      "constraints": "- `1 ≤ q ≤ 2 · 10^4`\n- `0 ≤ l < r ≤ 10^9`\n- `0 ≤ p ≤ 10^9`\n- Kul band lambai zyada se zyada `10^9` hai.",
+      "statement_rules": {
+        "output_when_empty": "Jab koi sadak band nahi, C ya O line 0 0 print karti hai aur har sawaal -1 print karta hai.",
+        "ties": "Jo band sadak sirf chhooti hai, jaise [100, 250) aur [250, 400), wo ek stretch hai. Stretch ko sirf chhoone wali sadak kholna use nahi badalta. Stretch ke end ka point khula hai."
+      },
+      "hints": [
+        "Sirf abhi ke band stretches rakho, start se sorted; wo kabhi overlap ya chhoote nahi. C ya O sirf padosi stretches ki ek run badalta hai. Kaunse, aur kya wapas rakha jaata hai?",
+        "C l r start ≤ r aur end ≥ l wale stretches ko [min(l, first start), max(r, last end)) me jodta hai. O l r start < r aur end > l wale stretches kaat-ta hai, aur zyada se zyada do tukde rakhta hai: [first start, l) aur [r, last end), jab wo bahar nikalte hain. Q p sirf start ≤ p wale aakhri stretch ko dekhta hai.",
+        "Har run ek binary search se dhoondho (C ke liye r ka upper bound, O ke liye r ka lower bound) aur jab tak end test paas kare baayen chalo. Ginti aur kul ko sirf utna badlo jitna hataate aur daalte ho. Har line zyada se zyada do stretches banati hai, to saare walks milkar O(q) lete hain. C++ aur Java me O ke tukde walk ke baad daalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Stretches ko list me rakho aur har C aur O ke liye jodne aur kaatne ke niyamon se saare stretches chal kar ek poori nayi list banao; sawaal scan karke. Sahi hai, par har line par O(q)."
+        },
+        {
+          "name": "optimal",
+          "summary": "Disjoint, na chhoone wale stretches ka ordered map. C start ≤ r aur end ≥ l wali run jodta hai; O start < r aur end > l wali run hata kar zyada se zyada do tukde wapas rakhta hai; Q start ≤ p wala aakhri stretch check karta hai. Ginti aur kul fark se badalte hain. Har line zyada se zyada do stretches banati hai, to saare walks O(q) lete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "[20, 30) band karna [10, 20) aur [30, 40) ko chhoota hai, to sadak ek stretch [10, 40) ban jaati hai. [18, 22) kholna uske beech ched kaat-ta hai: [10, 18) aur [22, 40), 26 metre. Point 20 ched me hai; point 22 [22, 40) ka pehla point hai. [0, 100) kholna sab khol deta hai."
+            },
+            {
+              "explanation": "[40, 60) kholna [0, 100) ko do stretches me todta hai. [60, 70) kholna sirf [60, 100) ko [70, 100) tak chhaant-ta hai. [40, 70) band karna dono stretches ko chhoota hai, aur wo phir [0, 100) me jud jaate hain. Point 100 us stretch ka end hai, to wo khula hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "closure-register-dry-run",
+          "alt": "Pehla sample. Do bandiyaan [10, 20) aur [30, 40) banati hain. 15 par sawaal [10, 20) paata hai. [20, 30) band karna sab [10, 40) me jodta hai. [18, 22) kholna use [10, 18) aur [22, 40) me todta hai. Point 20 khula hai, point 22 [22, 40) me hai, aur aakhri kholna register khaali karta hai.",
+          "data": {
+            "steps": {
+              "op": {
+                "caption": "Line {k + 1} {kind} hai aur {line} print karti hai. Ab {count} band stretches hain aur {total} metre sadak band hai."
+              }
+            },
+            "end": {
+              "caption": "{len($out)} lines print hui, har operation ki ek: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Band karo [l, r), kholo [l, r) aur point sawaalon ke saath band sadak: kaise rakhein, aur jaal?",
+        "back": "Disjoint, na chhoone wale stretches ka ordered map. Band: start ≤ r aur end ≥ l wali run ko [min(l, first start), max(r, last end)) me jodo. Kholo: start < r aur end > l wali run hatao, [first start, l) aur [r, last end) wapas rakho agar bahar nikalte hain. Sawaal: start ≤ p wala aakhri stretch, band agar uska end > p. O(q log q), har line par zyada se zyada 2 stretches bante hain. Jaal: band par strict compare, daayan tukda khona, sirf poori tarah dhake stretches hataana, sawaal ke liye lower bound, bandiyon ko +1/−1 se ginna."
+      }
+    }
+  }
+}

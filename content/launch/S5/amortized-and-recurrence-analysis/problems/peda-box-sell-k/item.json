@@ -1,0 +1,560 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "peda-box-sell-k",
+  "version": 1,
+  "title": "Selling the peda pile",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "complexity",
+      "stack"
+    ],
+    "patterns": [
+      "amortized-analysis",
+      "operation-counting",
+      "potential-method"
+    ],
+    "extra": [
+      "multipop",
+      "min-of-k-and-size",
+      "empty-case"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sweet-shop story, statement, tests, solutions and editorial; a stack that can pop many items at once is a standard example of amortized analysis, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 505
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`: the number of commands.\n\nEach of the next `q` lines is `add w` or `sell k`.",
+  "output_format": "Print two lines: the total units of work, and then the number of the box on top of the pile, or `EMPTY`.",
+  "constraints": "- `1 ≤ q ≤ 4 · 10^4`\n- `1 ≤ w ≤ 10^6`; numbers may repeat\n- `1 ≤ k ≤ 10^9`\n- A loop that runs `k` times for one `sell` is far too slow.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "k can be far more than the boxes in the pile"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A sell on an empty pile sells nothing and costs nothing. If the pile is empty at the end, the second line is EMPTY."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cost-k.py"
+      },
+      "expect": "WA",
+      "why": "Adds k to the work for every sell, even when the pile has fewer than k boxes, so it pays for boxes that were never there."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/slow-loop-k.cpp"
+      },
+      "expect": "TLE",
+      "why": "Loops k times and sells a box only if one is left: correct, but a sell of 10^9 on a small pile makes 10^9 empty rounds, and there can be thousands of such sells."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-sell-oldest.java"
+      },
+      "expect": "WA",
+      "why": "Treats the pile like a line and sells the oldest boxes from the bottom, so after add 7, add 3, sell 1 it leaves 3 on top instead of 7."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nadd 3\nadd 7\nadd 5\nsell 2\nadd 9\nsell 10\nadd 4\n",
+          "expected": "9\n4\n",
+          "explanation": "5 adds cost 5. sell 2 sells 5 and 7 (2). sell 10 finds only 9 and 3, so it sells 2 boxes and costs 2, not 10. Total 5 + 2 + 2 = 9, and box 4 is on top."
+        },
+        {
+          "input": "6\nadd 1\nsell 1000000000\nsell 5\nadd 2\nadd 2\nsell 1000000000\n",
+          "expected": "6\nEMPTY\n",
+          "explanation": "The first huge sell finds one box: cost 1. sell 5 finds nothing: cost 0. The last sell finds two boxes: cost 2. Total 3 + 1 + 0 + 2 = 6, and the pile ends empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nadd 5\n",
+          "note": "one box, nothing sold"
+        },
+        {
+          "input": "1\nsell 3\n",
+          "note": "a sell on an empty pile: 0 and EMPTY"
+        },
+        {
+          "input": "2\nadd 9\nsell 1\n",
+          "note": "one box in, one out"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nadd 1000000\nsell 1000000000\nadd 1\n",
+          "note": "the largest w and k"
+        },
+        {
+          "input": "2\nsell 1000000000\nsell 1000000000\n",
+          "note": "huge sells on an empty pile"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd 1\nadd 2\nadd 3\nsell 3\n",
+          "note": "k equals the pile size exactly"
+        },
+        {
+          "input": "4\nadd 1\nadd 2\nadd 3\nsell 2\n",
+          "note": "k one less than the pile"
+        },
+        {
+          "input": "5\nadd 4\nadd 4\nadd 4\nsell 1\nadd 8\n",
+          "note": "equal numbers"
+        },
+        {
+          "input": "6\nadd 3\nadd 7\nsell 1\nsell 1\nsell 1\nadd 2\n",
+          "note": "the third sell finds nothing"
+        },
+        {
+          "input": "3\nadd 7\nadd 3\nsell 1\n",
+          "note": "the top, not the bottom, is sold"
+        },
+        {
+          "input": "5\nadd 10\nadd 20\nadd 30\nsell 999999999\nadd 40\n",
+          "note": "a huge sell empties the pile, then a new box"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          8,
+          "bigk"
+        ],
+        [
+          3,
+          10,
+          "drain"
+        ],
+        [
+          4,
+          12,
+          "bulk"
+        ],
+        [
+          5,
+          15,
+          "mixed"
+        ],
+        [
+          6,
+          20
+        ],
+        [
+          7,
+          25,
+          "bigk"
+        ],
+        [
+          8,
+          30,
+          "drain"
+        ],
+        [
+          9,
+          40,
+          "mixed"
+        ],
+        [
+          10,
+          50
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          40000
+        ],
+        [
+          202,
+          40000,
+          "mixed"
+        ],
+        [
+          203,
+          40000,
+          "bulk"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          40000,
+          "bigk"
+        ],
+        [
+          302,
+          40000,
+          "drain"
+        ],
+        [
+          303,
+          40000,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nadd 1000000\nadd 999999\nsell 1\n",
+          "note": "the largest box number ends on top"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If a customer asks for 10^9 boxes and the pile has 3, how many boxes does Shyam really handle?",
+    "A sell handles m = min(k, size) boxes, never k. Pop m boxes and add m to the work.",
+    "Each box is added once and sold at most once, so all the pops of all sells together are at most the number of adds: at most 2q units in total, whatever k is."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep every box ever added with a flag, and for a sell walk down from the newest box over the whole history, selling boxes that are still there. Correct, but the walk passes sold boxes again and again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q) total",
+      "space": "O(q)",
+      "summary": "A stack: add pushes; sell pops m = min(k, size) boxes. Each box is pushed once and popped at most once, so all sells together pop at most q boxes, and the loop never runs k times."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "peda-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Boxes 3, 7 and 5 are added (cost 3). sell 2 sells 5 and 7 (cost 5). Box 9 is added (cost 6). sell 10 finds only 9 and 3 and sells 2 (cost 8). Box 4 is added (cost 9) and is on top at the end.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "w",
+          "k",
+          "m",
+          "cost",
+          "pile"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Box {w} goes on top. Work so far: {cost}.",
+            "focus": {
+              "layer": "stack",
+              "at": "len(pile) - 1"
+            }
+          },
+          "sell": {
+            "caption": "The customer asked for {k}; only {m} were really sold. Work so far: {cost}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'m'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "w",
+              "k",
+              "m",
+              "cost"
+            ]
+          },
+          {
+            "id": "stack",
+            "layer": "stack",
+            "label": "pile (the last box added on top)",
+            "value": "pile"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A stack with push and multipop(k): why is any sequence of q operations O(q), and the two traps?",
+    "back": "multipop handles m = min(k, size) items, never k. Every item is pushed once and popped at most once, so all pops together are at most the pushes: at most 2q work (bank: 2 coins per push, the second pays its pop). Traps: looping k times (10^9 empty rounds) and paying k instead of m."
+  },
+  "related": [
+    "long-jump-record-board",
+    "dabba-line-two-stacks",
+    "piggy-bank-fair-fee"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Peda ki pile bechna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q`: commands ki ginti.\n\nAgli `q` lines me har line `add w` ya `sell k` hai.",
+      "output_format": "Do lines print karo: kul kaam ke units, aur phir pile ke upar wale box ka number, ya `EMPTY`.",
+      "constraints": "- `1 ≤ q ≤ 4 · 10^4`\n- `1 ≤ w ≤ 10^6`; numbers dohra sakte hain\n- `1 ≤ k ≤ 10^9`\n- Ek `sell` ke liye `k` baar chalne wala loop bahut zyada slow hai.",
+      "statement_rules": {
+        "output_when_empty": "Khaali pile par sell kuch nahi bechta aur iski koi cost nahi. Agar ant me pile khaali hai, to doosri line EMPTY hai."
+      },
+      "hints": [
+        "Agar customer 10^9 boxes maange aur pile me 3 hon, to Shyam sach me kitne boxes sambhaalta hai?",
+        "Ek sell m = min(k, size) boxes sambhaalta hai, kabhi k nahi. m boxes pop karo aur kaam me m jodo.",
+        "Har box ek baar add aur zyada se zyada ek baar becha jaata hai, to saare sells ke saare pops milkar adds ki ginti se zyada nahi: kul zyada se zyada 2q units, k chahe jo ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kabhi bhi add kiye gaye har box ko flag ke saath rakho, aur sell ke liye sabse naye box se poori history me neeche chalo, jo boxes abhi hain unhe becho. Sahi hai, par ye chalna beche gaye boxes ko baar-baar paar karta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek stack: add push karta hai; sell m = min(k, size) boxes pop karta hai. Har box ek baar push aur zyada se zyada ek baar pop hota hai, to saare sells milkar zyada se zyada q boxes pop karte hain, aur loop kabhi k baar nahi chalta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5 adds ki cost 5. sell 2 5 aur 7 bechta hai (2). sell 10 ko sirf 9 aur 3 milte hain, to wo 2 boxes bechta hai aur cost 2 hai, 10 nahi. Kul 5 + 2 + 2 = 9, aur box 4 upar hai."
+            },
+            {
+              "explanation": "Pehla bahut bada sell ek box paata hai: cost 1. sell 5 ko kuch nahi milta: cost 0. Aakhri sell do boxes paata hai: cost 2. Kul 3 + 1 + 0 + 2 = 6, aur pile khaali khatam hoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "peda-dry-run",
+          "alt": "Pehla sample. Boxes 3, 7 aur 5 add hote hain (cost 3). sell 2 5 aur 7 bechta hai (cost 5). Box 9 add hota hai (cost 6). sell 10 ko sirf 9 aur 3 milte hain aur wo 2 bechta hai (cost 8). Box 4 add hota hai (cost 9) aur ant me upar hai.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Box {w} upar jaata hai. Ab tak kaam: {cost}."
+              },
+              "sell": {
+                "caption": "Customer ne {k} maange; sach me sirf {m} bike. Ab tak kaam: {cost}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "push aur multipop(k) wala stack: q operations ka koi bhi kram O(q) kyun hai, aur do jaal?",
+        "back": "multipop m = min(k, size) items sambhaalta hai, kabhi k nahi. Har item ek baar push aur zyada se zyada ek baar pop hota hai, to saare pops milkar pushes se zyada nahi: zyada se zyada 2q kaam (bank: har push 2 coins, doosra uske pop ka bhugtaan). Jaal: k baar loop (10^9 khaali rounds) aur m ki jagah k chukaana."
+      }
+    }
+  }
+}

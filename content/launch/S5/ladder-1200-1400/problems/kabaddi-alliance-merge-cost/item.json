@@ -1,0 +1,643 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "kabaddi-alliance-merge-cost",
+  "version": 1,
+  "title": "Kabaddi alliances along the canal",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stack",
+      "greedy",
+      "arrays"
+    ],
+    "patterns": [
+      "monotonic-stack",
+      "exchange-argument",
+      "remove-local-minimum",
+      "merge-cost-tree",
+      "amortized-analysis"
+    ],
+    "extra": [
+      "long-long",
+      "interval-dp-check",
+      "ties-pop",
+      "ladder-mixed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Sonipat kabaddi story, statement, tests, solutions and editorial; merging neighbours at the cost of their maxima is a known puzzle, and the local-minimum proof, the words and the examples here are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S5 ladder",
+      "position": 32
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of teams.\n\nThe second line has `n` integers `a[0..n-1]`: the strengths of the teams, in the order of the row.",
+  "output_format": "Print one integer: the smallest possible total prize to join all teams into one alliance.",
+  "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ a[i] ≤ 10^6`\n- One prize can be `10^12`, and the total can reach about `10^17`: use 64-bit integers.\n- A dynamic program over all stretches is `O(n^3)`, and removing the weakest team one by one with a scan is about `5 · 10^9` steps: both too slow.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "the total can reach about 10^17"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With a single team nothing joins: print 0.",
+    "multiple_answers": "Several plans can reach the smallest total; only the total is printed."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/slow-remove-weakest.cpp"
+      },
+      "expect": "TLE",
+      "why": "The right greedy done literally: it scans for the weakest team, pays its strength times its weaker neighbour, and erases it from a vector, about n^2 / 2 = 5 · 10^9 steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-left-to-right.py"
+      },
+      "expect": "WA",
+      "why": "Always joins the alliance built so far with the next team; that is one valid plan, but a strong team near the start makes every later match expensive."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-stronger-neighbour.cpp"
+      },
+      "expect": "WA",
+      "why": "Lets a weak team join its stronger neighbour instead of the weaker one, so on 9 3 6 it pays 81 instead of 72."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-total.java"
+      },
+      "expect": "WA",
+      "why": "The right stack, but strengths and the total are ints; a single match between teams near 10^6 already costs about 10^12."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "maxv",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n6 2 4 5\n",
+          "expected": "58\n",
+          "explanation": "The weakest team 2 joins its weaker neighbour 4 (prize 8). Then 4 is the weakest: its neighbours are 6 and 5, so it joins 5 (prize 20). Finally 5 joins 6 (prize 30). 8 + 20 + 30 = 58, and the interval DP confirms that no plan is cheaper."
+        },
+        {
+          "input": "3\n9 3 6\n",
+          "expected": "72\n",
+          "explanation": "Team 3 should join 6, its weaker neighbour: 3 × 6 = 18, and then 6 × 9 = 54, a total of 72. Joining 3 with 9 first costs 27 + 54 = 81."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7\n",
+          "note": "one team: 0"
+        },
+        {
+          "input": "2\n3 5\n",
+          "note": "two teams: one match"
+        },
+        {
+          "input": "2\n1000000 1000000\n",
+          "note": "two of the strongest teams"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000000 1 1000000\n",
+          "note": "a weak team between two of the strongest"
+        },
+        {
+          "input": "3\n1 1 1\n",
+          "note": "the weakest teams"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          1000000,
+          "big"
+        ],
+        [
+          102,
+          100000,
+          1000000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 2 3 4 5\n",
+          "note": "rising strengths"
+        },
+        {
+          "input": "5\n5 4 3 2 1\n",
+          "note": "falling strengths"
+        },
+        {
+          "input": "4\n7 7 7 7\n",
+          "note": "all equal: ties are popped"
+        },
+        {
+          "input": "5\n4 1 1 1 4\n",
+          "note": "a valley"
+        },
+        {
+          "input": "6\n2 9 1 8 3 7\n",
+          "note": "zigzag"
+        },
+        {
+          "input": "5\n1 5 1 5 1\n",
+          "note": "weak teams at both ends"
+        },
+        {
+          "input": "4\n3 3 1 3\n",
+          "note": "equal neighbours around a weak team"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          10,
+          9,
+          "peaks"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          9,
+          "random"
+        ],
+        [
+          2,
+          5,
+          9,
+          "zigzag"
+        ],
+        [
+          3,
+          6,
+          20,
+          "random"
+        ],
+        [
+          4,
+          7,
+          5,
+          "equal"
+        ],
+        [
+          5,
+          8,
+          30,
+          "valley"
+        ],
+        [
+          6,
+          9,
+          9,
+          "peaks"
+        ],
+        [
+          7,
+          10,
+          100,
+          "random"
+        ],
+        [
+          8,
+          12,
+          9,
+          "rising"
+        ],
+        [
+          9,
+          14,
+          50,
+          "zigzag"
+        ],
+        [
+          10,
+          16,
+          9,
+          "random"
+        ],
+        [
+          11,
+          18,
+          1000,
+          "random"
+        ],
+        [
+          12,
+          20,
+          9,
+          "falling"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          1000000,
+          "zigzag"
+        ],
+        [
+          202,
+          100000,
+          1000000,
+          "peaks"
+        ],
+        [
+          203,
+          100000,
+          1000,
+          "valley"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          1000000,
+          "rising"
+        ],
+        [
+          302,
+          100000,
+          1000000,
+          "falling"
+        ],
+        [
+          303,
+          100000,
+          1000000,
+          "random"
+        ],
+        [
+          304,
+          99999,
+          1000000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1000000 1000000 1000000 1000000 1000000\n",
+          "note": "four matches of 10^12 each"
+        },
+        {
+          "input": "2\n1 1\n",
+          "note": "the smallest prize: 1"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at the weakest team. When it first joins somebody, it is the weaker side, so it pays its strength times the strongest team of the other side. After that first match, can the weakest team ever matter again?",
+    "The weakest team's first match costs at least (its strength) × (its weaker neighbour), and after it it never decides a prize again. So it is always best to join it with its weaker neighbour first, and then solve the row without it. The same holds for any team that is not stronger than both its neighbours.",
+    "Use a stack whose strengths fall from bottom to top. For each new team x, while the top is <= x, pop it as mid and pay mid × min(new top, x) (or mid × x if the stack is empty). Then push x. At the end, pop the rest, paying each team times the one below it. Each team is pushed and popped once: O(n). 64-bit total."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "summary": "Interval DP: the cheapest way to join teams i..j is the best last match over every split point k, cost(i..k) + cost(k+1..j) + max(i..k) · max(k+1..j). Exact, but only for small n."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "A team that is not stronger than its neighbours should join its weaker neighbour first and then never matters again (an exchange argument). A stack with falling strengths finds such teams left to right: each pop pays mid × min(left, right)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "kabaddi-merge-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample 6 2 4 5. The 6 and the 2 are pushed. The 4 is stronger than the 2, so the 2 is a weak team between 6 and 4: it joins the 4 for 8. The 4 is pushed. The 5 is stronger than the 4, so the 4, between 6 and 5, joins the 5 for 20. The 5 is pushed. At the end, the 5 joins the 6 for 30. The total is 58.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "mid",
+          "st",
+          "total"
+        ],
+        "steps": {
+          "push": {
+            "caption": "Team {x} stands on the stack; the strengths on the stack fall from bottom to top: {st}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'st'"
+            }
+          },
+          "pop": {
+            "caption": "Team {mid} is not stronger than its neighbours, so it joins the weaker one. Total prize so far: {total}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          },
+          "final": {
+            "caption": "Only stronger teams are left, falling from bottom to top. Team {mid} joins the team below it. Total prize: {total}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "mid",
+              "st",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Merge neighbours in a row until one is left; each merge costs max(left group) × max(right group). Least total, n up to 10^5?",
+    "back": "A local minimum m (not bigger than its neighbours) should join its smaller neighbour first: its first merge costs at least m · min(neighbours), and afterwards it is never a group maximum. Stack with falling values: for each x, while top <= x pop mid and add mid · min(new top, x) (or mid · x); push x; at the end add each popped value times the one below. O(n). Traps: left-to-right merging, the larger neighbour, int total, O(n^2) scans."
+  },
+  "related": [
+    "mess-queue-step-out-rounds",
+    "monsoon-pillar-water",
+    "patang-line-higher-kite"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nahar kinaare ke kabaddi alliances",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: teams ki ginti.\n\nDoosri line me `n` integers `a[0..n-1]`: line ke kram me teams ki taaqat.",
+      "output_format": "Ek integer print karo: saari teams ko ek alliance me jodne ka sabse kam sambhav total inaam.",
+      "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ a[i] ≤ 10^6`\n- Ek inaam `10^12` ho sakta hai, aur total lagbhag `10^17` tak ja sakta hai: 64-bit integers lo.\n- Saare stretches par dynamic program `O(n^3)` hai, aur scan se sabse kamzor team ek-ek karke hatana lagbhag `5 · 10^9` steps hai: dono bahut dheeme.",
+      "statement_rules": {
+        "output_when_empty": "Ek hi team ho to kuch nahi judta: 0 print karo.",
+        "multiple_answers": "Kai plans sabse kam total tak pahunch sakte hain; sirf total print hota hai."
+      },
+      "hints": [
+        "Sabse kamzor team dekho. Jab wo pehli baar kisi se judti hai, to wo kamzor taraf hai, to wo apni taaqat guna doosri taraf ki sabse taaqatwar team deti hai. Us pehle match ke baad, kya sabse kamzor team kabhi phir maayne rakh sakti hai?",
+        "Sabse kamzor team ka pehla match kam se kam (uski taaqat) × (uska kamzor padosi) ka hai, aur uske baad wo kabhi inaam tay nahi karti. To use pehle apne kamzor padosi se jodna hamesha sabse accha hai, aur phir uske bina line hal karo. Yahi har us team par lagta hai jo apne dono padosiyon se zyada taaqatwar nahi.",
+        "Aisa stack use karo jiski taaqat neeche se upar girti ho. Har nayi team x ke liye, jab tak top <= x hai, use mid ki tarah pop karo aur mid × min(new top, x) do (ya stack khaali ho to mid × x). Phir x push karo. Aakhir me baaki pop karo, har team ko uske neeche wali se guna karke. Har team ek baar push aur ek baar pop: O(n). 64-bit total."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Interval DP: teams i..j jodne ka sabse sasta tareeka har split point k par sabse accha aakhri match hai, cost(i..k) + cost(k+1..j) + max(i..k) · max(k+1..j). Exact, par sirf chhote n ke liye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jo team apne padosiyon se zyada taaqatwar nahi, use pehle apne kamzor padosi se judna chahiye aur phir wo kabhi maayne nahi rakhti (ek exchange argument). Girti taaqat wala stack aisi teams left se right dhoondhta hai: har pop mid × min(left, right) deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sabse kamzor team 2 apne kamzor padosi 4 se judti hai (inaam 8). Phir 4 sabse kamzor hai: uske padosi 6 aur 5 hain, to wo 5 se judti hai (inaam 20). Aakhir me 5 6 se judti hai (inaam 30). 8 + 20 + 30 = 58, aur interval DP pakka karta hai ki koi plan sasta nahi."
+            },
+            {
+              "explanation": "Team 3 ko 6 se judna chahiye, apne kamzor padosi se: 3 × 6 = 18, aur phir 6 × 9 = 54, total 72. Pehle 3 ko 9 se jodna 27 + 54 = 81 ka padta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "kabaddi-merge-dry-run",
+          "alt": "Pehla sample 6 2 4 5. 6 aur 2 push hote hain. 4 2 se taaqatwar hai, to 2 6 aur 4 ke beech kamzor team hai: wo 8 ke liye 4 se judti hai. 4 push hoti hai. 5 4 se taaqatwar hai, to 4, 6 aur 5 ke beech, 20 ke liye 5 se judti hai. 5 push hoti hai. Aakhir me 5 30 ke liye 6 se judti hai. Total 58 hai.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "Team {x} stack par khadi hai; stack par taaqat neeche se upar girti hai: {st}."
+              },
+              "pop": {
+                "caption": "Team {mid} apne padosiyon se zyada taaqatwar nahi, to wo kamzor wale se judti hai. Ab tak total inaam: {total}."
+              },
+              "final": {
+                "caption": "Sirf taaqatwar teams bachi hain, neeche se upar girti hui. Team {mid} apne neeche wali team se judti hai. Total inaam: {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Line me padosiyon ko tab tak milao jab tak ek na bache; har milan max(left group) × max(right group) ka. Sabse kam total, n 10^5 tak?",
+        "back": "Local minimum m (padosiyon se bada nahi) ko pehle apne chhote padosi se judna chahiye: uska pehla milan kam se kam m · min(neighbours) ka hai, aur baad me wo kabhi group maximum nahi. Girti values ka stack: har x ke liye, jab tak top <= x, mid pop karo aur mid · min(new top, x) (ya mid · x) jodo; x push karo; aakhir me har pop hui value ko neeche wali se guna karke jodo. O(n). Jaal: left-se-right milana, bada padosi, int total, O(n^2) scans."
+      }
+    }
+  }
+}
