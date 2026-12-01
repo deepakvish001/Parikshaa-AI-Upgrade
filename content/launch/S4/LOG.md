@@ -5,13 +5,13 @@
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 8 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
-  array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns) — the whole module "Array
-  techniques" except dohraao-array-techniques
-- Problems done: 130 of 446 (validated and pushed)
+- Chapters done: 9 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+  array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques) —
+  the whole module "Array techniques"; next: module "Hashing patterns"
+- Problems done: 142 of 446 (validated and pushed)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; all 138 S4 items pass `--no-run`. Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; all 151 S4 items pass `--no-run`. Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
@@ -73,6 +73,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 5 | array-in-place-tricks | PASS (10 code blocks, 9-frame dry run, 7 quiz, 4 Q&A, hands-on 11 tests) | 14 / 14 (6 L1, 8 L2) | 15/15 PASS (direct); 33–44 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 6 | sliding-window-fixed | PASS (10 code blocks, 10-frame dry run, 6 quiz, 4 Q&A, hands-on 14 tests) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS (direct); 38–42 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 7 | sliding-window-variable | PASS (12 code blocks, 10-frame dry run, 7 quiz, 4 Q&A, hands-on 13 tests) | 22 / 22 (8 L1, 12 L2, 2 L3) | 23/23 PASS (direct); 36–46 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 9 | dohraao-array-techniques | PASS (10 sections, 10 code blocks, 8-frame dry run, 6 quiz, 4 Q&A, hands-on 15 tests) | 12 / 12 (4 L1, 8 L2) | 13/13 PASS (direct, no warnings); 37–42 tests each; 4–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 8 | matrix-patterns | PASS (12 sections, grid dry run, 7 quiz, hands-on task) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS (direct); 31–45 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
@@ -251,3 +252,29 @@ None so far (S4 uses text and dry runs).
 - Validator timing warnings (not errors): the C/C++ references of rotate-anticlockwise-in-place and
   zigzag-diagonal-print take 255–269 ms on the largest test, just over a quarter of the 1 s limit; the time is input
   reading and output of 10^5-cell grids.
+
+
+### dohraao-array-techniques (chapter 9)
+
+- A timed review: statements do not name the technique; each editorial shows which clue points to which tool. No
+  hashing, sorting or binary search in any solution (later modules).
+- Problems (position: slug): 801 cheapest-k-day-pass (blank-file), 802 balanced-attendance-prefix, 803
+  row-col-total-match, 804 union-distinct-sorted-lists (L1); 805 longest-mountain-stretch, 806
+  farthest-cheaper-earlier-day, 807 all-stretch-totals-sum, 808 stretch-peak-in-band-count, 809 k-switch-flips-all-on,
+  810 product-without-own-mod, 811 shortest-k-different-crops, 812 cheap-k-square-plots (L2).
+- cheapest-k-day-pass is close to prefix-sums' best-k-day-stretch (smallest instead of largest k-window, earliest
+  start on ties, other story); kept on purpose as review.
+- cheap-k-square-plots' C++ TLE brute is only 3.2–3.8x (g++ makes the addition loop fast; Java was 1.5x); its 250×250
+  overflow test is not meant to be slow. longest-mountain-stretch's TLE wrong is O(n^3) because the O(n^2) walk was
+  only about 2x; the walk is the editorial's `### Better`. cheap-k-square-plots also has a real `### Better`.
+- 900 KB cap: union-distinct-sorted-lists, longest-mountain-stretch, farthest-cheaper-earlier-day,
+  row-col-total-match and cheap-k-square-plots keep their limits with short numbers in the longest tests (gen.py says
+  so); balanced-attendance-prefix n ≤ 8·10^5; product-without-own-mod n ≤ 5·10^4 so the output fits.
+- Story additions beyond the plan: balanced-attendance-prefix has an `L` (no class) letter; farthest-cheaper-earlier-day
+  counts the same day as no loss. JavaScript references of all-stretch-totals-sum and product-without-own-mod use BigInt.
+- Lesson: dry run `check.code` is "3/4" (section index / code block index, read from matrix-patterns' "7/0"; please
+  confirm). The 32-bit prefix value 552894464 in the traps program is produced in C++ by an explicit mod 2^32, not by
+  real overflow (undefined). The hands-on starter passes 2 of 15 tests (the k = 0 all-cut ones expect 0).
+- Older-chapter warnings seen in the S4 `--no-run` pass (not errors): prefix-2d lesson quiz 5 Hinglish options equal the
+  English (they are code/numbers), two dry-run labels and one end caption with different digit sets, one Hinglish
+  editorial 4 words under target. To tidy in a later pass.
