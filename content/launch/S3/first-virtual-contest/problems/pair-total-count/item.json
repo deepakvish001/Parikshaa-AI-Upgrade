@@ -1,0 +1,185 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pair-total-count",
+  "version": 1,
+  "title": "Quiz pairs that qualify",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["two-pointers", "sorting", "binary-search"],
+    "patterns": ["count-pairs-sum-at-least", "two-pointers-on-sorted"],
+    "extra": ["virtual-contest", "practice-set-a", "64-bit-count", "unordered-pairs", "statement-reading", "stress-test"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Nagpur quiz story, statement, tests, solutions and editorial; counting pairs with 2 pointers on a sorted array is common knowledge, the words, examples and measurements are ours. The chapter plan named an exact-sum pair count, which the hash-sets chapter already has (pair-sum-count), so this problem counts pairs whose sum is at least k.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 504}],
+  "statement": "A school in Nagpur sends pairs of students to an inter-school quiz. Each class has `n` students, and student `i` scored `a_i` points in the practice round. A pair of 2 different students qualifies if their 2 scores add up to at least `k`. The pair of students `i` and `j` is the same pair as `j` and `i`, and 2 students with equal scores are still different students. The quiz teacher wants to know how many pairs the school could choose from, in each of `t` classes.\n\n**For each class, count the pairs of positions `i < j` with `a_i + a_j ≥ k`.**\n\nThe count can be much larger than `n`.",
+  "input_format": "The first line has 1 integer `t`: the number of classes. Then `t` classes follow.\n\nThe first line of each class has 2 integers `n` and `k`.\n\nThe second line has `n` integers `a_1, a_2, ..., a_n`: the practice scores.",
+  "output_format": "For each class print 1 integer: the number of qualifying pairs.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ k ≤ 2 · 10^9`\n- `1 ≤ a_i ≤ 10^9`\n- the sum of `n` over all classes does not exceed `2 · 10^5`",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 10000},
+    {"name": "n", "type": "int", "min": 1, "max": 200000},
+    {"name": "k", "type": "int", "min": 1, "max": 2000000000},
+    {"name": "a_i", "type": "int", "min": 1, "max": 1000000000},
+    {"name": "sum of n", "type": "int", "min": 1, "max": 200000, "note": "over all classes"},
+    {"name": "answer", "type": "int64", "min": 0, "max": 19999900000, "note": "n · (n − 1) / 2 for n = 2 · 10^5"}
+  ],
+  "statement_rules": {
+    "no_answer": "There is always an answer; it is 0 when no pair reaches k, for example when n = 1.",
+    "multiple_answers": "The answer is 1 number, so each class has exactly 1 correct output.",
+    "output_when_empty": "The output is never empty: exactly t lines, 1 number on each."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {"role": "wrong", "lang": "cpp", "src": {"$file": "solutions/wrong-all-pairs.cpp"}, "expect": "TLE", "why": "Checks every pair i < j: about 2 · 10^10 checks for 1 class of 2 · 10^5 students. Correct and fine on both samples, far too slow on the large classes."},
+    {"role": "wrong", "lang": "java", "src": {"$file": "solutions/wrong-int-count.java"}, "expect": "WA", "why": "The right 2-pointer method with an int count. When almost every pair of 2 · 10^5 students qualifies, the count is about 2 · 10^10 and the int wraps around. Both samples pass."},
+    {"role": "wrong", "lang": "python", "src": {"$file": "solutions/wrong-self-pairs.py"}, "expect": "WA", "why": "Counts partners with binary search over the whole sorted list and halves the total, but the whole list contains the student himself whenever 2 · a_i ≥ k: 3 8 5 2 7 with k = 10 (sample 1) gives (12 + 3) // 2 = 7 instead of 6."}
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "total", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {"input": "3\n5 10\n3 8 5 2 7\n4 100\n1 2 3 4\n3 6\n3 3 3\n", "expected": "6\n0\n3\n", "explanation": "Class 1: the pairs 2+8, 3+7, 3+8, 5+7, 5+8 and 7+8 reach 10; the single 5 cannot pair with itself. Class 2: the largest sum is 3 + 4 = 7 < 100. Class 3: 3 students with 3 points each; every 2 of them reach 6, and there are 3 ways to pick 2 of 3 students."},
+        {"input": "2\n6 9\n4 5 4 5 1 9\n1 1\n7\n", "expected": "10\n0\n", "explanation": "Class 1: the student with 9 pairs with all 5 others; each 4 pairs with each 5 (4 pairs); the 2 students with 5 make 1 more pair: 10. The 2 students with 4 reach only 8. Class 2: 1 student, so no pair at all."}
+      ]
+    },
+    {"group": "minimal", "hidden": true, "tests": [{"input": "1\n1 1\n5\n", "note": "1 student: 0 pairs"}, {"input": "1\n2 2\n1 1\n", "note": "the smallest pair that qualifies"}]},
+    {"group": "boundary", "hidden": true, "tests": [{"input": "1\n2 2000000000\n1000000000 1000000000\n", "note": "the largest k, reached exactly"}, {"input": "1\n2 2000000000\n999999999 1000000000\n", "note": "the largest k, missed by 1"}], "gen": "gen", "args": [[101, 200000, "all"], [102, 85000, "random"], [103, 85000, "many"]]},
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n4 10\n5 5 5 5\n", "note": "equal scores with 2 * a = k: 6 pairs, no self pairs"},
+        {"input": "1\n4 11\n5 5 5 5\n", "note": "equal scores just below k"},
+        {"input": "1\n5 1\n1 1 1 1 1\n", "note": "every pair qualifies"},
+        {"input": "1\n3 7\n1 2 3\n", "note": "no pair qualifies"},
+        {"input": "1\n6 8\n4 4 1 7 7 4\n", "note": "duplicates on both sides"},
+        {"input": "2\n3 5\n1 4 2\n3 5\n2 3 9\n", "note": "2 classes with the same k"}
+      ]
+    },
+    {"group": "random_small", "hidden": true, "gen": "gen", "args": [[1, 0, "small"], [2, 0, "small"], [3, 0, "small"], [4, 0, "small"], [5, 0, "small"], [6, 0, "small"], [7, 0, "small"], [8, 0, "small"], [9, 0, "small"], [10, 0, "small"], [11, 0, "small"], [12, 0, "small"]]},
+    {"group": "random_large", "hidden": true, "gen": "gen", "args": [[201, 85000, "random"], [202, 85000, "equal"], [203, 200000, "most"], [204, 85000, "many"]]},
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 200000, "all"], [302, 200000, "most"], [303, 85000, "equal"], [304, 150000, "most"]]},
+    {"group": "output_edge", "hidden": true, "tests": [{"input": "3\n1 5\n9\n2 5\n1 3\n3 1000\n1 2 3\n", "note": "every answer is 0"}, {"input": "1\n6 2\n1 1 1 1 1 1\n", "note": "all 15 pairs qualify"}]}
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "With 2 · 10^5 students there are about 2 · 10^10 pairs, so you cannot check them 1 by 1, and you cannot store the count in a 32-bit int. The order of the students does not change the answer: sort the scores.",
+    "In sorted order, if the smallest score a[l] and the largest a[r] already reach k, then every score between them also reaches k with a[r]. How many pairs is that, in 1 step?",
+    "2 pointers l = 0, r = n − 1: if a[l] + a[r] ≥ k, add r − l and move r left; otherwise move l right. Stop when l meets r, so a student never pairs with himself. Keep the count in 64 bits."
+  ],
+  "approaches": [
+    {"name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "Check every pair i < j. Correct, but about 2 · 10^10 checks for n = 2 · 10^5."},
+    {"name": "better", "time": "O(n log n)", "space": "O(n)", "summary": "Sort; for each i, binary search the first j > i with a_j ≥ k − a_i and add n − j. Searching only to the right of i avoids self pairs and double counting."},
+    {"name": "optimal", "time": "O(n log n) for the sort, O(n) for the scan", "space": "O(n)", "summary": "Sort; 2 pointers from both ends: if a[l] + a[r] ≥ k then all of a[l..r−1] pair with a[r], add r − l and move r; else move l. 64-bit count."}
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "pairs-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 2. Class 1 sorted is 1 4 4 5 5 9 with k = 9: 1 + 9 reaches 9, so all 5 scores left of 9 pair with it; 1 + 5 does not, so l moves; 4 + 5 reaches 9 twice, adding 3 and then 2; 4 + 4 does not, l moves and meets r: 10 pairs. Class 2 has 1 student: 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-2"},
+        "watch": ["tc", "k", "a", "l", "r", "count", "out"],
+        "steps": {
+          "take": {"caption": "Class {tc + 1}: {a[l]} + {a[r]} ≥ {k}, so every score from position {l} to {r - 1} pairs with {a[r]}: {r - l} pairs. Count {count}.", "focus": {"layer": "a", "at": "r"}},
+          "move": {"caption": "Class {tc + 1}: the smallest score is too small even with the largest one left, so it pairs with nobody: l moves to {l}.", "focus": {"layer": "a", "at": "l"}},
+          "answer": {"caption": "Class {tc + 1}: {count} pairs qualify.", "focus": {"layer": "printed", "at": "len(out) - 1"}}
+        },
+        "end": {"caption": "Printed {join(out)}."},
+        "view": [
+          {"id": "a", "layer": "array", "label": "sorted scores (index from 0)", "value": "a", "pointers": [{"name": "l", "at": "l", "tone": "pen"}, {"name": "r", "at": "r", "tone": "tick"}]},
+          {"id": "vars", "layer": "vars", "names": ["tc", "k", "l", "r", "count"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count pairs i < j with a_i + a_j ≥ k; t tests, sum of n ≤ 2 · 10^5, a_i ≤ 10^9. The method, the count type, and the 3 traps?",
+    "back": "Sort, then 2 pointers from both ends: if a[l] + a[r] ≥ k, add r − l (all of a[l..r−1] pair with a[r]) and move r left, else move l right; stop at l = r. The count reaches about 2 · 10^10: long long / long. Traps: checking all pairs (O(n^2) TLE), an int count (overflow), counting a student with himself or both orders (binary search over the whole list, then halving)."
+  },
+  "related": ["shelf-gap-groups", "two-list-budget-pairs"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Qualify karne wale quiz pairs",
+      "statement": "Nagpur ka ek school inter-school quiz me students ke pairs bhejta hai. Har class me `n` students hain, aur student `i` ne practice round me `a_i` points banaaye. 2 alag students ka pair qualify karta hai agar unke 2 scores milakar kam se kam `k` hon. Students `i` aur `j` ka pair wahi hai jo `j` aur `i` ka, aur barabar scores wale 2 students phir bhi alag students hain. Quiz teacher jaanna chahti hain ki `t` classes me se har ek me school kitne pairs me se chun sakta hai.\n\n**Har class ke liye positions `i < j` ke wo pairs gino jinme `a_i + a_j ≥ k` ho.**\n\nGinti `n` se bahut badi ho sakti hai.",
+      "input_format": "Pehli line me 1 integer `t`: classes ki ginti. Phir `t` classes aati hain.\n\nHar class ki pehli line me 2 integers `n` aur `k`.\n\nDoosri line me `n` integers `a_1, a_2, ..., a_n`: practice scores.",
+      "output_format": "Har class ke liye 1 integer print karo: qualify karne wale pairs ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ k ≤ 2 · 10^9`\n- `1 ≤ a_i ≤ 10^9`\n- saari classes ka `n` milakar `2 · 10^5` se zyaada nahi",
+      "statement_rules": {
+        "no_answer": "Jawab hamesha hai; ye 0 hai jab koi pair k tak nahi pahunchta, jaise n = 1 par.",
+        "multiple_answers": "Jawab 1 number hai, to har class ka theek 1 sahi output hai.",
+        "output_when_empty": "Output kabhi khaali nahi: theek t lines, har ek par 1 number."
+      },
+      "hints": [
+        "2 · 10^5 students ke saath lagbhag 2 · 10^10 pairs hain, to tum unhe 1-1 karke check nahi kar sakte, aur ginti 32-bit int me nahi rakh sakte. Students ka order jawab nahi badalta: scores sort karo.",
+        "Sorted order me, agar sabse chhota score a[l] aur sabse bada a[r] pehle se k tak pahunchte hain, to unke beech ka har score bhi a[r] ke saath k tak pahunchta hai. 1 step me ye kitne pairs hain?",
+        "2 pointers l = 0, r = n − 1: agar a[l] + a[r] ≥ k, to r − l jodo aur r ko baayen le jaao; warna l ko daayen le jaao. Jab l r se mile tab ruko, taaki student kabhi khud se pair na bane. Ginti 64 bits me rakho."
+      ],
+      "approaches": [
+        {"name": "brute", "summary": "Har pair i < j check karo. Sahi, par n = 2 · 10^5 ke liye lagbhag 2 · 10^10 checks."},
+        {"name": "better", "summary": "Sort karo; har i ke liye binary search se pehla j > i dhoondho jiska a_j ≥ k − a_i ho aur n − j jodo. Sirf i ke daayen dhoondhne se self pairs aur double counting nahi hote."},
+        {"name": "optimal", "summary": "Sort karo; dono siron se 2 pointers: agar a[l] + a[r] ≥ k to a[l..r−1] ke saare a[r] ke saath pair bante hain, r − l jodo aur r chalao; warna l chalao. 64-bit ginti."}
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {"explanation": "Class 1: pairs 2+8, 3+7, 3+8, 5+7, 5+8 aur 7+8 10 tak pahunchte hain; akela 5 khud se pair nahi ban sakta. Class 2: sabse bada sum 3 + 4 = 7 < 100. Class 3: 3 points wale 3 students; unme se koi bhi 2 6 tak pahunchte hain, aur 3 me se 2 students chunne ke 3 tareeke hain."},
+            {"explanation": "Class 1: 9 wala student baaki saare 5 ke saath pair banata hai; har 4 har 5 ke saath (4 pairs); 5 wale 2 students 1 aur pair banate hain: 10. 4 wale 2 students sirf 8 tak pahunchte hain. Class 2: 1 student, to koi pair nahi."}
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "pairs-dry-run",
+          "alt": "Sample 2. Class 1 sorted 1 4 4 5 5 9 hai k = 9 ke saath: 1 + 9 9 tak pahunchta hai, to 9 ke baayen ke saare 5 scores uske saath pair bante hain; 1 + 5 nahi, to l chalta hai; 4 + 5 do baar 9 tak pahunchta hai, pehle 3 aur phir 2 jodta hai; 4 + 4 nahi, l chalta hai aur r se milta hai: 10 pairs. Class 2 me 1 student hai: 0.",
+          "data": {
+            "steps": {
+              "take": {"caption": "Class {tc + 1}: {a[l]} + {a[r]} ≥ {k}, to position {l} se {r - 1} tak ka har score {a[r]} ke saath pair banta hai: {r - l} pairs. Ginti {count}."},
+              "move": {"caption": "Class {tc + 1}: sabse chhota score bache hue sabse bade ke saath bhi kam hai, to wo kisi ke saath pair nahi banta: l {l} par jaata hai."},
+              "answer": {"caption": "Class {tc + 1}: {count} pairs qualify karte hain."}
+            },
+            "end": {"caption": "Print hua {join(out)}."},
+            "view": [{"id": "a", "label": "sorted scores (index 0 se)"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Pairs i < j gino jinme a_i + a_j ≥ k; t tests, n ka sum ≤ 2 · 10^5, a_i ≤ 10^9. Tareeka, ginti ka type, aur 3 jaal?",
+        "back": "Sort karo, phir dono siron se 2 pointers: agar a[l] + a[r] ≥ k, to r − l jodo (a[l..r−1] ke saare a[r] ke saath pair) aur r baayen chalao, warna l daayen; l = r par ruko. Ginti lagbhag 2 · 10^10 tak jaati hai: long long / long. Jaal: saare pairs check karna (O(n^2) TLE), int ginti (overflow), student ko khud se ya dono orders me ginna (poori list par binary search, phir aadha karna)."
+      }
+    }
+  }
+}

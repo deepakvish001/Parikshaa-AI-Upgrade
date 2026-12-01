@@ -1,0 +1,9 @@
+- **Clue first, tool second.** Read the statement for a clue, then pick from the 8 tools.
+- **Range totals, many questions:** prefix sums, `pre[r + 1] - pre[l]`. **Range updates:** a difference array, `+c` at `l`, `-c` at `r + 1`, then 1 prefix pass. On a grid: the 2D forms with 4 corners.
+- **Best contiguous total, negatives allowed:** Kadane, `best` starts at `a[0]`.
+- **Every block of k:** a fixed window. **Longest or shortest with a rule, no negatives:** a variable window.
+- **Sorted data, pairs, 2 lists:** two pointers. Count `r - l` pairs at once when they fit.
+- **O(1) extra memory:** a write pointer, swaps, reversals. Swap first, then move `w`.
+- **Grids:** 4 boundaries, transpose + reverse, start at a corner.
+- **Traps:** 64-bit totals, unsigned `size()`, boxing in Java maps.
+- **Checkpoint:** 8 problems, 30 minutes, target 5. Read all first, 5 minutes then move on.

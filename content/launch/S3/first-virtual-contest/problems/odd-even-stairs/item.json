@@ -1,0 +1,292 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "odd-even-stairs",
+  "version": 1,
+  "title": "Hop to the last step",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["math", "implementation"],
+    "patterns": ["parity-and-range", "reachable-sums"],
+    "extra": ["parity", "64-bit", "yes-no-any-case", "custom-checker", "multi-test", "contest-practice", "timed-set"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Palitana temple-stairs game, statement, tests, solutions and editorial; reachable sums of fixed jump sizes are common knowledge, the 1-or-3 jumps version, words, examples and measurements are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 507}],
+  "statement": "At a temple fair in Palitana, children play a game on the long stone staircase. A child starts at the bottom, on step 0, and must make **exactly** `k` jumps. Every jump goes up exactly 1 step or exactly 3 steps, and the child chooses the size of each jump. The child wins by landing exactly on step `n` after the last jump.\n\nThe organisers have `t` pairs `n`, `k` to check. **For each pair, print YES if the child can land exactly on step `n` after exactly `k` jumps, and NO otherwise.**",
+  "input_format": "The first line has 1 integer `t`: the number of tests.\n\nEach of the next `t` lines has 2 integers `n` and `k`.",
+  "output_format": "Print `t` lines, 1 for each test in the input order: YES or NO. Each word may be in any letter case, but the line must hold only that word.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^9`\n- `1 ≤ k ≤ 10^9`",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 10000},
+    {"name": "n", "type": "int", "min": 1, "max": 1000000000},
+    {"name": "k", "type": "int", "min": 1, "max": 1000000000},
+    {"name": "3k", "type": "int64", "min": 3, "max": 3000000000, "note": "the highest reachable step passes 2^31 - 1"}
+  ],
+  "statement_rules": {
+    "case": "YES and NO may be printed in any letter case: yes, Yes and YES are all accepted. Nothing else is: no dot, no other word, no extra text on the line.",
+    "no_answer": "Every test gets YES or NO; there is no third answer.",
+    "output_when_empty": "The output is never empty: exactly t lines, 1 word on each."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-range-only.java"},
+      "expect": "WA",
+      "why": "Checks only k ≤ n ≤ 3k and forgets that the reachable steps go up in 2s. Both samples pass; 6 3 prints YES, but 3 odd jumps never add up to 6."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-int-triple.cpp"},
+      "expect": "WA",
+      "why": "Computes 3 * k in int. Both samples pass; for k above 715827882 the product wraps negative, so 1000000000 800000000 prints NO instead of YES."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-parity-only.py"},
+      "expect": "WA",
+      "why": "Checks only that n - k is even and forgets the range: 2 4 and 7 1 in sample 1 print YES instead of NO."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "t", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n5 3\n9 3\n2 4\n7 1\n10 6\n",
+          "expected": "YES\nYES\nNO\nNO\nYES\n",
+          "explanation": "5 = 1 + 1 + 3 and 9 = 3 + 3 + 3. Step 2 is too low for 4 jumps: they cover at least 4 steps. Step 7 is too high for 1 jump: it covers at most 3. 10 = 1 + 1 + 1 + 1 + 3 + 3 uses 6 jumps."
+        },
+        {
+          "input": "3\n1 1\n12 4\n13 4\n",
+          "expected": "YES\nYES\nNO\n",
+          "explanation": "1 jump of 1 lands on step 1. 4 jumps of 3 land on step 12, the highest step 4 jumps can reach, so step 13 is out of reach."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1 1\n", "note": "the smallest test: YES"},
+        {"input": "1\n2 1\n", "note": "1 jump cannot cover 2 steps: NO"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1000000000 1000000000\n", "note": "n = k = 10^9: all jumps of 1"},
+        {"input": "1\n1 1000000000\n", "note": "k far above n"},
+        {"input": "1\n1000000000 1\n", "note": "n far above 3k"},
+        {"input": "1\n999999999 333333333\n", "note": "n = 3k exactly"},
+        {"input": "1\n1000000000 800000000\n", "note": "YES, but 3k passes 2^31 - 1"},
+        {"input": "2\n1000000000 999999999\n999999999 1000000000\n", "note": "n and k differ by 1: NO both times"},
+        {
+          "input": "3\n1000000000 715827883\n1000000000 715827882\n999999998 716000000\n",
+          "note": "k just above and at the int overflow border"
+        }
+      ],
+      "gen": "gen",
+      "args": [[101, 10000, "mixed"], [102, 10000, "border"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n6 3\n", "note": "in range, wrong parity"},
+        {"input": "4\n3 1\n4 2\n5 3\n6 4\n", "note": "n = k + 2: 1 jump of 3"},
+        {"input": "4\n7 2\n8 2\n6 2\n5 2\n", "note": "around 3k = 6 for k = 2"},
+        {"input": "3\n9 10\n10 10\n11 10\n", "note": "around n = k"},
+        {"input": "3\n27 9\n28 9\n29 9\n", "note": "n = 3k, then just above it"},
+        {"input": "2\n1 2\n2 2\n", "note": "k = 2: step 1 is too low, step 2 is 1 + 1"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 30, "small"],
+        [2, 30, "small"],
+        [3, 30, "small"],
+        [4, 30, "small"],
+        [5, 30, "small"],
+        [6, 30, "small"],
+        [7, 30, "small"],
+        [8, 30, "small"],
+        [9, 30, "small"],
+        [10, 30, "small"],
+        [11, 30, "small"],
+        [12, 30, "small"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 10000, "mixed"], [202, 10000, "mixed"], [203, 5000, "border"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 10000, "overflow"], [302, 10000, "parity"], [303, 3000, "overflow"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {"input": "3\n2 4\n6 3\n100 1\n", "note": "every answer is NO"},
+        {"input": "3\n1 1\n3 1\n3000 1000\n", "note": "every answer is YES"}
+      ]
+    }
+  ],
+  "checker": {"kind": "custom", "source": {"$file": "checker.py"}},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Write out every step 3 jumps can reach. Which steps appear, and what do the gaps between them look like?",
+    "Say m of the k jumps are 3s. The child lands on k + 2m, and m can be anything from 0 to k. What does that say about the lowest step, the highest step and the parity?",
+    "YES exactly when n - k is even, not negative, and (n - k) / 2 ≤ k. Check both the range and the parity, and do not compute 3 * k in 32 bits: k can be 10^9."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) per test",
+      "space": "O(1)",
+      "summary": "Try every number m of 3-jumps from 0 to k and check whether k + 2m = n. Correct, but 10^4 tests with k = 10^9 make 10^13 checks."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per test",
+      "space": "O(1)",
+      "summary": "The reachable steps are k, k + 2, ..., 3k. Answer YES iff extra = n - k is not negative, is even, and extra / 2 ≤ k, all in 64 bits."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "stairs-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1, 5 tests. For 5 3 the extra is 2, so 1 jump of 3: YES. For 9 3 the extra is 6, so 3 jumps of 3: YES. For 2 4 the extra is -2, negative: NO. For 7 1 the extra 6 would need 3 jumps of 3 but there is only 1 jump: NO. For 10 6 the extra is 4, so 2 jumps of 3: YES.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["tc", "n", "k", "extra", "ok", "out"],
+        "steps": {
+          "extra": {
+            "caption": "Test {tc + 1}: k = {k} jumps of 1 reach step {k}; step {n} needs extra = {extra} more steps, 2 for each jump of 3.",
+            "focus": {"layer": "vars", "at": "extra"}
+          },
+          "answer": {
+            "caption": "Test {tc + 1}: extra = {extra} must be at least 0, even, and its half at most {k}. Printed {out[len(out) - 1]}.",
+            "focus": {"layer": "printed", "at": "len(out) - 1"}
+          }
+        },
+        "end": {"caption": "Printed {join(out)}."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["tc", "n", "k", "extra", "ok"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Exactly k jumps, each 1 or 3 steps, land exactly on step n? n, k ≤ 10^9. The condition, why it is exact, and the 3 traps?",
+    "back": "With m jumps of 3 the child lands on k + 2m, 0 ≤ m ≤ k: the reachable steps are k, k + 2, ..., 3k. YES iff n - k is even, not negative, and (n - k) / 2 ≤ k. O(1). Traps: parity only (2 4 says YES), range only (6 3 says YES), 3 * k in int (wraps for k > 715827882)."
+  },
+  "related": ["run-length-check", "halve-the-largest"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aakhri step tak chhalaang",
+      "statement": "Palitana ke ek mandir mele me bachche lambi pathar ki seedhiyon par ek khel khelte hain. Bachcha neeche, step 0 par, shuru karta hai aur use **theek** `k` jumps lagaane hote hain. Har jump theek 1 step ya theek 3 steps upar jaata hai, aur har jump ka size bachcha khud chunta hai. Aakhri jump ke baad theek step `n` par utarne par bachcha jeetta hai.\n\nOrganisers ke paas check karne ke liye `t` jodiyaan `n`, `k` hain. **Har jodi ke liye YES print karo agar bachcha theek `k` jumps ke baad theek step `n` par utar sakta hai, warna NO.**",
+      "input_format": "Pehli line me 1 integer `t`: tests ki ginti.\n\nAgli `t` lines me se har ek me 2 integers `n` aur `k`.",
+      "output_format": "`t` lines print karo, input ke kram me har test ke liye 1: YES ya NO. Har shabd kisi bhi letter case me ho sakta hai, par line me sirf wahi shabd hona chahiye.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^9`\n- `1 ≤ k ≤ 10^9`",
+      "statement_rules": {
+        "case": "YES aur NO kisi bhi letter case me print ho sakte hain: yes, Yes aur YES sab maane jaate hain. Aur kuch nahi: koi dot nahi, koi doosra shabd nahi, line par koi extra text nahi.",
+        "no_answer": "Har test ko YES ya NO milta hai; koi teesra jawab nahi.",
+        "output_when_empty": "Output kabhi khaali nahi: theek t lines, har ek par 1 shabd."
+      },
+      "hints": [
+        "3 jumps se pahunchne layak har step likho. Kaunse steps aate hain, aur unke beech ke gaps kaise dikhte hain?",
+        "Maan lo k jumps me se m jumps 3 ke hain. Bachcha k + 2m par utarta hai, aur m 0 se k tak kuch bhi ho sakta hai. Isse sabse neeche ke step, sabse oonche step aur parity ke baare me kya pata chalta hai?",
+        "YES theek tab jab n - k even ho, negative na ho, aur (n - k) / 2 ≤ k. Range aur parity dono check karo, aur 3 * k 32 bits me mat nikaalo: k 10^9 ho sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "3-jumps ki har ginti m 0 se k tak try karo aur check karo ki k + 2m = n hai ya nahi. Sahi, par k = 10^9 wale 10^4 tests 10^13 checks banaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pahunchne layak steps k, k + 2, ..., 3k hain. Jawab YES tabhi jab extra = n - k negative na ho, even ho, aur extra / 2 ≤ k, sab 64 bits me."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5 = 1 + 1 + 3 aur 9 = 3 + 3 + 3. 4 jumps ke liye step 2 bahut neeche hai: wo kam se kam 4 steps cover karte hain. 1 jump ke liye step 7 bahut upar hai: wo zyaada se zyaada 3 cover karta hai. 10 = 1 + 1 + 1 + 1 + 3 + 3 6 jumps use karta hai."
+            },
+            {
+              "explanation": "1 ka 1 jump step 1 par utarta hai. 3 ke 4 jumps step 12 par utarte hain, jo 4 jumps se pahunchne layak sabse ooncha step hai, to step 13 pahunch se bahar hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "stairs-dry-run",
+          "alt": "Sample 1, 5 tests. 5 3 ke liye extra 2 hai, to 3 ka 1 jump: YES. 9 3 ke liye extra 6 hai, to 3 ke 3 jumps: YES. 2 4 ke liye extra -2 hai, negative: NO. 7 1 ke liye extra 6 ko 3 ke 3 jumps chahiye par sirf 1 jump hai: NO. 10 6 ke liye extra 4 hai, to 3 ke 2 jumps: YES.",
+          "data": {
+            "steps": {
+              "extra": {
+                "caption": "Test {tc + 1}: 1 ke k = {k} jumps step {k} tak pahunchte hain; step {n} ko extra = {extra} aur steps chahiye, 3 ke har jump par 2."
+              },
+              "answer": {
+                "caption": "Test {tc + 1}: extra = {extra} kam se kam 0, even, aur uska aadha zyaada se zyaada {k} hona chahiye. Print hua {out[len(out) - 1]}."
+              }
+            },
+            "end": {"caption": "Print hua {join(out)}."}
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Theek k jumps, har ek 1 ya 3 steps, theek step n par utarna? n, k ≤ 10^9. Shart, wo sateek kyun hai, aur 3 jaal?",
+        "back": "3 ke m jumps ke saath bachcha k + 2m par utarta hai, 0 ≤ m ≤ k: pahunchne layak steps k, k + 2, ..., 3k hain. YES tabhi jab n - k even ho, negative na ho, aur (n - k) / 2 ≤ k. O(1). Jaal: sirf parity (2 4 YES kehta hai), sirf range (6 3 YES kehta hai), int me 3 * k (k > 715827882 par ghoomta hai)."
+      }
+    }
+  }
+}

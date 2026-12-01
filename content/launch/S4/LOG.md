@@ -5,12 +5,14 @@
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 6 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
-  array-in-place-tricks, sliding-window-fixed)
-- Problems done: 94 of 446 (validated and pushed)
+- Chapters done: 11 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+  array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques;
+  hashing-patterns, prefix-sum-with-hashmap) — module "Array techniques" complete; module "Hashing patterns" 2 of 4;
+  next: hash-set-tricks
+- Problems done: 173 of 446 (validated and pushed)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; all 100 S4 items pass `--no-run`. Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; all 184 S4 items pass `--no-run`. Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
@@ -71,6 +73,11 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 4 | two-pointers | PASS (12 code blocks, 7-frame dry run, 8 quiz, 4 Q&A, hands-on 11 tests) | 22 / 22 (10 L1, 10 L2, 2 L3) | 23/23 PASS (direct, v1.1); 35–42 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 5 | array-in-place-tricks | PASS (10 code blocks, 9-frame dry run, 7 quiz, 4 Q&A, hands-on 11 tests) | 14 / 14 (6 L1, 8 L2) | 15/15 PASS (direct); 33–44 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 6 | sliding-window-fixed | PASS (10 code blocks, 10-frame dry run, 6 quiz, 4 Q&A, hands-on 14 tests) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS (direct); 38–42 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 7 | sliding-window-variable | PASS (12 code blocks, 10-frame dry run, 7 quiz, 4 Q&A, hands-on 13 tests) | 22 / 22 (8 L1, 12 L2, 2 L3) | 23/23 PASS (direct); 36–46 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 8 | matrix-patterns | PASS (12 sections, grid dry run, 7 quiz, hands-on task) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS (direct); 31–45 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 9 | dohraao-array-techniques | PASS (10 sections, 10 code blocks, 8-frame dry run, 6 quiz, 4 Q&A, hands-on 15 tests) | 12 / 12 (4 L1, 8 L2) | 13/13 PASS (direct, no warnings); 37–42 tests each; 4–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 10 | hashing-patterns (module 2, index 0) | PASS (12 sections, 12 code blocks, 9-frame dry run, 7 quiz, 4 Q&A, hands-on 14 tests) | 16 / 16 (10 L1, 6 L2) | 17/17 PASS (direct); 36–40 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 11 | prefix-sum-with-hashmap (module 2, index 1) | PASS (12 sections, 12 code blocks, 9-frame dry run, 6 quiz, hands-on 14 tests) | 15 / 15 (3 L1, 10 L2, 2 L3) | 16/16 PASS (direct, no warnings); 34–49 tests each; 4–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -201,3 +208,115 @@ None so far (S4 uses text and dry runs).
   limits reached under 900 KB). min-diff-k-students' O(n·k) TLE is about 4.3x (the thinnest in the chapter).
 - The lesson's dry run uses two `vars` layers (variables and the count table); if the trace gate wants a `map`
   layer for the table, change it there.
+
+### sliding-window-variable (chapter 7)
+
+- Problems (position: slug): 601 budget-longest-stretch (blank-file), 602 shortest-stretch-reach-target, 603
+  longest-ones-after-k-flips, 604 longest-at-most-two-kinds, 605 count-subarrays-product-below, 606
+  longest-k-distinct-letters, 607 count-subarrays-sum-at-most, 608 longest-same-after-k-replacements (L1); 609
+  exact-k-distinct-subarrays, 610 count-k-odd-subarrays, 611 count-substrings-all-three, 612 min-window-all-letters,
+  613 shortest-with-all-kinds, 614 shortest-k-ones-window, 615 longest-diff-at-most-k, 616 min-removals-ends-to-sum,
+  617 longest-ones-after-one-delete, 618 longest-subarray-sum-equals-nonneg, 619 subarrays-at-most-k-repeats, 620
+  max-score-unique-block (L2); 621 shortest-sum-at-least-with-negatives, 622 every-letter-at-least-k (L3 stretch).
+- Finding (two writers independently, stress-tested): for a LONGEST window, shrinking with a single `if` instead of
+  `while` is still correct (the window never shrinks, it slides), so it cannot be a wrong solution there; the
+  editorials explain the trick and use it as a teaching point, and the shortest-window problem shows where `if`
+  really breaks. longest-same-after-k-replacements keeps a top count that is never lowered; the editorial argues why
+  that is safe — worth a reviewer's check.
+- shortest-sum-at-least-with-negatives (L3) shows where the plain window fails on negatives and uses prefix sums +
+  a monotonic deque; the editorial forward-references S5 for the deque.
+- Limits for the 900 KB cap or the Python time: every-letter-at-least-k n ≤ 10^5 (Python O(26·n) under half its
+  limit); shortest-with-all-kinds n ≤ 10^5; shortest-k-ones-window k ≤ 100 (comparison cost ≤ k·n, proved);
+  count-subarrays-product-below K ≤ 10^6 with a[i] ≤ 1000 (window product below 10^9).
+- count-subarrays-sum-at-most's O(n^2) TLE wrong is only about 2x (L1; n is capped at 10^5 by the input size).
+- Several "forgets to erase at count 0" / "no guard" wrongs crash (Java RE) rather than WA; marked RE.
+
+### matrix-patterns (chapter 8)
+
+- Problems (position: slug): 701 spiral-kth-cell (blank-file), 702 rotate-anticlockwise-in-place, 703
+  zigzag-diagonal-print, 704 sorted-grid-search-steps, 705 zero-rows-cols-marking, 706 layer-sums-rings, 707
+  rotation-match-check, 708 count-negatives-sorted-grid (L1); 709 rotate-layer-k-steps, 710 life-step-in-place, 711
+  diagonal-sort-matrix, 712 spiral-cell-value-query, 713 count-sorted-grid-at-most, 714 saddle-points-grid (L2).
+- The lesson's dry run uses a grid `path` field whose shorthand is a guess (F2 has no grid path yet); please check
+  when the trace harness lands. zero-rows-cols-marking and layer-sums-rings use step `when` conditions.
+- spiral-kth-cell prints -1 when k > n·m, so the no-guard wrong fails. rotate-anticlockwise-in-place has edge tests the
+  double-swap and transpose-only wrongs pass on purpose (other tests catch them).
+- life-step-in-place uses our own rule (lit stays with 2–4 lit neighbours, dark lights with exactly 3), n, m ≤ 300 for
+  Python speed.
+- TLE wrongs: diagonal-sort-matrix uses a scan-per-slant brute (bubble sort cannot TLE at these sizes);
+  count-sorted-grid-at-most and sorted-grid-search-steps are Java (g++ vectorises the C++ count loop; about 2.7–3.9x);
+  saddle-points-grid's rescan brute TLEs only on thin grids (square grids are fast; the editorial explains the shape
+  effect). count-negatives-sorted-grid and rotation-match-check (L1) have brutes that are fast enough, stated in the
+  editorials.
+- spiral-cell-value-query: the brute uses a ring-count method for huge boards (checked against a full fill on small
+  boards); the Java int overflow comes from the offsets (up to about 4·10^9), not from n+m.
+- sorted-grid-search-steps: the Python reference caches answers by x; a plain Python walk also passes (worst about
+  1.9 s of 3 s), so two big tests were cut to q = 2·10^4.
+- Validator timing warnings (not errors): the C/C++ references of rotate-anticlockwise-in-place and
+  zigzag-diagonal-print take 255–269 ms on the largest test, just over a quarter of the 1 s limit; the time is input
+  reading and output of 10^5-cell grids.
+
+
+### dohraao-array-techniques (chapter 9)
+
+- A timed review: statements do not name the technique; each editorial shows which clue points to which tool. No
+  hashing, sorting or binary search in any solution (later modules).
+- Problems (position: slug): 801 cheapest-k-day-pass (blank-file), 802 balanced-attendance-prefix, 803
+  row-col-total-match, 804 union-distinct-sorted-lists (L1); 805 longest-mountain-stretch, 806
+  farthest-cheaper-earlier-day, 807 all-stretch-totals-sum, 808 stretch-peak-in-band-count, 809 k-switch-flips-all-on,
+  810 product-without-own-mod, 811 shortest-k-different-crops, 812 cheap-k-square-plots (L2).
+- cheapest-k-day-pass is close to prefix-sums' best-k-day-stretch (smallest instead of largest k-window, earliest
+  start on ties, other story); kept on purpose as review.
+- cheap-k-square-plots' C++ TLE brute is only 3.2–3.8x (g++ makes the addition loop fast; Java was 1.5x); its 250×250
+  overflow test is not meant to be slow. longest-mountain-stretch's TLE wrong is O(n^3) because the O(n^2) walk was
+  only about 2x; the walk is the editorial's `### Better`. cheap-k-square-plots also has a real `### Better`.
+- 900 KB cap: union-distinct-sorted-lists, longest-mountain-stretch, farthest-cheaper-earlier-day,
+  row-col-total-match and cheap-k-square-plots keep their limits with short numbers in the longest tests (gen.py says
+  so); balanced-attendance-prefix n ≤ 8·10^5; product-without-own-mod n ≤ 5·10^4 so the output fits.
+- Story additions beyond the plan: balanced-attendance-prefix has an `L` (no class) letter; farthest-cheaper-earlier-day
+  counts the same day as no loss. JavaScript references of all-stretch-totals-sum and product-without-own-mod use BigInt.
+- Lesson: dry run `check.code` is "3/4" (section index / code block index, read from matrix-patterns' "7/0"; please
+  confirm). The 32-bit prefix value 552894464 in the traps program is produced in C++ by an explicit mod 2^32, not by
+  real overflow (undefined). The hands-on starter passes 2 of 15 tests (the k = 0 all-cut ones expect 0).
+- Older-chapter warnings seen in the S4 `--no-run` pass (not errors): prefix-2d lesson quiz 5 Hinglish options equal the
+  English (they are code/numbers), two dry-run labels and one end caption with different digit sets, one Hinglish
+  editorial 4 words under target. To tidy in a later pass.
+
+### hashing-patterns (chapter 10; module "Hashing patterns", positions 0–16)
+
+- Problems (position: slug): 1 tiffin-pair-earliest (blank-file), 2 matching-jersey-pairs, 3 shared-stickers-count, 4
+  shortest-span-max-frequency, 5 equal-row-column-pairs, 6 poster-words-from-clippings, 7 same-route-groups, 8
+  mirror-word-pairs, 9 matching-domino-pairs, 10 common-step-size (L1); 11 sum-divisible-pairs-count, 12
+  aligned-lamp-posts-pairs, 13 three-stall-budget-count, 14 best-pair-same-digit-sum, 15 xor-partner-pairs, 16
+  cipher-shift-families (L2).
+- Limits changed from the plan so the traps work: three-stall-budget-count n ≤ 4000 (at 3000 the O(n^3) C++ brute was
+  only 2.4x); best-pair-same-digit-sum a[i] ≤ 2·10^9 (so a pair sum breaks int); sum-divisible-pairs-count allows
+  negative values (negative `%` is the trap); aligned-lamp-posts-pairs: several lamps may hang on one pole (duplicates).
+- C references use sorting / binary search / a small open-addressing table where other languages use a map (C has no
+  map); the editorials say so. poster-words-from-clippings' C reference is 262 ms on the largest test (over a quarter
+  of 1 s; a timing warning, not an error).
+- equal-row-column-pairs: the largest input is 900,004 bytes (cap 921,600); its O(n^3) compare is fast enough in C/C++
+  at n ≤ 400 (L1, stated in the editorial). poster-words-from-clippings is word-based; S2 poster-letter-budget is
+  letter-based.
+- matching-domino-pairs' dry run has no map layer (tuple keys; unsure the trace renderer shows them). Lesson: the map
+  layer of its frames@1 dry run reuses the `vars` layer type; section 2 hints the XOR complement used by problem 15.
+- matching-domino-pairs' Hinglish visual missed its `view` ids (the lane's parity tool did not catch it; the validator
+  did); fixed before push.
+
+### prefix-sum-with-hashmap (chapter 11; module "Hashing patterns", positions 100–115)
+
+- Problems (position: slug): 101 longest-zero-total-stretch (blank-file), 102 equal-vowel-consonant-stretches, 103
+  first-stretch-hitting-k (L1); 104 longest-target-stretch-signed, 105 longest-even-team-line, 106
+  stretches-divisible-by-k, 107 longest-divisible-stretch, 108 equal-odd-even-stretches, 109 xor-target-stretches, 110
+  target-sum-rectangles, 111 longest-good-mood-stretch, 112 smallest-cut-for-fair-share, 113 count-equal-three-letters
+  (L2); 114 longest-all-even-letters, 115 rearrange-to-palindrome-substrings (L3).
+- target-sum-rectangles limits changed from the plan: n ≤ 30 rows, m ≤ 5000 (at 120×120 the O(n²m²) brute ran in
+  0.05 s; now 4.6x). longest-even-team-line also prints the 1-based start (earliest on ties).
+- 106 and 107 share a generator design and most literal edge tests (count vs longest). 107's random answers are
+  usually close to n; short answers come from literal and boundary/anti tests.
+- C references avoid a hash map (sorting, offset arrays or a small open-addressing table); 105's C++/Java use an
+  offset array too (the balance stays in −n..n), explained in an extra `###` subsection of its editorial.
+- 113 and 114/115 Python references pack keys into ints (tuple keys may not serialise in the trace runtime).
+- Lesson: worked example 1 is the "count total k" idea of S3 subarray-sum-count (a comparison demo, other story and
+  numbers). Section 9 says `seen.put(0, 1)` does not compile for a `HashMap<Long,Integer>` (true: 0 boxes to Integer;
+  not run). Lesson item.json is 1.6 MB because the big hands-on tests are inline (hashing-patterns' is 2.3 MB).

@@ -1,0 +1,663 @@
+{
+ "schema": "parikshaa.content/dsa-problem@1",
+ "slug": "spiral-seat-numbers",
+ "version": 1,
+ "title": "Spiral hall seating",
+ "text_language": "en",
+ "tier": "public",
+ "difficulty": "easy",
+ "level": "L1",
+ "tags": {
+  "topics": [
+   "simulation",
+   "implementation",
+   "math",
+   "binary-search"
+  ],
+  "patterns": [
+   "spiral-ring-formula"
+  ],
+  "extra": [
+   "checklist-from-statement",
+   "ring-index",
+   "formula-instead-of-simulation",
+   "thin-ring",
+   "long-long-product",
+   "helper-functions"
+  ]
+ },
+ "authoring": {
+  "author": "Parikshaa content team",
+  "generated_with": "ai+human",
+  "originality": "Written for Parikshaa: our own exam hall story, question format, statement, tests, solutions and editorial; a spiral order is common knowledge, the ring formulas as written here, the words, examples and measurements are ours.",
+  "review": {
+   "state": "self-checked"
+  }
+ },
+ "placement": [
+  {
+   "track": "dsa-cp",
+   "module": "Think, read and your first contest",
+   "position": 310
+  }
+ ],
+ "statement": "For the state board exam, the seats of a hall with `n` rows and `m` columns are numbered in a clockwise spiral. Seat 1 is in row 1, column 1 (the top-left corner). The numbers go right along row 1, then down the last column, then left along the last row, then up column 1, and then the same way around the next ring inside, until every seat has a number from 1 to `n · m`. The halls are huge, up to `10^9` rows and `10^9` columns. Invigilators ask `q` questions: `P r c` asks for the number of the seat in row `r`, column `c`, and `S k` asks where seat number `k` is.\n\n**Answer every question.**",
+ "input_format": "The first line has 3 integers `n`, `m` and `q`.\n\nEach of the next `q` lines is 1 question: `P r c`, or `S k`.",
+ "output_format": "Print `q` lines, 1 per question. For `P r c`, the seat number. For `S k`, 2 integers: the row and the column of seat `k`.",
+ "constraints": "- `1 ≤ n, m ≤ 10^9`\n- `1 ≤ q ≤ 30000`\n- `1 ≤ r ≤ n`, `1 ≤ c ≤ m`\n- `1 ≤ k ≤ n · m`\n- `n · m` can reach `10^18`: seat numbers need a 64-bit integer",
+ "constraints_structured": [
+  {
+   "name": "n",
+   "type": "int",
+   "min": 1,
+   "max": 1000000000
+  },
+  {
+   "name": "m",
+   "type": "int",
+   "min": 1,
+   "max": 1000000000
+  },
+  {
+   "name": "q",
+   "type": "int",
+   "min": 1,
+   "max": 30000
+  },
+  {
+   "name": "k",
+   "type": "int64",
+   "min": 1,
+   "max": 1000000000000000000,
+   "note": "at most n * m"
+  }
+ ],
+ "statement_rules": {
+  "no_answer": "Every seat has exactly 1 number and every number from 1 to n · m has exactly 1 seat, so every question has 1 answer.",
+  "case": "Rows are counted from the top and columns from the left, both starting at 1.",
+  "output_when_empty": "Halls with 1 row or 1 column are allowed: the spiral then simply walks along that row or down that column."
+ },
+ "languages": [
+  "c",
+  "cpp",
+  "java",
+  "python",
+  "javascript"
+ ],
+ "starters": {
+  "python": {
+   "$file": "starters/starter.py"
+  },
+  "cpp": {
+   "$file": "starters/starter.cpp"
+  },
+  "java": {
+   "$file": "starters/starter.java"
+  },
+  "c": {
+   "$file": "starters/starter.c"
+  },
+  "javascript": {
+   "$file": "starters/starter.js"
+  }
+ },
+ "solutions": [
+  {
+   "role": "reference",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/reference.py"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/reference.cpp"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/reference.java"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "c",
+   "src": {
+    "$file": "solutions/reference.c"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "javascript",
+   "src": {
+    "$file": "solutions/reference.js"
+   }
+  },
+  {
+   "role": "brute",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/brute.py"
+   }
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-walk-each-question.cpp"
+   },
+   "expect": "TLE",
+   "why": "Walks the spiral from seat 1 for every question, 1 seat at a time. Correct, but a seat near the centre of a 10^9 x 10^9 hall is about 10^18 steps away."
+  },
+  {
+   "role": "wrong",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/wrong-rows-first.py"
+   },
+   "expect": "WA",
+   "why": "Places a seat on its ring by checking the top row, the bottom row, the left column and then the right column. That works for every ring at least 2 seats wide, but on a ring that is a single column the left check catches the right column's seats: on sample 2 (a 6 x 1 hall) seat (4, 1) comes out as 8 instead of 4."
+  },
+  {
+   "role": "wrong",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/wrong-int-sizes.java"
+   },
+   "expect": "WA",
+   "why": "Keeps n, m, r, c and the ring index in int because each fits, and makes only the final answer a long. But n + m and d * (n + m) pass 2^31 on big halls, so the count of outer seats is wrong for every seat away from the outer rings."
+  }
+ ],
+ "generators": [
+  {
+   "name": "gen",
+   "lang": "python",
+   "src": {
+    "$file": "gen.py"
+   },
+   "params": [
+    "seed",
+    "n",
+    "m",
+    "q",
+    "mode"
+   ]
+  }
+ ],
+ "validator": {
+  "lang": "python",
+  "src": {
+   "$file": "validator.py"
+  }
+ },
+ "test_plan": [
+  {
+   "group": "samples",
+   "hidden": false,
+   "tests": [
+    {
+     "input": "4 5 6\nP 1 1\nP 2 5\nP 3 3\nS 20\nS 14\nP 4 1\n",
+     "expected": "1\n6\n19\n3 2\n2 1\n12\n",
+     "explanation": "The outer ring holds seats 1 to 14: 1 to 5 along row 1, 6 to 8 down column 5, 9 to 12 back along row 4 and 13, 14 up column 1. The inner ring is rows 2 and 3, columns 2 to 4: 15, 16, 17 along row 2, then 18, 19, 20 back along row 3. So (1, 1) is 1, (2, 5) is 6, (3, 3) is 19, seat 20 is at (3, 2), seat 14 at (2, 1), and (4, 1) is 12."
+    },
+    {
+     "input": "6 1 3\nP 4 1\nS 6\nS 2\n",
+     "expected": "4\n6 1\n2 1\n",
+     "explanation": "A hall with 1 column: the spiral just walks down it, so seat (4, 1) is number 4, seat 6 is at (6, 1) and seat 2 at (2, 1)."
+    },
+    {
+     "input": "5 3 5\nP 3 2\nP 2 2\nP 4 2\nS 15\nS 13\n",
+     "expected": "14\n13\n15\n4 2\n2 2\n",
+     "explanation": "The outer ring holds 12 seats. The inner ring is column 2 from row 2 to row 4, a single column: 13 at (2, 2), 14 at (3, 2) and 15 at (4, 2)."
+    }
+   ]
+  },
+  {
+   "group": "minimal",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1 1 2\nP 1 1\nS 1\n",
+     "note": "a 1-seat hall"
+    },
+    {
+     "input": "1 2 2\nP 1 2\nS 2\n",
+     "note": "a 2-seat hall"
+    }
+   ]
+  },
+  {
+   "group": "boundary",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1000000000 1000000000 4\nP 500000000 500000000\nP 500000001 500000001\nS 1000000000000000000\nS 1\n",
+     "note": "the largest hall: the innermost 2 x 2 ring"
+    },
+    {
+     "input": "1 1000000000 3\nP 1 1000000000\nS 1000000000\nS 1\n",
+     "note": "1 row of 10^9 seats"
+    }
+   ],
+   "gen": "gen",
+   "args": [
+    [
+     101,
+     1000000000,
+     1000000000,
+     30000,
+     "centre"
+    ],
+    [
+     102,
+     1000000000,
+     999999999,
+     30000,
+     "mixed"
+    ]
+   ]
+  },
+  {
+   "group": "edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1 6 4\nP 1 1\nP 1 6\nS 3\nS 6\n",
+     "note": "a hall of 1 row"
+    },
+    {
+     "input": "7 1 4\nP 1 1\nP 7 1\nP 4 1\nS 5\n",
+     "note": "a hall of 1 column"
+    },
+    {
+     "input": "2 2 4\nP 1 1\nP 1 2\nP 2 2\nP 2 1\n",
+     "note": "a 2 x 2 hall: 1 ring of 4"
+    },
+    {
+     "input": "3 3 4\nP 2 2\nS 9\nS 8\nP 2 1\n",
+     "note": "a 1-seat centre ring"
+    },
+    {
+     "input": "5 3 3\nP 2 2\nP 3 2\nS 14\n",
+     "note": "the inner ring is 1 column"
+    },
+    {
+     "input": "3 5 3\nP 2 3\nS 14\nP 2 4\n",
+     "note": "the inner ring is 1 row"
+    },
+    {
+     "input": "4 4 4\nP 2 2\nP 3 3\nS 16\nS 13\n",
+     "note": "an even square: a 2 x 2 centre"
+    }
+   ]
+  },
+  {
+   "group": "random_small",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     1,
+     0,
+     0,
+     10,
+     "mixed"
+    ],
+    [
+     2,
+     0,
+     0,
+     10,
+     "mixed"
+    ],
+    [
+     3,
+     0,
+     0,
+     15,
+     "centre"
+    ],
+    [
+     4,
+     0,
+     0,
+     15,
+     "rings"
+    ],
+    [
+     5,
+     0,
+     0,
+     15,
+     "edges"
+    ],
+    [
+     6,
+     1,
+     0,
+     10,
+     "mixed"
+    ],
+    [
+     7,
+     0,
+     1,
+     10,
+     "mixed"
+    ],
+    [
+     8,
+     0,
+     3,
+     15,
+     "centre"
+    ],
+    [
+     9,
+     3,
+     0,
+     15,
+     "centre"
+    ],
+    [
+     10,
+     12,
+     12,
+     20,
+     "rings"
+    ],
+    [
+     11,
+     9,
+     11,
+     20,
+     "mixed"
+    ],
+    [
+     12,
+     0,
+     0,
+     30,
+     "mixed"
+    ]
+   ]
+  },
+  {
+   "group": "random_large",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     201,
+     1000000000,
+     1000000000,
+     30000,
+     "mixed"
+    ],
+    [
+     202,
+     999999999,
+     1000000000,
+     30000,
+     "rings"
+    ],
+    [
+     203,
+     1000000000,
+     3,
+     30000,
+     "mixed"
+    ],
+    [
+     204,
+     3,
+     1000000000,
+     30000,
+     "mixed"
+    ]
+   ]
+  },
+  {
+   "group": "anti",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     301,
+     1000000000,
+     1000000000,
+     30000,
+     "centre"
+    ],
+    [
+     302,
+     1000000000,
+     5,
+     30000,
+     "centre"
+    ],
+    [
+     303,
+     999999999,
+     999999999,
+     30000,
+     "rings"
+    ]
+   ]
+  },
+  {
+   "group": "output_edge",
+   "hidden": true,
+   "brute": false,
+   "tests": [
+    {
+     "input": "1000000000 1000000000 2\nS 1000000000000000000\nP 500000001 500000000\n",
+     "note": "the last seat of the largest hall: 10^18"
+    },
+    {
+     "input": "1000000000 1 2\nS 1000000000\nP 1000000000 1\n",
+     "note": "the bottom of a 10^9 x 1 hall"
+    }
+   ]
+  }
+ ],
+ "checker": {
+  "kind": "exact"
+ },
+ "limits": {
+  "time_ms": {
+   "c": 1000,
+   "cpp": 1000,
+   "java": 2000,
+   "python": 3000,
+   "javascript": 3000
+  },
+  "memory_mb": 256
+ },
+ "hints": [
+  "Number a 4 x 5 hall by hand. Which seats are on the outer ring? On the next ring? What do all seats on 1 ring have in common?",
+  "Seat (r, c) is on ring d = min(r - 1, c - 1, n - r, m - c). The d outer rings hold n · m - (n - 2d)(m - 2d) seats. Then find how many steps along its own ring the seat is: top row, right column, bottom row or left column, in that order.",
+  "For S k, the ring is the largest d with n · m - (n - 2d)(m - 2d) < k: binary search on d. Check the ring's sides in spiral order so that a ring of 1 row or 1 column needs no special case, and use 64-bit numbers."
+ ],
+ "approaches": [
+  {
+   "name": "brute",
+   "time": "O(n · m)",
+   "space": "O(n · m)",
+   "summary": "Walk the spiral seat by seat, turning when the next seat is outside or already numbered, and write every number into a grid. Clearly correct, but a 10^9 x 10^9 hall has 10^18 seats."
+  },
+  {
+   "name": "optimal",
+   "time": "O(log min(n, m)) per question",
+   "space": "O(1)",
+   "summary": "Ring d = min(r - 1, c - 1, n - r, m - c); seats before it n · m - (n - 2d)(m - 2d); the offset along the ring from the side the seat is on (top, right, bottom, left, checked in that order). For S k, binary search the ring, then walk the 4 sides by arithmetic. 64-bit."
+  }
+ ],
+ "editorial": {
+  "$file": "editorial.md"
+ },
+ "editorial_length": {
+  "form": "standard",
+  "target_words": 2500
+ },
+ "visuals": [
+  {
+   "id": "spiral-dry-run",
+   "kind": "dry-run",
+   "alt": "Sample 1, a 4 x 5 hall: (1, 1) is seat 1, (2, 5) is seat 6, (3, 3) is seat 19, seat 20 is at (3, 2), seat 14 is at (2, 1), and (4, 1) is seat 12.",
+   "data": {
+    "schema": "parikshaa.visual/trace@1",
+    "input": {
+     "test": "samples-1"
+    },
+    "watch": [
+     "r",
+     "c",
+     "k",
+     "d",
+     "bef",
+     "off",
+     "o",
+     "seat",
+     "rr",
+     "cc",
+     "out"
+    ],
+    "steps": {
+     "seat": {
+      "caption": "Seat ({r}, {c}) is on ring {d}. The outer rings hold {bef} seats and it is {off} steps along its ring, so its number is {seat}.",
+      "focus": {
+       "layer": "vars",
+       "at": "seat"
+      }
+     },
+     "find": {
+      "caption": "Seat {k} is on ring {d}, after {bef} outer seats, {o} steps along the ring: row {rr}, column {cc}.",
+      "focus": {
+       "layer": "vars",
+       "at": "rr"
+      }
+     }
+    },
+    "end": {
+     "caption": "Printed 1 line per question."
+    },
+    "view": [
+     {
+      "id": "vars",
+      "layer": "vars",
+      "names": [
+       "r",
+       "c",
+       "k",
+       "d",
+       "bef",
+       "off",
+       "o",
+       "seat",
+       "rr",
+       "cc"
+      ]
+     },
+     {
+      "id": "printed",
+      "layer": "output"
+     }
+    ],
+    "frames": {
+     "min": 5,
+     "max": 12,
+     "sample": "spread"
+    },
+    "code_sync": [
+     "cpp",
+     "java",
+     "python"
+    ]
+   }
+  }
+ ],
+ "revision_card": {
+  "front": "Seats of an n x m hall (up to 10^9 each) are numbered in a clockwise spiral. Answer 'number of seat (r, c)' and 'where is seat k' in O(log) each. How, and which 3 traps?",
+  "back": "Ring d = min(r-1, c-1, n-r, m-c); before(d) = n·m − (n−2d)(m−2d); offset by side, checked top, right, bottom, left. S k: binary search the largest d with before(d) < k. Traps: walking the spiral (10^18 steps), side checks in the wrong order (1-column rings), int for n + m or d·(n + m)."
+ },
+ "related": [
+  "robot-loop-far-steps",
+  "tile-pattern-check"
+ ],
+ "translations": {
+  "hi-Latn": {
+   "title": "Spiral hall ki seating",
+   "statement": "State board exam ke liye `n` rows aur `m` columns wale hall ki seats ko clockwise spiral me number kiya jaata hai. Seat 1 row 1, column 1 (upar-baayen kone) me hai. Numbers row 1 ke saath daayen jaate hain, phir aakhri column me neeche, phir aakhri row ke saath baayen, phir column 1 me upar, aur phir andar ki agli ring me isi tarah, jab tak har seat ko 1 se `n · m` tak number na mil jaaye. Halls bahut bade hain, `10^9` rows aur `10^9` columns tak. Invigilators `q` sawaal poochhte hain: `P r c` row `r`, column `c` wali seat ka number poochhta hai, aur `S k` poochhta hai ki seat number `k` kahan hai.\n\n**Har sawaal ka jawab do.**",
+   "input_format": "Pehli line me 3 integers `n`, `m` aur `q`.\n\nAgli `q` lines me se har ek 1 sawaal hai: `P r c`, ya `S k`.",
+   "output_format": "`q` lines print karo, har sawaal ki 1. `P r c` ke liye seat number. `S k` ke liye 2 integers: seat `k` ki row aur column.",
+   "constraints": "- `1 ≤ n, m ≤ 10^9`\n- `1 ≤ q ≤ 30000`\n- `1 ≤ r ≤ n`, `1 ≤ c ≤ m`\n- `1 ≤ k ≤ n · m`\n- `n · m` `10^18` tak ja sakta hai: seat numbers ko 64-bit integer chahiye",
+   "statement_rules": {
+    "no_answer": "Har seat ka theek 1 number hai aur 1 se n · m tak har number ki theek 1 seat, isliye har sawaal ka 1 jawab hai.",
+    "case": "Rows upar se aur columns baayen se gine jaate hain, dono 1 se shuru.",
+    "output_when_empty": "1 row ya 1 column wale halls allowed hain: tab spiral bas us row ke saath ya us column me neeche chalta hai."
+   },
+   "hints": [
+    "4 x 5 hall haath se number karo. Bahar ki ring par kaunsi seats hain? Agli ring par? 1 ring ki saari seats me kya common hai?",
+    "Seat (r, c) ring d = min(r - 1, c - 1, n - r, m - c) par hai. d bahari rings me n · m - (n - 2d)(m - 2d) seats hain. Phir dekho seat apni ring par kitne steps aage hai: top row, right column, bottom row ya left column, isi order me.",
+    "S k ke liye ring wo sabse bada d hai jisme n · m - (n - 2d)(m - 2d) < k: d par binary search. Ring ki sides spiral order me check karo taaki 1 row ya 1 column wali ring ke liye koi special case na chahiye, aur 64-bit numbers lo."
+   ],
+   "approaches": [
+    {
+     "name": "brute",
+     "summary": "Spiral ko seat-dar-seat chalo, jab agli seat bahar ho ya pehle se numbered ho tab mudo, aur har number ek grid me likho. Saaf taur par sahi, par 10^9 x 10^9 hall me 10^18 seats hain."
+    },
+    {
+     "name": "optimal",
+     "summary": "Ring d = min(r - 1, c - 1, n - r, m - c); usse pehle ki seats n · m - (n - 2d)(m - 2d); ring par offset us side se jis par seat hai (top, right, bottom, left, isi order me check). S k ke liye ring ko binary search karo, phir 4 sides ko arithmetic se chalo. 64-bit."
+    }
+   ],
+   "editorial": {
+    "$file": "editorial.hg.md"
+   },
+   "test_plan": [
+    {
+     "group": "samples",
+     "tests": [
+      {
+       "explanation": "Bahar ki ring me seats 1 se 14 hain: row 1 ke saath 1 se 5, column 5 me neeche 6 se 8, row 4 ke saath wapas 9 se 12 aur column 1 me upar 13, 14. Andar ki ring rows 2 aur 3, columns 2 se 4 hai: row 2 ke saath 15, 16, 17, phir row 3 ke saath wapas 18, 19, 20. To (1, 1) 1 hai, (2, 5) 6 hai, (3, 3) 19 hai, seat 20 (3, 2) par hai, seat 14 (2, 1) par, aur (4, 1) 12 hai."
+      },
+      {
+       "explanation": "1 column wala hall: spiral bas usme neeche chalta hai, to seat (4, 1) number 4 hai, seat 6 (6, 1) par hai aur seat 2 (2, 1) par."
+      },
+      {
+       "explanation": "Bahar ki ring me 12 seats hain. Andar ki ring column 2 hai, row 2 se row 4 tak, ek akela column: 13 (2, 2) par, 14 (3, 2) par aur 15 (4, 2) par."
+      }
+     ]
+    }
+   ],
+   "visuals": [
+    {
+     "id": "spiral-dry-run",
+     "alt": "Sample 1, 4 x 5 hall: (1, 1) seat 1 hai, (2, 5) seat 6, (3, 3) seat 19, seat 20 (3, 2) par hai, seat 14 (2, 1) par, aur (4, 1) seat 12 hai.",
+     "data": {
+      "steps": {
+       "seat": {
+        "caption": "Seat ({r}, {c}) ring {d} par hai. Bahar ki rings me {bef} seats hain aur ye apni ring par {off} steps aage hai, to iska number {seat} hai."
+       },
+       "find": {
+        "caption": "Seat {k} ring {d} par hai, {bef} bahari seats ke baad, ring par {o} steps aage: row {rr}, column {cc}."
+       }
+      },
+      "end": {
+       "caption": "Har sawaal ki 1 line print hui."
+      }
+     }
+    }
+   ],
+   "revision_card": {
+    "front": "n x m hall (har ek 10^9 tak) ki seats clockwise spiral me numbered hain. 'Seat (r, c) ka number' aur 'seat k kahan hai' ka jawab har ek O(log) me do. Kaise, aur kaunse 3 jaal?",
+    "back": "Ring d = min(r-1, c-1, n-r, m-c); before(d) = n·m − (n−2d)(m−2d); offset side se, top, right, bottom, left order me check. S k: sabse bada d jisme before(d) < k, binary search se. Jaal: spiral chalna (10^18 steps), sides galat order me check (1-column rings), n + m ya d·(n + m) ke liye int."
+   }
+  }
+ }
+}

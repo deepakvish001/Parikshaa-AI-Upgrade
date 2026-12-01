@@ -1,0 +1,1 @@
+Most entry-level coding rounds follow this flow: a short problem, your questions, a brute force, a better method, code and a test. Follow-ups, such as "Can you do it without extra memory?", get the same treatment: restate, think aloud, give the cost.

@@ -1,0 +1,693 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "aligned-lamp-posts-pairs",
+  "version": 1,
+  "title": "Lamps on a shared street line",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "hashing",
+      "combinatorics"
+    ],
+    "patterns": [
+      "count-then-add",
+      "inclusion-exclusion",
+      "pair-key"
+    ],
+    "extra": [
+      "64-bit",
+      "duplicates",
+      "negative-values"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own street lamp story, statement, numbers, tests, solutions and editorial; counting point pairs that share a coordinate with inclusion-exclusion is a common idea, the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hashing patterns",
+      "position": 12
+    }
+  ],
+  "statement": "The streets of a new colony in Sitapur run exactly east-west and north-south, so every spot has 2 coordinates `(x, y)`. The electricity office keeps a list of `n` street lamps: lamp `i` hangs on the pole at `(x[i], y[i])`. A pole can carry several lamps, so several lamps can share 1 spot.\n\nA lineman can join 2 lamps with 1 straight cable when their poles stand on the same north-south line (equal `x`) or on the same east-west line (equal `y`). 2 lamps on the very same pole need no cable at all, so such a pair does not count.\n\n**Print the number of pairs of lamps `i < j` that share `x` or share `y`, but are not at the same spot.** Every lamp counts on its own, even when its pole carries other lamps.",
+  "input_format": "The first line has 1 integer `n`, the number of lamps.\n\nEach of the next `n` lines has 2 integers `x[i]` and `y[i]`, the spot of lamp `i`.",
+  "output_format": "Print 1 integer: the number of pairs of lamps on 1 straight line and not at the same spot. Print 0 if there are none.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `-10^9 ≤ x[i], y[i] ≤ 10^9`\n- The answer can reach about `2 · 10^10`; use a 64-bit integer.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "x[i]",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "y[i]",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no 2 lamps share a line (or every shared line is the same pole), print 0. With n = 1 the answer is 0.",
+    "multiple_answers": "The answer is a single count, so it is unique.",
+    "ties": "A pair of lamps at different spots shares at most 1 line (2 different spots cannot share both x and y), so it is counted once. 2 lamps at the same spot share both lines and count 0 times."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-duplicates.py"
+      },
+      "expect": "WA",
+      "why": "Adds the earlier lamps on the same x and on the same y but never takes out the lamps at the same spot, so each such pair counts 2 times instead of 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-subtract-once.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the same-spot lamps out only once, but they were added through x and again through y, so each such pair still counts 1 time."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-total.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the total in an int; with 2 · 10^5 lamps the answer passes 2^31 - 1 (it reaches about 4 · 10^9 in the tests) and wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-pair.cpp"
+      },
+      "expect": "TLE",
+      "why": "Checks every pair i < j directly: about 2 · 10^10 pair checks when n = 2 · 10^5."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1 1\n1 4\n3 1\n1 1\n3 4\n",
+          "expected": "6\n",
+          "explanation": "Lamps 1 and 4 hang on the same pole (1, 1), so they are not a pair. The pairs are 1-2 and 2-4 (x = 1), 1-3 and 3-4 (y = 1), 3-5 (x = 3) and 2-5 (y = 4): 6 in total."
+        },
+        {
+          "input": "4\n2 2\n2 2\n2 2\n2 5\n",
+          "expected": "3\n",
+          "explanation": "Lamps 1, 2 and 3 share the pole (2, 2), so pairs among them do not count. Lamp 4 is on the same north-south line x = 2, so it pairs with each of the 3 lamps on that pole."
+        },
+        {
+          "input": "3\n-1000000000 7\n1000000000 7\n-1000000000 -7\n",
+          "expected": "2\n",
+          "explanation": "Lamps 1 and 2 share y = 7, and lamps 1 and 3 share x = -1000000000. Lamps 2 and 3 share nothing. Coordinates can be negative and far apart."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0\n",
+          "note": "1 lamp, no pair"
+        },
+        {
+          "input": "2\n5 5\n5 5\n",
+          "note": "2 lamps on 1 pole: 0"
+        },
+        {
+          "input": "2\n5 5\n5 6\n",
+          "note": "2 lamps on 1 line: 1"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n-1000000000 -1000000000\n-1000000000 1000000000\n",
+          "note": "the far corners of 1 line"
+        },
+        {
+          "input": "2\n1000000000 1000000000\n1000000000 1000000000\n",
+          "note": "the largest spot twice"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          0,
+          9,
+          "random"
+        ],
+        [
+          102,
+          90000,
+          0,
+          99999,
+          "line"
+        ],
+        [
+          103,
+          35000,
+          -1000000000,
+          1000000000,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1\n2 2\n3 3\n",
+          "note": "a diagonal: no shared line"
+        },
+        {
+          "input": "4\n0 0\n0 1\n1 0\n1 1\n",
+          "note": "the corners of a square: 4 pairs"
+        },
+        {
+          "input": "5\n7 7\n7 7\n7 7\n7 7\n7 7\n",
+          "note": "every lamp on 1 pole: 0"
+        },
+        {
+          "input": "4\n3 3\n3 3\n3 9\n3 9\n",
+          "note": "2 poles with 2 lamps each on 1 line: 4"
+        },
+        {
+          "input": "3\n0 5\n5 0\n0 0\n",
+          "note": "x and y swapped are different spots"
+        },
+        {
+          "input": "3\n-1 2\n1 2\n2 -1\n",
+          "note": "negative and positive coordinates of the same size"
+        },
+        {
+          "input": "4\n0 0\n0 0\n1 0\n0 1\n",
+          "note": "a pole with 2 lamps, 1 lamp on each of its lines"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          0,
+          1,
+          "random"
+        ],
+        [
+          2,
+          4,
+          0,
+          2,
+          "random"
+        ],
+        [
+          3,
+          6,
+          0,
+          2,
+          "spots"
+        ],
+        [
+          4,
+          8,
+          -3,
+          3,
+          "random"
+        ],
+        [
+          5,
+          10,
+          0,
+          4,
+          "cross"
+        ],
+        [
+          6,
+          12,
+          0,
+          20,
+          "line"
+        ],
+        [
+          7,
+          20,
+          -5,
+          5,
+          "far"
+        ],
+        [
+          8,
+          30,
+          0,
+          3,
+          "spots"
+        ],
+        [
+          9,
+          50,
+          -1000000000,
+          1000000000,
+          "far"
+        ],
+        [
+          10,
+          100,
+          0,
+          9,
+          "random"
+        ],
+        [
+          11,
+          200,
+          0,
+          9,
+          "cross"
+        ],
+        [
+          12,
+          300,
+          -20,
+          20,
+          "spots"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000,
+          0,
+          9,
+          "random"
+        ],
+        [
+          202,
+          200000,
+          0,
+          9,
+          "spots"
+        ],
+        [
+          203,
+          35000,
+          -1000000000,
+          1000000000,
+          "random"
+        ],
+        [
+          204,
+          200000,
+          0,
+          9,
+          "cross"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          0,
+          9,
+          "spots"
+        ],
+        [
+          302,
+          90000,
+          0,
+          99999,
+          "line"
+        ],
+        [
+          303,
+          200000,
+          0,
+          9,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n4 4\n4 4\n4 4\n",
+          "note": "every pair is the same spot: 0"
+        },
+        {
+          "input": "6\n0 0\n0 1\n0 2\n0 3\n0 4\n0 5\n",
+          "note": "every pair shares x: 6 · 5 / 2 = 15"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Checking every pair is about 2 · 10^10 checks for n = 2 · 10^5. Instead, when lamp j arrives, can you count at once how many earlier lamps share its x? Its y?",
+    "Keep 3 hash maps of counts: lamps per x, lamps per y, and lamps per exact spot (x, y). Lamp j pairs with cx[x] earlier lamps through x and with cy[y] through y; add both, then store lamp j.",
+    "An earlier lamp at the very same spot is in both cx[x] and cy[y], so it was added 2 times, but it must count 0 times: subtract 2 · cxy[(x, y)]. Keep the total in 64 bits; it passes 2^31 - 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Check every pair i < j: count it when x or y is equal but the spots differ. Correct, but about 2 · 10^10 checks when n = 2 · 10^5."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Count then add with 3 hash maps: for lamp j add cx[x] + cy[y] - 2 · cxy[(x, y)], then store it. Equivalently, sum C(c, 2) over x groups and over y groups and subtract 2 · C(c, 2) over spots. Total in 64 bits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "lamp-lines-dry-run",
+      "kind": "dry-run",
+      "alt": "5 lamps at (1, 1), (1, 4), (3, 1), (1, 1) and (3, 4). Each lamp adds the earlier lamps on its x line and its y line and takes out 2 times the earlier lamps at its own spot: 0, 1, 1, 2 + 2 - 2 = 2 and 1 + 1 = 2, so the total is 6.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "j",
+          "x",
+          "y",
+          "onx",
+          "ony",
+          "same",
+          "cx",
+          "cy",
+          "pairs"
+        ],
+        "steps": {
+          "pairs": {
+            "caption": "Lamp {j + 1} at ({x}, {y}). Earlier lamps on x = {x}: {onx}; on y = {y}: {ony}; on this very pole: {same}. Add {onx} + {ony} - 2 * {same}, so pairs = {pairs}.",
+            "focus": {
+              "layer": "vars",
+              "at": "pairs"
+            }
+          },
+          "store": {
+            "caption": "Store lamp {j + 1}. Lamps on x = {x}: {cx[x]}; on y = {y}: {cy[y]}; on this pole: {same + 1}.",
+            "focus": {
+              "layer": "byx",
+              "at": "x"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: pairs on 1 street line, not on 1 pole."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "j",
+              "x",
+              "y",
+              "onx",
+              "ony",
+              "same",
+              "pairs"
+            ]
+          },
+          {
+            "id": "byx",
+            "layer": "map",
+            "label": "lamps on each x line",
+            "value": "cx",
+            "sort": "key"
+          },
+          {
+            "id": "byy",
+            "layer": "map",
+            "label": "lamps on each y line",
+            "value": "cy",
+            "sort": "key"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n points (duplicates allowed): count pairs that share x or share y but are not the same point. Which maps, what do you add per point, and why the factor 2?",
+    "back": "cx[x], cy[y], cxy[(x, y)]. Count then add: pairs += cx[x] + cy[y] - 2 · cxy[(x, y)], then increment all 3. A same-spot pair sits in both cx and cy (added 2 times) and must count 0, so subtract 2 times. 64-bit total. O(n). Traps: no subtraction, subtracting once, int total, O(n^2) pairs."
+  },
+  "related": [
+    "matching-jersey-pairs",
+    "sum-divisible-pairs-count",
+    "matching-domino-pairs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi sadak line wale lamps",
+      "statement": "Sitapur ki ek nayi colony ki sadkein bilkul east-west aur north-south chalti hain, to har jagah ke 2 coordinates `(x, y)` hain. Bijli daftar `n` street lamps ki list rakhta hai: lamp `i` `(x[i], y[i])` wale pole par latka hai. Ek pole par kai lamps ho sakte hain, to kai lamps 1 jagah share kar sakte hain.\n\nLineman 2 lamps ko 1 seedhe cable se jod sakta hai jab unke poles same north-south line (barabar `x`) ya same east-west line (barabar `y`) par khade hon. Bilkul same pole wale 2 lamps ko cable chahiye hi nahi, to aisa pair nahi ginta.\n\n**Lamps ke un pairs `i < j` ki ginti print karo jo `x` share karte hain ya `y` share karte hain, par same jagah par nahi hain.** Har lamp apne aap me ginta hai, chahe uske pole par aur lamps bhi hon.",
+      "input_format": "Pehli line me 1 integer `n`, lamps ki ginti.\n\nAgli `n` lines me se har ek me 2 integers `x[i]` aur `y[i]`, lamp `i` ki jagah.",
+      "output_format": "1 integer print karo: lamps ke un pairs ki ginti jo 1 seedhi line par hain aur same jagah par nahi. Agar koi nahi hai to 0 print karo.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `-10^9 ≤ x[i], y[i] ≤ 10^9`\n- Jawab lagbhag `2 · 10^10` tak ja sakta hai; 64-bit integer use karo.",
+      "statement_rules": {
+        "output_when_empty": "Agar koi 2 lamps line share nahi karte (ya har share hui line same pole hai), to 0 print karo. n = 1 par jawab 0 hai.",
+        "multiple_answers": "Jawab ek single ginti hai, to wo unique hai.",
+        "ties": "Alag jagah wale lamps ka pair zyada se zyada 1 line share karta hai (2 alag jagah x aur y dono share nahi kar sakti), to wo ek baar gina jaata hai. Same jagah wale 2 lamps dono lines share karte hain aur 0 baar gine jaate hain."
+      },
+      "hints": [
+        "Har pair check karna n = 2 · 10^5 ke liye lagbhag 2 · 10^10 checks hain. Iski jagah, jab lamp j aata hai, kya tum turant gin sakte ho ki kitne pichhle lamps uska x share karte hain? Uska y?",
+        "Counts ke 3 hash maps rakho: har x par lamps, har y par lamps, aur har exact jagah (x, y) par lamps. Lamp j x ke through cx[x] pichhle lamps se aur y ke through cy[y] se pair banata hai; dono jodo, phir lamp j store karo.",
+        "Bilkul same jagah wala pichhla lamp cx[x] aur cy[y] dono me hai, to wo 2 baar juda, par use 0 baar ginna hai: 2 · cxy[(x, y)] ghatao. Total 64 bits me rakho; wo 2^31 - 1 paar karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pair i < j check karo: jab x ya y barabar ho par jagah alag ho to gino. Sahi hai, par n = 2 · 10^5 par lagbhag 2 · 10^10 checks."
+        },
+        {
+          "name": "optimal",
+          "summary": "3 hash maps ke saath pehle gino phir jodo: lamp j ke liye cx[x] + cy[y] - 2 · cxy[(x, y)] jodo, phir use store karo. Doosre tareeke se, x groups aur y groups par C(c, 2) jodo aur jagahon par 2 · C(c, 2) ghatao. Total 64 bits me."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Lamps 1 aur 4 same pole (1, 1) par latke hain, to wo pair nahi hain. Pairs hain 1-2 aur 2-4 (x = 1), 1-3 aur 3-4 (y = 1), 3-5 (x = 3) aur 2-5 (y = 4): kul 6."
+            },
+            {
+              "explanation": "Lamps 1, 2 aur 3 pole (2, 2) share karte hain, to unke aapas ke pairs nahi ginte. Lamp 4 same north-south line x = 2 par hai, to wo us pole ke 3 lamps me se har ek ke saath pair banata hai."
+            },
+            {
+              "explanation": "Lamps 1 aur 2 y = 7 share karte hain, aur lamps 1 aur 3 x = -1000000000 share karte hain. Lamps 2 aur 3 kuch share nahi karte. Coordinates negative aur door door ho sakte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lamp-lines-dry-run",
+          "alt": "5 lamps (1, 1), (1, 4), (3, 1), (1, 1) aur (3, 4) par. Har lamp apni x line aur y line ke pichhle lamps jodta hai aur apni hi jagah ke pichhle lamps 2 baar ghatata hai: 0, 1, 1, 2 + 2 - 2 = 2 aur 1 + 1 = 2, to total 6 hai.",
+          "data": {
+            "steps": {
+              "pairs": {
+                "caption": "Lamp {j + 1} ({x}, {y}) par. x = {x} par pichhle lamps: {onx}; y = {y} par: {ony}; isi pole par: {same}. {onx} + {ony} - 2 * {same} jodo, to pairs = {pairs}."
+              },
+              "store": {
+                "caption": "Lamp {j + 1} store karo. x = {x} par lamps: {cx[x]}; y = {y} par: {cy[y]}; is pole par: {same + 1}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: 1 sadak line par pairs, 1 pole par nahi."
+            },
+            "view": [
+              {
+                "id": "byx",
+                "label": "har x line par lamps"
+              },
+              {
+                "id": "byy",
+                "label": "har y line par lamps"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n points (duplicates allowed): wo pairs gino jo x ya y share karte hain par same point nahi hain. Kaunse maps, har point par kya jodte ho, aur factor 2 kyun?",
+        "back": "cx[x], cy[y], cxy[(x, y)]. Pehle gino phir jodo: pairs += cx[x] + cy[y] - 2 · cxy[(x, y)], phir saare 3 badhao. Same jagah wala pair cx aur cy dono me hai (2 baar juda) aur use 0 ginna hai, to 2 baar ghatao. 64-bit total. O(n). Jaal: ghatana nahi, ek baar ghatana, int total, O(n^2) pairs."
+      }
+    }
+  }
+}

@@ -1,0 +1,291 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "tile-pattern-check",
+  "version": 1,
+  "title": "Tiles under the rangoli stencil",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["simulation", "implementation", "grid", "matrix", "strings"],
+    "patterns": ["try-every-placement", "early-exit-check"],
+    "extra": ["wildcard", "inclusive-bounds", "count-the-work", "bitmask", "statement-checklist", "stress-test"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Jodhpur courtyard and rangoli stencil story, statement, tests, solutions and editorial; checking a pattern with wildcards at every place is common knowledge, the words, examples and tests are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 318}],
+  "statement": "The courtyard of a house in Jodhpur is laid with coloured tiles in `n` rows and `m` columns; each tile is shown by a lowercase letter, its colour. For Diwali the family has a square rangoli stencil of `k` by `k` cells. A stencil cell is either a letter, which asks for a tile of that colour, or `?`, which is fine on any tile. The stencil is laid with its sides along the tile lines, never rotated or flipped, and it must lie fully inside the courtyard. A placement fits when every letter of the stencil lies on a tile of the same colour.\n\n**Count the placements of the stencil that fit.**",
+  "input_format": "The first line has 3 integers `n`, `m` and `k`.\n\nEach of the next `n` lines has `m` lowercase letters: the courtyard, row by row.\n\nEach of the next `k` lines has `k` characters, each a lowercase letter or `?`: the stencil, row by row.",
+  "output_format": "Print 1 integer: the number of placements that fit.",
+  "constraints": "- `1 ≤ n, m ≤ 500`\n- `1 ≤ k ≤ min(n, m, 50)`\n- the courtyard has only the letters `a` to `z`; the stencil has `a` to `z` and `?`",
+  "constraints_structured": [
+    {"name": "n", "type": "int", "min": 1, "max": 500},
+    {"name": "m", "type": "int", "min": 1, "max": 500},
+    {"name": "k", "type": "int", "min": 1, "max": 50, "note": "k ≤ n and k ≤ m"}
+  ],
+  "statement_rules": {
+    "no_answer": "The answer always exists; it is 0 when no placement fits.",
+    "multiple_answers": "The answer is 1 number, so there is exactly 1 correct output.",
+    "output_when_empty": "The output is never empty: exactly 1 number."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-question-literal.cpp"},
+      "expect": "WA",
+      "why": "Compares ? with the tile like any letter. The courtyard has only letters, so a stencil with a ? never fits: sample 1 prints 0 instead of 8."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-flag-per-row.java"},
+      "expect": "WA",
+      "why": "Sets the fits flag back to true at the start of every stencil row, and break leaves only that row, so only the last stencil row decides: sample 1 prints 9 instead of 8."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-skip-last.cpp"},
+      "expect": "WA",
+      "why": "Loops top < n - k and left < m - k, so the last row and column of placements are never tried: sample 2 (k = n) prints 0 instead of 1, sample 1 prints 5."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "m", "k", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 5 2\nrgrgb\ngrgrg\nrgrgr\nbrgrg\nrgbgr\ngrgrg\nr?\n?r\n",
+          "expected": "8\n",
+          "explanation": "A placement fits when the tile under the top-left cell and the tile under the bottom-right cell are both r. With the top edge on rows 1 to 5 that happens 2, 2, 2, 1 and 1 times: 8 of the 20 placements."
+        },
+        {
+          "input": "3 5 3\nbcabc\ncabca\nabcab\na?c\n?c?\nc?b\n",
+          "expected": "1\n",
+          "explanation": "k = n, so there is 1 row of placements with the left edge on columns 1, 2 or 3. Columns 1 and 2 fail on the first cell; column 3, the very last placement, fits."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1 1 1\na\na\n", "note": "1 placement that fits"},
+        {"input": "1 1 1\na\nb\n", "note": "1 placement that does not fit"},
+        {"input": "1 1 1\na\n?\n", "note": "a wildcard on 1 tile"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{"input": "2 3 2\nabc\nabc\n??\n??\n", "note": "all wildcards, k = n"}],
+      "gen": "gen",
+      "args": [
+        [101, 500, 500, 50, "same"],
+        [102, 500, 500, 1, "same"],
+        [103, 500, 50, 50, "period"],
+        [104, 50, 500, 50, "copy"]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "3 3 3\nabc\ndef\nghi\n???\n???\n???\n", "note": "1 placement, only wildcards"},
+        {"input": "3 4 2\naaaa\naaaa\naaaa\n??\n??\n", "note": "every placement fits: 6"},
+        {"input": "4 4 2\nabab\nbaba\nabab\nbaba\nab\nba\n", "note": "a checkerboard"},
+        {"input": "3 3 2\nabc\nbca\ncab\nz?\n??\n", "note": "a colour that is not on the floor"},
+        {"input": "2 5 2\naaaab\naaaab\n?b\n?b\n", "note": "fits only at the last column"},
+        {"input": "5 2 2\naa\naa\naa\naa\nbb\n??\nbb\n", "note": "fits only at the last row"},
+        {"input": "3 3 2\naba\nbab\naba\nb?\n?a\n", "note": "the last stencil row fits, the first does not"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 0, 0, 0, "small"],
+        [2, 0, 0, 0, "small"],
+        [3, 0, 0, 0, "small"],
+        [4, 0, 0, 0, "small"],
+        [5, 0, 0, 0, "small"],
+        [6, 0, 0, 0, "small"],
+        [7, 0, 0, 0, "small"],
+        [8, 0, 0, 0, "small"],
+        [9, 0, 0, 0, "small"],
+        [10, 0, 0, 0, "small"],
+        [11, 0, 0, 0, "small"],
+        [12, 0, 0, 0, "small"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [201, 500, 500, 50, "copy"],
+        [202, 500, 500, 30, "period"],
+        [203, 500, 500, 50, "random"],
+        [204, 400, 450, 25, "same"]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 500, 500, 50, "lastrow"], [302, 500, 500, 50, "corner"], [303, 500, 500, 50, "same"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1 3 1\nabc\nd\n", "note": "answer 0"},
+        {"input": "2 2 1\nab\ncd\n?\n", "note": "every tile: n * m = 4"}
+      ]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 2000, "cpp": 2000, "java": 4000, "python": 6000, "javascript": 6000}, "memory_mb": 256},
+  "hints": [
+    "Write the rules as a checklist. Where can the top-left corner go so that the whole stencil is on the floor? Count those places for k = n: there must be exactly 1 row of them.",
+    "A placement fits when every stencil cell fits, and ? fits anything. So 1 bad letter rejects a placement, but you may accept it only after checking every letter.",
+    "Count the work: at most 451 * 451 placements times 2500 cells, about 5 * 10^8 simple comparisons, fine in C++ and Java. Write a fits(top, left) helper that returns false at the first mismatch."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m · k²)",
+      "space": "O(n · m + k²)",
+      "summary": "For every placement, copy the k by k block of tiles and compare it cell by cell with the stencil. Correct, but it copies 5 · 10^8 tiles even when the first cell already fails."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · m · k²) worst case",
+      "space": "O(n · m + k²)",
+      "summary": "List the stencil's letter cells once; for every placement with top in 0..n-k and left in 0..m-k, check them and stop at the first mismatch. Python does the same check 500 columns at a time with bit masks."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "tiles-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1, a 6 by 5 floor and the 2 by 2 stencil r? over ?r. For the top edge on rows 1 to 5 the number of fitting placements is 2, 2, 2, 1 and 1, and the total 8 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["top", "here", "count", "g", "pat", "out"],
+        "steps": {
+          "top": {
+            "caption": "Top edge on row {top + 1}: {here} placements fit. Total so far {count}.",
+            "focus": {"layer": "vars", "at": "count"}
+          },
+          "done": {
+            "caption": "Every placement is checked: {count} of them fit.",
+            "focus": {"layer": "printed", "at": "len(out) - 1"}
+          }
+        },
+        "end": {"caption": "Printed {join(out)}."},
+        "view": [
+          {"id": "floor", "layer": "grid", "label": "the floor (rows and columns from 0)", "value": "g"},
+          {"id": "stencil", "layer": "grid", "label": "the stencil", "value": "pat"},
+          {"id": "vars", "layer": "vars", "names": ["top", "here", "count"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n by m letter grid, k by k pattern with ? wildcards, count the placements that match. n, m ≤ 500, k ≤ 50. The bounds, the check, the cost and the 3 traps?",
+    "back": "top in 0..n-k and left in 0..m-k, both included: (n - k + 1) · (m - k + 1) placements. A placement fits when every letter cell matches; reject at the first mismatch, accept only at the end. About 5 · 10^8 simple steps at most: fine in C++ and Java. Traps: ? compared as a letter, a flag reset per pattern row, < n - k loops."
+  },
+  "related": ["cursor-editor-commands", "paint-robot-cells"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rangoli stencil ke neeche ki tiles",
+      "statement": "Jodhpur ke ek ghar ka aangan `n` rows aur `m` columns ki rangeen tiles se bana hai; har tile ek lowercase letter se dikhaayi gayi hai, uska rang. Diwali ke liye parivaar ke paas `k` by `k` cells ka ek square rangoli stencil hai. Stencil ka cell ya to letter hai, jo us rang ki tile maangta hai, ya `?`, jo kisi bhi tile par theek hai. Stencil tile lines ke saath rakha jaata hai, kabhi ghumaaya ya palta nahi jaata, aur wo poora aangan ke andar hona chahiye. Placement tab fit hai jab stencil ka har letter usi rang ki tile par pade.\n\n**Stencil ki fit hone wali placements gino.**",
+      "input_format": "Pehli line me 3 integers `n`, `m` aur `k`.\n\nAgli `n` lines me se har ek me `m` lowercase letters: aangan, row dar row.\n\nAgli `k` lines me se har ek me `k` characters, har ek lowercase letter ya `?`: stencil, row dar row.",
+      "output_format": "1 integer print karo: fit hone wali placements ki ginti.",
+      "constraints": "- `1 ≤ n, m ≤ 500`\n- `1 ≤ k ≤ min(n, m, 50)`\n- aangan me sirf letters `a` se `z` hain; stencil me `a` se `z` aur `?`",
+      "statement_rules": {
+        "no_answer": "Jawab hamesha hai; jab koi placement fit na ho to 0 hai.",
+        "multiple_answers": "Jawab 1 number hai, to theek 1 sahi output hai.",
+        "output_when_empty": "Output kabhi khaali nahi: theek 1 number."
+      },
+      "hints": [
+        "Rules ko checklist me likho. Top-left kona kahan ja sakta hai taaki poora stencil farsh par rahe? k = n ke liye wo jagah gino: unki theek 1 row honi chahiye.",
+        "Placement tab fit hai jab har stencil cell fit ho, aur ? sab par fit hota hai. To 1 bura letter placement ko reject karta hai, par use har letter jaanchne ke baad hi maan sakte ho.",
+        "Kaam gino: zyaada se zyaada 451 * 451 placements guna 2500 cells, lagbhag 5 * 10^8 simple comparisons, C++ aur Java me theek. fits(top, left) helper likho jo pehle mismatch par false lautaaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har placement ke liye tiles ka k by k block copy karo aur stencil se cell dar cell milao. Sahi, par pehla cell fail hone par bhi 5 · 10^8 tiles copy karta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Stencil ke letter cells ek baar list karo; 0..n-k me top aur 0..m-k me left wali har placement par unhe jaancho aur pehle mismatch par ruko. Python wahi check bit masks se ek baar me 500 columns par karta hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Placement tab fit hai jab top-left cell ke neeche ki tile aur bottom-right cell ke neeche ki tile dono r hon. Top edge rows 1 se 5 par ho to ye 2, 2, 2, 1 aur 1 baar hota hai: 20 me se 8 placements."
+            },
+            {
+              "explanation": "k = n, to placements ki 1 row hai, left edge columns 1, 2 ya 3 par. Columns 1 aur 2 pehle cell par fail hote hain; column 3, bilkul aakhri placement, fit hoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tiles-dry-run",
+          "alt": "Sample 1, 6 by 5 farsh aur 2 by 2 stencil r? upar ?r. Top edge rows 1 se 5 par ho to fit hone wali placements 2, 2, 2, 1 aur 1 hain, aur kul 8 print hota hai.",
+          "data": {
+            "steps": {
+              "top": {"caption": "Top edge row {top + 1} par: {here} placements fit hoti hain. Ab tak kul {count}."},
+              "done": {"caption": "Har placement jaanchi gayi: unme se {count} fit hoti hain."}
+            },
+            "end": {"caption": "Print hua {join(out)}."},
+            "view": [{"id": "floor", "label": "farsh (rows aur columns 0 se)"}, {"id": "stencil", "label": "stencil"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n by m letter grid, ? wildcards wala k by k pattern, milne wali placements gino. n, m ≤ 500, k ≤ 50. Seemaayein, check, keemat aur 3 jaal?",
+        "back": "top 0..n-k me aur left 0..m-k me, dono shaamil: (n - k + 1) · (m - k + 1) placements. Placement tab fit hai jab har letter cell mile; pehle mismatch par reject, sirf aakhir me accept. Zyaada se zyaada lagbhag 5 · 10^8 simple steps: C++ aur Java me theek. Jaal: ? ko letter ki tarah milaana, har pattern row par reset hone wala flag, < n - k loops."
+      }
+    }
+  }
+}

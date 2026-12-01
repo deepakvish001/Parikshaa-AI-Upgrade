@@ -1,0 +1,247 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ration-queue-rounds",
+  "version": 1,
+  "title": "Rice rounds at the ration shop",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["simulation", "implementation", "math", "sorting"],
+    "patterns": ["simulate-by-rounds", "ceil-division", "stable-order"],
+    "extra": ["too-slow-literal-simulation", "exact-multiples", "statement-checklist", "stress-test"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Odisha ration shop story, statement, tests, solutions and editorial; counting visits with a ceiling division is common knowledge, the words, examples and measurements are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 303}],
+  "statement": "At the ration shop in Kendrapara, dealer Sarojini hands out rice from a long queue of `n` people. Person `i` (counting from the front of the queue, from 1) needs `a_i` grams. On each visit to the counter a person gets at most `k` grams: exactly `k` if they still need `k` or more, otherwise whatever is left. A person who still needs rice after a visit goes to the back of the queue; a person who has all their rice goes home.\n\n**Print the people's numbers in the order in which they go home.**\n\nThe queue never changes in any other way: nobody joins, nobody leaves early, and nobody overtakes. A person whose need is an exact multiple of `k` goes home right after the visit that gives the last full `k` grams.",
+  "input_format": "The first line has 2 integers `n` and `k`.\n\nThe second line has `n` integers `a_1, a_2, ..., a_n`: the needs of the people from the front of the queue to the back.",
+  "output_format": "Print 1 line with `n` integers separated by single spaces: the numbers of the people in the order they go home.",
+  "constraints": "- `1 ≤ n ≤ 8 · 10^4`\n- `1 ≤ k ≤ 10^9`\n- `1 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    {"name": "n", "type": "int", "min": 1, "max": 80000},
+    {"name": "k", "type": "int", "min": 1, "max": 1000000000},
+    {"name": "a_i", "type": "int", "min": 1, "max": 1000000000}
+  ],
+  "statement_rules": {
+    "no_answer": "Every need is at least 1 and every visit gives at least 1 gram, so everybody goes home in the end.",
+    "multiple_answers": "The queue fixes every visit, so the order is unique.",
+    "output_when_empty": "The output is never empty: 1 line with all n numbers."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-literal-queue.cpp"},
+      "expect": "TLE",
+      "why": "Plays the queue 1 visit at a time. The number of visits is the sum of ceil(a_i / k): with k = 1 and 8 · 10^4 needs near 10^9 that is about 8 · 10^13 visits. It was still running after 10 seconds on our machine."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-plus-one-visits.java"},
+      "expect": "WA",
+      "why": "Counts the visits as a_i / k + 1, which is 1 too many when a_i is an exact multiple of k. In sample 1 (k = 3) person 5 needs 6 and goes home on visit 2, but this program sends person 5 home on visit 3, after person 1: it prints 2 4 1 5 3 instead of 2 4 5 1 3."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-sort-by-need.py"},
+      "expect": "WA",
+      "why": "Sorts the people by their need, as if a smaller need always meant going home earlier. Inside 1 round the queue order decides: in sample 2 (k = 5) persons 1 and 2 need 9 and 6, both go home on visit 2, person 1 first. It prints 4 2 1 3 instead of 4 1 2 3."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\n7 3 9 4 6\n",
+          "expected": "2 4 5 1 3\n",
+          "explanation": "With k = 3 the people need 3, 1, 3, 2 and 2 visits. Round 1: person 2 (need 3, an exact multiple) goes home. Round 2: in queue order, persons 4 and 5 go home. Round 3: persons 1 and 3 go home."
+        },
+        {
+          "input": "4 5\n9 6 12 2\n",
+          "expected": "4 1 2 3\n",
+          "explanation": "With k = 5 the people need 2, 2, 3 and 1 visits. Person 4 goes home in round 1. Persons 1 and 2 both go home in round 2, and person 1 is ahead of person 2 in the queue, even though person 1 needs more rice. Person 3 goes home in round 3."
+        },
+        {
+          "input": "3 1000000000\n1000000000 1 999999999\n",
+          "expected": "1 2 3\n",
+          "explanation": "Everybody needs at most k grams, so everybody goes home on the first visit, in queue order. Person 1 needs exactly k: 1 visit, not 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [{"input": "1 1\n1\n", "note": "1 person, 1 visit"}, {"input": "2 1\n2 1\n", "note": "person 1 must come back once"}]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "2 1\n1000000000 999999999\n", "note": "k = 1 and needs near 10^9: 10^9 rounds"},
+        {"input": "1 1000000000\n1000000000\n", "note": "need = k = 10^9"}
+      ],
+      "gen": "gen",
+      "args": [[101, 80000, "big"], [102, 80000, "bigk"], [103, 80000, "same"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "4 2\n4 2 6 2\n", "note": "every need is an exact multiple of k"},
+        {"input": "3 5\n5 6 4\n", "note": "need = k next to need = k + 1"},
+        {"input": "4 100\n50 1 99 100\n", "note": "everybody fits in 1 visit"},
+        {"input": "5 2\n3 3 3 3 3\n", "note": "equal needs keep the queue order"},
+        {"input": "5 1\n5 4 3 2 1\n", "note": "k = 1: the order is by need"},
+        {"input": "6 4\n8 9 4 5 12 13\n", "note": "a larger need ahead of a smaller 1 in the same round"},
+        {"input": "4 1\n2 1 2 1\n", "note": "k = 1 with ties"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 0, "small"], [2, 0, "small"], [3, 0, "small"], [4, 0, "small"], [5, 0, "small"], [6, 0, "small"], [7, 0, "small"], [8, 0, "small"], [9, 0, "small"], [10, 0, "small"], [11, 0, "small"], [12, 0, "small"]]
+    },
+    {"group": "random_large", "hidden": true, "gen": "gen", "args": [[201, 80000, "random"], [202, 80000, "multiples"], [203, 75000, "random"], [204, 80000, "bigk"]]},
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 80000, "big"], [302, 80000, "multiples"], [303, 80000, "same"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{"input": "4 3\n12 9 6 3\n", "note": "the queue goes home in reverse order"}, {"input": "3 7\n7 14 21\n", "note": "exact multiples: the queue order"}]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Write the rules as a checklist and try a small case by hand. How many visits does person i need? Check need = k, need = k + 1 and need = 2k.",
+    "Think in rounds: in each round everybody still in the queue visits once, in the first order, because going to the back never changes who is ahead of whom. So person i goes home in round ceil(a_i / k).",
+    "Sort the people by (round, first position) and print them. ceil(a / k) = (a + k - 1) / k with integers. Do not play the queue visit by visit: with k = 1 that is up to 10^9 rounds."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(sum of ceil(a_i / k))",
+      "space": "O(n)",
+      "summary": "Play the queue: give the front person min(k, rest) and send them to the back if something is left. Correct, but with k = 1 and needs near 10^9 it makes about 8 · 10^13 visits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Person i goes home in round ceil(a_i / k), and inside a round the first queue order is kept. Sort by (round, position) and print the positions."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "ration-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1 with k = 3. The needs 7, 3, 9, 4 and 6 give 3, 1, 3, 2 and 2 visits. Sorted by round and then by position, the people go home as 2, 4, 5, 1, 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["n", "k", "i", "v", "a", "finish", "who", "order"],
+        "steps": {
+          "visits": {"caption": "Person {i + 1} needs {a[i]} grams. With at most {k} grams per visit that takes {v} visits: this person goes home in round {v}.", "focus": {"layer": "a", "at": "i"}},
+          "finish": {"caption": "Next to go home: person {who}, in round {v}.", "focus": {"layer": "order", "at": "len(order) - 1"}}
+        },
+        "end": {"caption": "Printed {join(order)}."},
+        "view": [
+          {"id": "a", "layer": "array", "label": "needs a (index from 0)", "value": "a", "pointers": [{"name": "i", "at": "i", "tone": "pen"}]},
+          {"id": "order", "layer": "array", "label": "order of going home", "value": "order"},
+          {"id": "vars", "layer": "vars", "names": ["k", "i", "v", "who"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A queue where each visit gives at most k units and unfinished people go to the back; needs up to 10^9. Print the order of finishing. The formula, the order inside a round, and the 3 traps?",
+    "back": "Person i finishes in round ceil(a_i / k) = (a_i + k - 1) / k. Going to the back keeps everyone's relative order, so inside a round the first queue order holds: sort by (round, position). O(n log n). Traps: playing the queue visit by visit (up to 8 · 10^13 visits), a_i / k + 1 (1 too many for exact multiples), sorting by need instead of by round."
+  },
+  "related": ["parking-gate-log", "pass-the-parcel-circle"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ration shop par chawal ke rounds",
+      "statement": "Kendrapara ki ration shop par dealer Sarojini `n` logon ki lambi queue ko chawal deti hai. Person `i` (queue ke aage se ginte hue, 1 se) ko `a_i` grams chahiye. Counter ki har visit par ek person ko zyaada se zyaada `k` grams milte hain: theek `k` agar use abhi bhi `k` ya zyaada chahiye, warna jitna bacha hai. Jis person ko visit ke baad bhi chawal chahiye wo queue ke peeche chala jaata hai; jise apna saara chawal mil gaya wo ghar chala jaata hai.\n\n**Logon ke numbers us kram me print karo jisme wo ghar jaate hain.**\n\nQueue kisi aur tarah kabhi nahi badalti: na koi judta hai, na koi jaldi jaata hai, aur na koi aage nikalta hai. Jis person ki zaroorat `k` ka theek multiple hai wo us visit ke turant baad ghar jaata hai jo aakhri poore `k` grams deti hai.",
+      "input_format": "Pehli line me 2 integers `n` aur `k`.\n\nDoosri line me `n` integers `a_1, a_2, ..., a_n`: queue ke aage se peeche tak logon ki zarooratein.",
+      "output_format": "1 line print karo jisme `n` integers single spaces se alag hon: logon ke numbers us kram me jisme wo ghar jaate hain.",
+      "constraints": "- `1 ≤ n ≤ 8 · 10^4`\n- `1 ≤ k ≤ 10^9`\n- `1 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Har zaroorat kam se kam 1 hai aur har visit kam se kam 1 gram deti hai, to aakhir me sab ghar jaate hain.",
+        "multiple_answers": "Queue har visit tay karti hai, to kram unique hai.",
+        "output_when_empty": "Output kabhi khaali nahi: saare n numbers wali 1 line."
+      },
+      "hints": [
+        "Rules ko checklist me likho aur ek chhota case haath se try karo. Person i ko kitni visits chahiye? Zaroorat = k, zaroorat = k + 1 aur zaroorat = 2k check karo.",
+        "Rounds me socho: har round me queue me bacha har person pehle wale kram me ek baar aata hai, kyunki peeche jaana kabhi nahi badalta ki kaun kiske aage hai. To person i round ceil(a_i / k) me ghar jaata hai.",
+        "Logon ko (round, pehli position) se sort karo aur print karo. Integers ke saath ceil(a / k) = (a + k - 1) / k. Queue ko visit by visit mat chalao: k = 1 ke saath ye 10^9 rounds tak hai."
+      ],
+      "approaches": [
+        {"name": "brute", "summary": "Queue chalao: aage wale ko min(k, bacha hua) do aur kuch bacha ho to peeche bhejo. Sahi, par k = 1 aur 10^9 ke paas zaroorat ke saath ye lagbhag 8 · 10^13 visits karta hai."},
+        {"name": "optimal", "summary": "Person i round ceil(a_i / k) me ghar jaata hai, aur round ke andar pehli queue ka kram bana rehta hai. (round, position) se sort karo aur positions print karo."}
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {"explanation": "k = 3 ke saath logon ko 3, 1, 3, 2 aur 2 visits chahiye. Round 1: person 2 (zaroorat 3, theek multiple) ghar jaata hai. Round 2: queue ke kram me persons 4 aur 5 ghar jaate hain. Round 3: persons 1 aur 3 ghar jaate hain."},
+            {"explanation": "k = 5 ke saath logon ko 2, 2, 3 aur 1 visits chahiye. Person 4 round 1 me ghar jaata hai. Persons 1 aur 2 dono round 2 me ghar jaate hain, aur queue me person 1 person 2 ke aage hai, bhale hi person 1 ko zyaada chawal chahiye. Person 3 round 3 me ghar jaata hai."},
+            {"explanation": "Sabko zyaada se zyaada k grams chahiye, to sab pehli visit par, queue ke kram me, ghar jaate hain. Person 1 ko theek k chahiye: 1 visit, 2 nahi."}
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ration-dry-run",
+          "alt": "Sample 1, k = 3 ke saath. Zarooratein 7, 3, 9, 4 aur 6 se 3, 1, 3, 2 aur 2 visits milti hain. Round aur phir position se sort karne par log 2, 4, 5, 1, 3 ke kram me ghar jaate hain.",
+          "data": {
+            "steps": {
+              "visits": {"caption": "Person {i + 1} ko {a[i]} grams chahiye. Har visit par zyaada se zyaada {k} grams ke saath ye {v} visits leta hai: ye person round {v} me ghar jaata hai."},
+              "finish": {"caption": "Agla ghar jaane wala: person {who}, round {v} me."}
+            },
+            "end": {"caption": "Print hua {join(order)}."},
+            "view": [
+              {"id": "a", "label": "zarooratein a (index 0 se)"},
+              {"id": "order", "label": "ghar jaane ka kram"}
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Queue jahan har visit zyaada se zyaada k units deti hai aur adhoore log peeche jaate hain; zarooratein 10^9 tak. Khatam hone ka kram print karo. Formula, round ke andar kram, aur 3 jaal?",
+        "back": "Person i round ceil(a_i / k) = (a_i + k - 1) / k me khatam hota hai. Peeche jaana sabka aapsi kram rakhta hai, to round ke andar pehli queue ka kram chalta hai: (round, position) se sort karo. O(n log n). Jaal: queue ko visit by visit chalana (8 · 10^13 visits tak), a_i / k + 1 (theek multiples ke liye 1 zyaada), round ki jagah zaroorat se sort karna."
+      }
+    }
+  }
+}

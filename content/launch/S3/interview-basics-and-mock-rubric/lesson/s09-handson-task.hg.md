@@ -1,0 +1,1 @@
+1st line me n hai (1 ≤ n ≤ 2 · 10^5). 2nd line me n integers a_1, ..., a_n hain (-2 · 10^9 ≤ a_i ≤ 2 · 10^9). 1 number chhapo: saare i ke liye, 1 se n - 1 tak, |a_(i+1) - a_i| ki sabse badi value, ya n = 1 hone par 0. Input `5` aur `3 8 6 6 1` ke liye `5` chhapo: uchhaal 5, 2, 0 aur 5 hain. Input `4` aur `-2 4 -1 0` ke liye `6` chhapo: uchhaal 6, 5 aur 1 hain.

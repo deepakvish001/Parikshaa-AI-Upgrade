@@ -1,0 +1,181 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "double-letter-trim",
+  "version": 1,
+  "title": "The temple garland",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["strings", "greedy", "implementation"],
+    "patterns": ["count-blocks", "circular-string"],
+    "extra": ["virtual-contest", "practice-set-a", "wrap-around", "special-case", "lower-bound-proof", "stress-test"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Madurai temple garland story, the circular twist, statement, tests, solutions and editorial; counting blocks of equal letters is common knowledge, the words, examples and measurements are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 502}],
+  "statement": "A flower seller near the Meenakshi temple in Madurai ties garlands for the evening puja. A garland has `n` flowers tied in a circle, described by a string `s` of `n` lowercase letters: `s_i` is the colour of flower `i`. Flower `i` is a neighbour of flower `i + 1`, and flower `n` is a neighbour of flower 1. The priest does not want 2 neighbouring flowers of the same colour. The seller may pull any flowers out; the flowers that stay keep their order and are tied in a circle again. A garland of 1 flower is always fine, and in a garland of 2 flowers the 2 are neighbours of each other. The seller has `t` garlands.\n\n**For each garland, print the fewest flowers to pull out so that no 2 neighbouring flowers of the new circle have the same colour.**",
+  "input_format": "The first line has 1 integer `t`: the number of garlands. Then `t` garlands follow.\n\nThe first line of each garland has 1 integer `n`: the number of flowers.\n\nThe second line has the string `s` of `n` lowercase English letters.",
+  "output_format": "For each garland print 1 integer: the fewest flowers to pull out.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 2 · 10^5`\n- `s` has only the letters `a` to `z`\n- the sum of `n` over all garlands does not exceed `2 · 10^5`",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 10000},
+    {"name": "n", "type": "int", "min": 1, "max": 200000},
+    {"name": "sum of n", "type": "int", "min": 1, "max": 200000, "note": "over all garlands"}
+  ],
+  "statement_rules": {
+    "no_answer": "There is always an answer: keeping 1 flower is always allowed, so it is at most n − 1.",
+    "multiple_answers": "The answer is 1 number, so each garland has exactly 1 correct output.",
+    "output_when_empty": "The output is never empty: exactly t lines, 1 number on each."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {"role": "wrong", "lang": "cpp", "src": {"$file": "solutions/wrong-straight-line.cpp"}, "expect": "WA", "why": "Treats the garland as a straight string and forgets that flower n touches flower 1. On aabbbca (sample 1) it prints 3 instead of 4; it fails 3 of the 4 garlands of sample 1."},
+    {"role": "wrong", "lang": "python", "src": {"$file": "solutions/wrong-one-colour.py"}, "expect": "WA", "why": "Joins the first and the last block whenever the end letters match, also when the whole garland is 1 block, so a 1-colour garland gets 0 blocks and it prints n (aaaa gives 4, not 3; n = 1 gives 1, not 0). Both samples pass; the hidden 1-colour garlands do not."},
+    {"role": "wrong", "lang": "cpp", "src": {"$file": "solutions/wrong-erase-loop.cpp"}, "expect": "TLE", "why": "Really erases 1 flower of the first clash and scans again from the start. Correct, but on abab... followed by 10^5 equal letters it makes about 10^10 steps: 19 seconds on our machine."}
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "total", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {"input": "4\n7\naabbbca\n5\nabcde\n6\nabccba\n8\nppqqqqrp\n", "expected": "4\n0\n2\n5\n", "explanation": "Garland 1: the last a touches the first a, so the circle has the blocks aaa, bbb and c; keeping 1 flower of each removes 4. Garland 2: no 2 neighbours match, also e and a across the knot. Garland 3: 1 c and 1 a must go, because the 2 a's at the ends touch. Garland 4: the 3 p's are 1 block across the knot and the 4 q's another: 2 + 3 = 5."},
+        {"input": "2\n4\nxyzx\n5\nkkkmn\n", "expected": "1\n2\n", "explanation": "Garland 1: the 2 x's touch across the knot, so 1 of them goes. Garland 2: kkk keeps 1 flower; the ends k and n differ, so nothing else clashes: 2."}
+      ]
+    },
+    {"group": "minimal", "hidden": true, "tests": [{"input": "1\n1\nq\n", "note": "1 flower: nothing to remove"}, {"input": "1\n2\naa\n", "note": "2 flowers of 1 colour touch: 1 goes"}]},
+    {"group": "boundary", "hidden": true, "tests": [{"input": "1\n2\nab\n", "note": "2 different flowers"}], "gen": "gen", "args": [[101, 200000, "mono"], [102, 200000, "ends"], [103, 200000, "many"]]},
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n4\naaaa\n", "note": "1 colour: keep 1, answer 3"},
+        {"input": "1\n3\naba\n", "note": "the ends clash across the knot"},
+        {"input": "1\n4\nabab\n", "note": "alternating, ends differ: 0"},
+        {"input": "1\n4\nabba\n", "note": "a clash inside and 1 across the knot"},
+        {"input": "2\n3\nzzz\n1\nz\n", "note": "1-colour garlands of length 3 and 1"},
+        {"input": "1\n6\naaabaa\n", "note": "the end block and the first block form 1 block of 5"},
+        {"input": "1\n5\nabcda\n", "note": "only the knot clashes"}
+      ]
+    },
+    {"group": "random_small", "hidden": true, "gen": "gen", "args": [[1, 0, "small"], [2, 0, "small"], [3, 0, "small"], [4, 0, "small"], [5, 0, "small"], [6, 0, "small"], [7, 0, "small"], [8, 0, "small"], [9, 0, "small"], [10, 0, "small"], [11, 0, "small"], [12, 0, "small"]]},
+    {"group": "random_large", "hidden": true, "gen": "gen", "args": [[201, 200000, "random"], [202, 200000, "ends"], [203, 200000, "one"], [204, 150000, "random"]]},
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 200000, "slow"], [302, 200000, "one"], [303, 200000, "mono"], [304, 200000, "many"]]},
+    {"group": "output_edge", "hidden": true, "tests": [{"input": "3\n1\na\n1\nb\n2\nab\n", "note": "every answer is 0"}, {"input": "1\n10\nkkkkkkkkkk\n", "note": "the largest answer for n = 10: 9"}]}
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Group the circle into blocks of equal neighbouring flowers. Can 2 flowers of the same block both stay? What happens to everything between them?",
+    "Each block keeps exactly 1 flower, so the answer is n minus the number of blocks in the circle. Count blocks in the straight string first.",
+    "The last straight block and the first one touch across the knot: if they have the same colour they are 1 block, but only when there are at least 2 blocks. Check aaaa (answer 3) and a single flower (answer 0)."
+  ],
+  "approaches": [
+    {"name": "brute", "time": "O(2^n · n)", "space": "O(n)", "summary": "Try every non-empty set of flowers to keep and test the circle directly; the answer is n minus the largest good set. Only for tiny garlands."},
+    {"name": "optimal", "time": "O(sum of n)", "space": "O(n)", "summary": "Count straight blocks (1 + places where a letter differs from the previous one); if there is more than 1 block and the ends match, subtract 1. Print n minus the blocks."}
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "garland-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 2. In xyzx new blocks start at y, z and the last x, so runs reaches 4; the ends are both x, so the last block joins the first and runs becomes 3: answer 1. In kkkmn new blocks start at m and n, runs is 3, the ends differ, answer 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-2"},
+        "watch": ["tc", "n", "s", "i", "runs", "out"],
+        "steps": {
+          "run": {"caption": "Garland {tc + 1}: flower {i + 1} differs from flower {i}, so a new block starts. Blocks so far: {runs}.", "focus": {"layer": "s", "at": "i"}},
+          "wrap": {"caption": "Garland {tc + 1}: the first and the last flower have the same colour and there are 2 or more blocks, so they are 1 block: {runs} blocks.", "focus": {"layer": "s", "at": "n - 1"}},
+          "answer": {"caption": "Garland {tc + 1}: {n} flowers, {runs} blocks, so pull out {n - runs}.", "focus": {"layer": "printed", "at": "len(out) - 1"}}
+        },
+        "end": {"caption": "Printed {join(out)}."},
+        "view": [
+          {"id": "s", "layer": "array", "label": "the garland (index from 0)", "value": "s", "pointers": [{"name": "i", "at": "i", "tone": "pen"}]},
+          {"id": "vars", "layer": "vars", "names": ["tc", "n", "i", "runs"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A circular string; remove the fewest letters so that no 2 cyclic neighbours are equal (1 letter alone is fine). t garlands, sum of n ≤ 2 · 10^5. The formula, the proof idea and the 3 traps?",
+    "back": "Each block of equal neighbours keeps exactly 1 letter: answer = n − blocks of the circle. Straight blocks = 1 + number of s_i ≠ s_(i−1); if blocks > 1 and s_1 = s_n, subtract 1. Traps: forgetting the knot, joining the ends of a 1-colour garland (aaaa → 3, n = 1 → 0), erasing letters in a loop (O(n^2))."
+  },
+  "related": ["ticket-lead-changes", "run-length-check"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mandir ki maala",
+      "statement": "Madurai ke Meenakshi mandir ke paas ek phoolwala shaam ki puja ke liye maalaayein baandhta hai. Ek maala me `n` phool circle me bandhe hain, jinhe `n` lowercase letters ki string `s` batati hai: `s_i` phool `i` ka rang hai. Phool `i` phool `i + 1` ka padosi hai, aur phool `n` phool 1 ka padosi hai. Pujari nahi chahte ki ek hi rang ke 2 padosi phool hon. Phoolwala koi bhi phool nikaal sakta hai; bache phool apna order rakhte hain aur phir se circle me bandhte hain. 1 phool ki maala hamesha theek hai, aur 2 phoolon ki maala me wo 2 ek doosre ke padosi hain. Phoolwale ke paas `t` maalaayein hain.\n\n**Har maala ke liye sabse kam kitne phool nikaalne hain ye print karo, taaki naye circle me ek hi rang ke 2 padosi phool na rahein.**",
+      "input_format": "Pehli line me 1 integer `t`: maalaon ki ginti. Phir `t` maalaayein aati hain.\n\nHar maala ki pehli line me 1 integer `n`: phoolon ki ginti.\n\nDoosri line me `n` lowercase English letters ki string `s`.",
+      "output_format": "Har maala ke liye 1 integer print karo: nikaalne wale sabse kam phool.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 2 · 10^5`\n- `s` me sirf letters `a` se `z` hain\n- saari maalaon ka `n` milakar `2 · 10^5` se zyaada nahi",
+      "statement_rules": {
+        "no_answer": "Jawab hamesha hai: 1 phool rakhna hamesha allowed hai, to ye zyaada se zyaada n − 1 hai.",
+        "multiple_answers": "Jawab 1 number hai, to har maala ka theek 1 sahi output hai.",
+        "output_when_empty": "Output kabhi khaali nahi: theek t lines, har ek par 1 number."
+      },
+      "hints": [
+        "Circle ko barabar padosi phoolon ke blocks me baanto. Kya ek hi block ke 2 phool dono bach sakte hain? Unke beech ki har cheez ka kya hota hai?",
+        "Har block theek 1 phool rakhta hai, to jawab n minus circle ke blocks ki ginti hai. Pehle seedhi string me blocks gino.",
+        "Aakhri seedha block aur pehla block gaanth ke paar milte hain: agar unka rang ek hai to wo 1 block hain, par sirf tab jab kam se kam 2 blocks hon. aaaa (jawab 3) aur akela phool (jawab 0) check karo."
+      ],
+      "approaches": [
+        {"name": "brute", "summary": "Rakhne wale phoolon ka har non-empty set try karo aur circle ko seedha test karo; jawab n minus sabse bada achcha set hai. Sirf chhoti maalaon ke liye."},
+        {"name": "optimal", "summary": "Seedhe blocks gino (1 + wo jagah jahan letter pichhle se alag hai); agar 1 se zyaada block hain aur dono sire mile, to 1 ghatao. n minus blocks print karo."}
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {"explanation": "Maala 1: aakhri a pehle a ko chhoota hai, to circle me blocks aaa, bbb aur c hain; har ek ka 1 phool rakhne se 4 nikalte hain. Maala 2: koi 2 padosi nahi milte, gaanth ke paar e aur a bhi nahi. Maala 3: 1 c aur 1 a jaana chahiye, kyunki siron ke 2 a chhoote hain. Maala 4: 3 p gaanth ke paar 1 block hain aur 4 q doosra: 2 + 3 = 5."},
+            {"explanation": "Maala 1: 2 x gaanth ke paar chhoote hain, to unme se 1 jaata hai. Maala 2: kkk 1 phool rakhta hai; sire k aur n alag hain, to aur kuch nahi takraata: 2."}
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "garland-dry-run",
+          "alt": "Sample 2. xyzx me naye blocks y, z aur aakhri x par shuru hote hain, to runs 4 tak pahunchta hai; dono sire x hain, to aakhri block pehle se judta hai aur runs 3 banta hai: jawab 1. kkkmn me naye blocks m aur n par shuru hote hain, runs 3 hai, sire alag hain, jawab 2.",
+          "data": {
+            "steps": {
+              "run": {"caption": "Maala {tc + 1}: phool {i + 1} phool {i} se alag hai, to naya block shuru hota hai. Ab tak blocks: {runs}."},
+              "wrap": {"caption": "Maala {tc + 1}: pehle aur aakhri phool ka rang ek hai aur 2 ya zyaada blocks hain, to wo 1 block hain: {runs} blocks."},
+              "answer": {"caption": "Maala {tc + 1}: {n} phool, {runs} blocks, to {n - runs} nikaalo."}
+            },
+            "end": {"caption": "Print hua {join(out)}."},
+            "view": [{"id": "s", "label": "maala (index 0 se)"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Circular string; sabse kam letters hatao taaki koi 2 cyclic padosi barabar na hon (akela 1 letter theek hai). t maalaayein, n ka sum ≤ 2 · 10^5. Formula, proof ka idea aur 3 jaal?",
+        "back": "Barabar padosiyon ka har block theek 1 letter rakhta hai: jawab = n − circle ke blocks. Seedhe blocks = 1 + s_i ≠ s_(i−1) ki ginti; agar blocks > 1 aur s_1 = s_n, to 1 ghatao. Jaal: gaanth bhoolna, 1 rang ki maala ke sire jodna (aaaa → 3, n = 1 → 0), loop me letters erase karna (O(n^2))."
+      }
+    }
+  }
+}

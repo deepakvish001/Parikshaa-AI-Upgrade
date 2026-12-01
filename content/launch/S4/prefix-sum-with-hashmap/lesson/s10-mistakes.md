@@ -1,0 +1,11 @@
+- **A window with negative values.** Shrinking assumes a longer stretch never has a smaller total. A loss day breaks that. Use the prefix + map.
+- **No starting entry.** Without `{0: 1}` or `{0: -1}`, every stretch that starts at index 0 is lost.
+- **Adding before looking.** With k = 0, today's prefix finds itself and counts an empty stretch.
+- **Overwriting the first index.** For "longest", keep the first index of each prefix. The last index gives the shortest.
+- **Looking up `pre + k`.** The stretch total is `pre - earlier`, so the earlier prefix is `pre - k`.
+- **`int` prefix or `int` count.** The prefix can reach 2·10^14, and the count 5000050000. Use 64 bits.
+- **`x % k` as a key.** It is negative for negative x. Use `((x % k) + k) % k` or `Math.floorMod`.
+- **An `int` key in a `HashMap<Long, Integer>`.** The lookup always misses, with no error.
+- **Storing values instead of prefixes.** The map must hold totals of whole prefixes.
+- **"The map gives the stretches themselves."** It gives counts or indexes. To print every stretch, you still need O(answer) work.
+- **"Prefix sums need positive values."** They work for any sign. Only the window needs values of 0 or more.

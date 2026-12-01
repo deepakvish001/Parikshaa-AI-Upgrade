@@ -1,0 +1,6 @@
+- **5 hisse:** kahani, input, output, constraints, examples aur notes. 1st sample haath se hal karo.
+- **Sum of n:** har test O(n) theek; har test O(MAX) nahi.
+- **Reset:** sirf cells 0 se n tak saaf karo, ya har test ka data loop ke andar declare karo.
+- **Output:** YES/NO kisi bhi case me sirf jab allowed ho; impossible par -1; "print any" yaani checker.
+- **Verdicts:** WA dobara padho; TLE total cost; MLE bytes; RE index range; CE language; ILE flush.
+- **Shabd:** subarray lagaataar hai, subsequence nahi; at most yaani ≤; non-decreasing baraabar values allow karta hai.

@@ -1,0 +1,11 @@
+- **Adding before looking.** When T = 2x, x pairs with itself. Look for `T - x` first, then add x.
+- **Overwriting the first index.** For "the earliest pair", store the first index of each value. Do not replace it with later ones.
+- **Counting pairs twice.** Checking both (i, j) and (j, i) gives 2 times the answer. With count first, then add, each pair is counted once, at its right end.
+- **An `int` pair count.** 10^5 equal values give 4999950000 pairs. Use `long long` or `long`, and multiply in 64 bits.
+- **`x % k` as a key with negative values.** `-3 % 5` is `-3`. Use the safe remainder.
+- **Reading with `m[x]` in C++.** It inserts x with a count of 0. Use `find` or `count`.
+- **`m.get(k)` into an `int` in Java.** A missing key gives `null`, and unboxing it crashes.
+- **Printing straight from a hash map.** The order is not defined. Sort the keys first.
+- **A weak signature.** The length, or the sum of the letters, puts different words together. Equal items need equal keys, and different items need different keys.
+- **"A map is always the right tool."** For keys from 0 to 10^6, an array is simpler and several times faster.
+- **"Hash map lookups are always O(1)."** They are O(1) on average. Specially built tests can slow some hashes down; S4 `hashing-pitfalls` shows how to defend.

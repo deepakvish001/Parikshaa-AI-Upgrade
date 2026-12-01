@@ -1,0 +1,215 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "exact-k-distinct-subarrays",
+  "version": 1,
+  "title": "Gate log blocks with exactly k visitors",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["sliding-window", "hashing"], "patterns": ["variable-size-window", "at-most-k-minus-at-most-k-minus-1"], "extra": ["distinct-count", "erase-at-zero", "counting-subarrays", "64-bit", "overflow"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own science centre gate log story, statement, tests, solutions and editorial; counting windows with exactly k different values by at-most(k) minus at-most(k - 1) is common knowledge, the log, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 609 }],
+  "statement": "The science centre in Bhopal sells yearly passes. Every pass has an id, and the entry gate writes down the pass id of each person who walks in, in order. A pass holder can enter many times in a day: they step out to the canteen and come back, and each time the gate writes their id again. So the log is a list of `n` ids `a[1], a[2], ..., a[n]`, and the same id can appear many times.\n\nThe manager, Zoya, studies **blocks** of the log: 1 or more entries in a row, from entry `l` to entry `r` with `l ≤ r`. The **visitors** of a block are the different ids in it; an id that appears 3 times in a block is still 1 visitor. Zoya has a number `k`.\n\n**Count the blocks that have exactly `k` different visitors.** 2 blocks are different when they start or end at a different entry, even if they hold the same ids.",
+  "input_format": "The first line has 2 integers `n` and `k`: the number of entries in the log and the number of visitors Zoya wants.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the pass ids in the order the gate wrote them.",
+  "output_format": "Print 1 integer: the number of blocks with exactly `k` different ids. It can be 0.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 2 · 10^5`\n- `1 ≤ a[i] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "k", "type": "int", "min": 1, "max": 200000, "note": "k ≤ n" },
+    { "name": "a[i]", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "When the whole log has fewer than k different ids, no block can have k visitors: print 0.",
+    "multiple_answers": "The count is 1 number, so the output is unique.",
+    "output_when_empty": "If no block has exactly k different ids, print 0. The count can pass 2^31 - 1, so print it in full."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-at-most-only.py" }, "expect": "WA", "why": "Counts the blocks with at most k visitors and stops, so the blocks with fewer than k visitors are counted too." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-one-window.cpp" }, "expect": "WA", "why": "Uses 1 window and adds right - left + 1 whenever it holds exactly k ids, but the short blocks near right have fewer than k visitors, so it counts too many." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-count.java" }, "expect": "WA", "why": "Keeps the block counts in int; with 2 · 10^5 entries there are about 2 · 10^10 blocks, so the count wraps around." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-every-block.cpp" }, "expect": "TLE", "why": "Starts a new set at every left end and walks right; when k is close to the number of ids every walk reaches the end, about 2 · 10^10 steps." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "k", "mode", "d"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5 2\n4 7 4 9 7\n", "expected": "5\n", "explanation": "The blocks with exactly 2 visitors are 4 7, 4 7 4, 7 4, 4 9 and 9 7. The block 4 7 4 has 3 entries but only 2 visitors, because pass 4 came in 2 times. A block like 7 4 9 has 3 visitors, and a single entry has 1." },
+        { "input": "4 3\n8 8 2 8\n", "expected": "0\n", "explanation": "The whole log has only 2 different ids, 8 and 2, so no block can have 3 visitors. The answer is 0." },
+        { "input": "6 1\n1000000000 1000000000 3 3 3 1000000000\n", "expected": "10\n", "explanation": "A block with 1 visitor lies inside a run of 1 id. The run of 2 entries has 3 blocks, the run of 3 entries has 6, and the last run of 1 entry has 1: 3 + 6 + 1 = 10. Pass 1000000000 appears in 2 runs, but a block that holds both runs also holds pass 3." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n5\n", "note": "1 entry, k = 1: the only block counts" },
+        { "input": "2 2\n3 3\n", "note": "2 entries of the same pass: no block has 2 visitors" },
+        { "input": "2 1\n1000000000 1\n", "note": "2 different passes, k = 1: the 2 single entries" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, "1", "pool", 999], [102, 200000, "200000", "pool", 50], [103, 70000, "all", "distinct"], [104, 200000, "all", "pool", 999]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6 2\n1 2 1 2 1 2\n", "note": "2 passes taking turns: every block of 2 or more entries counts" },
+        { "input": "5 5\n1 2 3 4 5\n", "note": "k = n with all ids different: only the whole log" },
+        { "input": "5 3\n9 9 9 9 9\n", "note": "k is more than the number of different ids: 0" },
+        { "input": "7 2\n1 1 1 2 2 2 3\n", "note": "long runs: many blocks start inside a run" },
+        { "input": "6 1\n4 4 5 5 4 4\n", "note": "k = 1 counts the blocks inside each run" },
+        { "input": "5 2\n1000000000 999999999 1000000000 999999999 1\n", "note": "ids near 10^9 that differ in the last digit" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, "rand", "runs", 6]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "rand", "pool", 3], [2, 8, "2", "pool", 4], [3, 10, "all", "pool", 5], [4, 12, "over", "pool", 4], [5, 20, "half", "runs", 6], [6, 30, "rand", "bigpool", 8], [7, 50, "rand", "cycle", 7], [8, 100, "3", "two"], [9, 200, "rand", "pool", 20], [10, 500, "half", "runs", 15]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "all", "pool", 999], [202, 200000, "half", "runs", 800], [203, 70000, "rand", "bigpool", 5000], [204, 200000, "950", "cycle", 999]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, "all", "cycle", 999], [302, 200000, "998", "cycle", 999], [303, 200000, "rand", "runs", 30]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 200000, "1", "same"], [402, 200000, "2", "two"], [403, 200000, "all", "pool", 3]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Counting blocks with exactly k visitors in 1 window is hard: when you shrink, you may lose blocks that still have k. What is easy to count instead?",
+    "Blocks with at most k visitors are easy: for each right end, the valid left ends form a range, so add right - left + 1. And exactly k = (at most k) - (at most k - 1).",
+    "Write atMost(lim) with a count map: add a[right], and while the map has more than lim ids, lower a[left], erase the id at 0 and move left. The answer is atMost(k) - atMost(k - 1), and every count is long long (C++) or long (Java)."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For every left end, walk right with a set of ids and count the blocks whose set has exactly k ids, stopping when it passes k. Correct, but about 2 · 10^10 steps when k is close to the number of different ids." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "atMost(lim) is a variable window: grow right, shrink left while the count map holds more than lim ids, and add right - left + 1 blocks for each right end. The answer is atMost(k) - atMost(k - 1), in 64 bits." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "exact-k-visitors-dry-run",
+      "kind": "dry-run",
+      "alt": "The log is 4 7 4 9 7 and k is 2. The pass with at most 2 visitors adds 1, 2, 3, 2 and 2 blocks, 10 in all. The pass with at most 1 visitor adds 1 block at each entry, 5 in all. The answer is 10 - 5 = 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "lim", "left", "right", "cnt", "total"],
+        "steps": {
+          "add": { "caption": "At most {lim}: the window is entries {left + 1} to {right + 1}, visitors in it: {len(cnt)}. Blocks that end at entry {right + 1}: {right - left + 1}. Total: {total}.", "focus": { "layer": "a", "at": "right" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the blocks with at most 2 visitors minus the blocks with at most 1." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["lim", "left", "right", "total"] },
+          { "id": "a", "layer": "array", "label": "a: the pass ids in log order", "value": "a" },
+          { "id": "cnt", "layer": "vars", "names": ["cnt"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the blocks (subarrays) with exactly k different values, values up to 10^9, n up to 2 · 10^5. Why not 1 window, what do you compute instead, and which type holds the count?",
+    "back": "exactly(k) = atMost(k) - atMost(k - 1). atMost(lim): grow right, add a[right] to a count map, while the map has more than lim keys lower a[left] and erase at 0, left++; add right - left + 1. O(n). Counts reach about 2 · 10^10: long long / long. Traps: atMost(k) alone, adding right - left + 1 only when the window has k, int count, O(n^2) per left end."
+  },
+  "related": ["count-k-odd-subarrays", "longest-k-distinct-letters", "subarrays-at-most-k-repeats"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gate log ke exactly k visitors wale blocks",
+      "statement": "Bhopal ka science centre saal bhar ke pass bechta hai. Har pass ki ek id hai, aur entry gate andar aane wale har insaan ki pass id order me likhta hai. Pass wala ek din me kai baar aa sakta hai: wo canteen jaata hai aur laut aata hai, aur har baar gate uski id phir likhta hai. To log `n` ids ki list `a[1], a[2], ..., a[n]` hai, aur ek hi id kai baar aa sakti hai.\n\nManager Zoya log ke **blocks** dekhti hai: lagaataar 1 ya zyada entries, entry `l` se entry `r` tak, `l ≤ r` ke saath. Block ke **visitors** usme ki alag-alag ids hain; jo id block me 3 baar aaye wo phir bhi 1 visitor hai. Zoya ke paas ek number `k` hai.\n\n**Un blocks ki ginti karo jinme exactly `k` alag visitors hain.** 2 blocks alag hain jab wo alag entry par shuru ya khatam hote hain, chahe unme same ids hon.",
+      "input_format": "Pehli line me 2 integers `n` aur `k`: log ki entries ki ginti aur Zoya ko chahiye visitors ki ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, pass ids us order me jisme gate ne likhi.",
+      "output_format": "1 integer print karo: exactly `k` alag ids wale blocks ki ginti. Ye 0 ho sakti hai.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 2 · 10^5`\n- `1 ≤ a[i] ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Jab poore log me k se kam alag ids hain, to kisi block me k visitors nahi ho sakte: 0 print karo.",
+        "multiple_answers": "Ginti 1 number hai, isliye output unique hai.",
+        "output_when_empty": "Agar kisi block me exactly k alag ids nahi hain, to 0 print karo. Ginti 2^31 - 1 se aage ja sakti hai, isliye use poora print karo."
+      },
+      "hints": [
+        "Exactly k visitors wale blocks 1 window se ginna mushkil hai: shrink karte waqt aise blocks chhoot sakte hain jinme abhi bhi k hain. Iske badle kya ginna aasaan hai?",
+        "At most k visitors wale blocks aasaan hain: har right end ke liye sahi left ends ek range banate hain, to right - left + 1 jodo. Aur exactly k = (at most k) - (at most k - 1).",
+        "Count map ke saath atMost(lim) likho: a[right] jodo, aur jab tak map me lim se zyada ids hain, a[left] ghatao, 0 wali id erase karo aur left aage badhao. Jawab atMost(k) - atMost(k - 1) hai, aur har ginti long long (C++) ya long (Java) me."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har left end se ids ke set ke saath right chalo aur un blocks ko gino jinke set me exactly k ids hain, k paar hote hi ruko. Sahi hai, par jab k alag ids ki ginti ke paas ho to lagbhag 2 · 10^10 steps." },
+        { "name": "optimal", "summary": "atMost(lim) ek variable window hai: right badhao, jab tak count map me lim se zyada ids hain left shrink karo, aur har right end ke liye right - left + 1 blocks jodo. Jawab atMost(k) - atMost(k - 1) hai, 64 bits me." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Exactly 2 visitors wale blocks hain 4 7, 4 7 4, 7 4, 4 9 aur 9 7. Block 4 7 4 me 3 entries hain par sirf 2 visitors, kyunki pass 4 2 baar aaya. 7 4 9 jaise block me 3 visitors hain, aur akeli entry me 1." },
+            { "explanation": "Poore log me sirf 2 alag ids hain, 8 aur 2, to kisi block me 3 visitors nahi ho sakte. Jawab 0 hai." },
+            { "explanation": "1 visitor wala block 1 id ke run ke andar hota hai. 2 entries wale run me 3 blocks hain, 3 entries wale run me 6, aur 1 entry wale aakhri run me 1: 3 + 6 + 1 = 10. Pass 1000000000 2 runs me aata hai, par jo block dono runs pakadta hai usme pass 3 bhi hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "exact-k-visitors-dry-run",
+          "alt": "Log 4 7 4 9 7 hai aur k 2 hai. At most 2 visitors wala pass 1, 2, 3, 2 aur 2 blocks jodta hai, kul 10. At most 1 visitor wala pass har entry par 1 block jodta hai, kul 5. Jawab 10 - 5 = 5 hai.",
+          "data": {
+            "steps": {
+              "add": { "caption": "At most {lim}: window entries {left + 1} se {right + 1} tak hai, usme visitors: {len(cnt)}. Entry {right + 1} par khatam hone wale blocks: {right - left + 1}. Total: {total}." }
+            },
+            "end": { "caption": "{join($out)} print hua: at most 2 visitors wale blocks minus at most 1 wale." },
+            "view": [{ "id": "a", "label": "a: log ke order me pass ids" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Exactly k alag values wale blocks (subarrays) gino, values 10^9 tak, n 2 · 10^5 tak. 1 window kyun nahi, iske badle kya nikaaloge, aur ginti kaunsa type rakhega?",
+        "back": "exactly(k) = atMost(k) - atMost(k - 1). atMost(lim): right badhao, a[right] count map me jodo, jab tak map me lim se zyada keys hain a[left] ghatao aur 0 par erase karo, left++; right - left + 1 jodo. O(n). Ginti lagbhag 2 · 10^10 tak: long long / long. Jaal: sirf atMost(k), right - left + 1 sirf tab jodna jab window me k hon, int ginti, har left end se O(n^2)."
+      }
+    }
+  }
+}
