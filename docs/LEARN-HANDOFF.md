@@ -340,6 +340,11 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   wali line aur note der se aakar button 40 px khiskaate; Firefox me click button par daba aur article par chhoota; test ab page
   tikne ke baad click karta). Baaki: lesson page ka khiskna (`.ll-top` ki jagah pehle se rakhna) product ka kaam, lesson reader v2
   ke saath; LearnApp chunk 11,237/11,264 B (agla shell badlaav budget maangega).
+- **17:50 UTC: owner ne #120 (`main`, `161159fe`) aur #118 (`claude/learn-v2`, `8f2ac607`) merge kiye.** `claude/learn-v2` me `main`
+  mila (`a2eddb22`); #118 ke baad: dupes 1,641 items 0 duplicate, validator `--no-run` S0–S5 sab PASS (S4 324/324), content tests
+  58/58, `npm run check` exit 0. **#121** (`claude/learn-v2` → `main`, S4 chapter 16–19 + docs) ka title/description sahi; owner merge kare.
+  S4: 19/29 chapter; lane C4 (`session_01MiRzQ5TJSSKhpaKbQa1ymh`) ki rate limit 8 Dec 01:00 UTC tak; chapter 20 ke 12 items
+  autosave `autosave/claude/learn-v2-content-s4--652230b5` me (jaanche nahi). Baaki 10 chapter kaun likhe: owner ka faisla baaki.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 
