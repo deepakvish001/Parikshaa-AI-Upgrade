@@ -1,0 +1,658 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "crossword-word-fit",
+  "version": 1,
+  "title": "Ananya's Sunday crossword",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking",
+      "grids",
+      "strings"
+    ],
+    "patterns": [
+      "constraint-satisfaction",
+      "choose-explore-unchoose",
+      "ordering-heuristic",
+      "pruning"
+    ],
+    "extra": [
+      "undo-only-what-you-wrote",
+      "most-constrained-first",
+      "unique-solution"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hostel notice-board story, statement, grids, word lists, tests, solutions and editorial; fitting words into a crossword grid is a classic public exercise, the words, grids and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 308
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `rows` and `cols`.\n\nEach of the next `rows` lines has `cols` characters, each `-` (an empty cell) or `+` (a wall).\n\nThe next line has one integer `k`: the number of words. The last line has the `k` words, separated by single spaces.",
+  "output_format": "Print the filled grid: `rows` lines of `cols` characters, with a capital letter in every `-` cell and the walls `+` left as they are.",
+  "constraints": "- `1 ≤ rows, cols ≤ 8`\n- `1 ≤ k ≤ 8`, and `k` is the number of slots.\n- Every word has `2` to `8` capital letters, and the words are all different.\n- Every `-` cell is part of at least one slot.\n- There is exactly one way to fill the grid.\n- The recursion is at most `k + 1 ≤ 9` calls deep, safe for every language.",
+  "constraints_structured": [
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "cols",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8,
+      "note": "equal to the number of slots; exactly one way to fill the grid"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one slot and exactly one way to fill it, so the output is always the full filled grid.",
+    "multiple_answers": "The tests promise exactly one way to fill the grid, so there is only one correct output."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-clash-check.py"
+      },
+      "expect": "WA",
+      "why": "Writes a word into a slot when only its length fits, overwriting the letters of crossing words without comparing them, so the first word list that fits by length wins and later words overwrite earlier ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-undo-clears-slot.cpp"
+      },
+      "expect": "WA",
+      "why": "When a word is taken back out, it clears every cell of the slot, also the crossing letters that earlier words wrote, so a later word can fit where it should clash."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-single-cell-slots.java"
+      },
+      "expect": "WA",
+      "why": "Counts a run of a single '-' cell as a slot too, so there are more slots than words, the search can never finish, and the empty grid is printed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "rows",
+        "cols",
+        "k",
+        "mode",
+        "alpha"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 5\n++-++\n-----\n++-+-\n-----\n++++-\n4\nLASSI MESS KHEER RAIL\n",
+          "expected": "++M++\nKHEER\n++S+A\nLASSI\n++++L\n",
+          "explanation": "The two across slots have 5 cells and the two down slots have 4. LASSI is tried first in the top across slot, but then the down slot through its middle needs a 4-letter word with S as its second letter, and neither MESS nor RAIL has that. So LASSI comes out and KHEER goes there instead. Then MESS fits down, LASSI fits the lower across slot, and RAIL fits the last down slot."
+        },
+        {
+          "input": "6 6\n+-+++-\n------\n+-+-+-\n+-+-+-\n+-+-+-\n---++-\n5\nDAL SAMOSA DESK LADDOO HOSTEL\n",
+          "expected": "+S+++H\nLADDOO\n+M+E+S\n+O+S+T\n+S+K+E\nDAL++L\n",
+          "explanation": "SAMOSA, LADDOO and HOSTEL all have 6 letters, and there are three 6-cell slots: one across and two down. The across word meets both down words at their second cell. LADDOO has A and O there, the second letters of SAMOSA and HOSTEL, so it goes across. Then DESK goes down through the middle D of LADDOO, and DAL goes across at the bottom, sharing its A with the last letter of SAMOSA."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\n---\n1\nTEA\n",
+          "note": "one across slot and one word"
+        },
+        {
+          "input": "2 1\n-\n-\n1\nGO\n",
+          "note": "one down slot of 2 cells in a 2 × 1 grid"
+        },
+        {
+          "input": "2 3\n---\n-++\n2\nDAL DO\n",
+          "note": "two words crossing at their first letter; the lengths decide"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 8\n--------\n1\nPLATFORM\n",
+          "note": "one word of the largest length, across"
+        },
+        {
+          "input": "8 1\n-\n-\n-\n-\n-\n-\n-\n-\n1\nRASGULLA\n",
+          "note": "one word of the largest length, down"
+        },
+        {
+          "input": "8 8\n+-----++\n+-++++-+\n+-+++---\n-----+-+\n-++-++-+\n-++-++-+\n-+-----+\n-++-++++\n8\nTEMPLE BENCH CHALK RIVER RICE BARFI PEN SLATE\n",
+          "note": "an 8 × 8 grid with the largest number of words, 8"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n---\n+++\n--+\n2\nIN CUP\n",
+          "note": "two slots that do not cross; only the lengths decide"
+        },
+        {
+          "input": "3 3\n+++\n++-\n---\n2\nRUN IN\n",
+          "note": "two words share their last letter"
+        },
+        {
+          "input": "3 5\n+-+++\n-----\n+-+++\n2\nMANGO PAN\n",
+          "note": "a plus shape: the crossing is in the middle of both words"
+        },
+        {
+          "input": "6 6\n+++---\n+++-+-\n+++---\n++++-+\n+++---\n++++++\n6\nBCC AAC CBC CCC ACB CBA\n",
+          "note": "all words have 3 letters; the search must take a word back out after its crossing letters are written, so clearing too much gives a wrong grid"
+        },
+        {
+          "input": "6 6\n++-+++\n++-+++\n++-++-\n----+-\n+++-+-\n+++---\n5\nKITE OVER RUN SALT NET\n",
+          "note": "a chain of words, each crossing the next"
+        },
+        {
+          "input": "5 5\n-----\n-+-+-\n-+-+-\n+++++\n+++++\n4\nBARFI BUS RUN INK\n",
+          "note": "three down words hang from one across word; the bottom two rows are all walls"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          4,
+          5,
+          3
+        ],
+        [
+          22,
+          5,
+          5,
+          4
+        ],
+        [
+          23,
+          5,
+          6,
+          4
+        ],
+        [
+          24,
+          6,
+          6,
+          5
+        ],
+        [
+          25,
+          6,
+          5,
+          4
+        ],
+        [
+          26,
+          5,
+          5,
+          4,
+          "letters",
+          3
+        ],
+        [
+          27,
+          6,
+          6,
+          5,
+          "samelen",
+          3
+        ],
+        [
+          28,
+          6,
+          6,
+          6
+        ],
+        [
+          29,
+          7,
+          7,
+          6
+        ],
+        [
+          30,
+          6,
+          7,
+          5,
+          "letters",
+          2
+        ],
+        [
+          31,
+          4,
+          6,
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          8,
+          8,
+          8
+        ],
+        [
+          42,
+          8,
+          8,
+          8
+        ],
+        [
+          43,
+          7,
+          8,
+          8
+        ],
+        [
+          44,
+          8,
+          7,
+          7
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          8,
+          8,
+          8,
+          "samelen",
+          3
+        ],
+        [
+          52,
+          8,
+          8,
+          8,
+          "samelen",
+          4
+        ],
+        [
+          54,
+          8,
+          8,
+          8,
+          "samelen",
+          5
+        ],
+        [
+          3,
+          8,
+          8,
+          8,
+          "samelen",
+          3
+        ],
+        [
+          53,
+          8,
+          8,
+          8,
+          "letters",
+          2
+        ],
+        [
+          58,
+          7,
+          7,
+          8,
+          "samelen",
+          3
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n---\n---\n5\nPI CUP CO ODI UD\n",
+          "note": "no walls at all: every cell gets a letter"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First find the slots: every run of 2 or more '-' cells across or down. Then it is a choose–explore–unchoose search: for one slot, which words can go there, and what must you undo if a choice fails?",
+    "For slot i, try every unused word of the right length. Check each letter: the cell must be '-' or already hold the same letter. Write the word, remember which cells you wrote, recurse on slot i + 1, and if that fails clear only those cells.",
+    "Order the slots: start with the longest, then always take the slot that crosses the most slots already chosen. Its crossing letters are fixed, so few words fit and a wrong choice is found at once. Return true at i = number of slots, and print the grid."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k! · k · L)",
+      "space": "O(rows · cols)",
+      "summary": "Try every order of the k words, give the j-th word to the j-th slot, and check the lengths and every crossing. With k ≤ 8 that is at most 40320 orders, so it is fast enough here, but it grows as k! and checks the same bad first choice again and again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(calls · k · L), a few thousand calls at most here",
+      "space": "O(rows · cols + k)",
+      "summary": "Backtracking over the slots in a most-constrained order. For each slot, try the unused words of the right length, check every letter against the grid, write only the empty cells, recurse, and on failure clear exactly the cells this word wrote. A clash stops a branch at the first slot where it appears."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "crossword-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. LASSI goes into the top across slot, then MESS and RAIL both clash with the down slot through its middle, so LASSI is taken out. KHEER goes into the top across slot, MESS goes down, LASSI goes into the lower across slot and RAIL goes down. The grid is full and is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "w",
+          "word",
+          "r",
+          "c",
+          "used"
+        ],
+        "steps": {
+          "place": {
+            "caption": "Slot {i} starts at ({r}, {c}): {word} fits and is written in.",
+            "focus": {
+              "layer": "used",
+              "at": "w"
+            }
+          },
+          "clash": {
+            "caption": "Slot {i}: {word} has the right length but clashes with a letter already in the grid. Skip it.",
+            "focus": {
+              "layer": "words",
+              "at": "w"
+            }
+          },
+          "undo": {
+            "caption": "No word fits the slots after {word}, so {word} comes out of slot {i} and only the cells it wrote are cleared.",
+            "focus": {
+              "layer": "used",
+              "at": "w"
+            }
+          }
+        },
+        "end": {
+          "caption": "Every slot is filled. The grid printed is the expected output."
+        },
+        "view": [
+          {
+            "id": "words",
+            "layer": "array",
+            "label": "words",
+            "value": "words"
+          },
+          {
+            "id": "used",
+            "layer": "array",
+            "label": "used",
+            "value": "used"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "w",
+              "word",
+              "r",
+              "c"
+            ]
+          },
+          {
+            "id": "stdout",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Fill a crossword grid with a given list of words: what is one step of the search, what exactly do you undo, and which slot do you fill next?",
+    "back": "Step: put an unused word of the right length into slot i if every letter matches the grid, then recurse on slot i + 1. Undo: clear only the cells this word wrote, never the crossing letters from earlier words. Order: longest slot first, then the slot crossing the most chosen slots. Runs of a single cell are not slots."
+  },
+  "related": [
+    "mini-sudoku-solver",
+    "word-trail-in-grid",
+    "colour-the-stalls"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ananya ka Sunday crossword",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `rows` aur `cols`.\n\nAgli `rows` lines me har line `cols` characters ki hai, har character `-` (khaali cell) ya `+` (deewar).\n\nAgli line me ek integer `k`: words ki ginti. Aakhri line me `k` words, ek-ek space se alag.",
+      "output_format": "Bhara hua grid print karo: `rows` lines, har line `cols` characters ki, har `-` cell me ek capital letter aur deewarein `+` jaisi ki taisi.",
+      "constraints": "- `1 ≤ rows, cols ≤ 8`\n- `1 ≤ k ≤ 8`, aur `k` slots ki ginti hai.\n- Har word me `2` se `8` capital letters hain, aur saare words alag hain.\n- Har `-` cell kam se kam ek slot ka hissa hai.\n- Grid bharne ka theek ek tareeka hai.\n- Recursion zyada se zyada `k + 1 ≤ 9` calls gehri hai, har language ke liye surakshit.",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam ek slot hai aur use bharne ka theek ek tareeka, to output hamesha poora bhara hua grid hai.",
+        "multiple_answers": "Tests vaada karte hain ki grid bharne ka theek ek tareeka hai, to sahi output sirf ek hai."
+      },
+      "hints": [
+        "Pehle slots dhoondho: across ya down 2 ya zyada '-' cells ki har line. Phir ye choose–explore–unchoose search hai: ek slot me kaunse words ja sakte hain, aur agar choice fail ho to kya undo karna hai?",
+        "Slot i ke liye sahi length ka har unused word try karo. Har letter check karo: cell '-' ho ya usme pehle se wahi letter ho. Word likho, yaad rakho kaunse cells likhe, slot i + 1 par recurse karo, aur fail ho to sirf wahi cells khaali karo.",
+        "Slots ka order: sabse lambe se shuru karo, phir hamesha wo slot lo jo pehle chune gaye slots ko sabse zyada cross karta hai. Uske crossing letters fix hain, to kam words fit hote hain aur galat choice turant pakdi jaati hai. i = slots ki ginti par true return karo, aur grid print karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "k words ka har order try karo, j-th word j-th slot ko do, aur lengths aur har crossing check karo. k ≤ 8 ke saath zyada se zyada 40320 orders hain, to yahan kaafi tez hai, par ye k! ki tarah badhta hai aur ek hi buri pehli choice ko baar baar check karta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Slots par backtracking, most-constrained order me. Har slot ke liye sahi length ke unused words try karo, har letter grid se check karo, sirf khaali cells likho, recurse karo, aur fail hone par theek wahi cells khaali karo jo is word ne likhe. Clash branch ko usi slot par rok deta hai jahan wo dikhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono across slots me 5 cells hain aur dono down slots me 4. Upar waale across slot me pehle LASSI try hota hai, par phir uske beech se jaane waale down slot ko aisa 4-letter word chahiye jiska doosra letter S ho, aur MESS ya RAIL me se kisi ka nahi hai. To LASSI nikalta hai aur wahan KHEER jaata hai. Phir MESS down fit hota hai, LASSI neeche waale across slot me, aur RAIL aakhri down slot me."
+            },
+            {
+              "explanation": "SAMOSA, LADDOO aur HOSTEL teeno me 6 letters hain, aur 6 cells waale teen slots hain: ek across aur do down. Across word dono down words se unke doosre cell par milta hai. LADDOO me wahan A aur O hain, jo SAMOSA aur HOSTEL ke doosre letters hain, to wo across jaata hai. Phir DESK LADDOO ke beech waale D se neeche jaata hai, aur DAL neeche across jaata hai, apna A SAMOSA ke aakhri letter ke saath share karke."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "crossword-dry-run",
+          "alt": "Pehla sample. LASSI upar waale across slot me jaata hai, phir MESS aur RAIL dono uske beech se jaane waale down slot se clash karte hain, to LASSI nikal jaata hai. KHEER upar waale across slot me jaata hai, MESS down jaata hai, LASSI neeche waale across slot me aur RAIL down. Grid bhar gaya aur print hota hai.",
+          "data": {
+            "steps": {
+              "place": {
+                "caption": "Slot {i} ({r}, {c}) se shuru hota hai: {word} fit hota hai aur likh diya jaata hai."
+              },
+              "clash": {
+                "caption": "Slot {i}: {word} ki length sahi hai par grid me pehle se rakhe letter se clash karta hai. Use chhodo."
+              },
+              "undo": {
+                "caption": "{word} ke baad ke slots me koi word fit nahi hota, to {word} slot {i} se nikalta hai aur sirf uske likhe cells khaali hote hain."
+              }
+            },
+            "end": {
+              "caption": "Har slot bhar gaya. Print hua grid expected output hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Diye gaye words se crossword grid bharo: search ka ek step kya hai, theek kya undo karte ho, aur agla kaunsa slot bharte ho?",
+        "back": "Step: sahi length ka unused word slot i me rakho agar har letter grid se match kare, phir slot i + 1 par recurse. Undo: sirf wahi cells khaali karo jo is word ne likhe, pehle ke words ke crossing letters kabhi nahi. Order: sabse lamba slot pehle, phir wo slot jo chune gaye slots ko sabse zyada cross kare. Ek cell ki line slot nahi hai."
+      }
+    }
+  }
+}

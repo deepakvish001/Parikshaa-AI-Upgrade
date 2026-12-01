@@ -1,0 +1,594 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sort-with-merge",
+  "version": 1,
+  "title": "Sort with merge",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "sorting",
+      "divide-and-conquer",
+      "recursion"
+    ],
+    "patterns": [
+      "merge-sort",
+      "merge-two-sorted",
+      "count-during-merge"
+    ],
+    "extra": [
+      "shared-buffer",
+      "split-rule",
+      "event-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own computer-lab story, the 'jump' count, statement, tests, solutions and editorial; merge sort itself is a standard textbook algorithm, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 402
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: how many numbers.\n\nThe second line has `n` integers `a[0]`, `a[1]`, ..., `a[n-1]`.",
+  "output_format": "Print two lines. The first line has the `n` numbers in non-decreasing order, separated by single spaces. The second line has one integer: the number of jumps.",
+  "constraints": "- `1 ≤ n ≤ 7 · 10^4`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- The recursion is about 17 calls deep (`log2` of `7 · 10^4`, rounded up), safe in every language.\n- The number of jumps is below `10^6`, but keep it in a 64-bit integer anyway: it costs nothing.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 70000
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With n = 1 there is no merge at all: print the one number, and 0 jumps.",
+    "ties": "When a[i] = a[j], the left number is taken first, so a tie is never a jump."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mid-off-by-one.py"
+      },
+      "expect": "WA",
+      "why": "Runs the merge with i < mid, as if the left half were a[lo..mid-1], so a[mid] is never copied and an old value from the buffer takes its place."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-buffer.cpp"
+      },
+      "expect": "WA",
+      "why": "Merges straight into a[lo..hi] without a buffer, so taking a right number overwrites a left number that has not been placed yet and the sorted list comes out wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-counts-inversions.java"
+      },
+      "expect": "WA",
+      "why": "Adds mid - i + 1 when a right number goes first, which counts the left numbers it passes (inversions); a jump is one event and adds 1."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n5 1 5 2 8 3\n",
+          "expected": "1 2 3 5 5 8\n4\n",
+          "explanation": "Merging [5] and [1]: 1 jumps. Merging [1 5] and [5]: the tie 5 = 5 goes left, no jump. Merging [2 8] and [3]: 3 jumps ahead of 8. Merging [1 5 5] and [2 3 8]: 2 and 3 jump. 4 jumps in all, though the list has 6 inversions."
+        },
+        {
+          "input": "8\n7 -2 7 0 -5 3 3 -1\n",
+          "expected": "-5 -2 -1 0 3 3 7 7\n9\n",
+          "explanation": "Negative numbers sort like any other numbers. The merges have 1, 1, 1, 0, 1, 1 and 4 jumps: 9 in all. The list has 16 inversions, so counting inversions gives a different answer."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n42\n",
+          "note": "one number: no merge, 0 jumps"
+        },
+        {
+          "input": "2\n2 1\n",
+          "note": "one merge with one jump"
+        },
+        {
+          "input": "2\n1 1\n",
+          "note": "a tie is not a jump"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n-1000000000\n",
+          "note": "the smallest value alone"
+        },
+        {
+          "input": "3\n1000000000 -1000000000 0\n",
+          "note": "the largest and the smallest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 2 3 4 5\n",
+          "note": "already sorted: 0 jumps"
+        },
+        {
+          "input": "5\n5 4 3 2 1\n",
+          "note": "reversed"
+        },
+        {
+          "input": "6\n7 7 7 7 7 7\n",
+          "note": "all equal: 0 jumps"
+        },
+        {
+          "input": "4\n30 40 10 20\n",
+          "note": "two jumps but four inversions"
+        },
+        {
+          "input": "3\n2 3 1\n",
+          "note": "odd length: the left half gets the extra number"
+        },
+        {
+          "input": "7\n9 1 8 2 7 3 6\n",
+          "note": "zigzag: a jump in most merges"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          -10,
+          10
+        ],
+        [
+          2,
+          8,
+          1,
+          5,
+          "dup"
+        ],
+        [
+          3,
+          9,
+          -100,
+          100
+        ],
+        [
+          4,
+          7,
+          1,
+          20,
+          "halves"
+        ],
+        [
+          5,
+          10,
+          -50,
+          50,
+          "zigzag"
+        ],
+        [
+          6,
+          6,
+          1,
+          100,
+          "reversed"
+        ],
+        [
+          7,
+          12,
+          -1000000000,
+          1000000000
+        ],
+        [
+          8,
+          11,
+          0,
+          3
+        ],
+        [
+          9,
+          4,
+          1,
+          9
+        ],
+        [
+          10,
+          12,
+          1,
+          12,
+          "sorted"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          70000,
+          -1000000000,
+          1000000000
+        ],
+        [
+          202,
+          70000,
+          -1000000000,
+          1000000000,
+          "dup"
+        ],
+        [
+          203,
+          70000,
+          1,
+          1000000,
+          "zigzag"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          70000,
+          -1000000000,
+          1000000000,
+          "reversed"
+        ],
+        [
+          302,
+          70000,
+          -1000000000,
+          1000000000,
+          "halves"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          70000,
+          -1000000000,
+          -900000000,
+          "reversed"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the merge first: two sorted halves, two pointers, one buffer. Where in that loop does a right number go before a left number that is still waiting?",
+    "sortCount(lo, hi): if lo >= hi return 0. Else mid = (lo + hi) / 2, add the jumps of both halves, then merge into tmp, adding 1 each time the right number is taken inside the loop. Copy tmp[lo..hi] back.",
+    "Add 1 per jump, not mid - i + 1 (that is the inversion count). Take the left number when a[i] <= a[j], so ties are not jumps. The loop runs while i <= mid, and the buffer is made once in main."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log^2 n)",
+      "space": "O(n log n)",
+      "summary": "Split the same way with list slices. In each merge, the right numbers that go first are exactly those smaller than the biggest left number, so count them, then glue the halves with sorted(). Good as a checker, but it does not write the merge."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Top-down merge sort with one shared buffer: sort both halves, merge them with two pointers (left on ties), and add 1 every time the merge loop takes a right number. About n log n steps, 17 levels of recursion."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "merge-jumps-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample 5 1 5 2 8 3. Merging [5] and [1] gives a jump. Merging [1 5] with [5] has none, because the tie goes left. Merging [2 8] with [3] gives one jump. The last merge of [1 5 5] with [2 3 8] gives two jumps, for 2 and 3. The list is 1 2 3 5 5 8 with 4 jumps.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "lo",
+          "mid",
+          "hi",
+          "i",
+          "j",
+          "jumps"
+        ],
+        "steps": {
+          "jump": {
+            "caption": "Merging a[{lo}..{mid}] with a[{mid + 1}..{hi}]: {a[j]} from the right goes before {a[i]}, which still waits on the left. One jump: {jumps} in this part so far.",
+            "focus": {
+              "layer": "vars",
+              "at": "'jumps'"
+            }
+          },
+          "merged": {
+            "caption": "a[{lo}..{hi}] is sorted now and has {jumps} jumps inside it.",
+            "focus": {
+              "layer": "vars",
+              "at": "'hi'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "lo",
+              "mid",
+              "hi",
+              "i",
+              "j",
+              "jumps"
+            ]
+          },
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "a (being sorted)",
+            "value": "a"
+          },
+          {
+            "id": "tmp",
+            "layer": "array",
+            "label": "tmp (the shared buffer)",
+            "value": "tmp"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Top-down merge sort with one buffer, and counting the merge steps where a right number goes first: the split, the tie rule, what to add?",
+    "back": "sortCount(lo, hi): lo >= hi → 0; mid = (lo + hi) / 2; sort both halves; merge into tmp with a[i] <= a[j] taking left; in the loop, taking a[j] adds 1 (one event, not mid - i + 1); copy tmp back. O(n log n), one buffer made once. Traps: i < mid loses a[mid], no buffer overwrites, adding mid - i + 1 counts inversions."
+  },
+  "related": [
+    "merge-two-queues",
+    "inversion-count-basic",
+    "swap-count-to-sort"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Merge se sort",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: kitne numbers.\n\nDoosri line me `n` integers `a[0]`, `a[1]`, ..., `a[n-1]`.",
+      "output_format": "Do lines print karo. Pehli line me `n` numbers non-decreasing kram me, single space se alag. Doosri line me ek integer: jumps ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 7 · 10^4`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- Recursion lagbhag 17 calls gehri hai (`7 · 10^4` ka `log2`, upar round karke), har language me surakshit.\n- Jumps `10^6` se kam hain, phir bhi unhe 64-bit integer me rakho: isme kuch kharcha nahi.",
+      "statement_rules": {
+        "output_when_empty": "n = 1 par koi merge hi nahi: wo ek number print karo, aur 0 jumps.",
+        "ties": "Jab a[i] = a[j], left number pehle liya jaata hai, to tie kabhi jump nahi hota."
+      },
+      "hints": [
+        "Pehle merge likho: do sorted halves, do pointers, ek buffer. Us loop me kahan ek right number kisi intezaar karte left number se pehle jaata hai?",
+        "sortCount(lo, hi): agar lo >= hi to 0 lautao. Warna mid = (lo + hi) / 2, dono halves ke jumps jodo, phir tmp me merge karo, aur loop ke andar har baar right number lene par 1 jodo. tmp[lo..hi] wapas copy karo.",
+        "Har jump par 1 jodo, mid - i + 1 nahi (wo inversion count hai). a[i] <= a[j] par left number lo, taaki tie jump na bane. Loop i <= mid tak chalta hai, aur buffer main me ek baar banta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Usi tarah list slices se todo. Har merge me jo right numbers pehle jaate hain wo theek wahi hain jo sabse bade left number se chhote hain, to unhe gino, phir halves ko sorted() se jodo. Checker ke liye accha, par ye merge nahi likhta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek shared buffer ke saath top-down merge sort: dono halves sort karo, unhe do pointers se merge karo (tie par left), aur jab bhi merge loop right number le, 1 jodo. Lagbhag n log n steps, recursion ke 17 levels."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "[5] aur [1] ke merge me: 1 jump karta hai. [1 5] aur [5] ke merge me: tie 5 = 5 left jaata hai, koi jump nahi. [2 8] aur [3] ke merge me: 3, 8 se aage jump karta hai. [1 5 5] aur [2 3 8] ke merge me: 2 aur 3 jump karte hain. Kul 4 jumps, jabki list me 6 inversions hain."
+            },
+            {
+              "explanation": "Negative numbers bhi baaki numbers ki tarah sort hote hain. Merges me 1, 1, 1, 0, 1, 1 aur 4 jumps hain: kul 9. List me 16 inversions hain, to inversions ginne se alag jawab aata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "merge-jumps-dry-run",
+          "alt": "Pehla sample 5 1 5 2 8 3. [5] aur [1] ke merge me ek jump. [1 5] ke saath [5] ke merge me koi nahi, kyunki tie left jaata hai. [2 8] ke saath [3] ke merge me ek jump. Aakhri merge, [1 5 5] ke saath [2 3 8], me do jumps, 2 aur 3 ke liye. List 1 2 3 5 5 8 hai aur 4 jumps.",
+          "data": {
+            "steps": {
+              "jump": {
+                "caption": "a[{lo}..{mid}] ke saath a[{mid + 1}..{hi}] ka merge: right ka {a[j]}, {a[i]} se pehle jaata hai, jo abhi left me intezaar kar raha hai. Ek jump: is hisse me ab tak {jumps}."
+              },
+              "merged": {
+                "caption": "a[{lo}..{hi}] ab sorted hai aur uske andar {jumps} jumps hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek buffer ke saath top-down merge sort, aur wo merge steps ginna jahan right number pehle jaata hai: split, tie ka niyam, kya jodna hai?",
+        "back": "sortCount(lo, hi): lo >= hi → 0; mid = (lo + hi) / 2; dono halves sort karo; tmp me merge karo, a[i] <= a[j] par left lo; loop me a[j] lena 1 jodta hai (ek event, mid - i + 1 nahi); tmp wapas copy karo. O(n log n), ek buffer ek baar bana. Jaal: i < mid a[mid] kho deta hai, bina buffer overwrite, mid - i + 1 jodna inversions ginta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,700 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "kth-largest-in-many-queries",
+  "version": 1,
+  "title": "Station master's k-th best day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "sorting",
+      "divide-and-conquer"
+    ],
+    "patterns": [
+      "quickselect",
+      "kth-element",
+      "random-pivot",
+      "three-way-partition"
+    ],
+    "extra": [
+      "range-queries",
+      "copy-per-query",
+      "many-equal-keys"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own railway-station story, statement, tests, solutions and editorial; quickselect is a classic public algorithm, the words, the query setting and the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 507
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`: the number of days and the number of questions.\n\nThe second line has `n` integers `a[1], a[2], ..., a[n]`: the earnings of the days, in order.\n\nEach of the next `q` lines has three integers `l`, `r` and `k`: a question about days `l` to `r`.",
+  "output_format": "Print `q` lines. Line `j` is the `k`-th largest earning among days `l` to `r` of the `j`-th question.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^4`\n- `1 ≤ q ≤ 50`\n- `0 ≤ a[i] ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n` and `1 ≤ k ≤ r − l + 1`\n- The total length of all ranges is at most `10^6` (with these limits it always is).\n- Quickselect keeps only one side, so it needs no recursion: a `while` loop is enough.\n- Hidden tests include ranges that are sorted, reversed, rising then falling, and all equal.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "1 ≤ k ≤ r − l + 1; the ranges total at most 10^6 days"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every range has at least one day and 1 ≤ k ≤ r − l + 1, so every question has an answer.",
+    "ties": "Equal earnings count separately: the k-th largest is the value at place k when the range is listed from the largest down, repeats included."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-kth-smallest.py"
+      },
+      "expect": "WA",
+      "why": "Selects index k − 1 of the sorted range, the k-th smallest, instead of index (r − l + 1) − k, the k-th largest."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-last-pivot.cpp"
+      },
+      "expect": "TLE",
+      "why": "Quickselect with the last item as a fixed pivot: on a sorted range each round removes only the largest item, about 2 · 10^8 steps per question for the smallest of 20000 days."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-two-way-random.cpp"
+      },
+      "expect": "TLE",
+      "why": "Random pivot but a two-way split: when all 20000 earnings are equal every pivot lands at one end and each round removes one item, O(len^2) per question."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-range-copy.java"
+      },
+      "expect": "WA",
+      "why": "Copies the range with Arrays.copyOfRange(a, l − 1, r − 1), forgetting that the end is exclusive, so the last day is lost and the answer is taken from the wrong place."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "q",
+        "vmax",
+        "amode",
+        "qmode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 3\n40 15 90 15 60 25 70\n1 7 2\n2 4 3\n3 6 1\n",
+          "expected": "70\n15\n90\n",
+          "explanation": "Days 1 to 7 from the largest down: 90, 70, 60, 40, 25, 15, 15; place 2 is 70. Days 2 to 4 are 15, 90, 15; from the largest down 90, 15, 15, so place 3 is 15. Days 3 to 6 are 90, 15, 60, 25; the largest is 90."
+        },
+        {
+          "input": "6 4\n50 50 20 50 10 30\n1 6 1\n1 6 3\n1 6 6\n5 5 1\n",
+          "expected": "50\n50\n10\n10\n",
+          "explanation": "From the largest down the six days are 50, 50, 50, 30, 20, 10. The three 50s take places 1, 2 and 3, so both k = 1 and k = 3 give 50, and k = 6 gives 10. Day 5 alone is 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n7\n1 1 1\n",
+          "note": "one day, one question"
+        },
+        {
+          "input": "2 2\n3 9\n1 2 1\n1 2 2\n",
+          "note": "two days: the largest and the smallest"
+        },
+        {
+          "input": "1 1\n0\n1 1 1\n",
+          "note": "an earning of 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n1000000000 0 1000000000\n1 3 2\n",
+          "note": "the largest value twice: place 2 is still 10^9"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          20000,
+          50,
+          1000000000,
+          "random",
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\n4 4 4 4 4\n1 5 1\n1 5 5\n2 4 2\n",
+          "note": "all equal"
+        },
+        {
+          "input": "6 3\n9 1 8 2 7 3\n2 5 4\n3 3 1\n1 6 6\n",
+          "note": "k equal to the length: the smallest"
+        },
+        {
+          "input": "5 2\n5 3 8 1 9\n1 5 3\n2 4 2\n",
+          "note": "the middle of an odd range: k-th largest and k-th smallest agree"
+        },
+        {
+          "input": "5 2\n1 2 3 4 100\n1 5 1\n4 5 1\n",
+          "note": "the answer is the last day of the range"
+        },
+        {
+          "input": "4 2\n0 0 7 0\n1 4 2\n3 4 2\n",
+          "note": "zeros repeated"
+        },
+        {
+          "input": "8 2\n1 2 3 4 5 6 7 8\n1 8 8\n1 8 1\n",
+          "note": "a sorted range, both ends"
+        },
+        {
+          "input": "8 3\n8 7 6 5 4 3 2 1\n1 8 1\n2 7 3\n1 8 8\n",
+          "note": "a falling range"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          5,
+          10
+        ],
+        [
+          2,
+          10,
+          10,
+          3,
+          "random",
+          "mix"
+        ],
+        [
+          3,
+          10,
+          10,
+          100,
+          "few",
+          "random"
+        ],
+        [
+          4,
+          20,
+          20,
+          1000000000,
+          "random",
+          "short"
+        ],
+        [
+          5,
+          30,
+          30,
+          5,
+          "random",
+          "mix"
+        ],
+        [
+          6,
+          50,
+          50,
+          1000000000,
+          "asc",
+          "mix"
+        ],
+        [
+          7,
+          50,
+          50,
+          1000000000,
+          "desc",
+          "mix"
+        ],
+        [
+          8,
+          40,
+          50,
+          20,
+          "organ",
+          "random"
+        ],
+        [
+          9,
+          60,
+          50,
+          1000000000,
+          "equal",
+          "mix"
+        ],
+        [
+          10,
+          100,
+          50,
+          1000,
+          "few",
+          "mix"
+        ],
+        [
+          11,
+          200,
+          50,
+          1000000000,
+          "random",
+          "random"
+        ],
+        [
+          12,
+          500,
+          50,
+          50,
+          "random",
+          "kmin"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          20000,
+          50,
+          1000000000
+        ],
+        [
+          202,
+          20000,
+          50,
+          1000000000,
+          "few",
+          "mix"
+        ],
+        [
+          203,
+          20000,
+          50,
+          1000,
+          "random",
+          "full"
+        ],
+        [
+          204,
+          20000,
+          50,
+          1000000000,
+          "organ",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          20000,
+          50,
+          1000000000,
+          "asc",
+          "kmin"
+        ],
+        [
+          302,
+          20000,
+          50,
+          1000000000,
+          "desc",
+          "kmax"
+        ],
+        [
+          303,
+          20000,
+          50,
+          1000000000,
+          "equal",
+          "full"
+        ],
+        [
+          304,
+          20000,
+          50,
+          1000000000,
+          "asc",
+          "full"
+        ],
+        [
+          305,
+          20000,
+          50,
+          1000000000,
+          "few",
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n1000000000 999999999 0 5\n1 4 1\n1 4 4\n",
+          "note": "the largest and the smallest possible answers"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          20000,
+          50,
+          0,
+          "equal",
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one question, copy the days l..r into a new list. The k-th largest of that list sits at which index after sorting it in rising order?",
+    "It sits at index len − k (0-based). You do not need the whole sorted list, only that one place: partition around a random pivot and keep only the side that holds index len − k.",
+    "Quickselect with a random pivot and a three-way split into < v, == v and > v: if len − k falls inside the equal block, the answer is v; else move lo or hi and loop. Expected O(len) per question, and equal earnings cannot slow it down."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(len log len) per question",
+      "space": "O(len)",
+      "summary": "Copy the range, sort it from the largest down, read place k. About 1.5 · 10^7 steps for 50 questions of 20000 days: it passes, and it is the referee for the fast solution."
+    },
+    {
+      "name": "optimal",
+      "time": "O(len) expected per question",
+      "space": "O(len)",
+      "summary": "Copy the range and run quickselect for index len − k: a random pivot, a three-way split, keep the part that holds the index, loop. About 2 to 4 · len steps per question, for every shape of data."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "kth-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For days 1 to 7 and k = 2 the wanted index is 5. Pivot 15 sends the search right, to 40 90 60 25 70 with index 3; pivot 90 keeps the left part 40 60 25 70; pivot 25 and then 40 send it right; pivot 70 is found: 70. For days 2 to 4 the first pivot 15 already holds index 0. For days 3 to 6 pivot 60 sends it right and 90 is found.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "idx",
+          "v",
+          "b",
+          "less",
+          "equal"
+        ],
+        "steps": {
+          "left": {
+            "caption": "Pivot {v}: {len(less)} items are smaller, and index {idx} is among them. Keep only the smaller part: {b}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'v'"
+            }
+          },
+          "right": {
+            "caption": "Pivot {v}: the wanted index lies past the smaller items and the copies of {v}. Keep only the bigger part {b}; there the wanted index is {idx}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'idx'"
+            }
+          },
+          "found": {
+            "caption": "Pivot {v}: {len(less)} smaller items, then {equal} copies of {v}; index {idx} falls among the copies, so the answer is {v}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'v'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "b",
+            "layer": "array",
+            "label": "b (the part still searched)",
+            "value": "b"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "idx",
+              "v",
+              "equal"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "q ≤ 50 questions, each: the k-th largest of a[l..r], n ≤ 2 · 10^4. Method, index, and the traps?",
+    "back": "Copy the range, quickselect for 0-based index len − k: random pivot, three-way split, keep the side that holds the index, loop (no recursion). Expected O(len) per question. Traps: index k − 1 (k-th smallest), a fixed last-item pivot on sorted ranges (O(len^2)), a two-way split on equal values (O(len^2)), copyOfRange's exclusive end (loses day r)."
+  },
+  "related": [
+    "kth-smallest-mark",
+    "top-k-closest-stalls",
+    "median-of-hostel-heights"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Station master ka k-va sabse achha din",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q`: dinon ki ginti aur sawaalon ki ginti.\n\nDoosri line me `n` integers `a[1], a[2], ..., a[n]`: dinon ki kamaai, kram se.\n\nAgli `q` lines me har line par teen integers `l`, `r` aur `k`: din `l` se `r` tak ke baare me ek sawaal.",
+      "output_format": "`q` lines print karo. Line `j` me `j`-ve sawaal ke din `l` se `r` tak ki `k`-vi sabse badi kamaai.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^4`\n- `1 ≤ q ≤ 50`\n- `0 ≤ a[i] ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n` aur `1 ≤ k ≤ r − l + 1`\n- Saari ranges ki kul lambai zyada se zyada `10^6` hai (in seemaon me hamesha hoti hai).\n- Quickselect sirf ek side rakhta hai, isliye use recursion nahi chahiye: ek `while` loop kaafi hai.\n- Hidden tests me aisi ranges hain jo sorted hain, ulti hain, pehle badhti phir ghatti hain, aur sab barabar hain.",
+      "statement_rules": {
+        "output_when_empty": "Har range me kam se kam ek din hai aur 1 ≤ k ≤ r − l + 1, to har sawaal ka jawab hai.",
+        "ties": "Barabar kamaai alag-alag gini jaati hai: k-vi sabse badi wo value hai jo range ko sabse bade se neeche likhne par jagah k par aati hai, dohraav samet."
+      },
+      "hints": [
+        "Ek sawaal ke liye din l..r ko ek nayi list me copy karo. Us list ko badhte kram me sort karne par k-vi sabse badi kis index par baithti hai?",
+        "Wo index len − k (0-based) par baithti hai. Poori sorted list nahi chahiye, sirf wo ek jagah: random pivot ke aas-paas partition karo aur sirf wo side rakho jisme index len − k hai.",
+        "Random pivot aur < v, == v aur > v me three-way split wala quickselect: agar len − k barabar wale block me aata hai, to jawab v hai; warna lo ya hi khiskao aur loop chalao. Har sawaal par expected O(len), aur barabar kamaai ise dheema nahi kar sakti."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Range copy karo, sabse bade se neeche sort karo, jagah k padho. 20000 dinon ke 50 sawaalon ke liye lagbhag 1.5 · 10^7 steps: ye pass hota hai, aur fast solution ka referee hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Range copy karo aur index len − k ke liye quickselect chalao: random pivot, three-way split, index wala hissa rakho, loop. Har sawaal par lagbhag 2 se 4 · len steps, data ki har shape ke liye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 1 se 7 sabse bade se neeche: 90, 70, 60, 40, 25, 15, 15; jagah 2 par 70 hai. Din 2 se 4 hain 15, 90, 15; sabse bade se neeche 90, 15, 15, to jagah 3 par 15 hai. Din 3 se 6 hain 90, 15, 60, 25; sabse bada 90 hai."
+            },
+            {
+              "explanation": "Sabse bade se neeche chhah din hain 50, 50, 50, 30, 20, 10. Teeno 50 jagah 1, 2 aur 3 lete hain, to k = 1 aur k = 3 dono 50 dete hain, aur k = 6 10 deta hai. Akela din 5 10 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "kth-dry-run",
+          "alt": "Pehla sample. Din 1 se 7 aur k = 2 ke liye chahiye index 5 hai. Pivot 15 khoj ko daayen bhejta hai, 40 90 60 25 70 par index 3 ke saath; pivot 90 baayan hissa 40 60 25 70 rakhta hai; pivot 25 aur phir 40 use daayen bhejte hain; pivot 70 mil jaata hai: 70. Din 2 se 4 ke liye pehla pivot 15 hi index 0 rakhta hai. Din 3 se 6 ke liye pivot 60 daayen bhejta hai aur 90 mil jaata hai.",
+          "data": {
+            "steps": {
+              "left": {
+                "caption": "Pivot {v}: {len(less)} items chhote hain, aur index {idx} unhi me hai. Sirf chhota hissa rakho: {b}."
+              },
+              "right": {
+                "caption": "Pivot {v}: chahiye index chhote items aur {v} ki copies ke baad padta hai. Sirf bada hissa {b} rakho; wahan chahiye index {idx} hai."
+              },
+              "found": {
+                "caption": "Pivot {v}: {len(less)} chhote items, phir {v} ki {equal} copies; index {idx} copies me padta hai, to jawab {v} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "q ≤ 50 sawaal, har ek: a[l..r] ka k-va sabse bada, n ≤ 2 · 10^4. Tareeka, index, aur jaal?",
+        "back": "Range copy karo, 0-based index len − k ke liye quickselect: random pivot, three-way split, index wali side rakho, loop (recursion nahi). Har sawaal par expected O(len). Jaal: index k − 1 (k-va sabse chhota), sorted ranges par aakhri item wala fixed pivot (O(len^2)), barabar values par two-way split (O(len^2)), copyOfRange ka exclusive end (din r kho jaata hai)."
+      }
+    }
+  }
+}

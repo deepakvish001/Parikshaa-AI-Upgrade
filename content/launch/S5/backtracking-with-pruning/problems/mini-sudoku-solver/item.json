@@ -1,0 +1,597 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mini-sudoku-solver",
+  "version": 1,
+  "title": "Mini sudoku on the puzzle wall",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking",
+      "bit-manipulation"
+    ],
+    "patterns": [
+      "constraint-satisfaction",
+      "ordering-heuristic",
+      "choose-explore-unchoose",
+      "pruning"
+    ],
+    "extra": [
+      "sudoku",
+      "used-arrays",
+      "fewest-choices-first",
+      "unique-solution"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own maths-club puzzle-wall story, statement, puzzles, tests, solutions and editorial; sudoku is a famous public puzzle, the 6 × 6 puzzles here were made by our own generator.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 307
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of puzzles.\n\nEach puzzle is 6 lines of 6 characters, each a digit from `1` to `6` or `.` (an empty cell).",
+  "output_format": "For each puzzle print the 6 lines of its solved grid, 6 digits per line, with no blank line between puzzles.",
+  "constraints": "- `1 ≤ t ≤ 20`\n- The given digits of every puzzle break no rule, and the puzzle has exactly one solution.\n- A puzzle has from 0 to 28 empty cells (at least 8 digits are given).\n- The recursion is at most `37` calls deep, safe for every language.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "every puzzle has exactly one solution"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If a puzzle has no empty cell, print the grid exactly as it is.",
+    "multiple_answers": "Every puzzle has exactly one solution, so the output is fixed."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-box-three-by-two.py"
+      },
+      "expect": "WA",
+      "why": "Computes the box as (r // 3) * 3 + c // 2, the formula for boxes of 3 rows by 2 columns, so the box rule is checked on the wrong cells and the grid it prints breaks the real boxes or is left unfinished."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-keeps-marks.cpp"
+      },
+      "expect": "WA",
+      "why": "Empties the cell again after a failed try but never clears its row, column and box marks, so after the first wrong guess good digits look used and the puzzle is left unsolved."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-ignores-success.java"
+      },
+      "expect": "WA",
+      "why": "Does not stop when the deeper call succeeds: it erases the digit and tries the next one, so the solved grid is undone on the way back and the puzzle is printed with its empty cells as 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-fill-then-check.cpp"
+      },
+      "expect": "TLE",
+      "why": "Puts any digit into every empty cell and checks the rules only when the grid is full: correct, but up to 6^28 grids for a puzzle with 8 givens."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "givens",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2.6413\n413625\n532.46\n6415.2\n364251\n.25364\n",
+          "expected": "256413\n413625\n532146\n641532\n364251\n125364\n",
+          "explanation": "Only 4 cells are empty, and each has just one allowed digit: row 0 misses only 5, row 2 misses only 1, row 3 misses only 3 and row 5 misses only 1. The search fills them one by one, never guessing."
+        },
+        {
+          "input": "2\n2....3\n.1..2.\n....4.\n6.15..\n..4...\n....6.\n4.....\n.56...\n..2..5\n......\n3...4.\n.1.3..\n",
+          "expected": "256413\n413625\n532146\n641532\n364251\n125364\n423561\n156234\n632415\n541623\n365142\n214356\n",
+          "explanation": "Two harder puzzles with 10 and 9 given digits. Filling the first empty cell in reading order makes 124 and 108 calls; always filling the cell with the fewest allowed digits makes only 27 and 28."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n256413\n413625\n532146\n641.32\n364251\n125364\n",
+          "note": "one empty cell"
+        },
+        {
+          "input": "1\n256413\n413625\n532146\n641532\n364251\n125364\n",
+          "note": "nothing to fill: the grid is printed as it is"
+        },
+        {
+          "input": "1\n2.6413\n41.625\n532.46\n6415.2\n36425.\n.25364\n",
+          "note": "one empty cell in every row"
+        },
+        {
+          "input": "2\n2.6413\n413625\n532.46\n6415.2\n364251\n.25364\n2564.3\n413625\n53.146\n641532\n36425.\n125364\n",
+          "note": "two easy puzzles"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "20\n.....6\n23....\n......\n.63.4.\n.4.52.\n.2....\n.426..\n......\n.2...5\n....1.\n.1....\n.5.46.\n21....\n5...6.\n.3.1..\n...4.2\n.5....\n...5..\n..12..\n6....3\n1..4..\n......\n....52\n..314.\n..1..5\n......\n4...2.\n..56.1\n2..4..\n......\n36.5.1\n.....2\n......\n.3.1.6\n54....\n...6..\n4..5..\n.....2\n.1.3..\n..2...\n.....1\n3...6.\n....2.\n3....1\n.2....\n5..3..\n..4...\n...4.5\n.1.42.\n......\n..6...\n.23..4\n.3.5.6\n....4.\n....63\n.5..1.\n.3....\n6..2.4\n...1..\n..4...\n..5.2.\n4....5\n..2.3.\n1....6\n6.....\n.4....\n..1...\n.24...\n6.....\n...4.2\n..52..\n.....1\n..1..5\n..34..\n32..5.\n......\n.5.3.1\n....4.\n....1.\n6....3\n2.....\n5....1\n...42.\n.5....\n..3...\n...2..\n..5.3.\n..6..4\n5.....\n...1.2\n......\n.5.1.2\n1..53.\n..5...\n.1.2..\n3.4...\n...26.\n.2.1..\n3.6...\n....4.\n..5...\n..3.2.\n2.1..6\n......\n4.....\n.5.6.1\n..4..2\n6.....\n61..2.\n......\n.6....\n..2..5\n4..13.\n.....2\n.5....\n1.....\n..4.2.\n....16\n.....5\n..3.61\n",
+          "note": "t = 20 minimal puzzles"
+        },
+        {
+          "input": "1\n......\n5...1.\n.....6\n..14..\n2...3.\n..4...\n",
+          "note": "8 givens, the fewest a 6 × 6 sudoku can have"
+        },
+        {
+          "input": "1\n......\n...1.4\n......\n.2...6\n..1...\n.6351.\n",
+          "note": "t = 1, a puzzle where the first-empty order makes over 5000 calls"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n...5..\n...31.\n.54...\n.....1\n..6...\n4....6\n",
+          "note": "box 0 is completely empty"
+        },
+        {
+          "input": "1\n......\n...2.4\n......\n6.53..\n41..6.\n2...4.\n",
+          "note": "rows 0 and 2 are completely empty"
+        },
+        {
+          "input": "1\n.....2\n.456..\n..4.6.\n......\n..64..\n.3....\n",
+          "note": "the fewest-choices search must guess and back up (107 calls)"
+        },
+        {
+          "input": "2\n2....3\n.1..2.\n....4.\n6.15..\n..4...\n....6.\n2.6413\n413625\n532.46\n6415.2\n364251\n.25364\n",
+          "note": "two puzzles with the same solution"
+        },
+        {
+          "input": "2\n......\n5...1.\n.....6\n..14..\n2...3.\n..4...\n.....2\n.456..\n..4.6.\n......\n..64..\n.3....\n",
+          "note": "8 givens and a guess-heavy puzzle together"
+        },
+        {
+          "input": "1\n2.6413\n413625\n532146\n6415.2\n364251\n.25364\n",
+          "note": "the first sample's puzzle with a full row given"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          26
+        ],
+        [
+          2,
+          4,
+          24
+        ],
+        [
+          3,
+          5,
+          22
+        ],
+        [
+          4,
+          3,
+          20
+        ],
+        [
+          5,
+          2,
+          18
+        ],
+        [
+          6,
+          5,
+          28
+        ],
+        [
+          7,
+          4,
+          16
+        ],
+        [
+          8,
+          3,
+          14,
+          "rowfirst"
+        ],
+        [
+          9,
+          3,
+          14,
+          "boxfirst"
+        ],
+        [
+          10,
+          5,
+          12
+        ],
+        [
+          11,
+          4,
+          0
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          20,
+          0
+        ],
+        [
+          202,
+          20,
+          0,
+          "rowfirst"
+        ],
+        [
+          203,
+          20,
+          0,
+          "boxfirst"
+        ],
+        [
+          204,
+          20,
+          10
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          20,
+          0
+        ],
+        [
+          302,
+          20,
+          0,
+          "rowfirst"
+        ],
+        [
+          303,
+          20,
+          0,
+          "boxfirst"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n256413\n413625\n532146\n641532\n364251\n125364\n452316\n316425\n135642\n624531\n263154\n541263\n162345\n543612\n435126\n621453\n216534\n354261\n",
+          "note": "three full grids: nothing to fill, every digit must be printed back unchanged"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fill the cells one by one. Before you put digit d into a cell, you must ask three questions. Which ones?",
+    "Keep three bitmasks: rowUsed[r], colUsed[c], boxUsed[(r / 2) * 2 + c / 3]. Set the bits when you place a digit and clear them when it does not work out. When the deeper call returns true, return true at once.",
+    "At each call scan all empty cells and take the one with the fewest allowed digits. If that is 0, return false; if it is 1, the digit is forced. This cuts the calls on minimal puzzles from hundreds to about 30."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(6^k) in the worst case; up to about 5000 calls per puzzle here",
+      "space": "O(1)",
+      "summary": "Fill the first empty cell in reading order with each digit that does not clash with its row, column or box (checked by scanning), and recurse. Correct, but a bad starting place can cost over 5000 calls on one puzzle, and each check scans 18 cells."
+    },
+    {
+      "name": "optimal",
+      "time": "O(36 · calls); about 25 to 110 calls per minimal puzzle",
+      "space": "O(1) plus 37 frames",
+      "summary": "Used bitmasks for rows, columns and boxes give O(1) checks, put() writes and erases a digit, and fewest-choices-first fills the empty cell with the fewest allowed digits at every call. Forced cells are filled without guessing, and a dead cell (0 options) stops the branch at once. About 25 to 110 calls per minimal puzzle."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "mini-sudoku-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample with 4 empty cells. Each call scans the empty cells, picks one with a single allowed digit, and places it: 5 in row 0, 1 in row 2, 3 in row 3 and 1 in row 5. With no empty cell left, the base case returns true and the solved grid is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "left",
+          "r",
+          "c",
+          "options",
+          "d"
+        ],
+        "steps": {
+          "pick": {
+            "caption": "fill_grid({left}) picks cell ({r}, {c}): it has the fewest allowed digits, {options}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'options'"
+            }
+          },
+          "place": {
+            "caption": "Digit {d} goes into ({r}, {c}) and its row, column and box marks are set; {left - 1} empty cells remain.",
+            "focus": {
+              "layer": "vars",
+              "at": "'d'"
+            }
+          },
+          "done": {
+            "caption": "fill_grid({left}) is the base case: no empty cell is left, so it returns True and every call above returns True too.",
+            "focus": {
+              "layer": "vars",
+              "at": "'left'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "left",
+              "r",
+              "c",
+              "options",
+              "d"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Solve a 6 × 6 sudoku (boxes 2 × 3) by backtracking: the checks, the order, and the three traps?",
+    "back": "Used masks rowUsed, colUsed, boxUsed[(r / 2) * 2 + c / 3]; each call: take the empty cell with the fewest options, return false at 0, try each allowed digit, return true if the deeper call does, else erase it and clear the marks. Traps: a 3 × 2 box formula, not clearing the marks, not passing success up."
+  },
+  "related": [
+    "queens-on-a-small-board",
+    "queens-with-blocked-cells",
+    "crossword-word-fit",
+    "no-cheating-seat-plans"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhota sudoku hal karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: puzzles ki ginti.\n\nHar puzzle 6 lines ki hai, har line 6 characters ki, har character `1` se `6` tak ka digit ya `.` (khaali cell).",
+      "output_format": "Har puzzle ke liye uski hal hui grid ki 6 lines print karo, har line 6 digits ki, beech me koi khaali line nahi.",
+      "constraints": "- `1 ≤ t ≤ 20`\n- Har puzzle ke diye hue digits niyam nahi todte, aur puzzle ka theek ek hal hai.\n- Ek puzzle me 0 se 28 tak khaali cells hain (kam se kam 8 digits diye hote hain).\n- Recursion zyada se zyada `37` calls gehri hai, har language ke liye surakshit.",
+      "statement_rules": {
+        "output_when_empty": "Agar puzzle me koi khaali cell nahi, to grid ko bilkul waisa hi print karo.",
+        "multiple_answers": "Har puzzle ka theek ek hal hai, to output tay hai."
+      },
+      "hints": [
+        "Cells ek ek karke bharo. Kisi cell me digit d rakhne se pehle tumhe teen sawaal poochhne hain. Kaun se?",
+        "Teen bitmasks rakho: rowUsed[r], colUsed[c], boxUsed[(r / 2) * 2 + c / 3]. Rakhte waqt bits set karo aur jab digit kaam na aaye to clear karo. Jab deeper call true laute, turant true lautao.",
+        "Har call par saare khaali cells scan karo aur wo lo jisme sabse kam allowed digits hon. Agar ye 0 hai to false lautao; agar 1 hai to digit majboori hai. Isse minimal puzzles par calls sainkdon se lagbhag 30 tak gir jaati hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Reading order me pehla khaali cell bharo, har digit jo uski row, column ya box se na takraaye (scan karke check), aur recurse karo. Sahi hai, par galat jagah se shuru karne par ek puzzle par 5000 se zyada calls ho sakti hain, aur har check 18 cells scan karta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rows, columns aur boxes ke used bitmasks se O(1) checks, put() se digit likhna aur mitana, aur fewest-choices-first: har call sabse kam allowed digits waala khaali cell bharti hai. Majboori waale cells bina guess ke bhar jaate hain, aur dead cell (0 options) branch ko turant rok deta hai. Minimal puzzles par har puzzle lagbhag 25 se 110 calls."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf 4 cells khaali hain, aur har ek me ek hi allowed digit hai: row 0 me sirf 5 nahi hai, row 2 me sirf 1, row 3 me sirf 3 aur row 5 me sirf 1. Search unhe ek ek karke bharta hai, kabhi guess nahi karta."
+            },
+            {
+              "explanation": "10 aur 9 diye hue digits waali do mushkil puzzles. Reading order me pehla khaali cell bharne se 124 aur 108 calls hoti hain; hamesha sabse kam allowed digits waala cell bharne se sirf 27 aur 28."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mini-sudoku-dry-run",
+          "alt": "4 khaali cells waala pehla sample. Har call khaali cells scan karti hai, ek akele allowed digit waala cell chunti hai, aur use rakhti hai: row 0 me 5, row 2 me 1, row 3 me 3 aur row 5 me 1. Koi khaali cell na bachne par base case true lautata hai aur hal hui grid print hoti hai.",
+          "data": {
+            "steps": {
+              "pick": {
+                "caption": "fill_grid({left}) cell ({r}, {c}) chunta hai: isme sabse kam allowed digits hain, {options}."
+              },
+              "place": {
+                "caption": "Digit {d} ({r}, {c}) me jaata hai aur uske row, column aur box marks set hote hain; {left - 1} khaali cells bache."
+              },
+              "done": {
+                "caption": "fill_grid({left}) base case hai: koi khaali cell nahi bacha, to ye True lautata hai aur upar ki har call bhi True lautati hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "6 × 6 sudoku (boxes 2 × 3) ko backtracking se hal karo: checks, order, aur teen jaal?",
+        "back": "Used masks rowUsed, colUsed, boxUsed[(r / 2) * 2 + c / 3]; har call: sabse kam options waala khaali cell lo, 0 par false lautao, har allowed digit try karo, deeper call true laute to true lautao, warna mitao aur marks clear karo. Jaal: 3 × 2 box formula, marks clear na karna, success ko aage na badhaana."
+      }
+    }
+  }
+}

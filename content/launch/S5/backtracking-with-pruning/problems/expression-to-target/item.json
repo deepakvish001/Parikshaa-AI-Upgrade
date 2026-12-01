@@ -1,0 +1,688 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "expression-to-target",
+  "version": 1,
+  "title": "Expression to target",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking"
+    ],
+    "patterns": [
+      "choose-explore-unchoose",
+      "pruning",
+      "constraint-satisfaction"
+    ],
+    "extra": [
+      "running-value",
+      "no-leading-zeros",
+      "bound-prune",
+      "output-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own maths-fair story, statement, tests, solutions and editorial; putting signs between digits is an old public puzzle, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 310
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of cards.\n\nEach of the next `t` lines has a string `s` of digits and an integer `T`.",
+  "output_format": "For each card, print every expression with value `T`, one per line, in the order of the statement. Then print one line with their count.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ |s| ≤ 9`; `s` has only the digits `0` to `9` and may start with `0`\n- `-10^9 ≤ T ≤ 10^9`\n- Every number, every value and both sides of the bound test stay below `1.2 · 10^9`, so a 32-bit `int` is enough; the references use 64-bit integers anyway, which costs nothing.\n- One card has at most `3^8 = 6561` expressions. The most answers we found for one card is 368 (`111111111` with `T = 1`).\n- The recursion is `|s| ≤ 9` calls deep, safe for every language.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "|s|",
+      "type": "int",
+      "min": 1,
+      "max": 9
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no expression has the value T, print only the line 0 for that card.",
+    "multiple_answers": "Print all of them, in the order: at the first gap where two expressions differ, nothing comes before + and + comes before -."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leading-zeros.py"
+      },
+      "expect": "WA",
+      "why": "Always lets the next digit join the number, even after a lone 0, so it also prints expressions like 1+05 and 1+0+05 that use a leading zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-minus-concat.cpp"
+      },
+      "expect": "WA",
+      "why": "Joins a digit with last * 10 + d even when last is negative, so 1-2 followed by 3 becomes 1 - 17 instead of 1 - 23, and expressions with a minus before a joined number get the wrong value."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-forgets-last.java"
+      },
+      "expect": "WA",
+      "why": "At the end compares only done, the sum of the finished numbers, with T and forgets last, the final number, so it prints expressions whose value without the last number is T."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-eval-each.py"
+      },
+      "expect": "TLE",
+      "why": "Correct, but carries only the text and checks every full expression with split and eval at the end; 100 cards of 9 digits make 656100 eval calls, several seconds in Python."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "lo",
+        "hi",
+        "tmode",
+        "dmode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n105 6\n",
+          "expected": "1+0+5\n1-0+5\n2\n",
+          "explanation": "1+0+5 and 1-0+5 are 6. 1+05 would also be 6, but 05 starts with 0, so it is not allowed. 10-5 and 10+5 come earlier in the order but are 5 and 15."
+        },
+        {
+          "input": "3\n2020 0\n1234 10\n99 -99\n",
+          "expected": "20-20\n2+0-2+0\n2+0-2-0\n2-0-2+0\n2-0-2-0\n5\n1+2+3+4\n1\n0\n",
+          "explanation": "For 2020, 20-20 comes first: its first gap is \"nothing\". The other four use +0 or -0, which add nothing. For 99 the first number is never negative, so -99 cannot be reached: print 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 7\n",
+          "note": "one digit, and it is the target"
+        },
+        {
+          "input": "1\n0 0\n",
+          "note": "the single digit 0"
+        },
+        {
+          "input": "1\n5 -5\n",
+          "note": "one digit cannot be negative"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n999999999 999999999\n",
+          "note": "the largest number: no sign at all"
+        },
+        {
+          "input": "1\n987654321 1000000000\n",
+          "note": "T = 10^9 is larger than any value"
+        },
+        {
+          "input": "1\n123456789 -1000000000\n",
+          "note": "T = -10^9 is smaller than any value"
+        },
+        {
+          "input": "1\n123456789 -23456788\n",
+          "note": "the smallest value: 1 minus the rest as one number"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1005 6\n",
+          "note": "zeros in the middle: 1+005 and 1+0+05 are not allowed"
+        },
+        {
+          "input": "1\n000000000 0\n",
+          "note": "only zeros: every gap must be + or -"
+        },
+        {
+          "input": "1\n123 -22\n",
+          "note": "the minus sign covers the whole number 23"
+        },
+        {
+          "input": "1\n9 0\n",
+          "note": "one digit that is not the target"
+        },
+        {
+          "input": "1\n10 1\n",
+          "note": "1+0 and 1-0, but not 10"
+        },
+        {
+          "input": "2\n05 5\n05 -5\n",
+          "note": "the first digit is 0, so 05 is not a number"
+        },
+        {
+          "input": "1\n111111111 1\n",
+          "note": "368 expressions"
+        },
+        {
+          "input": "1\n100000000 1\n",
+          "note": "a 1 followed by zeros"
+        },
+        {
+          "input": "3\n12 12\n12 3\n12 -1\n",
+          "note": "all three choices on two digits"
+        },
+        {
+          "input": "1\n98765 -30\n",
+          "note": "minus signs in front of joined numbers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          1,
+          4
+        ],
+        [
+          2,
+          10,
+          2,
+          5,
+          "small"
+        ],
+        [
+          3,
+          8,
+          3,
+          6,
+          "hit",
+          "low"
+        ],
+        [
+          4,
+          10,
+          1,
+          6,
+          "zero"
+        ],
+        [
+          5,
+          6,
+          4,
+          7,
+          "hit",
+          "nz"
+        ],
+        [
+          6,
+          10,
+          2,
+          7,
+          "far"
+        ],
+        [
+          7,
+          5,
+          5,
+          7,
+          "hit",
+          "same"
+        ],
+        [
+          8,
+          10,
+          1,
+          3,
+          "small",
+          "low"
+        ],
+        [
+          9,
+          8,
+          6,
+          7,
+          "small",
+          "nz"
+        ],
+        [
+          10,
+          10,
+          1,
+          7,
+          "hit"
+        ],
+        [
+          11,
+          10,
+          3,
+          7,
+          "zero",
+          "low"
+        ],
+        [
+          12,
+          6,
+          7,
+          7,
+          "hit",
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100,
+          9,
+          9,
+          "hit"
+        ],
+        [
+          202,
+          100,
+          1,
+          9,
+          "small"
+        ],
+        [
+          203,
+          100,
+          9,
+          9,
+          "hit",
+          "low"
+        ],
+        [
+          204,
+          100,
+          9,
+          9,
+          "zero",
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100,
+          9,
+          9,
+          "hit",
+          "nz"
+        ],
+        [
+          302,
+          100,
+          9,
+          9,
+          "small",
+          "nz"
+        ],
+        [
+          303,
+          100,
+          9,
+          9,
+          "far",
+          "nz"
+        ],
+        [
+          304,
+          100,
+          9,
+          9,
+          "hit",
+          "low"
+        ],
+        [
+          305,
+          100,
+          8,
+          9,
+          "small",
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "30\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n111111111 1\n",
+          "note": "30 cards with 368 answers each: the largest output here"
+        },
+        {
+          "input": "1\n123456789 100\n",
+          "note": "the classic card: 11 ways to make 100"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each gap has 3 choices, so 9 digits give at most 3^8 = 6561 expressions. Which order of the choices gives the printing order for free?",
+    "Carry the value while you build: done (the finished numbers) and last (the number being written, with its sign). Nothing: last becomes last * 10 + d, or last * 10 - d when last is negative. + or -: done += last, and last = +d or -d.",
+    "Never join a digit to a lone 0 (when last == 0). At the end check done + last == T. To stop early: the digits left can change the value by at most |last| · 10^(digits left) + (the digits left as one number)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(3^(n−1) · n) per card",
+      "space": "O(n)",
+      "summary": "List every choice of nothing, + or - for each gap in order, build the text, reject numbers with a leading zero, and evaluate the text. Correct, but parsing each of the 6561 texts is slow in Python for 100 cards."
+    },
+    {
+      "name": "optimal",
+      "time": "O(3^(n−1)) per card, much less with the bound",
+      "space": "O(n)",
+      "summary": "Backtracking that carries done and the signed last number, so every step is O(1): join the digit (not after a lone 0), or finish last with + or -. At the end check done + last == T. A bound test stops branches that can no longer reach T."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "expression-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, digits 105 with target 6. The search tries nothing first, then +, then -. The leaves are 105, 10+5 and 10-5, then 1+0+5 (6, found), 1+0-5, then 1-0+5 (6, found) and 1-0-5. The joins 1+05 and 1-05 are never tried, because the digit 5 may not follow a lone 0. Two expressions are found.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "done",
+          "last",
+          "value",
+          "T",
+          "found"
+        ],
+        "steps": {
+          "leaf": {
+            "caption": "Leaf: all digits are used. The finished numbers give done = {done} and the last number is {last}, so the value is {value}; the target is {T}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'value'"
+            }
+          },
+          "found": {
+            "caption": "The value {value} equals {T}: this expression is answer number {len(found)}.",
+            "focus": {
+              "layer": "found",
+              "at": "len(found) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "done",
+              "last",
+              "value",
+              "T"
+            ]
+          },
+          {
+            "id": "found",
+            "layer": "array",
+            "label": "found (expressions with value T)",
+            "value": "found"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Put nothing, + or - between digits to hit T, print all in the order nothing < + < -: the state, the three choices, the rules, the prune, and the traps?",
+    "back": "State: i, done, signed last. Nothing: last * 10 ± d (minus when last < 0), not after a lone 0; + / -: done += last, last = ±d. Leaf: done + last == T. Bound: stop if |T − done| > |last| · 10^(n−i) + rest[i]. Traps: leading zeros, last * 10 + d for negative last, forgetting last at the end, re-parsing every text (slow)."
+  },
+  "related": [
+    "additive-number-split",
+    "ip-like-splits",
+    "cryptarithm-solver"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Target tak expression",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: cards ki ginti.\n\nAgli `t` lines me har line par digits ki ek string `s` aur ek integer `T`.",
+      "output_format": "Har card ke liye, `T` value wala har expression print karo, har line par ek, statement ke kram me. Phir ek line me unki ginti print karo.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ |s| ≤ 9`; `s` me sirf digits `0` se `9` hain aur ye `0` se shuru ho sakti hai\n- `-10^9 ≤ T ≤ 10^9`\n- Har number, har value aur bound test ke dono taraf `1.2 · 10^9` se neeche rehte hain, to 32-bit `int` kaafi hai; references phir bhi 64-bit integers use karte hain, jiski koi keemat nahi.\n- Ek card ke zyada se zyada `3^8 = 6561` expressions hain. Ek card ke liye hume mile sabse zyada jawab 368 hain (`111111111` aur `T = 1`).\n- Recursion `|s| ≤ 9` calls gehri hai, har language ke liye surakshit.",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi expression ki value T nahi hai, to us card ke liye sirf line 0 print karo.",
+        "multiple_answers": "Sab print karo, is kram me: pehle gap par jahan do expressions alag hain, kuch nahi + se pehle aata hai aur + - se pehle."
+      },
+      "hints": [
+        "Har gap ki 3 choices hain, to 9 digits zyada se zyada 3^8 = 6561 expressions dete hain. Choices ka kaun sa kram printing ka kram muft me deta hai?",
+        "Banate waqt value saath le chalo: done (poore numbers) aur last (abhi likha ja raha number, sign ke saath). Kuch nahi: last ban jaata hai last * 10 + d, ya last * 10 - d jab last negative ho. + ya -: done += last, aur last = +d ya -d.",
+        "Kabhi akele 0 ke saath digit mat jodo (jab last == 0). Ant me done + last == T check karo. Jaldi rukne ke liye: bache digits value ko zyada se zyada |last| · 10^(bache digits) + (bache digits ek number ki tarah) se badal sakte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har gap ke liye kuch nahi, + ya - ki har choice kram se list karo, text banao, leading zero wale numbers reject karo, aur text ki value nikaalo. Sahi hai, par 100 cards ke liye 6561 texts me se har ek ko parse karna Python me dheema hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Backtracking jo done aur sign wala last number saath le chalti hai, to har step O(1) hai: digit jodo (akele 0 ke baad nahi), ya last ko + ya - se khatam karo. Ant me done + last == T check karo. Ek bound test un branches ko rokta hai jo ab T tak nahi pahunch sakti."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1+0+5 aur 1-0+5 ki value 6 hai. 1+05 bhi 6 hota, par 05 0 se shuru hota hai, to wo allowed nahi. 10-5 aur 10+5 kram me pehle aate hain par 5 aur 15 hain."
+            },
+            {
+              "explanation": "2020 ke liye 20-20 pehle aata hai: uska pehla gap \"kuch nahi\" hai. Baaki chaar +0 ya -0 use karte hain, jo kuch nahi jodte. 99 ke liye pehla number kabhi negative nahi hota, to -99 tak nahi pahunch sakte: 0 print karo."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "expression-dry-run",
+          "alt": "Pehla sample, digits 105 aur target 6. Search pehle kuch nahi try karti hai, phir +, phir -. Leaves hain 105, 10+5 aur 10-5, phir 1+0+5 (6, mila), 1+0-5, phir 1-0+5 (6, mila) aur 1-0-5. Jod 1+05 aur 1-05 kabhi try nahi hote, kyunki digit 5 akele 0 ke baad nahi aa sakta. Do expressions milte hain.",
+          "data": {
+            "steps": {
+              "leaf": {
+                "caption": "Leaf: saare digits use ho gaye. Poore numbers done = {done} dete hain aur aakhri number {last} hai, to value {value} hai; target {T} hai."
+              },
+              "found": {
+                "caption": "Value {value} {T} ke barabar hai: ye expression jawab number {len(found)} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Digits ke beech kuch nahi, + ya - rakh kar T tak pahuncho, sab kram kuch nahi < + < - me print karo: state, teen choices, rules, prune, aur jaal?",
+        "back": "State: i, done, sign wala last. Kuch nahi: last * 10 ± d (last < 0 ho to minus), akele 0 ke baad nahi; + / -: done += last, last = ±d. Leaf: done + last == T. Bound: ruko agar |T − done| > |last| · 10^(n−i) + rest[i]. Jaal: leading zeros, negative last ke liye last * 10 + d, ant me last bhoolna, har text dobara parse karna (dheema)."
+      }
+    }
+  }
+}

@@ -1,0 +1,654 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "anti-pivot-sort",
+  "version": 1,
+  "title": "Answer sheets that fight back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "sorting",
+      "divide-and-conquer",
+      "recursion"
+    ],
+    "patterns": [
+      "quick-sort",
+      "random-pivot",
+      "three-way-partition",
+      "smaller-side-recursion",
+      "partition"
+    ],
+    "extra": [
+      "anti-test",
+      "worst-case-input",
+      "stack-depth"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own exam-cell story, statement, tests, solutions and editorial; quick sort and its worst cases are classic public ideas, the words, the bundles and the call counts as worked out here are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 508
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of answer sheets.\n\nThe second line has `n` integers: the sheet numbers, in the order the bundle arrived.",
+  "output_format": "Print one line: the `n` sheet numbers in rising order, separated by spaces.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ sheet number ≤ 10^9`\n- Every input file is below 900 KB, so the tests with `n` above `70000` use sheet numbers below `10^6`.\n- With a random pivot and the smaller side first, the recursion is at most about `17` calls deep. A fixed pivot can make it `10^5` calls deep: too deep for Java's default stack and close to the limit in C++.\n- Hidden tests include bundles that are already sorted, reversed, rising then falling, all equal, and made of only two or three different numbers.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "tests with n above 70000 use numbers below 10^6"
+    },
+    {
+      "name": "sheet number",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "One sheet is already sorted: print it.",
+    "ties": "Equal sheet numbers are all printed, side by side."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-first-pivot.cpp"
+      },
+      "expect": "FAIL",
+      "why": "Takes the first item as the pivot: on 10^5 sorted, reversed or equal sheets every call peels off one item, 4999950000 comparisons and 10^5 nested calls, so it runs out of time or stack."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lomuto-random.py"
+      },
+      "expect": "TLE",
+      "why": "A random pivot with a two-way Lomuto split: sorted input is fine, but on all-equal sheets the pivot always lands at lo and each call removes one item, O(n^2)."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-middle-two-way.java"
+      },
+      "expect": "TLE",
+      "why": "The middle item as the pivot with a two-way split: perfect on sorted and reversed bundles, but on all-equal sheets, and on rising-then-falling bundles where the middle item is the largest, most calls remove one item: about 5 · 10^9 comparisons."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "vlo",
+        "vhi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n5 1 4 1 5 9\n",
+          "expected": "1 1 4 5 5 9\n",
+          "explanation": "The two 1s and the two 5s stay, side by side, in rising order."
+        },
+        {
+          "input": "7\n3 3 1 3 2 3 3\n",
+          "expected": "1 2 3 3 3 3 3\n",
+          "explanation": "Five of the seven sheets are 3. A three-way split around 3 puts all five in the middle block at once; only 1 and 2 are left to sort."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n42\n",
+          "note": "one sheet"
+        },
+        {
+          "input": "2\n2 1\n",
+          "note": "two sheets, swapped"
+        },
+        {
+          "input": "2\n5 5\n",
+          "note": "two equal sheets"
+        },
+        {
+          "input": "1\n0\n",
+          "note": "sheet number 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000000000 0 1000000000\n",
+          "note": "the smallest and largest numbers"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          70000,
+          0,
+          1000000000
+        ],
+        [
+          102,
+          100000,
+          0,
+          999999
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n1 2 3 4 5 6 7 8 9 10\n",
+          "note": "already sorted"
+        },
+        {
+          "input": "10\n10 9 8 7 6 5 4 3 2 1\n",
+          "note": "reversed"
+        },
+        {
+          "input": "9\n1 3 5 7 9 8 6 4 2\n",
+          "note": "rising then falling (organ pipe)"
+        },
+        {
+          "input": "8\n4 4 4 4 4 4 4 4\n",
+          "note": "all equal"
+        },
+        {
+          "input": "8\n1 2 1 2 1 2 1 2\n",
+          "note": "two values in turn"
+        },
+        {
+          "input": "6\n0 1000000000 0 1000000000 0 7\n",
+          "note": "the extreme numbers repeated"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          0,
+          10
+        ],
+        [
+          2,
+          10,
+          0,
+          3
+        ],
+        [
+          3,
+          20,
+          0,
+          1000000000
+        ],
+        [
+          4,
+          50,
+          0,
+          5,
+          "few"
+        ],
+        [
+          5,
+          100,
+          0,
+          1000000000,
+          "sorted"
+        ],
+        [
+          6,
+          100,
+          0,
+          1000000000,
+          "reversed"
+        ],
+        [
+          7,
+          200,
+          0,
+          100,
+          "organ"
+        ],
+        [
+          8,
+          300,
+          0,
+          1000000000,
+          "nearly"
+        ],
+        [
+          9,
+          500,
+          0,
+          50,
+          "saw"
+        ],
+        [
+          10,
+          1000,
+          0,
+          1000000000
+        ],
+        [
+          11,
+          1500,
+          0,
+          9,
+          "alt"
+        ],
+        [
+          12,
+          2000,
+          0,
+          1000000000,
+          "equal"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          70000,
+          0,
+          1000000000
+        ],
+        [
+          202,
+          100000,
+          0,
+          999999,
+          "nearly"
+        ],
+        [
+          203,
+          100000,
+          0,
+          999999,
+          "saw"
+        ],
+        [
+          204,
+          100000,
+          0,
+          999999,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          0,
+          999999,
+          "sorted"
+        ],
+        [
+          302,
+          100000,
+          0,
+          999999,
+          "reversed"
+        ],
+        [
+          303,
+          100000,
+          0,
+          999999,
+          "organ"
+        ],
+        [
+          304,
+          100000,
+          0,
+          999999,
+          "equal"
+        ],
+        [
+          305,
+          100000,
+          0,
+          999999,
+          "alt"
+        ],
+        [
+          306,
+          70000,
+          0,
+          1000000000,
+          "sorted"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "2\n1000000000 0\n",
+          "note": "the largest number first"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          70000,
+          999000000,
+          1000000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write your quick sort, then run it in your head on 1 2 3 4 5 6 with the first item as the pivot. How many items go to the left of each pivot?",
+    "A fixed pivot makes sorted and reversed bundles the worst case; a random pivot removes every bad order. What does a random pivot do when all sheets are equal, if equal items all go to one side?",
+    "Pick the pivot at random and split into < v, == v and > v (the Dutch national flag pass): the equal block is final at once. Recurse into the smaller outer block and loop on the bigger one, so the stack stays about 17 deep."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "summary": "Insertion sort: take each sheet and slide it left past the bigger ones. About 5 · 10^9 steps on 10^5 reversed sheets; fine only for small bundles."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) expected",
+      "space": "O(log n) stack",
+      "summary": "Quick sort with a random pivot and a three-way split, recursing into the smaller outer block and looping on the bigger one: about 2 · 10^6 comparisons for 10^5 sheets of any shape, at most about 17 frames deep. The library sort is also fine."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "quick-sort3-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The pivot 4 splits 5 1 4 1 5 9 into the smaller 1 1, the equal 4, and the bigger 5 5 9. The call on 1 1 picks 1: both are equal, and the two empty sides return at once. The call on 5 5 9 picks 5: the two 5s are equal, the smaller side is empty and 9 alone is already sorted.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "v",
+          "less",
+          "equal",
+          "more"
+        ],
+        "steps": {
+          "split": {
+            "caption": "quickSort3({a}): the random pivot is {v}. Smaller {less}, equal {equal} (already in its final place), bigger {more}. Now sort the two outer parts.",
+            "focus": {
+              "layer": "vars",
+              "at": "'v'"
+            }
+          },
+          "base": {
+            "caption": "quickSort3({a}) has {len(a)} items: nothing to sort, so it returns at once.",
+            "focus": {
+              "layer": "vars",
+              "at": "'a'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "v",
+              "less",
+              "equal",
+              "more"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Your quick sort must survive 10^5 sorted, reversed, organ-pipe and all-equal items. What three things make it safe?",
+    "back": "A random pivot (no bad order exists), a three-way split into < v, == v, > v (equal items finish at once), and recursion into the smaller outer block with a loop on the bigger one (at most about log2 n frames). Without them: first-item pivot on sorted input and two-way split on equal input both cost n(n − 1) / 2 comparisons and n frames."
+  },
+  "related": [
+    "partition-around-pivot",
+    "sort-colours-three-way",
+    "wiggle-arrange"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ladne wali answer sheets",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: answer sheets ki ginti.\n\nDoosri line me `n` integers: sheet numbers, us kram me jisme bundle aaya.",
+      "output_format": "Ek line print karo: `n` sheet numbers badhte kram me, spaces ke saath.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ sheet number ≤ 10^9`\n- Har input file 900 KB se chhoti hai, isliye jin tests me `n` `70000` se upar hai, unme sheet numbers `10^6` se chhote hain.\n- Random pivot aur pehle chhoti side ke saath recursion zyada se zyada lagbhag `17` calls gehra hai. Fixed pivot ise `10^5` calls gehra bana sakta hai: Java ke default stack ke liye bahut gehra aur C++ me seema ke paas.\n- Hidden tests me aise bundles hain jo pehle se sorted hain, ulte hain, pehle badhte phir ghatte hain, sab barabar hain, aur sirf do ya teen alag numbers se bane hain.",
+      "statement_rules": {
+        "output_when_empty": "Ek sheet pehle se sorted hai: use print karo.",
+        "ties": "Barabar sheet numbers sab print hote hain, agal-bagal."
+      },
+      "hints": [
+        "Apna quick sort likho, phir use mann me 1 2 3 4 5 6 par pehle item ko pivot lekar chalao. Har pivot ke baayen kitne items jaate hain?",
+        "Fixed pivot sorted aur ulte bundles ko sabse bura case bana deta hai; random pivot har bura kram hata deta hai. Jab saari sheets barabar hon aur barabar items sab ek hi taraf jaayen, tab random pivot kya karta hai?",
+        "Pivot random chuno aur < v, == v aur > v me baanto (Dutch national flag pass): barabar block turant final hai. Chhote bahar wale block me recurse karo aur bade par loop chalao, taaki stack lagbhag 17 gehra rahe."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Insertion sort: har sheet lo aur use bade wale ke paar baayen khiskao. 10^5 ulti sheets par lagbhag 5 · 10^9 steps; sirf chhote bundles ke liye theek."
+        },
+        {
+          "name": "optimal",
+          "summary": "Random pivot aur three-way split wala quick sort, chhote bahar wale block me recurse aur bade par loop: kisi bhi shape ki 10^5 sheets ke liye lagbhag 2 · 10^6 comparisons, zyada se zyada lagbhag 17 frames gehra. Library sort bhi theek hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono 1 aur dono 5 rehte hain, agal-bagal, badhte kram me."
+            },
+            {
+              "explanation": "Saat me se paanch sheets 3 hain. 3 ke aas-paas three-way split paanchon ko ek saath beech ke block me daal deta hai; sirf 1 aur 2 sort karne bachte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "quick-sort3-dry-run",
+          "alt": "Pehla sample. Pivot 4 5 1 4 1 5 9 ko chhote 1 1, barabar 4, aur bade 5 5 9 me baantta hai. 1 1 wali call 1 chunti hai: dono barabar hain, aur dono khaali sides turant lautti hain. 5 5 9 wali call 5 chunti hai: dono 5 barabar hain, chhoti side khaali hai aur akela 9 pehle se sorted hai.",
+          "data": {
+            "steps": {
+              "split": {
+                "caption": "quickSort3({a}): random pivot {v} hai. Chhote {less}, barabar {equal} (apni aakhri jagah par pahunch gaye), bade {more}. Ab dono bahar wale hisse sort karo."
+              },
+              "base": {
+                "caption": "quickSort3({a}) me {len(a)} items hain: sort karne ko kuch nahi, to ye turant lautta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tumhare quick sort ko 10^5 sorted, ulte, organ-pipe aur sab-barabar items jhelne hain. Kaunsi teen cheezen use surakshit banati hain?",
+        "back": "Random pivot (koi bura kram nahi bachta), < v, == v, > v me three-way split (barabar items turant khatam), aur chhote bahar wale block me recursion aur bade par loop (zyada se zyada lagbhag log2 n frames). Inke bina: sorted input par pehle item ka pivot aur barabar input par two-way split dono n(n − 1) / 2 comparisons aur n frames lete hain."
+      }
+    }
+  }
+}

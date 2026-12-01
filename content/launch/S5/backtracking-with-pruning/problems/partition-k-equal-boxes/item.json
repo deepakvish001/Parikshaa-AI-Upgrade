@@ -1,0 +1,806 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "partition-k-equal-boxes",
+  "version": 1,
+  "title": "Equal loads for k trucks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking"
+    ],
+    "patterns": [
+      "choose-explore-unchoose",
+      "pruning",
+      "ordering-heuristic",
+      "constraint-satisfaction"
+    ],
+    "extra": [
+      "k-equal-partition",
+      "symmetry-breaking",
+      "fill-one-bucket-at-a-time",
+      "first-answer-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Surat transport story, statement, tests, solutions and editorial; splitting numbers into equal groups is a common public idea, the words, the answer order and the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 314
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`: the number of parcels and the number of trucks.\n\nThe second line has `n` integers `w_1 ... w_n`: the weights of the parcels in kg.",
+  "output_format": "If no packing exists, print `NO`.\n\nOtherwise print `YES` on the first line, and on the second line `n` numbers: the truck (from `1` to `k`) of parcel 1, parcel 2, ..., parcel `n`, for the packing described in the statement.",
+  "constraints": "- `1 ≤ n ≤ 22`\n- `2 ≤ k ≤ 8`\n- `1 ≤ w_i ≤ 10^6`\n- The total is at most `2.2 · 10^7`, so a 32-bit `int` is enough.\n- The recursion is at most `n + k + 1 ≤ 31` calls deep, safe for every language.\n- With all the prunes, the hardest input we found makes about `5 · 10^5` calls of `loadTruck`; without the symmetry rule one NO case needs over `2 · 10^7`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 22
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 8
+    },
+    {
+      "name": "w_i",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no packing gives every truck the same load (for example when k does not divide the total, or one parcel is heavier than total / k), print NO.",
+    "multiple_answers": "Number the trucks by their first parcel in the heaviest-first line and print the packing whose truck 1 position list is smallest in dictionary order, then truck 2, and so on: the first packing the truck-by-truck search finds.",
+    "ties": "Parcels of equal weight keep their input order in the line."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-mod-check.py"
+      },
+      "expect": "WA",
+      "why": "Skips the total % k check and rounds the target down, then trusts \"when k − 1 trucks are full, the rest is the last truck\"; for 5 4 2 with k = 2 it fills truck 1 with 5 and prints YES although 4 + 2 = 6."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-skip-same-as-previous.cpp"
+      },
+      "expect": "WA",
+      "why": "Skips a parcel whenever the parcel just before it in the line has the same weight, even when that one already sits in an earlier truck and was never tried here, so real packings are missed and it prints NO."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-shared-free-after.java"
+      },
+      "expect": "WA",
+      "why": "Keeps one shared freeAfter array for the bound; the next truck overwrites it, so after a backtrack the old truck reads a free weight that is too small, stops early and misses packings."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-symmetry.py"
+      },
+      "expect": "TLE",
+      "why": "Correct but lets any free parcel start a truck instead of the first one, so on a NO case it builds the same trucks again in every order: one call becomes over 2 · 10^7."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "k",
+        "lo",
+        "hi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8 3\n9 4 6 4 5 7 5 8\n",
+          "expected": "YES\n1 2 3 2 3 1 3 2\n",
+          "explanation": "The total is 48, so each truck must carry 16. The line is 9 8 7 6 5 5 4 4. Truck 1 starts with 9 and 7 fills it exactly. Truck 2 starts with 8; 8 + 6 and 8 + 5 cannot reach 16, so both are undone, the second 5 is skipped as the same weight, and 8 + 4 + 4 = 16. The rest, 6 + 5 + 5, is truck 3."
+        },
+        {
+          "input": "6 3\n9 6 6 3 3 3\n",
+          "expected": "NO\n",
+          "explanation": "The total 30 is split by 3, and each truck must carry 10. No parcel is heavier than 10. But truck 1 starts with 9 and needs exactly 1 more, and no parcel weighs 1, so the search fails at once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n5\n",
+          "note": "one parcel, two trucks"
+        },
+        {
+          "input": "2 2\n7 7\n",
+          "note": "two equal parcels"
+        },
+        {
+          "input": "2 2\n3 4\n",
+          "note": "odd total: k does not divide it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "22 2\n1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000\n",
+          "note": "the largest n and weights, k = 2"
+        },
+        {
+          "input": "8 8\n1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000\n",
+          "note": "k = 8, one parcel per truck"
+        },
+        {
+          "input": "22 8\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n",
+          "note": "the lightest parcels, k = 8: 22 is not a multiple of 8"
+        },
+        {
+          "input": "22 2\n1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 999998\n",
+          "note": "22 even weights with an odd target: NO after a long search"
+        },
+        {
+          "input": "22 3\n583 403 338 705 609 781 713 786 908 804 933 575 674 497 411 484 315 809 299 596 570 536\n",
+          "note": "the slowest input our random search found for the reference: NO after about 5 · 10^5 calls"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n6 1 2 3\n",
+          "note": "one parcel is exactly the target"
+        },
+        {
+          "input": "4 2\n9 1 1 1\n",
+          "note": "one parcel is heavier than the target"
+        },
+        {
+          "input": "3 2\n5 4 2\n",
+          "note": "k does not divide the total, yet 5 alone is half of it rounded down"
+        },
+        {
+          "input": "3 5\n1 1 3\n",
+          "note": "more trucks than parcels"
+        },
+        {
+          "input": "6 3\n2 2 2 2 2 2\n",
+          "note": "all parcels equal"
+        },
+        {
+          "input": "8 4\n1 2 3 4 5 6 7 8\n",
+          "note": "1..8 in four pairs"
+        },
+        {
+          "input": "7 3\n8 7 6 5 4 3 3\n",
+          "note": "truck 1 must take 8 + 4, not 8 + 3"
+        },
+        {
+          "input": "9 3\n2 1 4 2 1 2 4 1 4\n",
+          "note": "an equal weight right before a parcel sits in an earlier truck"
+        },
+        {
+          "input": "7 3\n1 2 3 3 1 1 1\n",
+          "note": "many equal small parcels across trucks"
+        },
+        {
+          "input": "7 3\n2 1 2 4 1 1 4\n",
+          "note": "truck 2 needs a parcel whose twin is in truck 1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          2,
+          1,
+          20,
+          "plant"
+        ],
+        [
+          2,
+          10,
+          3,
+          1,
+          15,
+          "plant"
+        ],
+        [
+          3,
+          8,
+          4,
+          1,
+          12,
+          "plant"
+        ],
+        [
+          4,
+          12,
+          2,
+          1,
+          40
+        ],
+        [
+          5,
+          7,
+          5,
+          1,
+          30,
+          "plant"
+        ],
+        [
+          6,
+          6,
+          6,
+          1,
+          20,
+          "plant"
+        ],
+        [
+          7,
+          9,
+          3,
+          1,
+          9
+        ],
+        [
+          8,
+          13,
+          2,
+          1,
+          100,
+          "raw"
+        ],
+        [
+          9,
+          8,
+          4,
+          5,
+          40,
+          "plant"
+        ],
+        [
+          10,
+          10,
+          3,
+          1,
+          8
+        ],
+        [
+          11,
+          7,
+          3,
+          10,
+          60,
+          "nodiv"
+        ],
+        [
+          12,
+          6,
+          6,
+          1,
+          15
+        ],
+        [
+          13,
+          14,
+          2,
+          1,
+          1000000,
+          "plant"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          22,
+          2,
+          1,
+          1000000,
+          "plant"
+        ],
+        [
+          202,
+          22,
+          4,
+          1000,
+          3000000,
+          "plant"
+        ],
+        [
+          203,
+          22,
+          5,
+          1000,
+          2000000,
+          "plant"
+        ],
+        [
+          204,
+          22,
+          8,
+          5000,
+          2000000,
+          "plant"
+        ],
+        [
+          7013,
+          20,
+          4,
+          1,
+          1000,
+          "rand"
+        ],
+        [
+          7111,
+          22,
+          8,
+          1,
+          30,
+          "rand"
+        ],
+        [
+          7205,
+          13,
+          3,
+          1,
+          100,
+          "rand"
+        ],
+        [
+          7489,
+          21,
+          4,
+          1,
+          1000,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          340,
+          22,
+          4,
+          2,
+          40,
+          "poison"
+        ],
+        [
+          350,
+          22,
+          5,
+          2,
+          40,
+          "poison"
+        ],
+        [
+          351,
+          22,
+          5,
+          2,
+          40,
+          "poison"
+        ],
+        [
+          360,
+          22,
+          6,
+          2,
+          40,
+          "poison"
+        ],
+        [
+          370,
+          22,
+          7,
+          2,
+          40,
+          "poison"
+        ],
+        [
+          380,
+          22,
+          8,
+          2,
+          40,
+          "poison"
+        ],
+        [
+          8,
+          22,
+          2,
+          900000,
+          1000000,
+          "mult"
+        ],
+        [
+          9,
+          22,
+          4,
+          1,
+          1000000,
+          "mult"
+        ],
+        [
+          10,
+          22,
+          3,
+          900000,
+          1000000,
+          "mult"
+        ],
+        [
+          31,
+          22,
+          8,
+          900000,
+          1000000
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4\n3 3 3 2 1\n",
+          "note": "YES with all four truck numbers, the last truck holds two parcels"
+        },
+        {
+          "input": "4 4\n5 5 5 6\n",
+          "note": "k equals n but the parcels differ: NO"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Before any search: what must the total be for k equal loads, and which single parcel can make the answer NO at once?",
+    "Fill one truck at a time. A new truck always starts with the first free parcel of the heaviest-first line; then try the later parcels in order, in before out, never past target = total / k. When k − 1 trucks are full, the rest is the last truck.",
+    "Inside loadTruck add three cuts: skip a free parcel as heavy as the one that just failed at this step; stop when load plus the free weight from here on is below target; stop when a parcel filled the truck exactly and the branch still failed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k^n · n)",
+      "space": "O(n)",
+      "summary": "Try every list of truck numbers along the heaviest-first line, keep the lists where all k loads are equal, write each as the trucks' position lists ordered by first parcel, and print the smallest. Correct, but 8^22 is about 7.4 · 10^19 lists."
+    },
+    {
+      "name": "optimal",
+      "time": "exponential; about 5 · 10^5 calls on the hardest input we found",
+      "space": "O(n · k)",
+      "summary": "Truck-by-truck backtracking: check total % k and the heaviest parcel, sort heaviest first, start every truck with the first free parcel, add later parcels in before out, and cut with equal weights, the free-weight bound and the exact-fit fail-fast. The first full packing is the answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 5000
+  },
+  "visuals": [
+    {
+      "id": "equal-loads-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, parcels 9 4 6 4 5 7 5 8 with k = 3 and target 16. The line is 9 8 7 6 5 5 4 4. Truck 1 opens with 9 and takes 7 (16). Truck 2 opens with 8 and takes 6 (14), but nothing fits after it, so 6 is undone. It takes 5 (13), again nothing fits, so 5 is undone and the second 5 is skipped. Then 4 and 4 fill it (16). With two trucks full, the free parcels 6, 5, 5 form truck 3: YES, 1 2 3 2 3 1 3 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "t",
+          "first",
+          "p",
+          "x",
+          "load",
+          "target",
+          "truck"
+        ],
+        "steps": {
+          "open": {
+            "caption": "Open: truck {t + 1} starts with the first free parcel, line index {first}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'t'"
+            }
+          },
+          "take": {
+            "caption": "Choose: line index {p} (weight {x}) goes into truck {t + 1}, which now carries {load + x} of {target}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'p'"
+            }
+          },
+          "undo": {
+            "caption": "Undo: no full packing grew from line index {p} (weight {x}), so it leaves truck {t + 1} and the load is back to {load}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'p'"
+            }
+          },
+          "done": {
+            "caption": "openTruck({t}) is the base case: {t} trucks are full, so the free parcels form truck {t + 1}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'t'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "t",
+              "first",
+              "p",
+              "x",
+              "load",
+              "target"
+            ]
+          },
+          {
+            "id": "line",
+            "layer": "array",
+            "label": "line_w (weights, heaviest first)",
+            "value": "line_w"
+          },
+          {
+            "id": "truck",
+            "layer": "array",
+            "label": "truck (of each line index)",
+            "value": "truck"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Pack n ≤ 22 parcels into k ≤ 8 trucks of equal load by backtracking: the checks before the search, the order, the cuts inside, and the traps?",
+    "back": "Before: total % k == 0 and max ≤ target. Order: heaviest first, one truck at a time, each truck starts with the first free parcel (symmetry), in before out. Cuts: never pass target; skip a weight that just failed; stop when load + free weight ahead < target; stop after an exact fit fails; last truck = the rest. Traps: no % check with the 'rest' shortcut, skipping a twin that sits in another truck, one shared bound array, no symmetry rule (k! times slower)."
+  },
+  "related": [
+    "split-into-equal-groups",
+    "colour-the-stalls",
+    "mini-sudoku-solver"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "k trucks ke liye barabar load",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k`: parcels ki ginti aur trucks ki ginti.\n\nDoosri line me `n` integers `w_1 ... w_n`: parcels ke wajan kg me.",
+      "output_format": "Agar koi packing nahi hai, to `NO` print karo.\n\nWarna pehli line me `YES` print karo, aur doosri line me `n` numbers: statement me batayi packing ke hisaab se parcel 1, parcel 2, ..., parcel `n` ka truck (`1` se `k` tak).",
+      "constraints": "- `1 ≤ n ≤ 22`\n- `2 ≤ k ≤ 8`\n- `1 ≤ w_i ≤ 10^6`\n- Total zyada se zyada `2.2 · 10^7` hai, to 32-bit `int` kaafi hai.\n- Recursion zyada se zyada `n + k + 1 ≤ 31` calls gehri hai, har language ke liye surakshit.\n- Saare prunes ke saath, humein mila sabse mushkil input `loadTruck` ki lagbhag `5 · 10^5` calls karta hai; symmetry rule ke bina ek NO case ko `2 · 10^7` se zyada chahiye.",
+      "statement_rules": {
+        "output_when_empty": "Agar koi packing har truck ko barabar load nahi deti (jaise jab k total ko divide nahi karta, ya koi parcel total / k se bhaari hai), to NO print karo.",
+        "multiple_answers": "Trucks ko sabse-bhaari-pehle line me unke pehle parcel ke hisaab se number do aur wo packing print karo jiski truck 1 ki position list dictionary order me sabse chhoti hai, phir truck 2, aur aise hi aage: jo packing truck-by-truck search sabse pehle dhoondhti hai.",
+        "ties": "Barabar wajan wale parcels line me apna input kram rakhte hain."
+      },
+      "hints": [
+        "Kisi search se pehle: k barabar loads ke liye total kaisa hona chahiye, aur kaun sa akela parcel jawab ko turant NO bana sakta hai?",
+        "Ek baar me ek truck bharo. Naya truck hamesha sabse-bhaari-pehle line ke pehle free parcel se shuru hota hai; phir baad ke parcels kram se try karo, pehle andar phir bahar, kabhi target = total / k ke paar nahi. Jab k − 1 trucks bhar jaayen, baaki aakhri truck hai.",
+        "loadTruck ke andar teen cuts jodo: is kadam par abhi fail hue parcel jitna bhaari free parcel chhod do; jab load plus yahan se aage ka free wajan target se kam ho to ruk jao; jab kisi parcel ne truck bilkul bhara aur branch phir bhi fail hui to ruk jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sabse-bhaari-pehle line ke saath truck numbers ki har list try karo, wo lists rakho jinme saare k loads barabar hain, har ek ko pehle parcel ke kram me trucks ki position lists ki tarah likho, aur sabse chhoti print karo. Sahi hai, par 8^22 lagbhag 7.4 · 10^19 lists hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Truck-by-truck backtracking: total % k aur sabse bhaari parcel check karo, sabse bhaari pehle sort karo, har truck pehle free parcel se shuru karo, baad ke parcels pehle andar phir bahar jodo, aur barabar wajan, free-wajan bound aur exact-fit fail-fast se kaato. Pehli poori packing hi jawab hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Total 48 hai, to har truck ko 16 le jaana hai. Line 9 8 7 6 5 5 4 4 hai. Truck 1 9 se shuru hota hai aur 7 use bilkul bhar deta hai. Truck 2 8 se shuru hota hai; 8 + 6 aur 8 + 5 16 tak nahi pahunch sakte, to dono undo hote hain, doosra 5 same wajan ki wajah se chhoot jaata hai, aur 8 + 4 + 4 = 16. Baaki, 6 + 5 + 5, truck 3 hai."
+            },
+            {
+              "explanation": "Total 30 ko 3 divide karta hai, aur har truck ko 10 le jaana hai. Koi parcel 10 se bhaari nahi. Par truck 1 9 se shuru hota hai aur use theek 1 aur chahiye, aur koi parcel 1 ka nahi hai, to search turant fail hoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "equal-loads-dry-run",
+          "alt": "Pehla sample, parcels 9 4 6 4 5 7 5 8, k = 3 aur target 16. Line 9 8 7 6 5 5 4 4 hai. Truck 1 9 se khulta hai aur 7 leta hai (16). Truck 2 8 se khulta hai aur 6 leta hai (14), par uske baad kuch fit nahi hota, to 6 undo hota hai. Ye 5 leta hai (13), phir kuch fit nahi hota, to 5 undo hota hai aur doosra 5 chhoot jaata hai. Phir 4 aur 4 use bharte hain (16). Do trucks bhar gaye, to free parcels 6, 5, 5 truck 3 bante hain: YES, 1 2 3 2 3 1 3 2.",
+          "data": {
+            "steps": {
+              "open": {
+                "caption": "Open: truck {t + 1} pehle free parcel, line index {first}, se shuru hota hai."
+              },
+              "take": {
+                "caption": "Choose: line index {p} (wajan {x}) truck {t + 1} me jaata hai, jo ab {target} me se {load + x} le jaata hai."
+              },
+              "undo": {
+                "caption": "Undo: line index {p} (wajan {x}) se koi poori packing nahi bani, to wo truck {t + 1} se nikalta hai aur load wapas {load} hai."
+              },
+              "done": {
+                "caption": "openTruck({t}) base case hai: {t} trucks bhar gaye, to free parcels truck {t + 1} bante hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n ≤ 22 parcels ko backtracking se k ≤ 8 barabar load wale trucks me pack karo: search se pehle ke checks, kram, andar ke cuts, aur jaal?",
+        "back": "Pehle: total % k == 0 aur max ≤ target. Kram: sabse bhaari pehle, ek baar me ek truck, har truck pehle free parcel se shuru (symmetry), pehle andar phir bahar. Cuts: kabhi target paar nahi; abhi fail hua wajan chhodo; load + aage ka free wajan < target ho to ruko; exact fit fail ho to ruko; aakhri truck = baaki. Jaal: % check nahi aur 'baaki' shortcut, doosre truck me baithe judwaan ko chhodna, ek shared bound array, symmetry rule nahi (k! guna dheema)."
+      }
+    }
+  }
+}

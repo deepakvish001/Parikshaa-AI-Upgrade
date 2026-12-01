@@ -1,0 +1,742 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cryptarithm-solver",
+  "version": 1,
+  "title": "Letter sums at the mela",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking"
+    ],
+    "patterns": [
+      "choose-explore-unchoose",
+      "pruning",
+      "constraint-satisfaction",
+      "ordering-heuristic"
+    ],
+    "extra": [
+      "cryptarithm",
+      "column-by-column",
+      "carry",
+      "forced-move",
+      "counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mela story, puzzles, statement, tests, solutions and editorial; letter-sum puzzles are a common public idea, the words, rules, answer order and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 316
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `t`, the number of puzzles.\n\nEach of the next `t` lines has one puzzle with no spaces, like `DAL+DAL=BALL`: 2 to 5 words joined by `+`, then `=`, then one word. Every word has 1 to 8 capital letters.",
+  "output_format": "For each puzzle, print the number of solutions on one line. If it is more than 0, print one more line: the puzzle with every letter replaced by its digit in the smallest solution (see the statement).",
+  "constraints": "- `1 ≤ t ≤ 3`\n- 2 to 5 addends; every word has 1 to 8 capital letters\n- At most 10 different letters in one puzzle\n- The recursion is at most `8 · 6 + 1 = 49` calls deep (one call per letter of a column, per column), safe for every language.\n- With the column checks, the hardest puzzle we found needs about `1.4 · 10^6` calls; trying all `10! = 3628800` digit orders takes many seconds per puzzle in Python.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "addends",
+      "type": "int",
+      "min": 2,
+      "max": 5
+    },
+    {
+      "name": "word length",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "letters",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If a puzzle has no solution, print 0 and no second line for it.",
+    "multiple_answers": "Print the solution whose digits, read for the letters in alphabetical order, form the smallest string.",
+    "ties": "Two solutions are different when at least one letter gets a different digit."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leading-zero.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that a word of two or more letters may not start with 0, so for AB+CD=EF it also counts sums like 08 + 15 = 23, and the count is too big."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-final-carry.cpp"
+      },
+      "expect": "WA",
+      "why": "Never checks that the carry is 0 after the last column, so a sum that overflows the result, like 64 + 53 = 117 for AB+CD=EF, is counted too."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-same-digit.java"
+      },
+      "expect": "WA",
+      "why": "Drops the used[] check, so two letters can share a digit; A+B=C then counts 1 + 1 = 2 and the answer is too big."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-permutations.py"
+      },
+      "expect": "TLE",
+      "why": "Correct but tries all ways to give the letters digits and checks each whole sum: with 10 letters that is 3628800 orders per puzzle, many seconds in Python."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "mode",
+        "min_len",
+        "max_len",
+        "max_addends",
+        "max_letters"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\nDAL+DAL=BALL\n",
+          "expected": "1\n750+750=1500\n",
+          "explanation": "In the last column L + L must end in L, so L is 0. Then A + A must end in 0, and A cannot be 0 again, so A is 5 and 1 is carried. D + D + 1 must end in 5, so D is 2 or 7. With D = 2 nothing is carried and B would be 0; with D = 7 the carry 1 becomes B. So 750 + 750 = 1500 is the only solution."
+        },
+        {
+          "input": "3\nGHEE+GHEE=KHEER\nTEA+TEA=CUP\nRAS+RAS=RASA\n",
+          "expected": "1\n7499+7499=14998\n64\n341+341=682\n0\n",
+          "explanation": "GHEE+GHEE=KHEER has one solution. TEA+TEA=CUP has 64; reading the letters A, C, E, P, T, U in that order, 341 + 341 = 682 gives 164238, the smallest. In RAS+RAS=RASA the result has one more digit, so R must be the carry 1, but then RAS is below 200 and twice it is below 400, not a 4-digit number: 0 solutions."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nA+B=C\n",
+          "note": "three single letters"
+        },
+        {
+          "input": "1\nA+A=A\n",
+          "note": "only 0 + 0 = 0 works; a single letter may be 0"
+        },
+        {
+          "input": "1\nA+B=AB\n",
+          "note": "the result repeats the letters of the addends"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nABCDEFGH+ABCDEFGH+ABCDEFGH+ABCDEFGH+ABCDEFGH=IJIJIJIJ\n",
+          "note": "5 addends of 8 letters and 10 different letters"
+        },
+        {
+          "input": "1\nABC+D=EF\n",
+          "note": "the result is shorter than an addend: 0 at once"
+        },
+        {
+          "input": "1\nAB+C=DEFG\n",
+          "note": "the result is two digits longer than the longest addend: 0 at once"
+        },
+        {
+          "input": "3\nFDBGCDG+FHAAJA+FEBGEI+FBFB+EEEH=EBIFCEF\nDGECFGJ+DAIHJHE+DIA+HGEJGIF+DIB=DDEABGFC\nDHGFGIC+DH+BBGDIFBJ+DGEHBA+DGBCEE=BDFBFJGF\n",
+          "note": "the three slowest puzzles our random search found for the reference"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nAB+CD=EF\n",
+          "note": "a 2-digit sum: the final carry must be 0"
+        },
+        {
+          "input": "1\nAB+CB=DB\n",
+          "note": "B + B ends in B, so B is 0"
+        },
+        {
+          "input": "1\nAB+BA=CC\n",
+          "note": "the same letters in both columns"
+        },
+        {
+          "input": "1\nAA+BB=CDC\n",
+          "note": "the result is one digit longer: its first letter is the carry"
+        },
+        {
+          "input": "1\nX+Y=ZZ\n",
+          "note": "two single letters with a 2-digit result"
+        },
+        {
+          "input": "1\nA+B+C+D+E=F\n",
+          "note": "five different digits always add up to at least 10: 0"
+        },
+        {
+          "input": "1\nAB+AB+AB=CD\n",
+          "note": "three equal addends"
+        },
+        {
+          "input": "2\nGO+GO=OUT\nNO+ON=OK\n",
+          "note": "short words with a leading letter in the result"
+        },
+        {
+          "input": "1\nSAAS+BAHU=GHAR\n",
+          "note": "7 letters, several columns that force a digit"
+        },
+        {
+          "input": "3\nABC+ABC=DEF\nA+BC=DE\nAB+C=AD\n",
+          "note": "three small puzzles in one test"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3,
+          "rand",
+          1,
+          3,
+          3,
+          6
+        ],
+        [
+          22,
+          3,
+          "plant",
+          1,
+          3,
+          2,
+          6
+        ],
+        [
+          23,
+          3,
+          "rand",
+          1,
+          2,
+          5,
+          5
+        ],
+        [
+          24,
+          3,
+          "plant",
+          1,
+          4,
+          3,
+          6
+        ],
+        [
+          25,
+          3,
+          "trunc",
+          2,
+          3,
+          2,
+          6
+        ],
+        [
+          26,
+          3,
+          "rand",
+          2,
+          4,
+          2,
+          6
+        ],
+        [
+          27,
+          2,
+          "plant",
+          2,
+          4,
+          4,
+          6
+        ],
+        [
+          28,
+          3,
+          "rand",
+          1,
+          3,
+          4,
+          4
+        ],
+        [
+          29,
+          3,
+          "plant",
+          1,
+          2,
+          5,
+          6
+        ],
+        [
+          30,
+          3,
+          "trunc",
+          2,
+          4,
+          3,
+          6
+        ],
+        [
+          31,
+          1,
+          "rand",
+          3,
+          5,
+          2,
+          6
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          2,
+          3,
+          "plant",
+          3,
+          6,
+          3
+        ],
+        [
+          3,
+          3,
+          "trunc",
+          3,
+          6,
+          3
+        ],
+        [
+          41,
+          3,
+          "plant",
+          4,
+          8,
+          5
+        ],
+        [
+          42,
+          3,
+          "rand",
+          3,
+          8,
+          5
+        ],
+        [
+          43,
+          3,
+          "trunc",
+          4,
+          7,
+          4
+        ],
+        [
+          44,
+          3,
+          "plant",
+          5,
+          8,
+          2
+        ],
+        [
+          45,
+          3,
+          "rand",
+          4,
+          8,
+          3
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "full",
+          5,
+          8,
+          5
+        ],
+        [
+          5,
+          3,
+          "full",
+          6,
+          8,
+          3
+        ],
+        [
+          6,
+          3,
+          "full",
+          4,
+          7,
+          4
+        ],
+        [
+          7,
+          3,
+          "full",
+          3,
+          6,
+          5
+        ],
+        [
+          8,
+          2,
+          "full",
+          6,
+          8,
+          2
+        ],
+        [
+          9,
+          3,
+          "full",
+          7,
+          8,
+          3
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nA+B+C+D+E=FG\n",
+          "note": "a large count: 5640 solutions"
+        },
+        {
+          "input": "3\nA+A=A\nAB+AB=AB\nX+X=Y\n",
+          "note": "a solution with every digit 0, a puzzle with none, and one with four"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do it the way you add on paper: from the last column to the first, with a carry. Which letters must have digits before you can check one column?",
+    "Write solveColumn(col, k, colSum, carry): give the k-th addend letter of the column a digit (or use its digit if it has one); when all are known, the result letter must be (colSum + carry) % 10; then move to col + 1 with carry (colSum + carry) / 10. At the end the carry must be 0.",
+    "Check at every column, not at the end: a result letter that already has a different digit, a used digit, or a leading 0 kills the branch at once. And when only one letter of a column is unknown and the result digit is known, only one digit can work: try just that one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(10! · L)",
+      "space": "O(10)",
+      "summary": "Try every way to give the letters different digits (up to 3628800), skip leading zeros, and check the whole sum. Correct, but many seconds per puzzle in Python."
+    },
+    {
+      "name": "optimal",
+      "time": "exponential; about 1.4 · 10^6 calls on the hardest puzzle we found",
+      "space": "O(L · k)",
+      "summary": "Column-by-column backtracking from the right with a carry: give digits to the letters of one column, check the result letter of that column at once, force a digit when only one letter is unknown, and require carry 0 at the end. Count every solution and keep the smallest digit string."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 5000
+  },
+  "visuals": [
+    {
+      "id": "letter-sum-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, DAL+DAL=BALL, column by column from the right. Column 0: L + L must end in L, only L = 0 passes. Column 1: A + A must end in 0, so A = 5 with carry 1. Column 2: D + D + 1 must end in 5, so D = 2 (carry 0) or D = 7 (carry 1). Column 3 has only the carry: with D = 2 it would make B = 0, which L already has; with D = 7 it makes B = 1. All columns are done with no carry left: 750 + 750 = 1500, one solution.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "col",
+          "k",
+          "col_sum",
+          "carry",
+          "total",
+          "d",
+          "r",
+          "digits",
+          "count"
+        ],
+        "steps": {
+          "next": {
+            "caption": "Column {col} adds up to {total}: the result letter {r} is {d}, and {total // 10} is carried to column {col + 1}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'col'"
+            }
+          },
+          "found": {
+            "caption": "All columns are done and no carry is left: a solution. Its digits, letters in alphabetical order, are {digits}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'digits'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "col",
+              "k",
+              "col_sum",
+              "carry",
+              "total",
+              "d",
+              "r",
+              "digits"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the digit assignments of a letter sum (up to 5 addends, 10 letters) and find the smallest: how do you search, and where do you check?",
+    "back": "Column by column from the right, like adding on paper: give digits to the column's addend letters (skip used digits and leading zeros), then the result letter must be (colSum + carry) % 10, carry (colSum + carry) / 10 moves left. Check at every column; force the digit when one letter is unknown; at the end carry must be 0. Count all leaves, keep the smallest digit string. Traps: leading zeros, final carry, two letters with one digit, trying all 10! orders (TLE)."
+  },
+  "related": [
+    "mini-sudoku-solver",
+    "expression-to-target",
+    "additive-number-split"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mele ke letter sums",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `t` hai, puzzles ki ginti.\n\nAgli `t` lines me har ek me bina spaces ka ek puzzle hai, jaise `DAL+DAL=BALL`: `+` se jude 2 se 5 words, phir `=`, phir ek word. Har word me 1 se 8 capital letters hain.",
+      "output_format": "Har puzzle ke liye solutions ki ginti ek line me print karo. Agar wo 0 se zyada hai, to ek aur line print karo: sabse chhote solution me har letter ki jagah uska digit rakh kar puzzle (statement dekho).",
+      "constraints": "- `1 ≤ t ≤ 3`\n- 2 se 5 addends; har word me 1 se 8 capital letters\n- Ek puzzle me zyada se zyada 10 alag letters\n- Recursion zyada se zyada `8 · 6 + 1 = 49` calls gehri hai (har column ke har letter ki ek call), har language ke liye surakshit.\n- Column checks ke saath, humein mila sabse mushkil puzzle lagbhag `1.4 · 10^6` calls leta hai; saare `10! = 3628800` digit kram try karna Python me har puzzle par kai seconds leta hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar puzzle ka koi solution nahi, to 0 print karo aur uske liye doosri line nahi.",
+        "multiple_answers": "Wo solution print karo jiske digits, letters ko alphabetical order me padhne par, sabse chhoti string banate hain.",
+        "ties": "Do solutions tab alag hain jab kam se kam ek letter ko alag digit mile."
+      },
+      "hints": [
+        "Waise hi karo jaise kaagaz par jodte ho: aakhri column se pehle tak, carry ke saath. Ek column check karne se pehle kin letters ke digits hone chahiye?",
+        "solveColumn(col, k, colSum, carry) likho: column ke k-ve addend letter ko ek digit do (ya agar uska digit hai to wahi use karo); jab sab pata hon, result letter (colSum + carry) % 10 hona chahiye; phir carry (colSum + carry) / 10 ke saath col + 1 par jao. Aakhir me carry 0 hona chahiye.",
+        "Har column par check karo, aakhir me nahi: jis result letter ke paas pehle se alag digit hai, used digit, ya leading 0 branch ko turant khatam karte hain. Aur jab column ka sirf ek letter anjaana ho aur result digit pata ho, to sirf ek digit chal sakta hai: sirf wahi try karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Letters ko alag digits dene ka har tareeka try karo (3628800 tak), leading zeros chhodo, aur poora sum check karo. Sahi hai, par Python me har puzzle par kai seconds."
+        },
+        {
+          "name": "optimal",
+          "summary": "Right se column-by-column backtracking carry ke saath: ek column ke letters ko digits do, us column ka result letter turant check karo, jab sirf ek letter anjaana ho to digit force karo, aur aakhir me carry 0 maango. Har solution gino aur sabse chhoti digit string rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Aakhri column me L + L ka ant L par hona chahiye, to L 0 hai. Phir A + A ka ant 0 par hona chahiye, aur A dobara 0 nahi ho sakta, to A 5 hai aur 1 carry hota hai. D + D + 1 ka ant 5 par hona chahiye, to D 2 ya 7 hai. D = 2 par kuch carry nahi hota aur B 0 hota; D = 7 par carry 1 B ban jaata hai. To 750 + 750 = 1500 hi akela solution hai."
+            },
+            {
+              "explanation": "GHEE+GHEE=KHEER ka ek solution hai. TEA+TEA=CUP ke 64 hain; letters A, C, E, P, T, U ko isi kram me padhne par, 341 + 341 = 682 164238 deta hai, sabse chhota. RAS+RAS=RASA me result me ek digit zyada hai, to R carry 1 hona chahiye, par tab RAS 200 se kam hai aur uska dugna 400 se kam, 4-digit number nahi: 0 solutions."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "letter-sum-dry-run",
+          "alt": "Pehla sample, DAL+DAL=BALL, right se column by column. Column 0: L + L ka ant L par hona chahiye, sirf L = 0 pass hota hai. Column 1: A + A ka ant 0 par, to A = 5 aur carry 1. Column 2: D + D + 1 ka ant 5 par, to D = 2 (carry 0) ya D = 7 (carry 1). Column 3 me sirf carry hai: D = 2 par ye B = 0 banata, jo L ke paas pehle se hai; D = 7 par ye B = 1 banata hai. Saare columns ho gaye aur koi carry nahi bacha: 750 + 750 = 1500, ek solution.",
+          "data": {
+            "steps": {
+              "next": {
+                "caption": "Column {col} ka jod {total} hai: result letter {r} {d} hai, aur {total // 10} column {col + 1} me carry hota hai."
+              },
+              "found": {
+                "caption": "Saare columns ho gaye aur koi carry nahi bacha: ek solution. Iske digits, letters alphabetical order me, {digits} hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek letter sum (5 tak addends, 10 letters) ke digit assignments gino aur sabse chhota dhoondho: search kaise karte ho, aur kahan check karte ho?",
+        "back": "Right se column by column, kaagaz par jodne jaisa: column ke addend letters ko digits do (used digits aur leading zeros chhodo), phir result letter (colSum + carry) % 10 hona chahiye, carry (colSum + carry) / 10 left jaata hai. Har column par check karo; jab ek letter anjaana ho to digit force karo; aakhir me carry 0 hona chahiye. Saari leaves gino, sabse chhoti digit string rakho. Jaal: leading zeros, aakhri carry, ek digit do letters ko, saare 10! kram try karna (TLE)."
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+vector<int> a, tmp;   // tmp is made once in main; reuse it in every merge
+
+// Sort a[lo..hi] and return the number of pairs i < j in it with a[i] > a[j].
+long long sortCount(int lo, int hi) {
+    // TODO: your code here
+    return 0;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n;
+    cin >> n;
+    a.resize(n);
+    for (int& v : a) cin >> v;
+    tmp.assign(n, 0);
+    cout << sortCount(0, n - 1) << "\n";
+    return 0;
+}

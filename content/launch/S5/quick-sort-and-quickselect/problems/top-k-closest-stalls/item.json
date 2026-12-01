@@ -1,0 +1,680 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "top-k-closest-stalls",
+  "version": 1,
+  "title": "The nearest mithai stalls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "sorting",
+      "divide-and-conquer"
+    ],
+    "patterns": [
+      "quickselect",
+      "kth-element",
+      "random-pivot",
+      "three-way-partition",
+      "partition"
+    ],
+    "extra": [
+      "top-k",
+      "pair-keys",
+      "tie-by-position",
+      "long-long",
+      "anti-fixed-pivot"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Diwali-shopping story, statement, tests, solutions and editorial; selecting the k nearest points with quickselect is a standard idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 505
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `h` and `k`: the number of stalls, the position of home, and how many stalls to print.\n\nThe second line has `n` integers: the positions of the stalls.",
+  "output_format": "Print one line with `k` integers: the positions of the `k` nearest stalls, nearest first; for equal distances, the smaller position first.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 7 · 10^4`\n- `-1.5 · 10^9 ≤ h ≤ 1.5 · 10^9`\n- `-1.5 · 10^9 ≤` each position `≤ 1.5 · 10^9`; positions fit in a 32-bit `int`, and several stalls may share a position.\n- A distance can be up to `3 · 10^9`, more than `2^31 - 1`: compute it in 64 bits.\n- The positions may come sorted by distance, or all at one spot: a quick sort or quickselect with a fixed pivot needs about `n^2 / 2` steps on such input.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 70000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 70000,
+      "note": "k <= n"
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": -1500000000,
+      "max": 1500000000
+    },
+    {
+      "name": "position",
+      "type": "int",
+      "min": -1500000000,
+      "max": 1500000000,
+      "note": "distance |p - h| up to 3 * 10^9 needs 64 bits"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "k is at least 1, so the line always has at least one position.",
+    "ties": "Stalls at the same distance are ordered by smaller position first, and the same rule decides which of them is chosen at the k-th place. Stalls at the same position are printed as many times as they appear."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-ties.py"
+      },
+      "expect": "WA",
+      "why": "Sorts by distance only, so two stalls at the same distance keep their input order instead of smaller position first, and the wrong one can be chosen at the k-th place."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-distance.java"
+      },
+      "expect": "WA",
+      "why": "Computes Math.abs(p - h) in int; for a stall and home on opposite far ends p - h passes 2^31 - 1 and wraps, so a stall 3 * 10^9 away looks about 1.3 * 10^9 away."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-fixed-pivot-sort.cpp"
+      },
+      "expect": "FAIL",
+      "why": "Sorts all n keys with a hand-written quick sort whose pivot is the last key; on keys that arrive sorted or all equal each call removes one key, about n^2 / 2 comparisons and n nested calls."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "lo",
+        "hi",
+        "mode",
+        "kmode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 100 4\n130 70 160 100 40 95 205\n",
+          "expected": "100 95 70 130\n",
+          "explanation": "The distances from home 100 are 30, 30, 60, 0, 60, 5 and 105. The nearest are 100 (0), 95 (5), then 70 and 130, both 30 away: the smaller position 70 comes first."
+        },
+        {
+          "input": "5 -1500000000 3\n1500000000 -1499999999 0 1499999000 -1500000000\n",
+          "expected": "-1500000000 -1499999999 0\n",
+          "explanation": "Home is at the west end. The stalls at -1500000000, -1499999999 and 0 are 0, 1 and 1500000000 away. The stall at 1500000000 is 3000000000 away, more than 2^31 - 1, so a 32-bit distance goes wrong."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5 1\n5\n",
+          "note": "one stall, at home"
+        },
+        {
+          "input": "1 -3 1\n7\n",
+          "note": "one stall, away from home"
+        },
+        {
+          "input": "2 0 2\n3 -3\n",
+          "note": "a tie on both sides of home"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1500000000 3\n-1500000000 1500000000 0\n",
+          "note": "home at the east end, distances 0 to 3 * 10^9"
+        },
+        {
+          "input": "4 -1500000000 1\n1500000000 1500000000 -1500000000 1500000000\n",
+          "note": "k = 1 with far stalls that overflow an int"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 50 2\n50 50 50 50\n",
+          "note": "every stall at home"
+        },
+        {
+          "input": "6 0 5\n-2 2 -1 1 -3 3\n",
+          "note": "three ties, the last one split by k"
+        },
+        {
+          "input": "5 10 5\n1 20 10 5 15\n",
+          "note": "k = n: everything, in order"
+        },
+        {
+          "input": "5 0 3\n4 4 4 -5 1\n",
+          "note": "equal stalls at the k-th place"
+        },
+        {
+          "input": "5 -100 2\n-50 -40 -30 -20 -10\n",
+          "note": "home west of every stall"
+        },
+        {
+          "input": "5 100 3\n10 20 30 40 50\n",
+          "note": "home east of every stall"
+        },
+        {
+          "input": "4 -10 2\n-15 -5 -20 0\n",
+          "note": "negative positions with ties"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          -20,
+          20
+        ],
+        [
+          2,
+          10,
+          -10,
+          10,
+          "sym"
+        ],
+        [
+          3,
+          12,
+          -1500000000,
+          1500000000
+        ],
+        [
+          4,
+          9,
+          -50,
+          50,
+          "dup"
+        ],
+        [
+          5,
+          7,
+          -1500000000,
+          1500000000,
+          "far",
+          "half"
+        ],
+        [
+          6,
+          10,
+          -100,
+          100,
+          "sortedkeys",
+          "small"
+        ],
+        [
+          7,
+          6,
+          -5,
+          5,
+          "same"
+        ],
+        [
+          8,
+          12,
+          -30,
+          30,
+          "sym",
+          "half"
+        ],
+        [
+          9,
+          11,
+          -1500000000,
+          1500000000,
+          "random",
+          "all"
+        ],
+        [
+          10,
+          12,
+          0,
+          6,
+          "random",
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          70000,
+          -1500000000,
+          1500000000
+        ],
+        [
+          202,
+          70000,
+          -1500000000,
+          1500000000,
+          "random",
+          "all"
+        ],
+        [
+          203,
+          70000,
+          -1000,
+          1000,
+          "sym",
+          "half"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          70000,
+          -1500000000,
+          1500000000,
+          "sortedkeys",
+          "half"
+        ],
+        [
+          302,
+          70000,
+          -1500000000,
+          1500000000,
+          "same",
+          "half"
+        ],
+        [
+          303,
+          70000,
+          -1500000000,
+          1500000000,
+          "far",
+          "half"
+        ],
+        [
+          304,
+          70000,
+          -1500000000,
+          1500000000,
+          "sym",
+          "large"
+        ],
+        [
+          305,
+          70000,
+          -1500000000,
+          1500000000,
+          "dup",
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 -1500000000 3\n1500000000 1500000000 1500000000\n",
+          "note": "the largest distance, the same stall position three times"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Give every stall a key (distance, position) with distance = |p - h|. Comparing keys as pairs, distance first and position second, is exactly the order the answer needs. Compute the distance in 64 bits.",
+    "You do not need all n keys in order, only the k smallest. Quickselect for index k - 1 leaves the k smallest keys in the first k places, in no order; then sort just those k.",
+    "Pick the pivot at random and use a three-way split: the input can arrive sorted by distance, or with every stall at one spot. Sorting only the k chosen keys costs O(k log k) after the expected O(n) select."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort all stalls by (distance, position) with a library sort and print the first k. Correct and fast enough; it is the checker."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + k log k) expected",
+      "space": "O(n)",
+      "summary": "Build the keys (|p - h| in 64 bits, p), quickselect with a random pivot and a three-way split for index k - 1, then sort only the first k keys and print their positions."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "stalls-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample with home at 100. Each stall gets a key (distance, position): (30, 130), (30, 70), (60, 160), (0, 100), (60, 40), (5, 95), (105, 205). Quickselect for the 4th smallest key goes right of (30, 70), then left of (60, 40), and finds (30, 130). The keys smaller than it, plus it, are sorted: 100 95 70 130.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "keys",
+          "k",
+          "v",
+          "less",
+          "a",
+          "chosen"
+        ],
+        "steps": {
+          "key": {
+            "caption": "Stall {keys[-1][1]} is {keys[-1][0]} away from home: its key is ({keys[-1][0]}, {keys[-1][1]}).",
+            "focus": {
+              "layer": "keys",
+              "at": "len(keys) - 1"
+            }
+          },
+          "left": {
+            "caption": "Pivot {v}: {len(less)} keys are smaller, enough to hold the {k}-th smallest. Keep only them.",
+            "focus": {
+              "layer": "a",
+              "at": "0"
+            }
+          },
+          "found": {
+            "caption": "Pivot {v}: the {k}-th smallest key is the pivot itself, so the boundary of the k nearest is {v}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'v'"
+            }
+          },
+          "right": {
+            "caption": "Pivot {v} and the keys below it are too few. Skip them and look for the {k}-th smallest of the bigger keys.",
+            "focus": {
+              "layer": "a",
+              "at": "0"
+            }
+          },
+          "pick": {
+            "caption": "The keys below the boundary, plus the boundary, sorted: {len(chosen)} stalls, nearest first.",
+            "focus": {
+              "layer": "chosen",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "v"
+            ]
+          },
+          {
+            "id": "keys",
+            "layer": "array",
+            "label": "keys (distance, position)",
+            "value": "keys"
+          },
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "a (keys still searched)",
+            "value": "a"
+          },
+          {
+            "id": "chosen",
+            "layer": "array",
+            "label": "chosen (sorted)",
+            "value": "chosen"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "The k points nearest to h, ties by smaller position, faster than sorting everything: keys, method, cost, and the three traps?",
+    "back": "Key = (|p - h| in 64 bits, p), compared as a pair. Quickselect (random pivot, three-way split) for index k - 1 puts the k smallest keys first; sort only those: O(n + k log k) expected. Traps: sorting by distance alone (ties in input order), a 32-bit distance (3 * 10^9 wraps), a fixed-pivot quick sort or select (n^2 / 2 on keys that arrive sorted or equal)."
+  },
+  "related": [
+    "kth-smallest-mark",
+    "median-of-hostel-heights",
+    "anti-pivot-sort"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse paas ki mithai stalls",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `h` aur `k`: stalls ki ginti, ghar ki position, aur kitni stalls print karni hain.\n\nDoosri line me `n` integers: stalls ki positions.",
+      "output_format": "`k` integers wali ek line print karo: `k` sabse paas ki stalls ki positions, sabse paas wali pehle; barabar doori par chhoti position pehle.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 7 · 10^4`\n- `-1.5 · 10^9 ≤ h ≤ 1.5 · 10^9`\n- `-1.5 · 10^9 ≤` har position `≤ 1.5 · 10^9`; positions 32-bit `int` me aati hain, aur kai stalls ek hi position par ho sakti hain.\n- Doori `3 · 10^9` tak ho sakti hai, `2^31 - 1` se zyada: use 64 bits me nikalo.\n- Positions doori ke kram me sorted aa sakti hain, ya sab ek hi jagah: fixed pivot wala quick sort ya quickselect aise input par lagbhag `n^2 / 2` steps leta hai.",
+      "statement_rules": {
+        "output_when_empty": "k kam se kam 1 hai, to line me hamesha kam se kam ek position hoti hai.",
+        "ties": "Barabar doori wali stalls chhoti position pehle ke kram me aati hain, aur yahi niyam tay karta hai ki k-vi jagah par unme se kaun chuni jaaye. Ek hi position wali stalls jitni baar hain utni baar print hoti hain."
+      },
+      "hints": [
+        "Har stall ko ek key (distance, position) do, jahan distance = |p - h|. Keys ko jodi ki tarah compare karna, pehle distance phir position, bilkul wahi kram hai jo jawab ko chahiye. Distance 64 bits me nikalo.",
+        "Tumhe saari n keys kram me nahi chahiye, sirf k sabse chhoti. Index k - 1 ke liye quickselect k sabse chhoti keys ko pehli k jagahon par chhod deta hai, kisi kram me nahi; phir sirf un k ko sort karo.",
+        "Pivot random chuno aur three-way split lo: input doori ke kram me sorted aa sakta hai, ya har stall ek hi jagah ho sakti hai. Expected O(n) select ke baad sirf k chuni keys sort karna O(k log k) padta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Library sort se saari stalls (distance, position) se sort karo aur pehli k print karo. Sahi aur kaafi tez; ye checker hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Keys banao (|p - h| 64 bits me, p), index k - 1 ke liye random pivot aur three-way split wala quickselect, phir sirf pehli k keys sort karke unki positions print karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ghar 100 se dooriyan 30, 30, 60, 0, 60, 5 aur 105 hain. Sabse paas 100 (0), 95 (5), phir 70 aur 130, dono 30 door: chhoti position 70 pehle aati hai."
+            },
+            {
+              "explanation": "Ghar west end par hai. -1500000000, -1499999999 aur 0 wali stalls 0, 1 aur 1500000000 door hain. 1500000000 wali stall 3000000000 door hai, 2^31 - 1 se zyada, to 32-bit doori galat ho jaati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "stalls-dry-run",
+          "alt": "Pehla sample, ghar 100 par. Har stall ko key (distance, position) milti hai: (30, 130), (30, 70), (60, 160), (0, 100), (60, 40), (5, 95), (105, 205). 4th sabse chhoti key ke liye quickselect (30, 70) ke right jaata hai, phir (60, 40) ke left, aur (30, 130) paata hai. Usse chhoti keys, aur wo khud, sort hoti hain: 100 95 70 130.",
+          "data": {
+            "steps": {
+              "key": {
+                "caption": "Stall {keys[-1][1]} ghar se {keys[-1][0]} door hai: uski key ({keys[-1][0]}, {keys[-1][1]}) hai."
+              },
+              "left": {
+                "caption": "Pivot {v}: {len(less)} keys chhoti hain, {k}-vi sabse chhoti ko rakhne ke liye kaafi. Sirf unhe rakho."
+              },
+              "found": {
+                "caption": "Pivot {v}: {k}-vi sabse chhoti key khud pivot hai, to k sabse paas walon ki seema {v} hai."
+              },
+              "right": {
+                "caption": "Pivot {v} aur usse neeche ki keys kam pad gayi. Unhe chhodo aur badi keys me {k}-vi sabse chhoti dhoondho."
+              },
+              "pick": {
+                "caption": "Seema se chhoti keys, aur seema khud, sorted: {len(chosen)} stalls, sabse paas wali pehle."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "h ke sabse paas k points, tie me chhoti position, sab kuch sort kiye bina tez: keys, tareeka, keemat, aur teen jaal?",
+        "back": "Key = (|p - h| 64 bits me, p), jodi ki tarah compare. Index k - 1 ke liye quickselect (random pivot, three-way split) k sabse chhoti keys aage rakhta hai; sirf unhe sort karo: O(n + k log k) expected. Jaal: sirf doori se sort (ties input kram me), 32-bit doori (3 * 10^9 ghoom jaata hai), fixed-pivot quick sort ya select (sorted ya barabar aane wali keys par n^2 / 2)."
+      }
+    }
+  }
+}
