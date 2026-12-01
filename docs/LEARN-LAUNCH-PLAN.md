@@ -223,7 +223,7 @@ solutions, starters) learners ki `practice` lane me nahi chalte; unki apni `cont
   hain). Ek process utne hi item ek saath check karta hai. Shared runner par ise `JUDGE_CONCURRENCY` se kaafi kam
   rakhein, aur `JUDGE_CONCURRENCY` runner ke slot (VM ke CPU) jitna; `docker-compose.yml` ab teeno `JUDGE_*`
   `/etc/parikshaa.env` se API ko deta hai. Content import (alag process, queue ke bahar) learners ke runner par
-  hamesha 1 item ek saath.
+  1 item ek saath, jab tak run ka `concurrency` input kuch aur na kahe (`IMPORT_CONCURRENCY`, 1-4; STAGING.md §2a).
 - **Intezaar:** ek content program 30 minute tak line me ruk sakta hai, aur `JudgeBusy` (learner wala "judge busy")
   kabhi nahi milta. Runner down ya lane full ho to worker apna claim rakhta hai, 5 s se 2 min tak ruk kar 6 baar
   koshish karta hai; tab bhi na chale to item wapas `pending`, aur server log me likha jaata hai. Har 5 minute (aur

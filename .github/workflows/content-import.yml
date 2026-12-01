@@ -22,7 +22,9 @@ name: Content import (VM)
 # Never beside a deploy of the machine: the import's job shares deploy-api.yml's
 # concurrency group, and is queued only when no deploy is running or waiting
 # (scripts/content-import-precheck.sh), since GitHub cancels the run that waited
-# before in a group. A push while the import runs waits for it (up to 4 hours).
+# before in a group. A push while the import runs waits for it (up to the import's
+# timeout, 350 minutes: S2 alone, 334 items on the learners' runner one at a
+# time, has taken over 3 hours; the input concurrency checks more at once).
 
 on:
   workflow_dispatch:
@@ -41,6 +43,11 @@ on:
         type: choice
         options: [produce, full]
         default: produce
+      concurrency:
+        description: "Items checked at once. settings: the machine's own (1 on the learners' runner). 2 or more only at a quiet hour: the import shares the learners' runner and takes their slots"
+        type: choice
+        options: ["settings", "1", "2", "3", "4"]
+        default: settings
       target:
         description: Where to import
         type: choice
@@ -87,7 +94,9 @@ jobs:
   import:
     needs: [machine-free]
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    # Under GitHub's 6-hour ceiling for a hosted job. A stage the timeout cuts
+    # off publishes nothing; its waiting items move to the next run's upload.
+    timeout-minutes: 350
     environment: ${{ inputs.target }}
     # One job on the machine at a time: never beside a deploy of it (the job
     # above made sure no deploy waits in this group to be cancelled).
@@ -128,6 +137,7 @@ jobs:
           STAGES: ${{ inputs.stages }}
           PUBLISH: ${{ inputs.publish }}
           GATES: ${{ inputs.gates }}
+          CONCURRENCY: ${{ inputs.concurrency }}
           ORG: ${{ inputs.org }}
           SITE: ${{ inputs.site }}
         run: scripts/content-import.sh

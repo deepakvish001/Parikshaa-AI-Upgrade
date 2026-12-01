@@ -4,7 +4,7 @@ import { orgId } from "@parikshaa/core";
 import { staffScope, type ContentNamespace, type GateMode, type GateProblem, type LedgerStore, type PracticeStore, type UploadDetail } from "@parikshaa/store";
 import { BundleRefused, filesBundle, shownName, unsafeNameChar, type Bundle } from "./content-bundle.js";
 import { NOT_CHECKED } from "./content-gates.js";
-import { CONTENT_LANE_DEFAULTS, judgeSettingsFromEnv } from "./judge-queue.js";
+import { CONTENT_LANE_DEFAULTS, judgeSettingsFromEnv, wholeNumberSetting } from "./judge-queue.js";
 import type { ContentActor, ContentUploads, PublishResult } from "./content-uploads.js";
 
 /**
@@ -401,6 +401,10 @@ export interface ImportRunner {
  * CONTENT_GATE_CONCURRENCY says (the setting is for the API's content lane,
  * which waits behind learners). Run it at a quiet hour, or give content a
  * runner of its own.
+ *
+ * IMPORT_CONCURRENCY, when set, is one run's own choice and wins on either
+ * runner: content-import.yml's `concurrency` input, which the operator sets
+ * for a run at a quiet hour (scripts/content-import-vm.sh --concurrency).
  */
 export function importRunner(env: Readonly<Record<string, string | undefined>>): ImportRunner {
   const value = (name: string) => {
@@ -408,8 +412,10 @@ export function importRunner(env: Readonly<Record<string, string | undefined>>):
     return v === undefined || v === "" ? undefined : v;
   };
   let inFlight: number;
+  let chosen: number | undefined;
   try {
     inFlight = judgeSettingsFromEnv(env).content.concurrency ?? CONTENT_LANE_DEFAULTS.concurrency;
+    chosen = wholeNumberSetting(env, "IMPORT_CONCURRENCY", 1);
   } catch (error) {
     throw new ImportSetupError((error as Error).message);
   }
@@ -417,14 +423,14 @@ export function importRunner(env: Readonly<Record<string, string | undefined>>):
   if (own !== undefined) {
     const token = value("CONTENT_RUNNER_TOKEN") ?? value("RUNNER_TOKEN");
     if (token === undefined) throw new ImportSetupError("CONTENT_RUNNER_URL needs CONTENT_RUNNER_TOKEN (or RUNNER_TOKEN)");
-    return { url: own, token, own: true, inFlight };
+    return { url: own, token, own: true, inFlight: chosen ?? inFlight };
   }
   const url = value("RUNNER_URL");
   const token = value("RUNNER_TOKEN");
   if (url === undefined || token === undefined) {
     throw new ImportSetupError("RUNNER_URL and RUNNER_TOKEN are needed (or CONTENT_RUNNER_URL): the content gates run on the API's own runner (run this inside the API's container)");
   }
-  return { url, token, own: false, inFlight: 1 };
+  return { url, token, own: false, inFlight: chosen ?? 1 };
 }
 
 /** The command line's exit code for a report: 0 when nothing failed, 1 otherwise (2 is a usage or setup error). */

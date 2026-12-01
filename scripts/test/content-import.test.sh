@@ -77,11 +77,41 @@ run_line="$(grep " run " "$work/docker.log" || true)"
 check "the CLI runs in a one-off API container, the content read-only" '[[ "$run_line" == *"run --rm --no-deps -T -v $VM/content/launch:/content:ro -e IMPORT_COMMIT=$SHA api node packages/api/dist/content-import-cli.js"* ]]'
 check "with the inputs, each stage a folder of content/launch" '[[ "$run_line" == *"--org parikshaa --site demo --gates produce --publish /content/S0 /content/S1" ]]'
 check "the build comes before the run" '[[ "$(grep -n " build " "$work/docker.log" | cut -d: -f1)" -lt "$(grep -n " run " "$work/docker.log" | cut -d: -f1)" ]]'
+check "without a concurrency, the machine's own: no --concurrency, no IMPORT_CONCURRENCY" \
+  '! grep -q -- --concurrency "$work/ssh.args" && [[ "$run_line" != *IMPORT_CONCURRENCY* ]]'
 
 import PUBLISH=false GATES=full ENV_FILE="$work/one.env"
 run_line="$(grep " run " "$work/docker.log" || true)"
 check "without publish, full gates" '[[ "$run_line" == *"--gates full /content/S0 /content/S1" && "$run_line" != *--publish* ]]'
 check "with the database on the machine, only docker-compose.yml" '! grep -q external-db.yml "$work/docker.log"'
+
+# --- concurrency: the workflow's input, to the CLI's IMPORT_CONCURRENCY ----------
+import CONCURRENCY=settings
+run_line="$(grep " run " "$work/docker.log" || true)"
+check "settings is the machine's own too" '[[ -n "$run_line" && "$run_line" != *IMPORT_CONCURRENCY* ]] && ! grep -q -- --concurrency "$work/ssh.args"'
+for n in 1 2 3 4; do
+  import CONCURRENCY="$n"
+  run_line="$(grep " run " "$work/docker.log" || true)"
+  check "concurrency $n reaches the machine as --concurrency $n" 'grep -q -- "--gates .produce. --concurrency $n --publish" "$work/ssh.args"'
+  check "and the one-off container as IMPORT_CONCURRENCY=$n, the rest as before" \
+    '[[ "$run_line" == *"-e IMPORT_COMMIT=$SHA -e IMPORT_CONCURRENCY=$n api node packages/api/dist/content-import-cli.js --org parikshaa --site demo --gates produce --publish /content/S0 /content/S1" ]]'
+done
+check "the log says how many at once" 'grep -q "concurrency 4)" "$work/out.log" && grep -q "4 at once" "$work/out.log"'
+
+# The machine's script checks it again, for a run by hand.
+vm() {
+  rm -f "$work/docker.log"
+  env -i PATH="$fake:$PATH" WORK="$work" FAKE_HEAD="$SHA" ENV_FILE="$work/one.env" \
+    "$REPO/scripts/content-import-vm.sh" --sha "$SHA" --org parikshaa --site demo --gates produce "$@" S0 >"$work/out.log" 2>&1
+}
+if vm --concurrency 2; then
+  check "the machine's script takes --concurrency 2" 'grep -q " run .*-e IMPORT_CONCURRENCY=2 api node" "$work/docker.log"'
+else fail "the machine's script takes --concurrency 2"; fi
+for bad in 0 5 12 two '2;reboot' ''; do
+  if vm --concurrency "$bad"; then fail "the machine's script refuses --concurrency '$bad'"; else
+    check "the machine's script refuses --concurrency '$bad'" 'grep -q -- "--concurrency is 1 to 4" "$work/out.log" && [[ ! -e "$work/docker.log" ]]'
+  fi
+done
 
 # --- a failed item fails the job -----------------------------------------------
 if import FAKE_RUN_EXIT=1; then fail "an item that failed fails the job"; else pass "an item that failed fails the job"; fi
@@ -101,6 +131,11 @@ refused "an organisation that is not a slug" ORG="parikshaa'; reboot; '"
 refused "a site that is not a slug" SITE='Demo Site'
 refused "gates other than produce or full" GATES=none
 refused "publish other than true or false" PUBLISH=yes
+refused "a concurrency over 4" CONCURRENCY=5
+refused "a concurrency of 0" CONCURRENCY=0
+refused "a concurrency that is not a number" CONCURRENCY=two
+refused "a concurrency with shell in it" CONCURRENCY='2 --publish; reboot'
+check "and says what it takes" 'grep -q "concurrency must be settings or 1 to 4" "$work/out.log"'
 refused "a short commit" SHA=0123abc
 refused "a missing secret" VM_SSH_KEY=
 check "and says which" 'grep -q "Not imported: set VM_SSH_KEY" "$work/out.log"'
