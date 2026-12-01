@@ -121,7 +121,7 @@ else: print 2 4 6 ... (evens up to n), then 1 3 5 ... (odds up to n)
 
 Put together: **the answer is `-1` exactly for `n = 2` and `n = 3`**, and evens-then-odds works for every other size.
 
-It helps to see why this is not the only answer. For `n ≥ 5`, odds-then-evens also works: its meeting gap is the largest odd minus 2, and the largest odd is at least 5, so that gap is at least 3. Sample 3 shows exactly that line for `n = 7`. A judge with a checker accepts both. We still pick evens-then-odds because it is the one rule that covers `n = 4` too, so the code has only the 2 impossible sizes as special cases. When you choose between constructions, prefer the one with the fewest exceptions: every exception is a line of code that can be wrong, and every one needs its own test. Here 1 rule and 1 `if` cover all 10^5 sizes.
+It helps to see why this is not the only answer. For `n ≥ 5`, odds-then-evens also works: its meeting gap is the largest odd minus 2, and the largest odd is at least 5, so that gap is at least 3. For `n = 7` that is `1 3 5 7 2 4 6`, and sample 3 mentions it as another accepted answer. A judge with a checker accepts both. We still pick evens-then-odds because it is the one rule that covers `n = 4` too, so the code has only the 2 impossible sizes as special cases. When you choose between constructions, prefer the one with the fewest exceptions: every exception is a line of code that can be wrong, and every one needs its own test. Here 1 rule and 1 `if` cover all 10^5 sizes.
 
 Now the wrong turns.
 

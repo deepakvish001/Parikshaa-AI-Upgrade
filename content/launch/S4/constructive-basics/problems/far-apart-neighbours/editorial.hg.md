@@ -121,7 +121,7 @@ else: print 2 4 6 ... (evens up to n), then 1 3 5 ... (odds up to n)
 
 Sab milakar: **jawab theek `n = 2` aur `n = 3` ke liye `-1` hai**, aur evens-phir-odds har doosre size par chalta hai.
 
-Ye dekhna madad karta hai ki ye akela jawab kyun nahi hai. `n ≥ 5` ke liye odds-phir-evens bhi chalta hai: uska milne ka gap sabse bada odd minus 2 hai, aur sabse bada odd kam se kam 5 hai, to wo gap kam se kam 3 hai. Sample 3 `n = 7` ke liye theek wahi line dikhata hai. Checker wala judge dono accept karta hai. Hum phir bhi evens-phir-odds chunte hain kyunki yahi wo akela niyam hai jo `n = 4` ko bhi dhakta hai, to code me special case sirf 2 impossible size hain. Jab constructions me se chunna ho, to sabse kam exceptions wala chuno: har exception code ki ek line hai jo galat ho sakti hai, aur har ek ko apna test chahiye. Yahan 1 niyam aur 1 `if` saare 10^5 size dhak lete hain.
+Ye dekhna madad karta hai ki ye akela jawab kyun nahi hai. `n ≥ 5` ke liye odds-phir-evens bhi chalta hai: uska milne ka gap sabse bada odd minus 2 hai, aur sabse bada odd kam se kam 5 hai, to wo gap kam se kam 3 hai. `n = 7` ke liye wo `1 3 5 7 2 4 6` hai, aur sample 3 use ek aur accepted jawab ki tarah batata hai. Checker wala judge dono accept karta hai. Hum phir bhi evens-phir-odds chunte hain kyunki yahi wo akela niyam hai jo `n = 4` ko bhi dhakta hai, to code me special case sirf 2 impossible size hain. Jab constructions me se chunna ho, to sabse kam exceptions wala chuno: har exception code ki ek line hai jo galat ho sakti hai, aur har ek ko apna test chahiye. Yahan 1 niyam aur 1 `if` saare 10^5 size dhak lete hain.
 
 Ab galat raaste.
 

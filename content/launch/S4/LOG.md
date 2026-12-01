@@ -2,23 +2,29 @@
 
 ## Status (top; updated whenever the lane stops)
 
-Resumed 1 Dec 2026 after the stop for the weekly limit (the limit allowed work again); chapters 20–24 finished and pushed.
+Resumed 1 Dec 2026 after the stop for the weekly limit (the limit allowed work again); chapters 20–25 finished and pushed.
 
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 24 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+- Chapters done: 25 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
   array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques;
   hashing-patterns, prefix-sum-with-hashmap, hash-set-tricks, string-interview-patterns) — modules "Array techniques"
   and "Hashing patterns" complete; module "Sorting thinking, binary search and the basics of greedy" 1 of 7
   (elementary-sorts, counting-sort-and-sort-thinking, binary-search-basics, binary-search-boundaries, greedy-basics,
-  binary-search-on-answer, dohraao-hashing-and-search: 7 of 7, module complete); module "Bits and the basics of maths" 4 of 6 (bit-manipulation-basics, bitmask-subsets-and-xor-tricks, number-theory-basics, modular-arithmetic-and-fast-power); next: constructive-basics
-- Problems done: 378 of 446 (validated and pushed; chapters 1–19 merged via PRs #105, #107, #110, #113, #114, #116, #118;
-  chapters 20–24 in PR #122)
+  binary-search-on-answer, dohraao-hashing-and-search: 7 of 7, module complete); module "Bits and the basics of maths" 5 of 6 (bit-manipulation-basics, bitmask-subsets-and-xor-tricks, number-theory-basics, modular-arithmetic-and-fast-power, constructive-basics); next: hashing-pitfalls
+- Problems done: 392 of 446 (validated and pushed; chapters 1–19 merged via PRs #105, #107, #110, #113, #114, #116, #118;
+  chapters 20–25 in PR #122)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; binary-search-basics 17/17 PASS; binary-search-boundaries 21/21 PASS; greedy-basics 19/19 PASS; binary-search-on-answer 24/24 PASS (no warnings); dohraao-hashing-and-search 13/13 PASS; bit-manipulation-basics 17/17 PASS; bitmask-subsets-and-xor-tricks 16/16 PASS; number-theory-basics 17/17 PASS; modular-arithmetic-and-fast-power 15/15 PASS (no warnings); all 402 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; binary-search-basics 17/17 PASS; binary-search-boundaries 21/21 PASS; greedy-basics 19/19 PASS; binary-search-on-answer 24/24 PASS (no warnings); dohraao-hashing-and-search 13/13 PASS; bit-manipulation-basics 17/17 PASS; bitmask-subsets-and-xor-tricks 16/16 PASS; number-theory-basics 17/17 PASS; modular-arithmetic-and-fast-power 15/15 PASS (no warnings); constructive-basics 15/15 PASS; all 417 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
+- Language gates (P03, branch claude/learn-v2-gates, checked 1 Dec on a scratch worktree with `--no-run`): chapters
+  20–25 pass, 93/93 items; only warnings (sentences averaging just over 20 words, one Hinglish revision card at 74% of
+  the English length, 2 literal tests over 2 KB in zero-sum-distinct-values).
+- PR #122 CI: `security` is red on the base's npm audit (glob/minimatch, nodemailer advisories; lockfile identical to
+  claude/learn-v2); GitGuardian is red on 3 false positives ("All passwords: 26^n" in vowel-passwords-count, reworded
+  since) that only the owner can mark as false positives in the GitGuardian dashboard (incidents 42529728, 42529729).
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
   twins (chapter 4 notes).
@@ -96,6 +102,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 22 | bitmask-subsets-and-xor-tricks (module 4, index 1) | PASS (13 sections, 14 code blocks, 9-frame dry run, 7 quiz, 4 Q&A, hands-on 19 tests) | 15 / 15 (4 L1, 9 L2, 2 L3) | 16/16 PASS (direct); 32–43 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 23 | number-theory-basics (module 4, index 2) | PASS (10 sections, 10 code blocks, 10-frame dry run, 8 quiz, 4 Q&A, hands-on 19 tests) | 16 / 16 (10 L1, 6 L2) | 17/17 PASS (direct); 33–39 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 24 | modular-arithmetic-and-fast-power (module 4, index 3) | PASS (12 sections, 10 code blocks, 8-frame dry run, 7 quiz, 4 Q&A, hands-on 20 tests) | 14 / 14 (6 L1, 8 L2) | 15/15 PASS (direct, no warnings); 32–37 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 25 | constructive-basics (module 4, index 4) | PASS (11 sections, 10 code blocks, 8-frame dry run, 6 quiz, 3 Q&A, hands-on 22 tests) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS (direct; custom checker.py on all 14); 32–41 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -629,3 +636,23 @@ None so far (S4 uses text and dry runs).
   largest tests (gen.py says so).
 - Python references use the built-in pow where allowed (the editorials teach the loop); 311's Python reference is the
   slowest at about 0.9 s of 3 s.
+
+### constructive-basics (chapter 25; module 4, positions 400–414)
+
+- Problems (position: slug): 401 no-fixed-point-order (blank-file), 402 far-apart-neighbours, 403 distinct-sum-target,
+  404 spaced-ones-string, 405 palindrome-from-letter-counts, 406 zero-sum-distinct-values, 407 array-with-mex-k, 408
+  coprime-seat-pairs (L1); 409 k-inversions-order, 410 runs-binary-string, 411 order-from-prefix-maxima, 412
+  k-distinct-gaps-order, 413 odd-sum-blocks-split, 414 diverse-gcd-grid (L2).
+- Every problem accepts any valid answer through a custom `checker.py` (the S3 any-valid-split shape): it decides
+  feasibility from the input, checks every token and rejects extra or missing output. Each problem has near-miss wrongs
+  (a repeated or out-of-range value, -1 when an answer exists, an answer when -1 is right) so the checker is exercised.
+  Literal sample outputs equal the reference's (the validator requires it); each sample-3 explanation names another
+  valid answer, against the "must match the sample" habit.
+- **Please confirm before launch:** DSA-CP §15 row 11 says the runner's custom checker still needs a live check
+  (packages/runner/src/judge0.ts has a custom branch with tests). These 14 problems depend on it.
+- **Please look at:** 403 differs from S3 build-yes-array by the 10^9 value cap and the upper bound; 413 differs from S3
+  odd-sum-split (2 groups, not contiguous); 405 is near S2's palindrome check but takes counts and accepts any
+  palindrome; 408's twist (two friends fixed in one team) has the rule "gcd(x, y) = 1 and x + y odd", checked against
+  the brute for every n ≤ 6. Classic contest constructions, own stories and tests.
+- Limits: 409 n ≤ 10^5 (2·10^5 would be about 1.3 MB of output); 403 and 413 use short answers/values in their n = 10^5
+  tests (gen.py says so). Thinnest TLE margin: 411 at about 4.3×.
