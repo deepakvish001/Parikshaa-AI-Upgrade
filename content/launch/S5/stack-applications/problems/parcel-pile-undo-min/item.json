@@ -1,0 +1,637 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "parcel-pile-undo-min",
+  "version": 1,
+  "title": "Parcel pile with undo",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stack"
+    ],
+    "patterns": [
+      "min-stack",
+      "undo-redo",
+      "stack-simulation"
+    ],
+    "extra": [
+      "history-stack",
+      "prefix-minimum",
+      "duplicate-minimum",
+      "integer-cache"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own railway parcel office story, statement, tests, solutions and editorial; the min-stack is a public textbook idea, the undo rules, words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`: the number of commands.\n\nEach of the next `q` lines has one command: `+ w`, `-`, `u` or `?`.",
+  "output_format": "For every `?`, print one line: the lightest weight on the trolley, or `EMPTY`.",
+  "constraints": "- `1 ≤ q ≤ 2 · 10^5`\n- `1 ≤ w ≤ 10^9`\n- there is at least one `?`\n- every command must be `O(1)`: the pile can hold over `6 · 10^4` parcels while `10^5` questions are asked",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the trolley is empty at a '?', print EMPTY.",
+    "ties": "Two parcels can have the same weight; the lightest weight is still printed once per '?', and taking one of them off leaves the other."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-strict-less.cpp"
+      },
+      "expect": "WA",
+      "why": "Saves a weight on the stack of minimums only when it is strictly lighter than the top, so with two equal lightest parcels one pop removes the minimum for both."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-undo-is-undoable.py"
+      },
+      "expect": "WA",
+      "why": "Records every undo as a new change, so a second undo reverses the first undo (a toggle) instead of the change before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-integer-equals.java"
+      },
+      "expect": "WA",
+      "why": "Compares the tops of two Deque<Integer> with ==, which compares objects; for weights above 127 equal values are different objects and a popped minimum stays."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/slow-scan-min.py"
+      },
+      "expect": "TLE",
+      "why": "Scans the whole pile on every '?': with about 66000 parcels and 120000 questions that is about 8 * 10^9 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "mode",
+        "wmax"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "12\n+ 5\n+ 3\n+ 7\n-\n-\n?\nu\n?\nu\nu\nu\n?\n",
+          "expected": "5\n3\n5\n",
+          "explanation": "After 5, 3, 7 and two pops only 5 is left. The first undo puts 3 back (lightest 3). The next undos reverse, in order: the pop of 7 (7 is back), the push of 7 (7 is off) and the push of 3 (3 is off). Only 5 is left."
+        },
+        {
+          "input": "10\n?\n-\nu\n+ 4\n+ 4\n-\n?\nu\n-\n?\n",
+          "expected": "EMPTY\n4\n4\n",
+          "explanation": "The first '?' sees an empty trolley. The '-' on an empty trolley is not a change, so the 'u' after it has nothing to undo. Then two parcels of weight 4: after one pop the other 4 is still there, so the lightest is 4, not EMPTY."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n?\n",
+          "note": "only a question on an empty trolley"
+        },
+        {
+          "input": "2\n+ 1\n?\n",
+          "note": "one parcel"
+        },
+        {
+          "input": "3\n+ 7\nu\n?\n",
+          "note": "a push undone at once"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n+ 1000000000\n+ 1\n?\n?\n",
+          "note": "the largest and the smallest weight"
+        },
+        {
+          "input": "6\n+ 1\n+ 1000000000\n-\nu\n-\n?\n",
+          "note": "pop, undo, pop of the heaviest weight"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n+ 2\n+ 2\n+ 2\n-\n?\n-\n?\n?\n",
+          "note": "the lightest weight three times; pops must not lose it"
+        },
+        {
+          "input": "6\nu\nu\n-\n?\nu\n?\n",
+          "note": "undo and pop with nothing to act on"
+        },
+        {
+          "input": "5\n+ 9\n-\n-\nu\n?\n",
+          "note": "a pop on an empty trolley is not a change: the undo brings 9 back"
+        },
+        {
+          "input": "5\n+ 5\n+ 3\nu\nu\n?\n",
+          "note": "two undos reverse two changes; an undo is never undone"
+        },
+        {
+          "input": "7\n+ 500\n+ 500\n-\n-\n+ 900\n?\n?\n",
+          "note": "equal weights above 127 (Java Integer objects)"
+        },
+        {
+          "input": "11\n+ 10\n+ 4\n+ 6\n?\n-\n-\n?\nu\n?\nu\n?\n",
+          "note": "undo of pops in reverse order"
+        },
+        {
+          "input": "9\n+ 3\n+ 8\n-\n+ 1\n?\nu\n?\nu\n?\n",
+          "note": "undo after a new push following a pop"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12
+        ],
+        [
+          2,
+          20,
+          "dups"
+        ],
+        [
+          3,
+          30,
+          "empty"
+        ],
+        [
+          4,
+          40,
+          "chain"
+        ],
+        [
+          5,
+          60
+        ],
+        [
+          6,
+          100,
+          "waves"
+        ],
+        [
+          7,
+          200,
+          "dups"
+        ],
+        [
+          8,
+          300,
+          "chain"
+        ],
+        [
+          9,
+          300,
+          "empty"
+        ],
+        [
+          10,
+          500
+        ],
+        [
+          11,
+          400,
+          "tall"
+        ],
+        [
+          12,
+          800,
+          "random",
+          50
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000
+        ],
+        [
+          202,
+          200000,
+          "waves"
+        ],
+        [
+          203,
+          200000,
+          "chain"
+        ],
+        [
+          204,
+          200000,
+          "dups"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          "tall",
+          9999
+        ],
+        [
+          302,
+          200000,
+          "tall",
+          99
+        ],
+        [
+          303,
+          200000,
+          "dups"
+        ],
+        [
+          304,
+          200000,
+          "empty"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n+ 1000000000\n?\n-\n?\n",
+          "note": "the largest answer, then EMPTY"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A stack only changes at the top. While a parcel is in the pile, the parcels below it never change. What can you work out once, at push time, and keep?",
+    "Store next to each parcel the lightest weight from the bottom up to it (mins[i] = min(w, mins[i - 1])). The answer to '?' is the top of mins. For undo, keep a second stack of changes: ('push', w) or ('pop', w).",
+    "Undo pops the change stack. Undo of a push: pop the pile. Undo of a pop: push w back the normal way, which also rebuilds its mins cell. A pop on an empty pile is not recorded, and an undo is never recorded."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per '?'",
+      "space": "O(q)",
+      "summary": "Keep the pile and the change stack, and scan the whole pile on every '?'. Correct, but with a tall pile and many questions it is about 8 * 10^9 steps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per command",
+      "space": "O(q)",
+      "summary": "Pile as two parallel stacks vals and mins (mins[i] = lightest of vals[0..i]); a history stack of ('push', w) and ('pop', w). Undo pops the history and does the opposite: pop the pile, or push w back. '?' reads mins[-1]."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "parcel-pile-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Parcels 5, 3 and 7 are pushed, so mins reads 5, 3, 3. Two pops remove 7 and 3, and the lightest is 5. An undo puts 3 back (lightest 3). Three more undos put 7 back, take 7 off and take 3 off, so the lightest is 5 again.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "vals",
+          "mins",
+          "hist",
+          "w",
+          "kind",
+          "out"
+        ],
+        "steps": {
+          "push": {
+            "caption": "+ {w}: the parcel goes on top; mins[-1] = {mins[-1]} is the lightest of the pile so far. The change is saved in hist.",
+            "focus": {
+              "layer": "mins",
+              "at": "len(mins) - 1"
+            }
+          },
+          "pop": {
+            "caption": "-: the parcel {w} comes off the top, its mins cell goes with it, and ('pop', {w}) is saved in hist.",
+            "focus": {
+              "layer": "vars",
+              "at": "'w'"
+            }
+          },
+          "undo": {
+            "caption": "u: the newest change, a {kind} of {w}, is reversed. The pile has {len(vals)} parcels now.",
+            "focus": {
+              "layer": "vars",
+              "at": "'kind'"
+            }
+          },
+          "ask": {
+            "caption": "?: the answer is read from the top of mins in O(1): {out[-1]}.",
+            "focus": {
+              "layer": "out",
+              "at": "len(out) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vals",
+            "layer": "array",
+            "label": "vals (weights, bottom to top)",
+            "value": "vals"
+          },
+          {
+            "id": "mins",
+            "layer": "array",
+            "label": "mins (lightest up to here)",
+            "value": "mins"
+          },
+          {
+            "id": "hist",
+            "layer": "stack",
+            "label": "hist (changes that can be undone)",
+            "value": "hist"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "w",
+              "kind"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A stack with push, pop, min and undo (undo cannot be undone), every command O(1): what do you store, and the three traps?",
+    "back": "Parallel stacks vals and mins (mins[i] = min(w, mins[i-1])), plus a history stack of ('push', w) / ('pop', w). Undo pops the history: push -> pop the pile; pop -> push w back. '?' = mins top. Traps: '<' instead of '<=' in a second min stack (equal minimums), recording a pop on an empty pile or an undo, Integer == in Java above 127."
+  },
+  "related": [
+    "munim-ledger-expression",
+    "cyber-cafe-undo-redo",
+    "lab-terminal-cd-back"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Undo wala parcel pile",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q`: commands ki ginti.\n\nAgli `q` lines me har line par ek command: `+ w`, `-`, `u` ya `?`.",
+      "output_format": "Har `?` ke liye ek line print karo: trolley par sabse halka weight, ya `EMPTY`.",
+      "constraints": "- `1 ≤ q ≤ 2 · 10^5`\n- `1 ≤ w ≤ 10^9`\n- kam se kam ek `?` hai\n- har command `O(1)` hona chahiye: pile me `6 · 10^4` se zyada parcels ho sakte hain jab `10^5` sawaal poochhe jaate hain",
+      "statement_rules": {
+        "output_when_empty": "Agar '?' ke waqt trolley khaali hai, to EMPTY print karo.",
+        "ties": "Do parcels ka weight same ho sakta hai; sabse halka weight har '?' par ek hi baar print hota hai, aur unme se ek utaarne par doosra bacha rehta hai."
+      },
+      "hints": [
+        "Stack sirf top par badalta hai. Jab tak ek parcel pile me hai, uske neeche ke parcels kabhi nahi badalte. Push ke waqt ek baar kya nikaal kar rakh sakte ho?",
+        "Har parcel ke saath neeche se uss tak ka sabse halka weight rakho (mins[i] = min(w, mins[i - 1])). '?' ka jawab mins ka top hai. Undo ke liye badlaavon ka ek doosra stack rakho: ('push', w) ya ('pop', w).",
+        "Undo badlaav stack ko pop karta hai. Push ka undo: pile pop karo. Pop ka undo: w ko aam tareeke se wapas push karo, jisse uska mins cell bhi ban jaata hai. Khaali pile par pop record nahi hota, aur undo kabhi record nahi hota."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pile aur badlaav stack rakho, aur har '?' par poora pile scan karo. Sahi hai, par ooncha pile aur bahut se sawaalon ke saath lagbhag 8 * 10^9 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pile do parallel stacks vals aur mins (mins[i] = vals[0..i] me sabse halka); ('push', w) aur ('pop', w) ka history stack. Undo history pop karke ulta karta hai: pile pop karo, ya w wapas push karo. '?' mins[-1] padhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5, 3, 7 aur do pops ke baad sirf 5 bacha. Pehla undo 3 ko wapas rakhta hai (sabse halka 3). Agle undo kram se ulatte hain: 7 ka pop (7 wapas), 7 ka push (7 utra) aur 3 ka push (3 utra). Sirf 5 bacha."
+            },
+            {
+              "explanation": "Pehla '?' khaali trolley dekhta hai. Khaali trolley par '-' badlaav nahi hai, to uske baad wale 'u' ke paas undo karne ko kuch nahi. Phir 4 weight ke do parcels: ek pop ke baad doosra 4 abhi bhi hai, to sabse halka 4 hai, EMPTY nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "parcel-pile-dry-run",
+          "alt": "Pehla sample. Parcels 5, 3 aur 7 push hote hain, to mins 5, 3, 3 padhta hai. Do pops 7 aur 3 hatate hain, aur sabse halka 5 hai. Ek undo 3 wapas rakhta hai (sabse halka 3). Teen aur undo 7 wapas rakhte hain, 7 utaarte hain aur 3 utaarte hain, to sabse halka phir 5 hai.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "+ {w}: parcel top par jaata hai; mins[-1] = {mins[-1]} ab tak ke pile me sabse halka hai. Badlaav hist me save hota hai."
+              },
+              "pop": {
+                "caption": "-: parcel {w} top se utarta hai, uska mins cell bhi saath jaata hai, aur ('pop', {w}) hist me save hota hai."
+              },
+              "undo": {
+                "caption": "u: sabse naya badlaav, {w} ka {kind}, ulta hota hai. Ab pile me {len(vals)} parcels hain."
+              },
+              "ask": {
+                "caption": "?: jawab mins ke top se O(1) me padha jaata hai: {out[-1]}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "vals",
+                "label": "vals (weights, neeche se upar)"
+              },
+              {
+                "id": "mins",
+                "label": "mins (yahan tak sabse halka)"
+              },
+              {
+                "id": "hist",
+                "label": "hist (undo ho sakne wale badlaav)"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Push, pop, min aur undo wala stack (undo ka undo nahi), har command O(1): kya store karoge, aur teen jaal?",
+        "back": "Parallel stacks vals aur mins (mins[i] = min(w, mins[i-1])), saath me ('push', w) / ('pop', w) ka history stack. Undo history pop karta hai: push -> pile pop; pop -> w wapas push. '?' = mins top. Jaal: doosre min stack me '<=' ki jagah '<' (barabar minimums), khaali pile ka pop ya undo record karna, Java me 127 se upar Integer ==."
+      }
+    }
+  }
+}

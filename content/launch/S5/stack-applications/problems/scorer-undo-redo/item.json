@@ -1,0 +1,623 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "scorer-undo-redo",
+  "version": 1,
+  "title": "The nets scorer: undo and redo",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "stack",
+      "design",
+      "simulation"
+    ],
+    "patterns": [
+      "undo-redo",
+      "stack-simulation"
+    ],
+    "extra": [
+      "two-stacks",
+      "clear-redo",
+      "empty-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own cricket-nets story, statement, tests, solutions and editorial; undo and redo with two stacks is a standard design, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`: the number of buttons pressed.\n\nEach of the next `q` lines has one button: `run x`, `out`, `undo` or `redo`.",
+  "output_format": "Print `q` lines. Line `k` is the score after the `k`-th button, written as `runs/wickets`.",
+  "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- In `run x`, `0 ≤ x ≤ 6`.\n- `undo` and `redo` can come at any time, even when there is nothing to undo or redo.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 6
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "undo with no counted ball and redo with no taken-back ball change nothing; the same score is printed again.",
+    "ties": "run 0 is a ball like any other: it can be undone and redone."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keep-redo.py"
+      },
+      "expect": "WA",
+      "why": "Does not clear the redo stack when a new ball is entered, so a later redo brings back a ball from a future that no longer exists."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-redo-not-back.cpp"
+      },
+      "expect": "WA",
+      "why": "redo counts the ball again but does not push it back on the undo stack, so the next undo takes back an older ball instead of the redone one."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-undo-empty.java"
+      },
+      "expect": "RE",
+      "why": "undo calls ArrayDeque.pop() without checking that a ball is counted, so undo at the start throws NoSuchElementException."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "pnew",
+        "pundo",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nrun 4\nrun 6\nout\nundo\nundo\nredo\nrun 1\nredo\n",
+          "expected": "4/0\n10/0\n10/1\n10/0\n4/0\n10/0\n11/0\n11/0\n",
+          "explanation": "4, 6 and a wicket make 10/1. Two undos take back the wicket and the 6. redo brings the 6 back. run 1 is a new ball, so the taken-back wicket is forgotten, and the last redo does nothing."
+        },
+        {
+          "input": "10\nundo\nredo\nrun 0\nrun 2\nundo\nundo\nundo\nredo\nredo\nredo\n",
+          "expected": "0/0\n0/0\n0/0\n2/0\n0/0\n0/0\n0/0\n0/0\n2/0\n2/0\n",
+          "explanation": "undo and redo on an empty history do nothing. The dot ball is a real ball: the second undo takes it back and the third has nothing left. The first redo brings back the dot ball, the second the 2, and the third has nothing left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nundo\n",
+          "note": "undo on nothing"
+        },
+        {
+          "input": "1\nredo\n",
+          "note": "redo on nothing"
+        },
+        {
+          "input": "2\nout\nundo\n",
+          "note": "one wicket, taken back"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nrun 6\nrun 6\nrun 6\nundo\nundo\nundo\n",
+          "note": "the biggest runs, all taken back"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50000,
+          95,
+          3
+        ],
+        [
+          12,
+          50000,
+          0,
+          0,
+          "zigzag"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nrun 3\nundo\nout\nredo\nundo\nredo\n",
+          "note": "the new wicket clears the taken-back 3"
+        },
+        {
+          "input": "7\nrun 2\nrun 4\nundo\nredo\nundo\nundo\nredo\n",
+          "note": "undo, redo, undo of the same ball"
+        },
+        {
+          "input": "8\nrun 1\nrun 2\nundo\nundo\nredo\nredo\nundo\nundo\n",
+          "note": "a full walk back and forth, twice"
+        },
+        {
+          "input": "6\nout\nout\nout\nundo\nredo\nredo\n",
+          "note": "wickets only, an extra redo"
+        },
+        {
+          "input": "5\nrun 5\nundo\nundo\nredo\nredo\n",
+          "note": "extra undo and extra redo do nothing"
+        },
+        {
+          "input": "7\nrun 4\nrun 4\nundo\nrun 4\nredo\nundo\nundo\n",
+          "note": "the same runs before and after a clear: the redo must still do nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          50,
+          30
+        ],
+        [
+          2,
+          12,
+          40,
+          30,
+          "branch"
+        ],
+        [
+          3,
+          15,
+          0,
+          0,
+          "zigzag"
+        ],
+        [
+          4,
+          15,
+          30,
+          40
+        ],
+        [
+          5,
+          20,
+          60,
+          20,
+          "branch"
+        ],
+        [
+          6,
+          10,
+          20,
+          50
+        ],
+        [
+          7,
+          20,
+          0,
+          0,
+          "zigzag"
+        ],
+        [
+          8,
+          25,
+          45,
+          35
+        ],
+        [
+          9,
+          18,
+          34,
+          33,
+          "branch"
+        ],
+        [
+          10,
+          30,
+          50,
+          25
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50000,
+          50,
+          30
+        ],
+        [
+          202,
+          50000,
+          0,
+          0,
+          "branch"
+        ],
+        [
+          203,
+          50000,
+          34,
+          33
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          30000,
+          0,
+          0,
+          "branch"
+        ],
+        [
+          302,
+          30000,
+          0,
+          0,
+          "zigzag"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nundo\nout\nundo\nredo\n",
+          "note": "0/0 more than once, then 0/1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          3000,
+          100,
+          0
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Undo always takes back the newest ball still counted. Which structure gives you the newest item first? And redo brings back the newest taken-back ball: the same question again.",
+    "Use two stacks: undo moves a ball from the undo stack to the redo stack (and takes away its runs or wicket); redo moves it back (and adds them again). What must happen to the redo stack when a new ball comes?",
+    "New ball: apply it, push it on the undo stack, and clear the redo stack. undo: if the undo stack is empty do nothing, else pop, reverse, push on redo. redo: if the redo stack is empty do nothing, else pop, apply, push on undo."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) per button",
+      "space": "O(q)",
+      "summary": "Keep the full list of balls and a pointer to how many are counted. undo and redo move the pointer, a new ball cuts the list at the pointer. After every button, add up the counted balls from scratch. Correct, but O(q^2) in all."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per button",
+      "space": "O(q)",
+      "summary": "Two stacks of balls. A new ball is applied, pushed on undo, and redo is cleared. undo pops undo, reverses the ball, pushes it on redo; redo does the opposite. Keep the score in two counters."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "nets-undo-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Three new balls go on the undo stack and the score reaches 10/1. Two undos move the wicket and then the 6 to the redo stack. One redo moves the 6 back. The new ball 1 clears the redo stack, so the last redo finds nothing.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "score",
+          "wk"
+        ],
+        "steps": {
+          "do": {
+            "caption": "New ball {a}: the score is {score}/{wk}, the ball goes on the undo stack, and the redo stack is cleared.",
+            "focus": {
+              "layer": "undo",
+              "at": "len(undo_st) - 1"
+            }
+          },
+          "undo": {
+            "caption": "Undo takes back ball {a}: the score is {score}/{wk}, and the ball waits on the redo stack.",
+            "focus": {
+              "layer": "redo",
+              "at": "len(redo_st) - 1"
+            }
+          },
+          "redo": {
+            "caption": "Redo counts ball {a} again: the score is {score}/{wk}, and the ball is back on the undo stack.",
+            "focus": {
+              "layer": "undo",
+              "at": "len(undo_st) - 1"
+            }
+          },
+          "none": {
+            "caption": "There is nothing to take back or bring back, so the score stays {score}/{wk}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'score'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "score",
+              "wk"
+            ]
+          },
+          {
+            "id": "undo",
+            "layer": "array",
+            "label": "undo_st (balls counted; 7 = wicket; the last cell is the newest)",
+            "value": "undo_st"
+          },
+          {
+            "id": "redo",
+            "layer": "array",
+            "label": "redo_st (balls taken back; the last cell is the newest)",
+            "value": "redo_st"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Undo and redo with two stacks: what does each operation do, and which three mistakes break it?",
+    "back": "New action: apply, push on undo, CLEAR redo. undo: if empty nothing; else pop undo, reverse, push redo. redo: if empty nothing; else pop redo, apply, push undo. All O(1). Traps: not clearing redo, redo not pushing back on undo, pop on an empty stack."
+  },
+  "related": [
+    "laddoo-box-lightest",
+    "steel-plate-rack",
+    "shared-shelf-two-stacks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nets ka scorer: undo aur redo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q`: dabaaye gaye buttons ki ginti.\n\nAgli `q` lines me har line par ek button: `run x`, `out`, `undo` ya `redo`.",
+      "output_format": "`q` lines print karo. Line `k` me `k`-ve button ke baad ka score, `runs/wickets` ki tarah likha hua.",
+      "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `run x` me `0 ≤ x ≤ 6`.\n- `undo` aur `redo` kabhi bhi aa sakte hain, tab bhi jab undo ya redo karne ko kuch na ho.",
+      "statement_rules": {
+        "output_when_empty": "Jab koi gini ja rahi ball na ho tab undo aur jab koi wapas li gayi ball na ho tab redo kuch nahi badalte; wahi score phir se print hota hai.",
+        "ties": "run 0 baaki balls jaisi hi ball hai: use undo aur redo kiya ja sakta hai."
+      },
+      "hints": [
+        "Undo hamesha sabse nayi gini ja rahi ball wapas leta hai. Kaunsa structure sabse naya item pehle deta hai? Aur redo sabse nayi wapas li gayi ball laata hai: phir wahi sawaal.",
+        "Do stacks lo: undo ball ko undo stack se redo stack par le jaata hai (aur uske runs ya wicket hata deta hai); redo use wapas le jaata hai (aur unhe phir jodta hai). Nayi ball aane par redo stack ka kya hona chahiye?",
+        "Nayi ball: use lagao, undo stack par push karo, aur redo stack khaali karo. undo: agar undo stack khaali hai to kuch mat karo, warna pop, ulta karo, redo par push. redo: agar redo stack khaali hai to kuch mat karo, warna pop, lagao, undo par push."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Balls ki poori list aur ek pointer rakho ki kitni gini ja rahi hain. undo aur redo pointer hilaate hain, nayi ball list ko pointer par kaat deti hai. Har button ke baad gini ja rahi balls ko shuru se jodo. Sahi hai, par kul O(q^2)."
+        },
+        {
+          "name": "optimal",
+          "summary": "Balls ke do stacks. Nayi ball lagti hai, undo par push hoti hai, aur redo khaali hota hai. undo undo se pop karta hai, ball ulti karta hai, redo par push karta hai; redo ulta karta hai. Score do counters me rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "4, 6 aur ek wicket 10/1 banate hain. Do undo wicket aur 6 wapas lete hain. redo 6 wapas laata hai. run 1 nayi ball hai, to wapas liya wicket bhula diya jaata hai, aur aakhri redo kuch nahi karta."
+            },
+            {
+              "explanation": "Khaali history par undo aur redo kuch nahi karte. Dot ball asli ball hai: doosra undo use wapas leta hai aur teesre ke liye kuch nahi bachta. Pehla redo dot ball wapas laata hai, doosra 2, aur teesre ke liye kuch nahi bachta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "nets-undo-dry-run",
+          "alt": "Pehla sample. Teen nayi balls undo stack par jaati hain aur score 10/1 tak pahunchta hai. Do undo pehle wicket aur phir 6 ko redo stack par le jaate hain. Ek redo 6 ko wapas laata hai. Nayi ball 1 redo stack khaali kar deti hai, to aakhri redo ko kuch nahi milta.",
+          "data": {
+            "steps": {
+              "do": {
+                "caption": "Nayi ball {a}: score {score}/{wk} hai, ball undo stack par jaati hai, aur redo stack khaali hota hai."
+              },
+              "undo": {
+                "caption": "Undo ball {a} wapas leta hai: score {score}/{wk} hai, aur ball redo stack par intezaar karti hai."
+              },
+              "redo": {
+                "caption": "Redo ball {a} phir se ginta hai: score {score}/{wk} hai, aur ball wapas undo stack par hai."
+              },
+              "none": {
+                "caption": "Wapas lene ya laane ko kuch nahi hai, to score {score}/{wk} hi rehta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do stacks se undo aur redo: har operation kya karta hai, aur kaunsi teen galtiyan ise todti hain?",
+        "back": "Naya action: lagao, undo par push, redo KHAALI karo. undo: khaali ho to kuch nahi; warna undo pop, ulta, redo push. redo: khaali ho to kuch nahi; warna redo pop, lagao, undo push. Sab O(1). Jaal: redo khaali na karna, redo ka undo par wapas push na karna, khaali stack par pop."
+      }
+    }
+  }
+}
