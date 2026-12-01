@@ -1,0 +1,632 @@
+{
+ "schema": "parikshaa.content/dsa-problem@1",
+ "slug": "pair-with-difference",
+ "version": 1,
+ "title": "Pairs k paise apart",
+ "text_language": "en",
+ "tier": "public",
+ "difficulty": "easy",
+ "level": "L1",
+ "tags": {
+  "topics": [
+   "sorting",
+   "two-pointers",
+   "counting"
+  ],
+  "patterns": [
+   "count-pairs-with-difference"
+  ],
+  "extra": [
+   "clarify-first",
+   "k-zero-case",
+   "repeats-count",
+   "negative-values",
+   "long-long-count",
+   "long-long-partner",
+   "stress-test"
+  ]
+ },
+ "authoring": {
+  "author": "Parikshaa content team",
+  "generated_with": "ai+human",
+  "originality": "Written for Parikshaa: our own Kolhapur bank audit story, statement, tests, solutions and editorial; counting pairs with a given difference is common knowledge, the words, examples and measurements are ours.",
+  "review": {
+   "state": "self-checked"
+  }
+ },
+ "placement": [
+  {
+   "track": "dsa-cp",
+   "module": "Think, read and your first contest",
+   "position": 101
+  }
+ ],
+ "statement": "Kavya audits a cooperative bank in Kolhapur. Each of its `n` accounts has a balance `a_i` in paise: positive, or negative for an overdraft, and 2 accounts may have the same balance. Her audit tool flags 2 accounts whose balances differ by exactly `k` paise, because a transfer typed twice often leaves that mark. Before she checks the flags by hand, Kavya wants to know how many there are.\n\n**Count the pairs of positions `i < j` with `|a_i − a_j| = k`.**",
+ "input_format": "The first line has 2 integers `n` and `k`: the number of accounts and the difference to look for.\n\nThe second line has `n` integers `a_1, a_2, ..., a_n`: the balances.",
+ "output_format": "Print 1 integer: the number of pairs of positions `(i, j)` with `1 ≤ i < j ≤ n` and `|a_i − a_j| = k`. It can be larger than 2^31 − 1.",
+ "constraints": "- `1 ≤ n ≤ 80000`\n- `0 ≤ k ≤ 2·10^9`\n- `−2·10^9 ≤ a_i ≤ 2·10^9`\n- `a_i + k` can reach 4·10^9 and the answer can reach 3199960000: both need a 64-bit integer",
+ "constraints_structured": [
+  {
+   "name": "n",
+   "type": "int",
+   "min": 1,
+   "max": 80000
+  },
+  {
+   "name": "k",
+   "type": "int",
+   "min": 0,
+   "max": 2000000000
+  },
+  {
+   "name": "a_i",
+   "type": "int",
+   "min": -2000000000,
+   "max": 2000000000
+  },
+  {
+   "name": "answer",
+   "type": "int64",
+   "min": 0,
+   "max": 3199960000,
+   "note": "n(n-1)/2 when every balance is equal and k = 0; a_i + k reaches 4*10^9"
+  }
+ ],
+ "statement_rules": {
+  "multiple_answers": "2 accounts with the same balance are different accounts: each makes its own pairs, and a pair of positions is counted once, as i < j.",
+  "output_when_empty": "If no pair has the difference k (for example n = 1), print 0."
+ },
+ "languages": [
+  "c",
+  "cpp",
+  "java",
+  "python",
+  "javascript"
+ ],
+ "starters": {
+  "python": {
+   "$file": "starters/starter.py"
+  },
+  "cpp": {
+   "$file": "starters/starter.cpp"
+  },
+  "java": {
+   "$file": "starters/starter.java"
+  },
+  "c": {
+   "$file": "starters/starter.c"
+  },
+  "javascript": {
+   "$file": "starters/starter.js"
+  }
+ },
+ "solutions": [
+  {
+   "role": "reference",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/reference.py"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/reference.cpp"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/reference.java"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "c",
+   "src": {
+    "$file": "solutions/reference.c"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "javascript",
+   "src": {
+    "$file": "solutions/reference.js"
+   }
+  },
+  {
+   "role": "brute",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/brute.py"
+   }
+  },
+  {
+   "role": "wrong",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/wrong-k-zero-like-k.py"
+   },
+   "expect": "WA",
+   "why": "Uses cnt(v) * cnt(v + k) for every k. For k = 0 the partner group is the group itself, so it adds c * c: each account with itself, and each pair twice. Sample 2 prints 13 instead of 4."
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-int-count.cpp"
+   },
+   "expect": "WA",
+   "why": "Right method, but the count is an int. With 80000 equal balances and k = 0 the answer 3199960000 wraps to -1095007296."
+  },
+  {
+   "role": "wrong",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/wrong-int-partner.java"
+   },
+   "expect": "WA",
+   "why": "Computes the partner x + k in int. For x = 2000000000 and k = 1000000000 it wraps to -1294967296, which is in the list of sample 3, so it prints 2 instead of 1."
+  },
+  {
+   "role": "wrong",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/wrong-all-pairs.py"
+   },
+   "expect": "TLE",
+   "why": "Checks every pair: correct, but about 3.2*10^9 checks at n = 80000, far over the time limit."
+  }
+ ],
+ "generators": [
+  {
+   "name": "gen",
+   "lang": "python",
+   "src": {
+    "$file": "gen.py"
+   },
+   "params": [
+    "seed",
+    "n",
+    "mode"
+   ]
+  }
+ ],
+ "validator": {
+  "lang": "python",
+  "src": {
+   "$file": "validator.py"
+  }
+ },
+ "test_plan": [
+  {
+   "group": "samples",
+   "hidden": false,
+   "tests": [
+    {
+     "input": "6 2\n3 -1 1 5 3 -3\n",
+     "expected": "6\n",
+     "explanation": "Sorted, the balances are -3 -1 1 3 3 5. The pairs 2 apart are -3 and -1, -1 and 1, 1 with each of the 2 copies of 3, and each copy of 3 with 5: 1 + 1 + 2 + 2 = 6."
+    },
+    {
+     "input": "5 0\n7 7 -2 7 -2\n",
+     "expected": "4\n",
+     "explanation": "With k = 0 a pair is 2 equal balances. The 3 accounts with 7 make 3 pairs and the 2 accounts with -2 make 1 pair: 4 in total."
+    },
+    {
+     "input": "3 1000000000\n2000000000 -1294967296 1000000000\n",
+     "expected": "1\n",
+     "explanation": "Only 2000000000 and 1000000000 differ by 1000000000. In 32 bits, 2000000000 + 1000000000 wraps to -1294967296, which is in the list, but that pair does not differ by k."
+    }
+   ]
+  },
+  {
+   "group": "minimal",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1 0\n5\n",
+     "note": "1 account: no pairs"
+    },
+    {
+     "input": "2 0\n-7 -7\n",
+     "note": "2 equal balances, k = 0"
+    }
+   ]
+  },
+  {
+   "group": "boundary",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1 2000000000\n-2000000000\n",
+     "note": "n = 1 with the largest k"
+    },
+    {
+     "input": "2 2000000000\n2000000000 0\n",
+     "note": "the largest k, found"
+    },
+    {
+     "input": "2 2000000000\n-2000000000 2000000000\n",
+     "note": "a difference of 4*10^9 is not k"
+    }
+   ],
+   "gen": "gen",
+   "args": [
+    [
+     101,
+     80000,
+     "same"
+    ],
+    [
+     102,
+     80000,
+     "extreme"
+    ],
+    [
+     103,
+     80000,
+     "random"
+    ]
+   ]
+  },
+  {
+   "group": "edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "4 3\n1 1 1 1\n",
+     "note": "all equal, k > 0: 0"
+    },
+    {
+     "input": "5 0\n1 2 3 4 5\n",
+     "note": "k = 0, all different: 0"
+    },
+    {
+     "input": "5 4\n-8 -4 0 4 8\n",
+     "note": "a chain through negatives"
+    },
+    {
+     "input": "6 1\n-1 0 1 0 -1 1\n",
+     "note": "repeats on both sides"
+    },
+    {
+     "input": "4 5\n10 5 0 -5\n",
+     "note": "the partner below and above"
+    },
+    {
+     "input": "3 2000000000\n0 2000000000 -2000000000\n",
+     "note": "k = 2*10^9 twice"
+    },
+    {
+     "input": "3 1500000000\n1900000000 -894967296 400000000\n",
+     "note": "x + k wraps to a balance in the list"
+    },
+    {
+     "input": "4 7\n1 2 3 4\n",
+     "note": "k larger than every difference"
+    }
+   ]
+  },
+  {
+   "group": "random_small",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     1,
+     2,
+     "small"
+    ],
+    [
+     2,
+     3,
+     "small"
+    ],
+    [
+     3,
+     5,
+     "small"
+    ],
+    [
+     4,
+     8,
+     "small"
+    ],
+    [
+     5,
+     10,
+     "small"
+    ],
+    [
+     6,
+     15,
+     "small"
+    ],
+    [
+     7,
+     20,
+     "small"
+    ],
+    [
+     8,
+     30,
+     "small"
+    ],
+    [
+     9,
+     12,
+     "zero"
+    ],
+    [
+     10,
+     25,
+     "dense"
+    ],
+    [
+     11,
+     40,
+     "random"
+    ],
+    [
+     12,
+     20,
+     "wrap"
+    ]
+   ]
+  },
+  {
+   "group": "random_large",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     201,
+     80000,
+     "random"
+    ],
+    [
+     202,
+     80000,
+     "dense"
+    ],
+    [
+     203,
+     80000,
+     "zero"
+    ],
+    [
+     204,
+     79999,
+     "wrap"
+    ]
+   ]
+  },
+  {
+   "group": "anti",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     301,
+     80000,
+     "same"
+    ],
+    [
+     302,
+     80000,
+     "wrap"
+    ],
+    [
+     303,
+     80000,
+     "dense"
+    ]
+   ]
+  },
+  {
+   "group": "output_edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "2 0\n2000000000 2000000000\n",
+     "note": "1 pair at the top of the range"
+    },
+    {
+     "input": "4 2000000000\n-2000000000 0 0 2000000000\n",
+     "note": "4 pairs with the largest k"
+    }
+   ]
+  }
+ ],
+ "checker": {
+  "kind": "exact"
+ },
+ "limits": {
+  "time_ms": {
+   "c": 1000,
+   "cpp": 1000,
+   "java": 2000,
+   "python": 3000,
+   "javascript": 3000
+  },
+  "memory_mb": 256
+ },
+ "hints": [
+  "Before any code, ask: can k be 0? Can balances repeat or be negative? How large can the answer be? Write 1 tiny test for each answer.",
+  "Sort the balances and group equal ones. If v appears c times and v + k appears d times, they make c · d pairs. Look only to the right, so each pair is counted once.",
+  "For k = 0 a group of c equal balances gives c · (c - 1) / 2 pairs, not c · c. Keep the partner v + k and the count in 64 bits, and find v + k with a pointer that only moves right."
+ ],
+ "approaches": [
+  {
+   "name": "brute",
+   "time": "O(n^2)",
+   "space": "O(n)",
+   "summary": "Check every pair of positions i < j and count those with |a_i - a_j| = k. Clearly correct, also for k = 0 and repeats, but about 3.2*10^9 checks at n = 80000."
+  },
+  {
+   "name": "optimal",
+   "time": "O(n log n)",
+   "space": "O(n)",
+   "summary": "Sort and group equal balances. For k > 0 add cnt(v) · cnt(v + k), finding v + k with a pointer that only moves right; for k = 0 add c · (c - 1) / 2 per group. 64-bit partner and count."
+  }
+ ],
+ "editorial": {
+  "$file": "editorial.md"
+ },
+ "editorial_length": {
+  "form": "standard",
+  "target_words": 2500
+ },
+ "visuals": [
+  {
+   "id": "pairs-dry-run",
+   "kind": "dry-run",
+   "alt": "Sample 1: the balances sorted are -3, -1, 1, 3, 3 and 5 with k = 2. The 5 groups add 1, 1, 2, 2 and 0 pairs, so the answer is 6.",
+   "data": {
+    "schema": "parikshaa.visual/trace@1",
+    "input": {
+     "test": "samples-1"
+    },
+    "watch": [
+     "i",
+     "c",
+     "j",
+     "add",
+     "ans",
+     "k",
+     "vals",
+     "cnts",
+     "out"
+    ],
+    "steps": {
+     "group": {
+      "caption": "Balance {vals[i]} (count {c}) adds {add} to the pairs. Total so far: {ans}.",
+      "focus": {
+       "layer": "vars",
+       "at": "add"
+      }
+     },
+     "answer": {
+      "caption": "All {len(vals)} groups done: {ans} pairs differ by exactly {k}.",
+      "focus": {
+       "layer": "printed",
+       "at": "len(out) - 1"
+      }
+     }
+    },
+    "end": {
+     "caption": "Printed 1 line: the number of pairs."
+    },
+    "view": [
+     {
+      "id": "vars",
+      "layer": "vars",
+      "names": [
+       "k",
+       "i",
+       "c",
+       "j",
+       "add",
+       "ans"
+      ]
+     },
+     {
+      "id": "printed",
+      "layer": "output"
+     }
+    ],
+    "frames": {
+     "min": 5,
+     "max": 12,
+     "sample": "spread"
+    },
+    "code_sync": [
+     "cpp",
+     "java",
+     "python"
+    ]
+   }
+  }
+ ],
+ "revision_card": {
+  "front": "Count pairs of positions i < j with |a_i - a_j| = k, where values repeat, can be negative and reach 2·10^9, and k can be 0. How, and which 4 traps?",
+  "back": "Sort, group, add cnt(v) · cnt(v + k) looking only right (pointer), or c · (c - 1) / 2 per group when k = 0. Traps: k = 0 as c · c, int count (3199960000), int partner v + k (4·10^9), O(n^2) all pairs. O(n log n)."
+ },
+ "related": [
+  "first-unique-order-id",
+  "rotate-matrix-quarter"
+ ],
+ "translations": {
+  "hi-Latn": {
+   "title": "k paise ke faasle wale jode",
+   "statement": "Kavya Kolhapur ke ek cooperative bank ka audit karti hai. Uske `n` accounts me se har ek ka balance `a_i` paise me hai: positive, ya overdraft hone par negative, aur 2 accounts ka balance same ho sakta hai. Uska audit tool un 2 accounts ko flag karta hai jinke balances me theek `k` paise ka fark ho, kyunki do baar type hua transfer aksar yahi nishaan chhodta hai. Flags haath se check karne se pehle Kavya jaanna chahti hai ki wo kitne hain.\n\n**Positions ke wo jode `i < j` gino jinke liye `|a_i − a_j| = k` ho.**",
+   "input_format": "Pehli line me 2 integers `n` aur `k` hain: accounts ki ginti aur dhoondhne wala fark.\n\nDoosri line me `n` integers `a_1, a_2, ..., a_n` hain: balances.",
+   "output_format": "1 integer print karo: positions ke jodon `(i, j)` ki ginti jinme `1 ≤ i < j ≤ n` aur `|a_i − a_j| = k` ho. Ye 2^31 − 1 se bada ho sakta hai.",
+   "constraints": "- `1 ≤ n ≤ 80000`\n- `0 ≤ k ≤ 2·10^9`\n- `−2·10^9 ≤ a_i ≤ 2·10^9`\n- `a_i + k` 4·10^9 tak ja sakta hai aur jawab 3199960000 tak: dono ko 64-bit integer chahiye",
+   "statement_rules": {
+    "multiple_answers": "Same balance wale 2 accounts alag accounts hain: har ek apne jode banata hai, aur positions ka ek joda ek hi baar gina jaata hai, i < j ke roop me.",
+    "output_when_empty": "Agar kisi jode me fark k nahi hai (jaise n = 1), to 0 print karo."
+   },
+   "hints": [
+    "Code se pehle poochho: kya k 0 ho sakta hai? Kya balances repeat ya negative ho sakte hain? Jawab kitna bada ho sakta hai? Har jawab ke liye 1 chhota test likho.",
+    "Balances sort karo aur barabar wale group karo. Agar v c baar aata hai aur v + k d baar, to wo c · d jode banate hain. Sirf right me dekho, taaki har joda ek baar gine.",
+    "k = 0 ke liye c barabar balances ka group c · (c - 1) / 2 jode deta hai, c · c nahi. Partner v + k aur ginti 64 bits me rakho, aur v + k ko aise pointer se dhoondho jo sirf right chalta hai."
+   ],
+   "approaches": [
+    {
+     "name": "brute",
+     "summary": "Positions ka har joda i < j check karo aur wo gino jinme |a_i - a_j| = k ho. Saaf taur par sahi, k = 0 aur repeats ke liye bhi, par n = 80000 par lagbhag 3.2*10^9 checks."
+    },
+    {
+     "name": "optimal",
+     "summary": "Sort karo aur barabar balances group karo. k > 0 ke liye cnt(v) · cnt(v + k) jodo, v + k ko sirf right chalne wale pointer se dhoondh kar; k = 0 ke liye har group me c · (c - 1) / 2 jodo. 64-bit partner aur ginti."
+    }
+   ],
+   "editorial": {
+    "$file": "editorial.hg.md"
+   },
+   "test_plan": [
+    {
+     "group": "samples",
+     "tests": [
+      {
+       "explanation": "Sort karne par balances -3 -1 1 3 3 5 hain. 2 ke faasle wale jode: -3 aur -1, -1 aur 1, 1 ke saath 3 ki 2 copies me se har ek, aur 3 ki har copy ke saath 5: 1 + 1 + 2 + 2 = 6."
+      },
+      {
+       "explanation": "k = 0 me joda matlab 2 barabar balances. 7 wale 3 accounts 3 jode banate hain aur -2 wale 2 accounts 1 joda: kul 4."
+      },
+      {
+       "explanation": "Sirf 2000000000 aur 1000000000 me 1000000000 ka fark hai. 32 bits me 2000000000 + 1000000000 wrap hokar -1294967296 ban jaata hai, jo list me hai, par us jode me fark k nahi hai."
+      }
+     ]
+    }
+   ],
+   "visuals": [
+    {
+     "id": "pairs-dry-run",
+     "alt": "Sample 1: sort kiye balances -3, -1, 1, 3, 3 aur 5 hain, k = 2. 5 groups 1, 1, 2, 2 aur 0 jode jodte hain, to jawab 6 hai.",
+     "data": {
+      "steps": {
+       "group": {
+        "caption": "Balance {vals[i]} (ginti {c}) jodon me {add} jodta hai. Ab tak kul: {ans}."
+       },
+       "answer": {
+        "caption": "Saare {len(vals)} groups ho gaye: {ans} jodon me theek {k} ka fark hai."
+       }
+      },
+      "end": {
+       "caption": "1 line print hui: jodon ki ginti."
+      }
+     }
+    }
+   ],
+   "revision_card": {
+    "front": "Positions ke jode i < j gino jinme |a_i - a_j| = k, jahan values repeat hoti hain, negative ho sakti hain aur 2·10^9 tak jaati hain, aur k 0 ho sakta hai. Kaise, aur kaunse 4 jaal?",
+    "back": "Sort, group, sirf right dekh kar cnt(v) · cnt(v + k) jodo (pointer), ya k = 0 par har group me c · (c - 1) / 2. Jaal: k = 0 ko c · c, int ginti (3199960000), int partner v + k (4·10^9), O(n^2) saare jode. O(n log n)."
+   }
+  }
+ }
+}

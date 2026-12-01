@@ -1,0 +1,1 @@
+Zyaadatar entry-level coding rounds isi raaste par chalte hain: chhota problem, aapke sawaal, brute force, behtar tareeka, code aur test. Follow-ups, jaise "Kya ise bina extra memory ke kar sakte ho?", ka jawab bhi aise hi do: dohrao, bolkar socho, cost batao.

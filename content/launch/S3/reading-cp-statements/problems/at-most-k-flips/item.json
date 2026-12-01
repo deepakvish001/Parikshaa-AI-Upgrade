@@ -1,0 +1,268 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "at-most-k-flips",
+  "version": 1,
+  "title": "Solar panels on the school roof",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["two-pointers", "sliding-window", "strings"],
+    "patterns": ["longest-window-at-most-k", "two-pointers"],
+    "extra": ["at-most-vs-exactly", "binary-string", "sum-of-n", "monotone-condition", "statement-reading", "stress-test"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Bhopal school roof story, statement, tests, solutions and editorial; the sliding window with at most k zeros is common knowledge, the words, examples and measurements are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 204}],
+  "statement": "A school in Bhopal has `n` solar panels in a single row on its roof. The panels are described by a string `s` of length `n`: `s_i = 1` if panel `i` works and `s_i = 0` if it is broken. Today a technician can repair **at most** `k` broken panels; a repaired panel works. The school wants the longest stretch of working panels standing side by side. The technician has `t` such rows to look at.\n\n**For each row, change at most `k` characters `0` of `s` into `1` and print the largest possible length of a segment of consecutive `1`s.**\n\nYou do not have to use all `k` repairs. If the row has no working panel and `k = 0`, the answer is 0.",
+  "input_format": "The first line has 1 integer `t`: the number of rows. Then `t` rows follow.\n\nThe first line of each row has 2 integers `n` and `k`.\n\nThe second line has the string `s` of `n` characters, each `0` or `1`.",
+  "output_format": "For each row print 1 integer: the length of the longest segment of consecutive `1`s after at most `k` repairs.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ k ≤ n`\n- the sum of `n` over all rows does not exceed `2 · 10^5`",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 10000},
+    {"name": "n", "type": "int", "min": 1, "max": 200000},
+    {"name": "k", "type": "int", "min": 0, "max": 200000, "note": "k ≤ n"},
+    {"name": "sum of n", "type": "int", "min": 1, "max": 200000, "note": "over all rows"}
+  ],
+  "statement_rules": {
+    "no_answer": "There is always an answer; it is 0 only when the row has no 1 and k = 0.",
+    "multiple_answers": "The answer is 1 number, so each row has exactly 1 correct output.",
+    "output_when_empty": "The output is never empty: exactly t lines, 1 number on each."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-exactly-k.java"},
+      "expect": "WA",
+      "why": "Reads \"at most k\" as \"exactly k\" and keeps only windows with exactly k zeros. When the row has fewer than k zeros no window qualifies: for 1101 with k = 3 (sample 1) it prints 0 instead of 4."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-quadratic.cpp"},
+      "expect": "TLE",
+      "why": "From every start it walks right until a (k + 1)-th zero. On a row of almost only 1s every walk goes to the end: about 2*10^10 steps for n = 2*10^5, 8 to 13 seconds on our machine."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-run-plus-k.py"},
+      "expect": "WA",
+      "why": "Prints min(n, longest run of 1s + k), as if all repairs had to touch 1 run. For 0101010 with k = 2 (sample 2) the best stretch 10101 joins 3 runs: 5, not 3."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "total", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n10 2\n1001011101\n5 1\n00000\n4 3\n1101\n",
+          "expected": "7\n1\n4\n",
+          "explanation": "Row 1: positions 4 to 10 hold 1011101 with 2 zeros, so 2 repairs give 7 working panels in a row; every stretch of 8 has at least 3 zeros. Row 2: 1 repair gives 1 working panel. Row 3: only 1 zero, so 1 of the 3 allowed repairs is used and all 4 panels work."
+        },
+        {
+          "input": "2\n6 0\n110111\n7 2\n0101010\n",
+          "expected": "3\n5\n",
+          "explanation": "Row 1: k = 0, so nothing is repaired and the longest existing run 111 counts: 3. Row 2: repairing the zeros at positions 3 and 5 turns 10101 (positions 2 to 6) into 5 working panels, joining 3 short runs."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [{"input": "1\n1 0\n0\n", "note": "nothing works and nothing can be repaired: 0"}, {"input": "1\n1 0\n1\n", "note": "1 working panel"}]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{"input": "1\n1 1\n0\n", "note": "k = n = 1"}, {"input": "1\n3 3\n000\n", "note": "k = n, all broken"}],
+      "gen": "gen",
+      "args": [[101, 200000, "ones"], [102, 200000, "many"], [103, 200000, "fewzeros"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n5 0\n00000\n", "note": "k = 0 and no 1 at all"},
+        {"input": "1\n6 6\n101010\n", "note": "k larger than the number of zeros"},
+        {"input": "1\n8 1\n11011011\n", "note": "1 repair joins 2 runs"},
+        {"input": "1\n7 0\n1110111\n", "note": "k = 0 with a gap"},
+        {"input": "1\n9 2\n100010001\n", "note": "long gaps"},
+        {"input": "2\n3 1\n010\n3 1\n101\n", "note": "2 rows that need a fresh window"},
+        {"input": "1\n10 3\n0000011111\n", "note": "the repairs sit next to the long run"},
+        {"input": "1\n4 2\n1111\n", "note": "no zero at all, k = 2"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 0, "small"],
+        [2, 0, "small"],
+        [3, 0, "small"],
+        [4, 0, "small"],
+        [5, 0, "small"],
+        [6, 0, "small"],
+        [7, 0, "small"],
+        [8, 0, "small"],
+        [9, 0, "small"],
+        [10, 0, "small"],
+        [11, 0, "small"],
+        [12, 0, "small"]
+      ]
+    },
+    {"group": "random_large", "hidden": true, "gen": "gen", "args": [[201, 200000, "random"], [202, 200000, "dense"], [203, 200000, "alt"], [204, 150000, "random"]]},
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 200000, "ones"], [302, 200000, "fewzeros"], [303, 200000, "alt"], [304, 200000, "many"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{"input": "3\n1 0\n0\n2 0\n00\n3 0\n000\n", "note": "every answer is 0"}, {"input": "1\n5 5\n00000\n", "note": "everything repaired: n"}]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Reword the task: a segment can be made all 1s exactly when it holds at most k zeros. So you want the longest segment with at most k zeros. \"At most\" includes fewer: try 1101 with k = 3.",
+    "For each right end, the best left end is the smallest one that keeps at most k zeros. When the right end moves right, that left end never moves left.",
+    "Two pointers: move right, count zeros, and while there are more than k move left (giving zeros back). Keep the longest window. Each pointer moves at most n times, so a row costs O(n); reset everything for each row."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Try every segment, count its zeros, and keep the longest with at most k. Correct, but about 2 · 10^10 steps on a row of 2 · 10^5 ones."
+    },
+    {
+      "name": "optimal",
+      "time": "O(sum of n)",
+      "space": "O(n)",
+      "summary": "Sliding window: extend right, count zeros, move left while zeros > k, and keep the longest window. Both pointers only move forward."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "flips-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 2. Row 1 is 110111 with k = 0: the window grows to 11, the zero pushes the left end past it, and the window grows again to 111: answer 3. Row 2 is 0101010 with k = 2: the window grows to 0101, the third zero pushes the left end past the first zero, and the window 10101 reaches length 5: answer 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-2"},
+        "watch": ["tc", "k", "s", "left", "right", "zeros", "best", "out"],
+        "steps": {
+          "grow": {
+            "caption": "Row {tc + 1}: the window from position {left + 1} to {right + 1} holds {zeros} zeros, at most k = {k}. New best length {best}.",
+            "focus": {"layer": "s", "at": "right"}
+          },
+          "answer": {"caption": "Row {tc + 1}: the longest stretch after at most {k} repairs is {best}.", "focus": {"layer": "printed", "at": "len(out) - 1"}}
+        },
+        "end": {"caption": "Printed {join(out)}."},
+        "view": [
+          {
+            "id": "s",
+            "layer": "array",
+            "label": "the row (index from 0)",
+            "value": "s",
+            "pointers": [{"name": "left", "at": "left", "tone": "pen"}, {"name": "right", "at": "right", "tone": "tick"}]
+          },
+          {"id": "vars", "layer": "vars", "names": ["tc", "k", "left", "right", "zeros", "best"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Binary string, change at most k zeros into ones, longest run of ones; t rows, sum of n ≤ 2 · 10^5. The rewording, the method, and the 3 traps?",
+    "back": "A segment can become all ones exactly when it holds at most k zeros: find the longest window with at most k zeros. Two pointers: move right, count zeros, move left while zeros > k, keep the longest. O(n) per row. Traps: \"exactly k\" (prints 0 when there are fewer zeros than k), longest run + k (repairs can join several runs), trying every segment (O(n^2))."
+  },
+  "related": ["inclusive-range-count", "non-decreasing-fix"],
+  "translations": {
+    "hi-Latn": {
+      "title": "School ki chhat ke solar panels",
+      "statement": "Bhopal ke ek school ki chhat par `n` solar panels ek hi row me hain. Panels ko `n` length ki string `s` batati hai: agar panel `i` chalta hai to `s_i = 1`, aur toota hai to `s_i = 0`. Aaj ek technician **zyaada se zyaada** `k` toote panels repair kar sakta hai; repair hua panel chalta hai. School saath-saath khade chalte panels ka sabse lamba hissa chahta hai. Technician ko aisi `t` rows dekhni hain.\n\n**Har row ke liye `s` ke zyaada se zyaada `k` characters `0` ko `1` me badlo aur lagaataar `1`s ke segment ki sabse badi mumkin length print karo.**\n\nSaare `k` repairs use karna zaroori nahi. Agar row me koi chalta panel nahi aur `k = 0`, to jawab 0 hai.",
+      "input_format": "Pehli line me 1 integer `t`: rows ki ginti. Phir `t` rows aati hain.\n\nHar row ki pehli line me 2 integers `n` aur `k`.\n\nDoosri line me `n` characters ki string `s`, har ek `0` ya `1`.",
+      "output_format": "Har row ke liye 1 integer print karo: zyaada se zyaada `k` repairs ke baad lagaataar `1`s ke sabse lambe segment ki length.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ k ≤ n`\n- saari rows ka `n` milakar `2 · 10^5` se zyaada nahi",
+      "statement_rules": {
+        "no_answer": "Jawab hamesha hai; ye 0 sirf tab hai jab row me koi 1 nahi aur k = 0.",
+        "multiple_answers": "Jawab 1 number hai, to har row ka theek 1 sahi output hai.",
+        "output_when_empty": "Output kabhi khaali nahi: theek t lines, har ek par 1 number."
+      },
+      "hints": [
+        "Task ko naya roop do: segment poora 1s tabhi ban sakta hai jab usme zyaada se zyaada k zeros hon. To tumhe zyaada se zyaada k zeros wala sabse lamba segment chahiye. \"At most\" me kam bhi aata hai: 1101 k = 3 ke saath try karo.",
+        "Har right end ke liye sabse achcha left end wo sabse chhota hai jo zyaada se zyaada k zeros rakhe. Jab right end daayen chalta hai, wo left end kabhi baayen nahi jaata.",
+        "Two pointers: right chalao, zeros gino, aur jab tak k se zyaada hon left chalao (zeros waapas dete hue). Sabse lambi window rakho. Har pointer zyaada se zyaada n baar chalta hai, to ek row O(n) leti hai; har row ke liye sab reset karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har segment try karo, uske zeros gino, aur zyaada se zyaada k wala sabse lamba rakho. Sahi, par 2 · 10^5 ones ki row par lagbhag 2 · 10^10 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sliding window: right badhao, zeros gino, zeros > k rehne tak left chalao, aur sabse lambi window rakho. Dono pointers sirf aage chalte hain."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 1: positions 4 se 10 me 1011101 hai, 2 zeros ke saath, to 2 repairs se lagaataar 7 chalte panels milte hain; 8 ke har hisse me kam se kam 3 zeros hain. Row 2: 1 repair se 1 chalta panel. Row 3: sirf 1 zero, to 3 allowed repairs me se 1 use hota hai aur saare 4 panels chalte hain."
+            },
+            {
+              "explanation": "Row 1: k = 0, to kuch repair nahi hota aur pehle se maujood sabse lambi run 111 ginti hai: 3. Row 2: positions 3 aur 5 ke zeros repair karne se 10101 (positions 2 se 6) 5 chalte panels ban jaata hai, 3 chhoti runs jod kar."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "flips-dry-run",
+          "alt": "Sample 2. Row 1 110111 hai k = 0 ke saath: window 11 tak badhti hai, zero left end ko uske aage dhakelta hai, aur window phir 111 tak badhti hai: jawab 3. Row 2 0101010 hai k = 2 ke saath: window 0101 tak badhti hai, teesra zero left end ko pehle zero ke aage dhakelta hai, aur window 10101 length 5 tak pahunchti hai: jawab 5.",
+          "data": {
+            "steps": {
+              "grow": {"caption": "Row {tc + 1}: position {left + 1} se {right + 1} tak ki window me {zeros} zeros hain, k = {k} se zyaada nahi. Naya best length {best}."},
+              "answer": {"caption": "Row {tc + 1}: zyaada se zyaada {k} repairs ke baad sabse lamba hissa {best} hai."}
+            },
+            "end": {"caption": "Print hua {join(out)}."},
+            "view": [{"id": "s", "label": "row (index 0 se)"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Binary string, zyaada se zyaada k zeros ko ones me badlo, ones ki sabse lambi run; t rows, n ka sum ≤ 2 · 10^5. Naya roop, tareeka, aur 3 jaal?",
+        "back": "Segment poora ones tabhi ban sakta hai jab usme zyaada se zyaada k zeros hon: zyaada se zyaada k zeros wali sabse lambi window dhoondho. Two pointers: right chalao, zeros gino, zeros > k rehne tak left chalao, sabse lambi rakho. Har row O(n). Jaal: \"exactly k\" (k se kam zeros hone par 0 print karta hai), sabse lambi run + k (repairs kai runs jod sakte hain), har segment try karna (O(n^2))."
+      }
+    }
+  }
+}

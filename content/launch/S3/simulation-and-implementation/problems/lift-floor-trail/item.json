@@ -1,0 +1,251 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lift-floor-trail",
+  "version": 1,
+  "title": "The lift that keeps its way",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["simulation", "implementation", "sorting"],
+    "patterns": ["direction-sweep", "event-simulation"],
+    "extra": ["64-bit-sum", "duplicates", "state-between-rounds", "statement-checklist", "stress-test"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Chennai lift-simulator story, batch rule, statement, tests, solutions and editorial; a lift that sweeps in 1 direction is common knowledge, the words, examples and measurements are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 302}],
+  "statement": "Meera tests a lift controller on a simulator in Chennai. The simulated shaft has levels numbered from 1 up to 10^9. The lift starts at level `s`, moving up. Requests come in `b` batches, and the controller takes a batch only after every level of the previous batch has been served. To serve a batch, the lift follows 3 rules: (1) if its own level is in the batch, it stops there first; (2) while some unserved level of the batch lies in the direction it is moving, it goes to the nearest such level and stops; (3) when no unserved level lies that way, it turns round and goes on with rule 2. A level asked for several times in 1 batch needs only 1 stop. The lift keeps its direction from 1 batch to the next; the direction changes only when rule 3 turns it round.\n\n**Print the total distance the lift travels (the sum of the level differences of all its moves) and the list of all its stops, in order.**\n\nA stop at the level where the lift already stands adds 0 to the distance but is still printed.",
+  "input_format": "The first line has 2 integers `s` and `b`: the starting level and the number of batches.\n\nThen `b` batches follow. Each batch is 2 lines: the first has 1 integer `k`, the number of requests; the second has `k` integers, the requested levels.",
+  "output_format": "Print 2 lines. The first line has the total distance. The second line has all the stops in order, separated by single spaces.",
+  "constraints": "- `1 ≤ s ≤ 10^9`\n- `1 ≤ b ≤ 8 · 10^4`\n- `1 ≤ k` for every batch, and the sum of `k` over all batches is at most `8 · 10^4`\n- every requested level is between 1 and 10^9\n- the total distance can pass 2^31 - 1: use a 64-bit integer",
+  "constraints_structured": [
+    {"name": "s", "type": "int", "min": 1, "max": 1000000000},
+    {"name": "b", "type": "int", "min": 1, "max": 80000},
+    {"name": "k", "type": "int", "min": 1, "max": 80000, "note": "the sum of k is at most 8 · 10^4"},
+    {"name": "level", "type": "int", "min": 1, "max": 1000000000},
+    {"name": "distance", "type": "int64", "min": 0, "max": 79999999920000, "note": "the answer"}
+  ],
+  "statement_rules": {
+    "no_answer": "Every batch has at least 1 request, so there is always at least 1 stop.",
+    "multiple_answers": "The rules fix every move, so the distance and the list of stops are unique.",
+    "output_when_empty": "The output is never empty: always 2 lines, the second with at least 1 stop."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-reset-direction.cpp"},
+      "expect": "WA",
+      "why": "Starts every batch going up, as if the lift forgot its way. In sample 1 the lift ends batch 1 at level 2 moving down; batch 2 has levels 1, 3 and 7. The real lift goes down to 1 first (distance 7 for the batch), this one goes up to 3 and 7 and then down to 1 (distance 11): it prints 20 instead of 16."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-int-distance.java"},
+      "expect": "WA",
+      "why": "Keeps the total distance in an int. Sample 2 travels 3 times between levels 1 and 10^9: 2999999997 does not fit, and it prints -1294967299."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-stop-per-request.py"},
+      "expect": "WA",
+      "why": "Sorts the requests but never removes repeats, so a level asked for twice in 1 batch is printed as 2 stops. Sample 1 asks for level 3 twice and prints 6 8 2 1 3 3 7."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "total", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 2\n3\n8 2 6\n4\n3 1 3 7\n",
+          "expected": "16\n6 8 2 1 3 7\n",
+          "explanation": "Batch 1 from level 5, going up: 6 and 8 lie above, so the lift stops at 6, then 8; nothing more is above, so it turns round and goes down to 2. Distance 1 + 2 + 6 = 9, and the lift now moves down. Batch 2 from level 2: level 1 lies below, so it goes down to 1 first, then turns round and stops at 3 (asked twice, 1 stop) and 7. Distance 1 + 2 + 4 = 7. Total 16."
+        },
+        {
+          "input": "1 4\n1\n1\n1\n1000000000\n1\n1\n2\n1000000000 1000000000\n",
+          "expected": "2999999997\n1 1000000000 1 1000000000\n",
+          "explanation": "Batch 1 asks for level 1, where the lift stands: a stop with distance 0. Then the lift goes up to 10^9, down to 1 and up to 10^9 again (the last batch asks for it twice: 1 stop). Each trip is 999999999, so the total is 2999999997, more than an int can hold."
+        },
+        {
+          "input": "10 2\n4\n12 9 15 11\n2\n20 5\n",
+          "expected": "30\n11 12 15 9 5 20\n",
+          "explanation": "Batch 1 from level 10, going up: stops at 11, 12, 15, then turns and stops at 9. Distance 1 + 1 + 3 + 6 = 11, and the lift moves down. Batch 2 from 9 keeps going down: 5 first, then it turns for 20. Distance 4 + 15 = 19. Total 30."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [{"input": "1 1\n1\n1\n", "note": "1 request at the start level: distance 0"}, {"input": "1 1\n1\n2\n", "note": "1 move of 1 level"}]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "1000000000 1\n2\n1 1000000000\n", "note": "start at the top level, going up: stop here, then all the way down"},
+        {"input": "1 1\n1\n1000000000\n", "note": "start at level 1, 1 move to the top"}
+      ],
+      "gen": "gen",
+      "args": [[101, 80000, "ones"], [102, 80000, "wide"], [103, 80000, "zigzag"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "7 2\n1\n3\n1\n2\n", "note": "the lift turned down in batch 1 and keeps going down in batch 2"},
+        {"input": "7 2\n1\n3\n1\n9\n", "note": "moving down, the next batch is only above: it turns at once"},
+        {"input": "5 1\n5\n5 5 5 5 5\n", "note": "5 requests for the start level: 1 stop, distance 0"},
+        {"input": "5 1\n4\n9 1 9 1\n", "note": "repeats on both sides"},
+        {"input": "1 3\n1\n1\n1\n1\n1\n1\n", "note": "the same level in 3 batches: 3 stops"},
+        {"input": "50 3\n2\n40 60\n3\n70 45 30\n2\n55 20\n", "note": "the direction carries over twice"},
+        {"input": "20 2\n3\n20 10 30\n3\n25 20 15\n", "note": "a stop here first, then the direction rule"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 0, "small"], [2, 0, "small"], [3, 0, "small"], [4, 0, "small"], [5, 0, "small"], [6, 0, "small"], [7, 0, "small"], [8, 0, "small"], [9, 0, "small"], [10, 0, "small"], [11, 0, "small"], [12, 0, "small"]]
+    },
+    {"group": "random_large", "hidden": true, "gen": "gen", "args": [[201, 80000, "random"], [202, 80000, "many"], [203, 70000, "dup"], [204, 80000, "far"]]},
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 80000, "far"], [302, 80000, "dup"], [303, 80000, "many"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{"input": "3 2\n3\n3 3 3\n1\n3\n", "note": "every stop is where the lift stands: distance 0"}],
+      "gen": "gen",
+      "args": [[401, 80000, "zigzag"]]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Write the rules as a checklist and name the state that lives between batches: the level and the direction. Nothing else carries over.",
+    "Inside 1 batch, sort the levels and remove repeats. The stops are: the lift's own level if asked, then the levels on the side it is moving, nearest first, then the levels on the other side, nearest first.",
+    "The lift turns round only when it moves against its direction, so update the direction on each move. Add every move to a 64-bit total: 8 · 10^4 trips of almost 10^9 levels pass 2^31 by far."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(sum of k^2)",
+      "space": "O(sum of k)",
+      "summary": "Follow the rules step by step: inside a batch, look at every unserved level to find the nearest one in the direction of travel, and turn when there is none. Correct, but a batch of 8 · 10^4 levels costs about 3 · 10^9 steps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(sum of k log k)",
+      "space": "O(sum of k)",
+      "summary": "Sort each batch and remove repeats. The stops are the current level (if asked), then the side ahead nearest first, then the other side nearest first; flip the direction when a move goes against it, and add each move to a 64-bit distance."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "lift-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. From level 5 going up, batch 1 gives the stops 6 and 8, then a turn and the stop 2: distance 9, moving down. Batch 2 keeps going down to 1, then turns and stops at 3 and 7: distance 7 more. Printed 16 and the stops 6 8 2 1 3 7.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["pos", "direction", "dist", "order", "v", "stops"],
+        "steps": {
+          "turn": {"caption": "The next stop {v} lies against the direction, so the lift turns round: direction is now {direction}.", "focus": {"layer": "vars", "at": "direction"}},
+          "stop": {"caption": "The lift stops at level {pos}. Distance so far {dist}.", "focus": {"layer": "stops", "at": "len(stops) - 1"}}
+        },
+        "end": {"caption": "Printed the distance {dist} and the stops {join(stops)}."},
+        "view": [
+          {"id": "order", "layer": "array", "label": "this batch's stops in order", "value": "order"},
+          {"id": "stops", "layer": "array", "label": "all stops so far", "value": "stops"},
+          {"id": "vars", "layer": "vars", "names": ["pos", "direction", "dist", "v"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A lift in batches: stop here first, keep the direction while levels lie ahead, then turn; the direction carries to the next batch. Print the distance and the stops. The state, the method, and the 3 traps?",
+    "back": "State between batches: level and direction. Per batch: sort and remove repeats, then here, the side ahead nearest first, the other side nearest first; flip the direction on a move against it. 64-bit distance. Traps: resetting the direction to up for each batch, an int distance (2999999997 overflows), a stop per request instead of per level."
+  },
+  "related": ["parking-gate-log", "bus-route-load"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Apni disha rakhne wali lift",
+      "statement": "Meera Chennai me ek simulator par lift controller test karti hai. Simulated shaft me levels 1 se 10^9 tak numbered hain. Lift level `s` se shuru hoti hai, upar jaate hue. Requests `b` batches me aati hain, aur controller ek batch tabhi leta hai jab pichhle batch ka har level serve ho chuka ho. Batch serve karne ke liye lift 3 rules follow karti hai: (1) agar uska apna level batch me hai, wo pehle wahin rukti hai; (2) jab tak batch ka koi bina serve hua level us disha me hai jidhar wo ja rahi hai, wo sabse paas wale aise level par jaati hai aur rukti hai; (3) jab us taraf koi bina serve hua level nahi bachta, wo mud jaati hai aur rule 2 ke saath aage badhti hai. 1 batch me kai baar maanga gaya level sirf 1 stop leta hai. Lift apni disha 1 batch se agle tak rakhti hai; disha sirf tab badalti hai jab rule 3 use modta hai.\n\n**Lift ki kul doori (uske saare moves ke level ke antar ka jod) aur uske saare stops ki list, kram me, print karo.**\n\nJis level par lift pehle se khadi hai wahan ka stop doori me 0 jodta hai par phir bhi print hota hai.",
+      "input_format": "Pehli line me 2 integers `s` aur `b`: shuruaati level aur batches ki ginti.\n\nPhir `b` batches aate hain. Har batch 2 lines ka hai: pehli me 1 integer `k`, requests ki ginti; doosri me `k` integers, maange gaye levels.",
+      "output_format": "2 lines print karo. Pehli line me kul doori. Doosri line me saare stops kram me, single spaces se alag.",
+      "constraints": "- `1 ≤ s ≤ 10^9`\n- `1 ≤ b ≤ 8 · 10^4`\n- har batch ke liye `1 ≤ k`, aur saare batches ka `k` milakar zyaada se zyaada `8 · 10^4`\n- har maanga gaya level 1 aur 10^9 ke beech hai\n- kul doori 2^31 - 1 se aage ja sakti hai: 64-bit integer use karo",
+      "statement_rules": {
+        "no_answer": "Har batch me kam se kam 1 request hai, to hamesha kam se kam 1 stop hai.",
+        "multiple_answers": "Rules har move tay karte hain, to doori aur stops ki list unique hain.",
+        "output_when_empty": "Output kabhi khaali nahi: hamesha 2 lines, doosri me kam se kam 1 stop."
+      },
+      "hints": [
+        "Rules ko checklist me likho aur us state ka naam lo jo batches ke beech rehti hai: level aur disha. Aur kuch aage nahi jaata.",
+        "1 batch ke andar levels sort karo aur repeats hatao. Stops ye hain: lift ka apna level agar maanga gaya ho, phir jis taraf wo ja rahi hai us taraf ke levels, paas wale pehle, phir doosri taraf ke levels, paas wale pehle.",
+        "Lift sirf tab mudti hai jab wo apni disha ke ulta chalti hai, to har move par disha update karo. Har move ko 64-bit total me jodo: lagbhag 10^9 levels ke 8 · 10^4 trips 2^31 ko bahut peeche chhod dete hain."
+      ],
+      "approaches": [
+        {"name": "brute", "summary": "Rules ko step by step follow karo: batch ke andar har bina serve hue level ko dekh kar chalne ki disha me sabse paas wala dhoondho, aur koi na ho to mudo. Sahi, par 8 · 10^4 levels ka batch lagbhag 3 · 10^9 steps leta hai."},
+        {"name": "optimal", "summary": "Har batch sort karo aur repeats hatao. Stops hain: abhi ka level (agar maanga), phir aage wali taraf paas wale pehle, phir doosri taraf paas wale pehle; jab move disha ke ulta ho to disha palto, aur har move ko 64-bit doori me jodo."}
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {"explanation": "Batch 1 level 5 se, upar jaate hue: 6 aur 8 upar hain, to lift 6 par, phir 8 par rukti hai; upar aur kuch nahi, to wo mudti hai aur neeche 2 tak jaati hai. Doori 1 + 2 + 6 = 9, aur lift ab neeche ja rahi hai. Batch 2 level 2 se: level 1 neeche hai, to wo pehle neeche 1 tak jaati hai, phir mudti hai aur 3 (do baar maanga, 1 stop) aur 7 par rukti hai. Doori 1 + 2 + 4 = 7. Kul 16."},
+            {"explanation": "Batch 1 level 1 maangta hai, jahan lift khadi hai: 0 doori wala stop. Phir lift upar 10^9 tak, neeche 1 tak aur phir upar 10^9 tak jaati hai (aakhri batch use do baar maangta hai: 1 stop). Har trip 999999999 hai, to kul 2999999997 hai, jo int me nahi samaata."},
+            {"explanation": "Batch 1 level 10 se, upar jaate hue: 11, 12, 15 par rukti hai, phir mudti hai aur 9 par rukti hai. Doori 1 + 1 + 3 + 6 = 11, aur lift neeche ja rahi hai. Batch 2 9 se neeche jaati rehti hai: pehle 5, phir 20 ke liye mudti hai. Doori 4 + 15 = 19. Kul 30."}
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lift-dry-run",
+          "alt": "Sample 1. Level 5 se upar jaate hue, batch 1 stops 6 aur 8 deta hai, phir mudna aur stop 2: doori 9, neeche jaate hue. Batch 2 neeche 1 tak jaata rehta hai, phir mudta hai aur 3 aur 7 par rukta hai: 7 doori aur. Print hua 16 aur stops 6 8 2 1 3 7.",
+          "data": {
+            "steps": {
+              "turn": {"caption": "Agla stop {v} disha ke ulta hai, to lift mudti hai: disha ab {direction} hai."},
+              "stop": {"caption": "Lift level {pos} par rukti hai. Ab tak doori {dist}."}
+            },
+            "end": {"caption": "Print hui doori {dist} aur stops {join(stops)}."},
+            "view": [
+              {"id": "order", "label": "is batch ke stops kram me"},
+              {"id": "stops", "label": "ab tak ke saare stops"}
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Batches me lift: pehle yahin ruko, jab tak aage levels hon disha rakho, phir mudo; disha agle batch tak jaati hai. Doori aur stops print karo. State, tareeka, aur 3 jaal?",
+        "back": "Batches ke beech state: level aur disha. Har batch: sort karo aur repeats hatao, phir yahin, aage wali taraf paas wale pehle, doosri taraf paas wale pehle; ulta move par disha palto. 64-bit doori. Jaal: har batch ke liye disha upar reset karna, int doori (2999999997 overflow hota hai), har level ki jagah har request ka stop."
+      }
+    }
+  }
+}

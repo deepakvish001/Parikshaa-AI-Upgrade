@@ -1,0 +1,194 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "small-range-brute-pair",
+  "version": 1,
+  "title": "Plot sides from area and fence",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["brute-force", "math", "implementation"],
+    "patterns": ["small-range-brute-force", "fix-one-derive-other"],
+    "extra": ["sum-and-product", "parity-check", "range-check", "formula-needs-check", "cf-800", "stress-test"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Nashik garden plot story, statement, tests, solutions and editorial; finding 2 numbers from their sum and product is common knowledge, the words, examples and measurements are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 418}],
+  "statement": "Anjali wants to buy a rectangular plot near Nashik for a vegetable garden. Every plot of the land office has whole-number sides, and each side is **between 1 and 100 metres**. The seller tells her only 2 numbers: the area `x` (square metres) and the length of the fence around the plot, the perimeter `p` (metres). Sellers sometimes make mistakes, so the 2 numbers may fit no plot at all. Anjali checks `t` offers.\n\n**For each offer, print the sides `a` and `b` with `1 ≤ a ≤ b ≤ 100`, `a · b = x` and `2 · (a + b) = p`, or `-1` if no such plot exists.**\n\nA square plot (`a = b`) is allowed.",
+  "input_format": "The first line has 1 integer `t`: the number of offers.\n\nEach of the next `t` lines has 2 integers `x` and `p`.",
+  "output_format": "For each offer print 1 line: `a b` (with `a ≤ b`), or `-1`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ x ≤ 10^9`\n- `1 ≤ p ≤ 10^9`, both whole numbers",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 10000},
+    {"name": "x", "type": "int", "min": 1, "max": 1000000000},
+    {"name": "p", "type": "int", "min": 1, "max": 1000000000}
+  ],
+  "statement_rules": {
+    "no_answer": "Print -1 when no whole sides 1 ≤ a ≤ b ≤ 100 give both the area x and the perimeter p (for example when p is odd).",
+    "multiple_answers": "The sum and the product fix the pair of sides, so at most 1 pair fits, and with a ≤ b each offer has exactly 1 correct line.",
+    "output_when_empty": "The output is never empty: exactly t lines."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {"role": "wrong", "lang": "python", "src": {"$file": "solutions/wrong-quadratic.py"}, "expect": "WA", "why": "Uses a = (q - isqrt(q^2 - 4x)) / 2 whenever q^2 - 4x >= 0, with no check. It passes both samples, but x = 6, p = 12 prints 1 5 (area 5, not 6) and x = 150, p = 302 prints 1 150 (a side above 100)."},
+    {"role": "wrong", "lang": "cpp", "src": {"$file": "solutions/wrong-odd-perimeter.cpp"}, "expect": "WA", "why": "Computes q = p / 2 without checking that p is even, so an odd p is read as p - 1: x = 4, p = 9 prints 2 2, whose perimeter is 8."},
+    {"role": "wrong", "lang": "java", "src": {"$file": "solutions/wrong-no-upper-check.java"}, "expect": "WA", "why": "Loops a over 1..100 but never checks b <= 100: x = 150, p = 302 prints 1 150 instead of -1."},
+    {"role": "wrong", "lang": "cpp", "src": {"$file": "solutions/wrong-loop-to-half.cpp"}, "expect": "TLE", "why": "Correct, but it does not use the limit 100 and runs a from 1 to p / 2: about 0.2 seconds per test with p near 10^9 on our machine, and the anti test has 10^4 such tests."}
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "t", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {"input": "3\n12 14\n16 16\n7 13\n", "expected": "3 4\n4 4\n-1\n", "explanation": "Offer 1: half the fence is 7, and of the pairs (1, 6), (2, 5), (3, 4) only 3 · 4 = 12. Offer 2: half the fence is 8, and 4 · 4 = 16: a square. Offer 3: every perimeter 2 · (a + b) is even, so 13 fits no plot."},
+        {"input": "3\n10 10\n200 60\n10000 400\n", "expected": "-1\n10 20\n100 100\n", "explanation": "Offer 1: the pairs with sum 5 have areas 4 and 6, never 10. Offer 2: 10 + 20 = 30 and 10 · 20 = 200. Offer 3: both sides are exactly 100, the largest plot allowed."}
+      ]
+    },
+    {"group": "minimal", "hidden": true, "tests": [{"input": "1\n1 4\n", "note": "the 1 by 1 plot"}, {"input": "1\n1 1\n", "note": "the smallest numbers: odd p, -1"}]},
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{"input": "1\n1000000000 1000000000\n", "note": "both at the maximum: -1"}, {"input": "1\n1 2\n", "note": "a + b = 1 is impossible"}],
+      "gen": "gen",
+      "args": [[101, 10000, "random"], [102, 10000, "yes"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n100 202\n", "note": "b is exactly 100: 1 100"},
+        {"input": "1\n101 204\n", "note": "1 by 101 is too long: -1"},
+        {"input": "1\n6 12\n", "note": "q^2 - 4x = 12 is not a square: -1"},
+        {"input": "1\n150 302\n", "note": "a real 1 by 150 rectangle, but 150 > 100"},
+        {"input": "1\n4 9\n", "note": "odd p whose half rounds down to a real plot"},
+        {"input": "2\n9 12\n9 13\n", "note": "the same area with an even and an odd fence"},
+        {"input": "1\n9900 398\n", "note": "99 by 100"},
+        {"input": "1\n2500 200\n", "note": "a 50 by 50 square"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 10, "small"], [3, 20, "small"], [4, 30, "small"], [5, 40, "small"], [6, 50, "small"], [7, 60, "small"], [8, 80, "small"], [9, 100, "small"], [10, 40, "odd"], [11, 40, "outside"], [12, 40, "nonsq"]]
+    },
+    {"group": "random_large", "hidden": true, "gen": "gen", "args": [[201, 10000, "small"], [202, 10000, "nonsq"], [203, 10000, "outside"]]},
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 10000, "big"], [302, 10000, "odd"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{"input": "3\n7 13\n10 10\n150 302\n", "note": "every answer is -1"}, {"input": "2\n10000 400\n1 4\n", "note": "the largest and the smallest plot"}]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "x and p can be huge, but how many values can a side take? Try a few plots by hand: halve the perimeter first.",
+    "With q = p / 2, choosing a fixes b = q - a. So 1 loop over a from 1 to 100 is enough. What if p is odd?",
+    "For each a from 1 to 100: b = q - a; stop when b < a; print a b if b <= 100 and a * b = x. Print -1 if nothing matches. Check the range before trusting any formula."
+  ],
+  "approaches": [
+    {"name": "brute", "time": "O(100^2) per test", "space": "O(1)", "summary": "Try every pair 1 ≤ a ≤ b ≤ 100 and check both the area and the perimeter: 5050 pairs per test."},
+    {"name": "optimal", "time": "O(100) per test", "space": "O(1)", "summary": "An odd p gives -1. Otherwise q = p / 2; try each a from 1 to 100 with b = q - a, stop when b < a, and print the pair with b ≤ 100 and a · b = x."}
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "plot-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. Offer 1: half the fence is 7, the areas 6, 10 and 12 are checked, and 3 4 is printed. Offer 2: half the fence is 8, the areas 7, 12, 15 and 16 are checked, and 4 4 is printed. Offer 3: the fence 13 is odd, nothing is checked, and -1 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["x", "p", "q", "a", "b", "area", "out"],
+        "steps": {
+          "check": {"caption": "a = {a}, so b = {q} - {a} = {b}. The area is {area}; we want {x}.", "focus": {"layer": "vars", "at": "area"}},
+          "answer": {"caption": "x = {x}, p = {p}: print {out[-1]}.", "focus": {"layer": "printed", "at": "len(out) - 1"}}
+        },
+        "end": {"caption": "Printed {join(out)}."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["x", "p", "a", "b", "area"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Rectangle with whole sides 1 ≤ a ≤ b ≤ 100, area x and perimeter p (both up to 10^9): find a b or -1. The method, why it is fast, and the 4 traps?",
+    "back": "Odd p: -1. Else q = p / 2; try every a from 1 to 100 with b = q - a (stop when b < a); answer if b ≤ 100 and a · b = x. At most 100 steps per test; the sum and the product fix the pair, so it is unique. Traps: a square-root formula without a check, odd p, no b ≤ 100 check, a loop up to p / 2 (TLE)."
+  },
+  "related": ["triple-under-limit", "lucky-digits-count"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Area aur fence se plot ki sides",
+      "statement": "Anjali Nashik ke paas sabzi ke bageeche ke liye ek rectangular plot khareedna chahti hai. Land office ke har plot ki sides poore numbers me hain, aur har side **1 se 100 metres ke beech** hai. Seller use sirf 2 numbers batata hai: area `x` (square metres) aur plot ke chaaron taraf ki fence ki length, yani perimeter `p` (metres). Sellers kabhi-kabhi galti karte hain, to ho sakta hai 2 numbers kisi bhi plot par fit na hon. Anjali `t` offers check karti hai.\n\n**Har offer ke liye sides `a` aur `b` print karo jinme `1 ≤ a ≤ b ≤ 100`, `a · b = x` aur `2 · (a + b) = p` ho, ya `-1` agar aisa koi plot nahi.**\n\nSquare plot (`a = b`) allowed hai.",
+      "input_format": "Pehli line me 1 integer `t`: offers ki ginti.\n\nAgli `t` lines me se har ek me 2 integers `x` aur `p`.",
+      "output_format": "Har offer ke liye 1 line print karo: `a b` (`a ≤ b` ke saath), ya `-1`.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ x ≤ 10^9`\n- `1 ≤ p ≤ 10^9`, dono poore numbers",
+      "statement_rules": {
+        "no_answer": "-1 print karo jab koi poori sides 1 ≤ a ≤ b ≤ 100 area x aur perimeter p dono na dein (jaise jab p odd ho).",
+        "multiple_answers": "Jod aur guna sides ka pair tay karte hain, to zyaada se zyaada 1 pair fit hota hai, aur a ≤ b ke saath har offer ki theek 1 sahi line hai.",
+        "output_when_empty": "Output kabhi khaali nahi: theek t lines."
+      },
+      "hints": [
+        "x aur p bahut bade ho sakte hain, lekin ek side kitni values le sakti hai? Kuch plots haath se try karo: pehle perimeter aadha karo.",
+        "q = p / 2 ke saath, a chunne se b = q - a tay ho jaata hai. To a par 1 se 100 tak 1 loop kaafi hai. Agar p odd ho to?",
+        "1 se 100 tak har a ke liye: b = q - a; b < a hone par ruko; agar b <= 100 aur a * b = x to a b print karo. Kuch match na ho to -1 print karo. Kisi formula par bharosa karne se pehle range check karo."
+      ],
+      "approaches": [
+        {"name": "brute", "summary": "Har pair 1 ≤ a ≤ b ≤ 100 try karo aur area aur perimeter dono check karo: har test me 5050 pairs."},
+        {"name": "optimal", "summary": "Odd p se -1. Warna q = p / 2; 1 se 100 tak har a ko b = q - a ke saath try karo, b < a par ruko, aur b ≤ 100 aur a · b = x wala pair print karo."}
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {"explanation": "Offer 1: aadhi fence 7 hai, aur pairs (1, 6), (2, 5), (3, 4) me se sirf 3 · 4 = 12. Offer 2: aadhi fence 8 hai, aur 4 · 4 = 16: ek square. Offer 3: har perimeter 2 · (a + b) even hota hai, to 13 kisi plot par fit nahi."},
+            {"explanation": "Offer 1: jod 5 wale pairs ke areas 4 aur 6 hain, kabhi 10 nahi. Offer 2: 10 + 20 = 30 aur 10 · 20 = 200. Offer 3: dono sides theek 100 hain, sabse bada allowed plot."}
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "plot-dry-run",
+          "alt": "Sample 1. Offer 1: aadhi fence 7 hai, areas 6, 10 aur 12 check hote hain, aur 3 4 print hota hai. Offer 2: aadhi fence 8 hai, areas 7, 12, 15 aur 16 check hote hain, aur 4 4 print hota hai. Offer 3: fence 13 odd hai, kuch check nahi hota, aur -1 print hota hai.",
+          "data": {
+            "steps": {
+              "check": {"caption": "a = {a}, to b = {q} - {a} = {b}. Area {area} hai; humein {x} chahiye."},
+              "answer": {"caption": "x = {x}, p = {p}: {out[-1]} print karo."}
+            },
+            "end": {"caption": "Print hua {join(out)}."}
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Poori sides 1 ≤ a ≤ b ≤ 100, area x aur perimeter p (dono 10^9 tak) wala rectangle: a b ya -1 dhoondho. Tareeka, ye tez kyun hai, aur 4 jaal?",
+        "back": "Odd p: -1. Warna q = p / 2; 1 se 100 tak har a ko b = q - a ke saath try karo (b < a par ruko); jawab agar b ≤ 100 aur a · b = x. Har test me zyaada se zyaada 100 steps; jod aur guna pair tay karte hain, to ye unique hai. Jaal: bina check ka square-root formula, odd p, b ≤ 100 check nahi, p / 2 tak loop (TLE)."
+      }
+    }
+  }
+}

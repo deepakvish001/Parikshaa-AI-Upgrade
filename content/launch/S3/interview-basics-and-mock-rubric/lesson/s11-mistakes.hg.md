@@ -1,0 +1,7 @@
+- **"Sawaal poochhne se main kamzor dikhta hoon."** Clarify karna problem solving me score hota hai.
+- **"Seedha best solution par kood jaana chahiye."** Pehle brute force aur uski cost batao; wahi aapka sahaara hai.
+- **"Meri English perfect honi chahiye."** Chhote, saaf vaakya achha score laate hain.
+- **"Hint ka matlab main fail ho gaya."** Hint ka achha use communication ka hissa hai.
+- **"Sample pass ho gaya, to testing ho gayi."** Apni clarify list ka har edge case test karo.
+- **"OA me adhoora sawaal bekaar hai."** Brute force aksar chhote tests jeet leta hai.
+- **"Self-review baad me bharunga."** Yaad aapki taareef karti hai. Turant bharo.

@@ -1,0 +1,646 @@
+{
+ "schema": "parikshaa.content/dsa-problem@1",
+ "slug": "date-after-days",
+ "version": 1,
+ "title": "Temple calendar jump",
+ "text_language": "en",
+ "tier": "public",
+ "difficulty": "easy",
+ "level": "L1",
+ "tags": {
+  "topics": [
+   "simulation",
+   "implementation",
+   "math"
+  ],
+  "patterns": [
+   "cycle-skip",
+   "calendar-arithmetic"
+  ],
+  "extra": [
+   "statement-checklist",
+   "gregorian-leap-rule",
+   "400-year-cycle",
+   "weekday-mod-7",
+   "helper-function",
+   "stress-test"
+  ]
+ },
+ "authoring": {
+  "author": "Parikshaa content team",
+  "generated_with": "ai+human",
+  "originality": "Written for Parikshaa: our own Udupi temple calendar story, statement, tests, solutions and editorial; the simulation is common knowledge, the words, examples and measurements are ours.",
+  "review": {
+   "state": "self-checked"
+  }
+ },
+ "placement": [
+  {
+   "track": "dsa-cp",
+   "module": "Think, read and your first contest",
+   "position": 312
+  }
+ ],
+ "statement": "The temple trust in Udupi plans its festivals far ahead, sometimes very far. For a date `D M Y` they ask which date comes exactly `d` days later, and which weekday it is. Leap years follow the Gregorian rule: a year divisible by 4 is a leap year, except a year divisible by 100, which is a leap year only if it is also divisible by 400; in a leap year February has 29 days. The trust's old almanac says that 1 January 1900 was a Monday.\n\n**For each of the `q` questions, print the date `d` days after `D M Y` and its weekday.**",
+ "input_format": "The first line has 1 integer `q`: the number of questions.\n\nEach of the next `q` lines has 4 integers `D M Y d`: a day, a month, a year and the number of days to move forward.",
+ "output_format": "For each question print 1 line: the day, the month and the year of the new date, then the weekday name (`Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, `Saturday` or `Sunday`), separated by single spaces. Numbers have no leading zeros.",
+ "constraints": "- `1 ≤ q ≤ 10^4`\n- `1900 ≤ Y ≤ 9999`, `1 ≤ M ≤ 12`, and `D M Y` is a real date\n- `0 ≤ d ≤ 10^9`\n- the year of the answer can be about 2.75 million; it is printed in full",
+ "constraints_structured": [
+  {
+   "name": "q",
+   "type": "int",
+   "min": 1,
+   "max": 10000
+  },
+  {
+   "name": "Y",
+   "type": "int",
+   "min": 1900,
+   "max": 9999
+  },
+  {
+   "name": "M",
+   "type": "int",
+   "min": 1,
+   "max": 12
+  },
+  {
+   "name": "D",
+   "type": "int",
+   "min": 1,
+   "max": 31,
+   "note": "a real day of month M in year Y"
+  },
+  {
+   "name": "d",
+   "type": "int",
+   "min": 0,
+   "max": 1000000000
+  }
+ ],
+ "statement_rules": {
+  "multiple_answers": "Exactly 1 answer per question: the calendar fixes the date and the weekday.",
+  "output_when_empty": "With d = 0 print the same date and its own weekday.",
+  "no_answer": "There is always an answer: the calendar goes on for ever, so the year is simply printed in full, even past 9999."
+ },
+ "languages": [
+  "c",
+  "cpp",
+  "java",
+  "python",
+  "javascript"
+ ],
+ "starters": {
+  "python": {
+   "$file": "starters/starter.py"
+  },
+  "cpp": {
+   "$file": "starters/starter.cpp"
+  },
+  "java": {
+   "$file": "starters/starter.java"
+  },
+  "c": {
+   "$file": "starters/starter.c"
+  },
+  "javascript": {
+   "$file": "starters/starter.js"
+  }
+ },
+ "solutions": [
+  {
+   "role": "reference",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/reference.py"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/reference.cpp"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/reference.java"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "c",
+   "src": {
+    "$file": "solutions/reference.c"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "javascript",
+   "src": {
+    "$file": "solutions/reference.js"
+   }
+  },
+  {
+   "role": "brute",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/brute.py"
+   }
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-leap-every-4.cpp"
+   },
+   "expect": "WA",
+   "why": "Treats every year divisible by 4 as a leap year. On sample 2 it prints 29 2 2100 Tuesday instead of 1 3 2100 Monday, and it counts a leap day for 1900, so 28 February 2000 plus 1 day comes out as a Wednesday instead of a Tuesday."
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-day-by-day.cpp"
+   },
+   "expect": "TLE",
+   "why": "Correct rules, but it turns the calendar 1 day at a time: about 10^9 steps for 1 question with d = 10^9 (about 1.1 s locally for sample 3 alone), and the large tests have thousands of such questions."
+  },
+  {
+   "role": "wrong",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/wrong-start-year-leap.java"
+   },
+   "expect": "WA",
+   "why": "Decides leap or not once, for the start year, and uses that for every later year and February. On sample 3 every year counts as 365 days and it prints 19 3 2739807 instead of 4 1 2739807."
+  }
+ ],
+ "generators": [
+  {
+   "name": "gen",
+   "lang": "python",
+   "src": {
+    "$file": "gen.py"
+   },
+   "params": [
+    "seed",
+    "q",
+    "mode"
+   ]
+  }
+ ],
+ "validator": {
+  "lang": "python",
+  "src": {
+   "$file": "validator.py"
+  }
+ },
+ "test_plan": [
+  {
+   "group": "samples",
+   "hidden": false,
+   "brute": false,
+   "tests": [
+    {
+     "input": "3\n15 8 2026 0\n28 2 2024 1\n31 12 2026 1\n",
+     "expected": "15 8 2026 Saturday\n29 2 2024 Thursday\n1 1 2027 Friday\n",
+     "explanation": "With d = 0 the date stays 15 August 2026, a Saturday. 2024 is divisible by 4 and not by 100, so it is a leap year and 28 February is followed by 29 February. 31 December 2026 plus 1 day is 1 January 2027."
+    },
+    {
+     "input": "2\n28 2 2100 1\n28 2 2000 1\n",
+     "expected": "1 3 2100 Monday\n29 2 2000 Tuesday\n",
+     "explanation": "2100 is divisible by 100 but not by 400, so it has no 29 February and the next day is 1 March. 2000 is divisible by 400, so it is a leap year and the next day is 29 February."
+    },
+    {
+     "input": "1\n1 1 1900 1000000000\n",
+     "expected": "4 1 2739807 Sunday\n",
+     "explanation": "10^9 days hold 6844 whole cycles of 146097 days (400 years each) and 112132 days more, which is 307 years and 3 days. 10^9 = 7 · 142857142 + 6, so the weekday is 6 after Monday: Sunday."
+    }
+   ]
+  },
+  {
+   "group": "minimal",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\n1 1 1900 0\n",
+     "note": "the anchor date itself"
+    },
+    {
+     "input": "1\n1 1 1900 1\n",
+     "note": "the day after the anchor"
+    }
+   ]
+  },
+  {
+   "group": "boundary",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\n31 12 9999 1000000000\n",
+     "note": "the largest start and the largest d"
+    },
+    {
+     "input": "1\n1 1 1900 146097\n",
+     "note": "exactly 1 cycle of 400 years"
+    }
+   ],
+   "gen": "gen",
+   "args": [
+    [
+     101,
+     10000,
+     "random"
+    ],
+    [
+     102,
+     10000,
+     "big"
+    ]
+   ]
+  },
+  {
+   "group": "edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\n28 2 1900 1\n",
+     "note": "1900 is not a leap year"
+    },
+    {
+     "input": "1\n28 2 2000 1\n",
+     "note": "2000 is a leap year"
+    },
+    {
+     "input": "1\n31 12 1999 1\n",
+     "note": "year change"
+    },
+    {
+     "input": "1\n29 2 2024 365\n",
+     "note": "29 February plus 1 year"
+    },
+    {
+     "input": "1\n29 2 2096 1461\n",
+     "note": "4 years later there is no 29 February in 2100"
+    },
+    {
+     "input": "2\n1 3 2100 0\n28 2 2100 2\n",
+     "note": "around the missing 29 February 2100"
+    },
+    {
+     "input": "1\n15 6 2399 400\n",
+     "note": "crosses into the leap year 2400"
+    },
+    {
+     "input": "1\n31 1 2023 29\n",
+     "note": "month end to month end"
+    }
+   ]
+  },
+  {
+   "group": "random_small",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     1,
+     5,
+     "small"
+    ],
+    [
+     2,
+     8,
+     "feb"
+    ],
+    [
+     3,
+     10,
+     "small"
+    ],
+    [
+     4,
+     12,
+     "feb"
+    ],
+    [
+     5,
+     15,
+     "small"
+    ],
+    [
+     6,
+     20,
+     "feb"
+    ],
+    [
+     7,
+     20,
+     "small"
+    ],
+    [
+     8,
+     25,
+     "feb"
+    ],
+    [
+     9,
+     30,
+     "small"
+    ],
+    [
+     10,
+     30,
+     "feb"
+    ],
+    [
+     11,
+     40,
+     "small"
+    ],
+    [
+     12,
+     40,
+     "feb"
+    ]
+   ]
+  },
+  {
+   "group": "random_large",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     201,
+     10000,
+     "random"
+    ],
+    [
+     202,
+     10000,
+     "long"
+    ],
+    [
+     203,
+     10000,
+     "edges"
+    ],
+    [
+     204,
+     10000,
+     "small"
+    ]
+   ]
+  },
+  {
+   "group": "anti",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     301,
+     10000,
+     "big"
+    ],
+    [
+     302,
+     20,
+     "big"
+    ],
+    [
+     303,
+     3000,
+     "feb"
+    ],
+    [
+     304,
+     5000,
+     "long"
+    ]
+   ]
+  },
+  {
+   "group": "output_edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "1\n31 12 9999 0\n",
+     "note": "the largest start date, d = 0"
+    },
+    {
+     "input": "1\n1 1 1900 6\n",
+     "note": "the first Sunday"
+    }
+   ]
+  }
+ ],
+ "checker": {
+  "kind": "exact"
+ },
+ "limits": {
+  "time_ms": {
+   "c": 1000,
+   "cpp": 1000,
+   "java": 2000,
+   "python": 3000,
+   "javascript": 3000
+  },
+  "memory_mb": 256
+ },
+ "hints": [
+  "Write the calendar rules as a checklist: month lengths, the 3 parts of the leap rule, the weekday anchor. Then try 28 2 2100 and 28 2 2000 by hand.",
+  "Turning the calendar 1 day at a time is 10^9 steps for 1 question. How many days do 400 Gregorian years have, and what happens to the date and the weekday after exactly that many days?",
+  "Move to 1 January of the start year (add those days to d), jump rest / 146097 cycles of 400 years, then walk whole years and whole months with is_leap and month_len helpers. The weekday is (days since 1 January 1900 + d) mod 7."
+ ],
+ "approaches": [
+  {
+   "name": "brute",
+   "time": "O(d) per question",
+   "space": "O(1)",
+   "summary": "Add 1 day at a time, d times, rolling over the month and the year with the leap rule; count the days from 1 January 1900 for the weekday. Correct, but 10^9 steps for 1 question."
+  },
+  {
+   "name": "optimal",
+   "time": "O(400) per question",
+   "space": "O(1)",
+   "summary": "400 Gregorian years have 97 leap years, so 146097 days, a multiple of 7. Move to 1 January, jump whole cycles, walk at most 400 years and 11 months; the weekday comes from a leap-year count formula plus d, mod 7."
+  }
+ ],
+ "editorial": {
+  "$file": "editorial.md"
+ },
+ "editorial_length": {
+  "form": "standard",
+  "target_words": 2500
+ },
+ "visuals": [
+  {
+   "id": "calendar-dry-run",
+   "kind": "dry-run",
+   "alt": "20 November 2099 plus 500 days: from 1 January 2099 that is 823 days, no 400-year jump, the years 2099 and 2100 (365 days each) leave 93, January, February and March leave 3, so the answer is 4 April 2101.",
+   "data": {
+    "schema": "parikshaa.visual/trace@1",
+    "input": {
+     "stdin": "1\n20 11 2099 500\n"
+    },
+    "watch": [
+     "off",
+     "d",
+     "y",
+     "rest",
+     "m",
+     "wd",
+     "out"
+    ],
+    "steps": {
+     "jump": {
+      "caption": "Moved back to 1 January {y}: off = {off}, so {rest} days are left after the 400-year jump.",
+      "focus": {
+       "layer": "vars",
+       "at": "rest"
+      }
+     },
+     "year": {
+      "caption": "A whole year is used up: now at 1 January {y}, with {rest} days left.",
+      "focus": {
+       "layer": "vars",
+       "at": "y"
+      }
+     },
+     "month": {
+      "caption": "A whole month is used up: now at the start of month {m}, with {rest} days left.",
+      "focus": {
+       "layer": "vars",
+       "at": "m"
+      }
+     },
+     "answer": {
+      "caption": "Day {rest + 1} of month {m} in {y}, a {NAMES[wd]}.",
+      "focus": {
+       "layer": "printed",
+       "at": "len(out) - 1"
+      }
+     }
+    },
+    "end": {
+     "caption": "Printed 1 line: the new date and its weekday."
+    },
+    "view": [
+     {
+      "id": "vars",
+      "layer": "vars",
+      "names": [
+       "off",
+       "d",
+       "y",
+       "rest",
+       "m",
+       "wd"
+      ]
+     },
+     {
+      "id": "printed",
+      "layer": "output"
+     }
+    ],
+    "frames": {
+     "min": 5,
+     "max": 12,
+     "sample": "spread"
+    },
+    "code_sync": [
+     "cpp",
+     "java",
+     "python"
+    ]
+   }
+  }
+ ],
+ "revision_card": {
+  "front": "A date D M Y (1900 to 9999) plus d days (up to 10^9): print the new date and the weekday, Gregorian leap years, 1 January 1900 a Monday. How, and which 3 traps?",
+  "back": "Leap: divisible by 4 and not by 100, or by 400. Move to 1 January, jump rest / 146097 cycles of 400 years, walk years then months with helpers, day = rest + 1. Weekday = (days since 1 January 1900 + d) mod 7. Traps: the leap rule without 100 and 400, 1 day at a time (10^9 steps), a leap flag fixed for the start year."
+ },
+ "related": [
+  "clock-hand-angles",
+  "state-cycle-shortcut"
+ ],
+ "translations": {
+  "hi-Latn": {
+   "title": "Mandir calendar ki chhalaang",
+   "statement": "Udupi ka temple trust apne tyohaar bahut pehle se plan karta hai, kabhi-kabhi bahut hi pehle. Ek date `D M Y` ke liye wo poochhte hain ki theek `d` din baad kaunsi date aati hai, aur kaunsa weekday hai. Leap years Gregorian rule maante hain: 4 se divisible saal leap year hai, siwaay 100 se divisible saal ke, jo tabhi leap year hai jab 400 se bhi divisible ho; leap year me February me 29 din hote hain. Trust ka purana panchang kehta hai ki 1 January 1900 ko Monday tha.\n\n**`q` sawaalon me se har ek ke liye `D M Y` ke `d` din baad ki date aur uska weekday print karo.**",
+   "input_format": "Pehli line me 1 integer `q`: sawaalon ki ginti.\n\nAgli `q` lines me se har ek me 4 integers `D M Y d`: din, mahina, saal aur aage badhne ke din.",
+   "output_format": "Har sawaal ke liye 1 line print karo: nayi date ka din, mahina aur saal, phir weekday ka naam (`Monday`, `Tuesday`, `Wednesday`, `Thursday`, `Friday`, `Saturday` ya `Sunday`), single spaces se alag. Numbers me leading zeros nahi hote.",
+   "constraints": "- `1 ≤ q ≤ 10^4`\n- `1900 ≤ Y ≤ 9999`, `1 ≤ M ≤ 12`, aur `D M Y` asli date hai\n- `0 ≤ d ≤ 10^9`\n- jawab ka saal lagbhag 2.75 million ho sakta hai; wo poora print hota hai",
+   "statement_rules": {
+    "multiple_answers": "Har sawaal ka theek 1 jawab: calendar date aur weekday tay kar deta hai.",
+    "output_when_empty": "d = 0 par wahi date aur uska apna weekday print karo.",
+    "no_answer": "Jawab hamesha hai: calendar hamesha chalta rehta hai, to saal bas poora print hota hai, 9999 ke baad bhi."
+   },
+   "hints": [
+    "Calendar ke rules checklist me likho: mahinon ki length, leap rule ke 3 hisse, weekday ka anchor. Phir 28 2 2100 aur 28 2 2000 haath se try karo.",
+    "Calendar har baar 1 din palatna 1 sawaal ke liye 10^9 steps hai. 400 Gregorian saal me kitne din hote hain, aur theek utne din baad date aur weekday ka kya hota hai?",
+    "Shuru ke saal ki 1 January par jao (wo din d me jodo), 400 saal ke rest / 146097 cycles kudo, phir is_leap aur month_len helpers ke saath poore saal aur poore mahine chalo. Weekday (1 January 1900 se din + d) mod 7 hai."
+   ],
+   "approaches": [
+    {
+     "name": "brute",
+     "summary": "Har baar 1 din jodo, d baar, leap rule ke saath mahina aur saal palto; weekday ke liye 1 January 1900 se din gino. Sahi, par 1 sawaal ke liye 10^9 steps."
+    },
+    {
+     "name": "optimal",
+     "summary": "400 Gregorian saal me 97 leap years hain, to 146097 din, jo 7 ka multiple hai. 1 January par jao, poore cycles kudo, zyaada se zyaada 400 saal aur 11 mahine chalo; weekday leap-year ginti ke formula plus d, mod 7 se aata hai."
+    }
+   ],
+   "editorial": {
+    "$file": "editorial.hg.md"
+   },
+   "test_plan": [
+    {
+     "group": "samples",
+     "tests": [
+      {
+       "explanation": "d = 0 par date 15 August 2026 hi rehti hai, ek Saturday. 2024 4 se divisible hai aur 100 se nahi, to leap year hai aur 28 February ke baad 29 February aata hai. 31 December 2026 plus 1 din 1 January 2027 hai."
+      },
+      {
+       "explanation": "2100 100 se divisible hai par 400 se nahi, to usme 29 February nahi aur agla din 1 March hai. 2000 400 se divisible hai, to leap year hai aur agla din 29 February hai."
+      },
+      {
+       "explanation": "10^9 din me 146097 din (har ek 400 saal) ke 6844 poore cycles aur 112132 din aur hain, jo 307 saal aur 3 din hain. 10^9 = 7 · 142857142 + 6, to weekday Monday ke 6 baad hai: Sunday."
+      }
+     ]
+    }
+   ],
+   "visuals": [
+    {
+     "id": "calendar-dry-run",
+     "alt": "20 November 2099 plus 500 din: 1 January 2099 se ye 823 din hain, koi 400 saal ka jump nahi, saal 2099 aur 2100 (har ek 365 din) 93 chhodte hain, January, February aur March 3 chhodte hain, to jawab 4 April 2101 hai.",
+     "data": {
+      "steps": {
+       "jump": {
+        "caption": "1 January {y} par waapas aaye: off = {off}, to 400 saal ke jump ke baad {rest} din bache hain."
+       },
+       "year": {
+        "caption": "Ek poora saal khatam: ab 1 January {y} par, {rest} din bache."
+       },
+       "month": {
+        "caption": "Ek poora mahina khatam: ab mahine {m} ki shuruaat par, {rest} din bache."
+       },
+       "answer": {
+        "caption": "{y} ke mahine {m} ka din {rest + 1}, ek {NAMES[wd]}."
+       }
+      },
+      "end": {
+       "caption": "1 line print hui: nayi date aur uska weekday."
+      }
+     }
+    }
+   ],
+   "revision_card": {
+    "front": "Ek date D M Y (1900 se 9999) plus d din (10^9 tak): nayi date aur weekday print karo, Gregorian leap years, 1 January 1900 Monday. Kaise, aur kaunse 3 jaal?",
+    "back": "Leap: 4 se divisible aur 100 se nahi, ya 400 se. 1 January par jao, 400 saal ke rest / 146097 cycles kudo, helpers ke saath pehle saal phir mahine chalo, din = rest + 1. Weekday = (1 January 1900 se din + d) mod 7. Jaal: 100 aur 400 ke bina leap rule, har baar 1 din (10^9 steps), shuru ke saal ke liye fixed leap flag."
+   }
+  }
+ }
+}

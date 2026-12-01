@@ -1,0 +1,7 @@
+C++ aur Java me 3 aur programs, ek jaise output ke saath.
+
+**Hal kiya udaharan 1: grid par robot.** Grid me 4 rows aur 5 columns hain, aur `#` deewar hai. Robot row 1, column 1 se shuru hota hai aur 19 moves padhta hai. Deewar me ya grid ke bahar ka move bump hai: robot wahin rehta hai. Saara boundary logic `canStand` me hai. 8 moves ke loop se shuruaat par lautne ke baad wo right jaata hai, kinaare se 2 baar aur deewar se 3 baar takraata hai, phir 2 cell left chalta hai. Wo row 1, column 3 par rukta hai, 5 bumps aur 10 visited cells ke saath.
+
+**Hal kiya udaharan 2: dobara line me lagne wali line.** 4 students ek counter par khade hain jo har turn me zyaada se zyaada 2 forms sign karta hai. Jiske forms bache hain, wo peeche chala jaata hai. State pairs (student, bache forms) ki queue hai. Student 2 ko 1 form chahiye aur wo turn 2 par nikal jaata hai. Student 3 ke 5 forms hain, wo counter par 3 baar aata hai aur sabse aakhir me, turn 7 par, khatam karta hai. Khaali queue loop ko rok deti hai, to n = 0 bhi safe hai.
+
+**Hal kiya udaharan 3: ghoomti ghadi.** Har query ek time HH:MM me 10^9 tak minutes jodti hai. Minute-minute ka loop bahut dheema hai. Uski jagah time ko aadhi raat se minutes me badlo, jodo, phir din ke liye 1440 se divide karo aur time ke liye remainder lo. Total lagbhag 10^9 hai, `int` ki seema ke paas, to safe rehne ke liye 64-bit hai. Corners: 23:45 me 15 jodne par theek agle din ka 00:00 aata hai, 0 jodne se kuch nahi badalta, aur 00:00 me 1439 jodne par 23:59. Zero padding 9 ghante 5 minute ko 09:05 chhaapti hai.
