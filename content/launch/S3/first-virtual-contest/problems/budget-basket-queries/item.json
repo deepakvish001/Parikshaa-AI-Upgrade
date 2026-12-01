@@ -1,0 +1,328 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "budget-basket-queries",
+  "version": 1,
+  "title": "Toys for every budget",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": ["sorting", "prefix-sums", "binary-search", "greedy"],
+    "patterns": ["sort-then-prefix", "upper-bound-on-prefix-sums", "cheapest-first-greedy"],
+    "extra": ["upper-bound-vs-lower-bound", "64-bit", "exchange-argument", "many-queries", "contest-practice", "timed-set"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Ludhiana mela toy stall story, statement, tests, solutions and editorial; cheapest-first with prefix sums and binary search is common knowledge, the words, examples, proof write-up and measurements are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 506}],
+  "statement": "Harpreet has a toy stall at a mela in Ludhiana. She has `n` different toys and exactly 1 piece of each: toy `i` costs `p_i` rupees. Before the mela opens, `q` families send her their budgets on WhatsApp. Family `j` has `b_j` rupees and wants to take home as many different toys as possible. A family may buy any set of toys, each toy at most once, as long as the total price is at most its budget.\n\nThe questions are separate: Harpreet only answers, nothing is sold, and every family sees all `n` toys.\n\n**For each budget, print the largest number of toys whose total price is at most that budget.**",
+  "input_format": "The first line has 2 integers `n` and `q`.\n\nThe second line has `n` integers `p_1, p_2, ..., p_n`: the prices.\n\nThe third line has `q` integers `b_1, b_2, ..., b_q`: the budgets.",
+  "output_format": "Print `q` lines. Line `j` has 1 integer: the largest number of toys family `j` can buy.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 10^5`\n- `1 ≤ p_i ≤ 10^9`\n- `0 ≤ b_j ≤ 10^15`",
+  "constraints_structured": [
+    {"name": "n", "type": "int", "min": 1, "max": 100000},
+    {"name": "q", "type": "int", "min": 1, "max": 100000},
+    {"name": "p_i", "type": "int", "min": 1, "max": 1000000000},
+    {"name": "b_j", "type": "int64", "min": 0, "max": 1000000000000000},
+    {
+      "name": "total of all prices",
+      "type": "int64",
+      "min": 1,
+      "max": 100000000000000,
+      "note": "up to 10^14: needs 64 bits"
+    }
+  ],
+  "statement_rules": {
+    "no_answer": "Every budget has an answer: buying nothing always fits, so the answer is at least 0 and at most n.",
+    "multiple_answers": "Only the count is printed, and the largest count is unique, so each budget has exactly 1 correct line.",
+    "output_when_empty": "The output is never empty: exactly q lines, 1 number on each."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-lower-bound.cpp"},
+      "expect": "WA",
+      "why": "Uses lower_bound (first pre >= b) instead of upper_bound (first pre > b). No sample budget equals a running total, so both samples pass; for prices 5 5 5 and budget 10 it prints 1 instead of 2, and the hidden tests are full of such budgets."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-walk-per-budget.cpp"},
+      "expect": "TLE",
+      "why": "Sorts once, then walks the sorted prices for every budget: O(n * q). With 10^5 budgets that each buy all 10^5 toys it took 3.9 seconds on our machine against a 1 second limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-int-prefix.java"},
+      "expect": "WA",
+      "why": "Keeps prices and running totals in int. Passes both samples, but with prices near 10^9 the running total wraps negative after 3 toys, pre is no longer sorted, and the binary search answers nonsense."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-no-sort.py"},
+      "expect": "WA",
+      "why": "Forgets to sort and buys in input order: in sample 1 the totals are 40, 55, 125, ... so budget 54 gets 1 instead of 2."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "q", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 5\n40 15 70 25 15\n10 54 100 500 31\n",
+          "expected": "0\n2\n4\n5\n2\n",
+          "explanation": "Sorted prices 15 15 25 40 70 give running totals 15, 30, 55, 95, 165. Budget 10 is below 15: 0 toys. Budget 54 fits 30 but not 55: 2 toys. Budget 100 fits 95: 4 toys. Budget 500 fits all 165: 5 toys. Budget 31 fits 30: 2 toys, both 15-rupee toys."
+        },
+        {
+          "input": "3 3\n7 3 9\n2 18 20\n",
+          "expected": "0\n2\n3\n",
+          "explanation": "Sorted prices 3 7 9 give running totals 3, 10, 19. Budget 2 buys nothing, budget 18 fits 10 but not 19, so 2 toys, and budget 20 fits all 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1 1\n5\n4\n", "note": "1 toy, too expensive: 0"},
+        {"input": "1 1\n5\n5\n", "note": "1 toy, budget exactly its price: 1"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "1 1\n1000000000\n1000000000000000\n", "note": "largest price and largest budget"},
+        {"input": "2 2\n1 1\n0 2\n", "note": "budget 0, and smallest prices with an exact total"}
+      ],
+      "gen": "gen",
+      "args": [
+        [101, 100000, 1, "mixed"],
+        [102, 1, 100000, "mixed"],
+        [103, 100000, 30000, "exact"],
+        [104, 50000, 25000, "huge"]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "3 1\n5 5 5\n10\n", "note": "budget equals a running total: 2, lower_bound gives 1"},
+        {"input": "3 3\n5 5 5\n15 14 16\n", "note": "exact total of all, 1 below, 1 above"},
+        {"input": "4 4\n1 2 3 4\n0 1 3 6\n", "note": "every budget is a running total"},
+        {"input": "5 2\n9 1 8 2 7\n3 10\n", "note": "unsorted input, exact budgets 3 and 10"},
+        {
+          "input": "4 3\n1000000000 1000000000 1000000000 1000000000\n3000000000 2999999999 4000000000\n",
+          "note": "totals pass 2^31 - 1 after 3 toys"
+        },
+        {"input": "6 3\n2 2 2 2 2 2\n7 8 12\n", "note": "all prices equal"},
+        {"input": "3 2\n100 200 300\n1000000000000000 600\n", "note": "budgets at least the total of all: n"},
+        {"input": "5 3\n10 20 30 40 50\n0 0 9\n", "note": "nothing fits"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 0, 0, "small"],
+        [2, 0, 0, "small"],
+        [3, 0, 0, "small"],
+        [4, 0, 0, "small"],
+        [5, 0, 0, "small"],
+        [6, 0, 0, "small"],
+        [7, 0, 0, "small"],
+        [8, 0, 0, "small"],
+        [9, 0, 0, "small"],
+        [10, 0, 0, "small"],
+        [11, 0, 0, "small"],
+        [12, 0, 0, "small"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [201, 100000, 25000, "mixed"],
+        [202, 50000, 30000, "mixed"],
+        [203, 100000, 30000, "dup"],
+        [204, 60000, 25000, "exact"]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [301, 100000, 100000, "full"],
+        [302, 50000, 25000, "huge"],
+        [303, 100000, 30000, "exact"],
+        [304, 100000, 70000, "full"],
+        [305, 30000, 30000, "huge"]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {"input": "3 4\n50 60 70\n0 1 49 10\n", "note": "every answer is 0"},
+        {"input": "3 3\n50 60 70\n180 1000 999999999999999\n", "note": "every answer is n"}
+      ]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Solve 1 budget first. Only the number of toys matters, so which toys would you pick? Prove that no set of k toys is cheaper than the k cheapest toys.",
+    "The sorted prices and their running totals are the same for every budget. Build pre[0] = 0, pre[k] = cost of the k cheapest, once, in 64 bits. The answer is the largest k with pre[k] ≤ b.",
+    "pre only grows, so search it instead of walking it. You want the first running total greater than b, then 1 step back: upper_bound, not lower_bound. Test a budget that equals a running total exactly."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n + n · q)",
+      "space": "O(n)",
+      "summary": "Sort once, then for each budget add the cheapest prices while they fit. Correct by the greedy proof, but up to 10^10 additions when n = q = 10^5."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n)",
+      "summary": "Sort, build 64-bit prefix sums with pre[0] = 0, and answer each budget with upper_bound(pre, b) - 1: the last running total that is at most b."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 3500},
+  "visuals": [
+    {
+      "id": "basket-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 2. The prices 7 3 9 are sorted into 3 7 9, and the running totals 3, 10 and 19 fill pre. Budget 2 finds the first total above it at index 1 and buys 0 toys, budget 18 finds 19 at index 3 and buys 2, and budget 20 finds none and buys all 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-2"},
+        "watch": ["p", "pre", "k", "b", "j", "out"],
+        "steps": {
+          "build": {
+            "caption": "The {k} cheapest toys cost pre[{k}] = {pre[k]}: pre[{k - 1}] plus the price {p[k - 1]}.",
+            "focus": {"layer": "pre", "at": "k"}
+          },
+          "answer": {
+            "caption": "Budget {b}: the first running total above it is at index {k + 1}, so the family takes {k} toys.",
+            "focus": {"layer": "printed", "at": "len(out) - 1"}
+          }
+        },
+        "end": {"caption": "Printed {join(out)}."},
+        "view": [
+          {"id": "p", "layer": "array", "label": "sorted prices", "value": "p"},
+          {
+            "id": "pre",
+            "layer": "array",
+            "label": "pre: cost of the k cheapest",
+            "value": "pre",
+            "pointers": [{"name": "k", "at": "k", "tone": "pen"}]
+          },
+          {"id": "vars", "layer": "vars", "names": ["j", "b", "k"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n prices, q budgets up to 10^15: for each budget the most different items with total ≤ b. The greedy, its proof, the fast answer and the 4 traps?",
+    "back": "Cheapest first: the j-th smallest of any k items is at least the j-th smallest overall, so the k cheapest are the cheapest k. Sort, pre[0] = 0, 64-bit prefix sums, answer upper_bound(pre, b) - 1. O((n + q) log n). Traps: lower_bound (wrong when b equals a running total), no sort, int sums, a walk per budget (O(n · q))."
+  },
+  "related": ["range-rainfall-queries", "pair-total-count"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har budget ke liye khilone",
+      "statement": "Harpreet ki Ludhiana ke ek mele me khilonon ki stall hai. Uske paas `n` alag khilone hain aur har ek ka theek 1 piece: khilona `i` `p_i` rupaye ka hai. Mela khulne se pehle `q` families use WhatsApp par apne budgets bhejti hain. Family `j` ke paas `b_j` rupaye hain aur wo zyaada se zyaada alag khilone ghar le jaana chahti hai. Family khilonon ka koi bhi set khareed sakti hai, har khilona zyaada se zyaada ek baar, jab tak kul price uske budget se zyaada na ho.\n\nSawaal alag-alag hain: Harpreet sirf jawab deti hai, kuch bikta nahi, aur har family saare `n` khilone dekhti hai.\n\n**Har budget ke liye khilonon ki wo sabse badi ginti print karo jinka kul price us budget se zyaada na ho.**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`.\n\nDoosri line me `n` integers `p_1, p_2, ..., p_n`: prices.\n\nTeesri line me `q` integers `b_1, b_2, ..., b_q`: budgets.",
+      "output_format": "`q` lines print karo. Line `j` me 1 integer: family `j` zyaada se zyaada kitne khilone khareed sakti hai.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 10^5`\n- `1 ≤ p_i ≤ 10^9`\n- `0 ≤ b_j ≤ 10^15`",
+      "statement_rules": {
+        "no_answer": "Har budget ka jawab hai: kuch na khareedna hamesha fit hota hai, to jawab kam se kam 0 aur zyaada se zyaada n hai.",
+        "multiple_answers": "Sirf ginti print hoti hai, aur sabse badi ginti ek hi hai, to har budget ki theek 1 sahi line hai.",
+        "output_when_empty": "Output kabhi khaali nahi: theek q lines, har ek par 1 number."
+      },
+      "hints": [
+        "Pehle 1 budget hal karo. Sirf khilonon ki ginti maayne rakhti hai, to tum kaunse khilone chunoge? Saabit karo ki k khilonon ka koi bhi set k sabse saste khilonon se sasta nahi.",
+        "Sorted prices aur unke running totals har budget ke liye same hain. pre[0] = 0, pre[k] = k sabse saston ki cost, ek baar, 64 bits me banao. Jawab sabse bada k hai jiske liye pre[k] ≤ b.",
+        "pre sirf badhta hai, to us par chalne ki jagah search karo. Tumhe b se bada pehla running total chahiye, phir 1 kadam peeche: upper_bound, lower_bound nahi. Aisa budget test karo jo theek running total ke barabar ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar sort karo, phir har budget ke liye saste prices jodte raho jab tak fit hon. Greedy proof se sahi, par n = q = 10^5 par 10^10 tak additions."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sort karo, pre[0] = 0 ke saath 64-bit prefix sums banao, aur har budget ka jawab upper_bound(pre, b) - 1 do: aakhri running total jo zyaada se zyaada b hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sorted prices 15 15 25 40 70 running totals 15, 30, 55, 95, 165 dete hain. Budget 10 15 se neeche hai: 0 khilone. Budget 54 me 30 aata hai par 55 nahi: 2 khilone. Budget 100 me 95 aata hai: 4 khilone. Budget 500 me poora 165 aata hai: 5 khilone. Budget 31 me 30 aata hai: 2 khilone, dono 15 rupaye wale."
+            },
+            {
+              "explanation": "Sorted prices 3 7 9 running totals 3, 10, 19 dete hain. Budget 2 kuch nahi khareedta, budget 18 me 10 aata hai par 19 nahi, to 2 khilone, aur budget 20 me saare 3 aate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "basket-dry-run",
+          "alt": "Sample 2. Prices 7 3 9 sort hokar 3 7 9 bante hain, aur running totals 3, 10 aur 19 pre bharte hain. Budget 2 apne se bada pehla total index 1 par paata hai aur 0 khilone khareedta hai, budget 18 index 3 par 19 paata hai aur 2 khareedta hai, aur budget 20 ko koi nahi milta aur wo saare 3 khareedta hai.",
+          "data": {
+            "steps": {
+              "build": {
+                "caption": "{k} sabse saste khilonon ki cost pre[{k}] = {pre[k]} hai: pre[{k - 1}] plus price {p[k - 1]}."
+              },
+              "answer": {
+                "caption": "Budget {b}: isse bada pehla running total index {k + 1} par hai, to family {k} khilone leti hai."
+              }
+            },
+            "end": {"caption": "Print hua {join(out)}."},
+            "view": [{"id": "p", "label": "sorted prices"}, {"id": "pre", "label": "pre: k sabse saston ki cost"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n prices, 10^15 tak ke q budgets: har budget ke liye total ≤ b wale sabse zyaada alag items. Greedy, uska proof, fast jawab aur 4 jaal?",
+        "back": "Sabse sasta pehle: kisi bhi k items ka j-th sabse chhota poori list ke j-th sabse chhote se kam nahi, to k sabse saste hi sabse saste k hain. Sort, pre[0] = 0, 64-bit prefix sums, jawab upper_bound(pre, b) - 1. O((n + q) log n). Jaal: lower_bound (jab b running total ke barabar ho tab galat), sort nahi, int sums, har budget par walk (O(n · q))."
+      }
+    }
+  }
+}

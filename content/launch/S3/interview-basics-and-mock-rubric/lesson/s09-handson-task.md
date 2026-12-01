@@ -1,0 +1,1 @@
+The 1st line holds n (1 ≤ n ≤ 2 · 10^5). The 2nd line holds n integers a_1, ..., a_n (-2 · 10^9 ≤ a_i ≤ 2 · 10^9). Print 1 number: the largest value of |a_(i+1) - a_i| over all i from 1 to n - 1, or 0 when n = 1. For the input `5` and `3 8 6 6 1`, print `5`: the jumps are 5, 2, 0 and 5. For the input `4` and `-2 4 -1 0`, print `6`: the jumps are 6, 5 and 1.

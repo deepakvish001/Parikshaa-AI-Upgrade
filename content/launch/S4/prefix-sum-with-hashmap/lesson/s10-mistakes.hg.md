@@ -1,0 +1,11 @@
+- **Negative values ke saath window.** Chhota karna maan leta hai ki lamba stretch kabhi chhota total nahi deta. Ghaate ka din ise tod deta hai. Prefix + map lo.
+- **Shuruaati entry nahi.** `{0: 1}` ya `{0: -1}` ke bina index 0 se shuru hone wala har stretch kho jaata hai.
+- **Dhoondhne se pehle daalna.** k = 0 ke saath aaj ka prefix khud ko paata hai aur ek khaali stretch ginta hai.
+- **Pehla index overwrite karna.** "Sabse lamba" ke liye har prefix ka pehla index rakho. Aakhri index sabse chhota deta hai.
+- **`pre + k` dhoondhna.** Stretch ka total `pre - earlier` hai, to pichhla prefix `pre - k` hai.
+- **`int` prefix ya `int` ginti.** Prefix 2·10^14 tak, aur ginti 5000050000 tak pahunch sakti hai. 64 bits lo.
+- **Key ke roop me `x % k`.** Negative x ke liye ye negative hai. `((x % k) + k) % k` ya `Math.floorMod` lo.
+- **`HashMap<Long, Integer>` me `int` key.** Lookup hamesha chookta hai, bina kisi error ke.
+- **Prefixes ki jagah values rakhna.** Map me poore prefixes ke totals hone chahiye.
+- **"Map khud stretches deta hai."** Wo ginti ya indexes deta hai. Har stretch print karne ke liye tumhe ab bhi O(answer) kaam chahiye.
+- **"Prefix sums ko positive values chahiye."** Wo kisi bhi sign ke liye chalte hain. Sirf window ko 0 ya zyada values chahiye.

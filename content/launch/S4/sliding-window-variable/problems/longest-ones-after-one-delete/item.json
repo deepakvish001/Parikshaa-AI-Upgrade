@@ -1,0 +1,214 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-ones-after-one-delete",
+  "version": 1,
+  "title": "Tabla streak with one struck-out day",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": { "topics": ["sliding-window", "strings", "arrays"], "patterns": ["variable-size-window", "longest-valid-window", "at-most-k-bad"], "extra": ["must-delete", "off-by-one", "all-ones-case", "two-pointers"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tabla practice record and struck-out day story, statement, tests, solutions and editorial; a window with at most 1 bad item is common knowledge, the record, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 617 }],
+  "statement": "Ishaan learns tabla in Varanasi. His practice app keeps a record of `n` days as a string `s`: `s[i]` is `1` if he practised on day `i + 1` and `0` if he missed it. His **streak** is the longest run of `1`s that stand next to each other in the record.\n\nAt the end of the term the app gives him 1 struck-out card, and he **must** use it. The card removes exactly 1 day from the record: a missed day or a practised day, his choice. The days on both sides of the removed day then stand next to each other.\n\n**Print the longest streak Ishaan can have after striking out exactly 1 day.** If no `1` is left, the streak is 0.",
+  "input_format": "The first line has 1 integer `n`, the number of days.\n\nThe second line has a string `s` of `n` characters, each `1` (practised) or `0` (missed).",
+  "output_format": "Print 1 integer: the longest run of `1`s after exactly 1 day is struck out.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `s` has exactly `n` characters, each `0` or `1`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "s", "type": "string", "note": "length n, only the characters 0 and 1" }
+  ],
+  "statement_rules": {
+    "no_answer": "Striking out 1 day is always possible, because n ≥ 1, so there is always an answer.",
+    "multiple_answers": "Several days may give the same longest streak; only its length is printed, so the output is unique.",
+    "output_when_empty": "If no 1 is left after the struck-out day (all days missed, or n = 1), print 0. The card must be used even when every day is a 1, so a record of n practised days gives n - 1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-window-length.py" }, "expect": "WA", "why": "Prints the length of the longest window with at most 1 missed day, forgetting that the struck-out day leaves the record, so it is 1 too big." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-no-zero-keeps-all.java" }, "expect": "WA", "why": "Joins the runs around each missed day, but on a record with no 0 it prints n, as if the card could be left unused; the answer there is n - 1." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-extend-each-start.cpp" }, "expect": "TLE", "why": "Walks right from every start day until a second missed day: about n^2 / 2 = 2 · 10^10 steps when missed days are rare." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode", "param"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8\n11011101\n", "expected": "5\n", "explanation": "Strike out day 3, the first missed day. The record becomes 1111101 and its longest run is 5 days. Striking out day 7 instead gives 1101111, only 4." },
+        { "input": "5\n11111\n", "expected": "4\n", "explanation": "Ishaan never missed a day, but the card must be used, so 1 practised day goes. 4 days are left in a row." },
+        { "input": "1\n1\n", "expected": "0\n", "explanation": "There is only 1 day. Striking it out leaves an empty record, so the streak is 0." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "1 missed day: nothing is left" },
+        { "input": "2\n11\n", "note": "2 practised days: 1 must go" },
+        { "input": "2\n01\n", "note": "strike out the missed day: 1 is left" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, "onezero"], [102, 200000, "zeros"], [103, 200000, "rand", 50]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n00000\n", "note": "every day missed: 0" },
+        { "input": "7\n1110111\n", "note": "1 missed day in the middle joins 2 runs of 3" },
+        { "input": "6\n011111\n", "note": "the missed day is the first day" },
+        { "input": "6\n111110\n", "note": "the missed day is the last day" },
+        { "input": "9\n110011011\n", "note": "2 missed days next to each other cannot both go" },
+        { "input": "10\n1010101010\n", "note": "every window with 1 missed day is short" },
+        { "input": "8\n10000001\n", "note": "the 2 practised days are far apart" }
+      ],
+      "gen": "gen",
+      "args": [[11, 1000, "alt"], [12, 1000, "onezero", 1]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 10, "rand", 50], [2, 15, "rand", 80], [3, 20, "rand", 30], [4, 30, "blocks", 4], [5, 50, "pairs"], [6, 100, "rand", 90], [7, 200, "fewzero", 2], [8, 500, "blocks", 8], [9, 1000, "rand", 95], [10, 2000, "rand", 60], [13, 2000, "fewzero", 5]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "fewzero", 3], [202, 200000, "fewzero", 6], [203, 200000, "blocks", 50000], [204, 200000, "pairs"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, "ones"], [302, 200000, "onezero", 1], [303, 200000, "onezero", 0]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 2000, "ones"], [402, 2000, "zeros"], [403, 2000, "onezero", 1]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Which day is it best to strike out? Think about what happens to the 2 runs of 1s on both sides of a missed day.",
+    "Look for the longest window s[left..right] with at most 1 zero. Grow right; when a second zero comes in, move left until only 1 zero is inside.",
+    "The answer for a window is right - left, not right - left + 1: 1 day of the window is struck out. This also covers a window with no zero, as the card must be used."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "Try striking out each day, or walk right from each start day until a second 0. Correct, but about 2 · 10^10 steps for 2 · 10^5 days when 0s are rare." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "Sliding window with at most 1 zero: grow right, shrink left while 2 zeros are inside, and keep the best right - left. Each day enters and leaves the window once." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "tabla-streak-dry-run",
+      "kind": "dry-run",
+      "alt": "The record is 11011101. The window grows to days 1 to 6 with 1 missed day, giving best = 5. Day 7 brings a second missed day, so the left end moves past day 3. The window days 4 to 8 gives 4, so 5 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["s", "right", "left", "zeros", "best"],
+        "steps": {
+          "grow": { "caption": "Day {right + 1} is in. The window is days {left + 1} to {right + 1} with {zeros} missed. Striking out 1 day leaves {right - left}; best = {best}.", "focus": { "layer": "s", "at": "right" } },
+          "drop": { "caption": "Too many missed days: day {left + 1} is a missed day and leaves the window, so zeros = {zeros}.", "focus": { "layer": "s", "at": "left" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the longest streak after 1 struck-out day." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["right", "left", "zeros", "best"] },
+          { "id": "s", "layer": "array", "label": "the record, day by day", "value": "s" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A 0/1 string; exactly 1 character must be deleted; longest run of 1s after it. Which window, what answer per window, and what about a string of only 1s?",
+    "back": "Longest window with at most 1 zero (grow right, while zeros > 1 move left). Answer = right - left (the window length minus the deleted day). All 1s gives n - 1, n = 1 gives 0. O(n), O(1) space. Traps: printing the window length, printing n on all 1s, restarting from every start (O(n^2))."
+  },
+  "related": ["longest-ones-after-k-flips", "longest-same-after-k-replacements", "longest-at-most-two-kinds"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek din kaat kar tabla ki streak",
+      "statement": "Ishaan Varanasi me tabla seekhta hai. Uska practice app `n` dinon ka record ek string `s` me rakhta hai: `s[i]` `1` hai agar usne din `i + 1` ko practice ki aur `0` agar wo din chhoot gaya. Uski **streak** record me paas-paas khade `1`s ki sabse lambi line hai.\n\nTerm ke ant me app use 1 struck-out card deta hai, aur use ye card **use karna hi hai**. Card record se theek 1 din hata deta hai: chhoota hua din ya practice wala din, uski marzi. Hataaye gaye din ke dono taraf ke din phir paas-paas aa jaate hain.\n\n**Theek 1 din kaatne ke baad Ishaan ki sabse lambi streak print karo.** Agar koi `1` nahi bachta, to streak 0 hai.",
+      "input_format": "Pehli line me 1 integer `n`, dinon ki ginti.\n\nDoosri line me `n` characters ki string `s`, har character `1` (practice ki) ya `0` (chhoot gaya).",
+      "output_format": "1 integer print karo: theek 1 din kaatne ke baad `1`s ki sabse lambi line.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `s` me theek `n` characters hain, har ek `0` ya `1`",
+      "statement_rules": {
+        "no_answer": "1 din kaatna hamesha mumkin hai, kyunki n ≥ 1, isliye jawab hamesha hai.",
+        "multiple_answers": "Kai din ek jaisi sabse lambi streak de sakte hain; sirf uski lambai print hoti hai, isliye output unique hai.",
+        "output_when_empty": "Agar kate hue din ke baad koi 1 nahi bachta (saare din chhoote, ya n = 1), to 0 print karo. Card tab bhi use karna hai jab har din 1 ho, isliye n practice wale dinon ka record n - 1 deta hai."
+      },
+      "hints": [
+        "Kaunsa din kaatna sabse achha hai? Socho ek chhoote hue din ke dono taraf ki 1s ki 2 lines ka kya hota hai.",
+        "Sabse lamba window s[left..right] dhoondho jisme zyada se zyada 1 zero ho. right badhao; jab doosra zero andar aaye, left ko tab tak badhao jab tak andar sirf 1 zero bache.",
+        "Ek window ka jawab right - left hai, right - left + 1 nahi: window ka 1 din kat jaata hai. Ye bina zero wale window ko bhi sambhal leta hai, kyunki card use karna hi hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har din ko kaat kar dekho, ya har shuruaati din se right ki taraf doosre 0 tak chalo. Sahi hai, par jab 0 kam hon to 2 · 10^5 dinon ke liye lagbhag 2 · 10^10 steps." },
+        { "name": "optimal", "summary": "Zyada se zyada 1 zero wala sliding window: right badhao, jab andar 2 zero hon to left badhao, aur sabse achha right - left rakho. Har din window me ek baar aata hai aur ek baar jaata hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Din 3, pehla chhoota hua din, kaato. Record 1111101 ban jaata hai aur uski sabse lambi line 5 din ki hai. Uski jagah din 7 kaatne se 1101111 milta hai, sirf 4." },
+            { "explanation": "Ishaan ne koi din nahi chhoda, par card use karna hi hai, to practice ka 1 din jaata hai. 4 din line me bachte hain." },
+            { "explanation": "Sirf 1 din hai. Use kaatne se record khaali ho jaata hai, to streak 0 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tabla-streak-dry-run",
+          "alt": "Record 11011101 hai. Window din 1 se 6 tak badhta hai, 1 chhoote hue din ke saath, aur best = 5 deta hai. Din 7 doosra chhoota hua din laata hai, to left end din 3 ke aage chala jaata hai. Window din 4 se 8 tak 4 deta hai, to 5 print hota hai.",
+          "data": {
+            "steps": {
+              "grow": { "caption": "Din {right + 1} andar aaya. Window din {left + 1} se {right + 1} tak hai, {zeros} chhoote hue din ke saath. 1 din kaatne par {right - left} bachte hain; best = {best}." },
+              "drop": { "caption": "Chhoote hue din zyada ho gaye: din {left + 1} chhoota hua din hai aur window se nikalta hai, to zeros = {zeros}." }
+            },
+            "end": { "caption": "{join($out)} print hua: 1 din kaatne ke baad sabse lambi streak." },
+            "view": [{ "id": "s", "label": "record, din-ba-din" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek 0/1 string; theek 1 character delete karna hai; uske baad 1s ki sabse lambi line. Kaunsa window, har window ka jawab kya, aur sirf 1s wali string ka kya?",
+        "back": "Zyada se zyada 1 zero wala sabse lamba window (right badhao, jab tak zeros > 1 left badhao). Jawab = right - left (window ki lambai me se delete hua din). Saare 1s n - 1 dete hain, n = 1 deta hai 0. O(n), O(1) space. Jaal: window ki lambai print karna, saare 1s par n print karna, har shuruaat se dobara chalna (O(n^2))."
+      }
+    }
+  }
+}

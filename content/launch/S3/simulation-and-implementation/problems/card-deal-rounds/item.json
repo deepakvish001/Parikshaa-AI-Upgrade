@@ -1,0 +1,240 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "card-deal-rounds",
+  "version": 1,
+  "title": "Dadi deals with a joker skip",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["simulation", "implementation", "arrays"],
+    "patterns": ["round-robin", "circular-index"],
+    "extra": ["skip-rule", "partial-last-round", "modulo-wrap", "statement-checklist", "stress-test"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Jaipur Diwali card night story, joker-skip rule, statement, tests, solutions and editorial; dealing round the table with a modulo is common knowledge, the words, examples and measurements are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 305}],
+  "statement": "On Diwali night in Jaipur, Dadi deals a deck of `n` cards to `p` players sitting round a table, numbered 1 to `p` clockwise. Each card is a number: 1 to 13 for a normal card and 0 for a joker. Dadi deals the cards from the top of the deck, 1 at a time, starting with player 1. Each card goes to the player whose turn it is. After a normal card, the turn moves to the next player clockwise (after player `p` comes player 1). After a joker, the next player is skipped: the turn moves 2 seats clockwise. Dadi deals every card, even when the last round is not complete.\n\n**Print every player's hand: the number of cards they got and the cards in the order they got them.**\n\nWith `p = 2`, moving 2 seats brings the turn back to the same player, and with `p = 1` every card goes to player 1. A player can end up with no cards at all.",
+  "input_format": "The first line has 2 integers `n` and `p`.\n\nThe second line has `n` integers `c_1, c_2, ..., c_n`: the cards from the top of the deck.",
+  "output_format": "Print `p` lines, 1 for each player from 1 to `p`. Line `k` starts with the number of cards player `k` got, followed by those cards in the order they were dealt, all separated by single spaces. A player with no cards gets the line `0`.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ p ≤ 2 · 10^5`\n- `0 ≤ c_i ≤ 13`, and `c_i = 0` means a joker",
+  "constraints_structured": [
+    {"name": "n", "type": "int", "min": 1, "max": 200000},
+    {"name": "p", "type": "int", "min": 1, "max": 200000},
+    {"name": "c_i", "type": "int", "min": 0, "max": 13, "note": "0 is a joker"}
+  ],
+  "statement_rules": {
+    "no_answer": "Every card is dealt to somebody; a player who got nothing prints 0.",
+    "multiple_answers": "The rules fix the owner of every card, so the output is unique.",
+    "output_when_empty": "The output is never empty: exactly p lines, each starting with a count."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-skip-before-joker.cpp"},
+      "expect": "WA",
+      "why": "Applies the skip 1 card too early: on a joker it moves the turn first and then deals, so the joker itself lands 1 seat late and the player after the joker is not skipped. In sample 1 the first joker goes to player 3 instead of player 2, and player 1 prints 3 5 7 0 instead of 2 5 7."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-full-rounds-only.java"},
+      "expect": "WA",
+      "why": "Deals n / p full rounds of p cards and stops, so the last n mod p cards are never dealt. In sample 1 (7 cards, 3 players) the last card 4 is lost and player 3 prints 1 0 instead of 2 0 4; in sample 3 (2 cards, 4 players) nothing is dealt at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-skip-wrap.py"},
+      "expect": "RE",
+      "why": "Numbers the seats from 1 and moves with turn % p + 2 after a joker. From seat p - 1 that gives p + 1, a seat that does not exist, and the next card crashes with an IndexError. Sample 1 has a joker at seat 2 of 3 and crashes."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 3\n5 0 7 2 0 9 4\n",
+          "expected": "2 5 7\n3 0 2 9\n2 0 4\n",
+          "explanation": "Card 5 goes to player 1. The joker goes to player 2, and player 3 is skipped, so card 7 goes to player 1. Card 2 goes to player 2. The second joker goes to player 3, and player 1 is skipped, so card 9 goes to player 2. The last card 4 goes to player 3, although that round is not complete."
+        },
+        {
+          "input": "5 2\n0 3 0 0 8\n",
+          "expected": "2 0 3\n3 0 0 8\n",
+          "explanation": "With 2 players, skipping the next player brings the turn back to the same player. The first joker goes to player 1, so card 3 also goes to player 1. Then player 2 gets a joker, so player 2 also gets the next joker, and again card 8."
+        },
+        {
+          "input": "2 4\n6 0\n",
+          "expected": "1 6\n1 0\n0\n0\n",
+          "explanation": "Only 2 cards for 4 players: not even 1 full round. Players 1 and 2 get 1 card each; players 3 and 4 get nothing and print 0. The joker is the last card, so its skip changes nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [{"input": "1 1\n0\n", "note": "1 joker for 1 player"}, {"input": "1 1\n13\n", "note": "1 normal card for 1 player"}]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{"input": "1 200000\n5\n", "note": "the most players and 1 card: 199999 empty hands"}],
+      "gen": "gen",
+      "args": [[101, 200000, "random"], [102, 200000, "one"], [103, 150000, "bigp"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "3 1\n0 5 0\n", "note": "1 player: a skip goes round to the same player"},
+        {"input": "4 2\n0 0 0 0\n", "note": "2 players and only jokers: everything goes to player 1"},
+        {"input": "5 3\n1 2 3 4 5\n", "note": "no jokers, a partial last round"},
+        {"input": "6 3\n0 0 0 0 0 0\n", "note": "3 players and only jokers: every second seat"},
+        {"input": "3 5\n0 0 0\n", "note": "jokers with more players than cards"},
+        {"input": "4 3\n7 8 9 0\n", "note": "the joker is the last card"},
+        {"input": "2 2\n0 9\n", "note": "a joker at seat 1 of 2"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 0, "small"], [2, 0, "small"], [3, 0, "small"], [4, 0, "small"], [5, 0, "small"], [6, 0, "small"], [7, 0, "small"], [8, 0, "small"], [9, 0, "small"], [10, 0, "small"], [11, 0, "small"], [12, 0, "small"]]
+    },
+    {"group": "random_large", "hidden": true, "gen": "gen", "args": [[201, 200000, "random"], [202, 199999, "jokers"], [203, 200000, "two"], [204, 180000, "random"]]},
+    {"group": "anti", "hidden": true, "gen": "gen", "args": [[301, 199999, "nojoker"], [302, 200000, "jokers"], [303, 199997, "random"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{"input": "1 6\n13\n", "note": "5 of 6 players print 0"}, {"input": "6 2\n0 0 0 0 0 0\n", "note": "1 player gets every card, the other prints 0"}]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Write the rules as a checklist: who gets the card, then how far the turn moves. The order matters: the joker is dealt first, and only then does its skip happen.",
+    "Keep the turn as a seat index from 0 to p - 1. Moving s seats is turn = (turn + s) % p, with s = 2 after a joker and 1 otherwise. The modulo also handles p = 1 and p = 2.",
+    "Loop over all n cards, not over full rounds: the last round can be shorter than p. Print the count before each hand, and 0 for a player with no cards."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n + p)",
+      "summary": "Walk round the table 1 seat at a time with an if for the wrap, 1 extra step after a joker. Correct and already fast; only the seat arithmetic is clumsier."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + p)",
+      "space": "O(n + p)",
+      "summary": "1 loop over the cards: give the card to hands[turn], then turn = (turn + 2) % p after a joker or (turn + 1) % p otherwise. Print every hand with its count."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "deal-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1 with 3 players. Card 5 to player 1, the joker to player 2 with a skip, card 7 to player 1, card 2 to player 2, the second joker to player 3 with a skip, card 9 to player 2, card 4 to player 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["p", "i", "c", "turn", "cards", "hands"],
+        "steps": {
+          "give": {"caption": "Card {c} goes to player {turn + 1}.", "focus": {"layer": "cards", "at": "i"}},
+          "skip": {"caption": "Card {c} is a joker: the turn jumps 2 seats, so the next card goes to player {turn + 1}.", "focus": {"layer": "cards", "at": "i"}}
+        },
+        "end": {"caption": "Hands: {hands}."},
+        "view": [
+          {"id": "cards", "layer": "array", "label": "the deck (index from 0)", "value": "cards", "pointers": [{"name": "i", "at": "i", "tone": "pen"}]},
+          {"id": "vars", "layer": "vars", "names": ["i", "c", "turn", "hands"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Deal n cards round-robin to p players; after a joker (0) the next player is skipped. Print every hand. The order of the 2 steps, the seat formula, and the 3 traps?",
+    "back": "First give the card to hands[turn], then move: turn = (turn + 2) % p after a joker, (turn + 1) % p otherwise. Loop over all n cards. Print the count first, 0 for an empty hand. Traps: skipping before dealing the joker, dealing only n / p full rounds, a wrap formula like turn % p + 2 that reaches seat p + 1."
+  },
+  "related": ["pass-the-parcel-circle", "knockout-bracket-winner"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dadi ki joker skip wali baant",
+      "statement": "Jaipur me Diwali ki raat Dadi `n` cards ka deck table ke chaaron taraf baithe `p` players ko baantti hain, jinhe clockwise 1 se `p` tak number mile hain. Har card ek number hai: normal card ke liye 1 se 13 aur joker ke liye 0. Dadi deck ke upar se cards baantti hain, 1 baar me ek, player 1 se shuru karke. Har card us player ko jaata hai jiski baari hai. Normal card ke baad baari clockwise agle player ko jaati hai (player `p` ke baad player 1 aata hai). Joker ke baad agla player skip hota hai: baari 2 seats clockwise jaati hai. Dadi har card baantti hain, tab bhi jab aakhri round poora na ho.\n\n**Har player ka haath print karo: use kitne cards mile aur wo cards us kram me jisme mile.**\n\n`p = 2` ke saath 2 seats chalna baari ko usi player par waapas laata hai, aur `p = 1` ke saath har card player 1 ko jaata hai. Kisi player ko bilkul koi card na milna bhi mumkin hai.",
+      "input_format": "Pehli line me 2 integers `n` aur `p`.\n\nDoosri line me `n` integers `c_1, c_2, ..., c_n`: deck ke upar se cards.",
+      "output_format": "`p` lines print karo, player 1 se `p` tak har player ke liye 1. Line `k` us ginti se shuru hoti hai jitne cards player `k` ko mile, phir wo cards us kram me jisme baante gaye, sab single spaces se alag. Jis player ko koi card nahi mila uski line `0` hai.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ p ≤ 2 · 10^5`\n- `0 ≤ c_i ≤ 13`, aur `c_i = 0` ka matlab joker",
+      "statement_rules": {
+        "no_answer": "Har card kisi na kisi ko baanta jaata hai; jise kuch nahi mila wo 0 print karta hai.",
+        "multiple_answers": "Rules har card ka maalik tay karte hain, to output unique hai.",
+        "output_when_empty": "Output kabhi khaali nahi: theek p lines, har ek ginti se shuru."
+      },
+      "hints": [
+        "Rules ko checklist me likho: card kise milta hai, phir baari kitni door jaati hai. Kram maayne rakhta hai: joker pehle baanta jaata hai, aur uske baad hi uska skip hota hai.",
+        "Baari ko 0 se p - 1 tak ke seat index ki tarah rakho. s seats chalna turn = (turn + s) % p hai, joker ke baad s = 2 aur warna 1. Modulo p = 1 aur p = 2 ko bhi sambhaalta hai.",
+        "Saare n cards par loop chalao, poore rounds par nahi: aakhri round p se chhota ho sakta hai. Har haath se pehle ginti print karo, aur bina cards wale player ke liye 0."
+      ],
+      "approaches": [
+        {"name": "brute", "summary": "Wrap ke liye if ke saath table ke chaaron taraf 1 seat ek baar me chalo, joker ke baad 1 extra step. Sahi aur pehle se tez; bas seat ka hisaab thoda bhaddha hai."},
+        {"name": "optimal", "summary": "Cards par 1 loop: card hands[turn] ko do, phir joker ke baad turn = (turn + 2) % p warna (turn + 1) % p. Har haath uski ginti ke saath print karo."}
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {"explanation": "Card 5 player 1 ko jaata hai. Joker player 2 ko jaata hai, aur player 3 skip hota hai, to card 7 player 1 ko jaata hai. Card 2 player 2 ko jaata hai. Doosra joker player 3 ko jaata hai, aur player 1 skip hota hai, to card 9 player 2 ko jaata hai. Aakhri card 4 player 3 ko jaata hai, bhale hi wo round poora nahi."},
+            {"explanation": "2 players ke saath agle player ko skip karna baari ko usi player par waapas laata hai. Pehla joker player 1 ko jaata hai, to card 3 bhi player 1 ko jaata hai. Phir player 2 ko joker milta hai, to player 2 ko agla joker bhi milta hai, aur phir card 8."},
+            {"explanation": "4 players ke liye sirf 2 cards: 1 poora round bhi nahi. Players 1 aur 2 ko 1 card milta hai; players 3 aur 4 ko kuch nahi milta aur wo 0 print karte hain. Joker aakhri card hai, to uska skip kuch nahi badalta."}
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "deal-dry-run",
+          "alt": "Sample 1, 3 players ke saath. Card 5 player 1 ko, joker skip ke saath player 2 ko, card 7 player 1 ko, card 2 player 2 ko, doosra joker skip ke saath player 3 ko, card 9 player 2 ko, card 4 player 3 ko.",
+          "data": {
+            "steps": {
+              "give": {"caption": "Card {c} player {turn + 1} ko jaata hai."},
+              "skip": {"caption": "Card {c} joker hai: baari 2 seats koodti hai, to agla card player {turn + 1} ko jaata hai."}
+            },
+            "end": {"caption": "Haath: {hands}."},
+            "view": [{"id": "cards", "label": "deck (index 0 se)"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n cards round-robin p players ko baanto; joker (0) ke baad agla player skip hota hai. Har haath print karo. 2 steps ka kram, seat formula, aur 3 jaal?",
+        "back": "Pehle card hands[turn] ko do, phir chalo: joker ke baad turn = (turn + 2) % p, warna (turn + 1) % p. Saare n cards par loop. Pehle ginti print karo, khaali haath ke liye 0. Jaal: joker baantne se pehle skip karna, sirf n / p poore rounds baantna, turn % p + 2 jaisa wrap formula jo seat p + 1 tak pahunche."
+      }
+    }
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "max-score-unique-block",
+  "version": 1,
+  "title": "Quiz rounds with no score twice",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["sliding-window", "hashing"], "patterns": ["variable-window", "best-valid-window"], "extra": ["hash-set", "running-sum", "two-pointers", "64-bit", "amortised-analysis"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school quiz league story, statement, tests, solutions and editorial; a window with a set and a running sum is common knowledge, the rounds, points and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 620 }],
+  "statement": "Anaya plays for her school in the Lucknow inter-school quiz league. The league has `n` rounds, and in round `i` her team scored `p[i]` points. Bonus rounds can be worth a lot, so a score can be as large as 10^9.\n\nFor the **Fresh Streak** trophy a team picks 1 block of rounds in a row. The block only counts if **no score appears in it twice**: every round in the block must have a different score from every other round in the block. The team's trophy score is the total of the points in its block.\n\n**Print the largest total that a block with no repeated score can have.**",
+  "input_format": "The first line has 1 integer `n`, the number of rounds.\n\nThe second line has `n` integers `p[1] p[2] ... p[n]`, the points of each round in order.",
+  "output_format": "Print 1 integer: the largest total of a block of consecutive rounds whose scores are all different.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ p[i] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "p[i]", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "If several blocks reach the same largest total, the answer is still that 1 total. A longer block does not win over a shorter one: only the total matters.",
+    "multiple_answers": "The largest total is a single number, so the output is unique.",
+    "output_when_empty": "A block of 1 round never has a repeat, and every score is at least 1, so the answer is always at least the largest single score. It can be about 2 · 10^14, so it needs a 64-bit type."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-longest-block.py" }, "expect": "WA", "why": "Finds the longest block with no repeated score and prints its total, but a shorter block of big scores can have a larger total." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-subtract.cpp" }, "expect": "WA", "why": "Takes a leaving round out of the set but does not subtract its points, so the running total keeps every round ever added." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-total.java" }, "expect": "WA", "why": "Keeps the totals in int; 3 scores near 10^9 already pass 2^31 - 1 and the total wraps around." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-every-start.cpp" }, "expect": "TLE", "why": "Builds a fresh set for every start and extends the block until a score repeats: with scores that rarely repeat that is about 8 · 10^9 set steps for 1.3 · 10^5 rounds." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "vmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7\n4 1 2 1 50 50 7\n", "expected": "57\n", "explanation": "The last 2 rounds, 50 and 7, total 57. The longest blocks with no repeat have 3 rounds, 4 1 2 and 2 1 50, but their totals are only 7 and 53. No block can hold both 50s." },
+        { "input": "5\n8 8 8 8 8\n", "expected": "8\n", "explanation": "Every block of 2 or more rounds repeats 8, so the best block is 1 round: 8." },
+        { "input": "4\n1000000000 999999999 1000000000 999999998\n", "expected": "2999999997\n", "explanation": "Rounds 2 to 4 have 3 different scores and total 2999999997, which is more than 2^31 - 1. The whole league repeats 1000000000." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n5\n", "note": "1 round" },
+        { "input": "2\n3 3\n", "note": "2 equal scores: the best block is 1 round" },
+        { "input": "2\n3 4\n", "note": "2 different scores: both rounds" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, "mid"], [102, 80000, "bigdist"], [103, 200000, "small"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6\n1 2 3 4 5 6\n", "note": "no repeat at all: the whole league" },
+        { "input": "6\n1 2 3 1 2 3\n", "note": "every block of 3 has the same total" },
+        { "input": "8\n1 2 3 4 5 6 6 90\n", "note": "the longest block 1 2 3 4 5 6 totals 21; the short block 6 90 totals 96" },
+        { "input": "7\n5 9 1 2 3 9 6\n", "note": "the repeat of 9 forces 2 rounds out at once" },
+        { "input": "4\n1000000000 1000000000 1000000000 1000000000\n", "note": "the largest score, always repeated" },
+        { "input": "5\n2 7 7 7 2\n", "note": "a run of equal scores in the middle" },
+        { "input": "6\n10 20 30 40 10 1000\n", "note": "dropping 10 and keeping its points in the total gives a wrong answer" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, "small"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "trap"], [4, 12, "huge"], [5, 20, "mid"], [6, 30, "small"], [7, 50, "trap"], [8, 100, "huge"], [9, 200, "distinct"], [10, 500, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "mid"], [202, 80000, "huge"], [203, 130000, "trap"], [204, 200000, "small"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 130000, "distinct"], [302, 80000, "bigdist"], [303, 120000, "trap"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 2000, "distinct"], [402, 2000, "same"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "If a block has no repeated score, does every smaller block inside it also have none? And since every score is positive, which block ending at round r has the largest total?",
+    "Keep a window with a set of the scores inside it and their running total. Before you add p[r], drop rounds from the left while p[r] is already in the set. Then add it and compare the total with the best so far.",
+    "When a round leaves, remove it from the set and subtract its points. Compare totals, not lengths: the longest window is not always the best. The total reaches about 2 · 10^14, so use long long (C++) or long (Java)."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For every start, build a fresh set and extend the block while no score repeats, keeping the largest total. Correct, but about 8 · 10^9 set steps when scores rarely repeat." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "One window with a hash set and a 64-bit running total: while p[r] is in the set, remove p[l] from both; then add p[r] and update the best total. Each round enters and leaves once." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "fresh-streak-dry-run",
+      "kind": "dry-run",
+      "alt": "The scores are 4, 1, 2, 1, 50, 50, 7. The window totals 4, 5 and 7; the second 1 drops 4 and the first 1, leaving 2 1 with total 3. 50 makes it 53. The second 50 drops 2, 1 and the first 50, so the window is just 50, and 7 brings it to 57, the best total.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["p", "l", "r", "x", "s", "best", "seen"],
+        "steps": {
+          "drop": { "caption": "{x} was still in the window, so 1 round left from the left: the window now starts at {l}, total {s}.", "focus": { "layer": "p", "at": "l" } },
+          "add": { "caption": "Round index {r} adds {x}: the window {l}..{r} has total {s}. best = {best}.", "focus": { "layer": "p", "at": "r" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["l", "r", "x", "s", "best"] },
+          { "id": "p", "layer": "array", "label": "p: points of each round (index from 0)", "value": "p" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Positive scores up to 10^9: the largest total of a block with no repeated value. What do you keep, when do you shrink, what do you compare, and which traps fail?",
+    "back": "Hash set of the window's values plus a 64-bit running total. For each r: while p[r] is in the set, remove p[l] from the set and the total; then add p[r] and take best = max(best, total). O(n). Traps: answering with the longest block, forgetting to subtract the leaving value, an int total, a fresh set for every start (O(n^2))."
+  },
+  "related": ["longest-k-distinct-letters", "subarrays-at-most-k-repeats", "longest-subarray-sum-equals-nonneg"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Quiz rounds jinme koi score do baar nahi",
+      "statement": "Anaya Lucknow ki inter-school quiz league me apne school ke liye khelti hai. League me `n` rounds hain, aur round `i` me uski team ne `p[i]` points banaye. Bonus rounds bahut points ke ho sakte hain, isliye ek score 10^9 jitna bada ho sakta hai.\n\n**Fresh Streak** trophy ke liye team lagaataar rounds ka 1 block chunti hai. Block tabhi ginta hai jab **usme koi score do baar na aaye**: block ke har round ka score block ke har doosre round se alag hona chahiye. Team ka trophy score uske block ke points ka total hai.\n\n**Bina repeat score wale block ka sabse bada mumkin total print karo.**",
+      "input_format": "Pehli line me 1 integer `n`, rounds ki ginti.\n\nDoosri line me `n` integers `p[1] p[2] ... p[n]`, order me har round ke points.",
+      "output_format": "1 integer print karo: lagaataar rounds ke us block ka sabse bada total jiske saare scores alag hain.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ p[i] ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Agar kai blocks same sabse bade total tak pahunchte hain, to bhi jawab wahi 1 total hai. Lamba block chhote block se nahi jeetta: sirf total maayne rakhta hai.",
+        "multiple_answers": "Sabse bada total ek hi number hai, to output unique hai.",
+        "output_when_empty": "1 round ke block me kabhi repeat nahi hota, aur har score kam se kam 1 hai, to jawab hamesha kam se kam sabse bada akela score hai. Ye lagbhag 2 · 10^14 ho sakta hai, to isko 64-bit type chahiye."
+      },
+      "hints": [
+        "Agar ek block me koi score repeat nahi hota, to kya uske andar ke har chhote block me bhi nahi hota? Aur kyunki har score positive hai, round r par khatam hone wale kis block ka total sabse bada hai?",
+        "Ek window rakho jisme uske andar ke scores ka set aur unka running total ho. p[r] jodne se pehle, jab tak p[r] set me pehle se hai, left se rounds hatao. Phir use jodo aur total ko ab tak ke best se milao.",
+        "Jab ek round jaata hai, use set se hatao aur uske points ghatao. Totals milao, lambaiyan nahi: sabse lambi window hamesha best nahi hoti. Total lagbhag 2 · 10^14 tak jaata hai, to long long (C++) ya long (Java) use karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har start ke liye naya set banao aur jab tak koi score repeat na ho block badhao, sabse bada total rakhte hue. Sahi hai, par jab scores kam repeat hon to lagbhag 8 · 10^9 set steps." },
+        { "name": "optimal", "summary": "Hash set aur 64-bit running total ke saath ek window: jab tak p[r] set me hai, p[l] ko dono se hatao; phir p[r] jodo aur best total update karo. Har round ek baar aata hai aur ek baar jaata hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Aakhri 2 rounds, 50 aur 7, ka total 57 hai. Bina repeat ke sabse lambe blocks me 3 rounds hain, 4 1 2 aur 2 1 50, par unke total sirf 7 aur 53 hain. Koi block dono 50 nahi rakh sakta." },
+            { "explanation": "2 ya zyada rounds ka har block 8 repeat karta hai, to best block 1 round ka hai: 8." },
+            { "explanation": "Rounds 2 se 4 me 3 alag scores hain aur total 2999999997 hai, jo 2^31 - 1 se zyada hai. Poori league 1000000000 repeat karti hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "fresh-streak-dry-run",
+          "alt": "Scores 4, 1, 2, 1, 50, 50, 7 hain. Window ka total 4, 5 aur 7 hota hai; doosra 1 4 aur pehle 1 ko hatata hai, aur 2 1 total 3 ke saath bachte hain. 50 ise 53 banata hai. Doosra 50 2, 1 aur pehle 50 ko hatata hai, to window sirf 50 hai, aur 7 ise 57 par le jaata hai, best total.",
+          "data": {
+            "steps": {
+              "drop": { "caption": "{x} abhi window me tha, to left se 1 round gaya: window ab {l} se shuru hoti hai, total {s}." },
+              "add": { "caption": "Round index {r} {x} jodta hai: window {l}..{r} ka total {s} hai. best = {best}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "p", "label": "p: har round ke points (index 0 se)" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "10^9 tak ke positive scores: bina repeat value wale block ka sabse bada total. Kya rakhoge, kab shrink karoge, kya milaoge, aur kaunse jaal fail hote hain?",
+        "back": "Window ki values ka hash set plus 64-bit running total. Har r ke liye: jab tak p[r] set me hai, p[l] ko set aur total se hatao; phir p[r] jodo aur best = max(best, total) lo. O(n). Jaal: sabse lambe block se jawab dena, jaane wali value ghatana bhoolna, int total, har start par naya set (O(n^2))."
+      }
+    }
+  }
+}

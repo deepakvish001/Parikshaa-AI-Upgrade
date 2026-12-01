@@ -1,0 +1,7 @@
+- **Skill:** ek template, ek kram, aage badhne ka niyam, submit se pehle check, upsolve ki aadat.
+- **Formats:** pehle Div 4 aur Div 3; Div 2 ke points samay ke saath girte hain; educational jaise rounds standard ideas jaanchte hain.
+- **Pehle:** fast I/O, `long long` aur har test `solve()`; timer ke saath practice; neend.
+- **Dauran:** sab padho, aasan pehle, 20 minute ka niyam, submit se pehle limits dobara padho.
+- **Penalty:** accept ka minute plus har galat try ki fixed keemat, sirf hal kiye problems par. Pretests tests ka sirf ek hissa hain.
+- **Rating:** performance rating se upar to upar, neeche to neeche; 1 nahi, 5 se 10 rounds dekho.
+- **Baad me:** 24 ghante ke andar upsolve; har WA, TLE ya unsolved problem ki 1 error-log row.

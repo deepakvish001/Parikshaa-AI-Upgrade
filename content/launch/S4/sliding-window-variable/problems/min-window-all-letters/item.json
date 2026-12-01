@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "min-window-all-letters",
+  "version": 1,
+  "title": "Shortest cut-out for the word puzzle",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": { "topics": ["sliding-window", "strings", "hashing"], "patterns": ["variable-size-window", "shortest-valid-window", "frequency-table-in-window"], "extra": ["missing-counter", "letter-counts", "repeated-letters", "leftmost-tie", "no-answer"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own newspaper strip and word puzzle story, statement, tests, solutions and editorial; the shortest covering window is a classic idea, the text, examples and numbers are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 612 }],
+  "statement": "Every Sunday the newspaper in Indore prints a word puzzle. A long strip of letters `t` runs along the bottom of the page, and the puzzle gives a word `p`. Kavya wants to cut out **one piece of the strip**, without gaps, that holds every letter of `p`. If a letter appears 2 times in `p`, the piece must hold it at least 2 times. Extra letters inside the piece are fine.\n\nScissors are slow, so she wants the piece as short as possible. **Print the shortest piece of `t` that holds every letter of `p` at least as many times as `p` has it.** If several pieces have that shortest length, print the one that starts furthest to the left. If no piece works, print `NONE`.",
+  "input_format": "The first line has the string `t`, the strip.\n\nThe second line has the string `p`, the puzzle word.\n\nBoth are made of lowercase English letters `a` to `z`, with no spaces.",
+  "output_format": "Print 1 line: the shortest piece of `t` (the leftmost one on a tie), exactly as it appears in `t`, or the word `NONE` in capital letters if no piece holds every letter of `p`.",
+  "constraints": "- `1 ≤ |t| ≤ 2 · 10^5`\n- `1 ≤ |p| ≤ 2 · 10^5`\n- `t` and `p` hold only the letters `a` to `z`",
+  "constraints_structured": [
+    { "name": "t", "type": "string", "note": "length 1 to 200000, letters a-z only" },
+    { "name": "p", "type": "string", "note": "length 1 to 200000, letters a-z only; p can be longer than t" }
+  ],
+  "statement_rules": {
+    "ties": "If several pieces have the shortest length, print the one with the smallest starting position.",
+    "no_answer": "If no piece of t holds every letter of p with its count (for example p has a letter that t lacks, or p is longer than t), print NONE.",
+    "multiple_answers": "The shortest length is unique and the leftmost piece of that length is unique, so the output is unique.",
+    "output_when_empty": "The answer is never empty, because p has at least 1 letter: print either a piece of t with at least |p| letters, or NONE."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-letter-set.py" }, "expect": "WA", "why": "Turns p into a set of letters, so a letter that p has 2 times is only needed once and the printed piece can be too short." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-record-before-shrink.cpp" }, "expect": "WA", "why": "Records the window the moment it becomes valid and only then moves the left end, so the extra letters at its front are still inside the recorded piece." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-rightmost-tie.java" }, "expect": "WA", "why": "Updates the best piece with <= instead of <, so a later piece of the same length replaces the earlier one and a tie prints the rightmost piece." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-every-start.cpp" }, "expect": "TLE", "why": "Walks right from every start and checks all 26 letters after each step: when a needed letter is only near the end or missing, that is about n^2 / 2 = 2 · 10^10 steps." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "m", "mode", "A"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "cadcabadda\ndda\n", "expected": "add\n", "explanation": "The piece needs 2 d's and 1 a, so it has at least 3 letters. 2 pieces of length 3 work: add (letters 7 to 9) and dda (letters 8 to 10). They tie, so the one that starts further left wins: add. The piece ad has only 1 d, so it is not enough." },
+        { "input": "maharaja\naar\n", "expected": "ara\n", "explanation": "The piece needs 2 a's and 1 r. The only r is letter 5. The pieces of length 3 around it are har (1 a), ara (2 a's) and raj (1 a), so ara, letters 4 to 6, is the shortest." },
+        { "input": "kitab\nkk\n", "expected": "NONE\n", "explanation": "The word needs 2 k's but the strip has only 1, so no piece works and the answer is NONE." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "a\na\n", "note": "1 letter each, the whole strip is the answer" },
+        { "input": "a\nb\n", "note": "1 letter each, no match: NONE" },
+        { "input": "z\nzz\n", "note": "p is longer than t: NONE" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, 200000, "sub", 26], [102, 200000, 1, "rand", 26], [103, 200000, 26, "sub", 26]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "abxba\nab\n", "note": "a tie between ab and ba: the leftmost wins" },
+        { "input": "aaab\naab\n", "note": "an extra a at the front must be cut away" },
+        { "input": "abba\naa\n", "note": "the 2 a's are at the ends: the answer is all of t" },
+        { "input": "aabb\nbbbb\n", "note": "p needs 4 b's, t has 2: NONE" },
+        { "input": "bbbbba\nab\n", "note": "the answer is at the very end" },
+        { "input": "xyzzyxzyx\nxyz\n", "note": "many windows of length 3 with different text" },
+        { "input": "qqqqq\nqqq\n", "note": "1 kind of letter: the first 3 letters" }
+      ],
+      "gen": "gen",
+      "args": [[11, 60, 6, "tie", 8], [12, 50, 5, "heavy", 3]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 8, 2, "rand", 3], [2, 10, 3, "sub", 4], [3, 12, 4, "rand", 3], [4, 15, 3, "rare", 5], [5, 20, 4, "none", 6], [6, 25, 5, "heavy", 3], [7, 30, 4, "tie", 8], [8, 40, 6, "sub", 6], [9, 45, 5, "rand", 4], [10, 50, 3, "rare", 10], [13, 50, 8, "sub", 5], [14, 35, 2, "tie", 4]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, 30, "sub", 26], [202, 200000, 6, "rare", 25], [203, 200000, 5000, "heavy", 4], [204, 200000, 50, "tie", 12]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, 3, "rare", 20], [302, 200000, 4, "none", 25], [303, 150000, 2, "rare", 3]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 200000, 2, "whole"], [402, 200000, 1, "same"], [403, 200000, 200000, "same"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Count the letters of p first: need[x] says how many copies of x the piece still needs. A piece is good when no letter is still needed. Can you keep that check up to date while the piece grows and shrinks, instead of checking all letters each time?",
+    "Use a window t[l..r]. Move r right one letter at a time. Keep 1 number, missing: how many letters of p (repeats counted) the window still lacks. It falls when need[x] was above 0 before you take x. When missing is 0, the window is good: record it, then move l right to make it shorter.",
+    "While missing == 0: if r - l + 1 is strictly smaller than the best, store l and the length; then give t[l] back (need[t[l]]++, and if it becomes above 0, missing++) and do l++. Strict < keeps the leftmost piece on a tie. If nothing was ever recorded, print NONE."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2 · 26)", "space": "O(26)", "summary": "For every start l, walk r to the right with a count of letters, and after each step compare all 26 counts with p's counts; stop at the first good r. Correct, but about 2 · 10^10 steps when a needed letter sits only near the end." },
+    { "name": "optimal", "time": "O(n + m)", "space": "O(1)", "summary": "Sliding window with need[128] and a missing counter. Grow r; while the window covers p, record it if strictly shorter, then shrink from the left. Each letter enters and leaves the window once." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "puzzle-cutout-dry-run",
+      "kind": "dry-run",
+      "alt": "The strip is cadcabadda and the word is dda. The right end r grows until the window holds 2 d's and 1 a, then the left end l moves right while the window still covers the word. The best piece shrinks from cadcabad (length 8) to lengths 7, 6, 5 and 4, and finally to add at letters 7 to 9. The later piece dda has the same length and does not replace it, so add is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["t", "p", "l", "r", "missing", "best_len", "best_l", "need"],
+        "steps": {
+          "better": { "caption": "t[{l}..{r}] holds every letter of {p}. Its length {r - l + 1} is a new best: best_l = {best_l}, best_len = {best_len}.", "focus": { "layer": "t", "at": "l" } },
+          "broken": { "caption": "Giving back t[{l}] = {t[l]} leaves the window short of it: missing = {missing}. Now r must grow again.", "focus": { "layer": "t", "at": "l" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the shortest piece, and the leftmost of its length." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["l", "r", "missing", "best_l", "best_len"] },
+          { "id": "t", "layer": "array", "label": "the strip t (0-based)", "value": "t" },
+          { "id": "need", "layer": "map", "label": "need[x]: copies of x still needed (below 0: extra)", "value": "need" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Shortest piece of t that holds every letter of p with its count, leftmost on a tie, or NONE. What state do you keep, when do you record, and what are the traps?",
+    "back": "need[128] from p plus missing = |p|. Grow r: if need[x] > 0 then missing--; need[x]--. While missing == 0: record if r - l + 1 < best (strict, for the leftmost), give back t[l] (need++, if > 0 then missing++), l++. O(n + m). Traps: a set of letters (repeats lost), recording before shrinking, <= (rightmost tie), checking all 26 letters from every start."
+  },
+  "related": ["shortest-with-all-kinds", "shortest-k-ones-window", "shortest-stretch-reach-target"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Word puzzle ki sabse chhoti katran",
+      "statement": "Har Sunday Indore ka akhbaar ek word puzzle chhaapta hai. Page ke neeche letters ki ek lambi strip `t` chalti hai, aur puzzle ek word `p` deta hai. Kavya strip se **ek tukda kaatna** chahti hai, bina gap ke, jisme `p` ka har letter ho. Agar koi letter `p` me 2 baar hai, to tukde me wo kam se kam 2 baar hona chahiye. Tukde ke andar extra letters chalte hain.\n\nKainchi dheemi hai, isliye wo tukda jitna ho sake chhota chahti hai. **`t` ka wo sabse chhota tukda print karo jisme `p` ka har letter kam se kam utni baar ho jitni baar `p` me hai.** Agar kai tukdon ki ye sabse chhoti length hai, to wo print karo jo sabse left se shuru hota hai. Agar koi tukda kaam nahi karta, to `NONE` print karo.",
+      "input_format": "Pehli line me string `t`, strip.\n\nDoosri line me string `p`, puzzle ka word.\n\nDono chhote English letters `a` se `z` se bane hain, bina spaces ke.",
+      "output_format": "1 line print karo: `t` ka sabse chhota tukda (tie par sabse left wala), bilkul waisa jaisa `t` me hai, ya capital letters me shabd `NONE` agar koi tukda `p` ke saare letters nahi rakhta.",
+      "constraints": "- `1 ≤ |t| ≤ 2 · 10^5`\n- `1 ≤ |p| ≤ 2 · 10^5`\n- `t` aur `p` me sirf letters `a` se `z` hain",
+      "statement_rules": {
+        "ties": "Agar kai tukdon ki sabse chhoti length hai, to sabse chhoti starting position wala tukda print karo.",
+        "no_answer": "Agar t ka koi tukda p ka har letter uski ginti ke saath nahi rakhta (jaise p me aisa letter hai jo t me nahi, ya p t se lamba hai), to NONE print karo.",
+        "multiple_answers": "Sabse chhoti length unique hai aur us length ka sabse left wala tukda bhi unique hai, isliye output unique hai.",
+        "output_when_empty": "Jawab kabhi khaali nahi hota, kyunki p me kam se kam 1 letter hai: ya to t ka kam se kam |p| letters ka tukda print karo, ya NONE."
+      },
+      "hints": [
+        "Pehle p ke letters gino: need[x] batata hai ki tukde ko x ki abhi kitni copies chahiye. Tukda achha hai jab koi letter ab zaroori nahi. Kya tum ye check tukde ke badhne aur ghatne ke saath update rakh sakte ho, har baar saare letters check karne ke bajaay?",
+        "Ek window t[l..r] lo. r ko ek-ek letter right badhao. 1 number rakho, missing: p ke kitne letters (repeats gin kar) window me abhi kam hain. Ye tab ghatta hai jab x lene se pehle need[x] 0 se upar tha. Jab missing 0 ho, window achhi hai: use record karo, phir l ko right badhao taaki wo chhoti ho.",
+        "Jab tak missing == 0: agar r - l + 1 best se strictly chhota hai, to l aur length store karo; phir t[l] wapas do (need[t[l]]++, aur agar wo 0 se upar ho jaaye to missing++) aur l++ karo. Strict < tie par sabse left wala tukda rakhta hai. Agar kuch bhi record nahi hua, to NONE print karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har start l ke liye r ko letters ki ginti ke saath right chalao, aur har kadam ke baad saari 26 ginti p ki ginti se milao; pehle achhe r par ruko. Sahi hai, par jab zaroori letter sirf ant ke paas ho to lagbhag 2 · 10^10 steps." },
+        { "name": "optimal", "summary": "need[128] aur missing counter ke saath sliding window. r badhao; jab tak window p ko cover kare, agar strictly chhoti hai to record karo, phir left se chhota karo. Har letter window me ek baar aata hai aur ek baar jaata hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Tukde ko 2 d aur 1 a chahiye, to usme kam se kam 3 letters hain. Length 3 ke 2 tukde kaam karte hain: add (letters 7 se 9) aur dda (letters 8 se 10). Dono barabar hain, to jo zyada left se shuru hota hai wo jeetta hai: add. Tukda ad me sirf 1 d hai, to wo kaafi nahi." },
+            { "explanation": "Tukde ko 2 a aur 1 r chahiye. Akela r letter 5 hai. Uske aas-paas length 3 ke tukde har (1 a), ara (2 a) aur raj (1 a) hain, to ara, letters 4 se 6, sabse chhota hai." },
+            { "explanation": "Word ko 2 k chahiye par strip me sirf 1 hai, to koi tukda kaam nahi karta aur jawab NONE hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "puzzle-cutout-dry-run",
+          "alt": "Strip cadcabadda hai aur word dda. Right end r tab tak badhta hai jab tak window me 2 d aur 1 a na ho jaayein, phir left end l right jaata hai jab tak window word ko cover karti rahe. Best tukda cadcabad (length 8) se lengths 7, 6, 5 aur 4 tak, aur aakhir me letters 7 se 9 par add tak chhota hota hai. Baad wala tukda dda same length ka hai aur use replace nahi karta, to add print hota hai.",
+          "data": {
+            "steps": {
+              "better": { "caption": "t[{l}..{r}] me {p} ka har letter hai. Iski length {r - l + 1} naya best hai: best_l = {best_l}, best_len = {best_len}." },
+              "broken": { "caption": "t[{l}] = {t[l]} wapas dene se window me wo kam pad gaya: missing = {missing}. Ab r ko phir badhna hoga." }
+            },
+            "end": { "caption": "{join($out)} print hua: sabse chhota tukda, aur apni length ka sabse left wala." },
+            "view": [{ "id": "t", "label": "strip t (0-based)" }, { "id": "need", "label": "need[x]: x ki abhi chahiye copies (0 se neeche: extra)" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "t ka sabse chhota tukda jisme p ka har letter uski ginti ke saath ho, tie par sabse left, ya NONE. Kaunsi state rakhte ho, kab record karte ho, aur jaal kya hain?",
+        "back": "p se need[128] aur missing = |p|. r badhao: agar need[x] > 0 to missing--; need[x]--. Jab tak missing == 0: agar r - l + 1 < best (strict, sabse left ke liye) to record, t[l] wapas do (need++, agar > 0 to missing++), l++. O(n + m). Jaal: letters ka set (repeats kho jaate hain), shrink se pehle record, <= (sabse right tie), har start se saare 26 letters check karna."
+      }
+    }
+  }
+}

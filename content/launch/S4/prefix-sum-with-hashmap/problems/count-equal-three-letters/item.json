@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "count-equal-three-letters",
+  "version": 1,
+  "title": "Tied stretches of the three school houses",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["hashing", "prefix-sums", "strings"], "patterns": ["prefix-sum-hashmap", "difference-key"], "extra": ["pair-key", "key-packing", "counting-subarrays", "64-bit"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school sports day story with houses Agni, Bhoomi and Chandra, statement, tests, solutions and editorial; counting equal prefix differences in a hash map is common knowledge, the story, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Hashing patterns", "position": 113 }],
+  "statement": "A school in Bhopal has 3 houses: Agni, Bhoomi and Chandra. On sports day there are `n` events, one after another. Every event has exactly 1 winning house. The scorer writes the winners as a string `s`: `a` for Agni, `b` for Bhoomi and `c` for Chandra.\n\nThe sports teacher calls a stretch of consecutive events **tied** when all 3 houses won the same number of events in it. A tied stretch is never empty, so each house wins at least 1 event in it.\n\n**Count the tied stretches.** 2 stretches are different when they start or end at a different event, even if their letters look the same.",
+  "input_format": "The first line has 1 integer `n`, the number of events.\n\nThe second line has the string `s` of `n` letters, each `a`, `b` or `c`.",
+  "output_format": "Print 1 integer: the number of tied stretches. It can be 0.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `s` has exactly `n` letters, each `a`, `b` or `c`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "s", "type": "string", "note": "exactly n letters, each a, b or c" }
+  ],
+  "statement_rules": {
+    "no_answer": "If no stretch is tied, for example when a house never wins, print 0.",
+    "multiple_answers": "The count is a single number, so the output is unique.",
+    "ties": "Stretches with the same letters at different places are counted separately: in abcabc, the stretches abc at events 1 to 3 and at events 4 to 6 are 2 stretches.",
+    "output_when_empty": "The string always has at least 1 letter. If no stretch is tied, print 0. The answer can pass 2^31 - 1, so print it as a 64-bit number."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-start.py" }, "expect": "WA", "why": "Starts the map empty, without the empty prefix (0, 0), so tied stretches that begin at the first event are never counted." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-one-difference.py" }, "expect": "WA", "why": "Keys the map by ca - cb only, so it counts every stretch with as many a as b, whatever the number of c." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-pack-small.cpp" }, "expect": "WA", "why": "Packs the 2 differences as d1 * 1000 + d2; once |d2| reaches 500, different pairs such as (0, 0) and (1, -1000) share a key and false stretches are counted." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-count.java" }, "expect": "WA", "why": "Keeps the count in int; abcabc... of length 2 · 10^5 has 6666633333 tied stretches, so the count wraps around." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-all-substrings.cpp" }, "expect": "TLE", "why": "Extends every start to every end with 3 counters: about 2 · 10^10 stretches for 2 · 10^5 events." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8\nbcacbaba\n", "expected": "5\n", "explanation": "The tied stretches are events 1 to 3 (bca), 3 to 5 (acb), 4 to 6 (cba), 1 to 6 (bcacba) and 2 to 7 (cacbab). The first 3 have 1 win per house, the last 2 have 2 wins per house. No other stretch is tied." },
+        { "input": "6\naabbcc\n", "expected": "1\n", "explanation": "No stretch of 3 events has all 3 houses. Only the whole day, with 2 wins per house, is tied." },
+        { "input": "5\nbaacc\n", "expected": "0\n", "explanation": "A tied stretch has a length divisible by 3. The stretches of length 3 are baa, aac and acc, and none has all 3 houses, so the answer is 0." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\na\n", "note": "1 event: no tie" },
+        { "input": "3\ncab\n", "note": "the smallest tied stretch is the whole string" },
+        { "input": "2\nab\n", "note": "2 events can never tie 3 houses" },
+        { "input": "3\naaa\n", "note": "3 events, 1 house" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, "rand"], [102, 200000, "cyc"], [103, 200000, "one"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6\nabcabc\n", "note": "the same letters at 2 places count twice: 4 stretches of 3 and 1 of 6" },
+        { "input": "9\naaabbbccc\n", "note": "only the whole string is tied" },
+        { "input": "7\nbbbbbbb\n", "note": "1 house wins everything" },
+        { "input": "6\nababab\n", "note": "a and b balance but c never wins: catches a key of ca - cb only" },
+        { "input": "3\nbca\n", "note": "a tie that starts at the first event: catches a map without the empty prefix" },
+        { "input": "10\ncbaabccbac\n", "note": "overlapping tied stretches" }
+      ],
+      "gen": "gen",
+      "args": [[11, 2000, "drift"], [12, 1500, "pack"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, "rand"], [2, 6, "rand"], [3, 9, "perm"], [4, 12, "rand"], [5, 20, "skew"], [6, 30, "perm"], [7, 50, "rand"], [8, 100, "drift"], [9, 150, "two"], [10, 300, "rand"], [13, 300, "perm"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "rand"], [202, 200000, "perm"], [203, 200000, "drift"], [204, 200000, "skew"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, "cyc"], [302, 200000, "pack"], [303, 200000, "two"], [304, 199999, "perm"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 2400, "cyc"], [402, 2000, "two"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Keep running counts ca, cb, cc of each house up to every event. A stretch is tied when each count grows by the same amount from its start to its end. What stays the same at both ends?",
+    "If all 3 counts grow equally, then ca - cb and cb - cc are the same at the start and at the end of the stretch. So 2 prefixes with the same pair (ca - cb, cb - cc) close a tied stretch.",
+    "Count the pairs in a hash map, started with the empty prefix (0, 0) seen once; for each event add how many earlier prefixes had the same pair, then store it. In C++ and Java pack the pair as d1 * (2n + 1) + d2 in a long, and keep the answer in 64 bits."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n²)", "space": "O(1)", "summary": "For every start, extend the stretch letter by letter with 3 counters and count the stretches where they are equal. About 2 · 10^10 steps for 2 · 10^5 events." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "Walk the string with the running counts. The pair (ca - cb, cb - cc) of a prefix is its key; every earlier prefix with the same key closes a tied stretch here. A hash map counts the keys, starting with (0, 0) once; the answer is a 64-bit sum." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "three-houses-dry-run",
+      "kind": "dry-run",
+      "alt": "The string is bcacbaba and n = 8, so the packed key is (ca - cb) * 17 + (cb - cc). The keys after the 8 events are -16, -17, 0, -1, -17, 0, -16, 1, and the empty prefix has key 0. Event 3 meets key 0 once, event 5 meets key -17 once, event 6 meets key 0 twice and event 7 meets key -16 once, so the answer is 1 + 1 + 2 + 1 = 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["s", "i", "ca", "cb", "cc", "key", "before", "ans", "seen"],
+        "steps": {
+          "found": { "caption": "Event {i + 1} ({s[i]}): counts {ca}, {cb}, {cc}, key {key}. Earlier prefixes with this key: {before}. Each one closes a tied stretch here, so ans = {ans}.", "focus": { "layer": "vars", "at": "ans" } },
+          "store": { "caption": "Event {i + 1} ({s[i]}): the pair (ca - cb, cb - cc) = ({ca - cb}, {cb - cc}) packs to key {key}. Prefixes with it so far: {before + 1}.", "focus": { "layer": "seen", "at": "key" } }
+        },
+        "end": { "caption": "Printed {join($out)} tied stretches." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "ca", "cb", "cc", "key", "before", "ans"] },
+          { "id": "s", "layer": "array", "label": "s: the winner of each event", "value": "s" },
+          { "id": "seen", "layer": "map", "label": "how many prefixes had each key", "value": "seen", "sort": "key" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the substrings of an a/b/c string with equal counts of a, b and c. What is the key of a prefix, how is it stored, and which 3 traps break it?",
+    "back": "Key = (ca - cb, cb - cc): 2 prefixes with the same key close a tied stretch. Map key -> count, started with (0, 0): 1; for each letter add map[key], then increment it. Pack as d1 * (2n + 1) + d2 in 64 bits. O(n). Traps: a key of 1 difference only, too small a packing factor, an int answer (up to about n^2 / 6)."
+  },
+  "related": ["equal-vowel-consonant-stretches", "equal-odd-even-stretches", "longest-all-even-letters"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen school houses ke barabari wale stretches",
+      "statement": "Bhopal ke ek school me 3 houses hain: Agni, Bhoomi aur Chandra. Sports day par `n` events hote hain, ek ke baad ek. Har event ka theek 1 jeetne wala house hota hai. Scorer jeetne walon ko ek string `s` me likhta hai: Agni ke liye `a`, Bhoomi ke liye `b` aur Chandra ke liye `c`.\n\nSports teacher lagaataar events ke ek stretch ko **barabari wala** kehte hain jab usme saare 3 houses ne barabar events jeete hon. Barabari wala stretch kabhi khaali nahi hota, isliye usme har house kam se kam 1 event jeetta hai.\n\n**Barabari wale stretches gino.** 2 stretches tab alag hain jab wo alag event par shuru ya khatam hon, chahe unke letters ek jaise dikhein.",
+      "input_format": "Pehli line me 1 integer `n`, events ki ginti.\n\nDoosri line me `n` letters ki string `s`, har letter `a`, `b` ya `c`.",
+      "output_format": "1 integer print karo: barabari wale stretches ki ginti. Ye 0 ho sakti hai.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `s` me theek `n` letters hain, har ek `a`, `b` ya `c`",
+      "statement_rules": {
+        "no_answer": "Agar koi stretch barabari wala nahi, jaise jab koi house kabhi nahi jeetta, to 0 print karo.",
+        "multiple_answers": "Ginti ek hi number hai, isliye output unique hai.",
+        "ties": "Alag jagah par same letters wale stretches alag gine jaate hain: abcabc me events 1 se 3 aur 4 se 6 wale abc stretches 2 stretches hain.",
+        "output_when_empty": "String me hamesha kam se kam 1 letter hai. Agar koi stretch barabari wala nahi, to 0 print karo. Jawab 2^31 - 1 se aage ja sakta hai, isliye use 64-bit number ki tarah print karo."
+      },
+      "hints": [
+        "Har event tak har house ke running counts ca, cb, cc rakho. Stretch barabari wala tab hai jab uske start se end tak har count utna hi badhe. Dono ends par kya same rehta hai?",
+        "Agar saare 3 counts barabar badhte hain, to ca - cb aur cb - cc stretch ke start aur end par same hain. To same pair (ca - cb, cb - cc) wale 2 prefixes ek barabari wala stretch band karte hain.",
+        "Pairs ko hash map me gino, khaali prefix (0, 0) ko ek baar dekha hua maan kar shuru karo; har event par jodo ki kitne pichhle prefixes ka same pair tha, phir use store karo. C++ aur Java me pair ko long me d1 * (2n + 1) + d2 ki tarah pack karo, aur jawab 64 bits me rakho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har start ke liye stretch ko 3 counters ke saath letter-letter badhao aur wo stretches gino jahan wo barabar hain. 2 · 10^5 events ke liye lagbhag 2 · 10^10 steps." },
+        { "name": "optimal", "summary": "Running counts ke saath string par chalo. Prefix ka pair (ca - cb, cb - cc) uski key hai; same key wala har pichhla prefix yahan ek barabari wala stretch band karta hai. Ek hash map keys ginta hai, (0, 0) ek baar se shuru; jawab 64-bit jod hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Barabari wale stretches hain events 1 se 3 (bca), 3 se 5 (acb), 4 se 6 (cba), 1 se 6 (bcacba) aur 2 se 7 (cacbab). Pehle 3 me har house ki 1 jeet hai, aakhri 2 me har house ki 2 jeet. Koi aur stretch barabari wala nahi." },
+            { "explanation": "3 events ke kisi stretch me saare 3 houses nahi hain. Sirf poora din, har house ki 2 jeet ke saath, barabari wala hai." },
+            { "explanation": "Barabari wale stretch ki length 3 se divisible hoti hai. Length 3 ke stretches baa, aac aur acc hain, aur kisi me saare 3 houses nahi, to jawab 0 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "three-houses-dry-run",
+          "alt": "String bcacbaba hai aur n = 8, to packed key (ca - cb) * 17 + (cb - cc) hai. 8 events ke baad keys -16, -17, 0, -1, -17, 0, -16, 1 hain, aur khaali prefix ki key 0 hai. Event 3 key 0 se ek baar milta hai, event 5 key -17 se ek baar, event 6 key 0 se do baar aur event 7 key -16 se ek baar, to jawab 1 + 1 + 2 + 1 = 5 hai.",
+          "data": {
+            "steps": {
+              "found": { "caption": "Event {i + 1} ({s[i]}): counts {ca}, {cb}, {cc}, key {key}. Is key wale pichhle prefixes: {before}. Har ek yahan ek barabari wala stretch band karta hai, to ans = {ans}." },
+              "store": { "caption": "Event {i + 1} ({s[i]}): pair (ca - cb, cb - cc) = ({ca - cb}, {cb - cc}) pack hokar key {key} banta hai. Ab tak is key wale prefixes: {before + 1}." }
+            },
+            "end": { "caption": "{join($out)} barabari wale stretches print hue." },
+            "view": [{ "id": "s", "label": "s: har event ka jeetne wala" }, { "id": "seen", "label": "har key kitne prefixes me aayi" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "a/b/c string ke wo substrings gino jinme a, b aur c ke counts barabar hain. Prefix ki key kya hai, wo kaise store hoti hai, aur kaunse 3 jaal ise todte hain?",
+        "back": "Key = (ca - cb, cb - cc): same key wale 2 prefixes ek barabari wala stretch band karte hain. Map key -> count, (0, 0): 1 se shuru; har letter par map[key] jodo, phir use badhao. 64 bits me d1 * (2n + 1) + d2 ki tarah pack karo. O(n). Jaal: sirf 1 difference ki key, bahut chhota packing factor, int jawab (lagbhag n^2 / 6 tak)."
+      }
+    }
+  }
+}

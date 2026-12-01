@@ -1,0 +1,8 @@
+- **Kyun:** negative values ke saath window fail hota hai. Identity total(l..r) = `pre[r] - pre[l-1]` kisi bhi sign ke liye chalti hai.
+- **Total k gino:** `seen = {0: 1}`; har x ke liye: `pre += x`, `count += seen[pre - k]`, phir `seen[pre]++`.
+- **Total k ka sabse lamba:** `first = {0: -1}`; `best = max(best, r - first[pre - k])`; `pre` sirf naya ho tab store karo.
+- **Sabse chhota:** pehle ki jagah aakhri index rakho.
+- **Transforms:** barabar ginti ke liye 0 → -1, average t ke liye `a - t`, divisible ke liye `pre mod k`, remainder r ke liye `(pre - r) mod k`, `pre ^ x` ke saath prefix XOR.
+- **Safe remainder:** C++ me `((pre % k) + k) % k`, Java me `Math.floorMod`.
+- **C++:** `long long` prefix aur jawab, padhne ke liye `find`, `reserve`. **Java:** `HashMap<Long, Integer>`, sirf `long` keys, `merge`, `putIfAbsent`.
+- **Aazmaane ke tests:** k = 0, index 0 se shuru hone wala jawab, saare zero, negative values, koi jawab nahi aur sabse badi ginti.

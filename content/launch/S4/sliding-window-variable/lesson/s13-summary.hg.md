@@ -1,0 +1,8 @@
+- **Template:** `for r`: `a[r]` jodo; jab tak window buri (ya achhi) hai, `while`: `a[l]` hatao, `l++`; `a[l .. r]` use karo. Lambai `r - l + 1` hai.
+- **Longest:** jab tak rule toota hai tab tak sikodo. `while` ke baad jaancho.
+- **Shortest:** jab tak rule sahi hai tab tak sikodo. `while` ke andar jaancho. `INT_MAX` se shuru karo; agar kabhi nahi badla to "none" print karo.
+- **Ginti:** atMost(k) ke liye har `r` par `r - l + 1` jodo. exactly(k) = atMost(k) - atMost(k - 1), atMost(-1) = 0 ke saath. `long long` use karo.
+- **Monotone rule chahiye:** positive sums, counts aur "koi repeat nahi" chalte hain. Negatives ise todte hain: prefix sums use karo.
+- **Kharcha:** amortised O(n). `r` n baar chalta hai aur `l` kul milakar zyada se zyada n baar.
+- **State:** characters ke liye `int[128]`, badi values ke liye `unordered_map` ya `HashMap`.
+- **Aazmaane wale tests:** koi jawab nahi, 1 item jo akela rule tod de, poora array, ek tie, 2^31 - 1 paar karti ginti.

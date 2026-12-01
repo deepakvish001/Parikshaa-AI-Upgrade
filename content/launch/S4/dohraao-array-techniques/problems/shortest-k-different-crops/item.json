@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shortest-k-different-crops",
+  "version": 1,
+  "title": "Crop survey along the canal road",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["sliding-window", "arrays"], "patterns": ["variable-window", "shortest-window", "count-array"], "extra": ["distinct-count", "no-answer-case", "timed-checkpoint"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own canal road and crop survey story, statement, tests, solutions and editorial; a shortest window with at least k different values is a classic idea, the fields, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 811 }],
+  "statement": "Near Ludhiana, `n` fields lie in 1 row along the canal road. They are numbered 1 to `n`. Field `i` grows the crop with code `a[i]`. Fields with the same code grow the same crop.\n\nSimran studies agriculture. For her project she must survey a **stretch**: fields next to each other, from field `l` to field `r` (`l ≤ r`). The stretch must have **at least `k` different crops**. A crop that grows on 3 fields of the stretch still counts as 1 crop. Walking in the sun is tiring, so she wants as few fields as possible.\n\n**Print the smallest number of fields, `r - l + 1`, of a stretch with at least `k` different crops.** If the whole row has fewer than `k` different crops, no stretch works: print -1.",
+  "input_format": "The first line has 2 integers `n` and `k`, the number of fields and the number of different crops Simran needs.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the crop code of each field.",
+  "output_format": "Print 1 integer: the number of fields in the shortest stretch with at least `k` different crops, or -1 if there is no such stretch.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ n`\n- `1 ≤ a[i] ≤ 10^5`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "k", "type": "int", "min": 1, "max": 100000, "note": "k ≤ n" },
+    { "name": "a[i]", "type": "int", "min": 1, "max": 100000 }
+  ],
+  "statement_rules": {
+    "no_answer": "If the whole row has fewer than k different crops, no stretch has k of them: print -1.",
+    "multiple_answers": "Only the length is printed. Several stretches can have the smallest length; the length is the same for all of them, so the output is unique.",
+    "output_when_empty": "The row always has at least 1 field. When k = 1, any single field is a stretch with 1 crop, so the answer is 1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-exact-k-shrink.cpp" }, "expect": "WA", "why": "Shrinks the window only while it has more than k crops and records it when it has exactly k, so repeated crops at the left end are never dropped and the windows are too long." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-kinds-every-drop.py" }, "expect": "WA", "why": "Lowers the number of crops every time a field leaves the window, even when another field of that crop is still inside, so the window stops shrinking too early." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-forgot-minus-one.py" }, "expect": "WA", "why": "Forgets the no-stretch case and prints the starting value n + 1 instead of -1 when the row has fewer than k crops." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-count-size.java" }, "expect": "RE", "why": "Makes the count array of size 100000, so the crop code 100000 is out of range and the program crashes." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-restart-each-start.cpp" }, "expect": "TLE", "why": "Walks right again from every start until it has k crops: about 5 · 10^9 steps when the window must reach a crop near the end of a row of 10^5 fields." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "kmode", "mode", "maxv"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8 3\n3 1 3 3 2 1 2 4\n", "expected": "3\n", "explanation": "Fields 4 to 6 grow 3, 2, 1: 3 different crops in 3 fields. Fields 6 to 8 (1, 2, 4) also work. No 2 fields can hold 3 crops, so the answer is 3. The first stretch that reaches 3 crops, fields 1 to 5, has 5 fields: its repeated 3s at the left can be left out." },
+        { "expected": "-1\n", "input": "5 4\n6 2 6 2 9\n", "explanation": "The whole row grows only 3 different crops: 6, 2 and 9. No stretch can have 4, so the answer is -1." },
+        { "input": "6 4\n5 1 1 2 2 8\n", "expected": "6\n", "explanation": "The row has exactly 4 crops: 5, 1, 2 and 8. Crop 5 grows only on field 1 and crop 8 only on field 6, so the stretch must reach both ends: all 6 fields." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n7\n", "note": "1 field, k = 1: the answer is 1" },
+        { "input": "1 1\n100000\n", "note": "1 field with the largest crop code" },
+        { "input": "2 2\n4 4\n", "note": "2 fields of the same crop, k = 2: -1" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 100000, "all", "perm", 100000], [102, 100000, "1", "rand", 100000], [103, 100000, "over", "top", 50]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 1\n3 3 3 3 3\n", "note": "k = 1 on a row of 1 crop: the answer is 1" },
+        { "input": "5 2\n3 3 3 3 3\n", "note": "a row of 1 crop and k = 2: -1" },
+        { "input": "3 2\n1 1 2\n", "note": "the repeated 1 at the left must be dropped: 2, not 3" },
+        { "input": "6 3\n1 1 1 2 2 3\n", "note": "repeats at both ends of the best stretch 1 2 2 3" },
+        { "input": "7 2\n5 5 5 5 5 5 9\n", "note": "the only new crop is the last field" },
+        { "input": "4 4\n1 2 3 4\n", "note": "k = n and every field different: the whole row" },
+        { "input": "6 3\n100000 1 100000 1 2 2\n", "note": "the crop code 100000 inside the best stretch" },
+        { "input": "8 3\n2 2 2 1 1 1 3 3\n", "note": "3 blocks of 1 crop: the middle block must be crossed whole" }
+      ],
+      "gen": "gen",
+      "args": [[11, 2000, "all", "runs", 20]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "rand", "rand", 4], [2, 8, "all", "rand", 5], [3, 10, "rand", "runs", 4], [4, 10, "over", "rand", 6], [5, 12, "all", "rareends", 4], [6, 20, "rand", "rare", 3], [7, 30, "half", "rand", 10], [8, 50, "all", "rand", 8], [9, 100, "rand", "runs", 12], [10, 300, "all", "rare", 6], [12, 600, "half", "top", 40], [13, 1000, "rand", "wave", 25]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, "all", "rareends", 1000], [202, 100000, "all", "rare", 50], [203, 100000, "over", "rand", 300], [204, 100000, "all", "rareends", 20]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, "all", "rareends", 100000], [302, 100000, "over", "top", 2000], [303, 5000, "rand", "runs", 30]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 3000, "all", "rareends", 50], [402, 3000, "over", "rand", 40], [403, 3000, "1", "same", 9]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Fix the right end of a stretch and ask: how far left must it start to have k crops? If you move the right end 1 field further, can that best start ever move back to the left?",
+    "Keep a window a[l..r] and a count array cnt[c] over the crop codes, plus the number of codes with cnt ≥ 1. Grow r one field at a time. While the window has at least k crops, record its length and drop field l.",
+    "When a field enters, cnt[x]++ and a new crop appears only when cnt[x] becomes 1. When field l leaves, cnt[y]-- and a crop disappears only when cnt[y] becomes 0. Start best at n + 1 and print -1 if it never changes."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(V)", "summary": "For every start l, walk right and count new crops until there are k; that is the shortest stretch starting at l. Correct, but about 5 · 10^9 steps when the stretches must reach the end of a row of 10^5 fields." },
+    { "name": "optimal", "time": "O(n + V)", "space": "O(V)", "summary": "A window a[l..r] with a count array over the crop codes and a count of crops present. Each field enters once at r and leaves at most once at l; while the window has at least k crops, record its length and drop field l. V = 10^5 is the largest crop code." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "crop-window-dry-run",
+      "kind": "dry-run",
+      "alt": "The row is 3 1 3 3 2 1 2 4 and k = 3. New crops enter at r = 0, 1 and 4, and the window 0..4 has 3 crops: length 5, then 4 after dropping a 3. Dropping the 1 leaves 2 crops. At r = 5 the 1 comes back: lengths 4 and 3. At r = 7 crop 4 enters: lengths 4 and 3. The answer is 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "k", "l", "r", "cnt", "kinds", "best"],
+        "steps": {
+          "new": { "caption": "a[{r}] = {a[r]} is a new crop for the window a[{l}..{r}], so kinds = {kinds}.", "focus": { "layer": "a", "at": "r" } },
+          "record": { "caption": "a[{l}..{r}] has {kinds} crops, at least {k}: length {r - l + 1}, so best = {best}. Now drop field {l}.", "focus": { "layer": "a", "at": "l" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the shortest stretch with {k} crops." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["k", "l", "r", "kinds", "best"] },
+          { "id": "a", "layer": "array", "label": "crop of each field (0-based)", "value": "a" },
+          { "id": "cnt", "layer": "array", "label": "cnt[c]: fields of the window with crop c", "value": "cnt" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A row of values (codes up to 10^5); find the shortest stretch with at least k different values, or -1. Which window, what do you keep, and when do you shrink?",
+    "back": "Variable window l..r with cnt[code] and kinds = codes with cnt ≥ 1. Add a[r] (kinds++ when cnt becomes 1); while kinds ≥ k: best = min(best, r - l + 1), drop a[l] (kinds-- only when cnt becomes 0), l++. O(n + V). best starts at n + 1, print -1 if unchanged. Traps: shrinking only while kinds > k, kinds-- on every drop, count array of size 10^5."
+  },
+  "related": ["cheap-k-square-plots", "farthest-cheaper-earlier-day", "cheapest-k-day-pass"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nahar ki sadak par fasal survey",
+      "statement": "Ludhiana ke paas nahar ki sadak ke kinaare `n` khet 1 line me hain. Unke number 1 se `n` tak hain. Khet `i` me code `a[i]` wali fasal ugti hai. Same code wale khet same fasal ugaate hain.\n\nSimran agriculture padhti hai. Apne project ke liye use ek **stretch** ka survey karna hai: ek doosre ke saath wale khet, khet `l` se khet `r` tak (`l ≤ r`). Stretch me **kam se kam `k` alag fasalein** honi chahiye. Jo fasal stretch ke 3 kheton me ugti hai, wo bhi 1 hi fasal ginti hai. Dhoop me chalna thakaata hai, isliye wo jitne kam khet ho sakein utne chahti hai.\n\n**Kam se kam `k` alag fasalon wale stretch ke sabse kam khet, `r - l + 1`, print karo.** Agar poori line me `k` se kam alag fasalein hain, to koi stretch kaam nahi karta: -1 print karo.",
+      "input_format": "Pehli line me 2 integers `n` aur `k`, kheton ki ginti aur Simran ko chahiye alag fasalon ki ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, har khet ki fasal ka code.",
+      "output_format": "1 integer print karo: kam se kam `k` alag fasalon wale sabse chhote stretch ke khet, ya -1 agar aisa koi stretch nahi hai.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ n`\n- `1 ≤ a[i] ≤ 10^5`",
+      "statement_rules": {
+        "no_answer": "Agar poori line me k se kam alag fasalein hain, to kisi stretch me k nahi ho sakti: -1 print karo.",
+        "multiple_answers": "Sirf lambai print hoti hai. Kai stretch ki sabse chhoti lambai same ho sakti hai; lambai sab ke liye ek hi hai, isliye output unique hai.",
+        "output_when_empty": "Line me hamesha kam se kam 1 khet hai. Jab k = 1, koi bhi akela khet 1 fasal wala stretch hai, isliye jawab 1 hai."
+      },
+      "hints": [
+        "Stretch ka right end fix karo aur poochho: k fasalon ke liye use kitna left se shuru hona padega? Agar right end 1 khet aage badhe, to kya wo sabse achha start kabhi left me waapas ja sakta hai?",
+        "Ek window a[l..r] rakho aur crop codes par ek count array cnt[c], saath me un codes ki ginti jinka cnt ≥ 1 hai. r ko ek-ek khet badhao. Jab tak window me kam se kam k fasalein hain, uski lambai record karo aur khet l hatao.",
+        "Jab khet aata hai, cnt[x]++ aur nayi fasal sirf tab aati hai jab cnt[x] 1 banta hai. Jab khet l jaata hai, cnt[y]-- aur fasal sirf tab jaati hai jab cnt[y] 0 banta hai. best ko n + 1 se shuru karo aur agar wo kabhi na badle to -1 print karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har start l ke liye right chalo aur nayi fasalein gino jab tak k na ho jaayein; wo l se shuru hone wala sabse chhota stretch hai. Sahi hai, par jab stretch ko 10^5 kheton ki line ke ant tak jaana pade to lagbhag 5 · 10^9 steps." },
+        { "name": "optimal", "summary": "Ek window a[l..r], crop codes par count array aur maujood fasalon ki ginti ke saath. Har khet r par ek baar aata hai aur l par zyada se zyada ek baar jaata hai; jab tak window me kam se kam k fasalein hain, lambai record karo aur khet l hatao. V = 10^5 sabse bada crop code hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Khet 4 se 6 me 3, 2, 1 ugte hain: 3 kheton me 3 alag fasalein. Khet 6 se 8 (1, 2, 4) bhi chalte hain. Koi 2 khet 3 fasalein nahi rakh sakte, isliye jawab 3 hai. Pehla stretch jo 3 fasalon tak pahunchta hai, khet 1 se 5, me 5 khet hain: uske left wale doharaaye 3 chhode ja sakte hain." },
+            { "explanation": "Poori line me sirf 3 alag fasalein ugti hain: 6, 2 aur 9. Kisi stretch me 4 nahi ho sakti, isliye jawab -1 hai." },
+            { "explanation": "Line me theek 4 fasalein hain: 5, 1, 2 aur 8. Fasal 5 sirf khet 1 par aur fasal 8 sirf khet 6 par ugti hai, isliye stretch ko dono siron tak jaana padega: saare 6 khet." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "crop-window-dry-run",
+          "alt": "Line 3 1 3 3 2 1 2 4 hai aur k = 3. Nayi fasalein r = 0, 1 aur 4 par aati hain, aur window 0..4 me 3 fasalein hain: lambai 5, phir ek 3 hatane par 4. 1 hatane par 2 fasalein bachti hain. r = 5 par 1 waapas aata hai: lambai 4 aur 3. r = 7 par fasal 4 aati hai: lambai 4 aur 3. Jawab 3 hai.",
+          "data": {
+            "steps": {
+              "new": { "caption": "a[{r}] = {a[r]} window a[{l}..{r}] ke liye nayi fasal hai, isliye kinds = {kinds}." },
+              "record": { "caption": "a[{l}..{r}] me {kinds} fasalein hain, kam se kam {k}: lambai {r - l + 1}, isliye best = {best}. Ab khet {l} hatao." }
+            },
+            "end": { "caption": "{join($out)} print hua: {k} fasalon wala sabse chhota stretch." },
+            "view": [{ "id": "a", "label": "har khet ki fasal (0-based)" }, { "id": "cnt", "label": "cnt[c]: window ke khet jinme fasal c hai" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Values ki ek line (codes 10^5 tak); kam se kam k alag values wala sabse chhota stretch dhoondho, ya -1. Kaunsi window, kya rakhoge, aur kab chhota karoge?",
+        "back": "Variable window l..r, cnt[code] aur kinds = cnt ≥ 1 wale codes ke saath. a[r] jodo (cnt 1 bane to kinds++); jab tak kinds ≥ k: best = min(best, r - l + 1), a[l] hatao (kinds-- sirf jab cnt 0 bane), l++. O(n + V). best n + 1 se shuru, na badle to -1 print. Jaal: sirf kinds > k par chhota karna, har hatane par kinds--, size 10^5 ka count array."
+      }
+    }
+  }
+}

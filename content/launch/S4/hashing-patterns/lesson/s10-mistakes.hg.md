@@ -1,0 +1,11 @@
+- **Dekhne se pehle daalna.** T = 2x par x khud se pair banata hai. Pehle `T - x` dhoondho, phir x daalo.
+- **Pehla index overwrite karna.** "Sabse pehle pair" ke liye har value ka pehla index rakho. Use baad wale se mat badlo.
+- **Pairs do baar ginna.** (i, j) aur (j, i) dono jaanchna 2 guna jawab deta hai. Pehle gino, phir jodo ke saath har pair ek baar, apne right end par, gina jaata hai.
+- **`int` me pair ki ginti.** 10^5 barabar values 4999950000 pairs deti hain. `long long` ya `long` lo, aur guna 64 bits me karo.
+- **Negative values ke saath key `x % k`.** `-3 % 5` `-3` hai. Safe remainder lo.
+- **C++ me `m[x]` se padhna.** Ye x ko 0 ginti ke saath insert kar deta hai. `find` ya `count` lo.
+- **Java me `m.get(k)` ko `int` me lena.** Gaayab key `null` deti hai, aur uski unboxing crash karti hai.
+- **Seedha hash map se print karna.** Kram tay nahi hai. Pehle keys sort karo.
+- **Kamzor signature.** Length, ya letters ka jod, alag words ko saath daal deta hai. Barabar items ko barabar keys chahiye, aur alag items ko alag keys.
+- **"Map hamesha sahi auzaar hai."** 0 se 10^6 tak ki keys ke liye array aasaan aur kai guna tez hai.
+- **"Hash map lookup hamesha O(1) hai."** Ye average me O(1) hai. Khaas bane tests kuch hashes ko dheema kar sakte hain; S4 `hashing-pitfalls` bachaav dikhata hai.

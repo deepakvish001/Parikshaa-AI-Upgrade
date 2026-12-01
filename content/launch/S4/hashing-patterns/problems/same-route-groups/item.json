@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "same-route-groups",
+  "version": 1,
+  "title": "Commuters with the same stops",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": { "topics": ["hashing", "strings"], "patterns": ["group-by-signature", "frequency-map"], "extra": ["canonical-form", "sort-and-dedupe", "separator-in-key"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bus pass office story, statement, tests, solutions and editorial; grouping by a sorted signature is common knowledge, the stops, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Hashing patterns", "position": 7 }],
+  "statement": "The city bus pass office in Pune is printing route cards. Each of `n` commuters fills a form with the codes of the bus stops they use. People write the stops in any order, and some write a stop twice. So the form `4 2 7 2` means the same thing as `7 4 2`: the stops 2, 4 and 7.\n\nThe office prints 1 card for every group of commuters who use **exactly the same set of stops**. A commuter who uses the stops 4 and 7 is not in the group of the stops 2, 4 and 7: the sets must be equal, not just overlap.\n\n**Print the number of groups, and the number of commuters in the largest group.**",
+  "input_format": "The first line has 1 integer `n`, the number of commuters.\n\nEach of the next `n` lines describes 1 commuter: first an integer `k`, then `k` stop codes `s_1 s_2 ... s_k`.",
+  "output_format": "Print 2 integers on 1 line, separated by a space: the number of groups, then the size of the largest group.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k` on every line, and the total of all `k` is at most `10^5`\n- `1 ≤ s_i ≤ 10^6`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "k", "type": "int", "min": 1, "max": 100000, "note": "the total of all k is at most 10^5" },
+    { "name": "s_i", "type": "int", "min": 1, "max": 1000000 }
+  ],
+  "statement_rules": {
+    "ties": "If several groups share the largest size, that size is printed once; the output does not name a group.",
+    "no_answer": "Every commuter lists at least 1 stop and belongs to exactly 1 group, so there is always at least 1 group.",
+    "multiple_answers": "The 2 numbers are fixed by the input, so the output is unique.",
+    "output_when_empty": "With 1 commuter, print 1 1. A commuter whose stops match nobody else forms a group of size 1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-keep-repeats.py" }, "expect": "WA", "why": "Sorts the stops but keeps the repeats, so the forms 5 5 9 and 5 9 get different keys although they name the same 2 stops." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-given-order.cpp" }, "expect": "WA", "why": "Drops the repeats but keeps the stops in the order they were written, so 4 2 7 and 7 4 2 land in different groups." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-glued-key.java" }, "expect": "WA", "why": "Glues the sorted stops into a key with no separator, so the sets {1, 23} and {123} both become 123 and are wrongly put in 1 group." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "maxk", "vmax", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n3 4 2 7\n2 7 4\n5 4 2 4 7 2\n1 9\n3 7 2 4\n", "expected": "3 3\n", "explanation": "Commuters 1, 3 and 5 all use the stops 2, 4 and 7; commuter 3 writes 4 and 2 twice, which changes nothing. Commuter 2 uses only 4 and 7, a different set, and commuter 4 uses only 9. So there are 3 groups, and the largest has 3 commuters." },
+        { "input": "3\n2 10 20\n2 20 10\n3 20 10 20\n", "expected": "1 3\n", "explanation": "All 3 forms name the stops 10 and 20, in different orders and once with a repeat. They make 1 group of 3." },
+        { "input": "4\n2 1 23\n2 12 3\n1 123\n2 3 12\n", "expected": "3 2\n", "explanation": "The sets are {1, 23}, {3, 12}, {123} and {3, 12}. Commuters 2 and 4 form 1 group; the other 2 are alone. Note that {1, 23} and {123} are different sets even though their digits look alike." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 5\n", "note": "1 commuter with 1 stop: 1 group of 1" },
+        { "input": "2\n1 5\n1 5\n", "note": "2 commuters with the same single stop" },
+        { "input": "2\n1 5\n1 6\n", "note": "2 commuters with different single stops" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 50000, 2, 999999, "rand"], [102, 100000, 1, 9999, "pool"], [103, 1, 100000, 1000000, "full"], [104, 1, 100000, 3, "full"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n3 5 5 5\n1 5\n2 5 5\n", "note": "only repeats: 5 5 5, 5 and 5 5 are 1 set" },
+        { "input": "4\n3 1 2 3\n2 1 2\n2 2 3\n1 3\n", "note": "subsets of {1, 2, 3} are different sets" },
+        { "input": "3\n2 4 56\n2 45 6\n1 456\n", "note": "the same digits split 3 ways: 3 different sets" },
+        { "input": "2\n1 1\n1 1000000\n", "note": "the smallest and the largest stop code" },
+        { "input": "6\n3 9 8 7\n3 7 8 9\n3 8 9 7\n3 8 7 9\n3 7 9 8\n3 9 7 8\n", "note": "all 6 orders of 1 set" },
+        { "input": "5\n1 7\n2 7 7\n3 7 7 7\n2 7 8\n3 8 7 8\n", "note": "repeats make lists of different lengths in 1 group" },
+        { "input": "4\n2 2 10\n2 10 2\n1 102\n2 1 2\n", "note": "2 and 10 sort as numbers, not as text" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, 6, 30, "sub"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 3, 5, "rand"], [2, 8, 3, 4, "pool"], [3, 10, 4, 20, "perm"], [4, 12, 3, 9, "repeats"], [5, 12, 4, 99, "glue"], [6, 15, 5, 20, "sub"], [7, 30, 3, 6, "pool"], [8, 50, 4, 999, "glue"], [9, 100, 5, 30, "perm"], [10, 200, 6, 1000000, "rand"], [12, 150, 3, 10, "repeats"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 30000, 5, 999999, "perm"], [202, 20000, 3, 99999, "repeats"], [203, 40000, 2, 300, "pool"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 30000, 4, 999999, "glue"], [302, 20000, 3, 50, "repeats"], [303, 30000, 4, 99999, "perm"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 100000, 1, 1, "same"], [402, 90000, 1, 90000, "distinct"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "2 forms belong together when they name the same stops, whatever the order and however many repeats. Can you rewrite every form into 1 standard shape, so that equal sets give exactly equal shapes?",
+    "Sort the stops and drop the repeats. Now equal sets give equal lists. Turn that list into a key (a string or a tuple) and count the keys in a hash map.",
+    "Key = the sorted distinct stops joined with a separator, like \"2 4 7 \". Without the separator, {1, 23} and {123} both become \"123\". The answer is the number of keys in the map and the largest count."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n² · k)", "space": "O(total k)", "summary": "Turn every form into a set. For each commuter, compare its set with every earlier commuter's set and join the group of the first equal one. Correct, but about 5 · 10^9 set comparisons for 10^5 commuters." },
+    { "name": "optimal", "time": "O(K log K)", "space": "O(K)", "summary": "For each commuter, sort the stops, drop the repeats and join them with a separator into a signature string. Count the signatures in a hash map. Print the number of keys and the largest count. K is the total of all k." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "route-groups-dry-run",
+      "kind": "dry-run",
+      "alt": "5 forms. 4 2 7 becomes the key 2 4 7, count 1. 7 4 becomes 4 7, count 1. 4 2 4 7 2 becomes 2 4 7 again, count 2. 9 becomes 9, count 1. 7 2 4 becomes 2 4 7, count 3. The map has 3 keys and the largest count is 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["t", "stops", "key", "groups", "best"],
+        "steps": {
+          "key": { "caption": "Commuter {t + 1}, codes written: {len(stops)}. Sorted and without repeats, the key is {key}.", "focus": { "layer": "vars", "at": "key" } },
+          "add": { "caption": "Count for the key {key}: {groups[key]}. Groups so far: {len(groups)}, largest: {best}.", "focus": { "layer": "groups", "at": "key" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["t", "key", "best"] },
+          { "id": "stops", "layer": "array", "label": "stops: the form as written", "value": "stops" },
+          { "id": "groups", "layer": "map", "label": "groups: key → commuters", "value": "groups", "sort": "key" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Each person lists items in any order with repeats; group the people with exactly the same set. What is the key, and which 2 small details break it?",
+    "back": "Key = sorted distinct items joined with a separator (\"2 4 7 \"), counted in a hash map; answer = number of keys and the largest count. O(K log K). Traps: keeping the repeats, keeping the written order, and gluing numbers with no separator ({1, 23} = {123})."
+  },
+  "related": ["cipher-shift-families", "matching-domino-pairs", "equal-row-column-pairs"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek jaise stops wale musafir",
+      "statement": "Pune ka city bus pass office route cards print kar raha hai. `n` musafiron me se har ek ek form bharta hai, jisme un bus stops ke codes hain jo wo use karta hai. Log stops kisi bhi order me likhte hain, aur kuch log ek stop do baar likh dete hain. To form `4 2 7 2` ka matlab wahi hai jo `7 4 2` ka: stops 2, 4 aur 7.\n\nOffice har us group ke liye 1 card print karta hai jiske musafir **bilkul same set of stops** use karte hain. Jo musafir stops 4 aur 7 use karta hai, wo stops 2, 4 aur 7 wale group me nahi hai: sets barabar hone chahiye, sirf thode milte-julte nahi.\n\n**Groups ki ginti print karo, aur sabse bade group me musafiron ki ginti.**",
+      "input_format": "Pehli line me 1 integer `n`, musafiron ki ginti.\n\nAgli `n` lines me se har line 1 musafir batati hai: pehle ek integer `k`, phir `k` stop codes `s_1 s_2 ... s_k`.",
+      "output_format": "1 line par 2 integers print karo, space se alag: pehle groups ki ginti, phir sabse bade group ka size.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- har line par `1 ≤ k`, aur saare `k` ka total zyada se zyada `10^5` hai\n- `1 ≤ s_i ≤ 10^6`",
+      "statement_rules": {
+        "ties": "Agar kai groups ka size sabse bada hai, to wo size ek hi baar print hota hai; output kisi group ka naam nahi leta.",
+        "no_answer": "Har musafir kam se kam 1 stop likhta hai aur theek 1 group me hota hai, isliye hamesha kam se kam 1 group hai.",
+        "multiple_answers": "Ye 2 numbers input se tay hain, isliye output unique hai.",
+        "output_when_empty": "1 musafir ho to 1 1 print karo. Jis musafir ke stops kisi aur se nahi milte, wo akela size 1 ka group banata hai."
+      },
+      "hints": [
+        "2 forms tab saath hain jab wo same stops batate hain, order kuch bhi ho aur repeats kitne bhi. Kya tum har form ko 1 standard shape me badal sakte ho, taaki barabar sets bilkul barabar shapes dein?",
+        "Stops sort karo aur repeats hatao. Ab barabar sets barabar lists dete hain. Us list ko ek key (string ya tuple) banao aur keys ko hash map me gino.",
+        "Key = sorted distinct stops ek separator ke saath jode hue, jaise \"2 4 7 \". Separator ke bina {1, 23} aur {123} dono \"123\" ban jaate hain. Jawab hai map me keys ki ginti aur sabse badi count."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har form ko ek set banao. Har musafir ka set har pichhle musafir ke set se milao aur pehle barabar wale ke group me jodo. Sahi hai, par 10^5 musafiron ke liye lagbhag 5 · 10^9 set comparisons." },
+        { "name": "optimal", "summary": "Har musafir ke stops sort karo, repeats hatao aur unhe ek separator ke saath jod kar signature string banao. Signatures ko hash map me gino. Keys ki ginti aur sabse badi count print karo. K saare k ka total hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Musafir 1, 3 aur 5 teeno stops 2, 4 aur 7 use karte hain; musafir 3 ne 4 aur 2 do baar likha, isse kuch nahi badalta. Musafir 2 sirf 4 aur 7 use karta hai, ek alag set, aur musafir 4 sirf 9. To 3 groups hain, aur sabse bade me 3 musafir." },
+            { "explanation": "Saare 3 forms stops 10 aur 20 batate hain, alag orders me aur ek baar repeat ke saath. Ye 3 ka 1 group banate hain." },
+            { "explanation": "Sets hain {1, 23}, {3, 12}, {123} aur {3, 12}. Musafir 2 aur 4 1 group banate hain; baaki 2 akele hain. Dhyaan do ki {1, 23} aur {123} alag sets hain, chahe unke digits ek jaise dikhte hon." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "route-groups-dry-run",
+          "alt": "5 forms. 4 2 7 key 2 4 7 banta hai, count 1. 7 4 banta hai 4 7, count 1. 4 2 4 7 2 phir se 2 4 7 banta hai, count 2. 9 banta hai 9, count 1. 7 2 4 banta hai 2 4 7, count 3. Map me 3 keys hain aur sabse badi count 3 hai.",
+          "data": {
+            "steps": {
+              "key": { "caption": "Musafir {t + 1} ne {len(stops)} codes likhe; sort karke, repeats hata kar, key {key} hai." },
+              "add": { "caption": "Key {key} me ab {groups[key]} musafir hain. Ab tak groups: {len(groups)}, sabse bada: {best}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "stops", "label": "stops: form jaisa likha gaya" }, { "id": "groups", "label": "groups: key → musafir" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har insaan items kisi bhi order me repeats ke saath likhta hai; bilkul same set wale logon ko group karo. Key kya hai, aur kaunsi 2 chhoti baatein use tod deti hain?",
+        "back": "Key = sorted distinct items ek separator ke saath jode hue (\"2 4 7 \"), hash map me gine hue; jawab = keys ki ginti aur sabse badi count. O(K log K). Jaal: repeats rakhna, likha hua order rakhna, aur numbers ko bina separator jodna ({1, 23} = {123})."
+      }
+    }
+  }
+}

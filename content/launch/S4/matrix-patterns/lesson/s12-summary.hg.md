@@ -1,0 +1,6 @@
+- **Spiral:** 4 boundaries. Top row, `top++`; right column, `right--`; agar `top <= bottom`: bottom row, `bottom--`; agar `left <= right`: left column, `left++`. Anticlockwise: sides doosre kram me.
+- **Square grid ko in place ghumaana:** clockwise = transpose (`j > i`) + har row reverse. Anticlockwise = transpose + rows ka kram reverse. 180° = har row reverse + rows ka kram reverse. Jo grid square nahi use naya m × n array chahiye.
+- **Sorted rows aur columns:** top-right se shuru. Bada: `c--`. Chhota: `r++`. O(n + m). Bottom-left se usi walk se gino.
+- **O(1) extra me rows aur columns saaf karo:** row 0 aur column 0 ke liye 2 booleans, flags row 0 aur column 0 me, andar ki cells saaf karo, phir row 0 aur column 0 aakhir me.
+- **Diagonals:** `/` par `i + j` fixed hai, `\` par `i - j`. Har tarah ke n + m - 1 hain. `i - j` ko m - 1 se shift karo.
+- **Aazmaane wale tests:** 1 × 1, ek row, ek column, square nahi, row 0 me ya kone par 0.

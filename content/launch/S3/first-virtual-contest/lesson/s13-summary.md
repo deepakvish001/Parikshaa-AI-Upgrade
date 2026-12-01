@@ -1,0 +1,7 @@
+- **Skill:** a template, an order, a move-on rule, a check before submit, an upsolve habit.
+- **Formats:** Div 4 and Div 3 first; Div 2 points fall with time; educational-style rounds test standard ideas.
+- **Before:** fast I/O, `long long` and `solve()` per test; practice with a timer; sleep.
+- **During:** read all, easy first, the 20-minute rule, re-read the limits before submitting.
+- **Penalty:** minute of acceptance plus a fixed cost per wrong try, for solved problems only. Pretests are only part of the tests.
+- **Rating:** performance above rating means up, below means down; judge 5 to 10 rounds, not 1.
+- **After:** upsolve within 24 hours; 1 error-log row per WA, TLE or unsolved problem.

@@ -1,0 +1,288 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "run-length-check",
+  "version": 1,
+  "title": "Wagon code in the register",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["strings", "implementation"],
+    "patterns": ["build-and-compare", "runs-of-equal-letters"],
+    "extra": ["practice-contest", "canonical-form", "yes-no-any-case", "custom-checker", "sum-of-n", "multi-test"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Itarsi goods yard story, statement, tests, checker, solutions and editorial; writing runs as a letter and a count is common knowledge, the words, examples and measurements are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 508}],
+  "statement": "At the Itarsi goods yard every wagon of a train has a type letter: `c` for coal, `o` for oil, `g` for grain, and so on. The yard master writes a train in a short code. He splits the train into **runs**: longest blocks of neighbouring wagons with the same letter. Then, from the engine to the end, he writes each run as its letter followed by its length in decimal, with no leading zeros. So `cccoog` is written `c3o2g1`, and 12 coal wagons are written `c12`. A clerk copies trains into the register, and the yard master wants to check her codes.\n\n**For each train, print YES if the clerk's code `c` is exactly the yard master's code of the wagon list `s`, and NO otherwise.**\n\nYou may print each answer in any letter case: `yes`, `Yes`, `yEs` and `YES` are all accepted as a positive answer.",
+  "input_format": "The first line has 1 integer `t`: the number of trains (test cases).\n\nThen for each train, 2 lines: a line with the wagon list `s`, a string of lowercase English letters, and a line with the clerk's code `c`, a string of lowercase English letters and digits.",
+  "output_format": "Print `t` lines, 1 for each train in the input order: YES or NO. Each word may be in any letter case, but the line must hold only that word.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ |s| ≤ 2 · 10^5`, `s` has only letters from `a` to `z`\n- `1 ≤ |c| ≤ 2 · 10^5`, `c` has only letters from `a` to `z` and digits from `0` to `9`\n- the sum of `|s|` over all trains is at most `2 · 10^5`, and so is the sum of `|c|`",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 10000},
+    {"name": "len_s", "type": "int", "min": 1, "max": 200000, "note": "the length of s"},
+    {"name": "len_c", "type": "int", "min": 1, "max": 200000, "note": "the length of c"},
+    {"name": "sum_len_s", "type": "int", "min": 1, "max": 200000, "note": "the sum of |s| over all trains"},
+    {"name": "sum_len_c", "type": "int", "min": 1, "max": 200000, "note": "the sum of |c| over all trains"}
+  ],
+  "statement_rules": {
+    "case": "YES and NO may be printed in any letter case: yes, Yes, yEs and YES are all accepted. Nothing else is: no dot, no other word, no extra text on the line.",
+    "multiple_answers": "Every wagon list has exactly 1 right code. A code that describes the same wagons in another way, like a1a2 or a03 for aaa, or one with a group of 0 wagons, is not the right code: the answer is NO.",
+    "output_when_empty": "No train is empty: s and c have at least 1 character each, so every train gets exactly 1 line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-single-digit.cpp"},
+      "expect": "WA",
+      "why": "Writes each count as 1 character, char('0' + len). That is right up to 9 wagons, so every sample passes. A run of 12 wagons becomes the letter and ':' instead of 12, the built code never equals a right a12, and a YES turns into NO."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-decode-expand.py"},
+      "expect": "WA",
+      "why": "Expands the clerk's code into wagons and compares with s. That answers 'does the code describe these wagons?', not 'is it the right code?'. a1a2, a03 and a3b0 all describe aaa, so it prints YES where the answer is NO."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-leading-zero.java"},
+      "expect": "WA",
+      "why": "Checks the code group by group: a letter, a count that is not 0, neighbouring letters different, runs matched. It forgets 1 rule: no leading zeros. Long.parseLong reads 03 as 3, so a03 for aaa gets YES instead of NO."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "t", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\ncccoog\nc3o2g1\ncccoog\nc3o3g1\nabc\nabc\n",
+          "expected": "YES\nNO\nNO\n",
+          "explanation": "cccoog has 3 runs: ccc, oo and g, so the right code is c3o2g1. c3o3g1 says 3 oil wagons, but there are 2. abc leaves out the counts; a run of 1 wagon is still written with its count, so the right code is a1b1c1."
+        },
+        {
+          "input": "3\noooooooo\no8\nccgg\ng2c2\nzzzzz\nz5z\n",
+          "expected": "YES\nNO\nNO\n",
+          "explanation": "8 oil wagons in 1 run: o8. ccgg must be written in the order of the train, c2g2, not g2c2. z5z has a last letter with no count, so it is not the right code z5."
+        },
+        {
+          "input": "2\nabba\na1b2a1\nabba\na1b2a\n",
+          "expected": "YES\nNO\n",
+          "explanation": "abba has 3 runs: a, bb and a. The letter a comes back, which is fine, because the 2 a groups are not neighbours. a1b2a misses the last count. Printing yes and no, or Yes and nO, would be accepted too."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1\na\na1\n", "note": "the smallest train, right code"},
+        {"input": "1\na\na\n", "note": "the smallest train, count missing"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{"input": "2\nz\n1z\nz\nz01\n", "note": "1 wagon: count before the letter, and a leading zero"}],
+      "gen": "gen",
+      "args": [[101, 1, "long"], [102, 1, "one"], [103, 10000, "small"], [104, 10000, "mix"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "3\naaaaaaaaaaaa\na12\naaaaaaaaaa\na10\naaaaaaaaa\na9\n", "note": "counts 12, 10 and 9: 2 digits"},
+        {"input": "3\naaa\na1a2\naaa\na2a1\naaa\na3\n", "note": "a run split in 2 groups"},
+        {"input": "3\naaa\na03\naaa\na003\nb\nb01\n", "note": "leading zeros"},
+        {"input": "3\naaa\na3b0\naaa\nb0a3\naaa\na3a0\n", "note": "an extra group of 0 wagons"},
+        {"input": "3\nab\n12\nab\nab\nab\na1b1\n", "note": "digits only, letters only, right"},
+        {
+          "input": "2\ncoal\nc1o1a1l1\ncoal\nc1o1a1l1x\n",
+          "note": "every run of length 1, and 1 extra letter at the end"
+        },
+        {
+          "input": "2\nggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\ng101\nggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\ng100g1\n",
+          "note": "101 wagons: 3 digits, and the same run split"
+        },
+        {"input": "2\naab\na2b1\naab\na1a1b1\n", "note": "the decode-only trap on a short list"},
+        {"input": "1\nabc\na1b1c99999999999999999999\n", "note": "a count far too big"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 1, "small"],
+        [2, 3, "small"],
+        [3, 5, "small"],
+        [4, 8, "small"],
+        [5, 10, "small"],
+        [6, 20, "small"],
+        [7, 40, "small"],
+        [8, 100, "small"],
+        [9, 500, "small"],
+        [10, 2000, "small"],
+        [11, 300, "mix"],
+        [12, 50, "long"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1, "mix"], [202, 10, "mix"], [203, 100, "yes"], [204, 3, "long"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 1000, "split"], [302, 1000, "lead"], [303, 1000, "zero"], [304, 200, "huge"], [305, 2, "long"]]
+    },
+    {"group": "output_edge", "hidden": true, "gen": "gen", "args": [[401, 10000, "yes"], [402, 5000, "split"]]}
+  ],
+  "checker": {"kind": "custom", "source": {"$file": "checker.py"}},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "How many right codes can 1 wagon list have? If the answer is exactly 1, what is the simplest way to test a given code?",
+    "Build the right code yourself: walk s, find each run, write its letter and then its length as a whole number. A length of 12 is 2 characters, not 1.",
+    "Compare your code with c as whole strings. Do not read c and expand it: a1a2 or a03 describe the right wagons and are still wrong codes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(|s| + |c|) per train",
+      "space": "O(|s| + |c|)",
+      "summary": "Read c by the rules: a letter, then a count with no leading zero and not 0; neighbouring letters different. Then write out the wagons from c and compare with s. Correct, but it needs every rule, and each forgotten rule is a WA."
+    },
+    {
+      "name": "optimal",
+      "time": "O(|s| + |c|) per train",
+      "space": "O(|s|)",
+      "summary": "The right code is unique, so build it from s (letter and run length for every run) and compare it with c as 2 strings. Every rule of the format is checked for free."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "wagon-code-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1: cccoog gives the groups c3, o2 and g1, so its code is c3o2g1; the clerk's c3o2g1 matches and c3o3g1 does not; abc gives a1b1c1, which is not abc. The answers are YES, NO and NO.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["s", "c", "i", "j", "parts", "code", "out"],
+        "steps": {
+          "group": {
+            "caption": "Run {s[i]} from index {i} to {j - 1}: {j - i} wagons, so we write {parts[-1]}.",
+            "focus": {"layer": "vars", "at": "parts"}
+          },
+          "answer": {
+            "caption": "Built code {code}, clerk's code {c}: the answer is {out[-1]}.",
+            "focus": {"layer": "printed", "at": "len(out) - 1"}
+          }
+        },
+        "end": {"caption": "Printed 3 lines: YES, NO and NO."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["s", "c", "i", "j", "parts", "code"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Is c exactly the run code of s (letter + run length, no leading zeros, no 0, no split runs)? Print YES/NO in any case. What is the 1-line method, and which 2 shortcuts give WA?",
+    "back": "The right code is unique: build it from s with full numbers (to_string, not '0' + len) and compare with c as strings. O(|s| + |c|). WA traps: 1 character per count, and expanding c (a1a2, a03 and a3b0 expand to the right wagons)."
+  },
+  "related": ["one-change-distinct", "odd-even-stairs"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Register me wagon code",
+      "statement": "Itarsi goods yard me train ke har wagon ka ek type letter hota hai: coal ke liye `c`, oil ke liye `o`, grain ke liye `g`, waghaira. Yard master train ko ek chhote code me likhta hai. Wo train ko **runs** me baantta hai: same letter wale padosi wagons ke sabse lambe blocks. Phir engine se end tak, wo har run ko uske letter aur phir decimal me uski length se likhta hai, bina leading zeros ke. To `cccoog` `c3o2g1` likha jaata hai, aur 12 coal wagons `c12` likhe jaate hain. Ek clerk trains ko register me copy karti hai, aur yard master uske codes check karna chahta hai.\n\n**Har train ke liye YES print karo agar clerk ka code `c` wagon list `s` ka theek wahi code hai jo yard master likhta, warna NO.**\n\nHar jawab kisi bhi letter case me print kar sakte ho: `yes`, `Yes`, `yEs` aur `YES` sab positive jawab ki tarah accept hote hain.",
+      "input_format": "Pehli line me 1 integer `t`: trains (test cases) ki ginti.\n\nPhir har train ke liye 2 lines: wagon list `s` wali line, lowercase English letters ki string, aur clerk ke code `c` wali line, lowercase English letters aur digits ki string.",
+      "output_format": "`t` lines print karo, har train ki 1, input ke order me: YES ya NO. Har word kisi bhi letter case me ho sakta hai, par line me sirf wahi word hona chahiye.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ |s| ≤ 2 · 10^5`, `s` me sirf `a` se `z` tak ke letters\n- `1 ≤ |c| ≤ 2 · 10^5`, `c` me sirf `a` se `z` tak ke letters aur `0` se `9` tak ke digits\n- saari trains par `|s|` ka sum zyaada se zyaada `2 · 10^5` hai, aur `|c|` ka sum bhi",
+      "statement_rules": {
+        "case": "YES aur NO kisi bhi letter case me print ho sakte hain: yes, Yes, yEs aur YES sab accept hote hain. Aur kuch nahi: na dot, na doosra word, na line par extra text.",
+        "multiple_answers": "Har wagon list ka theek 1 sahi code hai. Jo code wahi wagons kisi aur tareeke se batata hai, jaise aaa ke liye a1a2 ya a03, ya jisme 0 wagons ka group ho, wo sahi code nahi: jawab NO hai.",
+        "output_when_empty": "Koi train khaali nahi: s aur c me kam se kam 1 character hai, isliye har train ko theek 1 line milti hai."
+      },
+      "hints": [
+        "1 wagon list ke kitne sahi codes ho sakte hain? Agar jawab theek 1 hai, to diye gaye code ko test karne ka sabse simple tareeka kya hai?",
+        "Sahi code khud banao: s par chalo, har run dhoondo, uska letter aur phir uski length poore number ki tarah likho. 12 ki length 2 characters hai, 1 nahi.",
+        "Apne code ko c se poori strings ki tarah compare karo. c ko padh kar expand mat karo: a1a2 ya a03 sahi wagons batate hain aur phir bhi galat codes hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "c ko rules se padho: ek letter, phir aisa count jo 0 nahi aur jisme leading zero nahi; padosi letters alag. Phir c se wagons likho aur s se compare karo. Sahi hai, par har rule chahiye, aur har bhoola rule ek WA hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sahi code unique hai, to use s se banao (har run ka letter aur run length) aur c se 2 strings ki tarah compare karo. Format ka har rule free me check ho jaata hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "cccoog me 3 runs hain: ccc, oo aur g, to sahi code c3o2g1 hai. c3o3g1 3 oil wagons bolta hai, par 2 hain. abc counts chhod deta hai; 1 wagon ka run bhi count ke saath likha jaata hai, to sahi code a1b1c1 hai."
+            },
+            {
+              "explanation": "1 run me 8 oil wagons: o8. ccgg train ke order me likhna hai, c2g2, g2c2 nahi. z5z ke aakhri letter ka koi count nahi, to ye sahi code z5 nahi hai."
+            },
+            {
+              "explanation": "abba me 3 runs hain: a, bb aur a. Letter a wapas aata hai, jo theek hai, kyunki 2 a groups padosi nahi hain. a1b2a me aakhri count missing hai. yes aur no, ya Yes aur nO print karna bhi accept hota."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "wagon-code-dry-run",
+          "alt": "Sample 1: cccoog se groups c3, o2 aur g1 bante hain, to uska code c3o2g1 hai; clerk ka c3o2g1 match karta hai aur c3o3g1 nahi; abc se a1b1c1 banta hai, jo abc nahi. Jawab YES, NO aur NO hain.",
+          "data": {
+            "steps": {
+              "group": {"caption": "Run {s[i]} index {i} se {j - 1} tak: {j - i} wagons, to hum {parts[-1]} likhte hain."},
+              "answer": {"caption": "Bana code {code}, clerk ka code {c}: jawab {out[-1]} hai."}
+            },
+            "end": {"caption": "3 lines print hui: YES, NO aur NO."}
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kya c theek s ka run code hai (letter + run length, na leading zeros, na 0, na toote runs)? YES/NO kisi bhi case me print karo. 1-line method kya hai, aur kaunse 2 shortcuts WA dete hain?",
+        "back": "Sahi code unique hai: use s se poore numbers ke saath banao (to_string, '0' + len nahi) aur c se strings ki tarah compare karo. O(|s| + |c|). WA traps: har count ka 1 character, aur c ko expand karna (a1a2, a03 aur a3b0 sahi wagons me expand hote hain)."
+      }
+    }
+  }
+}

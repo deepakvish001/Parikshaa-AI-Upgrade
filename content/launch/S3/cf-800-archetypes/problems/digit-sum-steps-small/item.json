@@ -1,0 +1,193 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "digit-sum-steps-small",
+  "version": 1,
+  "title": "Gym locker codes with different digits",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["math", "greedy", "implementation"],
+    "patterns": ["digits", "greedy-from-largest"],
+    "extra": ["distinct-digits", "digit-sum", "minus-one-case", "pattern-then-proof", "cf-800", "stress-test"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Indore gym locker story, statement, tests, solutions and editorial; building the smallest number with different digits from the largest digits is common knowledge, the words, examples and proof are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 416}],
+  "statement": "Kavya runs the locker room of a gym in Indore. Every member picks a number `s`, and Kavya sets the member's locker code: the **smallest** positive integer whose digits are **all different** and add up to exactly `s`. The code is a normal integer, so it never starts with 0. A code like `99` is not allowed, because the digit 9 appears twice. Some members pick an `s` that no code can reach.\n\n**For each of `t` values of `s`, print the smallest positive integer with all digits different and digit sum `s`, or `-1` if there is none.**",
+  "input_format": "The first line has 1 integer `t`: the number of members.\n\nEach of the next `t` lines has 1 integer `s`.",
+  "output_format": "For each `s` print 1 line: the smallest code, or `-1`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ s ≤ 60`",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 100},
+    {"name": "s", "type": "int", "min": 1, "max": 60}
+  ],
+  "statement_rules": {
+    "no_answer": "Print -1 when no positive integer with all digits different has digit sum s; this happens exactly when s > 45.",
+    "multiple_answers": "The smallest such integer is unique, so each s has exactly 1 correct line.",
+    "output_when_empty": "The output is never empty: exactly t lines."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {"role": "wrong", "lang": "python", "src": {"$file": "solutions/wrong-two-digit.py"}, "expect": "WA", "why": "A pattern guessed from 2-digit cases: s itself up to 9, else s - 9 followed by a 9. It matches s = 1 to 17 and both samples, but s = 18 gives 99 (a repeated 9) and s = 20 gives 119, whose digits add up to 11: wrong on all 28 values from 18 to 45."},
+    {"role": "wrong", "lang": "java", "src": {"$file": "solutions/wrong-all-nines.java"}, "expect": "WA", "why": "Solves the version where digits may repeat: s % 9, then s / 9 nines. Right up to s = 17 and on both samples, but s = 18 gives 99 instead of 189."},
+    {"role": "wrong", "lang": "cpp", "src": {"$file": "solutions/wrong-no-limit.cpp"}, "expect": "WA", "why": "The greedy is right but there is no s > 45 check: the loop stops when the digits run out, so s = 46 (sample 2) prints 123456789 instead of -1."}
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "t", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {"input": "4\n5\n13\n17\n9\n", "expected": "5\n49\n89\n9\n", "explanation": "5 is a single digit. For 13, no single digit works, and the smallest 2-digit code is 49 (4 + 9). For 17 the only 2 different digits are 8 and 9: 89. For 9 the single digit 9 works."},
+        {"input": "2\n46\n10\n", "expected": "-1\n19\n", "explanation": "Different digits add up to at most 0 + 1 + ... + 9 = 45, so 46 has no code: -1. For 10 the first digit 1 needs a 9 after it: 19."}
+      ]
+    },
+    {"group": "minimal", "hidden": true, "tests": [{"input": "1\n1\n", "note": "the smallest s"}, {"input": "1\n2\n", "note": "a single small digit"}]},
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [{"input": "1\n60\n", "note": "the largest s: -1"}, {"input": "1\n45\n", "note": "the largest s with a code: 123456789"}],
+      "gen": "gen",
+      "args": [[101, 100, "small"], [102, 100, "high"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "2\n17\n18\n", "note": "2 digits stop working only because digits must differ"},
+        {"input": "2\n9\n10\n", "note": "1 digit to 2 digits"},
+        {"input": "2\n45\n46\n", "note": "the wall at 45"},
+        {"input": "3\n24\n25\n30\n", "note": "789, then 4 digits"},
+        {"input": "3\n43\n44\n36\n", "note": "8-digit codes and a 6-digit code"},
+        {"input": "2\n20\n27\n", "note": "the 2-digit pattern prints 119 and 189"},
+        {"input": "1\n32\n", "note": "the remainder 2 sits in front of 6789"}
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 8, "small"], [3, 10, "small"], [4, 12, "low"], [5, 12, "high"], [6, 15, "edge"], [7, 20, "small"], [8, 25, "small"], [9, 30, "high"], [10, 40, "small"], [11, 0, "all"], [12, 50, "edge"]]
+    },
+    {"group": "random_large", "hidden": true, "gen": "gen", "args": [[201, 100, "small"], [202, 100, "high"], [203, 100, "edge"]]},
+    {"group": "anti", "hidden": true, "tests": [{"input": "5\n18\n19\n26\n35\n41\n", "note": "every value needs 3 or more digits: both patterns fail"}], "gen": "gen", "args": [[301, 100, "high"]]},
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [{"input": "3\n46\n50\n60\n", "note": "every answer is -1"}, {"input": "2\n45\n1\n", "note": "the longest code and the shortest"}]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Work out s = 10, 13, 17, 18 and 25 by hand. Ask first how many digits the code needs, and only then which digits. What is the largest sum that different digits can reach?",
+    "Fewer digits always means a smaller number. With k different digits the largest sum is 9 + 8 + ... over the k biggest digits. Then make the first digit as small as possible.",
+    "Greedy: take 9, 8, 7, ... while they fit into what is left, then take the remainder itself, and print the digits from smallest to biggest. If s > 45, print -1. Prove it before you trust it: try s = 18."
+  ],
+  "approaches": [
+    {"name": "brute", "time": "O(2^10 · 10) per test", "space": "O(1)", "summary": "Try all 1024 sets of different digits; for each set with digit sum s, form its smallest number (smallest non-zero digit first, then increasing) and keep the smallest."},
+    {"name": "optimal", "time": "O(1) per test", "space": "O(1)", "summary": "If s > 45 print -1. Otherwise take 9, 8, 7, ... while they fit, then the remainder, and print them from smallest to biggest. Fewest digits first, then the smallest first digit."}
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "digits-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. s = 5: 9 is too big, so 5 is taken at once. s = 13: take 9, then the remainder 4, print 49. s = 17: take 9 and 8, print 89. s = 9: take 9, print 9.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["s", "rem", "d", "take", "digits", "out"],
+        "steps": {
+          "take": {"caption": "s = {s}: the biggest unused digit is {d}, and {rem} is still missing, so take {take}.", "focus": {"layer": "digits", "at": "len(digits) - 1"}},
+          "answer": {"caption": "s = {s}: the digits from smallest to biggest give the code {out[-1]}.", "focus": {"layer": "printed", "at": "len(out) - 1"}}
+        },
+        "end": {"caption": "Printed {join(out)}."},
+        "view": [
+          {"id": "digits", "layer": "array", "label": "digits taken (biggest first)", "value": "digits"},
+          {"id": "vars", "layer": "vars", "names": ["s", "rem", "d", "take"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Smallest positive integer with all digits different and digit sum s (1 ≤ s ≤ 60), or -1. The method, the proof idea and the 3 traps?",
+    "back": "Different digits add up to at most 45, so s > 45 gives -1. Otherwise take 9, 8, 7, ... while they fit, then the remainder, and print smallest first. Proof: fewest digits first (a shorter number is smaller), then the smallest first digit, which forces the other digits to be the biggest. Traps: the pattern \"s - 9 then 9\" (fails from 18), repeated nines (99 for 18), no -1 check."
+  },
+  "related": ["distinct-digit-year", "lucky-digits-count"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gym locker ke alag digits wale codes",
+      "statement": "Kavya Indore me ek gym ka locker room chalati hai. Har member ek number `s` chunta hai, aur Kavya us member ka locker code set karti hai: wo **sabse chhota** positive integer jiske digits **sab alag** hon aur jinka jod theek `s` ho. Code ek normal integer hai, to kabhi 0 se shuru nahi hota. `99` jaisa code allowed nahi, kyunki digit 9 do baar aata hai. Kuch members aisa `s` chunte hain jahan tak koi code nahi pahunch sakta.\n\n**`s` ki `t` values me se har ek ke liye, saare digits alag aur digit sum `s` wala sabse chhota positive integer print karo, ya `-1` agar aisa koi nahi.**",
+      "input_format": "Pehli line me 1 integer `t`: members ki ginti.\n\nAgli `t` lines me se har ek me 1 integer `s`.",
+      "output_format": "Har `s` ke liye 1 line print karo: sabse chhota code, ya `-1`.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ s ≤ 60`",
+      "statement_rules": {
+        "no_answer": "-1 print karo jab saare alag digits wale kisi positive integer ka digit sum s na ho; ye theek tab hota hai jab s > 45.",
+        "multiple_answers": "Aisa sabse chhota integer unique hai, to har s ki theek 1 sahi line hai.",
+        "output_when_empty": "Output kabhi khaali nahi: theek t lines."
+      },
+      "hints": [
+        "s = 10, 13, 17, 18 aur 25 haath se nikalo. Pehle poochho ki code ko kitne digits chahiye, aur uske baad hi kaun se digits. Alag digits zyaada se zyaada kitna jod bana sakte hain?",
+        "Kam digits ka matlab hamesha chhota number. k alag digits ka sabse bada jod k sabse bade digits par 9 + 8 + ... hai. Phir pehla digit jitna ho sake chhota karo.",
+        "Greedy: 9, 8, 7, ... lo jab tak bache hisse me fit hon, phir khud bacha hua hissa lo, aur digits chhote se bade print karo. Agar s > 45, to -1 print karo. Bharosa karne se pehle prove karo: s = 18 try karo."
+      ],
+      "approaches": [
+        {"name": "brute", "summary": "Alag digits ke saare 1024 sets try karo; digit sum s wale har set ka sabse chhota number banao (sabse chhota non-zero digit pehle, phir badhte order me) aur sabse chhota rakho."},
+        {"name": "optimal", "summary": "Agar s > 45 to -1 print karo. Warna 9, 8, 7, ... lo jab tak fit hon, phir bacha hua, aur unhe chhote se bade print karo. Pehle sabse kam digits, phir sabse chhota pehla digit."}
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {"explanation": "5 ek single digit hai. 13 ke liye koi single digit nahi chalta, aur sabse chhota 2-digit code 49 (4 + 9) hai. 17 ke liye sirf 2 alag digits 8 aur 9 hain: 89. 9 ke liye single digit 9 chalta hai."},
+            {"explanation": "Alag digits ka jod zyaada se zyaada 0 + 1 + ... + 9 = 45 hai, to 46 ka koi code nahi: -1. 10 ke liye pehle digit 1 ke baad 9 chahiye: 19."}
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "digits-dry-run",
+          "alt": "Sample 1. s = 5: 9 bahut bada hai, to 5 turant liya jaata hai. s = 13: 9 lo, phir bacha hua 4, 49 print karo. s = 17: 9 aur 8 lo, 89 print karo. s = 9: 9 lo, 9 print karo.",
+          "data": {
+            "steps": {
+              "take": {"caption": "s = {s}: sabse bada bina use hua digit {d} hai, aur abhi {rem} baaki hai, to {take} lo."},
+              "answer": {"caption": "s = {s}: chhote se bade digits code {out[-1]} dete hain."}
+            },
+            "end": {"caption": "Print hua {join(out)}."},
+            "view": [{"id": "digits", "label": "liye gaye digits (bada pehle)"}]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Saare digits alag aur digit sum s (1 ≤ s ≤ 60) wala sabse chhota positive integer, ya -1. Tareeka, proof ka idea aur 3 jaal?",
+        "back": "Alag digits ka jod zyaada se zyaada 45 hai, to s > 45 par -1. Warna 9, 8, 7, ... lo jab tak fit hon, phir bacha hua, aur chhota pehle print karo. Proof: pehle sabse kam digits (chhota number kam digits ka), phir sabse chhota pehla digit, jo baaki digits ko sabse bada hone par majboor karta hai. Jaal: pattern \"s - 9 phir 9\" (18 se fail), repeat hote nines (18 ke liye 99), -1 check nahi."
+      }
+    }
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "first-stretch-hitting-k",
+  "version": 1,
+  "title": "The first gullak stretch worth k",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": { "topics": ["hashing", "prefix-sums", "arrays"], "patterns": ["prefix-sum-hash-map", "subarray-sum-equals-k"], "extra": ["last-occurrence", "negative-values", "earliest-end", "shortest-stretch", "64-bit"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own gullak and gift story, statement, tests, solutions and editorial; looking up pre - k in a map of prefix sums is common knowledge, the tie rule, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Hashing patterns", "position": 103 }],
+  "statement": "Meena keeps a clay gullak (piggy bank) in Pune. Her notebook has `n` days. On day `i` the money in the gullak changed by `a[i]` rupees: a positive number is money she put in, a negative number is money she took out, and 0 means nothing changed.\n\nA **stretch** is a run of days in a row, from day `l` to day `r` with `l ≤ r`. Its total is `a[l] + a[l + 1] + ... + a[r]`. Meena wants a cycle bell that costs `k` rupees, and she looks for a stretch whose total is exactly `k`.\n\nShe reads the notebook from day 1 onwards and stops at the first day that **ends** such a stretch. If several stretches with total `k` end on that day, she takes the shortest one. **Print `l` and `r` of that stretch, or `-1` if no stretch has total `k`.**",
+  "input_format": "The first line has 2 integers `n` and `k`: the number of days and the price of the bell.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`: the change on each day.",
+  "output_format": "Print 2 integers `l r` separated by a space: the stretch with total `k` that has the smallest `r`, and among those the largest `l`. Days are numbered from 1. If no stretch has total `k`, print `-1`.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- `-10^15 ≤ k ≤ 10^15`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "a[i]", "type": "int", "min": -1000000000, "max": 1000000000 },
+    { "name": "k", "type": "int", "min": -1000000000000000, "max": 1000000000000000, "note": "A total of many days can pass 2^31 - 1, so k and the totals need 64-bit integers." }
+  ],
+  "statement_rules": {
+    "ties": "Among all stretches with total k, the one with the smallest end r wins. If several of them end on that day, the shortest one (the largest l) wins.",
+    "no_answer": "If no stretch of 1 or more days has total exactly k, print -1.",
+    "multiple_answers": "The two rules above pick exactly 1 stretch, so the output is unique.",
+    "output_when_empty": "A stretch has at least 1 day; an empty run of days never counts, even when k = 0. If nothing has total k, print -1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-first-occurrence.py" }, "expect": "WA", "why": "Keeps the first day where each prefix value was seen, so for the earliest end it prints the longest stretch with total k instead of the shortest." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-prefix.java" }, "expect": "WA", "why": "Keeps the running prefix in an int; with values near 10^9 it passes 2^31 - 1 and wraps, so the lookup of pre - k misses the real stretch." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-no-start-entry.cpp" }, "expect": "WA", "why": "Starts with an empty map instead of {0: 0}, so a stretch that starts on day 1 is never found." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-store-before-lookup.cpp" }, "expect": "WA", "why": "Stores pre[r] before looking up pre[r] - k, so with k = 0 it finds day r itself and prints an empty stretch r + 1 r." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "vmode", "kmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7 4\n2 -2 3 -1 2 3 1\n", "expected": "3 5\n", "explanation": "No stretch ending on days 1 to 4 has total 4. On day 5 two stretches reach 4: days 1 to 5 (2 - 2 + 3 - 1 + 2 = 4) and days 3 to 5 (3 - 1 + 2 = 4). The shorter one is days 3 to 5." },
+        { "input": "4 10\n1 2 3 -5\n", "expected": "-1\n", "explanation": "The largest total of any stretch is 1 + 2 + 3 = 6, so no stretch reaches 10. Print -1." },
+        { "input": "5 0\n5 -3 -2 0 4\n", "expected": "1 3\n", "explanation": "k = 0. Days 1 to 3 give 5 - 3 - 2 = 0, and no stretch ends earlier with total 0. The stretch starts on day 1, so the starting prefix 0 of day 0 is needed to find it." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 5\n5\n", "note": "1 day equal to k" },
+        { "input": "1 5\n-5\n", "note": "1 day, not equal to k: -1" },
+        { "input": "1 0\n0\n", "note": "1 day of 0 with k = 0: the stretch 1 1, not an empty one" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, "digit", "late"], [102, 70000, "big", "pick"], [103, 200000, "pm1", "none"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 0\n0 0 0 0\n", "note": "all zeros with k = 0: day 1 alone" },
+        { "input": "3 0\n1 -1 5\n", "note": "k = 0 reached by a stretch from day 1" },
+        { "input": "4 -3\n2 -1 -2 4\n", "note": "a negative k" },
+        { "input": "5 7\n1 1 1 1 4\n", "note": "the only end is the last day" },
+        { "input": "5 4\n1 0 0 1 3\n", "note": "zeros repeat a prefix: the last occurrence gives the shortest stretch 4 5, the first gives 2 5" },
+        { "input": "4 3\n2 4 -6 8\n", "note": "even values and an odd k: -1" },
+        { "input": "3 1000000000\n-1000000000 1000000000 1000000000\n", "note": "values at the limits" },
+        { "input": "6 3000000000\n1000000000 1000000000 -1000000000 1000000000 1000000000 1000000000\n", "note": "k above 2^31 - 1" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, "small", "zero"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "digit", "pick"], [2, 8, "small", "pick"], [3, 10, "sparse", "late"], [4, 12, "even", "odd"], [5, 20, "sparse", "pick"], [6, 30, "digit", "zero"], [7, 50, "big", "pick"], [8, 100, "sparse", "late"], [9, 200, "pm1", "one"], [10, 500, "digit", "late"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "small", "late"], [202, 200000, "digit", "pick"], [203, 70000, "big", "late"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 70000, "huge", "mid3"], [302, 200000, "small", "zero"], [303, 200000, "even", "odd"], [304, 200000, "sparse", "late"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 2000, "pos", "total"], [402, 1500, "huge", "total"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "A stretch l..r has total pre[r] - pre[l - 1], where pre[i] = a[1] + ... + a[i] and pre[0] = 0. For a fixed end r you want an earlier prefix equal to pre[r] - k.",
+    "Walk r from 1 upwards and keep a map from each prefix value to a day where it was seen. The first r whose pre[r] - k is in the map is the earliest end. Which day should the map keep for a value that appears twice?",
+    "Keep the LAST day: a later l - 1 gives a shorter stretch. Start the map with {0: 0}, look up pre[r] - k before you store pre[r], and stop at the first hit. Use 64-bit numbers for pre and k."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For r = 1, 2, ... walk l from r down to 1 with a running total; the first hit is the earliest end and, walking down, the shortest stretch. About 2 · 10^10 steps when no stretch has total k and n = 2 · 10^5." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "Keep a running prefix and a map from prefix value to the last day it was seen, started as {0: 0}. For each r look up pre - k: a hit at day d means the stretch d + 1..r. Stop at the first hit, then store pre for day r." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 2500 },
+  "visuals": [
+    {
+      "id": "gullak-dry-run",
+      "kind": "dry-run",
+      "alt": "The changes are 2, -2, 3, -1, 2 and k is 4. The prefix becomes 2, 0, 3, 2, 4. On days 1 to 4 the needed value pre - 4 is not in the map. On day 5 the prefix is 4, the needed value is 0, and 0 was last seen on day 2, so the answer is days 3 to 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "k", "r", "pre", "need", "last", "l"],
+        "steps": {
+          "day": { "caption": "Day {r}: the change is {a[r]}, so pre = {pre}. We need an earlier prefix equal to {pre} - {k} = {need}.", "focus": { "layer": "a", "at": "r" } },
+          "found": { "caption": "{need} was last seen on day {l - 1}, so days {l} to {r} have total {k}. Stop here.", "focus": { "layer": "a", "at": "r" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["r", "pre", "need", "l"] },
+          { "id": "a", "layer": "array", "label": "a[i]: change on day i", "value": "a" },
+          { "id": "last", "layer": "map", "label": "last: prefix value → last day seen", "value": "last" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Values may be negative. Among stretches with total k, find the one that ends first, and the shortest for that end. What do you keep in the map, and in which order do you look up and store?",
+    "back": "Map prefix value → LAST day seen, started {0: 0}. For r = 1..n: pre += a[r]; if pre - k is in the map at day d, print d + 1, r and stop; else store last[pre] = r. Look up before storing (k = 0). O(n), 64-bit. First occurrence would give the longest, not the shortest."
+  },
+  "related": ["longest-zero-total-stretch", "longest-target-stretch-signed", "stretches-divisible-by-k"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gullak ka pehla k rupaye wala stretch",
+      "statement": "Meena Pune me mitti ka ek gullak rakhti hai. Uski notebook me `n` din hain. Din `i` par gullak ke paise `a[i]` rupaye badle: positive number wo paisa hai jo usne daala, negative number wo paisa hai jo usne nikaala, aur 0 ka matlab kuch nahi badla.\n\nEk **stretch** lagaatar dinon ka ek daur hai, din `l` se din `r` tak, `l ≤ r` ke saath. Uska total `a[l] + a[l + 1] + ... + a[r]` hai. Meena ko ek cycle bell chahiye jo `k` rupaye ki hai, aur wo aisa stretch dhoondhti hai jiska total theek `k` ho.\n\nWo notebook din 1 se aage padhti hai aur pehle us din par ruk jaati hai jis par aisa stretch **khatam** hota hai. Agar us din par total `k` wale kai stretch khatam hote hain, to wo sabse chhota leti hai. **Us stretch ke `l` aur `r` print karo, ya `-1` agar kisi stretch ka total `k` nahi hai.**",
+      "input_format": "Pehli line me 2 integers `n` aur `k`: dinon ki ginti aur bell ki keemat.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`: har din ka badlaav.",
+      "output_format": "Space se alag 2 integers `l r` print karo: total `k` wala wo stretch jiska `r` sabse chhota hai, aur unme se sabse bada `l`. Din 1 se gine jaate hain. Agar kisi stretch ka total `k` nahi hai, to `-1` print karo.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- `-10^15 ≤ k ≤ 10^15`",
+      "statement_rules": {
+        "ties": "Total k wale saare stretches me se sabse chhote end r wala jeetta hai. Agar unme se kai usi din khatam hote hain, to sabse chhota (sabse bada l) jeetta hai.",
+        "no_answer": "Agar 1 ya zyada dinon ke kisi stretch ka total theek k nahi hai, to -1 print karo.",
+        "multiple_answers": "Upar ke do niyam theek 1 stretch chunte hain, isliye output unique hai.",
+        "output_when_empty": "Stretch me kam se kam 1 din hota hai; khaali daur kabhi nahi ginta, k = 0 par bhi nahi. Agar kisi ka total k nahi hai, to -1 print karo."
+      },
+      "hints": [
+        "Stretch l..r ka total pre[r] - pre[l - 1] hai, jahan pre[i] = a[1] + ... + a[i] aur pre[0] = 0. Fixed end r ke liye tumhe pehle ka ek prefix chahiye jo pre[r] - k ke barabar ho.",
+        "r ko 1 se upar chalao aur ek map rakho jo har prefix value se us din tak le jaaye jahan wo dikhi. Pehla r jiska pre[r] - k map me hai, wahi sabse pehla end hai. Jo value do baar aaye, uske liye map kaunsa din rakhe?",
+        "AAKHRI din rakho: baad wala l - 1 chhota stretch deta hai. Map ko {0: 0} se shuru karo, pre[r] ko store karne se pehle pre[r] - k dhoondho, aur pehle hit par ruk jao. pre aur k ke liye 64-bit numbers use karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "r = 1, 2, ... ke liye l ko r se neeche 1 tak running total ke saath chalao; pehla hit sabse pehla end hai aur, neeche chalne se, sabse chhota stretch. Jab kisi stretch ka total k nahi aur n = 2 · 10^5 ho, to lagbhag 2 · 10^10 steps." },
+        { "name": "optimal", "summary": "Ek running prefix rakho aur ek map jo prefix value se us aakhri din tak le jaaye jahan wo dikhi, {0: 0} se shuru. Har r par pre - k dhoondho: din d par hit ka matlab stretch d + 1..r. Pehle hit par ruko, warna din r ke liye pre store karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Din 1 se 4 par khatam hone wale kisi stretch ka total 4 nahi hai. Din 5 par do stretch 4 tak pahunchte hain: din 1 se 5 (2 - 2 + 3 - 1 + 2 = 4) aur din 3 se 5 (3 - 1 + 2 = 4). Chhota wala din 3 se 5 hai." },
+            { "explanation": "Kisi bhi stretch ka sabse bada total 1 + 2 + 3 = 6 hai, isliye koi stretch 10 tak nahi pahunchta. -1 print karo." },
+            { "explanation": "k = 0. Din 1 se 3 dete hain 5 - 3 - 2 = 0, aur total 0 wala koi stretch isse pehle khatam nahi hota. Stretch din 1 se shuru hota hai, isliye ise dhoondhne ke liye din 0 ka shuruaati prefix 0 chahiye." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "gullak-dry-run",
+          "alt": "Badlaav 2, -2, 3, -1, 2 hain aur k 4 hai. Prefix 2, 0, 3, 2, 4 banta hai. Din 1 se 4 par zaroori value pre - 4 map me nahi hai. Din 5 par prefix 4 hai, zaroori value 0 hai, aur 0 aakhri baar din 2 par dikha tha, isliye jawab din 3 se 5 hai.",
+          "data": {
+            "steps": {
+              "day": { "caption": "Din {r}: badlaav {a[r]} hai, to pre = {pre}. Hume pehle ka ek prefix chahiye jo {pre} - {k} = {need} ho." },
+              "found": { "caption": "{need} aakhri baar din {l - 1} par dikha tha, to din {l} se {r} ka total {k} hai. Yahin ruko." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "a", "label": "a[i]: din i ka badlaav" }, { "id": "last", "label": "last: prefix value → aakhri din jab dikhi" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Values negative ho sakti hain. Total k wale stretches me se wo dhoondho jo sabse pehle khatam hota hai, aur us end ke liye sabse chhota. Map me kya rakhoge, aur dhoondhna aur store karna kis kram me?",
+        "back": "Map prefix value → AAKHRI din jab dikhi, {0: 0} se shuru. r = 1..n: pre += a[r]; agar pre - k map me din d par hai, to d + 1, r print karo aur ruko; warna last[pre] = r store karo. Store se pehle dhoondho (k = 0). O(n), 64-bit. Pehli occurrence sabse lamba deti, sabse chhota nahi."
+      }
+    }
+  }
+}

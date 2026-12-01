@@ -1,0 +1,6 @@
+- **A aur B aksar implementation hote hain:** idea diya hota hai; khatra details me hai.
+- **Statement → checklist:** har niyam ke liye 1 numbered line, upar se neeche code.
+- **State:** jo agle kadam ko chahiye; har variable ka 1 matlab; 0-based ya 1-based ek baar tay; ek saath hone wale updates ke liye doosra grid.
+- **Saaf code:** `canStand` aur `nextState` jaise helpers; C++ me `[&]` wale lambdas, Java me `static` methods; saaf naam.
+- **Corners:** pehla aur aakhri, khaali, size 1, ties, `(i - 1 + n) % n` se wrap-around, 64-bit totals.
+- **Lambe runs:** formula, ya cycle: `firstSeen[state]`, pehle dohraav par ruko, kadam `start + (k - start) % len` padho.

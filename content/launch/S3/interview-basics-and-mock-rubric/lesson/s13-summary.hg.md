@@ -1,0 +1,5 @@
+- **Rubric:** problem solving, coding, communication, testing, har ek 1 se 4. Har jagah 3 pakka hai; kahin bhi 1 khatre ka nishaan.
+- **Clarify:** input format, ranges, edge cases, output format, expected complexity; jawab comment me likho.
+- **Script:** dohrao, example, cost ke saath brute force, sudhaaro, code, test, samet lo.
+- **Self-review:** har score ke saath 1 line saboot, aur badalne ki 1 cheez.
+- **OA:** aksar lagbhag 90 minute, 2 se 3 sawaal, hidden tests. Brute pakka karo, phir optimise.

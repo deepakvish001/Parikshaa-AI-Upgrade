@@ -1,0 +1,302 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-seat-boats",
+  "version": 1,
+  "title": "Two rowers per canoe",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["greedy", "sorting", "two-pointers"],
+    "patterns": ["weakest-with-strongest", "exchange-argument"],
+    "extra": ["practice-contest", "greedy-proof", "sum-of-n", "multi-test"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Kumarakom canoe club story, statement, tests, solutions and editorial; pairing the weakest with the strongest after sorting is common knowledge, the words, examples, proof and measurements are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 510}],
+  "statement": "A canoe club at Kumarakom, on Vembanad lake, trains `n` rowers. Rower `i` has a power score `p_i`. Every practice the club sends out canoes with exactly 2 seats, and a canoe can finish the course against the wind only if the powers of its 2 rowers add up to at least `S`. Each rower sits in at most 1 canoe; rowers who are not sent stay ashore and help on the jetty. The coach plans `t` practice days.\n\n**For each day, print the largest number of canoes the club can send out, where every canoe has exactly 2 rowers whose powers add up to at least `S`.**",
+  "input_format": "The first line has 1 integer `t`: the number of practice days (test cases).\n\nThen for each day, 2 lines: a line with 2 integers `n` and `S`, the number of rowers and the power a canoe needs, and a line with `n` integers `p_1, p_2, ..., p_n`, the powers of the rowers.",
+  "output_format": "Print `t` lines, 1 for each day in the input order: the largest number of canoes.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ S ≤ 2 · 10^9`\n- `1 ≤ p_i ≤ 10^9`\n- the sum of `n` over all days is at most `2 · 10^5`",
+  "constraints_structured": [
+    {"name": "t", "type": "int", "min": 1, "max": 10000},
+    {"name": "n", "type": "int", "min": 1, "max": 200000},
+    {"name": "S", "type": "int", "min": 1, "max": 2000000000},
+    {"name": "p_i", "type": "int", "min": 1, "max": 1000000000},
+    {"name": "sum_n", "type": "int", "min": 1, "max": 200000, "note": "the sum of n over all days"}
+  ],
+  "statement_rules": {
+    "no_answer": "If no 2 rowers reach S together, or there is only 1 rower, the club sends no canoe: print 0.",
+    "output_when_empty": "No day is empty: n is at least 1, so every day gets exactly 1 line."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-neighbours.java"},
+      "expect": "WA",
+      "why": "Sorts, then pairs neighbours from the top: the 2 strongest rowers first, then the next 2, skipping 1 rower when 2 neighbours fall short. It passes every sample. But on 10 9 3 2 with S = 12 it sends 10 + 9 and leaves 3 and 2 ashore: 1 canoe. 10 + 2 and 9 + 3 make 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-no-sort.py"},
+      "expect": "WA",
+      "why": "The right 2-pointer walk, but without sorting first. a[hi] is then not the strongest rower left, so a rower is sent ashore although a strong partner is still free. On 8 7 6 5 1 with S = 10 (sample 1) it prints 0 instead of 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-rescan.cpp"},
+      "expect": "TLE",
+      "why": "The right pairing rule, found the slow way: for each strongest free rower it scans all other rowers for the weakest free partner who still reaches S. That is about n * n / 2 = 2 * 10^10 steps for n = 2 * 10^5."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "t", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n4 5\n3 3 4 2\n3 100\n10 20 30\n5 10\n8 7 6 5 1\n",
+          "expected": "2\n0\n2\n",
+          "explanation": "3 3 4 2 with S = 5: 2 + 4 and 3 + 3 both reach 5, so 2 canoes go. 10 20 30 with S = 100: even 20 + 30 = 50 is too weak, so no canoe goes. 8 7 6 5 1 with S = 10: 1 is too weak for everybody (1 + 8 = 9), and the other 4 make 2 canoes, for example 5 + 8 and 6 + 7."
+        },
+        {
+          "input": "2\n1 1\n5\n4 10\n10 10 10 10\n",
+          "expected": "0\n2\n",
+          "explanation": "A single rower cannot fill a 2-seat canoe, so the answer is 0 even though S = 1. 4 rowers of power 10 with S = 10: every pair reaches 20, and 4 rowers make 2 canoes."
+        },
+        {
+          "input": "1\n7 1000000000\n600000000 500000000 700000000 900000000 3 1 2\n",
+          "expected": "2\n",
+          "explanation": "The rowers 1, 2 and 3 would need a partner of almost 10^9, and nobody is that strong. The other 4 rowers make 2 canoes, for example 500000000 + 900000000 and 600000000 + 700000000."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n1 1\n1\n", "note": "1 rower: no canoe"},
+        {"input": "1\n2 2\n1 1\n", "note": "2 rowers who reach S exactly"}
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 2000000000\n1000000000 1000000000\n2 2000000000\n1000000000 999999999\n",
+          "note": "the largest S and powers: the sum is 2 * 10^9"
+        }
+      ],
+      "gen": "gen",
+      "args": [[101, 1, "tight"], [102, 1, "big"], [103, 10000, "mix"], [104, 1, "allpair"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "1\n4 12\n10 9 3 2\n", "note": "pairing the 2 strongest wastes a strong rower"},
+        {"input": "1\n6 9\n1 8 4 5 2 7\n", "note": "every rower pairs, but only weakest with strongest"},
+        {"input": "1\n6 10\n9 9 9 1 1 1\n", "note": "3 strong and 3 weak"},
+        {"input": "1\n3 5\n5 5 5\n", "note": "odd n: 1 rower is left over"},
+        {"input": "2\n2 3\n1 2\n2 4\n1 2\n", "note": "a sum equal to S counts, a sum 1 below does not"},
+        {"input": "1\n5 10\n1 9 2 8 5\n", "note": "unsorted input"},
+        {"input": "1\n6 1\n7 3 9 1 4 4\n", "note": "S = 1: everybody pairs"},
+        {"input": "1\n5 1000\n100 200 300 400 450\n", "note": "nobody pairs"},
+        {
+          "input": "3\n4 10\n5 5 5 5\n4 11\n5 5 5 5\n4 10\n9 1 9 1\n",
+          "note": "equal powers just above and just below S / 2"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 1, "small"],
+        [2, 3, "small"],
+        [3, 5, "small"],
+        [4, 8, "small"],
+        [5, 10, "small"],
+        [6, 20, "small"],
+        [7, 40, "small"],
+        [8, 100, "small"],
+        [9, 200, "small"],
+        [10, 300, "small"],
+        [11, 500, "small"],
+        [12, 800, "small"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1, "mix"], [202, 10, "mix"], [203, 100, "mix"], [204, 4, "big"], [205, 2, "none"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 1, "trap"], [302, 100, "trap"], [303, 1, "allpair"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 10000, "trap"], [402, 10000, "allpair"]]
+    }
+  ],
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Sort the powers. Look at the weakest rower and the strongest rower. If even the strongest is not enough for the weakest, what can the weakest ever do?",
+    "If the weakest and the strongest together reach S, put them in 1 canoe. Why is that never worse than any other plan? Think of swapping partners between 2 canoes.",
+    "2 pointers on the sorted powers: lo at the weakest, hi at the strongest. If p[lo] + p[hi] ≥ S, count a canoe and move both; otherwise move lo only. O(n log n) for the sort."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential",
+      "space": "O(2^n)",
+      "summary": "Try every way to form pairs: the first free rower stays ashore or rows with any free rower who reaches S with them. Correct, but only for about 20 rowers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) per day",
+      "space": "O(n)",
+      "summary": "Sort. Walk 2 pointers from both ends: if the weakest and the strongest left reach S, they make a canoe; else the weakest can pair with nobody and stays ashore. An exchange argument proves it."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "canoe-pairs-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1: on 2 3 3 4 with S = 5 the walk pairs 2 with 4 and 3 with 3; on 10 20 30 with S = 100 it sends 10 and 20 ashore; on 1 5 6 7 8 with S = 10 it sends 1 ashore, then pairs 5 with 8 and 6 with 7. The answers are 2, 0 and 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-1"},
+        "watch": ["a", "s", "lo", "hi", "boats", "ashore", "out"],
+        "steps": {
+          "pair": {
+            "caption": "{a[lo]} + {a[hi]} = {a[lo] + a[hi]} reaches {s}: they share a canoe. Canoes: {boats}.",
+            "focus": {"layer": "vars", "at": "boats"}
+          },
+          "skip": {
+            "caption": "{a[lo]} + {a[hi]} = {a[lo] + a[hi]} is below {s}: even the strongest left is not enough, so {ashore} stays ashore.",
+            "focus": {"layer": "vars", "at": "ashore"}
+          },
+          "answer": {
+            "caption": "No pair is left to check: {boats} canoes for this day.",
+            "focus": {"layer": "printed", "at": "len(out) - 1"}
+          }
+        },
+        "end": {"caption": "Printed 3 lines: 2, 0 and 2."},
+        "view": [
+          {"id": "vars", "layer": "vars", "names": ["a", "s", "lo", "hi", "boats", "ashore"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Most pairs (each person in at most 1 pair) with pair sum ≥ S. What is the greedy, why is it right, and which 2 tempting shortcuts fail?",
+    "back": "Sort; lo = weakest, hi = strongest. p[lo] + p[hi] ≥ S: pair them, move both; else lo pairs with nobody, move lo. Exchange: swapping partners keeps both canoes valid. O(n log n). Fails: pairing the 2 strongest (10 9 3 2, S = 12), and the walk without sorting."
+  },
+  "related": ["one-change-distinct", "halve-the-largest"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har canoe me do rowers",
+      "statement": "Vembanad lake par Kumarakom ka ek canoe club `n` rowers ko train karta hai. Rower `i` ka power score `p_i` hai. Har practice me club theek 2 seats wale canoes bhejta hai, aur canoe hawa ke khilaaf course tabhi poora kar sakta hai jab uske 2 rowers ki powers ka jod kam se kam `S` ho. Har rower zyaada se zyaada 1 canoe me baithta hai; jo rowers nahi bheje jaate wo kinaare par rehkar jetty par madad karte hain. Coach `t` practice din plan karta hai.\n\n**Har din ke liye club jitne zyaada se zyaada canoes bhej sakta hai wo ginti print karo, jahan har canoe me theek 2 rowers hon jinki powers ka jod kam se kam `S` ho.**",
+      "input_format": "Pehli line me 1 integer `t`: practice dinon (test cases) ki ginti.\n\nPhir har din ke liye 2 lines: 2 integers `n` aur `S` wali line, rowers ki ginti aur canoe ko chahiye power, aur `n` integers `p_1, p_2, ..., p_n` wali line, rowers ki powers.",
+      "output_format": "`t` lines print karo, har din ki 1, input ke order me: canoes ki sabse badi ginti.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ S ≤ 2 · 10^9`\n- `1 ≤ p_i ≤ 10^9`\n- saare dinon par `n` ka sum zyaada se zyaada `2 · 10^5` hai",
+      "statement_rules": {
+        "no_answer": "Agar koi 2 rowers saath me S tak nahi pahunchte, ya sirf 1 rower hai, to club koi canoe nahi bhejta: 0 print karo.",
+        "output_when_empty": "Koi din khaali nahi: n kam se kam 1 hai, isliye har din ko theek 1 line milti hai."
+      },
+      "hints": [
+        "Powers sort karo. Sabse kamzor rower aur sabse strong rower ko dekho. Agar sabse strong bhi sabse kamzor ke liye kaafi nahi, to sabse kamzor kabhi kya kar sakta hai?",
+        "Agar sabse kamzor aur sabse strong saath me S tak pahunchte hain, unhe 1 canoe me rakho. Ye kisi bhi doosre plan se kabhi bura kyun nahi? 2 canoes ke beech partners badalne ke baare me socho.",
+        "Sorted powers par 2 pointers: lo sabse kamzor par, hi sabse strong par. Agar p[lo] + p[hi] ≥ S, ek canoe gino aur dono hilao; warna sirf lo hilao. Sort ke liye O(n log n)."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pairs banane ka har tareeka try karo: pehla free rower kinaare par rehta hai ya kisi aise free rower ke saath chalata hai jo uske saath S tak pahunche. Sahi hai, par sirf lagbhag 20 rowers tak."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sort karo. Dono siron se 2 pointers chalao: agar bacha sabse kamzor aur sabse strong S tak pahunchte hain, wo ek canoe banate hain; warna sabse kamzor kisi ke saath pair nahi ho sakta aur kinaare par rehta hai. Exchange argument ise prove karta hai."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "S = 5 ke saath 3 3 4 2: 2 + 4 aur 3 + 3 dono 5 tak pahunchte hain, to 2 canoes jaate hain. S = 100 ke saath 10 20 30: 20 + 30 = 50 bhi bahut kamzor hai, to koi canoe nahi jaata. S = 10 ke saath 8 7 6 5 1: 1 sabke liye bahut kamzor hai (1 + 8 = 9), aur baaki 4 2 canoes banate hain, jaise 5 + 8 aur 6 + 7."
+            },
+            {
+              "explanation": "Akela rower 2-seat canoe nahi bhar sakta, to S = 1 hone par bhi jawab 0 hai. S = 10 ke saath power 10 ke 4 rowers: har pair 20 tak pahunchta hai, aur 4 rowers 2 canoes banate hain."
+            },
+            {
+              "explanation": "Rowers 1, 2 aur 3 ko lagbhag 10^9 ka partner chahiye, aur koi itna strong nahi. Baaki 4 rowers 2 canoes banate hain, jaise 500000000 + 900000000 aur 600000000 + 700000000."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "canoe-pairs-dry-run",
+          "alt": "Sample 1: S = 5 ke saath 2 3 3 4 par walk 2 ko 4 se aur 3 ko 3 se jodta hai; S = 100 ke saath 10 20 30 par 10 aur 20 ko kinaare bhejta hai; S = 10 ke saath 1 5 6 7 8 par 1 ko kinaare bhejta hai, phir 5 ko 8 se aur 6 ko 7 se jodta hai. Jawab 2, 0 aur 2 hain.",
+          "data": {
+            "steps": {
+              "pair": {
+                "caption": "{a[lo]} + {a[hi]} = {a[lo] + a[hi]} {s} tak pahunchta hai: dono ek canoe me. Canoes: {boats}."
+              },
+              "skip": {
+                "caption": "{a[lo]} + {a[hi]} = {a[lo] + a[hi]} {s} se kam hai: bacha sabse strong bhi kaafi nahi, to {ashore} kinaare par rehta hai."
+              },
+              "answer": {"caption": "Check karne ko koi pair nahi bacha: is din {boats} canoes."}
+            },
+            "end": {"caption": "3 lines print hui: 2, 0 aur 2."}
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse zyaada pairs (har insaan zyaada se zyaada 1 pair me) jinka sum ≥ S. Greedy kya hai, wo sahi kyun hai, aur kaunse 2 lalchane wale shortcuts fail hote hain?",
+        "back": "Sort; lo = sabse kamzor, hi = sabse strong. p[lo] + p[hi] ≥ S: unhe jodo, dono hilao; warna lo kisi se pair nahi hota, lo hilao. Exchange: partners badalne par dono canoes valid rehte hain. O(n log n). Fail: 2 sabse strong ko jodna (10 9 3 2, S = 12), aur bina sort ki walk."
+      }
+    }
+  }
+}
