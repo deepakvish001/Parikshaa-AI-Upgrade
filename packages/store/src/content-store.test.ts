@@ -304,6 +304,42 @@ describe("uploads", () => {
     expect(standing.has("problem:apt-two")).toBe(false);
   });
 
+  it("keeps the warnings from intake before the runner's, in the report and the draft", async () => {
+    const id = await store.createUpload(A, upload([item("apt-one", { warnings: ["languages: en 120 words, hi-Latn 131 words"] })]), at());
+    const claim = await store.claimNext(A, 300_000, at());
+    expect(await store.finishItem(A, claim!, { problems: [], warnings: ["mutation: not checked yet"], draft: draft("apt-one", id, { warnings: ["mutation: not checked yet"] }) }, at())).toBe("passed");
+    expect((await store.upload(A, id))?.items[0]?.warnings).toEqual(["languages: en 120 words, hi-Latn 131 words", "mutation: not checked yet"]);
+    expect((await store.item(A, "problem", "apt-one"))?.warnings).toEqual(["languages: en 120 words, hi-Latn 131 words", "mutation: not checked yet"]);
+  });
+
+  it("gives the language rules a published version's languages and text, and each published item's translations (F1-A2, L14)", async () => {
+    const practice = new PracticeStore(sql);
+    const live = async (slug: string, stem: string) =>
+      practice.addProblem(A, { slug, title: `Live ${slug}`, question: { id: slug, kind: "mcq", stem, maxScore: 1, rubric: [], options: ["a", "b"], correctIndex: 0 } as never, difficulty: "easy", tags: [], editorial: "", fromBank: null, position: 0, published: true });
+    const bilingual = { slug: "apt-two", text_language: "en", title: "Two", stem: "How many?", translations: { "hi-Latn": { title: "Do", stem: "Kitne hain?" } } };
+    await store.createUpload(A, upload([item("apt-one"), item("apt-two")]), at());
+    await pass(A, { item: { slug: "apt-one", text_language: "en", title: "One", stem: "What is one?" } });
+    await pass(A, { item: bilingual });
+    const one = await live("apt-one", "What is one?");
+    const two = await live("apt-two", "How many?");
+    expect(await store.markPublished(A, { namespace: "problem", slug: "apt-one", version: 1, hash: HASH(1) }, { problemId: one.id }, ME, at())).toBe(true);
+    expect(await store.markPublished(A, { namespace: "problem", slug: "apt-two", version: 1, hash: HASH(1) }, { problemId: two.id }, ME, at())).toBe(true);
+    const keys = [{ namespace: "problem" as const, slug: "apt-one" }, { namespace: "problem" as const, slug: "apt-two" }, { namespace: "problem" as const, slug: "apt-three" }];
+    const texts = await store.publishedTexts(A, keys);
+    expect([...texts]).toEqual([
+      ["problem:apt-one", { version: 1, languages: ["en"], text: "Live apt-one\nWhat is one?" }],
+      ["problem:apt-two", { version: 1, languages: ["en", "hi-Latn"], text: "Live apt-two\nHow many?" }],
+    ]);
+    expect(await store.translatedTexts(A)).toEqual([{ namespace: "problem", slug: "apt-two", lang: "hi-Latn", text: "Do\nKitne hain?" }]);
+    // A newer draft on the live version: that version's item is not kept, so its languages are not known; the draft's are.
+    await store.createUpload(A, upload([item("apt-two", { version: 2, hash: HASH(2) })]), at());
+    await pass(A, { item: { ...bilingual, translations: {} } });
+    expect((await store.publishedTexts(A, keys)).get("problem:apt-two")).toEqual({ version: 1, languages: null, draft: { version: 2, languages: ["en"] }, text: "Live apt-two\nHow many?" });
+    // Another organisation's staff see none of it.
+    expect((await store.publishedTexts(B, keys)).size).toBe(0);
+    expect(await store.translatedTexts(B)).toEqual([]);
+  });
+
   it("is one organisation's staff's alone: another organisation and every learner read nothing", async () => {
     await store.createUpload(A, upload([item("apt-one")]), at());
     await pass();

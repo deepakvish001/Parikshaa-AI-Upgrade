@@ -23,10 +23,11 @@ import {
 } from "@parikshaa/store";
 import { BundleRefused, checkpointSlugs, contentHash, type Bundle, contentTypeOf, manifestLanguages, readBundle, schemaProblems, unknownCheckpointSlug } from "./content-bundle.js";
 import { runGates, type Built, type Run } from "./content-gates.js";
-import { childSlug, project, projectionProblems, type ProblemProjection, type Projection } from "./content-publish.js";
+import { childSlug, project, projectionProblems, shownText, type ProblemProjection, type Projection } from "./content-publish.js";
 import { publishRefusal, type PublishRefusalCode } from "./content-publish-rules.js";
 import { CURRICULA } from "./content/curricula.js";
-import { DUPLICATE_AT, mainText, ruleProblems, shingles, TextIndex } from "./content-rules.js";
+import { ruleGates, shingles, TextIndex } from "./content-rules.js";
+import { duplicateProblems, inLanguage, languageDocs, LEARN_TYPES, textKept, type LanguageDoc } from "./content-text.js";
 import type { Placement } from "./content/types.js";
 import { PracticeError } from "./practice.js";
 
@@ -262,8 +263,17 @@ export class ContentUploads {
     const languages = manifestLanguages(manifest);
     const tracks = new Set(Array.isArray(manifest?.tracks) ? manifest.tracks.flatMap((t) => (isObject(t) && typeof t.slug === "string" ? [t.slug] : [])) : []);
 
+    // The live version of each Learn item's slug, for the language rule on a later version (F1-A2).
+    const live = await this.#store.publishedTexts(
+      actor.orgId,
+      bundle.items.flatMap((b) => {
+        const type = contentTypeOf(b.item);
+        return type !== null && LEARN_TYPES.includes(type) && isObject(b.item) && typeof b.item.slug === "string" ? [{ namespace: namespaceOf(type), slug: b.item.slug }] : [];
+      }),
+    );
+
     // Gates 1 and 2, item by item.
-    const drafts = bundle.items.map((b): UploadItemDraft & { warnings: string[]; text?: ReturnType<typeof shingles> } => {
+    const drafts = bundle.items.map((b): UploadItemDraft & { warnings: string[]; docs?: readonly LanguageDoc[] } => {
       const type = contentTypeOf(b.item);
       const it = isObject(b.item) ? b.item : {};
       const slug = typeof it.slug === "string" && it.slug.length > 0 ? it.slug.slice(0, 200) : PLACEHOLDER_SLUG;
@@ -282,14 +292,16 @@ export class ContentUploads {
       else {
         for (const m of schemaProblems(type, b.item)) errors.push({ gate: "schema", message: m });
         if (errors.length === 0) {
-          const rules = ruleProblems(type, b.item, { assets: bundle.assets, file: b.file, languages });
-          errors.push(...rules.errors.map((message) => ({ gate: "rules", message })));
+          const now = live.get(`${namespaceOf(type)}:${slug}`);
+          const published = now === undefined ? undefined : { version: now.version, languages: now.languages, ...(now.draft === undefined ? {} : { draft: now.draft }), similarity: textKept(now.text, shownText(type, b.item)) };
+          const rules = ruleGates(type, b.item, { assets: bundle.assets, file: b.file, languages, sources: b.sources ?? [], ...(published === undefined ? {} : { published }) });
+          errors.push(...rules.errors);
           warnings.push(...rules.warnings);
           for (const p of (it.placement as Placement[] | undefined) ?? []) if (!tracks.has(p.track)) errors.push({ gate: "rules", message: `placement: the track ${p.track} is not declared in the manifest's tracks` });
         }
       }
       if (errors.length > 0) return { ...base, status: "failed", problems: errors, warnings };
-      return { ...base, status: "pending", item: b.item, problems: [], warnings, text: shingles(mainText(it)) };
+      return { ...base, status: "pending", item: b.item, problems: [], warnings, docs: languageDocs(type!, it) };
     });
 
     // A slug once per bundle, and a title once per type.
@@ -326,19 +338,14 @@ export class ContentUploads {
       }
     });
 
-    // Gate 11: text against the rest of the bundle and what the site has.
+    // Gate 11: text against the rest of the bundle and what the site has, in each language (L14).
     const index = new TextIndex();
     if (manifest !== null) await this.#indexSite(actor.orgId, index);
     for (const [i, d] of drafts.entries()) {
-      if (d.text === undefined || d.status !== "pending") continue;
-      const doc = { label: `item ${i + 1} (${d.slug})`, key: `${d.namespace}:${d.slug}`, shingles: d.text };
-      const close = index.closest(doc);
-      if (close !== null) {
-        const share = `${Math.round(close.similarity * 100)}%`;
-        if (close.similarity >= DUPLICATE_AT) fail(d, "duplicate", `the text is ${share} the same as ${close.label}: a copy is not taken`);
-        else d.warnings.push(`the text is ${share} like ${close.label}: check it is not a duplicate`);
-      }
-      index.add(doc);
+      if (d.docs === undefined || d.status !== "pending") continue;
+      const found = duplicateProblems(index, d.docs, `${d.namespace}:${d.slug}`, `item ${i + 1} (${d.slug})`);
+      for (const message of found.errors) fail(d, "duplicate", message);
+      d.warnings.push(...found.warnings);
     }
 
     // The version rule, against what is kept: a skip needs no runner.
@@ -385,7 +392,7 @@ export class ContentUploads {
           manifest: manifest ?? {},
           problems,
           createdBy: { id: actor.id, name: actor.name },
-          items: drafts.map(({ text: _, ...d }) => d),
+          items: drafts.map(({ docs: _, ...d }) => d),
           source: origin.source,
           gates: origin.gates,
         },
@@ -402,11 +409,17 @@ export class ContentUploads {
     return (await this.#store.upload(actor.orgId, id))!;
   }
 
+  /**
+   * What the site has, for gate 11: each live problem's and lesson's text, and
+   * (L14) each published item's translations, which are kept with the item
+   * until the live rows hold them (P09).
+   */
   async #indexSite(orgId: OrgId, index: TextIndex): Promise<void> {
     const scope = practiceStaff(orgId);
-    const [problems, lessons] = await Promise.all([this.#practice.problems(scope), this.#prep.lessons(scope)]);
+    const [problems, lessons, translated] = await Promise.all([this.#practice.problems(scope), this.#prep.lessons(scope), this.#store.translatedTexts(orgId)]);
     for (const p of problems) index.add({ label: `the site's problem ${p.slug}`, key: `problem:${p.slug}`, shingles: shingles(`${p.title}\n${p.question.stem}`) });
     for (const l of lessons) index.add({ label: `the site's lesson ${l.slug}`, key: `lesson:${l.slug}`, shingles: shingles(`${l.title}\n${l.body}`) });
+    for (const t of translated) index.add({ label: inLanguage(`the site's ${t.namespace} ${t.slug}`, t.lang), key: `${t.namespace}:${t.slug}`, shingles: shingles(t.text) });
   }
 
   // --- reading -----------------------------------------------------------------------------------
