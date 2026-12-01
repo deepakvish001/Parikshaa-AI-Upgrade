@@ -339,6 +339,8 @@ aayi request maanta); jaanch `https://staging.parikshaa.org/api/...` se karo (ja
 5. Branches: `claude/learn-v2` = #109 ka head; `claude/learn-v2-next` uske barabar (ab zaroorat nahi). Slice branches
    `claude/learn-v2-p06`, `-p16`, `-p02b`, `-int`, `claude/runner-sandbox` sab integrate/merge ho chuke.
 
+**Owner ka faisla (1 Dec, din):** S6–S12 ki nayi content lanes **abhi mat kholo**. Pehle jo chal raha hai wo poora karo (C4 ka S4: 15/29 chapter, 14 baaki; staging import S2 → S3 → S4 S5; P02c, P03, runner RE fix; starter-pack slug fix), phir owner sab review karega aur tab aage ka faisla. C1 (S0+S1), C2 (S2), C3 (S3 23/23) aur C5 (S5 23/23, PR #108) likh chuki hain.
+
 **Agla kram:**
 1. #109 ka CI hara (visual images commit, CodeQL comment), phir ready for review, owner se merge. **Merge ke baad publish ke liye
    owner ke account par TOTP zaroori (O33)**; repo import CLI (operator tool) par ye lagu nahi.

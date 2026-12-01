@@ -1,0 +1,620 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "flood-reports-live-stretches",
+  "version": 1,
+  "title": "Flood reports on the Konkan line",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "intervals",
+      "sorting",
+      "binary-search"
+    ],
+    "patterns": [
+      "merge-intervals",
+      "insert-interval",
+      "ordered-map"
+    ],
+    "extra": [
+      "online-merge",
+      "amortized",
+      "touching-joins",
+      "max-end"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own monsoon-railway story, statement, tests, solutions and editorial; keeping a set of intervals merged in an ordered map while new intervals arrive is a known technique, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Priority queue patterns and greedy II",
+      "position": 112
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of reports.\n\nEach of the next `n` lines has two integers `l r`: the track from point `l` up to point `r` is flooded. Reports are given in the order they arrive.",
+  "output_format": "Print `n` lines. Line `k` has two integers: the number of separate flooded stretches and the total flooded length, after the first `k` reports.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^4`\n- `0 ≤ l < r ≤ 10^9`\n- The total flooded length is at most `10^9`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 0,
+      "max": 999999999,
+      "note": "l < r"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A report that lies inside track that is already flooded changes nothing; its line repeats the previous line.",
+    "ties": "Flooded track that only touches, like [100, 250) and [250, 400), is one stretch, not two."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-touch-apart.py"
+      },
+      "expect": "WA",
+      "why": "Joins a report only with stretches it really overlaps (start < r and end > l), so stretches that just touch are kept as two."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-end-not-max.java"
+      },
+      "expect": "WA",
+      "why": "Uses the report's own end r as the end of the joined stretch instead of the largest end, so a report inside a long stretch cuts it short."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-two-neighbours.cpp"
+      },
+      "expect": "WA",
+      "why": "Joins only the nearest stretch on each side, so a long report that covers three or more stretches leaves the middle ones on the board and counts their length twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-remerge-all.cpp"
+      },
+      "expect": "TLE",
+      "why": "Sorts and merges all reports so far again after every report: correct, but about n^2 log n / 2 steps, billions for 2 · 10^4 reports."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "maxx",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n10 20\n30 40\n20 30\n50 60\n5 55\n12 18\n",
+          "expected": "1 10\n2 20\n1 30\n2 40\n1 55\n1 55\n",
+          "explanation": "[20, 30) touches both [10, 20) and [30, 40), so all three become [10, 40). [5, 55) swallows [10, 40) and reaches into [50, 60), so the flood is [5, 60), 55 metres. [12, 18) lies inside and changes nothing."
+        },
+        {
+          "input": "4\n0 100\n10 20\n200 300\n99 201\n",
+          "expected": "1 100\n1 100\n2 200\n1 300\n",
+          "explanation": "[10, 20) lies inside [0, 100). [200, 300) is apart. [99, 201) overlaps both stretches by 1 metre each, so everything becomes [0, 300)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 1\n",
+          "note": "one report of 1 metre"
+        },
+        {
+          "input": "2\n0 5\n5 9\n",
+          "note": "two reports that touch"
+        },
+        {
+          "input": "2\n0 5\n6 9\n",
+          "note": "two reports 1 metre apart"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0 1000000000\n0 1\n",
+          "note": "the whole track, then a report inside it"
+        },
+        {
+          "input": "3\n0 1\n999999999 1000000000\n1 999999999\n",
+          "note": "both ends of the track, then the middle touches both"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          20000,
+          1000000000,
+          "apart"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n0 1\n2 3\n4 5\n6 7\n0 7\n",
+          "note": "one report swallows four stretches"
+        },
+        {
+          "input": "2\n3 8\n3 8\n",
+          "note": "the same report twice"
+        },
+        {
+          "input": "3\n10 20\n0 10\n20 30\n",
+          "note": "touching on the left, then on the right"
+        },
+        {
+          "input": "4\n0 100\n10 20\n30 40\n5 95\n",
+          "note": "reports inside a long stretch"
+        },
+        {
+          "input": "4\n40 50\n30 40\n20 30\n10 20\n",
+          "note": "a chain that grows to the left"
+        },
+        {
+          "input": "5\n0 2\n4 6\n8 10\n2 4\n6 8\n",
+          "note": "gaps closed one by one"
+        },
+        {
+          "input": "4\n0 10\n20 30\n40 50\n9 41\n",
+          "note": "a bridge that overlaps both outer stretches"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          30,
+          "touch"
+        ],
+        [
+          3,
+          9,
+          25,
+          "inside"
+        ],
+        [
+          4,
+          10,
+          40,
+          "bridge"
+        ],
+        [
+          5,
+          8,
+          16,
+          "random"
+        ],
+        [
+          6,
+          10,
+          12,
+          "mix"
+        ],
+        [
+          7,
+          6,
+          40,
+          "apart"
+        ],
+        [
+          8,
+          10,
+          20,
+          "touch"
+        ],
+        [
+          9,
+          10,
+          1000000000,
+          "mix"
+        ],
+        [
+          10,
+          7,
+          10,
+          "random"
+        ],
+        [
+          11,
+          10,
+          60,
+          "bridge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          20000,
+          1000000000,
+          "random"
+        ],
+        [
+          202,
+          20000,
+          1000000000,
+          "bridge"
+        ],
+        [
+          203,
+          20000,
+          100000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          20000,
+          1000000000,
+          "apart"
+        ],
+        [
+          302,
+          20000,
+          1000000,
+          "touch"
+        ],
+        [
+          303,
+          20000,
+          1000000000,
+          "inside"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "3\n0 1000000000\n5 6\n999999999 1000000000\n",
+          "note": "the largest total stays the same"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          20000,
+          1000000000,
+          "apart"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep only the current flooded stretches, sorted by start. They never overlap or touch each other. Which of them can a new report [l, r) change?",
+    "A report joins exactly the stretches with start ≤ r and end ≥ l, and they form one consecutive run on the board. Remove the run and put back [min(l, first start), max(r, last end)). Update the count and the total by what changed.",
+    "Find the run with an upper bound of r on the starts (in C++ upper_bound in a map, in Java floorEntry), then walk left while end ≥ l. Every stretch is removed at most once, so all reports cost O(n log n) together. Use ≤ and ≥ so touching stretches join, and take the max of the ends."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 log n)",
+      "space": "O(n)",
+      "summary": "After every report, sort all reports so far and merge them with the lesson's rule (join on l ≤ end, end = max). Correct, but billions of steps for 2 · 10^4 reports."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Keep the merged stretches in an ordered map by start. For each report, find the stretches with start ≤ r, walk left while end ≥ l, remove that run and insert one joined stretch; update the count and the total by the difference. Each stretch is removed at most once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "flood-board-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. [10, 20) and [30, 40) are two stretches. [20, 30) touches both, and the board becomes [10, 40). [50, 60) is apart. [5, 55) swallows [10, 40) and [50, 60) into [5, 60). [12, 18) lies inside, so the board stays one stretch of 55 metres.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "k",
+          "l",
+          "r",
+          "count",
+          "total"
+        ],
+        "steps": {
+          "report": {
+            "caption": "After report {k + 1}, the stretch it belongs to is [{l}, {r}). The board has {count} stretches and {total} metres under water.",
+            "focus": {
+              "layer": "vars",
+              "at": "'count'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "starts",
+            "layer": "array",
+            "label": "starts of the stretches",
+            "value": "starts"
+          },
+          {
+            "id": "ends",
+            "layer": "array",
+            "label": "ends of the stretches",
+            "value": "ends"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "l",
+              "r",
+              "count",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Half-open intervals arrive one by one; keep them merged (touching joins) and report the count and total length after each. The method and the traps?",
+    "back": "Ordered map start -> end of disjoint, non-touching stretches. For [l, r): find stretches with start ≤ r, walk left while end ≥ l, remove that run, insert [min(l, first start), max(r, last end)); count += 1 − joined, total += new − joined lengths. Each stretch removed once: O(n log n). Traps: strict < > (touching stays apart), end = r instead of max, only two neighbours, re-merging everything."
+  },
+  "related": [
+    "night-market-stalls-open-count",
+    "match-camera-shift-cover",
+    "hill-jeep-peak-load"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Konkan line par baadh ki reports",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: reports ki ginti.\n\nAgli `n` lines me har line par do integers `l r`: point `l` se point `r` tak track dooba hai. Reports usi order me di gayi hain jisme wo aati hain.",
+      "output_format": "`n` lines print karo. Line `k` me do integers: pehli `k` reports ke baad alag doobe stretches ki ginti aur kul doobi lambai.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^4`\n- `0 ≤ l < r ≤ 10^9`\n- Kul doobi lambai zyada se zyada `10^9` hai.",
+      "statement_rules": {
+        "output_when_empty": "Jo report pehle se doobe track ke andar padti hai wo kuch nahi badalti; uski line pichhli line dohraati hai.",
+        "ties": "Jo dooba track sirf chhoota hai, jaise [100, 250) aur [250, 400), wo ek stretch hai, do nahi."
+      },
+      "hints": [
+        "Sirf abhi ke doobe stretches rakho, start se sorted. Wo kabhi ek doosre ko overlap ya chhoote nahi. Nayi report [l, r) unme se kise badal sakti hai?",
+        "Report theek un stretches se judti hai jinka start ≤ r aur end ≥ l, aur wo board par ek lagaataar run banate hain. Run hatao aur [min(l, first start), max(r, last end)) wapas rakho. Ginti aur kul ko jo badla us hisaab se update karo.",
+        "Run ko starts par r ke upper bound se dhoondho (C++ me map par upper_bound, Java me floorEntry), phir jab tak end ≥ l baayen chalo. Har stretch zyada se zyada ek baar hatta hai, to saari reports milkar O(n log n) leti hain. ≤ aur ≥ use karo taaki chhoone wale stretches judein, aur ends ka max lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har report ke baad ab tak ki saari reports sort karo aur lesson ke niyam se merge karo (l ≤ end par jodo, end = max). Sahi hai, par 2 · 10^4 reports ke liye arabon steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Merged stretches ko start se ordered map me rakho. Har report ke liye start ≤ r wale stretches dhoondho, jab tak end ≥ l baayen chalo, wo run hatao aur ek juda stretch daalo; ginti aur kul ko fark se update karo. Har stretch zyada se zyada ek baar hatta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "[20, 30) [10, 20) aur [30, 40) dono ko chhoota hai, to teeno [10, 40) ban jaate hain. [5, 55) [10, 40) ko nigal kar [50, 60) tak pahunchta hai, to baadh [5, 60) hai, 55 metre. [12, 18) andar padta hai aur kuch nahi badalta."
+            },
+            {
+              "explanation": "[10, 20) [0, 100) ke andar hai. [200, 300) alag hai. [99, 201) dono stretches me se har ek ko 1 metre overlap karta hai, to sab [0, 300) ban jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "flood-board-dry-run",
+          "alt": "Pehla sample. [10, 20) aur [30, 40) do stretches hain. [20, 30) dono ko chhoota hai, aur board [10, 40) ban jaata hai. [50, 60) alag hai. [5, 55) [10, 40) aur [50, 60) ko [5, 60) me nigal leta hai. [12, 18) andar padta hai, to board 55 metre ka ek stretch hi rehta hai.",
+          "data": {
+            "steps": {
+              "report": {
+                "caption": "Report {k + 1} ke baad wo jis stretch ka hissa hai wo [{l}, {r}) hai. Board par {count} stretches aur {total} metre paani me hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Half-open intervals ek-ek karke aate hain; unhe merged rakho (chhoona judta hai) aur har ek ke baad ginti aur kul lambai batao. Tareeka aur jaal?",
+        "back": "Disjoint, na chhoone wale stretches ka ordered map start -> end. [l, r) ke liye: start ≤ r wale stretches dhoondho, jab tak end ≥ l baayen chalo, wo run hatao, [min(l, first start), max(r, last end)) daalo; count += 1 − joined, total += new − joined lambaiyan. Har stretch ek baar hatta hai: O(n log n). Jaal: strict < > (chhoone wale alag rehte hain), max ki jagah end = r, sirf do padosi, sab dobara merge karna."
+      }
+    }
+  }
+}

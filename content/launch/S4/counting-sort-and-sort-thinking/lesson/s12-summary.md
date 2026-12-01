@@ -1,0 +1,9 @@
+- **Counting sort:** `cnt[v]++` for each value, then print each v `cnt[v]` times. O(n + K) time, O(K) memory, no comparisons. Use it when the range K is small; shift by the minimum for negative values.
+- **Stable counting sort:** count, then `start[k]` by prefix sums, then place records left to right at `start[key]++`. Equal keys keep input order.
+- **After sorting:** the closest pair is 2 neighbours; repeats form runs; distinct = number of runs; gaps and missing numbers sit between neighbours; median = `a[n / 2]`.
+- **Pairing:** neighbours for the smallest largest gap; smallest with largest for the smallest largest total. Prove it by an exchange argument.
+- **Keep the index:** C++ `vector<pair<int,int>>` with (value, index); Java `int[][]`, or 1 `long` = `(long) v * n + i`. Write results back at the old index.
+- **Do not sort** when the answer depends on order: contiguous subarrays, "first", "next", inversions.
+- **Radix sort:** stable counting sort by each digit, last digit first. **Bucket sort:** O(n) on average for evenly spread values.
+- **Largest gap in O(n):** buckets of width max(1, (mx - mn) / (n - 1)); the answer is between buckets, never inside one.
+- **Tests to try:** n = 1, all equal, all different, the largest and smallest value, negative values, a total above 2^31 - 1.

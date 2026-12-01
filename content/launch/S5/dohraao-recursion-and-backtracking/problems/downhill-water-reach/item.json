@@ -1,0 +1,586 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "downhill-water-reach",
+  "version": 1,
+  "title": "Downhill water reach",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion"
+    ],
+    "patterns": [
+      "leap-of-faith"
+    ],
+    "extra": [
+      "tree",
+      "parent-array",
+      "deep-recursion",
+      "iterative-rewrite",
+      "long-long"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hill-town water-tank story, statement, tests, solutions and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 612
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of tanks.\n\nThe second line has `n` integers `p_1, p_2, ..., p_n`: the parent of each tank, `0` for the main tank.",
+  "output_format": "Print two integers on one line: the largest reach, and the sum of all reaches.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- Exactly one `p_v = 0`; for every other `v`, `1 ≤ p_v ≤ n` and `p_v ≠ v`, and the pipes form one tree from the main tank\n- The tree can be `10^5` tanks deep: a recursion can go `10^5` frames deep (in Java use a thread with a big stack; in Python, C and JavaScript write it iteratively)\n- The sum of the reaches reaches `5000050000`: use a 64-bit integer.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "p_v",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "one 0 (the main tank); the tree can be 10^5 deep; the sum needs 64 bits"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every tank reaches at least itself, so the largest reach is at least 1 and the sum is at least n."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-per-tank-walk.cpp"
+      },
+      "expect": "TLE",
+      "why": "Walks downhill separately from every tank and remembers nothing, so a downhill chain of 10^5 tanks costs about 5 · 10^9 steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-total.java"
+      },
+      "expect": "WA",
+      "why": "Adds the reaches in an int; on the downhill chain the sum 5000050000 passes 2147483647 and wraps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-uphill.py"
+      },
+      "expect": "WA",
+      "why": "Adds every child's reach, uphill or not, so it counts the whole subtree, as if the pumps were on."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-plain-recursion.js"
+      },
+      "expect": "RE",
+      "why": "Runs the natural recursion in Node, whose default stack holds about 10^4 frames, so a chain 10^5 tanks deep overflows the stack."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "spread",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n2 0 2 3 3\n",
+          "expected": "4 10\n",
+          "explanation": "Tank 2 is the main tank. Its pipe to tank 1 goes uphill (1 < 2), so water stops there; its pipe to tank 3 goes downhill, and tank 3 feeds tanks 4 and 5. Reaches: tank 1: 1, tank 2: 4 (2, 3, 4, 5), tank 3: 3, tanks 4 and 5: 1 each. Largest 4, sum 1 + 4 + 3 + 1 + 1 = 10."
+        },
+        {
+          "input": "4\n3 0 2 1\n",
+          "expected": "2 6\n",
+          "explanation": "The pipes go 2 → 3 → 1 → 4. Tank 2 reaches 3 (downhill) but not 1, because 1 is higher than 3. Tank 1 still reaches tank 4. Reaches: 2, 2, 1, 1. Largest 2, sum 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n",
+          "note": "only the main tank"
+        },
+        {
+          "input": "2\n0 1\n",
+          "note": "one downhill pipe"
+        },
+        {
+          "input": "2\n2 0\n",
+          "note": "one uphill pipe"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          1,
+          "up"
+        ],
+        [
+          102,
+          100000,
+          1,
+          "down"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n0 1 1 1 1 1\n",
+          "note": "a star from the highest tank: everything flows"
+        },
+        {
+          "input": "6\n6 6 6 6 6 0\n",
+          "note": "a star from the lowest tank: nothing flows"
+        },
+        {
+          "input": "7\n0 1 2 3 4 5 6\n",
+          "note": "a short chain going down: reaches 7, 6, ..., 1"
+        },
+        {
+          "input": "7\n2 3 4 5 6 7 0\n",
+          "note": "a short chain going up: every reach is 1"
+        },
+        {
+          "input": "8\n0 1 1 3 3 2 6 6\n",
+          "note": "a branching tree, all downhill"
+        },
+        {
+          "input": "8\n5 0 2 2 3 1 4 6\n",
+          "note": "uphill and downhill pipes mixed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          3
+        ],
+        [
+          2,
+          12,
+          1
+        ],
+        [
+          3,
+          15,
+          5
+        ],
+        [
+          4,
+          9,
+          2,
+          "mostly-up"
+        ],
+        [
+          5,
+          14,
+          14
+        ],
+        [
+          6,
+          13,
+          1,
+          "mostly-up"
+        ],
+        [
+          7,
+          11,
+          3,
+          "star"
+        ],
+        [
+          8,
+          15,
+          2
+        ],
+        [
+          9,
+          12,
+          6,
+          "broom"
+        ],
+        [
+          10,
+          16,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          3
+        ],
+        [
+          202,
+          100000,
+          50
+        ],
+        [
+          203,
+          100000,
+          2,
+          "mostly-up"
+        ],
+        [
+          204,
+          100000,
+          100000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          1,
+          "up"
+        ],
+        [
+          302,
+          100000,
+          50000,
+          "broom"
+        ],
+        [
+          303,
+          100000,
+          1
+        ],
+        [
+          304,
+          100000,
+          1,
+          "down"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 1 2\n",
+          "note": "a small chain: 3 6"
+        },
+        {
+          "input": "4\n2 3 4 0\n",
+          "note": "every pipe uphill: 1 4"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the reach of tank v using the reaches of its children. Which children count?",
+    "reach(v) = 1 + the sum of reach(c) over children c > v. Every tank needs its own reach, so the recursion still goes into uphill children, but only the lower ones are added. Compute each reach once.",
+    "A chain is 10^5 tanks deep: in Java run the recursion in new Thread(null, ..., \"main\", 1 << 27); in Python/C/JS build an order where every tank comes after its parent (BFS) and walk it backwards, adding a child's reach to its parent only when child > parent. Keep the sum 64-bit."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "A separate downhill walk from every tank, remembering nothing. Correct, but 5 · 10^9 steps on a downhill chain of 10^5 tanks."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "reach(v) = 1 + the sum of the reaches of the lower children, once per tank, finishing children before parents: a recursion in a big-stack thread in Java, and a loop over the reversed BFS order in Python, C and JavaScript. O(n)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "water-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The tanks are finished from the bottom of the pipe tree up: tanks 5 and 4 reach only themselves and pass 1 each to tank 3, so tank 3 reaches 3 and passes 3 to tank 2. Tank 1 reaches 1 but its pipe from tank 2 goes uphill, so it passes nothing. Tank 2 reaches 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "r",
+          "par"
+        ],
+        "steps": {
+          "done": {
+            "caption": "Every tank below tank {v} is finished: water poured into tank {v} reaches {r} tank(s).",
+            "focus": {
+              "layer": "vars",
+              "at": "'r'"
+            }
+          },
+          "add": {
+            "caption": "Tank {v} is lower than its parent, tank {par}, so the pipe flows: tank {par} gets these {r} tank(s) too.",
+            "focus": {
+              "layer": "vars",
+              "at": "'r'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "r",
+              "par"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "The size of each node's 'downhill under a rule' subtree in a parent-list tree that can be 10^5 deep: the formula, and how to handle the depth in every language?",
+    "back": "reach(v) = 1 + sum of reach(c) for children c > v; each node once, O(n). Depth: Java Thread(null, r, \"main\", 1 << 27); Python/C/JS iterative (BFS order, walk backwards); C++ up to 10^5 frames with a small frame. Traps: a walk from every tank (O(n^2)), counting uphill children, an int sum (5 · 10^9), plain recursion in JS/Python."
+  },
+  "related": [
+    "boss-chain-depths",
+    "relay-chain-total",
+    "nested-bag-weight",
+    "indent-the-calls"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dhalaan par paani ki pahunch",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: tanks ki ginti.\n\nDoosri line me `n` integers `p_1, p_2, ..., p_n`: har tank ka parent, main tank ke liye `0`.",
+      "output_format": "Ek line par do integers print karo: sabse badi reach, aur saari reaches ka jod.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- Theek ek `p_v = 0` hai; har doosre `v` ke liye `1 ≤ p_v ≤ n` aur `p_v ≠ v`, aur pipes main tank se ek tree banate hain\n- Tree `10^5` tanks gehra ho sakta hai: recursion `10^5` frames gehri ja sakti hai (Java me bade stack wala thread lo; Python, C aur JavaScript me iterative likho)\n- Reaches ka jod `5000050000` tak jaata hai: 64-bit integer lo.",
+      "statement_rules": {
+        "output_when_empty": "Har tank kam se kam khud tak pahunchta hai, to sabse badi reach kam se kam 1 hai aur jod kam se kam n hai."
+      },
+      "hints": [
+        "Tank v ki reach ko uske children ki reaches se likho. Kaunse children gine jaate hain?",
+        "reach(v) = 1 + har child c > v ka reach(c). Har tank ko apni reach chahiye, to recursion uphill children me bhi jaati hai, par sirf neeche wale hi jode jaate hain. Har reach ek baar nikaalo.",
+        "Ek chain 10^5 tanks gehri hai: Java me recursion ko new Thread(null, ..., \"main\", 1 << 27) me chalao; Python/C/JS me ek order banao jahan har tank apne parent ke baad aaye (BFS) aur ulta chalo, child ki reach parent me tabhi jodo jab child > parent. Jod 64-bit me rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tank se ek alag dhalaan wala walk, kuch yaad rakhe bina. Sahi, par neeche jaati 10^5 tanks ki chain par ye 5 · 10^9 steps hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "reach(v) = 1 + neeche ke children ki reaches ka jod, har tank ke liye ek baar, bachchon ko parents se pehle khatam karke: Java me bade stack ke thread me recursion, aur Python, C aur JavaScript me reverse BFS order par loop. O(n)."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Tank 2 main tank hai. Uska tank 1 wala pipe upar jaata hai (1 < 2), to paani wahan rukta hai; uska tank 3 wala pipe neeche jaata hai, aur tank 3 tanks 4 aur 5 ko paani deta hai. Reaches: tank 1: 1, tank 2: 4 (2, 3, 4, 5), tank 3: 3, tanks 4 aur 5: har ek 1. Sabse badi 4, jod 1 + 4 + 3 + 1 + 1 = 10."
+            },
+            {
+              "explanation": "Pipes 2 → 3 → 1 → 4 jaate hain. Tank 2 3 tak pahunchta hai (neeche) par 1 tak nahi, kyunki 1 3 se upar hai. Tank 1 phir bhi tank 4 tak pahunchta hai. Reaches: 2, 2, 1, 1. Sabse badi 2, jod 6."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "water-dry-run",
+          "alt": "Pehla sample. Tanks pipe tree ke neeche se upar ki taraf khatam hote hain: tanks 5 aur 4 sirf khud tak pahunchte hain aur har ek 1 tank 3 ko deta hai, to tank 3 3 tak pahunchta hai aur 3 tank 2 ko deta hai. Tank 1 1 tak pahunchta hai par tank 2 se uska pipe upar jaata hai, to wo kuch nahi deta. Tank 2 4 tak pahunchta hai.",
+          "data": {
+            "steps": {
+              "done": {
+                "caption": "Tank {v} ke neeche ka har tank khatam hai: tank {v} me daala paani {r} tank(s) tak pahunchta hai."
+              },
+              "add": {
+                "caption": "Tank {v} apne parent, tank {par}, se neeche hai, to pipe behta hai: tank {par} ko bhi ye {r} tank(s) milte hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Parent list wale tree me har node ke 'niyam se neeche ke subtree' ka size nikaalo, jab tree 10^5 gehra ho sakta hai: formula, aur har language me gehraai kaise sambhaalein?",
+        "back": "reach(v) = 1 + har child c > v ka reach(c); har node ek baar, O(n). Gehraai: Java me Thread(null, r, \"main\", 1 << 27); Python/C/JS iterative (BFS order, ulta chalo); C++ chhote frame ke saath 10^5 frames tak. Jaal: har tank se alag walk (O(n^2)), uphill children ginna, int jod (5 · 10^9), JS/Python me seedhi recursion."
+      }
+    }
+  }
+}

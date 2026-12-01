@@ -1,0 +1,584 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "postfix-tally-sheet",
+  "version": 1,
+  "title": "The postfix tally sheet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "stack",
+      "strings"
+    ],
+    "patterns": [
+      "postfix",
+      "expression-evaluation"
+    ],
+    "extra": [
+      "operand-order",
+      "long-long",
+      "string-compare"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sports-day story, statement, tests, solutions and editorial; postfix evaluation is a standard textbook idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of expressions.\n\nEach expression takes two lines. The first has one integer `k`, the number of tokens. The second has the `k` tokens, separated by single spaces. A token is a number or one of `+`, `-`, `*`.",
+  "output_format": "Print `t` lines. Line `q` is the value of the `q`-th expression.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ k`, and the total of all `k` is at most `2 · 10^5`\n- Every number token is an integer from `0` to `10^4`, written without leading zeros.\n- Every expression is a correct postfix expression.\n- Every value on the stack, at every moment, is between `-10^18` and `10^18`: use 64-bit integers.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 199999,
+      "note": "the total of all k is at most 200000"
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 0,
+      "max": 10000,
+      "note": "every value on the stack stays within -10^18..10^18"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An expression of one token is just that number: print it."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-swapped-minus.py"
+      },
+      "expect": "WA",
+      "why": "Pops the left operand first, so 10 3 - is worked out as 3 - 10 = -7 instead of 7; only - notices the swap."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-stack.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the stack in int, so a product of products passes 2147483647, wraps around, and big answers come out wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-string-equals.java"
+      },
+      "expect": "RE",
+      "why": "Compares tokens with == instead of equals, so no operator is ever recognised, Long.parseLong(\"+\") is called, and it throws NumberFormatException."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "klo",
+        "khi",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n5\n8 3 - 4 *\n3\n2 7 -\n",
+          "expected": "20\n-5\n",
+          "explanation": "8 3 - is 8 - 3 = 5, then 5 4 * is 20. In 2 7 - the right operand is 7, so the value is 2 - 7 = -5."
+        },
+        {
+          "input": "2\n9\n5000 4000 * 3000 * 7 2 - -\n1\n10000\n",
+          "expected": "59999999995\n10000\n",
+          "explanation": "5000 * 4000 = 20000000, times 3000 is 60000000000, far above 2147483647. 7 2 - is 5, and 60000000000 - 5 = 59999999995. The second expression is one number."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n0\n",
+          "note": "one number, and it is 0"
+        },
+        {
+          "input": "1\n3\n10 3 -\n",
+          "note": "the smallest subtraction: 7, not -7"
+        },
+        {
+          "input": "1\n3\n6 9 *\n",
+          "note": "one product"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n9\n10000 10000 * 10000 * 10000 * 100 *\n",
+          "note": "exactly 10^18, the largest value allowed"
+        },
+        {
+          "input": "1\n9\n10000 10000 * 10000 * 10000 * 0 -\n",
+          "note": "10^16: far above 32 bits"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          1,
+          199999,
+          199999,
+          "chain"
+        ],
+        [
+          12,
+          1,
+          199999,
+          199999,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n9 5 - 2 -\n",
+          "note": "left to right subtraction: (9 - 5) - 2 = 2"
+        },
+        {
+          "input": "1\n5\n9 5 2 - -\n",
+          "note": "the same numbers, other order: 9 - (5 - 2) = 6"
+        },
+        {
+          "input": "1\n3\n0 10000 -\n",
+          "note": "a negative answer"
+        },
+        {
+          "input": "3\n3\n4 0 *\n5\n7 7 - 7 *\n1\n7\n",
+          "note": "zero products and a lone number"
+        },
+        {
+          "input": "1\n7\n1 2 3 4 + + +\n",
+          "note": "the stack holds 4 numbers before the first operator"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          1,
+          9
+        ],
+        [
+          2,
+          6,
+          3,
+          15,
+          "minus"
+        ],
+        [
+          3,
+          4,
+          5,
+          21,
+          "big"
+        ],
+        [
+          4,
+          5,
+          1,
+          7
+        ],
+        [
+          5,
+          3,
+          9,
+          25,
+          "deep"
+        ],
+        [
+          6,
+          6,
+          3,
+          13,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          1,
+          37
+        ],
+        [
+          202,
+          60,
+          1001,
+          2999,
+          "big"
+        ],
+        [
+          203,
+          20,
+          9001,
+          9999,
+          "minus"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          2000,
+          21,
+          79,
+          "big"
+        ],
+        [
+          302,
+          5000,
+          5,
+          39,
+          "minus"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5\n10000 10000 * 10000 *\n9\n0 10000 10000 * 10000 * 10000 * -\n",
+          "note": "a big positive and a big negative answer"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Read the tokens from left to right. What must be kept for later when you meet a number, and what does an operator need?",
+    "A number is pushed. An operator pops two numbers, works them out, and pushes the result. Which of the two pops is the left operand?",
+    "The first pop is the right operand b, the second is the left operand a; push a op b. Keep the stack in 64-bit numbers, and in Java compare tokens with equals, not ==."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k^2) per expression",
+      "space": "O(k)",
+      "summary": "Find the first operator in the token list. The two tokens before it are its operands: replace the three tokens by the value, and repeat until one number is left. Correct, but every replace scans and rebuilds the list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k) per expression",
+      "space": "O(k)",
+      "summary": "One pass with a stack: push numbers; for an operator pop b, then a, and push a op b. At the end the only number left is the answer. 64-bit values."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 1000
+  },
+  "visuals": [
+    {
+      "id": "postfix-tally-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For 8 3 - 4 *, the numbers 8 and 3 are pushed; - pops 3 as the right operand and 8 as the left one and pushes 5; 4 is pushed; * pushes 20, the answer. For 2 7 -, the minus pushes 2 - 7 = -5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "tok",
+          "a",
+          "b",
+          "r",
+          "ans"
+        ],
+        "steps": {
+          "num": {
+            "caption": "{tok} is a number: push it. The stack is now {st}.",
+            "focus": {
+              "layer": "st",
+              "at": "len(st) - 1"
+            }
+          },
+          "op": {
+            "caption": "{tok} pops b = {b}, then a = {a}, and pushes {a} {tok} {b} = {r}.",
+            "focus": {
+              "layer": "st",
+              "at": "len(st) - 1"
+            }
+          },
+          "done": {
+            "caption": "No tokens are left. The one number on the stack, {ans}, is the value.",
+            "focus": {
+              "layer": "vars",
+              "at": "'ans'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "tok",
+              "a",
+              "b",
+              "r",
+              "ans"
+            ]
+          },
+          {
+            "id": "st",
+            "layer": "array",
+            "label": "st (the stack; the last cell is the top)",
+            "value": "st"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Evaluate a postfix expression with + - *: the loop, the order of the pops, and the two traps?",
+    "back": "Number → push. Operator → b = pop (right), a = pop (left), push a op b. The answer is the last number left. O(k). Traps: popping a first (10 3 - gives -7), and int values (products pass 2^31). In Java, compare tokens with equals."
+  },
+  "related": [
+    "longest-balanced-start",
+    "steel-plate-rack",
+    "laddoo-box-lightest"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Postfix tally sheet",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: expressions ki ginti.\n\nHar expression do lines leta hai. Pehli me ek integer `k`, tokens ki ginti. Doosri me `k` tokens, single spaces se alag. Token ya to ek number hai ya `+`, `-`, `*` me se ek.",
+      "output_format": "`t` lines print karo. Line `q` me `q`-ve expression ki value.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ k`, aur saare `k` ka total zyada se zyada `2 · 10^5`\n- Har number token `0` se `10^4` tak ka integer hai, bina leading zeros ke.\n- Har expression ek sahi postfix expression hai.\n- Stack ki har value, har pal, `-10^18` aur `10^18` ke beech hai: 64-bit integers lo.",
+      "statement_rules": {
+        "output_when_empty": "Ek token wala expression bas wahi number hai: use print karo."
+      },
+      "hints": [
+        "Tokens ko baayen se daayen padho. Number milne par baad ke liye kya rakhna hai, aur operator ko kya chahiye?",
+        "Number push hota hai. Operator do numbers pop karta hai, unka hisaab karta hai, aur result push karta hai. Dono pops me se left operand kaunsa hai?",
+        "Pehla pop right operand b hai, doosra left operand a; a op b push karo. Stack ko 64-bit numbers me rakho, aur Java me tokens ko equals se milao, == se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Token list me pehla operator dhoondho. Uske pehle ke do tokens uske operands hain: teeno tokens ko value se badlo, aur tab tak dohrao jab tak ek number na bache. Sahi hai, par har badlaav list ko scan karke dobara banata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Stack ke saath ek pass: numbers push karo; operator ke liye b pop karo, phir a, aur a op b push karo. Aakhir me bacha akela number jawab hai. 64-bit values."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "8 3 - matlab 8 - 3 = 5, phir 5 4 * matlab 20. 2 7 - me right operand 7 hai, to value 2 - 7 = -5 hai."
+            },
+            {
+              "explanation": "5000 * 4000 = 20000000, guna 3000 matlab 60000000000, jo 2147483647 se bahut upar hai. 7 2 - matlab 5, aur 60000000000 - 5 = 59999999995. Doosra expression ek number hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "postfix-tally-dry-run",
+          "alt": "Pehla sample. 8 3 - 4 * me numbers 8 aur 3 push hote hain; - 3 ko right operand aur 8 ko left operand ki tarah pop karta hai aur 5 push karta hai; 4 push hota hai; * 20 push karta hai, jo jawab hai. 2 7 - me minus 2 - 7 = -5 push karta hai.",
+          "data": {
+            "steps": {
+              "num": {
+                "caption": "{tok} ek number hai: use push karo. Stack ab {st} hai."
+              },
+              "op": {
+                "caption": "{tok} pehle b = {b} pop karta hai, phir a = {a}, aur {a} {tok} {b} = {r} push karta hai."
+              },
+              "done": {
+                "caption": "Koi token nahi bacha. Stack par akela number, {ans}, value hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "+ - * wala postfix expression evaluate karo: loop, pops ka order, aur do jaal?",
+        "back": "Number → push. Operator → b = pop (right), a = pop (left), a op b push. Jawab aakhri bacha number hai. O(k). Jaal: a pehle pop karna (10 3 - -7 deta hai), aur int values (products 2^31 paar karte hain). Java me tokens ko equals se milao."
+      }
+    }
+  }
+}

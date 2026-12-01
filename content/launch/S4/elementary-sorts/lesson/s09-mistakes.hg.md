@@ -1,0 +1,11 @@
+- **Bubble sort me ant ke paar padhna.** `for (j = 0; j < n - i; j++)` `j = n - i - 1` par `a[j + 1]` padhta hai, jo i = 0 hone par `a[n]` hai. Bound `j + 1 < n - i` hai.
+- **Early-stop flag passes ke bahar sirf ek baar set karna.** Use **har** pass ki shuruaat me false karna zaroori hai. Ek baar set karo, to pehle swap ke baad loop kabhi jaldi nahi rukta.
+- **Key save karna bhool jaana.** Insertion sort me pehli shift `a[i]` ke upar likh deti hai. Andar ke loop se pehle use `key` me copy karo.
+- **Conditions galat order me.** Jab key aage jaati hai, `while (a[j] > key && j >= 0)` `a[-1]` padhta hai. Pehle `j >= 0` jaancho.
+- **`>` ki jagah `>=`.** Insertion aur bubble sort me ye abhi bhi sort karta hai, par barabar items order badal lete hain: sort ab stable nahi.
+- **Selection sort ke andar wale loop me swap karna.** Har baar chhota item milne par swap karna bhi sort karta hai, par ye n(n - 1)/2 tak swaps karta hai, aur ye ab selection sort nahi raha. Pehle minimum ka index dhoondho, phir ek baar swap karo.
+- **`int` me ginna.** Bade n ke liye swaps aur shifts 2^31 - 1 paar kar sakte hain. `long long` ya `long` use karo.
+- **Java me `swap(int x, int y)` method.** Ye copies swap karta hai. Array nahi badalta.
+- **Galat-fehmi: "saare 3 sorts ek jaise hain, kyunki sab O(n²) hain."** Sorted data par insertion sort O(n) hai aur selection sort abhi bhi O(n²). Kam inversions wale data par insertion sort kahin tez hai.
+- **Galat-fehmi: "early stop bubble sort ko lagbhag sorted data par tez bana deta hai."** Sirf tab jab ant ke paas koi turtle na ho. `2 3 4 5 6 1` poore n - 1 passes leta hai.
+- **Galat-fehmi: "selection sort stable hai kyunki wo `<` use karta hai."** `<` sirf pehla minimum chunta hai. Uske baad ka lamba swap kisi doosre item ko uske barabar wale ke paar phenk sakta hai.

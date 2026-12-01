@@ -1,0 +1,594 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "library-kiosk-history",
+  "version": 1,
+  "title": "Library kiosk history",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "linked-list"
+    ],
+    "patterns": [
+      "doubly-linked-list"
+    ],
+    "extra": [
+      "simulation",
+      "back-forward-history",
+      "clamp-at-ends"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school-library story, statement, tests, solutions and editorial; back and forward buttons are an everyday idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Linked lists",
+      "position": 401
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`: the number of commands.\n\nEach of the next `q` lines has one command: `visit x` (a page name `x`), `back k` or `forward k` (a whole number `k`).",
+  "output_format": "Print `q` lines. Line `i` is the name of the page on the screen after the `i`-th command.",
+  "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- A page name has 1 to 8 lowercase English letters.\n- `1 ≤ k ≤ 10^6`, and the sum of all `k` in the input is at most `10^6`.\n- The kiosk starts on the page `home`, with nothing behind it and nothing ahead of it.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "the sum of all k is at most 10^6"
+    },
+    {
+      "name": "x",
+      "type": "string",
+      "note": "1 to 8 lowercase letters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no page behind (for back) or ahead (for forward), the kiosk stays on the same page and you print that page again.",
+    "ties": "Opening a page with the same name as the current one still makes a new entry in the history."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-forward.py"
+      },
+      "expect": "WA",
+      "why": "Links the visited page in between the current page and its old next page, so the old forward pages are kept and a later forward walks into pages that the visit should have thrown away."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-all-or-nothing.cpp"
+      },
+      "expect": "WA",
+      "why": "Moves only when all k pages exist on that side and otherwise stays put, but the rule is to move as far as possible, so back 9 with 3 pages behind must still reach the first page."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-end-check.java"
+      },
+      "expect": "RE",
+      "why": "Takes k steps with no check for the end of the history, so when fewer than k pages exist the current node becomes null and the next step throws NullPointerException."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "mode",
+        "maxk"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nvisit menu\nvisit results\nvisit exams\nback 2\nforward 1\nvisit notices\nforward 3\nback 9\n",
+          "expected": "menu\nresults\nexams\nmenu\nresults\nnotices\nnotices\nhome\n",
+          "explanation": "Three visits make home, menu, results, exams. Back 2 goes to menu, forward 1 to results. Visiting notices throws exams away, so forward 3 finds nothing ahead and stays on notices. Back 9 has only 3 pages behind: it stops at home."
+        },
+        {
+          "input": "7\nback 1\nvisit lab\nvisit lab\nback 1\nforward 5\nback 2\nforward 1\n",
+          "expected": "home\nlab\nlab\nlab\nlab\nhome\nlab\n",
+          "explanation": "Back 1 at the start stays on home. The two visits of lab are two different entries, so back 1 shows the first lab and forward 5 moves only 1 page, to the second lab. Back 2 reaches home and forward 1 shows the first lab."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nback 1\n",
+          "note": "one back at the start"
+        },
+        {
+          "input": "1\nvisit a\n",
+          "note": "one visit"
+        },
+        {
+          "input": "1\nforward 5\n",
+          "note": "one forward with nothing ahead"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nback 1000000\n",
+          "note": "the largest k at the start"
+        },
+        {
+          "input": "4\nvisit abcdefgh\nvisit zzzzzzzz\nback 999999\nforward 1\n",
+          "note": "8-letter names, a huge back, then forward"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nvisit home\nvisit home\nback 1\nback 1\nback 1\n",
+          "note": "the same name as the start page: three different entries"
+        },
+        {
+          "input": "6\nvisit a\nvisit b\nvisit c\nback 3\nvisit d\nforward 2\n",
+          "note": "back to the start, then a visit cuts off a, b, c"
+        },
+        {
+          "input": "7\nvisit a\nvisit b\nback 1\nforward 1\nback 1\nforward 1\nforward 1\n",
+          "note": "one step back and forth, then forward at the end"
+        },
+        {
+          "input": "6\nvisit a\nvisit b\nvisit c\nback 2\nvisit x\nforward 1\n",
+          "note": "a visit in the middle: b and c are gone"
+        },
+        {
+          "input": "5\nvisit p\nback 2\nforward 2\nback 2\nforward 2\n",
+          "note": "k is one more than the pages on that side"
+        },
+        {
+          "input": "8\nvisit a\nvisit b\nvisit c\nvisit d\nback 2\nback 1\nforward 2\nforward 9\n",
+          "note": "two backs in a row, then forwards that reach the end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          "random",
+          3
+        ],
+        [
+          2,
+          12,
+          "ends",
+          6
+        ],
+        [
+          3,
+          15,
+          "branch",
+          2
+        ],
+        [
+          4,
+          9,
+          "names",
+          3
+        ],
+        [
+          5,
+          20,
+          "random",
+          5
+        ],
+        [
+          6,
+          25,
+          "ends",
+          10
+        ],
+        [
+          7,
+          18,
+          "branch",
+          3
+        ],
+        [
+          8,
+          30,
+          "deep"
+        ],
+        [
+          9,
+          14,
+          "random",
+          1
+        ],
+        [
+          10,
+          22,
+          "names",
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50000,
+          "random",
+          30
+        ],
+        [
+          202,
+          50000,
+          "deep"
+        ],
+        [
+          203,
+          50000,
+          "names",
+          10
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          50000,
+          "ends",
+          40
+        ],
+        [
+          302,
+          50000,
+          "branch",
+          3
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          50000,
+          "maxout"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the history as boxes in a row with arrows both ways. Where does a new page go, and what happens to the boxes to the right of the current one?",
+    "Keep one pointer cur. A visit makes a node after cur and sets cur.next to it (the old right part is simply forgotten). Back walks cur = cur.prev, forward walks cur = cur.next.",
+    "Walk one step at a time and stop when there is no prev (or no next), even if fewer than k steps were made. The sum of all k is at most 10^6, so the walking is cheap."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q + K)",
+      "space": "O(L)",
+      "summary": "Keep the history as a plain list and an index. A visit cuts the list after the index and appends the page; back and forward move the index one step at a time, K steps in total. Correct, but it is an array, not the list this chapter teaches."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q + K)",
+      "space": "O(q)",
+      "summary": "A doubly linked list and a pointer cur. A visit links a new node after cur in O(1) and drops the forward part by overwriting cur.next; back and forward walk prev or next links and stop at the ends. K, the sum of all k, is at most 10^6."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "kiosk-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: three visits build the chain home, menu, results, exams. Back 2 walks to menu and forward 1 to results. The visit of notices links a new node after results and cuts off exams. Forward 3 moves 0 steps because nothing is ahead, and back 9 moves 3 steps to home.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "cur",
+          "k",
+          "steps",
+          "page"
+        ],
+        "steps": {
+          "visit": {
+            "caption": "Visit {page}: new node {cur} is linked after the old current page, and whatever was ahead is cut off.",
+            "focus": {
+              "layer": "vars",
+              "at": "'cur'"
+            }
+          },
+          "back": {
+            "caption": "Back {k}: moved {steps} of {k} steps and stopped on node {cur}, page {page}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'steps'"
+            }
+          },
+          "forward": {
+            "caption": "Forward {k}: moved {steps} of {k} steps and stopped on node {cur}, page {page}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'steps'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "cur",
+              "k",
+              "steps",
+              "page"
+            ]
+          },
+          {
+            "id": "name",
+            "layer": "array",
+            "label": "name (page of each node)",
+            "value": "name"
+          },
+          {
+            "id": "prv",
+            "layer": "array",
+            "label": "prv (node behind, -1 = none)",
+            "value": "prv"
+          },
+          {
+            "id": "nxt",
+            "layer": "array",
+            "label": "nxt (node ahead, -1 = none)",
+            "value": "nxt"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Back and forward history on a doubly list: what does a visit do to the forward part, and how far do back k and forward k go?",
+    "back": "visit: new node after cur, cur.next = new node (the old forward part is dropped), cur = new node. back k / forward k: step along prev / next while steps < k and the link exists, so you stop at the ends. O(1) per visit, O(steps) per move. Traps: keeping the forward part, not moving when k is too big, walking past the end (null)."
+  },
+  "related": [
+    "office-typist-cursor",
+    "annual-day-act-blocks",
+    "mithai-counter-trays"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Library kiosk ki history",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q`: commands ki ginti.\n\nAgli `q` lines me har line par ek command: `visit x` (ek page ka naam `x`), `back k` ya `forward k` (ek poora number `k`).",
+      "output_format": "`q` lines print karo. Line `i` me `i`-ve command ke baad screen par jo page hai uska naam.",
+      "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- Page ke naam me 1 se 8 chhote English letters hain.\n- `1 ≤ k ≤ 10^6`, aur input ke saare `k` ka jod zyada se zyada `10^6` hai.\n- Kiosk page `home` par shuru hota hai, jiske peeche kuch nahi aur aage kuch nahi.",
+      "statement_rules": {
+        "output_when_empty": "Agar peeche (back ke liye) ya aage (forward ke liye) koi page nahi hai, to kiosk usi page par rehta hai aur tum wahi page phir se print karte ho.",
+        "ties": "Current page ke naam wala page kholna bhi history me ek nayi entry banata hai."
+      },
+      "hints": [
+        "History ko ek line me boxes ki tarah banao, dono taraf arrows ke saath. Naya page kahan jaata hai, aur current ke daayen wale boxes ka kya hota hai?",
+        "Ek pointer cur rakho. Visit cur ke baad ek node banata hai aur cur.next ko us par set karta hai (purana daayan hissa bas bhula diya jaata hai). Back cur = cur.prev chalta hai, forward cur = cur.next.",
+        "Ek-ek step chalo aur jab prev (ya next) na ho to ruk jao, chahe k se kam steps hue hon. Saare k ka jod zyada se zyada 10^6 hai, to chalna sasta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "History ko ek saadi list aur ek index me rakho. Visit index ke baad list kaat kar page jodta hai; back aur forward index ko ek-ek step khiskaate hain, kul K steps. Sahi hai, par ye array hai, wo list nahi jo ye chapter sikhata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek doubly linked list aur ek pointer cur. Visit cur ke baad naya node O(1) me jodta hai aur cur.next ko overwrite karke forward hissa chhod deta hai; back aur forward prev ya next links par chalte hain aur siron par rukte hain. K, saare k ka jod, zyada se zyada 10^6 hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen visits se home, menu, results, exams bante hain. Back 2 menu par jaata hai, forward 1 results par. notices kholne se exams phenk diya jaata hai, to forward 3 ko aage kuch nahi milta aur wo notices par rehta hai. Back 9 ke peeche sirf 3 pages hain: wo home par rukta hai."
+            },
+            {
+              "explanation": "Shuru me back 1 home par hi rehta hai. lab ki do visits do alag entries hain, to back 1 pehla lab dikhata hai aur forward 5 sirf 1 page chalta hai, doosre lab tak. Back 2 home tak pahunchta hai aur forward 1 pehla lab dikhata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "kiosk-dry-run",
+          "alt": "Pehla sample: teen visits se chain home, menu, results, exams banti hai. Back 2 menu tak chalta hai aur forward 1 results tak. notices ki visit results ke baad ek naya node jodti hai aur exams ko kaat deti hai. Forward 3 0 steps chalta hai kyunki aage kuch nahi, aur back 9 3 steps chal kar home par pahunchta hai.",
+          "data": {
+            "steps": {
+              "visit": {
+                "caption": "Visit {page}: naya node {cur} purane current page ke baad juda, aur jo aage tha wo kat gaya."
+              },
+              "back": {
+                "caption": "Back {k}: {k} me se {steps} steps chale aur node {cur} par ruke, page {page}."
+              },
+              "forward": {
+                "caption": "Forward {k}: {k} me se {steps} steps chale aur node {cur} par ruke, page {page}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Doubly list par back aur forward history: visit forward hisse ka kya karta hai, aur back k aur forward k kitna door jaate hain?",
+        "back": "visit: cur ke baad naya node, cur.next = naya node (purana forward hissa chhoot jaata hai), cur = naya node. back k / forward k: prev / next par tab tak chalo jab tak steps < k aur link maujood hai, to siron par ruk jaate ho. Visit O(1), move O(steps). Jaal: forward hissa rakhna, k bada ho to bilkul na chalna, sire ke paar chalna (null)."
+      }
+    }
+  }
+}

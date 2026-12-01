@@ -1,0 +1,593 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "coach-running-middle-score",
+  "version": 1,
+  "title": "The coach's middle score",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "heap",
+      "priority-queue"
+    ],
+    "patterns": [
+      "two-heaps",
+      "running-median",
+      "rebalance-halves",
+      "max-heap-and-min-heap",
+      "online-order-statistic"
+    ],
+    "extra": [
+      "lower-median-on-even",
+      "64-bit-sum",
+      "heap-order-trap",
+      "ladder-mixed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own district cricket trials story, statement, tests, solutions and editorial; keeping a running median with two heaps is a well known technique, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S5 ladder",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of batters.\n\nThe second line has `n` integers: the scores, in batting order.",
+  "output_format": "Print one integer: the sum of the `n` middle scores announced after each batter.",
+  "constraints": "- `1 ≤ n ≤ 100000`\n- `0 ≤ score ≤ 10^6`\n- The sum can reach `10^11`: use a 64-bit integer.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one batter, so at least one middle score; scores of 0 are real scores and count.",
+    "ties": "For an even number of scores the lower of the two middle scores is announced. Equal scores count separately."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-upper-middle.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the bigger half one larger, so for an even count it announces the upper middle score instead of the lower one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-both-max-heaps.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses C++'s default max-heap for the bigger half as well, so a rebalance moves the largest score down instead of the smallest of the bigger half."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-rebalance.cpp"
+      },
+      "expect": "WA",
+      "why": "Sends each score to the right half but never moves scores between the halves, so the top of the smaller half stops being the middle."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-sum.java"
+      },
+      "expect": "WA",
+      "why": "Adds the middle scores in an int; 100000 middles near 10^6 add up to about 10^11 and wrap around."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-sort-every-time.java"
+      },
+      "expect": "TLE",
+      "why": "Sorts the whole list again after every batter: correct, but 100000 sorts of up to 100000 numbers."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "maxs",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n40 10 70 30 50\n",
+          "expected": "160\n",
+          "explanation": "The middles are 40 (40), 10 (10 40: the lower one), 40 (10 40 70), 30 (10 30 40 70: the lower one) and 40 (10 30 40 50 70). Their sum is 160."
+        },
+        {
+          "input": "6\n1000000 0 1000000 0 1000000 0\n",
+          "expected": "3000000\n",
+          "explanation": "After an odd number of batters there are more 10^6 than 0 so far, and the middle is 1000000. After an even number there are as many of each, and the lower middle is 0. So the middles are 1000000, 0, 1000000, 0, 1000000, 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n37\n",
+          "note": "one batter: the middle is his own score"
+        },
+        {
+          "input": "2\n9 4\n",
+          "note": "two batters: 9, then the lower of 4 and 9"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          1000000,
+          "big"
+        ],
+        [
+          102,
+          100000,
+          1000000,
+          "rising"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n0 0 0 0 0\n",
+          "note": "all zeros: the sum is 0"
+        },
+        {
+          "input": "6\n1 2 3 4 5 6\n",
+          "note": "rising scores"
+        },
+        {
+          "input": "6\n6 5 4 3 2 1\n",
+          "note": "falling scores"
+        },
+        {
+          "input": "7\n5 5 5 1 9 5 5\n",
+          "note": "many equal scores around the middle"
+        },
+        {
+          "input": "4\n10 20 30 40\n",
+          "note": "even counts take the lower middle: 10, 10, 20, 20"
+        },
+        {
+          "input": "5\n1000000 1000000 1000000 1000000 1000000\n",
+          "note": "the largest scores"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          10
+        ],
+        [
+          2,
+          4,
+          5,
+          "few"
+        ],
+        [
+          3,
+          5,
+          100
+        ],
+        [
+          4,
+          6,
+          10,
+          "zigzag"
+        ],
+        [
+          5,
+          7,
+          50,
+          "rising"
+        ],
+        [
+          6,
+          8,
+          3,
+          "few"
+        ],
+        [
+          7,
+          9,
+          1000,
+          "falling"
+        ],
+        [
+          8,
+          10,
+          20
+        ],
+        [
+          9,
+          12,
+          100,
+          "zigzag"
+        ],
+        [
+          10,
+          15,
+          7,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          1000000
+        ],
+        [
+          202,
+          100000,
+          1000000,
+          "zigzag"
+        ],
+        [
+          203,
+          100000,
+          1000,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          1000000,
+          "falling"
+        ],
+        [
+          302,
+          100000,
+          1000000,
+          "random"
+        ],
+        [
+          303,
+          100000,
+          1000000,
+          "big"
+        ],
+        [
+          304,
+          100000,
+          1000000,
+          "zigzag"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 1000000 0\n",
+          "note": "middles 0, 0, 0: a sum of 0 although big scores were made"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The middle splits the scores into a smaller half and a bigger half. What do you need to know about each half to read the middle at once?",
+    "Keep the smaller half in a max-heap and the bigger half in a min-heap, with the smaller half equal in size or one bigger. Then the middle is the top of the max-heap.",
+    "For each score: push it into the smaller half if it is <= that half's top (or the half is empty), else into the bigger half. Then move one top across if a half got too big. Add the max-heap's top to a 64-bit sum."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 log n)",
+      "space": "O(n)",
+      "summary": "After every batter, sort all the scores so far and take the ((m + 1) / 2)-th smallest. n sorts of up to n numbers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Two heaps: a max-heap for the smaller half and a min-heap for the bigger half, with the smaller half equal or one larger. Insert each score into the right half, move at most one top across to rebalance, and read the middle as the max-heap's top."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "coach-middle-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample 40 10 70 30 50. The middles are 40, 10, 40, 30 and 40. After 10 arrives, 40 moves to the bigger half; after 70, 40 comes back; after 30, 40 moves up again; after 50, it comes back again. Each time the top of the smaller half is the lower middle. The sum is 160.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "mid",
+          "total",
+          "low",
+          "high"
+        ],
+        "steps": {
+          "move": {
+            "caption": "After score {x}, one half was too big, so one top moved across: the smaller half has {len(low)} scores, the bigger half {len(high)}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'x'"
+            }
+          },
+          "middle": {
+            "caption": "The middle score is now {mid}, the top of the smaller half. The running sum is {total}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "mid",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Running lower median after each of n scores (n up to 10^5): print the sum. The two-heap rule and its traps?",
+    "back": "low = max-heap (smaller half), high = min-heap (bigger half), len(low) = len(high) or len(high) + 1. Insert into low if x <= low.top else high; rebalance one top; middle = low.top. O(n log n), 64-bit sum. Traps: upper middle on even counts, two max-heaps in C++, no rebalance, int sum, re-sorting."
+  },
+  "related": [
+    "median-of-hostel-heights",
+    "trials-strongest-squad",
+    "laddoo-stalls-rising-price"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Coach ka beech wala score",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: batters ki ginti.\n\nDoosri line me `n` integers: scores, batting ke kram me.",
+      "output_format": "Ek integer print karo: har batter ke baad bataye gaye `n` beech ke scores ka jod.",
+      "constraints": "- `1 ≤ n ≤ 100000`\n- `0 ≤ score ≤ 10^6`\n- Jod `10^11` tak ja sakta hai: 64-bit integer lo.",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam ek batter hai, to kam se kam ek beech ka score; 0 ke scores asli scores hain aur ginte hain.",
+        "ties": "Even ginti ke scores par do beech ke scores me se neeche wala bataya jaata hai. Barabar scores alag-alag gine jaate hain."
+      },
+      "hints": [
+        "Beech ka score scores ko ek chhote aadhe aur ek bade aadhe me baantta hai. Beech ka score turant padhne ke liye har aadhe ke baare me kya jaanna zaroori hai?",
+        "Chhote aadhe ko max-heap me aur bade aadhe ko min-heap me rakho, chhota aadha size me barabar ya ek bada. Tab beech ka score max-heap ka top hai.",
+        "Har score ke liye: agar wo chhote aadhe ke top se <= hai (ya aadha khaali hai) to use chhote aadhe me push karo, warna bade me. Phir agar koi aadha bahut bada ho gaya to ek top paar khiskao. Max-heap ka top 64-bit jod me jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har batter ke baad ab tak ke saare scores sort karo aur ((m + 1) / 2)-va sabse chhota lo. n tak numbers ke n sorts."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do heaps: chhote aadhe ke liye max-heap aur bade aadhe ke liye min-heap, chhota aadha barabar ya ek bada. Har score sahi aadhe me daalo, santulan ke liye zyada se zyada ek top paar khiskao, aur beech ka score max-heap ke top ki tarah padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Beech ke score hain 40 (40), 10 (10 40: neeche wala), 40 (10 40 70), 30 (10 30 40 70: neeche wala) aur 40 (10 30 40 50 70). Inka jod 160 hai."
+            },
+            {
+              "explanation": "Odd ginti ke batters ke baad ab tak 0 se zyada 10^6 hain, aur beech ka 1000000 hai. Even ginti ke baad dono barabar hain, aur neeche wala beech ka 0 hai. To beech ke score 1000000, 0, 1000000, 0, 1000000, 0 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "coach-middle-dry-run",
+          "alt": "Pehla sample 40 10 70 30 50. Beech ke score 40, 10, 40, 30 aur 40 hain. 10 aane ke baad 40 bade aadhe me jaata hai; 70 ke baad 40 wapas aata hai; 30 ke baad 40 phir upar jaata hai; 50 ke baad phir wapas aata hai. Har baar chhote aadhe ka top neeche wala beech ka score hai. Jod 160 hai.",
+          "data": {
+            "steps": {
+              "move": {
+                "caption": "Score {x} ke baad ek aadha bahut bada tha, to ek top paar khiska: chhote aadhe me {len(low)} scores, bade me {len(high)}."
+              },
+              "middle": {
+                "caption": "Beech ka score ab {mid} hai, chhote aadhe ka top. Chalta jod {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n scores (10^5 tak) me se har ek ke baad chalta neeche wala median: jod print karo. Do-heap ka niyam aur uske jaal?",
+        "back": "low = max-heap (chhota aadha), high = min-heap (bada aadha), len(low) = len(high) ya len(high) + 1. x <= low.top ho to low me, warna high me; ek top se santulan; beech = low.top. O(n log n), 64-bit jod. Jaal: even par upar wala beech, C++ me do max-heaps, santulan nahi, int jod, dobara sort."
+      }
+    }
+  }
+}

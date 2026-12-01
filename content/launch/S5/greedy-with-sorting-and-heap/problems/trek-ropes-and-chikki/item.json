@@ -1,0 +1,699 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "trek-ropes-and-chikki",
+  "version": 1,
+  "title": "Ropes and chikki on the trek",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "greedy",
+      "heap"
+    ],
+    "patterns": [
+      "greedy-with-heap",
+      "regret-greedy",
+      "exchange-argument",
+      "binary-search-on-answer",
+      "greedy-counterexample"
+    ],
+    "extra": [
+      "keep-k-largest",
+      "prefix-feasibility",
+      "long-long",
+      "multiple-test-cases"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school-trek story, statement, tests, solutions and editorial; keeping the k largest costs in a min-heap is a standard idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Priority queue patterns and greedy II",
+      "position": 211
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of treks.\n\nEach trek has two lines. The first has three integers `n k E`: the number of camps, the number of ropes and the units of energy. The second has `n` integers `h[0] .. h[n-1]`: the heights of the camps.",
+  "output_format": "Print `t` lines. Line `q` is the index of the farthest camp Kabir can reach on trek `q`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^5`, and the sum of `n` over all treks is at most `10^5`\n- `0 ≤ k ≤ n`\n- `0 ≤ E ≤ 10^14`\n- `0 ≤ h[i] ≤ 10^6`\n- The energy, and the sum of the climbs, need 64-bit integers.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "sum of n over all treks at most 10^5"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "k ≤ n"
+    },
+    {
+      "name": "E",
+      "type": "int",
+      "min": 0,
+      "max": 100000000000000,
+      "note": "needs 64 bits"
+    },
+    {
+      "name": "h[i]",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Kabir always stands at camp 0, so the answer is at least 0, even if the very first climb cannot be paid.",
+    "ties": "Climbs of the same height are interchangeable: it does not matter which of them gets a rope."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ropes-first.py"
+      },
+      "expect": "WA",
+      "why": "Uses the ropes on the first climbs it meets and energy after that, so a small early climb wastes a rope that a big later climb needed (0 1 8 8 with k = 1, E = 5 gives 1, not 3)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-energy-first.cpp"
+      },
+      "expect": "WA",
+      "why": "Pays with energy while it can and uses a rope only when the energy is short, so a big early climb eats the energy that small later climbs needed (0 3 4 5 with k = 1, E = 3 gives 2, not 3)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sort-every-camp.cpp"
+      },
+      "expect": "TLE",
+      "why": "Correct, but at every camp it copies and sorts all the climbs so far to give the ropes to the largest: about n^2 log n steps for 10^5 camps."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-spent.java"
+      },
+      "expect": "WA",
+      "why": "Uses the right heap but adds up the energy spent in an int, which wraps to a negative number after 2147483647 metres, so the trek never seems to stop."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "n",
+        "k",
+        "maxh",
+        "energy",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n7 1 5\n4 2 7 6 9 14 12\n",
+          "expected": "4\n",
+          "explanation": "The climbs are 5, 3 and 5. Up to camp 4 the climbs are 5 and 3: the rope takes 5 and 3 units are paid. Up to camp 5 the climbs are 5, 3 and 5: one rope leaves 3 + 5 = 8 to pay, more than 5. So Kabir stops at camp 4."
+        },
+        {
+          "input": "4\n5 0 10\n1 2 3 4 5\n4 1 3\n0 3 4 5\n4 1 5\n0 1 8 8\n3 0 0\n9 5 1\n",
+          "expected": "4\n3\n3\n2\n",
+          "explanation": "Trek 1: four 1-metre climbs cost 4 of the 10 units. Trek 2: the rope goes on the 3-metre climb and 1 + 1 = 2 units are paid. Trek 3: 1 unit pays the first climb and the rope takes the 7-metre one. Trek 4: the trail only goes down, so even with nothing Kabir reaches camp 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 0\n5\n",
+          "note": "a single camp"
+        },
+        {
+          "input": "1\n2 0 0\n0 1\n",
+          "note": "the first climb cannot be paid"
+        },
+        {
+          "input": "1\n2 1 0\n0 1\n",
+          "note": "one rope, one climb"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0 100000000000000\n0 1000000\n",
+          "note": "the largest energy and the largest climb"
+        },
+        {
+          "input": "1\n3 0 999999\n0 1000000 0\n",
+          "note": "one unit short of the largest climb"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          100000,
+          3,
+          1000000,
+          3000000000,
+          "saw"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 3\n0 3 4 5\n",
+          "note": "a big climb first: energy-first fails"
+        },
+        {
+          "input": "1\n4 1 5\n0 1 8 8\n",
+          "note": "a small climb first: ropes-first fails"
+        },
+        {
+          "input": "1\n5 5 0\n0 1 2 3 4\n",
+          "note": "more ropes than climbs, no energy"
+        },
+        {
+          "input": "1\n5 0 4\n0 1 2 3 4\n",
+          "note": "the energy is exactly enough"
+        },
+        {
+          "input": "1\n5 0 3\n0 1 2 3 4\n",
+          "note": "one unit short at the last climb"
+        },
+        {
+          "input": "1\n6 2 6\n0 4 13 15 22 22\n",
+          "note": "a roped climb gives its rope back later"
+        },
+        {
+          "input": "1\n4 1 0\n7 7 7 7\n",
+          "note": "a level trail"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          0,
+          -1,
+          10,
+          -1
+        ],
+        [
+          2,
+          6,
+          0,
+          -1,
+          20,
+          -1,
+          "bigfirst"
+        ],
+        [
+          3,
+          6,
+          0,
+          -1,
+          100,
+          -1,
+          "smallfirst"
+        ],
+        [
+          4,
+          6,
+          0,
+          -1,
+          1000000,
+          -1,
+          "saw"
+        ],
+        [
+          5,
+          6,
+          0,
+          -1,
+          50,
+          -1,
+          "rise"
+        ],
+        [
+          6,
+          8,
+          0,
+          0,
+          10,
+          -1
+        ],
+        [
+          7,
+          6,
+          0,
+          -1,
+          1000000,
+          -1
+        ],
+        [
+          8,
+          6,
+          0,
+          1,
+          30,
+          15,
+          "bigfirst"
+        ],
+        [
+          9,
+          6,
+          0,
+          -1,
+          5,
+          -1,
+          "fall"
+        ],
+        [
+          10,
+          6,
+          0,
+          2,
+          100,
+          40,
+          "smallfirst"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1,
+          100000,
+          50,
+          1000000,
+          10000000000
+        ],
+        [
+          202,
+          1000,
+          100,
+          -1,
+          1000,
+          -1
+        ],
+        [
+          203,
+          1,
+          100000,
+          1000,
+          1000000,
+          100000000000,
+          "rise"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1,
+          100000,
+          3,
+          1000000,
+          3000000000,
+          "saw"
+        ],
+        [
+          302,
+          1,
+          100000,
+          0,
+          1000000,
+          100000000000000,
+          "saw"
+        ],
+        [
+          303,
+          1,
+          100000,
+          20,
+          1000000,
+          2000000000,
+          "bigfirst"
+        ],
+        [
+          304,
+          1,
+          100000,
+          20,
+          1000000,
+          2000000000,
+          "smallfirst"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 0 0\n5\n10 0 0\n9 8 7 6 5 4 3 2 1 0\n",
+          "note": "the smallest answer 0 and the last camp 9 of a downhill trail"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix a target camp j. You know every climb on the way. Which climbs should get the k ropes so that the least energy is spent?",
+    "The ropes go on the k largest climbs so far. Walk camp by camp and keep those k climbs in a min-heap; every other climb is paid with energy.",
+    "Push each climb (d > 0). If the heap has more than k climbs, pop the smallest and subtract it from E. The first time E goes below 0, answer the current camp i. Use 64-bit numbers for E."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 log n) per trek (sorting at every camp)",
+      "space": "O(n)",
+      "summary": "For each camp, take all the climbs so far, sort them, give the ropes to the k largest and check that the rest add up to at most E. Correct, but about 10^11 steps for 10^5 camps. Trying every set of roped climbs is even slower."
+    },
+    {
+      "name": "better",
+      "time": "O(n log^2 n)",
+      "space": "O(n)",
+      "summary": "Reachability is a prefix property, so binary search on the answer camp and check each guess by sorting its climbs. Fast enough, but it sorts the same climbs again and again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log k) per trek",
+      "space": "O(k)",
+      "summary": "Regret greedy: every climb takes a rope for now (min-heap); when climbs outnumber ropes, the smallest roped climb gives its rope back and is paid with energy. The heap always holds the k largest climbs, so the energy left is the best possible; stop when it goes below 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "trek-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample with 1 rope and 5 units of energy. The 5-metre climb takes the rope. The 3-metre climb arrives, there are 2 climbs for 1 rope, so the smaller one, 3, is paid: energy 2. The second 5-metre climb arrives, one 5 must be paid, and the energy becomes -3: Kabir stops at camp 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "d",
+          "energy",
+          "roped",
+          "small"
+        ],
+        "steps": {
+          "push": {
+            "caption": "The climb of {d} metres after camp {i} takes a rope for now.",
+            "focus": {
+              "layer": "heap",
+              "at": "0"
+            }
+          },
+          "pay": {
+            "caption": "More climbs than ropes: the smallest roped climb, {small} metres, is paid with energy. Energy left: {energy}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'energy'"
+            }
+          },
+          "stuck": {
+            "caption": "The energy is below 0, so no plan can pay for this climb: Kabir stops at camp {i}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'energy'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "heap",
+            "layer": "array",
+            "label": "heap (climbs on ropes, smallest first)",
+            "value": "roped"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "d",
+              "energy"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "k free passes and E money for a sequence of costs paid in order: how far can you get, and why do both 'passes first' and 'money first' fail?",
+    "back": "For a fixed prefix the passes go on the k largest costs. Walk once: push each cost into a min-heap; when it holds k + 1, pop the smallest and pay it with money; stop when money < 0. O(n log k). Passes first wastes them on small early costs; money first spends it on a big early cost. Keep money in 64 bits."
+  },
+  "related": [
+    "book-fair-stamp-a-day",
+    "onion-mandi-daily-caps",
+    "fest-props-k-cards"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Trek par ropes aur chikki",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: treks ki ginti.\n\nHar trek ki do lines hain. Pehli me teen integers `n k E`: camps ki ginti, ropes ki ginti aur energy ke units. Doosri me `n` integers `h[0] .. h[n-1]`: camps ki unchaiyan.",
+      "output_format": "`t` lines print karo. Line `q` me trek `q` par Kabir jis sabse door camp tak pahunch sakta hai uska index.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^5`, aur saare treks ka `n` milakar zyada se zyada `10^5`\n- `0 ≤ k ≤ n`\n- `0 ≤ E ≤ 10^14`\n- `0 ≤ h[i] ≤ 10^6`\n- Energy, aur chadhaiyon ke jod, ko 64-bit integers chahiye.",
+      "statement_rules": {
+        "output_when_empty": "Kabir hamesha camp 0 par khada hai, to jawab kam se kam 0 hai, chahe pehli chadhai hi chuk na sake.",
+        "ties": "Same unchai ki chadhaiyan ek jaisi hain: farak nahi padta ki unme se kise rope mili."
+      },
+      "hints": [
+        "Ek target camp j fix karo. Raaste ki har chadhai tumhe pata hai. Kin chadhaiyon ko k ropes milni chahiye taaki sabse kam energy kharch ho?",
+        "Ropes ab tak ki k sabse badi chadhaiyon par jaati hain. Camp-dar-camp chalo aur un k chadhaiyon ko ek min-heap me rakho; baaki har chadhai energy se chukti hai.",
+        "Har chadhai (d > 0) push karo. Agar heap me k se zyada chadhaiyan hon, to sabse chhoti pop karo aur E se ghatao. Jab pehli baar E 0 se neeche jaaye, abhi wala camp i jawab hai. E ke liye 64-bit numbers lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har camp ke liye ab tak ki saari chadhaiyan lo, sort karo, ropes k sabse badi ko do aur jaancho ki baaki ka jod zyada se zyada E hai. Sahi hai, par 10^5 camps ke liye lagbhag 10^11 steps. Rope wali chadhaiyon ka har set try karna aur bhi slow hai."
+        },
+        {
+          "name": "better",
+          "summary": "Pahunchna prefix ka gun hai, to jawab wale camp par binary search karo aur har andaaze ko uski chadhaiyan sort karke jaancho. Kaafi tez, par wahi chadhaiyan baar-baar sort karta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Regret greedy: har chadhai abhi ke liye rope leti hai (min-heap); jab chadhaiyan ropes se zyada hon, sabse chhoti rope wali chadhai rope lautati hai aur energy se chukti hai. Heap hamesha k sabse badi chadhaiyan rakhta hai, to bachi energy sabse zyada possible hai; jab wo 0 se neeche jaaye, ruko."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chadhaiyan 5, 3 aur 5 hain. Camp 4 tak chadhaiyan 5 aur 3 hain: rope 5 leti hai aur 3 units chukaye jaate hain. Camp 5 tak chadhaiyan 5, 3 aur 5 hain: ek rope ke baad 3 + 5 = 8 chukana hai, 5 se zyada. To Kabir camp 4 par rukta hai."
+            },
+            {
+              "explanation": "Trek 1: chaar 1 metre ki chadhaiyan 10 me se 4 units leti hain. Trek 2: rope 3 metre wali chadhai par jaati hai aur 1 + 1 = 2 units chukte hain. Trek 3: 1 unit pehli chadhai chukata hai aur rope 7 metre wali leti hai. Trek 4: raasta sirf neeche jaata hai, to kuch na hote hue bhi Kabir camp 2 tak pahunchta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "trek-dry-run",
+          "alt": "Pehla sample, 1 rope aur 5 units energy ke saath. 5 metre wali chadhai rope leti hai. 3 metre wali chadhai aati hai, 1 rope ke liye 2 chadhaiyan hain, to chhoti, 3, chukti hai: energy 2. Doosri 5 metre wali chadhai aati hai, ek 5 chukana padta hai, aur energy -3 ho jaati hai: Kabir camp 4 par rukta hai.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "Camp {i} ke baad ki {d} metre ki chadhai abhi ke liye rope leti hai."
+              },
+              "pay": {
+                "caption": "Ropes se zyada chadhaiyan: sabse chhoti rope wali chadhai, {small} metre, energy se chukti hai. Bachi energy: {energy}."
+              },
+              "stuck": {
+                "caption": "Energy 0 se neeche hai, to koi plan is chadhai ko nahi chuka sakta: Kabir camp {i} par rukta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kram se chukane wale kharchon ke liye k free passes aur E paisa: kitna door ja sakte ho, aur 'pehle passes' aur 'pehle paisa' dono kyun fail hote hain?",
+        "back": "Fixed prefix ke liye passes k sabse bade kharchon par jaate hain. Ek baar chalo: har kharch min-heap me push karo; jab usme k + 1 hon, sabse chhota pop karke paise se chukao; jab paisa < 0 ho, ruko. O(n log k). Pehle passes unhe chhote shuruaati kharchon par barbaad karta hai; pehle paisa use bade shuruaati kharch par uda deta hai. Paisa 64 bits me rakho."
+      }
+    }
+  }
+}

@@ -131,7 +131,7 @@ Loop ke baad `best` 19 hai, aur 19 chhapta hai.
 **Dilchasp observations.**
 
 - Din 4 par naya low 18 turant `best` nahi sudhaarta. Wo sirf baad ke dinon ki madad karta hai, aur yahan koi baad ka din utna ooncha nahi bikta. Loop dono mauke khule rakhta hai.
-- Yahi "aaj khatam hone wala best" soch `best-streak-sum` me phir aati hai, jahan har din ka best block pichhle din se banta hai.
+- Yahi "aaj khatam hone wala best" soch `juice-stall-best-streak` me phir aati hai, jahan har din ka best block pichhle din se banta hai.
 
 **Aam galtiyan.**
 

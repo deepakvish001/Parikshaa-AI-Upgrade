@@ -1,0 +1,1192 @@
+{
+  "schema": "parikshaa.content/lesson@1",
+  "slug": "queue-deque-applications",
+  "version": 1,
+  "title": "Queues and deques: the circular buffer, a queue from stacks, simulation",
+  "tier": "public",
+  "text_language": "en",
+  "course": "dsa",
+  "difficulty": "medium",
+  "tags": {
+    "topics": [
+      "queue",
+      "deque",
+      "stack",
+      "simulation",
+      "design"
+    ],
+    "patterns": [
+      "fifo",
+      "circular-buffer",
+      "two-stack-queue",
+      "amortized-analysis",
+      "deque-both-ends",
+      "sliding-window-last-k",
+      "round-robin-simulation",
+      "event-time-jump"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own lesson text, examples, programs, quiz, hands-on tasks and dry run for queue-deque-applications; no text from any site, book or course.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 100
+    }
+  ],
+  "est_minutes": 100,
+  "prerequisites": [
+    "stack-applications"
+  ],
+  "outcomes": [
+    "can explain FIFO, and why a queue visits things in order of arrival and in layers of distance",
+    "can build a circular queue on an array with front, count and % n, and tell full from empty",
+    "can build a queue from two stacks and explain why it is amortized O(1) even though one pop can be O(n)",
+    "can use a deque at both ends for palindromes, rotation and keeping the newest k items",
+    "can simulate a line, such as a round-robin printer, with exact tie rules and time jumps",
+    "can use queue and deque in C++ and Queue and Deque on ArrayDeque in Java, safely on an empty queue"
+  ],
+  "sections": [
+    {
+      "kind": "why",
+      "heading": "Why this matters: where it is used",
+      "body": {
+        "$file": "s01.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "FIFO",
+      "body": {
+        "$file": "s02.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "The circular buffer: front, rear, % n",
+      "body": {
+        "$file": "s03.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/circular-queue.cpp"
+          },
+          "runnable": true,
+          "expected_output": "push 10 ok   [10]\npush 20 ok   [10 20]\npush 30 ok   [10 20 30]\npush 40 ok   [10 20 30 40]\npush 50 FULL [10 20 30 40]\npop -> 10    [20 30 40]  front=1\npop -> 20    [30 40]  front=2\npush 50 ok   [30 40 50]  stored in slot 0\npush 60 ok   [30 40 50 60]  stored in slot 1\nraw slots: 50 60 30 40\npop -> 30\npop -> 40\npop -> 50\npop -> 60\npop on empty: EMPTY\nsum of 1..1000000 through 4 slots = 500000500000\n",
+          "caption": "Worked example 1: a queue on a ring of 4 slots, with FULL, wrap-around and 1000000 items (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/circular-queue.java"
+          },
+          "runnable": true,
+          "expected_output": "push 10 ok   [10]\npush 20 ok   [10 20]\npush 30 ok   [10 20 30]\npush 40 ok   [10 20 30 40]\npush 50 FULL [10 20 30 40]\npop -> 10    [20 30 40]  front=1\npop -> 20    [30 40]  front=2\npush 50 ok   [30 40 50]  stored in slot 0\npush 60 ok   [30 40 50 60]  stored in slot 1\nraw slots: 50 60 30 40\npop -> 30\npop -> 40\npop -> 50\npop -> 60\npop on empty: EMPTY\nsum of 1..1000000 through 4 slots = 500000500000\n",
+          "caption": "Worked example 1: a queue on a ring of 4 slots, with FULL, wrap-around and 1000000 items (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "A queue from two stacks: amortized",
+      "body": {
+        "$file": "s04.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/two-stack-queue.cpp"
+          },
+          "runnable": true,
+          "expected_output": "push 1 2 3\npop -> 1 (moved 3)\npush 4 5\npop -> 2 (moved 0)\npop -> 3 (moved 0)\npop -> 4 (moved 2)\npop -> 5 (moved 0)\noperations: 200000, same as a plain queue: yes\npushes: 133172, total moves: 71030\nmost moves in one pop: 35437\n",
+          "caption": "Worked example 2: a queue from two stacks, counting the moves, checked on 200000 operations (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/two-stack-queue.java"
+          },
+          "runnable": true,
+          "expected_output": "push 1 2 3\npop -> 1 (moved 3)\npush 4 5\npop -> 2 (moved 0)\npop -> 3 (moved 0)\npop -> 4 (moved 2)\npop -> 5 (moved 0)\noperations: 200000, same as a plain queue: yes\npushes: 133172, total moves: 71030\nmost moves in one pop: 35437\n",
+          "caption": "Worked example 2: a queue from two stacks, counting the moves, checked on 200000 operations (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Deque",
+      "body": {
+        "$file": "s05.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/deque-both-ends.cpp"
+          },
+          "runnable": true,
+          "expected_output": "level: palindrome\nrotor: palindrome\nqueue: not a palindrome\na: palindrome\nabca: not a palindrome\nstart        [1 2 3 4 5 6]\nleft by 2    [3 4 5 6 1 2]\nright by 1   [2 3 4 5 6 1]\nmiddle item d[3] = 5\nreading 7 -> last 3 [7] sum 7\nreading 3 -> last 3 [7 3] sum 10\nreading 9 -> last 3 [7 3 9] sum 19\nreading 4 -> last 3 [3 9 4] sum 16\nreading 8 -> last 3 [9 4 8] sum 21\nreading 1 -> last 3 [4 8 1] sum 13\n",
+          "caption": "Worked example 3: palindromes, rotation and the newest 3 readings with a deque (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/deque-both-ends.java"
+          },
+          "runnable": true,
+          "expected_output": "level: palindrome\nrotor: palindrome\nqueue: not a palindrome\na: palindrome\nabca: not a palindrome\nstart        [1 2 3 4 5 6]\nleft by 2    [3 4 5 6 1 2]\nright by 1   [2 3 4 5 6 1]\nmiddle item d[3] = 5\nreading 7 -> last 3 [7] sum 7\nreading 3 -> last 3 [7 3] sum 10\nreading 9 -> last 3 [7 3 9] sum 19\nreading 4 -> last 3 [3 9 4] sum 16\nreading 8 -> last 3 [9 4 8] sum 21\nreading 1 -> last 3 [4 8 1] sum 13\n",
+          "caption": "Worked example 3: palindromes, rotation and the newest 3 readings with a deque (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Simulation problems",
+      "body": {
+        "$file": "s06.md"
+      }
+    },
+    {
+      "kind": "example",
+      "heading": "Worked examples (C++ and Java)",
+      "body": {
+        "$file": "s07.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/print-shop.cpp"
+          },
+          "runnable": true,
+          "expected_output": "t=0..3 A prints 3, 2 left\nt=3..5 B prints 2, done\nt=5..8 C prints 3, 1 left\nt=8..10 A prints 2, done\nt=10..11 C prints 1, done\nt=11..12 D prints 1, done\nt=12 idle until 20\nt=20..22 E prints 2, done\nA: arrived 0, finished 10, waited 5\nB: arrived 1, finished 5, waited 2\nC: arrived 2, finished 11, waited 5\nD: arrived 9, finished 12, waited 2\nE: arrived 20, finished 22, waited 0\n",
+          "caption": "Worked example 4: a round-robin print shop with arrivals and an idle gap (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/print-shop.java"
+          },
+          "runnable": true,
+          "expected_output": "t=0..3 A prints 3, 2 left\nt=3..5 B prints 2, done\nt=5..8 C prints 3, 1 left\nt=8..10 A prints 2, done\nt=10..11 C prints 1, done\nt=11..12 D prints 1, done\nt=12 idle until 20\nt=20..22 E prints 2, done\nA: arrived 0, finished 10, waited 5\nB: arrived 1, finished 5, waited 2\nC: arrived 2, finished 11, waited 5\nD: arrived 9, finished 12, waited 2\nE: arrived 20, finished 22, waited 0\n",
+          "caption": "Worked example 4: a round-robin print shop with arrivals and an idle gap (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Dry run: step by step (visual)",
+      "body": {
+        "$file": "s08.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/ring-trace.cpp"
+          },
+          "runnable": true,
+          "expected_output": "start: slots [. . . .] front=0 count=0 rear=0\npush 1: slots [1 . . .] front=0 count=1 rear=1\npush 2: slots [1 2 . .] front=0 count=2 rear=2\npush 3: slots [1 2 3 .] front=0 count=3 rear=3\npop 1: slots [. 2 3 .] front=1 count=2 rear=3\npop 2: slots [. . 3 .] front=2 count=1 rear=3\npush 4: slots [. . 3 4] front=2 count=2 rear=0\npush 5: slots [5 . 3 4] front=2 count=3 rear=1\npush 6: slots [5 6 3 4] front=2 count=4 rear=2\npush 7 FULL: slots [5 6 3 4] front=2 count=4 rear=2\npop 3: slots [5 6 . 4] front=3 count=3 rear=2\n",
+          "caption": "The dry run program: a ring of 4 slots after every operation (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/ring-trace.java"
+          },
+          "runnable": true,
+          "expected_output": "start: slots [. . . .] front=0 count=0 rear=0\npush 1: slots [1 . . .] front=0 count=1 rear=1\npush 2: slots [1 2 . .] front=0 count=2 rear=2\npush 3: slots [1 2 3 .] front=0 count=3 rear=3\npop 1: slots [. 2 3 .] front=1 count=2 rear=3\npop 2: slots [. . 3 .] front=2 count=1 rear=3\npush 4: slots [. . 3 4] front=2 count=2 rear=0\npush 5: slots [5 . 3 4] front=2 count=3 rear=1\npush 6: slots [5 6 3 4] front=2 count=4 rear=2\npush 7 FULL: slots [5 6 3 4] front=2 count=4 rear=2\npop 3: slots [5 6 . 4] front=3 count=3 rear=2\n",
+          "caption": "The dry run program: a ring of 4 slots after every operation (Java)"
+        }
+      ],
+      "visual": {
+        "id": "ring-buffer-trace",
+        "kind": "dry-run",
+        "alt": "A ring of 4 slots used as a queue. 1, 2 and 3 are pushed into slots 0 to 2, two pops move front to slot 2, then 4 fills slot 3 and the rear wraps round so 5 and 6 go into slots 0 and 1. The ring is full, push 7 is refused, and the last pop returns 3 from slot 2.",
+        "data": {
+          "schema": "parikshaa.visual/frames@1",
+          "layers": [
+            {
+              "id": "ring",
+              "layer": "array",
+              "label": "slots 0 to 3 ('.' = free); marked: the slot just used"
+            },
+            {
+              "id": "vars",
+              "layer": "vars",
+              "label": "front, count and rear"
+            },
+            {
+              "id": "out",
+              "layer": "output",
+              "label": "output"
+            }
+          ],
+          "frames": [
+            {
+              "step": "start",
+              "caption": "The ring has 4 empty slots. front = 0 and count = 0, so the next push goes to slot (0 + 0) % 4 = 0.",
+              "state": {
+                "ring": {
+                  "cells": [
+                    ".",
+                    ".",
+                    ".",
+                    "."
+                  ]
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "front",
+                      "v": 0
+                    },
+                    {
+                      "name": "count",
+                      "v": 0
+                    },
+                    {
+                      "name": "rear",
+                      "v": 0
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "start: slots [. . . .] front=0 count=0 rear=0"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "push",
+              "caption": "push 1 writes slot 0. count becomes 1, and rear moves to slot 1.",
+              "state": {
+                "ring": {
+                  "cells": [
+                    "1",
+                    ".",
+                    ".",
+                    "."
+                  ],
+                  "active": 0
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "front",
+                      "v": 0
+                    },
+                    {
+                      "name": "count",
+                      "v": 1
+                    },
+                    {
+                      "name": "rear",
+                      "v": 1
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "start: slots [. . . .] front=0 count=0 rear=0",
+                    "push 1: slots [1 . . .] front=0 count=1 rear=1"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "push",
+              "caption": "push 2 goes to slot 1. The oldest item is still 1, in slot front = 0.",
+              "state": {
+                "ring": {
+                  "cells": [
+                    "1",
+                    "2",
+                    ".",
+                    "."
+                  ],
+                  "active": 1
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "front",
+                      "v": 0
+                    },
+                    {
+                      "name": "count",
+                      "v": 2
+                    },
+                    {
+                      "name": "rear",
+                      "v": 2
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "start: slots [. . . .] front=0 count=0 rear=0",
+                    "push 1: slots [1 . . .] front=0 count=1 rear=1",
+                    "push 2: slots [1 2 . .] front=0 count=2 rear=2"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "push",
+              "caption": "push 3 goes to slot 2. Three items, one free slot left.",
+              "state": {
+                "ring": {
+                  "cells": [
+                    "1",
+                    "2",
+                    "3",
+                    "."
+                  ],
+                  "active": 2
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "front",
+                      "v": 0
+                    },
+                    {
+                      "name": "count",
+                      "v": 3
+                    },
+                    {
+                      "name": "rear",
+                      "v": 3
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "start: slots [. . . .] front=0 count=0 rear=0",
+                    "push 1: slots [1 . . .] front=0 count=1 rear=1",
+                    "push 2: slots [1 2 . .] front=0 count=2 rear=2",
+                    "push 3: slots [1 2 3 .] front=0 count=3 rear=3"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "pop",
+              "caption": "pop reads slot 0 and returns 1. Nothing shifts. front moves to 1 and count drops to 2.",
+              "state": {
+                "ring": {
+                  "cells": [
+                    ".",
+                    "2",
+                    "3",
+                    "."
+                  ],
+                  "active": 0
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "front",
+                      "v": 1
+                    },
+                    {
+                      "name": "count",
+                      "v": 2
+                    },
+                    {
+                      "name": "rear",
+                      "v": 3
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "start: slots [. . . .] front=0 count=0 rear=0",
+                    "push 1: slots [1 . . .] front=0 count=1 rear=1",
+                    "push 2: slots [1 2 . .] front=0 count=2 rear=2",
+                    "push 3: slots [1 2 3 .] front=0 count=3 rear=3",
+                    "pop 1: slots [. 2 3 .] front=1 count=2 rear=3"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "pop",
+              "caption": "pop returns 2 from slot 1. front = 2. Slots 0 and 1 are free again, but they sit before front.",
+              "state": {
+                "ring": {
+                  "cells": [
+                    ".",
+                    ".",
+                    "3",
+                    "."
+                  ],
+                  "active": 1
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "front",
+                      "v": 2
+                    },
+                    {
+                      "name": "count",
+                      "v": 1
+                    },
+                    {
+                      "name": "rear",
+                      "v": 3
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "start: slots [. . . .] front=0 count=0 rear=0",
+                    "push 1: slots [1 . . .] front=0 count=1 rear=1",
+                    "push 2: slots [1 2 . .] front=0 count=2 rear=2",
+                    "push 3: slots [1 2 3 .] front=0 count=3 rear=3",
+                    "pop 1: slots [. 2 3 .] front=1 count=2 rear=3",
+                    "pop 2: slots [. . 3 .] front=2 count=1 rear=3"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "push",
+              "caption": "push 4 fills slot 3, the last one. Now rear = (2 + 2) % 4 = 0: it wraps round to the start.",
+              "state": {
+                "ring": {
+                  "cells": [
+                    ".",
+                    ".",
+                    "3",
+                    "4"
+                  ],
+                  "active": 3
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "front",
+                      "v": 2
+                    },
+                    {
+                      "name": "count",
+                      "v": 2
+                    },
+                    {
+                      "name": "rear",
+                      "v": 0
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "start: slots [. . . .] front=0 count=0 rear=0",
+                    "push 1: slots [1 . . .] front=0 count=1 rear=1",
+                    "push 2: slots [1 2 . .] front=0 count=2 rear=2",
+                    "push 3: slots [1 2 3 .] front=0 count=3 rear=3",
+                    "pop 1: slots [. 2 3 .] front=1 count=2 rear=3",
+                    "pop 2: slots [. . 3 .] front=2 count=1 rear=3",
+                    "push 4: slots [. . 3 4] front=2 count=2 rear=0"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "push",
+              "caption": "push 5 lands in slot 0. In the array it is first, but in the queue it is last: 3, 4, 5.",
+              "state": {
+                "ring": {
+                  "cells": [
+                    "5",
+                    ".",
+                    "3",
+                    "4"
+                  ],
+                  "active": 0
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "front",
+                      "v": 2
+                    },
+                    {
+                      "name": "count",
+                      "v": 3
+                    },
+                    {
+                      "name": "rear",
+                      "v": 1
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "start: slots [. . . .] front=0 count=0 rear=0",
+                    "push 1: slots [1 . . .] front=0 count=1 rear=1",
+                    "push 2: slots [1 2 . .] front=0 count=2 rear=2",
+                    "push 3: slots [1 2 3 .] front=0 count=3 rear=3",
+                    "pop 1: slots [. 2 3 .] front=1 count=2 rear=3",
+                    "pop 2: slots [. . 3 .] front=2 count=1 rear=3",
+                    "push 4: slots [. . 3 4] front=2 count=2 rear=0",
+                    "push 5: slots [5 . 3 4] front=2 count=3 rear=1"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "push",
+              "caption": "push 6 lands in slot 1. count = 4, so the ring is full. front and rear are both 2.",
+              "state": {
+                "ring": {
+                  "cells": [
+                    "5",
+                    "6",
+                    "3",
+                    "4"
+                  ],
+                  "active": 1
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "front",
+                      "v": 2
+                    },
+                    {
+                      "name": "count",
+                      "v": 4
+                    },
+                    {
+                      "name": "rear",
+                      "v": 2
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "start: slots [. . . .] front=0 count=0 rear=0",
+                    "push 1: slots [1 . . .] front=0 count=1 rear=1",
+                    "push 2: slots [1 2 . .] front=0 count=2 rear=2",
+                    "push 3: slots [1 2 3 .] front=0 count=3 rear=3",
+                    "pop 1: slots [. 2 3 .] front=1 count=2 rear=3",
+                    "pop 2: slots [. . 3 .] front=2 count=1 rear=3",
+                    "push 4: slots [. . 3 4] front=2 count=2 rear=0",
+                    "push 5: slots [5 . 3 4] front=2 count=3 rear=1",
+                    "push 6: slots [5 6 3 4] front=2 count=4 rear=2"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "full",
+              "caption": "push 7 is refused, because count == 4. front == rear alone could also mean empty; count tells them apart.",
+              "state": {
+                "ring": {
+                  "cells": [
+                    "5",
+                    "6",
+                    "3",
+                    "4"
+                  ]
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "front",
+                      "v": 2
+                    },
+                    {
+                      "name": "count",
+                      "v": 4
+                    },
+                    {
+                      "name": "rear",
+                      "v": 2
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "start: slots [. . . .] front=0 count=0 rear=0",
+                    "push 1: slots [1 . . .] front=0 count=1 rear=1",
+                    "push 2: slots [1 2 . .] front=0 count=2 rear=2",
+                    "push 3: slots [1 2 3 .] front=0 count=3 rear=3",
+                    "pop 1: slots [. 2 3 .] front=1 count=2 rear=3",
+                    "pop 2: slots [. . 3 .] front=2 count=1 rear=3",
+                    "push 4: slots [. . 3 4] front=2 count=2 rear=0",
+                    "push 5: slots [5 . 3 4] front=2 count=3 rear=1",
+                    "push 6: slots [5 6 3 4] front=2 count=4 rear=2",
+                    "push 7 FULL: slots [5 6 3 4] front=2 count=4 rear=2"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "pop",
+              "caption": "pop returns 3, the oldest item, from slot 2. front moves to 3. The queue is 4, 5, 6.",
+              "state": {
+                "ring": {
+                  "cells": [
+                    "5",
+                    "6",
+                    ".",
+                    "4"
+                  ],
+                  "active": 2
+                },
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "front",
+                      "v": 3
+                    },
+                    {
+                      "name": "count",
+                      "v": 3
+                    },
+                    {
+                      "name": "rear",
+                      "v": 2
+                    }
+                  ]
+                },
+                "out": {
+                  "lines": [
+                    "start: slots [. . . .] front=0 count=0 rear=0",
+                    "push 1: slots [1 . . .] front=0 count=1 rear=1",
+                    "push 2: slots [1 2 . .] front=0 count=2 rear=2",
+                    "push 3: slots [1 2 3 .] front=0 count=3 rear=3",
+                    "pop 1: slots [. 2 3 .] front=1 count=2 rear=3",
+                    "pop 2: slots [. . 3 .] front=2 count=1 rear=3",
+                    "push 4: slots [. . 3 4] front=2 count=2 rear=0",
+                    "push 5: slots [5 . 3 4] front=2 count=3 rear=1",
+                    "push 6: slots [5 6 3 4] front=2 count=4 rear=2",
+                    "push 7 FULL: slots [5 6 3 4] front=2 count=4 rear=2",
+                    "pop 3: slots [5 6 . 4] front=3 count=3 rear=2"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "C++ and Java: what is different",
+      "body": {
+        "$file": "s09.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": {
+            "$file": "code/library-queues.cpp"
+          },
+          "runnable": true,
+          "expected_output": "queue front 5, back 7, size 3\ntook 5, now front 6\nempty: yes\ndeque d[0]=10 d[2]=30 size 4\nafter pop_front and pop_back: 20 30\nnext job report with 4 pages\n",
+          "caption": "queue and deque against Queue and Deque on ArrayDeque (C++)"
+        },
+        {
+          "lang": "java",
+          "src": {
+            "$file": "code/library-queues.java"
+          },
+          "runnable": true,
+          "expected_output": "queue front 5, back 7, size 3\ntook 5, now front 6\nempty: yes\ndeque d[0]=10 d[2]=30 size 4\nafter pop_front and pop_back: 20 30\nnext job report with 4 pages\n",
+          "caption": "queue and deque against Queue and Deque on ArrayDeque (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "misconception",
+      "heading": "Common mistakes and misunderstandings",
+      "body": {
+        "$file": "s10.md"
+      }
+    },
+    {
+      "kind": "interview",
+      "heading": "How it comes up in interviews and contests",
+      "body": {
+        "$file": "s11.md"
+      },
+      "qa": [
+        {
+          "q": "Implement a queue with two stacks. What is the cost of push and pop?",
+          "a": "I keep two stacks, in and out. Push puts the item on in, which is O(1). Pop and peek first check out. If out is empty, I move every item from in to out, one by one. That reverses them, so the oldest item ends on top of out. Then I pop or read the top of out. I never move while out still has items, because then new items would sit above older ones. A single pop can cost O(n) when it moves everything. But each item is pushed once, moved once and popped once in its whole life. So any n operations cost O(n) in total, which is amortized O(1) per operation. I would also handle pop on an empty queue, when both stacks are empty."
+        },
+        {
+          "q": "Design a fixed-size circular buffer. How do you tell full from empty, and what happens when it is full?",
+          "a": "I use an array of n slots, an index front and a count. The rear slot is (front + count) % n. Push writes there and adds 1 to count. Pop reads front, moves front to (front + 1) % n and takes 1 from count. Every operation is O(1), and nothing is shifted. Empty is count == 0 and full is count == n. With only front and rear, both states would look like front == rear, so I keep count, or I leave one slot always unused. When it is full, the right choice depends on the use. A task queue should refuse the item and tell the caller. A log of recent events should overwrite the oldest item, which means moving front forward too. I would ask which one they want and test both edges."
+        },
+        {
+          "q": "n people stand in a circle, numbered 1 to n. Counting starts from person 1, and every k-th person leaves. Who is left last?",
+          "a": "I put 1 to n in a queue. To count k people, I take the front and push it at the back k - 1 times. Then the person at the front is the k-th, and I pop them for good. I repeat until one person remains. Each removal costs k queue steps, so the total is O(n * k) time and O(n) space. For n = 5 and k = 2, people leave in the order 2, 4, 1, 5, and 3 is left. This is fine when n * k is around 10^7. For bigger inputs there is a recurrence that gives the answer in O(n), but in an interview I would first write the clear queue version and test it on small cases."
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "heading": "Summary and revision card",
+      "body": {
+        "$file": "s12.md"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "A ring of n = 5 slots has front = 3 and count = 4. Which slot does the next push use?",
+      "options": [
+        "7",
+        "2",
+        "4",
+        "0"
+      ],
+      "correct": 1,
+      "explanation": "The rear is (front + count) % n = (3 + 4) % 5 = 2. Slot 7 does not exist; the % 5 wraps it round."
+    },
+    {
+      "stem": "A two-stack queue gets: push 1, push 2, push 3, pop, push 4, pop. What does the second pop return, and how many items does it move?",
+      "options": [
+        "2, moving 0 items",
+        "4, moving 0 items",
+        "2, moving 2 items",
+        "3, moving 1 item"
+      ],
+      "correct": 0,
+      "explanation": "The first pop moves 1, 2 and 3 to out and returns 1. Then 4 goes on in. out still holds 2 and 3, with 2 on top, so the second pop returns 2 and moves nothing."
+    },
+    {
+      "stem": "Why is the two-stack queue amortized O(1) per operation?",
+      "options": [
+        "each item moves from in to out at most once",
+        "every pop moves exactly one item",
+        "out is never empty",
+        "stacks are faster than queues"
+      ],
+      "correct": 0,
+      "explanation": "An item is pushed once, moved once and popped once. So n operations cost O(n) in total, even though one pop can move many items."
+    },
+    {
+      "stem": "In Java, q is an empty Queue<Integer> made with new ArrayDeque<>(). What does int x = q.poll(); do?",
+      "options": [
+        "sets x to 0",
+        "sets x to -1",
+        "throws NullPointerException",
+        "throws NoSuchElementException"
+      ],
+      "correct": 2,
+      "explanation": "poll() returns null on an empty queue. Unboxing null into an int throws NullPointerException. remove() would throw NoSuchElementException instead."
+    },
+    {
+      "stem": "A deque holds 1 2 3 4 5, front first. You twice take the front and push it at the back. What is the deque now?",
+      "options": [
+        "3 4 5 1 2",
+        "4 5 1 2 3",
+        "2 1 3 4 5",
+        "1 2 3 4 5"
+      ],
+      "correct": 0,
+      "explanation": "Each step moves one item from the front to the back: 2 3 4 5 1, then 3 4 5 1 2. That is a left rotation by 2."
+    },
+    {
+      "stem": "Round robin with a slice of 2 pages, 1 page per second. A arrives at 0 with 3 pages, B at 1 with 2 pages. Arrivals join the line before the returning job. When does A finish?",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "correct": 2,
+      "explanation": "A prints 0..2 and has 1 left. B arrived at 1, so it joins first: the line is B, A. B prints 2..4, then A prints 4..5. With the opposite tie rule, A would finish at 3."
+    }
+  ],
+  "hands_on": [
+    {
+      "id": "cpp-ring-buffer",
+      "title": "C++: a queue on a ring of n slots",
+      "task": "Fill in `push`, `pop` and `peek` of `struct Ring`, a queue on a fixed array of `n` slots with `front` and `count`. The rear slot is `(front + count) % n`. `push` returns `false` when the ring is full. `pop` and `peek` return `false` when it is empty. Do not shift items and do not grow the array. The input is `n q` (`1 ≤ n ≤ 1000`, `1 ≤ q ≤ 2 · 10^5`), then `q` lines, each `push x` (`|x| ≤ 10^9`), `pop`, `front` or `size`. `main` already prints `OK` or `FULL` for a push, the value or `EMPTY` for `pop` and `front`, and the count for `size`.",
+      "lang": "cpp",
+      "starter": {
+        "$file": "code/hands-ring-starter.cpp"
+      },
+      "solution": {
+        "$file": "code/hands-ring-solution.cpp"
+      },
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "3 9\npush 1\npush 2\nfront\npush 3\npush 4\npop\npush 4\nsize\npop\n",
+          "expected": "OK\nOK\n1\nOK\nFULL\n1\nOK\n3\n2\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "1 10\npop\nfront\nsize\npush 9\npush 8\nfront\npop\npop\npush 7\nsize\n",
+          "expected": "EMPTY\nEMPTY\n0\nOK\nFULL\n9\n9\nEMPTY\nOK\n1\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "4 18\npush 1\npush 2\npush 3\npush 4\npush 5\npush 6\npop\npop\npop\npush 7\npush 8\npush 9\npush 10\npop\npop\npop\npop\npop\n",
+          "expected": "OK\nOK\nOK\nOK\nFULL\nFULL\n1\n2\n3\nOK\nOK\nOK\nFULL\n4\n7\n8\n9\nEMPTY\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "50 3000\npush -676053861\npush -896305688\npush 150797845\npush 251527726\npush 89709946\npush -815429715\npush -849986617\npush 183364967\npush 775651415\npop\nsize\npop\npop\npush 257440634\npush -525230392\npush 843546981\npush -99905759\npush -747043104\npop\npop\npop\npush 226652084\npop\npush 176272276\npop\npop\npop\npop\npop\npop\npop\nsize\npush -466507973\npop\npop\npush 233565527\npush 63254275\nfront\npop\npush -842802329\npush -102088076\npush -265440745\npush 50040257\npush 434982632\npush 198458557\npop\nfront\npush 493135431\npush 66600997\npop\npop\nfront\nsize\npop\npop\npush 506442651\npush 241130073\nsize\nfront\npush -171519193\nfront\npush -8516919\npush 311939740\npush -873396352\npush -382744628\npush -468251199\npush 968847849\nfront\npush -35377407\npush -403345009\nfront\nfront\nfront\npush -108157530\nsize\npop\npush -504464897\npush -621575304\npush 414153796\npush 41449535\nfront\npush -394558370\npush -100319241\npop\npop\npush -730509037\npop\npop\npop\npop\npush 931732423\nfront\nsize\npop\npop\npush -153633706\npush 362126469\npush -590669122\npush -551684475\npush -763930756\npush -887094738\npush 217158539\npush -782106930\nsize\npop\npush -553425010\npop\npush -458280593\nsize\npop\npop\npush 48118162\nsize\npop\npop\npush -780553767\npop\npop\npop\npop\npop\npush 134424124\npush 481908850\npop\npush 134106386\npush 380653905\nfront\npop\npush -212518197\nsize\npush -521556205\npop\npop\npush -521021663\npop\npop\npop\npush -485918894\nfront\npop\npush 111620700\npop\npop\nsize\npop\npop\npush 299526164\nsize\npush 552905458\nsize\nsize\npush -526560768\npush 9489083\npush -561111543\npop\nsize\npop\npush 952490401\npop\npop\npush 418596892\npush -165625853\npop\npop\npop\npush 694655439\npop\npush 550106813\npush -138028377\npop\npush -658859224\npush -727187174\npush 268759747\nsize\nfront\npush 774917739\npop\npop\nsize\npush 177434287\npush -969413536\npop\npop\npush 609530890\nsize\npush 872053692\npush 876700678\npush -459188859\npush 76237035\npush 259364230\npush 168988663\npush -718521411\npush 588970509\npush -16106778\npop\nfront\npop\nfront\nfront\npush -673933843\npop\npush -54838954\npop\npop\npop\npush -696004424\npop\npop\npop\npush 113145386\npop\npop\npop\nfront\npush -589173204\npush 658418093\npush -28959594\npop\npop\nsize\npush 315393612\nsize\npop\npush -404748582\npop\npop\npop\nsize\npop\nfront\nsize\npush 201546737\nfront\npush -38940450\npush -738818840\npush -321438550\npush -483232196\npush -543252137\npop\npop\nfront\npush 537855735\npop\npush -456455064\nfront\nsize\npush -797867142\npush 46384557\npush 434160377\nfront\npush -73313966\nsize\npush -95315653\npush -315971543\npush -214122954\npush 189813852\npop\npop\npush 111180742\npop\npop\npush 972567120\npop\nsize\npush -429705069\npush 945402619\npop\npush -721781555\nfront\nfront\npop\nsize\npush 152337333\nsize\npop\npop\npush -876462764\npop\npush 922610352\npush -963854150\npop\nfront\npush 838737001\npush -432095821\nfront\npop\npush 187696152\npush 965863885\npush -722491852\npush 523718503\npush -764954781\nsize\npush -610991994\npush -330001418\npop\npop\npush -42894721\npop\npush -254820979\nfront\nsize\npush -960413506\npop\npop\npush 19540712\npush -39955506\npush 758617615\npop\npop\npop\nfront\nsize\npush -537902069\nsize\npush 787321730\nfront\npop\npush -253637387\nsize\nfront\npush 343140023\npop\npush -649430762\npush 428565552\nfront\nfront\npop\npush -479851693\npop\npush -601959550\npush -42598930\npush -218012413\nsize\nsize\npop\npush 894915035\npush -234241872\npush -279878330\npush 19289433\npush 408787663\npush 83911526\npop\npush 754589235\npush -142056300\npop\npush -356514989\npush -500045256\npush 136425889\nfront\npush 917275905\npop\nfront\npush -299630956\npop\npop\npush 328663530\npop\npush 793770639\npop\npop\npush 505500478\nfront\npush 124760194\npop\npop\nfront\npush 474186836\npop\nfront\npop\npop\npush -933083269\npush 368204526\npush -774693586\npush -30655557\npop\npop\npop\npop\npop\npush 713042458\npush 80122104\nfront\npush 129555249\npush 582240885\npop\nfront\nfront\npush 624445550\npush 588769798\npop\npop\nfront\npush 955212269\npop\npop\npop\npop\npush -683407060\npush 399159377\npop\npush 219258964\npush 35990565\npush -422814887\nsize\npush -532506855\npop\npush 109251956\npush 507493\npop\npush 919126526\npop\npush -815629390\nsize\npush -14367651\npush 87954962\nsize\npush -423062966\npush 968286390\nsize\npush 248702407\npush 605214349\npop\nsize\npush 761402623\npop\npush -758026784\npop\npush 927808294\nfront\npush -658409927\npush 55909348\npop\npush 561613116\npush -261351211\npush -740349150\nfront\npush 612189072\npush -144744107\npush 989426400\npush -974828030\nsize\npush -200659330\npush -162135500\nsize\npop\npush -80763722\npop\nfront\npush -889152234\nfront\npush -680208785\npush -429353431\npush -322251203\npush -198238528\npop\npush -937698683\nfront\npop\nsize\nsize\npop\npop\npush 572714951\npush 320517919\npop\npop\npush -894822912\nsize\npop\npush -109080648\npush -360539778\npush 586443401\nsize\npush 408739246\npush 37625490\npop\npush -640656268\npop\npush 75040593\nsize\npop\npush 946177224\npush 630472359\npush -700219735\npop\npush -624845146\npush -804376388\npush -209070315\npush 223244793\npush -956874817\npop\npush -111191799\npop\npush -419664346\npush -866728202\npop\npop\npush 474791227\npop\npop\nfront\npush -417987104\nfront\npush 386827138\npush -329950719\nfront\nfront\npush -930757629\npush 640013427\nfront\npop\npop\npush -159214863\nsize\nsize\npop\npop\npush 681709873\npush -668474932\npush 464745054\npush 772523014\npop\npop\npop\npop\npop\npush 679973502\npush 222739142\nsize\npop\npush -725193288\npop\npop\npush 640342609\npush -848920425\npush 251748843\npush -439760420\npush 290768461\npush 154221608\npush -10674407\npush -320628461\npop\nfront\npop\npush -469446155\npush -115644437\npop\npush -953211951\npush 900197731\npop\npush -447546681\npush -88774581\nsize\npush -926776340\npop\npop\npush -148827222\npush 711682369\npush 814945205\npop\npush -569614633\npush 760946243\npush -1175125\npush 633098473\nfront\npush 339164395\npop\npush -520415063\npop\nsize\npush 277327931\npush -155051122\npush -949257726\nsize\npush -888673296\npop\npush -34401248\nfront\nfront\npop\nsize\nsize\npush -601615612\npop\npop\npop\npush 557735921\npush -197091054\nsize\npush -766015251\npush -399120270\npush -97663541\nsize\npush 629521256\npush -234144583\npop\npush 726439940\npush -894220681\npop\npush 162924750\nsize\npush -217781529\npop\npop\npop\npush 343054109\npop\npush -925150771\npop\nfront\npush -581366424\npop\nfront\npush -415208709\npush 324951215\npush 602963155\npop\npush -408088373\npush 549564216\npop\nsize\npop\nsize\npush -497776031\npush 536677413\nsize\nsize\npush -460881072\nsize\nfront\npush 66312839\npush 723502340\nsize\npush 486294769\npop\npop\npush -313774212\npop\npop\npop\npop\npush -656537075\npush -860986885\npop\npop\npop\npush -83981696\nfront\nsize\npush -819433987\npush -95779937\npop\npop\npush -497067266\npush -10173746\npop\npop\npop\nfront\npop\npush 805757112\npush -399999707\npop\npush 584987738\npush -56400482\npush -473135722\npush -395796681\nfront\npop\npush -149447014\npush -471828053\npop\npush 736117889\npush -3748634\nsize\npush 19545260\nfront\npush -37289196\nsize\npush -369332446\npush -891785799\npush 777955478\npop\nsize\npush 859994275\npush 295023244\npush 670261830\npop\npush 368929118\npop\npop\npush -208204405\npush -905153090\npush -452577053\npush 572448608\npop\npush -975561987\nfront\npush -201545722\npush -329564768\npush -932426024\npop\npop\npush -782271430\npop\npop\npush 146750180\npush -648479869\npush -417673578\npush -391615324\npop\npush -889703766\npush 216592567\nfront\npush -960887503\nfront\nsize\npush -576512815\npush -130326148\npush -987380100\npush -663775205\npush 761728127\npush 240806730\nfront\npop\npush -968143411\npush -693990438\npop\nsize\npush 336152710\nsize\npop\npush -252793936\npush 119180174\npush -855910838\npush 53361451\npop\npop\nfront\npush 798071501\nsize\nsize\npop\npush 988930237\npop\npush 529674676\npop\nfront\npush 687547565\nfront\npop\npop\npush 15663569\npush -531554616\npush 112165717\npush -228607408\npush -469445063\nsize\nfront\npush 898080303\npop\npop\npush 800029942\npush -162832451\npop\npop\npop\npush -97902543\npush -464720702\npush 414853937\npush 81426379\npush -949801955\npush 51196679\npop\npush 328380242\npop\npop\npush 16229743\npush -855859473\npush -75295669\npush 722887487\npush 95562935\npop\npush -720245227\npush 575136793\npush 547033195\npop\npush 82168683\nfront\npop\npop\npush -857448598\nsize\npop\nfront\npush 902015409\npop\nsize\nsize\npush 693036427\npop\npush 788931371\npush 623883689\npush -304561028\nfront\npush 751544905\npop\npush 975486986\npop\npop\npop\npush -200562815\npush -608950983\npush 367027483\nsize\npop\nfront\npush 685494025\npush 649838083\npop\npop\npush 874650359\npop\npop\npop\nfront\npush 150409723\npop\npush 712984587\npush -193104966\nsize\npop\npush 642050164\npush -505977174\npush 596857496\nsize\npush 108330853\npush 372752812\nsize\nfront\nsize\nfront\npop\npop\npush -375143202\npop\npush 100967589\npush -897401037\npush -511963643\npop\npush -883191846\npush -237723675\npush 123324558\npush -518407540\npush -353274593\npop\npush 339878523\nfront\npush -969694671\nsize\npush -679352600\npop\npush -689277103\nfront\npop\npush -432549278\nsize\npush 762827843\npop\npush 386424246\npop\npop\npop\npop\npush -999141911\npush 141446410\npush -601302729\npush -874631671\nsize\npush 315633501\npop\nsize\npush -571537792\npop\npop\npop\npush 316801868\npush -335606153\npush 344247061\npush 909869785\npop\npop\npop\npush -62306711\npop\npop\npop\npop\npush -773909294\npush 383021894\npush -279484755\nfront\nsize\nsize\npush -887186485\npush 189250147\npop\npop\nsize\nsize\npush 994090306\nsize\npush 889882672\npop\npush 942833877\npush 597467274\npush -658149998\npop\npush 890139506\npush 291133578\npush 948988281\nfront\nsize\nsize\nfront\npop\npop\npop\npush -943055670\npush 556116751\npush 900004852\npush -544806254\npush 256991546\npush 955906048\npush -929318548\npush -770909921\npop\npush -695397506\npop\npush -702783562\npop\npop\npop\npop\npush 268030680\npop\npush 759998858\npop\npop\nfront\npop\npop\npush -470479072\npush -759546844\npush 820458918\nsize\npop\npush 613675953\npop\npush -785515579\npush 700736809\npop\npush -314654474\npush -439163995\npush -448736086\nsize\npush 631769699\npush -311026707\npop\npop\npop\npush 601281701\npush -113259039\npush 113733049\npop\npush 513244698\npush 215684961\npush 851644843\nfront\npop\npush -63573674\npush -566132782\npush 611726093\nsize\npush 54034360\npush 492947685\npop\npush 62106045\npop\nsize\npop\npop\npush 750716602\npush 502120036\npush -643966475\npush 366941358\npop\npop\nsize\npop\npush -298536882\npush -138278020\nsize\nfront\npop\npush 386979557\npush -557367583\npush -80746319\nsize\npop\npush 898329648\npop\nsize\npush 275794995\npop\npop\npop\npush -298502546\npop\nfront\npop\npop\npush -5377623\npush 660939417\npush -503878749\npush -7823957\npop\npop\npop\npush 620781042\npop\nfront\npush -665023227\nsize\npop\npop\npush -492736333\npush -593538445\npush 564940700\nsize\npush 412829159\npush -174866131\npush -681487056\npop\npop\npush -578683177\npush 957221981\npush -556664963\nfront\npop\npush 834654620\npop\npop\npop\npop\npop\npush 296454728\npop\npush -479698547\nsize\npush 232608442\npop\npop\nfront\npop\npop\nfront\npop\npop\npush -610221077\npop\npop\npush 349214463\npop\nfront\npush -140723175\npop\npop\npush -90369205\npop\npush 843695234\npush 450077615\npop\nfront\nfront\npush -977167723\npush 51923737\nsize\npush -460502494\npop\npush 678884887\nsize\npush -252230111\npush 233859267\npop\npush 21634267\npop\npop\nfront\npop\npush -18794119\npush 469652502\npush 103360114\npop\npush 318559883\npush -878413110\npush -180011937\npush -971420554\npush 965883117\npush 499486302\npop\npop\npush -348248631\npop\nsize\npop\npush 721180987\nsize\npop\npush 995911927\npop\nfront\npop\npop\npop\npush -685901606\npush 371804997\nfront\npop\npush -367904680\npop\npop\npop\npop\npop\npush 512258684\npush -455507335\nsize\npop\npop\nfront\npop\npush 405319166\npush 29825916\npop\npop\npush 926321993\npush 994424336\npush -172981075\npush 777901452\npop\npush -698489617\npop\npush 250813331\npush -975348897\npush -845382063\npop\npush -782004771\npop\nfront\npush -29423769\npush -672139578\npush -135671493\npop\npush 913698600\npop\nsize\npush 936262908\nfront\npop\nfront\npush 487761017\npush -831175514\npop\npush 895546180\npush -745689446\npush -497111420\nfront\npop\npop\npop\nsize\npop\npush -646489001\npop\nfront\npush 805534491\npush 494402859\npop\npop\nfront\npush -100597751\nsize\npop\npush -226100094\npop\npush 309267833\npush 581710393\nsize\npush -798188666\npop\npop\nfront\npush 542288648\npush -727480906\npush 850465215\npop\npush 671867536\npop\npop\npush -65437594\npush -459753341\npop\nfront\npush 777545388\npop\npush -416533098\nfront\npush -562919433\npop\npop\npush -319045833\npop\npush 363267480\npush -913990924\npush 190337448\nfront\npop\npush -354882166\npush -900363890\npush 978758557\npop\npop\npush 75551700\nsize\npop\npop\npop\npop\npop\npop\npush 432376256\npop\npop\npush 425112352\npush -920591111\npush -783950829\nsize\npop\npush 766543002\npush -335684736\npop\npush -351373222\npush -926468400\npush -75132350\npop\npop\nsize\npop\npop\nfront\npop\npush 494030438\nsize\npush -969655099\npop\npop\nsize\npop\npush 653318991\npush -780863896\npush 14025715\npush -674088801\npop\npush -979969413\npop\npush 843543855\npush 867342583\npush 14324765\npush 544794589\npop\npop\npop\nsize\npush 604689570\npop\nfront\npop\npush 349957947\npop\npop\npop\nfront\nsize\npush -931347679\npush -968368501\nfront\npop\npop\npush -328922512\npop\npush 848913736\nfront\npop\npush 234724130\npop\npop\npush 712319203\npush 384888016\npush 721956749\npush -171635065\npop\npop\npush 620855770\npop\npush -869781299\npop\npop\nfront\npop\nfront\npop\npush -675471334\npop\npush -79670410\nsize\npush -168157719\npop\npop\nfront\nfront\npush -996381487\npush -424424964\npush 259806274\nsize\npop\npop\npush -697914024\nfront\nfront\npop\npush 827900587\npop\npop\npop\npop\npop\npop\npop\npush 691551754\npop\nsize\npush 303303975\npush -150678977\npop\npush -452961575\npop\npush -173274470\npop\npush 732106517\npush -865500440\npush 244660960\npop\npush 789558274\npop\npop\npop\npush -587008748\npush 730581781\npop\npush 212105918\npush 674261048\npop\npush -904234135\nsize\npop\nfront\npush -4783364\npop\npush 282503850\npush -397527588\npop\npush -927889473\npush 869965545\nfront\npop\npop\npush 673299483\npush -791462675\nsize\npop\nfront\nsize\npush -918673667\npush -611873691\npush -940902790\npush 196964964\npush 515200761\npop\nsize\nsize\npush 284341637\npop\nsize\npop\npush -315574235\npop\npop\nsize\npop\npush -37189813\nfront\npush -495065167\nsize\npush -917039135\nsize\nsize\npush 187203971\nsize\nfront\npush 688723669\npop\npop\npop\npop\npush -317781903\npop\nsize\npop\npush 270162129\npush 401266239\npush -304390509\npush -162378053\npush 33612108\npush -52133296\npush -692589202\nsize\nfront\npop\nsize\npop\npush 788502083\npush 328548471\nfront\nfront\npush -39548303\nsize\nsize\npush -953322008\npop\npop\npush 767509671\npush -751728582\npop\npush -524008335\npop\npush -30673818\npop\npush 869863714\npush -101787005\npush -665665863\npush 226192441\nfront\npush -639656846\npush -765413524\npush 939538992\npop\npush 102641913\npush 922078594\npop\nsize\npop\nfront\npush 621029863\npush -217714759\npush -438384093\nsize\nsize\npush -378456759\npush -651691704\npush 560088701\nsize\npush 373980336\npush 733068855\npop\npop\npush 695577803\nfront\npop\npush -65309059\npush -121806858\npush 226942980\npush 811126390\npush 654519646\npush -622842820\npush -829776046\nfront\nfront\npop\npop\npush -705707066\npop\npop\nfront\npop\npush -858920430\npop\npop\nfront\nsize\npop\npush -394929815\nfront\nfront\npop\npush 954673894\npop\npush 429112229\npush -600456014\npop\nsize\npush 508085972\npush 277527380\nfront\npush -42721840\nsize\npush -233953440\npop\nfront\nfront\npush 527261234\nfront\npop\nfront\npush -768740594\nsize\npop\npop\npop\npop\npush -809762588\npush -608312239\npush -330172135\npush 754824159\nsize\npush 989239192\npop\npush -962016719\nfront\npop\npop\npush -46061250\npush 867293139\npush -615661910\npush -735753933\npop\npop\npop\npush -738988287\npush -705892162\npop\npush -512449928\npush 230167593\npop\npush 773851215\npush 363633823\npush -97017325\npop\npop\npush -888404414\npop\npush -483794143\nfront\npop\nfront\npop\nsize\npush -139735126\nfront\npush 111053277\npush 460641003\nsize\npush -93469543\npop\npush -765869582\npop\npush -70052534\npush 436968014\npush -700626398\npush -147338104\npop\nsize\npop\nfront\nfront\nfront\npush 377770420\npop\nsize\npop\npop\nfront\npush -784168878\npush 117346486\npush -491792978\nsize\npush -344133279\npush -641416941\npush 276226252\nsize\nsize\nsize\npush 267548276\npop\npush -733883721\npop\nfront\nsize\npop\npush 580399456\npush 173201669\npush -24738844\npop\npop\npop\npush 525486132\npush 915146104\npop\npop\npop\npush -479762540\npush -594546311\npop\npush 257745345\npush 984687088\npush 850841455\nsize\npush -301041819\npop\npush -535840686\npush 658133551\npush 183539514\npush 871044383\npush 412439244\npush -167018604\nfront\npush 638198797\npush -516457436\nsize\npop\nsize\npush 435040496\npush 450290138\npush 311589671\nfront\nfront\npop\npop\npop\npop\npop\npop\npop\nsize\npush 870084545\npush -118634429\npop\npop\npop\nsize\npop\npush 682953144\npush 334445421\npop\npush -28729148\npop\npush -242757069\npush -161011528\npop\npop\npop\npush 601545326\nfront\npop\npush -604408628\npop\nfront\npush -190400685\npop\npush 976032305\npush 811166018\npop\npush -300309179\npush -84211471\nfront\nsize\npush -449065915\npop\npop\nsize\npop\npop\nsize\npop\npop\npop\npush -231819209\npush 452185180\npush -977710054\npop\npop\npush -195948635\npop\npop\nsize\npush -595813089\nsize\npop\npush 341327229\nfront\npop\npop\npop\npush -221071409\npush -838751339\nfront\npop\npush 920947904\npush -262650541\nfront\nsize\nfront\npush -664134305\npop\nfront\npush 918006108\npush -608277677\npush 213224298\npop\npush 355745867\npop\npush -116487374\npush -994032087\npush 483262397\npop\nsize\npush -788478888\npop\npop\npush 69149049\npop\npop\nfront\nfront\npop\npush -573623167\npush -739077844\npush 113306718\npop\npush -785029116\npush 122049767\npop\npop\npush 718626811\npush -973175243\npop\npop\npush -488334270\npush -636184857\npush 350119205\npush 941014041\nsize\npush -588428740\npush -171808755\npush -527450702\nfront\npop\nsize\npush 331822211\npush -521326982\npush 998927658\npop\npush -986764331\nfront\nfront\npush 293971701\npush 904459952\npop\nsize\npush -162920847\npop\npop\npush -144017445\nfront\npop\npop\npush -627481173\npush -186083790\npush 894728646\npush 205885147\npush -280561790\npop\npush -134143032\npop\nsize\npush 960640395\npush -474003859\npush 2904613\npush -490671209\npush -400566784\npop\npush -665221503\npush -721116823\npush -420893103\npop\npop\npop\npop\npop\npush -209903933\npush 551484557\npush 351505391\nsize\npush 22103178\npop\npush -27850995\npop\nsize\nsize\npop\npush -209735154\npop\npush 95633081\npush 873444136\npop\npop\npush 829350195\npush 657308330\npop\npush 542381780\npop\npush -162621339\npop\npop\npop\npush -595597847\npop\npush 206865759\nsize\nfront\npop\npush 543436898\npush -513756394\npush 754130826\npop\npush -133752020\nfront\npop\npop\npop\nfront\nsize\npush -212771512\npop\npop\npush -114011243\npush 511369711\npop\npush 818305129\npush 945718104\npop\npush -752541777\npush 307638800\npop\npop\npush -914103806\npop\npush 625558550\npush -182362798\npop\npop\npop\nsize\npop\npush 69214433\npop\npush -65989943\npop\npop\nsize\npush 640041136\npop\npush -907744582\nfront\npop\npop\nsize\npop\npush -315916081\npush 963833836\npush 962039594\npush 491807629\npop\nsize\npop\npush 132420988\npush -89519074\npush -269212346\npop\npop\nfront\npop\npop\npush 499491597\npush 445516414\npop\nsize\npush 636215727\npush 509122271\nfront\npop\npush -648465104\nsize\npop\npop\npush -872475751\npush -254331358\npush -567473341\npop\npush 473671934\npop\npop\npush -480928317\npush 485038839\npush 376342822\npush -357102949\npush 519807090\npush 209609937\npush 351629795\nfront\npop\npop\npush 431367435\npush -9626046\nfront\npush -556919607\npush -378646770\npush 44984170\npush -870438353\nfront\npush -762498313\npop\npush -757359378\npush -44214089\npop\npush -639018004\npop\npush 6121116\nsize\npop\npush 540049245\npush 586986058\npop\npush 49853897\nsize\npop\npop\npush -228418809\nsize\npop\npop\nsize\npop\npush -471743760\npush 605132957\npush 663094125\npush -688320131\npush -601137705\nsize\npop\nfront\npop\npush 543725793\nfront\npop\npush -603697268\npop\npush -505593655\npush 183551694\nsize\nfront\npush -876042777\npush 217342903\nfront\nsize\nsize\npush -891451168\nsize\npop\npop\npush -356673588\npop\npop\npush -511449037\npush -48260210\npop\npush -914222876\nfront\npop\npush -200085061\npush 805653862\npop\nfront\npop\npush -845393614\npop\npop\npush -272714745\npush -981106622\npop\nfront\nsize\npush -364902493\npush 726927670\npop\npush -580347619\npop\npop\npop\npush 148249456\nsize\nfront\nsize\nsize\npop\nfront\npush 452657014\npush 413980797\npush 226482485\npush -208354553\npop\npop\npush -262535239\npop\npop\nfront\npush 588528623\npush -817020262\npush 243546573\npush 247190174\nsize\npush -484092058\npop\npush -754642274\npush 911246208\npush 610282807\npush 851503791\nfront\npop\npush 439327028\npush 50714870\npush -16119749\npush 229879011\npop\npop\nsize\npop\nfront\npop\nfront\npush 80464714\npop\npop\npop\npush 549622862\npop\npop\npop\npop\nsize\npush 20287768\npop\npush 666799315\npop\npush -898591318\npush -967420300\npop\nsize\npop\npush -708811887\npush 908312909\npush 872874291\npush -753660065\nsize\nfront\npush 600807607\nfront\nfront\npop\npush -451069241\npush -198957567\npop\npop\npush 50093802\npush 296639053\npush -236053606\npop\nfront\npush 987188915\nsize\npush -239030170\npush -40573034\npush 248488987\npush 699041443\npush -762880869\npush -445043279\npush 190234672\nsize\nfront\npop\nfront\npop\npush 480732567\npop\npush -46326036\npush -264770273\nsize\npop\npop\npush 797783328\npush -608545550\npop\npop\npop\nfront\nsize\npop\npush -507777393\nfront\npop\npush -292893003\npop\npush -718849422\npop\npush -635512308\nfront\npop\npush 5892870\npush -240473009\npush -279508161\npop\npush -955950373\npush 881794558\nsize\npush -686835323\npop\npush -174440374\npush 73745530\nsize\npush 231639326\npop\nsize\nsize\npush 203940386\nsize\npush -572126817\npop\npop\npop\npush -395303917\npop\npush 710901533\nsize\npop\npush 639243311\npush -221208252\npop\npop\npush 182705529\npop\npush 512311801\npush -305933326\nfront\npop\npop\nfront\nfront\nsize\npush -558988212\npush 870407597\npop\npush -149437160\npop\npush -637248730\npop\npush 545873236\npush 560479548\npop\npop\nsize\npush -591468742\npop\npush -616151447\npush -240886562\nsize\npush 663094718\npop\npop\nsize\nfront\npush -623689952\npush -446938704\npop\npop\npop\npush -956909616\npush -141922288\npush 917357174\npop\nfront\npop\npush 576015393\npush -722943907\npop\npush 738323960\nfront\npop\npop\npush -418820817\npop\nfront\npop\nsize\npush -298309436\nfront\npush 44373193\npush 458063307\nfront\npush 853933170\npush -902366443\npush 315960558\npush 61629834\nsize\npush -4903115\nfront\npush -319480297\npop\nsize\npush 318485347\npop\nfront\npush -960053916\npush -693644191\npop\nfront\npush -223197818\npush 156765489\npop\nfront\npush 291859883\npop\npush 328596891\npush 527780765\npop\npush 390079861\npush 659158649\npop\npop\npop\npush 137380733\nsize\npush -980586086\npop\npush 737737803\npop\npush 350565527\npush 624760907\nsize\nsize\npop\npush 166666882\npop\npop\npush 301534616\npush -679347708\nsize\nfront\nfront\npop\npop\npush 523924798\npush 846481217\npop\npop\npush 719134449\npush -544534753\npush 940252885\npush 417399671\npop\npush 386114339\nsize\npop\npush -510123010\npop\npush 973815921\npush 410999672\npop\npush -458987085\npush 523133334\npush -503113806\npush -299822788\npop\npop\npush 70738275\npush 223041901\npop\npop\nsize\npop\nsize\npush -355573074\npush -288048589\npush 872821945\nfront\npush 466244631\npop\nsize\npush -888056218\nfront\npush 897449733\npop\npush 662023977\nfront\npush 855354844\npush -360903022\npop\nfront\npush 960001292\npush 957661330\npush 79388909\npop\npush -637629193\npop\npush -110508920\npush 972470127\npop\npush -279160666\nsize\npush -496175806\npush 347214550\npop\npush 84008949\npop\npop\npop\npop\npush 919866371\npush 886719281\npush 46587058\nsize\npop\npush -519152031\npop\npush 585296604\npop\nsize\npop\nfront\nsize\npush -537996032\nfront\nsize\npush -844547388\npush -619423665\npush -422318698\npush -907244408\npush -897228311\npush 195331910\nsize\npush -300538926\npop\npop\npop\npop\npop\nsize\nfront\npop\npush -316530557\npop\npush -675222373\npush -172327993\nfront\nfront\nfront\npop\npush 75999759\nsize\npush 311914336\npop\nsize\nfront\npop\npush 333227903\npop\nsize\npush 490760313\npop\npop\npush 434546886\npush 240615899\npush 602466175\npop\npop\npush 172912480\nsize\npush 351870036\npop\nfront\npush -862307757\npush 130132679\npush 416482280\npop\npush 350553744\npop\npop\nsize\npop\npush 806081207\npop\npop\npop\npop\npush -694864974\npush 626196176\npop\npop\npop\nfront\npush -629876415\npush 421238062\npop\npop\nfront\nfront\nfront\npush -181245904\npush 854597766\nfront\npush -669621661\npop\npush -216653173\npush 724886882\npop\npush 422145114\npush -150566583\npush -41789798\npop\npush 27227283\npop\npush 110974279\npush 460675298\npush 49639015\npop\npush -203769350\npop\nfront\npush 194431325\npush 225246736\npush 268285382\npush 542280931\npop\nsize\npush -430049273\nfront\npush 366106576\npop\npush -724476849\npush 701479536\npush 677304326\npush -905725170\npop\npush -910337213\npop\npush -123989249\npush 304466511\nfront\npush -172451638\nfront\npush 328338286\npush 829036963\npop\npush 429368126\npush 847219805\npush 623580077\npush -155481155\npop\npop\nsize\npop\npush 272977998\npop\nsize\npop\npush 17053454\npush -860208996\npush 54994623\npush 616625785\nfront\npop\npop\npush -912838008\nsize\npush -291004677\npop\npop\npush -526032139\nfront\npop\npush 67177177\npush 617724520\npush -24446287\npush 462398648\npush -279328482\npop\npush 483943122\npop\nfront\npush -126082207\nfront\nfront\npush -282019113\npush -987058681\npush 157246551\npush -436622297\npush -175958483\npush 844427151\npush -152210886\npop\npush -890158201\npush -466302061\nfront\nfront\nfront\npush -566192578\npush -554383745\npop\npush -3085365\npop\npop\npush 998148154\nfront\npush 974350727\npop\npop\npop\npush -854739557\npush 213179677\nfront\npush -528214390\npop\npush 525907690\npush 271508176\npop\npush 562954292\npush 885623013\npush -613163431\npush 372829479\npush -705799758\nfront\npush 280511494\npop\npush 548931840\npop\nfront\npop\npop\npop\npush -546824042\npop\npush 669766619\nsize\npush -783399835\npop\npush -803436698\nsize\npush 414934633\nfront\npop\npush -88228184\npush -878313474\nsize\npush -656093079\nfront\npush -500350186\nfront\npop\npop\npop\npush -445863967\npush 806689349\npush 716638288\npop\npush -929256861\npush -665027286\npop\npush 171923992\npop\npush -680193050\npop\npush 457941312\npush -916650958\nfront\npush 982808523\npush 409018742\nsize\npop\npush -252786176\npush 678168712\npop\nsize\npush 40977779\npush -349414056\npop\npop\npush -699979443\npop\npop\npop\nsize\npop\npush 245777954\npop\nsize\npush -673121195\npop\npush -284597568\npush 33027485\npush 594189113\npush -764532236\npop\npush -850912073\npop\npop\npop\npush -653458960\npop\npop\npush 102442423\npop\npush 495735553\npush 241225019\nfront\npush 562560330\npop\npush -635577352\npop\npush -989366299\nfront\nfront\npop\npush -798108216\npush -487353409\npush 65428562\npush 161885466\npush 4622424\npush 220574051\npop\npop\npush -575414374\npush 192480346\npush -727026155\nsize\npop\npop\npush -796000991\npush -884756788\npop\npop\npop\npop\npush 610703013\npush 806192377\npush -933599708\npush 340548185\npop\npush 912344765\npush 425690887\npop\npush 278384167\npop\npop\nfront\nfront\npush -275663993\nsize\npush 327678091\npop\npush -348010259\npush 740644834\npop\npop\npush -318220639\nsize\npush -125748805\npush 693533840\npush 575726397\npop\npush 712959937\npush -698555878\npush 986204490\npush -289052992\npop\npush -993885380\npop\npop\npop\npop\nsize\npop\npop\npush 342511470\npush -214854403\npop\npush 540699906\nsize\npop\nfront\npop\npop\npop\npush 489662731\nsize\nsize\npop\nfront\nfront\npop\npush 772047257\npop\nsize\npop\npop\npop\npop\npop\npush 681813069\npop\npush 800390636\nfront\npush 261916697\npop\npush 57894852\npop\nsize\nfront\npush 425098743\npop\npop\npop\nsize\nfront\npush -812957437\npush 442967665\nfront\npush 277465204\nsize\npush -345525729\npush 50233302\npop\nsize\nfront\npop\npush -356918580\npop\npush -541175147\npush -154168872\nfront\npop\npush -811072457\nsize\npush 910305790\npush 419485467\npop\npush -535451397\npop\npush 767241904\nfront\npush -285615597\nsize\npush -518533384\npush 752028522\npop\nfront\npush 73052923\npush 881643150\npop\nsize\npush 783757539\nsize\npush -980546959\npush -623445877\npush -471990776\npop\nfront\npush -243433085\npop\nsize\npop\npop\npop\npush 617759382\nfront\npop\npush 340067801\npush -428029900\nsize\npush 419839231\npop\npop\nsize\nfront\npush 405743577\npop\npush -961359612\npush 792749196\nfront\npush -190025760\npush 612918868\npop\npush 303684454\npop\npush -301647665\npop\npush 914298873\npush -597004081\npop\npop\npush -157715764\npush 266095225\npop\npush 637353624\npush 659739625\npop\npush -124764927\npop\nfront\npop\npush 524067300\npush 938842737\npush -652376341\nfront\npop\npush 143300932\npush -699599378\npush 733964419\nfront\npush 585582985\npop\npop\nsize\npop\nsize\npop\npush 489334858\npush -335561032\nfront\npop\npop\nsize\npush 463629825\npush -153953642\npush 703536725\nsize\npush -561967917\nsize\npop\npop\npush -656730439\npop\npush -673431590\npush 150362440\npop\npop\npop\npop\npush -221018771\npop\npush 741567662\npush 353332878\npush -34367862\npop\npush 775209159\npop\npush 293098497\nsize\npush -477354154\nfront\nfront\npush 294417946\npop\npush 734655195\npop\nsize\npush -621144115\nsize\npop\npop\npop\npush 695964916\npop\npush -156962426\npop\npush 857611509\npush 871804266\npush 579816820\npop\npop\nsize\npush -272584874\npop\nsize\npush -993326000\nfront\npop\npop\npush 232059968\npop\npop\npop\nfront\npush -522869362\npop\npop\npop\nfront\nfront\npop\nfront\npop\nfront\npush 512064579\nfront\npush 924712254\npush -855448982\npop\npop\npop\npop\nsize\npush -227460556\npop\nsize\nfront\npush 502027475\npop\npush -301762780\npush -17016879\npop\npush -409311466\npop\nsize\npop\npop\npush 155051744\nfront\npush -517952263\npush -269638302\nsize\npop\npush 195292524\npop\npush 802608772\nsize\npop\npop\npush -628402900\npush 83769036\npush -195965025\npush 352936392\npush -807757962\npop\npush 99697466\nsize\npush 431751604\nfront\nsize\nfront\nsize\npush -459361351\npush 26232600\npop\npush 466018932\nfront\npop\npush 322173155\npush -134827432\npush 631134462\npush 580535055\n",
+          "expected": "OK\nOK\nOK\nOK\nOK\nOK\nOK\nOK\nOK\n-676053861\n8\n-896305688\n150797845\nOK\nOK\nOK\nOK\nOK\n251527726\n89709946\n-815429715\nOK\n-849986617\nOK\n183364967\n775651415\n257440634\n-525230392\n843546981\n-99905759\n-747043104\n2\nOK\n226652084\n176272276\nOK\nOK\n-466507973\n-466507973\nOK\nOK\nOK\nOK\nOK\nOK\n233565527\n63254275\nOK\nOK\n63254275\n-842802329\n-102088076\n7\n-102088076\n-265440745\nOK\nOK\n7\n50040257\nOK\n50040257\nOK\nOK\nOK\nOK\nOK\nOK\n50040257\nOK\nOK\n50040257\n50040257\n50040257\nOK\n17\n50040257\nOK\nOK\nOK\nOK\n434982632\nOK\nOK\n434982632\n198458557\nOK\n493135431\n66600997\n506442651\n241130073\nOK\n-171519193\n18\n-171519193\n-8516919\nOK\nOK\nOK\nOK\nOK\nOK\nOK\nOK\n24\n311939740\nOK\n-873396352\nOK\n24\n-382744628\n-468251199\nOK\n23\n968847849\n-35377407\nOK\n-403345009\n-108157530\n-504464897\n-621575304\n414153796\nOK\nOK\n41449535\nOK\nOK\n-394558370\n-394558370\nOK\n20\nOK\n-100319241\n-730509037\nOK\n931732423\n-153633706\n362126469\nOK\n-590669122\n-590669122\nOK\n-551684475\n-763930756\n16\n-887094738\n217158539\nOK\n15\nOK\n16\n16\nOK\nOK\nOK\n-782106930\n18\n-553425010\nOK\n-458280593\n48118162\nOK\nOK\n-780553767\n134424124\n481908850\nOK\n134106386\nOK\nOK\n380653905\nOK\nOK\nOK\n19\n-212518197\nOK\n-212518197\n-521556205\n18\nOK\nOK\n-521021663\n-485918894\nOK\n19\nOK\nOK\nOK\nOK\nOK\nOK\nOK\nOK\nOK\n111620700\n299526164\n299526164\n552905458\n552905458\nOK\n552905458\nOK\n-526560768\n9489083\n-561111543\nOK\n952490401\n418596892\n-165625853\nOK\n694655439\n550106813\n-138028377\n-658859224\nOK\nOK\nOK\n-658859224\n-727187174\n21\nOK\n22\n268759747\nOK\n774917739\n177434287\n-969413536\n19\n609530890\n872053692\n18\nOK\n872053692\nOK\nOK\nOK\nOK\nOK\n872053692\n876700678\n-459188859\nOK\n-459188859\nOK\n76237035\n23\nOK\nOK\nOK\n76237035\nOK\n27\nOK\nOK\nOK\nOK\n76237035\n259364230\nOK\n168988663\n-718521411\nOK\n588970509\n28\nOK\nOK\n-16106778\nOK\n-673933843\n-673933843\n-673933843\n29\nOK\n30\n-54838954\n-696004424\nOK\n113145386\nOK\nOK\n-589173204\n658418093\nOK\nOK\n658418093\n658418093\nOK\nOK\nOK\nOK\nOK\n35\nOK\nOK\n-28959594\n315393612\nOK\n-404748582\nOK\n201546737\n36\nOK\n201546737\n-38940450\nOK\nOK\nOK\n-738818840\n-321438550\n-483232196\n-543252137\n35\nOK\n36\nOK\n-543252137\n-543252137\nOK\n37\n537855735\nOK\n537855735\nOK\nOK\n-456455064\n-456455064\n-456455064\nOK\n-797867142\nOK\nOK\nOK\n41\n41\n46384557\nOK\nOK\nOK\nOK\nOK\nOK\n434160377\nOK\nOK\n-73313966\nOK\nOK\nOK\n-95315653\nOK\n-95315653\n-315971543\nOK\n-315971543\n-214122954\nOK\n189813852\nOK\n111180742\n972567120\nOK\n-429705069\nOK\n-429705069\n945402619\n-721781555\nOK\n-721781555\n152337333\n152337333\n-876462764\nOK\nOK\nOK\nOK\n922610352\n-963854150\n838737001\n-432095821\n187696152\nOK\nOK\n965863885\nOK\nOK\n965863885\n-722491852\n-722491852\nOK\nOK\n-722491852\n523718503\n-764954781\nOK\n-764954781\n-610991994\n-330001418\n-42894721\nOK\nOK\n-254820979\nOK\nOK\nOK\n48\nOK\n-960413506\nOK\nOK\n19540712\nOK\n-39955506\nOK\n50\nFULL\nFULL\n50\nFULL\nFULL\n50\nFULL\nFULL\n758617615\n49\nOK\n-537902069\nOK\n787321730\nOK\n-253637387\nFULL\nFULL\n-253637387\nOK\nFULL\nFULL\n343140023\nFULL\nFULL\nFULL\nFULL\n50\nFULL\nFULL\n50\n343140023\nOK\n-649430762\n428565552\nOK\n428565552\nFULL\nFULL\nFULL\nFULL\n428565552\nOK\n-479851693\n-479851693\n49\n49\n-601959550\n-42598930\nOK\nOK\n-218012413\n894915035\nOK\n48\n-234241872\nOK\nOK\nOK\n50\nFULL\nFULL\n-279878330\nOK\n19289433\nOK\n50\n408787663\nOK\nFULL\nFULL\n83911526\nOK\nFULL\nFULL\nFULL\nFULL\n754589235\nOK\n-142056300\nOK\nFULL\n-356514989\n-500045256\nOK\n136425889\n917275905\n-299630956\nOK\n-299630956\nOK\nOK\n-299630956\n-299630956\nFULL\nFULL\n-299630956\n-299630956\n328663530\nOK\n49\n49\n793770639\n505500478\nOK\nOK\nOK\nFULL\n124760194\n474186836\n-933083269\n368204526\n-774693586\nOK\nOK\n47\n-30655557\nOK\n713042458\n80122104\nOK\nOK\nOK\nOK\nOK\nFULL\nFULL\nFULL\n129555249\n582240885\n582240885\nOK\nOK\n624445550\nOK\nFULL\n588769798\nOK\nFULL\n50\nFULL\n955212269\n-683407060\nOK\nOK\nFULL\n399159377\nOK\nFULL\nFULL\nFULL\n219258964\nFULL\n219258964\nOK\n35990565\n49\nOK\nFULL\nFULL\n50\nFULL\n-422814887\nOK\n-532506855\n-532506855\n-532506855\n49\n49\nOK\n109251956\n507493\n919126526\nOK\nOK\n49\nOK\nFULL\nFULL\n50\nFULL\nFULL\n-815629390\nOK\nFULL\n761402623\nOK\n50\nFULL\n-758026784\n927808294\n561613116\nOK\n-80763722\nOK\n-889152234\n-937698683\nOK\n-937698683\n572714951\nOK\nOK\nOK\n572714951\nOK\nFULL\n320517919\n49\n-894822912\n48\nOK\nOK\n50\n50\nFULL\n50\n-109080648\nFULL\nFULL\n50\nFULL\n-109080648\n-360539778\nOK\n586443401\n-640656268\n75040593\n946177224\nOK\nOK\n-624845146\n-111191799\n-419664346\nOK\n474791227\n45\nOK\nOK\n474791227\n-417987104\nOK\nOK\n386827138\n-329950719\n-159214863\n681709873\n681709873\nOK\nOK\n-668474932\nOK\nOK\nOK\nOK\n464745054\n464745054\nOK\nOK\n679973502\nOK\nOK\n50\nFULL\n222739142\nFULL\n50\nFULL\nFULL\nFULL\n222739142\n49\nOK\nFULL\nFULL\n-725193288\nOK\n640342609\n-848920425\nOK\nOK\nFULL\nFULL\n251748843\nOK\n-439760420\nFULL\nFULL\nFULL\n-439760420\n290768461\nOK\n-469446155\n-115644437\nOK\nOK\nOK\nFULL\n-953211951\nOK\nFULL\n-447546681\nFULL\n-447546681\n50\nFULL\nFULL\nFULL\nFULL\nFULL\nFULL\n-447546681\n-447546681\nOK\nFULL\n-148827222\n49\nOK\n50\n711682369\nOK\nFULL\nFULL\nFULL\n-569614633\n-520415063\n277327931\nOK\n49\n49\n277327931\nOK\n-34401248\nOK\n-601615612\n557735921\nOK\n557735921\n557735921\n-197091054\nOK\nOK\nOK\nFULL\nFULL\n50\n-766015251\nFULL\n-766015251\n726439940\nOK\nOK\n162924750\n343054109\n-925150771\nOK\nOK\nOK\nFULL\nFULL\nFULL\n-581366424\nOK\n-415208709\n324951215\nOK\nOK\nFULL\nFULL\nFULL\n602963155\nOK\nFULL\nFULL\n-408088373\nOK\n-497776031\n-497776031\n536677413\nOK\n49\n-313774212\n-656537075\nOK\n-656537075\n48\n48\nOK\n-860986885\nOK\nOK\nFULL\n-83981696\nFULL\n-83981696\nOK\n-819433987\n-95779937\n-497067266\nOK\nOK\nOK\n50\n-10173746\n805757112\nOK\nFULL\n805757112\n-399999707\nOK\n584987738\n-56400482\n-473135722\n-395796681\nOK\n-395796681\nOK\nOK\n48\n-149447014\nOK\nOK\nOK\n50\nFULL\nFULL\n50\n-471828053\n50\n-471828053\n-471828053\n736117889\nOK\n-3748634\nOK\nOK\nFULL\n859994275\nOK\nFULL\nFULL\nFULL\nFULL\n368929118\nOK\n-208204405\nFULL\n50\nFULL\n-208204405\nOK\n-905153090\n-905153090\nOK\n50\nFULL\n-975561987\nOK\n-782271430\n146750180\n-648479869\n-417673578\nOK\nOK\nOK\nOK\n50\nFULL\n-889703766\n49\nOK\n-968143411\n336152710\n-252793936\nOK\nOK\nOK\nFULL\n798071501\n988930237\n529674676\nOK\n687547565\n15663569\n-531554616\n112165717\nOK\nOK\nOK\n800029942\n47\n47\nOK\nOK\n800029942\n-162832451\n47\n47\nOK\n48\nOK\n-97902543\nOK\nOK\nFULL\n-464720702\nOK\nFULL\nFULL\n414853937\n50\n50\n414853937\n414853937\n328380242\n16229743\nOK\nOK\nOK\nFULL\nFULL\nFULL\nFULL\nFULL\n-855859473\nOK\n-720245227\nOK\n82168683\n-857448598\n902015409\n693036427\nOK\n788931371\nOK\n623883689\n975486986\n-200562815\n-200562815\n-608950983\nOK\nOK\nOK\n46\n367027483\nOK\n685494025\nOK\nOK\n874650359\nOK\nOK\nOK\n49\nOK\nFULL\n150409723\n712984587\n-193104966\nOK\nOK\nOK\n642050164\nOK\nFULL\nFULL\n-505977174\n-505977174\nOK\nFULL\nFULL\n50\nFULL\nFULL\n596857496\nOK\n-375143202\n49\n100967589\n-897401037\nOK\nOK\nOK\nFULL\n-883191846\n339878523\n48\n-689277103\nOK\nOK\n49\n-432549278\n-432549278\nOK\nOK\nFULL\n50\n386424246\nOK\n-999141911\n49\nOK\n141446410\n-601302729\n-874631671\nOK\n-571537792\n316801868\n316801868\n-335606153\nOK\nOK\nOK\nOK\n344247061\n-62306711\n-773909294\nOK\n383021894\n-279484755\nOK\n47\n-279484755\n-887186485\nOK\nOK\nOK\n48\nOK\nOK\nFULL\n189250147\n994090306\nOK\nOK\nFULL\n889882672\n889882672\nOK\n942833877\n597467274\n890139506\n-943055670\n556116751\nOK\n900004852\nOK\n46\nOK\n-695397506\n-702783562\n268030680\n268030680\n759998858\n-470479072\n-470479072\n-759546844\nOK\n820458918\n613675953\nOK\n-785515579\n700736809\nOK\n700736809\n-314654474\nOK\n-439163995\nOK\nOK\n-448736086\n631769699\n631769699\nOK\nOK\n42\nOK\n631769699\nOK\n43\nOK\nOK\n601281701\nOK\n-113259039\n113733049\n513244698\n513244698\nOK\nOK\nOK\n-63573674\nOK\nOK\nOK\nOK\nOK\nOK\n62106045\n750716602\nOK\n502120036\n48\n-643966475\nOK\n48\n-298536882\nOK\n-138278020\n386979557\n386979557\n-557367583\n898329648\nOK\nOK\n275794995\n275794995\nOK\n-298502546\n-5377623\n660939417\n-503878749\n-7823957\nOK\nOK\n43\n620781042\n-665023227\n-492736333\n-492736333\nOK\nOK\n-593538445\n564940700\nOK\nOK\nOK\nOK\n412829159\nOK\n-174866131\nOK\nOK\nOK\n-578683177\nOK\n957221981\n834654620\nOK\nOK\nOK\n834654620\nOK\n296454728\n47\nOK\n-479698547\n-479698547\n232608442\nOK\nOK\n232608442\nOK\nOK\nFULL\n-610221077\n-610221077\n349214463\n-140723175\n47\n-90369205\nOK\n843695234\n450077615\nOK\nOK\n450077615\n-977167723\n51923737\nOK\n47\n51923737\nOK\n-460502494\nOK\nOK\n48\nOK\n678884887\n-252230111\n233859267\nOK\nOK\nOK\n233859267\nOK\n21634267\n-18794119\nOK\nOK\n469652502\n103360114\nOK\n103360114\nOK\n318559883\nFULL\n318559883\n-878413110\nOK\n-180011937\nOK\nOK\nFULL\n-971420554\n-971420554\nOK\nFULL\nFULL\n965883117\n499486302\nOK\n49\n-348248631\n721180987\n995911927\n-685901606\n371804997\n-367904680\nOK\n512258684\n-455507335\nOK\nOK\nOK\n45\n405319166\nOK\nOK\n29825916\nOK\nOK\nOK\n926321993\n994424336\n46\n-172981075\n777901452\n-698489617\n-698489617\nOK\n44\nOK\n250813331\n-975348897\n43\n-845382063\nOK\nOK\nOK\nOK\n-782004771\nOK\n-29423769\nOK\nOK\nOK\nOK\n-672139578\n-135671493\n913698600\n46\nOK\n936262908\n487761017\n487761017\nOK\n-831175514\n895546180\n-745689446\n-646489001\n43\nOK\nOK\n-646489001\n-646489001\n805534491\nOK\n494402859\nOK\n-100597751\n-100597751\nOK\n-226100094\n309267833\nOK\nOK\nOK\nOK\n581710393\n-798188666\nOK\n542288648\nOK\n-727480906\n850465215\n671867536\n671867536\n-65437594\n-65437594\nOK\n-459753341\nOK\n42\nOK\n777545388\n-416533098\n-319045833\n-319045833\nOK\nOK\nOK\n44\n-319045833\n363267480\nOK\n-913990924\n-913990924\n-913990924\nOK\n-354882166\n75551700\n432376256\n425112352\n-920591111\n-783950829\n766543002\nOK\n-335684736\n36\nOK\nOK\n-351373222\nOK\n-926468400\nOK\n-75132350\nOK\nOK\nOK\n494030438\nOK\n-969655099\n653318991\n-780863896\nOK\nOK\n14025715\nOK\nOK\n-674088801\nOK\n40\n-979969413\n843543855\nOK\n843543855\nOK\nOK\n867342583\nOK\nOK\n14324765\n14324765\n544794589\nOK\nOK\n42\n604689570\n349957947\n41\nOK\nOK\nOK\nOK\nOK\n349957947\n45\n45\nOK\n-931347679\n45\n-968368501\nOK\n-328922512\n848913736\n43\n234724130\nOK\n712319203\nOK\n44\nOK\n45\n45\nOK\n46\n712319203\nOK\n712319203\n384888016\n721956749\n-171635065\nOK\n620855770\n43\n-869781299\nOK\nOK\nOK\nOK\nOK\nOK\nOK\n49\n-675471334\n-675471334\n48\n-79670410\nOK\nOK\n-168157719\n-168157719\nOK\n50\n50\nFULL\n-168157719\n-996381487\nOK\nOK\n-424424964\nOK\n259806274\nOK\n-697914024\nOK\nFULL\nFULL\nFULL\n827900587\nFULL\nFULL\nFULL\n827900587\nOK\nFULL\n691551754\n49\n303303975\n-150678977\nOK\nOK\nFULL\n50\n50\nFULL\nFULL\nFULL\n50\nFULL\nFULL\n-150678977\n-452961575\nOK\n-173274470\n-173274470\nOK\nOK\nFULL\nFULL\nFULL\nFULL\nFULL\n732106517\n732106517\n732106517\n-865500440\nOK\n244660960\n789558274\n-587008748\n-587008748\nOK\n730581781\n212105918\n674261048\n45\n674261048\nOK\n-904234135\n-904234135\n-904234135\nOK\n-4783364\nOK\nOK\n282503850\n45\nOK\nOK\n-397527588\nOK\n48\nOK\n-397527588\n-927889473\n-927889473\nOK\n-927889473\n-927889473\n869965545\nOK\n49\n869965545\n673299483\n-791462675\n-918673667\nOK\nOK\nOK\nOK\n49\nOK\n-611873691\nOK\n-940902790\n-940902790\n196964964\nOK\nOK\nFULL\nFULL\n515200761\n284341637\n-315574235\nOK\nOK\n-37189813\nOK\nOK\n-495065167\nOK\nFULL\nFULL\n-917039135\n187203971\nOK\n688723669\nOK\n-317781903\n-317781903\n270162129\n270162129\n47\nOK\n401266239\nOK\nOK\n50\nFULL\n401266239\nOK\n-304390509\nOK\nFULL\nFULL\nFULL\n-162378053\n49\n33612108\n-52133296\n-52133296\n-52133296\nOK\n-52133296\n48\n-692589202\n788502083\n328548471\nOK\nOK\nOK\n49\nOK\nFULL\nFULL\n50\n50\n50\nFULL\n328548471\nOK\n-39548303\n767509671\n49\n767509671\nOK\nOK\nFULL\n-751728582\n-524008335\n-30673818\nOK\nOK\n869863714\n102641913\n621029863\nOK\nOK\n-217714759\nOK\nOK\nOK\n50\nFULL\n695577803\nOK\nFULL\nFULL\nFULL\nFULL\nFULL\n-65309059\nFULL\nFULL\n50\n-65309059\n49\nOK\nFULL\nFULL\n-121806858\n-121806858\n-121806858\n-705707066\n-858920430\n-394929815\n954673894\n429112229\n-600456014\n43\nOK\nOK\n508085972\n277527380\n-42721840\n42\n-233953440\nOK\nOK\n527261234\nOK\n-768740594\nOK\nOK\n-809762588\n-608312239\n-330172135\nOK\n754824159\n754824159\nOK\n989239192\n-962016719\nOK\n-962016719\nOK\nOK\n-46061250\nOK\nOK\n867293139\n44\nOK\n867293139\n-738988287\n43\n-705892162\n-512449928\n41\n230167593\n773851215\n-888404414\nOK\nOK\nOK\n-483794143\n-139735126\nOK\n111053277\n460641003\n38\nOK\n39\n-765869582\nOK\n-70052534\n-70052534\n377770420\n-784168878\nOK\nOK\n117346486\n117346486\nOK\nOK\n-491792978\n39\n-491792978\nOK\n-491792978\n-344133279\nOK\nOK\nOK\n-344133279\nOK\n-733883721\nOK\nOK\nOK\n580399456\n43\nOK\n173201669\n525486132\nOK\n915146104\n-479762540\n-594546311\n-594546311\n-594546311\nOK\nOK\nOK\n257745345\nOK\nOK\n984687088\n850841455\nOK\nOK\n-535840686\n435040496\nOK\nOK\nOK\nOK\n46\nOK\nOK\nOK\n870084545\n870084545\n48\nOK\nOK\nFULL\n-118634429\nOK\n682953144\n682953144\nFULL\nFULL\n682953144\n49\nOK\n334445421\n-28729148\nOK\n-242757069\n-242757069\n-161011528\nOK\nOK\nOK\nFULL\nFULL\n601545326\nOK\n-604408628\n49\nOK\nFULL\nFULL\nFULL\nFULL\n-190400685\nOK\nFULL\nFULL\n976032305\n811166018\n-300309179\n-84211471\n-449065915\nOK\nOK\nOK\n48\nOK\n-231819209\nOK\n452185180\n48\n48\n-977710054\nOK\n-195948635\nOK\nOK\n-595813089\n341327229\nOK\nOK\n-221071409\nOK\n-838751339\nOK\n920947904\n-262650541\n-664134305\nOK\n918006108\nOK\n47\n-608277677\n-608277677\nOK\nOK\nOK\n213224298\nOK\n355745867\n355745867\n-116487374\n-994032087\n483262397\n46\nOK\n483262397\n-788478888\nOK\nOK\n69149049\nOK\nOK\n-573623167\nOK\nOK\n-739077844\n113306718\nOK\n-785029116\nOK\nOK\n122049767\n718626811\n-973175243\n46\n-488334270\nOK\n-636184857\nOK\n350119205\n941014041\n44\nOK\n-588428740\nOK\n-171808755\n-171808755\n-527450702\n43\n331822211\nOK\nOK\nOK\nOK\n-521326982\n45\n-986764331\nOK\nOK\nOK\n-162920847\n-144017445\n-627481173\n-627481173\n-186083790\nOK\nOK\n894728646\n44\nOK\nOK\n-134143032\n-134143032\nOK\n46\n960640395\n-665221503\nOK\nOK\nOK\n-209903933\nOK\n551484557\n351505391\nOK\nOK\nOK\nOK\nOK\nFULL\nFULL\n22103178\n22103178\n-27850995\nOK\nOK\n-209735154\nFULL\nFULL\nFULL\nFULL\n-209735154\nFULL\n-209735154\nOK\nFULL\n95633081\nOK\n873444136\nOK\n50\n829350195\nOK\nFULL\n657308330\nOK\n50\n542381780\n-162621339\nOK\n49\n-595597847\n206865759\n47\n543436898\nOK\nOK\nOK\nOK\nFULL\n50\n-513756394\n754130826\n754130826\nOK\n-133752020\n-133752020\nOK\n-212771512\nOK\nOK\n50\n-114011243\nFULL\nFULL\n-114011243\n50\n50\nFULL\n50\n-114011243\n511369711\nOK\n818305129\n945718104\nOK\nOK\n-752541777\nOK\n307638800\n307638800\nOK\nOK\n-914103806\n625558550\n625558550\nOK\n-182362798\n69214433\nOK\nOK\n-65989943\n640041136\n48\nOK\nOK\n640041136\nOK\n-907744582\n-315916081\n963833836\nOK\n48\n962039594\n48\n48\n962039594\n491807629\nOK\nOK\nOK\nFULL\n491807629\n132420988\nOK\n-89519074\n-269212346\n499491597\nOK\nOK\nOK\nFULL\n50\nFULL\n499491597\nOK\nFULL\nFULL\nFULL\n445516414\n445516414\nOK\nFULL\nFULL\nFULL\n636215727\n509122271\n48\n-648465104\n-872475751\n-872475751\n-254331358\nOK\n-254331358\n-567473341\n473671934\nOK\n-480928317\n485038839\n376342822\n-357102949\n41\nOK\n519807090\nOK\n431367435\nOK\nOK\n-9626046\n42\n-757359378\nOK\nOK\nOK\nOK\n45\n-639018004\nOK\n-639018004\n-639018004\n-639018004\nOK\nOK\n6121116\n540049245\nOK\nOK\nOK\n49853897\n-228418809\nOK\n48\nOK\nOK\nFULL\nFULL\nFULL\nFULL\nFULL\n50\n-228418809\n-228418809\n-471743760\n-471743760\nOK\n605132957\nOK\nOK\n50\n663094125\n-688320131\nOK\nOK\n543725793\n-603697268\n-505593655\n183551694\n47\n183551694\nOK\n-356673588\n-356673588\nOK\n-511449037\nOK\n-48260210\nOK\n-914222876\n-914222876\nOK\nOK\nOK\n-200085061\nOK\nOK\n50\nFULL\n805653862\nOK\nFULL\n50\nFULL\n-845393614\n49\n49\nOK\n50\nFULL\n-272714745\n-981106622\n-364902493\nOK\n726927670\nOK\n48\n-580347619\nOK\nOK\n148249456\n452657014\nOK\n413980797\nOK\nOK\n226482485\n226482485\n-262535239\n588528623\n588528623\n47\nOK\nOK\n588528623\nOK\n-817020262\nOK\n243546573\nOK\nOK\n-754642274\n439327028\n48\nOK\n80464714\nOK\nOK\n50\nFULL\n549622862\n20287768\n48\n666799315\nOK\nOK\n666799315\n-898591318\n-967420300\nOK\nOK\nOK\n-708811887\n908312909\n908312909\nOK\nOK\n872874291\nOK\n-753660065\n-753660065\n600807607\nOK\n-451069241\n-198957567\n-198957567\n47\nOK\n50093802\nOK\nOK\n50093802\nFULL\nFULL\nFULL\nFULL\n50\nFULL\n50093802\nFULL\n50093802\n49\nOK\n296639053\n-236053606\nOK\nFULL\n-236053606\n987188915\nOK\nFULL\n987188915\n-239030170\nOK\n-239030170\nOK\nFULL\n-40573034\nOK\nFULL\n480732567\n-46326036\n-264770273\nOK\n48\nOK\n797783328\nOK\n-608545550\nOK\nOK\n50\n50\n-507777393\nOK\n-292893003\n-718849422\nOK\nOK\n50\n-635512308\n-635512308\n-635512308\n5892870\nOK\nOK\n-240473009\n-279508161\nOK\nOK\nFULL\nFULL\n-955950373\nOK\n50\n881794558\nOK\n-174440374\nOK\nFULL\n203940386\nOK\nFULL\nFULL\nFULL\n-395303917\n710901533\nOK\nOK\n639243311\n-221208252\n48\n182705529\n47\nOK\nOK\nOK\n512311801\nFULL\n512311801\n49\nOK\n-305933326\nFULL\n-305933326\nOK\n-558988212\nFULL\nFULL\n-558988212\n870407597\nOK\nFULL\nFULL\n870407597\nOK\n-149437160\nOK\nFULL\n-637248730\nOK\n50\nFULL\nFULL\n545873236\nOK\n560479548\n-591468742\n-616151447\n-240886562\nOK\nOK\nOK\n49\n-623689952\nOK\n-446938704\nOK\n-956909616\n48\n-141922288\n917357174\n47\nOK\n917357174\n48\nOK\nOK\nFULL\nFULL\nFULL\nFULL\n50\nFULL\n917357174\n576015393\n-722943907\n738323960\n-418820817\n45\n-298309436\n-298309436\nOK\n44373193\nOK\nOK\n458063307\n458063307\n458063307\n458063307\nOK\n46\nOK\n318485347\n46\n-960053916\n-960053916\nOK\n-223197818\n45\nOK\n291859883\n328596891\nOK\nOK\nOK\n390079861\n137380733\nOK\n46\nOK\n-980586086\n737737803\nOK\nOK\nOK\n737737803\nOK\n350565527\n624760907\n47\n166666882\nOK\n301534616\n-679347708\n523924798\n846481217\nOK\nOK\n719134449\n-544534753\n386114339\n-510123010\nOK\nOK\n-510123010\n973815921\n-458987085\n-458987085\n-458987085\nOK\nOK\n-458987085\nOK\n-458987085\nOK\nOK\n70738275\nOK\nOK\nOK\n223041901\nOK\n-355573074\nOK\nOK\nOK\n-288048589\nOK\n872821945\n-888056218\nOK\nFULL\nFULL\nFULL\n-888056218\n49\nOK\n662023977\nFULL\n662023977\nOK\nFULL\nFULL\nFULL\n960001292\nOK\n-637629193\nOK\nFULL\n-110508920\nFULL\n-110508920\nFULL\nFULL\n-110508920\nOK\nFULL\nFULL\nFULL\n-279160666\n84008949\n48\n919866371\nOK\n886719281\n47\n46587058\nOK\nOK\nOK\nOK\n-519152031\n-519152031\n585296604\nOK\n49\nOK\n-537996032\n-844547388\nOK\n-619423665\n-619423665\nOK\nOK\nFULL\nFULL\nFULL\n-316530557\nOK\n-675222373\n-172327993\nOK\n-172327993\n-172327993\nFULL\nFULL\nFULL\nFULL\nFULL\nFULL\nFULL\n-172327993\nOK\nFULL\n75999759\n75999759\n75999759\nFULL\nFULL\n75999759\nOK\n311914336\n333227903\nOK\n490760313\nOK\n490760313\n434546886\n240615899\nOK\nOK\n602466175\nOK\n602466175\nOK\nFULL\n172912480\nOK\nFULL\nFULL\nFULL\nFULL\n351870036\nFULL\n351870036\nOK\n-862307757\n130132679\n130132679\n416482280\n350553744\nOK\n806081207\nOK\n47\nOK\n-694864974\nOK\n48\nOK\n626196176\n626196176\nOK\nOK\n50\nFULL\n-629876415\nFULL\n-629876415\n-629876415\n421238062\n-181245904\nOK\nOK\nOK\n854597766\nOK\nFULL\n-669621661\nOK\n-216653173\nOK\n724886882\nOK\nFULL\n422145114\nFULL\nFULL\n50\n422145114\nOK\nFULL\n-150566583\n49\nOK\nFULL\n-41789798\n27227283\nOK\n110974279\n460675298\n49639015\n46\n-203769350\nOK\n194431325\n45\nOK\n-430049273\nOK\nOK\nOK\nOK\n-724476849\nOK\n-910337213\n-123989249\n429368126\nOK\n272977998\n17053454\nOK\n-860208996\nOK\nOK\n54994623\nOK\n54994623\nOK\n616625785\nOK\n-912838008\n-912838008\n-912838008\nOK\nOK\nOK\nFULL\nFULL\nFULL\n-291004677\n-526032139\nOK\nOK\nFULL\n50\n67177177\n617724520\nOK\nOK\n483943122\n-126082207\n-890158201\n-3085365\nOK\nOK\nOK\nOK\n998148154\nOK\nFULL\n974350727\nOK\n-854739557\n213179677\n-528214390\n-528214390\nOK\n49\nOK\n-528214390\nOK\nFULL\n525907690\n562954292\nOK\n49\nOK\nFULL\nFULL\n548931840\nOK\nFULL\nFULL\nFULL\n-546824042\nOK\n669766619\n-783399835\n-803436698\n414934633\n46\n-88228184\n-878313474\nOK\nOK\n-445863967\nOK\n46\n806689349\n716638288\n716638288\n-929256861\n171923992\nOK\n43\n43\n-680193050\n457941312\n457941312\n457941312\nOK\n-252786176\n41\n40977779\n-699979443\n245777954\n-673121195\n-284597568\nOK\n33027485\nOK\n594189113\nOK\n594189113\nOK\n-764532236\n37\n-850912073\nOK\n-850912073\n-653458960\n102442423\n35\n495735553\nOK\nOK\n495735553\nOK\n38\nOK\nOK\n495735553\n39\n241225019\n241225019\nOK\n562560330\nOK\nOK\n-635577352\n-635577352\nOK\n40\nOK\nOK\n-989366299\nOK\n-798108216\nOK\n-487353409\nOK\n43\nOK\nOK\n-487353409\n65428562\nOK\nOK\n65428562\n45\nOK\n46\nOK\nOK\nOK\n-575414374\n192480346\nOK\n192480346\n48\n-796000991\n-884756788\n610703013\nOK\n806192377\n806192377\nOK\nOK\n47\nOK\n-933599708\n340548185\n46\n912344765\nOK\n912344765\nOK\nOK\n278384167\nOK\nOK\n278384167\nOK\n-275663993\nOK\n327678091\nOK\nFULL\n-348010259\n-318220639\nOK\nOK\n-125748805\nOK\nFULL\n712959937\nOK\n-993885380\n342511470\n342511470\nOK\nOK\nFULL\n-214854403\n-214854403\nOK\nFULL\nFULL\n540699906\nFULL\n540699906\n489662731\n48\n772047257\n47\n681813069\nOK\nOK\n800390636\n800390636\n261916697\n46\nOK\nOK\nOK\n49\nOK\n50\n57894852\n425098743\nOK\n-812957437\nOK\nOK\n442967665\n277465204\n-345525729\n50233302\nOK\n-356918580\nOK\nOK\nOK\n-541175147\nOK\n-154168872\nOK\n49\nOK\n-811072457\n-811072457\nFULL\n-811072457\nOK\n910305790\n49\nOK\n50\n419485467\n-535451397\n767241904\nOK\n-285615597\nOK\n-518533384\nOK\nOK\nOK\n752028522\n73052923\n48\nOK\n881643150\n48\nOK\n783757539\n783757539\n-980546959\nOK\n-623445877\n-471990776\n-243433085\n617759382\nOK\n617759382\n340067801\n-428029900\n419839231\n419839231\n419839231\n405743577\n405743577\n-961359612\nOK\n-961359612\nOK\nOK\n-961359612\n792749196\n-190025760\n612918868\n40\nOK\n303684454\n40\n-301647665\nOK\n-301647665\nOK\nOK\n914298873\nOK\n-157715764\n41\n266095225\n637353624\nOK\n-124764927\nOK\nOK\n42\n-124764927\nOK\n524067300\nOK\n42\n938842737\n143300932\nOK\nOK\nOK\nOK\nOK\n489334858\nOK\n45\nOK\n-335561032\n46\n-335561032\n46\nOK\nOK\n-335561032\nOK\n463629825\n463629825\nOK\nOK\nOK\nFULL\n",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "java-two-stack-queue",
+      "title": "Java: a queue from two stacks, with the move count",
+      "task": "Fill in `push`, `pop` and `peek` using the two stacks `in` and `out` (both `ArrayDeque`). `push` puts the item on `in`. `pop` and `peek` move items from `in` to `out` only when `out` is empty, and then move all of them; add 1 to `moves` for every single item moved. They return `null` when the queue is empty. The input is `q` (`1 ≤ q ≤ 2 · 10^5`), then `q` lines, each `push x` (`0 ≤ x ≤ 10^12`), `pop` or `peek`. `main` already prints the value or `EMPTY` for `pop` and `peek`, and `moves` and the total at the end.",
+      "lang": "java",
+      "starter": {
+        "$file": "code/hands-twostack-starter.java"
+      },
+      "solution": {
+        "$file": "code/hands-twostack-solution.java"
+      },
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "8\npush 5\npush 6\npeek\npop\npush 7\npop\npop\npop\n",
+          "expected": "5\n5\n6\n7\nEMPTY\nmoves 3\n",
+          "hidden": false
+        },
+        {
+          "id": "hidden-1",
+          "input": "3\npop\npeek\npop\n",
+          "expected": "EMPTY\nEMPTY\nEMPTY\nmoves 0\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-2",
+          "input": "12\npush 1\npush 2\npush 3\npop\npush 4\npush 5\npop\npop\npop\npeek\npop\npop\n",
+          "expected": "1\n2\n3\n4\n5\n5\nEMPTY\nmoves 5\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-3",
+          "input": "2001\npush 1\npush 2\npush 3\npush 4\npush 5\npush 6\npush 7\npush 8\npush 9\npush 10\npush 11\npush 12\npush 13\npush 14\npush 15\npush 16\npush 17\npush 18\npush 19\npush 20\npush 21\npush 22\npush 23\npush 24\npush 25\npush 26\npush 27\npush 28\npush 29\npush 30\npush 31\npush 32\npush 33\npush 34\npush 35\npush 36\npush 37\npush 38\npush 39\npush 40\npush 41\npush 42\npush 43\npush 44\npush 45\npush 46\npush 47\npush 48\npush 49\npush 50\npush 51\npush 52\npush 53\npush 54\npush 55\npush 56\npush 57\npush 58\npush 59\npush 60\npush 61\npush 62\npush 63\npush 64\npush 65\npush 66\npush 67\npush 68\npush 69\npush 70\npush 71\npush 72\npush 73\npush 74\npush 75\npush 76\npush 77\npush 78\npush 79\npush 80\npush 81\npush 82\npush 83\npush 84\npush 85\npush 86\npush 87\npush 88\npush 89\npush 90\npush 91\npush 92\npush 93\npush 94\npush 95\npush 96\npush 97\npush 98\npush 99\npush 100\npush 101\npush 102\npush 103\npush 104\npush 105\npush 106\npush 107\npush 108\npush 109\npush 110\npush 111\npush 112\npush 113\npush 114\npush 115\npush 116\npush 117\npush 118\npush 119\npush 120\npush 121\npush 122\npush 123\npush 124\npush 125\npush 126\npush 127\npush 128\npush 129\npush 130\npush 131\npush 132\npush 133\npush 134\npush 135\npush 136\npush 137\npush 138\npush 139\npush 140\npush 141\npush 142\npush 143\npush 144\npush 145\npush 146\npush 147\npush 148\npush 149\npush 150\npush 151\npush 152\npush 153\npush 154\npush 155\npush 156\npush 157\npush 158\npush 159\npush 160\npush 161\npush 162\npush 163\npush 164\npush 165\npush 166\npush 167\npush 168\npush 169\npush 170\npush 171\npush 172\npush 173\npush 174\npush 175\npush 176\npush 177\npush 178\npush 179\npush 180\npush 181\npush 182\npush 183\npush 184\npush 185\npush 186\npush 187\npush 188\npush 189\npush 190\npush 191\npush 192\npush 193\npush 194\npush 195\npush 196\npush 197\npush 198\npush 199\npush 200\npush 201\npush 202\npush 203\npush 204\npush 205\npush 206\npush 207\npush 208\npush 209\npush 210\npush 211\npush 212\npush 213\npush 214\npush 215\npush 216\npush 217\npush 218\npush 219\npush 220\npush 221\npush 222\npush 223\npush 224\npush 225\npush 226\npush 227\npush 228\npush 229\npush 230\npush 231\npush 232\npush 233\npush 234\npush 235\npush 236\npush 237\npush 238\npush 239\npush 240\npush 241\npush 242\npush 243\npush 244\npush 245\npush 246\npush 247\npush 248\npush 249\npush 250\npush 251\npush 252\npush 253\npush 254\npush 255\npush 256\npush 257\npush 258\npush 259\npush 260\npush 261\npush 262\npush 263\npush 264\npush 265\npush 266\npush 267\npush 268\npush 269\npush 270\npush 271\npush 272\npush 273\npush 274\npush 275\npush 276\npush 277\npush 278\npush 279\npush 280\npush 281\npush 282\npush 283\npush 284\npush 285\npush 286\npush 287\npush 288\npush 289\npush 290\npush 291\npush 292\npush 293\npush 294\npush 295\npush 296\npush 297\npush 298\npush 299\npush 300\npush 301\npush 302\npush 303\npush 304\npush 305\npush 306\npush 307\npush 308\npush 309\npush 310\npush 311\npush 312\npush 313\npush 314\npush 315\npush 316\npush 317\npush 318\npush 319\npush 320\npush 321\npush 322\npush 323\npush 324\npush 325\npush 326\npush 327\npush 328\npush 329\npush 330\npush 331\npush 332\npush 333\npush 334\npush 335\npush 336\npush 337\npush 338\npush 339\npush 340\npush 341\npush 342\npush 343\npush 344\npush 345\npush 346\npush 347\npush 348\npush 349\npush 350\npush 351\npush 352\npush 353\npush 354\npush 355\npush 356\npush 357\npush 358\npush 359\npush 360\npush 361\npush 362\npush 363\npush 364\npush 365\npush 366\npush 367\npush 368\npush 369\npush 370\npush 371\npush 372\npush 373\npush 374\npush 375\npush 376\npush 377\npush 378\npush 379\npush 380\npush 381\npush 382\npush 383\npush 384\npush 385\npush 386\npush 387\npush 388\npush 389\npush 390\npush 391\npush 392\npush 393\npush 394\npush 395\npush 396\npush 397\npush 398\npush 399\npush 400\npush 401\npush 402\npush 403\npush 404\npush 405\npush 406\npush 407\npush 408\npush 409\npush 410\npush 411\npush 412\npush 413\npush 414\npush 415\npush 416\npush 417\npush 418\npush 419\npush 420\npush 421\npush 422\npush 423\npush 424\npush 425\npush 426\npush 427\npush 428\npush 429\npush 430\npush 431\npush 432\npush 433\npush 434\npush 435\npush 436\npush 437\npush 438\npush 439\npush 440\npush 441\npush 442\npush 443\npush 444\npush 445\npush 446\npush 447\npush 448\npush 449\npush 450\npush 451\npush 452\npush 453\npush 454\npush 455\npush 456\npush 457\npush 458\npush 459\npush 460\npush 461\npush 462\npush 463\npush 464\npush 465\npush 466\npush 467\npush 468\npush 469\npush 470\npush 471\npush 472\npush 473\npush 474\npush 475\npush 476\npush 477\npush 478\npush 479\npush 480\npush 481\npush 482\npush 483\npush 484\npush 485\npush 486\npush 487\npush 488\npush 489\npush 490\npush 491\npush 492\npush 493\npush 494\npush 495\npush 496\npush 497\npush 498\npush 499\npush 500\npush 501\npush 502\npush 503\npush 504\npush 505\npush 506\npush 507\npush 508\npush 509\npush 510\npush 511\npush 512\npush 513\npush 514\npush 515\npush 516\npush 517\npush 518\npush 519\npush 520\npush 521\npush 522\npush 523\npush 524\npush 525\npush 526\npush 527\npush 528\npush 529\npush 530\npush 531\npush 532\npush 533\npush 534\npush 535\npush 536\npush 537\npush 538\npush 539\npush 540\npush 541\npush 542\npush 543\npush 544\npush 545\npush 546\npush 547\npush 548\npush 549\npush 550\npush 551\npush 552\npush 553\npush 554\npush 555\npush 556\npush 557\npush 558\npush 559\npush 560\npush 561\npush 562\npush 563\npush 564\npush 565\npush 566\npush 567\npush 568\npush 569\npush 570\npush 571\npush 572\npush 573\npush 574\npush 575\npush 576\npush 577\npush 578\npush 579\npush 580\npush 581\npush 582\npush 583\npush 584\npush 585\npush 586\npush 587\npush 588\npush 589\npush 590\npush 591\npush 592\npush 593\npush 594\npush 595\npush 596\npush 597\npush 598\npush 599\npush 600\npush 601\npush 602\npush 603\npush 604\npush 605\npush 606\npush 607\npush 608\npush 609\npush 610\npush 611\npush 612\npush 613\npush 614\npush 615\npush 616\npush 617\npush 618\npush 619\npush 620\npush 621\npush 622\npush 623\npush 624\npush 625\npush 626\npush 627\npush 628\npush 629\npush 630\npush 631\npush 632\npush 633\npush 634\npush 635\npush 636\npush 637\npush 638\npush 639\npush 640\npush 641\npush 642\npush 643\npush 644\npush 645\npush 646\npush 647\npush 648\npush 649\npush 650\npush 651\npush 652\npush 653\npush 654\npush 655\npush 656\npush 657\npush 658\npush 659\npush 660\npush 661\npush 662\npush 663\npush 664\npush 665\npush 666\npush 667\npush 668\npush 669\npush 670\npush 671\npush 672\npush 673\npush 674\npush 675\npush 676\npush 677\npush 678\npush 679\npush 680\npush 681\npush 682\npush 683\npush 684\npush 685\npush 686\npush 687\npush 688\npush 689\npush 690\npush 691\npush 692\npush 693\npush 694\npush 695\npush 696\npush 697\npush 698\npush 699\npush 700\npush 701\npush 702\npush 703\npush 704\npush 705\npush 706\npush 707\npush 708\npush 709\npush 710\npush 711\npush 712\npush 713\npush 714\npush 715\npush 716\npush 717\npush 718\npush 719\npush 720\npush 721\npush 722\npush 723\npush 724\npush 725\npush 726\npush 727\npush 728\npush 729\npush 730\npush 731\npush 732\npush 733\npush 734\npush 735\npush 736\npush 737\npush 738\npush 739\npush 740\npush 741\npush 742\npush 743\npush 744\npush 745\npush 746\npush 747\npush 748\npush 749\npush 750\npush 751\npush 752\npush 753\npush 754\npush 755\npush 756\npush 757\npush 758\npush 759\npush 760\npush 761\npush 762\npush 763\npush 764\npush 765\npush 766\npush 767\npush 768\npush 769\npush 770\npush 771\npush 772\npush 773\npush 774\npush 775\npush 776\npush 777\npush 778\npush 779\npush 780\npush 781\npush 782\npush 783\npush 784\npush 785\npush 786\npush 787\npush 788\npush 789\npush 790\npush 791\npush 792\npush 793\npush 794\npush 795\npush 796\npush 797\npush 798\npush 799\npush 800\npush 801\npush 802\npush 803\npush 804\npush 805\npush 806\npush 807\npush 808\npush 809\npush 810\npush 811\npush 812\npush 813\npush 814\npush 815\npush 816\npush 817\npush 818\npush 819\npush 820\npush 821\npush 822\npush 823\npush 824\npush 825\npush 826\npush 827\npush 828\npush 829\npush 830\npush 831\npush 832\npush 833\npush 834\npush 835\npush 836\npush 837\npush 838\npush 839\npush 840\npush 841\npush 842\npush 843\npush 844\npush 845\npush 846\npush 847\npush 848\npush 849\npush 850\npush 851\npush 852\npush 853\npush 854\npush 855\npush 856\npush 857\npush 858\npush 859\npush 860\npush 861\npush 862\npush 863\npush 864\npush 865\npush 866\npush 867\npush 868\npush 869\npush 870\npush 871\npush 872\npush 873\npush 874\npush 875\npush 876\npush 877\npush 878\npush 879\npush 880\npush 881\npush 882\npush 883\npush 884\npush 885\npush 886\npush 887\npush 888\npush 889\npush 890\npush 891\npush 892\npush 893\npush 894\npush 895\npush 896\npush 897\npush 898\npush 899\npush 900\npush 901\npush 902\npush 903\npush 904\npush 905\npush 906\npush 907\npush 908\npush 909\npush 910\npush 911\npush 912\npush 913\npush 914\npush 915\npush 916\npush 917\npush 918\npush 919\npush 920\npush 921\npush 922\npush 923\npush 924\npush 925\npush 926\npush 927\npush 928\npush 929\npush 930\npush 931\npush 932\npush 933\npush 934\npush 935\npush 936\npush 937\npush 938\npush 939\npush 940\npush 941\npush 942\npush 943\npush 944\npush 945\npush 946\npush 947\npush 948\npush 949\npush 950\npush 951\npush 952\npush 953\npush 954\npush 955\npush 956\npush 957\npush 958\npush 959\npush 960\npush 961\npush 962\npush 963\npush 964\npush 965\npush 966\npush 967\npush 968\npush 969\npush 970\npush 971\npush 972\npush 973\npush 974\npush 975\npush 976\npush 977\npush 978\npush 979\npush 980\npush 981\npush 982\npush 983\npush 984\npush 985\npush 986\npush 987\npush 988\npush 989\npush 990\npush 991\npush 992\npush 993\npush 994\npush 995\npush 996\npush 997\npush 998\npush 999\npush 1000\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\npop\n",
+          "expected": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n63\n64\n65\n66\n67\n68\n69\n70\n71\n72\n73\n74\n75\n76\n77\n78\n79\n80\n81\n82\n83\n84\n85\n86\n87\n88\n89\n90\n91\n92\n93\n94\n95\n96\n97\n98\n99\n100\n101\n102\n103\n104\n105\n106\n107\n108\n109\n110\n111\n112\n113\n114\n115\n116\n117\n118\n119\n120\n121\n122\n123\n124\n125\n126\n127\n128\n129\n130\n131\n132\n133\n134\n135\n136\n137\n138\n139\n140\n141\n142\n143\n144\n145\n146\n147\n148\n149\n150\n151\n152\n153\n154\n155\n156\n157\n158\n159\n160\n161\n162\n163\n164\n165\n166\n167\n168\n169\n170\n171\n172\n173\n174\n175\n176\n177\n178\n179\n180\n181\n182\n183\n184\n185\n186\n187\n188\n189\n190\n191\n192\n193\n194\n195\n196\n197\n198\n199\n200\n201\n202\n203\n204\n205\n206\n207\n208\n209\n210\n211\n212\n213\n214\n215\n216\n217\n218\n219\n220\n221\n222\n223\n224\n225\n226\n227\n228\n229\n230\n231\n232\n233\n234\n235\n236\n237\n238\n239\n240\n241\n242\n243\n244\n245\n246\n247\n248\n249\n250\n251\n252\n253\n254\n255\n256\n257\n258\n259\n260\n261\n262\n263\n264\n265\n266\n267\n268\n269\n270\n271\n272\n273\n274\n275\n276\n277\n278\n279\n280\n281\n282\n283\n284\n285\n286\n287\n288\n289\n290\n291\n292\n293\n294\n295\n296\n297\n298\n299\n300\n301\n302\n303\n304\n305\n306\n307\n308\n309\n310\n311\n312\n313\n314\n315\n316\n317\n318\n319\n320\n321\n322\n323\n324\n325\n326\n327\n328\n329\n330\n331\n332\n333\n334\n335\n336\n337\n338\n339\n340\n341\n342\n343\n344\n345\n346\n347\n348\n349\n350\n351\n352\n353\n354\n355\n356\n357\n358\n359\n360\n361\n362\n363\n364\n365\n366\n367\n368\n369\n370\n371\n372\n373\n374\n375\n376\n377\n378\n379\n380\n381\n382\n383\n384\n385\n386\n387\n388\n389\n390\n391\n392\n393\n394\n395\n396\n397\n398\n399\n400\n401\n402\n403\n404\n405\n406\n407\n408\n409\n410\n411\n412\n413\n414\n415\n416\n417\n418\n419\n420\n421\n422\n423\n424\n425\n426\n427\n428\n429\n430\n431\n432\n433\n434\n435\n436\n437\n438\n439\n440\n441\n442\n443\n444\n445\n446\n447\n448\n449\n450\n451\n452\n453\n454\n455\n456\n457\n458\n459\n460\n461\n462\n463\n464\n465\n466\n467\n468\n469\n470\n471\n472\n473\n474\n475\n476\n477\n478\n479\n480\n481\n482\n483\n484\n485\n486\n487\n488\n489\n490\n491\n492\n493\n494\n495\n496\n497\n498\n499\n500\n501\n502\n503\n504\n505\n506\n507\n508\n509\n510\n511\n512\n513\n514\n515\n516\n517\n518\n519\n520\n521\n522\n523\n524\n525\n526\n527\n528\n529\n530\n531\n532\n533\n534\n535\n536\n537\n538\n539\n540\n541\n542\n543\n544\n545\n546\n547\n548\n549\n550\n551\n552\n553\n554\n555\n556\n557\n558\n559\n560\n561\n562\n563\n564\n565\n566\n567\n568\n569\n570\n571\n572\n573\n574\n575\n576\n577\n578\n579\n580\n581\n582\n583\n584\n585\n586\n587\n588\n589\n590\n591\n592\n593\n594\n595\n596\n597\n598\n599\n600\n601\n602\n603\n604\n605\n606\n607\n608\n609\n610\n611\n612\n613\n614\n615\n616\n617\n618\n619\n620\n621\n622\n623\n624\n625\n626\n627\n628\n629\n630\n631\n632\n633\n634\n635\n636\n637\n638\n639\n640\n641\n642\n643\n644\n645\n646\n647\n648\n649\n650\n651\n652\n653\n654\n655\n656\n657\n658\n659\n660\n661\n662\n663\n664\n665\n666\n667\n668\n669\n670\n671\n672\n673\n674\n675\n676\n677\n678\n679\n680\n681\n682\n683\n684\n685\n686\n687\n688\n689\n690\n691\n692\n693\n694\n695\n696\n697\n698\n699\n700\n701\n702\n703\n704\n705\n706\n707\n708\n709\n710\n711\n712\n713\n714\n715\n716\n717\n718\n719\n720\n721\n722\n723\n724\n725\n726\n727\n728\n729\n730\n731\n732\n733\n734\n735\n736\n737\n738\n739\n740\n741\n742\n743\n744\n745\n746\n747\n748\n749\n750\n751\n752\n753\n754\n755\n756\n757\n758\n759\n760\n761\n762\n763\n764\n765\n766\n767\n768\n769\n770\n771\n772\n773\n774\n775\n776\n777\n778\n779\n780\n781\n782\n783\n784\n785\n786\n787\n788\n789\n790\n791\n792\n793\n794\n795\n796\n797\n798\n799\n800\n801\n802\n803\n804\n805\n806\n807\n808\n809\n810\n811\n812\n813\n814\n815\n816\n817\n818\n819\n820\n821\n822\n823\n824\n825\n826\n827\n828\n829\n830\n831\n832\n833\n834\n835\n836\n837\n838\n839\n840\n841\n842\n843\n844\n845\n846\n847\n848\n849\n850\n851\n852\n853\n854\n855\n856\n857\n858\n859\n860\n861\n862\n863\n864\n865\n866\n867\n868\n869\n870\n871\n872\n873\n874\n875\n876\n877\n878\n879\n880\n881\n882\n883\n884\n885\n886\n887\n888\n889\n890\n891\n892\n893\n894\n895\n896\n897\n898\n899\n900\n901\n902\n903\n904\n905\n906\n907\n908\n909\n910\n911\n912\n913\n914\n915\n916\n917\n918\n919\n920\n921\n922\n923\n924\n925\n926\n927\n928\n929\n930\n931\n932\n933\n934\n935\n936\n937\n938\n939\n940\n941\n942\n943\n944\n945\n946\n947\n948\n949\n950\n951\n952\n953\n954\n955\n956\n957\n958\n959\n960\n961\n962\n963\n964\n965\n966\n967\n968\n969\n970\n971\n972\n973\n974\n975\n976\n977\n978\n979\n980\n981\n982\n983\n984\n985\n986\n987\n988\n989\n990\n991\n992\n993\n994\n995\n996\n997\n998\n999\n1000\nEMPTY\nmoves 1000\n",
+          "hidden": true
+        },
+        {
+          "id": "hidden-4",
+          "input": "3000\npeek\npush 218087403585\npop\npop\npop\npush 772044188980\npop\npush 793449426658\npop\npush 224858317399\npush 952776057811\npop\npop\npush 388942589906\npop\npop\npush 336530308361\npush 192154113141\npop\npush 880594502136\npop\npop\npush 171189348394\npush 519193953616\npush 873328504988\npush 905797017477\npeek\npop\npush 559424807755\npush 276397535599\npop\npeek\npush 478970408401\npop\npop\npush 927267860598\npush 13478972443\npush 643076360379\npush 8708489564\npop\npeek\npush 50596298721\npush 586575859325\npeek\npeek\npush 973066004692\npush 703382208419\npeek\npush 993015524911\npush 115451282421\npush 141208221689\npeek\npush 642407093755\npeek\npop\npeek\npop\npop\npop\npeek\npush 741534276424\npeek\npeek\npop\npush 519178328647\npop\npush 659268763992\npush 264998345048\npop\npeek\npush 865719721961\npop\npush 814920604319\npop\npush 881327859571\npush 53543356232\npush 244639035382\npop\npush 702468469393\npop\npush 167681206751\npush 830985319257\npeek\npop\npeek\npush 885378530329\npush 565285990201\npush 865478041364\npeek\npush 3774911821\npush 610012968486\npop\npush 681016988613\npop\npop\npush 58866524055\npop\npop\npush 7175617233\npop\npush 911337807953\npush 506107317359\npush 716005965848\npop\npop\npeek\npop\npush 388779020848\npop\npush 933034103612\npeek\npeek\npush 331889296755\npush 160183895714\npush 843251776372\npush 81943055150\npush 763142145098\npop\npush 499871378571\npeek\npeek\npop\npush 806417055807\npop\npush 919215633898\npush 33196725399\npop\npush 476359870443\npop\npush 486591302926\npush 275454032725\npop\npop\npush 104721147169\npush 721325515729\npop\npush 921798974154\npop\npop\npush 274034476721\npush 23784837841\npush 972998952191\npush 364282238892\npush 853714960444\npush 873349916557\npush 112361950267\npush 347254111215\npush 400879162564\npush 178060897702\npush 713193936516\npop\npush 450616344449\npeek\npush 97201518428\npop\npush 999675419788\npeek\npop\npush 197343718195\npop\npop\npush 820115744915\npush 272261914111\npush 34190480870\npush 231353747293\npop\npop\npop\npop\npush 657428102082\npush 332392374931\npush 76148044612\npush 395452452174\npush 122652665703\npop\npop\npush 304417800364\npeek\npush 111239207334\npush 448372172587\npop\npush 803112947148\npeek\npeek\npush 916213985279\npush 912199440373\npop\npush 881365392240\npush 306383830820\npop\npop\npush 172183029715\npop\npop\npush 198698277095\npush 105146775487\npop\npush 714055234868\npush 247319956795\npush 14155718169\npush 145731399090\npeek\npush 792602633548\npush 864874889624\npop\npush 571944605041\npop\npeek\npeek\npush 419879427510\npeek\npush 213239167926\npeek\npop\npeek\npush 519230929193\npush 51571988786\npush 920743976686\npush 31275269891\npush 126647538066\npush 784069036908\npush 130587163502\npush 192943178581\npeek\npush 129109784886\npush 396279839326\npush 611339405478\npush 242705659319\npush 619402430277\npop\npeek\npeek\npush 577380418023\npush 186923606720\npush 233286612743\npush 289813010377\npush 506575024359\npop\npush 497386136649\npop\npush 727054765073\npop\npush 530320980190\npush 10778377722\npop\npop\npeek\npop\npop\npush 256188050348\npop\npop\npush 160479254927\npush 813131828401\npush 407410032985\npop\npop\npop\npush 989811652093\npop\npush 42305817385\npush 154513399618\npop\npush 641298857166\npush 438371127611\npush 13594357883\npush 255482735857\npush 559950831019\npeek\npop\npop\npush 240114475628\npush 221063861462\npush 501584932449\npush 355433422099\npush 374424547393\npush 24519669242\npop\npop\npush 3594707190\npush 286954182602\npop\npush 784037100280\npush 263114305613\npop\npush 164995575926\npeek\npeek\npush 972042231307\npop\npush 182204728054\npush 497440556882\npop\npush 728298333370\npush 295255273958\npeek\npop\npush 115189305040\npeek\npeek\npush 954235109260\npush 580135587621\npush 886052938140\npop\npop\npop\npush 723700243970\npush 883388082122\npush 212851321170\npush 986090932822\npush 199209143775\npeek\npeek\npop\npush 579632903173\npush 80840140837\npop\npush 518326901371\npush 877582559478\npeek\npush 744489762174\npop\npeek\npeek\npush 864681133001\npeek\npeek\npush 231803526961\npush 988417698609\npop\npush 398178767292\npush 843936768306\npush 244803135628\npop\npeek\npush 148218823089\npeek\npop\npop\npush 632786277027\npush 774576323056\npop\npush 531765778778\npop\npop\npop\npush 844516662814\npush 706737864935\npush 774161720403\npop\npop\npush 334364416547\npop\npush 657408013576\npush 964932605694\npop\npush 16737850037\npop\npush 298760749663\npush 7724055481\npop\npush 5364072914\npush 288512433225\npeek\npop\npush 124656881263\npush 164060620975\npush 571545681045\npush 456519673652\npop\npeek\npush 94176702108\npush 99924807077\npush 764728926683\npeek\npush 802592418837\npush 539025952941\npush 618430495543\npop\npop\npop\npush 787246648614\npush 877510693459\npush 105108384355\npush 206812338354\npop\npush 869595311049\npop\npop\npop\npush 152194191717\npush 643959866471\npush 699392234968\npush 286692682708\npush 586356864581\npush 30309934721\npush 240619129553\npush 700987900894\npop\npush 988668556704\npush 343538319907\npeek\npeek\npush 245079511251\npush 907693609566\npop\npop\npop\npop\npush 792519860465\npush 669046934157\npush 52800016485\npush 164223851397\npush 964776090294\npush 214878189586\npush 557422391589\npop\npeek\npop\npush 851738268839\npush 75844635191\npop\npush 275164424982\npop\npush 349823482027\npeek\npeek\npush 411050556342\npush 679956357353\npush 501519672722\npush 308904616474\npush 144128569493\npush 681542845854\npush 75838928754\npeek\npop\npush 92426861915\npush 106074726338\npop\npop\npush 845721217265\npop\npush 80316564071\npush 587631131235\npop\npush 190007869588\npush 471617095231\npop\npush 270115280403\npush 126924574834\npush 815798779579\npeek\npop\npush 662219344951\npop\npop\npush 804025891928\npop\npop\npeek\npush 897078747334\npush 274028198365\npush 517598629157\npop\npop\npeek\npop\npush 819176462659\npop\npop\npop\npush 944893313315\npush 10066571896\npop\npush 988011526575\npush 360766922633\npush 899013060005\npeek\npeek\npush 389200614473\npush 121478678642\npeek\npush 453874053822\npop\npop\npop\npeek\npop\npop\npush 802684323161\npush 893999737994\npush 719426559474\npush 920999872947\npush 593735422638\npop\npop\npush 931560737844\npush 963445816199\npop\npeek\npeek\npeek\npush 55452661271\npop\npop\npeek\npeek\npush 860976839373\npop\npop\npop\npush 107649136749\npush 29577789803\npeek\npush 78898671526\npop\npush 214974023275\npeek\npop\npush 340926395653\npop\npeek\npop\npush 804640483797\npop\npop\npush 119892026168\npop\npeek\npeek\npush 457182673645\npush 734249414900\npush 396032151756\npush 767333669099\npeek\npop\npop\npush 474891242415\npush 468714034651\npeek\npush 903192942175\npush 394041773738\npush 819453589456\npop\npush 972237679772\npeek\npop\npush 780124740114\npush 220833537468\npush 365036256258\npush 206040282841\npush 552986403092\npush 158360904719\npop\npush 617752330908\npeek\npush 608378947938\npeek\npush 397581260126\npush 227871313148\npush 553627126062\npeek\npop\npop\npush 614843635116\npush 692147756215\npush 463987111901\npush 286420928673\npop\npush 563570291545\npop\npush 7618462114\npop\npeek\npush 261060079508\npush 567932477507\npop\npush 992888566702\npeek\npeek\npop\npush 783669831966\npop\npush 922713766476\npush 58028778619\npush 485338748766\npeek\npeek\npeek\npop\npush 503885280851\npush 371699437850\npush 269387532589\npeek\npush 450410118548\npush 332585006205\npush 238950482353\npush 211065639320\npop\npush 203135347962\npush 484643804682\npop\npop\npush 516586171231\npush 650566551908\npush 186831823050\npush 770310026647\npush 442680645896\npush 467009193783\npush 758942031608\npop\npop\npush 630649842057\npush 932186754309\npop\npush 693675465189\npop\npop\npeek\npop\npush 728651492224\npop\npush 161862255234\npop\npop\npush 649942884736\npop\npush 601967171375\npop\npop\npush 984131557975\npeek\npeek\npop\npop\npush 400611699658\npush 382337258362\npush 701475959834\npeek\npush 426295041363\npop\npop\npeek\npush 428637800779\npush 591109174619\npush 368900189426\npush 178219812386\npeek\npush 210778622296\npush 887927459195\npush 250444372189\npush 289638097880\npush 794445258636\npeek\npush 606208516453\npop\npeek\npop\npush 214050551906\npush 942731861673\npop\npush 960481675480\npop\npush 39950479511\npush 133833113021\npush 778797022161\npop\npush 178083795597\npush 666567977445\npush 395987532078\npush 480422155989\npush 276634620243\npush 775985873547\npeek\npush 167043385978\npop\npop\npop\npush 749996661928\npeek\npop\npush 635158683803\npush 968253100882\npush 372087320174\npop\npush 945526166363\npush 617558192393\npush 191112123291\npop\npush 7070103157\npush 867251808970\npop\npeek\npop\npush 737469803401\npush 800498255048\npop\npush 678515306305\npush 416161015525\npush 996404544506\npush 866140996436\npop\npush 758404867034\npush 831688153193\npop\npop\npush 943061476322\npush 304736757662\npeek\npeek\npush 832487685385\npush 835062287395\npush 998211978009\npush 470331563289\npop\npush 852933118946\npush 302264541045\npeek\npop\npush 798359655252\npop\npush 714892608624\npush 541319148891\npop\npush 717538877715\npush 407085869384\npush 470414984037\npop\npop\npop\npush 951949742363\npush 522686218282\npeek\npush 162505141860\npop\npush 596420479718\npop\npeek\npush 415973274318\npeek\npush 36534636517\npush 94599090442\npush 982650214857\npeek\npush 517976206713\npeek\npush 374911990879\npop\npop\npeek\npop\npop\npop\npop\npush 176799082628\npeek\npush 866971615918\npush 240779856291\npush 674295555778\npush 850375784199\npush 585761083814\npop\npeek\npush 886780396883\npush 816303416636\npush 509608961503\npush 177205197954\npush 606104650792\npush 184208736466\npeek\npeek\npush 296065945370\npop\npush 839655301774\npeek\npush 972134944687\npush 154489080866\npush 422325242529\npop\npush 33373841691\npush 135112375509\npeek\npush 620062174770\npop\npeek\npop\npush 699777121362\npush 949007959116\npop\npush 662233866727\npush 269336377839\npop\npop\npush 606490768516\npush 556262332481\npop\npop\npush 752093276219\npush 743858963650\npop\npop\npush 472338683533\npush 344802080284\npeek\npop\npush 993640800993\npop\npush 13661154250\npop\npeek\npeek\npush 292580157087\npop\npop\npeek\npop\npush 768767603054\npush 913095278083\npop\npush 823901840080\npeek\npush 401269408169\npeek\npush 684736090703\npush 177748089981\npush 607160087700\npush 991790037876\npush 156953238036\npush 163860167425\npush 883890749247\npush 551084181750\npop\npush 453104350994\npush 16106287714\npop\npush 258301378921\npeek\npush 905788648999\npush 102106833772\npop\npop\npush 839564611737\npush 738629279217\npeek\npush 553998352182\npush 661586514308\npeek\npush 91310145837\npop\npop\npush 464195081059\npop\npush 268207395415\npop\npush 358337503865\npeek\npush 470357101934\npeek\npop\npush 931964262304\npop\npop\npop\npop\npush 365242410341\npush 818281097015\npop\npush 186420603461\npush 473346084149\npush 100733584883\npush 2006093986\npop\npop\npush 96241421160\npush 366636992338\npush 737280226133\npush 438249450411\npush 476073826033\npush 77673765495\npush 110073343289\npush 539793413412\npush 734865456345\npeek\npop\npush 895884288883\npeek\npush 528569222571\npush 754453898602\npush 636449036916\npeek\npop\npop\npop\npush 355630863732\npush 640899301521\npeek\npush 765236674249\npop\npush 304201772831\npush 482916591274\npush 99351285177\npush 951037467045\npush 171400343359\npop\npush 125056510893\npop\npush 949177365\npush 390301307842\npush 350427080055\npop\npop\npop\npeek\npush 708472416629\npop\npop\npush 568272099869\npush 372491533242\npush 559869316723\npop\npeek\npop\npop\npush 459657627040\npush 204430968128\npush 301906807205\npush 775792986384\npush 568546287944\npush 562089547799\npush 320164220366\npush 780953986106\npush 529383915402\npush 234855901174\npop\npeek\npop\npush 829298903165\npush 230442834387\npop\npeek\npush 746186392612\npush 761783097389\npush 66779924268\npush 36119082730\npush 578138420600\npeek\npeek\npush 252523324555\npush 117992330087\npop\npop\npush 404165421398\npush 536425697074\npush 984110752620\npush 955287173349\npeek\npush 344264759283\npush 200323229188\npop\npush 939200547016\npush 936460499383\npush 468382927723\npush 846762844362\npop\npush 992615759806\npush 435984325884\npeek\npeek\npeek\npush 417410045341\npop\npop\npush 366451185609\npush 683050405291\npop\npush 741222916976\npop\npush 219465641505\npop\npop\npush 646269268619\npop\npeek\npush 358937409253\npush 665077424208\npush 135120612118\npush 341194384631\npeek\npeek\npush 125534348893\npush 263708604364\npop\npush 645677525534\npush 41376336860\npush 891421010953\npush 852419518890\npop\npush 55893056235\npop\npush 685472583398\npush 925991487016\npush 429308807500\npush 115775884037\npeek\npop\npop\npeek\npeek\npush 235669944674\npop\npush 102671169136\npush 472467042514\npush 319784203131\npeek\npush 187746259275\npush 543433126826\npush 946139401987\npush 963019619447\npush 368713923220\npop\npop\npush 93464786961\npop\npop\npop\npush 588342827370\npop\npush 930607723237\npush 455959728803\npush 398994892471\npush 176109403323\npeek\npush 491909175445\npush 254512754348\npush 505536960017\npush 411959734719\npop\npush 242135847562\npeek\npush 740458752586\npush 517740167415\npop\npush 708959385625\npush 284267706436\npop\npush 673030554248\npop\npop\npeek\npush 148323276680\npop\npop\npush 340478080070\npush 597864274759\npeek\npop\npeek\npop\npop\npop\npush 825176070680\npeek\npush 902648134923\npush 119981943966\npush 37042704810\npop\npop\npush 292691718041\npop\npush 910128100771\npeek\npush 977614412824\npush 910906425505\npop\npush 945917823481\npush 989191222100\npop\npop\npush 70320298730\npeek\npush 131939359131\npush 320839357044\npop\npush 995292035034\npush 485166519552\npop\npeek\npop\npush 803411909674\npush 100106655617\npeek\npop\npush 947472652559\npeek\npush 509137480076\npush 501679536580\npop\npeek\npush 817206654504\npeek\npush 760781321715\npush 245009006146\npush 407123152469\npush 551250213906\npush 827314593209\npop\npop\npop\npush 378644101075\npush 725472686923\npeek\npush 170786689362\npush 516188766313\npeek\npush 218816608867\npop\npush 891511027082\npeek\npush 697281922381\npush 413527612777\npop\npop\npush 3468113703\npeek\npush 913939499790\npush 659503070358\npop\npeek\npop\npush 947780002817\npush 747199096856\npush 478747422629\npop\npop\npush 111015140657\npush 559085782508\npeek\npush 951955412107\npush 164400967646\npush 634460797052\npop\npush 590929030136\npush 552529464472\npush 17605609929\npeek\npeek\npush 845634112205\npop\npush 238092988777\npeek\npeek\npop\npop\npeek\npush 409511208982\npush 72185135057\npeek\npush 168822318494\npush 806648448661\npop\npush 955941803034\npeek\npush 91078331851\npush 98069214487\npush 275661266936\npush 510748588934\npush 864330595062\npeek\npush 248053072306\npeek\npush 119183984368\npush 856804334192\npush 228601684163\npush 830274738251\npush 431788106193\npush 79104356867\npop\npop\npop\npop\npop\npush 522944971100\npush 450232652606\npeek\npop\npush 614391218385\npush 635452427848\npeek\npeek\npush 86407870419\npop\npeek\npush 12923113276\npush 693586732310\npush 516223424024\npop\npeek\npush 801593570347\npeek\npush 723242788072\npush 22747361240\npush 359575397552\npush 370361462907\npush 734647862067\npush 867768331924\npush 600417112465\npop\npush 803552730341\npop\npeek\npush 797915807373\npeek\npop\npop\npop\npop\npeek\npush 328410273870\npush 422813466610\npush 253083309722\npush 353045754260\npush 917886138831\npush 831158143920\npop\npop\npop\npop\npush 223013226099\npush 839192622320\npop\npush 569526810209\npush 984719172283\npop\npush 455338087675\npush 487967944458\npop\npop\npeek\npush 71995856497\npush 119401108033\npush 788152803909\npop\npop\npush 523120393481\npush 163325129473\npush 88640876852\npop\npop\npop\npush 903187032444\npeek\npush 264509744133\npush 55681362811\npop\npeek\npush 449495537625\npush 945143636496\npush 70557230095\npop\npush 793874543348\npeek\npop\npush 479208529458\npush 641910244214\npush 303011866693\npop\npush 880872550908\npush 250570191350\npush 559705580849\npop\npush 409345027374\npush 983177108551\npush 981822281700\npush 281170586408\npeek\npeek\npop\npush 711021635308\npush 613363868395\npush 950293080551\npop\npush 677272736090\npeek\npush 782431355342\npop\npush 115109714017\npush 715721969468\npush 49046871010\npeek\npeek\npush 466799190865\npush 767367046927\npop\npeek\npush 625598048056\npush 207858035281\npush 856898676477\npush 513489952433\npush 262343450426\npop\npush 915568732276\npush 295414377442\npeek\npush 340730201694\npop\npeek\npeek\npush 736784003189\npush 167884207260\npeek\npush 371421949971\npeek\npush 786595437460\npop\npeek\npop\npeek\npush 292410563884\npush 16831846488\npeek\npush 14887815170\npush 415028363963\npop\npush 253168586021\npush 26802724088\npop\npush 637456948032\npop\npush 315458506635\npush 408273103180\npop\npush 136764185389\npop\npop\npop\npop\npeek\npush 893982283802\npush 596549724194\npush 439571524479\npush 777775578189\npeek\npop\npop\npush 889890430803\npush 359415274027\npush 410173408686\npush 365236056528\npush 712720285417\npush 856545574360\npush 508736623161\npush 350325977329\npeek\npop\npush 271069813846\npop\npop\npop\npush 542063912596\npop\npush 492751493086\npush 691689575527\npop\npop\npush 83520030773\npush 17312506369\npeek\npop\npush 451341679986\npush 855292339366\npush 259462742068\npush 539578464824\npush 708915576566\npeek\npush 665880118033\npop\npush 366023617380\npeek\npush 63747097191\npeek\npeek\npush 920727713518\npush 637280873735\npush 425024263544\npop\npush 72837232304\npush 414580279631\npush 442802357659\npop\npush 878029814366\npush 124660934035\npop\npush 836863616474\npush 964673905159\npush 303208491312\npop\npush 985585694937\npeek\npush 414329191467\npush 835923684092\npop\npush 598318651307\npush 626317084881\npush 622285289126\npop\npop\npush 609381796838\npop\npop\npush 527137093600\npush 587991675818\npush 15746388243\npush 965120830533\npop\npop\npush 712579571170\npush 258825582607\npop\npop\npop\npop\npeek\npop\npop\npush 858157504125\npop\npush 568822655536\npeek\npeek\npush 190904017821\npop\npeek\npush 18771968461\npush 544585045630\npush 176618420725\npop\npush 604883542441\npop\npop\npush 167809128918\npush 334709433739\npush 635828787791\npeek\npeek\npush 157843946737\npush 905538364124\npush 889718931275\npush 3875689605\npush 910158030501\npush 845671921454\npush 697666011489\npush 360688875900\npeek\npush 344392557315\npop\npush 932631830885\npop\npush 278338853476\npop\npush 947532719832\npush 266940857899\npop\npush 136893927605\npush 843128993662\npush 108761618105\npop\npeek\npop\npop\npush 117865634859\npush 968094081478\npush 78200063416\npeek\npush 734048063509\npush 271122823124\npush 958004052437\npeek\npop\npush 375366752541\npush 865812657906\npush 860482965002\npush 770354485494\npeek\npeek\npush 311035486009\npush 232431847911\npush 311146069490\npush 703840256648\npop\npush 494430968059\npush 946799819433\npush 285591724897\npush 550750757713\npop\npop\npush 528307297714\npeek\npop\npeek\npush 135898386600\npop\npop\npush 723239823607\npush 564402423770\npush 491019946355\npop\npush 995878599167\npop\npop\npop\npop\npush 701170446798\npush 451039674685\npop\npop\npush 899951339818\npush 914296587384\npeek\npush 511187780501\npeek\npop\npop\npop\npush 244780058504\npush 456137507195\npush 977800828135\npop\npush 401293095604\npush 73984209175\npush 640443476511\npop\npop\npeek\npop\npop\npop\npush 651232187536\npush 472405439696\npush 345253152122\npeek\npop\npush 620620946075\npush 58675914206\npop\npush 860273475407\npush 258623647342\npush 486614153537\npeek\npush 43279388492\npop\npush 756803831483\npush 899914219461\npop\npush 606198663045\npush 246651543761\npush 532914470705\npush 811152785639\npush 308064557362\npush 257631688961\npush 199577395442\npush 501491580881\npeek\npeek\npop\npush 720329517468\npop\npop\npush 740291736193\npush 701094013716\npop\npop\npush 926078497540\npush 485372134311\npop\npush 792990320248\npush 255546887640\npop\npush 795464191479\npop\npop\npush 894882638483\npop\npeek\npush 12306836223\npop\npop\npop\npop\npop\npop\npush 860862985239\npop\npop\npush 42875149149\npush 240040549566\npush 3339178071\npop\npush 840474805286\npush 488587171863\npop\npop\npop\npush 659242001846\npush 218647531880\npeek\npush 103175584524\npush 802795612919\npush 189608855302\npush 125779865782\npush 161443305584\npeek\npush 565905318170\npush 973421700523\npush 313069572341\npop\npop\npeek\npush 16014748679\npush 353172701655\npop\npop\npush 27239570818\npop\npop\npush 990045275220\npeek\npush 126123015757\npop\npush 199751023219\npush 636027590949\npeek\npush 577097986031\npush 798095397873\npush 870259257364\npush 520470967713\npush 149946728183\npush 666828091129\npop\npush 976021545067\npush 769645466457\npush 588972053449\npop\npush 549158319118\npush 210701746813\npop\npush 208203600996\npush 44425679245\npush 130349117886\npush 582024432586\npeek\npeek\npop\npush 945531072651\npush 237526345389\npop\npush 371422965537\npop\npush 381278588884\npush 981363135378\npush 597855227233\npush 133020244048\npop\npush 824488602802\npush 110658023391\npush 112311792262\npush 796968591926\npop\npush 451307339745\npush 49567481120\npush 423592693370\npop\npush 890218612293\npush 600500898968\npop\npush 86662135072\npush 744507964983\npop\npush 93068888467\npush 802497025874\npush 17722811007\npush 483133243174\npeek\npop\npush 33999237479\npush 298781961591\npush 147192215566\npush 812638823364\npeek\npush 983667313773\npop\npop\npush 453062021146\npush 3856767353\npush 63124824030\npush 115905675032\npush 925928340190\npop\npeek\npush 541750132880\npop\npush 565980176903\npush 145497157391\npush 463560761242\npush 262358096597\npush 712652842125\npush 975378295682\npeek\npush 238446983032\npush 361173595219\npush 134125446608\npush 35138370531\npush 530332053360\npeek\npop\npeek\npush 332464677428\npop\npop\npush 655761341040\npush 182408277123\npush 908624303864\npush 132734649135\npop\npush 795072782436\npop\npush 856932263783\npeek\npop\npush 711607563962\npush 645400167376\npush 831409213206\npush 141964149956\npush 462259929703\npush 615211795540\npush 431718596186\npush 409143879809\npush 101400401059\npush 791662799741\npush 491755464927\npush 399946998599\npush 15312621807\npush 316581002679\npeek\npop\npeek\npeek\npush 264867335486\npush 768049867559\npeek\npeek\npush 253904351847\npush 952657724991\npop\npush 650041246431\npop\npop\npop\npeek\npeek\npush 73941018142\npop\npush 522181991218\npop\npeek\npop\npush 647234066924\npush 272339254746\npush 801948158829\npeek\npop\npush 627998790958\npeek\npush 895981463719\npop\npop\npush 356762652815\npeek\npush 452047136068\npeek\npush 375810622249\npop\npush 615563467504\npush 338716892868\npush 988481743493\npeek\npush 643867833246\npop\npush 170620874772\npush 484047952900\npush 183000619090\npop\npush 235692392788\npop\npush 836739644325\npush 523354087454\npeek\npush 993705575316\npush 277646551527\npush 579461296731\npush 417500347397\npeek\npop\npush 399060526884\npeek\npop\npush 225903488437\npush 372133168709\npeek\npop\npush 780282458439\npop\npush 287599457940\npush 902411627555\npush 358627053578\npop\npeek\npop\npop\npop\npop\npush 973862706157\npop\npop\npop\npush 285900199090\npeek\npush 642652282336\npeek\npush 826971395965\npop\npush 280484066925\npeek\npop\npush 394191102677\npop\npop\npop\npop\npeek\npeek\npop\npop\npush 297530092610\npop\npush 50589708750\npush 383892192783\npop\npop\npush 271738789230\npop\npeek\npeek\npush 194541597246\npop\npeek\npop\npush 564220381816\npush 606173754346\npeek\npush 513593149314\npush 912132412910\npush 350685110756\npop\npush 859251208114\npush 323429800072\npop\npeek\npeek\npush 872556574203\npeek\npop\npush 349160349355\npush 182317392107\npush 138213668632\npush 606172442585\npush 443412951415\npush 97876478546\npush 951150126838\npop\npush 591637226426\npop\npop\npeek\npop\npop\npush 353597423625\npeek\npush 107794643852\npush 875903147674\npush 970436822328\npush 159151727087\npop\npush 408558644077\npush 170301646268\npeek\npush 891861012593\npush 353493358368\npop\npush 967718697963\npush 763263905542\npush 947829413591\npush 612264375920\npop\npush 971255194478\npush 338735782471\npop\npop\npop\npush 889231066898\npeek\npush 596643829937\npush 613808923683\npush 112739395607\npop\npeek\npush 887439790930\npop\npush 56857537704\npush 260804582032\npop\npeek\npush 849888634095\npush 583479664363\npeek\npop\npop\npeek\npop\npush 862586662896\npush 332069551652\npop\npop\npeek\npush 968240995867\npush 496599098382\npush 887338185222\npop\npush 7091513806\npop\npeek\npop\npop\npop\npush 783737402073\npop\npush 713082709617\npush 137076715620\npush 623150160434\npush 284467333695\npop\npop\npush 921438196779\npop\npeek\npop\npush 380273781536\npush 803098440484\npush 83454969789\npush 380146276581\npop\npush 917689214402\npush 241542845714\npush 22940667794\npush 61359708357\npush 328215048406\npeek\npop\npush 329542254652\npop\npop\npop\npush 508757419118\npeek\npush 511520013672\npeek\npush 947625766924\npush 936421440808\npop\npeek\npeek\npush 809039629868\npop\npop\npush 389046655479\npeek\npush 123486994859\npeek\npeek\npush 363859226418\npop\npush 644344453625\npop\npeek\npush 807380920287\npush 113824684145\npush 585872684982\npush 276300732715\npush 290053434408\npop\npop\npush 963715422507\npop\npeek\npop\npush 280441212492\npush 635867073274\npush 779758987269\npush 105048976306\npop\npush 766790731338\npush 155040033280\npeek\npop\npop\npop\npush 587188310468\npop\npeek\npush 802384320780\npush 926769273164\npush 616840165464\npop\npop\npush 29976503047\npush 635041263520\npush 484587962623\npush 452725140352\npop\npush 826953039\npop\npop\npush 279722667620\npush 947437266124\npop\npop\npop\npeek\npush 403066525081\npush 472705221852\npush 645282970802\npush 229570980232\npeek\npop\npush 245801909265\npush 356967986443\npush 523964122088\npeek\npop\npush 352863792259\npush 203787450483\npush 690113205445\npush 113791030310\npush 735472036921\npop\npeek\npush 836127564206\npush 519590796485\npush 670602600348\npeek\npush 510799185070\npush 983956557064\npop\npeek\npush 246412846364\npop\npop\npush 757828689774\npop\npeek\npush 478865565181\npush 952572163700\npush 378935440181\npop\npush 335312715122\npush 816817948644\npush 738216714541\npush 79041118575\npop\npush 26576922101\npeek\npeek\npush 943843433739\npush 391741700082\npop\npush 291765704414\npush 8171808032\npeek\npeek\npop\npop\npush 329278077807\npush 892095933598\npeek\npush 429331343848\npeek\npop\npop\npush 810180430053\npop\npush 41179598816\npush 742315156344\npop\npush 294510778946\npop\npeek\npush 374896664756\npeek\npush 992449180748\npush 7669235607\npush 123939143660\npop\npush 871179538129\npush 132644982648\npush 100456960103\npeek\npush 569636866454\npeek\npush 129800848505\npop\npop\npop\npush 849089684075\npeek\npop\npush 852677527463\npop\npop\npush 825390521158\npush 357230597277\npeek\npush 68118942163\npush 140296262126\npush 549004865890\npush 572536508068\npush 370236914486\npeek\npush 770733802762\npeek\npush 932184241497\npush 628730812793\npush 626773580833\npush 103471236603\npush 135469235421\npush 789689485292\npush 677289747039\npush 790431807078\npush 682408324464\npush 621141646715\npush 293084646225\npush 951945160500\npush 193267919465\npush 562479239342\npush 334389573695\npush 529257771960\npush 635245831723\npop\npop\npop\npop\npop\npop\npush 140575742520\npush 244781231781\npop\npop\npop\npush 4983512389\npush 418182154286\npop\npush 286965772224\npop\npeek\npush 396267568619\npush 17810949541\npush 808779403288\npop\npop\npop\npush 504537402190\npop\npop\npush 133727064015\npeek\npush 133094158810\npush 679396019561\npush 688009731927\npop\npop\npush 20005512268\npush 951652773525\npop\npush 845620734876\npush 379865473953\npush 947313354664\npeek\npeek\npeek\npush 284315147517\npush 739232489550\npush 417698825488\npush 873702535695\npush 146728017876\npeek\npush 702922607955\npush 939652851985\npop\npeek\npush 188775644049\npush 159707776913\npush 384266323963\npop\npush 97330491305\npeek\npush 583811535883\npush 105974176365\npop\npeek\npop\npush 263581856097\npeek\npush 377800909408\npush 436928922268\npop\npop\npeek\npop\npush 591337764950\npeek\npop\npeek\npush 834508466147\npush 623476566233\npush 257304990428\npush 242534072304\npop\npush 471528259152\npush 795721473296\npush 878050584326\npop\npop\npeek\npop\npush 392978786859\npush 518202949957\npush 338589797313\npush 530383063317\npush 188470782326\npush 386419627941\npush 581010573090\npush 148686809851\npush 616868946601\npush 310812515357\npush 351238117815\npush 542935881876\npop\npop\npush 227487672843\npeek\npush 422327744260\npush 483459682578\npop\npush 704550141721\npop\npop\npush 41618539821\npop\npush 644244336467\npop\npeek\npush 706163469346\npush 405894827339\npush 981470860238\npush 298433637915\npush 126906062009\npeek\npush 85322925183\npeek\npush 784647658506\npush 129153291389\npop\npush 895467205738\npush 979589491089\npeek\npush 166867822766\npeek\npush 179659956078\npop\npush 947028894217\npop\npush 512244201666\npush 289470496216\npop\npop\npush 673658109415\npush 654086587651\npeek\npush 183122652678\npeek\npop\npop\npeek\npeek\npush 154659650697\npush 591790962709\npush 916053447939\npeek\npush 75006601168\npush 495013803219\npush 819391890741\npeek\npush 555110267460\npeek\npush 497657876508\npush 499564848613\npush 864915425353\npush 305600773335\npeek\npush 673332138401\npush 824913808801\npush 245501472394\npop\npush 52550214914\npush 84407376886\npop\npeek\npush 786399371756\npop\npop\npush 109558364266\npush 492831693236\npop\npush 757321264414\npush 117683700838\npush 288773683203\npop\npop\npush 950616070385\npush 870272971180\npop\npop\npeek\npush 130949121097\npush 144707524996\npush 683475842726\npop\npop\npeek\npush 288516615946\npop\npush 124197743131\npush 984991939206\npush 669935143053\npop\npush 675149486490\npush 569113503369\npush 240951511724\npush 86112437823\npop\npush 875022958086\npush 392555459310\npush 635794640995\npeek\npush 938241270320\npush 479654746758\npush 702667340561\npush 640175223479\npop\npop\npush 22120727362\npeek\npush 659422420758\npush 514818072375\npeek\npush 279664347106\npush 584240574844\npeek\npush 548953924358\npush 276292986066\npush 989135452370\npop\npush 78638083844\npop\npop\npush 746823917591\npush 487981496350\npush 177373957998\npush 864274553396\npush 641926218818\npop\npush 281389583899\npeek\npush 629841665161\npush 607672773918\npop\npush 567012069613\npush 506942135444\npush 536640952708\npush 387928757229\npeek\npush 558429326823\npush 838591320185\npush 31745649149\npush 654471292488\npush 552420816050\npush 495566204806\npush 661502184898\npush 134624905308\npop\npush 183719604738\npush 953479952030\npeek\npeek\npeek\npush 893182910764\npush 157515254539\npush 775586529157\npush 69228872788\npeek\npop\npop\npush 115708586502\npop\npush 364011876977\npeek\npeek\npop\npeek\npop\npush 842425342495\npush 956859425052\npop\npush 538417658361\npeek\npush 192871186218\npop\npop\npop\npush 358803525570\npush 778673975538\npush 303069151558\npeek\npush 251423823146\npush 529553990536\npush 74641845220\npop\npush 292312822927\npeek\npop\npush 532983806225\npush 854689308992\npush 777386390168\npeek\npush 733584907107\npush 200076406908\npush 139461593389\npop\npush 623263326969\npop\npop\npush 421458882636\npeek\npop\npop\npush 998617894189\npush 173386132801\npush 310277818291\npush 713453496520\npush 815976072525\npop\npush 596195316232\npop\npop\npush 451020790674\npush 83988108584\npop\npop\npush 598870561589\npush 74944117939\npush 751930376054\npush 545725696324\npop\npop\npop\npush 990523869722\npop\npush 565233914043\npush 391266653606\npush 552076790673\npush 839509991399\npush 304746294199\npeek\npeek\npop\npop\npush 711643949033\npush 468093214522\npush 577113554228\npop\npush 358824215097\npush 858078031778\npop\npop\npop\npush 988651744129\npop\npush 210514027147\npop\npush 615548181445\npush 174025330944\npush 907826418818\npeek\npush 787498373511\npush 908243745657\npeek\npeek\npop\npop\npeek\npush 942665365057\npop\npush 66736240473\npush 358470691623\npop\npop\npush 429464137381\npush 584412661724\npush 484849422580\npush 303022593635\npop\npop\npeek\npush 556325301789\npush 474190912089\npush 154213579696\npeek\npop\npeek\npush 287138805878\npush 829394867220\npush 462621950883\npush 574673168327\npeek\npush 208364178243\npop\npop\npeek\npush 44441174557\npush 402984762032\npush 330446894080\npeek\npush 586420024880\npush 738286352355\npush 780119126473\npush 499176989498\npop\npush 719905089721\npeek\npush 121529510230\npush 203363746726\npop\npeek\npop\npush 257018064362\npop\npop\npush 750333554243\npop\npop\npush 739048864590\npush 669441943095\npop\npush 101961817344\npop\npush 412029498240\npush 94807998745\npush 949456252733\npeek\npush 566905555797\npeek\npush 141145432198\npush 562141717849\npush 961934575294\npush 919837314618\npush 145411512670\npush 959387273023\npush 679760147212\npush 464448529903\npop\npop\npush 134013226847\npush 633201202816\npop\npop\npop\npop\npush 227952470962\npop\npush 359789223730\npush 533246009818\npeek\npop\npop\npush 337208550207\npush 253611687979\npush 34953823663\npush 781600425777\npush 121799236149\npush 433708384664\npop\npush 557023105543\npop\npush 638701937110\npeek\npush 205900331718\npop\npop\npop\npeek\npush 221909108068\npush 808030300816\npeek\npeek\npush 23144665109\npop\npush 674166476206\npush 723962067554\npush 13643167666\npush 540263527625\npeek\npeek\npush 523755886619\npush 442905733185\npop\npop\npush 768982025456\npush 757590692061\npush 782039493151\npush 324592244711\npush 433979541592\npush 908387519720\npop\npop\npush 998551924576\npush 369995770873\npush 743095865658\npush 883139763742\npop\npeek\npush 719116010107\npop\npop\npush 17083047975\npush 105678701443\npush 95037042463\npush 247346927995\npush 826240291166\npop\npeek\npop\npush 557201908309\npush 508596784128\npush 756704267102\npop\npop\npush 835917420973\npush 388627003639\npush 101405505037\npush 969606822984\npop\npop\npush 886768656928\npush 941219477442\npush 365960713838\npop\npeek\npush 332494620233\npop\npush 459619922335\npush 532047733631\npush 397157592543\npeek\npop\npop\npush 315029229318\npop\npush 224051237929\npeek\npush 169033058809\npeek\npush 43566279481\npop\npeek\npush 337859798143\npush 489619354585\npop\npop\npush 574069319401\npush 97061444726\npop\npush 818406106652\npeek\npush 669059020610\npush 203632477056\npush 892252129763\npush 457541701813\npush 515304907601\npop\npush 819893375829\npush 307210847238\npush 415783060863\npush 580143442470\npop\npush 921174325539\npop\npush 935139869434\npop\npop\npeek\npop\npop\npush 34675412710\npop\npush 825465052745\npush 136136849601\npush 91542206254\npush 378514909527\npush 541644603200\npop\npush 184994566609\npush 983826207502\npush 578386749739\npush 353119179445\npush 217844689258\npush 356586346680\npush 628649682418\npeek\npush 929259554477\npush 693002493705\npeek\npeek\npeek\npop\npeek\npush 327383511140\npop\npop\npush 600500894376\npush 361131084191\npush 526195459492\npop\npop\npeek\npush 648155844275\npop\npush 254096699714\npush 402090481015\npop\npush 296211675846\npush 11824937847\npeek\npop\npop\npop\npeek\npush 321098131322\npush 685287006309\npush 898379001879\npush 331273791605\npush 945370043420\npush 77400347753\npop\npush 880602618578\npush 511938616287\npush 884527683345\npeek\npeek\npush 808173200985\npush 442243738675\npop\npush 238535701062\npeek\npush 928392706385\npush 757098960790\npush 629806309809\npush 6521967922\npeek\npush 225214649366\npush 81867315059\npush 903895672295\npush 877454056580\npop\npush 279720959844\npush 409889506822\npush 601218965483\npush 120305195708\npush 290875757964\npush 902278494301\npop\npop\npop\npop\npop\npop\npop\npeek\npop\npush 636022368387\npush 377338632354\npush 360193600584\npop\npush 146790209228\npush 523623666667\npush 49636402900\npush 148894328187\npush 140659124333\npush 875065323509\npeek\npop\npop\npush 427503632990\npush 286055321751\npush 343594081827\npop\npeek\npeek\npeek\npop\npush 798545455893\npop\npeek\npeek\npush 864873565802\npop\npush 72026391874\npush 295838414895\npop\npeek\npush 588974674749\npop\npop\npush 301861627806\npeek\npop\npush 138472840025\npop\npush 952839058472\npush 331949090936\npush 274207669162\npush 17126267747\npop\npop\npop\npop\npop\npush 102749356533\npush 114671108405\npeek\npeek\npop\npop\npush 713981400991\npop\npush 87621736219\npush 242083697135\npush 832409978169\npop\npop\npush 162323845303\npop\npush 255484419052\npush 236074598556\npush 695743955553\npop\npop\npush 972105616254\npop\npeek\npush 543726139388\npop\npop\npush 567867229467\npop\npush 572911700343\npop\npop\npush 560615155451\npop\npop\npush 562232488596\npeek\npush 566965470488\npush 747511116704\npush 286664310233\npush 387776731450\npush 326247198205\npush 804211162434\npush 771097723361\npush 173159656919\npop\npush 415887934736\npush 880940116574\npop\npop\npush 457845236392\npush 508361817827\npop\npush 843972849513\npush 407589356459\npush 219285259001\npush 197200847254\npop\npush 720321827737\npop\npush 752986076715\npush 26957340667\npop\npush 965149442698\npop\npeek\npush 160653717804\npush 721069472813\npush 56820950780\npush 467574954070\npop\npop\npop\npop\npop\npush 892438121640\npeek\npush 263065173431\npush 609238066082\npop\npush 192637911125\npush 871840506770\npush 172086586669\npop\npush 887432735997\npush 866919772446\npush 877405615538\npeek\npop\npush 796931582937\npush 840681668273\npeek\npush 234887019884\npop\npop\npush 795108890659\npop\npop\npop\npush 788291604681\npeek\npush 44039599311\npush 761763370766\npush 919826356355\npop\npop\npeek\npush 717175511679\npop\npush 541133553205\npeek\npush 453102937072\npush 432963538687\npush 342988259310\npop\npush 501131264628\npush 139645635272\npush 816973891358\npush 429066835501\npush 668747070067\npush 378355049275\npop\npush 443166594312\npop\npush 829555627993\npop\npop\npop\npop\npush 655291268908\npush 102787807874\npush 797907984324\npop\npop\npeek\npeek\npush 998153463632\npeek\npush 13123312353\npeek\npush 81189114727\npush 737544398184\npush 85116912622\npeek\npop\npeek\npop\n",
+          "expected": "EMPTY\n218087403585\nEMPTY\nEMPTY\n772044188980\n793449426658\n224858317399\n952776057811\n388942589906\nEMPTY\n336530308361\n192154113141\n880594502136\n171189348394\n171189348394\n519193953616\n873328504988\n873328504988\n905797017477\n559424807755\n276397535599\n276397535599\n276397535599\n276397535599\n276397535599\n276397535599\n276397535599\n478970408401\n478970408401\n927267860598\n13478972443\n643076360379\n643076360379\n643076360379\n643076360379\n8708489564\n50596298721\n586575859325\n586575859325\n973066004692\n703382208419\n993015524911\n115451282421\n115451282421\n141208221689\n141208221689\n141208221689\n642407093755\n741534276424\n519178328647\n659268763992\n264998345048\n865719721961\n814920604319\n881327859571\n881327859571\n53543356232\n244639035382\n244639035382\n244639035382\n702468469393\n702468469393\n702468469393\n167681206751\n830985319257\n885378530329\n565285990201\n865478041364\n3774911821\n610012968486\n681016988613\n58866524055\n7175617233\n7175617233\n911337807953\n911337807953\n506107317359\n716005965848\n388779020848\n933034103612\n331889296755\n160183895714\n843251776372\n81943055150\n763142145098\n763142145098\n499871378571\n499871378571\n499871378571\n806417055807\n919215633898\n33196725399\n476359870443\n486591302926\n275454032725\n275454032725\n104721147169\n721325515729\n721325515729\n721325515729\n721325515729\n721325515729\n921798974154\n921798974154\n921798974154\n274034476721\n274034476721\n274034476721\n23784837841\n972998952191\n364282238892\n853714960444\n873349916557\n873349916557\n112361950267\n347254111215\n400879162564\n178060897702\n713193936516\n450616344449\n97201518428\n999675419788\n197343718195\n197343718195\n820115744915\n272261914111\n34190480870\n231353747293\n657428102082\n332392374931\n332392374931\n332392374931\n76148044612\n395452452174\n395452452174\n122652665703\n122652665703\n122652665703\n304417800364\n111239207334\n448372172587\n448372172587\n448372172587\n803112947148\n916213985279\n916213985279\n912199440373\n912199440373\n912199440373\n912199440373\n912199440373\n881365392240\n306383830820\n306383830820\n306383830820\n172183029715\n198698277095\n105146775487\n714055234868\n247319956795\n14155718169\n145731399090\n792602633548\n864874889624\n571944605041\n419879427510\n213239167926\n213239167926\n519230929193\n51571988786\n51571988786\n51571988786\n920743976686\n31275269891\n126647538066\n784069036908\n130587163502\n192943178581\n129109784886\n396279839326\n396279839326\n396279839326\n611339405478\n242705659319\n619402430277\n577380418023\n186923606720\n186923606720\n233286612743\n289813010377\n506575024359\n506575024359\n506575024359\n506575024359\n497386136649\n727054765073\n530320980190\n10778377722\n256188050348\n160479254927\n160479254927\n813131828401\n407410032985\n989811652093\n42305817385\n154513399618\n154513399618\n641298857166\n438371127611\n438371127611\n13594357883\n255482735857\n559950831019\n240114475628\n221063861462\n221063861462\n221063861462\n221063861462\n501584932449\n355433422099\n374424547393\n374424547393\n24519669242\n3594707190\n286954182602\n784037100280\n263114305613\n263114305613\n263114305613\n263114305613\n164995575926\n972042231307\n972042231307\n972042231307\n182204728054\n497440556882\n728298333370\n728298333370\n295255273958\n295255273958\n115189305040\n954235109260\n954235109260\n580135587621\n886052938140\n723700243970\n883388082122\n883388082122\n883388082122\n883388082122\n212851321170\n986090932822\n986090932822\n199209143775\n199209143775\n579632903173\n80840140837\n80840140837\n80840140837\n80840140837\n518326901371\n877582559478\n744489762174\n864681133001\n231803526961\n231803526961\n988417698609\n988417698609\n988417698609\n398178767292\n843936768306\n843936768306\n843936768306\n843936768306\n244803135628\n244803135628\n148218823089\n632786277027\n774576323056\n531765778778\n844516662814\n706737864935\n774161720403\n334364416547\n334364416547\n657408013576\n964932605694\n16737850037\n298760749663\n7724055481\n5364072914\n288512433225\n288512433225\n288512433225\n124656881263\n164060620975\n164060620975\n571545681045\n456519673652\n456519673652\n456519673652\n456519673652\n94176702108\n94176702108\n99924807077\n764728926683\n802592418837\n539025952941\n539025952941\n618430495543\n787246648614\n877510693459\n877510693459\n105108384355\n206812338354\n869595311049\n152194191717\n152194191717\n643959866471\n699392234968\n286692682708\n586356864581\n30309934721\n30309934721\n30309934721\n240619129553\n240619129553\n700987900894\n988668556704\n343538319907\n245079511251\n907693609566\n792519860465\n792519860465\n669046934157\n52800016485\n52800016485\n52800016485\n52800016485\n52800016485\n164223851397\n964776090294\n964776090294\n214878189586\n557422391589\n851738268839\n75844635191\n75844635191\n275164424982\n275164424982\n275164424982\n275164424982\n349823482027\n349823482027\n411050556342\n411050556342\n679956357353\n679956357353\n501519672722\n308904616474\n144128569493\n681542845854\n75838928754\n92426861915\n106074726338\n845721217265\n845721217265\n80316564071\n587631131235\n190007869588\n190007869588\n190007869588\n471617095231\n270115280403\n270115280403\n126924574834\n815798779579\n815798779579\n815798779579\n662219344951\n804025891928\n804025891928\n897078747334\n274028198365\n274028198365\n274028198365\n517598629157\n819176462659\n944893313315\n10066571896\n10066571896\n10066571896\n988011526575\n360766922633\n899013060005\n389200614473\n121478678642\n453874053822\n802684323161\n893999737994\n893999737994\n719426559474\n719426559474\n719426559474\n920999872947\n593735422638\n931560737844\n931560737844\n963445816199\n55452661271\n860976839373\n107649136749\n29577789803\n78898671526\n78898671526\n214974023275\n340926395653\n804640483797\n804640483797\n119892026168\n457182673645\n734249414900\n734249414900\n396032151756\n767333669099\n767333669099\n767333669099\n767333669099\n474891242415\n468714034651\n468714034651\n903192942175\n394041773738\n394041773738\n394041773738\n394041773738\n819453589456\n972237679772\n780124740114\n220833537468\n365036256258\n206040282841\n552986403092\n552986403092\n552986403092\n552986403092\n158360904719\n617752330908\n608378947938\n608378947938\n397581260126\n227871313148\n227871313148\n227871313148\n553627126062\n553627126062\n614843635116\n692147756215\n463987111901\n286420928673\n563570291545\n7618462114\n7618462114\n261060079508\n261060079508\n567932477507\n992888566702\n783669831966\n922713766476\n922713766476\n58028778619\n485338748766\n485338748766\n503885280851\n503885280851\n371699437850\n269387532589\n450410118548\n450410118548\n332585006205\n238950482353\n211065639320\n211065639320\n203135347962\n484643804682\n516586171231\n516586171231\n650566551908\n186831823050\n186831823050\n770310026647\n770310026647\n442680645896\n442680645896\n467009193783\n467009193783\n467009193783\n758942031608\n630649842057\n932186754309\n932186754309\n932186754309\n693675465189\n693675465189\n728651492224\n161862255234\n161862255234\n649942884736\n649942884736\n601967171375\n984131557975\n400611699658\n400611699658\n382337258362\n382337258362\n382337258362\n701475959834\n701475959834\n701475959834\n426295041363\n428637800779\n428637800779\n428637800779\n591109174619\n591109174619\n591109174619\n591109174619\n368900189426\n178219812386\n210778622296\n887927459195\n250444372189\n250444372189\n289638097880\n289638097880\n289638097880\n794445258636\n794445258636\n606208516453\n606208516453\n606208516453\n214050551906\n942731861673\n942731861673\n942731861673\n960481675480\n39950479511\n133833113021\n778797022161\n778797022161\n178083795597\n666567977445\n395987532078\n480422155989\n276634620243\n775985873547\n167043385978\n749996661928\n749996661928\n635158683803\n968253100882\n372087320174\n945526166363\n617558192393\n617558192393\n191112123291\n191112123291\n7070103157\n7070103157\n867251808970\n737469803401\n800498255048\n800498255048\n800498255048\n678515306305\n416161015525\n416161015525\n996404544506\n996404544506\n996404544506\n866140996436\n866140996436\n758404867034\n758404867034\n831688153193\n831688153193\n831688153193\n831688153193\n831688153193\n943061476322\n943061476322\n304736757662\n304736757662\n304736757662\n832487685385\n835062287395\n998211978009\n470331563289\n852933118946\n302264541045\n798359655252\n714892608624\n714892608624\n714892608624\n541319148891\n717538877715\n717538877715\n407085869384\n470414984037\n951949742363\n522686218282\n162505141860\n596420479718\n415973274318\n415973274318\n36534636517\n36534636517\n94599090442\n94599090442\n94599090442\n94599090442\n982650214857\n517976206713\n374911990879\n176799082628\n176799082628\n866971615918\n240779856291\n674295555778\n850375784199\n585761083814\n886780396883\n816303416636\n509608961503\n177205197954\n606104650792\n184208736466\n184208736466\n296065945370\n839655301774\n972134944687\n972134944687\n972134944687\n154489080866\n154489080866\n422325242529\n33373841691\n135112375509\n135112375509\n135112375509\n135112375509\n620062174770\n699777121362\n949007959116\n662233866727\n269336377839\n269336377839\n606490768516\n556262332481\n556262332481\n556262332481\n752093276219\n752093276219\n752093276219\n743858963650\n472338683533\n344802080284\n344802080284\n993640800993\n993640800993\n13661154250\n292580157087\n768767603054\n913095278083\n823901840080\n401269408169\n684736090703\n177748089981\n607160087700\n607160087700\n607160087700\n991790037876\n156953238036\n163860167425\n883890749247\n551084181750\n453104350994\n453104350994\n16106287714\n258301378921\n905788648999\n905788648999\n102106833772\n839564611737\n839564611737\n738629279217\n553998352182\n553998352182\n553998352182\n661586514308\n91310145837\n464195081059\n268207395415\n358337503865\n470357101934\n931964262304\n365242410341\n818281097015\n186420603461\n186420603461\n473346084149\n100733584883\n2006093986\n96241421160\n366636992338\n737280226133\n438249450411\n476073826033\n77673765495\n110073343289\n539793413412\n734865456345\n734865456345\n734865456345\n895884288883\n528569222571\n528569222571\n754453898602\n636449036916\n355630863732\n640899301521\n640899301521\n765236674249\n765236674249\n304201772831\n482916591274\n99351285177\n99351285177\n99351285177\n951037467045\n171400343359\n125056510893\n949177365\n390301307842\n350427080055\n708472416629\n568272099869\n568272099869\n372491533242\n372491533242\n559869316723\n459657627040\n204430968128\n204430968128\n301906807205\n301906807205\n301906807205\n775792986384\n775792986384\n568546287944\n562089547799\n320164220366\n780953986106\n780953986106\n529383915402\n529383915402\n234855901174\n234855901174\n234855901174\n234855901174\n234855901174\n829298903165\n230442834387\n746186392612\n761783097389\n761783097389\n761783097389\n66779924268\n36119082730\n36119082730\n578138420600\n578138420600\n252523324555\n252523324555\n117992330087\n404165421398\n404165421398\n404165421398\n536425697074\n536425697074\n984110752620\n955287173349\n344264759283\n344264759283\n344264759283\n200323229188\n200323229188\n939200547016\n939200547016\n936460499383\n468382927723\n846762844362\n846762844362\n992615759806\n435984325884\n417410045341\n366451185609\n683050405291\n741222916976\n219465641505\n219465641505\n219465641505\n646269268619\n646269268619\n358937409253\n665077424208\n135120612118\n341194384631\n125534348893\n125534348893\n125534348893\n263708604364\n645677525534\n41376336860\n891421010953\n852419518890\n55893056235\n55893056235\n55893056235\n685472583398\n685472583398\n925991487016\n925991487016\n429308807500\n115775884037\n115775884037\n115775884037\n115775884037\n235669944674\n102671169136\n472467042514\n319784203131\n319784203131\n187746259275\n543433126826\n543433126826\n946139401987\n946139401987\n963019619447\n368713923220\n93464786961\n588342827370\n930607723237\n930607723237\n455959728803\n455959728803\n398994892471\n176109403323\n176109403323\n176109403323\n491909175445\n254512754348\n254512754348\n505536960017\n411959734719\n242135847562\n242135847562\n740458752586\n517740167415\n517740167415\n708959385625\n284267706436\n673030554248\n148323276680\n340478080070\n597864274759\n825176070680\n825176070680\n902648134923\n119981943966\n119981943966\n37042704810\n292691718041\n910128100771\n977614412824\n977614412824\n977614412824\n910906425505\n910906425505\n910906425505\n945917823481\n989191222100\n989191222100\n989191222100\n989191222100\n70320298730\n131939359131\n131939359131\n320839357044\n995292035034\n485166519552\n485166519552\n803411909674\n100106655617\n100106655617\n947472652559\n509137480076\n501679536580\n817206654504\n817206654504\n760781321715\n245009006146\n407123152469\n551250213906\n827314593209\n378644101075\n725472686923\n170786689362\n170786689362\n170786689362\n516188766313\n516188766313\n218816608867\n891511027082\n891511027082\n891511027082\n697281922381\n697281922381\n413527612777\n3468113703\n913939499790\n913939499790\n659503070358\n947780002817\n947780002817\n947780002817\n747199096856\n747199096856\n747199096856\n478747422629\n111015140657\n111015140657\n111015140657\n559085782508\n951955412107\n164400967646\n634460797052\n590929030136\n590929030136\n590929030136\n552529464472\n552529464472\n552529464472\n17605609929\n845634112205\n238092988777\n238092988777\n409511208982\n72185135057\n168822318494\n168822318494\n168822318494\n168822318494\n806648448661\n955941803034\n91078331851\n98069214487\n275661266936\n510748588934\n864330595062\n248053072306\n119183984368\n856804334192\n228601684163\n228601684163\n830274738251\n431788106193\n79104356867\n522944971100\n450232652606\n450232652606\n614391218385\n635452427848\n86407870419\n86407870419\n86407870419\n86407870419\n86407870419\n12923113276\n12923113276\n693586732310\n693586732310\n516223424024\n516223424024\n801593570347\n801593570347\n723242788072\n22747361240\n22747361240\n359575397552\n359575397552\n370361462907\n370361462907\n734647862067\n867768331924\n600417112465\n600417112465\n803552730341\n797915807373\n328410273870\n328410273870\n422813466610\n253083309722\n353045754260\n917886138831\n831158143920\n831158143920\n831158143920\n831158143920\n223013226099\n223013226099\n223013226099\n839192622320\n569526810209\n984719172283\n455338087675\n455338087675\n455338087675\n487967944458\n71995856497\n71995856497\n71995856497\n71995856497\n71995856497\n71995856497\n71995856497\n119401108033\n788152803909\n788152803909\n523120393481\n163325129473\n88640876852\n903187032444\n264509744133\n55681362811\n449495537625\n449495537625\n945143636496\n70557230095\n70557230095\n793874543348\n479208529458\n641910244214\n641910244214\n303011866693\n880872550908\n880872550908\n880872550908\n880872550908\n250570191350\n559705580849\n409345027374\n983177108551\n983177108551\n981822281700\n981822281700\n281170586408\n281170586408\n281170586408\n281170586408\n281170586408\n711021635308\n613363868395\n950293080551\n950293080551\n950293080551\n677272736090\n677272736090\n782431355342\n115109714017\n115109714017\n715721969468\n49046871010\n466799190865\n466799190865\n767367046927\n767367046927\n625598048056\n625598048056\n207858035281\n856898676477\n513489952433\n513489952433\n262343450426\n915568732276\n295414377442\n340730201694\n736784003189\n167884207260\n371421949971\n786595437460\n292410563884\n16831846488\n14887815170\n14887815170\n14887815170\n415028363963\n253168586021\n26802724088\n637456948032\n315458506635\n408273103180\n136764185389\n893982283802\n893982283802\n893982283802\n893982283802\n596549724194\n439571524479\n439571524479\n777775578189\n889890430803\n359415274027\n410173408686\n365236056528\n365236056528\n365236056528\n712720285417\n712720285417\n712720285417\n856545574360\n508736623161\n508736623161\n508736623161\n350325977329\n350325977329\n271069813846\n271069813846\n542063912596\n492751493086\n691689575527\n83520030773\n17312506369\n451341679986\n855292339366\n855292339366\n855292339366\n259462742068\n539578464824\n708915576566\n665880118033\n366023617380\n63747097191\n920727713518\n920727713518\n637280873735\n425024263544\n72837232304\n414580279631\n414580279631\n442802357659\n878029814366\n124660934035\n124660934035\n124660934035\n124660934035\n836863616474\n836863616474\n836863616474\n964673905159\n303208491312\n985585694937\n414329191467\n835923684092\n835923684092\n598318651307\n626317084881\n622285289126\n622285289126\n609381796838\n527137093600\n587991675818\n15746388243\n965120830533\n712579571170\n712579571170\n258825582607\n258825582607\n858157504125\n568822655536\n190904017821\n190904017821\n190904017821\n18771968461\n18771968461\n544585045630\n176618420725\n604883542441\n604883542441\n167809128918\n334709433739\n635828787791\n157843946737\n905538364124\n905538364124\n889718931275\n3875689605\n910158030501\n845671921454\n845671921454\n845671921454\n845671921454\n845671921454\n697666011489\n697666011489\n360688875900\n344392557315\n932631830885\n278338853476\n278338853476\n947532719832\n266940857899\n266940857899\n136893927605\n843128993662\n108761618105\n108761618105\n117865634859\n117865634859\n117865634859\n968094081478\n968094081478\n968094081478\n78200063416\n734048063509\n271122823124\n958004052437\n375366752541\n865812657906\n860482965002\n770354485494\n770354485494\n311035486009\n232431847911\n232431847911\n311146069490\n703840256648\n494430968059\n494430968059\n494430968059\n494430968059\n946799819433\n285591724897\n285591724897\n285591724897\n550750757713\n528307297714\n528307297714\n135898386600\n723239823607\n723239823607\n564402423770\n491019946355\n995878599167\n701170446798\n451039674685\n899951339818\n914296587384\n914296587384\n914296587384\n511187780501\n244780058504\n456137507195\n977800828135\n401293095604\n73984209175\n640443476511\n651232187536\n472405439696\n472405439696\n345253152122\n620620946075\n58675914206\n860273475407\n258623647342\n486614153537\n43279388492\n43279388492\n756803831483\n899914219461\n606198663045\n246651543761\n532914470705\n811152785639\n308064557362\n257631688961\n257631688961\n199577395442\n501491580881\n720329517468\n740291736193\n701094013716\n701094013716\n926078497540\n485372134311\n485372134311\n792990320248\n792990320248\n255546887640\n795464191479\n894882638483\n12306836223\n860862985239\n860862985239\n42875149149\n240040549566\n240040549566\n3339178071\n3339178071\n840474805286\n488587171863\n659242001846\n218647531880\n103175584524\n802795612919\n189608855302\n125779865782\n161443305584\n161443305584\n161443305584\n161443305584\n161443305584\n161443305584\n565905318170\n565905318170\nmoves 931\n",
+          "hidden": true
+        }
+      ]
+    }
+  ],
+  "revision_card": {
+    "front": "Queues and deques: FIFO, the circular buffer, a queue from two stacks, the deque, simulation, C++ and Java?",
+    "back": "FIFO: push at the back, pop at the front, all O(1); a queue visits in layers. Ring: n slots, front and count; rear = (front + count) % n; pop does front = (front + 1) % n; count tells full from empty. Two stacks: push on in; pop from out; move all of in to out only when out is empty; one pop O(n), amortized O(1). Deque: O(1) at both ends; palindromes, rotation, newest k. Simulation: state, tie rules, jump to the next event. C++: queue<int>, deque<int> with d[i]; front() on empty is UB. Java: Queue<Integer> q = new ArrayDeque<>(), offer, peek, poll; poll on empty is null; no get(i); LinkedList works but is slower."
+  },
+  "next": [
+    "expression-evaluation"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Queue aur deque: circular buffer, stacks se queue, simulation",
+      "outcomes": [
+        "FIFO samjha sakte ho, aur ye bhi ki queue cheezon ko aane ke order me aur doori ki layers me kyun visit karta hai",
+        "front, count aur % n ke saath array par circular queue bana sakte ho, aur full aur empty me farq kar sakte ho",
+        "do stacks se queue bana sakte ho aur samjha sakte ho ki ek pop O(n) hone par bhi ye amortized O(1) kyun hai",
+        "palindromes, rotation aur sabse naye k items rakhne ke liye deque ke dono sire use kar sakte ho",
+        "ek line ko, jaise round-robin printer, sahi tie niyamon aur time jumps ke saath simulate kar sakte ho",
+        "C++ me queue aur deque, aur Java me ArrayDeque par Queue aur Deque, khaali queue par safe tareeke se use kar sakte ho"
+      ],
+      "sections": [
+        {
+          "heading": "Kyun zaroori: kahan kaam aata hai",
+          "body": {
+            "$file": "s01.hg.md"
+          }
+        },
+        {
+          "heading": "FIFO",
+          "body": {
+            "$file": "s02.hg.md"
+          }
+        },
+        {
+          "heading": "Circular buffer: front, rear, % n",
+          "body": {
+            "$file": "s03.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 1: 4 slots ki ring par queue, FULL, wrap-around aur 1000000 items ke saath (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 1: 4 slots ki ring par queue, FULL, wrap-around aur 1000000 items ke saath (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Do stacks se queue: amortized",
+          "body": {
+            "$file": "s04.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 2: do stacks se queue, moves ginte hue, 200000 operations par check kiya hua (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 2: do stacks se queue, moves ginte hue, 200000 operations par check kiya hua (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Deque",
+          "body": {
+            "$file": "s05.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 3: deque se palindromes, rotation aur 3 sabse nayi readings (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 3: deque se palindromes, rotation aur 3 sabse nayi readings (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Simulation ke sawaal",
+          "body": {
+            "$file": "s06.hg.md"
+          }
+        },
+        {
+          "heading": "Hal kiye udaharan (C++ aur Java)",
+          "body": {
+            "$file": "s07.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 4: arrivals aur idle gap wala round-robin print shop (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 4: arrivals aur idle gap wala round-robin print shop (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Dry run: kadam-kadam (visual)",
+          "body": {
+            "$file": "s08.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Dry run ka program: har operation ke baad 4 slots ki ring (C++)"
+            },
+            {
+              "caption": "Dry run ka program: har operation ke baad 4 slots ki ring (Java)"
+            }
+          ],
+          "visual": {
+            "alt": "Queue ki tarah use hui 4 slots ki ring. 1, 2 aur 3 slots 0 se 2 me push hote hain, do pops front ko slot 2 par le jaate hain, phir 4 slot 3 bharta hai aur rear ghoom jaata hai, to 5 aur 6 slots 0 aur 1 me jaate hain. Ring bhari hai, push 7 mana hota hai, aur aakhri pop slot 2 se 3 lautaata hai.",
+            "data": {
+              "layers": [
+                {
+                  "id": "ring",
+                  "label": "slots 0 se 3 ('.' = khaali); marked: abhi use hua slot"
+                },
+                {
+                  "id": "vars",
+                  "label": "front, count aur rear"
+                },
+                {
+                  "id": "out",
+                  "label": "output"
+                }
+              ],
+              "frames": [
+                {
+                  "caption": "Ring me 4 khaali slots hain. front = 0 aur count = 0, to agla push slot (0 + 0) % 4 = 0 me jaayega."
+                },
+                {
+                  "caption": "push 1 slot 0 me likhta hai. count 1 ho jaata hai, aur rear slot 1 par jaata hai."
+                },
+                {
+                  "caption": "push 2 slot 1 me jaata hai. Sabse purana item ab bhi 1 hai, slot front = 0 me."
+                },
+                {
+                  "caption": "push 3 slot 2 me jaata hai. Teen items, ek khaali slot bacha."
+                },
+                {
+                  "caption": "pop slot 0 padhta hai aur 1 lautaata hai. Kuch shift nahi hota. front 1 par jaata hai aur count 2 ho jaata hai."
+                },
+                {
+                  "caption": "pop slot 1 se 2 lautaata hai. front = 2. Slots 0 aur 1 phir khaali hain, par wo front se pehle hain."
+                },
+                {
+                  "caption": "push 4 slot 3 bharta hai, jo aakhri hai. Ab rear = (2 + 2) % 4 = 0: ye ghoom kar shuruaat par aa jaata hai."
+                },
+                {
+                  "caption": "push 5 slot 0 me aata hai. Array me ye pehla hai, par queue me aakhri: 3, 4, 5."
+                },
+                {
+                  "caption": "push 6 slot 1 me aata hai. count = 4, to ring bhari hai. front aur rear dono 2 hain."
+                },
+                {
+                  "caption": "push 7 mana ho jaata hai, kyunki count == 4. Sirf front == rear ka matlab khaali bhi ho sakta tha; count dono me farq batata hai."
+                },
+                {
+                  "caption": "pop slot 2 se sabse purana item 3 lautaata hai. front 3 par jaata hai. Queue 4, 5, 6 hai."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "heading": "C++ aur Java: kya alag hai",
+          "body": {
+            "$file": "s09.hg.md"
+          },
+          "code": [
+            {
+              "caption": "queue aur deque banaam ArrayDeque par Queue aur Deque (C++)"
+            },
+            {
+              "caption": "queue aur deque banaam ArrayDeque par Queue aur Deque (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Aam galtiyan aur galat-fehmiyan",
+          "body": {
+            "$file": "s10.hg.md"
+          }
+        },
+        {
+          "heading": "Interview aur contest me kaise aata hai",
+          "body": {
+            "$file": "s11.hg.md"
+          },
+          "qa": [
+            {
+              "q": "Do stacks se queue implement karo. Push aur pop ka kharcha kya hai?",
+              "a": "Main do stacks rakhta hoon, in aur out. Push item ko in par rakhta hai, jo O(1) hai. Pop aur peek pehle out check karte hain. Agar out khaali hai, to main in se har item ek-ek karke out me move karta hoon. Isse wo ulte ho jaate hain, to sabse purana item out ke top par aata hai. Phir main out ka top pop karta hoon ya padhta hoon. Jab tak out me items hain, main kabhi move nahi karta, kyunki tab naye items purane ke upar baith jaate. Ek single pop O(n) le sakta hai jab wo sab kuch move karta hai. Par har item apni poori zindagi me ek baar push, ek baar move aur ek baar pop hota hai. To koi bhi n operations kul O(n) lete hain, jo har operation ke liye amortized O(1) hai. Main khaali queue par pop bhi sambhaalunga, jab dono stacks khaali hon."
+            },
+            {
+              "q": "Fixed size ka circular buffer design karo. Full aur empty me farq kaise karoge, aur full hone par kya hota hai?",
+              "a": "Main n slots ka array, ek index front aur ek count use karta hoon. Rear slot (front + count) % n hai. Push wahan likhta hai aur count me 1 jodta hai. Pop front padhta hai, front ko (front + 1) % n par le jaata hai aur count se 1 ghataata hai. Har operation O(1) hai, aur kuch shift nahi hota. Empty hai count == 0 aur full hai count == n. Sirf front aur rear ke saath dono states front == rear jaisi dikhti, isliye main count rakhta hoon, ya ek slot hamesha khaali chhodta hoon. Full hone par sahi choice istemal par nirbhar hai. Task queue ko item mana karke caller ko batana chahiye. Recent events ke log ko sabse purana item overwrite karna chahiye, matlab front ko bhi aage badhana. Main poochunga ki unhe kaunsa chahiye aur dono edges test karunga."
+            },
+            {
+              "q": "n log ek ghere me khade hain, 1 se n tak number wale. Ginti person 1 se shuru hoti hai, aur har k-th insaan chala jaata hai. Aakhir me kaun bachta hai?",
+              "a": "Main 1 se n tak queue me daalta hoon. k logon ko ginne ke liye main k - 1 baar front lekar use back par push karta hoon. Phir front wala insaan k-th hai, aur main use hamesha ke liye pop karta hoon. Main ye tab tak dohraata hoon jab tak ek insaan na bache. Har removal k queue kadam leta hai, to kul O(n * k) time aur O(n) space. n = 5 aur k = 2 ke liye log 2, 4, 1, 5 order me jaate hain, aur 3 bachta hai. Ye theek hai jab n * k lagbhag 10^7 ho. Bade inputs ke liye ek recurrence hai jo jawab O(n) me deti hai, par interview me main pehle saaf queue version likhunga aur use chhote cases par test karunga."
+            }
+          ]
+        },
+        {
+          "heading": "Saar aur revision card",
+          "body": {
+            "$file": "s12.hg.md"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "stem": "n = 5 slots ki ring me front = 3 aur count = 4 hai. Agla push kaunsa slot use karta hai?",
+          "options": [
+            "7",
+            "2",
+            "4",
+            "0"
+          ],
+          "explanation": "Rear hai (front + count) % n = (3 + 4) % 5 = 2. Slot 7 hota hi nahi; % 5 use ghuma deta hai."
+        },
+        {
+          "stem": "Ek do-stack queue ko milta hai: push 1, push 2, push 3, pop, push 4, pop. Doosra pop kya lautaata hai, aur kitne items move karta hai?",
+          "options": [
+            "2, 0 items move karke",
+            "4, 0 items move karke",
+            "2, 2 items move karke",
+            "3, 1 item move karke"
+          ],
+          "explanation": "Pehla pop 1, 2 aur 3 ko out me move karta hai aur 1 lautaata hai. Phir 4 in par jaata hai. out me ab bhi 2 aur 3 hain, top par 2, to doosra pop 2 lautaata hai aur kuch move nahi karta."
+        },
+        {
+          "stem": "Do-stack queue har operation ke liye amortized O(1) kyun hai?",
+          "options": [
+            "har item in se out me zyaada se zyaada ek baar move hota hai",
+            "har pop theek ek item move karta hai",
+            "out kabhi khaali nahi hota",
+            "stacks queues se tez hote hain"
+          ],
+          "explanation": "Ek item ek baar push, ek baar move aur ek baar pop hota hai. To n operations kul O(n) lete hain, bhale hi ek pop bahut items move kar de."
+        },
+        {
+          "stem": "Java me q ek khaali Queue<Integer> hai jo new ArrayDeque<>() se bana hai. int x = q.poll(); kya karta hai?",
+          "options": [
+            "x ko 0 set karta hai",
+            "x ko -1 set karta hai",
+            "NullPointerException phenkta hai",
+            "NoSuchElementException phenkta hai"
+          ],
+          "explanation": "Khaali queue par poll() null lautaata hai. null ko int me unbox karna NullPointerException phenkta hai. remove() iski jagah NoSuchElementException phenkta."
+        },
+        {
+          "stem": "Ek deque me 1 2 3 4 5 hai, front pehle. Tum do baar front lekar use back par push karte ho. Ab deque kya hai?",
+          "options": [
+            "3 4 5 1 2",
+            "4 5 1 2 3",
+            "2 1 3 4 5",
+            "1 2 3 4 5"
+          ],
+          "explanation": "Har kadam ek item front se back par le jaata hai: 2 3 4 5 1, phir 3 4 5 1 2. Ye 2 se left rotation hai."
+        },
+        {
+          "stem": "2 pages ke slice wala round robin, 1 page per second. A 0 par 3 pages ke saath aata hai, B 1 par 2 pages ke saath. Arrivals wapas aane wale job se pehle line me judte hain. A kab khatam hota hai?",
+          "options": [
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "explanation": "A 0..2 print karta hai aur uska 1 bachta hai. B 1 par aaya tha, to wo pehle judta hai: line B, A hai. B 2..4 print karta hai, phir A 4..5. Ulte tie niyam ke saath A 3 par khatam hota."
+        }
+      ],
+      "hands_on": [
+        {
+          "id": "cpp-ring-buffer",
+          "title": "C++: n slots ki ring par queue",
+          "task": "`struct Ring` ke `push`, `pop` aur `peek` bharo, jo `front` aur `count` ke saath `n` slots ke fixed array par queue hai. Rear slot `(front + count) % n` hai. Ring bhari ho to `push` `false` lautaata hai. Khaali ho to `pop` aur `peek` `false` lautaate hain. Items shift mat karo aur array mat badhao. Input hai `n q` (`1 ≤ n ≤ 1000`, `1 ≤ q ≤ 2 · 10^5`), phir `q` lines, har ek `push x` (`|x| ≤ 10^9`), `pop`, `front` ya `size`. `main` pehle se push ke liye `OK` ya `FULL`, `pop` aur `front` ke liye value ya `EMPTY`, aur `size` ke liye count print karta hai."
+        },
+        {
+          "id": "java-two-stack-queue",
+          "title": "Java: do stacks se queue, move count ke saath",
+          "task": "Do stacks `in` aur `out` (dono `ArrayDeque`) se `push`, `pop` aur `peek` bharo. `push` item ko `in` par rakhta hai. `pop` aur `peek` items ko `in` se `out` me sirf tab move karte hain jab `out` khaali ho, aur tab sab move karte hain; har ek move hue item ke liye `moves` me 1 jodo. Queue khaali ho to ye `null` lautaate hain. Input hai `q` (`1 ≤ q ≤ 2 · 10^5`), phir `q` lines, har ek `push x` (`0 ≤ x ≤ 10^12`), `pop` ya `peek`. `main` pehle se `pop` aur `peek` ke liye value ya `EMPTY`, aur aakhir me `moves` aur total print karta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Queue aur deque: FIFO, circular buffer, do stacks se queue, deque, simulation, C++ aur Java?",
+        "back": "FIFO: back par push, front se pop, sab O(1); queue layers me visit karta hai. Ring: n slots, front aur count; rear = (front + count) % n; pop front = (front + 1) % n karta hai; count full aur empty me farq batata hai. Do stacks: in par push; out se pop; in ka sab kuch out me sirf tab move karo jab out khaali ho; ek pop O(n), amortized O(1). Deque: dono siron par O(1); palindromes, rotation, sabse naye k. Simulation: state, tie niyam, agle event par koodo. C++: queue<int>, d[i] ke saath deque<int>; khaali par front() UB hai. Java: Queue<Integer> q = new ArrayDeque<>(), offer, peek, poll; khaali par poll null hai; get(i) nahi; LinkedList kaam karta hai par dheema hai."
+      }
+    }
+  }
+}

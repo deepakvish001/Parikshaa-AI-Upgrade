@@ -1,0 +1,620 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "exam-days-timetable",
+  "version": 1,
+  "title": "Exam days timetable",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking"
+    ],
+    "patterns": [
+      "pruning",
+      "leap-of-faith"
+    ],
+    "extra": [
+      "constraint-search",
+      "most-constrained-first",
+      "forward-checking",
+      "bitmask"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own coaching-institute timetable story, statement, generator, tests, solutions and editorial.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Recursion, backtracking and divide and conquer",
+      "position": 611
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `k` and `m`: the papers, the days of the test week, and the clashes.\n\nLine `v` of the next `n` lines is about paper `v`: first `c_v`, then its `c_v` free days in increasing order.\n\nEach of the last `m` lines has two paper numbers `u v` that clash.",
+  "output_format": "Print `n` integers on one line: the days of papers `1, 2, ..., n`.",
+  "constraints": "- `1 ≤ n ≤ 120`\n- `2 ≤ k ≤ 4`\n- `0 ≤ m ≤ 1500`, no pair twice, no paper clashes with itself\n- Every paper has `1` to `k` free days, different and increasing\n- Exactly one timetable follows both rules\n- The recursion is one level per paper, at most `121` calls deep.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 120
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 4
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 1500,
+      "note": "exactly one valid timetable"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A timetable always exists and is unique; every paper gets a day, so every printed day is in 1..k.",
+    "multiple_answers": "There is only one timetable, so there is only one correct output."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-index-order.cpp"
+      },
+      "expect": "TLE",
+      "why": "Plain backtracking in paper order 1, 2, 3, ...: correct, but when the papers that settle everything come last, every wrong early guess is found only at the end, about 2^30 mixes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-undo.py"
+      },
+      "expect": "WA",
+      "why": "Picks the most constrained paper and its first possible day but never goes back, so when that first day is wrong (the second sample) some paper is left with no day."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-way-clash.java"
+      },
+      "expect": "WA",
+      "why": "Stores each clash only in the first paper's list, so when the second paper gets a day first the first paper is not told, and two clashing papers can share a day."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "k",
+        "density",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3 4\n3 1 2 3\n1 2\n2 1 2\n2 1 3\n1 2\n1 3\n2 3\n3 4\n",
+          "expected": "3 2 1 3\n",
+          "explanation": "Paper 2 is free only on day 2. Paper 3 clashes with it, so paper 3 takes day 1. Paper 1 clashes with both, so it takes day 3, and paper 4 clashes with paper 3, so it takes day 3 too (papers 1 and 4 do not clash)."
+        },
+        {
+          "input": "6 3 9\n2 1 3\n2 1 3\n2 1 3\n2 1 2\n2 2 3\n2 1 2\n1 3\n1 4\n1 6\n2 3\n2 4\n2 5\n3 5\n3 6\n4 5\n",
+          "expected": "3 3 1 1 2 2\n",
+          "explanation": "Every paper has two free days. Trying paper 1 on day 1 forces papers 3, 2 and 4 one after another, and then paper 4 has no day left. So paper 1 must be on day 3, and then every other paper has only one possible day."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2 0\n1 2\n",
+          "note": "one paper, one free day"
+        },
+        {
+          "input": "2 2 1\n1 1\n2 1 2\n1 2\n",
+          "note": "a clash pushes the second paper to day 2"
+        },
+        {
+          "input": "3 2 0\n1 2\n1 1\n1 2\n",
+          "note": "no clashes: every paper has one free day"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          120,
+          2,
+          0,
+          "chains"
+        ],
+        [
+          102,
+          120,
+          4,
+          35
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 3\n3 1 2 3\n2 1 2\n1 1\n1 2\n1 3\n2 3\n",
+          "note": "a triangle of clashes with three days"
+        },
+        {
+          "input": "4 2 3\n2 1 2\n2 1 2\n2 1 2\n1 2\n1 2\n2 3\n3 4\n",
+          "note": "a path settled by its last paper"
+        },
+        {
+          "input": "5 4 4\n4 1 2 3 4\n1 1\n1 2\n1 3\n2 3 4\n1 2\n1 3\n1 4\n1 5\n",
+          "note": "a star: the centre gets the only day left"
+        },
+        {
+          "input": "6 4 9\n2 1 3\n2 1 3\n2 1 3\n2 1 2\n2 2 3\n2 1 2\n1 3\n1 4\n1 6\n2 3\n2 4\n2 5\n3 5\n3 6\n4 5\n",
+          "note": "the second sample with a 4-day week: day 4 is never free"
+        },
+        {
+          "input": "12 3 18\n2 1 3\n2 1 3\n2 1 3\n2 1 2\n2 2 3\n2 1 2\n2 1 3\n2 1 3\n2 1 3\n2 1 2\n2 2 3\n2 1 2\n11 9\n1 4\n11 8\n9 7\n11 10\n1 3\n3 5\n7 12\n1 6\n5 4\n9 8\n3 2\n6 3\n2 4\n10 7\n12 9\n8 10\n5 2\n",
+          "note": "two copies of the second sample's block: two wrong first guesses"
+        },
+        {
+          "input": "8 2 6\n2 1 2\n2 1 2\n2 1 2\n2 1 2\n2 1 2\n2 1 2\n1 1\n1 1\n6 4\n7 5\n3 5\n3 1\n6 8\n4 2\n",
+          "note": "two chains whose free ends come first and whose fixed papers come last"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          3,
+          15
+        ],
+        [
+          2,
+          8,
+          2,
+          10
+        ],
+        [
+          3,
+          7,
+          4,
+          20
+        ],
+        [
+          4,
+          8,
+          3,
+          25,
+          "wide"
+        ],
+        [
+          5,
+          6,
+          4,
+          25,
+          "wide"
+        ],
+        [
+          6,
+          8,
+          3,
+          10
+        ],
+        [
+          7,
+          5,
+          2,
+          10,
+          "wide"
+        ],
+        [
+          8,
+          8,
+          4,
+          30
+        ],
+        [
+          9,
+          7,
+          3,
+          20,
+          "wide"
+        ],
+        [
+          10,
+          8,
+          4,
+          25,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          120,
+          3,
+          25
+        ],
+        [
+          202,
+          120,
+          4,
+          35
+        ],
+        [
+          203,
+          100,
+          3,
+          20
+        ],
+        [
+          204,
+          30,
+          3,
+          20,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          120,
+          2,
+          0,
+          "chains"
+        ],
+        [
+          302,
+          120,
+          3,
+          0,
+          "chains"
+        ],
+        [
+          303,
+          120,
+          4,
+          0,
+          "chains"
+        ],
+        [
+          304,
+          120,
+          3,
+          0,
+          "gadgets"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4 0\n1 4\n",
+          "note": "the last day of the week"
+        },
+        {
+          "input": "4 4 6\n1 4\n2 3 4\n3 2 3 4\n4 1 2 3 4\n1 2\n1 3\n1 4\n2 3\n2 4\n3 4\n",
+          "note": "four papers that all clash: all four days are used, 4 3 2 1"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Give papers a day one at a time and go back when a clash appears. Which paper should get its day first? When does a careless search in number order make a mistake but find out late?",
+    "Keep, for every paper, the days still possible. When a paper gets day d, remove d from its clashing papers that have no day yet; if one of them is left with nothing, this choice is already dead (forward checking).",
+    "At every step choose the paper without a day that has the fewest days left (most constrained first, smaller number on a tie). Try its days in order, recurse, and give the removed days back on failure. Papers with one day are placed at once and their effect spreads."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(product of free-list sizes · m)",
+      "space": "O(n)",
+      "summary": "Try every mix of free days for the papers and keep the one with no clash. That is the product of all free-list sizes, up to 2^120: only for a few papers."
+    },
+    {
+      "name": "optimal",
+      "time": "small in practice; exponential in the worst case",
+      "space": "O(n + m)",
+      "summary": "Backtracking with forward checking and an ordering heuristic: always give a day to the paper with the fewest possible days left, remove that day from its clashing papers, and go back as soon as some paper has no day left. Papers with one day are placed first, so most tests are solved without a single wrong guess."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "timetable-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Paper 2 has one free day, so it is picked first and placed on day 2, which takes day 2 away from papers 1 and 3. Then paper 3 has one option and takes day 1, which leaves paper 1 and paper 4 with day 3 only. Each pick has exactly one option, so the search never has to undo anything.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "left",
+          "v",
+          "choices",
+          "d"
+        ],
+        "steps": {
+          "pick": {
+            "caption": "{left} papers have no day yet. The most constrained is paper {v + 1}, with {choices} possible day(s).",
+            "focus": {
+              "layer": "vars",
+              "at": "'v'"
+            }
+          },
+          "place": {
+            "caption": "Put paper {v + 1} on day {d}, and remove day {d} from the papers that clash with it.",
+            "focus": {
+              "layer": "vars",
+              "at": "'d'"
+            }
+          },
+          "undo": {
+            "caption": "Day {d} for paper {v + 1} led to a paper with no day: take it back and give the day back to its neighbours.",
+            "focus": {
+              "layer": "vars",
+              "at": "'d'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "left",
+              "v",
+              "choices",
+              "d"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Giving papers days with free days and clashes (unique timetable): which search, which order, and why does number order fail?",
+    "back": "Backtracking + forward checking + most constrained first: always place the paper with the fewest possible days, remove day d from its unplaced clash neighbours, go back at once if one is empty, give back on failure. A number-order search finds a wrong guess only at the end (2^30 mixes). Traps: never undoing, storing a clash one way only, not giving days back."
+  },
+  "related": [
+    "mini-sudoku-solver",
+    "colour-the-stalls",
+    "queens-with-blocked-cells",
+    "exam-hall-seating"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Test week ka timetable",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `k` aur `m`: papers, test week ke din, aur clashes.\n\nAgli `n` lines me se line `v` paper `v` ki hai: pehle `c_v`, phir uske `c_v` free din badhte kram me.\n\nAakhri `m` lines me har ek me do paper numbers `u v` hain jo clash karte hain.",
+      "output_format": "Ek line par `n` integers print karo: papers `1, 2, ..., n` ke din.",
+      "constraints": "- `1 ≤ n ≤ 120`\n- `2 ≤ k ≤ 4`\n- `0 ≤ m ≤ 1500`, koi jodi do baar nahi, koi paper khud se clash nahi karta\n- Har paper ke `1` se `k` free din hain, alag aur badhte kram me\n- Theek ek timetable dono niyam maanta hai\n- Recursion har paper ke liye ek level gehri hai, zyada se zyada `121` calls.",
+      "statement_rules": {
+        "output_when_empty": "Timetable hamesha maujood hai aur unique hai; har paper ko ek din milta hai, to print kiya har din 1 se k tak hai.",
+        "multiple_answers": "Sirf ek timetable hai, to sirf ek sahi output hai."
+      },
+      "hints": [
+        "Ek din ek-ek paper ko do aur jab koi clash dikhe to wapas jao. Kis paper ko pehle din dena chahiye? Number order me laaparwah search kab galti karti hai par pata der se chalta hai?",
+        "Har paper ke liye abhi bache sambhav din rakho. Jab paper ko din d milta hai, d uske un clashing papers se hatao jinhe abhi din nahi mila; agar kisi ke paas kuch na bache, to ye choice turant mar gayi (forward checking).",
+        "Har step par sabse kam bache dinon wale bina din ke paper ko chuno (most constrained first, barabari par chhota number). Uske dinon ko kram se aazmao, recurse karo, aur fail hone par hataye din wapas do. Ek din wale paper turant rakhe jaate hain aur unka asar aage phailta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har paper ke free dinon ka har mel aazmao aur bina clash wala rakho. Ye sab free lists ke size ka gunaa hai, 2^120 tak: sirf kuch papers ke liye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Backtracking with forward checking aur ordering heuristic: hamesha sabse kam bache sambhav dinon wale paper ko din do, har din ko uske clashing papers se hatao, aur jaise hi kisi paper ke paas koi din na bache wapas jao. Jo ek-din wale paper hain wo pehle rakhe jaate hain, to zyadatar tests bina koi galat guess kiye hal ho jaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Paper 2 sirf din 2 par free hai. Paper 3 usse clash karta hai, to paper 3 din 1 leta hai. Paper 1 dono se clash karta hai, to wo din 3 leta hai, aur paper 4 paper 3 se clash karta hai, to wo bhi din 3 leta hai (papers 1 aur 4 clash nahi karte)."
+            },
+            {
+              "explanation": "Har paper ke do free din hain. Paper 1 ko din 1 par aazmane se papers 3, 2 aur 4 ek ke baad ek tay ho jaate hain, aur phir paper 4 ke paas koi din nahi bachta. To paper 1 din 3 par hona chahiye, aur tab har doosre paper ka sirf ek sambhav din hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "timetable-dry-run",
+          "alt": "Pehla sample. Paper 2 ka ek free din hai, to wo pehle chuna jaata hai aur din 2 par rakha jaata hai, jo papers 1 aur 3 se din 2 hata deta hai. Phir paper 3 ke paas ek option hai aur wo din 1 leta hai, jisse paper 1 aur paper 4 ke paas sirf din 3 bachta hai. Har pick ke paas theek ek option hai, to search ko kabhi kuch undo nahi karna padta.",
+          "data": {
+            "steps": {
+              "pick": {
+                "caption": "{left} papers ko abhi din nahi mila. Sabse zyada bandha hua paper {v + 1} hai, {choices} sambhav din ke saath."
+              },
+              "place": {
+                "caption": "Paper {v + 1} ko din {d} par rakho, aur usse clash karne wale papers se din {d} hatao."
+              },
+              "undo": {
+                "caption": "Paper {v + 1} ke liye din {d} ek bina din wale paper tak le gaya: use wapas lo aur uske padosiyon ko din wapas do."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Free dinon aur clashes ke saath papers ko din dena (unique timetable): kaunsi search, kaunsa kram, aur number order kyun fail hota hai?",
+        "back": "Backtracking + forward checking + most constrained first: hamesha sabse kam sambhav dinon wala paper rakho, din d ko uske bina din wale clash-padosiyon se hatao, koi khaali ho to turant wapas jao, fail par wapas do. Number order wali search galat guess sirf aakhir me pakadti hai (2^30 mel). Jaal: kabhi undo na karna, clash ko ek hi taraf store karna, din wapas na dena."
+      }
+    }
+  }
+}

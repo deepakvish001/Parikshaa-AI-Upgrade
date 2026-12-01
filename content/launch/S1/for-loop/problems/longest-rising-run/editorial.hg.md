@@ -140,7 +140,7 @@ Loop ke baad `best` 4 hai, aur 4 chhapta hai.
 **Dilchasp observations.**
 
 - Ek sign badalne se sawaal badal jaata hai. `x < prev` sabse lamba girta block deta hai, aur `x == prev` barabar dinon ka sabse lamba block. 3 box wahi rehte hain.
-- "Aaj khatam hone wala best block" idea `best-streak-sum` me phir aata hai, jahan hum best length ki jagah aaj khatam hone wala best sum rakhte hain.
+- "Aaj khatam hone wala best block" idea `juice-stall-best-streak` me phir aata hai, jahan hum best length ki jagah aaj khatam hone wala best sum rakhte hain.
 
 **Aam galtiyan.**
 
@@ -152,7 +152,7 @@ Loop ke baad `best` 4 hai, aur 4 chhapta hai.
 
 > **Note:** Ek aisi list test karo jo end tak badhti jaaye, aur ek barabar values ki list. Dono milkar is loop ke zyada tar galat versions pakad leti hain.
 
-**Related problems.** `best-single-trade` bhi dinon ko order me dekhta hai aur beete waqt ki ek value rakhta hai. `best-streak-sum` sums ke liye wahi "aaj khatam" idea use karta hai, negative numbers ke saath.
+**Related problems.** `best-single-trade` bhi dinon ko order me dekhta hai aur beete waqt ki ek value rakhta hai. `juice-stall-best-streak` sums ke liye wahi "aaj khatam" idea use karta hai, negative numbers ke saath.
 
 **Interview follow-up.** Sabse lamba block kis din shuru hota hai, ye bhi kaise chhapoge? Ek box `start` rakho jo har baar `run` ke 1 par reset hone par `i` ban jaaye. Jab `run`, `best` ko haraaye, to `bestStart = start` bhi save karo. Tie par pehla block rakhne ke liye strict `>` use karo.
 

@@ -1,0 +1,644 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "raffle-tokens-exact-total",
+  "version": 1,
+  "title": "Raffle tokens for an exact total",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursion",
+      "backtracking",
+      "combinations"
+    ],
+    "patterns": [
+      "backtracking",
+      "pruning-by-bounds",
+      "exact-feasibility-check",
+      "lexicographic-order",
+      "early-stop-after-m"
+    ],
+    "extra": [
+      "contiguous-sums",
+      "greedy-bounds",
+      "output-sensitive",
+      "ladder-mixed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Nashik school fest story, statement, tests, solutions and editorial; choosing k numbers with a fixed sum is a classic search, and the exact pruning proof, the words and the examples here are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S5 ladder",
+      "position": 31
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of questions.\n\nEach of the next `t` lines has four integers `n k S m`.",
+  "output_format": "For each question, print a line with `c`, the number of ways you print (the smaller of `m` and the number of all ways). Then print `c` lines, the first `c` ways in dictionary order, each as `k` increasing numbers separated by spaces.",
+  "constraints": "- `1 ≤ t ≤ 20`\n- `1 ≤ k ≤ n ≤ 60`\n- `1 ≤ S ≤ 2000`\n- `1 ≤ m ≤ 50`\n- The search is at most `k ≤ 60` calls deep, safe in every language.\n- There can be more than `10^17` groups of `k` tokens: a search that only stops when the total is passed is far too slow.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 60,
+      "note": "k ≤ n"
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no k different tokens add up to S, print a single line 0 for that question.",
+    "multiple_answers": "The ways are unique once sorted inside and listed in dictionary order; print exactly the first c of them."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/slow-only-low-bound.cpp"
+      },
+      "expect": "TLE",
+      "why": "Stops a branch only when the total is already passed; branches whose tokens are too small to ever reach S are explored to the bottom, billions of them when the ways use the biggest tokens."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-high-off-by-one.py"
+      },
+      "expect": "WA",
+      "why": "Computes the largest possible total of r tokens as the numbers n - r .. n - 1, one too small, so it throws away every branch that needs token n."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-largest-first.java"
+      },
+      "expect": "WA",
+      "why": "Tries the tokens from the biggest down: every way it prints is valid, but it finds the last ways in dictionary order instead of the first ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-reuse-number.cpp"
+      },
+      "expect": "WA",
+      "why": "Continues from v instead of v + 1 after choosing token v, so a token can be used twice, as in 2 4 4."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "nmax",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 3 10 5\n",
+          "expected": "3\n1 3 6\n1 4 5\n2 3 5\n",
+          "explanation": "With 6 tokens, three tokens add up to 10 in exactly three ways: 1 3 6, 1 4 5 and 2 3 5. That is fewer than m = 5, so all three are printed, after the count 3."
+        },
+        {
+          "input": "3\n10 4 32 1\n5 2 20 3\n4 4 10 2\n",
+          "expected": "1\n5 8 9 10\n0\n1\n1 2 3 4\n",
+          "explanation": "With 10 tokens and 4 of them, the largest total is 7 + 8 + 9 + 10 = 34; a total of 32 needs the biggest tokens, and the first of the two ways is 5 8 9 10 (only m = 1 is asked for). Two tokens from 1 to 5 add up to at most 9, so 20 is impossible: 0. With k = n = 4 the only group is 1 2 3 4, and its total is exactly 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n",
+          "note": "one token, one way"
+        },
+        {
+          "input": "1\n1 1 2 1\n",
+          "note": "one token that is too small"
+        },
+        {
+          "input": "1\n3 1 2 5\n",
+          "note": "k = 1: the token itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n60 30 1365 50\n",
+          "note": "the largest total of 30 tokens: only 31 .. 60"
+        },
+        {
+          "input": "1\n60 60 1830 1\n",
+          "note": "all 60 tokens"
+        },
+        {
+          "input": "1\n60 1 60 50\n",
+          "note": "one token, the biggest"
+        },
+        {
+          "input": "1\n60 30 915 50\n",
+          "note": "a middle total with a huge number of ways"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n10 3 6 5\n",
+          "note": "the smallest total: only 1 2 3"
+        },
+        {
+          "input": "1\n10 3 27 5\n",
+          "note": "the largest total: only 8 9 10"
+        },
+        {
+          "input": "1\n10 3 28 5\n",
+          "note": "one above the largest: none"
+        },
+        {
+          "input": "1\n10 3 5 5\n",
+          "note": "one below the smallest: none"
+        },
+        {
+          "input": "1\n12 4 26 50\n",
+          "note": "more than one way, fewer than m"
+        },
+        {
+          "input": "1\n15 5 40 3\n",
+          "note": "many ways, only 3 printed"
+        },
+        {
+          "input": "3\n8 2 9 10\n8 2 15 10\n8 2 16 10\n",
+          "note": "pairs: many, one, none"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          5,
+          14,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          10,
+          "mid"
+        ],
+        [
+          3,
+          5,
+          12,
+          "high"
+        ],
+        [
+          4,
+          5,
+          12,
+          "low"
+        ],
+        [
+          5,
+          5,
+          14,
+          "none"
+        ],
+        [
+          6,
+          5,
+          14,
+          "mix"
+        ],
+        [
+          7,
+          5,
+          15,
+          "high"
+        ],
+        [
+          8,
+          5,
+          16,
+          "mid"
+        ],
+        [
+          9,
+          4,
+          16,
+          "mix"
+        ],
+        [
+          10,
+          6,
+          12,
+          "edge"
+        ],
+        [
+          11,
+          4,
+          16,
+          "high"
+        ],
+        [
+          12,
+          5,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          20,
+          60,
+          "mix"
+        ],
+        [
+          202,
+          20,
+          60,
+          "mid"
+        ],
+        [
+          203,
+          20,
+          60,
+          "low"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          20,
+          60,
+          "high"
+        ],
+        [
+          302,
+          20,
+          60,
+          "high"
+        ],
+        [
+          303,
+          20,
+          60,
+          "none"
+        ],
+        [
+          304,
+          20,
+          50,
+          "high"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n16 8 68 50\n",
+          "note": "the most lines: 50 ways of 8 tokens"
+        },
+        {
+          "input": "1\n16 8 136 50\n",
+          "note": "an impossible total: 0"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Try the tokens in increasing order, so the ways come out in dictionary order. When does a half-built way have no future? Think about the smallest and the largest total the remaining tokens could make.",
+    "If r more tokens must be chosen from v, v + 1, ..., n, the smallest total is v + (v + 1) + ... + (v + r - 1) and the largest is (n - r + 1) + ... + n. Because the tokens are consecutive numbers, every total in between can be made too. So this test is exact: a branch passes it if and only if it leads to a way.",
+    "In the loop over the next token v: if the smallest total with v is above the rest, break (bigger v is worse); if v plus the r - 1 largest is below the rest, continue. Every branch you enter then ends in a way, so the search prints m ways after about m · k · n steps. Stop as soon as m ways are found."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(C(n, k) · k)",
+      "space": "O(k)",
+      "summary": "Go through every group of k tokens in dictionary order (itertools.combinations does this) and keep those with total S until m are found. Fine for small n, hopeless for n = 60 when the ways are rare."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · k · n)",
+      "space": "O(k)",
+      "summary": "Backtracking in increasing order with two bounds: the smallest and the largest total the remaining tokens can make. Consecutive tokens can make every total in between, so the bounds are exact and no branch is a dead end; the search stops after m ways."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "raffle-tokens-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample: 3 tokens from 1 to 6 with total 10. The search chooses 1, then 3, then 6 and finds 1 3 6. Back at 1 it chooses 4 and then 5: 1 4 5. Token 2 with 3 and 5 gives 2 3 5. Branches that cannot reach 10, like 1 2 or anything starting with 3, are never entered, because the bounds rule them out first.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "path",
+          "rem",
+          "r",
+          "v"
+        ],
+        "steps": {
+          "choose": {
+            "caption": "Token {v} fits: the rest can still be made exactly. Way so far: {path}; {r - 1} more tokens must add up to {rem - v}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'path'"
+            }
+          },
+          "found": {
+            "caption": "A way is complete: {path}. Ways found so far: {len(ways)}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'path'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "path",
+              "rem",
+              "r",
+              "v"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "First m ways (dictionary order) to choose k different numbers from 1..n with sum S, n up to 60: how to make backtracking fast?",
+    "back": "Try the next number v upward. Bounds for r numbers from v..n: smallest = r·v + r(r-1)/2, largest = v + (r-1)·n - (r-1)(r-2)/2 (v plus the r - 1 largest). Consecutive numbers make every sum in between, so the test is exact: break if smallest > rest, continue if largest < rest. Every branch entered ends in a way: O(m · k · n). Traps: only the lower bound (TLE), off-by-one in the top sum, trying big numbers first, reusing a number."
+  },
+  "related": [
+    "team-picks-k-of-n",
+    "first-bill-to-target",
+    "coin-combos-reusable"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek tay jod ke liye raffle tokens",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: sawaalon ki ginti.\n\nAgli `t` lines me har line par chaar integers `n k S m`.",
+      "output_format": "Har sawaal ke liye ek line me `c` print karo, jitne tareeke tum print karoge (`m` aur saare tareekon ki ginti me jo chhota ho). Phir `c` lines print karo, dictionary kram me pehle `c` tareeke, har ek `k` badhte numbers spaces se alag.",
+      "constraints": "- `1 ≤ t ≤ 20`\n- `1 ≤ k ≤ n ≤ 60`\n- `1 ≤ S ≤ 2000`\n- `1 ≤ m ≤ 50`\n- Search zyada se zyada `k ≤ 60` calls gehri hai, har language me surakshit.\n- `k` tokens ke `10^17` se zyada groups ho sakte hain: jo search sirf jod paar hone par rukti hai wo bahut hi dheemi hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar koi k alag tokens milkar S nahi bante, to us sawaal ke liye sirf ek line 0 print karo.",
+        "multiple_answers": "Andar se sorted aur dictionary kram me list karne par tareeke ekmatra hain; unme se theek pehle c print karo."
+      },
+      "hints": [
+        "Tokens ko badhte kram me aazmao, taaki tareeke dictionary kram me niklein. Aadha bana tareeka kab bekaar hai? Socho ki bache tokens sabse chhota aur sabse bada kitna jod bana sakte hain.",
+        "Agar v, v + 1, ..., n me se r aur tokens chunne hain, to sabse chhota jod v + (v + 1) + ... + (v + r - 1) hai aur sabse bada (n - r + 1) + ... + n. Kyunki tokens lagataar numbers hain, beech ka har jod bhi ban sakta hai. To ye test exact hai: branch ise tab aur sirf tab paas karti hai jab wo kisi tareeke tak jaati hai.",
+        "Agle token v ke loop me: agar v ke saath sabse chhota jod baaki se upar hai, to break (bada v aur bura hai); agar v plus r - 1 sabse bade baaki se neeche hai, to continue. Tab tum jis bhi branch me jaate ho wo ek tareeke par khatam hoti hai, to search lagbhag m · k · n steps ke baad m tareeke print karti hai. m tareeke milte hi ruk jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "k tokens ke har group par dictionary kram me chalo (itertools.combinations yahi karta hai) aur jod S wale rakho jab tak m na mil jaayein. Chhote n ke liye theek, n = 60 par jab tareeke kam hon to bekaar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do bounds ke saath badhte kram me backtracking: bache tokens jo sabse chhota aur sabse bada jod bana sakte hain. Lagataar tokens beech ka har jod bana sakte hain, to bounds exact hain aur koi branch dead end nahi; search m tareekon ke baad rukti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "6 tokens ke saath teen tokens theek teen tareekon se 10 bante hain: 1 3 6, 1 4 5 aur 2 3 5. Ye m = 5 se kam hai, to ginti 3 ke baad teeno print hote hain."
+            },
+            {
+              "explanation": "10 tokens me se 4 ke saath sabse bada jod 7 + 8 + 9 + 10 = 34 hai; 32 ke jod ko sabse bade tokens chahiye, aur do tareekon me pehla 5 8 9 10 hai (sirf m = 1 maanga gaya hai). 1 se 5 tak ke do tokens zyada se zyada 9 bante hain, to 20 namumkin hai: 0. k = n = 4 ke saath akela group 1 2 3 4 hai, aur uska jod theek 10 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "raffle-tokens-dry-run",
+          "alt": "Pehla sample: 1 se 6 tak ke 3 tokens jinka jod 10 ho. Search 1, phir 3, phir 6 chunti hai aur 1 3 6 paati hai. 1 par wapas aakar ye 4 aur phir 5 chunti hai: 1 4 5. Token 2 ke saath 3 aur 5 se 2 3 5. Jo branches 10 tak nahi pahunch saktin, jaise 1 2 ya 3 se shuru hone wali kuch bhi, unme kabhi nahi jaati, kyunki bounds unhe pehle hi rok dete hain.",
+          "data": {
+            "steps": {
+              "choose": {
+                "caption": "Token {v} fit hota hai: baaki ab bhi theek banaya ja sakta hai. Ab tak tareeka: {path}; {r - 1} aur tokens ka jod {rem - v} hona chahiye."
+              },
+              "found": {
+                "caption": "Ek tareeka poora hua: {path}. Ab tak mile tareeke: {len(ways)}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "1..n me se k alag numbers jinka jod S ho, pehle m tareeke (dictionary kram), n 60 tak: backtracking tez kaise banao?",
+        "back": "Agla number v upar ki taraf aazmao. v..n me se r numbers ke bounds: sabse chhota = r·v + r(r-1)/2, sabse bada = v + (r-1)·n - (r-1)(r-2)/2 (v plus r - 1 sabse bade). Lagataar numbers beech ka har jod banate hain, to test exact hai: sabse chhota > baaki ho to break, sabse bada < baaki ho to continue. Har branch ek tareeke par khatam: O(m · k · n). Jaal: sirf neechli seema (TLE), upar ke jod me off-by-one, bade numbers pehle, number dohraana."
+      }
+    }
+  }
+}

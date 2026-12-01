@@ -1,0 +1,735 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pack-and-unpack-messages",
+  "version": 1,
+  "title": "Pager notes packed in one line",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "strings",
+      "parsing"
+    ],
+    "patterns": [
+      "length-prefix-encoding",
+      "index-pointer-parsing"
+    ],
+    "extra": [
+      "encode-decode",
+      "string-builder",
+      "quadratic-copy-trap",
+      "multi-digit-length"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own pager and dabbawala story, statement, tests, solutions and editorial; length-prefix encoding is common knowledge, the queries, words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hashing patterns",
+      "position": 307
+    }
+  ],
+  "statement": "The dabbawalas at Dadar station send notes to the next station on an old pager. The pager carries only **1 line with no spaces**, but a note is a list of words. So Shabnam packs the words into 1 line: each word is written as its **length** in decimal, then the sign `#`, then the word itself, and the pieces are joined with nothing in between. The words `Dadar`, `3#B` and `7.30am` become `5#Dadar3#3#B6#7.30am`.\n\nA word may itself contain `#` and digits. That is safe: to unpack, read the digits up to the first `#`, and that number tells you exactly how many characters the word has, whatever they are.\n\nYou get `q` queries of 2 kinds. **For `ENCODE`, print the packed line of the given words. For `DECODE`, unpack the given line and print the number of words and the words.**",
+  "input_format": "The first line has 1 integer `q`, the number of queries.\n\nEach of the next `q` lines is 1 query, its parts separated by single spaces:\n\n- `ENCODE k w1 w2 ... wk`: pack the `k` words `w1` to `wk`.\n- `DECODE s`: unpack the packed line `s`.\n\nA word has no spaces, so you can read the input token by token.",
+  "output_format": "Print 1 line per query, in order.\n\n- For `ENCODE`, the packed line: for each word, its length, `#`, and the word.\n- For `DECODE`, the number of words, then the words in order, all separated by single spaces.",
+  "constraints": "- `1 ≤ q ≤ 3 · 10^4`\n- In an `ENCODE` query `k ≥ 1`, and every word has at least 1 character.\n- Every character of a word is a printable ASCII character from `!` (code 33) to `~` (code 126): letters, digits and signs such as `#`, `.`, `-` and `/`. A word never has a space.\n- A `DECODE` line `s` is the packing of at least 1 word made by the rule above: each length is written in decimal without leading zeros and is at least 1.\n- The whole input has at most `4 · 10^5` characters.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 199995,
+      "note": "the number of words in 1 ENCODE query; the input size caps it"
+    },
+    {
+      "name": "w",
+      "type": "string",
+      "note": "a word: 1 or more characters with codes 33 to 126, no space"
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "note": "a packed line of at least 1 word, lengths without leading zeros"
+    },
+    {
+      "name": "input_chars",
+      "type": "int",
+      "min": 1,
+      "max": 400000,
+      "note": "the total number of characters in the input"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No line is ever empty: an ENCODE query has at least 1 word, and a DECODE line holds at least 1 word of at least 1 character.",
+    "multiple_answers": "The packing of a list of words is unique, and a packed line unpacks to exactly 1 list of words, so every output line is fixed."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-split-on-hash.py"
+      },
+      "expect": "WA",
+      "why": "Unpacks by splitting the line at every '#' and stripping the digits at the end of each piece, which breaks on a word that has its own '#' or ends with a digit."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-digit-length.java"
+      },
+      "expect": "WA",
+      "why": "Reads the length as the single digit before '#', so a word of 10 or more characters, whose length has 2 or more digits, is cut wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cut-the-rest.cpp"
+      },
+      "expect": "TLE",
+      "why": "Builds the packed line with packed = packed + piece and unpacks with rest = rest.substr(...), so every word copies the whole long string again: about 10^11 bytes copied for 2 · 10^5 words."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "k",
+        "minlen",
+        "maxlen",
+        "wmode",
+        "kind"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nENCODE 3 Dadar 3#B 7.30am\nDECODE 4#Thal2#9#\nDECODE 11#Andheri#W/E1#5\n",
+          "expected": "5#Dadar3#3#B6#7.30am\n2 Thal 9#\n2 Andheri#W/E 5\n",
+          "explanation": "Dadar has 5 characters, 3#B has 3 and 7.30am has 6, so the pieces are 5#Dadar, 3#3#B and 6#7.30am. In 4#Thal2#9# the first length is 4, so the word is Thal; then the length is 2 and the word is 9#, a word that ends with '#'. In the last line the length 11 takes Andheri#W/E whole, '#' included, and then 1#5 gives the word 5."
+        },
+        {
+          "input": "2\nENCODE 2 Churchgate-Virar x\nDECODE 16#Churchgate-Virar1#x\n",
+          "expected": "16#Churchgate-Virar1#x\n2 Churchgate-Virar x\n",
+          "explanation": "Churchgate-Virar has 16 characters, so its length takes 2 digits. To unpack, read all the digits up to the first '#', 16, not just the first digit. The second query unpacks the line that the first query made and gets the same 2 words back."
+        },
+        {
+          "input": "2\nENCODE 2 # 10#\nDECODE 1##3#10#\n",
+          "expected": "1##3#10#\n2 # 10#\n",
+          "explanation": "The word # has 1 character, so its piece is 1##. The word 10# looks like a length and a '#', but it is just a word of 3 characters: its piece is 3#10#. Unpacking 1##3#10# by the lengths gives # and 10# back."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nENCODE 1 a\n",
+          "note": "1 query, 1 word of 1 letter"
+        },
+        {
+          "input": "1\nDECODE 1#a\n",
+          "note": "the smallest packed line"
+        },
+        {
+          "input": "1\nDECODE 1##\n",
+          "note": "the only word is '#'"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          -199990,
+          1,
+          1,
+          "any",
+          "enc"
+        ],
+        [
+          102,
+          1,
+          -133000,
+          1,
+          1,
+          "any",
+          "dec"
+        ],
+        [
+          103,
+          30000,
+          1,
+          1,
+          1,
+          "letters",
+          "mix"
+        ],
+        [
+          104,
+          1,
+          -1,
+          399975,
+          399975,
+          "any",
+          "enc"
+        ],
+        [
+          105,
+          1,
+          -1,
+          399975,
+          399975,
+          "any",
+          "dec"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nENCODE 3 ### 3#abc 0\nDECODE 3####5#3#abc1#0\n",
+          "note": "words made of '#' and words that look like packed pieces"
+        },
+        {
+          "input": "3\nENCODE 2 123456789 1234567890\nDECODE 9#12345678910#1234567890\nDECODE 2#1#\n",
+          "note": "lengths 9 and 10 side by side, and a word that is a length and '#'"
+        },
+        {
+          "input": "2\nENCODE 2 ENCODE DECODE\nDECODE 6#ENCODE6#DECODE\n",
+          "note": "the query words used as plain words"
+        },
+        {
+          "input": "1\nDECODE 99#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa100#bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
+          "note": "a 2-digit and a 3-digit length"
+        },
+        {
+          "input": "2\nENCODE 4 ! ~ 7 #\nDECODE 1#!1#~1#71##\n",
+          "note": "the smallest and largest printable characters, a digit word and '#'"
+        },
+        {
+          "input": "1\nENCODE 3 x1 y22 z333\n",
+          "note": "words that end with digits run into the next length"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          40,
+          6,
+          1,
+          4,
+          "tricky",
+          "twin"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          1,
+          5,
+          "letters",
+          "mix"
+        ],
+        [
+          2,
+          5,
+          4,
+          1,
+          6,
+          "any",
+          "mix"
+        ],
+        [
+          3,
+          6,
+          5,
+          1,
+          4,
+          "tricky",
+          "dec"
+        ],
+        [
+          4,
+          8,
+          4,
+          1,
+          8,
+          "digend",
+          "dec"
+        ],
+        [
+          5,
+          10,
+          6,
+          8,
+          12,
+          "any",
+          "twin"
+        ],
+        [
+          6,
+          10,
+          3,
+          9,
+          11,
+          "letters",
+          "dec"
+        ],
+        [
+          7,
+          20,
+          8,
+          1,
+          3,
+          "tricky",
+          "mix"
+        ],
+        [
+          8,
+          30,
+          10,
+          1,
+          20,
+          "any",
+          "mix"
+        ],
+        [
+          9,
+          50,
+          5,
+          1,
+          15,
+          "digend",
+          "twin"
+        ],
+        [
+          10,
+          100,
+          8,
+          1,
+          12,
+          "any",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          12000,
+          6,
+          1,
+          8,
+          "any",
+          "mix"
+        ],
+        [
+          202,
+          2,
+          -99990,
+          1,
+          1,
+          "letters",
+          "enc"
+        ],
+        [
+          203,
+          2,
+          -66000,
+          1,
+          1,
+          "any",
+          "dec"
+        ],
+        [
+          204,
+          400,
+          60,
+          8,
+          14,
+          "digend",
+          "dec"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          3000,
+          30,
+          1,
+          11,
+          "tricky",
+          "twin"
+        ],
+        [
+          302,
+          1,
+          -199990,
+          1,
+          1,
+          "tricky",
+          "enc"
+        ],
+        [
+          303,
+          600,
+          40,
+          10,
+          15,
+          "any",
+          "dec"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          1,
+          -199990,
+          1,
+          1,
+          "tricky",
+          "enc"
+        ],
+        [
+          402,
+          30000,
+          1,
+          1,
+          1,
+          "any",
+          "enc"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not look for words between the '#' signs: a word can hold '#' itself. Only the length tells you where a word ends.",
+    "Keep an index i into the line. Read the digits from i up to the first '#' at index j; that number is the length L. The word is the L characters after j, and the next piece starts at j + 1 + L.",
+    "A length can have many digits, so read all digits up to '#', not just 1. Build the output with a string builder (append) and move an index through the line; never cut off the front or write packed = packed + piece, which copies the whole string for every word."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L^2)",
+      "space": "O(L)",
+      "summary": "Pack with packed = packed + piece, and unpack by cutting each piece off the front with rest = rest[...]. Correct, but each word copies the whole long string again: for 2 · 10^5 one-letter words that is about 10^11 copied characters."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L)",
+      "space": "O(L)",
+      "summary": "Append each piece to a string builder. To unpack, move an index i: the first '#' from i ends the length L, the word is the next L characters, and i jumps to j + 1 + L. Every character is read once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "pager-pack-dry-run",
+      "kind": "dry-run",
+      "alt": "The first query packs Dadar, 3#B and 7.30am into the pieces 5#Dadar, 3#3#B and 6#7.30am. The second unpacks 4#Thal2#9#: the length 4 gives Thal, then the length 2 gives 9#. The third unpacks 11#Andheri#W/E1#5: the length 11 gives Andheri#W/E and the length 1 gives 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "w",
+          "piece",
+          "s",
+          "i",
+          "j",
+          "length",
+          "word",
+          "words"
+        ],
+        "steps": {
+          "pack": {
+            "caption": "ENCODE: the word {w} has {len(w)} characters, so its piece is {piece}.",
+            "focus": {
+              "layer": "vars",
+              "at": "piece"
+            }
+          },
+          "unpack": {
+            "caption": "DECODE {s}: the first '#' from index {i} is at index {j}, so the length is {length}. The next {length} characters are the word {word}. Words so far: {len(words)}.",
+            "focus": {
+              "layer": "words",
+              "at": "len(words) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "w",
+              "piece",
+              "i",
+              "j",
+              "length",
+              "word"
+            ]
+          },
+          {
+            "id": "words",
+            "layer": "array",
+            "label": "words: the words unpacked so far",
+            "value": "words"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Pack a list of words (any characters, even '#') into 1 string and unpack it again. What format, how do you unpack, and what makes it slow?",
+    "back": "Each word as <length>#<word>. Unpack with an index i: the first '#' from i ends the length L (read all its digits), the word is the next L characters, then i = j + 1 + L. O(L) with a string builder. Traps: splitting at '#', reading 1 digit of the length, packed = packed + piece or cutting the front (O(L^2))."
+  },
+  "related": [
+    "parcel-label-decoder",
+    "ledger-line-number-sum",
+    "meter-reading-parser"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek line me pack hue pager notes",
+      "statement": "Dadar station ke dabbawala agle station ko ek purane pager par notes bhejte hain. Pager sirf **1 line bina spaces ke** le jaata hai, par note words ki list hai. To Shabnam words ko 1 line me pack karti hai: har word ko uski **length** decimal me, phir sign `#`, phir khud word likha jaata hai, aur pieces beech me kuch rakhe bina jode jaate hain. Words `Dadar`, `3#B` aur `7.30am` ban jaate hain `5#Dadar3#3#B6#7.30am`.\n\nEk word me khud `#` aur digits ho sakte hain. Ye safe hai: unpack karne ke liye pehle `#` tak digits padho, aur wo number theek batata hai ki word me kitne characters hain, chahe wo kuch bhi hon.\n\nTumhe 2 tarah ki `q` queries milti hain. **`ENCODE` ke liye diye gaye words ki packed line print karo. `DECODE` ke liye di gayi line unpack karo aur words ki ginti aur words print karo.**",
+      "input_format": "Pehli line me 1 integer `q`, queries ki ginti.\n\nAgli `q` lines me se har line 1 query hai, uske parts single spaces se alag:\n\n- `ENCODE k w1 w2 ... wk`: `k` words `w1` se `wk` tak pack karo.\n- `DECODE s`: packed line `s` ko unpack karo.\n\nWord me koi space nahi hota, isliye input token by token padh sakte ho.",
+      "output_format": "Har query ke liye 1 line print karo, order me.\n\n- `ENCODE` ke liye packed line: har word ki length, `#`, aur word.\n- `DECODE` ke liye words ki ginti, phir words order me, sab single spaces se alag.",
+      "constraints": "- `1 ≤ q ≤ 3 · 10^4`\n- `ENCODE` query me `k ≥ 1`, aur har word me kam se kam 1 character hai.\n- Word ka har character `!` (code 33) se `~` (code 126) tak ka printable ASCII character hai: letters, digits aur `#`, `.`, `-` aur `/` jaise signs. Word me kabhi space nahi hota.\n- `DECODE` line `s` upar ke rule se bani kam se kam 1 word ki packing hai: har length decimal me bina leading zeros ke likhi hai aur kam se kam 1 hai.\n- Poore input me zyada se zyada `4 · 10^5` characters hain.",
+      "statement_rules": {
+        "output_when_empty": "Koi line kabhi khaali nahi hoti: ENCODE query me kam se kam 1 word hai, aur DECODE line me kam se kam 1 character ka kam se kam 1 word hai.",
+        "multiple_answers": "Words ki list ki packing unique hai, aur packed line theek 1 list of words me unpack hoti hai, isliye har output line tay hai."
+      },
+      "hints": [
+        "'#' signs ke beech words mat dhoondo: word me khud '#' ho sakta hai. Sirf length batati hai ki word kahan khatam hota hai.",
+        "Line me ek index i rakho. i se pehle '#' tak digits padho, jo index j par hai; wo number length L hai. Word j ke baad ke L characters hai, aur agla piece j + 1 + L se shuru hota hai.",
+        "Length me kai digits ho sakte hain, isliye '#' tak saare digits padho, sirf 1 nahi. Output string builder (append) se banao aur line me index aage badhao; aage ka hissa kabhi mat kaato aur packed = packed + piece mat likho, jo har word par poori string copy karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "packed = packed + piece se pack karo, aur har piece ko aage se rest = rest[...] se kaat kar unpack karo. Sahi hai, par har word poori lambi string phir se copy karta hai: 2 · 10^5 ek-letter words ke liye lagbhag 10^11 characters copy."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har piece ko string builder me append karo. Unpack ke liye index i chalao: i se pehla '#' length L khatam karta hai, word agle L characters hai, aur i j + 1 + L par koodta hai. Har character ek baar padha jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dadar me 5 characters hain, 3#B me 3 aur 7.30am me 6, to pieces 5#Dadar, 3#3#B aur 6#7.30am hain. 4#Thal2#9# me pehli length 4 hai, to word Thal hai; phir length 2 hai aur word 9# hai, ek word jo '#' par khatam hota hai. Aakhri line me length 11 Andheri#W/E ko poora leti hai, '#' samet, aur phir 1#5 word 5 deta hai."
+            },
+            {
+              "explanation": "Churchgate-Virar me 16 characters hain, to uski length 2 digits leti hai. Unpack karne ke liye pehle '#' tak saare digits padho, 16, sirf pehla digit nahi. Doosri query wahi line unpack karti hai jo pehli query ne banayi, aur wahi 2 words wapas milte hain."
+            },
+            {
+              "explanation": "Word # me 1 character hai, to uska piece 1## hai. Word 10# length aur '#' jaisa dikhta hai, par ye bas 3 characters ka word hai: uska piece 3#10# hai. 1##3#10# ko lengths se unpack karne par # aur 10# wapas milte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "pager-pack-dry-run",
+          "alt": "Pehli query Dadar, 3#B aur 7.30am ko pieces 5#Dadar, 3#3#B aur 6#7.30am me pack karti hai. Doosri 4#Thal2#9# unpack karti hai: length 4 Thal deti hai, phir length 2 9# deti hai. Teesri 11#Andheri#W/E1#5 unpack karti hai: length 11 Andheri#W/E deti hai aur length 1 5 deti hai.",
+          "data": {
+            "steps": {
+              "pack": {
+                "caption": "ENCODE: word {w} me {len(w)} characters hain, to uska piece {piece} hai."
+              },
+              "unpack": {
+                "caption": "DECODE {s}: index {i} se pehla '#' index {j} par hai, to length {length} hai. Agle {length} characters word {word} hain. Ab tak words: {len(words)}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "words",
+                "label": "words: ab tak unpack hue words"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Words ki list (koi bhi characters, '#' bhi) ko 1 string me pack karo aur phir unpack karo. Kaunsa format, unpack kaise, aur kya ise slow banata hai?",
+        "back": "Har word <length>#<word> ki tarah. Index i se unpack: i se pehla '#' length L khatam karta hai (uske saare digits padho), word agle L characters hai, phir i = j + 1 + L. String builder ke saath O(L). Jaal: '#' par split, length ka 1 digit padhna, packed = packed + piece ya aage se kaatna (O(L^2))."
+      }
+    }
+  }
+}
