@@ -158,7 +158,7 @@ export function registerContentRoutes(routes: Routes, deps: ContentRouteDeps): v
         tags: ADMIN,
         summary: "Publish an upload's drafts to Learn",
         description:
-          "The items named, or, without items, every item of the upload that passed. Each is published as the version that upload brought: written to the practice site's problems or lessons (a lesson's quiz and hands-on tasks as problems), placed in its track, and shown to learners. Projects and system design cases stay drafts: Learn has no page for them yet. An item is refused, with the reason, when it did not pass, a later upload changed it, it is live already, or the publish rules refuse it (`code`: needs_platform, a part Learn cannot show yet, such as pictures or a reserved flag; premium_unsupported, a premium problem before problems can be locked; placement_tier, a lesson whose tier disagrees with its place among the free modules); the others are published.",
+          "The items named, or, without items, every item of the upload that passed. Each is published as the version that upload brought: written to the practice site's problems or lessons (a lesson's quiz and hands-on tasks as problems), placed in its track, and shown to learners. Projects and system design cases stay drafts: Learn has no page for them yet. An item is refused, with the reason, when it did not pass, a later upload changed it, it is live already, or the publish rules refuse it (`code`: needs_platform, a part Learn cannot show yet, such as pictures or a reserved flag; premium_unsupported, a premium problem, or a premium lesson with a quiz or hands-on tasks, before problems can be locked; placement_tier, a lesson whose tier disagrees with its place among the free modules); the others are published.",
         security: STAFF,
         body: z.object({ upload: z.string().min(1).max(80), items: z.array(key).min(1).max(600).optional() }),
         response: {
@@ -171,7 +171,7 @@ export function registerContentRoutes(routes: Routes, deps: ContentRouteDeps): v
                   code: z
                     .enum(["needs_platform", "premium_unsupported", "placement_tier"])
                     .optional()
-                    .describe("When the publish rules refused it: needs_platform (Learn cannot show a part of it yet), premium_unsupported (a premium problem: problems have no lock yet), placement_tier (a lesson's tier against its place in the track). Absent for the other reasons."),
+                    .describe("When the publish rules refused it: needs_platform (Learn cannot show a part of it yet), premium_unsupported (a premium problem, or a premium lesson whose quiz and hands-on tasks would be problems: problems have no lock yet), placement_tier (a lesson's tier against its place in the track). Absent for the other reasons."),
                 }),
               )
               .readonly(),

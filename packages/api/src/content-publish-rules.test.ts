@@ -70,13 +70,29 @@ describe("needs_platform: a part Learn cannot show yet", () => {
 });
 
 describe("premium_unsupported: problems have no lock yet (P40)", () => {
-  it("refuses a premium DSA, SQL or MCQ item, and publishes a premium lesson (its lock is the track's free modules)", () => {
+  it("refuses a premium DSA, SQL or MCQ item", () => {
     const refusal = { code: "premium_unsupported", message: "premium problems are not locked yet: publish it as public, or wait for the problem lock (P40)" };
     expect(publishRefusal("dsa-problem", dsaItem({ tier: "premium" }))).toEqual(refusal);
     expect(publishRefusal("sql-problem", sqlItem({ tier: "premium" }))).toEqual(refusal);
     expect(publishRefusal("mcq", mcqItem({ tier: "premium" }))).toEqual(refusal);
-    expect(publishRefusal("lesson", lessonItem({ tier: "premium" }))).toBeNull();
     expect(publishRefusal("mcq", mcqItem({ tier: "premium" }), { premiumLocked: true })).toBeNull();
+  });
+
+  it("refuses a premium lesson with a quiz or hands-on tasks: they would be published as unlocked practice problems", () => {
+    const message = (children: string) =>
+      `this premium lesson's ${children} would be published as practice problems any learner can open, and problems are not locked yet: publish the lesson as public, or wait for the problem lock (P40)`;
+    expect(publishRefusal("lesson", lessonItem({ tier: "premium" }))).toEqual({ code: "premium_unsupported", message: message("3 quiz questions and 1 hands-on task") });
+    expect(publishRefusal("lesson", lessonItem({ tier: "premium", hands_on: [] }))?.message).toBe(message("3 quiz questions"));
+    expect(publishRefusal("lesson", lessonItem({ tier: "premium", quiz: [lessonItem().quiz[0]], hands_on: undefined }))?.message).toBe(message("1 quiz question"));
+    expect(publishRefusal("lesson", lessonItem({ tier: "premium", quiz: [] }))?.message).toBe(message("1 hands-on task"));
+    // With neither (the schema asks for a quiz, so only a lesson read some other way), it publishes as before: its lock is the track's free modules.
+    expect(publishRefusal("lesson", lessonItem({ tier: "premium", quiz: [], hands_on: [] }))).toBeNull();
+    expect(publishRefusal("lesson", lessonItem({ tier: "premium", quiz: [], hands_on: undefined }))).toBeNull();
+    // A public lesson's children publish; so do a premium lesson's once problems can be locked.
+    expect(publishRefusal("lesson", lessonItem())).toBeNull();
+    expect(publishRefusal("lesson", lessonItem({ tier: "premium" }), { premiumLocked: true })).toBeNull();
+    // What Learn cannot show is still said first.
+    expect(publishRefusal("lesson", lessonItem({ tier: "premium", reserved: true, media: [{ key: "split", media: LIBRARY_PICTURE(1), alt: "A table split into two smaller tables." }] }))?.code).toBe("needs_platform");
   });
 });
 
@@ -123,8 +139,9 @@ describe("the repository's content", () => {
     expect(count).toBeGreaterThanOrEqual(1079);
   }, 120_000);
 
-  // Open issue for the owner: these samples are premium problems, refused until the problem lock (P40).
-  it("refuses only the premium problems among the samples", () => {
+  // Open issue for the owner: these samples are premium problems, and premium lessons whose quiz (and hands-on
+  // task) would be unlocked problems, refused until the problem lock (P40).
+  it("refuses only the premium problems and premium lessons among the samples", () => {
     const bundle = readBundle(samplesZip());
     const refused = bundle.items.flatMap((b) => {
       const r = publishRefusal(contentTypeOf(b.item)!, b.item, { manifest: bundle.manifest });
@@ -132,6 +149,16 @@ describe("the repository's content", () => {
     });
     expect(refused.sort()).toEqual([
       "premium_unsupported apt-logical-circular-seating",
+      "premium_unsupported cn-dns-resolution",
+      "premium_unsupported dbms-transaction-isolation",
+      "premium_unsupported lang-c-strings-null-terminator",
+      "premium_unsupported lang-cpp-vector-and-iterators",
+      "premium_unsupported lang-java-hashmap-basics",
+      "premium_unsupported lang-javascript-event-loop",
+      "premium_unsupported lang-python-generators",
+      "premium_unsupported lld-strategy-pattern",
+      "premium_unsupported ood-composition-over-inheritance",
+      "premium_unsupported os-deadlock-conditions",
       "premium_unsupported sql-cab-running-fare",
       "premium_unsupported sql-club-mentor-chain",
       "premium_unsupported sql-metro-recharge-having",

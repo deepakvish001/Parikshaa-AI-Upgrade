@@ -4,7 +4,8 @@ import type { LessonItem, ManifestTrack, McqItem, Placement, Visual } from "./co
 /**
  * What publishing refuses although every gate passed (plan D30, P02b; D17:
  * the switches live here, not in `content-rules.ts`): an item whose new parts
- * Learn cannot show yet, a premium problem while problems have no lock, and a
+ * Learn cannot show yet, a premium problem while problems have no lock (a
+ * premium lesson's quiz and hands-on problems included), and a
  * lesson whose tier disagrees with where it sits in its track. Called once
  * per item from `ContentUploads.publish`, after the item's own checks; each
  * refusal goes in the publish answer's `refused[]` with its code.
@@ -23,7 +24,13 @@ import type { LessonItem, ManifestTrack, McqItem, Placement, Visual } from "./co
  */
 export const V11_PUBLISH_READY = { translations: true, traceVisuals: true, media: false, reserved: false } as const;
 
-/** Whether a premium DSA, SQL or MCQ item can be locked for non-Plus learners (P40). False refuses one (`premium_unsupported`). */
+/**
+ * Whether a premium DSA, SQL or MCQ item can be locked for non-Plus learners
+ * (P40). False refuses one (`premium_unsupported`), and a premium lesson with
+ * a quiz or hands-on tasks too: publishing writes those as practice problems
+ * of their own, which nothing locks yet (coordinator's decision when P06, P16
+ * and P02b were joined). A premium lesson with neither publishes as before.
+ */
 export const PREMIUM_PROBLEMS_LOCKED = false;
 
 /**
@@ -100,14 +107,37 @@ export function placementTierProblem(item: unknown, tracks: readonly ManifestTra
   return null;
 }
 
+/**
+ * A lesson's quiz questions and hands-on tasks, in words ("4 quiz questions
+ * and 1 hands-on task"); null when it has neither. Publishing writes each as
+ * a practice problem (content-publish.ts), unlocked whatever the lesson's tier.
+ */
+function lessonChildren(item: Record<string, unknown>): string | null {
+  const count = (value: unknown) => (Array.isArray(value) ? value.length : 0);
+  const quiz = count(item.quiz);
+  const handsOn = count(item.hands_on);
+  const parts = [quiz === 0 ? "" : `${quiz} quiz question${quiz === 1 ? "" : "s"}`, handsOn === 0 ? "" : `${handsOn} hands-on task${handsOn === 1 ? "" : "s"}`].filter(Boolean);
+  return parts.length === 0 ? null : parts.join(" and ");
+}
+
 /** Why publishing refuses this item now, or null to publish it. */
 export function publishRefusal(type: ContentType, item: unknown, options: PublishRuleOptions = {}): PublishRefusal | null {
   const parts = unreadyParts(type, item, options.ready ?? V11_PUBLISH_READY);
   if (parts.length > 0) {
     return { code: "needs_platform", message: `this item has ${parts.join(", ")}; Learn cannot show it yet: publish it without them, or wait for the slice that shows them` };
   }
-  if (PROBLEMS.includes(type) && isObject(item) && item.tier === "premium" && !(options.premiumLocked ?? PREMIUM_PROBLEMS_LOCKED)) {
+  const premiumLocked = options.premiumLocked ?? PREMIUM_PROBLEMS_LOCKED;
+  if (PROBLEMS.includes(type) && isObject(item) && item.tier === "premium" && !premiumLocked) {
     return { code: "premium_unsupported", message: "premium problems are not locked yet: publish it as public, or wait for the problem lock (P40)" };
+  }
+  if (type === "lesson" && isObject(item) && item.tier === "premium" && !premiumLocked) {
+    const children = lessonChildren(item);
+    if (children !== null) {
+      return {
+        code: "premium_unsupported",
+        message: `this premium lesson's ${children} would be published as practice problems any learner can open, and problems are not locked yet: publish the lesson as public, or wait for the problem lock (P40)`,
+      };
+    }
   }
   if (type === "lesson" && (options.placementEnforced ?? PLACEMENT_TIER_ENFORCED)) {
     const manifest = isObject(options.manifest) ? options.manifest : {};

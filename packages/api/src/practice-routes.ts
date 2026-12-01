@@ -16,7 +16,7 @@ type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, Raw
 export interface PracticeRouteDeps {
   readonly practice: PracticeService;
   readonly service: ExamService;
-  readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | null) => Promise<Actor | null>;
+  readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | ((actor: Actor) => Permission) | null) => Promise<Actor | null>;
   readonly bearer: (request: FastifyRequest) => string | null;
   /** Shared with staff sign-in: repeated failures from one address for one account are refused for a while. */
   readonly throttle: LoginThrottle;
@@ -608,7 +608,7 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
         tags: ADMIN,
         summary: "The judge's queue, on this server",
         description:
-          "Programs running and waiting, by lane (a running contest's go first; the content upload's gates go last, in their own lane), and how many were served and turned away since the server started.",
+          "Programs running and waiting, by lane (a running contest's go first; the content upload's gates go last, in their own lane), and how many were served and turned away since the server started. For exam:read or content:read.",
         security: STAFF,
         response: {
           200: z.object({
@@ -636,7 +636,9 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "exam:read");
+      // Exam readers watched the queue before; its content lane is Learn content's, so content readers see it too (P06, P16).
+      // No key reads Learn content, so a key gets in only on exam:read, as before.
+      const actor = await staff(request, reply, (a) => (refusalOf(a, "exam:read") === null ? "exam:read" : "content:read"));
       if (actor === null) return;
       return reply.send({ judge: practice.judgeStats() });
     },
