@@ -111,6 +111,8 @@
     problem that was not uploaded has. This chapter's problem (Dimpy's juice stall, the results read in a loop) is now
     `juice-stall-best-streak` (folder too), "Juice stall best streak" / "Juice stall ki sabse achhi streak";
     `longest-rising-run` points to it in `related` and both editorials, and so do `best-single-trade`'s editorials.
+    Those two problems were live on staging at version 1 (run 46592995328), and the import refuses changed content
+    at a published version, so both are now version 2.
     `node scripts/content-launch-dupes.mjs` now also checks every stage against every starter pack's addresses.
     Validator: S1 `--no-run` 304/304; full gates (`--unsafe-local`) on the renamed problem: PASS.
 
