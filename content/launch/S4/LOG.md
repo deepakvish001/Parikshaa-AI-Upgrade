@@ -5,13 +5,13 @@
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 9 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
-  array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques) —
-  the whole module "Array techniques"; next: module "Hashing patterns"
-- Problems done: 142 of 446 (validated and pushed)
+- Chapters done: 10 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+  array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques;
+  hashing-patterns) — module "Array techniques" complete; module "Hashing patterns" 1 of 4; next: prefix-sum-with-hashmap
+- Problems done: 158 of 446 (validated and pushed)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; all 151 S4 items pass `--no-run`. Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; all 168 S4 items pass `--no-run`. Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
@@ -75,6 +75,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 7 | sliding-window-variable | PASS (12 code blocks, 10-frame dry run, 7 quiz, 4 Q&A, hands-on 13 tests) | 22 / 22 (8 L1, 12 L2, 2 L3) | 23/23 PASS (direct); 36–46 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 8 | matrix-patterns | PASS (12 sections, grid dry run, 7 quiz, hands-on task) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS (direct); 31–45 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 9 | dohraao-array-techniques | PASS (10 sections, 10 code blocks, 8-frame dry run, 6 quiz, 4 Q&A, hands-on 15 tests) | 12 / 12 (4 L1, 8 L2) | 13/13 PASS (direct, no warnings); 37–42 tests each; 4–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 10 | hashing-patterns (module 2, index 0) | PASS (12 sections, 12 code blocks, 9-frame dry run, 7 quiz, 4 Q&A, hands-on 14 tests) | 16 / 16 (10 L1, 6 L2) | 17/17 PASS (direct); 36–40 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -278,3 +279,24 @@ None so far (S4 uses text and dry runs).
 - Older-chapter warnings seen in the S4 `--no-run` pass (not errors): prefix-2d lesson quiz 5 Hinglish options equal the
   English (they are code/numbers), two dry-run labels and one end caption with different digit sets, one Hinglish
   editorial 4 words under target. To tidy in a later pass.
+
+### hashing-patterns (chapter 10; module "Hashing patterns", positions 0–16)
+
+- Problems (position: slug): 1 tiffin-pair-earliest (blank-file), 2 matching-jersey-pairs, 3 shared-stickers-count, 4
+  shortest-span-max-frequency, 5 equal-row-column-pairs, 6 poster-words-from-clippings, 7 same-route-groups, 8
+  mirror-word-pairs, 9 matching-domino-pairs, 10 common-step-size (L1); 11 sum-divisible-pairs-count, 12
+  aligned-lamp-posts-pairs, 13 three-stall-budget-count, 14 best-pair-same-digit-sum, 15 xor-partner-pairs, 16
+  cipher-shift-families (L2).
+- Limits changed from the plan so the traps work: three-stall-budget-count n ≤ 4000 (at 3000 the O(n^3) C++ brute was
+  only 2.4x); best-pair-same-digit-sum a[i] ≤ 2·10^9 (so a pair sum breaks int); sum-divisible-pairs-count allows
+  negative values (negative `%` is the trap); aligned-lamp-posts-pairs: several lamps may hang on one pole (duplicates).
+- C references use sorting / binary search / a small open-addressing table where other languages use a map (C has no
+  map); the editorials say so. poster-words-from-clippings' C reference is 262 ms on the largest test (over a quarter
+  of 1 s; a timing warning, not an error).
+- equal-row-column-pairs: the largest input is 900,004 bytes (cap 921,600); its O(n^3) compare is fast enough in C/C++
+  at n ≤ 400 (L1, stated in the editorial). poster-words-from-clippings is word-based; S2 poster-letter-budget is
+  letter-based.
+- matching-domino-pairs' dry run has no map layer (tuple keys; unsure the trace renderer shows them). Lesson: the map
+  layer of its frames@1 dry run reuses the `vars` layer type; section 2 hints the XOR complement used by problem 15.
+- matching-domino-pairs' Hinglish visual missed its `view` ids (the lane's parity tool did not catch it; the validator
+  did); fixed before push.
