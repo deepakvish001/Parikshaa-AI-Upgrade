@@ -311,6 +311,21 @@ node, python3.
 
 ### Row 142: Learn launch, DSA + CP curriculum aur platform (29 Nov 2026, `session_01CxKYSJpaMfGb259ZWTqTDB`)
 
+**UPDATE 1 Dec ~10:50 UTC (isi session ka; neeche wala ~07:20 block bhi padho):**
+- `main` me merge: #100, #111 (runner), #109 (P06, P16, P02b, S3–S5 part), **#115** (S3 23/23, S5 23/23, S4 15/29; 1,560 items). `claude/learn-v2` = `main` ke barabar rakho (ff).
+- Staging imports (concurrency group `deploy-api-staging`, ek ke baad ek; job seema 240 min, isliye stage-war):
+  import 2 (run 46592995328): S0 37 live, S1 303 live, S2 sirf 21, S3–S5 sirf lessons. **S2 akela** run 46619167377 (11039f29) chal raha;
+  uske baad #115 ka Deploy API (46628143121), phir **`S3`**, phir **`S4 S5`** (`main` par, publish, gates produce, staging, parikshaa/demo).
+  Do slug starter pack se takrate: S1 `best-streak-sum`, S3 `distinct-in-windows` → workflow `wf_51cb4787-739`, branch
+  `claude/launch-slugs-starter` (dupes script starter packs bhi jaanche + rename); iska PR merge hone ke baad S1/S3 dobara import.
+- Chal rahe workflows (branch `main` se): `wf_8522f93a-413` → `claude/learn-v2-p02c`, `-p03`, `-runner-re` (build ho gaye, review/fix);
+  `wf_8d7b0cbd-c59` → `claude/learn-courses` (plan row 142k: 8 course C++/Java/DSA in C++/DSA in Java/CP in C++/CP in Java/2 tracks,
+  mock `#courses` UI, sirf live course, andar "Jald aa raha"). Har ek ke baad: integrate, checks, PR (courses par label `visual-update`).
+- Owner se khula: CP bhi do course (C++/Java) maana hai: pushti; **lesson reader v2** (mock `#lesson` jaisa: code blocks rang/label/copy,
+  tables, quick check; phir dry-run slider frames@1, phir pictures O28 ke baad): owner ki haan ka intezaar; TOTP (O33).
+- Staging jaanch: curl par Vercel "Security Checkpoint" (bot challenge) aata; Playwright Chromium se `https://staging.parikshaa.org/practice/demo/course` khol kar `fetch('/api/practice/demo/tracks/dsa-cp')`.
+- Limit: 1 Dec 10:48 par `seven_day: allowed_warning` (is session aur C4 dono). Lane C4 session idle (S4 15/29). Owner: S6–S12 lanes abhi nahi.
+
 **AGLA SESSION YAHAN SE SHURU KARE (1 Dec 2026, ~07:20 UTC, `session_01MiRzQ8bF1sYH2WKdfvLHWh`):**
 
 Cloud environment **`Parikshaa-AI-Upgrade`** (personal): GitHub artifacts ke host `productionresultssa0`–`19.blob.core.windows.net`
@@ -338,6 +353,8 @@ aayi request maanta); jaanch `https://staging.parikshaa.org/api/...` se karo (ja
      alerts owner ka faisla (alag hardening slice).
 5. Branches: `claude/learn-v2` = #109 ka head; `claude/learn-v2-next` uske barabar (ab zaroorat nahi). Slice branches
    `claude/learn-v2-p06`, `-p16`, `-p02b`, `-int`, `claude/runner-sandbox` sab integrate/merge ho chuke.
+
+**Owner ka faisla (1 Dec, din):** S6–S12 ki nayi content lanes **abhi mat kholo**. Pehle jo chal raha hai wo poora karo (C4 ka S4: 15/29 chapter, 14 baaki; staging import S2 → S3 → S4 S5; P02c, P03, runner RE fix; starter-pack slug fix), phir owner sab review karega aur tab aage ka faisla. C1 (S0+S1), C2 (S2), C3 (S3 23/23) aur C5 (S5 23/23, PR #108) likh chuki hain.
 
 **Agla kram:**
 1. #109 ka CI hara (visual images commit, CodeQL comment), phir ready for review, owner se merge. **Merge ke baad publish ke liye
