@@ -65,6 +65,10 @@
   Coordinator (1 Dec 2026): fixed by the runner-RE slice (a signal death is RE). The 2 C++ wrongs that crashed on
   every failing test, unsigned-rise-count and empty-safe-neighbours (`wrong-size-minus-one.cpp`, segfault, exit 139),
   now expect RE; their `why`, editorials and revision card say RE instead of "a crash is judged as WA here".
+  Review (1 Dec 2026): 2 more C++ wrongs of local-setup-and-debugger crash on the samples and now expect RE too:
+  robot-wall-bumps `wrong-no-edge-check.cpp` (SIGSEGV on all 3 samples; 27 RE, 3 WA, 8 pass) and reset-per-case-tally
+  `wrong-sized-by-first.cpp` (SIGSEGV on sample 2; 10 RE, 3 WA, 23 pass). Their WA rested on undefined behaviour.
+  robot-wall-bumps `wrong-swapped-bounds.cpp` keeps WA (16 WA, deterministic on the 1 x 2 room); its `why` names both.
 - Trace spec: some dry runs watch `array.array` values or attributes (`nums.items`); F2 lists list/tuple/str/bytes.
   Check these when the trace harness lands (generics-templates-and-boxing: primitive-memory-sum, two-type-stacks).
 
