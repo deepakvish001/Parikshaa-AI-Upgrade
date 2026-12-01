@@ -2,6 +2,12 @@
 
 ## Status (top; updated whenever the lane stops)
 
+**Stopped 1 Dec 2026 ~14:30 UTC: the weekly usage limit was hit (resets 8 Dec 01:00 UTC); a resume is scheduled for
+then.** Chapter 20 dohraao-hashing-and-search is in progress: lesson + 601–604 committed (not yet run through the
+full validator); 605–612 were being written when the limit hit (partial files are in the working tree and on the
+autosave branch, not committed). On resume: message the two stopped writers (605–608, 609–612) to finish, then
+validate the chapter and push to PR #118.
+
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
