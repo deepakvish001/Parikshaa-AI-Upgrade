@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { mkdtemp, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { cpus, tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { execute, underFilter, type RunRequest, type SandboxOptions } from "./execute.js";
@@ -123,6 +123,134 @@ describe("judging", () => {
     expect(statuses(result)).toEqual(["runtime_error"]);
     if (result.compiled) expect(result.tests[0]?.stderr).toMatch(/boom/);
   });
+});
+
+/**
+ * How a program ends, in every language but SQL: each case is a real program
+ * given "5 0" (the right answer is 5). As root, this runs in the full wrapper,
+ * where the meter is process 1 of the run's PID namespace and once reported a
+ * death by signal as a normal exit, so a division by zero or an abort() came
+ * back as a wrong answer (content lanes S0, S1, S3, Nov 2026).
+ */
+describe("how a program ends", () => {
+  interface End {
+    readonly name: string;
+    readonly source: string;
+    readonly status: string;
+    /** What stderr must say: the signal, for a death by one. */
+    readonly says?: RegExp;
+    readonly limits?: RunRequest["limits"];
+  }
+  const input = [{ id: "t", input: "5 0\n", expected: "5\n" }];
+  // Loops get a short limit; everything else a generous one, so a JVM's start on a busy machine is not a time limit.
+  const loop = { timeMs: 1000 };
+  const roomy = { timeMs: 4000, memoryMb: 64 };
+  const recurse = (lang: "c" | "cpp") =>
+    `${lang === "c" ? "#include <stdio.h>" : "#include <cstdio>"}\n` +
+    "int depth(int n) { volatile char frame[256]; frame[0] = (char)n; return n == 0 ? 0 : depth(n - 1) + frame[0] % 2; }\n" +
+    'int main(void) { printf("%d\\n", depth(100000000)); return 0; }\n';
+  const C_READ = '#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nint main(void){int a,b;if(scanf("%d %d",&a,&b)!=2)return 2;';
+  const CPP_READ = "#include <bits/stdc++.h>\nint main(){int a,b;std::cin>>a>>b;";
+  const JAVA = (body: string, extra = "") =>
+    `import java.util.*;\npublic class Main{${extra}public static void main(String[] x){Scanner s=new Scanner(System.in);int a=s.nextInt(),b=s.nextInt();${body}}}\n`;
+  const NODE_READ = "const [a, b] = require('fs').readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\n";
+  const PY_READ = "a, b = map(int, input().split())\n";
+
+  const ENDS: Record<Exclude<RunRequest["language"], "sql">, readonly End[]> = {
+    c: [
+      { name: "right output", source: `${C_READ}printf("%d\\n",a+b);return 0;}`, status: "passed" },
+      { name: "wrong output", source: `${C_READ}printf("%d\\n",a*b);return 0;}`, status: "wrong_answer" },
+      { name: "% 0", source: `${C_READ}printf("%d\\n",a%b);return 0;}`, status: "runtime_error", says: /SIGFPE/ },
+      { name: "abort()", source: `${C_READ}abort();}`, status: "runtime_error", says: /SIGABRT/ },
+      { name: "a non-zero exit", source: `${C_READ}return 3;}`, status: "runtime_error", says: /Exited with code 3/ },
+      { name: "a stack overflow", source: recurse("c"), status: "runtime_error", says: /SIGSEGV/ },
+      { name: "an infinite loop", source: `${C_READ}volatile long n=0;for(;;)n++;}`, status: "time_limit", limits: loop },
+      {
+        name: "memory past the limit",
+        source: `${C_READ}for(;;){char*p=malloc(1<<20);memset(p,1,1<<20);if(p[7]==3)puts("");}}`,
+        status: "memory_limit",
+      },
+    ],
+    cpp: [
+      { name: "right output", source: `${CPP_READ}std::cout<<a+b<<"\\n";}`, status: "passed" },
+      { name: "wrong output", source: `${CPP_READ}std::cout<<a*b<<"\\n";}`, status: "wrong_answer" },
+      { name: "% 0", source: `${CPP_READ}std::cout<<a%b<<"\\n";}`, status: "runtime_error", says: /SIGFPE/ },
+      { name: "abort()", source: `${CPP_READ}std::abort();}`, status: "runtime_error", says: /SIGABRT/ },
+      {
+        name: "an uncaught exception",
+        source: `${CPP_READ}std::vector<int> v(3);std::cout<<v.at(a)<<"\\n";}`,
+        status: "runtime_error",
+        says: /out_of_range[\s\S]*SIGABRT/,
+      },
+      { name: "a stack overflow", source: recurse("cpp"), status: "runtime_error", says: /SIGSEGV/ },
+      { name: "an infinite loop", source: `${CPP_READ}volatile long n=0;for(;;)n++;}`, status: "time_limit", limits: loop },
+      {
+        name: "memory past the limit (std::bad_alloc)",
+        source: `${CPP_READ}std::vector<long long> v(2000000000LL);std::cout<<v[a]<<"\\n";}`,
+        status: "memory_limit",
+        says: /bad_alloc/,
+      },
+    ],
+    java: [
+      { name: "right output", source: JAVA("System.out.println(a+b);"), status: "passed" },
+      { name: "wrong output", source: JAVA("System.out.println(a*b);"), status: "wrong_answer" },
+      { name: "% 0", source: JAVA("System.out.println(a%b);"), status: "runtime_error", says: /ArithmeticException/ },
+      { name: "a non-zero exit", source: JAVA("System.exit(3);"), status: "runtime_error", says: /Exited with code 3/ },
+      { name: "an uncaught exception", source: JAVA("int[] v=new int[3];System.out.println(v[a]);"), status: "runtime_error", says: /ArrayIndexOutOfBounds/ },
+      // The JVM's 64 MB stack fills its peak memory: still a runtime error, not a memory limit.
+      {
+        name: "a stack overflow",
+        source: JAVA("System.out.println(depth(100000000));", "static int depth(int n){return n==0?0:depth(n-1)+1;}"),
+        status: "runtime_error",
+        says: /StackOverflowError/,
+      },
+      { name: "an infinite loop", source: JAVA("long n=0;while(a>0)n++;System.out.println(n);"), status: "time_limit", limits: loop },
+      { name: "memory past the limit", source: JAVA("long[] v=new long[1<<30];System.out.println(v[a]);"), status: "memory_limit", says: /OutOfMemoryError/ },
+    ],
+    python: [
+      { name: "right output", source: `${PY_READ}print(a + b)`, status: "passed" },
+      { name: "wrong output", source: `${PY_READ}print(a * b)`, status: "wrong_answer" },
+      { name: "% 0", source: `${PY_READ}print(a % b)`, status: "runtime_error", says: /ZeroDivisionError/ },
+      { name: "os.abort()", source: `import os\n${PY_READ}os.abort()`, status: "runtime_error", says: /SIGABRT/ },
+      { name: "an uncaught exception", source: `${PY_READ}raise ValueError('no answer')`, status: "runtime_error", says: /no answer/ },
+      { name: "a stack overflow", source: `${PY_READ}def depth(n): return 0 if n == 0 else depth(n - 1) + 1\nprint(depth(10 ** 6))`, status: "runtime_error", says: /RecursionError/ },
+      { name: "an infinite loop", source: `${PY_READ}while a > 0: pass`, status: "time_limit", limits: loop },
+      { name: "memory past the limit", source: `${PY_READ}x = bytearray(512 * 1024 * 1024)\nprint(a)`, status: "memory_limit", says: /MemoryError/ },
+    ],
+    javascript: [
+      { name: "right output", source: `${NODE_READ}console.log(a + b);`, status: "passed" },
+      { name: "wrong output", source: `${NODE_READ}console.log(a * b);`, status: "wrong_answer" },
+      { name: "% 0 (BigInt)", source: `${NODE_READ}console.log(String(BigInt(a) % BigInt(b)));`, status: "runtime_error", says: /Division by zero/ },
+      { name: "process.abort()", source: `${NODE_READ}process.abort();`, status: "runtime_error", says: /SIGABRT/ },
+      { name: "an uncaught exception", source: `${NODE_READ}throw new Error('no answer');`, status: "runtime_error", says: /no answer/ },
+      { name: "a stack overflow", source: `${NODE_READ}const depth = (n) => (n === 0 ? 0 : depth(n - 1) + 1);\nconsole.log(depth(1e8));`, status: "runtime_error", says: /Maximum call stack/ },
+      { name: "an infinite loop", source: `${NODE_READ}while (a > 0) {}`, status: "time_limit", limits: loop },
+      { name: "memory past the limit", source: `${NODE_READ}const kept = [];\nfor (;;) kept.push(new Array(1e6).fill(a));`, status: "memory_limit", says: /heap out of memory/ },
+    ],
+  };
+
+  for (const [language, ends] of Object.entries(ENDS)) {
+    for (const end of ends) {
+      it(`${language}: ${end.name} is ${end.status}`, async () => {
+        const result = await execute({ language: language as RunRequest["language"], source: end.source, tests: input, limits: end.limits ?? roomy }, options);
+        if (!result.compiled) throw new Error(`expected to compile: ${result.compileOutput}`);
+        const [test] = result.tests;
+        expect(test!.status, test!.stderr).toBe(end.status);
+        if (end.says !== undefined) expect(test!.stderr).toMatch(end.says);
+      }, 60_000);
+    }
+  }
+
+  it("stops a program at the processor-time limit when its threads use it up before the wall clock does", async () => {
+    // Eight busy threads use 7 s of processor time (the limit for 6 s of wall clock) in under 3.5 s on two cores.
+    const source =
+      "#include <thread>\n#include <vector>\n" +
+      "int main(){std::vector<std::thread> t;for(int i=0;i<8;i++)t.emplace_back([]{volatile long n=0;for(;;)n++;});for(auto&x:t)x.join();}\n";
+    const result = await execute({ language: "cpp", source, tests: [{ id: "t", input: "", expected: "" }], limits: { timeMs: 6000 } }, options);
+    if (!result.compiled) throw new Error(`expected to compile: ${result.compileOutput}`);
+    expect(result.tests[0]!.status).toBe("time_limit");
+    if (cpus().length >= 2) expect(result.tests[0]!.stderr).toMatch(/processor-time limit of 7 s \(SIGKILL\)/);
+  }, 60_000);
 });
 
 describe("measuring", () => {

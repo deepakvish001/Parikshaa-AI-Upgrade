@@ -198,6 +198,8 @@ describe("a run on Judge0", () => {
       { status: 11, stderr: "MemoryError", exit_code: 1 },
       { status: 7, memory: 250_000 },
       { status: 12, stderr: "Exception in thread main java.lang.OutOfMemoryError" },
+      // A JVM's deep recursion fills its -Xss stack, and so its peak memory, but it is a runtime error.
+      { status: 11, stderr: 'Exception in thread "main" java.lang.StackOverflowError', exit_code: 1, memory: 250_000 },
     ];
     let i = 0;
     const fake = await fakeJudge0(() => outcomes[i++]!);
@@ -209,6 +211,7 @@ describe("a run on Judge0", () => {
       "memory_limit",
       "memory_limit",
       "memory_limit",
+      "runtime_error",
     ]);
   });
 

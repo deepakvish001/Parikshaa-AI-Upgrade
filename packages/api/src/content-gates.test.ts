@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RunnerUnavailable } from "@parikshaa/runner";
+import { RunnerUnavailable, type TestStatus } from "@parikshaa/runner";
 import { NOT_CHECKED, overRunnerLimit, runGates } from "./content-gates.js";
 import { project, projectionProblems, visualText } from "./content-publish.js";
 import { ADD, dsaItem, FAKE_PROGRAMS, fakeRunner, HELLO, lessonItem, mcqItem, ORDERS, SOLVER, sqlItem, SUM } from "./testing/content-fixtures.js";
@@ -45,6 +45,26 @@ describe("a DSA problem's gates", () => {
     const crash = fakeRunner(new Map([[SUM.python, (input: string) => (input.startsWith("1\n") ? { stdout: "", status: "runtime_error" as const } : { stdout: "1\n" })]]));
     const failed = await runGates("dsa-problem", dsaItem(), crash.run);
     expect(messages(failed)).toEqual(expect.arrayContaining(["reference: the Python reference fails on minimal-1: RE"]));
+  });
+
+  it("holds a wrong solution to its expected verdict: a crash is RE (and counts as MLE), a time limit TLE", async () => {
+    // A C++ division by zero, as the runner reports it since it tells a death by signal from a normal exit.
+    const divides = "#include <cstdio>\nint main(){int n;scanf(\"%d\",&n);printf(\"%d\\n\",1/(n-n));}\n";
+    const loops = "int main(){for(;;){}}\n";
+    const runner = fakeRunner(
+      new Map<string, (input: string) => { stdout: string; status?: TestStatus }>([
+        [divides, (i) => (i.startsWith("1\n") ? { stdout: "", status: "runtime_error" } : { stdout: "0\n" })],
+        [loops, () => ({ stdout: "", status: "time_limit" })],
+      ]),
+    );
+    const withWrong = (src: string, verdict: string) =>
+      dsaItem({ solutions: [...dsaItem().solutions.filter((s) => s.src !== SUM.wrongMax), { role: "wrong", lang: "cpp", src, expect: verdict, why: "the bug" }] });
+    for (const [src, verdict] of [[divides, "RE"], [divides, "MLE"], [divides, "WA"], [divides, "FAIL"], [loops, "TLE"]] as const) {
+      expect(messages(await runGates("dsa-problem", withWrong(src, verdict), runner.run)), verdict).toEqual([]);
+    }
+    expect(messages(await runGates("dsa-problem", withWrong(loops, "RE"), runner.run))).toEqual([
+      expect.stringMatching(/^wrong: the wrong solution \(cpp, the bug\) fails, but not with RE: 0\/\d+ passed; samples-1 TLE/),
+    ]);
   });
 
   it("checks only the default variant set, and says so", async () => {
