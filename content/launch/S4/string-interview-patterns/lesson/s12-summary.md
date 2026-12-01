@@ -1,0 +1,8 @@
+- **Anagram key:** a sorted copy (O(L log L), any characters) or the 26 counts with a separator (O(L), lowercase only). Never a sum, a product or an XOR. Group with a map from key to words.
+- **Encode/decode:** `<length>#<string>` for each string. Decode: read digits to the first `#`, then take exactly that many characters. Works for any character and for empty strings.
+- **Parsing:** optional sign, then digits only. Check `v > (2147483647 - d) / 10` before multiplying, or use 64 bits and stop past 2147483648. -2147483648 fits, +2147483648 does not.
+- **Libraries:** `stoi` needs the `pos` check for "12x"; `Integer.parseInt` throws `NumberFormatException` on overflow and junk.
+- **Palindromic substrings:** 2n - 1 centres, `lo = c / 2`, `hi = lo + c % 2`, grow while equal. Count 1 per match, keep the widest. O(n²) time, O(1) space.
+- **In place:** a read pointer r and a write pointer w with w ≤ r. Squeeze spaces, reverse all, reverse each word. Compress: character, then the count if more than 1.
+- **C++ vs Java:** C++ `string` is mutable; Java `String` is not, so use a `char[]` and a `StringBuilder`.
+- **Tests to try:** an empty string in the list, a `#` and digits inside the data, "-2147483648" and "2147483648", "12x", "abba", "aaaa", spaces at both ends, a run of 10 or more.

@@ -1,0 +1,8 @@
+- **Anagram key:** sorted copy (O(L log L), koi bhi characters) ya separator ke saath 26 counts (O(L), sirf lowercase). Kabhi jod, guna ya XOR nahi. Key se shabdon wale map se group karo.
+- **Encode/decode:** har string ke liye `<length>#<string>`. Decode: pehle `#` tak digits padho, phir theek utne characters lo. Kisi bhi character aur khaali strings ke liye chalta hai.
+- **Parsing:** optional sign, phir sirf digits. Guna se pehle `v > (2147483647 - d) / 10` jaancho, ya 64 bits lo aur 2147483648 ke paar ruko. -2147483648 fit hota hai, +2147483648 nahi.
+- **Libraries:** "12x" ke liye `stoi` ko `pos` check chahiye; `Integer.parseInt` overflow aur kachre par `NumberFormatException` throw karta hai.
+- **Palindromic substrings:** 2n - 1 centres, `lo = c / 2`, `hi = lo + c % 2`, barabar hone tak badho. Har match par 1 gino, sabse chauda rakho. O(n²) time, O(1) space.
+- **In place:** read pointer r aur write pointer w, w ≤ r ke saath. Spaces nichodo, sab ulta karo, har shabd ulta karo. Compress: character, phir count agar 1 se zyada ho.
+- **C++ vs Java:** C++ `string` mutable hai; Java `String` nahi, to `char[]` aur `StringBuilder` use karo.
+- **Aazmaane wale tests:** list me khaali string, data ke andar `#` aur digits, "-2147483648" aur "2147483648", "12x", "abba", "aaaa", dono siron par spaces, 10 ya zyada ka run.
