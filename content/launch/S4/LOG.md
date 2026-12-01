@@ -2,22 +2,22 @@
 
 ## Status (top; updated whenever the lane stops)
 
-Resumed 1 Dec 2026 after the stop for the weekly limit (the limit allowed work again); chapters 20–25 finished and pushed.
+Resumed 1 Dec 2026 after the stop for the weekly limit (the limit allowed work again); chapters 20–26 finished and pushed.
 
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 25 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+- Chapters done: 26 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
   array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques;
   hashing-patterns, prefix-sum-with-hashmap, hash-set-tricks, string-interview-patterns) — modules "Array techniques"
   and "Hashing patterns" complete; module "Sorting thinking, binary search and the basics of greedy" 1 of 7
   (elementary-sorts, counting-sort-and-sort-thinking, binary-search-basics, binary-search-boundaries, greedy-basics,
-  binary-search-on-answer, dohraao-hashing-and-search: 7 of 7, module complete); module "Bits and the basics of maths" 5 of 6 (bit-manipulation-basics, bitmask-subsets-and-xor-tricks, number-theory-basics, modular-arithmetic-and-fast-power, constructive-basics); next: hashing-pitfalls
-- Problems done: 392 of 446 (validated and pushed; chapters 1–19 merged via PRs #105, #107, #110, #113, #114, #116, #118;
-  chapters 20–25 in PR #122)
+  binary-search-on-answer, dohraao-hashing-and-search: 7 of 7, module complete); module "Bits and the basics of maths" complete (6 of 6); next: module "Contest skills I and the S4 ladder" (stress-testing)
+- Problems done: 398 of 446 (validated and pushed; chapters 1–19 merged via PRs #105, #107, #110, #113, #114, #116, #118;
+  chapters 20–26 in PR #122)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; binary-search-basics 17/17 PASS; binary-search-boundaries 21/21 PASS; greedy-basics 19/19 PASS; binary-search-on-answer 24/24 PASS (no warnings); dohraao-hashing-and-search 13/13 PASS; bit-manipulation-basics 17/17 PASS; bitmask-subsets-and-xor-tricks 16/16 PASS; number-theory-basics 17/17 PASS; modular-arithmetic-and-fast-power 15/15 PASS (no warnings); constructive-basics 15/15 PASS; all 417 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; binary-search-basics 17/17 PASS; binary-search-boundaries 21/21 PASS; greedy-basics 19/19 PASS; binary-search-on-answer 24/24 PASS (no warnings); dohraao-hashing-and-search 13/13 PASS; bit-manipulation-basics 17/17 PASS; bitmask-subsets-and-xor-tricks 16/16 PASS; number-theory-basics 17/17 PASS; modular-arithmetic-and-fast-power 15/15 PASS (no warnings); constructive-basics 15/15 PASS; hashing-pitfalls 7/7 PASS; all 424 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Language gates (P03, branch claude/learn-v2-gates, checked 1 Dec on a scratch worktree with `--no-run`): chapters
   20–25 pass, 93/93 items; only warnings (sentences averaging just over 20 words, one Hinglish revision card at 74% of
@@ -103,6 +103,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 23 | number-theory-basics (module 4, index 2) | PASS (10 sections, 10 code blocks, 10-frame dry run, 8 quiz, 4 Q&A, hands-on 19 tests) | 16 / 16 (10 L1, 6 L2) | 17/17 PASS (direct); 33–39 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 24 | modular-arithmetic-and-fast-power (module 4, index 3) | PASS (12 sections, 10 code blocks, 8-frame dry run, 7 quiz, 4 Q&A, hands-on 20 tests) | 14 / 14 (6 L1, 8 L2) | 15/15 PASS (direct, no warnings); 32–37 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 25 | constructive-basics (module 4, index 4) | PASS (11 sections, 10 code blocks, 8-frame dry run, 6 quiz, 3 Q&A, hands-on 22 tests) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS (direct; custom checker.py on all 14); 32–41 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 26 | hashing-pitfalls (module 4, index 5) | PASS (11 sections, 8 code blocks, 11-frame dry run, 6 quiz, 3 Q&A, hands-on 21 tests) | 6 / 6 (2 L1, 4 L2) | 7/7 PASS (direct); 37–41 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -656,3 +657,18 @@ None so far (S4 uses text and dry runs).
   the brute for every n ≤ 6. Classic contest constructions, own stories and tests.
 - Limits: 409 n ≤ 10^5 (2·10^5 would be about 1.3 MB of output); 403 and 413 use short answers/values in their n = 10^5
   tests (gen.py says so). Thinnest TLE margin: 411 at about 4.3×.
+
+### hashing-pitfalls (chapter 26; module 4, positions 500–506)
+
+- Problems (position: slug): 501 same-count-registers (blank-file), 502 grid-point-key-lookup (L1); 503
+  most-common-token-anti-hash, 504 pair-sum-count-anti-hash, 505 window-distinct-anti-hash, 506 duplicate-segments-count
+  (L2). The counting ideas are familiar (each editorial names the earlier problem); the tests and wrongs make the trap
+  the point: Java Integer `!=` on counts ≥ 128 (501), colliding composite keys (502, 506), anti-hash tests (503–505).
+- **Anti-hash tests depend on gcc's libstdc++.** On this machine's g++ 13.3 (-O2) the bucket count runs …, 42043, 85229,
+  172933, …; the 900 KB cap allows about 78,000 keys, so the map sits at 85229 buckets and the anti tests use multiples
+  of 85229 (reserve(78000) gives 78779, used by 503's anti-5). Plain unordered_map wrongs take 4.9–30 s against 1 s; the
+  splitmix64 references take under 45 ms. **Please check on the runner image:** if its libstdc++ uses a different prime
+  list, these anti tests lose their bite (the problems still judge correctly; only the TLE wrongs would pass). The
+  lesson's measured example prints the bucket count (172933 for its 85,500 keys) in its expected output, so that code
+  block would also fail on a different libstdc++.
+- Limits for the 900 KB cap: 501 n, m ≤ 10^5; 502 n, q ≤ 5·10^4 (short coordinates in the largest tests).
