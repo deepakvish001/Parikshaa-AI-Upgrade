@@ -52,6 +52,8 @@ import { Dialog, ToastProvider, useToast } from "@parikshaa/brand/ui";
 import { ThemeSwitch, useTheme, type Theme } from "./components/ThemeSwitch.tsx";
 import { useConsoleLanguage } from "./language.ts";
 import { OrgSignInPanel, TwoFactorPanel } from "./components/Security.tsx";
+// A type only: the content kit itself loads with the practice chunk (F4-A11).
+import type { Allowed } from "./components/content-kit.tsx";
 import { remembered, SignIn } from "./components/SignIn.tsx";
 
 /** The practice site's admin is opened by few, so it loads when opened. */
@@ -251,6 +253,19 @@ function Console({
     if (cameBySso && me.data !== undefined) remembered.setSsoOrg({ id: me.data.organisation.id, name: me.data.organisation.name });
   }, [cameBySso, me.data]);
   const can = (permission: string) => me.data?.permissions.includes(permission) ?? false;
+  // A Learn-content step (P06): given; waiting on a confirmed address, or on
+  // two-step sign-in (D32): turning it on, or signing in again with it when it
+  // is on but this session never used it; or not this role's.
+  const contentStep = (permission: string): Allowed =>
+    can(permission)
+      ? "yes"
+      : (me.data?.waitingOnEmail ?? []).includes(permission)
+        ? "email"
+        : (me.data?.waitingOnTwoFactor ?? []).includes(permission)
+          ? me.data?.twoStepOn === true
+            ? "sign-in-again"
+            : "two-step"
+          : "no";
 
   // A session that has ended — expired, revoked, the account disabled — shows
   // up as a 401 on whatever is asked next. Go back to signing in.
@@ -453,7 +468,8 @@ function Console({
     { view: { name: "interviews" }, label: "Interviews", permission: "attempt:review", group: "assess", icon: Video },
     { view: { name: "ai-interviews" }, label: "AI interviews", permission: "attempt:review", group: "assess", icon: Bot },
     { view: { name: "classes" }, label: "Classes", permission: "exam:read", group: "assess", icon: School },
-    { view: { name: "practice" }, label: "Practice", permission: "exam:read_key", group: "assess", icon: GraduationCap },
+    // Learn content has its own permissions (P06): its writers and reviewers see the practice site, and nothing of the exams.
+    { view: { name: "practice" }, label: "Practice", permission: "content:read", group: "assess", icon: GraduationCap },
     { view: { name: "staff" }, label: "Staff", permission: "staff:manage", group: "org", icon: Users },
     { view: { name: "keys" }, label: "API keys", permission: "apikey:manage", group: "org", icon: KeySquare },
     { view: { name: "usage" }, label: "Spend", permission: "usage:read", group: "org", icon: Gauge },
@@ -974,7 +990,18 @@ function Console({
             ) : null}
             {view.name === "practice" ? (
               <Suspense fallback={<SkeletonRows rows={5} columns={3} label="Loading the practice site…" />}>
-                <PracticePanel client={client} can={{ manage: can("org:manage"), write: can("exam:write"), readLearners: can("attempt:read"), review: can("attempt:review") }} />
+                <PracticePanel
+                  client={client}
+                  can={{
+                    manage: can("org:manage"),
+                    write: can("exam:write"),
+                    read: can("exam:read"),
+                    readLearners: can("attempt:read"),
+                    review: can("attempt:review"),
+                    bank: can("exam:read_key"),
+                    content: { read: can("content:read"), edit: contentStep("content:edit"), publish: contentStep("content:publish") },
+                  }}
+                />
               </Suspense>
             ) : null}
             {view.name === "staff" && me.data !== undefined ? <StaffPanel client={client} selfId={me.data.id} /> : null}
@@ -1002,7 +1029,8 @@ function Console({
             {view.name === "account" ? (
               <div className="settings-page-groups">
                 <AccountPanel client={client} onSignedOut={onSignedOut} />
-                <TwoFactorPanel client={client} onSignedOut={onSignedOut} />
+                {/* Turned on, it opens publishing at once (P06): read what the account may do again. */}
+                <TwoFactorPanel client={client} onSignedOut={onSignedOut} onEnrolled={() => void queryClient.invalidateQueries({ queryKey: ["me"] })} />
               </div>
             ) : null}
           </PageFrame>

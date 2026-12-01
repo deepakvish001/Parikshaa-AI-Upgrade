@@ -11,6 +11,7 @@ import { hashPassword } from "@parikshaa/api/passwords";
 // The aptitude starter pack's questions (K2-8), as data: the pack waits for the owner's approval, so e2e files them itself.
 import { APTITUDE_STARTER } from "@parikshaa/api/aptitude-pack";
 import { appUrl, seedOrganisation } from "../src/database.js";
+import { turnOnTwoStep } from "./support.js";
 
 /**
  * A learner's day on a practice site of its own, for Learn's Aaj (tracker row
@@ -84,6 +85,8 @@ export async function seedLearnDay(
 ): Promise<LearnDay> {
   const owner = await seedOrganisation(hashPassword, org, "Nalanda Institute of Technology");
   const signedIn = await ok(request.post("/api/auth/login", { data: { email: owner.email, password: owner.password } }));
+  // Publishing Learn content needs two-step sign-in, the owner's too (P06, D32).
+  await turnOnTwoStep(request, signedIn["token"] as string, owner.password);
   const staff = { authorization: `Bearer ${signedIn["token"] as string}` };
   await ok(request.put("/api/practice-admin/site", { headers: staff, data: { slug: site, title: "Nalanda Practice", welcome: "", open: true } }));
 
@@ -261,6 +264,8 @@ export async function seedLearnSql(
 ): Promise<LearnSql> {
   const owner = await seedOrganisation(hashPassword, org, "Nalanda Institute of Technology");
   const signedIn = await ok(request.post("/api/auth/login", { data: { email: owner.email, password: owner.password } }));
+  // Publishing Learn content needs two-step sign-in, the owner's too (P06, D32).
+  await turnOnTwoStep(request, signedIn["token"] as string, owner.password);
   const staff = { authorization: `Bearer ${signedIn["token"] as string}` };
   await ok(request.put("/api/practice-admin/site", { headers: staff, data: { slug: site, title: "Nalanda Practice", welcome: "", open: true } }));
   const pack = await ok(request.post("/api/practice-admin/starter-packs/sql-starter", { headers: staff }), 201);
@@ -299,6 +304,8 @@ export async function seedLearnAptitude(
 ): Promise<LearnAptitude> {
   const owner = await seedOrganisation(hashPassword, org, "Nalanda Institute of Technology");
   const signedIn = await ok(request.post("/api/auth/login", { data: { email: owner.email, password: owner.password } }));
+  // Publishing Learn content needs two-step sign-in, the owner's too (P06, D32).
+  await turnOnTwoStep(request, signedIn["token"] as string, owner.password);
   const staff = { authorization: `Bearer ${signedIn["token"] as string}` };
   await ok(request.put("/api/practice-admin/site", { headers: staff, data: { slug: site, title: "Nalanda Practice", welcome: "", open: true } }));
   for (const q of APTITUDE_STARTER.questions) {
@@ -340,6 +347,8 @@ export async function seedLearnLaunch(
 ): Promise<LearnLaunch> {
   const owner = await seedOrganisation(hashPassword, org, "Nalanda Institute of Technology");
   const signedIn = await ok(request.post("/api/auth/login", { data: { email: owner.email, password: owner.password } }));
+  // Publishing Learn content needs two-step sign-in, the owner's too (P06, D32).
+  await turnOnTwoStep(request, signedIn["token"] as string, owner.password);
   const staff = { authorization: `Bearer ${signedIn["token"] as string}` };
   await ok(request.put("/api/practice-admin/site", { headers: staff, data: { slug: site, title: "Nalanda Practice", welcome: "", open: true } }));
   const lesson = async (slug: string, title: string, body: string) =>

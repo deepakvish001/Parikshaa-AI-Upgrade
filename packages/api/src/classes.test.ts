@@ -4,7 +4,7 @@ import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { pgliteExecutor } from "@parikshaa/store";
 import { InviteCodes } from "./invite-codes.js";
-import { addOrganisation, addStaff, bearer, freshDatabase, signIn, TOKEN_SECRET, wire } from "./testing/harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, TOKEN_SECRET, wire } from "./testing/harness.js";
 
 /**
  * Classes (plan row 95, F2 Campus) through the HTTP API, as `parikshaa_app`:
@@ -54,6 +54,8 @@ beforeEach(async () => {
   await addStaff(identity, org, "watch@nit.test", "invigilator");
   await db.exec(`SET ROLE parikshaa_app`);
   owner = await signIn(app, "owner@nit.test");
+  // Publishing Learn content needs two-step sign-in (D32).
+  await enrolTotp(app, owner, clock);
   author = await signIn(app, "author@nit.test");
   invigilator = await signIn(app, "watch@nit.test");
   await ok("PUT", owner, "/practice-admin/site", { slug: "nit-practice", title: "NIT Practice", welcome: "", open: true }, 200);

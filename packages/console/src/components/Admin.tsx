@@ -17,13 +17,15 @@ import { Banner, EmptyState, FigureStrip, RowMenu, SecretField, SettingsGroup, S
  */
 
 const ROLE_HELP: Record<StaffRole, string> = {
-  owner: "Everything, including staff, keys and spend",
-  author: "Writes exams and starts attempts",
+  owner: "Everything, including staff, keys and spend; publishing on Learn needs two-step sign-in",
+  author: "Writes exams and starts attempts, and writes Learn drafts",
   invigilator: "Starts attempts; never sees answer keys or evidence",
   reviewer: "Grades, reads follow-ups, and sets attempts aside",
   viewer: "Reads results",
   recruiter: "Runs hiring: jobs, applicants, tests and offers",
   hiring_manager: "Reviews and decides on the jobs they manage, and nothing else",
+  content_editor: "Writes Learn content: uploads bundles and saves drafts, which learners see only once a reviewer publishes them",
+  content_reviewer: "Reviews, publishes and takes down Learn content, with two-step sign-in; nothing of exams or hiring",
 };
 const ROLE_WORDS: Record<StaffRole, string> = {
   owner: "Owner",
@@ -33,10 +35,18 @@ const ROLE_WORDS: Record<StaffRole, string> = {
   viewer: "Viewer",
   recruiter: "Recruiter",
   hiring_manager: "Hiring manager",
+  content_editor: "Content editor",
+  content_reviewer: "Content reviewer",
 };
 
 const ROLES = Object.keys(ROLE_HELP) as StaffRole[];
-const KEY_ROLES = ROLES.filter((r): r is ApiKeyRole => r !== "owner" && r !== "hiring_manager");
+// Reviewing and publishing Learn content are a person's decisions: no key is a content reviewer (D31).
+const KEY_ROLES = ROLES.filter((r): r is ApiKeyRole => r !== "owner" && r !== "hiring_manager" && r !== "content_reviewer");
+/** What a key of each role may do, where it differs from a person's. */
+const KEY_HELP: Partial<Record<ApiKeyRole, string>> = {
+  author: "Writes exams and starts attempts; changes no Learn content",
+  content_editor: "Uploads Learn content bundles and reads its own uploads' reports; never publishes",
+};
 
 const failure = (error: unknown): string | null =>
   error === null || error === undefined ? null : error instanceof ConsoleError ? (error.detail ?? error.message) : error instanceof Error ? error.message : "That did not work.";
@@ -298,6 +308,7 @@ export function ApiKeysPanel({ client }: { client: ConsoleClient }) {
             </select>
           </div>
         </div>
+        <p className="notice">{KEY_HELP[role] ?? ROLE_HELP[role]}.</p>
         <div className="row">
           <button type="button" disabled={issue.isPending || name.trim() === ""} onClick={() => issue.mutate()}>
             Issue key

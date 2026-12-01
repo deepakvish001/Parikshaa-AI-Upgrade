@@ -3,7 +3,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { pgliteExecutor } from "@parikshaa/store";
-import { addOrganisation, addStaff, bearer, freshDatabase, signIn, wire } from "./testing/harness.js";
+import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
  * Learn v2 (Prep blueprint F2, F4, F5, S5), through the HTTP API: a quiz
@@ -50,6 +50,8 @@ beforeEach(async () => {
   await addStaff(identity, org, "viewer@nit.test", "viewer");
   await db.exec(`SET ROLE parikshaa_app`);
   owner = await signIn(app, "owner@nit.test");
+  // Publishing Learn content needs two-step sign-in (D32).
+  await enrolTotp(app, owner, clock);
   viewer = await signIn(app, "viewer@nit.test");
   await ok("PUT", owner, "/practice-admin/site", { slug: "nit-practice", title: "NIT Practice", welcome: "", open: true }, 200);
   await addProblem("stable", { kind: "mcq", stem: "Which sort is stable", maxScore: 1, rubric: [], options: ["quick", "merge"], correctIndex: 1 }, ["sorting"], "Merge sort keeps equal keys in order.");

@@ -58,8 +58,19 @@ export interface AttemptReview {
   readonly assists?: readonly { readonly questionId: string; readonly prompt: string; readonly reply: string; readonly code: string | null; readonly at: number }[];
 }
 
-export type StaffRole = "owner" | "author" | "invigilator" | "reviewer" | "viewer" | "recruiter" | "hiring_manager";
-export type ApiKeyRole = Exclude<StaffRole, "owner" | "hiring_manager">;
+export type StaffRole =
+  | "owner"
+  | "author"
+  | "invigilator"
+  | "reviewer"
+  | "viewer"
+  | "recruiter"
+  | "hiring_manager"
+  // Learn content (F4 §3.8): writes drafts; reviews and publishes them.
+  | "content_editor"
+  | "content_reviewer";
+/** A key is never an owner, a job's hiring manager or a content reviewer: those are people. */
+export type ApiKeyRole = Exclude<StaffRole, "owner" | "hiring_manager" | "content_reviewer">;
 
 export interface StaffUser {
   readonly id: string;
@@ -80,6 +91,19 @@ export interface WhoAmI {
   /** Parikshaa's own operator: may see and open every organisation. Absent from an older server. */
   readonly operator?: boolean;
   readonly permissions: readonly string[];
+  /**
+   * What the role gives but waits on two-step sign-in: publishing, reviewing,
+   * deleting and exporting Learn content (D32). Absent from an older server.
+   */
+  readonly waitingOnTwoFactor?: readonly string[];
+  /**
+   * The account has two-step sign-in set up. With `waitingOnTwoFactor` not
+   * empty, this session was opened without a code: signing in again with one
+   * opens those steps. Absent from an older server.
+   */
+  readonly twoStepOn?: boolean;
+  /** What the role gives but waits on a confirmed address (an owner who signed up). Absent from an older server. */
+  readonly waitingOnEmail?: readonly string[];
   /** The organisation requires owners to use a second factor and this one has none yet. */
   readonly mustEnrol2fa: boolean;
   /** False for an owner who signed up and has not opened the link sent to their address. Absent from an older server. */
@@ -1199,8 +1223,9 @@ export class ConsoleClient {
     return this.#request("/auth/2fa/setup", { method: "POST" });
   }
 
-  async enableTwoFactor(code: string): Promise<readonly string[]> {
-    return (await this.#request<{ recoveryCodes: string[] }>("/auth/2fa/enable", { method: "POST", body: JSON.stringify({ code }) })).recoveryCodes;
+  /** With the password, this session counts as signed in with both factors at once, so publishing opens without signing in again (D32). */
+  async enableTwoFactor(code: string, password: string): Promise<readonly string[]> {
+    return (await this.#request<{ recoveryCodes: string[] }>("/auth/2fa/enable", { method: "POST", body: JSON.stringify({ code, password }) })).recoveryCodes;
   }
 
   async disableTwoFactor(password: string, code: string): Promise<void> {

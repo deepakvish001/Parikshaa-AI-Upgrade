@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { ORG, verifyLearner } from "../src/database.js";
-import { MCQ, OWNER, SHORT, seedSitting, type Sitting } from "../tests/support.js";
+import { MCQ, OWNER, SHORT, publisher, seedSitting, type Sitting } from "../tests/support.js";
 import { shoot, shootPart } from "./shoot.js";
 
 /**
@@ -94,7 +94,8 @@ test("the candidate report: its PDF, AI use and a link for a hiring manager", as
 
 test("a college class: course, tests, contests, attendance, lab record — and the student's side", async ({ page, request }) => {
   test.setTimeout(600_000);
-  const staff = { authorization: `Bearer ${(await (await request.post("/api/auth/login", { data: OWNER })).json()).token}` };
+  // The class's problems, lesson and track go on Learn: publishing needs two-step sign-in (P06, D32).
+  const staff = { authorization: `Bearer ${(await publisher(request)).token}` };
   const ok = async (method: "post" | "put", url: string, data: object, status = method === "post" ? 201 : 200) => {
     const res = await request[method](url, { headers: staff, data });
     expect(res.status(), `${url}: ${await res.text()}`).toBe(status);

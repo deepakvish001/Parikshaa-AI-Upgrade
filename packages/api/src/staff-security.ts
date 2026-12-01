@@ -120,17 +120,30 @@ export class StaffSecurity {
     return { secret, uri: otpauthUri(secret, user.email, `Parikshaa (${org?.name ?? user.orgId})`) };
   }
 
-  /** Turn the factor on with a first code from it. Returns recovery codes, shown this once. */
-  async enableTotp(user: User, code: string): Promise<readonly string[]> {
+  /**
+   * Turn the factor on with a first code from it. Returns recovery codes,
+   * shown this once. With the password as well, the session that turned it on
+   * has shown both factors, as a sign-in does, and may publish at once (D32);
+   * without it, the session stays one step, so whoever holds a session left
+   * open cannot set up an app of their own and publish with it.
+   */
+  async enableTotp(user: User, code: string, options: { readonly password?: string; readonly session?: string } = {}): Promise<readonly string[]> {
     const totp = await this.#identity.totpState(user.id);
     if (totp.secret !== null) throw new SecurityError("already_enabled", "A second factor is already set up");
     const secret = totp.pendingSecret === null ? null : this.#secrets.open("totp", user.id, totp.pendingSecret);
     if (secret === null) throw new SecurityError("enrol_first", "Start setting up the authenticator first");
+    // The password before the code, so a wrong one spends no code.
+    if (options.password !== undefined) {
+      const record = await this.#identity.findUser(user.orgId, user.id);
+      const passwordOk = record !== null && (await argon2Verify(record.passwordHash, options.password).catch(() => false));
+      if (!passwordOk) throw new SecurityError("invalid_credentials", "The password was not accepted");
+    }
     const step = matchTotp(secret, code, this.#now());
     if (step === null) throw new SecurityError("invalid_code", "That code is not right. Check the phone's clock and try the next one.");
     const codes = newRecoveryCodes();
     const enabled = await this.#identity.enableTotp(user.id, step, codes.map((c) => digest(normaliseRecoveryCode(c))));
     if (!enabled) throw new SecurityError("enrol_first", "Start setting up the authenticator first");
+    if (options.password !== undefined && options.session !== undefined) await this.#auth.markTwoStep(options.session);
     return codes;
   }
 

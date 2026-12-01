@@ -834,6 +834,11 @@ export class PracticeService {
     return problems.map((p) => ({ ...p, submissions: statsOf.get(p.id)?.submissions ?? 0, solvedBy: statsOf.get(p.id)?.solvedBy ?? 0 }));
   }
 
+  /** Whether a problem is shown to learners now; null when there is none. A route asks before it lets a write show or hide one (VS6). */
+  async problemShown(orgId: OrgId, id: string): Promise<boolean | null> {
+    return (await this.#store.problems(practiceStaff(orgId))).find((p) => p.id === id)?.published ?? null;
+  }
+
   /** Can a question be practised: checked by machine, and a code question by tests. */
   static practicable(question: Question): string | null {
     if (question.kind === "short") return "A short answer needs a person or a model to mark it; practice checks answers automatically.";
