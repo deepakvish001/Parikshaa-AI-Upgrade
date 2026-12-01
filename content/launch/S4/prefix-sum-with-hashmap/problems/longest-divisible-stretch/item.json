@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-divisible-stretch",
+  "version": 1,
+  "title": "Ticket window's longest exact-note stretch",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["hashing", "prefix-sums", "arrays", "math"], "patterns": ["prefix-sum-hash-map", "first-occurrence", "remainder-matching"], "extra": ["modulo", "negative-remainder", "negative-values", "longest-subarray"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own railway ticket window and note bundle story, statement, tests, solutions and editorial; matching the first equal prefix remainder is common knowledge, the numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Hashing patterns", "position": 107 }],
+  "statement": "Raghav works at the ticket window of a small railway station near Madurai. At the end of each of `n` days he writes how far his cash box was off: on day `i` it was `a[i]` rupees off. A positive number means extra cash, a negative number means cash was short, and 0 means the box matched.\n\nThe station office settles differences only in bundles of `k` rupees. A **stretch** is a run of days in a row, from day `l` to day `r` with `l ≤ r`. Its total is `a[l] + ... + a[r]`. A stretch can be **settled exactly** if its total is a multiple of `k`: the total is `k · t` for some integer `t`, which may be 0 or negative.\n\n**Print the length `r - l + 1` of the longest stretch that can be settled exactly, or 0 if there is none.**",
+  "input_format": "The first line has 2 integers `n` and `k`: the number of days and the size of a bundle.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`: how far the cash box was off on each day.",
+  "output_format": "Print 1 integer: the largest number of days in a row whose total is a multiple of `k`, or 0 if no stretch has such a total.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ k ≤ 10^9`\n- `-10^9 ≤ a[i] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "k", "type": "int", "min": 1, "max": 1000000000, "note": "k is too large for an array of size k: keep remainders in a hash map." },
+    { "name": "a[i]", "type": "int", "min": -1000000000, "max": 1000000000, "note": "Prefix totals reach 2 · 10^14 in size and can be negative." }
+  ],
+  "statement_rules": {
+    "ties": "Only the length is printed, so several longest stretches of the same length give the same output.",
+    "no_answer": "If no stretch of 1 or more days has a total that is a multiple of k, print 0.",
+    "multiple_answers": "The length is a single number, so the output is unique.",
+    "output_when_empty": "A total of 0 is a multiple of k, so a stretch with total 0 counts. An empty stretch does not exist; 0 is printed only when no real stretch works."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-negative-mod.cpp" }, "expect": "WA", "why": "Uses pre % k as the key; in C++ a negative prefix gives a negative remainder, so it never matches a positive prefix that differs from it by a multiple of k." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-last-occurrence.java" }, "expect": "WA", "why": "Overwrites the index of a remainder every time it appears, so it measures from the last equal prefix and finds the shortest matching stretch, not the longest." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-start-entry.py" }, "expect": "WA", "why": "Starts the map empty instead of {0: 0}, so a stretch that starts on day 1 is never found." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-all-stretches.cpp" }, "expect": "TLE", "why": "Tries every start and every end with a running total: about 2 · 10^10 steps for 2 · 10^5 days." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "vmode", "k"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7 4\n-3 4 2 -1 5 -6 1\n", "expected": "5\n", "explanation": "Days 2 to 6 give 4 + 2 - 1 + 5 - 6 = 4, a multiple of 4, and no stretch of 6 or 7 days is. The prefixes before and after it are -3 and 1: different signs, but both leave remainder 1 when divided by 4." },
+        { "input": "5 3\n1 2 3 -3 3\n", "expected": "5\n", "explanation": "The whole list adds up to 6 = 3 · 2, so all 5 days can be settled. The stretch starts on day 1, so it is found from the starting prefix 0." },
+        { "input": "3 5\n1 1 1\n", "expected": "0\n", "explanation": "The stretches total 1, 2 or 3. None is a multiple of 5, so print 0." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n-5\n", "note": "1 day, k = 1: length 1" },
+        { "input": "1 7\n-7\n", "note": "1 day equal to -k" },
+        { "input": "1 3\n5\n", "note": "1 day, not a multiple: 0" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, "digit", 1000000000], [102, 70000, "big", "r"], [103, 200000, "pos", 1000000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 4\n-1 -1 -1 5 1\n", "note": "the longest stretch joins a negative prefix and a positive one" },
+        { "input": "4 1000000000\n1000000000 -1000000000 1000000000 -1000000000\n", "note": "k and the values at the limit: the whole list" },
+        { "input": "3 5\n0 0 0\n", "note": "all zeros: the whole list" },
+        { "input": "5 2\n1 1 1 1 1\n", "note": "the longest stretch of even length" },
+        { "input": "6 7\n3 -3 3 -3 3 -3\n", "note": "the total of all days is 0" },
+        { "input": "4 6\n-7 1 -7 1\n", "note": "negative prefixes that are multiples of k" },
+        { "input": "6 5\n5 0 0 0 0 1\n", "note": "remainder 0 repeats 6 times: the first copy gives 5, the last gives 1" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, "near", 7]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "digit", 3], [2, 8, "neg", 4], [3, 10, "small", 5], [4, 12, "near", 5], [5, 20, "digit", 11], [6, 30, "big", "r"], [7, 50, "neg", 17], [8, 100, "near", 11], [9, 300, "digit", 101], [10, 1000, "small", 397]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "digit", 1000003], [202, 200000, "neg", 13], [203, 70000, "big", "r"], [204, 200000, "small", 99991]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, "digit", 1000], [302, 200000, "near", 50], [303, 200000, "pos", 999999937]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 200000, "zero", 1000000000], [402, 150000, "multk", 1000]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "The total of days l..r is pre[r] - pre[l - 1]. It is a multiple of k exactly when pre[r] and pre[l - 1] have the same remainder modulo k.",
+    "For a fixed end r, the longest stretch uses the earliest prefix index d with the same remainder as pre[r]. So remember, for every remainder, the first index where it appeared.",
+    "Map remainder → first index, started as {0: 0}. Each day: if the remainder is new, store the day; if not, compare day - first[rem] with the best and do not overwrite. Make the remainder non-negative with ((pre % k) + k) % k or Math.floorMod."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For every start l, extend the end r with a running total and keep the longest stretch whose total is divisible by k. About 2 · 10^10 steps for 2 · 10^5 days." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "Two prefixes with the same remainder bound a stretch divisible by k. Keep a map remainder → first prefix index, started as {0: 0}; each day the candidate is i - first[rem]. Never overwrite; use a non-negative remainder." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "exact-note-dry-run",
+      "kind": "dry-run",
+      "alt": "The changes are -3, 4, 2, -1, 5, -6, 1 with bundles of 4 rupees. The prefixes are -3, 1, 3, 2, 7, 1, 2 and their remainders 1, 1, 3, 2, 3, 1, 2. Remainder 1 first appears at index 1, so on day 6 the stretch from day 2 to day 6 has length 5, the best.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "k", "i", "pre", "rem", "j", "first", "best"],
+        "steps": {
+          "day": { "caption": "Day {i}: pre = {pre}, remainder {rem}, first seen at prefix index {j}. Candidate length {i} - {j} = {i - j}; best = {best}.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the longest stretch that can be settled exactly." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "pre", "rem", "j", "best"] },
+          { "id": "a", "layer": "array", "label": "a[i]: cash off on day i", "value": "a" },
+          { "id": "first", "layer": "map", "label": "first: remainder → first prefix index", "value": "first", "sort": "key" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Values may be negative, k up to 10^9. Find the longest stretch whose total is a multiple of k. What does the map store, what does it start with, and when must it NOT be updated?",
+    "back": "Map non-negative remainder → FIRST prefix index, started {0: 0}. Each day: rem = ((pre % k) + k) % k; if new, store i; else best = max(best, i - first[rem]) and keep the old index. O(n). Traps: negative remainder, overwriting (gives the shortest), no {0: 0}, O(n^2)."
+  },
+  "related": ["stretches-divisible-by-k", "longest-zero-total-stretch", "longest-target-stretch-signed"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket khidki ka sabse lamba exact-note stretch",
+      "statement": "Raghav Madurai ke paas ek chhote railway station ki ticket khidki par kaam karta hai. `n` dinon me se har din ke ant me wo likhta hai ki uska cash box kitna gadbad tha: din `i` par wo `a[i]` rupaye gadbad tha. Positive number ka matlab zyada cash, negative number ka matlab cash kam pada, aur 0 ka matlab box theek mila.\n\nStation office farak sirf `k` rupaye ke bundles me nipataata hai. Ek **stretch** lagaatar dinon ka daur hai, din `l` se din `r` tak, `l ≤ r` ke saath. Uska total `a[l] + ... + a[r]` hai. Stretch **theek-theek nipat sakta hai** agar uska total `k` ka multiple ho: total kisi integer `t` ke liye `k · t` ho, jo 0 ya negative bhi ho sakta hai.\n\n**Theek-theek nipat sakne wale sabse lambe stretch ki length `r - l + 1` print karo, ya 0 agar aisa koi nahi hai.**",
+      "input_format": "Pehli line me 2 integers `n` aur `k`: dinon ki ginti aur ek bundle ka size.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`: har din cash box kitna gadbad tha.",
+      "output_format": "1 integer print karo: lagaatar dinon ki sabse badi ginti jinka total `k` ka multiple ho, ya 0 agar kisi stretch ka aisa total nahi hai.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ k ≤ 10^9`\n- `-10^9 ≤ a[i] ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Sirf length print hoti hai, isliye ek hi length ke kai sabse lambe stretches same output dete hain.",
+        "no_answer": "Agar 1 ya zyada dinon ke kisi stretch ka total k ka multiple nahi hai, to 0 print karo.",
+        "multiple_answers": "Length ek hi number hai, isliye output unique hai.",
+        "output_when_empty": "0 ka total k ka multiple hai, isliye total 0 wala stretch ginta hai. Khaali stretch hota hi nahi; 0 sirf tab print hota hai jab koi asli stretch nahi chalta."
+      },
+      "hints": [
+        "Din l..r ka total pre[r] - pre[l - 1] hai. Ye theek tab k ka multiple hai jab pre[r] aur pre[l - 1] ka modulo k remainder same ho.",
+        "Fixed end r ke liye sabse lamba stretch pre[r] jaise remainder wala sabse pehla prefix index d use karta hai. To har remainder ke liye wo pehla index yaad rakho jahan wo dikha.",
+        "Map remainder → pehla index, {0: 0} se shuru. Har din: agar remainder naya hai, to din store karo; agar nahi, to day - first[rem] ko best se compare karo aur overwrite mat karo. Remainder ko ((pre % k) + k) % k ya Math.floorMod se non-negative banao."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har start l ke liye end r ko running total ke saath badhao aur k se divisible total wala sabse lamba stretch rakho. 2 · 10^5 dinon ke liye lagbhag 2 · 10^10 steps." },
+        { "name": "optimal", "summary": "Same remainder wale do prefixes k se divisible stretch ko gherte hain. Ek map remainder → pehla prefix index rakho, {0: 0} se shuru; har din candidate i - first[rem] hai. Kabhi overwrite mat karo; non-negative remainder use karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Din 2 se 6 dete hain 4 + 2 - 1 + 5 - 6 = 4, jo 4 ka multiple hai, aur 6 ya 7 dinon ka koi stretch aisa nahi. Iske pehle aur baad ke prefixes -3 aur 1 hain: sign alag, par 4 se bhaag dene par dono remainder 1 chhodte hain." },
+            { "explanation": "Poori list ka jod 6 = 3 · 2 hai, to saare 5 din nipat sakte hain. Stretch din 1 se shuru hota hai, isliye ye shuruaati prefix 0 se milta hai." },
+            { "explanation": "Stretches ka total 1, 2 ya 3 hai. Koi bhi 5 ka multiple nahi, to 0 print karo." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "exact-note-dry-run",
+          "alt": "Badlaav -3, 4, 2, -1, 5, -6, 1 hain aur bundle 4 rupaye ka hai. Prefixes -3, 1, 3, 2, 7, 1, 2 hain aur unke remainders 1, 1, 3, 2, 3, 1, 2. Remainder 1 pehli baar index 1 par dikhta hai, to din 6 par din 2 se din 6 ka stretch length 5 deta hai, jo sabse best hai.",
+          "data": {
+            "steps": {
+              "day": { "caption": "Din {i}: pre = {pre}, remainder {rem}, pehli baar prefix index {j} par dikha. Candidate length {i} - {j} = {i - j}; best = {best}." }
+            },
+            "end": { "caption": "{join($out)} print hua: theek-theek nipat sakne wala sabse lamba stretch." },
+            "view": [{ "id": "a", "label": "a[i]: din i ka cash farak" }, { "id": "first", "label": "first: remainder → pehla prefix index" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Values negative ho sakti hain, k 10^9 tak. Wo sabse lamba stretch dhoondho jiska total k ka multiple ho. Map kya rakhta hai, kisse shuru hota hai, aur kab use update NAHI karna?",
+        "back": "Map non-negative remainder → PEHLA prefix index, {0: 0} se shuru. Har din: rem = ((pre % k) + k) % k; naya ho to i store karo; warna best = max(best, i - first[rem]) aur purana index rakho. O(n). Jaal: negative remainder, overwrite (sabse chhota deta hai), {0: 0} nahi, O(n^2)."
+      }
+    }
+  }
+}

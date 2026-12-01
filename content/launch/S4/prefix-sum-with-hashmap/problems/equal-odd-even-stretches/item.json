@@ -1,0 +1,213 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "equal-odd-even-stretches",
+  "version": 1,
+  "title": "Shimla readings with odd and even in balance",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["hashing", "prefix-sums", "arrays"], "patterns": ["prefix-sum-hash-map", "plus-minus-one-transform", "counting-pairs"], "extra": ["parity", "negative-remainder", "negative-values", "balance", "64-bit"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Shimla weather readings story, statement, tests, solutions and editorial; turning parity into +1/-1 and counting equal prefixes is common knowledge, the numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Hashing patterns", "position": 108 }],
+  "statement": "A school weather club in Shimla reads its thermometer once every hour. It wrote down `n` readings `a[1], a[2], ..., a[n]` in degrees Celsius. In winter many readings are below 0.\n\nA reading is **odd** if it is not a multiple of 2, and **even** if it is. This holds for negative readings too: -7 and -1 are odd, -4 and 0 are even.\n\nA **stretch** is a run of readings in a row, from reading `l` to reading `r` with `l ≤ r`. A stretch is **balanced** if it has as many odd readings as even readings.\n\n**Print how many stretches are balanced.** Two stretches are different if they start or end at a different reading.",
+  "input_format": "The first line has 1 integer `n`, the number of readings.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`: the readings in order.",
+  "output_format": "Print 1 integer: the number of balanced stretches. It can be 0, and it can be larger than 2^31 - 1.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `-10^9 ≤ a[i] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "a[i]", "type": "int", "min": -1000000000, "max": 1000000000, "note": "Only whether a[i] is odd or even matters. Negative odd readings are odd." }
+  ],
+  "statement_rules": {
+    "no_answer": "The count always exists. If no stretch is balanced, print 0.",
+    "multiple_answers": "The count is a single number, so the output is unique.",
+    "output_when_empty": "A balanced stretch has the same positive number of odd and even readings, so it has at least 2 readings. An empty stretch is not counted. If every reading is odd, or every reading is even, the answer is 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-negative-odd.cpp" }, "expect": "WA", "why": "Tests odd with a[i] % 2 == 1; in C++ -7 % 2 is -1, so every negative odd reading is counted as even." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-count.java" }, "expect": "WA", "why": "Keeps the count in an int; when odd and even readings alternate the count reaches about 10^10 and wraps around." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-start-entry.py" }, "expect": "WA", "why": "Starts the balance map empty instead of {0: 1}, so balanced stretches that start at reading 1 are never counted." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-count-each-stretch.cpp" }, "expect": "TLE", "why": "Tries every start and every end with running counts: about 2 · 10^10 steps for 2 · 10^5 readings." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "vmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\n3 -4 -7 2 0 5\n", "expected": "7\n", "explanation": "The readings are odd, even, odd, even, even, odd (-7 is odd). The balanced stretches are readings 1 to 2, 2 to 3, 3 to 4, 5 to 6, 1 to 4, 3 to 6 and 1 to 6: 7 in all." },
+        { "input": "3\n2 -4 0\n", "expected": "0\n", "explanation": "Every reading is even, so no stretch has as many odd readings as even ones. Print 0." },
+        { "input": "4\n1 2 3 4\n", "expected": "4\n", "explanation": "Odd and even alternate. The balanced stretches are readings 1 to 2, 2 to 3, 3 to 4 and 1 to 4." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n-3\n", "note": "1 reading: no stretch can be balanced" },
+        { "input": "2\n-3 -2\n", "note": "a negative odd and a negative even reading: 1" },
+        { "input": "2\n-1 -1\n", "note": "2 negative odd readings: 0" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, "digit"], [102, 70000, "big"], [103, 200000, "odd"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n-1 -2 -3 -4\n", "note": "all negative, odd and even alternate" },
+        { "input": "6\n1 1 1 2 2 2\n", "note": "the balanced stretches are nested around the middle" },
+        { "input": "5\n0 0 0 0 0\n", "note": "0 is even: the answer is 0" },
+        { "input": "4\n1000000000 -999999999 999999999 -1000000000\n", "note": "readings at the limits" },
+        { "input": "6\n-5 -5 -5 -6 -6 -6\n", "note": "3 negative odd readings, then 3 negative even ones" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, "blocks"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "digit"], [2, 8, "neg"], [3, 10, "alt"], [4, 12, "altneg"], [5, 20, "bias"], [6, 30, "blocks"], [7, 50, "big"], [8, 100, "neg"], [9, 300, "digit"], [10, 1000, "blocks"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "digit"], [202, 200000, "neg"], [203, 70000, "big"], [204, 200000, "blocks"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, "altneg"], [302, 200000, "bias"], [303, 200000, "even"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 200000, "alt"], [402, 199999, "alt"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Replace every odd reading by +1 and every even reading by -1. What is the sum of a balanced stretch now?",
+    "A balanced stretch has sum 0 after the change. With prefix sums bal[0] = 0, bal[i] = bal[i - 1] ± 1, the stretch l..r is balanced exactly when bal[r] = bal[l - 1]. So count pairs of equal balances.",
+    "Walk the readings with a map balance → count, started as {0: 1}; add the count of the current balance, then increase it. Test odd with a[i] % 2 != 0 (in C++ and Java -7 % 2 is -1), and keep the answer in 64 bits."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For every start l, extend the end r with running odd and even counts and count the stretches where they are equal. About 2 · 10^10 steps for 2 · 10^5 readings." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "Odd → +1, even → -1. A stretch is balanced when the balance before it equals the balance after it. Keep a map balance → count of earlier balances, started as {0: 1}; each reading adds the count of its balance. 64-bit answer." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "odd-even-dry-run",
+      "kind": "dry-run",
+      "alt": "The readings are 3, -4, -7, 2, 0, 5. Odd readings add 1 and even readings subtract 1, so the balance goes 1, 0, 1, 0, -1, 0. Each reading adds the number of earlier equal balances: 0, 1, 1, 2, 0, 3, for a total of 7.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "bal", "c", "cnt", "ans"],
+        "steps": {
+          "count": { "caption": "Reading {i} is {a[i]}, so the balance is now {bal}. {c} earlier balances equal {bal}, so ans = {ans}.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}: every balanced stretch counted once, at its last reading." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "bal", "c", "ans"] },
+          { "id": "a", "layer": "array", "label": "a[i]: reading i", "value": "a" },
+          { "id": "cnt", "layer": "map", "label": "cnt: balance → earlier count", "value": "cnt", "sort": "key" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Readings may be negative. Count the stretches with as many odd as even readings. What do you turn each reading into, what is the key of the map, and which two traps wait in C++ and Java?",
+    "back": "Odd → +1, even → -1 (odd means a % 2 != 0, since -7 % 2 is -1). Key = running balance; map balance → count, started {0: 1}; each reading ans += cnt[bal], then cnt[bal]++. O(n). The answer reaches about 10^10: 64-bit. Traps: a % 2 == 1, no {0: 1}, an int count."
+  },
+  "related": ["equal-vowel-consonant-stretches", "longest-even-team-line", "stretches-divisible-by-k"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shimla ki readings me odd aur even barabar",
+      "statement": "Shimla ke ek school ka weather club har ghante apna thermometer padhta hai. Usne `n` readings `a[1], a[2], ..., a[n]` degree Celsius me likhin. Sardiyon me bahut si readings 0 se neeche hoti hain.\n\nReading **odd** hai agar wo 2 ka multiple nahi hai, aur **even** hai agar hai. Ye negative readings par bhi lagta hai: -7 aur -1 odd hain, -4 aur 0 even hain.\n\nEk **stretch** lagaatar readings ka daur hai, reading `l` se reading `r` tak, `l ≤ r` ke saath. Stretch **balanced** hai agar usme jitni odd readings hain utni hi even readings hain.\n\n**Print karo kitne stretches balanced hain.** Do stretches alag hain agar wo alag reading par shuru ya khatam hote hain.",
+      "input_format": "Pehli line me 1 integer `n`, readings ki ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`: kram se readings.",
+      "output_format": "1 integer print karo: balanced stretches ki ginti. Ye 0 ho sakti hai, aur 2^31 - 1 se badi bhi ho sakti hai.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `-10^9 ≤ a[i] ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Ginti hamesha hoti hai. Agar koi stretch balanced nahi hai, to 0 print karo.",
+        "multiple_answers": "Ginti ek hi number hai, isliye output unique hai.",
+        "output_when_empty": "Balanced stretch me odd aur even readings ki ek hi positive ginti hoti hai, to usme kam se kam 2 readings hoti hain. Khaali stretch nahi gina jaata. Agar har reading odd hai, ya har reading even, to jawab 0 hai."
+      },
+      "hints": [
+        "Har odd reading ko +1 aur har even reading ko -1 se badlo. Ab balanced stretch ka sum kya hai?",
+        "Badlaav ke baad balanced stretch ka sum 0 hai. Prefix sums bal[0] = 0, bal[i] = bal[i - 1] ± 1 ke saath, stretch l..r theek tab balanced hai jab bal[r] = bal[l - 1]. To barabar balances ke jode gino.",
+        "Readings par ek map balance → count ke saath chalo, {0: 1} se shuru; current balance ka count jodo, phir use badhao. Odd ko a[i] % 2 != 0 se jaancho (C++ aur Java me -7 % 2 -1 hai), aur jawab 64 bits me rakho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har start l ke liye end r ko running odd aur even counts ke saath badhao aur wo stretches gino jahan wo barabar hain. 2 · 10^5 readings ke liye lagbhag 2 · 10^10 steps." },
+        { "name": "optimal", "summary": "Odd → +1, even → -1. Stretch tab balanced hai jab uske pehle ka balance uske baad ke balance ke barabar ho. Ek map balance → pehle ke balances ka count rakho, {0: 1} se shuru; har reading apne balance ka count jodti hai. 64-bit jawab." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Readings odd, even, odd, even, even, odd hain (-7 odd hai). Balanced stretches readings 1 se 2, 2 se 3, 3 se 4, 5 se 6, 1 se 4, 3 se 6 aur 1 se 6 hain: kul 7." },
+            { "explanation": "Har reading even hai, to kisi stretch me odd readings even jitni nahi hain. 0 print karo." },
+            { "explanation": "Odd aur even baari-baari aate hain. Balanced stretches readings 1 se 2, 2 se 3, 3 se 4 aur 1 se 4 hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "odd-even-dry-run",
+          "alt": "Readings 3, -4, -7, 2, 0, 5 hain. Odd readings 1 jodti hain aur even readings 1 ghataati hain, to balance 1, 0, 1, 0, -1, 0 chalta hai. Har reading pehle ke barabar balances ki ginti jodti hai: 0, 1, 1, 2, 0, 3, kul 7.",
+          "data": {
+            "steps": {
+              "count": { "caption": "Reading {i} {a[i]} hai, to balance ab {bal} hai. {c} pehle ke balances {bal} ke barabar hain, to ans = {ans}." }
+            },
+            "end": { "caption": "{join($out)} print hua: har balanced stretch ek baar gina gaya, apni aakhri reading par." },
+            "view": [{ "id": "a", "label": "a[i]: reading i" }, { "id": "cnt", "label": "cnt: balance → pehle ki ginti" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Readings negative ho sakti hain. Wo stretches gino jinme odd aur even readings barabar hon. Har reading ko kisme badloge, map ki key kya hai, aur C++ aur Java me kaunse do jaal hain?",
+        "back": "Odd → +1, even → -1 (odd ka matlab a % 2 != 0, kyunki -7 % 2 -1 hai). Key = running balance; map balance → count, {0: 1} se shuru; har reading ans += cnt[bal], phir cnt[bal]++. O(n). Jawab lagbhag 10^10 tak: 64-bit. Jaal: a % 2 == 1, {0: 1} nahi, int count."
+      }
+    }
+  }
+}
