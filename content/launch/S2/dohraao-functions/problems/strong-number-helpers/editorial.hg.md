@@ -155,7 +155,7 @@ Dekho ye hissa kitna chhota hai. Asli kaam sochne me tha.
 
 Chalo pehle sample par code ko chalte dekhte hain: har digit aur uska factorial, aur har jawab.
 
-[[visual:strong-number-check-dry-run]]
+[[visual:strong-number-helpers-dry-run]]
 
 ### Time complexity kya hai?
 

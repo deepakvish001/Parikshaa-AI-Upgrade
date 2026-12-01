@@ -196,7 +196,7 @@ Dekho ye hissa kitna chhota hai. Asli kaam sochne me tha.
 
 Chalo pehle sample par code ko ball-dar-ball chalte dekhte hain: har token ke baad score aur overs.
 
-[[visual:cricket-score-line-dry-run]]
+[[visual:cricket-ball-by-ball-score-dry-run]]
 
 ### Time complexity kya hai?
 

@@ -196,7 +196,7 @@ Notice how short this part is. The real work was in thinking.
 
 Let's watch the code on the first sample, ball by ball: the score and the overs after every token.
 
-[[visual:cricket-score-line-dry-run]]
+[[visual:cricket-ball-by-ball-score-dry-run]]
 
 ### What is the time complexity?
 

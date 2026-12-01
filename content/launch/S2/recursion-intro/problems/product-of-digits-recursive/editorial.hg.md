@@ -142,7 +142,7 @@ Dekho ye hissa kitna chhota hai. Asli kaam base case aur type me tha.
 
 Chalo pehle sample par code chalte dekhte hain: 2341 se 2 tak neeche aur wapas upar, phir 7, phir 105.
 
-[[visual:product-of-digits-dry-run]]
+[[visual:product-of-digits-recursive-dry-run]]
 
 ### Time complexity kya hai?
 

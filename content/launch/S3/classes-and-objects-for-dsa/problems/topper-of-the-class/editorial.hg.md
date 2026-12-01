@@ -151,7 +151,7 @@ Aam galtiyan:
 - `("", 0)` se shuru karna, jo sabke 0 hone par fail hota hai.
 - Java me ek hi mutable object dobara use karna aur uska reference rakhna.
 
-Is chapter ke related sawaal: `rectangle-area-perimeter` (ek type jiske methods maths karte hain) aur `clock-time-sort` (ek type jo khud ko doosre se compare karna jaanta hai).
+Is chapter ke related sawaal: `rectangle-from-corners` (ek type jiske methods maths karte hain) aur `clock-time-sort` (ek type jo khud ko doosre se compare karna jaanta hai).
 
 Interview follow-ups:
 

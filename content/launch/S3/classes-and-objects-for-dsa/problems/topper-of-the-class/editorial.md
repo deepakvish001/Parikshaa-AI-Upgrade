@@ -151,7 +151,7 @@ Common mistakes:
 - Starting from `("", 0)`, which fails when everyone has 0.
 - Reusing one mutable object in Java and storing a reference to it.
 
-Related problems in this chapter: `rectangle-area-perimeter` (a type whose methods do the maths) and `clock-time-sort` (a type that knows how to compare itself to another).
+Related problems in this chapter: `rectangle-from-corners` (a type whose methods do the maths) and `clock-time-sort` (a type that knows how to compare itself to another).
 
 Interview follow-ups:
 

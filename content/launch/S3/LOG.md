@@ -57,6 +57,13 @@
   lane pushes once per finished chapter. A `paths-ignore: ["content/**"]` on the pull_request trigger would avoid
   this for content-only PRs (owner/infra decision).
 
+- Renamed by the coordinator (30 Nov 2026, before the first staging import): S1 has `rectangle-area-perimeter` (one
+  farm patch, `l w`), and the import fails a later stage's copy of a slug, so this lane's problem (rooms from corner
+  points, `t` cases, 64-bit area) is now `rectangle-from-corners` (folder too), title still "Tiles for every room";
+  `topper-of-the-class` points to it in `related` and both editorials. `node scripts/content-launch-dupes.mjs` checks
+  every stage for a slug or title used twice. Validator: chapter 5 11/11 PASS with full gates (`--unsafe-local`); local
+  import of S0 to S3 into one site: S3 189/189 passed and live.
+
 ## Pictures needed
 
 None so far.
@@ -150,7 +157,7 @@ None so far.
 
 - Lesson: 15 sections, 2,427 English words (21% over the 2,000 target), 5 programs in C++ and Java with identical
   output, frames@1 dry run (copy vs alias), 8 quiz MCQs, hands-on points-by-distance with a point that overflows int.
-- Problems 10/10 (L0 4, L1 6): rectangle-area-perimeter, topper-of-the-class, shared-ticket-counter, overdraft-guard
+- Problems 10/10 (L0 4, L1 6): rectangle-from-corners (was rectangle-area-perimeter), topper-of-the-class, shared-ticket-counter, overdraft-guard
   (L0); closest-point-to-hub, edge-list-sort, fraction-ladder, clock-time-sort, node-chain-follow,
   duplicate-point-pairs (L1). Tests 25–35 each. Every C++/Java editorial defines its own small type.
 - Validator on the stripped copy: 11/11 PASS. Own parity + viz check: 0 errors (8 warnings: formula-only constraints,
