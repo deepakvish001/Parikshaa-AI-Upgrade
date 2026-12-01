@@ -1,0 +1,214 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "count-substrings-all-three",
+  "version": 1,
+  "title": "Light string pieces with all three colours",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["sliding-window", "strings"], "patterns": ["variable-size-window", "shortest-valid-window-count"], "extra": ["counting-substrings", "frequency-array", "off-by-one", "64-bit", "overflow"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own wedding light string story, statement, tests, solutions and editorial; counting substrings that hold every letter with a shrinking window is common knowledge, the string, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 611 }],
+  "statement": "Sonal decorates wedding venues in Jaipur. She has a long light string of `n` bulbs in a row, and each bulb is red, green or blue. She writes the string as `s`, a word of `n` letters: `R` for red, `G` for green, `B` for blue.\n\nFor each table she cuts a **piece** of the string: the bulbs from position `i` to position `j` in a row, with `i ≤ j`. The bride's family wants every piece to show all 3 colours: a piece is good when it has **at least 1 red, at least 1 green and at least 1 blue** bulb.\n\n**Count the good pieces.** 2 pieces are different when they start or end at a different bulb, even if their colours read the same.",
+  "input_format": "The first line has 1 integer `n`, the number of bulbs.\n\nThe second line has the string `s` of `n` letters, each `R`, `G` or `B`.",
+  "output_format": "Print 1 integer: the number of pieces that hold all 3 colours. It can be 0.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^5`\n- every letter of `s` is `R`, `G` or `B`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 500000 },
+    { "name": "s", "type": "string", "note": "length n, letters R, G and B only" }
+  ],
+  "statement_rules": {
+    "no_answer": "If the string misses a colour (or has fewer than 3 bulbs), no piece is good: print 0.",
+    "multiple_answers": "The count is 1 number, so the output is unique.",
+    "output_when_empty": "If no piece holds all 3 colours, print 0. The count can pass 2^31 - 1, so print it in full."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-off-by-one.py" }, "expect": "WA", "why": "Keeps the shortest good piece ending at right as the window and adds left, but then the good first bulbs are 0 to left, which is left + 1 of them, so it loses 1 at every right end with a good piece." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-template-count.cpp" }, "expect": "WA", "why": "Copies the at-most template and adds right - left + 1 after shrinking, which counts the pieces that miss a colour, not the good ones." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-count.java" }, "expect": "WA", "why": "Keeps the count in int; 5 · 10^5 bulbs give about 1.25 · 10^11 good pieces, so the count wraps around." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-every-piece.cpp" }, "expect": "TLE", "why": "Walks right from every first bulb until it has seen all 3 colours; when 1 colour sits only near the end, every walk is long, about 1.25 · 10^11 steps." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode", "p"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6\nRGRBGB\n", "expected": "8\n", "explanation": "The good pieces end at bulb 4, 5 or 6. Ending at bulb 4 (B): RGRB and GRB, 2 pieces. Ending at bulb 5 (G): RGRBG, GRBG and RBG, 3 pieces. Ending at bulb 6 (B): RGRBGB, GRBGB and RBGB, 3 pieces; BGB has no red. 2 + 3 + 3 = 8." },
+        { "input": "4\nRGGR\n", "expected": "0\n", "explanation": "There is no blue bulb, so no piece can show all 3 colours." },
+        { "input": "3\nBRG\n", "expected": "1\n", "explanation": "Only the whole string has all 3 colours. Every shorter piece misses at least 1 colour." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\nR\n", "note": "1 bulb: 0" },
+        { "input": "3\nRGB\n", "note": "the shortest good piece is the whole string" },
+        { "input": "2\nGB\n", "note": "2 bulbs can never hold 3 colours" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 500000, "rand"], [102, 500000, "single"], [103, 500000, "order"], [104, 500000, "two"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6\nRRRGGB\n", "note": "the blue bulb is last: every good piece ends there" },
+        { "input": "5\nBGRGB\n", "note": "the same colour at both ends of a good piece" },
+        { "input": "7\nRGBRGBR\n", "note": "the colours repeat in a cycle" },
+        { "input": "4\nRRRR\n", "note": "1 colour only: 0" },
+        { "input": "6\nRGRGRG\n", "note": "2 colours only: 0" },
+        { "input": "8\nBBBRRRGG\n", "note": "long runs: many first bulbs share 1 shortest good piece" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, "runs", 20]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "rand"], [2, 8, "rand"], [3, 10, "rare", 2000], [4, 12, "runs", 3], [5, 20, "lastone", 5], [6, 30, "firstone", 5], [7, 50, "rare", 500], [8, 100, "runs", 8], [9, 200, "two"], [10, 500, "rand"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 500000, "rand"], [202, 500000, "rare", 3], [203, 500000, "runs", 1000], [204, 500000, "rare", 1]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 500000, "lastone", 10], [302, 500000, "order"], [303, 400000, "lastone", 1]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 500000, "cycle"], [402, 500000, "firstone", 1]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Fix the last bulb of the piece. If a piece holds all 3 colours, does a longer piece with the same last bulb hold them too?",
+    "So the good first bulbs for a fixed last bulb are 0, 1, ..., up to some point. Keep a window and shrink it from the left while it still holds all 3 colours. After the shrink, how many first bulbs to the left of it make a good piece?",
+    "cnt[128] for the colours; for each right: cnt[s[right]]++; while cnt['R'], cnt['G'] and cnt['B'] are all > 0: cnt[s[left]]--, left++; then add left (not right - left + 1, not left + 1). The total reaches about 1.25 · 10^11: long long (C++) or long (Java)."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For every first bulb, walk right until all 3 colours are seen at bulb r, then add n - r pieces. Correct, but when 1 colour sits only near the end every walk is long: about 1.25 · 10^11 steps." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1)", "summary": "Grow right with a count of the 3 colours, shrink left while the window still holds all 3, then add left: the pieces that start before left and end at right are exactly the good ones. 64-bit total." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "all-three-colours-dry-run",
+      "kind": "dry-run",
+      "alt": "The string is R G R B G B. Bulbs 1 to 3 never complete the colours, so they add 0. At bulb 4 the window shrinks to start at bulb 3 and adds 2. At bulb 5 it shrinks to start at bulb 4 and adds 3. At bulb 6 the window B G B has no red, so it does not shrink and adds 3 again. The total is 8.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["s", "right", "left", "cnt", "ans"],
+        "steps": {
+          "add": { "caption": "Bulb {right + 1} is {s[right]}. After shrinking, the window starts at bulb {left + 1}. Pieces that end here and start before it hold all 3 colours: {left}. Total: {ans}.", "focus": { "layer": "s", "at": "right" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the good pieces, counted at the bulb where each one ends." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["right", "left", "ans"] },
+          { "id": "s", "layer": "array", "label": "s: the bulbs in order", "value": "s" },
+          { "id": "cnt", "layer": "vars", "names": ["cnt"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the substrings of an R/G/B string (n up to 5 · 10^5) that hold all 3 letters. Which way does the window shrink, what do you add for each right end, and which type holds the count?",
+    "back": "For each right: cnt[s[right]]++; while the window holds all 3: cnt[s[left]]--, left++. Now s[left..right] misses a colour, and every start 0..left-1 gives a good piece: add left. O(n), O(1) space. Count up to about 1.25 · 10^11: long long / long. Traps: adding right - left + 1 (counts the bad pieces), left vs left + 1 when the window is kept good, int count, an O(n^2) walk from every start."
+  },
+  "related": ["min-window-all-letters", "shortest-with-all-kinds", "exact-k-distinct-subarrays"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teeno rangon wale light string ke tukde",
+      "statement": "Sonal Jaipur me shaadi ke venues sajaati hai. Uske paas `n` bulbs ki ek lambi light string hai jo ek line me hain, aur har bulb laal, hara ya neela hai. Wo string ko `s` likhti hai, `n` letters ka ek word: laal ke liye `R`, hare ke liye `G`, neele ke liye `B`.\n\nHar table ke liye wo string ka ek **tukda** kaatti hai: position `i` se position `j` tak ke lagaataar bulbs, `i ≤ j` ke saath. Dulhan ka parivaar chahta hai ki har tukda saare 3 rang dikhaaye: tukda achha hai jab usme **kam se kam 1 laal, kam se kam 1 hara aur kam se kam 1 neela** bulb ho.\n\n**Achhe tukdon ki ginti karo.** 2 tukde alag hain jab wo alag bulb par shuru ya khatam hon, chahe unke rang same padhe jaayein.",
+      "input_format": "Pehli line me 1 integer `n`, bulbs ki ginti.\n\nDoosri line me `n` letters ki string `s`, har letter `R`, `G` ya `B`.",
+      "output_format": "1 integer print karo: un tukdon ki ginti jinme saare 3 rang hain. Ye 0 ho sakti hai.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^5`\n- `s` ka har letter `R`, `G` ya `B` hai",
+      "statement_rules": {
+        "no_answer": "Agar string me koi rang nahi hai (ya 3 se kam bulbs hain), to koi tukda achha nahi: 0 print karo.",
+        "multiple_answers": "Ginti 1 number hai, isliye output unique hai.",
+        "output_when_empty": "Agar kisi tukde me saare 3 rang nahi hain, to 0 print karo. Ginti 2^31 - 1 se aage ja sakti hai, isliye use poora print karo."
+      },
+      "hints": [
+        "Tukde ka aakhri bulb fix karo. Agar kisi tukde me saare 3 rang hain, to kya same aakhri bulb wale lambe tukde me bhi honge?",
+        "To fix aakhri bulb ke liye achhe pehle bulbs 0, 1, ..., kisi point tak hain. Ek window rakho aur jab tak usme saare 3 rang hain use left se shrink karo. Shrink ke baad uske left me kitne pehle bulbs achha tukda banate hain?",
+        "Rangon ke liye cnt[128]; har right ke liye: cnt[s[right]]++; jab tak cnt['R'], cnt['G'] aur cnt['B'] sab > 0 hain: cnt[s[left]]--, left++; phir left jodo (right - left + 1 nahi, left + 1 nahi). Total lagbhag 1.25 · 10^11 tak jaata hai: long long (C++) ya long (Java)."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har pehle bulb se right chalo jab tak bulb r par saare 3 rang na dikh jaayein, phir n - r tukde jodo. Sahi hai, par jab 1 rang sirf ant ke paas ho to har walk lambi hai: lagbhag 1.25 · 10^11 steps." },
+        { "name": "optimal", "summary": "3 rangon ki ginti ke saath right badhao, jab tak window me saare 3 hain left shrink karo, phir left jodo: jo tukde left se pehle shuru aur right par khatam hote hain wahi achhe hain. 64-bit total." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Achhe tukde bulb 4, 5 ya 6 par khatam hote hain. Bulb 4 (B) par khatam: RGRB aur GRB, 2 tukde. Bulb 5 (G) par khatam: RGRBG, GRBG aur RBG, 3 tukde. Bulb 6 (B) par khatam: RGRBGB, GRBGB aur RBGB, 3 tukde; BGB me laal nahi. 2 + 3 + 3 = 8." },
+            { "explanation": "Koi neela bulb nahi hai, to koi tukda saare 3 rang nahi dikha sakta." },
+            { "explanation": "Sirf poori string me saare 3 rang hain. Har chhote tukde me kam se kam 1 rang nahi hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "all-three-colours-dry-run",
+          "alt": "String R G R B G B hai. Bulbs 1 se 3 rang kabhi poore nahi karte, to wo 0 jodte hain. Bulb 4 par window bulb 3 se shuru hone tak shrink hoti hai aur 2 jodti hai. Bulb 5 par wo bulb 4 se shuru hone tak shrink hoti hai aur 3 jodti hai. Bulb 6 par window B G B me laal nahi, to wo shrink nahi hoti aur phir 3 jodti hai. Total 8 hai.",
+          "data": {
+            "steps": {
+              "add": { "caption": "Bulb {right + 1} {s[right]} hai. Shrink ke baad window bulb {left + 1} se shuru hoti hai. Yahan khatam aur usse pehle shuru hone wale tukde saare 3 rang rakhte hain: {left}. Total: {ans}." }
+            },
+            "end": { "caption": "{join($out)} print hua: achhe tukde, har ek us bulb par gina jahan wo khatam hota hai." },
+            "view": [{ "id": "s", "label": "s: order me bulbs" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "R/G/B string (n 5 · 10^5 tak) ke wo substrings gino jinme saare 3 letters hain. Window kis taraf shrink hoti hai, har right end ke liye kya jodte ho, aur ginti kaunsa type rakhega?",
+        "back": "Har right ke liye: cnt[s[right]]++; jab tak window me saare 3 hain: cnt[s[left]]--, left++. Ab s[left..right] me ek rang nahi hai, aur har start 0..left-1 achha tukda deta hai: left jodo. O(n), O(1) space. Ginti lagbhag 1.25 · 10^11 tak: long long / long. Jaal: right - left + 1 jodna (bure tukde ginta hai), window achhi rakhne par left vs left + 1, int ginti, har start se O(n^2) walk."
+      }
+    }
+  }
+}
