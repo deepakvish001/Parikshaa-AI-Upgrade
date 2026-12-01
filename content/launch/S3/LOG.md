@@ -2,20 +2,31 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 22 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+**S3 is finished (1 Dec 2026, 07:20 UTC).**
+
+- Chapters done: 23 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
   memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview,
   sorting-with-comparators, hash-sets-and-maps, ordered-sets-and-maps, stack-queue-deque-pq-apis,
   library-algorithms-and-utilities, dohraao-containers, local-setup-and-debugger, fast-io-and-template,
   language-pitfalls, problem-solving-framework, interview-basics-and-mock-rubric,
-  reading-cp-statements, simulation-and-implementation, cf-800-archetypes, first-virtual-contest). Next: ladder-800
-  (in progress in the lane's staging folder).
-- Resumed 1 Dec 2026 01:15 UTC after the seven-day reset (paused 30 Nov 03:40 UTC for the staging rollout). PR #102
-  is merged; this branch continues in draft PR #106.
-- Problems done: 270 of 290 (validated)
+  reading-cp-statements, simulation-and-implementation, cf-800-archetypes, first-virtual-contest, ladder-800).
+- Problems done: 290 of 290 (validated).
 - Validator (29 Nov – 1 Dec 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
-  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9, chapter 16 13/13, chapter 17 15/15, chapter 18 5/5, chapter 19 13/13, chapter 20 23/23, chapter 21 21/21, chapter 22 13/13 PASS
-  (chapter 16 on the v1.1 validator with `--unsafe-local`)
-- Owner/reviewer: see "For the reviewer" below
+  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7,
+  chapter 15 9/9, chapter 16 13/13, chapter 17 15/15, chapter 18 5/5, chapter 19 13/13, chapter 20 23/23, chapter 21 21/21,
+  chapter 22 13/13, chapter 23 21/21 PASS (chapter 16 onward on the v1.1 validator with `--unsafe-local`). Dupes script:
+  0 duplicates across S0–S5.
+- PRs: chapters 1–15 in PR #102 and chapters 16–22 in PR #106 (both merged); chapter 23 in a new draft PR from this
+  branch.
+- For the owner to review first (details in each chapter's "For the reviewer"):
+  - The coordinator notes below: the curriculum's `int(1e9) * 2` claim, the missing Java `In` helper, and the v1.1
+    visual gate not running traces (dry-run captions are checked only by this lane's tools).
+  - Lessons over their word target: cf-800-archetypes 32%, simulation-and-implementation 26%.
+  - first-virtual-contest's contest-format, penalty and rating figures (stated roughly, with hedges).
+  - ladder-800: 2 planned slugs were already taken and were renamed (entry-log-depth, clock-shift-minutes);
+    heavy-input-sum trains output format, because slow I/O does not TLE inside the 1 MiB test limit (measured).
+  - Some measured-not-proved bounds (state-cycle-shortcut, distinct-digit-year) and library-behaviour wrongs
+    (earliest-finish-order's unstable sort), each stated in its editorial.
 
 ## For the coordinating session (things this lane may not edit)
 
@@ -735,3 +746,41 @@ None so far.
     n = 140000; range-rainfall-queries and budget-basket-queries use n, q ≤ 10^5.
   - The lane fixed 2 sibling descriptions (ticket-lead-changes and shelf-gap-groups said "this chapter" for problems
     from earlier chapters), in both languages.
+
+### 23. ladder-800: done (1 Dec 2026)
+
+- Lesson: 10 sections (no dry run, as the spec says), 1,587 English / 1,637 Hinglish words (22% over the 1,300
+  target). A clue-to-tool map (10 rows; the "range sums → prefix sums" row points ahead to S4), the stage's 10 most
+  common traps with a one-line fix each, the upsolve plan and galti-diary template, the C++ and Java trap lists (with
+  why Java needs a shuffle before `Arrays.sort` on `int[]`/`long[]`), 3 worked examples in C++ and Java with
+  identical output (pairs of equal badges with a hash map; most tasks before the bell with sort + greedy; divisible
+  by 6 from a 10^5-digit string), 5 quiz MCQs, 3 Q&A, and a summary that revises S3 as a whole. Hands-on "steady
+  steps" (trap: returning early before reading the whole test; 7 tests) sits at the end of section 7, because the
+  curriculum's 10 headings have no hands-on heading. `next` is `prefix-sums`, the first S4 lesson.
+- Problems 20/20 (all L1, CF 800, `tags.topics` is only `mixed-practice` so the tool stays hidden): balance-sign-check,
+  vowel-run-tally, lone-runner-gap, seat-number-walk, exam-rank-list, matching-sock-pairs, big-number-digit-sum,
+  cube-sum-search, snack-box-packing, any-valid-split, handshake-total, step-count-ranges, neighbour-equal-count,
+  first-seen-order, entry-log-depth, garden-grid-neighbours, savings-target-day, clock-shift-minutes,
+  early-exit-reader, heavy-input-sum (33–40 tests each). Every editorial has "The clue in the statement" and ends with
+  "The trap this problem trains"; in every problem the trap wrong passes all samples and fails only on hidden tests
+  (the samples are shaped for that, and the editorials say so).
+- Validator (v1.1, `--unsafe-local`): 21/21 PASS, no warnings. Own parity check: 0 errors, 0 warnings. Dupes: 0.
+- For the reviewer:
+  - Slugs: the lane's plan named 2 slugs that already existed (bracket-depth-check in S3, clock-after-minutes in S1);
+    the writers renamed them entry-log-depth and clock-shift-minutes, and the dupes script is clean.
+  - Changes from the plan, to avoid repeating known or existing problems: cube-sum-search counts the pairs (the
+    YES/NO form is a well-known Codeforces problem); any-valid-split asks for a left pan heavier by exactly d (the
+    equal split is a well-known CSES problem); savings-target-day is a 2-person catch-up race (the prefix +
+    `lower_bound` version exists as target-day-prefix; its slug is close to S1's savings-target-days);
+    step-count-ranges uses a repeating 7-day plan (multiples-in-a-range exists twice); entry-log-depth is a +/−
+    entry log with an unknown starting crowd (bracket balance exists in the stacks chapter).
+  - heavy-input-sum: the writer measured that Java `Scanner`, C++ `endl` and Python `input()` stay well inside the
+    time limits on the largest inputs that fit in 1 MiB (Scanner 0.4–0.8 s against 2 s), so its trap is the output
+    format (all totals on 1 line); the editorial reports the timings and keeps fast I/O as the habit.
+  - big-number-digit-sum's Python RE wrong relies on Python's 4300-digit limit for `int()` (Python 3.11+); the lane
+    checked the runner images (Dockerfile.runner on Debian bookworm, Python 3.11; judge0 3.12.7).
+  - Near older problems, with a different tool or rule: exam-rank-list (three-key-ranking), early-exit-reader (S1
+    first-negative-position, an L0 single test), handshake-total (handshake-count, plus a block of teams that never
+    meet).
+  - The lane fixed 2 sibling descriptions (seat-number-walk → garden-grid-neighbours, lone-runner-gap →
+    matching-sock-pairs), in both languages.
