@@ -98,12 +98,24 @@ test("on a phone, on paper: Aaj's Fail kyun and a lesson open Sahayak's sheet, a
   // A lesson: Sahayak reads it with the question; the API keeps what was asked.
   const lesson = day.lessons[0]!;
   await page.goto(`/practice/${site}/lessons/${lesson.slug}?learn_v2=1&learn_full=1`);
-  await page.getByRole("button", { name: "Is lesson par Sahayak se poochho" }).click();
+  await askOnLesson(page);
   await expect(sheet.getByText(`Lesson · ${lesson.title}`)).toBeVisible();
   await ask(page, sheet, "Why does this matter?");
   await expect(sheet.getByText("70 credits baaki")).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "Is lesson par Sahayak se poochho" }).click();
+  await askOnLesson(page);
   await expect(sheet.getByRole("log", { name: "Sahayak se baatcheet" }).getByText("Why does this matter?")).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
 });
+
+/**
+ * Opens Sahayak on a lesson once the page has settled. The lesson's way back to its track and its note arrive after the
+ * lesson and push the button down; a click while the page moves can press on the button and let go on the article
+ * (Firefox in CI), and the sheet never opens.
+ */
+async function askOnLesson(page: Page): Promise<void> {
+  await expect(page.getByRole("main").getByRole("link", { name: "DSA for placements" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Note likho" })).toBeVisible();
+  await page.getByRole("button", { name: "Is lesson par Sahayak se poochho" }).click();
+  await expect(page.getByRole("dialog", { name: "Sahayak" })).toBeVisible();
+}

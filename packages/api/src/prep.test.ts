@@ -111,6 +111,31 @@ describe("content", () => {
     expect((await ok("GET", null, `${S}/tracks`)).tracks).toEqual([]);
     expect((await call("GET", null, `${S}/tracks/dsa-basics`)).statusCode).toBe(404);
   });
+
+  it("names each item's languages on the track: a code problem's own, none for a lesson or a choice question", async () => {
+    const code = {
+      kind: "code",
+      stem: "Sum of two\n\nRead two integers and print their sum.",
+      maxScore: 10,
+      rubric: [],
+      language: "python",
+      languages: ["python", "cpp", "java"],
+      tests: [
+        { id: "sample", input: "2 3\n", expected: "5\n", hidden: false, weight: 1 },
+        { id: "big", input: "4 5\n", expected: "9\n", hidden: true, weight: 1 },
+      ],
+    };
+    const q = await ok("POST", owner, "/bank", { question: code, difficulty: "easy" });
+    const sum = await ok("POST", owner, "/practice-admin/problems", { bankQuestionId: q.id });
+    const lesson = await ok("POST", owner, "/practice-admin/lessons", { title: "Reading input", body: "Two numbers.", estMinutes: 10, published: true });
+    await ok("POST", owner, "/practice-admin/tracks", { title: "Input", description: "", published: true, modules: [{ title: "Reading", items: [{ lessonId: lesson.id }, { problemId: sum.id }, { problemId: problems.arrays!.id }] }] });
+    const view = await ok("GET", null, `${S}/tracks/input`);
+    expect(view.modules[0].items.map((i: { slug: string; languages: string[] }) => [i.slug, i.languages])).toEqual([
+      ["reading-input", []],
+      [sum.slug, ["python", "cpp", "java"]],
+      [problems.arrays!.slug, []],
+    ]);
+  });
 });
 
 describe("a learner's day", () => {

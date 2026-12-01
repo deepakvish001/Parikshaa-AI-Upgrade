@@ -86,6 +86,11 @@ const LEARN_PAIRS: readonly (readonly [string, string])[] = [
   ["--on-red", "--red"],
   ["--on-tick", "--tick"],
   ["--on-ai", "--ai"],
+  // A language course's cover and its corner (LearnCourse.tsx, the mock's `--coin` cover).
+  ["--on-coin", "--coin"],
+  // A course cover's label (LearnCourse.tsx), the same in both themes.
+  ["--cover-label-ink", "--cover-label"],
+  ["--cover-label-brand", "--cover-label"],
   ...["--code-gutter", "--code-kw", "--code-str", "--code-num", "--code-fn", "--code-com", "--code-ty"].map((fg) => [fg, "--code-bg"] as const),
 ];
 
@@ -120,7 +125,8 @@ describe("design tokens", () => {
   }
 
   it("re-value in dark every colour Learn's names set outright", () => {
-    const literal = [...learnLight].filter(([, value]) => /^#/.test(value));
+    // Except a course's book cover (`--cover-*`, LearnCourse.tsx): a printed object, the same in both themes on purpose.
+    const literal = [...learnLight].filter(([name, value]) => /^#/.test(value) && !name.startsWith("--cover-"));
     expect(literal.filter(([name]) => !learnDarkAttr.has(name)).map(([name]) => name)).toEqual([]);
   });
 

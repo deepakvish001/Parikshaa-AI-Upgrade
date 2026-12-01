@@ -334,12 +334,15 @@ export interface LearnLaunch {
 }
 
 /**
- * The launch course (DSA + CP, track `dsa-cp`) on a practice site of its
- * own, as the stage bundles place it: lessons with the curriculum's chapter
- * slugs and multiple-choice problems after them (nothing needs the code
- * runner), S1's module made first, before S0's two, so the course's order has
- * to come from the curriculum and not the track. A learner has read S0's
- * first three lessons, solved one problem and answered the next one wrong.
+ * The launch track (DSA + CP, `dsa-cp`, every course's) on a practice site
+ * of its own, as the stage bundles place it: lessons with the curriculum's
+ * chapter slugs, multiple-choice problems after them, and code problems
+ * (filed, never run: nothing needs the code runner): Hello's hands-on task in
+ * C++ and in Java, and a problem in Python, C++ and Java. Hello's lesson
+ * holds both languages' code and a section about Java only. S1's module is
+ * made first, before S0's two, so a course's order has to come from the
+ * curriculum and not the track. A learner has read S0's first three
+ * lessons, solved one problem and answered the next one wrong.
  */
 export async function seedLearnLaunch(
   request: APIRequestContext,
@@ -357,14 +360,52 @@ export async function seedLearnLaunch(
     const filed = await ok(request.post("/api/bank", { headers: staff, data: { question: { kind: "mcq", stem: `${title}\n\n${stem}`, maxScore: 1, rubric: [], options, correctIndex }, difficulty: "easy", tags: ["basics"] } }), 201);
     return (await ok(request.post("/api/practice-admin/problems", { headers: staff, data: { bankQuestionId: filed["id"], slug, title, difficulty: "easy", tags: ["basics"] } }), 201)) as { id: string; slug: string };
   };
+  /** A code problem in the given languages (each a starter); filed, not run: nothing here needs the code runner. */
+  const code = async (slug: string, title: string, languages: readonly string[]) => {
+    const starters = Object.fromEntries(languages.map((l) => [l, l === "java" ? "public class Main {\n  public static void main(String[] args) {\n  }\n}\n" : l === "cpp" ? "int main() {\n}\n" : "# yahan likho\n"]));
+    const question = {
+      kind: "code",
+      stem: `${title}\n\nPrint Hello.`,
+      maxScore: 10,
+      rubric: [],
+      language: languages[0],
+      languages,
+      starters,
+      tests: [
+        { id: "t1", input: "", expected: "Hello\n", hidden: false, weight: 1 },
+        { id: "t2", input: "\n", expected: "Hello\n", hidden: true, weight: 1 },
+      ],
+    };
+    const filed = await ok(request.post("/api/bank", { headers: staff, data: { question, difficulty: "easy", tags: ["basics"] } }), 201);
+    return (await ok(request.post("/api/practice-admin/problems", { headers: staff, data: { bankQuestionId: filed["id"], slug, title, difficulty: "easy", tags: ["basics"] } }), 201)) as { id: string; slug: string };
+  };
   const howTo = await lesson("how-to-learn-coding", "How to learn coding", "A little every day, and every mistake written down.");
   const program = await lesson("what-is-a-program", "What is a program", "A program is a list of exact steps a computer follows.");
-  const hello = await lesson("hello-world-in-studio", "Hello world in the Studio", "Your first program prints one line.");
+  // Both languages side by side, as the stage bundles write a lesson (content-publish.ts `lessonBody`).
+  const hello = await lesson(
+    "hello-world-in-studio",
+    "Hello world in the Studio",
+    [
+      "Your first program prints one line.",
+      "## Worked examples (C++ and Java)",
+      '```cpp\n#include <iostream>\nint main() { std::cout << "Hello\\n"; }\n```',
+      "*Example 1 in C++.*",
+      '```java\npublic class Main { public static void main(String[] a) { System.out.println("Hello"); } }\n```',
+      "*Example 1 in Java.*",
+      "## The shape of a Java program",
+      "A class named Main, and its `main`.",
+      "",
+    ].join("\n\n"),
+  );
   const errors = await lesson("errors-are-friends", "Errors are friends", "Read the first error message first.");
   const variables = await lesson("variables-and-data-types", "Variables and data types", "A variable is a named box for a value.");
   const printLine = await problem("print-one-line", "Print one line", "Which statement prints `Hello` and a new line in C++?", ['cout << "Hello" << endl;', 'print("Hello")'], 0);
   const twoLines = await problem("two-lines-of-hello", "Two lines of hello", 'How many lines does `cout << "a\\nb";` print?', ["1", "2"], 1);
+  // The lesson's hands-on task in each language (one language each, as content-publish.ts makes them), and a problem in three.
+  const bracesCpp = await code("hello-braces-cpp", "Hello with braces (C++)", ["cpp"]);
+  const bracesJava = await code("hello-braces-java", "Hello with braces (Java)", ["java"]);
   const firstError = await problem("read-the-first-error", "Read the first error", "Which error do you fix first?", ["The first one", "The last one"], 0);
+  const sayHello = await code("say-hello-name", "Say hello to a name", ["python", "cpp", "java"]);
   const boxes = await problem("boxes-and-values", "Boxes and values", "Which type holds 3.5?", ["int", "double"], 1);
   await ok(
     request.post("/api/practice-admin/tracks", {
@@ -377,7 +418,19 @@ export async function seedLearnLaunch(
         modules: [
           { title: "Storing, reading and calculating data", items: [{ lessonId: variables.id }, { problemId: boxes.id }] },
           { title: "How to learn", items: [{ lessonId: howTo.id }, { lessonId: program.id }] },
-          { title: "First program and first mistakes", items: [{ lessonId: hello.id }, { problemId: printLine.id }, { problemId: twoLines.id }, { lessonId: errors.id }, { problemId: firstError.id }] },
+          {
+            title: "First program and first mistakes",
+            items: [
+              { lessonId: hello.id },
+              { problemId: printLine.id },
+              { problemId: twoLines.id },
+              { problemId: bracesCpp.id },
+              { problemId: bracesJava.id },
+              { lessonId: errors.id },
+              { problemId: firstError.id },
+              { problemId: sayHello.id },
+            ],
+          },
         ],
       },
     }),

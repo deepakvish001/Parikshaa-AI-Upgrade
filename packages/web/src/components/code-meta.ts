@@ -14,7 +14,12 @@ export const LANGUAGE_NAMES: Record<string, string> = {
 export const starterIn = (question: CandidateCodeQuestion, language: string): string =>
   question.starters?.[language] ?? (language === question.language ? (question.starter ?? "") : (question.starter ?? ""));
 
-export function readCodeAnswer(value: string, question: CandidateCodeQuestion): { language: string; source: string } {
+/**
+ * An answer as it is kept: its language and source. A saved draft keeps its
+ * own language; with none, the language is `preferred` (a Learn course's,
+ * `?course=`) where the question offers it, else the question's own.
+ */
+export function readCodeAnswer(value: string, question: CandidateCodeQuestion, preferred: string | null = null): { language: string; source: string } {
   try {
     const parsed = JSON.parse(value) as { language?: unknown; source?: unknown };
     if (typeof parsed.language === "string" && typeof parsed.source === "string") {
@@ -23,7 +28,9 @@ export function readCodeAnswer(value: string, question: CandidateCodeQuestion): 
   } catch {
     // Plain source.
   }
-  return { language: question.language, source: value === "" ? starterIn(question, question.language) : value };
+  // Read defensively, as `starterIn` does: a question without its languages offers only its own.
+  const language = value === "" && preferred !== null && question.languages?.includes(preferred) === true ? preferred : question.language;
+  return { language, source: value === "" ? starterIn(question, language) : value };
 }
 
 /** A function question's arguments, one per parameter, from a test's input lines. */

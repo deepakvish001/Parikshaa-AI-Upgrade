@@ -1,0 +1,7 @@
+An inter-school quiz in Indore keeps a leaderboard. The n scores are all different and are listed from the **highest to the lowest**, so the player in position 1 has the highest score. Parents type a score x and want to know where it stands. **For each query, print the rank of the player with score x, or, if no player has exactly x, print -1 and the number of players whose score is higher than x.**
+
+The input is n on the first line, the n scores in strictly decreasing order on the second, q on the third, and the q query scores on the fourth. 1 ≤ n ≤ 10^4, 1 ≤ q ≤ 10^4, and every score is an integer from 0 to 10^9. Print q lines. A found score prints 1 number, its rank from 1 to n. A missing score prints `-1` and then a count from 0 to n, separated by 1 space.
+
+For the scores `980 875 760 715 600 412` and the queries `760 900 412 1000 100 600`, print `3`, `-1 1`, `6`, `-1 0`, `-1 6` and `5` on 6 lines. 900 is missing and only 980 is higher, so the count is 1. 1000 is above everyone, so the count is 0. 100 is below everyone, so all 6 players are higher.
+
+Use the lesson's template with `lo = 0`, `hi = n - 1` and `mid = lo + (hi - lo) / 2`, but think again about the moves: the array goes **down**. If `s[mid] > x`, which side can hold x? When the loop ends without a match, use the bonus from the template section: what does `lo` count now? The starter reads the input; replace the line that prints 0.

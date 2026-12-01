@@ -1,0 +1,224 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "nth-lucky-ticket-a-or-b",
+  "version": 1,
+  "title": "Dussehra raffle: the n-th lucky ticket",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["binary-search", "math"], "patterns": ["binary-search-on-answer", "count-up-to-x"], "extra": ["inclusion-exclusion", "lcm", "gcd", "64-bit", "first-true", "queries"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Dussehra raffle story with rounds and lucky divisors, statement, tests, solutions and editorial; counting multiples with inclusion-exclusion and binary search is common knowledge, the numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Sorting thinking, binary search and the basics of greedy", "position": 516 }],
+  "statement": "At the Dussehra mela on the Ramlila ground, the raffle tickets are numbered 1, 2, 3, ... with no end. The raffle has `q` rounds. In each round the organisers call out 2 numbers `a` and `b`: a ticket is **lucky** in that round if its number is divisible by `a`, or by `b`, or by both. Then they ask for the `n`-th lucky ticket, counting the lucky tickets from the smallest number up.\n\n**For each round, print the number of the `n`-th lucky ticket.**",
+  "input_format": "The first line has 1 integer `q`, the number of rounds.\n\nEach of the next `q` lines has 3 integers `n`, `a` and `b`.",
+  "output_format": "Print `q` lines. Line `j` has 1 integer: the `n`-th lucky ticket of round `j`.",
+  "constraints": "- `1 ≤ q ≤ 2 · 10^4`\n- `1 ≤ n ≤ 10^9`\n- `1 ≤ a, b ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "q", "type": "int", "min": 1, "max": 20000 },
+    { "name": "n", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "a", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "b", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "The tickets never end and every multiple of a is lucky, so every round has an n-th lucky ticket.",
+    "ties": "A ticket divisible by both a and b is 1 lucky ticket, counted once. a and b may be equal.",
+    "multiple_answers": "The lucky tickets are distinct numbers in increasing order, so the n-th one is unique.",
+    "output_when_empty": "Every round has an answer, so print exactly q lines. The answer can be as large as 10^18."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-overlap.py" }, "expect": "WA", "why": "Counts x / a + x / b and forgets to subtract x / lcm(a, b), so a ticket divisible by both is counted twice and the answer comes out too small." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-lcm.java" }, "expect": "WA", "why": "Reads a and b as int and computes lcm = a / g * b in int; for a = 99991, b = 99989 the lcm is about 10^10, the product wraps, and the count is wrong." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-hi-int-max.cpp" }, "expect": "WA", "why": "Sets hi = INT_MAX, but the n-th lucky ticket can be up to n · min(a, b) = 10^18, so every answer above 2^31 - 1 is missed." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-walk-multiples.cpp" }, "expect": "TLE", "why": "Walks the multiples of a and b in order, 1 lucky ticket per step: 10^9 steps for 1 round with n = 10^9, and the tests have many such rounds." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "q", "nmax", "vmax", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "1\n10 4 6\n", "expected": "30\n", "explanation": "The lucky tickets are 4, 6, 8, 12, 16, 18, 20, 24, 28, 30, ... 12 and 24 are divisible by both 4 and 6 but count once each. The 10th lucky ticket is 30." },
+        { "input": "4\n1 3 5\n7 2 2\n6 3 9\n5 1 7\n", "expected": "3\n14\n18\n5\n", "explanation": "Round 1: the first lucky ticket is 3. Round 2: a = b = 2, so the lucky tickets are the even numbers and the 7th is 14. Round 3: every multiple of 9 is a multiple of 3, so the lucky tickets are 3, 6, 9, ... and the 6th is 18. Round 4: with a = 1 every ticket is lucky, so the 5th is 5." },
+        { "input": "2\n7 1000000000 999999999\n3 1000000000 1000000000\n", "expected": "3999999996\n3000000000\n", "explanation": "In round 1 the lucky tickets are 999999999, 1000000000, 1999999998, 2000000000, 2999999997, 3000000000 and 3999999996, so the 7th is 3999999996. In round 2 they are the multiples of 10^9, and the 3rd is 3 · 10^9. Both answers are past 2^31 - 1 and need 64-bit numbers." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1 1\n", "note": "the smallest round: ticket 1" },
+        { "input": "1\n2 1 2\n", "note": "a = 1: every ticket is lucky" },
+        { "input": "1\n1 7 3\n", "note": "the first lucky ticket is min(a, b)" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000000 1000000000 1000000000\n", "note": "the largest answer, 10^18 = hi" },
+        { "input": "1\n1000000000 1 1\n", "note": "every ticket is lucky: the answer is n" },
+        { "input": "3\n1000000000 1000000000 999999999\n1000000000 99991 99989\n999999999 65536 65537\n", "note": "n = 10^9 with a large lcm: answers near 5 · 10^17 and 5 · 10^13" },
+        { "input": "2\n1000000000 2 3\n999999999 1000000000 3\n", "note": "a big n with a small pair, and a huge a that never matters" }
+      ],
+      "gen": "gen",
+      "args": [[101, 20000, 1000000000, 1000000000, "mix"], [102, 20000, 1000000000, 1000000000, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n5 6 4\n5 4 6\n12 4 6\n", "note": "a and b swapped give the same answer" },
+        { "input": "2\n4 5 10\n4 10 5\n", "note": "b is a multiple of a, and the other way round" },
+        { "input": "2\n3 1000000000 1\n6 2 3\n", "note": "a large a with b = 1, and a small coprime pair" },
+        { "input": "1\n2000 99991 99989\n", "note": "lcm about 10^10, more than int holds" },
+        { "input": "1\n9 1000000000 3\n", "note": "a huge a never matters here: the answer is 3 · n" }
+      ],
+      "gen": "gen",
+      "args": [[11, 30, 50, 12, "divides"], [12, 30, 50, 20, "same"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 10, 5, "rand"], [2, 8, 30, 10, "rand"], [3, 10, 100, 30, "mix"], [4, 10, 200, 50, "coprime"], [5, 15, 500, 40, "tiny"], [6, 20, 1000, 100, "mix"], [7, 20, 1000, 1000, "rand"], [8, 25, 2000, 60, "divides"], [9, 30, 3000, 500, "mix"], [10, 30, 5000, 200, "coprime"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, 1000000000, 1000000000, "rand"], [202, 20000, 1000000000, 100000, "coprime"], [203, 20000, 1000000000, 1000000000, "mix"], [204, 20000, 1000000, 1000, "mix"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200, 1000000000, 1000000000, "big"], [302, 20000, 1000000000, 100000, "coprime"], [303, 20000, 1000000000, 2000, "tiny"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n1 1000000000 1000000000\n2 1000000000 999999999\n1000 1000000000 1000000000\n", "note": "answers 10^9, 10^9 and 10^12" }
+      ],
+      "gen": "gen",
+      "args": [[401, 40, 1000, 1000, "big"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Do not list the lucky tickets. Ask instead: how many lucky tickets are there among 1, 2, ..., x? If that count is at least n, is the n-th lucky ticket at most x?",
+    "Among 1..x there are x / a multiples of a and x / b multiples of b. A ticket divisible by both is a multiple of lcm(a, b) and was counted twice, so count(x) = x / a + x / b - x / lcm(a, b).",
+    "Binary search the smallest x with count(x) ≥ n in [1, n · min(a, b)]: the n-th multiple of the smaller number is lucky, so hi works. hi reaches 10^18, so use long long / long, and compute lcm as a / gcd(a, b) * b."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n) per round", "space": "O(1)", "summary": "Walk the multiples of a and of b in increasing order, like merging 2 sorted lists, and stop at the n-th lucky ticket. Correct, but n can be 10^9 in every round." },
+    { "name": "optimal", "time": "O(log(n · min(a, b))) per round", "space": "O(1)", "summary": "count(x) = x / a + x / b - x / lcm(a, b) never goes down as x grows, so binary search the smallest x with count(x) ≥ n in [1, n · min(a, b)], in 64-bit: about 60 steps per round." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "lucky-ticket-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1: n = 10, a = 4, b = 6, so lcm = 12 and the search runs over 1 to 40. x = 20 holds 7 lucky tickets, x = 30 holds 10, x = 25 holds 8, x = 27 holds 8, x = 28 holds 9 and x = 29 holds 9. The smallest x with 10 is 30.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["n", "a", "b", "lc", "lo", "hi", "mid", "c", "ans"],
+        "steps": {
+          "yes": { "caption": "Tickets 1 to {mid}: {mid // a} + {mid // b} - {mid // lc} = {c} lucky, at least {n}. So the {n}-th is at most {mid}: ans = {mid}, hi = {mid - 1}.", "focus": { "layer": "vars", "at": "mid" } },
+          "no": { "caption": "Tickets 1 to {mid}: {mid // a} + {mid // b} - {mid // lc} = {c} lucky, fewer than {n}. The {n}-th is above {mid}: lo = {mid + 1}.", "focus": { "layer": "vars", "at": "mid" } }
+        },
+        "end": { "caption": "lo passed hi. The {n}-th lucky ticket is {ans}; printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["lo", "hi", "mid", "c", "lc", "ans"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "The n-th positive integer divisible by a or b, for many rounds, with n, a, b up to 10^9. What do you count, what are lo and hi, and where does overflow hide?",
+    "back": "Decision: are there at least n lucky numbers in 1..x? count(x) = x / a + x / b - x / lcm(a, b) never goes down, so binary search the first true in [1, n · min(a, b)]; the first true is itself lucky. lcm = a / gcd · b (divide first), all 64-bit; hi up to 10^18. About 60 steps per round. Traps: forgetting - x / lcm, int lcm, hi = INT_MAX, walking the multiples."
+  },
+  "related": ["kth-in-times-table", "ladoo-batch-by-time", "kth-cheapest-combo-meal"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dussehra raffle: n-va lucky ticket",
+      "statement": "Ramlila maidan ke Dussehra mele me raffle tickets par 1, 2, 3, ... number hain, jinka koi ant nahi. Raffle ke `q` rounds hain. Har round me organisers 2 numbers `a` aur `b` bolte hain: us round me ticket **lucky** hai agar uska number `a` se, ya `b` se, ya dono se divide hota hai. Phir wo `n`-va lucky ticket maangte hain, lucky tickets ko sabse chhote number se upar ginte hue.\n\n**Har round ke liye `n`-ve lucky ticket ka number print karo.**",
+      "input_format": "Pehli line me 1 integer `q`, rounds ki ginti.\n\nAgli `q` lines me se har ek me 3 integers `n`, `a` aur `b`.",
+      "output_format": "`q` lines print karo. Line `j` me 1 integer: round `j` ka `n`-va lucky ticket.",
+      "constraints": "- `1 ≤ q ≤ 2 · 10^4`\n- `1 ≤ n ≤ 10^9`\n- `1 ≤ a, b ≤ 10^9`",
+      "statement_rules": {
+        "no_answer": "Tickets kabhi khatam nahi hote aur a ka har multiple lucky hai, to har round ka ek n-va lucky ticket hai.",
+        "ties": "Jo ticket a aur b dono se divide ho, wo 1 lucky ticket hai, ek baar gina jaata hai. a aur b barabar ho sakte hain.",
+        "multiple_answers": "Lucky tickets badhte order me alag-alag numbers hain, to n-va unique hai.",
+        "output_when_empty": "Har round ka jawab hai, to theek q lines print karo. Jawab 10^18 jitna bada ho sakta hai."
+      },
+      "hints": [
+        "Lucky tickets ki list mat banao. Uski jagah poochho: 1, 2, ..., x me kitne lucky tickets hain? Agar wo ginti kam se kam n hai, to kya n-va lucky ticket zyada se zyada x hai?",
+        "1..x me a ke x / a multiples aur b ke x / b multiples hain. Jo ticket dono se divide ho wo lcm(a, b) ka multiple hai aur do baar gina gaya, to count(x) = x / a + x / b - x / lcm(a, b).",
+        "[1, n · min(a, b)] me sabse chhota x binary search karo jiske liye count(x) ≥ n: chhote number ka n-va multiple lucky hai, to hi kaam karta hai. hi 10^18 tak jaata hai, to long long / long use karo, aur lcm ko a / gcd(a, b) * b se nikalo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "a aur b ke multiples ko badhte order me chalo, 2 sorted lists merge karne ki tarah, aur n-ve lucky ticket par ruko. Sahi hai, par har round me n 10^9 ho sakta hai." },
+        { "name": "optimal", "summary": "count(x) = x / a + x / b - x / lcm(a, b) x badhne par kabhi nahi ghatta, to [1, n · min(a, b)] me sabse chhota x binary search karo jiske liye count(x) ≥ n, 64-bit me: har round lagbhag 60 steps." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Lucky tickets hain 4, 6, 8, 12, 16, 18, 20, 24, 28, 30, ... 12 aur 24, 4 aur 6 dono se divide hote hain par har ek ek baar ginta hai. 10-va lucky ticket 30 hai." },
+            { "explanation": "Round 1: pehla lucky ticket 3 hai. Round 2: a = b = 2, to lucky tickets even numbers hain aur 7-va 14 hai. Round 3: 9 ka har multiple 3 ka multiple hai, to lucky tickets 3, 6, 9, ... hain aur 6-va 18 hai. Round 4: a = 1 ke saath har ticket lucky hai, to 5-va 5 hai." },
+            { "explanation": "Round 1 me lucky tickets 999999999, 1000000000, 1999999998, 2000000000, 2999999997, 3000000000 aur 3999999996 hain, to 7-va 3999999996 hai. Round 2 me wo 10^9 ke multiples hain, aur 3-ra 3 · 10^9 hai. Dono jawab 2^31 - 1 se aage hain aur 64-bit numbers maangte hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lucky-ticket-dry-run",
+          "alt": "Sample 1: n = 10, a = 4, b = 6, to lcm = 12 aur search 1 se 40 par chalti hai. x = 20 me 7 lucky tickets hain, x = 30 me 10, x = 25 me 8, x = 27 me 8, x = 28 me 9 aur x = 29 me 9. 10 wala sabse chhota x 30 hai.",
+          "data": {
+            "steps": {
+              "yes": { "caption": "Tickets 1 se {mid}: {mid // a} + {mid // b} - {mid // lc} = {c} lucky, kam se kam {n}. To {n}-va zyada se zyada {mid} hai: ans = {mid}, hi = {mid - 1}." },
+              "no": { "caption": "Tickets 1 se {mid}: {mid // a} + {mid // b} - {mid // lc} = {c} lucky, {n} se kam. {n}-va {mid} se upar hai: lo = {mid + 1}." }
+            },
+            "end": { "caption": "lo, hi se aage nikal gaya. {n}-va lucky ticket {ans} hai; {join($out)} print hua." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "a ya b se divide hone wala n-va positive integer, kai rounds ke liye, n, a, b 10^9 tak. Kya ginoge, lo aur hi kya hain, aur overflow kahan chhupa hai?",
+        "back": "Decision: kya 1..x me kam se kam n lucky numbers hain? count(x) = x / a + x / b - x / lcm(a, b) kabhi nahi ghatta, to [1, n · min(a, b)] me first true binary search karo; first true khud lucky hai. lcm = a / gcd · b (pehle divide), sab 64-bit; hi 10^18 tak. Har round lagbhag 60 steps. Jaal: - x / lcm bhoolna, int lcm, hi = INT_MAX, multiples par chalna."
+      }
+    }
+  }
+}

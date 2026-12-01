@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "local-train-speed-on-time",
+  "version": 1,
+  "title": "On-time speed for the trial local",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["binary-search", "greedy"], "patterns": ["binary-search-on-answer", "minimise-the-answer"], "extra": ["monotone-check", "ceil-division", "fixed-point-decimals", "64-bit", "first-true"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own trial-run story on a suburban line with departures only on the hour, statement, tests, solutions and editorial; binary search on a speed is common knowledge, the hundredths trick, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Sorting thinking, binary search and the basics of greedy", "position": 513 }],
+  "statement": "Meera drives the trial run of a new local train. The line has `n + 1` stations and `n` sections between them. Section `i` is `d[i]` km long. The train runs at 1 speed `s` the whole way: a whole number of km per hour. So section `i` takes `d[i] / s` hours.\n\nThe train leaves the first station at hour 0. The control room lets a train leave a station only at a whole hour: 1, 2, 3, ... hours after the start. So when the train reaches a station in the middle of the line, it waits there until the next whole hour, and then leaves. If it arrives exactly on a whole hour, it leaves at once. After the last section there is no wait: the run ends when the train reaches the last station.\n\nThe run must end within `H` hours: the arrival time at the last station must be at most `H`. **Print the smallest whole speed `s` that makes the run end within `H` hours, or `-1` if no speed does.**",
+  "input_format": "The first line has an integer `n` and a number `H`. `H` is written with exactly 2 digits after the point, like `2.50`.\n\nThe second line has `n` integers `d[1] d[2] ... d[n]`, the length of each section in km.",
+  "output_format": "Print 1 integer: the smallest speed `s` that works, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ d[i] ≤ 10^6`\n- `0.01 ≤ H ≤ 10^9`, with exactly 2 digits after the point",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "d[i]", "type": "int", "min": 1, "max": 1000000 },
+    { "name": "H", "type": "float", "min": 0.01, "max": 1000000000, "note": "written with exactly 2 digits after the point" }
+  ],
+  "statement_rules": {
+    "no_answer": "Every section before the last one ends on a whole hour, so it takes at least 1 hour. If no speed brings the train in within H hours (this happens exactly when H ≤ n - 1), print -1.",
+    "ties": "Arriving at exactly H hours is on time. A train that reaches a middle station exactly on a whole hour does not wait.",
+    "multiple_answers": "Many speeds may work; print the smallest one.",
+    "output_when_empty": "There is always at least 1 section. With n = 1 there is no middle station and no waiting at all."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-hi-max-d.cpp" }, "expect": "WA", "why": "Sets hi = max(d), but when H leaves less than 1 hour for the last section the smallest speed can be up to 100 · d[n], so it prints -1 or misses the answer." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-hundredths.java" }, "expect": "WA", "why": "Keeps the hours and 100 · hours in int; on a run of about 10^8 hours the hundredths pass 2^31 - 1, wrap around, and a too-slow speed looks on time." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-double-hours.py" }, "expect": "WA", "why": "Compares float hours with float H; when the arrival is exactly H, 1 + 7 / 50 becomes 1.1400000000000001 > 1.14 and the right speed is rejected." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-speed-by-speed.cpp" }, "expect": "TLE", "why": "Tries the speeds 1, 2, 3, ... one by one with an O(n) check each: about 10^5 · 10^8 steps when the answer is 10^8." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "dmax", "mode", "s"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3 2.50\n3 5 2\n", "expected": "5\n", "explanation": "At speed 5 the train reaches station 2 at 0.6 hours and waits until hour 1, reaches station 3 at exactly hour 2 and leaves at once, and arrives at 2.4 hours. At speed 4 it reaches station 3 at 2.25 hours, waits until hour 3 and arrives at 3.5, which is too late." },
+        { "input": "3 2.00\n1 1 1\n", "expected": "-1\n", "explanation": "Sections 1 and 2 each end on a whole hour, so the train cannot leave station 3 before hour 2. The last section then takes more than 0 hours, so the run always ends after hour 2: print -1." },
+        { "input": "2 1.01\n7 7\n", "expected": "700\n", "explanation": "Section 1 ends at hour 1 at any speed of at least 7. Then only 0.01 hours are left for 7 km, so the speed must be at least 7 / 0.01 = 700. That is 100 times the longest section." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1.00\n1\n", "note": "1 section, 1 km in 1 hour: speed 1" },
+        { "input": "2 1.00\n1 1\n", "note": "H = n - 1 exactly: no speed works" },
+        { "input": "1 0.02\n1\n", "note": "1 km in 0.02 hours: speed 50" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1 0.01\n1000000\n", "note": "1 section of 10^6 km in 0.01 hours: the answer is hi = 10^8" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, 1000000, "rand"], [102, 100000, 1000000, "one"], [103, 1, 1000000, "tight"], [104, 100000, 1, "slack"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 1.14\n3 7\n", "note": "arrival exactly at H: 1 + 7 / 50 is 1.1400000000000001 as a float" },
+        { "input": "2 1.39\n80 39\n", "note": "arrival exactly at H after a float sum" },
+        { "input": "4 3.00\n5 5 5 5\n", "note": "H = n - 1: the answer is -1" },
+        { "input": "3 2.01\n10 10 10\n", "note": "0.01 hours for the last 10 km: the answer is 100 · max(d)" },
+        { "input": "3 5.00\n4 4 4\n", "note": "at speed 4 every section ends exactly on the hour, with no wait" },
+        { "input": "1 3.50\n7\n", "note": "1 section and a half hour: 7 / 2 = 3.5 exactly" }
+      ],
+      "gen": "gen",
+      "args": [[11, 50, 100, "imposs"], [12, 20, 100, "lastbig"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 10, "rand"], [2, 5, 20, "tight"], [3, 6, 50, "rand"], [4, 8, 30, "slack"], [5, 4, 50, "imposs"], [6, 10, 40, "tight"], [7, 7, 50, "one"], [8, 9, 25, "equal", 3], [9, 10, 50, "rand"], [10, 2, 50, "tight"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, 1000000, "rand"], [202, 100000, 1000000, "tight"], [203, 100000, 1000000, "slack"], [204, 90000, 1000000, "rand"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, 1000000, "lastbig"], [302, 100000, 1000000, "equal", 1000], [303, 100000, 1000000, "slack"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 8, 30, "lastbig"], [402, 10, 50, "imposs"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Do not search for the speed directly. Ask a yes/no question instead: if Meera drives at speed s, does the run end within H hours? If speed s works, does speed s + 1 work too?",
+    "For a fixed s the arrival time is easy: each section before the last takes ceil(d[i] / s) whole hours, and the last takes d[n] / s. Binary search the smallest s with time ≤ H. For hi, note that at speed 100 · max(d) the run takes at most n - 1 + 0.01 hours.",
+    "Avoid floats: read H as hundredths, Hc = 100 · H. The time in hundredths is 100 · (sum of ceil(d[i] / s)) + ceil(100 · d[n] / s), all whole numbers, compared with Hc. Keep them in long long / long."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(answer · n)", "space": "O(n)", "summary": "Try s = 1, 2, 3, ... and compute the arrival time for each until it is within H. Correct, but the answer can be 10^8, so it takes up to 10^13 steps." },
+    { "name": "optimal", "time": "O(n · log(100 · max d))", "space": "O(n)", "summary": "The time only goes down as s goes up, so binary search the smallest s in 1..100 · max(d) with time(s) ≤ H. Each check is 1 pass with ceil divisions in whole hundredths of an hour; print -1 if even hi fails." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "trial-speed-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1: sections 3, 5 and 2 km, H = 2.50 hours, so Hc = 250 hundredths. The search runs over speeds 1 to 500. Speeds 250, 125, 62, 31, 15 and 7 all fit, speed 3 is too slow, speed 5 fits, speed 4 is too slow at 350 hundredths, and the answer is 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["d", "h", "lo", "hi", "mid", "t", "ans"],
+        "steps": {
+          "yes": { "caption": "Speed {mid}: the run takes {t} hundredths, within {h}. It works, so ans = {mid} and we look lower: hi = {mid - 1}.", "focus": { "layer": "vars", "at": "mid" } },
+          "no": { "caption": "Speed {mid}: the run takes {t} hundredths, more than {h}. Too slow, so every speed up to {mid} fails: lo = {mid + 1}.", "focus": { "layer": "vars", "at": "mid" } }
+        },
+        "end": { "caption": "lo passed hi. The smallest speed that works is {ans}; printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["lo", "hi", "mid", "t", "h", "ans"] },
+          { "id": "d", "layer": "array", "label": "d[i]: length of section i in km", "value": "d" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sections d[i], 1 integer speed s, every middle stop waits for the next whole hour, deadline H with 2 decimals. How do you find the smallest s, what are lo and hi, and how do you avoid floats?",
+    "back": "Decision: does speed s arrive by H? Faster never arrives later, so it is monotone: binary search the first true in 1..100 · max(d). time(s) in hundredths = 100 · Σ ceil(d[i] / s) (i < n) + ceil(100 · d[n] / s), compared with Hc = 100 · H read as text. If hi fails, print -1 (exactly when H ≤ n - 1). O(n log(100 · max d)). Traps: hi = max(d), floats, int hundredths."
+  },
+  "related": ["mango-eating-speed-for-guests", "tempo-capacity-in-d-days", "ration-packet-size"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Trial local ki on-time speed",
+      "statement": "Meera ek nayi local train ka trial run chala rahi hai. Line par `n + 1` stations hain aur unke beech `n` sections. Section `i` `d[i]` km lamba hai. Train poore raaste 1 hi speed `s` par chalti hai: km per hour ka ek poora number. To section `i` me `d[i] / s` ghante lagte hain.\n\nTrain pehle station se hour 0 par nikalti hai. Control room train ko station se sirf poore ghante par nikalne deta hai: start ke 1, 2, 3, ... ghante baad. To jab train line ke beech ke kisi station par pahunchti hai, wo wahan agle poore ghante tak rukti hai, aur phir nikalti hai. Agar wo theek poore ghante par pahunche, to turant nikal jaati hai. Aakhri section ke baad koi wait nahi: run tab khatam hota hai jab train aakhri station par pahunchti hai.\n\nRun `H` ghante ke andar khatam hona chahiye: aakhri station par pahunchne ka time zyada se zyada `H` ho. **Wo sabse chhoti poori speed `s` print karo jisse run `H` ghante ke andar khatam ho, ya `-1` agar koi speed aisa nahi karti.**",
+      "input_format": "Pehli line me ek integer `n` aur ek number `H`. `H` point ke baad theek 2 digits ke saath likha hai, jaise `2.50`.\n\nDoosri line me `n` integers `d[1] d[2] ... d[n]`, har section ki lambai km me.",
+      "output_format": "1 integer print karo: sabse chhoti speed `s` jo kaam karti hai, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ d[i] ≤ 10^6`\n- `0.01 ≤ H ≤ 10^9`, point ke baad theek 2 digits ke saath",
+      "statement_rules": {
+        "no_answer": "Aakhri se pehle ka har section poore ghante par khatam hota hai, to usme kam se kam 1 ghanta lagta hai. Agar koi speed train ko H ghante ke andar nahi laati (ye theek tab hota hai jab H ≤ n - 1), to -1 print karo.",
+        "ties": "Theek H ghante par pahunchna on time hai. Jo train beech ke station par theek poore ghante par pahunche, wo wait nahi karti.",
+        "multiple_answers": "Kai speeds kaam kar sakti hain; sabse chhoti print karo.",
+        "output_when_empty": "Hamesha kam se kam 1 section hai. n = 1 par koi beech ka station nahi aur koi wait nahi."
+      },
+      "hints": [
+        "Speed ko seedhe mat dhoondho. Uski jagah ek haan/na sawaal poochho: agar Meera speed s par chalaye, to kya run H ghante ke andar khatam hota hai? Agar speed s kaam karti hai, to kya speed s + 1 bhi karti hai?",
+        "Fixed s ke liye pahunchne ka time aasan hai: aakhri se pehle ka har section ceil(d[i] / s) poore ghante leta hai, aur aakhri d[n] / s. Sabse chhota s binary search karo jiska time ≤ H ho. hi ke liye dekho ki speed 100 · max(d) par run zyada se zyada n - 1 + 0.01 ghante leta hai.",
+        "Floats se bacho: H ko hundredths me padho, Hc = 100 · H. Hundredths me time hai 100 · (ceil(d[i] / s) ka jod) + ceil(100 · d[n] / s), sab poore numbers, jinhe Hc se compare karo. Inhe long long / long me rakho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "s = 1, 2, 3, ... try karo aur har ek ka pahunchne ka time nikalo jab tak wo H ke andar na aa jaaye. Sahi hai, par jawab 10^8 tak ho sakta hai, to ye 10^13 steps tak leta hai." },
+        { "name": "optimal", "summary": "s badhne par time sirf ghatta hai, to 1..100 · max(d) me sabse chhota s binary search karo jiska time(s) ≤ H ho. Har check 1 pass hai, ghante ke poore hundredths me ceil divisions ke saath; agar hi bhi fail ho to -1 print karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Speed 5 par train station 2 par 0.6 ghante me pahunchti hai aur hour 1 tak rukti hai, station 3 par theek hour 2 par pahunchti hai aur turant nikalti hai, aur 2.4 ghante par pahunchti hai. Speed 4 par wo station 3 par 2.25 ghante me pahunchti hai, hour 3 tak rukti hai aur 3.5 par pahunchti hai, jo bahut late hai." },
+            { "explanation": "Section 1 aur 2 dono poore ghante par khatam hote hain, to train station 3 se hour 2 se pehle nahi nikal sakti. Phir aakhri section 0 se zyada ghante leta hai, to run hamesha hour 2 ke baad khatam hota hai: -1 print karo." },
+            { "explanation": "Kam se kam 7 ki kisi bhi speed par section 1 hour 1 par khatam hota hai. Phir 7 km ke liye sirf 0.01 ghante bachte hain, to speed kam se kam 7 / 0.01 = 700 honi chahiye. Ye sabse lambe section ka 100 guna hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "trial-speed-dry-run",
+          "alt": "Sample 1: sections 3, 5 aur 2 km, H = 2.50 ghante, to Hc = 250 hundredths. Search speeds 1 se 500 par chalti hai. Speeds 250, 125, 62, 31, 15 aur 7 sab fit hoti hain, speed 3 bahut dheemi hai, speed 5 fit hoti hai, speed 4 350 hundredths ke saath bahut dheemi hai, aur jawab 5 hai.",
+          "data": {
+            "steps": {
+              "yes": { "caption": "Speed {mid}: run {t} hundredths leta hai, {h} ke andar. Ye kaam karti hai, to ans = {mid} aur hum neeche dekhte hain: hi = {mid - 1}." },
+              "no": { "caption": "Speed {mid}: run {t} hundredths leta hai, {h} se zyada. Bahut dheemi, to {mid} tak har speed fail hai: lo = {mid + 1}." }
+            },
+            "end": { "caption": "lo, hi se aage nikal gaya. Kaam karne wali sabse chhoti speed {ans} hai; {join($out)} print hua." },
+            "view": [{ "id": "d", "label": "d[i]: section i ki lambai km me" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sections d[i], 1 integer speed s, beech ka har stop agle poore ghante tak rukta hai, deadline H 2 decimals ke saath. Sabse chhota s kaise dhoondhoge, lo aur hi kya hain, aur floats se kaise bachoge?",
+        "back": "Decision: kya speed s H tak pahunchti hai? Tez speed kabhi late nahi pahunchti, to ye monotone hai: 1..100 · max(d) me first true binary search karo. Hundredths me time(s) = 100 · Σ ceil(d[i] / s) (i < n) + ceil(100 · d[n] / s), Hc = 100 · H (text se padha) se compare. Agar hi fail ho to -1 print karo (theek tab jab H ≤ n - 1). O(n log(100 · max d)). Jaal: hi = max(d), floats, int hundredths."
+      }
+    }
+  }
+}
