@@ -1,0 +1,6 @@
+- **5 parts:** story, input, output, constraints, examples and notes. Solve the 1st sample by hand.
+- **Sum of n:** O(n) per test is fine; O(MAX) per test is not.
+- **Reset:** clear only cells 0 to n, or declare per-test data inside the loop.
+- **Output:** YES/NO in any case only when allowed; -1 when impossible; "print any" means a checker.
+- **Verdicts:** WA reread; TLE total cost; MLE bytes; RE index range; CE language; ILE flush.
+- **Words:** subarray is contiguous, subsequence is not; at most is ≤; non-decreasing allows equal values.

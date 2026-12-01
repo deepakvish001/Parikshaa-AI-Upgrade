@@ -2,16 +2,17 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 18 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+- Chapters done: 19 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
   memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview,
   sorting-with-comparators, hash-sets-and-maps, ordered-sets-and-maps, stack-queue-deque-pq-apis,
   library-algorithms-and-utilities, dohraao-containers, local-setup-and-debugger, fast-io-and-template,
-  language-pitfalls, problem-solving-framework, interview-basics-and-mock-rubric). Next: reading-cp-statements.
+  language-pitfalls, problem-solving-framework, interview-basics-and-mock-rubric,
+  reading-cp-statements). Next: simulation-and-implementation (in progress in the lane's staging folder).
 - Resumed 1 Dec 2026 01:15 UTC after the seven-day reset (paused 30 Nov 03:40 UTC for the staging rollout). PR #102
   is merged; this branch continues in draft PR #106.
-- Problems done: 204 of 290 (validated)
+- Problems done: 216 of 290 (validated)
 - Validator (29 Nov – 1 Dec 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
-  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9, chapter 16 13/13, chapter 17 15/15, chapter 18 5/5 PASS
+  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9, chapter 16 13/13, chapter 17 15/15, chapter 18 5/5, chapter 19 13/13 PASS
   (chapter 16 on the v1.1 validator with `--unsafe-local`)
 - Owner/reviewer: see "For the reviewer" below
 
@@ -581,3 +582,36 @@ None so far.
     brute force (join and sort) is fast enough, so it has no TLE wrong (3 wrongs). first-unique-order-id's ids are
     digit strings with leading zeros (a wrong parses them as numbers); its C/C++ references ran at 20–21% of the
     limit in agent runs (25% warns).
+
+### 19. reading-cp-statements: done (1 Dec 2026)
+
+- Lesson: 13 sections (no dry run, as the curriculum says), 2,439 English words (25.1% over the 1,950 target, just past
+  the 25% aim; the validator accepts it), 8 code blocks (a reset demo and 3 worked examples: items sold by exactly 2
+  stalls with `t` tests and sum of n; a permutation with p_i ≠ i or -1, "print any"; non-decreasing subarrays of length
+  at least 2 with a 64-bit answer), 9 quiz MCQs, 4 interview Q&A, a 60-word statement glossary (6 tables of 10),
+  hands-on "the first repeat" (the starter is the solution minus the reset line; hidden tests put many small tests
+  after one big one). Its item.json is about 1.2 MB because the hidden tests are stored once per language.
+- Problems 12/12 (L1, 38–43 tests): is-it-a-permutation, subarray-or-subsequence, pairwise-distinct-blocks,
+  at-most-k-flips, big-product-modulo, smallest-after-one-swap, any-valid-pair, impossible-gives-minus-one,
+  many-tests-light-reset, yes-in-any-case, inclusive-range-count, non-decreasing-fix. Each editorial opens with
+  "Reading the statement": the words and limits that decide the solution and the misreading behind each wrong.
+- Validator (v1.1, `--unsafe-local`): 13/13 PASS (1 timing warning). Own parity check: 0 errors, 14 warnings (all
+  "translation identical" on the English-statement problems, below). Dupes: 0.
+- For the reviewer:
+  - English-statement practice (curriculum objective "4 sawaal English statement me"): is-it-a-permutation,
+    subarray-or-subsequence, big-product-modulo and non-decreasing-fix keep their statement (input, output,
+    constraints) in English in the Hinglish file too, with one italic Hinglish line on top saying so; titles, hints,
+    sample explanations and editorials are fully Hinglish. Check the player and importer are fine with this.
+  - Custom checkers (any case or any valid answer): is-it-a-permutation and yes-in-any-case (YES/NO in any case;
+    yes-in-any-case rejects anything that is not YES/NO and was tested with `yEs`/`no`), pairwise-distinct-blocks (any
+    optimal split; it prints block lengths, not cut positions, to keep output under 1 MiB), any-valid-pair (any pair).
+  - is-it-a-permutation's TLE wrong memsets a seen array sized by the value limit 10^7 (a memset of 2·10^5 ints per
+    test took only 0.16 s for 10^4 tests); the editorial teaches sizing by n. Its largest YES test has n = 120000
+    (a 2·10^5 permutation would pass 1 MiB).
+  - non-decreasing-fix prints two costs (minimum raise to make it non-decreasing, and strictly increasing) instead of
+    the planned yes/no, to show the "+1" difference between the two words.
+  - subarray-or-subsequence has no TLE wrong (sum of n ≤ 5000 makes O(n·m) the intended check). pairwise-distinct-blocks'
+    clear-per-block TLE wrong is only about 3× its limit. inclusive-range-count's samples skip the brute (ranges of
+    10^18); they were checked against a separate big-integer formula.
+  - The lesson's "half of all WAs come from misreading" is phrased as "a rough rule from coaching beginners" (no data
+    source).
