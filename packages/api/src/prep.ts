@@ -1,6 +1,6 @@
 import { fitsRole, ROLE_SLUGS, type PrepRole } from "./prep-roles.js";
 import { randomBytes } from "node:crypto";
-import { candidateQuestion, scoreDeterministic, type OrgId } from "@parikshaa/core";
+import { candidateQuestion, languagesOf, scoreDeterministic, type OrgId } from "@parikshaa/core";
 import {
   practiceLearner,
   practiceStaff,
@@ -75,6 +75,8 @@ export interface ItemView {
   readonly status: "done" | "attempted" | null;
   /** A lesson that needs Plus, for a learner who does not hold it. */
   readonly locked: boolean;
+  /** A code problem's languages (`sql` for an SQL one); empty for a lesson and any other problem. */
+  readonly languages: readonly string[];
 }
 
 export interface Reward {
@@ -214,13 +216,14 @@ export class PrepService {
               estMinutes: { easy: 20, medium: 40, hard: 60 }[p.difficulty],
               status: state.solved.has(p.id) ? "done" : state.attempted.has(p.id) ? "attempted" : null,
               locked: false,
+              languages: p.question.kind === "code" ? languagesOf(p.question) : [],
             },
           ];
         }
         const l = item.lessonId === null ? undefined : state.lessons.get(item.lessonId);
         if (l === undefined) return [];
         return [
-          { id: l.id, kind: "lesson", slug: l.slug, title: l.title, difficulty: null, estMinutes: l.estMinutes, status: state.lessonsDone.has(l.id) ? "done" : null, locked: locked.has(l.id) },
+          { id: l.id, kind: "lesson", slug: l.slug, title: l.title, difficulty: null, estMinutes: l.estMinutes, status: state.lessonsDone.has(l.id) ? "done" : null, locked: locked.has(l.id), languages: [] },
         ];
       }),
     }));

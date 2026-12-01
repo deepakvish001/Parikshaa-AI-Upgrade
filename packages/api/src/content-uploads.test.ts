@@ -105,6 +105,11 @@ describe("a bulk upload", () => {
       ["Processes", 2],
       ["Memory", 0],
     ]);
+    // Each item names its languages: none for the lesson, the hands-on task's own one.
+    expect(track.modules[0].items.map((i: { slug: string; languages: string[] }) => [i.slug, i.languages])).toEqual([
+      ["os-what-a-process-is", []],
+      ["os-what-a-process-is-add-two", ["python"]],
+    ]);
 
     const after = (await call("GET", owner, `/practice-admin/content/uploads/${done.id}`)).json();
     expect(after.published).toBe(4);

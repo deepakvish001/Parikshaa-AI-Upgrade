@@ -43,6 +43,10 @@ const itemView = z.object({
   estMinutes: z.number(),
   status: z.enum(["done", "attempted"]).nullable(),
   locked: z.boolean().describe("A lesson that needs Plus, for a learner who does not hold it."),
+  languages: z
+    .array(z.string())
+    .readonly()
+    .describe("A code problem's languages (`sql` for an SQL one); empty for a lesson and any other problem. A course in one language shows the items offered in it."),
 });
 const trackSummary = z.object({ slug: z.string(), title: z.string(), description: z.string(), modules: z.number(), items: z.number(), done: z.number() });
 const trackView = z.object({
