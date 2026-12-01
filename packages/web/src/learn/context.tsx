@@ -22,6 +22,12 @@ export interface LearnState {
   readonly setHere: (about: SahayakAbout | null) => void;
   /** Say something above the page until the learner moves on or dismisses it; null clears it. */
   readonly notify: (notice: Notice | null) => void;
+  /**
+   * The page's own name, for the tab's title and the last crumb, in place of
+   * its screen's (a course's page names its course); null gives the screen's
+   * back. Kept for this address only. Left out, pages go by their screen's.
+   */
+  readonly setTitle?: (title: string | null) => void;
 }
 
 /**

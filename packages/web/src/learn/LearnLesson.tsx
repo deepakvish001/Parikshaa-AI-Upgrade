@@ -5,7 +5,7 @@ import { Markdown } from "@parikshaa/brand/markdown";
 import { ApiError } from "../api.ts";
 import type { Lesson, QuizResult, TrackItem, TrackView } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { courseById, courseTrack, forLanguage } from "./courses.ts";
+import { courseById, courseTrack, forLanguage, inLanguageQuiz, type CodeLang } from "./courses.ts";
 import { Failed, Loading, Offline, useLearnData, useLearnQuery, useLesson, useOnline, usePlan, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, BookOpen, icon, Sparkles } from "./icons.tsx";
 import { courseFromAddress, LAUNCH_HOME, LAUNCH_TRACK } from "./launch.ts";
@@ -243,7 +243,10 @@ function Reader({ lesson }: { readonly lesson: Lesson }) {
   const held = track.data === undefined ? undefined : course === null ? track.data : courseTrack(track.data, course);
   const place = held === undefined ? null : placeOf(held, lesson.slug);
   const video = safeVideo(lesson.videoUrl);
-  const next = `lessons/${lesson.slug}`;
+  // Where signing in comes back to: this lesson, in the sheet and the course it is read in.
+  const sheet = trackFromAddress();
+  const kept = [sheet === null ? null : `track=${sheet}`, inCourse === null ? null : `course=${inCourse}`].filter((x) => x !== null);
+  const next = `lessons/${lesson.slug}${kept.length === 0 ? "" : `?${kept.join("&")}`}`;
   // The way back: to the course it is read in; in launch mode, else, to the Courses page; else to its sheet.
   const back =
     course !== null ? { to: `course/${course.id}`, label: t(course.title) }
@@ -306,7 +309,7 @@ function Reader({ lesson }: { readonly lesson: Lesson }) {
           </p>
         ) : (
           <>
-            {lesson.quiz.length === 0 ? null : <Quiz lesson={lesson} offline={!online} />}
+            {lesson.quiz.length === 0 ? null : <Quiz lesson={lesson} lang={course?.lang ?? null} offline={!online} />}
             <LessonNote slug={lesson.slug} offline={!online} />
           </>
         )}
@@ -406,15 +409,24 @@ export function answerText(question: Lesson["quiz"][number]["question"], answer:
   return picked.length === 0 ? answer : picked.join(", ");
 }
 
-function Quiz({ lesson, offline }: { readonly lesson: Lesson; readonly offline: boolean }) {
+/**
+ * A lesson's quiz. Read in a course in one language, the questions about the
+ * other language alone are not asked (`inLanguageQuiz`), and only the ones
+ * asked are checked; when every question is about the other language, all are.
+ */
+function Quiz({ lesson, lang, offline }: { readonly lesson: Lesson; readonly lang: CodeLang | null; readonly offline: boolean }) {
   const { t, site } = useLearn();
   const { client } = useLearnData();
   const queryClient = useQueryClient();
   const id = useId();
   const [answers, setAnswers] = useState<Readonly<Record<string, string>>>({});
   const scoreRef = useRef<HTMLParagraphElement>(null);
+  const quiz = useMemo(() => {
+    const own = lesson.quiz.filter((q) => inLanguageQuiz({ stem: q.question.stem, options: q.question.kind === "mcq" ? q.question.options : [] }, lang));
+    return own.length === 0 ? lesson.quiz : own;
+  }, [lesson.quiz, lang]);
   const check = useMutation({
-    mutationFn: (): Promise<QuizResult> => client.lessonQuiz(lesson.slug, answers),
+    mutationFn: (): Promise<QuizResult> => client.lessonQuiz(lesson.slug, answers, quiz.length < lesson.quiz.length ? quiz.map((q) => q.slug) : undefined),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["practice", site] }),
   });
   const result = check.data;
@@ -422,16 +434,16 @@ function Quiz({ lesson, offline }: { readonly lesson: Lesson; readonly offline: 
     if (result !== undefined) scoreRef.current?.focus();
   }, [result]);
   const outcome = new Map((result?.results ?? []).map((r) => [r.slug, r]));
-  const ready = lesson.quiz.every((q) => (answers[q.slug] ?? "").trim() !== "");
+  const ready = quiz.every((q) => (answers[q.slug] ?? "").trim() !== "");
   const set = (slug: string, value: string) => setAnswers((was) => ({ ...was, [slug]: value }));
   return (
     <section className="ln-card ll-quiz" aria-labelledby={`${id}-h`}>
       <h2 className="ln-h3" id={`${id}-h`}>
         {t(LL.quiz)}
       </h2>
-      <p className="ln-faint">{lesson.quiz.length === 1 ? t(LL.quizHintOne) : fill(t(LL.quizHint), { n: lesson.quiz.length })}</p>
+      <p className="ln-faint">{quiz.length === 1 ? t(LL.quizHintOne) : fill(t(LL.quizHint), { n: quiz.length })}</p>
       <ol className="ll-qs">
-        {lesson.quiz.map((q, i) => {
+        {quiz.map((q, i) => {
           const r = outcome.get(q.slug);
           const name = `${id}-${q.slug}`;
           const value = answers[q.slug] ?? "";

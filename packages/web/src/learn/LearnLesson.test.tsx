@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Lesson } from "../practice/client.ts";
 import { DSA, fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { answerText, LL, safeVideo } from "./LearnLesson.tsx";
+import { fill } from "./text.ts";
 
 /**
  * Learn's lesson reader (tracker row 140, K2-4) against a fake of the practice
@@ -308,6 +309,57 @@ describe("a lesson read in a course (?course=)", () => {
     at("/lessons/ladder-800?track=dsa-cp&course=track-cpp");
     renderLearn(SITE, { launch: true });
     expect(await screen.findByRole("link", { name: /Agla: Prefix sums/ })).toHaveAttribute("href", `/practice/${SITE}/lessons/prefix-sums?track=dsa-cp&course=track-cpp`);
+  });
+
+  it("asks only the quiz questions of the course's language, checks only those, and asks every one with no course", async () => {
+    const QUIZZED: Lesson = {
+      ...HELLO,
+      quiz: [
+        { slug: "hello-q1", title: "Q1", question: mcq("What does a program do first?", ["Runs main", "Prints"]) },
+        { slug: "hello-q2", title: "Q2", question: mcq('Java: `System.out.print("A"); System.out.println("B");` What is the output?', ["AB", "A B"]) },
+        { slug: "hello-q3", title: "Q3", question: mcq('What does `cout << "A" << "\\n" << "B";` print?', ["AB", "A and B on two lines"]) },
+        { slug: "hello-q4", title: "Q4", question: mcq("Why is the count a long long in C++ or a long in Java?", ["It can pass 2^31", "Speed"]) },
+      ],
+    };
+    api.routes["GET /practice/demo/lessons/hello-world-in-studio"] = () => ({ body: QUIZZED });
+    api.routes["POST /practice/demo/lessons/hello-world-in-studio/quiz"] = () => ({ body: { score: 3, total: 3, revise: 0, results: [] } });
+    const asked = async () => {
+      const quiz = await screen.findByRole("region", { name: hg(LL.quiz) });
+      return { quiz, stems: within(quiz).getAllByRole("group").map((g) => g.textContent ?? "") };
+    };
+    at("/lessons/hello-world-in-studio?track=dsa-cp&course=cpp");
+    const first = renderLearn(SITE, { launch: true });
+    const { quiz, stems } = await asked();
+    // The question about Java alone is not asked in C++; one naming both, or neither, is.
+    expect(stems).toHaveLength(3);
+    expect(stems.some((s) => s.includes("System.out"))).toBe(false);
+    expect(within(quiz).getByText(fill(hg(LL.quizHint), { n: 3 }))).toBeInTheDocument();
+    for (const option of ["Runs main", "A and B on two lines", "It can pass 2^31"]) await userEvent.click(within(quiz).getByRole("radio", { name: option }));
+    const check = within(quiz).getByRole("button", { name: hg(LL.check) });
+    expect(check).toBeEnabled();
+    await userEvent.click(check);
+    expect(await within(quiz).findByRole("status")).toBeInTheDocument();
+    const sent = JSON.parse(String(vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith("/quiz"))?.[1]?.body));
+    expect(sent).toEqual({ answers: { "hello-q1": "0", "hello-q3": "1", "hello-q4": "0" }, questions: ["hello-q1", "hello-q3", "hello-q4"] });
+    first.unmount();
+
+    // In Java, the mirror: the cout question is not asked.
+    at("/lessons/hello-world-in-studio?track=dsa-cp&course=java");
+    const second = renderLearn(SITE, { launch: true });
+    expect((await asked()).stems.map((s) => s.includes("cout"))).toEqual([false, false, false]);
+    second.unmount();
+
+    // With no course, every question.
+    at("/lessons/hello-world-in-studio?track=dsa-cp");
+    renderLearn(SITE, { launch: true });
+    expect((await asked()).stems).toHaveLength(4);
+  });
+
+  it("signed out in a course: signing in comes back to the lesson in its sheet and its course", async () => {
+    localStorage.removeItem(SESSION);
+    at("/lessons/hello-world-in-studio?track=dsa-cp&course=java");
+    renderLearn(SITE, { launch: true });
+    expect(await screen.findByRole("link", { name: "Sign in karo" })).toHaveAttribute("href", `/practice/${SITE}/signin?next=${encodeURIComponent("lessons/hello-world-in-studio?track=dsa-cp&course=java")}`);
   });
 
   it("a missing lesson in launch mode offers the courses", async () => {

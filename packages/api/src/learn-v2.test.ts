@@ -125,6 +125,20 @@ describe("a lesson's quiz", () => {
     expect((await ok("GET", asha, `${S}/revise`)).due.map((c: { slug: string }) => c.slug).sort()).toEqual([problems.stable!.slug, problems.bits!.slug].sort());
   });
 
+  it("checks only the questions asked when the hand-in names them, and sends none of the rest to revision", async () => {
+    const lesson = await ok("POST", owner, "/practice-admin/lessons", { title: "Sorting", body: "Stable sorts.", estMinutes: 10, published: true });
+    await ok("PUT", owner, `/practice-admin/lessons/${lesson.id}/quiz`, { problemIds: [problems.stable!.id, problems.bits!.id] }, 200);
+    const asha = await signUp();
+    // A course in one language asked only the second question: the first is neither scored nor due.
+    const result = await ok("POST", asha, `${S}/lessons/sorting/quiz`, { answers: { [problems.bits!.slug]: "8" }, questions: [problems.bits!.slug] }, 200);
+    expect(result).toEqual({ score: 1, total: 1, results: [{ slug: problems.bits!.slug, right: true, answer: "8", explanation: "Eight." }], revise: 0 });
+    expect((await ok("GET", asha, `${S}/revise`)).due).toEqual([]);
+    // A question the quiz does not have is no question asked; with none of its own, the hand-in is refused.
+    expect((await ok("POST", asha, `${S}/lessons/sorting/quiz`, { answers: {}, questions: [problems.stable!.slug, "not-in-it"] }, 200)).total).toBe(1);
+    expect((await call("POST", asha, `${S}/lessons/sorting/quiz`, { answers: {}, questions: ["not-in-it"] })).statusCode).toBe(422);
+    expect((await call("POST", asha, `${S}/lessons/sorting/quiz`, { answers: {}, questions: [] })).statusCode).toBe(422);
+  });
+
   it("is refused for a lesson without one", async () => {
     await ok("POST", owner, "/practice-admin/lessons", { title: "Empty", body: "", estMinutes: 5, published: true });
     const asha = await signUp();

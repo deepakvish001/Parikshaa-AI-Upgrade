@@ -295,15 +295,20 @@ export class PrepService {
 
   /**
    * Hand in a lesson's quiz: each answer checked, the right one shown for a
-   * wrong one, and each question got wrong due for revision today.
+   * wrong one, and each question got wrong due for revision today. With
+   * `asked`, only those of its questions are checked (a Learn course in one
+   * language asks only its own); the rest are neither scored nor sent to
+   * revision.
    */
-  async takeLessonQuiz(site: PracticeSite, learner: Learner, slug: string, answers: Readonly<Record<string, string>>) {
+  async takeLessonQuiz(site: PracticeSite, learner: Learner, slug: string, answers: Readonly<Record<string, string>>, asked?: readonly string[]) {
     const scope = practiceLearner(site.orgId, learner.id);
     const lesson = await this.#store.lessonBySlug(scope, slug);
     if (lesson === null) throw new PracticeError("not_found", "No such lesson");
     if ((await this.#locked(site, learner, await this.#store.tracks(scope))).has(lesson.id)) throw new PracticeError("plus_required", "This lesson comes with Plus");
-    const quiz = await this.#quiz(site, lesson.id);
-    if (quiz.length === 0) throw new PracticeError("invalid", "This lesson has no quiz");
+    const whole = await this.#quiz(site, lesson.id);
+    if (whole.length === 0) throw new PracticeError("invalid", "This lesson has no quiz");
+    const quiz = asked === undefined ? whole : whole.filter((p) => asked.includes(p.slug));
+    if (quiz.length === 0) throw new PracticeError("invalid", "None of these questions is in this lesson's quiz");
     const today = this.#today();
     const cards = new Map((await this.#store.cards(scope)).map((c) => [c.problemId, c]));
     const results = [];

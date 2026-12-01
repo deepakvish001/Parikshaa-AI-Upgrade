@@ -44,8 +44,9 @@ import "./learn-course.css";
  *   stages and its language, and chips to show one kind or language.
  * - `Course` is a course's page (`/practice/<site>/course/<course>`, the
  *   launch Course screen for every course): its stages, the next thing to do,
- *   each stage's modules and chapters. `/course` goes on to the course this
- *   device last opened, or the default.
+ *   each stage's modules and chapters. `/course` goes on to the course Aaj
+ *   follows: the one this device last opened while it has something
+ *   published, else the default.
  * - `LaunchToday` is Aaj in launch mode, on the course this device follows:
  *   where the learner is, the next lesson or problem, the chapters of the
  *   module at hand and every stage's progress.
@@ -116,6 +117,11 @@ export const CS = {
     "Every course is part of one path, in the language you choose. A chapter you finish counts in every course that has it.",
     "Har course ek hi raaste ka hissa hai, aapki chuni bhasha me. Jo chapter poora karo, wo har us course me gina jaata hai jisme wo hai.",
     "हर कोर्स एक ही रास्ते का हिस्सा है, आपकी चुनी भाषा में। जो अध्याय पूरा करें, वह हर उस कोर्स में गिना जाता है जिसमें वह है।",
+  ],
+  signedOut: [
+    "You are not signed in, so the courses show without your progress.",
+    "Aap sign in nahi hain, isliye courses aapki pragati ke bina dikh rahe hain.",
+    "आप साइन इन नहीं हैं, इसलिए कोर्स आपकी प्रगति के बिना दिख रहे हैं।",
   ],
   filter: ["Show courses", "Courses dikhao", "कोर्स दिखाएँ"],
   all: ["All", "Sab", "सभी"],
@@ -219,11 +225,12 @@ function Standing({ item }: { readonly item: Pick<TrackItem, "status" | "locked"
   );
 }
 
-function SignedOutLine({ next }: { readonly next: string }) {
+/** Signed out: the page shows without the learner's progress (`text`: a course's words by default), and the way to sign in that comes back to `next`. */
+function SignedOutLine({ next, text = C.signedOut }: { readonly next: string; readonly text?: Tri }) {
   const { t } = useLearn();
   return (
     <p className="ln-notice ln-notice-info lc-signed-out">
-      <span className="ln-grow">{t(C.signedOut)}</span>
+      <span className="ln-grow">{t(text)}</span>
       <ScreenLink to={`signin?next=${encodeURIComponent(next)}`} className="ln-btn ln-btn-sm ln-btn-pri">
         {t(C.signIn)}
       </ScreenLink>
@@ -397,6 +404,26 @@ type Chip = "all" | CodeLang | CourseKind;
 const CHIPS: readonly Chip[] = ["all", "cpp", "java", "track", "lang", "dsa", "cp"];
 const matches = (chip: Chip, course: CourseDef) => chip === "all" || chip === course.lang || chip === course.kind;
 
+/** Where this tab keeps the Courses page's chip, so coming back from a course shows the same courses. */
+export const chipKey = (site: string): string => `parikshaa.learn.${site}.courses-chip`;
+
+function keptChip(site: string): Chip {
+  try {
+    const kept = sessionStorage.getItem(chipKey(site));
+    return CHIPS.find((c) => c === kept) ?? "all";
+  } catch {
+    return "all";
+  }
+}
+
+function keepChip(site: string, chip: Chip): void {
+  try {
+    sessionStorage.setItem(chipKey(site), chip);
+  } catch {
+    // Kept for this page only.
+  }
+}
+
 export function Courses() {
   const { t } = useLearn();
   const read = useCourse();
@@ -405,12 +432,18 @@ export function Courses() {
 }
 
 function CoursesPage({ view }: { readonly view: TrackView | null }) {
-  const { t } = useLearn();
+  const { t, site } = useLearn();
   const { signedIn } = useLearnData();
   const online = useOnline();
-  const [chip, setChip] = useState<Chip>("all");
+  const [picked, setPicked] = useState<Chip>(() => keptChip(site));
   const live = liveCourses(view);
   const chips = CHIPS.filter((c) => live.some((l) => matches(c, l.course)));
+  // A chip kept from before that has no live course now shows every course.
+  const chip = chips.includes(picked) ? picked : "all";
+  const setChip = (next: Chip) => {
+    setPicked(next);
+    keepChip(site, next);
+  };
   const shown = live.filter((l) => matches(chip, l.course));
   const label = (c: Chip) => (c === "all" ? t(CS.all) : c === "cpp" || c === "java" ? LANG_NAMES[c] : t(KIND_NAMES[c]));
   return (
@@ -421,7 +454,7 @@ function CoursesPage({ view }: { readonly view: TrackView | null }) {
         <h1 className="ln-page-h1">{t(CS.title)}</h1>
         <p className="lc-courses-sub">{t(CS.sub)}</p>
       </header>
-      {signedIn ? null : <SignedOutLine next="courses" />}
+      {signedIn ? null : <SignedOutLine next="courses" text={CS.signedOut} />}
       {live.length === 0 ? (
         <Empty icon={<COURSE_SCREEN.icon />} title={t(CS.emptyTitle)} body={t(CS.emptyBody)} headingLevel={2} />
       ) : (
@@ -494,7 +527,10 @@ function CourseCard({ live }: { readonly live: LiveCourse }) {
         <span className="lc-cc-meta ln-faint">{here < view.stages.length ? `${range} · ${fill(t(CS.partial), { n: here, m: view.stages.length })}` : range}</span>
         {signedIn && view.done > 0 ? (
           <div className="lc-cc-prog">
-            <Meter className="ln-grow" label={fill(t(C.partProgress), { title, done: view.done, total: view.total })} value={view.done} max={Math.max(1, view.total)} size="thin" tone="pen" />
+            {/* For the eye, in the cover's colour as in the mock: the percent beside it says the same, and a bar inside the link would put its bare value in the link's name. */}
+            <div className="ln-grow" aria-hidden="true">
+              <Meter label={fill(t(C.partProgress), { title, done: view.done, total: view.total })} value={view.done} max={Math.max(1, view.total)} size="thin" tone={course.tone} />
+            </div>
             <span className="lc-num ln-faint">{Math.round((100 * view.done) / Math.max(1, view.total))}%</span>
           </div>
         ) : (
@@ -510,18 +546,35 @@ function CourseCard({ live }: { readonly live: LiveCourse }) {
 
 /* ---------------- a course's page ---------------- */
 
-/** A course's page: `id` null is the bare /course, which goes on to the course this device last opened, or the default. */
+/**
+ * A course's page: `id` null is the bare /course, which goes on to the course
+ * Aaj follows (`pickCourse`: the one this device last opened while it is
+ * live, else the default), once the track is read.
+ */
 export function Course({ id }: { readonly id: string | null }) {
-  const { t, site, go } = useLearn();
+  const { t, site, go, setTitle } = useLearn();
   const course = courseById(id);
   const read = useCourse();
+  const view = read.state === "ready" ? read.view : undefined;
   useEffect(() => {
-    if (id === null) go(`course/${rememberedCourse(deviceStore(), site) ?? DEFAULT_COURSE}${window.location.search}`, true);
-  }, [id, site, go]);
+    if (id !== null || view === undefined) return;
+    const followed = pickCourse(rememberedCourse(deviceStore(), site), liveCourses(view).map((l) => l.course));
+    go(`course/${followed?.id ?? DEFAULT_COURSE}${window.location.search}`, true);
+  }, [id, view, site, go]);
+  // Remembered once it has something published: a course with nothing yet is not the one to come back to.
+  const live = course !== undefined && view !== undefined && courseOf(view, course).total > 0;
   useEffect(() => {
-    if (course !== undefined) rememberCourse(deviceStore(), site, course.id);
-  }, [course, site]);
-  if (id === null) return <Before read={{ state: "loading" }} title={t(COURSE_SCREEN.title)} />;
+    if (live && course !== undefined) rememberCourse(deviceStore(), site, course.id);
+  }, [live, course, site]);
+  // The tab and the crumb name the course, so eight course pages are told apart.
+  const name = course === undefined ? null : t(course.title);
+  useEffect(() => {
+    if (name === null || setTitle === undefined) return undefined;
+    setTitle(name);
+    return () => setTitle(null);
+  }, [name, setTitle]);
+  // The bare /course: the track's states until it is read, then loading while it goes on.
+  if (id === null) return <Before read={read.state === "ready" ? { state: "loading" } : read} title={t(COURSE_SCREEN.title)} />;
   if (course === undefined) {
     return (
       <div className="ln-stack">
@@ -558,7 +611,7 @@ function CoursePage({ view, course }: { readonly view: TrackView | null; readonl
           <p className="ln-eyebrow">{t(C.eyebrow)}</p>
           <h1 className="ln-page-h1">{t(course.title)}</h1>
           <p className="lc-sub">{t(course.sub)}</p>
-          <p className="lc-sub">{fill(t(C.counts), { stages: laid.stages.length, lessons: laid.lessons, problems: laid.problems })}</p>
+          {laid.total === 0 ? null : <p className="lc-sub">{fill(t(C.counts), { stages: laid.stages.length, lessons: laid.lessons, problems: laid.problems })}</p>}
         </div>
         <Ring label={t(C.courseProgress)} value={laid.done} max={Math.max(1, laid.total)} valueText={fill(t(C.progress), { done: laid.done, items: laid.total })} size={96} stroke={9} tone={laid.total > 0 && laid.done === laid.total ? "tick" : "pen"}>
           <span className="lc-ring-in">

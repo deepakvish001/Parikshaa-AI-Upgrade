@@ -414,8 +414,9 @@ export class PracticeClient {
     return this.#post(`/lessons/${encodeURIComponent(slug)}/done`);
   }
 
-  lessonQuiz(slug: string, answers: Readonly<Record<string, string>>): Promise<QuizResult> {
-    return this.#post(`/lessons/${encodeURIComponent(slug)}/quiz`, { answers });
+  /** Hand in a lesson's quiz; `questions`, when given, are the ones asked (a Learn course in one language asks only its own), and only they are checked. */
+  lessonQuiz(slug: string, answers: Readonly<Record<string, string>>, questions?: readonly string[]): Promise<QuizResult> {
+    return this.#post(`/lessons/${encodeURIComponent(slug)}/quiz`, questions === undefined ? { answers } : { answers, questions });
   }
 
   shareCode(slug: string, language: string, source: string): Promise<{ readonly id: string; readonly path: string }> {

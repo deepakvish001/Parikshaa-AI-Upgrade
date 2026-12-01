@@ -150,6 +150,23 @@ describe("the session", () => {
     }
   });
 
+  it("lets a lesson keep its sheet and course, and a problem its course, and nothing else in the query", () => {
+    for (const ok of ["lessons/hello?track=dsa-cp&course=cpp", "lessons/hello?course=java", "lessons/hello?track=dsa-cp", "problems/two-sum?course=dsa-java"]) expect(safeNext(ok)).toBe(ok);
+    for (const bad of [
+      "problems/two-sum?track=dsa-cp",
+      "lessons/hello?course=cpp&course=java",
+      "lessons/hello?next=//evil.example",
+      "lessons/hello?course=cpp&x=1",
+      "lessons/hello?course=CPP",
+      "lessons/hello?course=",
+      "course/cpp?course=cpp",
+      "courses?course=cpp",
+      "lessons/hello?course=cpp#x",
+    ]) {
+      expect(safeNext(bad), bad).toBeNull();
+    }
+  });
+
   it("keys every read by the site and the session, so one learner's data never shows for another", () => {
     expect(learnKey(SITE, "home", "pl_a")).toEqual(["practice", "demo", "home", "pl_a"]);
     expect(learnKey(SITE, "home", "pl_a")).not.toEqual(learnKey(SITE, "home", "pl_b"));

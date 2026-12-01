@@ -86,6 +86,8 @@ const LEARN_PAIRS: readonly (readonly [string, string])[] = [
   ["--on-red", "--red"],
   ["--on-tick", "--tick"],
   ["--on-ai", "--ai"],
+  // A language course's cover and its corner (LearnCourse.tsx, the mock's `--coin` cover).
+  ["--on-coin", "--coin"],
   // A course cover's label (LearnCourse.tsx), the same in both themes.
   ["--cover-label-ink", "--cover-label"],
   ["--cover-label-brand", "--cover-label"],

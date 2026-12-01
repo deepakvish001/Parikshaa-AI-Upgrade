@@ -1,4 +1,5 @@
 import type { TrackItem, TrackView } from "../practice/client.ts";
+import type { CodeLang } from "./code-language.ts";
 import type { FlagStore } from "./flag.ts";
 import { LAUNCH_TRACK } from "./launch.ts";
 import { LAUNCH_STAGES, type LaunchStage } from "./launch-course.ts";
@@ -21,11 +22,12 @@ import type { Tri } from "./screens.ts";
  * course that has it. The Courses page shows only a course with something
  * published in its stages and its language; the rest appear by themselves
  * when their content is imported. A course's page lays it out as the launch
- * Course screen does (LearnCourse.tsx); a lesson opened in a course shows
- * only that course's code (`forLanguage`).
+ * Course screen does (LearnCourse.tsx); a lesson or a problem opened in a
+ * course shows only that course's code (code-language.ts).
  */
 
-export type CodeLang = "cpp" | "java";
+export { forLanguage, inLanguageQuiz, type CodeLang } from "./code-language.ts";
+
 export type CourseKind = "track" | "lang" | "dsa" | "cp";
 
 export interface CourseDef {
@@ -410,88 +412,6 @@ export function itemPath(item: Pick<TrackItem, "kind" | "slug">, courseId: strin
   const slug = encodeURIComponent(item.slug);
   const inCourse = courseId === null ? "" : `course=${encodeURIComponent(courseId)}`;
   return item.kind === "lesson" ? `lessons/${slug}?track=${LAUNCH_TRACK}${inCourse === "" ? "" : `&${inCourse}`}` : `problems/${slug}${inCourse === "" ? "" : `?${inCourse}`}`;
-}
-
-/* ---------------- a lesson in one language ---------------- */
-
-/** The brand renderer's fence (packages/brand/src/markdown.tsx); it closes at the first line that starts with the same marker. */
-const FENCE = /^\s*(```|~~~)\s*([\w+-]*)\s*$/;
-const CPP_FENCES: ReadonlySet<string> = new Set(["cpp", "c++", "cc", "cxx"]);
-const fenceLang = (tag: string): CodeLang | null => {
-  const t = tag.toLowerCase();
-  return CPP_FENCES.has(t) ? "cpp" : t === "java" ? "java" : null;
-};
-/** A heading names a language: C++ by its name, Java as a word (so "JavaScript" does not). */
-const NAMES: Readonly<Record<CodeLang, RegExp>> = { cpp: /C\+\+/, java: /\bJava\b/ };
-
-interface Fence {
-  readonly start: number;
-  readonly end: number;
-  readonly lang: string;
-}
-
-/**
- * A lesson's Markdown for a course in one language (null: unchanged). The
- * lessons hold C++ and Java side by side (content-publish.ts `lessonBody`
- * writes a `## ` section each, its code blocks each followed by its
- * `*caption*` and, when it has one, `Output:` with a `text` block):
- *
- * 1. a section whose heading names the other language and not this one
- *    ("The shape of a Java program" in a C++ course) is left out whole; one
- *    naming both, or neither, is for everyone;
- * 2. in any other section with code in this language, each block in the other
- *    language goes, with its caption and its output after it;
- * 3. a section whose only code is in the other language stays as it is: it
- *    is the only example of its idea.
- *
- * Other code (`text`, `bash`, `python` …) is never touched.
- */
-export function forLanguage(markdown: string, lang: CodeLang | null): string {
-  if (lang === null) return markdown;
-  const other: CodeLang = lang === "cpp" ? "java" : "cpp";
-  const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
-  const fences: Fence[] = [];
-  const starts: number[] = [0];
-  for (let i = 0; i < lines.length; i++) {
-    const open = FENCE.exec(lines[i]!);
-    if (open !== null) {
-      let j = i + 1;
-      while (j < lines.length && !lines[j]!.trim().startsWith(open[1]!)) j++;
-      fences.push({ start: i, end: Math.min(j, lines.length - 1), lang: open[2] ?? "" });
-      i = j;
-    } else if (i > 0 && lines[i]!.startsWith("## ")) {
-      starts.push(i);
-    }
-  }
-  const drop = new Array<boolean>(lines.length).fill(false);
-  const blank = (i: number) => lines[i]!.trim() === "";
-  starts.forEach((start, n) => {
-    const end = starts[n + 1] ?? lines.length;
-    const heading = lines[start]!.startsWith("## ") ? lines[start]!.slice(3) : "";
-    if (NAMES[other].test(heading) && !NAMES[lang].test(heading)) {
-      drop.fill(true, start, end);
-      return;
-    }
-    const here = fences.filter((f) => f.start >= start && f.start < end);
-    if (!here.some((f) => fenceLang(f.lang) === lang)) return;
-    const skipBlank = (i: number) => {
-      while (i < end && blank(i)) i++;
-      return i;
-    };
-    for (const f of here) {
-      if (fenceLang(f.lang) !== other) continue;
-      let k = skipBlank(f.end + 1);
-      // Its caption: a one-line *paragraph*.
-      if (k < end && /^\s*\*[^*].*\*\s*$/.test(lines[k]!) && (k + 1 >= end || blank(k + 1))) k = skipBlank(k + 1);
-      // Its output: "Output:" and the text block after it.
-      if (k < end && lines[k]!.trim() === "Output:") {
-        const out = fences.find((g) => g.start === skipBlank(k + 1));
-        if (out !== undefined && (out.lang === "" || out.lang.toLowerCase() === "text")) k = skipBlank(out.end + 1);
-      }
-      drop.fill(true, f.start, k);
-    }
-  });
-  return lines.filter((_, i) => !drop[i]).join("\n");
 }
 
 /* ---------------- the course this device follows ---------------- */

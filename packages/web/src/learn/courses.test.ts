@@ -22,7 +22,7 @@ import {
   stagesOf,
 } from "./courses.ts";
 import type { FlagStore } from "./flag.ts";
-import { courseFromAddress, LAUNCH_TRACK, langOfCourse } from "./launch.ts";
+import { COURSE_IDS, courseFromAddress, LAUNCH_TRACK, langOfCourse } from "./launch.ts";
 import { LAUNCH_STAGES } from "./launch-course.ts";
 
 /**
@@ -88,6 +88,8 @@ describe("the courses", () => {
     for (const bad of ["?course=", "?course=../x", "?course=Cpp", "?course=a%20b", "", "?track=dsa-cp"]) expect(courseFromAddress(bad), bad).toBeNull();
     expect(langOfCourse("python")).toBeNull();
     expect(langOfCourse(null)).toBeNull();
+    // The shell's own list, for a problem's way back without loading the courses, is the same.
+    expect(COURSE_IDS).toEqual(COURSES.map((c) => c.id));
   });
 
   it("are the owner's split of the stages: the languages S0–S3, DSA S4–S8, CP S9–S12, the tracks all thirteen", () => {

@@ -10,7 +10,7 @@ import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type
 import { LearnDataProvider, Loading, useLearnData, useMe, useSignInOptions } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
-import { LAUNCH_HOME, launchModeOn, launchRoute } from "./launch.ts";
+import { COURSE_IDS, courseFromAddress, LAUNCH_HOME, launchModeOn, launchRoute } from "./launch.ts";
 import { LEARN_GROUPS, LEARN_SCREENS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen } from "./screens.ts";
 import { A, D, fill, LEARN_LANGS, T, useLearnLang } from "./text.ts";
 import "./learn.css";
@@ -225,9 +225,13 @@ function Shell({ site, launch }: { readonly site: string; readonly launch: boole
   const screen = screenOfRoute(route);
   // The side bar and the tabs mark the screen a sub-page belongs to (`sheet/<track>` is the sheet's; a course's page is under Courses).
   const place = screen?.under ?? screen?.id ?? route;
+  // A page's own name (`setTitle`: a course's page names its course), for this address only.
+  const [named, setNamed] = useState<{ readonly path: string; readonly title: string } | null>(null);
+  const setTitle = useCallback((title: string | null) => setNamed(title === null ? null : { path: window.location.pathname, title }), []);
+  const title = named !== null && named.path === path ? named.title : screen === undefined ? t(T.notHereTitle) : t(screen.title);
   useEffect(() => {
-    document.title = `${screen === undefined ? t(T.notHereTitle) : t(screen.title)} · Parikshaa Learn`;
-  }, [screen, t]);
+    document.title = `${title} · Parikshaa Learn`;
+  }, [title]);
 
   // Ctrl+K search, Ctrl+J Sahayak, Ctrl+\ the narrow side bar (DESIGN-SYSTEM §9); Cmd on a Mac.
   useEffect(() => {
@@ -257,8 +261,9 @@ function Shell({ site, launch }: { readonly site: string; readonly launch: boole
       },
       setHere,
       notify: setNotice,
+      setTitle,
     }),
-    [site, lang, setLang, t, theme, setTheme, launch, go],
+    [site, lang, setLang, t, theme, setTheme, launch, go, setTitle],
   );
   // Aaj's rail is the learner's own week; signed out there is none, and in launch mode Aaj is the course's, without one.
   const rail = route === "aaj" && signedIn && !launch ? <AajRail /> : null;
@@ -266,6 +271,9 @@ function Shell({ site, launch }: { readonly site: string; readonly launch: boole
 
   const focus = route === null ? null : FOCUS.exec(route);
   if (focus !== null) {
+    // Back from a problem: where the learner came from; opened straight from a link in a course (`?course=`), that course.
+    const inCourse = courseFromAddress();
+    const back = from ?? (inCourse !== null && COURSE_IDS.includes(inCourse) ? `course/${inCourse}` : launch ? LAUNCH_HOME : "practice");
     return (
       <LearnProvider value={state}>
         <div className="ln-app ln-focus" lang={LEARN_LANGS.find((l) => l.id === lang)?.lang}>
@@ -282,7 +290,7 @@ function Shell({ site, launch }: { readonly site: string; readonly launch: boole
           <main id="ln-main" ref={main} tabIndex={-1} className="ln-focus-main">
             {noticeLine}
             <Suspense fallback={<Loading shape="workspace" />}>
-              <Workspace key={focus[1]} slug={focus[1]!} more={<MoreMenu />} back={from ?? (launch ? LAUNCH_HOME : "practice")} ai={ai} setAi={setAi} />
+              <Workspace key={focus[1]} slug={focus[1]!} more={<MoreMenu />} back={back} ai={ai} setAi={setAi} />
             </Suspense>
           </main>
         </div>
@@ -338,7 +346,7 @@ function Shell({ site, launch }: { readonly site: string; readonly launch: boole
         </a>
         {phone ? null : <SideNav route={place} launch={launch} mini={mini} narrow={narrow} setMini={setChosenMini} ai={ai} toggleAi={() => setAi((open) => !open)} openSearch={() => setSearch(true)} />}
         <div className="ln-col">
-          <TopBar screen={screen} phone={phone} ai={ai} toggleAi={() => setAi((open) => !open)} openMore={() => setMore(true)} openSearch={() => setSearch(true)} />
+          <TopBar screen={screen} title={title} phone={phone} ai={ai} toggleAi={() => setAi((open) => !open)} openMore={() => setMore(true)} openSearch={() => setSearch(true)} />
           <main id="ln-main" ref={main} tabIndex={-1} className={`ln-main${rail === null ? "" : " ln-has-rail"}`}>
             <div className="ln-page" key={route ?? "none"}>
               {noticeLine}
@@ -502,7 +510,7 @@ function Account({ mini, launch }: { readonly mini: boolean; readonly launch: bo
 
 /* ---------------- top bar ---------------- */
 
-function Crumbs({ screen }: { readonly screen: LearnScreen | undefined }) {
+function Crumbs({ screen, title }: { readonly screen: LearnScreen | undefined; readonly title: string }) {
   const { t } = useLearn();
   const group = LEARN_GROUPS.find((g) => g.id === screen?.group);
   const parent = screen?.under === undefined ? undefined : screenById(screen.under);
@@ -515,7 +523,7 @@ function Crumbs({ screen }: { readonly screen: LearnScreen | undefined }) {
             <ScreenLink to={parent.id}>{t(parent.title)}</ScreenLink>
           </li>
         )}
-        <li aria-current="page">{screen === undefined ? t(T.notHereTitle) : t(screen.title)}</li>
+        <li aria-current="page">{title}</li>
       </ol>
     </nav>
   );
@@ -523,6 +531,7 @@ function Crumbs({ screen }: { readonly screen: LearnScreen | undefined }) {
 
 function TopBar({
   screen,
+  title,
   phone,
   ai,
   toggleAi,
@@ -530,6 +539,8 @@ function TopBar({
   openSearch,
 }: {
   readonly screen: LearnScreen | undefined;
+  /** The page's name: its own (`setTitle`), else its screen's. */
+  readonly title: string;
   readonly phone: boolean;
   readonly ai: boolean;
   readonly toggleAi: () => void;
@@ -549,7 +560,7 @@ function TopBar({
           </ScreenLink>
         </>
       ) : (
-        <Crumbs screen={screen} />
+        <Crumbs screen={screen} title={title} />
       )}
       <span className="ln-grow" />
       {phone ? (
