@@ -5,17 +5,17 @@
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 17 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+- Chapters done: 18 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
   array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques;
   hashing-patterns, prefix-sum-with-hashmap, hash-set-tricks, string-interview-patterns) — modules "Array techniques"
   and "Hashing patterns" complete; module "Sorting thinking, binary search and the basics of greedy" 1 of 7
-  (elementary-sorts, counting-sort-and-sort-thinking, binary-search-basics, binary-search-boundaries: 4 of 7); next:
-  greedy-basics
-- Problems done: 264 of 446 (validated and pushed; chapters 1–16 merged via PRs #105, #107, #110, #113, #114, #116;
-  chapter 17 in a new PR)
+  (elementary-sorts, counting-sort-and-sort-thinking, binary-search-basics, binary-search-boundaries, greedy-basics: 5 of
+  7); next: binary-search-on-answer
+- Problems done: 282 of 446 (validated and pushed; chapters 1–16 merged via PRs #105, #107, #110, #113, #114, #116;
+  chapters 17–18 in PR #118)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; binary-search-basics 17/17 PASS; binary-search-boundaries 21/21 PASS; all 281 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; binary-search-basics 17/17 PASS; binary-search-boundaries 21/21 PASS; greedy-basics 19/19 PASS; all 300 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
@@ -87,6 +87,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 15 | counting-sort-and-sort-thinking (module 3, index 1) | PASS (12 sections, 10 code blocks, 11-frame dry run, 6 quiz, hands-on 12 tests) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS (direct); 36–43 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 16 | binary-search-basics (module 3, index 2) | PASS (11 sections, 10 code blocks, 9-frame dry run, 8 quiz, 4 Q&A, hands-on 13 tests) | 16 / 16 (2 L0, 10 L1, 4 L2) | 17/17 PASS (direct); 33–43 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 17 | binary-search-boundaries (module 3, index 3) | PASS (14 sections, 12 code blocks, 11-frame dry run, 7 quiz, 4 Q&A, hands-on 15 tests) | 20 / 20 (4 L1, 13 L2, 3 L3) | 21/21 PASS (direct); 34–43 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 18 | greedy-basics (module 3, index 4) | PASS (13 sections, 12 code blocks, 10-frame dry run, 8 quiz, 4 Q&A, hands-on 23 tests) | 18 / 18 (8 L1, 9 L2, 1 L3) | 19/19 PASS (direct); 36–43 tests each; 3–5 wrong solutions caught each (each with a tempting wrong greedy); parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -475,3 +476,28 @@ None so far (S4 uses text and dry runs).
 - Lesson: about 5,200 words against 2,450 (s09, the recap table, is the easiest cut); it teaches the ideas of 302, 305
   and 318 on purpose; the hands-on (count of steps ≥ h in a bitonic array) is near 306's setting but asks a count.
 - Timing warnings (not errors): five C references at 257–363 ms on the largest tests.
+
+### greedy-basics (chapter 18; module 3, positions 400–418)
+
+- Every editorial breaks at least one tempting wrong greedy with a small counter-example and proves the right one
+  (exchange or "stays ahead"); every problem has that wrong greedy as a WA wrong solution. No heaps (S5 has them).
+- Problems (position: slug): 401 most-shows-one-hall (blank-file), 402 tempo-load-most-units, 403
+  cheapest-pairing-of-rates, 404 chai-stall-change, 405 stepping-stones-reach-end, 406 most-balanced-slices, 407
+  fuel-pump-round-trip, 408 diwali-sale-every-third-free (L1); 409 two-centre-exam-allotment, 410 fewest-hops-to-shore,
+  411 kabaddi-lineup-most-wins, 412 letter-boxes-split, 413 toffees-by-rank-in-line, 414 photo-line-from-notes, 415
+  zigzag-rally-longest, 416 distinct-count-sweets-box, 417 token-power-game (L2); 418 laundry-order-least-waiting (L3).
+- **Owner decision:** laundry-order-least-waiting's core (order jobs to minimise the sum of w × finish time) already
+  exists as S3 sorting-with-comparators/weighted-job-order (total mod 10^9+7) and S5
+  ladder-1200-1400/tailor-orders-least-fine. Ours adds the order with a dictionary-order tie rule, w = 0 and the exact
+  64-bit total. Keep as the chapter's L3, or replace?
+- most-shows-one-hall is activity selection with the chosen list printed (S5 intervals/cricket-nets-fewest-cancels
+  is the "fewest to cancel" count of the same idea); its editorial names "fewest clashes first" as wrong without a
+  counter-example (the lesson has one, the 11-talk case).
+- distinct-count-sweets-box takes n kind counts as numbers (up to 10^9) instead of a string's letter counts: with 26
+  letters the slow one-at-a-time idea cannot TLE; the string version is a follow-up in the editorial.
+- photo-line-from-notes: the intended answer is already O(n²) at n ≤ 2000, so its TLE wrong is the n! try-every-order
+  brute; it is near S3 insert-at-positions (a plain simulation in a photo line), but here the order is rebuilt
+  greedily. two-centre-exam-allotment has a real `### Better` (the DP); laundry-order-least-waiting too (O(n²) insertion).
+- Lesson: about 4,900 words against 2,400; section 6 shows pairing shapes near 403 and 411 (worked differently); coin
+  systems appear only as "where greedy fails" (S1 fewest-coins-greedy is the task).
+- Timing warning (not an error): one C reference at 427 ms on its largest test.
