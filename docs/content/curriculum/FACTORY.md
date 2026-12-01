@@ -88,7 +88,8 @@ Track: slug `dsa-cp`, one module per curriculum module (title from `dsa-cp.json`
   | long | `random_large` |
 
   plus `samples` (visible, with explanations). A lesson's hands-on tests carry their own `group` (`samples`,
-  `minimal`, `boundary`, `edge`, `random`; CONTENT-FORMAT §7).
+  `minimal`, `boundary`, `edge`, `random`; CONTENT-FORMAT §7): at least 8 tests, 2 or more each of `samples`,
+  `minimal`, `boundary` and `edge`, and 1 hidden (since P03 a warning that names what is missing; an error from P07).
 - **Originality**: our own stories, names, numbers and tests. Never copy or closely paraphrase Codeforces, LeetCode,
   AtCoder, CSES, GeeksforGeeks, HackerRank, books or courses; no links to them.
 
@@ -104,6 +105,10 @@ Track: slug `dsa-cp`, one module per curriculum module (title from `dsa-cp.json`
    headings and length; how each language reads is a warning). It runs bundle code only in a sandbox
    (Docker); a lane container without Docker uses `--unsafe-local`, which is acceptable only there: a disposable
    container, on the lane's own bundle.
+   **Note for the lanes:** the older `LOG.md` entries (S0, S2, S3, S4 chapters 1–3, S5: "Validator on the stripped
+   copy", "copy without `translations`", the lane's prep script) and this file before P02c told you to strip the
+   v1.1 fields before validating. That no longer applies: v1.1 is the intake now. Leave those lines as history, do
+   not run the prep script, and write new `LOG.md` results from the stage folder itself.
 3. `node scripts/content-launch-dupes.mjs` (every slug and title once across all stages).
 4. Read the validator's language warnings (L6 length, L10 Hinglish that reads as Hinglish, L11 simple English, L13
    swapped `.hg.md` files) and fix what they find; they do not fail the item, so nothing else catches them.
