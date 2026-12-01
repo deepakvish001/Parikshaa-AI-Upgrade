@@ -311,6 +311,36 @@ node, python3.
 
 ### Row 142: Learn launch, DSA + CP curriculum aur platform (29 Nov 2026, `session_01CxKYSJpaMfGb259ZWTqTDB`)
 
+**AGLA SESSION YAHAN SE SHURU KARE (1 Dec 2026, 01:30 UTC; purane session ka context bhar gaya):**
+
+`claude/learn-v2` = `aa6f9167` (push), PR #100 draft (owner merge karega). Isme: plan P00, P00b, P01, P02a; launch preview
+(LP-web: Learn launch mode, sirf Aaj + DSA-CP course, Course screen, staging par Learn v2 default; LP-api: format v1.1 intake,
+dsa-cp track merge, import CLI, `Content import (VM)` workflow, migration 0088); content S0–S5 (67 lessons, 888 sawaal, 955 items,
+`node scripts/content-launch-dupes.mjs` = 0 duplicates). Kram:
+
+1. **Visual baselines (CI e2e-ops laal sirf isliye):** label `visual-update` lag chuka, run 46484159910 ka artifact
+   `visual-screenshots` bana; download karke sirf `packages/e2e/visual/__screenshots__/learn-launch-*.png` (5) dekh kar commit
+   karo. Is session ke network se artifact host (`*.blob.core.windows.net`) blocked tha: environment me allow karwao ya owner se
+   artifact lo, ya CI ke fontconfig jaisa local run.
+2. **PR #100 CI hara** karo (upar ke baad), PR description update, owner se merge maango (`main` → staging deploy, deploy-api
+   migration 0088 chalayega).
+3. Merge + *Deploy API (VM)* ke baad: Actions → **Content import (VM)**: branch main, stages `S0 S1 S2 S3 S4 S5`, publish on,
+   gates produce, target staging, org parikshaa, site demo (1–3 ghante). Phir `staging.parikshaa.org/practice/demo` par khud
+   jaancho (sirf Aaj + course; `?learn_full=1` sab; `?learn_v2=0` purani site) aur owner ko batao.
+4. **Content lanes** (cloud sessions, 1 Dec 01:15 UTC se chalu, unhe `origin/claude/learn-v2` merge karne ka note bheja):
+   C3 S3 `session_01MiRzQ8FdZQP3NTW8QmBCVB` (15/23 ch), C4 S4 `session_01MiRzQ5TJSSKhpaKbQa1ymh` (3/29), C5 S5
+   `session_01MiRzQ4mHQTFZepMHsimSwt` (3/23 + ch4 aadha). Har lane chapter-chapter apni branch `claude/learn-v2-content-s<n>`
+   par push karti; coordinator naye chapters `claude/learn-v2` me merge kare (dupes script + validator), phir import se live.
+   C1 (S0+S1) aur C2 (S2) poore; S6–S12 ke liye nayi lanes FACTORY.md ke brief se (limit dekh kar).
+5. **Platform slices aage (PLAN.md §5):** P06 (roles + TOTP, worktree `.claude/worktrees/wf_03e9e64e-f23-4`, adhoora) aur P16
+   (`claude/learn-v2-p16` `b68af025`, partial; review adhoora) poore karo, phir P02b ka bacha hissa, P02c, P03, P04/P05/P13, P07 → M1.
+   Har slice: worktree, build → adversarial review → fix → integrate, `flock /tmp/parikshaa-check.lock npm run check`.
+6. **Owner ke paas khule:** mock ka look (P01, 49 shots `docs/learn/mock-v3/screens/launch/`), Supabase keys rotate, TOTP,
+   Vercel Pro (abhi; Hobby non-commercial + 100 deploy/din), Supabase Pro aur Hostinger KVM 4 (public launch se pehle), reviewers.
+   Tracker "Ruka hua kaam".
+7. Limit: har kadam se pehle `list_events` (rate_limit_event); 5 ghante wali 0.85 par ruko, hafte wali 0.92 par.
+
+
 Owner (29 Nov): "bilkul zero se FAANG/MAANG aur Codeforces 2000–2200 / ICPC tak, C++ aur Java; har chapter simple English aur Hinglish; dry run animation; bahut saare tests; pictures; admin se add/edit/delete; sab secure; sab build karke launch karo". Tracker "Faisle" aur plan row 142.
 
 - [x] Curriculum ka naksha: [content/curriculum/DSA-CP.md](content/curriculum/DSA-CP.md) + `dsa-cp.json` (13 stage, 60 module, 284 chapter, 3,617 sawaal; `launch_v1`). Multi-agent workflow: 3 draft (zero se naukri, CP seedhi, FAANG + bhasha), merge, 3 critic (coverage, kram, ginti), revise.
