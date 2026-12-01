@@ -1,0 +1,703 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "repeated-tune-phrases",
+  "version": 1,
+  "title": "Sargam phrases sung twice",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "hashing",
+      "hash-sets",
+      "strings",
+      "bit-manipulation"
+    ],
+    "patterns": [
+      "rolling-key",
+      "bit-packing",
+      "fixed-window"
+    ],
+    "extra": [
+      "pack-into-64-bit",
+      "overlapping-matches",
+      "distinct-count",
+      "mask"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own music school and sargam riyaz story, statement, tests, solutions and editorial; packing a fixed-length window over a 4-letter alphabet into 2 bits per letter is a classic idea, the tunes and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hashing patterns",
+      "position": 212
+    }
+  ],
+  "statement": "Ustad Farida teaches singing at a music school in Gwalior. Today her students practise with only 4 notes: `S`, `R`, `G` and `M`. Asha sings a tune of `n` notes, and the tune is written down as a string `s` of these letters.\n\nA **phrase** is a block of exactly `L` notes in a row. It can start at any note `i` with `i + L - 1 ≤ n`. Ustad Farida wants to know which phrases Asha has the habit of repeating. 2 copies of a phrase may overlap: in `MMM`, the phrase `MM` starts at note 1 and at note 2.\n\n**Count the different phrases of `L` notes that start at 2 or more places in the tune.**",
+  "input_format": "The first line has 2 integers `n` and `L`, the number of notes and the length of a phrase.\n\nThe second line has the tune `s`: `n` letters, each one of `S`, `R`, `G`, `M`, with no spaces.",
+  "output_format": "Print 1 integer: the number of different phrases of `L` notes that start at 2 or more places in `s`.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ L ≤ 20`\n- `s` has exactly `n` letters, each one of `S`, `R`, `G`, `M`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "L can be larger than n: then there is no phrase"
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "note": "exactly n letters, each one of S, R, G, M"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no phrase starts at 2 places, or if L > n so that there is no phrase at all, print 0.",
+    "no_answer": "There is always an answer: the count, which can be 0.",
+    "multiple_answers": "The count is unique. A phrase that starts at 3 or more places still counts once."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-repeats.py"
+      },
+      "expect": "WA",
+      "why": "Adds 1 every time a phrase is met again, so a phrase that starts at 3 places is counted 2 times instead of once."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-mask.cpp"
+      },
+      "expect": "WA",
+      "why": "Shifts each new note into the key but never masks the old notes out, so the same phrase after different earlier notes gets a different key."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-key.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the key and the mask in int; a phrase needs 2 · L bits, up to 40, and for L ≥ 16 the int mask (1 << 2L) - 1 is wrong, so different phrases share a key."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-compare-all.cpp"
+      },
+      "expect": "TLE",
+      "why": "Compares the phrase at each start with the phrase at every other start: about 4 · 10^10 comparisons for 2 · 10^5 notes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "L",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10 3\nSRGRGSRGRM\n",
+          "expected": "2\n",
+          "explanation": "The phrases of 3 notes, from each start, are SRG, RGR, GRG, RGS, GSR, SRG, RGR, GRM. SRG starts at notes 1 and 6, and RGR at notes 2 and 7. Every other phrase starts once, so the answer is 2."
+        },
+        {
+          "input": "5 2\nMMMMM\n",
+          "expected": "1\n",
+          "explanation": "MM starts at notes 1, 2, 3 and 4. The copies overlap, which is allowed. It is 1 different phrase, so the answer is 1."
+        },
+        {
+          "input": "3 5\nSRG\n",
+          "expected": "0\n",
+          "explanation": "The tune has only 3 notes, so there is no phrase of 5 notes at all. The answer is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nS\n",
+          "note": "1 note, 1 phrase: nothing repeats"
+        },
+        {
+          "input": "2 1\nGG\n",
+          "note": "the phrase G at 2 starts"
+        },
+        {
+          "input": "1 20\nM\n",
+          "note": "L larger than the tune: 0 phrases"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "20 20\nSRGMMGRSSRGMMGRSSRGM\n",
+          "note": "L = n = 20: exactly 1 phrase"
+        },
+        {
+          "input": "21 20\nSSSSSSSSSSSSSSSSSSSSS\n",
+          "note": "L = 20, the 2 phrases are equal: 1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          20,
+          "rand"
+        ],
+        [
+          102,
+          200000,
+          1,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 2\nSRSRSRSR\n",
+          "note": "SR 4 times and RS 3 times: 2"
+        },
+        {
+          "input": "9 3\nGMSGMSGMS\n",
+          "note": "3 phrases, each 2 or 3 times: counting every repeat gives 4"
+        },
+        {
+          "input": "4 4\nSRGM\n",
+          "note": "L = n: 1 phrase, answer 0"
+        },
+        {
+          "input": "17 16\nSRGMSRGMSRGMSRGMR\n",
+          "note": "L = 16: 2 different phrases; an int mask of 2 * 16 bits breaks"
+        },
+        {
+          "input": "6 3\nSSSSSR\n",
+          "note": "SSS 3 times with overlaps, SSR once: 1"
+        },
+        {
+          "input": "12 4\nSSGMRSSSGMRS\n",
+          "note": "SSGM repeats after a different note before it: catches a key without the mask"
+        },
+        {
+          "input": "18 17\nSRRRRRRRRRRRRRRRRR\n",
+          "note": "L = 17: SRRR..R and RRR..R differ only in the first note"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          17,
+          "tail16"
+        ],
+        [
+          12,
+          500,
+          5,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          2,
+          "rand"
+        ],
+        [
+          2,
+          15,
+          3,
+          "two"
+        ],
+        [
+          3,
+          20,
+          4,
+          "period"
+        ],
+        [
+          4,
+          30,
+          3,
+          "plant"
+        ],
+        [
+          5,
+          40,
+          5,
+          "double"
+        ],
+        [
+          6,
+          60,
+          6,
+          "rand"
+        ],
+        [
+          7,
+          100,
+          4,
+          "rand"
+        ],
+        [
+          8,
+          200,
+          8,
+          "plant"
+        ],
+        [
+          9,
+          500,
+          10,
+          "period"
+        ],
+        [
+          10,
+          1000,
+          6,
+          "two"
+        ],
+        [
+          13,
+          2000,
+          20,
+          "double"
+        ],
+        [
+          14,
+          1500,
+          19,
+          "tail16"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000,
+          20,
+          "rand"
+        ],
+        [
+          202,
+          200000,
+          10,
+          "plant"
+        ],
+        [
+          203,
+          200000,
+          12,
+          "two"
+        ],
+        [
+          204,
+          200000,
+          8,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          20,
+          "plant"
+        ],
+        [
+          302,
+          200000,
+          18,
+          "tail16"
+        ],
+        [
+          303,
+          200000,
+          15,
+          "period"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          200000,
+          20,
+          "double"
+        ],
+        [
+          402,
+          200000,
+          1,
+          "same"
+        ],
+        [
+          403,
+          199999,
+          16,
+          "double"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Walk the starts from left to right with a set of the phrases met so far. A phrase met again goes into a second set, so it is counted once however often it repeats.",
+    "With only 4 letters, each note fits in 2 bits: S = 0, R = 1, G = 2, M = 3. A phrase of L ≤ 20 notes then fits in 2 · L ≤ 40 bits: 1 integer key instead of a string.",
+    "Slide the key: key = ((key << 2) | code) & mask, with mask = 2^(2L) - 1, as a 64-bit number. The shift adds the new note, the mask drops the note that left the window. Use the key only once i ≥ L - 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² · L)",
+      "space": "O(1)",
+      "summary": "For each start, compare its phrase with the phrase at every other start, and count it at its first start if a copy exists. About 4 · 10^10 comparisons for 2 · 10^5 notes."
+    },
+    {
+      "name": "better",
+      "time": "O(n · L)",
+      "space": "O(n · L)",
+      "summary": "Cut out every phrase as a string and keep 2 sets of strings: seen, and seen twice. Fast enough here, but every phrase costs L letters to build, hash and store."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Pack the window into a 64-bit key, 2 bits per note, and slide it with a shift, an OR and a mask in O(1) per note. Keep the keys in seen and twice; print the size of twice."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "repeated-tune-phrases-dry-run",
+      "kind": "dry-run",
+      "alt": "The tune SRGRGSRGRM with L = 3. The key of each window of 3 notes is built with 2 bits per note. The first 5 windows give new keys. The window SRG at notes 6 to 8 has the same key, 6, as the first window, and RGR at notes 7 to 9 repeats key 25. Both go into twice, so the answer is 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "L",
+          "key",
+          "s",
+          "seen",
+          "twice"
+        ],
+        "steps": {
+          "new": {
+            "caption": "Window of notes {i - L + 2} to {i + 1}: key {key} is new, so it goes into seen. seen has {len(seen)} keys.",
+            "focus": {
+              "layer": "s",
+              "at": "i"
+            }
+          },
+          "again": {
+            "caption": "Window of notes {i - L + 2} to {i + 1}: key {key} is already in seen, so the phrase goes into twice. twice has {len(twice)} phrases.",
+            "focus": {
+              "layer": "s",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "key"
+            ]
+          },
+          {
+            "id": "s",
+            "layer": "array",
+            "label": "s: the tune (index from 0)",
+            "value": "s"
+          },
+          {
+            "id": "seen",
+            "layer": "array",
+            "label": "seen: keys met at least once",
+            "value": "seen"
+          },
+          {
+            "id": "twice",
+            "layer": "array",
+            "label": "twice: keys met at least twice",
+            "value": "twice"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A string over 4 letters and L ≤ 20: count the different length-L blocks that occur at least twice (overlaps allowed). How do you key a block, how do you slide the key, and what type do you need?",
+    "back": "2 bits per letter; key = ((key << 2) | code) & (2^(2L) - 1), a 64-bit number (up to 40 bits). Use it once i ≥ L - 1. seen and twice sets; answer = size of twice. O(n). Traps: counting every repeat, no mask, int key for L ≥ 16, comparing every pair of starts."
+  },
+  "related": [
+    "distinct-value-pairs-target",
+    "close-readings-nearby",
+    "digit-square-loop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do baar gaayi sargam phrases",
+      "statement": "Ustad Farida Gwalior ke ek music school me gaana sikhaati hain. Aaj unke students sirf 4 notes se riyaz karte hain: `S`, `R`, `G` aur `M`. Asha `n` notes ki ek dhun gaati hai, aur dhun in letters ki ek string `s` ki tarah likhi jaati hai.\n\n**Phrase** lagaataar theek `L` notes ka ek tukda hai. Ye kisi bhi note `i` se shuru ho sakti hai jahan `i + L - 1 ≤ n`. Ustad Farida jaanna chahti hain ki Asha kaunsi phrases dohraane ki aadat rakhti hai. Ek phrase ki 2 copies ek doosre par chadh sakti hain: `MMM` me phrase `MM` note 1 se bhi shuru hoti hai aur note 2 se bhi.\n\n**`L` notes ki un alag-alag phrases ko gino jo dhun me 2 ya zyada jagah se shuru hoti hain.**",
+      "input_format": "Pehli line me 2 integers `n` aur `L`, notes ki ginti aur ek phrase ki lambaai.\n\nDoosri line me dhun `s`: `n` letters, har ek `S`, `R`, `G`, `M` me se, bina spaces ke.",
+      "output_format": "1 integer print karo: `L` notes ki un alag phrases ki ginti jo `s` me 2 ya zyada jagah se shuru hoti hain.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ L ≤ 20`\n- `s` me theek `n` letters hain, har ek `S`, `R`, `G`, `M` me se",
+      "statement_rules": {
+        "output_when_empty": "Agar koi phrase 2 jagah se shuru nahi hoti, ya L > n hai aur koi phrase hai hi nahi, to 0 print karo.",
+        "no_answer": "Jawab hamesha hai: ginti, jo 0 ho sakti hai.",
+        "multiple_answers": "Ginti unique hai. Jo phrase 3 ya zyada jagah se shuru hoti hai wo bhi ek hi baar ginti hai."
+      },
+      "hints": [
+        "Shuruaaton par baayen se daayen chalo, ab tak mili phrases ke ek set ke saath. Jo phrase dobara mile wo doosre set me jaati hai, to wo ek hi baar ginti hai chahe kitni baar dohraaye.",
+        "Sirf 4 letters hain, to har note 2 bits me aata hai: S = 0, R = 1, G = 2, M = 3. Tab L ≤ 20 notes ki phrase 2 · L ≤ 40 bits me aati hai: string ki jagah 1 integer key.",
+        "Key ko slide karo: key = ((key << 2) | code) & mask, jahan mask = 2^(2L) - 1, 64-bit number ki tarah. Shift naya note jodta hai, mask window se nikla note hata deta hai. Key ko tabhi use karo jab i ≥ L - 1."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shuruaat ke liye uski phrase ko har doosri shuruaat ki phrase se milao, aur copy ho to use pehli shuruaat par gino. 2 · 10^5 notes ke liye lagbhag 4 · 10^10 comparisons."
+        },
+        {
+          "name": "better",
+          "summary": "Har phrase ko string ki tarah kaato aur strings ke 2 sets rakho: seen, aur do baar seen. Yahan kaafi tez hai, par har phrase banane, hash karne aur rakhne me L letters lagte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Window ko 64-bit key me pack karo, har note ke 2 bits, aur har note par O(1) me shift, OR aur mask se slide karo. Keys ko seen aur twice me rakho; twice ka size print karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har shuruaat se 3 notes ki phrases hain SRG, RGR, GRG, RGS, GSR, SRG, RGR, GRM. SRG notes 1 aur 6 se shuru hoti hai, aur RGR notes 2 aur 7 se. Baaki har phrase ek baar shuru hoti hai, to jawab 2 hai."
+            },
+            {
+              "explanation": "MM notes 1, 2, 3 aur 4 se shuru hoti hai. Copies ek doosre par chadhti hain, jo allowed hai. Ye 1 hi alag phrase hai, to jawab 1 hai."
+            },
+            {
+              "explanation": "Dhun me sirf 3 notes hain, to 5 notes ki koi phrase hai hi nahi. Jawab 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "repeated-tune-phrases-dry-run",
+          "alt": "Dhun SRGRGSRGRM aur L = 3. 3 notes ki har window ki key har note ke 2 bits se banti hai. Pehli 5 windows nayi keys deti hain. Notes 6 se 8 wali window SRG ki key, 6, pehli window jaisi hai, aur notes 7 se 9 par RGR key 25 dohraati hai. Dono twice me jaati hain, to jawab 2 hai.",
+          "data": {
+            "steps": {
+              "new": {
+                "caption": "Notes {i - L + 2} se {i + 1} ki window: key {key} nayi hai, to seen me jaati hai. seen me {len(seen)} keys hain."
+              },
+              "again": {
+                "caption": "Notes {i - L + 2} se {i + 1} ki window: key {key} pehle se seen me hai, to phrase twice me jaati hai. twice me {len(twice)} phrases hain."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "s",
+                "label": "s: dhun (index 0 se)"
+              },
+              {
+                "id": "seen",
+                "label": "seen: kam se kam ek baar mili keys"
+              },
+              {
+                "id": "twice",
+                "label": "twice: kam se kam do baar mili keys"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "4 letters ki string aur L ≤ 20: lambaai L ke un alag tukdon ko gino jo kam se kam do baar aate hain (overlap allowed). Tukde ki key kaise banaoge, key kaise slide karoge, aur kaunsa type chahiye?",
+        "back": "Har letter ke 2 bits; key = ((key << 2) | code) & (2^(2L) - 1), 64-bit number (40 bits tak). Ise tabhi use karo jab i ≥ L - 1. seen aur twice sets; jawab = twice ka size. O(n). Jaal: har dohraav ginna, mask nahi, L ≥ 16 par int key, shuruaaton ke har pair ko milaana."
+      }
+    }
+  }
+}

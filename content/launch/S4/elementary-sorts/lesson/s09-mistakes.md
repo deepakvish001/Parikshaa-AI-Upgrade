@@ -1,0 +1,11 @@
+- **Reading past the end in bubble sort.** `for (j = 0; j < n - i; j++)` reads `a[j + 1]` at `j = n - i - 1`, which is `a[n]` when i = 0. The bound is `j + 1 < n - i`.
+- **The early-stop flag set once, outside the passes.** It must be reset to false at the start of **every** pass. Set it once, and after the first swap the loop never stops early.
+- **Forgetting to save the key.** In insertion sort, the first shift writes over `a[i]`. Copy it into `key` before the inner loop.
+- **The conditions in the wrong order.** `while (a[j] > key && j >= 0)` reads `a[-1]` when the key goes to the front. Test `j >= 0` first.
+- **`>=` instead of `>`.** In insertion and bubble sort this still sorts, but equal items change order: the sort is no longer stable.
+- **Swapping inside the inner loop of selection sort.** Swapping every time a smaller item is found still sorts, but it makes up to n(n - 1)/2 swaps, and it is not selection sort any more. Find the index of the minimum first, then swap once.
+- **Counting in an `int`.** Swaps and shifts can pass 2^31 - 1 for large n. Use `long long` or `long`.
+- **A `swap(int x, int y)` method in Java.** It swaps copies. The array does not change.
+- **Misconception: "all 3 sorts are the same, since all are O(n²)."** On sorted data, insertion sort is O(n) and selection sort is still O(n²). On data with few inversions, insertion sort is far faster.
+- **Misconception: "early stop makes bubble sort fast on nearly sorted data."** Only if no turtle is near the end. `2 3 4 5 6 1` takes all n - 1 passes.
+- **Misconception: "selection sort is stable because it uses `<`."** The `<` only picks the first minimum. The long swap that follows can throw another item over its equal.

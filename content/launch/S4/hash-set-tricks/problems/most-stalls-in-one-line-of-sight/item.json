@@ -1,0 +1,661 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "most-stalls-in-one-line-of-sight",
+  "version": 1,
+  "title": "The searchlight over the mela stalls",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "hashing",
+      "math"
+    ],
+    "patterns": [
+      "normalised-key",
+      "gcd-direction",
+      "frequency-count"
+    ],
+    "extra": [
+      "hash-map",
+      "gcd",
+      "ray-vs-line",
+      "pair-key",
+      "64-bit-key",
+      "geometry"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mela searchlight story, statement, tests, solutions and editorial; reducing a direction by its gcd is common knowledge, the ray rule, numbers and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hashing patterns",
+      "position": 206
+    }
+  ],
+  "statement": "The Pushkar mela ground is marked as a grid. The police watchtower stands at the centre, the point `(0, 0)`. There are `n` stalls, and stall `i` stands at the point `(x[i], y[i])`. No stall stands at the tower, but several stalls can share 1 point.\n\nThe tower has a searchlight. Its beam is a **ray**: it starts at the tower and goes on forever in 1 direction. It lights every stall that lies exactly on that ray. A stall on the other side of the tower, in the opposite direction, is not lit.\n\n**Print the largest number of stalls that the searchlight can light with 1 aim.** Stalls that share a point are all lit and all counted.",
+  "input_format": "The first line has 1 integer `n`, the number of stalls.\n\nEach of the next `n` lines has 2 integers `x[i]` and `y[i]`, the point of stall `i`.",
+  "output_format": "Print 1 integer: the largest number of stalls on 1 ray from `(0, 0)`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10^9 ≤ x[i], y[i] ≤ 10^9`\n- `(x[i], y[i]) ≠ (0, 0)`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "x[i]",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "y[i]",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000,
+      "note": "x[i] and y[i] are never both 0; points can repeat"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least 1 stall, and aiming at it lights it, so the answer is at least 1.",
+    "ties": "If several rays light the same largest number of stalls, print that number once.",
+    "multiple_answers": "The output is 1 count, so it is unique."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-line-not-ray.py"
+      },
+      "expect": "WA",
+      "why": "Also fixes the sign of the direction, so (dx, dy) and (-dx, -dy) share a key and it counts the whole line through the tower, not 1 ray."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-signed-gcd.java"
+      },
+      "expect": "WA",
+      "why": "Runs Euclid on the signed values; Java's % keeps the sign, so the gcd can be negative, and dividing by it maps opposite stalls like (0, 5) and (0, -5) to the same key."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-angle-double.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses atan2(y, x) as a double key; rays like (t, t - 1) and (t + 1, t) for t near 10^9 differ by about 10^-18 radians and get the same double."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-small-key-base.java"
+      },
+      "expect": "WA",
+      "why": "Packs the direction as dx · 10^9 + dy, but dy spans a range wider than 10^9, so (1, 999999999) and (2, -1) share the key 1999999999."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-all-pairs.cpp"
+      },
+      "expect": "TLE",
+      "why": "Checks every stall against every other stall with cross and dot products: 10^10 checks for 10^5 stalls."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "mode",
+        "c"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n2 4\n-1 -2\n3 6\n1 2\n0 5\n0 -3\n-2 -4\n",
+          "expected": "3\n",
+          "explanation": "(2, 4), (3, 6) and (1, 2) are on the ray with the step (1, 2): 3 stalls. (-1, -2) and (-2, -4) are on the same line but on the opposite ray, so they are not lit with them. (0, 5) and (0, -3) are on 2 more rays, 1 stall each."
+        },
+        {
+          "input": "4\n5 0\n5 0\n10 0\n-5 0\n",
+          "expected": "3\n",
+          "explanation": "2 stalls share the point (5, 0). Together with (10, 0) they are on the ray to the right: 3 stalls. (-5, 0) is on the ray to the left."
+        },
+        {
+          "input": "4\n4 6\n2 3\n6 9\n-2 3\n",
+          "expected": "3\n",
+          "explanation": "(4, 6), (2, 3) and (6, 9) all reduce to the step (2, 3) after dividing by their gcd, so 1 ray lights 3 stalls. (-2, 3) differs only in the sign of x, and it is a different ray."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\n",
+          "note": "1 stall right next to the tower"
+        },
+        {
+          "input": "1\n-1000000000 1000000000\n",
+          "note": "1 stall at the far corner"
+        },
+        {
+          "input": "2\n3 3\n-3 -3\n",
+          "note": "2 stalls on opposite rays: 1, not 2"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1000000000 999999999\n999999999 999999998\n",
+          "note": "2 rays whose angles differ by about 10^-18"
+        },
+        {
+          "input": "3\n1000000000 0\n1 0\n-1000000000 0\n",
+          "note": "the farthest and the nearest stall on 1 ray"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          "rand",
+          99
+        ],
+        [
+          102,
+          35000,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n0 5\n0 -5\n0 7\n0 -1\n0 -9\n",
+          "note": "x = 0 on every stall; the downward ray has 3"
+        },
+        {
+          "input": "4\n-3 0\n-7 0\n2 0\n-1 0\n",
+          "note": "y = 0 on every stall; the leftward ray has 3"
+        },
+        {
+          "input": "6\n1 1\n2 2\n-1 -1\n-2 -2\n-3 -3\n5 5\n",
+          "note": "the line has 6 stalls, each ray 3"
+        },
+        {
+          "input": "3\n6 4\n9 6\n-3 -2\n",
+          "note": "gcd 2 and 3 give the same step (3, 2)"
+        },
+        {
+          "input": "4\n1 2\n2 1\n-1 2\n2 -1\n",
+          "note": "4 different rays: the answer is 1"
+        },
+        {
+          "input": "5\n4 -6\n2 -3\n-2 3\n-4 6\n-6 9\n",
+          "note": "mixed signs: (2, -3) has 2, (-2, 3) has 3"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          "small"
+        ],
+        [
+          12,
+          300,
+          "axis",
+          50
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "small"
+        ],
+        [
+          2,
+          8,
+          "rays",
+          20
+        ],
+        [
+          3,
+          10,
+          "opposite",
+          30
+        ],
+        [
+          4,
+          12,
+          "axis",
+          9
+        ],
+        [
+          5,
+          20,
+          "dup",
+          9
+        ],
+        [
+          6,
+          30,
+          "rays",
+          100
+        ],
+        [
+          7,
+          50,
+          "small"
+        ],
+        [
+          8,
+          100,
+          "opposite",
+          1000
+        ],
+        [
+          9,
+          200,
+          "rays",
+          50
+        ],
+        [
+          10,
+          400,
+          "rand",
+          5
+        ],
+        [
+          13,
+          60,
+          "near"
+        ],
+        [
+          14,
+          80,
+          "base"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          "rays",
+          99
+        ],
+        [
+          202,
+          100000,
+          "small"
+        ],
+        [
+          203,
+          100000,
+          "opposite",
+          99
+        ],
+        [
+          204,
+          35000,
+          "rays"
+        ],
+        [
+          205,
+          100000,
+          "axis",
+          99
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          30000,
+          "near"
+        ],
+        [
+          302,
+          30000,
+          "base"
+        ],
+        [
+          303,
+          100000,
+          "opposite",
+          99
+        ],
+        [
+          304,
+          100000,
+          "dup",
+          99
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "3\n1 2\n3 4\n5 6\n",
+          "note": "every stall on its own ray: the answer is 1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          100000,
+          "same",
+          99
+        ],
+        [
+          402,
+          35000,
+          "near"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "2 stalls are on the same ray when both are positive multiples of the same smallest step. Find that smallest step for every stall.",
+    "Divide x and y by g = gcd(|x|, |y|), and keep the signs: (2, 4) becomes (1, 2), and (-2, -4) becomes (-1, -2), which is the opposite ray. g is never 0, because no stall is at the tower.",
+    "Count the reduced pairs in a hash map. The key can be the pair itself or 1 64-bit number such as (dx + 10^9) · (2 · 10^9 + 1) + (dy + 10^9). The answer is the largest count."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "For every stall, count the stalls j with x[i] · y[j] - y[i] · x[j] = 0 (same line) and x[i] · x[j] + y[i] · y[j] > 0 (same side). Correct, but 10^10 checks for 10^5 stalls."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log C)",
+      "space": "O(n)",
+      "summary": "Reduce every stall to its direction (x / g, y / g) with g = gcd(|x|, |y|), keeping the signs, and count the directions in a hash map. The answer is the largest count. C is the largest coordinate, for the gcd."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "searchlight-dry-run",
+      "kind": "dry-run",
+      "alt": "The 7 stalls are reduced 1 by 1. (2, 4), (3, 6) and (1, 2) all become (1, 2), so that ray reaches 3. (-1, -2) and (-2, -4) become (-1, -2) and reach 2. (0, 5) becomes (0, 1) and (0, -3) becomes (0, -1). The best is 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "y",
+          "g",
+          "dx",
+          "dy",
+          "now",
+          "best"
+        ],
+        "steps": {
+          "stall": {
+            "caption": "Stall ({x}, {y}): gcd {g}, so its ray has the step ({dx}, {dy}). Stalls on that ray so far: {now}. Best so far: {best}."
+          }
+        },
+        "end": {
+          "caption": "The most stalls on 1 ray: {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "y",
+              "g",
+              "dx",
+              "dy",
+              "now",
+              "best"
+            ]
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Points around (0, 0); find the most points on 1 ray from the origin. What is the key of a point, and what goes wrong with lines, signs and doubles?",
+    "back": "Key = (x / g, y / g) with g = gcd(|x|, |y|) > 0, signs kept (a ray, not a line); count keys in a hash map; answer = max count; O(n log C). Pack as (dx + 10^9) · (2 · 10^9 + 1) + (dy + 10^9). Traps: fixing the sign (that is a line), a signed gcd, atan2 or slope doubles, a key base smaller than the range of dy, O(n²) pair checks."
+  },
+  "related": [
+    "distinct-directions-between-posts",
+    "distinct-cells-on-walk",
+    "four-corner-plots"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mela stalls par searchlight",
+      "statement": "Pushkar mela ka maidan ek grid ki tarah marked hai. Police ka watchtower beech me, point `(0, 0)` par khada hai. `n` stalls hain, aur stall `i` point `(x[i], y[i])` par khadi hai. Koi stall tower par nahi hai, par kai stalls 1 point share kar sakti hain.\n\nTower par ek searchlight hai. Uski roshni ek **ray** hai: wo tower se shuru hoti hai aur 1 disha me hamesha aage jaati hai. Wo har us stall ko roshan karti hai jo theek us ray par hai. Tower ke doosri taraf, ulti disha me, wali stall roshan nahi hoti.\n\n**1 baar nishaana lagakar searchlight zyada se zyada kitni stalls roshan kar sakti hai, wo print karo.** Jo stalls ek point share karti hain wo sab roshan hoti hain aur sab gini jaati hain.",
+      "input_format": "Pehli line me 1 integer `n`, stalls ki ginti.\n\nAgli `n` lines me se har ek me 2 integers `x[i]` aur `y[i]`, stall `i` ka point.",
+      "output_format": "1 integer print karo: `(0, 0)` se 1 ray par stalls ki sabse badi ginti.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10^9 ≤ x[i], y[i] ≤ 10^9`\n- `(x[i], y[i]) ≠ (0, 0)`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam 1 stall hai, aur uski taraf nishaana use roshan karta hai, isliye jawab kam se kam 1 hai.",
+        "ties": "Agar kai rays utni hi sabse zyada stalls roshan karein, wo number ek baar print karo.",
+        "multiple_answers": "Output 1 ginti hai, isliye wo unique hai."
+      },
+      "hints": [
+        "2 stalls ek ray par tab hain jab dono ek hi sabse chhote step ke positive multiples hon. Har stall ke liye wo sabse chhota step dhoondho.",
+        "x aur y ko g = gcd(|x|, |y|) se divide karo, aur signs rakho: (2, 4) ban jaata hai (1, 2), aur (-2, -4) ban jaata hai (-1, -2), jo ulti ray hai. g kabhi 0 nahi hota, kyunki koi stall tower par nahi.",
+        "Reduced jodon ko hash map me gino. Key khud joda ho sakta hai ya 1 64-bit number jaise (dx + 10^9) · (2 · 10^9 + 1) + (dy + 10^9). Jawab sabse badi ginti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har stall ke liye wo stalls j gino jinke liye x[i] · y[j] - y[i] · x[j] = 0 (same line) aur x[i] · x[j] + y[i] · y[j] > 0 (same taraf). Sahi hai, par 10^5 stalls ke liye 10^10 checks."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har stall ko uski disha (x / g, y / g) me badlo jahan g = gcd(|x|, |y|), signs rakhkar, aur dishaon ko hash map me gino. Jawab sabse badi ginti hai. C sabse bada coordinate hai, gcd ke liye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "(2, 4), (3, 6) aur (1, 2) step (1, 2) wali ray par hain: 3 stalls. (-1, -2) aur (-2, -4) same line par hain par ulti ray par, to wo inke saath roshan nahi hote. (0, 5) aur (0, -3) 2 aur rays par hain, har ek par 1 stall."
+            },
+            {
+              "explanation": "2 stalls point (5, 0) share karti hain. (10, 0) ke saath wo daayin ray par hain: 3 stalls. (-5, 0) baayin ray par hai."
+            },
+            {
+              "explanation": "(4, 6), (2, 3) aur (6, 9) apne gcd se divide karne ke baad sab step (2, 3) ban jaate hain, to 1 ray 3 stalls roshan karti hai. (-2, 3) sirf x ke sign me alag hai, aur wo alag ray hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "searchlight-dry-run",
+          "alt": "7 stalls 1 ke baad 1 reduce hoti hain. (2, 4), (3, 6) aur (1, 2) sab (1, 2) bante hain, to wo ray 3 tak pahunchti hai. (-1, -2) aur (-2, -4) (-1, -2) bante hain aur 2 tak pahunchte hain. (0, 5) (0, 1) banta hai aur (0, -3) (0, -1). Sabse achha 3 hai.",
+          "data": {
+            "steps": {
+              "stall": {
+                "caption": "Stall ({x}, {y}): gcd {g}, to iski ray ka step ({dx}, {dy}) hai. Us ray par ab tak stalls: {now}. Ab tak best: {best}."
+              }
+            },
+            "end": {
+              "caption": "1 ray par sabse zyada stalls: {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "(0, 0) ke aaspaas points; origin se 1 ray par sabse zyada points dhoondho. Point ki key kya hai, aur lines, signs aur doubles ke saath kya galat hota hai?",
+        "back": "Key = (x / g, y / g) jahan g = gcd(|x|, |y|) > 0, signs rakhkar (ray, line nahi); keys ko hash map me gino; jawab = sabse badi ginti; O(n log C). Pack karo (dx + 10^9) · (2 · 10^9 + 1) + (dy + 10^9). Jaal: sign fix karna (wo line hai), signed gcd, atan2 ya slope doubles, dy ki range se chhota key base, O(n²) pair checks."
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+- **Selection sort:** har i ke liye `a[i..n-1]` ke sabse chhote ka index dhoondho, phir use `a[i]` se swap karo. Hamesha n(n - 1)/2 comparisons, zyada se zyada n - 1 swaps. Sorted data par bhi O(n²). Stable nahi.
+- **Bubble sort:** jab tak baaya bada ho padosi swap karo; pass i places 0 se n - 1 - i dekhta hai. Early stop: bina swap wala pass sort khatam karta hai. Swaps = inversions. Sorted data par O(n), worst O(n²). Stable. Turtles dheeme hain.
+- **Insertion sort:** key save karo, jab tak `j >= 0 && a[j] > key` bade items daayen shift karo, key ko `j + 1` par rakho. Shifts = inversions. O(n + inversions): sorted par O(n), jab har item zyada se zyada k places door ho to O(n · k), ulte par O(n²). Stable.
+- **Inversions:** pairs i < j jinme a[i] > a[j]; zyada se zyada n(n - 1)/2; inhe 64 bits me gino.
+- **Stability:** `>` ya `>=` se tay hoti hai, aur lambe swaps se. Selection sort ka swap kisi item ko uske barabar wale ke paar phenk sakta hai.
+- **C++ vs Java:** C++ me `swap(a[i], a[j])`; Java me `int t = a[i]; a[i] = a[j]; a[j] = t;`, kyunki `int` value se pass hota hai.
+- **Aazmane ke tests:** n = 1, sab barabar, pehle se sorted, ulta, turtle `2 3 4 5 6 1`, naamon ke saath barabar keys, 2^31 - 1 se upar ki ginti.

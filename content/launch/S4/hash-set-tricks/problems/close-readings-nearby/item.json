@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "close-readings-nearby",
+  "version": 1,
+  "title": "Echo in the boiler gauge",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["hashing", "sliding-window"], "patterns": ["window-plus-buckets", "hash-map-of-buckets"], "extra": ["floor-division", "negative-values", "first-occurrence", "nearly-equal-pair"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own sugar mill boiler story, the rule for which echo to print, statement, tests, solutions and editorial; buckets of width t + 1 over a sliding window are common knowledge, the readings and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Hashing patterns", "position": 208 }],
+  "statement": "Ananya looks after the boiler of a sugar mill near Kolhapur. A pressure gauge on the boiler wrote `n` readings, one per minute: `a[1], a[2], ..., a[n]`. A reading is a whole number, and it can be negative because the gauge measures from a set mark.\n\nAnanya is looking for an **echo**: 2 readings that are close in time and close in value. Readings `i` and `j` with `i < j` make an echo when `j - i ≤ k` and `|a[i] - a[j]| ≤ t`.\n\n**Find the echo that ends first: the smallest `j` that makes an echo with some earlier reading. For that `j`, take the latest reading `i` that makes an echo with it (the largest `i`). Print `i` and `j`, or print `-1` if there is no echo at all.**",
+  "input_format": "The first line has 3 integers `n`, `k` and `t`: the number of readings, the largest gap in minutes, and the largest difference in value.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the readings in time order.",
+  "output_format": "Print 1 line. If there is an echo, print 2 integers `i` and `j` (with `i < j`): the smallest such `j`, and for it the largest such `i`. If there is no echo, print `-1`.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ k ≤ n`\n- `0 ≤ t ≤ 10^9`\n- `-10^9 ≤ a[i] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "k", "type": "int", "min": 1, "max": 200000, "note": "k ≤ n" },
+    { "name": "t", "type": "int", "min": 0, "max": 1000000000 },
+    { "name": "a[i]", "type": "int", "min": -1000000000, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "ties": "If several echoes exist, the one with the smallest j wins. If that j makes an echo with several earlier readings, print the largest i among them, the reading closest in time.",
+    "no_answer": "If no 2 readings at most k minutes apart differ by at most t, print -1. With n = 1 there is no pair at all, so the answer is -1.",
+    "multiple_answers": "The rule above picks exactly 1 pair, so the output is unique.",
+    "output_when_empty": "There is always at least 1 reading. If there is no echo, the only line is -1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-truncating-bucket.cpp" }, "expect": "WA", "why": "Takes the bucket as a[j] / w with C++ division, which rounds toward 0, so readings from -(w - 1) to w - 1 share bucket 0, and it trusts that bucket without checking the difference." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-no-window-check.java" }, "expect": "WA", "why": "Never forgets old readings and never checks j - i ≤ k, so it reports 2 close readings that are more than k minutes apart." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-strict-window.py" }, "expect": "WA", "why": "Uses j - i < k instead of j - i ≤ k, so it misses an echo exactly k minutes back." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-scan-back.cpp" }, "expect": "TLE", "why": "Looks back at up to k earlier readings for every j: about 9 · 10^9 comparisons for 1.35 · 10^5 readings with k close to 10^5 and no early echo." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "k", "t", "mode", "V"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7 3 3\n2 9 -5 15 -1 8 17\n", "expected": "4 7\n", "explanation": "Readings 1 and 5 differ by only 3, and so do readings 2 and 6, but both pairs are 4 minutes apart, more than k = 3. The first real echo ends at reading 7: 17 and reading 4 (15) differ by 2, and 7 - 4 = 3 ≤ 3." },
+        { "input": "3 2 3\n7 13 10\n", "expected": "2 3\n", "explanation": "Readings 1 and 2 differ by 6, no echo. Reading 3 (10) makes an echo with reading 1 (7) and with reading 2 (13): both differ by 3. The rule takes the latest one, i = 2." },
+        { "input": "5 1 0\n4 6 4 6 4\n", "expected": "-1\n", "explanation": "With t = 0 an echo needs 2 equal readings, and with k = 1 they must be neighbours. Equal readings here are always 2 minutes apart, so there is no echo." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1 0\n5\n", "note": "1 reading: no pair, -1" },
+        { "input": "2 1 0\n7 7\n", "note": "2 equal neighbours: 1 2" },
+        { "input": "2 2 0\n-3 4\n", "note": "2 readings that differ: -1" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, 999, 0, "noechopos", 999], [102, 200000, 1998, 0, "noecho", 999], [103, 2000, 2000, 1000000, "noecho", 1000000000], [104, 1000, 1, 1000000000, "noecho", 1000000000], [105, 100000, 50000, 3, "rand", 9999]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 1 4\n-3 3\n", "note": "-3 and 3 differ by 6 > 4; C++ division puts both in bucket 0" },
+        { "input": "4 3 2\n-1 5 9 1\n", "note": "-1 and 1 straddle 0 and differ by 2: a real echo 1 4" },
+        { "input": "2 1 1000000000\n1000000000 -1000000000\n", "note": "the largest difference 2 · 10^9 is more than t = 10^9" },
+        { "input": "2 1 1000000000\n1000000000 0\n", "note": "the difference is exactly t" },
+        { "input": "5 4 0\n8 1 2 3 8\n", "note": "the only echo is exactly k back" },
+        { "input": "6 2 1\n10 20 30 10 20 30\n", "note": "equal readings 3 apart with k = 2: no echo" },
+        { "input": "5 5 0\n7 7 7 7 7\n", "note": "all readings equal: the very first pair" },
+        { "input": "5 4 6\n100 3 15 -40 9\n", "note": "2 candidates in 2 different buckets: the later i wins" },
+        { "input": "3 2 0\n-4 -4 0\n", "note": "equal negative readings" }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 6, 2, 3, "rand", 20], [2, 8, 3, 0, "noecho", 10], [3, 10, 4, 2, "plantk", 30], [4, 12, 5, 5, "plantend", 100], [5, 15, 3, 4, "plantfar", 40], [6, 20, 6, 1, "noechopos", 50], [7, 30, 10, 3, "rand", 1000], [8, 50, 8, 10, "plantk", 500], [9, 100, 20, 0, "plantend", 200], [10, 200, 30, 7, "noecho", 1000], [11, 300, 40, 2, "plantfar", 500], [12, 500, 100, 0, "plantk", 1000]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 135000, 99999, 0, "noechopos", 99999], [202, 135000, 99000, 0, "plantend", 99999], [203, 135000, 99999, 0, "plantk", 50000], [204, 135000, 99998, 1, "noecho", 99999]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 135000, 99999, 0, "plantend", 99999], [302, 120000, 99998, 0, "noecho", 49999], [303, 2000, 50, 4, "noecho", 200], [304, 3000, 200, 0, "plantfar", 1000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 2000, 1999, 0, "plantk", 1000], [402, 1500, 1500, 5, "plantend", 1000000000]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Walk j from left to right and keep only the last k readings in view. The question for each j is: is there a reading in view within t of a[j]? A sorted structure answers that in O(log k), but there is a hash-only way.",
+    "Cut the number line into buckets of width w = t + 1: bucket b holds the values from b · w to b · w + t. 2 readings in the same bucket always differ by at most t. 2 readings more than 1 bucket apart always differ by more than t. So only the buckets b - 1, b and b + 1 need a look.",
+    "Before the first echo, every bucket holds at most 1 reading in view (2 in 1 bucket would already be an echo). So a hash map from bucket id to the latest index is enough: check the 3 buckets with j - i ≤ k and |a[i] - a[j]| ≤ t, take the largest valid i, stop. Round the bucket id down for negative readings: Math.floorDiv in Java, // in Python, and a fix after / in C++."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · k)", "space": "O(n)", "summary": "For each j, look back at i = j - 1, j - 2, ..., j - k and stop at the first close reading; the first j that finds one is the answer. Correct, but about 9 · 10^9 comparisons when k is close to 10^5 and there is no early echo." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "Bucket id = a[j] rounded down by w = t + 1. A hash map keeps the latest index in each bucket. For each j check the buckets b - 1, b, b + 1 for an index at most k back and a difference at most t; the largest such index with the first such j is the answer. Each j costs O(1) on average." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "echo-buckets-dry-run",
+      "kind": "dry-run",
+      "alt": "Readings 2, 9, -5, 15, -1, 8, 17 with k = 3 and t = 3, so the buckets are 4 wide. Each reading goes into bucket a[j] rounded down by 4: 0, 2, -2, 3, -1, 2, 4. Readings 5 and 6 find close readings in the next bucket, but those are 4 minutes back, too far. Reading 7 (17, bucket 4) finds reading 4 (15, bucket 3) 3 minutes back with a difference of 2: the answer is 4 7.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["j", "a", "b", "best", "last", "k", "t"],
+        "steps": {
+          "keep": { "caption": "Reading {j} is {a[j]}, in bucket {b}. No echo in buckets {b - 1}, {b} or {b + 1}, so bucket {b} now remembers index {j}.", "focus": { "layer": "a", "at": "j" } },
+          "found": { "caption": "Reading {j} is {a[j]}, in bucket {b}. Reading {best} is {a[best]}: {j - best} minutes back (at most {k}) and {abs(a[j] - a[best])} apart (at most {t}). Echo found.", "focus": { "layer": "a", "at": "j" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["j", "b", "best"] },
+          { "id": "a", "layer": "array", "label": "a[j]: the readings (index 0 unused)", "value": "a" },
+          { "id": "last", "layer": "map", "label": "last: bucket id → latest index", "value": "last", "sort": "key" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Readings a[1..n]; find the first j with some i, j - i ≤ k and |a[i] - a[j]| ≤ t (and the largest such i). Key idea, what the map stores, and the 2 traps?",
+    "back": "Buckets of width w = t + 1: bucket id = floor(a / w). Same bucket ⇒ close; 2+ buckets apart ⇒ far. Before the first echo each bucket has ≤ 1 reading in the window, so map bucket → latest index. Check b - 1, b, b + 1 with j - i ≤ k and the real difference. O(n). Traps: C++ / and % round toward 0 (fix negative ids), and forgetting the window check j - i ≤ k."
+  },
+  "related": ["run-after-one-new-card", "first-revisit-on-walk", "distinct-value-pairs-target"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Boiler gauge ki goonj",
+      "statement": "Ananya Kolhapur ke paas ek sugar mill ka boiler sambhalti hai. Boiler ke pressure gauge ne `n` readings likhi, har minute ek: `a[1], a[2], ..., a[n]`. Reading ek poora number hai, aur negative bhi ho sakti hai kyunki gauge ek tay mark se naapta hai.\n\nAnanya ek **echo** dhoondh rahi hai: 2 readings jo time me bhi paas hain aur value me bhi. Readings `i` aur `j`, jahan `i < j`, echo banati hain jab `j - i ≤ k` aur `|a[i] - a[j]| ≤ t`.\n\n**Wo echo dhoondho jo sabse pehle khatam hoti hai: sabse chhota `j` jo kisi pehle ki reading ke saath echo banata hai. Us `j` ke liye wo sabse latest reading `i` lo jo uske saath echo banati hai (sabse bada `i`). `i` aur `j` print karo, ya agar koi echo hai hi nahi to `-1` print karo.**",
+      "input_format": "Pehli line me 3 integers `n`, `k` aur `t`: readings ki ginti, minutes me sabse bada gap, aur value me sabse bada fark.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, readings time ke order me.",
+      "output_format": "1 line print karo. Agar echo hai, to 2 integers `i` aur `j` print karo (`i < j` ke saath): sabse chhota aisa `j`, aur uske liye sabse bada aisa `i`. Agar echo nahi hai, to `-1` print karo.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ k ≤ n`\n- `0 ≤ t ≤ 10^9`\n- `-10^9 ≤ a[i] ≤ 10^9`",
+      "statement_rules": {
+        "ties": "Agar kai echoes hain, to sabse chhote j wali jeetti hai. Agar wo j kai pehle ki readings ke saath echo banata hai, to unme sabse bada i print karo, jo time me sabse paas hai.",
+        "no_answer": "Agar k minute ke andar ki koi bhi 2 readings t se zyada se zyada alag nahi hain, to -1 print karo. n = 1 par koi jodi hi nahi, to jawab -1 hai.",
+        "multiple_answers": "Upar ka rule theek 1 jodi chunta hai, isliye output unique hai.",
+        "output_when_empty": "Hamesha kam se kam 1 reading hai. Agar echo nahi hai, to akeli line -1 hai."
+      },
+      "hints": [
+        "j ko left se right chalao aur sirf aakhri k readings nazar me rakho. Har j ke liye sawaal hai: kya nazar me koi reading a[j] se t ke andar hai? Ek sorted structure ye O(log k) me bata deta hai, par ek sirf-hash wala raasta bhi hai.",
+        "Number line ko w = t + 1 chaude buckets me kaato: bucket b me values b · w se b · w + t tak hain. Ek hi bucket ki 2 readings me hamesha zyada se zyada t ka fark hai. 1 se zyada bucket door ki 2 readings me hamesha t se zyada fark hai. To sirf buckets b - 1, b aur b + 1 dekhne hain.",
+        "Pehli echo se pehle, har bucket me nazar ki zyada se zyada 1 reading hoti hai (1 bucket me 2 hoti to wo pehle hi echo hoti). To bucket id se latest index ka hash map kaafi hai: 3 buckets ko j - i ≤ k aur |a[i] - a[j]| ≤ t ke liye check karo, sabse bada valid i lo, ruk jao. Negative readings ke liye bucket id neeche ki taraf round karo: Java me Math.floorDiv, Python me //, aur C++ me / ke baad ek fix."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har j ke liye i = j - 1, j - 2, ..., j - k peeche dekho aur pehli paas wali reading par ruko; jo pehla j aisi reading paata hai wahi jawab hai. Sahi hai, par jab k 10^5 ke paas ho aur jaldi echo na ho to lagbhag 9 · 10^9 comparisons." },
+        { "name": "optimal", "summary": "Bucket id = a[j] ko w = t + 1 se neeche round karke. Ek hash map har bucket ka latest index rakhta hai. Har j ke liye buckets b - 1, b, b + 1 me aisa index dekho jo zyada se zyada k peeche ho aur fark zyada se zyada t ho; pehle aise j ke saath sabse bada aisa index jawab hai. Har j average O(1) leta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Readings 1 aur 5 me sirf 3 ka fark hai, aur readings 2 aur 6 me bhi, par dono jodiyan 4 minute door hain, k = 3 se zyada. Pehli asli echo reading 7 par khatam hoti hai: 17 aur reading 4 (15) me 2 ka fark hai, aur 7 - 4 = 3 ≤ 3." },
+            { "explanation": "Readings 1 aur 2 me 6 ka fark hai, echo nahi. Reading 3 (10) reading 1 (7) ke saath bhi echo banati hai aur reading 2 (13) ke saath bhi: dono me 3 ka fark hai. Rule latest wali leta hai, i = 2." },
+            { "explanation": "t = 0 par echo ke liye 2 barabar readings chahiye, aur k = 1 par wo padosi honi chahiye. Yahan barabar readings hamesha 2 minute door hain, to koi echo nahi." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "echo-buckets-dry-run",
+          "alt": "Readings 2, 9, -5, 15, -1, 8, 17, k = 3 aur t = 3 ke saath, to buckets 4 chaude hain. Har reading bucket a[j] ko 4 se neeche round karke me jaati hai: 0, 2, -2, 3, -1, 2, 4. Readings 5 aur 6 agle bucket me paas wali readings paati hain, par wo 4 minute peeche hain, bahut door. Reading 7 (17, bucket 4) reading 4 (15, bucket 3) ko 3 minute peeche 2 ke fark ke saath paati hai: jawab 4 7 hai.",
+          "data": {
+            "steps": {
+              "keep": { "caption": "Reading {j} {a[j]} hai, bucket {b} me. Buckets {b - 1}, {b} ya {b + 1} me koi echo nahi, to bucket {b} ab index {j} yaad rakhta hai." },
+              "found": { "caption": "Reading {j} {a[j]} hai, bucket {b} me. Reading {best} {a[best]} hai: {j - best} minute peeche (zyada se zyada {k}) aur {abs(a[j] - a[best])} ka fark (zyada se zyada {t}). Echo mil gayi." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "a", "label": "a[j]: readings (index 0 istemaal nahi)" }, { "id": "last", "label": "last: bucket id → latest index" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Readings a[1..n]; pehla j dhoondho jiske liye koi i ho, j - i ≤ k aur |a[i] - a[j]| ≤ t (aur sabse bada aisa i). Mukhya idea, map kya rakhta hai, aur 2 jaal?",
+        "back": "w = t + 1 chaude buckets: bucket id = floor(a / w). Ek bucket ⇒ paas; 2+ bucket door ⇒ door. Pehli echo se pehle har bucket me window ki ≤ 1 reading, to map bucket → latest index. b - 1, b, b + 1 ko j - i ≤ k aur asli fark ke saath check karo. O(n). Jaal: C++ ke / aur % 0 ki taraf round karte hain (negative ids theek karo), aur window check j - i ≤ k bhool jaana."
+      }
+    }
+  }
+}

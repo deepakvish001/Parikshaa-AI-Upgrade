@@ -1,0 +1,825 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mirror-word-couples",
+  "version": 1,
+  "title": "Two letter strips make a mirror board",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "strings",
+      "hashing",
+      "palindromes"
+    ],
+    "patterns": [
+      "reverse-lookup-map",
+      "split-prefix-suffix",
+      "count-pairs-with-map"
+    ],
+    "extra": [
+      "ordered-pairs",
+      "empty-string",
+      "line-input",
+      "64-bit-count",
+      "stretch"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Lucknow sign-painter story, statement, tests, solutions and editorial; finding palindrome pairs by splitting each word and looking up reversed parts in a map is a known idea, and the 2-case split that counts every ordered couple exactly once, the empty-word input and the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hashing patterns",
+      "position": 316
+    }
+  ],
+  "statement": "Imran paints shop boards in Aminabad, Lucknow. He has `n` letter strips, numbered 1 to `n`. Strip `i` carries a word `w_i` of lowercase letters. A strip can also be **blank**: its word is empty, with 0 letters.\n\nFor a board, Imran puts 1 strip on the left and a **different** strip on the right, and the board reads the 2 words glued together: `w_i + w_j`. The board is a **mirror board** if this glued text reads the same from left to right and from right to left. So `ram` on the left and `mar` on the right give `rammar`, a mirror board. A blank strip next to `noon` gives `noon`, also a mirror board. 2 blank strips give a board with 0 letters, and that counts as a mirror board too.\n\nThe order matters: (strip 1, strip 2) and (strip 2, strip 1) are 2 different boards. 2 strips with the same word are still different strips.\n\n**Print how many ordered pairs `(i, j)` with `i ≠ j` give a mirror board.**",
+  "input_format": "The first line has 1 integer `n`: the number of strips.\n\nThen come `n` lines, 1 per strip in order. Line `i + 1` holds the word `w_i`: 0 to 200 lowercase letters (`a` to `z`), with no spaces. **A blank strip is an empty line.** So read the input line by line, not word by word: a token reader skips empty lines and loses the blank strips.",
+  "output_format": "Print 1 integer: the number of ordered pairs `(i, j)`, `i ≠ j`, for which `w_i + w_j` reads the same backwards. The number can be larger than `2^31 - 1`, so use a 64-bit integer.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- each word has 0 to 200 letters, each from `a` to `z`\n- the total number of letters in all words is at most `2 · 10^5`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "w_i",
+      "type": "string",
+      "note": "length 0 to 200, lowercase letters a-z only; an empty line is the empty word; total length of all words at most 200000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no pair gives a mirror board, print 0. With n = 1 there is no pair at all, so the answer is 0.",
+    "ties": "Strips with equal words are still different strips: 3 strips that all say pop give 6 ordered pairs, and each is counted.",
+    "multiple_answers": "Only the count is printed, so the output is unique."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pairs-with-itself.py"
+      },
+      "expect": "WA",
+      "why": "Forgets i ≠ j: a word that is itself a mirror word finds itself as its own partner, so a, pop or the empty word each add 1 couple too many."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-token-reading.py"
+      },
+      "expect": "WA",
+      "why": "Reads the words with split(), so the blank strips (empty lines) vanish, and every couple of a blank strip with a mirror word, or with another blank strip, is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-equal-length-twice.cpp"
+      },
+      "expect": "WA",
+      "why": "Starts the second loop at m = 0 too, so a partner of the same length (ram and mar) is counted once with each loop: every such couple is counted twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-total.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the total in an int; 2 · 10^5 strips that all say a give n (n - 1), about 4 · 10^10, couples, and the int wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-pair.cpp"
+      },
+      "expect": "TLE",
+      "why": "Checks every ordered pair of strips with 2 pointers: n (n - 1), about 4 · 10^10, pairs for n = 2 · 10^5."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "mode",
+        "A",
+        "lo",
+        "hi",
+        "e"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nram\nmar\na\nma\nra\n",
+          "expected": "6\n",
+          "explanation": "The mirror boards are rammar, marram, maram (ma + ram), ramar (ra + mar), ama (a + ma) and ara (a + ra): 6. The strip a would make aa only with itself, and a strip never pairs with itself."
+        },
+        {
+          "input": "5\ndal\nlad\nad\n\na\n",
+          "expected": "6\n",
+          "explanation": "Line 5 is empty: strip 4 is blank. The mirror boards are dallad, laddal, dalad (dal + ad), ada (ad + a), and the blank strip with a, in both orders: 6."
+        },
+        {
+          "input": "3\npop\npop\npop\n",
+          "expected": "6\n",
+          "explanation": "Every 2 different strips give poppop. There are 3 · 2 = 6 ordered pairs of different strips, and all 6 count, even though the words are equal."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\n",
+          "note": "1 strip: no pair, 0"
+        },
+        {
+          "input": "1\n\n",
+          "note": "1 blank strip: no pair, 0"
+        },
+        {
+          "input": "2\n\n\n",
+          "note": "2 blank strips: the empty board counts, in both orders: 2"
+        },
+        {
+          "input": "2\nab\nba\n",
+          "note": "2 reversed words: 2"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          "same",
+          1,
+          1,
+          1
+        ],
+        [
+          102,
+          200000,
+          "empty",
+          1,
+          0,
+          0
+        ],
+        [
+          103,
+          1000,
+          "same",
+          1,
+          200,
+          200
+        ],
+        [
+          104,
+          1000,
+          "pals",
+          2,
+          200,
+          200
+        ],
+        [
+          105,
+          100000,
+          "rand",
+          26,
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nab\nba\nab\n",
+          "note": "a repeated word: 4 ordered couples"
+        },
+        {
+          "input": "4\nabc\ncba\nc\nba\n",
+          "note": "a shorter partner on the right: abc + ba"
+        },
+        {
+          "input": "3\n\n\n\n",
+          "note": "3 blank strips: 6"
+        },
+        {
+          "input": "2\naab\naa\n",
+          "note": "the longer word on the left: aab + aa = aabaa"
+        },
+        {
+          "input": "2\nbaa\naa\n",
+          "note": "the shorter word on the left: aa + baa = aabaa"
+        },
+        {
+          "input": "4\na\n\nb\n\n",
+          "note": "2 blank strips and 2 single letters: 10"
+        },
+        {
+          "input": "2\nab\nab\n",
+          "note": "equal words that are not mirror words: 0"
+        },
+        {
+          "input": "2\nlevel\nlevel\n",
+          "note": "2 equal mirror words: 2"
+        },
+        {
+          "input": "4\nnoon\n\nno\non\n",
+          "note": "a blank strip with noon, and no + on"
+        },
+        {
+          "input": "5\nabc\nba\ncba\nc\nb\n",
+          "note": "couples of 3 kinds in 1 test"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          "plant",
+          2,
+          0,
+          8,
+          10
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "rand",
+          2,
+          0,
+          2,
+          20
+        ],
+        [
+          2,
+          6,
+          "rand",
+          2,
+          0,
+          3,
+          10
+        ],
+        [
+          3,
+          8,
+          "plant",
+          2,
+          0,
+          4,
+          10
+        ],
+        [
+          4,
+          10,
+          "rand",
+          3,
+          0,
+          3,
+          0
+        ],
+        [
+          5,
+          15,
+          "pals",
+          2,
+          0,
+          4,
+          10
+        ],
+        [
+          6,
+          20,
+          "plant",
+          3,
+          1,
+          6,
+          5
+        ],
+        [
+          7,
+          30,
+          "rand",
+          1,
+          0,
+          4,
+          10
+        ],
+        [
+          8,
+          50,
+          "plant",
+          2,
+          0,
+          8,
+          5
+        ],
+        [
+          9,
+          80,
+          "rand",
+          2,
+          0,
+          5,
+          5
+        ],
+        [
+          10,
+          120,
+          "plant",
+          4,
+          1,
+          10,
+          3
+        ],
+        [
+          12,
+          200,
+          "pals",
+          3,
+          0,
+          6,
+          5
+        ],
+        [
+          13,
+          300,
+          "plant",
+          2,
+          0,
+          12,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000,
+          "rand",
+          2,
+          0,
+          1,
+          10
+        ],
+        [
+          202,
+          50000,
+          "plant",
+          2,
+          1,
+          6,
+          5
+        ],
+        [
+          203,
+          2000,
+          "plant",
+          3,
+          1,
+          100,
+          3
+        ],
+        [
+          204,
+          1000,
+          "rand",
+          2,
+          150,
+          200
+        ],
+        [
+          205,
+          20000,
+          "plant",
+          4,
+          1,
+          10
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          199999,
+          "same",
+          1,
+          1,
+          1
+        ],
+        [
+          302,
+          100000,
+          "rand",
+          1,
+          0,
+          2
+        ],
+        [
+          303,
+          1000,
+          "same",
+          2,
+          200,
+          200
+        ],
+        [
+          304,
+          2000,
+          "pals",
+          1,
+          100,
+          100
+        ],
+        [
+          305,
+          200000,
+          "plant",
+          2,
+          0,
+          2,
+          20
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          300,
+          "empty",
+          1,
+          0,
+          0
+        ],
+        [
+          402,
+          300,
+          "rand",
+          26,
+          5,
+          8
+        ],
+        [
+          403,
+          300,
+          "same",
+          1,
+          1,
+          1
+        ],
+        [
+          404,
+          300,
+          "pals",
+          2,
+          0,
+          3,
+          20
+        ],
+        [
+          405,
+          300,
+          "same",
+          3,
+          4,
+          4
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Trying every pair is about 4 · 10^10 checks. Fix 1 word w and ask: which words v can stand next to it? If v is on the right and is not longer than w, how must the start of w look, and what must be true about the rest of w?",
+    "If w + v is a mirror word and |v| ≤ |w|, then w = reverse(v) + rest, and rest is a mirror word. So for every split of w into x + rest where rest is a mirror word, the partners are the words equal to reverse(x): a hash map from word to count answers that in 1 lookup.",
+    "Count each ordered couple once by letting the LONGER word (or either one when the lengths are equal) find it: case 1, w on the left, split w = x + rest for k = 0..|w|, rest a mirror word, add count[reverse(x)]; case 2, w on the right with a strictly shorter partner, split w = head + y for m = 1..|w|, head a mirror word, add count[reverse(y)]. Then subtract 1 for each w that is itself a mirror word (it found itself). Use 64-bit, and read lines so blank strips stay."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · L)",
+      "space": "O(total length)",
+      "summary": "Try every ordered pair (i, j), i ≠ j, and check w_i + w_j with 2 pointers. Correct, but about 4 · 10^10 pairs for n = 2 · 10^5."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length · L)",
+      "space": "O(total length)",
+      "summary": "Count the words in a hash map. For each word w, try every split: if the end part is a mirror word, the partners on the right are the words equal to the reverse of the start part; if a non-empty start part is a mirror word, the shorter partners on the left are the words equal to the reverse of the end part. Subtract 1 for each mirror word w (it matched itself). L ≤ 200 is the longest word, so about 2 · 10^5 · 200 letter steps at most."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 5000
+  },
+  "visuals": [
+    {
+      "id": "strip-couples-dry-run",
+      "kind": "dry-run",
+      "alt": "The strips are ram, mar, a, ma and ra. ram on the left finds mar as its partner on the right: total 1. ram on the right finds the shorter partner ma on its left, because its start r is a mirror word: total 2. mar finds ram on the right, then ra on its left: total 4. a on the left finds itself, total 5, and then 1 is taken away because a strip cannot pair with itself: total 4. ma on the right finds a on its left, ama: total 5. ra finds a the same way, ara: total 6. 6 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "words",
+          "i",
+          "w",
+          "k",
+          "m",
+          "partner",
+          "total"
+        ],
+        "steps": {
+          "right": {
+            "caption": "Strip {i + 1}, {w}, on the LEFT, cut at position {k}: the rest reads the same backwards, so a partner {partner} (the cut part reversed) on the right makes a mirror board. Total {total}.",
+            "focus": {
+              "layer": "words",
+              "at": "i"
+            }
+          },
+          "left": {
+            "caption": "Strip {i + 1}, {w}, on the RIGHT, cut at position {m}: the front part reads the same backwards, so a shorter partner {partner} (the rest reversed) on the left makes a mirror board. Total {total}.",
+            "focus": {
+              "layer": "words",
+              "at": "i"
+            }
+          },
+          "self": {
+            "caption": "Strip {i + 1}, {w}, is itself a mirror word, so case 1 counted it as its own partner. A strip cannot pair with itself: take 1 away. Total {total}.",
+            "focus": {
+              "layer": "words",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "w",
+              "partner",
+              "total"
+            ]
+          },
+          {
+            "id": "words",
+            "layer": "array",
+            "label": "words: the strips",
+            "value": "words"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count ordered pairs (i, j), i ≠ j, with words[i] + words[j] a palindrome (empty words allowed). What do you look up, and how do you avoid counting a pair twice?",
+    "back": "Map word -> count. For each w: case 1 (w on the left, partner not longer): for k = 0..|w|, if w[k..] is a palindrome add count[reverse(w[0..k-1])]. Case 2 (w on the right, partner strictly shorter): for m = 1..|w|, if w[0..m-1] is a palindrome add count[reverse(w[m..])]. Equal lengths only in case 1, so no double count. If w is a palindrome subtract 1 (it found itself). 64-bit total (all 'a': n(n-1) ≈ 4 · 10^10); read LINES so empty words stay."
+  },
+  "related": [
+    "distinct-mirror-words",
+    "longest-mirror-chant",
+    "front-letters-to-mirror",
+    "anagram-roll-call"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do letter strips se mirror board",
+      "statement": "Imran Aminabad, Lucknow me dukaanon ke board paint karta hai. Uske paas `n` letter strips hain, 1 se `n` tak numbered. Strip `i` par chhote letters ka ek word `w_i` hai. Strip **khaali** (blank) bhi ho sakti hai: uska word empty hai, 0 letters ka.\n\nBoard ke liye Imran 1 strip left me lagata hai aur ek **doosri** strip right me, aur board 2 words ko jod kar padhta hai: `w_i + w_j`. Board **mirror board** hai agar ye juda hua text left se right aur right se left same padha jaaye. To left me `ram` aur right me `mar` se `rammar` banta hai, ek mirror board. `noon` ke bagal me khaali strip se `noon` banta hai, ye bhi mirror board. 2 khaali strips se 0 letters ka board banta hai, aur wo bhi mirror board ginta hai.\n\nOrder maayne rakhta hai: (strip 1, strip 2) aur (strip 2, strip 1) 2 alag boards hain. Same word wali 2 strips phir bhi alag strips hain.\n\n**Print karo ki `i ≠ j` wale kitne ordered pairs `(i, j)` mirror board dete hain.**",
+      "input_format": "Pehli line me 1 integer `n`: strips ki ginti.\n\nPhir `n` lines aati hain, har strip ki 1, order me. Line `i + 1` me word `w_i` hai: 0 se 200 chhote letters (`a` se `z`), bina spaces ke. **Khaali strip ek empty line hai.** Isliye input line dar line padho, word dar word nahi: token reader empty lines chhod deta hai aur khaali strips kho deta hai.",
+      "output_format": "1 integer print karo: un ordered pairs `(i, j)`, `i ≠ j`, ki ginti jinke liye `w_i + w_j` ulta padhne par same hai. Ye number `2^31 - 1` se bada ho sakta hai, isliye 64-bit integer use karo.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- har word me 0 se 200 letters hain, har ek `a` se `z` tak\n- saare words ke letters ki kul ginti zyada se zyada `2 · 10^5` hai",
+      "statement_rules": {
+        "output_when_empty": "Agar koi pair mirror board nahi deta, to 0 print karo. n = 1 ke saath koi pair hi nahi, isliye jawab 0 hai.",
+        "ties": "Barabar words wali strips phir bhi alag strips hain: 3 strips jin sab par pop likha hai 6 ordered pairs deti hain, aur har ek ginta hai.",
+        "multiple_answers": "Sirf ginti print hoti hai, isliye output unique hai."
+      },
+      "hints": [
+        "Har pair try karna lagbhag 4 · 10^10 checks hai. 1 word w fix karo aur poochho: kaun se words v uske bagal me khade ho sakte hain? Agar v right me hai aur w se lamba nahi, to w ki shuruaat kaisi honi chahiye, aur w ke baaki hisse ke baare me kya sach hona chahiye?",
+        "Agar w + v mirror word hai aur |v| ≤ |w|, to w = reverse(v) + rest, aur rest mirror word hai. To w ke har split x + rest ke liye jahan rest mirror word hai, partners wo words hain jo reverse(x) ke barabar hain: word se count ka hash map ise 1 lookup me bata deta hai.",
+        "Har ordered couple ek baar gino, use LAMBE word ko dhoondhne do (ya barabar lambai par kisi ko bhi): case 1, w left me, k = 0..|w| ke liye split w = x + rest, rest mirror word, count[reverse(x)] jodo; case 2, w right me aur partner sach me chhota, m = 1..|w| ke liye split w = head + y, head mirror word, count[reverse(y)] jodo. Phir har us w ke liye 1 ghatao jo khud mirror word hai (usne khud ko paaya). 64-bit use karo, aur lines padho taaki khaali strips bani rahen."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ordered pair (i, j), i ≠ j, try karo aur w_i + w_j ko 2 pointers se check karo. Sahi hai, par n = 2 · 10^5 ke liye lagbhag 4 · 10^10 pairs."
+        },
+        {
+          "name": "optimal",
+          "summary": "Words ko hash map me gino. Har word w ke liye har split try karo: agar aakhri hissa mirror word hai, to right ke partners wo words hain jo shuru ke hisse ke ulte ke barabar hain; agar khaali nahi shuru ka hissa mirror word hai, to left ke chhote partners wo words hain jo aakhri hisse ke ulte ke barabar hain. Har mirror word w ke liye 1 ghatao (usne khud ko match kiya). L ≤ 200 sabse lamba word hai, to zyada se zyada lagbhag 2 · 10^5 · 200 letter steps."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Mirror boards rammar, marram, maram (ma + ram), ramar (ra + mar), ama (a + ma) aur ara (a + ra) hain: 6. Strip a sirf khud ke saath aa banati, aur strip kabhi khud ke saath pair nahi banti."
+            },
+            {
+              "explanation": "Line 5 empty hai: strip 4 khaali hai. Mirror boards dallad, laddal, dalad (dal + ad), ada (ad + a), aur khaali strip a ke saath, dono order me: 6."
+            },
+            {
+              "explanation": "Har 2 alag strips poppop deti hain. Alag strips ke 3 · 2 = 6 ordered pairs hain, aur saare 6 ginte hain, chahe words barabar hon."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "strip-couples-dry-run",
+          "alt": "Strips ram, mar, a, ma aur ra hain. Left me ram right me apna partner mar paata hai: total 1. Right me ram apne left me chhota partner ma paata hai, kyunki uski shuruaat r mirror word hai: total 2. mar right me ram paata hai, phir left me ra: total 4. Left me a khud ko paata hai, total 5, aur phir 1 ghataya jaata hai kyunki strip khud ke saath pair nahi bana sakti: total 4. Right me ma apne left me a paata hai, ama: total 5. ra bhi aise hi a paata hai, ara: total 6. 6 print hota hai.",
+          "data": {
+            "steps": {
+              "right": {
+                "caption": "Strip {i + 1}, {w}, LEFT me, position {k} par kaato: baaki hissa ulta padhne par same hai, isliye right me partner {partner} (kata hissa ulta) mirror board banata hai. Total {total}."
+              },
+              "left": {
+                "caption": "Strip {i + 1}, {w}, RIGHT me, position {m} par kaato: aage ka hissa ulta padhne par same hai, isliye left me chhota partner {partner} (baaki hissa ulta) mirror board banata hai. Total {total}."
+              },
+              "self": {
+                "caption": "Strip {i + 1}, {w}, khud mirror word hai, isliye case 1 ne use uska apna partner gin liya. Strip khud ke saath pair nahi bana sakti: 1 ghatao. Total {total}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "words",
+                "label": "words: strips"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ordered pairs (i, j), i ≠ j, gino jinme words[i] + words[j] palindrome hai (empty words allowed). Kya lookup karte ho, aur pair ko do baar ginne se kaise bachte ho?",
+        "back": "Map word -> count. Har w ke liye: case 1 (w left me, partner lamba nahi): k = 0..|w| ke liye, agar w[k..] palindrome hai to count[reverse(w[0..k-1])] jodo. Case 2 (w right me, partner sach me chhota): m = 1..|w| ke liye, agar w[0..m-1] palindrome hai to count[reverse(w[m..])] jodo. Barabar lambai sirf case 1 me, isliye double count nahi. Agar w palindrome hai to 1 ghatao (usne khud ko paaya). 64-bit total (saare 'a': n(n-1) ≈ 4 · 10^10); LINES padho taaki empty words bane rahen."
+      }
+    }
+  }
+}
