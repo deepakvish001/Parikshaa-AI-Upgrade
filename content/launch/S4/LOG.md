@@ -2,22 +2,22 @@
 
 ## Status (top; updated whenever the lane stops)
 
-Resumed 1 Dec 2026 after the stop for the weekly limit (the limit allowed work again); chapters 20–22 finished and pushed.
+Resumed 1 Dec 2026 after the stop for the weekly limit (the limit allowed work again); chapters 20–23 finished and pushed.
 
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 22 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+- Chapters done: 23 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
   array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques;
   hashing-patterns, prefix-sum-with-hashmap, hash-set-tricks, string-interview-patterns) — modules "Array techniques"
   and "Hashing patterns" complete; module "Sorting thinking, binary search and the basics of greedy" 1 of 7
   (elementary-sorts, counting-sort-and-sort-thinking, binary-search-basics, binary-search-boundaries, greedy-basics,
-  binary-search-on-answer, dohraao-hashing-and-search: 7 of 7, module complete); module "Bits and the basics of maths" 2 of 6 (bit-manipulation-basics, bitmask-subsets-and-xor-tricks); next: number-theory-basics
-- Problems done: 348 of 446 (validated and pushed; chapters 1–19 merged via PRs #105, #107, #110, #113, #114, #116, #118;
-  chapters 20–22 in PR #122)
+  binary-search-on-answer, dohraao-hashing-and-search: 7 of 7, module complete); module "Bits and the basics of maths" 3 of 6 (bit-manipulation-basics, bitmask-subsets-and-xor-tricks, number-theory-basics); next: modular-arithmetic-and-fast-power
+- Problems done: 364 of 446 (validated and pushed; chapters 1–19 merged via PRs #105, #107, #110, #113, #114, #116, #118;
+  chapters 20–23 in PR #122)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; binary-search-basics 17/17 PASS; binary-search-boundaries 21/21 PASS; greedy-basics 19/19 PASS; binary-search-on-answer 24/24 PASS (no warnings); dohraao-hashing-and-search 13/13 PASS; bit-manipulation-basics 17/17 PASS; bitmask-subsets-and-xor-tricks 16/16 PASS; all 370 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; binary-search-basics 17/17 PASS; binary-search-boundaries 21/21 PASS; greedy-basics 19/19 PASS; binary-search-on-answer 24/24 PASS (no warnings); dohraao-hashing-and-search 13/13 PASS; bit-manipulation-basics 17/17 PASS; bitmask-subsets-and-xor-tricks 16/16 PASS; number-theory-basics 17/17 PASS; all 387 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
@@ -94,6 +94,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 20 | dohraao-hashing-and-search (module 3, index 6) | PASS (10 code blocks) | 12 / 12 (4 L1, 8 L2) | 13/13 PASS (direct); 33–39 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 21 | bit-manipulation-basics (module 4, index 0) | PASS (13 sections, 12 code blocks, 7-frame dry run, 8 quiz, hands-on 22 tests) | 16 / 16 (2 L0, 10 L1, 4 L2) | 17/17 PASS (direct); 32–39 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 22 | bitmask-subsets-and-xor-tricks (module 4, index 1) | PASS (13 sections, 14 code blocks, 9-frame dry run, 7 quiz, 4 Q&A, hands-on 19 tests) | 15 / 15 (4 L1, 9 L2, 2 L3) | 16/16 PASS (direct); 32–43 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 23 | number-theory-basics (module 4, index 2) | PASS (10 sections, 10 code blocks, 10-frame dry run, 8 quiz, 4 Q&A, hands-on 19 tests) | 16 / 16 (10 L1, 6 L2) | 17/17 PASS (direct); 33–39 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -587,3 +588,23 @@ None so far (S4 uses text and dry runs).
   needs it (gen.py says so). 103's Java wrong expects RE (Integer.parseInt on 10^18).
 - Validator warnings: 105's and 115's C++ references take about 250 ms of 1 s (over 25%; the machine was busy with
   other runs).
+
+### number-theory-basics (chapter 23; module 4, positions 200–216)
+
+- Problems (position: slug): 201 prime-count-queries (blank-file), 202 spf-factor-lines, 203 divisor-count-and-sum, 204
+  gcd-after-removal, 205 lcm-of-list-or-big, 206 sieve-primes-factorize-big, 207 reduced-fractions-up-to-n, 208
+  odd-divisor-numbers-in-range, 209 largest-common-step, 210 prime-gap-largest (L1); 211 segmented-prime-count, 212
+  max-gcd-pair, 213 divisor-count-sum-to-n, 214 factorial-divisible-power, 215 square-product-pairs, 216
+  exactly-k-prime-factors (L2).
+- S1–S3 already hold the plain prime / divisor / gcd tasks, so every problem here needs a sieve, a precomputation, many
+  queries or values up to 10^12–10^18. No modular arithmetic (next chapter), no Möbius.
+- **Please look at (overlaps):** 206 factorizes up to 200 numbers ≤ 10^12 by the sieved primes only (one-number versions
+  are S1 count-divisors-fast and S2 largest-prime-factor); 207 is Σφ up to 10^6 with queries (the n ≤ 2000 pair counts
+  are S1 coprime-pairs-count and S2 coprime-pairs-up-to-n); 214 generalises S2 trailing-zeros-factorial (m = 10) to any
+  m ≤ 10^12; 208's story is the classic toggling-lockers puzzle told in our own words.
+- Limits set for Python (reference under half its limit) and the 900 KB cap: 201 n ≤ 10^6; 203 x ≤ 2·10^5 (the
+  multiples walk in Python takes about 3.9 s at 10^6); 206 q ≤ 200; 207 q ≤ 5·10^4; 208 q ≤ 10^4; 210 q ≤ 5·10^4;
+  212 and 215 n ≤ 10^5; 213 q ≤ 10; 216 q ≤ 5·10^4. Largest tests use short numbers where needed (gen.py says so).
+- C++ trap found while writing: a function named `legendre` is ambiguous with C++17 `std::legendre` under `using
+  namespace std`; the lesson teaches it and 214 calls its helper powerInFactorial.
+- Validator warning: 202's C reference takes 318 ms of 1 s (over 25%).
