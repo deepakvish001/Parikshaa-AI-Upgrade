@@ -50,14 +50,18 @@ else
   file="$(env_file "RUNNER_TOKEN=$token" "RUNNER_ISOLATION=gvisor")"
   docker rm -f "$container" >/dev/null 2>&1 || true
   # As docker-compose.yml runs it: gVisor, read-only, a small /tmp, limits.
+  # /tmp with exec: compiled C and C++ programs run from it, and Docker
+  # mounts every tmpfs noexec unless told (still nosuid, nodev).
   # CAP_SYS_ADMIN, because gVisor's kernel makes the per-run namespaces only
   # with it (without it every run fails "unshare failed: Operation not
   # permitted"). Inside gVisor it is gVisor's capability, never the host's,
   # and candidate code never holds it: setpriv drops each run to a slot uid
-  # with none (packages/runner/src/execute.ts; the runner checks at start).
-  # Only ever together with --runtime runsc.
+  # with none. It also widens Docker's seccomp profile (unshare, mount, setns,
+  # bpf, ...) for the whole container, so each run installs its own filter
+  # that refuses those again (packages/runner/src/execute.ts; the runner
+  # checks all of it at start). Only ever together with --runtime runsc.
   docker run -d --name "$container" --restart unless-stopped \
-    --runtime runsc --read-only --tmpfs /tmp:size=512m,mode=1777 \
+    --runtime runsc --read-only --tmpfs /tmp:exec,size=512m,mode=1777 \
     --cap-add SYS_ADMIN \
     --memory "${memory_mb}m" --pids-limit 1024 --cpus "$(nproc)" \
     --env-file "$file" \

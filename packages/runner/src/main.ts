@@ -52,13 +52,18 @@ const workRoot = process.env["RUNNER_WORKDIR"] ?? "/tmp/parikshaa-runs";
 await mkdir(workRoot, { recursive: true, mode: 0o711 });
 
 if (isolation === "gvisor") {
-  // One program through the very wrapper every run gets, before anything is
+  // One program through the very wrapper every run gets, from a directory of
+  // its own under the work root as a compiled program runs, before anything is
   // served. If it cannot run, no run can (on staging, 1 Dec 2026: a missing
   // capability failed all 888 DSA problems of an import while /health said ok).
+  // main.test.ts starts this file as root and checks it refuses.
   const slot = slots[0] ?? fail("RUNNER_SLOTS must be a whole number, at least 1: under gVisor every run drops to a slot's uid.");
-  const result = sandboxSelfTest(slot);
-  if (!result.ok) fail(explainSelfTest(result, slot));
-  process.stdout.write(`sandbox self-test passed: a program ran as uid ${slot.uid} in fresh namespaces, with no capabilities\n`);
+  const result = await sandboxSelfTest(slot, workRoot);
+  if (!result.ok) fail(explainSelfTest(result, slot, workRoot));
+  process.stdout.write(
+    `sandbox self-test passed: a program ran from uid ${slot.uid}'s own directory under ${workRoot}, in fresh namespaces, ` +
+      "with no capabilities, no_new_privs, and no way to make a user namespace\n",
+  );
 }
 
 const app = buildRunnerServer({ token, workRoot, slots });

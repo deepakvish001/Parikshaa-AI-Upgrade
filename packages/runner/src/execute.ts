@@ -18,6 +18,9 @@ import { SPECS, type Language } from "./languages.js";
  *             language allows it — address space.
  *   setpriv   drop from root to this slot's own unprivileged uid, with no
  *             supplementary groups and no way to regain privileges.
+ *   seccomp   a filter of the run's own (NO_NAMESPACES, below) that refuses
+ *             the calls that make namespaces or mounts, plus a few others
+ *             candidate code has no use for.
  *
  * plus a wall-clock timeout that kills the process group, an output cap, a
  * clean environment, and a private 0700 working directory that is deleted
@@ -32,14 +35,28 @@ import { SPECS, type Language } from "./languages.js";
  *
  * Under gVisor, `unshare` needs CAP_SYS_ADMIN in gVisor's own kernel, which
  * Docker does not give a container by default: the runner's container is
- * started with it (docker-compose.yml, deploy/aws/…/parikshaa-start). That gives
- * nothing on the host, and candidate code never holds it: `setpriv` leaves the
- * slot's uid with no capabilities and no way to gain one. Without it every run
- * fails with "unshare: unshare failed: Operation not permitted", so `main.ts`
- * runs one probe through this same wrapper before it serves (`selftest.ts`).
+ * started with it (docker-compose.yml, deploy/aws/…/parikshaa-start). Without
+ * it every run fails with "unshare: unshare failed: Operation not permitted"
+ * (staging, 1 Dec 2026). It gives nothing on the host, and candidate code never
+ * holds it: `setpriv` leaves the slot's uid with no capabilities and
+ * no_new_privs, so no setuid program in the image can give them back.
  *
- * Without root (development, most CI), the namespace and uid steps cannot be
- * taken and are skipped, and so is the process-count limit, which would count
+ * The grant has one cost, which the seccomp layer pays back. Docker builds the
+ * container's seccomp profile from its capabilities: with CAP_SYS_ADMIN the
+ * profile also allows unshare, setns, clone with namespace flags, clone3,
+ * mount and the new mount API, bpf, perf_event_open, syslog and a few more,
+ * for every process in the container, candidate code included. Current runsc
+ * enforces that profile inside the sandbox (its --oci-seccomp, on by default
+ * and not to be turned off), and gVisor lets any process that is not chrooted
+ * make a user namespace and, inside it, mount and network namespaces of its
+ * own. So each run installs its own filter, after setpriv, that refuses those
+ * calls again, as Docker's profile does for a container without
+ * CAP_SYS_ADMIN. `main.ts` runs one probe through this same wrapper before it
+ * serves (`selftest.ts`), and refuses to start unless the probe holds no
+ * capability, has no_new_privs, and cannot make a user namespace.
+ *
+ * Without root (development, most CI), the namespace, uid and filter steps are
+ * skipped, and so is the process-count limit, which would count
  * every process the developer's own user runs. `main.ts` will not serve like
  * that unless told explicitly that isolation is off.
  */
@@ -184,6 +201,58 @@ const METER = [
   "os._exit(os.WEXITSTATUS(status))",
 ].join("\n");
 
+/**
+ * The run's own seccomp filter, installed after setpriv and inherited by
+ * everything the run starts (python3 is in every runner image).
+ *
+ * It refuses what Docker's default profile allows only to a container with
+ * CAP_SYS_ADMIN (moby/profiles seccomp/default.json): unshare, setns, clone
+ * with a namespace flag, mount and the new mount API, bpf, perf_event_open,
+ * syslog, quotactl, sethostname and setdomainname, fanotify_init,
+ * lookup_dcookie and the lsm_* calls; and pivot_root and the kernel keyring,
+ * which that profile never allows. clone3 says ENOSYS, as in that profile, so
+ * glibc's threads and posix_spawn fall back to clone, whose flags the filter
+ * can read. EPERM for the rest, and for any other architecture's calls.
+ *
+ * The numbers are each machine's own (x86_64 and aarch64, the runners' two).
+ * A failure says "seccomp: …", as util-linux's tools name themselves.
+ */
+const NO_NAMESPACES = [
+  "import ctypes, os, struct, sys",
+  "def _filter():",
+  "    arch, clone, clone3, denied = {",
+  "        'x86_64': (0xC000003E, 56, 435, (272, 308, 165, 166, 155, 321, 298, 103, 179, 443, 170, 171, 300, 212,",
+  "                                         428, 429, 430, 431, 432, 433, 442, 459, 460, 461, 248, 249, 250)),",
+  "        'aarch64': (0xC00000B7, 220, 435, (97, 268, 40, 39, 41, 280, 241, 116, 60, 443, 161, 162, 262, 18,",
+  "                                           428, 429, 430, 431, 432, 433, 442, 459, 460, 461, 217, 218, 219)),",
+  "    }.get(os.uname().machine) or sys.exit('seccomp: no filter for this machine: ' + os.uname().machine)",
+  "    LD, JEQ, JGE, JSET, RET = 0x20, 0x15, 0x35, 0x45, 0x06",
+  "    ALLOW, EPERM, ENOSYS = 0x7FFF0000, 0x00050001, 0x00050026",
+  "    prog = [(LD, 0, 0, 4), (JEQ, 1, 0, arch), (RET, 0, 0, EPERM), (LD, 0, 0, 0),",
+  "            (JGE, 0, 1, 0x40000000), (RET, 0, 0, EPERM), (JEQ, 0, 1, clone3), (RET, 0, 0, ENOSYS)]",
+  "    for nr in denied:",
+  "        prog += [(JEQ, 0, 1, nr), (RET, 0, 0, EPERM)]",
+  "    # clone: refused when its flags (the low word of the first argument) hold any CLONE_NEW*.",
+  "    prog += [(JEQ, 0, 3, clone), (LD, 0, 0, 16), (JSET, 0, 1, 0x7E020000), (RET, 0, 0, EPERM), (RET, 0, 0, ALLOW)]",
+  "    code = b''.join(struct.pack('=HBBI', *op) for op in prog)",
+  "    class Prog(ctypes.Structure):",
+  "        _fields_ = [('len', ctypes.c_ushort), ('filter', ctypes.c_char_p)]",
+  "    libc, ul = ctypes.CDLL(None, use_errno=True), ctypes.c_ulong",
+  "    if libc.prctl(38, ul(1), ul(0), ul(0), ul(0)) != 0 or libc.prctl(22, ul(2), ctypes.byref(Prog(len(prog), code)), ul(0), ul(0)) != 0:",
+  "        sys.exit('seccomp: could not install the filter: ' + os.strerror(ctypes.get_errno()))",
+  "_filter()",
+].join("\n");
+
+/** After the filter, the program itself, when the meter does not start it. */
+const EXEC = [
+  "argv = sys.argv[1:]",
+  "try:",
+  "    os.execvp(argv[0], argv)",
+  "except OSError as e:",
+  "    os.write(2, ('seccomp: failed to execute %s: %s\\n' % (argv[0], e.strerror)).encode())",
+  "    os._exit(127)",
+].join("\n");
+
 let meterAvailable: boolean | undefined;
 /** Whether the meter can run here: it needs python3, which every runner image has. */
 const canMeasure = (): boolean => (meterAvailable ??= spawnSync("python3", ["-c", ""]).status === 0);
@@ -219,10 +288,22 @@ export function sandboxed(argv: readonly string[], options: WrapOptions): string
     ...(slot === null
       ? []
       : ["setpriv", `--reuid=${slot.uid}`, `--regid=${slot.gid}`, "--clear-groups", "--no-new-privs", "--"]),
-    ...(options.measure === true ? ["python3", "-I", "-S", "-c", METER] : []),
+    // The filter and the meter share one Python, so a measured run starts no more of them than before.
+    ...(slot === null
+      ? options.measure === true
+        ? ["python3", "-I", "-S", "-c", METER]
+        : []
+      : ["python3", "-I", "-S", "-c", `${NO_NAMESPACES}\n${options.measure === true ? METER : EXEC}`]),
     ...argv,
   ];
 }
+
+/**
+ * `argv` under the run's seccomp filter alone, without the other layers: for
+ * the filter's own tests, which need no root (an unprivileged process may
+ * install a filter once it has no_new_privs, which the filter sets itself).
+ */
+export const underFilter = (argv: readonly string[]): string[] => ["python3", "-I", "-S", "-c", `${NO_NAMESPACES}\n${EXEC}`, ...argv];
 
 /** Run one command inside every layer the options allow. */
 function contained(

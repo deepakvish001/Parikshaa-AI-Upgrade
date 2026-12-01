@@ -79,12 +79,31 @@ gVisor's kernel makes those namespaces only for a process with CAP_SYS_ADMIN,
 so the runner's container, and only it, is given that capability (`cap_add:
 [SYS_ADMIN]` next to `runtime: runsc`). Under gVisor it is a capability in
 gVisor's own kernel, never the host's, and candidate code never holds it: each
-run is dropped to its slot uid with no capabilities and `no_new_privs`. Before
-it serves, the runner runs one program through that same wrapper and refuses
-to start unless it ran as the slot uid, as process 1 of a fresh PID namespace,
-with no capabilities (`packages/runner/src/selftest.ts`); without this check a
-missing capability left the runner healthy and failed every run (staging,
-1 Dec 2026).
+run is dropped to its slot uid with no capabilities and `no_new_privs`.
+
+The grant is not free. Docker builds a container's seccomp profile from its
+capabilities, and with CAP_SYS_ADMIN the profile also allows `unshare`,
+`setns`, `clone` with namespace flags, `clone3`, `mount` and the new mount
+API, `bpf`, `perf_event_open` and `syslog`, to every process in the container.
+Current runsc enforces that profile inside the sandbox, and gVisor lets an
+unprivileged process make a user namespace and, inside it, mount and network
+namespaces of its own. So each run installs its own seccomp filter after
+`setpriv` (`NO_NAMESPACES` in `packages/runner/src/execute.ts`) that refuses
+those calls again, as Docker's profile does without CAP_SYS_ADMIN (`clone3`
+says ENOSYS, so threads fall back to `clone`).
+
+Its `/tmp` is a tmpfs mounted `exec` (still `nosuid`, `nodev`): compiled C and
+C++ programs run from a run's directory there, and Docker mounts every tmpfs
+`noexec` unless told.
+
+Before it serves, the runner runs one program through that same wrapper, from
+a directory of the slot's own under the work root, and refuses to start
+unless it ran there at all, as the slot uid with no supplementary group, as
+process 1 of a fresh PID namespace, with no capabilities and `no_new_privs`,
+and unable to make a user namespace (`packages/runner/src/selftest.ts`;
+`main.test.ts` starts the built runner as root and checks that it refuses).
+Without this check a missing capability left the runner healthy and failed
+every run (staging, 1 Dec 2026).
 
 ### 1. Ledger integrity is enforced in the database, not only in app code
 

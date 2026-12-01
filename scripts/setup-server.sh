@@ -59,7 +59,9 @@ say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 die() { printf '\n\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
 
 # The code runner answers /health only once its sandbox has run a program
-# (packages/runner/src/main.ts), so an answer means candidate code can run.
+# from a run's own directory, as a compiled C or C++ program runs
+# (packages/runner/src/main.ts, selftest.ts), so an answer means candidate
+# code can run there.
 # It is asked from the API's container, over the network the API reaches it
 # on. A runner that exits at start leaves the API up and every code run and
 # content item failing; this fails the setup, and so the deploy, instead.

@@ -528,16 +528,23 @@ async function dockerRunner(sandbox, image, log) {
   }
   const name = `parikshaa-content-${randomBytes(6).toString("hex")}`;
   const token = randomBytes(24).toString("hex");
-  const args = ["run", "-d", "--rm", "--name", name, "--network", "none", "--read-only", "--tmpfs", "/tmp:rw,exec,nosuid,nodev,size=1g,mode=1777", "--memory", "4g", "--memory-swap", "4g", "--pids-limit", "1024", "--cpus", String(Math.min(4, cpus().length)), "-e", "RUNNER_TOKEN", "-e", "PORT=4000"];
+  // Not --rm: a runner that exits at start (its sandbox self-test failed) must leave its log for fail() to show. The
+  // container is removed by stop(), and on exit, Ctrl-C or SIGTERM.
+  const args = ["run", "-d", "--name", name, "--network", "none", "--read-only", "--tmpfs", "/tmp:rw,exec,nosuid,nodev,size=1g,mode=1777", "--memory", "4g", "--memory-swap", "4g", "--pids-limit", "1024", "--cpus", String(Math.min(4, cpus().length)), "-e", "RUNNER_TOKEN", "-e", "PORT=4000"];
   // Under gVisor, CAP_SYS_ADMIN as production has it (docker-compose.yml): gVisor's own, for the per-run namespaces;
-  // candidate code never holds it. Never in the runc branch below, where it would be the host's.
+  // candidate code never holds it, and each run's own seccomp filter refuses the calls it opens in Docker's profile
+  // (packages/runner/src/execute.ts). Never in the runc branch below, where it would be the host's.
   if (sandbox.gvisor) args.push("--runtime", "runsc", "--cap-add", "SYS_ADMIN", "-e", "RUNNER_ISOLATION=gvisor");
   else args.push("--user", "65534:65534", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "-e", "RUNNER_ISOLATION=unsafe-none");
   args.push(tag);
   // The token goes by name (-e RUNNER_TOKEN), from this environment: not on a command line others can list.
   const env = { ...process.env, RUNNER_TOKEN: token };
   const started = docker(args, { env });
-  if (started.status !== 0) throw new SetupError(`docker run of the runner image failed: ${lastLine(started.stderr) || started.error?.message}`);
+  if (started.status !== 0) {
+    // A container that was made but could not start stays, without --rm.
+    docker(["rm", "-f", name], { stdio: "ignore", timeout: 30_000 });
+    throw new SetupError(`docker run of the runner image failed: ${lastLine(started.stderr) || started.error?.message}`);
+  }
   const remove = () => docker(["rm", "-f", name], { stdio: "ignore", timeout: 30_000 });
   // The container goes when this process does, also on Ctrl-C.
   const interrupted = () => {

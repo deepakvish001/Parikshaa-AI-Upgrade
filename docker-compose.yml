@@ -123,8 +123,13 @@ services:
     # 1 Dec 2026). Under gVisor it is a capability in gVisor's own kernel, not
     # the host's (gVisor never runs with host capabilities), and candidate code
     # never holds it: setpriv drops each run to a slot uid with no capabilities
-    # and no-new-privs. The runner checks both at start (selftest.ts). Only
-    # ever next to runtime: runsc; under runc it would be the host's.
+    # and no-new-privs. Only ever next to runtime: runsc; under runc it would be
+    # the host's.
+    # The cost: Docker's seccomp profile follows the capabilities, so with
+    # SYS_ADMIN it lets every process in the container call unshare, setns,
+    # mount, bpf and the like, and runsc enforces that profile. So each run
+    # installs its own seccomp filter that refuses them again (execute.ts).
+    # The runner checks all of this at start (selftest.ts).
     cap_add: [SYS_ADMIN]
     environment:
       RUNNER_ISOLATION: gvisor
@@ -132,7 +137,10 @@ services:
     networks: [sandbox]
     read_only: true
     tmpfs:
-      - /tmp:size=512m,mode=1777
+      # exec: compiled C and C++ programs run from here (RUNNER_WORKDIR is
+      # under it), and Docker mounts every tmpfs noexec unless told. Still
+      # nosuid and nodev.
+      - /tmp:size=512m,mode=1777,exec
     mem_limit: 4g
     pids_limit: 1024
     # Docker refuses a limit above what the machine has, so setup-server.sh

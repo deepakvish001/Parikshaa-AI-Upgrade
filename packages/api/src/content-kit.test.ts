@@ -331,6 +331,11 @@ describe("the validator's sandbox (plan P02a, D28)", () => {
     expect(run).toContain("RUNNER_ISOLATION=gvisor");
     expect(run.filter((a) => a === "--cap-add")).toHaveLength(1);
     for (const flag of ["--network", "--read-only", "--pids-limit"]) expect(run, flag).toContain(flag);
+    // Not --rm: a runner whose sandbox self-test fails exits at once, and its log (why) must still be there to show.
+    // The validator removes the container itself, last.
+    expect(run).not.toContain("--rm");
+    const name = run[run.indexOf("--name") + 1]!;
+    expect(fake.calls().at(-1)).toEqual(["rm", "-f", name]);
   });
 
   it("uses a runner that is already up with --runner-url, and refuses two ways at once", async () => {
