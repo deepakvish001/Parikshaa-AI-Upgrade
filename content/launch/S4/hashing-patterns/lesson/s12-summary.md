@@ -1,0 +1,7 @@
+- **Complement:** for each x, look for `T - x` (or `x XOR t`, or the value d away) among the earlier values, then add x. Never add first.
+- **Frequency map:** 1 pass of `freq[x]++` or `merge`. Then 1 walk over the map for distinct, once, repeated, top and majority (2·c > n). Sort before printing.
+- **Pairs i < j:** `pairs += cnt[key]`, then `cnt[key]++`. Or add up c·(c − 1)/2. The answer is 64 bits.
+- **Grouping:** a map from signature to list. Sorted letters, first-seen codes, `(min, max)`, sorted distinct values. Equal items need equal keys, different items different keys.
+- **Array or map:** small whole keys go in an array, with an offset for negatives. Big, sparse, string or tuple keys go in a map.
+- **C++:** `reserve`, `find` to read, `long long`. **Java:** `getOrDefault`, `merge`, `computeIfAbsent`, `new String` of a sorted `char[]`, and mind the boxing.
+- **Tests to try:** T = 2x, all values equal, negative values, n = 1 and the biggest pair count.
