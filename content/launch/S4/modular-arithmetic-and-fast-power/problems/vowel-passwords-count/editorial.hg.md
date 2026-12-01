@@ -88,7 +88,7 @@ Observations:
 
 - **Lambai `n` ki saari strings: `26^n`.** `n` jagahon me se har ek par 26 choices, baaki se aazaad.
 - **Bina vowel ki strings: `21^n`.** Har jagah 21 choices.
-- **Allowed passwords: `26^n - 21^n`.** Ulti ginti kai cases ko 1 ghataav bana deti hai.
+- **Allowed passwords ki ginti = `26^n - 21^n`.** Ulti ginti kai cases ko 1 ghataav bana deti hai.
 - **`n` `10^18` tak hai, to dono powers ko fast power chahiye.**
 
 (Seedhi ginti galat nahi, bas lambi hai: vowels ki ginti `j` par jod lagaane se har `j` ke liye 1 se `n` tak `C(n, j) · 5^j · 21^(n - j)` milta hai, aur binomial theorem se wo jod theek `26^n - 21^n` hai. Ulti ginti in sab ke bina wahan pahunchti hai.)

@@ -64,7 +64,7 @@ Let's look at a few examples first.
 
 **Example 1:** `n = 1` → `5`.
 
-**Why this example?** It is the smallest case, and we can list every password: `a` to `z`, and exactly 5 are vowels. Any formula must give 5 here.
+**Why this example?** It is the smallest case, and we can list every password, from `a` to `z`, and exactly 5 are vowels. Any formula must give 5 here.
 
 **Example 2:** `n = 2` → `235`.
 
@@ -88,7 +88,7 @@ Observations:
 
 - **All strings of length `n`: `26^n`.** Each of the `n` places has 26 choices, independent of the others.
 - **Strings with no vowel: `21^n`.** Each place has 21 choices.
-- **Allowed passwords: `26^n - 21^n`.** The complement turns many cases into 1 subtraction.
+- **Count of allowed passwords = `26^n - 21^n`.** The complement turns many cases into 1 subtraction.
 - **`n` is up to `10^18`, so both powers need fast power.**
 
 (The direct count is not wrong, just long: summing over the number of vowels `j` gives `C(n, j) · 5^j · 21^(n - j)` for each `j` from 1 to `n`, and by the binomial theorem that sum is exactly `26^n - 21^n`. The complement gets there without any of it.)
