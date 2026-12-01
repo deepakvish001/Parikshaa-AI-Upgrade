@@ -1,0 +1,696 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "life-step-in-place",
+  "version": 1,
+  "title": "Night lamps of Kesarpur",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "matrix",
+      "simulation"
+    ],
+    "patterns": [
+      "in-place-marking",
+      "bit-encoding"
+    ],
+    "extra": [
+      "8-neighbours",
+      "simultaneous-update",
+      "grid-edges",
+      "two-states-in-one-cell"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Kesarpur village lamp story with our own rule numbers (stay lit with 2 to 4 lit neighbours, light up with exactly 3), statement, tests, solutions and editorial; updating a cellular grid in place with 2 bits per cell is common knowledge.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Array techniques",
+      "position": 710
+    }
+  ],
+  "statement": "The houses of Kesarpur village stand in a neat grid of `n` rows and `m` columns. Every evening each house has its courtyard lamp either lit (1) or dark (0). To save power, the panchayat made a rule, and every house follows it once each night:\n\n- The **neighbours** of a house are the houses around it: left, right, above, below and the 4 diagonal ones, at most 8. A house on the edge of the village has fewer neighbours, because there are no houses outside the grid. A house is not its own neighbour.\n- A **lit** lamp stays lit if **2, 3 or 4** of its neighbours are lit. With fewer the house feels alone, with more the lane is bright enough, and in both cases the lamp is switched off.\n- A **dark** lamp is switched on if **exactly 3** of its neighbours are lit. Otherwise it stays dark.\n\nAll houses decide at the same moment, looking at the lamps as they were at the start of that night. **Print the lamps after `t` nights.**",
+  "input_format": "The first line has 3 integers `n`, `m` and `t`: the rows, the columns and the number of nights.\n\nEach of the next `n` lines has a string of `m` characters, each `0` (dark) or `1` (lit): the lamps of one row on the first evening, from left to right.",
+  "output_format": "Print `n` lines, each a string of `m` characters `0` or `1`: the lamps after `t` nights, row by row.",
+  "constraints": "- `1 ≤ n, m ≤ 300`\n- `0 ≤ t ≤ 10`\n- every character of the grid is `0` or `1`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "row",
+      "type": "string",
+      "note": "n rows, each exactly m characters, every character 0 or 1"
+    }
+  ],
+  "statement_rules": {
+    "multiple_answers": "The rule decides every lamp, so the grid after t nights is unique.",
+    "output_when_empty": "When every lamp is dark, still print n lines of m zeros. When t = 0, print the grid as given."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-encoding.py"
+      },
+      "expect": "WA",
+      "why": "Writes the new 0 or 1 straight into the grid, so houses later in the same night count neighbours that already changed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-self.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds up the whole 3 × 3 square, the house itself included, so a lit house sees 1 more lit neighbour than it has."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-wrap-edges.java"
+      },
+      "expect": "WA",
+      "why": "Uses (i + di + n) % n and (j + dj + m) % m, so a house on the edge counts houses on the far edge as neighbours."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-copy-per-cell.cpp"
+      },
+      "expect": "TLE",
+      "why": "Copies the whole village before deciding each house, not once per night: about (9 · 10^4)^2 = 8 · 10^9 characters copied per night on a 300 × 300 grid."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "m",
+        "t",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3 1\n010\n011\n110\n",
+          "expected": "011\n011\n111\n",
+          "explanation": "House (1, 1) in the middle is lit and has 4 lit neighbours, so it stays lit. House (0, 2) is dark and has exactly 3 lit neighbours, (0, 1), (1, 1) and (1, 2), so it lights up; so does (2, 2). House (1, 0) is dark with 4 lit neighbours, not 3, so it stays dark."
+        },
+        {
+          "input": "4 5 3\n01100\n11010\n00110\n10001\n",
+          "expected": "11110\n10001\n00100\n01101\n",
+          "explanation": "3 nights in a row. Each night starts from the lamps left by the night before, and every house of that night looks only at those lamps."
+        },
+        {
+          "input": "2 3 2\n111\n111\n",
+          "expected": "000\n000\n",
+          "explanation": "Night 1: the 4 corner houses have 3 lit neighbours and stay lit; the 2 middle houses have 5 and switch off. Night 2: each corner has only 1 lit neighbour and switches off, and each middle house sees 4, not 3, so it stays dark. The village is dark: print zeros."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n1\n",
+          "note": "1 house with no neighbours: a lit lamp goes off"
+        },
+        {
+          "input": "1 1 0\n1\n",
+          "note": "t = 0: print the grid as given"
+        },
+        {
+          "input": "1 2 3\n00\n",
+          "note": "all dark stays dark"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          300,
+          300,
+          10,
+          "rand"
+        ],
+        [
+          102,
+          300,
+          300,
+          10,
+          "dense"
+        ],
+        [
+          103,
+          1,
+          300,
+          10,
+          "rand"
+        ],
+        [
+          104,
+          300,
+          1,
+          10,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4 0\n1010\n0110\n1001\n0011\n",
+          "note": "t = 0: nothing changes"
+        },
+        {
+          "input": "3 3 5\n000\n000\n000\n",
+          "note": "a dark village stays dark"
+        },
+        {
+          "input": "3 3 1\n111\n111\n111\n",
+          "note": "all lit: the corners have 3 and stay, the edge houses have 5 and the centre 8, so they go off"
+        },
+        {
+          "input": "1 5 1\n11111\n",
+          "note": "1 row: the end houses have 1 lit neighbour and go off, the inner 3 have 2 and stay"
+        },
+        {
+          "input": "4 4 1\n1111\n1001\n1001\n1111\n",
+          "note": "only the edge lit: joining the edges around would add neighbours"
+        },
+        {
+          "input": "3 4 1\n0110\n1001\n0110\n",
+          "note": "every lit house has exactly 2 lit neighbours, the inner dark houses have 4: nothing changes"
+        },
+        {
+          "input": "2 2 1\n10\n00\n",
+          "note": "a lit house alone: counting itself would give it 1 neighbour, still too few"
+        },
+        {
+          "input": "3 3 1\n100\n010\n001\n",
+          "note": "the centre has 2 lit neighbours and stays; counting itself would also keep it; the corners have 1 and go off"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          6,
+          7,
+          4,
+          "border"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          2,
+          1,
+          "rand"
+        ],
+        [
+          2,
+          3,
+          5,
+          2,
+          "rand"
+        ],
+        [
+          3,
+          5,
+          5,
+          3,
+          "dense"
+        ],
+        [
+          4,
+          4,
+          7,
+          10,
+          "sparse"
+        ],
+        [
+          5,
+          7,
+          4,
+          5,
+          "blocks"
+        ],
+        [
+          6,
+          8,
+          8,
+          10,
+          "rand"
+        ],
+        [
+          7,
+          10,
+          10,
+          6,
+          "border"
+        ],
+        [
+          8,
+          12,
+          9,
+          10,
+          "stripe"
+        ],
+        [
+          9,
+          1,
+          12,
+          4,
+          "rand"
+        ],
+        [
+          10,
+          15,
+          15,
+          10,
+          "rand"
+        ],
+        [
+          12,
+          20,
+          13,
+          7,
+          "dense"
+        ],
+        [
+          13,
+          9,
+          1,
+          3,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          300,
+          300,
+          10,
+          "rand"
+        ],
+        [
+          202,
+          300,
+          300,
+          10,
+          "sparse"
+        ],
+        [
+          203,
+          250,
+          300,
+          10,
+          "blocks"
+        ],
+        [
+          204,
+          300,
+          280,
+          10,
+          "stripe"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          300,
+          300,
+          10,
+          "border"
+        ],
+        [
+          302,
+          300,
+          300,
+          5,
+          "dense"
+        ],
+        [
+          303,
+          299,
+          300,
+          10,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          300,
+          300,
+          2,
+          "all1"
+        ],
+        [
+          402,
+          300,
+          300,
+          1,
+          "all1"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Every house must use the lamps of the start of the night, but you overwrite the grid as you go. How can 1 cell remember both its old and its new state?",
+    "A cell holds 0 or 1, so it only uses bit 0. Keep tomorrow's state in bit 1 with g |= new << 1, and when you count neighbours, read only g & 1.",
+    "Each night: for every cell, add g[a][b] & 1 over the 3 × 3 square that lies inside the grid, skipping the cell itself; apply the rule (lit: 2 to 4 stays, dark: exactly 3 lights); set bit 1. After the whole grid is done, shift every cell right by 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((n · m)^2 · t)",
+      "space": "O(n · m)",
+      "summary": "Before deciding each house, copy the whole village so the house reads the old lamps. Correct, but about 8 · 10^9 characters copied per night on a 300 × 300 grid."
+    },
+    {
+      "name": "better",
+      "time": "O(n · m · t)",
+      "space": "O(n · m)",
+      "summary": "Copy the village once per night and build the new grid from the copy. Fast, but it needs a second grid."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · m · t)",
+      "space": "O(1)",
+      "summary": "Keep tonight's lamp in bit 0 and tomorrow's in bit 1 of the same cell; count neighbours with & 1, set bit 1, and shift every cell right by 1 at the end of the night. No second grid."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "kesarpur-lamps-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1, 3 rows of 3 houses for 1 night. Each house counts its lit neighbours from bit 0 and stores tomorrow's lamp in bit 1, so cells hold 0, 1, 2 or 3 during the night. At the end every cell is shifted right by 1 bit and the lamps become 011, 011 and 111.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "g",
+          "i",
+          "j",
+          "lit",
+          "night",
+          "out"
+        ],
+        "steps": {
+          "cell": {
+            "caption": "House ({i}, {j}) is {g[i][j] % 2} tonight and sees {lit} lit neighbours, so tomorrow it is {g[i][j] // 2}. The cell now stores {g[i][j]}.",
+            "focus": {
+              "layer": "grid",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "When every house is decided, every cell shifts right by 1 bit, so tomorrow's lamp becomes the only state. Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "night",
+              "i",
+              "j",
+              "lit"
+            ]
+          },
+          {
+            "id": "grid",
+            "layer": "grid",
+            "label": "g: bit 0 = tonight, bit 1 = tomorrow",
+            "value": "g"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A 0/1 grid where every cell changes at the same moment by a rule on its 8 neighbours, t times. How do you update it in place, and which 3 slips give wrong answers?",
+    "back": "Bit 0 = old, bit 1 = new. Count neighbours with g & 1 over the 3 × 3 square inside the grid, skipping the cell; g |= new << 1; after the night g >>= 1 for every cell. O(n · m · t) time, O(1) extra. Slips: writing plain 0/1 in place (reads new values), counting the cell itself, wrapping around the edges. Copying the grid per cell is TLE."
+  },
+  "related": [
+    "zero-rows-cols-marking",
+    "rotate-layer-k-steps",
+    "count-negatives-sorted-grid"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kesarpur ki raat ki lamps",
+      "statement": "Kesarpur gaon ke ghar `n` rows aur `m` columns ke ek saaf grid me khade hain. Har shaam har ghar ki aangan wali lamp ya to jal rahi hai (1) ya bujhi hai (0). Bijli bachaane ke liye panchayat ne ek niyam banaya, aur har ghar har raat use ek baar maanta hai:\n\n- Ek ghar ke **padosi** uske aas-paas ke ghar hain: left, right, upar, neeche aur 4 tirchhe wale, zyada se zyada 8. Gaon ke kinare wale ghar ke padosi kam hain, kyunki grid ke bahar koi ghar nahi hai. Ghar khud apna padosi nahi hai.\n- **Jalti** lamp jalti rehti hai agar uske **2, 3 ya 4** padosi jal rahe hon. Kam hon to ghar akela mehsoos karta hai, zyada hon to gali pehle se roshan hai, aur dono haalat me lamp bujha di jaati hai.\n- **Bujhi** lamp jala di jaati hai agar uske **theek 3** padosi jal rahe hon. Warna wo bujhi rehti hai.\n\nSaare ghar ek hi pal me faisla karte hain, us raat ki shuruaat wali lamps dekh kar. **`t` raaton ke baad lamps print karo.**",
+      "input_format": "Pehli line me 3 integers `n`, `m` aur `t`: rows, columns aur raaton ki ginti.\n\nAgli `n` lines me se har ek me `m` characters ki ek string, har character `0` (bujhi) ya `1` (jalti): pehli shaam ek row ki lamps, left se right.",
+      "output_format": "`n` lines print karo, har ek `m` characters `0` ya `1` ki string: `t` raaton ke baad lamps, row by row.",
+      "constraints": "- `1 ≤ n, m ≤ 300`\n- `0 ≤ t ≤ 10`\n- grid ka har character `0` ya `1` hai",
+      "statement_rules": {
+        "multiple_answers": "Niyam har lamp tay karta hai, isliye t raaton ke baad grid unique hai.",
+        "output_when_empty": "Jab har lamp bujhi ho, tab bhi m zeros ki n lines print karo. Jab t = 0 ho, grid jaisa diya hai waisa print karo."
+      },
+      "hints": [
+        "Har ghar ko raat ki shuruaat wali lamps use karni hain, par tum chalte chalte grid overwrite karte ho. 1 cell apni purani aur nayi dono haalat kaise yaad rakh sakta hai?",
+        "Cell me 0 ya 1 hai, to wo sirf bit 0 use karta hai. Kal ki haalat bit 1 me g |= new << 1 se rakho, aur padosi ginte waqt sirf g & 1 padho.",
+        "Har raat: har cell ke liye grid ke andar wale 3 × 3 square par g[a][b] & 1 jodo, cell khud ko chhod kar; niyam lagao (jalti: 2 se 4 par rehti hai, bujhi: theek 3 par jalti hai); bit 1 set karo. Poora grid hone ke baad har cell ko 1 right shift karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ghar ka faisla karne se pehle poore gaon ki copy banao taaki ghar purani lamps padhe. Sahi hai, par 300 × 300 grid par har raat lagbhag 8 · 10^9 characters copy hote hain."
+        },
+        {
+          "name": "better",
+          "summary": "Har raat gaon ki ek copy banao aur copy se naya grid banao. Tez hai, par doosra grid chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aaj raat ki lamp usi cell ke bit 0 me aur kal ki bit 1 me rakho; padosi & 1 se gino, bit 1 set karo, aur raat ke ant me har cell ko 1 right shift karo. Koi doosra grid nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Beech wala ghar (1, 1) jal raha hai aur uske 4 padosi jal rahe hain, to wo jalta rehta hai. Ghar (0, 2) bujha hai aur uske theek 3 padosi jal rahe hain, (0, 1), (1, 1) aur (1, 2), to wo jal jaata hai; (2, 2) bhi. Ghar (1, 0) bujha hai aur uske 4 padosi jal rahe hain, 3 nahi, to wo bujha rehta hai."
+            },
+            {
+              "explanation": "Lagaataar 3 raatein. Har raat pichhli raat ki chhodi lamps se shuru hoti hai, aur us raat ka har ghar sirf unhi lamps ko dekhta hai."
+            },
+            {
+              "explanation": "Raat 1: 4 kone wale gharon ke 3 padosi jal rahe hain aur wo jalte rehte hain; 2 beech wale gharon ke 5 hain aur wo bujh jaate hain. Raat 2: har kone ka sirf 1 padosi jal raha hai aur wo bujh jaata hai, aur har beech wala ghar 4 dekhta hai, 3 nahi, to wo bujha rehta hai. Gaon andhera hai: zeros print karo."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "kesarpur-lamps-dry-run",
+          "alt": "Sample 1, 3 gharon ki 3 rows, 1 raat ke liye. Har ghar bit 0 se apne jalte padosi ginta hai aur kal ki lamp bit 1 me rakhta hai, to raat ke dauraan cells me 0, 1, 2 ya 3 hota hai. Ant me har cell 1 bit right shift hota hai aur lamps 011, 011 aur 111 ban jaati hain.",
+          "data": {
+            "steps": {
+              "cell": {
+                "caption": "Ghar ({i}, {j}) aaj raat {g[i][j] % 2} hai aur {lit} jalte padosi dekhta hai, to kal wo {g[i][j] // 2} hai. Cell ab {g[i][j]} rakhta hai."
+              }
+            },
+            "end": {
+              "caption": "Jab har ghar ka faisla ho jaata hai, har cell 1 bit right shift hota hai, to kal ki lamp hi akeli haalat ban jaati hai. Print hua {join($out)}."
+            },
+            "view": [
+              {
+                "id": "grid",
+                "label": "g: bit 0 = aaj raat, bit 1 = kal"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "0/1 grid jisme har cell ek hi pal me apne 8 padosiyon par ek niyam se badalta hai, t baar. Ise in place kaise update karoge, aur kaunsi 3 chookein galat jawab deti hain?",
+        "back": "Bit 0 = purana, bit 1 = naya. Grid ke andar wale 3 × 3 square par g & 1 se padosi gino, cell ko chhod kar; g |= new << 1; raat ke baad har cell par g >>= 1. O(n · m · t) time, O(1) extra. Chookein: seedha 0/1 in place likhna (naye values padhta hai), cell ko khud ginna, kinaaron ko ghuma kar jodna. Har cell par grid copy karna TLE hai."
+      }
+    }
+  }
+}
