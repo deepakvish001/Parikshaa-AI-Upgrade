@@ -1,0 +1,799 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "raise-the-middle-marks",
+  "version": 1,
+  "title": "Grace marks to lift the median",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "binary-search",
+      "sorting",
+      "prefix-sums"
+    ],
+    "patterns": [
+      "binary-search-on-answer",
+      "maximise-the-minimum",
+      "last-true",
+      "prefix-sum-check",
+      "many-queries"
+    ],
+    "extra": [
+      "median",
+      "overflow-safe-bounds",
+      "64-bit",
+      "stretch"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Jaipur school, grace-mark committee and budgets story, statement, tests, solutions and editorial; raising the median with a budget of +1 steps is a known idea, and this version (many budgets, so the check must use prefix sums, budgets up to 10^18 with a bound on hi that keeps the products in 64 bits) is written in our own words.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Sorting thinking, binary search and the basics of greedy",
+      "position": 519
+    }
+  ],
+  "statement": "A school in Jaipur has a class of `n` students, and `n` is odd. Student `i` has `a[i]` marks in the term test. The report card of the class shows its **median**: sort the marks, and the median is the mark in the middle, at place `(n + 1) / 2`.\n\nThe school committee may give **grace marks**. 1 grace mark adds 1 to the marks of 1 student. A student may get many grace marks or none, and there is no upper limit on the marks. Grace marks are never taken away.\n\nThe committee is still deciding how many grace marks it can give in total, and it has `q` proposals: proposal `j` allows at most `k[j]` grace marks. Each proposal is looked at on its own, starting from the same marks. **For each proposal, print the largest median the class can reach with at most `k[j]` grace marks.**",
+  "input_format": "The first line has 2 integers `n` and `q`.\n\nThe second line has `n` integers `a[1] ... a[n]`, the marks.\n\nEach of the next `q` lines has 1 integer `k[j]`, the budget of proposal `j`.",
+  "output_format": "Print `q` lines. Line `j` has 1 integer: the largest median reachable with at most `k[j]` grace marks.",
+  "constraints": "- `1 ≤ n ≤ 199999`, `n` odd\n- `1 ≤ q ≤ 10^4`\n- `0 ≤ a[i] ≤ 10^9`\n- `0 ≤ k[j] ≤ 10^18`\n- An answer can be larger than `10^18`: use 64-bit integers.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 199999,
+      "note": "number of students; n is odd"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "number of proposals"
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "marks of student i"
+    },
+    {
+      "name": "k[j]",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000000000000,
+      "note": "grace-mark budget of proposal j; 64-bit"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least 1 student and at least 1 proposal. With a budget of 0 nothing changes, and the answer is today's median.",
+    "ties": "Equal marks are fine: the median is the value at the middle place of the sorted marks, whoever holds it.",
+    "multiple_answers": "Many ways to share the grace marks can reach the best median. Print only that median, which is unique."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-middle.py"
+      },
+      "expect": "WA",
+      "why": "Gives all k grace marks to the median student; the students above can then fall below him, so the middle mark is someone else (sample 1, k = 4: it prints 9, but the median can only reach 7)."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hi-top-mark.py"
+      },
+      "expect": "WA",
+      "why": "Takes hi = the highest mark today, as if the median could never pass it; with a big budget all marks of the upper half can go above it (sample 2 prints 1000000000)."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-loose-hi-overflow.java"
+      },
+      "expect": "WA",
+      "why": "Takes the loose bound hi = median + k and computes c · mid - pre[c] with no cap; with 100 marks below mid near 5 · 10^17 the product passes 9.2 · 10^18, wraps to a negative cost and a far too high median looks affordable."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-linear-check.cpp"
+      },
+      "expect": "TLE",
+      "why": "Uses the right search but adds the cost mark by mark over the whole upper half at every probe: 10^4 budgets, about 45 probes each and up to 5 · 10^4 marks is about 2 · 10^10 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "q",
+        "amode",
+        "V",
+        "kmode",
+        "K"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\n3 8 1 6 5\n4\n10\n0\n",
+          "expected": "7\n9\n5\n",
+          "explanation": "Sorted, the marks are 1 3 5 6 8 and the median is 5. With 4 grace marks: give 2 to the 5 and 1 to the 6, and the marks become 1 3 7 7 8 with median 7 (3 grace marks). A median of 8 would need 3 + 2 = 5. With 10: lift 5, 6 and 8 all to 9, which costs 4 + 3 + 1 = 8; a median of 10 would cost 5 + 4 + 2 = 11. With 0, the median stays 5."
+        },
+        {
+          "input": "1 2\n1000000000\n1000000000000000000\n0\n",
+          "expected": "1000000001000000000\n1000000000\n",
+          "explanation": "A class of 1 student: the median is that student's mark, and every grace mark goes to him. 10^9 + 10^18 = 1000000001000000000 needs 64 bits, and it is far above the highest mark today."
+        },
+        {
+          "input": "7 2\n10 10 10 10 50 60 70\n40\n45\n",
+          "expected": "50\n52\n",
+          "explanation": "Sorted, the middle mark is the 4th 10; the upper half is 10 50 60 70. With 40 grace marks the median goes from 10 to 50. Going above 50 means lifting both the 10 and the 50: 51 costs 41 + 1 = 42, and 52 costs 42 + 2 = 44, which fits in 45, but 53 costs 46."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0\n0\n",
+          "note": "1 student, no budget"
+        },
+        {
+          "input": "1 1\n5\n3\n",
+          "note": "1 student: every grace mark lifts the median"
+        },
+        {
+          "input": "3 2\n1 2 3\n0\n1\n",
+          "note": "3 students: the median 2 can reach 3 with 1 mark"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "1 1\n1000000000\n1000000000000000000\n",
+          "note": "the largest possible answer, 10^9 + 10^18"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          199999,
+          30,
+          "rand",
+          99,
+          "big",
+          1000000000000000000
+        ],
+        [
+          102,
+          50001,
+          10000,
+          "rand",
+          1000000000,
+          "rand",
+          1000000000000000000
+        ],
+        [
+          103,
+          1,
+          10000,
+          "rand",
+          1000000000,
+          "big",
+          1000000000000000000
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1\n0 0 0 0 0\n1000000000000000000\n",
+          "note": "3 marks must share 10^18: the answer is 333333333333333333"
+        },
+        {
+          "input": "199 1\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n1000000000000000000\n",
+          "note": "100 zeros to lift with 10^18: c * mid passes 2^63 with a loose hi and no cap"
+        },
+        {
+          "input": "3 3\n5 5 5\n0\n1\n2\n",
+          "note": "equal marks: 1 grace mark is not enough, the median and the mark above it both need 1"
+        },
+        {
+          "input": "7 1\n1 2 3 4 1000 1000 1000\n996\n",
+          "note": "the budget lifts the median exactly to the next marks, not past them"
+        },
+        {
+          "input": "5 2\n9 9 1 1 1\n0\n100\n",
+          "note": "the median is low and the 2 marks above it must also rise once it passes 9"
+        },
+        {
+          "input": "9 1\n1 2 3 4 5 6 7 8 9\n10\n",
+          "note": "the cost grows by 1 more for each mark passed"
+        },
+        {
+          "input": "5 1\n100 0 100 0 50\n49\n",
+          "note": "unsorted marks: the median 50 can reach 99, not 100"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          41,
+          10,
+          "rand",
+          100,
+          "small",
+          0
+        ],
+        [
+          12,
+          31,
+          10,
+          "equal",
+          0,
+          "big",
+          1000000000000000000
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          5,
+          "rand",
+          10,
+          "small",
+          0
+        ],
+        [
+          2,
+          3,
+          5,
+          "rand",
+          10,
+          "small",
+          0
+        ],
+        [
+          3,
+          5,
+          8,
+          "rand",
+          20,
+          "small",
+          0
+        ],
+        [
+          4,
+          7,
+          8,
+          "spread",
+          50,
+          "small",
+          0
+        ],
+        [
+          5,
+          9,
+          10,
+          "steps",
+          100,
+          "small",
+          0
+        ],
+        [
+          6,
+          11,
+          10,
+          "lowhigh",
+          100,
+          "small",
+          0
+        ],
+        [
+          7,
+          15,
+          10,
+          "equal",
+          7,
+          "small",
+          0
+        ],
+        [
+          8,
+          21,
+          12,
+          "rand",
+          1000,
+          "mixed",
+          300
+        ],
+        [
+          9,
+          31,
+          12,
+          "rand",
+          1000000000,
+          "mixed",
+          1000000000000000000
+        ],
+        [
+          10,
+          41,
+          15,
+          "steps",
+          1000000000,
+          "big",
+          1000000000000000000
+        ],
+        [
+          13,
+          51,
+          15,
+          "lowhigh",
+          1000000000,
+          "rand",
+          1000000000000
+        ],
+        [
+          14,
+          61,
+          20,
+          "rand",
+          1000000000,
+          "mixed",
+          1000000000000000000
+        ],
+        [
+          15,
+          25,
+          20,
+          "spread",
+          300,
+          "small",
+          0
+        ],
+        [
+          16,
+          13,
+          20,
+          "rand",
+          5,
+          "small",
+          0
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50001,
+          10000,
+          "rand",
+          1000000000,
+          "mixed",
+          1000000000000000000
+        ],
+        [
+          202,
+          50001,
+          10000,
+          "steps",
+          1000000000,
+          "big",
+          1000000000000000000
+        ],
+        [
+          203,
+          150001,
+          10000,
+          "rand",
+          99,
+          "rand",
+          1000000000
+        ],
+        [
+          204,
+          40001,
+          10000,
+          "spread",
+          1000000000,
+          "rand",
+          1000000000000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100001,
+          10000,
+          "equal",
+          99,
+          "big",
+          1000000000000000000
+        ],
+        [
+          302,
+          50001,
+          8000,
+          "lowhigh",
+          1000000000,
+          "big",
+          1000000000000000000
+        ],
+        [
+          303,
+          201,
+          10000,
+          "rand",
+          1000000000,
+          "big",
+          1000000000000000000
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n0 0 0\n0\n1\n2\n",
+          "note": "the smallest answers, 0 and 1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          3,
+          20,
+          "equal",
+          1000000000,
+          "mixed",
+          1000000000000000000
+        ],
+        [
+          402,
+          41,
+          20,
+          "lowhigh",
+          1000000000,
+          "zero",
+          0
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Sort the marks. Which students can change the median? Giving grace marks to a student below the middle never helps. Now ask a yes/no question for 1 budget: can the median be at least x? What must happen to the median student and to every student above him?",
+    "For the median to be at least x, every mark from the middle place to the top must be at least x, and those marks are the h = (n + 1) / 2 largest. The cost is the sum of (x - mark) over the upper-half marks below x. It only grows with x, so the answer is the last x whose cost fits in k: a last true. Start at lo = today's median (cost 0).",
+    "With 10^4 budgets an O(n) cost per probe is too slow. In the sorted upper half the marks below x are a prefix: find its length c by a binary search and its sum from prefix sums, so cost = c · x - pre[c] in O(log n). Use hi = (highest mark) + k / h: above it even the h marks lifted together cost more than k, and with it c · x stays below about 1.1 · 10^18, inside 64 bits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n + q · n · log(range))",
+      "space": "O(n)",
+      "summary": "For each budget, binary search the median x and compute the cost of lifting the upper half to x mark by mark. Correct, but 10^4 budgets, about 45 probes and up to 10^5 marks per probe is far too slow."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + q · log(range) · log n)",
+      "space": "O(n)",
+      "summary": "Sort once and build prefix sums of the upper half. For each budget, last true on x in today's median .. top mark + k / h; each probe finds c, the marks below x, by binary search and gets the cost c · x - pre[c] in O(log n), with every product inside 64 bits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 5000
+  },
+  "visuals": [
+    {
+      "id": "grace-median-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. Sorted marks 1 3 5 6 8; the upper half is 5 6 8 with prefix sums 0 5 11 19. Budget 4: the range is 5 to 9. Median 7 needs the 5 and the 6 lifted, cost 2 times 7 minus 11 = 3, which fits, so ans = 7; median 8 costs 2 times 8 minus 11 = 5, too much. Answer 7. Budget 10: the range is 5 to 11. 8 costs 5, fits; 10 costs 3 times 10 minus 19 = 11, too much; 9 costs 8, fits. Answer 9. Budget 0: the range is 5 to 8. 6 costs 1, too much; 5 costs 0. Answer 5. The program prints 7, 9 and 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "up",
+          "pre",
+          "k",
+          "lo",
+          "hi",
+          "mid",
+          "c",
+          "cost",
+          "ans"
+        ],
+        "steps": {
+          "yes": {
+            "caption": "Budget {k}: the upper half has {c} marks below {mid}, and lifting them to {mid} costs {c} × {mid} - {pre[c]} = {cost}, which fits. Save ans = {ans} and try higher, {mid + 1} to {hi}."
+          },
+          "no": {
+            "caption": "Budget {k}: the upper half has {c} marks below {mid}, and lifting them costs {c} × {mid} - {pre[c]} = {cost}, more than {k}. Every higher median costs even more, so the range becomes {lo} to {hi}."
+          }
+        },
+        "end": {
+          "caption": "One answer per budget: {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "lo",
+              "hi",
+              "mid",
+              "c",
+              "cost",
+              "ans"
+            ]
+          },
+          {
+            "id": "up",
+            "layer": "array",
+            "label": "up: the upper half of the sorted marks",
+            "value": "up"
+          },
+          {
+            "id": "pre",
+            "layer": "array",
+            "label": "pre: prefix sums of up",
+            "value": "pre"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Odd n marks, at most k total +1 steps, maximise the median; then answer 10^4 different k fast, with k up to 10^18. What is the check, why is it monotone, what are lo and hi, and how do you keep the cost inside 64 bits?",
+    "back": "Sort; only the upper half up[0..h-1] (h = (n + 1) / 2) matters. Median ≥ x ⟺ every up[i] ≥ x, cost(x) = Σ max(0, x - up[i]), non-decreasing in x: last true on cost ≤ k. lo = up[0] (cost 0), hi = up[h-1] + k / h (beyond it the h marks alone cost > k). Per probe: c = first index with up[c] ≥ x, cost = c · x - pre[c], O(log n); c · x ≤ h · hi ≈ 10^18 fits. O(n log n + q · log(range) · log n)."
+  },
+  "related": [
+    "raise-lowest-wall",
+    "level-the-grain-sacks",
+    "stall-spacing-for-cows",
+    "torches-for-night-patrol"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Grace marks se median uthao",
+      "statement": "Jaipur ke ek school me `n` students ki class hai, aur `n` odd hai. Student `i` ke term test me `a[i]` marks hain. Class ka report card uska **median** dikhata hai: marks sort karo, aur median beech wala mark hai, place `(n + 1) / 2` par.\n\nSchool committee **grace marks** de sakti hai. 1 grace mark 1 student ke marks me 1 jodta hai. Ek student ko kai grace marks mil sakte hain ya ek bhi nahi, aur marks ki koi upari seema nahi. Grace marks kabhi wapas nahi liye jaate.\n\nCommittee abhi tay kar rahi hai ki kul kitne grace marks de sakti hai, aur uske paas `q` proposals hain: proposal `j` zyada se zyada `k[j]` grace marks allow karta hai. Har proposal alag se dekha jaata hai, unhi marks se shuru karke. **Har proposal ke liye wo sabse bada median print karo jo class zyada se zyada `k[j]` grace marks se pa sakti hai.**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`.\n\nDoosri line me `n` integers `a[1] ... a[n]`, marks.\n\nAgli `q` lines me se har ek me 1 integer `k[j]`, proposal `j` ka budget.",
+      "output_format": "`q` lines print karo. Line `j` me 1 integer: zyada se zyada `k[j]` grace marks se milne wala sabse bada median.",
+      "constraints": "- `1 ≤ n ≤ 199999`, `n` odd\n- `1 ≤ q ≤ 10^4`\n- `0 ≤ a[i] ≤ 10^9`\n- `0 ≤ k[j] ≤ 10^18`\n- Answer `10^18` se bada ho sakta hai: 64-bit integers lo.",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam 1 student aur kam se kam 1 proposal hai. 0 budget ke saath kuch nahi badalta, aur answer aaj ka median hai.",
+        "ties": "Barabar marks theek hain: median sorted marks ki beech wali place ki value hai, chahe wo kisi ke bhi ho.",
+        "multiple_answers": "Grace marks baantne ke kai tarike sabse achhe median tak pahunch sakte hain. Sirf wo median print karo, jo unique hai."
+      },
+      "hints": [
+        "Marks sort karo. Kaun se students median badal sakte hain? Beech ke neeche wale student ko grace marks dena kabhi madad nahi karta. Ab 1 budget ke liye haan/naa sawaal poochho: kya median kam se kam x ho sakta hai? Median wale student aur uske upar har student ke saath kya hona chahiye?",
+        "Median kam se kam x ho, iske liye beech ki place se top tak har mark kam se kam x hona chahiye, aur wo marks h = (n + 1) / 2 sabse bade hain. Cost upper half ke x se neeche wale marks par (x - mark) ka sum hai. Wo x ke saath sirf badhta hai, isliye answer aakhri x hai jiski cost k me aati hai: ek last true. lo = aaj ka median (cost 0) se shuru karo.",
+        "10^4 budgets ke saath har probe par O(n) cost bahut dheemi hai. Sorted upper half me x se neeche ke marks ek prefix hain: uski lambai c binary search se aur uska sum prefix sums se nikaalo, to cost = c · x - pre[c] O(log n) me. hi = (sabse bada mark) + k / h lo: uske upar saath uthaye gaye h marks bhi k se zyada lete hain, aur isse c · x lagbhag 1.1 · 10^18 se neeche, 64 bits ke andar rehta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har budget ke liye median x ka binary search karo aur upper half ko x tak uthane ki cost mark dar mark nikaalo. Sahi hai, par 10^4 budgets, lagbhag 45 probes aur har probe par 10^5 tak marks bahut dheema hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar sort karo aur upper half ke prefix sums banao. Har budget ke liye aaj ke median .. top mark + k / h me x par last true; har probe x se neeche ke marks c binary search se dhoondhta hai aur cost c · x - pre[c] O(log n) me leta hai, har product 64 bits ke andar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sort karne par marks 1 3 5 6 8 hain aur median 5. 4 grace marks ke saath: 5 ko 2 aur 6 ko 1 do, aur marks 1 3 7 7 8 ban jaate hain, median 7 (3 grace marks). Median 8 ko 3 + 2 = 5 chahiye. 10 ke saath: 5, 6 aur 8 sabko 9 tak uthao, jiski cost 4 + 3 + 1 = 8 hai; median 10 ki cost 5 + 4 + 2 = 11 hoti. 0 ke saath median 5 hi rehta hai."
+            },
+            {
+              "explanation": "1 student ki class: median usi student ka mark hai, aur har grace mark use milta hai. 10^9 + 10^18 = 1000000001000000000 ko 64 bits chahiye, aur ye aaj ke sabse bade mark se bahut upar hai."
+            },
+            {
+              "explanation": "Sort karne par beech wala mark 4th 10 hai; upper half 10 50 60 70 hai. 40 grace marks se median 10 se 50 jaata hai. 50 ke upar jaane ka matlab 10 aur 50 dono ko uthana: 51 ki cost 41 + 1 = 42 hai, aur 52 ki 42 + 2 = 44, jo 45 me aati hai, par 53 ki 46 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "grace-median-dry-run",
+          "alt": "Sample 1. Sorted marks 1 3 5 6 8; upper half 5 6 8 hai, prefix sums 0 5 11 19. Budget 4: range 5 se 9. Median 7 ke liye 5 aur 6 uthane hain, cost 2 guna 7 minus 11 = 3, jo aata hai, to ans = 7; median 8 ki cost 2 guna 8 minus 11 = 5, bahut zyada. Answer 7. Budget 10: range 5 se 11. 8 ki cost 5, aata hai; 10 ki cost 3 guna 10 minus 19 = 11, bahut zyada; 9 ki cost 8, aata hai. Answer 9. Budget 0: range 5 se 8. 6 ki cost 1, bahut zyada; 5 ki cost 0. Answer 5. Program 7, 9 aur 5 print karta hai.",
+          "data": {
+            "steps": {
+              "yes": {
+                "caption": "Budget {k}: upper half me {mid} se neeche {c} marks hain, aur unhe {mid} tak uthane ki cost {c} × {mid} - {pre[c]} = {cost} hai, jo aati hai. ans = {ans} save karo aur upar try karo, {mid + 1} se {hi}."
+              },
+              "no": {
+                "caption": "Budget {k}: upper half me {mid} se neeche {c} marks hain, aur unhe uthane ki cost {c} × {mid} - {pre[c]} = {cost} hai, {k} se zyada. Har ooncha median aur mehenga hai, to range {lo} se {hi} ho jaati hai."
+              }
+            },
+            "end": {
+              "caption": "Har budget ka ek answer: {join($out)}."
+            },
+            "view": [
+              {
+                "id": "up",
+                "label": "up: sorted marks ka upper half"
+              },
+              {
+                "id": "pre",
+                "label": "pre: up ke prefix sums"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Odd n marks, kul zyada se zyada k +1 steps, median maximise karo; phir 10^4 alag k ka jawab tez do, k 10^18 tak. Check kya hai, monotone kyun hai, lo aur hi kya hain, aur cost 64 bits ke andar kaise rakhoge?",
+        "back": "Sort; sirf upper half up[0..h-1] (h = (n + 1) / 2) maayne rakhta hai. Median ≥ x ⟺ har up[i] ≥ x, cost(x) = Σ max(0, x - up[i]), x me non-decreasing: cost ≤ k par last true. lo = up[0] (cost 0), hi = up[h-1] + k / h (uske paar sirf h marks hi > k lete hain). Har probe: c = pehla index jahan up[c] ≥ x, cost = c · x - pre[c], O(log n); c · x ≤ h · hi ≈ 10^18 fit hota hai. O(n log n + q · log(range) · log n)."
+      }
+    }
+  }
+}
