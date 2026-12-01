@@ -8,31 +8,31 @@ public class Main {
         long[] a = new long[n];
         for (int i = 0; i < n; i++) a[i] = in.nextLong();
         // piv = index of the smallest number: the first i with a[i] <= a[n - 1] (true at i = n - 1).
-        int lo = 0, hi = n - 1;
-        while (lo < hi) {
+        int lo = 0, hi = n - 1, ans = n - 1;
+        while (lo <= hi) {
             int mid = lo + (hi - lo) / 2;
-            if (a[mid] <= a[n - 1]) hi = mid;
+            if (a[mid] <= a[n - 1]) { ans = mid; hi = mid - 1; }
             else lo = mid + 1;
         }
-        int piv = lo;   // viz: pivot
+        int piv = ans;   // viz: pivot
         StringBuilder out = new StringBuilder();
         while (q-- > 0) {
             long x = in.nextLong();
-            // Sorted place s is sheet index (s + piv) % n. Find the first place s with value >= x.
+            // Sorted place s is sheet index (s + piv) % n: the plain search template over s = 0..n - 1.
             lo = 0;
-            hi = n;
-            while (lo < hi) {
+            hi = n - 1;
+            int pos = -1;
+            while (lo <= hi) {
                 int mid = lo + (hi - lo) / 2;
                 int idx = (mid + piv) % n;
-                if (a[idx] >= x) {   // viz: probe
-                    hi = mid;
-                } else {
-                    lo = mid + 1;
+                if (a[idx] == x) {   // viz: probe
+                    pos = idx + 1;
+                    break;
                 }
+                if (a[idx] < x) lo = mid + 1;
+                else hi = mid - 1;
             }
-            int ans = -1;
-            if (lo < n && a[(lo + piv) % n] == x) ans = (lo + piv) % n + 1;
-            out.append(ans).append('\n');
+            out.append(pos).append('\n');
         }
         System.out.print(out);
     }

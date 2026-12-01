@@ -15,21 +15,23 @@ int main() {
         long long x;
         cin >> x;
         // Read the rack as 1 sorted list: reading place i is shelf i / m, slot i % m.
-        // Find the first place i with code >= x.
-        int lo = 0, hi = total;
-        while (lo < hi) {
+        // The plain search template over the places 0..total - 1.
+        int lo = 0, hi = total - 1, fr = -1, fc = -1;
+        while (lo <= hi) {
             int mid = lo + (hi - lo) / 2;
             int r = mid / m, c = mid % m;
-            if (g[r][c] >= x) {   // viz: probe
-                hi = mid;
-            } else {
-                lo = mid + 1;
+            if (g[r][c] == x) {   // viz: probe
+                fr = r;
+                fc = c;
+                break;
             }
+            if (g[r][c] < x) lo = mid + 1;
+            else hi = mid - 1;
         }
-        if (lo < total && g[lo / m][lo % m] == x) {
-            out += to_string(lo / m + 1);
+        if (fr >= 0) {
+            out += to_string(fr + 1);
             out += ' ';
-            out += to_string(lo % m + 1);
+            out += to_string(fc + 1);
         } else {
             out += "-1";
         }

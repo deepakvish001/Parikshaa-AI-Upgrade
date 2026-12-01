@@ -133,56 +133,58 @@ Take the first `i` sold stubs of A, `A[0..i-1]`, and the first `j` of B, `B[0..j
 1. **B's last taken stub `B[j - 1]` is larger than A's next stub `A[i]`.** Then `A[i]` should be in and `B[j - 1]` out: we took **too few** from A. The true `i` is larger.
 2. **A's last taken stub `A[i - 1]` is larger than B's next stub `B[j]`.** Then we took **too many** from A. The true `i` is smaller.
 
-Now the key fact. Define, for `i` in `[lo, hi]` with `lo = max(0, k - b)` and `hi = min(a, k)`:
+Now the key fact. Let `top = min(a, k)`, the largest possible `i`. Define, for `i` from `max(0, k - b)` to `top`:
 
 ```
-ok(i) = (i == hi) or (B[k - i - 1] <= A[i])
+ok(i) = (i == top) or (B[k - i - 1] <= A[i])
 ```
 
 As `i` grows, `A[i]` can only grow (A is sorted) and `B[k - i - 1]` can only shrink (we look further left in B). So once `B[k - i - 1] <= A[i]` holds, it keeps holding for every larger `i`. **`ok` is false, false, ..., false, true, true, ..., true.** It is monotone, so binary search finds the first true `i`. That `i` is the split:
 
 - `ok(i)` is true, so case 1 does not happen at `i`.
-- If `i > lo`, `ok(i - 1)` is false, so `B[k - i] > A[i - 1]`. That is exactly "case 2 does not happen": `A[i - 1] < B[j]`.
+- If `i > max(0, k - b)`, `ok(i - 1)` is false, so `B[k - i] > A[i - 1]`. That is exactly "case 2 does not happen": `A[i - 1] < B[j]`.
 
 So the first `i` and the first `k - i` are the `k` smallest, and place `k` holds the larger of the 2 last taken stubs. A side that gives 0 stubs has no last stub, and we skip it.
 
-Why is `ok(hi)` safe to call true without looking? At `i = hi`, either `i = a` (A has no next sold stub, so case 1 cannot happen) or `i = k` (we take nothing from B, so there is no `B[j - 1]`). And inside the loop we only test `mid < hi`, where both `A[mid]` and `B[k - mid - 1]` exist: `mid < a`, and `k - mid - 1 ≤ b - 1` because `mid ≥ lo ≥ k - b`. So the search never reads outside the sold parts. That is why `lo` and `hi` must use `a` and `b`.
+Why is `ok(top)` safe to call true without looking? At `i = top`, either `i = a` (A has no next sold stub, so case 1 cannot happen) or `i = k` (we take nothing from B, so there is no `B[j - 1]`). So the search only needs to test `i` from `max(0, k - b)` to `top - 1`, and there both `A[mid]` and `B[k - mid - 1]` exist: `mid < a`, and `k - mid - 1 ≤ b - 1` because `mid ≥ k - b`. So the search never reads outside the sold parts. That is why the bounds must use `a` and `b`, and why `top` is the default answer.
 
-This is the chapter's template in the "first true" form: keep `lo` and `hi` so that the answer is always in `[lo, hi]`, test `mid = lo + (hi - lo) / 2`, and move `hi = mid` on true and `lo = mid + 1` on false. The range shrinks every step, so the loop ends, and it ends with `lo == hi` at the first true `i`.
+This is the course template in its "first true" form: `lo = max(0, k - b)`, `hi = top - 1`, `ans = top`. While `lo <= hi`, test `mid = lo + (hi - lo) / 2`. On true, remember it with `ans = mid` and keep looking left with `hi = mid - 1`; on false, `lo = mid + 1`. The invariant: every `i` below `lo` is false, and `ans` is the smallest true `i` seen so far (or `top`). Each round drops `mid`, so the loop ends with `lo = hi + 1`, and `ans` is the first true `i`.
 
-Let's walk draw 1 of Example 1: `a = 5`, `b = 4`, `k = 6`. `lo = max(0, 6 - 4) = 2`, `hi = min(5, 6) = 5`.
+> **Note:** You may meet a shorter form elsewhere, `while (lo < hi)` with `hi = mid` on true, which ends with `lo == hi` on the answer. It is correct too, but this course keeps 1 template, the closed one with `ans`, so that every search in the chapter has the same shape.
 
-| step | lo | hi | mid | j = k - mid | B[j - 1] | A[mid] | B[j - 1] <= A[mid]? |
-|---|---|---|---|---|---|---|---|
-| 1 | 2 | 5 | 3 | 3 | 12 | 15 | yes, hi = 3 |
-| 2 | 2 | 3 | 2 | 4 | 30 | 8 | no, lo = 3 |
+Let's walk draw 1 of Example 1: `a = 5`, `b = 4`, `k = 6`. `lo = max(0, 6 - 4) = 2`, `top = min(5, 6) = 5`, so `hi = 4` and `ans = 5`.
 
-The loop ends with `i = 3`, `j = 3`. The last taken stubs are `A[2] = 8` and `B[2] = 12`, so place 6 is `max(8, 12) = 12`. It matches the merge.
+| step | lo | hi | ans | mid | j = k - mid | B[j - 1] | A[mid] | B[j - 1] <= A[mid]? |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2 | 4 | 5 | 3 | 3 | 12 | 15 | yes, ans = 3, hi = 2 |
+| 2 | 2 | 2 | 3 | 2 | 4 | 30 | 8 | no, lo = 3 |
 
-Draw 2: `a = 3`, `b = 2`, `k = 4`. `lo = 2`, `hi = 3`. One test: `mid = 2`, `j = 2`, `B[1] = 8 <= A[2] = 8`, yes, `hi = 2`. So `i = 2`, `j = 2`, and the answer is `max(A[1], B[1]) = max(8, 8) = 8`. With the tie, the search took the 8s of A first; it does not matter which copy of 8 is "inside", because they are equal.
+The loop ends with `lo = 3 > hi = 2`, so `i = ans = 3` and `j = 3`. The last taken stubs are `A[2] = 8` and `B[2] = 12`, so place 6 is `max(8, 12) = 12`. It matches the merge.
 
-Draw 3: `a = 2`, `b = 4`, `k = 6`. `lo = max(0, 6 - 4) = 2`, `hi = min(2, 6) = 2`. The loop does not run: there is only 1 possible split, all of A and all of B. The answer is `max(A[1], B[3]) = max(8, 30) = 30`.
+Draw 2: `a = 3`, `b = 2`, `k = 4`. `lo = 2`, `hi = 2`, `ans = 3`. One test: `mid = 2`, `j = 2`, `B[1] = 8 <= A[2] = 8`, yes, `ans = 2`, `hi = 1`. So `i = 2`, `j = 2`, and the answer is `max(A[1], B[1]) = max(8, 8) = 8`. With the tie, the search took the 8s of A first; it does not matter which copy of 8 is "inside", because they are equal.
 
-And Example 2, draw 3: `A = 10 20 30`, `B = 1 2 3`, `a = b = 3`, `k = 4`. `lo = 1`, `hi = 3`. `mid = 2`, `j = 2`: `B[1] = 2 <= A[2] = 30`, yes, `hi = 2`. `mid = 1`, `j = 3`: `B[2] = 3 <= A[1] = 20`, yes, `hi = 1`. So `i = 1`, `j = 3`: 1 stub from A and all 3 from B. The answer is `max(A[0], B[2]) = max(10, 3) = 10`.
+Draw 3: `a = 2`, `b = 4`, `k = 6`. `lo = max(0, 6 - 4) = 2`, `top = min(2, 6) = 2`, so `hi = 1` and `ans = 2`. The loop does not run: there is only 1 possible split, all of A and all of B. The answer is `max(A[1], B[3]) = max(8, 30) = 30`.
 
-Example 2, draw 1: `a = 0`, `b = 3`, `k = 2`. `lo = max(0, -1) = 0`, `hi = min(0, 2) = 0`, so `i = 0` and `j = 2`. The A side gives 0 stubs and is skipped; the answer is `B[1] = 2`.
+And Example 2, draw 3: `A = 10 20 30`, `B = 1 2 3`, `a = b = 3`, `k = 4`. `lo = 1`, `hi = 2`, `ans = 3`. `mid = 1`, `j = 3`: `B[2] = 3 <= A[1] = 20`, yes, `ans = 1`, `hi = 0`. The loop ends, so `i = 1`, `j = 3`: 1 stub from A and all 3 from B. The answer is `max(A[0], B[2]) = max(10, 3) = 10`.
 
-> **Note:** Start `ans` from the B side or the A side only when that side gives at least 1 stub. Our code sets `ans = A[i - 1]` when `i > 0`, then takes `B[j - 1]` when `j > 0` and it is larger. Since every serial is at least 1, starting `ans` at 0 is safe; with negative values you would start from a real stub instead.
+Example 2, draw 1: `a = 0`, `b = 3`, `k = 2`. `lo = max(0, -1) = 0`, `top = min(0, 2) = 0`, so `hi = -1`, the loop does not run, and `i = ans = 0`, `j = 2`. The A side gives 0 stubs and is skipped; the answer is `B[1] = 2`.
+
+> **Note:** Start `win` from the B side or the A side only when that side gives at least 1 stub. Our code sets `win = A[i - 1]` when `i > 0`, then takes `B[j - 1]` when `j > 0` and it is larger. Since every serial is at least 1, starting `win` at 0 is safe; with negative values you would start from a real stub instead.
 
 **C++.**
 
 ```cpp
-int lo = max(0, k - b), hi = min(a, k);
-while (lo < hi) {
+int lo = max(0, k - b), hi = min(a, k) - 1, ans = min(a, k);
+while (lo <= hi) {
     int mid = lo + (hi - lo) / 2;
     int j = k - mid;
-    if (B[j - 1] <= A[mid]) hi = mid;
+    if (B[j - 1] <= A[mid]) { ans = mid; hi = mid - 1; }
     else lo = mid + 1;
 }
-int i = lo, j = k - i;
-long long ans = 0;
-if (i > 0) ans = A[i - 1];
-if (j > 0 && B[j - 1] > ans) ans = B[j - 1];
+int i = ans, j = k - i;
+long long win = 0;
+if (i > 0) win = A[i - 1];
+if (j > 0 && B[j - 1] > win) win = B[j - 1];
 ```
 
 `max(0, k - b)` compares 2 `int` values, so `std::max` is happy. The serials are stored as `long long`; they fit in `int`, but a wider type keeps the comparison and the printing simple if the limits grow.
@@ -190,17 +192,17 @@ if (j > 0 && B[j - 1] > ans) ans = B[j - 1];
 **Java.**
 
 ```java
-int lo = Math.max(0, k - b), hi = Math.min(a, k);
-while (lo < hi) {
+int lo = Math.max(0, k - b), hi = Math.min(a, k) - 1, ans = Math.min(a, k);
+while (lo <= hi) {
     int mid = lo + (hi - lo) / 2;
     int j = k - mid;
-    if (B[j - 1] <= A[mid]) hi = mid;
+    if (B[j - 1] <= A[mid]) { ans = mid; hi = mid - 1; }
     else lo = mid + 1;
 }
-int i = lo, j = k - i;
-long ans = 0;
-if (i > 0) ans = A[i - 1];
-if (j > 0 && B[j - 1] > ans) ans = B[j - 1];
+int i = ans, j = k - i;
+long win = 0;
+if (i > 0) win = A[i - 1];
+if (j > 0 && B[j - 1] > win) win = B[j - 1];
 ```
 
 No library search is needed, and none of `Arrays.binarySearch`'s problems with repeats can reach us: we compare 2 array cells directly.
@@ -214,14 +216,14 @@ No library search is needed, and none of `Arrays.binarySearch`'s problems with r
 If the split picture and the monotone test are clear, the code is short. Sanity checks first:
 
 - Are `lo` and `hi` built from `a` and `b`, not from `n` and `m`?
-- Is the test `B[j - 1] <= A[mid]` with `j = k - mid`, and does the loop only test `mid < hi`?
-- Is it `hi = mid` on true and `lo = mid + 1` on false, with `mid = lo + (hi - lo) / 2`, so that the range shrinks every step?
+- Is the test `B[j - 1] <= A[mid]` with `j = k - mid`, and does `hi` start at `min(a, k) - 1` with `ans = min(a, k)`?
+- Is it `ans = mid; hi = mid - 1` on true and `lo = mid + 1` on false, with `while (lo <= hi)` and `mid = lo + (hi - lo) / 2`?
 - Does the answer skip a side with 0 stubs (`i == 0` or `j == 0`)?
 - Is the input read fast, and are the `q` answers collected in 1 output string?
 
 **About the input size.** The largest tests have 2 · 10^5 serials and up to 10^5 draws, close to 900 KB of input. So C++ uses `ios::sync_with_stdio(false)` and `cin.tie(nullptr)`, Java uses the small `In` class (a `BufferedReader` with a `StringTokenizer`), and both build the output in 1 string before printing.
 
-**Test it against the brute force.** A short stress loop helps a lot here: make random rolls of length up to 10 with serials from 1 to 5 (so there are many repeats), random draws with `a`, `b` and `k` in range, and compare the binary search with "copy, sort, read place `k`". It finds a `<` written as `<=` in the wrong place, an `hi = mid - 1` that skips the answer, and `n` used for `a`, all within a few hundred tries. Serials from 1 to 5 matter: with all-distinct serials, some repeat bugs never show.
+**Test it against the brute force.** A short stress loop helps a lot here: make random rolls of length up to 10 with serials from 1 to 5 (so there are many repeats), random draws with `a`, `b` and `k` in range, and compare the binary search with "copy, sort, read place `k`". It finds a `<` written as `<=` in the wrong place, a forgotten `ans = mid`, and `n` used for `a`, all within a few hundred tries. Serials from 1 to 5 matter: with all-distinct serials, some repeat bugs never show.
 
 [[code-tabs]]
 
@@ -243,7 +245,7 @@ Interesting observations:
 
 - **The k smallest of 2 sorted lists are 2 fronts.** That turns a question about values into a question about 1 index.
 - **Binary search does not need a sorted array to search in.** It needs a yes/no test that is false, then true. Here the test compares 2 cells, 1 from each roll, and its answer flips once as `i` moves right.
-- **The bounds do half the work.** `lo = max(0, k - b)` and `hi = min(a, k)` make every tested index valid, so there is no special case inside the loop.
+- **The bounds do half the work.** `lo = max(0, k - b)` and `hi = min(a, k) - 1` make every tested index valid, so there is no special case inside the loop.
 - **Repeats are harmless here.** With equal serials the search may take a copy from A or from B; both give the same value at place `k`.
 - **A front part of a sorted list is a sorted list.** That is what makes the draws with unsold tickets as easy as the full rolls, as long as the bounds use `a` and `b`.
 
@@ -259,7 +261,7 @@ How we tested it:
 Common mistakes:
 
 - Using `n` and `m` in `lo` and `hi`, so unsold stubs get into the box.
-- `hi = mid - 1` on true, which can step over the first true `i`.
+- Forgetting `ans = mid` on true, or starting `ans` at something other than `min(a, k)`, so a draw where every tested `i` is false gets a wrong split.
 - Reading `A[i - 1]` when `i == 0`, or `B[j - 1]` when `j == 0`.
 - Counting with `Arrays.binarySearch` on repeated serials.
 - Merging the whole rolls once and reading place `k` for every draw.

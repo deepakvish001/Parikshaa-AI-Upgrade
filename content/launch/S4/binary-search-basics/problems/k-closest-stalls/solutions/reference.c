@@ -13,14 +13,14 @@ int main(void) {
         long long x;
         int k;
         scanf("%lld %d", &x, &k);
-        /* first L in [0, n - k] with x - a[L] <= a[L + k] - x */
-        int lo = 0, hi = n - k;
-        while (lo < hi) {
+        /* first true: the first L in [0, n - k] with x - a[L] <= a[L + k] - x; L = n - k by default */
+        int lo = 0, hi = n - k - 1, L = n - k;
+        while (lo <= hi) {
             int mid = lo + (hi - lo) / 2;
-            if (x - a[mid] <= a[mid + k] - x) hi = mid;
+            if (x - a[mid] <= a[mid + k] - x) { L = mid; hi = mid - 1; }
             else lo = mid + 1;
         }
-        for (int i = lo; i < lo + k; i++) len += (size_t)sprintf(out + len, i > lo ? " %lld" : "%lld", a[i]);
+        for (int i = L; i < L + k; i++) len += (size_t)sprintf(out + len, i > L ? " %lld" : "%lld", a[i]);
         out[len++] = '\n';
     }
     fwrite(out, 1, len, stdout);

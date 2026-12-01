@@ -7,29 +7,29 @@ int main(void) {
     long long *a = malloc(sizeof(long long) * (size_t)n);
     for (int i = 0; i < n; i++) scanf("%lld", &a[i]);
     /* piv = index of the smallest number: the first i with a[i] <= a[n - 1] */
-    int lo = 0, hi = n - 1;
-    while (lo < hi) {
+    int lo = 0, hi = n - 1, piv = n - 1;
+    while (lo <= hi) {
         int mid = lo + (hi - lo) / 2;
-        if (a[mid] <= a[n - 1]) hi = mid;
+        if (a[mid] <= a[n - 1]) { piv = mid; hi = mid - 1; }
         else lo = mid + 1;
     }
-    int piv = lo;
     char *out = malloc((size_t)q * 8 + 1);
     size_t len = 0;
     while (q--) {
         long long x;
         scanf("%lld", &x);
-        /* sorted place s is sheet index (s + piv) % n; first place with value >= x */
+        /* sorted place s is sheet index (s + piv) % n: the plain search template over s */
         lo = 0;
-        hi = n;
-        while (lo < hi) {
+        hi = n - 1;
+        int pos = -1;
+        while (lo <= hi) {
             int mid = lo + (hi - lo) / 2;
-            if (a[(mid + piv) % n] >= x) hi = mid;
-            else lo = mid + 1;
+            int idx = (mid + piv) % n;
+            if (a[idx] == x) { pos = idx + 1; break; }
+            if (a[idx] < x) lo = mid + 1;
+            else hi = mid - 1;
         }
-        int ans = -1;
-        if (lo < n && a[(lo + piv) % n] == x) ans = (lo + piv) % n + 1;
-        len += (size_t)sprintf(out + len, "%d\n", ans);
+        len += (size_t)sprintf(out + len, "%d\n", pos);
     }
     fwrite(out, 1, len, stdout);
     free(out);

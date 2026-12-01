@@ -13,13 +13,15 @@ int main(void) {
     while (q--) {
         long long x;
         scanf("%lld", &x);
-        int lo = 0, hi = total;
-        while (lo < hi) {
+        int lo = 0, hi = total - 1, at = -1;
+        while (lo <= hi) {
             int mid = lo + (hi - lo) / 2;
-            if (g[(mid / m) * m + mid % m] >= x) hi = mid;
-            else lo = mid + 1;
+            long long v = g[(mid / m) * m + mid % m];   /* shelf mid / m, slot mid % m */
+            if (v == x) { at = mid; break; }
+            if (v < x) lo = mid + 1;
+            else hi = mid - 1;
         }
-        if (lo < total && g[lo] == x) len += (size_t)sprintf(out + len, "%d %d\n", lo / m + 1, lo % m + 1);
+        if (at >= 0) len += (size_t)sprintf(out + len, "%d %d\n", at / m + 1, at % m + 1);
         else len += (size_t)sprintf(out + len, "-1\n");
     }
     fwrite(out, 1, len, stdout);

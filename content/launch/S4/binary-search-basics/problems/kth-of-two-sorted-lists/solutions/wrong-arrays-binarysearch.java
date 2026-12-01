@@ -19,13 +19,17 @@ public class Main {
         StringBuilder out = new StringBuilder();
         while (q-- > 0) {
             int a = in.nextInt(), b = in.nextInt(), k = in.nextInt();
-            long lo = 1, hi = 1000000000L;
-            while (lo < hi) {
+            long lo = 1, hi = 1000000000L, ans = 1000000000L;
+            while (lo <= hi) {
                 long mid = lo + (hi - lo) / 2;
-                if (countAtMost(A, a, mid) + countAtMost(B, b, mid) >= k) hi = mid;
-                else lo = mid + 1;
+                if (countAtMost(A, a, mid) + countAtMost(B, b, mid) >= k) {
+                    ans = mid;
+                    hi = mid - 1;
+                } else {
+                    lo = mid + 1;
+                }
             }
-            out.append(lo).append('\n');
+            out.append(ans).append('\n');
         }
         System.out.print(out);
     }

@@ -40,7 +40,7 @@ The code row is sorted. And the shelf and slot rows follow a pattern: the shelf 
 
 > **Note:** In an interview, ask "is only each row sorted, or does each row also start after the previous row ends?" There are 2 common "sorted grids". In this one, the rows join into 1 sorted list. In the other one, rows and columns are sorted separately (each row and each column grows), and the rows overlap. The other kind cannot be read as 1 list, and needs a different search.
 
-**Why the other kind cannot be flattened.** Take the grid with rows `1 4 7`, `2 5 8` and `3 6 9`. Every row grows and every column grows, but reading it row by row gives `1 4 7 2 5 8 3 6 9`, which is not sorted: 7 comes before 2. A lower bound on that order for `x = 2` checks the middle, 5, keeps the left part `1 4 7 2`, then checks 7 and 4, ends on 4, and never finds 2. So the 1-list trick needs the extra promise of this problem, "each row starts above the end of the row before it", and that is why the Note above asks about it first.
+**Why the other kind cannot be flattened.** Take the grid with rows `1 4 7`, `2 5 8` and `3 6 9`. Every row grows and every column grows, but reading it row by row gives `1 4 7 2 5 8 3 6 9`, which is not sorted: 7 comes before 2. The search template on that order for `x = 2` checks the middle, 5, keeps the left part `1 4 7 2`, then checks 4 and 1, runs empty, and never finds 2. So the 1-list trick needs the extra promise of this problem, "each row starts above the end of the row before it", and that is why the Note above asks about it first.
 
 The shape of the solution, before we know it:
 
@@ -90,7 +90,7 @@ That is the brute force. Now the observations:
 - **Reading order is 1 sorted list of `n · m` codes.** Everything we know about searching a sorted list applies.
 - **Place `i` is shelf `i / m` and slot `i % m`** (all from 0). Each shelf has `m` slots, so the shelves before shelf `r` hold `r · m` places, and place `r · m + c` is slot `c` of shelf `r`. Dividing by `m` undoes that.
 - **We never need to build the list.** To read place `i`, read `g[i / m][i % m]` directly.
-- **So a lower-bound search over places `0..n · m - 1` answers each question,** in about `log2(10^5) ≈ 17` steps.
+- **So the plain search template over places `0..n · m - 1` answers each question,** in about `log2(10^5) ≈ 17` steps.
 
 **A wrong turn first.** The rack has `n` shelves, so it feels natural to write the shelf as `i / n` and the slot as `i % n`. In Example 1, 177 is at place 6. `6 / 3 = 2` and `6 % 3 = 0`, so the code prints shelf 3, slot 1. **But this gives the wrong answer!** Shelf 3, slot 1 holds 203. 177 is on shelf 2, slot 3: `6 / 4 = 1` and `6 % 4 = 2`, plus 1 each. **Lesson: the divisor is the length of 1 row, the number of slots per shelf, `m`. It is the number of places you skip to move down 1 shelf. On a square grid `n == m` and the mistake hides, so always test a grid with `n ≠ m`.**
 
@@ -117,37 +117,38 @@ Where is the waste? The rack is sorted in reading order, and the scan ignores th
 
 ### Optimal
 
-Search the places `0..n · m - 1` with the chapter's lower-bound template. The value at place `i` is `g[i / m][i % m]`.
+Search the places `0..n · m - 1` with the course's search template, exactly as on a sorted array. The value at place `i` is `g[i / m][i % m]`.
 
 ```
-lo = 0, hi = n * m
-while lo < hi:
+lo = 0, hi = n * m - 1
+while lo <= hi:
     mid = lo + (hi - lo) / 2
-    if g[mid / m][mid % m] >= x: hi = mid
-    else: lo = mid + 1
-if lo < n * m and g[lo / m][lo % m] == x: print (lo / m + 1, lo % m + 1)
-else: print -1
+    code = g[mid / m][mid % m]
+    if code == x: print (mid / m + 1, mid % m + 1), stop
+    if code < x: lo = mid + 1
+    else: hi = mid - 1
+print -1 if the loop ran out
 ```
 
-The loop keeps the invariant "every place before `lo` holds a code below `x`, and every place from `hi` on holds a code at least `x`". It ends with `lo == hi` at the first place with a code at least `x`. If that place exists and holds `x`, we found it; otherwise `x` is not on the rack. `hi = n · m` stands for "past the last slot", so a code above everything ends there and we print `-1` without reading outside the rack.
+The loop keeps the lesson's invariant: "if `x` is on the rack, its place is between `lo` and `hi`". Every move drops `mid` and only places whose code is on the wrong side of `x`. When the range runs empty (`lo = hi + 1`), `x` is not on the rack and we print `-1`. Since `mid` is always between `lo` and `hi`, the search never reads outside the rack.
 
-Let's walk Example 1 with `x = 177`. `n · m = 12`.
+Let's walk Example 1 with `x = 177`. `n · m = 12`, so `hi = 11`.
 
-| lo | hi | mid | mid / 4 | mid % 4 | code | code >= 177? |
+| lo | hi | mid | mid / 4 | mid % 4 | code | compared with 177 |
 |---|---|---|---|---|---|---|
-| 0 | 12 | 6 | 1 | 2 | 177 | yes, hi = 6 |
-| 0 | 6 | 3 | 0 | 3 | 139 | no, lo = 4 |
-| 4 | 6 | 5 | 1 | 1 | 162 | no, lo = 6 |
+| 0 | 11 | 5 | 1 | 1 | 162 | smaller, lo = 6 |
+| 6 | 11 | 8 | 2 | 0 | 203 | larger, hi = 7 |
+| 6 | 7 | 6 | 1 | 2 | 177 | equal: found |
 
-`lo = 6`, place 6 is shelf `6 / 4 = 1`, slot `6 % 4 = 2`, and it holds 177. Printed: `2 3`.
+Place 6 is shelf `6 / 4 = 1`, slot `6 % 4 = 2`, and it holds 177. Printed: `2 3`.
 
-`x = 203`: places 6 (177, no, `lo = 7`), 9 (219, yes, `hi = 9`), 8 (203, yes, `hi = 8`), 7 (181, no, `lo = 8`). Place 8 is shelf 2, slot 0: printed `3 1`. Notice that the search crossed from shelf 1 (place 7) to shelf 2 (place 8) without noticing any border. To the search, the border between shelves does not exist; that is the point of the 1-list view.
+`x = 203`: places 5 (162, smaller, `lo = 6`) and 8 (203, equal). Place 8 is shelf 2, slot 0: printed `3 1`. Notice that the first probe was on shelf 1 and the second on shelf 2, and the search did not notice any border. To the search, the border between shelves does not exist; that is the point of the 1-list view.
 
-`x = 140`: places 6 (177, yes), 3 (139, no), 5 (162, yes), 4 (150, yes). It ends at `lo = 4`, which holds 150, not 140: `-1`. The lower bound found the spot where 140 would go, the first slot of shelf 2, and it is not there.
+`x = 140`: places 5 (162, larger, `hi = 4`), 2 (125, smaller, `lo = 3`), 3 (139, smaller, `lo = 4`) and 4 (150, larger, `hi = 3`). Now `lo = 4 > hi = 3`: `-1`. As the lesson's bonus says, `lo = 4` is where 140 would go, the first slot of shelf 2, and it is not there.
 
-Example 3, the 4 × 1 rack, `x = 21`: `n · m = 4`, and `m = 1`, so place `i` is shelf `i / 1 = i`, slot `i % 1 = 0`. The search ends at place 2: shelf 3, slot 1. The formula handles a column rack with no special case, and so does it handle a 1-shelf rack, where `i / m = 0` for every place.
+Example 3, the 4 × 1 rack, `x = 21`: `n · m = 4`, and `m = 1`, so place `i` is shelf `i / 1 = i`, slot `i % 1 = 0`. The search reads place 1 (14, smaller) and then place 2 (21): shelf 3, slot 1. The formula handles a column rack with no special case, and so does it handle a 1-shelf rack, where `i / m = 0` for every place.
 
-**Why the half-open range `[0, n · m)`?** With `hi = n · m` there is a place for "every code is below `x`", so the loop has 1 rule for every case and the only check after it is `lo < n · m`. The closed form, `lo = 0`, `hi = n · m - 1` with `while lo <= hi` and `hi = mid - 1`, also works, but then "not found" can end with `lo = n · m` or with `hi = -1`, and it is easy to read a cell with one of them. How many steps does it take? Each step halves `hi - lo`, which starts at `n · m ≤ 10^5`, so there are at most 17 steps per question. The 2-step version, shelf first and slot second, takes about `log2(n) + log2(m)` steps, which is the same number: halving `n · m` places and halving `n` shelves and then `m` slots throw away the same amount.
+**How many steps?** Each step drops at least half of the range, which starts at `n · m ≤ 10^5` places, so there are at most 17 steps per question. The 2-step version, shelf first and slot second, takes about `log2(n) + log2(m)` steps, which is the same number: halving `n · m` places and halving `n` shelves and then `m` slots throw away the same amount. You may also see this search written with a half-open range, `hi = n · m` and `while (lo < hi)`; it works, but this course keeps 1 template, the closed one, everywhere.
 
 > **Note:** The 2 formulas `i = r · m + c` (cell to place) and `r = i / m`, `c = i % m` (place to cell) are worth knowing by heart. They are how every language stores a 2D array in memory, row after row, and they come back in many grid problems: flattening a grid for a union-find, numbering cells for a BFS, or storing a grid in 1 array to save memory.
 
@@ -156,18 +157,15 @@ Example 3, the 4 × 1 rack, `x = 21`: `n · m = 4`, and `m = 1`, so place `i` is
 ```cpp
 int total = n * m;
 // for each question x:
-int lo = 0, hi = total;
-while (lo < hi) {
+int lo = 0, hi = total - 1, fr = -1, fc = -1;
+while (lo <= hi) {
     int mid = lo + (hi - lo) / 2;
     int r = mid / m, c = mid % m;
-    if (g[r][c] >= x) hi = mid;
-    else lo = mid + 1;
+    if (g[r][c] == x) { fr = r; fc = c; break; }
+    if (g[r][c] < x) lo = mid + 1;
+    else hi = mid - 1;
 }
-if (lo < total && g[lo / m][lo % m] == x) {
-    // print lo / m + 1 and lo % m + 1
-} else {
-    // print -1
-}
+// fr >= 0: print fr + 1 and fc + 1; else print -1
 ```
 
 `n * m` is at most `10^5`, so it fits in an `int`. If the limits allowed `n, m ≤ 10^5` each without the product limit, `n * m` could be `10^10` and would need `long long` (and the rack would not fit in memory anyway).
@@ -177,25 +175,22 @@ if (lo < total && g[lo / m][lo % m] == x) {
 ```java
 int total = n * m;
 // for each question x:
-int lo = 0, hi = total;
-while (lo < hi) {
+int lo = 0, hi = total - 1, fr = -1, fc = -1;
+while (lo <= hi) {
     int mid = lo + (hi - lo) / 2;
     int r = mid / m, c = mid % m;
-    if (g[r][c] >= x) hi = mid;
-    else lo = mid + 1;
+    if (g[r][c] == x) { fr = r; fc = c; break; }
+    if (g[r][c] < x) lo = mid + 1;
+    else hi = mid - 1;
 }
-if (lo < total && g[lo / m][lo % m] == x) {
-    // print lo / m + 1 and lo % m + 1
-} else {
-    // print -1
-}
+// fr >= 0: print fr + 1 and fc + 1; else print -1
 ```
 
 The same program. In Java, `long[][] g = new long[n][m]` makes `n` separate row arrays; reading `g[r][c]` goes through the row first. For a binary search that reads only about 17 cells per question, this costs nothing.
 
 **A 2-step version, also fine.** You can also search the shelf first: the shelf of `x` is the last shelf whose first code is at most `x`. Then search that shelf's slots for `x`. Both steps are binary searches, so it is also O(log n + log m) = O(log(n · m)). The trap is the first step: "the first shelf whose first code is at least `x`" is a different shelf, off by 1 unless `x` happens to start a shelf. On Example 1, for 177 that rule picks shelf 3 (first code 203) and searches the wrong shelf. The 1-list search has no such step to get wrong.
 
-**Why is it correct?** Reading order is strictly increasing, so the codes at places `0, 1, ..., n · m - 1` form a sorted list, and the lower bound on a sorted list finds the first place with a code at least `x`. `x` is on the rack exactly when that place exists and holds `x`. The maps `i → (i / m, i % m)` and `(r, c) → r · m + c` are inverses for `0 ≤ c < m`, so the place found is exactly 1 cell, and printing it plus 1 gives the 1-based shelf and slot.
+**Why is it correct?** Reading order is strictly increasing, so the codes at places `0, 1, ..., n · m - 1` form a sorted list, and the search template on a sorted list finds `x` whenever it is there: by the invariant its place never leaves `[lo, hi]`, so the range can only run empty when `x` is missing. The maps `i → (i / m, i % m)` and `(r, c) → r · m + c` are inverses for `0 ≤ c < m`, so the place found is exactly 1 cell, and printing it plus 1 gives the 1-based shelf and slot.
 
 **Complexity boxes.** The scan is O(n · m) per question. The staircase is O(n + m). O(log(n · m)) is a binary search over all slots, and it is the best a comparison search can do on a sorted list of `n · m` codes. A hash map from code to cell would give O(1) per question on average, after O(n · m) to build it; it is a fine answer too, but it ignores the order and costs memory.
 
@@ -204,8 +199,8 @@ The same program. In Java, `long[][] g = new long[n][m]` makes `n` separate row 
 If the 1-list picture and the 2 formulas are clear, the code is short. Sanity checks first:
 
 - Is the divisor `m`, the slots per shelf, in both `mid / m` and `mid % m`?
-- Does the search run over `[0, n · m)`, with `hi = n · m`?
-- Is the final check `lo < n · m` before reading the cell?
+- Does the search run over places `0..n · m - 1`, with `hi = n · m - 1` and `while (lo <= hi)`?
+- Does it stop on a match and print `-1` only when the range runs empty?
 - Are shelf and slot printed plus 1, with a space between them?
 - Do a 1-shelf rack and a 1-slot rack both work? (`m = 1` makes every slot 0; `n = 1` makes every shelf 0.)
 - Is the input read fast, and are the `q` answers collected in 1 output string?
@@ -218,7 +213,7 @@ If the 1-list picture and the 2 formulas are clear, the code is short. Sanity ch
 
 [[code-tabs]]
 
-The C++ and Java code match step by step: read the rack into a 2D array, then for each question run the lower bound over places and turn the final place into a shelf and slot. The C version stores the rack in 1 array of `n · m` codes, shelf after shelf, which is exactly the place order, so cell `(r, c)` is `g[r * m + c]`. JavaScript uses an array of row arrays and `Math.floor(i / m)` for the shelf, since `/` on numbers does not round.
+The C++ and Java code match step by step: read the rack into a 2D array, then for each question run the search template over places and turn the matching place into a shelf and slot. The C version stores the rack in 1 array of `n · m` codes, shelf after shelf, which is exactly the place order, so cell `(r, c)` is `g[r * m + c]`. JavaScript uses an array of row arrays and `Math.floor(i / m)` for the shelf, since `/` on numbers does not round.
 
 ## Testing / Reflection
 
@@ -226,7 +221,7 @@ Let's run the code on Sample 1. For each question we watch the tested place, the
 
 [[visual:sorting-rack-dry-run]]
 
-177 reads places 6, 3 and 5 and lands on place 6: shelf 2, slot 3. 203 reads places 6, 9, 8 and 7 and lands on place 8: shelf 3, slot 1. 140 lands on place 4, which holds 150: `-1`.
+177 reads places 5, 8 and 6 and finds it at place 6: shelf 2, slot 3. 203 reads places 5 and 8 and finds it at place 8: shelf 3, slot 1. 140 reads places 5, 2, 3 and 4, the range runs empty, and it prints `-1`.
 
 **Time complexity:** O(n · m) to read the rack, and O(log(n · m)) per question, so O(n · m + q · log(n · m)) in all. At the limits that is about `10^5 + 2 · 10^5 · 17 ≈ 3.5 · 10^6` simple steps, against up to `2 · 10^10` for the scan and up to `2 · 10^10` for the staircase on a 1-shelf rack.
 
@@ -238,7 +233,7 @@ Interesting observations:
 - **The divisor is the row length.** `m`, not `n`, in both the division and the remainder. Square tests hide the mistake.
 - **The search does not see shelf borders.** It crosses from one shelf to the next like any other step.
 - **O(n + m) is not always small.** On a 1 × 80000 rack the staircase walk is a scan.
-- **The lower bound tells more than "found or not".** On a miss it points to where the code would go: the first slot with a larger code.
+- **The search tells more than "found or not".** On a miss, `lo` ends where the code would go: the first slot with a larger code.
 
 How we tested it:
 
@@ -246,14 +241,14 @@ How we tested it:
 - Racks with `n ≠ m` (3 × 4, 3 × 2, 1 × k, k × 1) catch dividing by `n`.
 - Codes in the middle of a shelf catch picking the shelf whose first code is at least `x`.
 - Codes at the first and last slot of shelves, and codes in the gap between shelves, check the borders.
-- Codes below the first code and above the last check `lo = 0` and `lo = n · m`.
+- Codes below the first code and above the last check that the range runs empty at both ends.
 - A 1 × 80000 rack with 2 · 10^5 small missing codes catches the staircase walk, and both the 1 × 80000 and 80000 × 1 racks catch the scan.
 
 Common mistakes:
 
 - `i / n` and `i % n` instead of `i / m` and `i % m`.
 - Searching the shelf with "first code `>= x`" instead of "last first code `<= x`".
-- Forgetting the `lo < n · m` check and reading past the last slot.
+- Starting with `hi = n · m` in the closed template, which can read 1 place past the last slot.
 - Printing 0-based shelf and slot.
 - Using the staircase walk because "it is the grid search", without checking thin racks.
 
@@ -262,11 +257,11 @@ Related problems in this chapter: `roll-number-lookup` (the same search on a pla
 Interview follow-ups:
 
 - **What if only each row and each column is sorted, and rows overlap?** Then reading order is not sorted, and the staircase walk from the top-right corner is the classic answer, in O(n + m).
-- **How many codes on the rack are less than `x`?** It is `lo` itself, the lower-bound place, in O(log(n · m)).
+- **How many codes on the rack are less than `x`?** It is the lower bound: the same template with `ans = n · m` and "first place with code `>= x`" (`ans = mid; hi = mid - 1`), in O(log(n · m)).
 - **What is the k-th smallest code?** Place `k - 1`: shelf `(k - 1) / m`, slot `(k - 1) % m`. No search at all.
 - **What if the rack is stored column by column instead?** Then place `i` is row `i % n`, column `i / n`, and now the divisor really is `n`, the length of 1 column.
 - **What if `n · m` could be `10^10` but the codes follow a formula?** Then you cannot store the rack, but you can still binary search the places, as long as you can compute the code at any place; use 64-bit for `i`, `lo` and `hi`.
 
-**Revision card:** rows that chain = 1 sorted list; lower bound over `[0, n · m)` reading `g[i / m][i % m]`; found if that code is `x`, answer `(i / m + 1, i % m + 1)`; O(log(n · m)) each; divide by `m`, test with `n ≠ m`.
+**Revision card:** rows that chain = 1 sorted list; the plain search template over places `0..n · m - 1` reading `g[i / m][i % m]`; on a match, answer `(i / m + 1, i % m + 1)`; O(log(n · m)) each; divide by `m`, test with `n ≠ m`.
 
 **When a sorted grid reads as 1 sorted list, stop thinking in rows and columns: search the places, and turn the answer back into a cell with `/ m` and `% m`.**

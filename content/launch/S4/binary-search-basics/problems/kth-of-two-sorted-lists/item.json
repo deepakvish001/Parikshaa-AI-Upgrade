@@ -563,7 +563,7 @@
   "hints": [
     "The k smallest stubs of the box are some first i stubs of A's sold part and the first k - i stubs of B's sold part. Why can it never skip a stub in the middle of a roll?",
     "So the whole question is 1 number: i, how many of the k come from A. If you try i and see that B's last taken stub B[k - i - 1] is still larger than A's next stub A[i], i is too small. That test is monotone in i, so binary search it.",
-    "Search i in lo = max(0, k - b), hi = min(a, k) for the first i with B[k - i - 1] <= A[i]; at i = hi it is true by the bounds. The answer is the larger of A[i - 1] and B[k - i - 1], skipping a side that gives 0 stubs."
+    "Use the course template in its first-true form: lo = max(0, k - b), hi = min(a, k) - 1, ans = min(a, k) (that last i is always good). While lo <= hi: if B[k - mid - 1] <= A[mid], set ans = mid and hi = mid - 1, else lo = mid + 1. Then i = ans. The answer is the larger of A[i - 1] and B[k - i - 1], skipping a side that gives 0 stubs."
   ],
   "approaches": [
     {
@@ -590,7 +590,7 @@
     {
       "id": "two-gates-dry-run",
       "kind": "dry-run",
-      "alt": "Roll A is 3 8 8 15 21 and roll B is 5 8 12 30. Draw 1 (a = 5, b = 4, k = 6) tries i = 3 (B[2] = 12 > A[3] = 15? no, so hi = 3) and i = 2 (B[3] = 30 > A[2] = 8, so lo = 3); 3 stubs from A and 3 from B, place 6 is 12. Draw 2 tries i = 2 and stops: place 4 is 8. Draw 3 has lo = hi = 2 at once: place 6 is B[3] = 30.",
+      "alt": "Roll A is 3 8 8 15 21 and roll B is 5 8 12 30. Draw 1 (a = 5, b = 4, k = 6) tries i = 3 (B[2] = 12 <= A[3] = 15, so ans = 3 and hi = 2) and i = 2 (B[3] = 30 > A[2] = 8, so lo = 3); 3 stubs from A and 3 from B, place 6 is 12. Draw 2 tries i = 2 once: place 4 is 8. Draw 3 starts with lo = 2 > hi = 1, so ans = 2 at once: place 6 is B[3] = 30.",
       "data": {
         "schema": "parikshaa.visual/trace@1",
         "input": {
@@ -606,8 +606,9 @@
           "hi",
           "mid",
           "j",
+          "ans",
           "i",
-          "ans"
+          "win"
         ],
         "steps": {
           "probe": {
@@ -618,7 +619,7 @@
             }
           },
           "answer": {
-            "caption": "The split is i = {i} from A and j = {j} from B, so place {k} holds the larger last stub: {ans}.",
+            "caption": "The split is i = {i} from A and j = {j} from B, so place {k} holds the larger last stub: {win}.",
             "focus": {
               "layer": "B",
               "at": "j - 1"
@@ -639,8 +640,8 @@
               "lo",
               "hi",
               "mid",
-              "j",
-              "ans"
+              "ans",
+              "win"
             ]
           },
           {
@@ -675,7 +676,7 @@
   ],
   "revision_card": {
     "front": "Two sorted rolls A and B; many draws (a, b, k): the k-th smallest of A's first a and B's first b. What do you binary search, over which range, with which test, and what is the answer?",
-    "back": "Search i = how many of the k come from A, in [max(0, k - b), min(a, k)]: the first i with B[k - i - 1] <= A[i] (true at hi). Answer = max(A[i - 1], B[k - i - 1]), skipping a side with 0 stubs. O(log) per draw. Traps: using n and m instead of a and b, Arrays.binarySearch on repeats, merging per draw (TLE)."
+    "back": "Search i = how many of the k come from A, in [max(0, k - b), min(a, k)]: the first i with B[k - i - 1] <= A[i], by the template (ans = min(a, k) by default; on true ans = mid, hi = mid - 1). Answer = max(A[i - 1], B[k - i - 1]), skipping a side with 0 stubs. O(log) per draw. Traps: using n and m instead of a and b, Arrays.binarySearch on repeats, merging per draw (TLE)."
   },
   "related": [
     "rotated-shelf-search",
@@ -698,7 +699,7 @@
       "hints": [
         "Dabbe ke k sabse chhote stubs A ke bike hisse ke kuch pehle i stubs aur B ke bike hisse ke pehle k - i stubs hain. Ye kabhi roll ke beech ka stub kyun nahi chhod sakta?",
         "To poora sawaal 1 number hai: i, k me se kitne A se aate hain. Agar tum i try karo aur dekho ki B ka aakhri liya stub B[k - i - 1] abhi bhi A ke agle stub A[i] se bada hai, to i chhota hai. Ye test i me monotone hai, to us par binary search karo.",
-        "i ko lo = max(0, k - b), hi = min(a, k) me pehle i ke liye dhoondho jahan B[k - i - 1] <= A[i]; i = hi par bounds ki wajah se ye sach hai. Jawab A[i - 1] aur B[k - i - 1] me bada hai, us side ko chhod kar jo 0 stubs deti hai."
+        "Course ka template pehla-true roop me use karo: lo = max(0, k - b), hi = min(a, k) - 1, ans = min(a, k) (wo aakhri i hamesha achha hai). Jab tak lo <= hi: agar B[k - mid - 1] <= A[mid], to ans = mid aur hi = mid - 1, warna lo = mid + 1. Phir i = ans. Jawab A[i - 1] aur B[k - i - 1] me bada hai, us side ko chhod kar jo 0 stubs deti hai."
       ],
       "approaches": [
         {
@@ -732,14 +733,14 @@
       "visuals": [
         {
           "id": "two-gates-dry-run",
-          "alt": "Roll A 3 8 8 15 21 hai aur roll B 5 8 12 30. Draw 1 (a = 5, b = 4, k = 6) i = 3 try karta hai (B[2] = 12 > A[3] = 15? nahi, to hi = 3) aur i = 2 (B[3] = 30 > A[2] = 8, to lo = 3); A se 3 stubs aur B se 3, place 6 12 hai. Draw 2 i = 2 try karke rukta hai: place 4 8 hai. Draw 3 me turant lo = hi = 2: place 6 B[3] = 30 hai.",
+          "alt": "Roll A 3 8 8 15 21 hai aur roll B 5 8 12 30. Draw 1 (a = 5, b = 4, k = 6) i = 3 try karta hai (B[2] = 12 <= A[3] = 15, to ans = 3 aur hi = 2) aur i = 2 (B[3] = 30 > A[2] = 8, to lo = 3); A se 3 stubs aur B se 3, place 6 12 hai. Draw 2 i = 2 ek baar try karta hai: place 4 8 hai. Draw 3 lo = 2 > hi = 1 se shuru hota hai, to turant ans = 2: place 6 B[3] = 30 hai.",
           "data": {
             "steps": {
               "probe": {
                 "caption": "Draw a = {a}, b = {b}, k = {k}: A se i = {mid} stubs aur B se j = {j} try karo. Kya B[{j - 1}] = {B[j - 1]} zyada se zyada A[{mid}] = {A[mid]} hai?"
               },
               "answer": {
-                "caption": "Split hai A se i = {i} aur B se j = {j}, to place {k} par bada aakhri stub hai: {ans}."
+                "caption": "Split hai A se i = {i} aur B se j = {j}, to place {k} par bada aakhri stub hai: {win}."
               }
             },
             "end": {
@@ -760,7 +761,7 @@
       ],
       "revision_card": {
         "front": "Do sorted rolls A aur B; bahut se draws (a, b, k): A ke pehle a aur B ke pehle b me k-th sabse chhota. Kis cheez par binary search, kis range me, kaunse test ke saath, aur jawab kya?",
-        "back": "i = k me se kitne A se aate hain, [max(0, k - b), min(a, k)] me dhoondho: pehla i jahan B[k - i - 1] <= A[i] (hi par sach). Jawab = max(A[i - 1], B[k - i - 1]), 0 stubs wali side chhod kar. Har draw O(log). Jaal: a aur b ki jagah n aur m, repeats par Arrays.binarySearch, har draw par merge (TLE)."
+        "back": "i = k me se kitne A se aate hain, [max(0, k - b), min(a, k)] me dhoondho: pehla i jahan B[k - i - 1] <= A[i], template se (default ans = min(a, k); true par ans = mid, hi = mid - 1). Jawab = max(A[i - 1], B[k - i - 1]), 0 stubs wali side chhod kar. Har draw O(log). Jaal: a aur b ki jagah n aur m, repeats par Arrays.binarySearch, har draw par merge (TLE)."
       }
     }
   }

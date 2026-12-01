@@ -133,56 +133,58 @@ A ke pehle `i` bike stubs `A[0..i-1]` lo, aur B ke pehle `j` `B[0..j-1]`. Ye `k`
 1. **B ka aakhri liya stub `B[j - 1]` A ke agle stub `A[i]` se bada hai.** Tab `A[i]` andar hona chahiye aur `B[j - 1]` bahar: humne A se **bahut kam** liye. Asli `i` bada hai.
 2. **A ka aakhri liya stub `A[i - 1]` B ke agle stub `B[j]` se bada hai.** Tab humne A se **bahut zyada** liye. Asli `i` chhota hai.
 
-Ab mukhya baat. `lo = max(0, k - b)` aur `hi = min(a, k)` ke saath `[lo, hi]` me `i` ke liye define karo:
+Ab mukhya baat. Maan lo `top = min(a, k)`, sabse bada mumkin `i`. `max(0, k - b)` se `top` tak `i` ke liye define karo:
 
 ```
-ok(i) = (i == hi) or (B[k - i - 1] <= A[i])
+ok(i) = (i == top) or (B[k - i - 1] <= A[i])
 ```
 
 Jaise `i` badhta hai, `A[i]` sirf badh sakta hai (A sorted hai) aur `B[k - i - 1]` sirf ghat sakta hai (hum B me aur left dekhte hain). To ek baar `B[k - i - 1] <= A[i]` sach hua, to har bade `i` ke liye sach rehta hai. **`ok` false, false, ..., false, true, true, ..., true hai.** Ye monotone hai, to binary search pehla true `i` dhoondh leta hai. Wahi `i` split hai:
 
 - `ok(i)` true hai, to `i` par case 1 nahi hota.
-- Agar `i > lo`, to `ok(i - 1)` false hai, to `B[k - i] > A[i - 1]`. Yahi theek "case 2 nahi hota" hai: `A[i - 1] < B[j]`.
+- Agar `i > max(0, k - b)`, to `ok(i - 1)` false hai, to `B[k - i] > A[i - 1]`. Yahi theek "case 2 nahi hota" hai: `A[i - 1] < B[j]`.
 
 To pehle `i` aur pehle `k - i` hi `k` sabse chhote hain, aur place `k` par 2 aakhri liye stubs me bada hai. Jo side 0 stubs deti hai uska koi aakhri stub nahi, aur hum use chhod dete hain.
 
-`ok(hi)` ko bina dekhe true maanna safe kyun hai? `i = hi` par ya to `i = a` (A ka koi agla bika stub nahi, to case 1 ho hi nahi sakta) ya `i = k` (B se kuch nahi lete, to koi `B[j - 1]` nahi). Aur loop ke andar hum sirf `mid < hi` test karte hain, jahan `A[mid]` aur `B[k - mid - 1]` dono exist karte hain: `mid < a`, aur `k - mid - 1 ≤ b - 1` kyunki `mid ≥ lo ≥ k - b`. To search kabhi bike hisson ke bahar nahi padhta. Isi liye `lo` aur `hi` ko `a` aur `b` use karne chahiye.
+`ok(top)` ko bina dekhe true maanna safe kyun hai? `i = top` par ya to `i = a` (A ka koi agla bika stub nahi, to case 1 ho hi nahi sakta) ya `i = k` (B se kuch nahi lete, to koi `B[j - 1]` nahi). To search ko sirf `max(0, k - b)` se `top - 1` tak `i` test karne hain, aur wahan `A[mid]` aur `B[k - mid - 1]` dono exist karte hain: `mid < a`, aur `k - mid - 1 ≤ b - 1` kyunki `mid ≥ k - b`. To search kabhi bike hisson ke bahar nahi padhta. Isi liye bounds ko `a` aur `b` use karne chahiye, aur isi liye `top` default jawab hai.
 
-Ye chapter ka template "pehla true" roop me hai: `lo` aur `hi` aise rakho ki jawab hamesha `[lo, hi]` me ho, `mid = lo + (hi - lo) / 2` test karo, aur true par `hi = mid`, false par `lo = mid + 1` karo. Range har step chhoti hoti hai, to loop khatam hota hai, aur `lo == hi` ke saath pehle true `i` par khatam hota hai.
+Ye course ka template "pehla true" roop me hai: `lo = max(0, k - b)`, `hi = top - 1`, `ans = top`. Jab tak `lo <= hi`, `mid = lo + (hi - lo) / 2` test karo. True par use `ans = mid` se yaad rakho aur `hi = mid - 1` se left dekhte raho; false par `lo = mid + 1`. Invariant: `lo` se neeche ka har `i` false hai, aur `ans` ab tak dekha sabse chhota true `i` hai (ya `top`). Har round `mid` ko chhodta hai, to loop `lo = hi + 1` par khatam hota hai, aur `ans` pehla true `i` hai.
 
-Chalo Example 1 ka draw 1 chalaate hain: `a = 5`, `b = 4`, `k = 6`. `lo = max(0, 6 - 4) = 2`, `hi = min(5, 6) = 5`.
+> **Note:** Kahin aur tumhe chhota roop mil sakta hai, `while (lo < hi)` true par `hi = mid` ke saath, jo jawab par `lo == hi` ke saath khatam hota hai. Wo bhi sahi hai, par ye course 1 template rakhta hai, `ans` wala band roop, taaki chapter ka har search ek hi shakal ka ho.
 
-| step | lo | hi | mid | j = k - mid | B[j - 1] | A[mid] | B[j - 1] <= A[mid]? |
-|---|---|---|---|---|---|---|---|
-| 1 | 2 | 5 | 3 | 3 | 12 | 15 | haan, hi = 3 |
-| 2 | 2 | 3 | 2 | 4 | 30 | 8 | nahi, lo = 3 |
+Chalo Example 1 ka draw 1 chalaate hain: `a = 5`, `b = 4`, `k = 6`. `lo = max(0, 6 - 4) = 2`, `top = min(5, 6) = 5`, to `hi = 4` aur `ans = 5`.
 
-Loop `i = 3`, `j = 3` ke saath khatam hota hai. Aakhri liye stubs `A[2] = 8` aur `B[2] = 12` hain, to place 6 `max(8, 12) = 12` hai. Ye merge se milta hai.
+| step | lo | hi | ans | mid | j = k - mid | B[j - 1] | A[mid] | B[j - 1] <= A[mid]? |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2 | 4 | 5 | 3 | 3 | 12 | 15 | haan, ans = 3, hi = 2 |
+| 2 | 2 | 2 | 3 | 2 | 4 | 30 | 8 | nahi, lo = 3 |
 
-Draw 2: `a = 3`, `b = 2`, `k = 4`. `lo = 2`, `hi = 3`. Ek test: `mid = 2`, `j = 2`, `B[1] = 8 <= A[2] = 8`, haan, `hi = 2`. To `i = 2`, `j = 2`, aur jawab `max(A[1], B[1]) = max(8, 8) = 8` hai. Barabari me search ne pehle A ke 8 liye; isse fark nahi padta ki 8 ki kaunsi copy "andar" hai, kyunki wo barabar hain.
+Loop `lo = 3 > hi = 2` par khatam hota hai, to `i = ans = 3` aur `j = 3`. Aakhri liye stubs `A[2] = 8` aur `B[2] = 12` hain, to place 6 `max(8, 12) = 12` hai. Ye merge se milta hai.
 
-Draw 3: `a = 2`, `b = 4`, `k = 6`. `lo = max(0, 6 - 4) = 2`, `hi = min(2, 6) = 2`. Loop chalta hi nahi: sirf 1 split mumkin hai, poora A aur poora B. Jawab `max(A[1], B[3]) = max(8, 30) = 30` hai.
+Draw 2: `a = 3`, `b = 2`, `k = 4`. `lo = 2`, `hi = 2`, `ans = 3`. Ek test: `mid = 2`, `j = 2`, `B[1] = 8 <= A[2] = 8`, haan, `ans = 2`, `hi = 1`. To `i = 2`, `j = 2`, aur jawab `max(A[1], B[1]) = max(8, 8) = 8` hai. Barabari me search ne pehle A ke 8 liye; isse fark nahi padta ki 8 ki kaunsi copy "andar" hai, kyunki wo barabar hain.
 
-Aur Example 2, draw 3: `A = 10 20 30`, `B = 1 2 3`, `a = b = 3`, `k = 4`. `lo = 1`, `hi = 3`. `mid = 2`, `j = 2`: `B[1] = 2 <= A[2] = 30`, haan, `hi = 2`. `mid = 1`, `j = 3`: `B[2] = 3 <= A[1] = 20`, haan, `hi = 1`. To `i = 1`, `j = 3`: A se 1 stub aur B se saare 3. Jawab `max(A[0], B[2]) = max(10, 3) = 10` hai.
+Draw 3: `a = 2`, `b = 4`, `k = 6`. `lo = max(0, 6 - 4) = 2`, `top = min(2, 6) = 2`, to `hi = 1` aur `ans = 2`. Loop chalta hi nahi: sirf 1 split mumkin hai, poora A aur poora B. Jawab `max(A[1], B[3]) = max(8, 30) = 30` hai.
 
-Example 2, draw 1: `a = 0`, `b = 3`, `k = 2`. `lo = max(0, -1) = 0`, `hi = min(0, 2) = 0`, to `i = 0` aur `j = 2`. A side 0 stubs deti hai aur chhoot jaati hai; jawab `B[1] = 2` hai.
+Aur Example 2, draw 3: `A = 10 20 30`, `B = 1 2 3`, `a = b = 3`, `k = 4`. `lo = 1`, `hi = 2`, `ans = 3`. `mid = 1`, `j = 3`: `B[2] = 3 <= A[1] = 20`, haan, `ans = 1`, `hi = 0`. Loop khatam, to `i = 1`, `j = 3`: A se 1 stub aur B se saare 3. Jawab `max(A[0], B[2]) = max(10, 3) = 10` hai.
 
-> **Note:** `ans` ko B side ya A side se tabhi shuru karo jab wo side kam se kam 1 stub de. Hamara code `i > 0` par `ans = A[i - 1]` set karta hai, phir `j > 0` par `B[j - 1]` leta hai agar wo bada ho. Har serial kam se kam 1 hai, to `ans` ko 0 se shuru karna safe hai; negative values ke saath tum ek asli stub se shuru karte.
+Example 2, draw 1: `a = 0`, `b = 3`, `k = 2`. `lo = max(0, -1) = 0`, `top = min(0, 2) = 0`, to `hi = -1`, loop nahi chalta, aur `i = ans = 0`, `j = 2`. A side 0 stubs deti hai aur chhoot jaati hai; jawab `B[1] = 2` hai.
+
+> **Note:** `win` ko B side ya A side se tabhi shuru karo jab wo side kam se kam 1 stub de. Hamara code `i > 0` par `win = A[i - 1]` set karta hai, phir `j > 0` par `B[j - 1]` leta hai agar wo bada ho. Har serial kam se kam 1 hai, to `win` ko 0 se shuru karna safe hai; negative values ke saath tum ek asli stub se shuru karte.
 
 **C++.**
 
 ```cpp
-int lo = max(0, k - b), hi = min(a, k);
-while (lo < hi) {
+int lo = max(0, k - b), hi = min(a, k) - 1, ans = min(a, k);
+while (lo <= hi) {
     int mid = lo + (hi - lo) / 2;
     int j = k - mid;
-    if (B[j - 1] <= A[mid]) hi = mid;
+    if (B[j - 1] <= A[mid]) { ans = mid; hi = mid - 1; }
     else lo = mid + 1;
 }
-int i = lo, j = k - i;
-long long ans = 0;
-if (i > 0) ans = A[i - 1];
-if (j > 0 && B[j - 1] > ans) ans = B[j - 1];
+int i = ans, j = k - i;
+long long win = 0;
+if (i > 0) win = A[i - 1];
+if (j > 0 && B[j - 1] > win) win = B[j - 1];
 ```
 
 `max(0, k - b)` 2 `int` values compare karta hai, to `std::max` khush hai. Serials `long long` me rakhe hain; wo `int` me aa jaate, par chauda type limits badhne par comparison aur printing ko aasan rakhta hai.
@@ -190,17 +192,17 @@ if (j > 0 && B[j - 1] > ans) ans = B[j - 1];
 **Java.**
 
 ```java
-int lo = Math.max(0, k - b), hi = Math.min(a, k);
-while (lo < hi) {
+int lo = Math.max(0, k - b), hi = Math.min(a, k) - 1, ans = Math.min(a, k);
+while (lo <= hi) {
     int mid = lo + (hi - lo) / 2;
     int j = k - mid;
-    if (B[j - 1] <= A[mid]) hi = mid;
+    if (B[j - 1] <= A[mid]) { ans = mid; hi = mid - 1; }
     else lo = mid + 1;
 }
-int i = lo, j = k - i;
-long ans = 0;
-if (i > 0) ans = A[i - 1];
-if (j > 0 && B[j - 1] > ans) ans = B[j - 1];
+int i = ans, j = k - i;
+long win = 0;
+if (i > 0) win = A[i - 1];
+if (j > 0 && B[j - 1] > win) win = B[j - 1];
 ```
 
 Kisi library search ki zaroorat nahi, aur repeats par `Arrays.binarySearch` ki koi dikkat hum tak nahi pahunchti: hum 2 array cells seedhe compare karte hain.
@@ -214,14 +216,14 @@ Kisi library search ki zaroorat nahi, aur repeats par `Arrays.binarySearch` ki k
 Agar split ki tasveer aur monotone test saaf hain, to code chhota hai. Pehle sanity checks:
 
 - Kya `lo` aur `hi` `a` aur `b` se bane hain, `n` aur `m` se nahi?
-- Kya test `j = k - mid` ke saath `B[j - 1] <= A[mid]` hai, aur kya loop sirf `mid < hi` test karta hai?
-- Kya true par `hi = mid` aur false par `lo = mid + 1` hai, `mid = lo + (hi - lo) / 2` ke saath, taaki range har step chhoti ho?
+- Kya test `j = k - mid` ke saath `B[j - 1] <= A[mid]` hai, aur kya `hi` `min(a, k) - 1` se shuru hota hai, `ans = min(a, k)` ke saath?
+- Kya true par `ans = mid; hi = mid - 1` aur false par `lo = mid + 1` hai, `while (lo <= hi)` aur `mid = lo + (hi - lo) / 2` ke saath?
 - Kya jawab 0 stubs wali side (`i == 0` ya `j == 0`) chhodta hai?
 - Kya input tez padha jaata hai, aur kya `q` jawab 1 output string me jama hote hain?
 
 **Input size ke baare me.** Sabse bade tests me 2 · 10^5 serials aur 10^5 tak draws hain, lagbhag 900 KB input. To C++ `ios::sync_with_stdio(false)` aur `cin.tie(nullptr)` use karta hai, Java chhoti `In` class (ek `BufferedReader` ek `StringTokenizer` ke saath), aur dono print se pehle output 1 string me banate hain.
 
-**Brute force ke saath test karo.** Yahan ek chhota stress loop bahut madad karta hai: 10 tak lambai ke random rolls banao, serials 1 se 5 tak (taaki bahut repeats hon), range me `a`, `b` aur `k` ke saath random draws, aur binary search ko "copy, sort, place `k` padho" se compare karo. Ye galat jagah `<=` ki jagah likha `<`, jawab chhodne wala `hi = mid - 1`, aur `a` ki jagah `n`, sab kuch sau tries me pakad leta hai. Serials 1 se 5 zaroori hain: saare alag serials ke saath kuch repeat bugs kabhi dikhte hi nahi.
+**Brute force ke saath test karo.** Yahan ek chhota stress loop bahut madad karta hai: 10 tak lambai ke random rolls banao, serials 1 se 5 tak (taaki bahut repeats hon), range me `a`, `b` aur `k` ke saath random draws, aur binary search ko "copy, sort, place `k` padho" se compare karo. Ye galat jagah `<=` ki jagah likha `<`, bhoola hua `ans = mid`, aur `a` ki jagah `n`, sab kuch sau tries me pakad leta hai. Serials 1 se 5 zaroori hain: saare alag serials ke saath kuch repeat bugs kabhi dikhte hi nahi.
 
 [[code-tabs]]
 
@@ -243,7 +245,7 @@ Dilchasp observations:
 
 - **2 sorted lists ke k sabse chhote 2 aage wale hisse hain.** Ye values ke sawaal ko 1 index ke sawaal me badal deta hai.
 - **Binary search ko dhoondhne ke liye sorted array nahi chahiye.** Use ek haan/nahi test chahiye jo pehle false, phir true ho. Yahan test 2 cells compare karta hai, har roll se 1, aur `i` right jaane par uska jawab ek baar palat-ta hai.
-- **Bounds aadha kaam karte hain.** `lo = max(0, k - b)` aur `hi = min(a, k)` har test kiye index ko valid banate hain, to loop ke andar koi special case nahi.
+- **Bounds aadha kaam karte hain.** `lo = max(0, k - b)` aur `hi = min(a, k) - 1` har test kiye index ko valid banate hain, to loop ke andar koi special case nahi.
 - **Yahan repeats nuksaan nahi karte.** Barabar serials ke saath search A se ya B se copy le sakta hai; dono place `k` par same value dete hain.
 - **Sorted list ka aage wala hissa sorted list hai.** Isi se bina bike ticket wale draws poore rolls jitne aasan hain, bas bounds `a` aur `b` use karein.
 
@@ -259,7 +261,7 @@ Humne kaise test kiya:
 Aam galtiyan:
 
 - `lo` aur `hi` me `n` aur `m` use karna, to bina bike stubs dabbe me aa jaate hain.
-- True par `hi = mid - 1`, jo pehle true `i` ke upar se kood sakta hai.
+- True par `ans = mid` bhoolna, ya `ans` ko `min(a, k)` ke alawa kisi aur cheez se shuru karna, to jis draw me har test kiya `i` false ho use galat split milta hai.
 - `i == 0` par `A[i - 1]` padhna, ya `j == 0` par `B[j - 1]`.
 - Dohraaye serials par `Arrays.binarySearch` se ginna.
 - Poore rolls ek baar merge karke har draw ke liye place `k` padhna.

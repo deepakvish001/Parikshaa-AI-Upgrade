@@ -543,7 +543,7 @@
   "hints": [
     "Read the rack the way the clerk filled it: shelf 1 left to right, then shelf 2, and so on. What do you get?",
     "You get 1 sorted list of n · m codes. Its place i (counting from 0) is shelf i / m and slot i % m, both counted from 0. So you can binary search the places 0..n · m - 1 without ever building the list.",
-    "Run a lower bound over i in [0, n · m): test g[mid / m][mid % m] >= x. At the end, if lo < n · m and g[lo / m][lo % m] == x, print lo / m + 1 and lo % m + 1; else -1. Divide by m (the slots per shelf), not by n."
+    "Run the plain search template over the places: lo = 0, hi = n · m - 1, while lo <= hi, mid = lo + (hi - lo) / 2, and read g[mid / m][mid % m]. On equal print mid / m + 1 and mid % m + 1; if it is smaller go right (lo = mid + 1), else go left (hi = mid - 1). An empty range means -1. Divide by m (the slots per shelf), not by n."
   ],
   "approaches": [
     {
@@ -556,7 +556,7 @@
       "name": "optimal",
       "time": "O(n · m + q · log(n · m))",
       "space": "O(n · m)",
-      "summary": "The rack in reading order is 1 sorted list; place i is shelf i / m, slot i % m. Each question is a lower-bound search over the places 0..n · m - 1, reading the rack through that formula."
+      "summary": "The rack in reading order is 1 sorted list; place i is shelf i / m, slot i % m. Each question is the plain search template over the places 0..n · m - 1, reading the rack through that formula."
     }
   ],
   "editorial": {
@@ -570,7 +570,7 @@
     {
       "id": "sorting-rack-dry-run",
       "kind": "dry-run",
-      "alt": "The rack has 3 shelves of 4 codes, 12 reading places. Looking for 177, the search reads places 6 (shelf 1, slot 2: 177), 3 (139) and 5 (162) and stops at place 6: shelf 2, slot 3. Looking for 203, it reads places 6, 9, 8 and 7 and stops at place 8: shelf 3, slot 1. Looking for 140, it reads places 6, 3, 5 and 4 and stops at place 4, which holds 150: -1.",
+      "alt": "The rack has 3 shelves of 4 codes, 12 reading places. Looking for 177, the search reads places 5 (shelf 1, slot 1: 162, smaller), 8 (203, larger) and 6 (177): shelf 2, slot 3. Looking for 203, it reads places 5 and 8 and finds it at place 8: shelf 3, slot 1. Looking for 140, it reads places 5 (162), 2 (125), 3 (139) and 4 (150), the range runs empty, and it prints -1.",
       "data": {
         "schema": "parikshaa.visual/trace@1",
         "input": {
@@ -588,7 +588,7 @@
         ],
         "steps": {
           "probe": {
-            "caption": "Looking for {x}: place {mid} is shelf {r}, slot {c} (from 0), since {mid} // {m} = {r} and {mid} % {m} = {c}. It holds {g[r][c]}. Is that at least {x}?",
+            "caption": "Looking for {x}: place {mid} is shelf {r}, slot {c} (from 0), since {mid} // {m} = {r} and {mid} % {m} = {c}. It holds {g[r][c]}. Is that {x}, smaller or larger?",
             "focus": {
               "layer": "g",
               "at": "mid"
@@ -637,7 +637,7 @@
   ],
   "revision_card": {
     "front": "An n × m grid, sorted along each row, each row starting above the previous row's end; many questions: where is x? What do you search, and how do you turn an index into a cell?",
-    "back": "It is 1 sorted list of n · m values in reading order. Lower bound over i in [0, n · m) with value g[i / m][i % m]; found if that value is x, answer (i / m + 1, i % m + 1). O(log(n · m)) each. Traps: i / n instead of i / m, picking the first row with first value >= x, a staircase walk (O(n + m), slow on 1 × 80000), a scan per question."
+    "back": "It is 1 sorted list of n · m values in reading order. The plain search template over places 0..n · m - 1 with value g[i / m][i % m]; on a match, answer (i / m + 1, i % m + 1). O(log(n · m)) each. Traps: i / n instead of i / m, picking the first row with first value >= x, a staircase walk (O(n + m), slow on 1 × 80000), a scan per question."
   },
   "related": [
     "rotated-shelf-search",
@@ -659,7 +659,7 @@
       "hints": [
         "Rack ko waise padho jaise clerk ne bhara: shelf 1 left se right, phir shelf 2, aur aage. Kya milta hai?",
         "n · m codes ki 1 sorted list milti hai. Uski place i (0 se ginti) shelf i / m aur slot i % m hai, dono 0 se gine. To tum list banaye bina places 0..n · m - 1 par binary search kar sakte ho.",
-        "i ko [0, n · m) me lower bound se dhoondho: test g[mid / m][mid % m] >= x. Ant me agar lo < n · m aur g[lo / m][lo % m] == x, to lo / m + 1 aur lo % m + 1 print karo; warna -1. m (har shelf ke slots) se bhaag do, n se nahi."
+        "Places par seedha search template chalao: lo = 0, hi = n · m - 1, jab tak lo <= hi, mid = lo + (hi - lo) / 2, aur g[mid / m][mid % m] padho. Barabar par mid / m + 1 aur mid % m + 1 print karo; chhota ho to right jao (lo = mid + 1), warna left (hi = mid - 1). Khaali range ka matlab -1. m (har shelf ke slots) se bhaag do, n se nahi."
       ],
       "approaches": [
         {
@@ -668,7 +668,7 @@
         },
         {
           "name": "optimal",
-          "summary": "Padhne ke order me rack 1 sorted list hai; place i shelf i / m, slot i % m hai. Har sawaal places 0..n · m - 1 par lower-bound search hai, rack ko usi formula se padhkar."
+          "summary": "Padhne ke order me rack 1 sorted list hai; place i shelf i / m, slot i % m hai. Har sawaal places 0..n · m - 1 par seedha search template hai, rack ko usi formula se padhkar."
         }
       ],
       "editorial": {
@@ -693,11 +693,11 @@
       "visuals": [
         {
           "id": "sorting-rack-dry-run",
-          "alt": "Rack me 4 codes ki 3 shelves hain, 12 padhne ki places. 177 dhoondhte hue search places 6 (shelf 1, slot 2: 177), 3 (139) aur 5 (162) padhta hai aur place 6 par rukta hai: shelf 2, slot 3. 203 dhoondhte hue wo places 6, 9, 8 aur 7 padhta hai aur place 8 par rukta hai: shelf 3, slot 1. 140 dhoondhte hue wo places 6, 3, 5 aur 4 padhta hai aur place 4 par rukta hai, jisme 150 hai: -1.",
+          "alt": "Rack me 4 codes ki 3 shelves hain, 12 padhne ki places. 177 dhoondhte hue search places 5 (shelf 1, slot 1: 162, chhota), 8 (203, bada) aur 6 (177) padhta hai: shelf 2, slot 3. 203 dhoondhte hue wo places 5 aur 8 padhta hai aur use place 8 par paata hai: shelf 3, slot 1. 140 dhoondhte hue wo places 5 (162), 2 (125), 3 (139) aur 4 (150) padhta hai, range khaali ho jaati hai, aur -1 print hota hai.",
           "data": {
             "steps": {
               "probe": {
-                "caption": "{x} dhoondh rahe hain: place {mid} shelf {r}, slot {c} hai (0 se), kyunki {mid} // {m} = {r} aur {mid} % {m} = {c}. Usme {g[r][c]} hai. Kya wo kam se kam {x} hai?"
+                "caption": "{x} dhoondh rahe hain: place {mid} shelf {r}, slot {c} hai (0 se), kyunki {mid} // {m} = {r} aur {mid} % {m} = {c}. Usme {g[r][c]} hai. Kya wo {x} hai, chhota ya bada?"
               }
             },
             "end": {
@@ -714,7 +714,7 @@
       ],
       "revision_card": {
         "front": "Ek n × m grid, har row me sorted, har row pichhli row ke ant se upar shuru; bahut se sawaal: x kahan hai? Kis cheez par search karoge, aur index ko cell me kaise badloge?",
-        "back": "Ye padhne ke order me n · m values ki 1 sorted list hai. i par [0, n · m) me lower bound, value g[i / m][i % m] ke saath; agar wo value x hai to mila, jawab (i / m + 1, i % m + 1). Har ek O(log(n · m)). Jaal: i / m ki jagah i / n, pehli row chunna jiski pehli value >= x, staircase walk (O(n + m), 1 × 80000 par slow), har sawaal par scan."
+        "back": "Ye padhne ke order me n · m values ki 1 sorted list hai. places 0..n · m - 1 par seedha search template, value g[i / m][i % m] ke saath; match par jawab (i / m + 1, i % m + 1). Har ek O(log(n · m)). Jaal: i / m ki jagah i / n, pehli row chunna jiski pehli value >= x, staircase walk (O(n + m), 1 × 80000 par slow), har sawaal par scan."
       }
     }
   }

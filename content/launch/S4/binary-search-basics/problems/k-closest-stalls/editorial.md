@@ -114,7 +114,7 @@ Where is the waste? The stalls are already sorted by position, and the answer is
 
 ### Optimal
 
-We binary search the window start `L` with the chapter's "first true" template.
+We binary search the window start `L` with the course template in its "first true" form.
 
 For a start `L` in `[0, n - k]`, define the test
 
@@ -140,43 +140,46 @@ That first true `L` is the answer. For every `L' < L`, `ok(L')` is false: the wi
 | a[L + 3] | 22 | 30 | 41 | 47 | 60 |
 | f(L) | 14 | 1 | -16 | -29 | -50 |
 
-The values only go down. `f(0) = 14 > 0` says "stall 22 is 14 metres nearer than stall 4 (in the signed sense), so move right"; `f(1) = 1 > 0` says the same about 30 against 9, by 1 metre; `f(2) = -16 ≤ 0` says "15 beats 41, stay". The first `L` with `f(L) ≤ 0` is 2, and the binary search finds it by looking at only 2 of these 5 values. A tie would be a 0 in this row, and `≤ 0` counts it as "stay", which is the smaller-position rule.
+The values only go down. `f(0) = 14 > 0` says "stall 22 is 14 metres nearer than stall 4 (in the signed sense), so move right"; `f(1) = 1 > 0` says the same about 30 against 9, by 1 metre; `f(2) = -16 ≤ 0` says "15 beats 41, stay". The first `L` with `f(L) ≤ 0` is 2, and the binary search finds it by looking at only 3 of these 5 values. A tie would be a 0 in this row, and `≤ 0` counts it as "stay", which is the smaller-position rule.
 
 ```
-lo = 0, hi = n - k
-while lo < hi:
+lo = 0, hi = n - k - 1, ans = n - k
+while lo <= hi:
     mid = lo + (hi - lo) / 2
-    if x - a[mid] <= a[mid + k] - x: hi = mid
+    if x - a[mid] <= a[mid + k] - x: ans = mid, hi = mid - 1
     else: lo = mid + 1
-print a[lo], a[lo + 1], ..., a[lo + k - 1]
+print a[ans], a[ans + 1], ..., a[ans + k - 1]
 ```
 
-Inside the loop `mid < hi = n - k`, so `mid + k ≤ n - 1` and `a[mid + k]` always exists. At `L = n - k` there is no window to the right, so `ok` is true there without a test, which is why `hi` starts at `n - k`.
+This is the course template in its "first true" form. `L = n - k` has no window to its right, so it is always allowed: it is the default `ans`, and the search only tests starts `0..n - k - 1`. There `mid + k ≤ n - 1`, so `a[mid + k]` always exists. On true we remember `ans = mid` and keep looking left with `hi = mid - 1`; on false, `lo = mid + 1`. When the range runs empty, `ans` is the first true start.
 
 Let's walk Example 1. Indexes are 0-based: `a = 4 9 15 22 30 41 47 60`.
 
-**Visitor `(20, 3)`:** `lo = 0`, `hi = 8 - 3 = 5`.
+**Visitor `(20, 3)`:** `lo = 0`, `hi = 8 - 3 - 1 = 4`, `ans = 5`.
 
-| lo | hi | mid | a[mid] | a[mid + 3] | x - a[mid] | a[mid + 3] - x | ok? |
-|---|---|---|---|---|---|---|---|
-| 0 | 5 | 2 | 15 | 41 | 5 | 21 | yes, hi = 2 |
-| 0 | 2 | 1 | 9 | 30 | 11 | 10 | no, lo = 2 |
+| lo | hi | ans | mid | a[mid] | a[mid + 3] | x - a[mid] | a[mid + 3] - x | ok? |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 4 | 5 | 2 | 15 | 41 | 5 | 21 | yes, ans = 2, hi = 1 |
+| 0 | 1 | 2 | 0 | 4 | 22 | 16 | 2 | no, lo = 1 |
+| 1 | 1 | 2 | 1 | 9 | 30 | 11 | 10 | no, lo = 2 |
 
-`L = 2`, the window `a[2..4] = 15 22 30`. It matches the hand run.
+`L = ans = 2`, the window `a[2..4] = 15 22 30`. It matches the hand run.
 
-**Visitor `(45, 2)`:** `lo = 0`, `hi = 6`.
+**Visitor `(45, 2)`:** `lo = 0`, `hi = 5`, `ans = 6`.
 
-| lo | hi | mid | a[mid] | a[mid + 2] | x - a[mid] | a[mid + 2] - x | ok? |
-|---|---|---|---|---|---|---|---|
-| 0 | 6 | 3 | 22 | 41 | 23 | -4 | no, lo = 4 |
-| 4 | 6 | 5 | 41 | 60 | 4 | 15 | yes, hi = 5 |
-| 4 | 5 | 4 | 30 | 47 | 15 | 2 | no, lo = 5 |
+| lo | hi | ans | mid | a[mid] | a[mid + 2] | x - a[mid] | a[mid + 2] - x | ok? |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 5 | 6 | 2 | 15 | 30 | 30 | -15 | no, lo = 3 |
+| 3 | 5 | 6 | 4 | 30 | 47 | 15 | 2 | no, lo = 5 |
+| 5 | 5 | 6 | 5 | 41 | 60 | 4 | 15 | yes, ans = 5, hi = 4 |
 
-`L = 5`, the window `41 47`. The first row shows a negative value: both 22 and 41 are left of 45, and the test correctly says "move right".
+`L = 5`, the window `41 47`. The first row shows a negative value: both 15 and 30 are left of 45, and the test correctly says "move right".
 
-**Visitor `(12, 1)`:** `lo = 0`, `hi = 7`. `mid = 3`: `12 - 22 = -10 <= 30 - 12 = 18`, yes, `hi = 3`. `mid = 1`: `12 - 9 = 3 <= 15 - 12 = 3`, yes (the tie), `hi = 1`. `mid = 0`: `12 - 4 = 8 <= 9 - 12 = -3`, no, `lo = 1`. `L = 1`, the window `9`. The `<=` kept the left stall on the tie, as the statement asks.
+**Visitor `(12, 1)`:** `lo = 0`, `hi = 6`, `ans = 7`. `mid = 3`: `12 - 22 = -10 <= 30 - 12 = 18`, yes, `ans = 3`, `hi = 2`. `mid = 1`: `12 - 9 = 3 <= 15 - 12 = 3`, yes (the tie), `ans = 1`, `hi = 0`. `mid = 0`: `12 - 4 = 8 <= 9 - 12 = -3`, no, `lo = 1`. `L = 1`, the window `9`. The `<=` kept the left stall on the tie, as the statement asks.
 
-And Example 2, `(100, 3)` on `10 20 30 40 50`: `hi = 2`. `mid = 1`: `100 - 20 = 80 <= 50 - 100 = -50`, no, `lo = 2`. `L = 2`, the window `30 40 50`, the last 3 stalls. With `(30, 5)`, `hi = 5 - 5 = 0`, the loop does not run, and the window is all 5 stalls.
+And Example 2, `(100, 3)` on `10 20 30 40 50`: `hi = 1`, `ans = 2`. `mid = 0`: `100 - 10 = 90 <= 40 - 100 = -60`, no, `lo = 1`. `mid = 1`: `100 - 20 = 80 <= 50 - 100 = -50`, no, `lo = 2`. `L = ans = 2`, the window `30 40 50`, the last 3 stalls. With `(30, 5)`, `hi = 5 - 5 - 1 = -1`, the loop does not run, and `ans = 0` gives all 5 stalls.
+
+You may meet this search written half-open, `hi = n - k` with `while (lo < hi)` and `hi = mid` on true; it gives the same `L`, but this course keeps the closed template everywhere.
 
 > **Note:** Do not take absolute values in the test. `x - a[mid]` and `a[mid + k] - x` are signed on purpose: when both stalls are on the same side of `x`, the signs are what make the test point the right way. Here, with distinct positions, `|x - a[mid]| <= |a[mid + k] - x|` happens to give the same answers, but with repeated positions it breaks the monotone pattern, and the signed form is the one that is easy to prove.
 
@@ -184,13 +187,13 @@ And Example 2, `(100, 3)` on `10 20 30 40 50`: `hi = 2`. `mid = 1`: `100 - 20 = 
 
 ```cpp
 // for each visitor (x, k):
-int lo = 0, hi = n - k;
-while (lo < hi) {
+int lo = 0, hi = n - k - 1, ans = n - k;
+while (lo <= hi) {
     int mid = lo + (hi - lo) / 2;
-    if (x - a[mid] <= a[mid + k] - x) hi = mid;
+    if (x - a[mid] <= a[mid + k] - x) { ans = mid; hi = mid - 1; }
     else lo = mid + 1;
 }
-int L = lo;
+int L = ans;
 for (int i = L; i < L + k; i++) {
     if (i > L) out += ' ';
     out += to_string(a[i]);
@@ -204,13 +207,13 @@ out += '\n';
 
 ```java
 // for each visitor (x, k):
-int lo = 0, hi = n - k;
-while (lo < hi) {
+int lo = 0, hi = n - k - 1, ans = n - k;
+while (lo <= hi) {
     int mid = lo + (hi - lo) / 2;
-    if (x - a[mid] <= a[mid + k] - x) hi = mid;
+    if (x - a[mid] <= a[mid + k] - x) { ans = mid; hi = mid - 1; }
     else lo = mid + 1;
 }
-int L = lo;
+int L = ans;
 for (int i = L; i < L + k; i++) {
     if (i > L) out.append(' ');
     out.append(a[i]);
@@ -228,11 +231,11 @@ The same program; `a` is `long[]` and `x` is `long`. The window is printed strai
 
 If the window picture and the monotone test are clear, the code is short. Sanity checks first:
 
-- Does the search run over `L` in `[0, n - k]`, with `hi = n - k`?
+- Does the search start with `lo = 0`, `hi = n - k - 1` and `ans = n - k`?
 - Is the test `x - a[mid] <= a[mid + k] - x`, signed, with `<=` for the tie rule?
-- Is it `hi = mid` on true and `lo = mid + 1` on false?
+- Is it `ans = mid; hi = mid - 1` on true and `lo = mid + 1` on false, with `while (lo <= hi)`?
 - Is the printed range `a[L..L + k - 1]`, in that order, with single spaces?
-- Does `k = n` work? Then `hi = 0`, the loop does not run, and everything is printed.
+- Does `k = n` work? Then `hi = -1`, the loop does not run, `ans = 0`, and everything is printed.
 - Is the input read fast, and is all output built in 1 string?
 
 **About the input and output size.** The largest tests have 5 · 10^4 stalls and 5 · 10^4 visitors, and one test prints a single line of 10^5 positions. So C++ uses `ios::sync_with_stdio(false)` and `cin.tie(nullptr)`, Java uses the small `In` class, and both collect the output in 1 string. Building a line with many small appends is fine; printing number by number with `System.out.print` is not.
@@ -251,7 +254,7 @@ Let's run the code on Sample 1. For each visitor we watch the tested window star
 
 [[visual:haat-window-dry-run]]
 
-Visitor 1 tests starts 2 and 1 and settles on `L = 2`: `15 22 30`. Visitor 2 tests 3, 5 and 4 and settles on `L = 5`: `41 47`. Visitor 3 tests 3, 1 and 0, keeps the left stall on the tie at start 1, and settles on `L = 1`: `9`.
+Visitor 1 tests starts 2, 0 and 1 and settles on `L = 2`: `15 22 30`. Visitor 2 tests 2, 4 and 5 and settles on `L = 5`: `41 47`. Visitor 3 tests 3, 1 and 0, keeps the left stall on the tie at start 1, and settles on `L = 1`: `9`.
 
 **Time complexity:** O(n) to read the stalls, then O(log n + k) per visitor: O(n + q · log n + total k) in all. At the limits that is about `10^5 + 10^5 · 17 + 10^5 ≈ 2 · 10^6` simple steps, against about `4 · 10^10` comparisons for the sort per visitor.
 

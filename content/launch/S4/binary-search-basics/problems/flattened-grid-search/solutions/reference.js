@@ -10,14 +10,15 @@ const total = n * m;
 const out = [];
 for (let t = 0; t < q; t++) {
   const x = data[pos++];
-  // reading place i is shelf floor(i / m), slot i % m; first place with code >= x
-  let lo = 0, hi = total;
-  while (lo < hi) {
+  // reading place i is shelf floor(i / m), slot i % m; the plain search template over the places
+  let lo = 0, hi = total - 1, found = "-1";
+  while (lo <= hi) {
     const mid = lo + Math.floor((hi - lo) / 2);
-    if (g[Math.floor(mid / m)][mid % m] >= x) hi = mid;
-    else lo = mid + 1;
+    const r = Math.floor(mid / m), c = mid % m;
+    if (g[r][c] === x) { found = `${r + 1} ${c + 1}`; break; }
+    if (g[r][c] < x) lo = mid + 1;
+    else hi = mid - 1;
   }
-  if (lo < total && g[Math.floor(lo / m)][lo % m] === x) out.push(`${Math.floor(lo / m) + 1} ${(lo % m) + 1}`);
-  else out.push("-1");
+  out.push(found);
 }
 process.stdout.write(out.join("\n") + "\n");

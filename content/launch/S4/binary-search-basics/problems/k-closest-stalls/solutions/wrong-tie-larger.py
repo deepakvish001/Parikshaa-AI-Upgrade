@@ -10,12 +10,13 @@ pos = 2 + n
 for _ in range(q):
     x, k = int(data[pos]), int(data[pos + 1])
     pos += 2
-    lo, hi = 0, n - k
-    while lo < hi:
+    lo, hi, ans = 0, n - k - 1, n - k
+    while lo <= hi:
         mid = lo + (hi - lo) // 2
         if x - a[mid] < a[mid + k] - x:
-            hi = mid
+            ans = mid
+            hi = mid - 1
         else:
             lo = mid + 1
-    out.append(" ".join(map(str, a[lo:lo + k])))
+    out.append(" ".join(map(str, a[ans:ans + k])))
 sys.stdout.write("\n".join(out) + "\n")

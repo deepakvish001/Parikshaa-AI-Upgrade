@@ -11,19 +11,20 @@ def main():
     for t in range(q):
         x = int(data[pos + t])
         # Read the rack as 1 sorted list: reading place i is shelf i // m, slot i % m.
-        # Find the first place i with code >= x.
-        lo, hi = 0, total
-        while lo < hi:
+        # The plain search template over the places 0..total - 1.
+        lo, hi = 0, total - 1
+        found = "-1"
+        while lo <= hi:
             mid = lo + (hi - lo) // 2
             r, c = mid // m, mid % m
-            if g[r][c] >= x:   # viz: probe
-                hi = mid
-            else:
+            if g[r][c] == x:   # viz: probe
+                found = f"{r + 1} {c + 1}"
+                break
+            if g[r][c] < x:
                 lo = mid + 1
-        if lo < total and g[lo // m][lo % m] == x:
-            out.append(f"{lo // m + 1} {lo % m + 1}")
-        else:
-            out.append("-1")
+            else:
+                hi = mid - 1
+        out.append(found)
     sys.stdout.write("\n".join(out) + "\n")
 
 

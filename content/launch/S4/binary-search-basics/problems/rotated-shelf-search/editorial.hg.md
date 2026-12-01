@@ -90,7 +90,7 @@ Yahi brute force hai. Ab observations:
 - **To "kya `a[i] <= a[n - 1]`?" batata hai ki `i` kis run me hai.** Pehle run par false, doosre par true. Ye false, false, ..., true, true hai: ek **monotone** haan/nahi test, theek wahi jo binary search ko chahiye.
 - **`piv` pata hone ke baad sorted order sheet ka ek jaana-pehchaana shuffle hai.** 1st sabse chhota `a[piv]` hai, 2nd `a[piv + 1]`, aur aage, `a[n - 1]` ke baad ghoom kar `a[0]` par. Aam taur par, **sorted place `s` sheet index `(s + piv) % n` hai**.
 
-**Pehle ek galat raasta.** Sheet "sorted hai, bas ghumi hai", to seedha binary search kaafi lagta hai. Chalo `30 41 57 68 9 15 22` par 15 ke liye lower-bound search try karte hain jaise wo sorted ho. Beech index 3 hai, `68 ≥ 15`, to search left aadha `30 41 57 68` rakhta hai. Wahan har number kam se kam 15 hai, to wo index 0 par khatam hota hai, 30 dekhta hai aur `-1` print karta hai. **Lekin ye galat jawab hai!** 15 position 6 par hai, us aadhe me jo search ne phenk diya. **Seekh: binary search 1 comparison ke basis par aadhi list phenk deta hai. Ye tabhi safe hai jab comparison sach me bataye ki jawab kis aadhe me hai. Ghumi list par "beech wala `x` se bada hai" ye nahi batata.**
+**Pehle ek galat raasta.** Sheet "sorted hai, bas ghumi hai", to seedha binary search kaafi lagta hai. Chalo `30 41 57 68 9 15 22` par 15 ke liye seedha search template chalaate hain jaise wo sorted ho. Beech index 3 hai, `68 > 15`, to search left aadha `30 41 57` rakhta hai. Wahan wo 41 aur phir 30 dekhta hai, dono 15 se bade, range khaali ho jaati hai, aur wo `-1` print karta hai. **Lekin ye galat jawab hai!** 15 position 6 par hai, us aadhe me jo search ne phenk diya. **Seekh: binary search 1 comparison ke basis par aadhi list phenk deta hai. Ye tabhi safe hai jab comparison sach me bataye ki jawab kis aadhe me hai. Ghumi list par "beech wala `x` se bada hai" ye nahi batata.**
 
 **Doosra galat raasta.** Ek mashhoor fix har step par tay karta hai ki kaunsa aadha sorted hai: "agar `a[lo] < a[mid]` to left aadha `lo..mid` sorted hai, warna right aadha". Example 3 par `50 10 20 30 40` me 10 dhoondho. `lo = 0`, `hi = 4`, `mid = 2`, `a[2] = 20`. `a[0] = 50 < 20` false hai, to right aadha `20 30 40` sorted gina jaata hai, aur 10 `20 < x ≤ 40` me nahi hai, to `hi = 1`. Ab `lo = 0`, `hi = 1`, `mid = 0`. `a[0] = 50 < a[0] = 50` phir false hai, to code `a[0..1] = 50 10` ko "`mid` se sorted" maan leta hai, `50 < 10 ≤ 10` check karta hai (false), aur `hi = -1` set karta hai. Wo `-1` print karta hai. **Lekin ye galat jawab hai!** 10 position 2 par hai. `lo == mid` par left aadha 1 number hai, hamesha sorted, aur `<` ki jagah `<=` hona chahiye tha. **Seekh: haath se bane aadhe ke niyamon wale binary search me bahut se chhote cases hain (`lo == mid`, lambai 1 ka run, koi ghumaav nahi). Aisa version chuno jahan 1 monotone test saara kaam kare.**
 
@@ -114,64 +114,64 @@ Barbaadi kahan hai? Har sawaal un numbers par chalta hai jinka order hame pehle 
 
 ### Optimal
 
-Hum 2 binary searches karte hain, dono chapter ke "pehla true" template ke saath.
+Hum 2 binary searches karte hain, dono course ke 1 template se, band roop `lo = 0, hi = n - 1, while (lo <= hi)`.
 
-**Step 1, ek baar: girna dhoondho.** Maan lo `piv` `[0, n - 1]` me pehla index `i` hai jahan `a[i] <= a[n - 1]`. Test pehle run par false aur doosre run par true hai, aur `i = n - 1` par pakka true hai. To:
+**Step 1, ek baar: girna dhoondho.** Maan lo `piv` `[0, n - 1]` me pehla index `i` hai jahan `a[i] <= a[n - 1]`. Test pehle run par false aur doosre run par true hai, aur `i = n - 1` par pakka true hai, to `n - 1` ek safe default hai. Ye template ka "pehla true" roop hai: true par `ans = mid` yaad rakho aur `hi = mid - 1` se left dekho; false par `lo = mid + 1`.
+
+```
+lo = 0, hi = n - 1, ans = n - 1
+while lo <= hi:
+    mid = lo + (hi - lo) / 2
+    if a[mid] <= a[n - 1]: ans = mid, hi = mid - 1
+    else: lo = mid + 1
+piv = ans
+```
+
+`a[0]` ki jagah `a[n - 1]` kyun? Kyunki ye "na ghumi" sheet ko bina kisi special case ke sambhaalta hai. `2 4 6 8 10` par har number zyada se zyada `a[4] = 10` hai, to pehla true index 0 hai, aur `piv = 0` sahi hai: sabse chhota number pehle hai. "Pehla `i` jahan `a[i] < a[0]`" jaise test ka us sheet par koi true index hi nahi, to uska jawab is par tika hai ki tumne sanyog se kaunsa default chuna.
+
+**Step 2, har sawaal: shift ke through sorted order me dhoondho.** Sorted place `s` (sabse chhote ke liye 0) sheet index `(s + piv) % n` hai. Sorted places 0, 1, ..., n - 1 ki values badhti hain, to un par seedha search template bina badle kaam karta hai: `value(mid) = a[(mid + piv) % n]` ko `x` se compare karo, barabar par ruko, chhota ho to right jao, bada ho to left.
 
 ```
 lo = 0, hi = n - 1
-while lo < hi:
+while lo <= hi:
     mid = lo + (hi - lo) / 2
-    if a[mid] <= a[n - 1]: hi = mid
-    else: lo = mid + 1
-piv = lo
+    idx = (mid + piv) % n
+    if a[idx] == x: answer = idx + 1, stop
+    if a[idx] < x: lo = mid + 1
+    else: hi = mid - 1
+answer = -1 if the loop ran out
 ```
 
-`a[0]` ki jagah `a[n - 1]` kyun? Kyunki ye "na ghumi" sheet ko bina kisi special case ke sambhaalta hai. `2 4 6 8 10` par har number zyada se zyada `a[4] = 10` hai, to pehla true index 0 hai, aur `piv = 0` sahi hai: sabse chhota number pehle hai. "Pehla `i` jahan `a[i] < a[0]`" jaise test ka us sheet par koi true index hi nahi, aur uska search galat jagah rukta hai.
-
-**Step 2, har sawaal: shift ke through sorted order me dhoondho.** Sorted place `s` (sabse chhote ke liye 0) sheet index `(s + piv) % n` hai. Sorted places 0, 1, ..., n - 1 ki values badhti hain, to un par normal lower bound kaam karta hai: `[0, n]` me pehla `s` dhoondho jahan `value(s) >= x`, jahan `value(s) = a[(s + piv) % n]`.
-
-```
-lo = 0, hi = n
-while lo < hi:
-    mid = lo + (hi - lo) / 2
-    if a[(mid + piv) % n] >= x: hi = mid
-    else: lo = mid + 1
-if lo < n and a[(lo + piv) % n] == x: answer = (lo + piv) % n + 1
-else: answer = -1
-```
-
-`hi = n` ka matlab hai "sabse bade number ke aage": agar har number `x` se neeche hai, to search `lo = n` par khatam hota hai, aur hum array ke bahar padhe bina `-1` print karte hain.
+Invariant lesson wala hai: agar `x` sheet par hai, to uski sorted place `lo` aur `hi` ke beech hai. Jab range khaali ho jaaye (`lo = hi + 1`), `x` wahan nahi hai aur hum `-1` print karte hain. Search kabhi array ke bahar nahi padhta, kyunki `mid` hamesha `lo` aur `hi` ke beech hai.
 
 Chalo Example 1 chalaate hain. **Step 1:** `n = 7`, `a[6] = 22`.
 
-| step | lo | hi | mid | a[mid] | a[mid] <= 22? |
+| step | lo | hi | ans | mid | a[mid] | a[mid] <= 22? |
+|---|---|---|---|---|---|---|
+| 1 | 0 | 6 | 6 | 3 | 68 | nahi, lo = 4 |
+| 2 | 4 | 6 | 6 | 5 | 15 | haan, ans = 5, hi = 4 |
+| 3 | 4 | 4 | 5 | 4 | 9 | haan, ans = 4, hi = 3 |
+
+Loop `lo = 4 > hi = 3` par khatam hota hai, to `piv = ans = 4`, aur `a[4] = 9` sabse chhota number hai. Sorted order sheet indexes `4 5 6 0 1 2 3` hai: `9 15 22 30 41 57 68`.
+
+**Step 2, `x = 15`:** `lo = 0`, `hi = 6`.
+
+| lo | hi | mid | (mid + 4) % 7 | value | compared with 15 |
 |---|---|---|---|---|---|
-| 1 | 0 | 6 | 3 | 68 | nahi, lo = 4 |
-| 2 | 4 | 6 | 5 | 15 | haan, hi = 5 |
-| 3 | 4 | 5 | 4 | 9 | haan, hi = 4 |
+| 0 | 6 | 3 | 0 | 30 | bada, hi = 2 |
+| 0 | 2 | 1 | 5 | 15 | barabar: mila |
 
-To `piv = 4`, aur `a[4] = 9` sabse chhota number hai. Sorted order sheet indexes `4 5 6 0 1 2 3` hai: `9 15 22 30 41 57 68`.
+Sheet index 5 me 15 hai, to jawab position `5 + 1 = 6` hai. 2 probes kaafi the.
 
-**Step 2, `x = 15`:** `lo = 0`, `hi = 7`.
+**`x = 68`:** search 30 (place 3, chhota, `lo = 4`), 57 (place 5, chhota, `lo = 6`) aur 68 (place 6, barabar) padhta hai. Sheet index `(6 + 4) % 7 = 3` me 68 hai: position 4.
 
-| lo | hi | mid | (mid + 4) % 7 | value | value >= 15? |
-|---|---|---|---|---|---|
-| 0 | 7 | 3 | 0 | 30 | haan, hi = 3 |
-| 0 | 3 | 1 | 5 | 15 | haan, hi = 1 |
-| 0 | 1 | 0 | 4 | 9 | nahi, lo = 1 |
+**`x = 40`:** ye 30 (place 3, chhota, `lo = 4`), 57 (place 5, bada, `hi = 4`) aur 41 (place 4, bada, `hi = 3`) padhta hai. Ab `lo = 4 > hi = 3`, range khaali hai, aur jawab `-1` hai. Jaisa lesson ka bonus kehta hai, `lo = 4` wahi jagah hai jahan 40 jaata: 30 aur 41 ke beech.
 
-`lo = 1`, sheet index `(1 + 4) % 7 = 5` me 15 hai, to jawab position `5 + 1 = 6` hai.
+Example 3, `50 10 20 30 40`: step 1 me `a[4] = 40` hai. `mid = 2`, `20 <= 40`, `ans = 2`, `hi = 1`; `mid = 0`, `50 <= 40` false hai, `lo = 1`; `mid = 1`, `10 <= 40`, `ans = 1`, `hi = 0`. To `piv = 1`. 50 dhoondhna: places 2 (30, chhota), 3 (40, chhota) aur 4, jo sheet index `(4 + 1) % 5 = 0` hai aur usme 50 hai: position 1. Lambai 1 ke pehle run ko kisi khaas dhyaan ki zaroorat nahi padi.
 
-**`x = 68`:** search 30 (place 3), 57 (place 5) aur 68 (place 6) padhta hai aur `lo = 6` par khatam hota hai. Sheet index `(6 + 4) % 7 = 3` me 68 hai: position 4.
+Example 2, `2 4 6 8 10`: step 1 `piv = 0` deta hai (`mid = 2` true, `mid = 0` true), to `(s + 0) % 5 = s` aur step 2 bas seedha template hai. 1 ke liye ye 6 aur 2 padhta hai, dono bade, aur range khaali: `-1`. 11 ke liye ye 6, 8 aur 10 padhta hai, sab chhote, aur `lo = 5` par khatam hota hai: `a[5]` padhe bina `-1`.
 
-**`x = 40`:** ye 30 (place 3), 57 (place 5) aur 41 (place 4) padhta hai aur `lo = 4` par khatam hota hai. Sheet index `(4 + 4) % 7 = 1` me 41 hai, jo 40 nahi: `-1`. Lower bound ne dhoondha ki 40 kahan jaata, 30 aur 41 ke beech, aur wo wahan nahi hai.
-
-Example 3, `50 10 20 30 40`: step 1 me `a[4] = 40` hai. `mid = 2`, `20 <= 40`, `hi = 2`; `mid = 1`, `10 <= 40`, `hi = 1`; `mid = 0`, `50 <= 40` false hai, `lo = 1`. To `piv = 1`. 50 dhoondhna: lower bound sorted place 4 par khatam hota hai, sabse bada, jo sheet index `(4 + 1) % 5 = 0` hai: position 1. Lambai 1 ke pehle run ko kisi khaas dhyaan ki zaroorat nahi padi.
-
-Example 2, `2 4 6 8 10`: step 1 `piv = 0` deta hai, to `(s + 0) % 5 = s` aur step 2 bas normal lower bound hai. 1 ke liye ye value 2 ke saath `lo = 0` par khatam hota hai: `-1`. 11 ke liye ye `lo = 5 = n` par khatam hota hai: `a[5]` padhe bina `-1`.
-
-> **Note:** `% n` hi poori trick hai. Ye "sorted place" ko 1 step me "sheet index" bana deta hai, to doosra search wahi lower bound hai jo kisi bhi sorted array par hota hai. Doosra mashhoor tareeka, ek akela search jo har step par tay karta hai ki kaunsa aadha sorted hai, dhyaan se likhne par kaam karta hai, par use har baar `lo == mid`, lambai 1 ke runs aur na ghumi sheet sahi karne padte hain.
+> **Note:** `% n` hi poori trick hai. Ye "sorted place" ko 1 step me "sheet index" bana deta hai, to doosra search wahi template hai jo kisi bhi sorted array par hota hai. Tumhe half-open roop bhi mil sakta hai, `while (lo < hi)` `hi = mid` ke saath; wo bhi kaam karta hai, par ye course har jagah band template rakhta hai taaki har search ek jaisa dikhe. Doosra mashhoor tareeka, ek akela search jo har step par tay karta hai ki kaunsa aadha sorted hai, dhyaan se likhne par kaam karta hai, par use har baar `lo == mid`, lambai 1 ke runs aur na ghumi sheet sahi karne padte hain.
 
 **1-search version, sahi tarah.** Ise ek baar dekhna achha hai, kyunki interviewers aksar iski ummeed karte hain. Ek band range `[lo, hi]` rakho aur `mid` dekho. Agar `a[mid] == x`, ruko. Warna 2 hisson `lo..mid` aur `mid..hi` me se 1 sorted hai, aur left hisse ka test `a[lo] <= a[mid]` hai, `<=` ke saath:
 
@@ -193,53 +193,53 @@ Ise Example 3 par 10 ke liye chalao: `lo = 0`, `hi = 4`, `mid = 2` 20 padhta hai
 **C++.**
 
 ```cpp
-int lo = 0, hi = n - 1;
-while (lo < hi) {
+int lo = 0, hi = n - 1, ans = n - 1;
+while (lo <= hi) {
     int mid = lo + (hi - lo) / 2;
-    if (a[mid] <= a[n - 1]) hi = mid;
+    if (a[mid] <= a[n - 1]) { ans = mid; hi = mid - 1; }
     else lo = mid + 1;
 }
-int piv = lo;
+int piv = ans;
 // for each question x:
-lo = 0, hi = n;
-while (lo < hi) {
+lo = 0, hi = n - 1;
+int pos = -1;
+while (lo <= hi) {
     int mid = lo + (hi - lo) / 2;
     int idx = (mid + piv) % n;
-    if (a[idx] >= x) hi = mid;
-    else lo = mid + 1;
+    if (a[idx] == x) { pos = idx + 1; break; }
+    if (a[idx] < x) lo = mid + 1;
+    else hi = mid - 1;
 }
-int ans = -1;
-if (lo < n && a[(lo + piv) % n] == x) ans = (lo + piv) % n + 1;
 ```
 
-`mid + piv` zyada se zyada `2n` hai, `int` ki limit se bahut neeche, to `% n` safe hai. C++ me comma ke saath `lo = 0, hi = n;` 1 statement me 2 assignments hai; ye legal hai, par Java me tum inhe 2 statements ki tarah likhte ho.
+`mid + piv` zyada se zyada `2n` hai, `int` ki limit se bahut neeche, to `% n` safe hai. C++ me comma ke saath `lo = 0, hi = n - 1;` 1 statement me 2 assignments hai; ye legal hai, par Java me tum inhe 2 statements ki tarah likhte ho.
 
 **Java.**
 
 ```java
-int lo = 0, hi = n - 1;
-while (lo < hi) {
+int lo = 0, hi = n - 1, ans = n - 1;
+while (lo <= hi) {
     int mid = lo + (hi - lo) / 2;
-    if (a[mid] <= a[n - 1]) hi = mid;
+    if (a[mid] <= a[n - 1]) { ans = mid; hi = mid - 1; }
     else lo = mid + 1;
 }
-int piv = lo;
+int piv = ans;
 // for each question x:
 lo = 0;
-hi = n;
-while (lo < hi) {
+hi = n - 1;
+int pos = -1;
+while (lo <= hi) {
     int mid = lo + (hi - lo) / 2;
     int idx = (mid + piv) % n;
-    if (a[idx] >= x) hi = mid;
-    else lo = mid + 1;
+    if (a[idx] == x) { pos = idx + 1; break; }
+    if (a[idx] < x) lo = mid + 1;
+    else hi = mid - 1;
 }
-int ans = -1;
-if (lo < n && a[(lo + piv) % n] == x) ans = (lo + piv) % n + 1;
 ```
 
-Wahi program. Java me `lower_bound` nahi hai, aur `Arrays.binarySearch` ko sorted array chahiye, jo sheet nahi hai; shift hamare apne lower bound ko natural choice banata hai.
+Wahi program. Java me `lower_bound` nahi hai, aur `Arrays.binarySearch` ko sorted array chahiye, jo sheet nahi hai; shift hamare apne template search ko natural choice banata hai.
 
-**Ye sahi kyun hai?** Step 1: pehle run ke saare numbers `a[n - 1]` se bade hain (pehle run ka har number doosre run ke har number se bada hai), aur doosre run ke saare numbers zyada se zyada `a[n - 1]` hain (wo doosre run ka sabse bada hai). To test theek pehle run par false hai, aur pehla true index doosre run ki shuruaat hai, sabse chhota number. Agar pehla run nahi hai, to wo index 0 hai. Step 2: sorted place `s` `(s + piv) % n` par jaata hai kyunki sorted order `piv` se shuru hota hai, `n - 1` tak chalta hai, aur 0 par aage badhta hai. Places ke saath values badhti hain, to lower bound pehli place dhoondhta hai jiski value kam se kam `x` hai; `x` sheet par theek tab hai jab wo value `x` ke barabar ho.
+**Ye sahi kyun hai?** Step 1: pehle run ke saare numbers `a[n - 1]` se bade hain (pehle run ka har number doosre run ke har number se bada hai), aur doosre run ke saare numbers zyada se zyada `a[n - 1]` hain (wo doosre run ka sabse bada hai). To test theek pehle run par false hai, aur pehla true index doosre run ki shuruaat hai, sabse chhota number. Agar pehla run nahi hai, to wo index 0 hai. Step 2: sorted place `s` `(s + piv) % n` par jaata hai kyunki sorted order `piv` se shuru hota hai, `n - 1` tak chalta hai, aur 0 par aage badhta hai. Places ke saath values badhti hain, to template ka invariant tikta hai: agar `x` sheet par hai, to uski place `lo` aur `hi` ke beech rehti hai, aur search ya to use paata hai ya range tabhi khaali hoti hai jab `x` wahan nahi.
 
 **Complexity ke dabbe.** Brute force har sawaal O(n) hai. Har sawaal O(1) ke liye number se position ka hash map chahiye, jo yahan bhi achha jawab hai (banane me O(n), har sawaal average O(1)). Har sawaal O(log n) wahi hai jo binary search deta hai, aur ye sirf khud sheet use karta hai, koi extra memory nahi. Ye chapter binary search ke baare me hai, par interview me ye kehna achha hai ki hash map bhi hai aur uska kharch kya hai.
 
@@ -247,11 +247,11 @@ Wahi program. Java me `lower_bound` nahi hai, aur `Arrays.binarySearch` ko sorte
 
 Agar 2 searches saaf hain, to code chhota hai. Pehle sanity checks:
 
-- Kya step 1 `a[n - 1]` se compare karta hai, aur `[0, n - 1]` me dhoondhta hai?
-- Kya step 2 `[0, n]` me dhoondhta hai, taaki "har number se bada" `n` par khatam ho?
-- Kya test me shift `(mid + piv) % n` use hota hai, aur aakhri check ke liye `(lo + piv) % n`?
+- Kya step 1 `a[n - 1]` se compare karta hai, `[0, n - 1]` me dhoondhta hai, aur `ans = n - 1` se shuru hota hai?
+- Kya step 2 seedha template use karta hai, `lo = 0`, `hi = n - 1`, `while (lo <= hi)`, 3-way compare ke saath?
+- Kya sheet padhne ke liye shift `(mid + piv) % n` use hota hai, aur kya print hui position wo index plus 1 hai?
 - Kya print hui position `index + 1` hai?
-- Kya `n = 1` theek hai? Step 1 `piv = 0` ke saath apna loop chhod deta hai; step 2 zyada se zyada `a[0]` padhta hai.
+- Kya `n = 1` theek hai? Step 1 `a[0] <= a[0]` ek baar test karke `piv = 0` deta hai; step 2 zyada se zyada `a[0]` padhta hai.
 - Kya input tez padha jaata hai, aur kya `q` jawab 1 output string me jama hote hain?
 
 **Input size ke baare me.** Sabse bade tests me 2 · 10^5 tak sawaal hain. C++ `ios::sync_with_stdio(false)` aur `cin.tie(nullptr)` use karta hai, Java chhoti `In` class, aur dono output 1 string me banate hain. 2 · 10^5 lines ke saath Java me har line alag `System.out.println` se print karna asli time leta hai.
@@ -262,7 +262,7 @@ Agar 2 searches saaf hain, to code chhota hai. Pehle sanity checks:
 
 [[code-tabs]]
 
-C++ aur Java code step by step milte hain: sheet padho, `piv` ek baar dhoondho, phir har sawaal ke liye shifted lower bound chalao aur jis number par wo pahunche use check karo. C version `scanf` aur 1 output buffer ke saath wahi hai. JavaScript me `Math.floor((hi - lo) / 2)` range ko aadha karta hai; numbers plain `Number` rehte hain, jo 10^9 tak har integer exact rakhte hain.
+C++ aur Java code step by step milte hain: sheet padho, `piv` ek baar dhoondho, phir har sawaal ke liye shifted template search chalao, jo match par rukta hai ya range khaali hone par. C version `scanf` aur 1 output buffer ke saath wahi hai. JavaScript me `Math.floor((hi - lo) / 2)` range ko aadha karta hai; numbers plain `Number` rehte hain, jo 10^9 tak har integer exact rakhte hain.
 
 ## Jaancho aur seekho
 
@@ -270,7 +270,7 @@ Chalo code ko Sample 1 par chalaate hain. Pehle girne ka search `piv` par pahunc
 
 [[visual:dabba-loop-dry-run]]
 
-Girne ka search `piv = 4` deta hai. 15 places 3, 1 aur 0 padhta hai aur position 6 par milta hai; 68 places 3, 5 aur 6 padhta hai aur position 4 par milta hai; 40 41 par pahunchta hai aur `-1` deta hai.
+Girne ka search `piv = 4` deta hai. 15 places 3 aur 1 padhta hai aur position 6 par milta hai; 68 places 3, 5 aur 6 padhta hai aur position 4 par milta hai; 40 places 3, 5 aur 4 padhta hai, range khaali ho jaati hai, aur `-1` deta hai.
 
 **Time complexity:** step 1 ke liye O(log n), aur har sawaal O(log n), to input padhne ke saath O(n + q · log n). Limits par ye lagbhag `10^5 + 2 · 10^5 · 17 ≈ 3.5 · 10^6` simple steps hai, scan ke `2 · 10^10` tak ke saamne.
 
@@ -280,7 +280,7 @@ Dilchasp observations:
 
 - **Ghumi sorted list ko bhi O(log n) me dhoonda ja sakta hai,** kyunki "main kis run me hoon?" ek monotone sawaal hai.
 - **Aakhri element se compare karna na ghumi case ko muft me sambhaal leta hai.** Pehle element se compare karne ko special case chahiye.
-- **Shift ek problem ko doosri me badal deta hai jo hame pehle se aati hai.** `piv` ke baad doosra search theek is chapter ka lower bound hai.
+- **Shift ek problem ko doosri me badal deta hai jo hame pehle se aati hai.** `piv` ke baad doosra search theek is chapter ka template hai.
 - **Alag numbers zaroori hain.** Repeats ke saath `a[i] <= a[n - 1]` monotone nahi rehta (`2 2 2 0 2`), aur worst case me koi O(log n) search kaam nahi kar sakta.
 - **Sawaal buildings se zyada hain,** to har sawaal ka kharch sab kuch tay karta hai, aur `piv` ka 1 search ek baar chukaaya jaata hai.
 
@@ -289,18 +289,18 @@ Humne kaise test kiya:
 - Brute force, scan, har chhota test check karta tha.
 - 0 se, 1 se (sabse bada number pehle) aur `n - 1` se (sabse chhota number aakhir me) ghumi sheets step 1 ke dono ends check karti hain.
 - 2 buildings ki sheets, ghumi aur na ghumi, `a[lo] < a[mid]` wala aadhe ka niyam pakadti hain.
-- Na ghumi sheets `a[0]` se compare karne wala girne ka search pakadti hain.
+- Ghumi sheets jinka pehla number poochha jaaye, `x >= a[0]` ki jagah `x > a[0]` se run chunna pakadti hain.
 - Har sample aur zyaadatar random tests ghumi sheet par seedha binary search pakadte hain.
-- Range ke neeche, upar aur andar gaayab numbers `-1` wala raasta aur `hi = n` check karte hain.
+- Range ke neeche, upar aur andar gaayab numbers `-1` wala raasta check karte hain, jahan range khaali ho jaati hai.
 - 78000 buildings aur 2 · 10^5 zyaadatar gaayab numbers har sawaal par scan pakadte hain.
 
 Aam galtiyan:
 
 - Ghumi sheet par seedha binary search chalaana.
 - "Kaunsa aadha sorted hai?" version me `a[lo] <= a[mid]` ki jagah `a[lo] < a[mid]` likhna.
-- "Pehla `a[i] < a[0]`" dhoondhna, jo na ghumi sheet par exist hi nahi karta.
+- 2 runs me baant kar `x > a[0]` se ek chunna: tab ghumi sheet ka pehla number galat run me dhoonda jaata hai.
 - 1-based sheet position ki jagah sorted place `s` ya 0-based index print karna.
-- Step 2 `hi = n - 1` se shuru karna, jo kabhi "har number se bada" jawab nahi de sakta aur extra check maangta hai.
+- `while (lo <= hi)` ke saath `hi = n` use karna, jo `a[(n + piv) % n]` ko aise padhta hai jaise wo ant ke aage ki sorted place ho.
 
 Is chapter ke related problems: `kth-of-two-sorted-lists` (ek aur binary search jahan test ki gayi condition "value vs `x`" nahi hai), `mountain-peak-index` (chadhaai phir utraai, aur peak ek monotone dhalaan test se mila) aur `roll-number-lookup` (sorted list par seedha search jisme ye problem badal jaati hai).
 
@@ -312,6 +312,6 @@ Interview follow-ups:
 - **Kya ise `piv` dhoondhe bina 1 search me kar sakte ho?** Haan: har step par `mid` ke aas-paas ke 2 aadhon me se ek sorted hai, check karo ki `x` usme hai ya nahi, aur wo aadha ya doosra rakho. Kharch wahi hai; bas `<=` aur chhote cases sahi hone chahiye.
 - **Agar sawaalon ke saath updates aayein (kisi building ka naam badle) to?** Agar sheet ghumi sorted list hi rahe, to 2 searches abhi bhi kaam karte hain; warna balanced tree ya hash map chahiye.
 
-**Revision card:** ek baar, `piv` = pehla `i` jahan `a[i] <= a[n - 1]`; har sawaal, sorted places `s` par lower bound, `a[(s + piv) % n]` padhkar; agar wo value `x` hai to mila, position `(s + piv) % n + 1`; har ek O(log n); ghumi list par kabhi seedha search nahi.
+**Revision card:** ek baar, `piv` = pehla `i` jahan `a[i] <= a[n - 1]`; har sawaal, sorted places `s` par seedha template, `a[(s + piv) % n]` padhkar; match par position `(s + piv) % n + 1`; har ek O(log n); ghumi list par kabhi seedha search nahi.
 
 **Jab sorted list ghuma di gayi ho, to ghumaav ek baar monotone test se dhoondho, aur phir use us sorted list ki tarah dhoondho jo wo asal me hai.**

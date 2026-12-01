@@ -10,16 +10,18 @@ def main():
     for _ in range(q):
         x, k = int(data[pos]), int(data[pos + 1])
         pos += 2
-        # The answer is a window a[L..L + k - 1]. Find the first L in [0, n - k] whose window is at least
-        # as good as the window 1 step right: x - a[L] <= a[L + k] - x (true at L = n - k).
-        lo, hi = 0, n - k
-        while lo < hi:
+        # The answer is a window a[L..L + k - 1]. First true: the first L in [0, n - k] whose window is at
+        # least as good as the window 1 step right, x - a[L] <= a[L + k] - x. L = n - k has no window to its
+        # right, so it is the default ans and the search tests 0..n - k - 1.
+        lo, hi, ans = 0, n - k - 1, n - k
+        while lo <= hi:
             mid = lo + (hi - lo) // 2
             if x - a[mid] <= a[mid + k] - x:   # viz: probe
-                hi = mid
+                ans = mid
+                hi = mid - 1
             else:
                 lo = mid + 1
-        L = lo
+        L = ans
         out.append(" ".join(map(str, a[L:L + k])))   # viz: answer
     sys.stdout.write("\n".join(out) + "\n")
 

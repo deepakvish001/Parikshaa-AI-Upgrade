@@ -114,7 +114,7 @@ Barbaadi kahan hai? Stalls pehle se position se sorted hain, aur jawab ek window
 
 ### Optimal
 
-Hum window ki shuruaat `L` ko chapter ke "pehla true" template se binary search karte hain.
+Hum window ki shuruaat `L` ko course ke template se, uske "pehla true" roop me, binary search karte hain.
 
 `[0, n - k]` me ek shuruaat `L` ke liye test define karo
 
@@ -140,43 +140,46 @@ Wahi pehla true `L` jawab hai. Har `L' < L` ke liye `ok(L')` false hai: `L' + 1`
 | a[L + 3] | 22 | 30 | 41 | 47 | 60 |
 | f(L) | 14 | 1 | -16 | -29 | -50 |
 
-Values sirf neeche jaati hain. `f(0) = 14 > 0` kehta hai "stall 22 stall 4 se 14 metre paas hai (signed matlab me), to right jao"; `f(1) = 1 > 0` 9 ke saamne 30 ke baare me wahi kehta hai, 1 metre se; `f(2) = -16 ≤ 0` kehta hai "15 41 ko harata hai, ruko". Pehla `L` jahan `f(L) ≤ 0` 2 hai, aur binary search in 5 me se sirf 2 values dekh kar use dhoondh leta hai. Tie is row me 0 hota, aur `≤ 0` use "ruko" ginta hai, jo chhoti position wala niyam hai.
+Values sirf neeche jaati hain. `f(0) = 14 > 0` kehta hai "stall 22 stall 4 se 14 metre paas hai (signed matlab me), to right jao"; `f(1) = 1 > 0` 9 ke saamne 30 ke baare me wahi kehta hai, 1 metre se; `f(2) = -16 ≤ 0` kehta hai "15 41 ko harata hai, ruko". Pehla `L` jahan `f(L) ≤ 0` 2 hai, aur binary search in 5 me se sirf 3 values dekh kar use dhoondh leta hai. Tie is row me 0 hota, aur `≤ 0` use "ruko" ginta hai, jo chhoti position wala niyam hai.
 
 ```
-lo = 0, hi = n - k
-while lo < hi:
+lo = 0, hi = n - k - 1, ans = n - k
+while lo <= hi:
     mid = lo + (hi - lo) / 2
-    if x - a[mid] <= a[mid + k] - x: hi = mid
+    if x - a[mid] <= a[mid + k] - x: ans = mid, hi = mid - 1
     else: lo = mid + 1
-print a[lo], a[lo + 1], ..., a[lo + k - 1]
+print a[ans], a[ans + 1], ..., a[ans + k - 1]
 ```
 
-Loop ke andar `mid < hi = n - k`, to `mid + k ≤ n - 1` aur `a[mid + k]` hamesha exist karta hai. `L = n - k` par right me koi window nahi, to wahan `ok` bina test ke true hai, isi liye `hi` `n - k` se shuru hota hai.
+Ye course ka template "pehla true" roop me hai. `L = n - k` ke right me koi window nahi, to wo hamesha allowed hai: wo default `ans` hai, aur search sirf shuruaat `0..n - k - 1` test karta hai. Wahan `mid + k ≤ n - 1`, to `a[mid + k]` hamesha exist karta hai. True par hum `ans = mid` yaad rakhte hain aur `hi = mid - 1` se left dekhte rehte hain; false par `lo = mid + 1`. Jab range khaali ho jaati hai, `ans` pehli true shuruaat hai.
 
 Chalo Example 1 chalaate hain. Indexes 0-based hain: `a = 4 9 15 22 30 41 47 60`.
 
-**Visitor `(20, 3)`:** `lo = 0`, `hi = 8 - 3 = 5`.
+**Visitor `(20, 3)`:** `lo = 0`, `hi = 8 - 3 - 1 = 4`, `ans = 5`.
 
-| lo | hi | mid | a[mid] | a[mid + 3] | x - a[mid] | a[mid + 3] - x | ok? |
-|---|---|---|---|---|---|---|---|
-| 0 | 5 | 2 | 15 | 41 | 5 | 21 | haan, hi = 2 |
-| 0 | 2 | 1 | 9 | 30 | 11 | 10 | nahi, lo = 2 |
+| lo | hi | ans | mid | a[mid] | a[mid + 3] | x - a[mid] | a[mid + 3] - x | ok? |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 4 | 5 | 2 | 15 | 41 | 5 | 21 | haan, ans = 2, hi = 1 |
+| 0 | 1 | 2 | 0 | 4 | 22 | 16 | 2 | nahi, lo = 1 |
+| 1 | 1 | 2 | 1 | 9 | 30 | 11 | 10 | nahi, lo = 2 |
 
-`L = 2`, window `a[2..4] = 15 22 30`. Ye haath wale run se milta hai.
+`L = ans = 2`, window `a[2..4] = 15 22 30`. Ye haath wale run se milta hai.
 
-**Visitor `(45, 2)`:** `lo = 0`, `hi = 6`.
+**Visitor `(45, 2)`:** `lo = 0`, `hi = 5`, `ans = 6`.
 
-| lo | hi | mid | a[mid] | a[mid + 2] | x - a[mid] | a[mid + 2] - x | ok? |
-|---|---|---|---|---|---|---|---|
-| 0 | 6 | 3 | 22 | 41 | 23 | -4 | nahi, lo = 4 |
-| 4 | 6 | 5 | 41 | 60 | 4 | 15 | haan, hi = 5 |
-| 4 | 5 | 4 | 30 | 47 | 15 | 2 | nahi, lo = 5 |
+| lo | hi | ans | mid | a[mid] | a[mid + 2] | x - a[mid] | a[mid + 2] - x | ok? |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 5 | 6 | 2 | 15 | 30 | 30 | -15 | nahi, lo = 3 |
+| 3 | 5 | 6 | 4 | 30 | 47 | 15 | 2 | nahi, lo = 5 |
+| 5 | 5 | 6 | 5 | 41 | 60 | 4 | 15 | haan, ans = 5, hi = 4 |
 
-`L = 5`, window `41 47`. Pehli row me ek negative value hai: 22 aur 41 dono 45 ke left me hain, aur test sahi kehta hai "right jao".
+`L = 5`, window `41 47`. Pehli row me ek negative value hai: 15 aur 30 dono 45 ke left me hain, aur test sahi kehta hai "right jao".
 
-**Visitor `(12, 1)`:** `lo = 0`, `hi = 7`. `mid = 3`: `12 - 22 = -10 <= 30 - 12 = 18`, haan, `hi = 3`. `mid = 1`: `12 - 9 = 3 <= 15 - 12 = 3`, haan (tie), `hi = 1`. `mid = 0`: `12 - 4 = 8 <= 9 - 12 = -3`, nahi, `lo = 1`. `L = 1`, window `9`. `<=` ne tie par left stall rakha, jaisa statement maangta hai.
+**Visitor `(12, 1)`:** `lo = 0`, `hi = 6`, `ans = 7`. `mid = 3`: `12 - 22 = -10 <= 30 - 12 = 18`, haan, `ans = 3`, `hi = 2`. `mid = 1`: `12 - 9 = 3 <= 15 - 12 = 3`, haan (tie), `ans = 1`, `hi = 0`. `mid = 0`: `12 - 4 = 8 <= 9 - 12 = -3`, nahi, `lo = 1`. `L = 1`, window `9`. `<=` ne tie par left stall rakha, jaisa statement maangta hai.
 
-Aur Example 2, `10 20 30 40 50` par `(100, 3)`: `hi = 2`. `mid = 1`: `100 - 20 = 80 <= 50 - 100 = -50`, nahi, `lo = 2`. `L = 2`, window `30 40 50`, aakhri 3 stalls. `(30, 5)` ke saath `hi = 5 - 5 = 0`, loop chalta nahi, aur window saare 5 stalls hai.
+Aur Example 2, `10 20 30 40 50` par `(100, 3)`: `hi = 1`, `ans = 2`. `mid = 0`: `100 - 10 = 90 <= 40 - 100 = -60`, nahi, `lo = 1`. `mid = 1`: `100 - 20 = 80 <= 50 - 100 = -50`, nahi, `lo = 2`. `L = ans = 2`, window `30 40 50`, aakhri 3 stalls. `(30, 5)` ke saath `hi = 5 - 5 - 1 = -1`, loop nahi chalta, aur `ans = 0` saare 5 stalls deta hai.
+
+Tumhe ye search half-open roop me bhi mil sakta hai, `hi = n - k` `while (lo < hi)` aur true par `hi = mid` ke saath; wo wahi `L` deta hai, par ye course har jagah band template rakhta hai.
 
 > **Note:** Test me absolute values mat lo. `x - a[mid]` aur `a[mid + k] - x` jaan-boojh kar signed hain: jab dono stalls `x` ki ek hi taraf hon, to signs hi test ko sahi taraf le jaate hain. Yahan, alag positions ke saath, `|x - a[mid]| <= |a[mid + k] - x|` sanyog se wahi jawab deta hai, par dohraayi positions ke saath ye monotone pattern tod deta hai, aur signed roop hi wo hai jise prove karna aasan hai.
 
@@ -184,13 +187,13 @@ Aur Example 2, `10 20 30 40 50` par `(100, 3)`: `hi = 2`. `mid = 1`: `100 - 20 =
 
 ```cpp
 // for each visitor (x, k):
-int lo = 0, hi = n - k;
-while (lo < hi) {
+int lo = 0, hi = n - k - 1, ans = n - k;
+while (lo <= hi) {
     int mid = lo + (hi - lo) / 2;
-    if (x - a[mid] <= a[mid + k] - x) hi = mid;
+    if (x - a[mid] <= a[mid + k] - x) { ans = mid; hi = mid - 1; }
     else lo = mid + 1;
 }
-int L = lo;
+int L = ans;
 for (int i = L; i < L + k; i++) {
     if (i > L) out += ' ';
     out += to_string(a[i]);
@@ -204,13 +207,13 @@ out += '\n';
 
 ```java
 // for each visitor (x, k):
-int lo = 0, hi = n - k;
-while (lo < hi) {
+int lo = 0, hi = n - k - 1, ans = n - k;
+while (lo <= hi) {
     int mid = lo + (hi - lo) / 2;
-    if (x - a[mid] <= a[mid + k] - x) hi = mid;
+    if (x - a[mid] <= a[mid + k] - x) { ans = mid; hi = mid - 1; }
     else lo = mid + 1;
 }
-int L = lo;
+int L = ans;
 for (int i = L; i < L + k; i++) {
     if (i > L) out.append(' ');
     out.append(a[i]);
@@ -228,11 +231,11 @@ Wahi program; `a` `long[]` hai aur `x` `long`. Window seedha array se print hoti
 
 Agar window ki tasveer aur monotone test saaf hain, to code chhota hai. Pehle sanity checks:
 
-- Kya search `[0, n - k]` me `L` par chalta hai, `hi = n - k` ke saath?
+- Kya search `lo = 0`, `hi = n - k - 1` aur `ans = n - k` se shuru hota hai?
 - Kya test `x - a[mid] <= a[mid + k] - x` hai, signed, tie niyam ke liye `<=` ke saath?
-- Kya true par `hi = mid` aur false par `lo = mid + 1` hai?
+- Kya true par `ans = mid; hi = mid - 1` aur false par `lo = mid + 1` hai, `while (lo <= hi)` ke saath?
 - Kya print hui range `a[L..L + k - 1]` hai, usi order me, single spaces ke saath?
-- Kya `k = n` kaam karta hai? Tab `hi = 0`, loop nahi chalta, aur sab print hota hai.
+- Kya `k = n` kaam karta hai? Tab `hi = -1`, loop nahi chalta, `ans = 0`, aur sab print hota hai.
 - Kya input tez padha jaata hai, aur kya saara output 1 string me banta hai?
 
 **Input aur output size ke baare me.** Sabse bade tests me 5 · 10^4 stalls aur 5 · 10^4 visitors hain, aur ek test 10^5 positions ki ek akeli line print karta hai. To C++ `ios::sync_with_stdio(false)` aur `cin.tie(nullptr)` use karta hai, Java chhoti `In` class, aur dono output 1 string me jama karte hain. Bahut se chhote appends se line banana theek hai; number dar number `System.out.print` se print karna nahi.
@@ -251,7 +254,7 @@ Chalo code ko Sample 1 par chalaate hain. Har visitor ke liye hum test ki gayi w
 
 [[visual:haat-window-dry-run]]
 
-Visitor 1 shuruaat 2 aur 1 test karta hai aur `L = 2` par tikta hai: `15 22 30`. Visitor 2 3, 5 aur 4 test karta hai aur `L = 5` par tikta hai: `41 47`. Visitor 3 3, 1 aur 0 test karta hai, shuruaat 1 ke tie par left stall rakhta hai, aur `L = 1` par tikta hai: `9`.
+Visitor 1 shuruaat 2, 0 aur 1 test karta hai aur `L = 2` par tikta hai: `15 22 30`. Visitor 2 2, 4 aur 5 test karta hai aur `L = 5` par tikta hai: `41 47`. Visitor 3 3, 1 aur 0 test karta hai, shuruaat 1 ke tie par left stall rakhta hai, aur `L = 1` par tikta hai: `9`.
 
 **Time complexity:** stalls padhne me O(n), phir har visitor O(log n + k): kul O(n + q · log n + total k). Limits par ye lagbhag `10^5 + 10^5 · 17 + 10^5 ≈ 2 · 10^6` simple steps hai, har visitor par sort ke lagbhag `4 · 10^10` comparisons ke saamne.
 

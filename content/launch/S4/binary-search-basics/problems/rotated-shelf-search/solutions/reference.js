@@ -4,24 +4,26 @@ const n = data[pos++], q = data[pos++];
 const a = data.slice(pos, pos + n);
 pos += n;
 // piv = index of the smallest number: the first i with a[i] <= a[n - 1]
-let lo = 0, hi = n - 1;
-while (lo < hi) {
+let lo = 0, hi = n - 1, piv = n - 1;
+while (lo <= hi) {
   const mid = lo + Math.floor((hi - lo) / 2);
-  if (a[mid] <= a[n - 1]) hi = mid;
+  if (a[mid] <= a[n - 1]) { piv = mid; hi = mid - 1; }
   else lo = mid + 1;
 }
-const piv = lo;
 const out = [];
 for (let t = 0; t < q; t++) {
   const x = data[pos++];
-  // sorted place s is sheet index (s + piv) % n; first place with value >= x
+  // sorted place s is sheet index (s + piv) % n: the plain search template over s
   lo = 0;
-  hi = n;
-  while (lo < hi) {
+  hi = n - 1;
+  let found = -1;
+  while (lo <= hi) {
     const mid = lo + Math.floor((hi - lo) / 2);
-    if (a[(mid + piv) % n] >= x) hi = mid;
-    else lo = mid + 1;
+    const idx = (mid + piv) % n;
+    if (a[idx] === x) { found = idx + 1; break; }
+    if (a[idx] < x) lo = mid + 1;
+    else hi = mid - 1;
   }
-  out.push(lo < n && a[(lo + piv) % n] === x ? ((lo + piv) % n) + 1 : -1);
+  out.push(found);
 }
 process.stdout.write(out.join("\n") + "\n");

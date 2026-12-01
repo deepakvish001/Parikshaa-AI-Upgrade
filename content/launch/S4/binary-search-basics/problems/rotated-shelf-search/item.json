@@ -149,7 +149,7 @@
         "$file": "solutions/wrong-plain-search.py"
       },
       "expect": "WA",
-      "why": "Runs a plain lower-bound search on the turned sheet as if it were sorted, so the halving throws away the half that holds the number."
+      "why": "Runs the plain search template on the turned sheet as if it were sorted, so the halving throws away the half that holds the number."
     },
     {
       "role": "wrong",
@@ -164,10 +164,10 @@
       "role": "wrong",
       "lang": "cpp",
       "src": {
-        "$file": "solutions/wrong-no-turn-case.cpp"
+        "$file": "solutions/wrong-first-number-half.cpp"
       },
       "expect": "WA",
-      "why": "Finds the turn as the first a[i] < a[0] within 0..n - 1; on a sheet that is not turned no such i exists, the search stops at n - 1, and every lookup uses a wrong shift."
+      "why": "Finds the turn, then chooses the run to search with x > a[0] instead of x >= a[0], so the first number of a turned sheet is searched for in the second run and never found."
     },
     {
       "role": "wrong",
@@ -535,7 +535,7 @@
   "hints": [
     "Draw the sheet as a graph: it rises, drops once, and rises again, and every number of the second rise is smaller than every number of the first. Where is the smallest building number?",
     "Find the drop once, before the questions: the smallest number is the first i with a[i] <= a[n - 1]. That test is false on the first rise and true on the second, so it is a binary search. Call that index piv.",
-    "Now the sorted order is a[piv], a[piv + 1], ..., wrapping round. Sorted place s is sheet index (s + piv) % n, so run an ordinary lower-bound search over s in 0..n - 1 and print (s + piv) % n + 1 if the number there is x."
+    "Now the sorted order is a[piv], a[piv + 1], ..., wrapping round. Sorted place s is sheet index (s + piv) % n, so run the plain search template over s in 0..n - 1 (lo = 0, hi = n - 1, while lo <= hi), reading the sheet at (s + piv) % n, and print that index + 1 when it holds x."
   ],
   "approaches": [
     {
@@ -548,7 +548,7 @@
       "name": "optimal",
       "time": "O(log n + q · log n)",
       "space": "O(n)",
-      "summary": "Binary search the drop once: piv = the first i with a[i] <= a[n - 1]. Then each question is a lower-bound search over the sorted places s = 0..n - 1, reading the sheet at (s + piv) % n."
+      "summary": "Binary search the drop once: piv = the first i with a[i] <= a[n - 1]. Then each question is the plain search template over the sorted places s = 0..n - 1, reading the sheet at (s + piv) % n."
     }
   ],
   "editorial": {
@@ -562,7 +562,7 @@
     {
       "id": "dabba-loop-dry-run",
       "kind": "dry-run",
-      "alt": "The sheet is 30 41 57 68 9 15 22. The drop search finds piv = 4, the index of 9. Then 15 is searched over the sorted places: places 3, 1 and 0 read 30, 15 and 9, and place 1 holds 15 at sheet index 5, position 6. 68 reads 30, 57 and 68: position 4. 40 reads 30, 57 and 41 and stops at 41, which is not 40: -1.",
+      "alt": "The sheet is 30 41 57 68 9 15 22. The drop search finds piv = 4, the index of 9. Then 15 is searched over the sorted places: place 3 reads 30 (too big) and place 1 reads 15 at sheet index 5: position 6. 68 reads 30, 57 and 68: position 4. 40 reads 30, 57 and 41, the range runs empty, and it gives -1.",
       "data": {
         "schema": "parikshaa.visual/trace@1",
         "input": {
@@ -587,7 +587,7 @@
             }
           },
           "probe": {
-            "caption": "Looking for {x}: sorted place {mid} is sheet index {idx}, which holds {a[idx]}. Is {a[idx]} at least {x}?",
+            "caption": "Looking for {x}: sorted place {mid} is sheet index {idx}, which holds {a[idx]}. Is it {x}, smaller or larger?",
             "focus": {
               "layer": "a",
               "at": "idx"
@@ -636,7 +636,7 @@
   ],
   "revision_card": {
     "front": "A sorted list of distinct numbers, turned at 1 unknown point (maybe not at all); many questions: where is x? Which 2 searches, with which tests, and which trap cases?",
-    "back": "Once: piv = first i with a[i] <= a[n - 1] (the smallest number; 0 if not turned). Per question: lower bound over sorted places s, reading a[(s + piv) % n]; found if that value is x, position (s + piv) % n + 1. O(log n) each. Traps: plain search on the turned list, a[lo] < a[mid] with lo == mid, a search for a[i] < a[0] that breaks when nothing is turned, a scan per question (TLE)."
+    "back": "Once: piv = first i with a[i] <= a[n - 1] (the smallest number; 0 if not turned). Per question: the plain search template over sorted places s (lo = 0, hi = n - 1), reading a[(s + piv) % n]; on a match the position is (s + piv) % n + 1. O(log n) each. Traps: plain search on the turned list, a[lo] < a[mid] with lo == mid, choosing the run with x > a[0] instead of x >= a[0], a scan per question (TLE)."
   },
   "related": [
     "kth-of-two-sorted-lists",
@@ -658,7 +658,7 @@
       "hints": [
         "Sheet ko graph ki tarah banao: ye badhti hai, ek baar girti hai, aur phir badhti hai, aur doosri chadhaai ka har number pehli chadhaai ke har number se chhota hai. Sabse chhota building number kahan hai?",
         "Girne ki jagah sawaalon se pehle ek baar dhoondho: sabse chhota number pehla i hai jahan a[i] <= a[n - 1]. Ye test pehli chadhaai par false aur doosri par true hai, to ye binary search hai. Us index ko piv kaho.",
-        "Ab sorted order a[piv], a[piv + 1], ... hai, ghoom kar. Sorted place s sheet index (s + piv) % n hai, to s par 0..n - 1 me ek normal lower-bound search chalao aur agar wahan ka number x hai to (s + piv) % n + 1 print karo."
+        "Ab sorted order a[piv], a[piv + 1], ... hai, ghoom kar. Sorted place s sheet index (s + piv) % n hai, to s par 0..n - 1 me seedha search template chalao (lo = 0, hi = n - 1, jab tak lo <= hi), sheet ko (s + piv) % n par padhkar, aur jab wahan x ho to wo index + 1 print karo."
       ],
       "approaches": [
         {
@@ -667,7 +667,7 @@
         },
         {
           "name": "optimal",
-          "summary": "Girne ki jagah ek baar binary search karo: piv = pehla i jahan a[i] <= a[n - 1]. Phir har sawaal sorted places s = 0..n - 1 par lower-bound search hai, sheet ko (s + piv) % n par padhkar."
+          "summary": "Girne ki jagah ek baar binary search karo: piv = pehla i jahan a[i] <= a[n - 1]. Phir har sawaal sorted places s = 0..n - 1 par seedha search template hai, sheet ko (s + piv) % n par padhkar."
         }
       ],
       "editorial": {
@@ -692,14 +692,14 @@
       "visuals": [
         {
           "id": "dabba-loop-dry-run",
-          "alt": "Sheet 30 41 57 68 9 15 22 hai. Girne ka search piv = 4 deta hai, 9 ka index. Phir 15 sorted places par dhoonda jaata hai: places 3, 1 aur 0 30, 15 aur 9 padhte hain, aur place 1 par sheet index 5 me 15 hai, position 6. 68 30, 57 aur 68 padhta hai: position 4. 40 30, 57 aur 41 padhta hai aur 41 par rukta hai, jo 40 nahi: -1.",
+          "alt": "Sheet 30 41 57 68 9 15 22 hai. Girne ka search piv = 4 deta hai, 9 ka index. Phir 15 sorted places par dhoonda jaata hai: place 3 30 padhta hai (bahut bada) aur place 1 sheet index 5 par 15 padhta hai: position 6. 68 30, 57 aur 68 padhta hai: position 4. 40 30, 57 aur 41 padhta hai, range khaali ho jaati hai, aur -1 deta hai.",
           "data": {
             "steps": {
               "pivot": {
                 "caption": "Girne ka search piv = {piv} par rukta hai: sabse chhota number {a[piv]} sheet index {piv} par hai. Sorted place s sheet index (s + {piv}) % {n} hai."
               },
               "probe": {
-                "caption": "{x} dhoondh rahe hain: sorted place {mid} sheet index {idx} hai, jisme {a[idx]} hai. Kya {a[idx]} kam se kam {x} hai?"
+                "caption": "{x} dhoondh rahe hain: sorted place {mid} sheet index {idx} hai, jisme {a[idx]} hai. Kya ye {x} hai, chhota ya bada?"
               }
             },
             "end": {
@@ -716,7 +716,7 @@
       ],
       "revision_card": {
         "front": "Alag numbers ki sorted list, 1 anjaan jagah se ghumi (shaayad bilkul nahi); bahut se sawaal: x kahan hai? Kaunse 2 searches, kaunse tests ke saath, aur kaunse jaal wale cases?",
-        "back": "Ek baar: piv = pehla i jahan a[i] <= a[n - 1] (sabse chhota number; na ghumi ho to 0). Har sawaal: sorted places s par lower bound, a[(s + piv) % n] padhkar; agar wo value x hai to mila, position (s + piv) % n + 1. Har ek O(log n). Jaal: ghumi list par seedha search, lo == mid par a[lo] < a[mid], a[i] < a[0] wala search jo kuch na ghumne par toot-ta hai, har sawaal par scan (TLE)."
+        "back": "Ek baar: piv = pehla i jahan a[i] <= a[n - 1] (sabse chhota number; na ghumi ho to 0). Har sawaal: sorted places s par seedha search template (lo = 0, hi = n - 1), a[(s + piv) % n] padhkar; mil jaane par position (s + piv) % n + 1. Har ek O(log n). Jaal: ghumi list par seedha search, lo == mid par a[lo] < a[mid], run chunne me x >= a[0] ki jagah x > a[0], har sawaal par scan (TLE)."
       }
     }
   }

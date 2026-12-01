@@ -13,13 +13,17 @@ public class Main {
         while (q-- > 0) {
             long x = in.nextLong();
             int k = in.nextInt();
-            int lo = 0, hi = n;
-            while (lo < hi) {
+            int lo = 0, hi = n - 1, first = n;   // first index with a[i] >= x, or n
+            while (lo <= hi) {
                 int mid = lo + (hi - lo) / 2;
-                if (a[mid] >= x) hi = mid;
-                else lo = mid + 1;
+                if (a[mid] >= x) {
+                    first = mid;
+                    hi = mid - 1;
+                } else {
+                    lo = mid + 1;
+                }
             }
-            int r = lo, l = lo - 1;
+            int r = first, l = first - 1;
             for (int t = 0; t < k; t++) {
                 boolean takeLeft = r >= n || (l >= 0 && x - a[l] <= a[r] - x);
                 long p = takeLeft ? a[l--] : a[r++];
