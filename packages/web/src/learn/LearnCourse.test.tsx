@@ -210,6 +210,17 @@ describe("the Courses page", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("on a site that is closed or not there: says so, and asks the API once", async () => {
+    at("/courses");
+    delete api.routes["GET /practice/demo/tracks/dsa-cp"];
+    delete api.routes["GET /practice/demo"];
+    renderLearn(SITE, { launch: true });
+    expect(await screen.findByRole("heading", { level: 2, name: hg(D.siteMissingTitle) })).toBeInTheDocument();
+    await act(async () => new Promise((done) => setTimeout(done, 100)));
+    expect(screen.getByRole("heading", { level: 2, name: hg(D.siteMissingTitle) })).toBeInTheDocument();
+    expect(api.calls.filter((c) => c.path === "/practice/demo")).toHaveLength(1);
+  });
+
   it("while loading, when it fails, and offline with nothing yet", async () => {
     at("/courses");
     api.routes["GET /practice/demo/tracks/dsa-cp"] = () => new Promise(() => undefined);

@@ -29,7 +29,7 @@ import { deviceStore } from "./flag.ts";
 import { ArrowRight, BookOpen, CodeXml, icon } from "./icons.tsx";
 import { LAUNCH_TRACK } from "./launch.ts";
 import { COURSE_SCREEN, screenById, type Tri } from "./screens.ts";
-import { A, fill } from "./text.ts";
+import { A, D, fill } from "./text.ts";
 import "./learn-course.css";
 
 /**
@@ -136,7 +136,12 @@ const isDone = (item: TrackItem) => item.status === "done";
 
 /* ---------------- reading it ---------------- */
 
-type Read = { readonly state: "waiting" } | { readonly state: "loading" } | { readonly state: "failed"; readonly error: unknown; readonly retry: () => void; readonly retrying: boolean } | { readonly state: "ready"; readonly view: TrackView | null };
+type Read =
+  | { readonly state: "waiting" }
+  | { readonly state: "loading" }
+  | { readonly state: "gone" }
+  | { readonly state: "failed"; readonly error: unknown; readonly retry: () => void; readonly retrying: boolean }
+  | { readonly state: "ready"; readonly view: TrackView | null };
 
 /** The launch track, or null when the site has none yet (the API's 404 for the track, on a site that is there). */
 function useCourse(): Read {
@@ -144,17 +149,29 @@ function useCourse(): Read {
   const missing = isNotFound(track.error);
   const site = useSite(missing);
   if (waitingForNetwork(track)) return { state: "waiting" };
+  // No site at all: said here, not by `Failed`, whose own read of the site would fetch it again on mounting and
+  // put this back to loading, round and round.
+  if (missing && isNotFound(site.error)) return { state: "gone" };
   if (track.isPending || (missing && site.isPending)) return { state: "loading" };
-  if (track.isError && (!missing || isNotFound(site.error))) return { state: "failed", error: track.error, retry: () => void track.refetch(), retrying: track.isFetching };
+  if (track.isError && !missing) return { state: "failed", error: track.error, retry: () => void track.refetch(), retrying: track.isFetching };
   return { state: "ready", view: track.data ?? null };
 }
 
-/** The states before a page can show: offline with nothing yet, loading, failed. */
+/** The states before a page can show: offline with nothing yet, loading, no such site, failed. */
 function Before({ read, title }: { readonly read: Exclude<Read, { state: "ready" }>; readonly title: string }) {
+  const { t } = useLearn();
   return (
     <div className="ln-stack">
       <h1 className="ln-page-h1">{title}</h1>
-      {read.state === "waiting" ? <Offline waiting /> : read.state === "loading" ? <Loading shape="list" /> : <Failed error={read.error} onRetry={read.retry} retrying={read.retrying} />}
+      {read.state === "waiting" ? (
+        <Offline waiting />
+      ) : read.state === "loading" ? (
+        <Loading shape="list" />
+      ) : read.state === "gone" ? (
+        <Empty title={t(D.siteMissingTitle)} body={t(D.siteMissingBody)} headingLevel={2} />
+      ) : (
+        <Failed error={read.error} onRetry={read.retry} retrying={read.retrying} />
+      )}
     </div>
   );
 }
