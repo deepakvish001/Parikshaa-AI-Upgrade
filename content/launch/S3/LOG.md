@@ -2,18 +2,18 @@
 
 ## Status (update at every stop)
 
-- Chapters done: 20 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
+- Chapters done: 22 of 23 (math-for-complexity, time-complexity-big-o, constraints-to-algorithm,
   memory-stack-and-heap, classes-and-objects-for-dsa, generics-templates-and-boxing, containers-overview,
   sorting-with-comparators, hash-sets-and-maps, ordered-sets-and-maps, stack-queue-deque-pq-apis,
   library-algorithms-and-utilities, dohraao-containers, local-setup-and-debugger, fast-io-and-template,
   language-pitfalls, problem-solving-framework, interview-basics-and-mock-rubric,
-  reading-cp-statements, simulation-and-implementation, cf-800-archetypes). Next: first-virtual-contest (in
-  progress in the lane's staging folder).
+  reading-cp-statements, simulation-and-implementation, cf-800-archetypes, first-virtual-contest). Next: ladder-800
+  (in progress in the lane's staging folder).
 - Resumed 1 Dec 2026 01:15 UTC after the seven-day reset (paused 30 Nov 03:40 UTC for the staging rollout). PR #102
   is merged; this branch continues in draft PR #106.
-- Problems done: 258 of 290 (validated)
+- Problems done: 270 of 290 (validated)
 - Validator (29 Nov – 1 Dec 2026): chapters 1, 2, 3 and 5 each 11/11 PASS, chapter 4 9/9, chapter 6 7/7, chapter 7 17/17,
-  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9, chapter 16 13/13, chapter 17 15/15, chapter 18 5/5, chapter 19 13/13, chapter 20 23/23, chapter 21 21/21 PASS
+  chapter 8 21/21, chapter 9 18/18, chapter 10 18/18, chapter 11 12/12, chapter 12 14/14, chapter 13 13/13, chapter 14 7/7, chapter 15 9/9, chapter 16 13/13, chapter 17 15/15, chapter 18 5/5, chapter 19 13/13, chapter 20 23/23, chapter 21 21/21, chapter 22 13/13 PASS
   (chapter 16 on the v1.1 validator with `--unsafe-local`)
 - Owner/reviewer: see "For the reviewer" below
 
@@ -696,3 +696,42 @@ None so far.
   - The C references of min-max-gap-fix and sort-and-pair-heights measured 23–24% of the time limit in agent runs
     under machine load; 0.01–0.03 s alone.
   - The lane fixed one sibling description (min-max-gap-fix → two-smallest-cost), in both languages.
+
+### 22. first-virtual-contest: done (1 Dec 2026)
+
+- Lesson: 13 sections (no dry run, as the spec says), 2,201 English / 2,347 Hinglish words (22% over the 1,800
+  target). A small contest template (fast I/O, long long, `solve()` per test; Java `class Main` with FastReader,
+  PrintWriter and `out.close()`), formats described in general terms only (no site or problem named), a 2-hour plan,
+  the 20-minute rule, a worked penalty table, a toy rating model labelled as not any real site's formula, and an
+  error-log template (problem, what I tried, the bug or missing idea, the fix, the lesson). 2 worked examples in C++
+  and Java with identical output (the penalty bugs: `int` overflow at 2·10^9; `best = 0` with negative readings).
+  7 quiz MCQs, 4 Q&A. Hands-on: how to sit practice sets A and B, plus a graded "passing streak" task whose starter
+  keeps counters that are never reset between tests (7 tests).
+- Problems 12/12 = 2 fixed practice contests of 6, sat self-timed with the Studio countdown (suggested 8, 10, 15, 20,
+  25, 30 minutes):
+  - Set A: ticket-lead-changes, double-letter-trim, shelf-gap-groups, pair-total-count, range-rainfall-queries (L1),
+    budget-basket-queries (L2).
+  - Set B: odd-even-stairs, run-length-check, one-change-distinct, two-seat-boats, halve-the-largest (L1),
+    longest-budget-stretch (L2).
+  - 37–43 tests each; titles and statements do not name the topic; every editorial opens with the set, problem and
+    suggested time, and ends its pitfalls with the mistake most likely to cost a penalty in a live round.
+- Validator (v1.1, `--unsafe-local`): 13/13 PASS (1 timing warning: budget-basket-queries' C reference at 256 ms
+  while the next chapter's agents were starting). Own parity check: 0 errors (3 warnings: formula-only constraints).
+  Dupes: 0.
+- For the reviewer:
+  - The lesson's contest formats, penalty minutes and rating figures are stated roughly and with hedges; the owner may
+    want to check the wording. `hacks` was dropped from `tags.extra` (at most 10).
+  - The lane made the 12 contest notes say the same as the lesson's hands-on rule: when the suggested time runs out,
+    move on; read hints only when upsolving (the writers had used 3 different "stuck after" times), in both languages.
+  - Changes from the plan: pair-total-count counts pairs with a_i + a_j ≥ k (the "= k" task already exists as
+    pair-sum-count), so A3 and A4 both start with a sort; range-rainfall-queries also asks for the average over wet
+    days only (S4 has the plain range-total task); odd-even-stairs uses jumps of 1 or 3 (parity plus range);
+    two-seat-boats is "most pairs with total ≥ S" (the fewest-boats version is a well-known problem; it appears only
+    as a follow-up); double-letter-trim is a circular garland; longest-budget-stretch also counts the stretches of
+    the best length, and its n was raised to 2·10^5 so the O(n²) wrong clearly TLEs.
+  - halve-the-largest's follow-up claims halving the largest each time gives the smallest total; the lane checked the
+    argument (each item's saving ceil(x/2) never grows, so taking the largest saving each time is optimal).
+  - Size limits (1 MiB per test) cap some large tests: one-change-distinct's largest all-different test has
+    n = 140000; range-rainfall-queries and budget-basket-queries use n, q ≤ 10^5.
+  - The lane fixed 2 sibling descriptions (ticket-lead-changes and shelf-gap-groups said "this chapter" for problems
+    from earlier chapters), in both languages.

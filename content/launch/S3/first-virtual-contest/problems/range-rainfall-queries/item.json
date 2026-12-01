@@ -1,0 +1,332 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "range-rainfall-queries",
+  "version": 1,
+  "title": "Rain on the wet days",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": ["prefix-sums", "arrays"],
+    "patterns": ["prefix-sum-range-query", "prefix-count-of-indicator"],
+    "extra": ["64-bit", "off-by-one", "integer-division", "division-by-zero", "contest-practice", "timed-set"]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Mawsynram weather station story, statement, tests, solutions and editorial; prefix sums are common knowledge, the twist (average over wet days only), words, examples and measurements are ours.",
+    "review": {"state": "self-checked"}
+  },
+  "placement": [{"track": "dsa-cp", "module": "Think, read and your first contest", "position": 505}],
+  "statement": "The weather station at Mawsynram in Meghalaya has a big collecting tank. For `n` days it wrote down how many millilitres of rain the tank caught: `a_i` on day `i`. A day with `a_i = 0` is a dry day; every other day is a wet day.\n\nA farmers' group sends `q` questions. Each question gives 2 days `l` and `r`, and covers every day from `l` to `r`, both included. The group wants the total rain of those days. It also wants the average over the **wet** days only: that total divided by the number of wet days in the range, rounded down. Dry days do not count in this average. If every day from `l` to `r` was dry, the average is 0.\n\n**For each question, print the total rain of days `l` to `r` and the rounded-down average over the wet days among them.**",
+  "input_format": "The first line has 2 integers `n` and `q`.\n\nThe second line has `n` integers `a_1, a_2, ..., a_n`.\n\nEach of the next `q` lines has 2 integers `l` and `r`: 1 question.",
+  "output_format": "For each question, in the input order, print 1 line with 2 integers separated by a space: the total rain of days `l` to `r`, then the rounded-down average over the wet days (0 if there is no wet day).",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 10^5`\n- `0 ≤ a_i ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {"name": "n", "type": "int", "min": 1, "max": 100000},
+    {"name": "q", "type": "int", "min": 1, "max": 100000},
+    {"name": "a_i", "type": "int", "min": 0, "max": 1000000000},
+    {"name": "l, r", "type": "int", "min": 1, "max": 100000, "note": "l ≤ r ≤ n"},
+    {
+      "name": "total of a range",
+      "type": "int64",
+      "min": 0,
+      "max": 100000000000000,
+      "note": "up to 10^14: needs 64 bits"
+    }
+  ],
+  "statement_rules": {
+    "no_answer": "Every question has an answer. When the range has no wet day the total is 0 and the average is printed as 0.",
+    "multiple_answers": "Both numbers are fixed by the input, so every question has exactly 1 correct line.",
+    "output_when_empty": "The output is never empty: exactly q lines, 2 numbers on each."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": {"$file": "starters/starter.py"},
+    "cpp": {"$file": "starters/starter.cpp"},
+    "java": {"$file": "starters/starter.java"},
+    "c": {"$file": "starters/starter.c"},
+    "javascript": {"$file": "starters/starter.js"}
+  },
+  "solutions": [
+    {"role": "reference", "lang": "python", "src": {"$file": "solutions/reference.py"}},
+    {"role": "reference", "lang": "cpp", "src": {"$file": "solutions/reference.cpp"}},
+    {"role": "reference", "lang": "java", "src": {"$file": "solutions/reference.java"}},
+    {"role": "reference", "lang": "c", "src": {"$file": "solutions/reference.c"}},
+    {"role": "reference", "lang": "javascript", "src": {"$file": "solutions/reference.js"}},
+    {"role": "brute", "lang": "python", "src": {"$file": "solutions/brute.py"}},
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {"$file": "solutions/wrong-int-prefix.cpp"},
+      "expect": "WA",
+      "why": "Keeps the prefix array in int. Wrapping makes pre[r] - pre[l - 1] right whenever the range total fits in int, so both samples pass; a long range of readings near 10^9 prints a wrapped, often negative, total."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {"$file": "solutions/wrong-skips-day-l.java"},
+      "expect": "WA",
+      "why": "Subtracts pre[l] instead of pre[l - 1], so day l is left out: question 2 4 of sample 2 prints 6 6 instead of 11 5, and every 1-day question prints 0 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-slice-per-question.py"},
+      "expect": "TLE",
+      "why": "Slices a[l - 1:r] and sums it for every question: O(n * q). On 30000 questions over almost all 10^5 days it ran for more than 20 seconds on our machine."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {"$file": "solutions/wrong-all-days-average.py"},
+      "expect": "WA",
+      "why": "Divides by all r - l + 1 days instead of the wet days: question 1 7 of sample 1 prints 95 13 instead of 95 23."
+    }
+  ],
+  "generators": [{"name": "gen", "lang": "python", "src": {"$file": "gen.py"}, "params": ["seed", "n", "q", "mode"]}],
+  "validator": {"lang": "python", "src": {"$file": "validator.py"}},
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 4\n12 0 30 0 0 45 8\n1 7\n2 5\n4 5\n3 6\n",
+          "expected": "95 23\n30 30\n0 0\n75 37\n",
+          "explanation": "Question 1: all 7 days give 12 + 30 + 45 + 8 = 95 over 4 wet days, 23.75, rounded down to 23. Question 2: days 2 to 5 hold only 1 wet day with 30. Question 3: days 4 and 5 are both dry, so 0 and 0. Question 4: days 3 to 6 give 30 + 45 = 75 over 2 wet days, 37.5, rounded down to 37."
+        },
+        {
+          "input": "4 4\n5 5 0 6\n1 1\n3 3\n1 4\n2 4\n",
+          "expected": "5 5\n0 0\n16 5\n11 5\n",
+          "explanation": "Question 1 is day 1 alone: 5 and 5. Question 2 is the dry day 3: 0 and 0. Question 3: 16 over 3 wet days is 5.33, rounded down to 5. Question 4: days 2 to 4 give 5 + 0 + 6 = 11 over 2 wet days, 5.5, rounded down to 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [{"input": "1 1\n0\n1 1\n", "note": "1 dry day: 0 0"}, {"input": "1 1\n7\n1 1\n", "note": "1 wet day: 7 7"}]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {"input": "1 1\n1000000000\n1 1\n", "note": "the largest reading"},
+        {"input": "2 3\n0 1000000000\n1 1\n1 2\n2 2\n", "note": "l = 1 and r = n together"}
+      ],
+      "gen": "gen",
+      "args": [
+        [101, 100000, 1, "mixed"],
+        [102, 1, 100000, "long"],
+        [103, 50000, 20000, "huge"],
+        [104, 100000, 40000, "point"]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {"input": "5 3\n0 0 0 0 0\n1 5\n2 4\n3 3\n", "note": "every day dry"},
+        {
+          "input": "3 2\n1000000000 1000000000 1000000000\n1 3\n2 3\n",
+          "note": "3 * 10^9 does not fit in int; 2 * 10^9 still does"
+        },
+        {"input": "6 3\n0 0 9 0 0 0\n1 6\n1 2\n4 6\n", "note": "1 wet day among dry days"},
+        {"input": "4 2\n3 4 0 0\n1 4\n2 3\n", "note": "rounding down: 7 over 2 wet days is 3"},
+        {"input": "5 5\n1 2 3 4 5\n1 1\n2 2\n3 3\n4 4\n5 5\n", "note": "only 1-day questions"},
+        {"input": "5 3\n8 0 0 0 1\n1 5\n5 5\n1 1\n", "note": "wet days only at both ends"},
+        {
+          "input": "8 2\n1000000000 999999999 1000000000 999999998 0 1000000000 1000000000 1000000000\n1 8\n2 7\n",
+          "note": "a long range near 10^9 with 1 dry day"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [1, 0, 0, "small"],
+        [2, 0, 0, "small"],
+        [3, 0, 0, "small"],
+        [4, 0, 0, "small"],
+        [5, 0, 0, "small"],
+        [6, 0, 0, "small"],
+        [7, 0, 0, "small"],
+        [8, 0, 0, "small"],
+        [9, 0, 0, "small"],
+        [10, 0, 0, "small"],
+        [11, 0, 0, "small"],
+        [12, 0, 0, "small"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [201, 100000, 25000, "mixed"],
+        [202, 60000, 30000, "mixed"],
+        [203, 100000, 30000, "dry"],
+        [204, 30000, 35000, "mixed"]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [301, 100000, 30000, "long"],
+        [302, 50000, 20000, "huge"],
+        [303, 100000, 60000, "long"],
+        [304, 40000, 30000, "huge"]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {"input": "4 3\n0 0 0 0\n1 4\n1 1\n4 4\n", "note": "every line is 0 0"},
+        {
+          "input": "5 1\n1000000000 1000000000 1000000000 1000000000 1000000000\n1 5\n",
+          "note": "the largest numbers printed in this test: 5000000000 1000000000"
+        }
+      ]
+    }
+  ],
+  "checker": {"kind": "exact"},
+  "limits": {"time_ms": {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 3000}, "memory_mb": 256},
+  "hints": [
+    "Answer 1 question by hand: you need the sum of the range and the number of non-zero days in it. Now imagine 10^5 questions, each over 10^5 days. What work is being repeated?",
+    "Keep running totals: pre[i] = rain of days 1 to i, with pre[0] = 0. The rain of days l to r is the difference of 2 running totals. Which 2? Check that day l is still counted.",
+    "A count is a sum of 0s and 1s: build a second running total of wet days. Then each question is 2 subtractions and 1 division, skipped when there is no wet day. The totals reach 10^14: use 64-bit numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For each question walk over days l to r, add the rain and count the wet days. Correct, but up to 10^10 steps when n = q = 10^5."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Build 2 prefix arrays with a 0 in front: rain (64-bit) and wet-day count. Each question is pre[r] - pre[l - 1] and wet[r] - wet[l - 1], then 1 division when the count is above 0."
+    }
+  ],
+  "editorial": {"$file": "editorial.md"},
+  "editorial_length": {"form": "standard", "target_words": 2500},
+  "visuals": [
+    {
+      "id": "rain-dry-run",
+      "kind": "dry-run",
+      "alt": "Sample 2. The days 5 5 0 6 fill pre with 0 5 10 10 16 and wet with 0 1 2 2 3. Then question 1 1 prints 5 5, question 3 3 prints 0 0 without dividing, question 1 4 prints 16 5, and question 2 4 prints 11 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {"test": "samples-2"},
+        "watch": ["a", "pre", "wet", "i", "l", "r", "total", "days", "avg", "out"],
+        "steps": {
+          "build": {
+            "caption": "Day {i} adds {a[i - 1]} to the running total: pre[{i}] = {pre[i]}, and wet[{i}] = {wet[i]} wet days so far.",
+            "focus": {"layer": "pre", "at": "i"}
+          },
+          "answer": {
+            "caption": "Question {l} {r}: total = pre[{r}] - pre[{l - 1}] = {total} over {days} wet days, so the average is {avg}.",
+            "focus": {"layer": "printed", "at": "len(out) - 1"}
+          }
+        },
+        "end": {"caption": "Printed {join(out)}."},
+        "view": [
+          {
+            "id": "pre",
+            "layer": "array",
+            "label": "pre: rain of days 1 to i",
+            "value": "pre",
+            "pointers": [{"name": "i", "at": "i", "tone": "pen"}]
+          },
+          {"id": "wet", "layer": "array", "label": "wet: wet days among days 1 to i", "value": "wet"},
+          {"id": "vars", "layer": "vars", "names": ["i", "l", "r", "total", "days", "avg"]},
+          {"id": "printed", "layer": "output"}
+        ],
+        "frames": {"min": 5, "max": 12, "sample": "spread"},
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n readings, q questions l r: print the range total and the rounded-down average over the non-zero days (0 if none). n, q ≤ 10^5, a_i ≤ 10^9. The method and the 4 traps?",
+    "back": "2 prefix arrays with a 0 in front: pre for the sum (64-bit) and wet for the count of non-zero days. Answer = pre[r] - pre[l - 1], and wet[r] - wet[l - 1] as the divisor, skipped when it is 0. O(n + q). Traps: pre[l] instead of pre[l - 1], an int prefix array (passes small tests), dividing by r - l + 1, a loop per question."
+  },
+  "related": ["pair-total-count", "budget-basket-queries"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Geele dinon ki baarish",
+      "statement": "Meghalaya me Mawsynram ke weather station ke paas ek bada collecting tank hai. `n` din tak usne likha ki tank ne kitne millilitre baarish pakdi: din `i` par `a_i`. `a_i = 0` wala din sookha din hai; baaki har din geela din hai.\n\nKisaanon ka ek group `q` sawaal bhejta hai. Har sawaal 2 din `l` aur `r` deta hai, aur `l` se `r` tak ka har din leta hai, dono milakar. Group un dinon ki kul baarish chahta hai. Use sirf **geele** dinon ka average bhi chahiye: wo total divide by range ke geele dinon ki ginti, neeche round kiya hua. Sookhe din is average me nahi gine jaate. Agar `l` se `r` tak ka har din sookha tha, to average 0 hai.\n\n**Har sawaal ke liye din `l` se `r` tak ki kul baarish aur unme se geele dinon ka neeche round kiya hua average print karo.**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`.\n\nDoosri line me `n` integers `a_1, a_2, ..., a_n`.\n\nAgli `q` lines me se har ek me 2 integers `l` aur `r`: 1 sawaal.",
+      "output_format": "Har sawaal ke liye, input ke kram me, 2 integers wali 1 line print karo, space se alag: din `l` se `r` tak ki kul baarish, phir geele dinon ka neeche round kiya hua average (koi geela din na ho to 0).",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 10^5`\n- `0 ≤ a_i ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "no_answer": "Har sawaal ka jawab hai. Jab range me koi geela din na ho to total 0 hai aur average 0 print hota hai.",
+        "multiple_answers": "Dono numbers input se tay hain, to har sawaal ki theek 1 sahi line hai.",
+        "output_when_empty": "Output kabhi khaali nahi: theek q lines, har ek par 2 numbers."
+      },
+      "hints": [
+        "1 sawaal haath se hal karo: tumhe range ka sum aur usme non-zero dinon ki ginti chahiye. Ab 10^5 sawaal socho, har ek 10^5 dinon par. Kaunsa kaam doharaaya ja raha hai?",
+        "Running totals rakho: pre[i] = din 1 se i tak ki baarish, pre[0] = 0 ke saath. Din l se r tak ki baarish 2 running totals ka fark hai. Kaunse 2? Check karo ki din l abhi bhi gina gaya.",
+        "Ginti 0s aur 1s ka sum hai: geele dinon ka doosra running total banao. Phir har sawaal 2 subtractions aur 1 division hai, jo koi geela din na ho to skip hota hai. Totals 10^14 tak jaate hain: 64-bit numbers use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye din l se r tak chalo, baarish jodo aur geele din gino. Sahi, par n = q = 10^5 par 10^10 tak steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aage 0 wale 2 prefix arrays banao: baarish (64-bit) aur geele dinon ki ginti. Har sawaal pre[r] - pre[l - 1] aur wet[r] - wet[l - 1] hai, phir 1 division jab ginti 0 se upar ho."
+        }
+      ],
+      "editorial": {"$file": "editorial.hg.md"},
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sawaal 1: saare 7 din 12 + 30 + 45 + 8 = 95 dete hain, 4 geele dinon par, 23.75, neeche round karke 23. Sawaal 2: din 2 se 5 me sirf 1 geela din hai, 30 ke saath. Sawaal 3: din 4 aur 5 dono sookhe, to 0 aur 0. Sawaal 4: din 3 se 6 dete hain 30 + 45 = 75, 2 geele dinon par, 37.5, neeche round karke 37."
+            },
+            {
+              "explanation": "Sawaal 1 akela din 1 hai: 5 aur 5. Sawaal 2 sookha din 3 hai: 0 aur 0. Sawaal 3: 16, 3 geele dinon par, 5.33 hai, neeche round karke 5. Sawaal 4: din 2 se 4 dete hain 5 + 0 + 6 = 11, 2 geele dinon par, 5.5, neeche round karke 5."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rain-dry-run",
+          "alt": "Sample 2. Din 5 5 0 6 pre ko 0 5 10 10 16 se aur wet ko 0 1 2 2 3 se bharte hain. Phir sawaal 1 1 print karta hai 5 5, sawaal 3 3 bina divide kiye 0 0, sawaal 1 4 print karta hai 16 5, aur sawaal 2 4 print karta hai 11 5.",
+          "data": {
+            "steps": {
+              "build": {
+                "caption": "Din {i} running total me {a[i - 1]} jodta hai: pre[{i}] = {pre[i]}, aur ab tak wet[{i}] = {wet[i]} geele din."
+              },
+              "answer": {
+                "caption": "Sawaal {l} {r}: total = pre[{r}] - pre[{l - 1}] = {total}, {days} geele dinon par, to average {avg} hai."
+              }
+            },
+            "end": {"caption": "Print hua {join(out)}."},
+            "view": [
+              {"id": "pre", "label": "pre: din 1 se i tak ki baarish"},
+              {"id": "wet", "label": "wet: din 1 se i tak geele din"}
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n readings, q sawaal l r: range ka total aur non-zero dinon ka neeche round kiya average print karo (koi na ho to 0). n, q ≤ 10^5, a_i ≤ 10^9. Tareeka aur 4 jaal?",
+        "back": "Aage 0 wale 2 prefix arrays: sum ke liye pre (64-bit) aur non-zero dinon ki ginti ke liye wet. Jawab = pre[r] - pre[l - 1], aur divisor wet[r] - wet[l - 1], jo 0 ho to skip. O(n + q). Jaal: pre[l - 1] ki jagah pre[l], int prefix array (chhote tests pass karta hai), r - l + 1 se divide karna, har sawaal par loop."
+      }
+    }
+  }
+}

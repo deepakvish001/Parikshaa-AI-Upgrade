@@ -1,0 +1,14 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+// Read the input, solve, print. B and the sums can pass 2^31.
+void solve() {
+    // TODO: read t; for each trip read n, B and n sizes, and print "L count"
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    solve();
+    return 0;
+}
