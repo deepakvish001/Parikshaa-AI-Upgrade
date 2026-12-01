@@ -1,0 +1,8 @@
+- **Template:** `for r`: add `a[r]`; `while` the window is bad (or good): remove `a[l]`, `l++`; use `a[l .. r]`. The length is `r - l + 1`.
+- **Longest:** shrink while the rule is broken. Check after the `while`.
+- **Shortest:** shrink while the rule holds. Check inside the `while`. Start at `INT_MAX`; print "none" if it never changed.
+- **Counting:** add `r - l + 1` for each `r` to get atMost(k). exactly(k) = atMost(k) - atMost(k - 1), with atMost(-1) = 0. Use `long long`.
+- **Monotone rule needed:** positive sums, counts and "no repeats" work. Negatives break it: use prefix sums.
+- **Cost:** amortised O(n). `r` moves n times and `l` at most n times in total.
+- **State:** `int[128]` for characters, `unordered_map` or `HashMap` for large values.
+- **Tests to try:** no answer, 1 item that alone breaks the rule, the whole array, a tie, a count past 2^31 - 1.
