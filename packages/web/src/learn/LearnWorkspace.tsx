@@ -10,6 +10,8 @@ import { ChoiceField, statementBody } from "./choice.tsx";
 import { ScreenLink, useLearn, type SahayakAbout } from "./context.tsx";
 import { Failed, Loading, Offline, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
 import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2 } from "./icons.tsx";
+import { forLanguage, type CodeLang } from "./code-language.ts";
+import { courseFromAddress, langOfCourse } from "./launch.ts";
 import { PROBLEM_SCREEN, type Tri } from "./screens.ts";
 import { fill, T } from "./text.ts";
 import "./learn-workspace.css";
@@ -294,6 +296,20 @@ function saveDraft(site: string, slug: string, value: string): void {
   }
 }
 
+/**
+ * The code language of the course the problem was opened in (`?course=`,
+ * launch.ts), read once: a problem with no draft opens in it where it offers
+ * it, and its editorial shows that language's code only (`forLanguage`). The
+ * picker still offers every language the problem has.
+ */
+const useCourseLang = (): CodeLang | null => useState(() => langOfCourse(courseFromAddress()))[0];
+
+/** Where signing in comes back to: the problem, in the course it was opened in. */
+const problemNext = (slug: string): string => {
+  const course = courseFromAddress();
+  return `problems/${slug}${course === null ? "" : `?course=${course}`}`;
+};
+
 /** A verdict's name: the judge's statuses, and a word for any it may add later; on SQL a runtime error is the query's. */
 export const verdictWord = (status: string, sql = false): Tri =>
   sql && status === "runtime_error" ? LW.queryError : Object.hasOwn(LW, status) && /^[a-z_]+$/.test(status) ? (LW[status as keyof typeof LW] as Tri) : LW.verdictOther;
@@ -379,6 +395,7 @@ function Loaded({
   const [phoneTab, setPhoneTab] = useState<Pane>("code");
   const [side, setSide] = useState<Side>("statement");
   const [value, setValue] = useState(() => loadDraft(site, problem.slug));
+  const preferred = useCourseLang();
   const change = (next: string) => {
     setValue(next);
     saveDraft(site, problem.slug, next);
@@ -399,7 +416,7 @@ function Loaded({
   // A hint reads the code as it stands, when there is some.
   const draftCode = () => {
     if (problem.question.kind !== "code") return undefined;
-    const draft = readCodeAnswer(value, problem.question as CandidateCodeQuestion);
+    const draft = readCodeAnswer(value, problem.question as CandidateCodeQuestion, preferred);
     return draft.source.trim() === "" ? undefined : draft;
   };
   const code = problem.question.kind === "code";
@@ -445,7 +462,7 @@ function Loaded({
             weight: 0.42,
             min: 380,
             content: code ? (
-              <CodePane problem={problem} question={problem.question as CandidateCodeQuestion} value={value} onChange={change} onClose={() => panes.toggle("code")} onAskWhy={openAi} onEditorial={() => setSide("editorial")} />
+              <CodePane problem={problem} question={problem.question as CandidateCodeQuestion} preferred={preferred} value={value} onChange={change} onClose={() => panes.toggle("code")} onAskWhy={openAi} onEditorial={() => setSide("editorial")} />
             ) : (
               <AnswerPane problem={problem} value={value} onChange={change} onClose={() => panes.toggle("code")} onAskWhy={openAi} onEditorial={() => setSide("editorial")} />
             ),
@@ -658,9 +675,10 @@ function Hints({ problem }: { readonly problem: Problem }) {
   const queryClient = useQueryClient();
   const id = useId();
   const tutor = useTutor(problem.slug, signedIn && problem.contest === null);
+  const preferred = useCourseLang();
   const hint = useMutation({
     mutationFn: (): Promise<TutorAnswer> => {
-      const draft = readCodeAnswer(loadDraft(site, problem.slug), problem.question.kind === "code" ? (problem.question as CandidateCodeQuestion) : CODELESS);
+      const draft = readCodeAnswer(loadDraft(site, problem.slug), problem.question.kind === "code" ? (problem.question as CandidateCodeQuestion) : CODELESS, preferred);
       return client.hint(problem.slug, lang === "hi" ? "hi" : "en", problem.question.kind === "code" && draft.source.trim() !== "" ? draft : undefined);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["practice", site, "prep"] }),
@@ -677,7 +695,7 @@ function Hints({ problem }: { readonly problem: Problem }) {
       <section className="lw-hints" aria-labelledby={`${id}-h`}>
         {head}
         <p className="ln-faint lw-small">
-          <ScreenLink to={`signin?next=${encodeURIComponent(`problems/${problem.slug}`)}`}>{t(LW.hintSignIn)}</ScreenLink>
+          <ScreenLink to={`signin?next=${encodeURIComponent(problemNext(problem.slug))}`}>{t(LW.hintSignIn)}</ScreenLink>
         </p>
       </section>
     );
@@ -743,8 +761,11 @@ function Editorial({ problem, failures }: { readonly problem: Problem; readonly 
   const { t } = useLearn();
   const copy = { label: t(LW.copy), done: t(LW.copied) };
   const [shown, setShown] = useState(0);
-  const split = useMemo(() => (problem.editorial === null ? null : approachesOf(problem.editorial)), [problem.editorial]);
-  if (problem.editorial === null) {
+  // Opened in a course in one language: that language's code only (an editorial holds C++ and Java, and every reference).
+  const lang = useCourseLang();
+  const editorial = useMemo(() => (problem.editorial === null ? null : forLanguage(problem.editorial, lang)), [problem.editorial, lang]);
+  const split = useMemo(() => (editorial === null ? null : approachesOf(editorial)), [editorial]);
+  if (editorial === null) {
     if (!problem.editorialLocked) return <Empty icon={<BookOpen />} title={t(LW.noEditorial)} headingLevel={3} />;
     return (
       <div className="lw-locked">
@@ -757,7 +778,7 @@ function Editorial({ problem, failures }: { readonly problem: Problem; readonly 
   if (split === null) {
     return (
       <div className="ln-md lw-ed">
-        <Markdown source={problem.editorial} copy={copy} />
+        <Markdown source={editorial} copy={copy} />
       </div>
     );
   }
@@ -792,7 +813,7 @@ function Submissions({ problem, onLoad }: { readonly problem: Problem; readonly 
   if (!signedIn) {
     return (
       <p className="lw-pad">
-        <ScreenLink to={`signin?next=${encodeURIComponent(`problems/${problem.slug}`)}`} className="ln-btn ln-btn-pri">
+        <ScreenLink to={`signin?next=${encodeURIComponent(problemNext(problem.slug))}`} className="ln-btn ln-btn-pri">
           {t(LW.subsSignIn)}
         </ScreenLink>
       </p>
@@ -879,7 +900,7 @@ function ProblemNote({ slug }: { readonly slug: string }) {
   if (!signedIn) {
     return (
       <p className="lw-pad">
-        <ScreenLink to={`signin?next=${encodeURIComponent(`problems/${slug}`)}`} className="ln-btn ln-btn-pri">
+        <ScreenLink to={`signin?next=${encodeURIComponent(problemNext(slug))}`} className="ln-btn ln-btn-pri">
           {t(LW.noteSignIn)}
         </ScreenLink>
       </p>
@@ -954,6 +975,7 @@ function trouble(error: unknown): Tri | null {
 function CodePane({
   problem,
   question,
+  preferred,
   value,
   onChange,
   onClose,
@@ -962,6 +984,8 @@ function CodePane({
 }: {
   readonly problem: Problem;
   readonly question: CandidateCodeQuestion;
+  /** The language to open in with no draft: the course's (`useCourseLang`), when the problem offers it. */
+  readonly preferred: string | null;
   readonly value: string;
   readonly onChange: (value: string) => void;
   readonly onClose: () => void;
@@ -973,7 +997,7 @@ function CodePane({
   const online = useOnline();
   const queryClient = useQueryClient();
   const id = useId();
-  const { language, source } = readCodeAnswer(value, question);
+  const { language, source } = readCodeAnswer(value, question, preferred);
   const sql = isSql(question);
   const [tab, setTab] = useState<"testcase" | "result">("testcase");
   const [picked, setPicked] = useState<number | "custom">(question.samples.length > 0 ? 0 : "custom");
@@ -1131,7 +1155,7 @@ function CodePane({
             </button>
           </>
         ) : (
-          <ScreenLink to={`signin?next=${encodeURIComponent(`problems/${problem.slug}`)}`} className="ln-btn ln-btn-sm ln-btn-pri">
+          <ScreenLink to={`signin?next=${encodeURIComponent(problemNext(problem.slug))}`} className="ln-btn ln-btn-sm ln-btn-pri">
             {t(LW.signInToRun)}
           </ScreenLink>
         )}
@@ -1404,7 +1428,7 @@ function AnswerPane({
             {submit.isPending ? t(LW.judging) : t(LW.submit)}
           </button>
         ) : (
-          <ScreenLink to={`signin?next=${encodeURIComponent(`problems/${problem.slug}`)}`} className="ln-btn ln-btn-sm ln-btn-pri">
+          <ScreenLink to={`signin?next=${encodeURIComponent(problemNext(problem.slug))}`} className="ln-btn ln-btn-sm ln-btn-pri">
             {t(LW.signInToRun)}
           </ScreenLink>
         )}

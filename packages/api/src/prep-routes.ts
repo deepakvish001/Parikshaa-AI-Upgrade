@@ -43,6 +43,10 @@ const itemView = z.object({
   estMinutes: z.number(),
   status: z.enum(["done", "attempted"]).nullable(),
   locked: z.boolean().describe("A lesson that needs Plus, for a learner who does not hold it."),
+  languages: z
+    .array(z.string())
+    .readonly()
+    .describe("A code problem's languages (`sql` for an SQL one); empty for a lesson and any other problem. A course in one language shows the items offered in it."),
 });
 const trackSummary = z.object({ slug: z.string(), title: z.string(), description: z.string(), modules: z.number(), items: z.number(), done: z.number() });
 const trackView = z.object({
@@ -367,7 +371,14 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
         description: "Each answer checked, the right answer and the explanation given back; each wrong one is due for revision today.",
         security: LEARNER,
         params: slugParam("lesson"),
-        body: z.object({ answers: z.record(z.string(), z.string().max(200)).describe("By problem address: an option's position, several comma-separated, or a number.") }),
+        body: z.object({
+          answers: z.record(z.string(), z.string().max(200)).describe("By problem address: an option's position, several comma-separated, or a number."),
+          questions: z
+            .array(z.string().min(1).max(200))
+            .max(200)
+            .optional()
+            .describe("The questions asked, by problem address: only they are checked (a Learn course in one language leaves out the other language's). Left out: every question."),
+        }),
         response: {
           200: z.object({
             score: z.number(),
@@ -382,7 +393,7 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
     async (request, reply) => {
       const who = await signedIn(request, reply);
       if (who === null) return;
-      return reply.send(await prep.takeLessonQuiz(who.site, who.learner, (request.params as { lesson: string }).lesson, request.body.answers));
+      return reply.send(await prep.takeLessonQuiz(who.site, who.learner, (request.params as { lesson: string }).lesson, request.body.answers, request.body.questions));
     },
   );
 
