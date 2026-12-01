@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "crowd-order-numbers",
+  "version": 1,
+  "title": "Canteen slips, busiest item first",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["sorting", "frequency-count"], "patterns": ["sort-then-group-runs", "sort-by-two-keys"], "extra": ["frequency-sort", "tie-break-by-value", "pair-encoding", "run-length"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school canteen and order slip story, statement, tests, solutions and editorial; sorting by frequency with a tie-break is common knowledge, the slips, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Sorting thinking, binary search and the basics of greedy", "position": 111 }],
+  "statement": "In a school canteen in Kochi, every order is written on a slip with 1 **item code**. At the end of the day Mary, who runs the canteen, has `n` slips, and she stacks them again so that the busiest item is on top.\n\nThe item with the **most slips** comes first, with all its slips together. Then the item with the next most slips, and so on. When 2 items have the **same number of slips**, the item with the **smaller code** comes first.\n\n**Print the codes of the whole stack from top to bottom**, 1 code for every slip. So a code that is on 3 slips is printed 3 times in a row.",
+  "input_format": "The first line has 1 integer `n`, the number of slips.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the item code on each slip, in the order the orders came in.",
+  "output_format": "Print 1 line with `n` integers separated by spaces: the codes of the stacked slips from top to bottom.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ a[i] ≤ 10^9`\n- Codes can repeat; that is the point.",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "a[i]", "type": "int", "min": 1, "max": 1000000000, "note": "codes can repeat" }
+  ],
+  "statement_rules": {
+    "ties": "Items with the same number of slips are ordered by code, the smaller code first. Codes are compared as numbers, so 9 comes before 10.",
+    "multiple_answers": "The order of the items is fully fixed, and the slips of 1 item are all the same code, so the output is unique.",
+    "output_when_empty": "n is at least 1, so the line is never empty. If every slip has a different code, each count is 1 and the codes come out in increasing order."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-tie-larger-first.java" }, "expect": "WA", "why": "Sorts the groups by count descending and the codes descending too, so on an equal count the larger code comes first." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-each-once.cpp" }, "expect": "WA", "why": "Puts the codes in the right order but prints each code only once, not once per slip." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-string-codes.py" }, "expect": "WA", "why": "Keeps the codes as strings, so on an equal count it compares them as text and puts 10 before 9." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-count-by-scan.cpp" }, "expect": "TLE", "why": "Counts every slip's code by scanning all slips again: about 4 · 10^10 steps for 2 · 10^5 slips." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "vmax", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8\n4 7 4 2 7 9 4 2\n", "expected": "4 4 4 2 2 7 7 9\n", "explanation": "Code 4 is on 3 slips, codes 2 and 7 on 2 slips each, and code 9 on 1 slip. 4 goes on top. 2 and 7 tie with 2 slips, so the smaller code 2 comes first. 9 is at the bottom." },
+        { "input": "1\n5\n", "expected": "5\n", "explanation": "There is only 1 slip, so the stack is just that slip." },
+        { "input": "6\n10 9 10 9 100 3\n", "expected": "9 9 10 10 3 100\n", "explanation": "Codes 9 and 10 have 2 slips each; as numbers 9 is smaller than 10, so 9 comes first. Codes 3 and 100 have 1 slip each, and 3 is smaller than 100." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1000000000\n", "note": "1 slip with the largest code" },
+        { "input": "2\n3 3\n", "note": "2 slips of 1 item" },
+        { "input": "2\n8 1\n", "note": "2 items with 1 slip each: the smaller code first" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, 999, "rand"], [102, 75000, 1000000000, "rand"], [103, 200000, 999, "same"], [104, 75000, 1000000000, "distinct"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4\n2 1 2 1\n", "note": "2 items tie: the smaller code first" },
+        { "input": "5\n9 10 9 10 100\n", "note": "9 and 10 tie: compared as numbers, not as text" },
+        { "input": "6\n1 2 2 3 3 3\n", "note": "the larger code is the more frequent one: count order is the reverse of code order" },
+        { "input": "3\n1000000000 1 1000000000\n", "note": "the largest code is the most frequent" },
+        { "input": "5\n5 4 3 2 1\n", "note": "all codes different: increasing order" },
+        { "input": "7\n7 7 7 7 1 1 1\n", "note": "already stacked" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, 100, "strtie"], [12, 500, 1000, "stairs"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 3, "rand"], [2, 8, 5, "rand"], [3, 10, 100, "pool"], [4, 12, 1000, "eqcount"], [5, 15, 20, "stairs"], [6, 20, 1000000000, "rand"], [7, 30, 1000, "strtie"], [8, 50, 10, "rand"], [9, 100, 1000000000, "skew"], [10, 200, 50, "rand"], [13, 7, 2, "rand"], [14, 40, 1000, "distinct"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[201, 200000, 999, "rand"], [202, 200000, 999, "eqcount"], [203, 75000, 1000000000, "skew"], [204, 200000, 999, "stairs"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[301, 200000, 999, "strtie"], [302, 75000, 1000000000, "strtie"], [303, 200000, 999, "pool"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 200000, 999, "same"], [402, 75000, 1000000000, "distinct"], [403, 70000, 1000000000, "eqcount"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "First you need the count of every code. Counting each one by scanning all the slips is too slow for 2 · 10^5 slips. What happens to equal codes when you sort the slips?",
+    "After sorting, equal codes stand in 1 run. Walk the runs: each run gives 1 group (count, code). Now sort the groups: count from high to low, and on an equal count code from low to high.",
+    "Store each group as (-count, code) in C++ or Python, so the default pair order is the order you want. In Java pack it in 1 long: (n - count) · B + code with B > 10^9. Then print each code count times."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n²)", "space": "O(n)", "summary": "Count every slip's code by scanning all slips, then sort the slips by (-count, code). Correct, but about 4 · 10^10 steps for 2 · 10^5 slips." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Sort the codes, cut them into runs of equal codes to get (count, code) groups, sort the groups by count descending and code ascending, and print each code count times." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "canteen-slips-dry-run",
+      "kind": "dry-run",
+      "alt": "The sorted codes 2 2 4 4 4 7 7 9 split into the runs (2 slips of 2), (3 slips of 4), (2 slips of 7) and (1 slip of 9). Sorted by count and then code, the groups are 4, 2, 7, 9, and the output is 4 4 4 2 2 7 7 9.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "j", "c", "v", "out"],
+        "steps": {
+          "run": { "caption": "The run from index {i} to {j - 1} holds code {a[i]}: {j - i} slip(s). That is 1 group.", "focus": { "layer": "a", "at": "i" } },
+          "emit": { "caption": "Next group in stack order: code {v} with {c} slip(s). Stack so far: {join(out)}." }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "j", "c", "v"] },
+          { "id": "a", "layer": "array", "label": "a: the codes after sorting", "value": "a" },
+          { "id": "stack", "layer": "array", "label": "out: the stack so far, top first", "value": "out" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Print all numbers ordered by frequency (higher first), then by value (smaller first), each as often as it appears. What are the steps, what do you sort the second time, and which key trick helps?",
+    "back": "Sort the values; each run of equal values is a group (count, value). Sort the groups by (-count, value) (Java: (n - count) · B + value as long), then print each value count times. O(n log n). Traps: printing each value once, larger value first on ties, comparing values as strings, counting by rescanning (O(n²))."
+  },
+  "related": ["k-lightest-parcels-positions", "dense-rank-scoreboard", "exam-marks-counting-sort"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen slips, sabse zyada bikne wala pehle",
+      "statement": "Kochi ke ek school canteen me har order 1 **item code** wali slip par likha jaata hai. Din ke ant me canteen chalane wali Mary ke paas `n` slips hain, aur wo unhe dobara aise jamaati hain ki sabse zyada bikne wala item upar ho.\n\n**Sabse zyada slips** wala item pehle aata hai, uski saari slips ek saath. Phir usse kam slips wala item, aur aage aise hi. Jab 2 items ki **slips barabar** hon, to **chhote code** wala item pehle aata hai.\n\n**Poore stack ke codes upar se neeche tak print karo**, har slip ka 1 code. To jo code 3 slips par hai wo lagaatar 3 baar print hota hai.",
+      "input_format": "Pehli line me 1 integer `n`, slips ki ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, har slip ka item code, usi order me jisme orders aaye.",
+      "output_format": "1 line print karo jisme `n` integers spaces se alag hon: jame hue slips ke codes upar se neeche tak.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ a[i] ≤ 10^9`\n- Codes repeat ho sakte hain; yahi to baat hai.",
+      "statement_rules": {
+        "ties": "Barabar slips wale items code se order hote hain, chhota code pehle. Codes numbers ki tarah compare hote hain, to 9 10 se pehle aata hai.",
+        "multiple_answers": "Items ka order poori tarah tay hai, aur 1 item ki saari slips ek hi code hain, isliye output unique hai.",
+        "output_when_empty": "n kam se kam 1 hai, isliye line kabhi khaali nahi hoti. Agar har slip ka code alag ho, to har count 1 hai aur codes badhte order me nikalte hain."
+      },
+      "hints": [
+        "Pehle tumhe har code ka count chahiye. Har ek ko saari slips scan karke ginna 2 · 10^5 slips ke liye bahut dheema hai. Slips sort karne par barabar codes ka kya hota hai?",
+        "Sort ke baad barabar codes 1 run me khade hote hain. Runs par chalo: har run 1 group (count, code) deta hai. Ab groups sort karo: count bade se chhote, aur barabar count par code chhote se bade.",
+        "C++ ya Python me har group ko (-count, code) ki tarah rakho, taaki default pair order hi tumhara chaha hua order ho. Java me use 1 long me pack karo: (n - count) · B + code, B > 10^9 ke saath. Phir har code count baar print karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har slip ka code saari slips scan karke gino, phir slips ko (-count, code) se sort karo. Sahi hai, par 2 · 10^5 slips ke liye lagbhag 4 · 10^10 steps." },
+        { "name": "optimal", "summary": "Codes sort karo, unhe barabar codes ke runs me kaat kar (count, code) groups banao, groups ko count ghatte aur code badhte order me sort karo, aur har code count baar print karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Code 4 3 slips par hai, codes 2 aur 7 me se har ek 2 slips par, aur code 9 1 slip par. 4 upar jaata hai. 2 aur 7 2 slips ke saath barabar hain, to chhota code 2 pehle aata hai. 9 sabse neeche hai." },
+            { "explanation": "Sirf 1 slip hai, to stack bas wahi slip hai." },
+            { "explanation": "Codes 9 aur 10 me se har ek ki 2 slips hain; numbers ki tarah 9 10 se chhota hai, to 9 pehle aata hai. Codes 3 aur 100 me se har ek ki 1 slip hai, aur 3 100 se chhota hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "canteen-slips-dry-run",
+          "alt": "Sorted codes 2 2 4 4 4 7 7 9 runs me bantte hain: (2 ki 2 slips), (4 ki 3 slips), (7 ki 2 slips) aur (9 ki 1 slip). Count aur phir code se sort karne par groups 4, 2, 7, 9 hain, aur output 4 4 4 2 2 7 7 9 hai.",
+          "data": {
+            "steps": {
+              "run": { "caption": "Index {i} se {j - 1} tak ka run code {a[i]} rakhta hai: {j - i} slip. Ye 1 group hai." },
+              "emit": { "caption": "Stack order me agla group: code {v}, {c} slip ke saath. Ab tak stack: {join(out)}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "a", "label": "a: sort ke baad codes" }, { "id": "stack", "label": "out: ab tak ka stack, upar wala pehle" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Saare numbers frequency (zyada pehle), phir value (chhoti pehle) se order karke print karo, har ek utni baar jitni baar wo aaya. Steps kya hain, doosri baar kya sort karte ho, aur kaunsi key trick madad karti hai?",
+        "back": "Values sort karo; barabar values ka har run ek group (count, value) hai. Groups ko (-count, value) se sort karo (Java: (n - count) · B + value long ki tarah), phir har value count baar print karo. O(n log n). Jaal: har value ek baar print karna, tie par badi value pehle, values ko strings ki tarah compare karna, dobara scan karke ginna (O(n²))."
+      }
+    }
+  }
+}
