@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { RunnerUnavailable } from "@parikshaa/runner";
-import { NOT_CHECKED, runGates } from "./content-gates.js";
+import { NOT_CHECKED, overRunnerLimit, runGates } from "./content-gates.js";
 import { project, projectionProblems, visualText } from "./content-publish.js";
-import { ADD, dsaItem, fakeRunner, HELLO, lessonItem, mcqItem, ORDERS, SOLVER, sqlItem, SUM } from "./testing/content-fixtures.js";
+import { ADD, dsaItem, FAKE_PROGRAMS, fakeRunner, HELLO, lessonItem, mcqItem, ORDERS, SOLVER, sqlItem, SUM } from "./testing/content-fixtures.js";
 
 /** Gates 3–11 of a content upload, on a fake runner that knows what the fixtures' programs print (row 141 part B). */
 
@@ -148,6 +148,65 @@ describe("the runner", () => {
 
   it("is not asked about a project, which says what was not checked", async () => {
     expect(await runGates("project", {}, null)).toEqual({ problems: [], warnings: [NOT_CHECKED.project], built: {} });
+  });
+});
+
+describe("the runner's 1 MiB per test (until P37, VF2)", () => {
+  const MIB = 1024 * 1024;
+  const big = (mib: number) => `1\n${"5".repeat(Math.round(mib * MIB))}\n`;
+
+  it("says it in MiB, never as 1.0", () => {
+    expect(overRunnerLimit("test edge-6", 2.3 * MIB)).toBe("test edge-6 is 2.3 MiB; the runner takes at most 1 MiB until P37");
+    expect(overRunnerLimit("test edge-6", 1.04 * MIB)).toBe("test edge-6 is 1.04 MiB; the runner takes at most 1 MiB until P37");
+    expect(overRunnerLimit("test edge-6", MIB + 1)).toBe("test edge-6 is just over 1 MiB; the runner takes at most 1 MiB until P37");
+  });
+
+  it("names a DSA test whose input or expected output is over it", async () => {
+    const item = dsaItem();
+    const plan = item.test_plan.map((g) => (g.group === "edge" ? { ...g, tests: [...(g.tests ?? []), { input: big(2.3) }] } : g));
+    const out = await runGates("dsa-problem", dsaItem({ test_plan: plan }), fakeRunner().run);
+    expect(messages(out)).toEqual(["generator: test edge-6 is 2.3 MiB; the runner takes at most 1 MiB until P37"]);
+    const sum = FAKE_PROGRAMS.get(SUM.python) as (input: string) => { stdout: string };
+    const huge = fakeRunner(new Map([[SUM.python, (input: string) => ({ stdout: input.startsWith("5\n5 4") ? "9".repeat(Math.round(1.5 * MIB)) : sum(input).stdout })]]));
+    const outputs = await runGates("dsa-problem", item, huge.run, { mode: "produce" });
+    expect(messages(outputs)).toEqual(["reference: test edge-5's expected output is 1.5 MiB; the runner takes at most 1 MiB until P37"]);
+  });
+
+  it("names an SQL dataset over it", async () => {
+    const item = sqlItem();
+    const datasets = item.datasets.map((d, i) => (i === 1 ? { ...d, rows_sql: `INSERT INTO orders VALUES (1, 'a', 1); -- ${"x".repeat(Math.round(1.2 * MIB))}` } : d));
+    const out = await runGates("sql-problem", sqlItem({ datasets }), fakeRunner().run);
+    expect(messages(out)).toEqual([`generator: test ${item.datasets[1]!.id} is 1.2 MiB; the runner takes at most 1 MiB until P37`]);
+  });
+
+  it("names a lesson's hands-on test and a code block's input over it, in every mode, before anything runs", async () => {
+    const lesson = lessonItem();
+    const item = {
+      ...lesson,
+      sections: lesson.sections.map((s, i) => (i === 1 ? { ...s, code: [{ ...s.code![0]!, stdin: big(1.1) }] } : s)),
+      hands_on: lesson.hands_on.map((h) => ({ ...h, tests: h.tests.map((t, i) => (i === 2 ? { ...t, expected: big(3) } : t)) })),
+    };
+    const want = [
+      'code: the code block in "The idea" (python): its stdin is 1.1 MiB; the runner takes at most 1 MiB until P37',
+      "hands-on: hands_on add-two: test t3's expected output is 3.0 MiB; the runner takes at most 1 MiB until P37",
+    ];
+    for (const mode of ["full", "produce"] as const) {
+      const { run, requests } = fakeRunner();
+      const out = await runGates("lesson", item, run, { mode });
+      expect(messages(out), mode).toEqual(want);
+      expect(requests, mode).toEqual([]);
+    }
+  });
+});
+
+describe("expected_from (v1.1, D20)", () => {
+  it("says cpp is not used yet: the Python reference makes the expected outputs until P35g", async () => {
+    const { run, requests } = fakeRunner();
+    const out = await runGates("dsa-problem", dsaItem({ expected_from: "cpp" }), run);
+    expect(messages(out)).toEqual([]);
+    expect(out.warnings).toContain(NOT_CHECKED.expectedFrom);
+    expect(requests.filter((r) => r.fullOutput === true && r.source === SUM.cpp)).toEqual([]);
+    expect((await runGates("dsa-problem", dsaItem({ expected_from: "python" }), fakeRunner().run)).warnings).not.toContain(NOT_CHECKED.expectedFrom);
   });
 });
 

@@ -175,8 +175,101 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
                   "minimum": 0,
                   "maximum": 60
                 },
+                "stages": {
+                  "description": "v1.1 (plan D20): the track's stages in order, each naming its modules. A module is named as this manifest's track names it (its title or a translated title), or, for a curriculum track (docs/content/curriculum: dsa-cp), as the curriculum names it (its title or slug): a stage bundle has only its own modules, so a stage may name modules another stage bundle brings. Each module in one stage at most.",
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "title",
+                      "modules"
+                    ],
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "modules": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 60,
+                        "uniqueItems": true,
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        }
+                      }
+                    }
+                  },
+                  "x-db": "prep_modules.stage (plan P38, migration 0083)",
+                  "x-needs-platform": "Stages on Learn (P38). Until then they are kept with the upload's manifest only."
+                },
+                "checkpoints": {
+                  "description": "v1.1 (plan D20; DSA-CP §16 #4, #7): timed tests after a module. sets[0] is the first try and each later set a retake, with other questions: each set lists problem or MCQ slugs (the reserved pool), each in this bundle or on the site already. after_module names a module as a stage does.",
+                  "type": "array",
+                  "maxItems": 60,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "title",
+                      "after_module",
+                      "minutes",
+                      "pass_percent",
+                      "sets"
+                    ],
+                    "properties": {
+                      "id": {
+                        "$ref": "common.schema.json#/$defs/slug",
+                        "description": "Stable, and once per organisation."
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 160
+                      },
+                      "after_module": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "minutes": {
+                        "type": "integer",
+                        "minimum": 5,
+                        "maximum": 600
+                      },
+                      "pass_percent": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100
+                      },
+                      "sets": {
+                        "description": "At least 2: the first try and a retake.",
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 10,
+                        "items": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 60,
+                          "uniqueItems": true,
+                          "items": {
+                            "$ref": "common.schema.json#/$defs/slug"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "x-db": "prep_checkpoints (plan P44, migration 0084)",
+                  "x-needs-platform": "Checkpoints and timed attempts (P44, P45). Until then they are kept with the upload's manifest only."
+                },
                 "translations": {
-                  "description": "v1.1: the track's title, description and module titles in another language; modules in the same order and count as the base's.",
+                  "description": "v1.1: the track's title, description, module titles, stage titles and checkpoint titles in another language; modules and stages in the same order and count as the base's, checkpoints by id.",
                   "type": "object",
                   "minProperties": 1,
                   "propertyNames": {
@@ -205,6 +298,35 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 160
+                        }
+                      },
+                      "stages": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        }
+                      },
+                      "checkpoints": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "id",
+                            "title"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            }
+                          }
                         }
                       }
                     }
@@ -332,6 +454,41 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
             }
           },
           "explanation": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      },
+      "text_media": {
+        "description": "A picture's text in another language: its alt and caption, matched by key. The picture itself is shared by every language (no file or media here: no words inside pictures, F3 §3.2).",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "alt": {
+            "$ref": "#/$defs/text"
+          },
+          "caption": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      },
+      "text_glossary": {
+        "description": "A glossary entry's meaning in another language, matched by term (the term itself is not translated).",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "term"
+        ],
+        "properties": {
+          "term": {
+            "type": "string"
+          },
+          "meaning": {
             "$ref": "#/$defs/text"
           }
         }
@@ -900,6 +1057,103 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
         },
         "x-needs-platform": "Sketch renderer (LEARN-V2 section 3d). Until then the importer shows alt text and, for dry-run, a table of frames."
       },
+      "media": {
+        "description": "CONTENT-FORMAT v1.1 (F3 §3.2): a picture the item shows where its Markdown says [[img:<key>]]. Either a file in the bundle or a picture already in the site's library, never both.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "alt"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "file"
+            ]
+          },
+          {
+            "required": [
+              "media"
+            ]
+          }
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,40}$",
+            "description": "Named by [[img:<key>]] in this item's Markdown."
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^(?![/\\\\])(?!.*\\.\\.)[^:\\\\]{1,200}\\.(png|jpe?g|webp|gif)$",
+            "description": "A picture in the bundle, relative to this item's JSON file (like $file)."
+          },
+          "media": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "A picture already in the site's library, by its reference (console: Content, Media, Copy reference)."
+          },
+          "alt": {
+            "type": "string",
+            "minLength": 15,
+            "maxLength": 300,
+            "description": "What the picture shows that matters for the question, for a screen reader and for a slow network. Never the answer."
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 300,
+            "description": "Shown under the picture. Markdown inline only."
+          },
+          "brief": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "For the illustrator: what to draw. Never shown to learners."
+          }
+        },
+        "x-db": "content_media (bytes) and content_media_uses (where it is shown)",
+        "x-needs-platform": "Pictures from a bundle (plan P05, P11, P18) and on Learn (P20b, P23, P25b). Until then publishing refuses an item with pictures (content-publish-rules.ts, V11_PUBLISH_READY.media)."
+      },
+      "media_list": {
+        "description": "v1.1: the item's pictures, each key once (gate 2).",
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "$ref": "#/$defs/media"
+        }
+      },
+      "glossary": {
+        "description": "v1.1 (plan D20; DSA-CP §16 #18): words a learner may not know yet, each with its meaning in the item's language, for the statement's glossary toggle. Each term once (gate 2).",
+        "type": "array",
+        "maxItems": 30,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "term",
+            "meaning"
+          ],
+          "properties": {
+            "term": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "meaning": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 400
+            }
+          }
+        },
+        "x-needs-platform": "The statement's glossary toggle (DSA-CP §16 #18). Until then the glossary is kept with the item only."
+      },
+      "reserved": {
+        "description": "v1.1 (plan D20; DSA-CP §16 #7): true keeps the question out of practice lists, for a checkpoint's timed sets (manifest tracks[].checkpoints). Default false.",
+        "type": "boolean",
+        "x-db": "practice_problems.reserved (plan P44, migration 0084)",
+        "x-needs-platform": "The reserved pool (P44). Until then publishing refuses a reserved item (content-publish-rules.ts, V11_PUBLISH_READY.reserved), so it never shows in practice."
+      },
       "code_block": {
         "description": "Code shown in a lesson. runnable: the learner may press Run; with expected_output, the gates run it and compare.",
         "type": "object",
@@ -1351,6 +1605,23 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
         },
         "x-needs-platform": "Related links resolved at publish; a missing slug is a warning until the bank has it."
       },
+      "expected_from": {
+        "description": "v1.1 (plan D20; DSA-CP §16 #10): which reference makes the expected outputs: python (the default) or cpp, for an L3/L4 problem whose Python reference cannot finish the large tests in time. The Python reference stays required either way.",
+        "enum": [
+          "python",
+          "cpp"
+        ],
+        "x-needs-platform": "The gates make the expected outputs from the Python reference until the time-limit slice (plan P35g); cpp is accepted and kept with the item, not used yet."
+      },
+      "reserved": {
+        "$ref": "common.schema.json#/$defs/reserved"
+      },
+      "glossary": {
+        "$ref": "common.schema.json#/$defs/glossary"
+      },
+      "media": {
+        "$ref": "common.schema.json#/$defs/media_list"
+      },
       "translations": {
         "$ref": "common.schema.json#/$defs/translations",
         "additionalProperties": {
@@ -1469,6 +1740,20 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           },
           "revision_card": {
             "$ref": "common.schema.json#/$defs/text_revision_card"
+          },
+          "glossary": {
+            "type": "array",
+            "x-match": "term",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text_glossary"
+            }
+          },
+          "media": {
+            "type": "array",
+            "x-match": "key",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text_media"
+            }
           }
         }
       }
@@ -1692,7 +1977,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
               "type": "array",
               "minItems": 3,
               "items": {
-                "$ref": "common.schema.json#/$defs/io_test"
+                "$ref": "#/$defs/hands_on_test"
               }
             },
             "checker": {
@@ -1717,6 +2002,12 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
         "pattern": "^https://",
         "x-db": "prep_lessons.video_url"
       },
+      "glossary": {
+        "$ref": "common.schema.json#/$defs/glossary"
+      },
+      "media": {
+        "$ref": "common.schema.json#/$defs/media_list"
+      },
       "translations": {
         "$ref": "common.schema.json#/$defs/translations",
         "additionalProperties": {
@@ -1725,8 +2016,54 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
       }
     },
     "$defs": {
+      "hands_on_test": {
+        "description": "A hands-on task's test: standard input and the exact standard output, with (v1.1, plan D20, VF29) the group it belongs to.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "input",
+          "expected",
+          "hidden"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,60}$"
+          },
+          "input": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "string"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0
+          },
+          "milestone": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "group": {
+            "enum": [
+              "samples",
+              "minimal",
+              "boundary",
+              "edge",
+              "random"
+            ],
+            "description": "v1.1: what the test is for. The hands-on rule (plan P03) wants each group; a DSA problem's test_plan has its own groups."
+          }
+        }
+      },
       "text": {
-        "description": "The learner-visible text of a lesson in another language (CONTENT-FORMAT v1.1 §2h). Sections, quiz and outcomes by position; hands_on by id.",
+        "description": "The learner-visible text of a lesson in another language (CONTENT-FORMAT v1.1 §2h). Sections, quiz and outcomes by position; hands_on by id; pictures (media) by key; glossary by term.",
         "type": "object",
         "additionalProperties": false,
         "minProperties": 1,
@@ -1815,6 +2152,20 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           },
           "revision_card": {
             "$ref": "common.schema.json#/$defs/text_revision_card"
+          },
+          "glossary": {
+            "type": "array",
+            "x-match": "term",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text_glossary"
+            }
+          },
+          "media": {
+            "type": "array",
+            "x-match": "key",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text_media"
+            }
           }
         }
       }
@@ -2012,18 +2363,36 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
         "minLength": 10
       },
       "images": {
+        "description": "The figures under the stem, stored as question.images so the exam app and the console preview keep working. Each is a file in the bundle or (v1.1, F3 §3.2) a picture in the site's library, never both. A picture inside an option or the stem goes in media and is named by [[img:<key>]].",
         "type": "array",
         "maxItems": 4,
         "items": {
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "file",
             "alt"
+          ],
+          "oneOf": [
+            {
+              "required": [
+                "file"
+              ]
+            },
+            {
+              "required": [
+                "media"
+              ]
+            }
           ],
           "properties": {
             "file": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
+            },
+            "media": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "description": "v1.1: a picture already in the site's library, by its reference."
             },
             "alt": {
               "type": "string",
@@ -2033,6 +2402,15 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
         },
         "x-db": "question.images (uploaded to /api/media by hash)",
         "x-needs-platform": "Image files inside a ZIP bundle, uploaded by the importer."
+      },
+      "reserved": {
+        "$ref": "common.schema.json#/$defs/reserved"
+      },
+      "glossary": {
+        "$ref": "common.schema.json#/$defs/glossary"
+      },
+      "media": {
+        "$ref": "common.schema.json#/$defs/media_list"
       },
       "revision_card": {
         "$ref": "common.schema.json#/$defs/revision_card"
@@ -2046,7 +2424,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
     },
     "$defs": {
       "text": {
-        "description": "The learner-visible text of an MCQ in another language (CONTENT-FORMAT v1.1 §2h). Options by position (the same count); distractors by option; images by file.",
+        "description": "The learner-visible text of an MCQ in another language (CONTENT-FORMAT v1.1 §2h). Options by position (the same count); distractors by option; images by file or media; pictures (media) by key; glossary by term.",
         "type": "object",
         "additionalProperties": false,
         "minProperties": 1,
@@ -2108,15 +2486,30 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           },
           "images": {
             "type": "array",
-            "x-match": "file",
+            "x-match": [
+              "file",
+              "media"
+            ],
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "file"
+              "oneOf": [
+                {
+                  "required": [
+                    "file"
+                  ]
+                },
+                {
+                  "required": [
+                    "media"
+                  ]
+                }
               ],
               "properties": {
                 "file": {
+                  "type": "string"
+                },
+                "media": {
                   "type": "string"
                 },
                 "alt": {
@@ -2127,6 +2520,20 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           },
           "revision_card": {
             "$ref": "common.schema.json#/$defs/text_revision_card"
+          },
+          "glossary": {
+            "type": "array",
+            "x-match": "term",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text_glossary"
+            }
+          },
+          "media": {
+            "type": "array",
+            "x-match": "key",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text_media"
+            }
           }
         }
       }
@@ -2578,6 +2985,9 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           "$ref": "common.schema.json#/$defs/slug"
         }
       },
+      "media": {
+        "$ref": "common.schema.json#/$defs/media_list"
+      },
       "translations": {
         "$ref": "common.schema.json#/$defs/translations",
         "additionalProperties": {
@@ -2628,6 +3038,13 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           },
           "revision_card": {
             "$ref": "common.schema.json#/$defs/text_revision_card"
+          },
+          "media": {
+            "type": "array",
+            "x-match": "key",
+            "items": {
+              "$ref": "common.schema.json#/$defs/text_media"
+            }
           }
         }
       }

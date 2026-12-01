@@ -5,9 +5,10 @@ import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { strToU8, Zip, ZipPassThrough, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
-import { contentTypeOf, readBundle, schemaProblems } from "./content-bundle.js";
+import { contentTypeOf, manifestLanguages, manifestProblems, readBundle, schemaProblems } from "./content-bundle.js";
 import { ruleProblems } from "./content-rules.js";
-import { dsaItem } from "./testing/content-fixtures.js";
+import { dsaItem, mcqItem } from "./testing/content-fixtures.js";
+import { bilingualDsa, bilingualLesson, bilingualMcq, DSA_CP_TRACK_V11, FIGURE_FILES, LIBRARY_PICTURE, MANIFEST_CHECKPOINTS, pictureMcq } from "./testing/content-v11-fixtures.js";
 import { samplesZip } from "./testing/samples.js";
 
 /**
@@ -262,6 +263,79 @@ describe("content validator", () => {
     for (const g of report.global) expect(g).toContain("a symbolic link");
     expect(report.items.find((i) => i.slug === "apt-test-percent")?.errors).toContain("solver: $file solver.py is a symbolic link or leaves the bundle");
     expect(report.items.find((i) => i.slug === "apt-test-r")?.errors).toContain("solver: $file lib/solver.py is a symbolic link or leaves the bundle");
+  });
+});
+
+describe("content format v1.1 in the validator (plan P02b)", () => {
+  /** A folder bundle: the manifest document and each file by its path. */
+  function bundleFolder(manifest: unknown, files: Record<string, unknown>): string {
+    const dir = mkdtempSync(join(tmpdir(), "content-kit-v11-"));
+    writeFileSync(join(dir, "manifest.json"), JSON.stringify({ schema: "parikshaa.content/bundle@1", manifest }));
+    for (const [path, data] of Object.entries(files)) {
+      mkdirSync(join(dir, path, ".."), { recursive: true });
+      writeFileSync(join(dir, path), data instanceof Uint8Array ? data : JSON.stringify(data));
+    }
+    return dir;
+  }
+  const lesson = bilingualLesson({ glossary: [{ term: "process", meaning: "A program while it runs." }] });
+  const chart = {
+    ...mcqItem({ slug: "apt-stall-chart", title: "The stall's best month", images: [{ media: LIBRARY_PICTURE(4), alt: "Mangoes sold by the stall each month, as bars." }] }),
+    stem: "The chart shows the sales of a fruit stall over six months. In which month did it sell {{s}} boxes?",
+  };
+  const broken = pictureMcq("media", { slug: "apt-broken-marker", title: "A marker with no picture" });
+  const ITEMS: Record<string, unknown> = {
+    "dsa/list-total/item.json": bilingualDsa(),
+    "aptitude/two-piles/item.json": bilingualMcq(),
+    "aptitude/next-figure-file/item.json": pictureMcq("file"),
+    ...Object.fromEntries(Object.entries(FIGURE_FILES).map(([p, b]) => [`aptitude/next-figure-file/${p}`, b])),
+    "aptitude/next-figure-media/item.json": pictureMcq("media"),
+    "aptitude/chart/item.json": chart,
+    "aptitude/broken/item.json": { ...broken, explanation: `${broken.explanation}\n\n[[img:opt-e]]` },
+    "lessons/process/item.json": { ...lesson, translations: { "hi-Latn": { ...lesson.translations["hi-Latn"], glossary: [{ term: "process", meaning: "Chalta hua program." }] } } },
+  };
+
+  it("gives each v1.1 item the upload's verdict: translations, pictures, glossary, a checkpoint manifest", () => {
+    const dir = bundleFolder(MANIFEST_CHECKPOINTS, ITEMS);
+    const run = validate(dir, "--no-run", "--json");
+    const report = JSON.parse(run.stdout) as { global: string[]; items: { path: string; slug: string; type: string; errors: string[]; warnings: string[] }[] };
+    expect(report.global).toEqual([]);
+    expect(manifestProblems({ schema: "parikshaa.content/bundle@1", manifest: MANIFEST_CHECKPOINTS })).toEqual([]);
+    expect(run.stderr).not.toContain("checkpoints");
+    const assets = new Map(Object.entries(ITEMS).flatMap(([p, b]) => (b instanceof Uint8Array ? [[p, b] as [string, Uint8Array]] : [])));
+    const online = (path: string) => {
+      const item = JSON.parse(JSON.stringify(ITEMS[path])) as unknown;
+      const type = contentTypeOf(item)!;
+      const schema = schemaProblems(type, item);
+      if (schema.length > 0) return { errors: schema, warnings: [] };
+      return ruleProblems(type, item, { assets, file: path, languages: manifestLanguages(MANIFEST_CHECKPOINTS) });
+    };
+    expect(report.items.map((i) => i.path).sort()).toEqual(Object.keys(ITEMS).filter((p) => p.endsWith(".json")).sort());
+    for (const item of report.items) {
+      const want = online(item.path);
+      expect(item.errors, item.path).toEqual(want.errors);
+      expect(item.warnings, item.path).toEqual(want.warnings);
+    }
+    const failed = Object.fromEntries(report.items.map((i) => [i.slug, i.errors]));
+    expect(Object.entries(failed).filter(([, e]) => e.length === 0).map(([s]) => s).sort()).toEqual(["apt-logical-next-figure-file", "apt-logical-next-figure-media", "apt-quant-two-numbers", "list-total", "os-what-a-process-is"]);
+    expect(failed["apt-broken-marker"]).toContain("explanation: [[img:opt-e]] names no picture in media (its keys: series, opt-a, opt-b, opt-c, opt-d)");
+    expect(failed["apt-stall-chart"]).toEqual(expect.arrayContaining([expect.stringMatching(/^images: pictures in an upload are not taken yet/), "translations.hi-Latn missing: this bundle's manifest asks for en and hi-Latn"]));
+    expect(run.status).toBe(1);
+  });
+
+  it("holds a manifest's stages and checkpoints as the upload does, and warns for a checkpoint slug outside the bundle", () => {
+    const track = (patch: Record<string, unknown>) => ({ ...MANIFEST_CHECKPOINTS, tracks: [MANIFEST_CHECKPOINTS.tracks[0], { ...DSA_CP_TRACK_V11, ...patch }] });
+    const items = { "dsa/list-total/item.json": bilingualDsa() };
+    const outside = track({ checkpoints: [{ ...DSA_CP_TRACK_V11.checkpoints[0], sets: [["list-total"], ["nowhere-problem"]] }] });
+    const warned = validate(bundleFolder(outside, items), "--no-run", "--json");
+    expect(JSON.parse(warned.stdout).global).toEqual([]);
+    expect(warned.stderr).toContain("manifest: tracks dsa-cp: checkpoints dsa-cp-s0-checkpoint: nowhere-problem is not a problem or MCQ of this bundle; the upload refuses the bundle unless the site has it already");
+    expect(warned.status).toBe(0);
+    const unknown = track({ stages: [{ title: "Start", modules: ["How to learn", "Pointers"] }], translations: { "hi-Latn": { ...DSA_CP_TRACK_V11.translations["hi-Latn"], stages: ["Shuruaat"] } } });
+    const refused = validate(bundleFolder(unknown, items), "--no-run", "--json");
+    const want = manifestProblems({ schema: "parikshaa.content/bundle@1", manifest: unknown }).map((p) => p.message);
+    expect(want).toEqual(['manifest: tracks dsa-cp: stages[0] ("Start"): the module "Pointers" is not one of this track\'s modules here, nor in the dsa-cp curriculum']);
+    expect(JSON.parse(refused.stdout).global).toEqual(want.map((m) => expect.stringContaining(m)));
+    expect(refused.status).toBe(1);
   });
 });
 

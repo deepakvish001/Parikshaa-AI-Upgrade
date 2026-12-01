@@ -3,7 +3,9 @@ import { posix } from "node:path";
 import { Ajv2020, type ErrorObject, type ValidateFunction } from "ajv/dist/2020.js";
 import { Unzip, UnzipInflate } from "fflate";
 import { CONTENT_TYPES, type ContentType, type GateProblem } from "@parikshaa/store";
+import { CURRICULA } from "./content/curricula.js";
 import { CONTENT_SCHEMAS } from "./content/schemas.js";
+import type { ManifestTrack } from "./content/types.js";
 
 /**
  * Reading a content bundle (docs/content/CONTENT-FORMAT.md §3, tracker plan
@@ -295,8 +297,41 @@ export function canonicalJson(value: unknown): string {
   return JSON.stringify(value) ?? "null";
 }
 
-/** SHA-256 of an item's canonical JSON, `$file` references resolved (CONTENT-FORMAT §2a). */
-export const contentHash = (item: unknown): string => createHash("sha256").update(canonicalJson(item)).digest("hex");
+const sha256 = (data: string | Uint8Array) => createHash("sha256").update(data).digest("hex");
+
+/** Where an item's picture `file` is in its bundle: relative to the item's JSON file, as `$file` is read. */
+export const pictureFilePath = (itemFile: string, file: string): string => posix.normalize(posix.join(posix.dirname(itemFile), file));
+
+/**
+ * The item as its hash sees it: each `media[]` and `images[]` entry with a
+ * `file` gets the SHA-256 of that file as uploaded (`source_sha256`, null when
+ * the bundle has no such file), so a new picture under the same JSON is new
+ * content (F3 §3.2, F3-A17). An item with no picture file is returned as it
+ * is, so its hash is what it was before v1.1 (VF27).
+ */
+function withPictureHashes(item: unknown, pictures: { readonly assets: ReadonlyMap<string, Uint8Array>; readonly file: string } | undefined): unknown {
+  if (!isObject(item)) return item;
+  const hasFile = (list: unknown) => Array.isArray(list) && list.some((e) => isObject(e) && typeof e.file === "string");
+  if (!hasFile(item.media) && !hasFile(item.images)) return item;
+  const fold = (list: unknown) =>
+    Array.isArray(list)
+      ? list.map((e) => {
+          if (!isObject(e) || typeof e.file !== "string") return e;
+          const bytes = pictures?.assets.get(pictureFilePath(pictures.file, e.file));
+          return { ...e, source_sha256: bytes === undefined ? null : sha256(bytes) };
+        })
+      : list;
+  return { ...item, ...(item.media === undefined ? {} : { media: fold(item.media) }), ...(item.images === undefined ? {} : { images: fold(item.images) }) };
+}
+
+/**
+ * SHA-256 of an item's canonical JSON, `$file` references resolved
+ * (CONTENT-FORMAT §2a). With the bundle's files (`pictures`: its assets and
+ * where the item's JSON sits), each picture file's own SHA-256 is folded in,
+ * only when the item has a `media[]` or `images[]` entry with a `file`.
+ */
+export const contentHash = (item: unknown, pictures?: { readonly assets: ReadonlyMap<string, Uint8Array>; readonly file: string }): string =>
+  sha256(canonicalJson(withPictureHashes(item, pictures)));
 
 // --- gate 1: the schemas ---------------------------------------------------------------------
 
@@ -352,19 +387,106 @@ export function manifestProblems(doc: unknown): GateProblem[] {
   const validate = validators().bundle;
   if (!validate(doc)) return messages(validate.errors).map((message) => ({ gate: "manifest", message: `manifest: ${message}` }));
   // v1.1: a track's translations mirror it, in the other language (F1 §3.2).
-  const manifest = (doc as { manifest: { text_language?: string; tracks?: { slug: string; modules: string[]; translations?: Record<string, { modules?: string[] }> }[] } }).manifest;
+  const manifest = (doc as { manifest: { text_language?: string; tracks?: ManifestTrack[] } }).manifest;
   const base = manifest.text_language ?? "en";
   const out: GateProblem[] = [];
+  const problem = (t: ManifestTrack, message: string) => out.push({ gate: "manifest", message: `manifest: tracks ${t.slug}: ${message}` });
+  const checkpointIds = new Map<string, string>();
   for (const t of manifest.tracks ?? []) {
     for (const [lang, text] of Object.entries(t.translations ?? {})) {
-      if (lang === base) out.push({ gate: "manifest", message: `manifest: tracks ${t.slug}: translations.${lang} is the tracks' own language (text_language ${base})` });
+      if (text === undefined) continue;
+      if (lang === base) problem(t, `translations.${lang} is the tracks' own language (text_language ${base})`);
       if (text.modules !== undefined && text.modules.length !== t.modules.length) {
-        out.push({ gate: "manifest", message: `manifest: tracks ${t.slug}: translations.${lang}.modules has ${text.modules.length} titles, the track has ${t.modules.length} modules (the same count, in the same order)` });
+        problem(t, `translations.${lang}.modules has ${text.modules.length} titles, the track has ${t.modules.length} modules (the same count, in the same order)`);
+      }
+      if (text.stages !== undefined && text.stages.length !== (t.stages ?? []).length) {
+        problem(t, `translations.${lang}.stages has ${text.stages.length} titles, the track has ${(t.stages ?? []).length} stages (the same count, in the same order)`);
+      }
+      for (const c of text.checkpoints ?? []) if (!(t.checkpoints ?? []).some((x) => x.id === c.id)) problem(t, `translations.${lang}.checkpoints: the track has no checkpoint ${c.id}`);
+    }
+    // v1.1 (D20): stages and checkpoints name modules this track has (here, or in its curriculum).
+    const known = knownModules(t);
+    const elsewhere = CURRICULA[t.slug] === undefined ? "" : `, nor in the ${t.slug} curriculum`;
+    const staged = new Map<string, string>();
+    const stageTitles = new Set<string>();
+    for (const [i, s] of (t.stages ?? []).entries()) {
+      if (stageTitles.has(s.title)) problem(t, `stages[${i}]: the title "${s.title}" twice`);
+      stageTitles.add(s.title);
+      for (const m of s.modules) {
+        const id = known.get(m);
+        if (id === undefined) {
+          problem(t, `stages[${i}] ("${s.title}"): the module "${m}" is not one of this track's modules here${elsewhere}`);
+          continue;
+        }
+        const other = staged.get(id);
+        if (other === undefined) staged.set(id, s.title);
+        else if (other !== s.title) problem(t, `stages[${i}] ("${s.title}"): the module "${m}" is in stage "${other}" too (a module is in one stage)`);
+      }
+    }
+    for (const [i, c] of (t.checkpoints ?? []).entries()) {
+      const first = checkpointIds.get(c.id);
+      if (first !== undefined) problem(t, `checkpoints[${i}]: the id ${c.id} is used twice (also in track ${first})`);
+      checkpointIds.set(c.id, t.slug);
+      if (!known.has(c.after_module)) problem(t, `checkpoints ${c.id}: after_module "${c.after_module}" is not one of this track's modules here${elsewhere}`);
+      const sets = new Map<string, number>();
+      for (const [n, set] of c.sets.entries()) {
+        for (const slug of set) {
+          const before = sets.get(slug);
+          if (before !== undefined && before !== n) problem(t, `checkpoints ${c.id}: ${slug} is in set ${before + 1} and set ${n + 1} (a retake has other questions)`);
+          else sets.set(slug, n);
+        }
       }
     }
   }
   return out;
 }
+
+/**
+ * The modules a stage or a checkpoint of this track may name, each to one
+ * identity (so a module named two ways is still one module): the manifest's
+ * own titles and their translations, and, for a curriculum track
+ * (content/curricula.ts: dsa-cp), every module of the curriculum by its title
+ * or slug. Stage bundles each list only their own modules of a curriculum
+ * track, so a stage or checkpoint may name another stage's module that way.
+ */
+function knownModules(t: ManifestTrack): Map<string, string> {
+  const known = new Map<string, string>();
+  const curriculum = CURRICULA[t.slug]?.stages.flatMap((s) => s.modules) ?? [];
+  const slugOfTitle = new Map(curriculum.map((m) => [m.title, m.slug]));
+  for (const [i, title] of t.modules.entries()) {
+    const names = [title, ...Object.values(t.translations ?? {}).map((x) => x?.modules?.[i])].filter((n): n is string => n !== undefined);
+    const id = names.map((n) => slugOfTitle.get(n)).find((s) => s !== undefined) ?? `module:${title}`;
+    for (const n of names) known.set(n, id);
+  }
+  for (const m of curriculum) {
+    if (!known.has(m.title)) known.set(m.title, m.slug);
+    if (!known.has(m.slug)) known.set(m.slug, m.slug);
+  }
+  return known;
+}
+
+/**
+ * Every problem or MCQ slug the manifest's checkpoints name (v1.1, D20), with
+ * where. Whether each is an item of the bundle or on the site is the
+ * upload's to check (content-uploads.ts), which has the site; the offline
+ * validator holds them to the bundle it was given and warns for the rest.
+ */
+export function checkpointSlugs(manifest: unknown): { readonly track: string; readonly checkpoint: string; readonly slug: string }[] {
+  const tracks = isObject(manifest) && Array.isArray(manifest.tracks) ? (manifest.tracks as unknown[]) : [];
+  const out: { track: string; checkpoint: string; slug: string }[] = [];
+  for (const t of tracks) {
+    if (!isObject(t) || typeof t.slug !== "string" || !Array.isArray(t.checkpoints)) continue;
+    for (const c of t.checkpoints) {
+      if (!isObject(c) || typeof c.id !== "string" || !Array.isArray(c.sets)) continue;
+      for (const set of c.sets) for (const slug of Array.isArray(set) ? set : []) if (typeof slug === "string" && !out.some((o) => o.track === t.slug && o.checkpoint === c.id && o.slug === slug)) out.push({ track: t.slug, checkpoint: c.id, slug });
+    }
+  }
+  return out;
+}
+
+/** The message for a checkpoint slug that names no problem: the upload's and the validator's words. */
+export const unknownCheckpointSlug = (s: { readonly track: string; readonly checkpoint: string; readonly slug: string }, site: boolean): string =>
+  `manifest: tracks ${s.track}: checkpoints ${s.checkpoint}: ${s.slug} is not a problem or MCQ of this bundle${site ? " or of the site" : ""}`;
 
 /** The bundle manifest's `languages` (v1.1), for gate 2's language rules; empty when it gives none. */
 export function manifestLanguages(manifest: unknown): readonly string[] {
