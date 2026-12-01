@@ -1,0 +1,221 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "digit-square-loop",
+  "version": 1,
+  "title": "When the middle-square machine repeats",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["hashing", "simulation"], "patterns": ["visited-states", "first-seen-map"], "extra": ["cycle-detection", "tail-and-loop", "middle-square", "64-bit", "leading-zeros"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school science club and raffle machine story, statement, tests, solutions and editorial; the middle-square rule and finding a loop with a first-seen map are common knowledge, the numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Hashing patterns", "position": 210 }],
+  "statement": "The science club of a school in Indore built a raffle machine for the Diwali mela. It works with numbers of exactly `w` digits, where `w` is 2, 4, 6 or 8. From the number `x` on its screen it makes the next number like this:\n\n- square `x`, and write the square with exactly `2w` digits, adding zeros in front if it is shorter;\n- keep the middle `w` digits: drop the last `w / 2` digits and the first `w / 2` digits.\n\nFor example, with `w = 4` and `x = 1234`, the square is 1522756, written as 01522756, and the next number is 5227. With `x = 540` the square 291600 is written as 00291600, and the next number is 2916. A number like 2916 is shown as it is, without zeros in front.\n\nThe club soon saw that the machine is not very random: sooner or later it shows a number it has shown before, and from then on it repeats the same loop for ever. Call the start number step 0, the next number step 1, and so on.\n\n**For each of `q` start numbers, print the first step at which the machine shows a number it has already shown, and the length of the loop it is then stuck in.**",
+  "input_format": "The first line has 2 integers `w` and `q`: the number of digits and the number of start numbers.\n\nEach of the next `q` lines has 1 integer `x`, a start number.",
+  "output_format": "Print `q` lines, 1 per start number, in input order. Each line has 2 integers: `s`, the first step at which the number on the screen was already shown at an earlier step, and `L`, the length of the loop: `s - r`, where `r` is the earlier step that showed the same number.",
+  "constraints": "- `w` is 2, 4, 6 or 8\n- `1 ≤ q ≤ 100`\n- `0 ≤ x < 10^w`",
+  "constraints_structured": [
+    { "name": "w", "type": "int", "min": 2, "max": 8, "note": "w is 2, 4, 6 or 8" },
+    { "name": "q", "type": "int", "min": 1, "max": 100 },
+    { "name": "x", "type": "int", "min": 0, "max": 99999999, "note": "0 ≤ x < 10^w" }
+  ],
+  "statement_rules": {
+    "ties": "Each number on the screen decides the next one, so the first repeat and the loop are fixed: there is exactly 1 earlier step r that showed the repeated number.",
+    "no_answer": "The machine has only 10^w possible numbers, so a repeat always comes, at step 10^w at the latest. Every start has an answer.",
+    "multiple_answers": "s and L are unique for each start, so the output is unique.",
+    "output_when_empty": "There is at least 1 start number. A start that maps to itself, like 0, has s = 1 and L = 1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-padding.py" }, "expect": "WA", "why": "Takes the middle w digits of the square as a string without padding it to 2w digits first, so a short square like 291600 gives 9160 instead of 2916." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-loop-is-steps.cpp" }, "expect": "WA", "why": "Prints the number of steps as the loop length too, as if every start were already on its loop; starts with a tail before the loop get a wrong L." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-square.java" }, "expect": "WA", "why": "Keeps the number in an int; for w = 6 or 8 the square passes 2^31 - 1 and wraps around, so the machine follows a different path." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-list-search.cpp" }, "expect": "TLE", "why": "Keeps the shown numbers in a plain list and searches all of it after every step: about s^2 / 2 comparisons per start, about 10^10 for 100 starts of about 15000 steps." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "w", "q", "mode", "pool"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "4 1\n1713\n", "expected": "6 4\n", "explanation": "The machine shows 1713, 9343, 2916, 5030, 3009, 540 at steps 0 to 5. At step 6 it shows 2916 again, first shown at step 2. So s = 6 and the loop 2916, 5030, 3009, 540 has length 6 - 2 = 4." },
+        { "input": "4 4\n3792\n5000\n0\n2100\n", "expected": "1 1\n2 1\n1 1\n4 4\n", "explanation": "3792 · 3792 = 14379264, and its middle is 3792 again: s = 1, L = 1. 5000 goes to 0 (25000000 has middle 0000), and 0 stays 0: s = 2, L = 1. 2100 goes to 4100, 8100, 6100 and back to 2100: a loop of 4 that starts at step 0." },
+        { "input": "2 2\n42\n7\n", "expected": "15 1\n4 1\n", "explanation": "With w = 2 the machine keeps the middle 2 digits of a 4-digit square: 42 · 42 = 1764 gives 76. From 42 it takes 14 steps to reach 0 and repeats 0 at step 15. 7 · 7 = 49 is written 0049 and gives 04, so 7 goes to 4, then 1, then 0, and 0 repeats at step 4." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "2 1\n0\n", "note": "0 maps to itself" },
+        { "input": "8 1\n0\n", "note": "0 with 8 digits" },
+        { "input": "2 1\n99\n", "note": "the largest 2-digit start" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "8 1\n99999999\n", "note": "the largest start, its square is close to 10^16" }
+      ],
+      "gen": "gen",
+      "args": [[101, 8, 100, "long"], [102, 2, 100, "small"], [103, 4, 100, "rand"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 1\n3792\n", "note": "a fixed point: s = 1, L = 1" },
+        { "input": "2 2\n24\n57\n", "note": "a loop of 2, entered at once from both of its numbers" },
+        { "input": "8 3\n50000000\n10000000\n37000000\n", "note": "round numbers that fall into 0 at once" },
+        { "input": "4 3\n1234\n1234\n1234\n", "note": "the same start 3 times: the memory must start fresh for each" },
+        { "input": "6 2\n0\n999999\n", "note": "w = 6: 0 and the largest start" },
+        { "input": "4 2\n1\n9999\n", "note": "1 falls to 0 at once; 9999 enters a loop of 4" }
+      ],
+      "gen": "gen",
+      "args": [[11, 6, 20, "tails"], [12, 6, 10, "cycle"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 2, 5, "rand"], [2, 2, 20, "rand"], [3, 4, 5, "rand"], [4, 4, 20, "tails"], [5, 4, 30, "cycle"], [6, 4, 40, "round"], [7, 6, 5, "rand"], [8, 6, 10, "tails"], [9, 6, 20, "cycle"], [10, 6, 30, "rand"], [13, 6, 40, "round"], [14, 4, 100, "rand"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 8, 100, "long"], [202, 8, 100, "long", 6000], [203, 8, 100, "long", 2000], [204, 8, 100, "long", 4000]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 8, 100, "long", 10000], [302, 6, 100, "tails"], [303, 8, 100, "round"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 8, 1, "long", 20000], [402, 8, 100, "cycle"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Each number decides the next one, so once a number comes back, everything after it repeats. You only need to notice the first number that comes back, and when it was first shown.",
+    "Keep a map from each number shown to the step at which it was first shown. Before writing the number at step s, look it up: if it is already in the map at step r, stop. The answer is s and s - r.",
+    "The next number is x * x / 10^(w / 2) % 10^w: no strings and no padding needed. x * x can reach about 10^16, so use long long / long. Start a new, empty map for every start number; a list searched from the front is O(s^2) and s can pass 16000."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(q · s^2)", "space": "O(s)", "summary": "Keep the numbers shown in a list and search the whole list after each step. Correct, but a start with s steps costs about s^2 / 2 comparisons: about 10^10 for 100 starts of about 15000 steps each." },
+    { "name": "optimal", "time": "O(q · s)", "space": "O(s)", "summary": "A hash map from each number shown to its first step. Each step is 1 lookup and 1 insert; the first number already in the map gives s = the current step and L = s - first[number]." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "middle-square-dry-run",
+      "kind": "dry-run",
+      "alt": "w = 4, start 1713. The map fills with 1713 at step 0, 9343 at step 1, 2916 at step 2, 5030 at step 3, 3009 at step 4 and 540 at step 5. The next number is 2916, already in the map at step 2, so the answer is 6 steps and a loop of length 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["x", "step", "first", "loop"],
+        "steps": {
+          "show": { "caption": "Step {step}: the machine shows {x} for the first time, so first[{x}] = {step}.", "focus": { "layer": "first", "at": "x" } },
+          "answer": { "caption": "Step {step} shows {x} again; it was first shown at step {first[x]}. Answer: {step} steps, loop length {step} - {first[x]} = {loop}.", "focus": { "layer": "first", "at": "x" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["x", "step", "loop"] },
+          { "id": "first", "layer": "map", "label": "first: number → step it was first shown", "value": "first" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "x → middle w digits of x² (padded to 2w digits); for each start print the first step that repeats a number and the loop length. Tool, formula, and 3 traps?",
+    "back": "Map first[number] = step. Step until the number is already in the map at step r; answer s and s - r. Next = x * x / 10^(w/2) % 10^w in 64 bits (no string padding needed). O(s) per start. Traps: the loop length is not s when there is a tail, padding the square, int overflow of x * x; and a list search is O(s^2)."
+  },
+  "related": ["first-revisit-on-walk", "distinct-cells-on-walk", "longest-consecutive-roll-numbers"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Middle-square machine kab dohraati hai",
+      "statement": "Indore ke ek school ke science club ne Diwali mela ke liye ek raffle machine banayi. Ye theek `w` digits ke numbers ke saath kaam karti hai, jahan `w` 2, 4, 6 ya 8 hai. Screen ke number `x` se ye agla number aise banati hai:\n\n- `x` ka square lo, aur square ko theek `2w` digits me likho, chhota ho to aage zeros lagakar;\n- beech ke `w` digits rakho: aakhri `w / 2` digits aur pehle `w / 2` digits hata do.\n\nMisaal ke liye, `w = 4` aur `x = 1234` par square 1522756 hai, jo 01522756 likha jaata hai, aur agla number 5227 hai. `x = 540` par square 291600 00291600 likha jaata hai, aur agla number 2916 hai. 2916 jaisa number waise hi dikhaya jaata hai, aage zeros ke bina.\n\nClub ne jaldi dekha ki machine utni random nahi hai: der saber ye ek aisa number dikhati hai jo pehle dikha chuki hai, aur tab se hamesha wahi loop dohraati hai. Start number ko step 0 kaho, agle number ko step 1, aur aise hi aage.\n\n**`q` start numbers me se har ek ke liye wo pehla step print karo jis par machine pehle dikhaya hua number dikhati hai, aur us loop ki lambai jisme wo tab phans jaati hai.**",
+      "input_format": "Pehli line me 2 integers `w` aur `q`: digits ki ginti aur start numbers ki ginti.\n\nAgli `q` lines me se har ek me 1 integer `x`, ek start number.",
+      "output_format": "`q` lines print karo, har start number ki 1, input ke order me. Har line me 2 integers: `s`, wo pehla step jis par screen ka number kisi pehle ke step par dikh chuka tha, aur `L`, loop ki lambai: `s - r`, jahan `r` wo pehle ka step hai jisne wahi number dikhaya.",
+      "constraints": "- `w` 2, 4, 6 ya 8 hai\n- `1 ≤ q ≤ 100`\n- `0 ≤ x < 10^w`",
+      "statement_rules": {
+        "ties": "Har screen number agla number tay karta hai, to pehla repeat aur loop tay hain: theek 1 pehle ka step r hai jisne dohraya gaya number dikhaya.",
+        "no_answer": "Machine ke paas sirf 10^w sambhav numbers hain, to repeat hamesha aata hai, zyada se zyada step 10^w par. Har start ka jawab hai.",
+        "multiple_answers": "Har start ke liye s aur L unique hain, to output unique hai.",
+        "output_when_empty": "Kam se kam 1 start number hai. Jo start khud par hi jaata hai, jaise 0, uska s = 1 aur L = 1 hai."
+      },
+      "hints": [
+        "Har number agla number tay karta hai, to jab ek number laut aaya, uske baad sab dohrata hai. Bas pehla laut-ne wala number pakadna hai, aur ye ki wo pehli baar kab dikha tha.",
+        "Har dikhaye gaye number se us step tak ka map rakho jis par wo pehli baar dikha. Step s ka number likhne se pehle use dekho: agar wo map me step r par pehle se hai, to ruk jao. Jawab s aur s - r hai.",
+        "Agla number x * x / 10^(w / 2) % 10^w hai: na strings chahiye na padding. x * x lagbhag 10^16 tak ja sakta hai, to long long / long use karo. Har start number ke liye naya, khaali map shuru karo; aage se search hone wali list O(s^2) hai aur s 16000 paar kar sakta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Dikhaye gaye numbers ek list me rakho aur har step ke baad poori list search karo. Sahi hai, par s steps wala start lagbhag s^2 / 2 comparisons leta hai: lagbhag 15000 steps wale 100 starts ke liye lagbhag 10^10." },
+        { "name": "optimal", "summary": "Har dikhaye gaye number se uske pehle step tak ek hash map. Har step 1 lookup aur 1 insert hai; map me pehle se maujood pehla number s = abhi ka step aur L = s - first[number] deta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Machine steps 0 se 5 par 1713, 9343, 2916, 5030, 3009, 540 dikhati hai. Step 6 par wo 2916 phir dikhati hai, jo pehli baar step 2 par dikha tha. To s = 6 aur loop 2916, 5030, 3009, 540 ki lambai 6 - 2 = 4 hai." },
+            { "explanation": "3792 · 3792 = 14379264, aur iska beech phir 3792 hai: s = 1, L = 1. 5000 0 par jaata hai (25000000 ka beech 0000 hai), aur 0 0 hi rehta hai: s = 2, L = 1. 2100 4100, 8100, 6100 aur wapas 2100 par jaata hai: 4 ka loop jo step 0 se shuru hota hai." },
+            { "explanation": "w = 2 par machine 4-digit square ke beech ke 2 digits rakhti hai: 42 · 42 = 1764 76 deta hai. 42 se 0 tak pahunchne me 14 steps lagte hain aur 0 step 15 par dohrata hai. 7 · 7 = 49 0049 likha jaata hai aur 04 deta hai, to 7 4 par jaata hai, phir 1, phir 0, aur 0 step 4 par dohrata hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "middle-square-dry-run",
+          "alt": "w = 4, start 1713. Map bharta hai: step 0 par 1713, step 1 par 9343, step 2 par 2916, step 3 par 5030, step 4 par 3009 aur step 5 par 540. Agla number 2916 hai, jo map me step 2 par pehle se hai, to jawab 6 steps aur lambai 4 ka loop hai.",
+          "data": {
+            "steps": {
+              "show": { "caption": "Step {step}: machine {x} pehli baar dikhati hai, to first[{x}] = {step}." },
+              "answer": { "caption": "Step {step} {x} phir dikhata hai; wo pehli baar step {first[x]} par dikha tha. Jawab: {step} steps, loop ki lambai {step} - {first[x]} = {loop}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "first", "label": "first: number → wo step jis par pehli baar dikha" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "x → x² ke beech ke w digits (2w digits tak padded); har start ke liye pehla step jo koi number dohrata hai aur loop ki lambai print karo. Tool, formula, aur 3 jaal?",
+        "back": "Map first[number] = step. Tab tak step karo jab tak number map me step r par pehle se na ho; jawab s aur s - r. Agla = x * x / 10^(w/2) % 10^w 64 bits me (string padding ki zaroorat nahi). Har start O(s). Jaal: tail hone par loop ki lambai s nahi hai, square ki padding, x * x ka int overflow; aur list search O(s^2) hai."
+      }
+    }
+  }
+}
