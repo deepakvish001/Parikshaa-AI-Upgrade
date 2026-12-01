@@ -1,0 +1,32 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    // Return how many ways to decide episodes i..n-1 so that the whole set fits
+    // in the data pack and has enough fun, given the size and fun picked so far.
+    // Sizes add up past 2^31, so size is long.
+    static int countSets(int i, long size, long fun) {
+        // TODO: your code here
+        return 0;
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        // read the input, solve, print
+    }
+}
+
+// Reads numbers fast. You only call in.nextInt() / in.nextLong().
+class In {
+    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+    private StringTokenizer st;
+
+    String next() throws IOException {
+        while (st == null || !st.hasMoreTokens()) st = new StringTokenizer(br.readLine());
+        return st.nextToken();
+    }
+
+    int nextInt() throws IOException { return Integer.parseInt(next()); }
+
+    long nextLong() throws IOException { return Long.parseLong(next()); }
+}
