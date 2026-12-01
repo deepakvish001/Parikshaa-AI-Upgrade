@@ -1,0 +1,622 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "yard-master-orders",
+  "version": 1,
+  "title": "Yard master's orders",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "linked-list"
+    ],
+    "patterns": [
+      "sublist-reverse",
+      "dummy-node",
+      "reversal"
+    ],
+    "extra": [
+      "many-reversals",
+      "cost-of-walking",
+      "head-changes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own railway shunting-yard story, statement, tests, solutions and editorial; reversing a sub-range of a linked list is a standard technique, the words, constraints and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Linked lists",
+      "position": 304
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `q` and `h`: the number of coaches, the number of orders, and the coach next to the engine.\n\nThe second line has `n` integers `next[1] … next[n]`: the coach coupled behind coach `i`, or `0` if coach `i` is at the far end.\n\nEach of the next `q` lines has two integers `l` and `r`: one order, to turn around the coaches at positions `l` to `r`.",
+  "output_format": "Print one line: the `n` coach numbers from the engine end after all orders, separated by single spaces.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ q ≤ 3 · 10^4`\n- `1 ≤ l ≤ r ≤ n` for every order, and the sum of `r` over all orders is at most `2 · 10^6`\n- `1 ≤ h ≤ n`, `0 ≤ next[i] ≤ n`; following `next` from `h` visits every coach `1 … n` exactly once and ends at `0`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "1 ≤ l ≤ r"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "l ≤ r ≤ n; sum of r over all orders ≤ 2 · 10^6"
+    },
+    {
+      "name": "next[i]",
+      "type": "int",
+      "min": 0,
+      "max": 50000,
+      "note": "one chain from h through all n coaches"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The rake is never empty (n ≥ 1). An order with l = r changes nothing; every order uses the positions of the rake as it is after the orders before it."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuild-each-order.py"
+      },
+      "expect": "TLE",
+      "why": "Copies the whole rake into a list for every order, reverses the slice and rewrites all n links, so each order costs O(n) even for a stretch of two coaches: O(n · q) in all."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-walk-each-pair.cpp"
+      },
+      "expect": "TLE",
+      "why": "Swaps the coach numbers at positions l + k and r − k, finding each one by a new walk from the head, so one long order costs O((r − l) · r), about 10^9 steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-head-not-kept.java"
+      },
+      "expect": "WA",
+      "why": "Throws away the head that each order returns, so after an order with l = 1 the later orders and the final walk start from a coach that is no longer next to the engine."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-round-short.py"
+      },
+      "expect": "WA",
+      "why": "Runs the reversal loop r − l times instead of r − l + 1, so the coach at position r is never turned and the stitches cut the rake."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "q",
+        "mode",
+        "straight"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 2 3\n6 5 1 0 4 2\n2 4\n1 3\n",
+          "expected": "6 2 3 1 5 4\n",
+          "explanation": "The rake is 3 1 6 2 5 4. The first order turns positions 2 to 4 (coaches 1 6 2) around: 3 2 6 1 5 4. The second order turns positions 1 to 3 (coaches 3 2 6) around: 6 2 3 1 5 4."
+        },
+        {
+          "input": "5 3 1\n2 3 4 5 0\n1 5\n2 3\n4 4\n",
+          "expected": "5 3 4 2 1\n",
+          "explanation": "The rake is 1 2 3 4 5. Turning all of it gives 5 4 3 2 1. Turning positions 2 and 3 gives 5 3 4 2 1. The last order turns one coach, which changes nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n0\n1 1\n",
+          "note": "one coach"
+        },
+        {
+          "input": "2 1 2\n0 1\n1 2\n",
+          "note": "two coaches, turned once"
+        },
+        {
+          "input": "2 2 1\n2 0\n1 2\n1 2\n",
+          "note": "two coaches, turned twice: back to the start"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1 4\n3 5 0 2 1\n1 5\n",
+          "note": "one order on the whole rake"
+        },
+        {
+          "input": "5 3 4\n3 5 0 2 1\n5 5\n1 1\n3 3\n",
+          "note": "only one-coach orders: nothing changes"
+        },
+        {
+          "input": "3 4 3\n2 0 1\n2 3\n1 2\n2 3\n1 3\n",
+          "note": "every order touches an end of the rake"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 5 5\n6 4 1 0 3 2\n1 2\n1 3\n1 4\n1 5\n1 6\n",
+          "note": "every order starts at position 1, so the head changes each time"
+        },
+        {
+          "input": "7 2 1\n2 3 4 5 6 7 0\n2 6\n2 6\n",
+          "note": "the same order twice undoes itself"
+        },
+        {
+          "input": "7 3 7\n6 5 4 0 3 2 1\n3 7\n4 7\n5 7\n",
+          "note": "every order ends at position n"
+        },
+        {
+          "input": "8 4 2\n3 4 5 6 7 8 0 1\n2 5\n4 7\n3 6\n1 8\n",
+          "note": "overlapping stretches"
+        },
+        {
+          "input": "6 3 6\n0 1 2 3 4 5\n1 6\n2 5\n3 4\n",
+          "note": "nested stretches on a backwards rake"
+        },
+        {
+          "input": "9 1 3\n9 7 8 6 0 5 4 1 2\n4 6\n",
+          "note": "one order in the middle, nothing at either end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          3,
+          "random"
+        ],
+        [
+          2,
+          8,
+          5,
+          "front"
+        ],
+        [
+          3,
+          7,
+          4,
+          "single"
+        ],
+        [
+          4,
+          10,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          9,
+          8,
+          "tiny"
+        ],
+        [
+          6,
+          12,
+          3,
+          "long"
+        ],
+        [
+          7,
+          5,
+          10,
+          "mix"
+        ],
+        [
+          8,
+          11,
+          7,
+          "random",
+          1
+        ],
+        [
+          9,
+          12,
+          12,
+          "mix"
+        ],
+        [
+          10,
+          3,
+          6,
+          "whole"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50000,
+          30000,
+          "mix"
+        ],
+        [
+          202,
+          50000,
+          30000,
+          "random"
+        ],
+        [
+          203,
+          50000,
+          1000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          50000,
+          30000,
+          "tiny"
+        ],
+        [
+          302,
+          50000,
+          40,
+          "long"
+        ],
+        [
+          303,
+          50000,
+          40,
+          "whole"
+        ],
+        [
+          304,
+          50000,
+          30000,
+          "front"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          50000,
+          1,
+          "whole",
+          1
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One order is the sub-range reversal from the march-past problem: a dummy in front, walk l − 1 steps to before, reverse r − l + 1 coaches from first, and stitch both ends.",
+    "Each order must start from the rake as the previous order left it, and the coach next to the engine can change. Keep the head that every order returns.",
+    "One order costs O(r): the walk to l plus the reversal. The sum of r is at most 2 · 10^6, so doing every order this way is fast. Rebuilding the whole rake per order is O(n) each, and finding positions by walking for every pair is O(r^2): both are too slow."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For every order, copy the rake into a list, reverse the slice from l to r, and write all n links back. Correct, but each order costs O(n) even for a tiny stretch: about 1.5 · 10^9 steps at the limits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + sum of r)",
+      "space": "O(1) extra",
+      "summary": "Do every order directly on the chain: dummy in front, walk l − 1 steps, reverse r − l + 1 coaches with three pointers, stitch nxt[before] = prev and nxt[first] = cur, and keep nxt[dummy] as the new head."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "shunting-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. In the rake 3, 1, 6, 2, 5, 4 the first order turns the arrows of coaches 1, 6 and 2 and stitches 3 to 2 and 1 to 5. The second order turns coaches 3, 2 and 6 and stitches the dummy to 6, the new head, and 3 to 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "l",
+          "r",
+          "before",
+          "first",
+          "prev",
+          "cur"
+        ],
+        "steps": {
+          "flip": {
+            "caption": "Order {l}..{r}: coach {cur} now points back to {nxt[cur]} (0 = nothing); the rest was saved in after = {after}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'cur'"
+            }
+          },
+          "stitch": {
+            "caption": "Order {l}..{r} is turned. before = {before} now leads to {prev}, and the old start {first} leads on to {cur}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'prev'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "l",
+              "r",
+              "before",
+              "first",
+              "prev",
+              "cur"
+            ]
+          },
+          {
+            "id": "nxt",
+            "layer": "array",
+            "label": "nxt (coach behind each coach, 0 = none; the last slot is the dummy)",
+            "value": "nxt"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Apply many range reversals [l, r] one after another to a linked list: the cost of one, the total, the trap with the head, and the slow ideas?",
+    "back": "Each order: dummy → head, walk l − 1, reverse r − l + 1 with prev/cur/after, stitch before.next = prev and first.next = cur, head = dummy.next. Cost O(r) per order, O(n + sum of r) in all. Traps: losing the new head between orders; r − l rounds. Slow: rebuilding the whole list per order (O(n · q)); finding positions by walking for every pair (O(len · r))."
+  },
+  "related": [
+    "march-past-flip",
+    "growing-group-turns",
+    "evening-dabba-pickup"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Yard master ke orders",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `q` aur `h`: coaches ki ginti, orders ki ginti, aur engine ke paas wala coach.\n\nDoosri line me `n` integers `next[1] … next[n]`: coach `i` ke peeche juda coach, ya `0` agar coach `i` door wale sire par hai.\n\nAgli `q` lines me se har ek me do integers `l` aur `r`: ek order, positions `l` se `r` tak ke coaches ulte karne ka.",
+      "output_format": "Ek line print karo: saare orders ke baad engine wale sire se `n` coach numbers, single space se alag.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ q ≤ 3 · 10^4`\n- har order ke liye `1 ≤ l ≤ r ≤ n`, aur saare orders ke `r` ka jod zyada se zyada `2 · 10^6`\n- `1 ≤ h ≤ n`, `0 ≤ next[i] ≤ n`; `h` se `next` follow karne par har coach `1 … n` theek ek baar aata hai aur chain `0` par khatam hoti hai.",
+      "statement_rules": {
+        "output_when_empty": "Rake kabhi khaali nahi hota (n ≥ 1). l = r wala order kuch nahi badalta; har order rake ki un positions ko use karta hai jo pichle orders ke baad hain."
+      },
+      "hints": [
+        "Ek order march-past samasya wala sub-range reversal hai: aage dummy, l − 1 steps chal kar before tak, first se r − l + 1 coaches ulte karo, aur dono sire silo.",
+        "Har order ko rake wahi se shuru karna hai jaisa pichla order chhod gaya, aur engine ke paas wala coach badal sakta hai. Har order jo head lautata hai use rakho.",
+        "Ek order O(r) leta hai: l tak walk plus reversal. r ka jod zyada se zyada 2 · 10^6 hai, to har order aise karna tez hai. Har order par poora rake dobara banana har baar O(n) hai, aur har jodi ke liye walk karke positions dhoondhna O(r^2) hai: dono bahut dheeme hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har order ke liye rake ko list me copy karo, l se r tak ka slice ulta karo, aur saare n links wapas likho. Sahi, par har order chhote hisse ke liye bhi O(n) leta hai: limits par lagbhag 1.5 · 10^9 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har order seedha chain par karo: aage dummy, l − 1 steps chalo, teen pointers se r − l + 1 coaches ulte karo, nxt[before] = prev aur nxt[first] = cur silo, aur nxt[dummy] ko naya head rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rake 3 1 6 2 5 4 hai. Pehla order positions 2 se 4 (coaches 1 6 2) ulte karta hai: 3 2 6 1 5 4. Doosra order positions 1 se 3 (coaches 3 2 6) ulte karta hai: 6 2 3 1 5 4."
+            },
+            {
+              "explanation": "Rake 1 2 3 4 5 hai. Poora ulta karne se 5 4 3 2 1 milta hai. Positions 2 aur 3 ulte karne se 5 3 4 2 1 milta hai. Aakhri order ek coach ulta karta hai, jo kuch nahi badalta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "shunting-dry-run",
+          "alt": "Pehla sample. Rake 3, 1, 6, 2, 5, 4 me pehla order coaches 1, 6 aur 2 ke arrows ghumata hai aur 3 ko 2 se aur 1 ko 5 se silta hai. Doosra order coaches 3, 2 aur 6 ghumata hai aur dummy ko 6 se, jo naya head hai, aur 3 ko 1 se silta hai.",
+          "data": {
+            "steps": {
+              "flip": {
+                "caption": "Order {l}..{r}: coach {cur} ab wapas {nxt[cur]} ki taraf point karta hai (0 = kuch nahi); baaki after = {after} me save hua tha."
+              },
+              "stitch": {
+                "caption": "Order {l}..{r} ghum gaya. before = {before} ab {prev} me jaata hai, aur purani shuruaat {first} aage {cur} me jaati hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Linked list par ek ke baad ek kai range reversals [l, r] lagao: ek ki keemat, kul, head wala jaal, aur dheeme ideas?",
+        "back": "Har order: dummy → head, l − 1 chalo, prev/cur/after se r − l + 1 ulte karo, before.next = prev aur first.next = cur silo, head = dummy.next. Har order O(r), kul O(n + sum of r). Jaal: orders ke beech naya head khona; r − l rounds. Dheeme: har order par poori list dobara banana (O(n · q)); har jodi ke liye walk karke positions dhoondhna (O(len · r))."
+      }
+    }
+  }
+}
