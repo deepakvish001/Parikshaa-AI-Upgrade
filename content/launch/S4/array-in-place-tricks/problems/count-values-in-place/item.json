@@ -1,0 +1,213 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "count-values-in-place",
+  "version": 1,
+  "title": "Tanker trips per ward",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["arrays", "counting"], "patterns": ["in-place-encoding", "index-as-hash"], "extra": ["offset-marking", "modulo", "frequency", "64-bit", "overflow"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own panchayat water tanker story, statement, tests, solutions and editorial; counting inside the input array by adding n is common knowledge, the logs, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Array techniques", "position": 412 }],
+  "statement": "The gram panchayat of a village near Jodhpur has `n` wards, numbered from `1` to `n`. In summer a water tanker supplies them. This month the tanker made exactly `n` trips, and the log has 1 entry per trip: entry `k` is `w[k]`, the ward that trip `k` went to. A ward can get many trips, and a ward can get none.\n\nThe sarpanch wants a summary for the notice board. **For every ward from `1` to `n`, print how many trips went to it.**",
+  "input_format": "The first line has 1 integer `n`, the number of wards and also the number of trips.\n\nThe second line has `n` integers `w[1] w[2] ... w[n]`, the ward of each trip.",
+  "output_format": "Print 1 line with `n` integers separated by spaces: the number of trips to ward 1, to ward 2, ..., to ward `n`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ w[k] ≤ n`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000 },
+    { "name": "w[k]", "type": "int", "min": 1, "max": 100000, "note": "1 ≤ w[k] ≤ n" }
+  ],
+  "statement_rules": {
+    "no_answer": "Every ward has a count, so there is always an answer.",
+    "multiple_answers": "Each count is 1 fixed number, so the output is unique.",
+    "output_when_empty": "A ward with no trips gets 0. All n counts are printed, including the zeros; they always add up to n."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-count-includes-original.py" }, "expect": "WA", "why": "Reads a count as a[v] / n instead of (a[v] - 1) / n, so a cell whose own original value is n reports 1 trip too many." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-no-mod.java" }, "expect": "RE", "why": "Uses a[i] - 1 as the ward's cell without % n; once that cell already got + n, the index is past the end of the array." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-overflow.java" }, "expect": "WA", "why": "Keeps the cells in int; with 10^5 trips to 1 ward a cell needs about 10^10 and wraps around past 2^31 - 1." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-scan-per-ward.cpp" }, "expect": "TLE", "why": "Walks the whole log once for every ward: O(n^2), 10^10 steps for n = 10^5." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode", "x"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n2 3 2 5 1\n", "expected": "1 2 1 0 1\n", "explanation": "Ward 2 gets trips 1 and 3, so its count is 2. Wards 1, 3 and 5 get 1 trip each. Ward 4 gets none, so its count is 0." },
+        { "input": "4\n4 4 4 4\n", "expected": "0 0 0 4\n", "explanation": "All 4 trips go to ward 4. The other 3 wards get 0, and they are still printed." },
+        { "input": "6\n1 2 3 4 5 6\n", "expected": "1 1 1 1 1 1\n", "explanation": "Every ward gets exactly 1 trip." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n", "note": "1 ward, 1 trip" },
+        { "input": "2\n2 2\n", "note": "2 wards, both trips to the last ward" },
+        { "input": "2\n1 2\n", "note": "2 wards, 1 trip each" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 100000, "same", "1"], [102, 100000, "perm", "0"], [103, 100000, "rand", "0"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5\n5 5 5 5 5\n", "note": "every trip to the last ward: its cell starts at n" },
+        { "input": "6\n6 5 4 3 2 1\n", "note": "every ward once, in reverse order" },
+        { "input": "5\n1 1 1 1 1\n", "note": "every trip to ward 1" },
+        { "input": "7\n3 3 3 7 7 1 1\n", "note": "3 wards share all trips; 4 wards get 0" },
+        { "input": "4\n2 1 4 3\n", "note": "every ward once; each cell is read after it already changed" }
+      ],
+      "gen": "gen",
+      "args": [[11, 1000, "few", "3"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, "rand", "0"], [2, 4, "same", "rand"], [3, 6, "rand", "0"], [4, 8, "top", "0"], [5, 10, "few", "2"], [6, 15, "rand", "0"], [7, 30, "perm", "0"], [8, 60, "skew", "0"], [9, 200, "top", "0"], [10, 500, "rand", "0"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, "rand", "0"], [202, 100000, "few", "50"], [203, 100000, "skew", "0"], [204, 99991, "top", "0"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, "rand", "0"], [302, 46340, "same", "n"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 100000, "same", "mid"], [402, 99999, "perm", "0"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "With a second list of n counters this is easy. The interview version asks: can you count inside the log itself, with O(1) extra space? Every ward number is between 1 and n, so ward v can use cell v - 1 as its counter.",
+    "The cells already hold ward numbers you still need to read. So do not overwrite: add n to cell v - 1 for each trip to ward v. The ward written in any cell is still (cell - 1) % n + 1.",
+    "Pass 1: for each i, j = (a[i] - 1) % n, then a[j] += n. Pass 2: the count of ward v + 1 is (a[v] - 1) / n, because the cell still holds its own value 1..n. Cells reach about 10^10: use long long (C++) or long (Java)."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1) extra", "summary": "For every ward, walk the whole log and count its trips. Correct, but 10^10 steps for n = 10^5." },
+    { "name": "optimal", "time": "O(n)", "space": "O(1) extra", "summary": "Use cell v - 1 as the counter of ward v: for each trip add n to the cell of its ward, reading the ward with (a[i] - 1) % n. The count is (a[v] - 1) / n. 64-bit cells. A separate count array is also O(n) and passes; the offset trick is the O(1)-space answer." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "tanker-offset-count-dry-run",
+      "kind": "dry-run",
+      "alt": "The log is 2 3 2 5 1 and n = 5. Each trip adds 5 to the cell of its ward, reading the ward with (a[i] - 1) % 5, so the log becomes 7, 13, 7, 5, 6. Then each count is (cell - 1) // 5: 1, 2, 1, 0, 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "j", "n", "v", "cnt"],
+        "steps": {
+          "mark": { "caption": "Trip {i + 1} went to ward {j + 1}, so cell {j} grows by {n} and is now {a[j]}.", "focus": { "layer": "a", "at": "j" } },
+          "count": { "caption": "Ward {v + 1}: ({a[v]} - 1) // {n} = {cnt}, its number of trips.", "focus": { "layer": "a", "at": "v" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "j", "v", "cnt"] },
+          { "id": "a", "layer": "array", "label": "a[j]: ward j + 1's cell, original value + n per trip", "value": "a" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n values, each in 1..n; count every value 1..n with O(1) extra space. Where does each count live, how do you read a value that may already be marked, and how do you read the count?",
+    "back": "Value v counts in cell v - 1. Pass 1: j = (a[i] - 1) % n; a[j] += n. Pass 2: count of v + 1 = (a[v] - 1) / n (the cell still holds its own 1..n). O(n), O(1) extra. Cells reach about n^2 = 10^10: long long / long. Traps: no % n (index past the end), a[v] / n (1 too many when the cell held n), int overflow, scanning the log once per value (O(n^2)). A separate count array also passes."
+  },
+  "related": ["rebuild-by-index-offset", "all-missing-badges", "all-twice-badges"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har ward ke tanker chakkar",
+      "statement": "Jodhpur ke paas ek gaon ki gram panchayat me `n` wards hain, `1` se `n` tak numbered. Garmi me ek paani ka tanker unhe paani deta hai. Is mahine tanker ne theek `n` chakkar lagaaye, aur log me har chakkar ki 1 entry hai: entry `k` `w[k]` hai, wo ward jahan chakkar `k` gaya. Ek ward ko kai chakkar mil sakte hain, aur kisi ward ko ek bhi nahi.\n\nSarpanch notice board ke liye summary chahte hain. **`1` se `n` tak har ward ke liye print karo ki uske kitne chakkar lage.**",
+      "input_format": "Pehli line me 1 integer `n`, wards ki ginti aur chakkaron ki ginti bhi.\n\nDoosri line me `n` integers `w[1] w[2] ... w[n]`, har chakkar ka ward.",
+      "output_format": "Space se alag `n` integers wali 1 line print karo: ward 1, ward 2, ..., ward `n` ke chakkaron ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ w[k] ≤ n`",
+      "statement_rules": {
+        "no_answer": "Har ward ki ek ginti hai, isliye jawab hamesha hota hai.",
+        "multiple_answers": "Har ginti 1 fixed number hai, isliye output unique hai.",
+        "output_when_empty": "Jis ward ka koi chakkar nahi use 0 milta hai. Saari n gintiyan print hoti hain, zero bhi; unka jod hamesha n hota hai."
+      },
+      "hints": [
+        "n counters ki doosri list ke saath ye aasaan hai. Interview version poochhta hai: kya tum log ke andar hi gin sakte ho, O(1) extra space ke saath? Har ward number 1 aur n ke beech hai, to ward v cell v - 1 ko apna counter bana sakta hai.",
+        "Cells me pehle se ward numbers hain jo abhi padhne baaki hain. To overwrite mat karo: ward v ke har chakkar ke liye cell v - 1 me n jodo. Kisi bhi cell me likha ward phir bhi (cell - 1) % n + 1 hai.",
+        "Pass 1: har i ke liye j = (a[i] - 1) % n, phir a[j] += n. Pass 2: ward v + 1 ki ginti (a[v] - 1) / n hai, kyunki cell me abhi bhi uski apni value 1..n hai. Cells lagbhag 10^10 tak jaate hain: long long (C++) ya long (Java) use karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har ward ke liye poora log chalo aur uske chakkar gino. Sahi hai, par n = 10^5 ke liye 10^10 steps." },
+        { "name": "optimal", "summary": "Cell v - 1 ko ward v ka counter banao: har chakkar ke liye uske ward ke cell me n jodo, ward ko (a[i] - 1) % n se padh kar. Ginti (a[v] - 1) / n hai. 64-bit cells. Alag count array bhi O(n) hai aur pass hota hai; offset trick O(1)-space jawab hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Ward 2 ko chakkar 1 aur 3 milte hain, to uski ginti 2 hai. Wards 1, 3 aur 5 me se har ek ko 1 chakkar milta hai. Ward 4 ko koi nahi, to uski ginti 0 hai." },
+            { "explanation": "Saare 4 chakkar ward 4 jaate hain. Baaki 3 wards ko 0 milta hai, aur wo phir bhi print hote hain." },
+            { "explanation": "Har ward ko theek 1 chakkar milta hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tanker-offset-count-dry-run",
+          "alt": "Log 2 3 2 5 1 hai aur n = 5. Har chakkar apne ward ke cell me 5 jodta hai, ward ko (a[i] - 1) % 5 se padh kar, to log 7, 13, 7, 5, 6 ban jaata hai. Phir har ginti (cell - 1) // 5 hai: 1, 2, 1, 0, 1.",
+          "data": {
+            "steps": {
+              "mark": { "caption": "Chakkar {i + 1} ward {j + 1} gaya, to cell {j} {n} badhta hai aur ab {a[j]} hai." },
+              "count": { "caption": "Ward {v + 1}: ({a[v]} - 1) // {n} = {cnt}, uske chakkaron ki ginti." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "a", "label": "a[j]: ward j + 1 ka cell, original value + har chakkar par n" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n values, har ek 1..n me; O(1) extra space ke saath har value 1..n gino. Har ginti kahan rehti hai, pehle se marked value kaise padhoge, aur ginti kaise padhoge?",
+        "back": "Value v cell v - 1 me ginti hai. Pass 1: j = (a[i] - 1) % n; a[j] += n. Pass 2: v + 1 ki ginti = (a[v] - 1) / n (cell me abhi bhi uski apni 1..n hai). O(n), O(1) extra. Cells lagbhag n^2 = 10^10 tak: long long / long. Jaal: % n nahi (index array ke bahar), a[v] / n (cell me n tha to 1 zyada), int overflow, har value ke liye log scan karna (O(n^2)). Alag count array bhi pass hota hai."
+      }
+    }
+  }
+}
