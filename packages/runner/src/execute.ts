@@ -30,6 +30,14 @@ import { SPECS, type Language } from "./languages.js";
  * production and which `main.ts` refuses to start without. This layer is what
  * makes the ordinary attacks fail cheaply and legibly, inside that boundary.
  *
+ * Under gVisor, `unshare` needs CAP_SYS_ADMIN in gVisor's own kernel, which
+ * Docker does not give a container by default: the runner's container is
+ * started with it (docker-compose.yml, deploy/aws/…/parikshaa-start). That gives
+ * nothing on the host, and candidate code never holds it: `setpriv` leaves the
+ * slot's uid with no capabilities and no way to gain one. Without it every run
+ * fails with "unshare: unshare failed: Operation not permitted", so `main.ts`
+ * runs one probe through this same wrapper before it serves (`selftest.ts`).
+ *
  * Without root (development, most CI), the namespace and uid steps cannot be
  * taken and are skipped, and so is the process-count limit, which would count
  * every process the developer's own user runs. `main.ts` will not serve like
@@ -180,6 +188,42 @@ let meterAvailable: boolean | undefined;
 /** Whether the meter can run here: it needs python3, which every runner image has. */
 const canMeasure = (): boolean => (meterAvailable ??= spawnSync("python3", ["-c", ""]).status === 0);
 
+export interface WrapOptions {
+  readonly limits: Limits;
+  /** Limit the address space too; not for a JVM, which reserves far more than it uses. */
+  readonly addressSpace: boolean;
+  readonly slot: Slot | null;
+  /** Start the program under the meter. */
+  readonly measure?: boolean;
+}
+
+/**
+ * The command line one run executes: `argv` inside every layer the slot
+ * allows, outermost first (see the top of this file). Every run, and the
+ * probe `main.ts` runs at start (`selftest.ts`), is wrapped by this alone, so
+ * the probe tests exactly what candidate code gets.
+ */
+export function sandboxed(argv: readonly string[], options: WrapOptions): string[] {
+  const { limits, slot } = options;
+  const cpuSeconds = Math.ceil(limits.timeMs / 1000) + 1;
+  return [
+    ...(slot === null ? [] : ["unshare", "--net", "--ipc", "--uts", "--pid", "--fork", "--kill-child", "--"]),
+    "prlimit",
+    `--cpu=${cpuSeconds}`,
+    `--fsize=${MAX_FILE_BYTES}`,
+    `--nofile=${MAX_OPEN_FILES}`,
+    "--core=0",
+    ...(slot === null ? [] : [`--nproc=${MAX_PROCESSES}`]),
+    ...(options.addressSpace ? [`--as=${limits.memoryMb * 1024 * 1024}`] : []),
+    "--",
+    ...(slot === null
+      ? []
+      : ["setpriv", `--reuid=${slot.uid}`, `--regid=${slot.gid}`, "--clear-groups", "--no-new-privs", "--"]),
+    ...(options.measure === true ? ["python3", "-I", "-S", "-c", METER] : []),
+    ...argv,
+  ];
+}
+
 /** Run one command inside every layer the options allow. */
 function contained(
   argv: readonly string[],
@@ -195,24 +239,7 @@ function contained(
 ): Promise<Outcome> {
   const { limits, slot } = options;
   const measure = options.measure === true && canMeasure();
-  const cpuSeconds = Math.ceil(limits.timeMs / 1000) + 1;
-
-  const wrapper = [
-    ...(slot === null ? [] : ["unshare", "--net", "--ipc", "--uts", "--pid", "--fork", "--kill-child", "--"]),
-    "prlimit",
-    `--cpu=${cpuSeconds}`,
-    `--fsize=${MAX_FILE_BYTES}`,
-    `--nofile=${MAX_OPEN_FILES}`,
-    "--core=0",
-    ...(slot === null ? [] : [`--nproc=${MAX_PROCESSES}`]),
-    ...(options.addressSpace ? [`--as=${limits.memoryMb * 1024 * 1024}`] : []),
-    "--",
-    ...(slot === null
-      ? []
-      : ["setpriv", `--reuid=${slot.uid}`, `--regid=${slot.gid}`, "--clear-groups", "--no-new-privs", "--"]),
-    ...(measure ? ["python3", "-I", "-S", "-c", METER] : []),
-    ...argv,
-  ];
+  const wrapper = sandboxed(argv, { limits, addressSpace: options.addressSpace, slot, measure });
 
   return new Promise((resolve) => {
     const started = process.hrtime.bigint();

@@ -529,7 +529,9 @@ async function dockerRunner(sandbox, image, log) {
   const name = `parikshaa-content-${randomBytes(6).toString("hex")}`;
   const token = randomBytes(24).toString("hex");
   const args = ["run", "-d", "--rm", "--name", name, "--network", "none", "--read-only", "--tmpfs", "/tmp:rw,exec,nosuid,nodev,size=1g,mode=1777", "--memory", "4g", "--memory-swap", "4g", "--pids-limit", "1024", "--cpus", String(Math.min(4, cpus().length)), "-e", "RUNNER_TOKEN", "-e", "PORT=4000"];
-  if (sandbox.gvisor) args.push("--runtime", "runsc", "-e", "RUNNER_ISOLATION=gvisor");
+  // Under gVisor, CAP_SYS_ADMIN as production has it (docker-compose.yml): gVisor's own, for the per-run namespaces;
+  // candidate code never holds it. Never in the runc branch below, where it would be the host's.
+  if (sandbox.gvisor) args.push("--runtime", "runsc", "--cap-add", "SYS_ADMIN", "-e", "RUNNER_ISOLATION=gvisor");
   else args.push("--user", "65534:65534", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "-e", "RUNNER_ISOLATION=unsafe-none");
   args.push(tag);
   // The token goes by name (-e RUNNER_TOKEN), from this environment: not on a command line others can list.

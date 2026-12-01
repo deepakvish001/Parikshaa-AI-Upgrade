@@ -149,6 +149,46 @@ Repo me bina VM ke (database aur runner ke saath): `DATABASE_URL=… RUNNER_URL=
 packages/api/dist/content-import-cli.js --org parikshaa --site demo --gates produce --publish content/launch/S0`.
 Pehle offline jaanch: `npm run build && node scripts/content-validate.mjs content/launch/S0 --no-run`.
 
+## 2b. Code runner
+
+Har run apne network, IPC, UTS aur PID namespace me chalta hai (`unshare`, `packages/runner/src/execute.ts`), phir
+apne slot uid par bina kisi capability ke (`setpriv`). gVisor ka apna kernel namespace sirf CAP_SYS_ADMIN wale process
+ko deta hai, aur Docker default me ye capability nahi deta. Isliye runner ke container ko, aur sirf use, ye milti hai:
+`docker-compose.yml` me `cap_add: [SYS_ADMIN]`, AWS par `parikshaa-start` me `--cap-add SYS_ADMIN`, dono `runsc` ke
+saath. gVisor ke andar ye gVisor ke kernel ki capability hai, host ki nahi; candidate ka code use kabhi nahi paata.
+**runc wale container ko kabhi nahi**: wahan ye host ki hoti.
+
+Runner shuru hote hi ek chhota program usi wrapper se chalata hai (`packages/runner/src/selftest.ts`). Wo slot uid
+par, naye PID namespace ka process 1, bina capability ke na chale to runner shuru hi nahi hota, aur log me likhta hai
+kis kadam par ruka (`unshare`, `prlimit`, `setpriv`) aur kyun. `setup-server.sh` (aur isliye *Deploy API (VM)*) API ke
+baad runner ka intezaar karta hai, API ke container se, jaise API use bulati hai; runner na aaye to deploy laal.
+
+**Har code run (aur har content item jiska code chalta hai) RE, stderr `unshare: unshare failed: Operation not permitted`** (staging, 1 Dec
+2026: S0-S5 ke 888 me se 888 dsa-problems): runner ke container me CAP_SYS_ADMIN nahi. Upar wali line
+(`docker-compose.yml` ya `parikshaa-start` me) hai ya nahi dekhiye, phir deploy dobara. Naya runner is haal me shuru hi nahi hota; log me
+`The sandbox self-test failed at unshare … CAP_SYS_ADMIN`.
+
+Deploy ke baad jaanch, VM par:
+
+```bash
+cd ~/parikshaa
+C="docker compose --env-file /etc/parikshaa.env -f docker-compose.yml -f deploy/vm/external-db.yml"
+```
+
+1. `sudo ./scripts/setup-server.sh --check-runner`: "The code runner answers" (deploy bhi yahi jaanchta hai).
+2. `sudo $C logs runner | head`: `sandbox self-test passed: a program ran as uid 61000 in fresh namespaces, with no
+   capabilities`.
+3. Ek asli run, API ke container se:
+   ```bash
+   sudo $C exec -T api node -e 'fetch(process.env.RUNNER_URL + "/run", { method: "POST", headers: { authorization: "Bearer " + process.env.RUNNER_TOKEN, "content-type": "application/json" }, body: JSON.stringify({ language: "python", source: "print(input())", tests: [{ id: "t", input: "hi\n", expected: "hi" }] }) }).then((r) => r.json()).then((j) => console.log(JSON.stringify(j)))'
+   ```
+   `"status":"passed"` aana chahiye, stderr me `unshare:` nahi. Phir `language: "cpp"` aur source
+   `"#include <iostream>\nint main(){std::string s;std::cin>>s;std::cout<<s;}"` se bhi: compiled program `/tmp` se
+   chalta hai; wahan "Permission denied" aaye to wo alag baat hai (Docker ka tmpfs bina `exec` ke noexec hota hai).
+4. Capability: `sudo $C exec -T runner grep -E '^Cap(Eff|Bnd)' /proc/1/status`: bit 21 (`0x200000`) on. `runsc
+   --version` bhi note kar lijiye: gVisor ka naya release ye vyavhaar badal sakta hai.
+5. *Content import (VM)* dobara: log me `grep -c '^unshare: '` 0.
+
 ## 3. Jaanch (owner, staging par)
 
 1. `https://staging.<domain>/console/` khule; `https://staging.<domain>/api/health` → ok.

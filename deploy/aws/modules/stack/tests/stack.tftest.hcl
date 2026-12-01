@@ -240,6 +240,10 @@ run "machines_are_locked_down" {
     error_message = "The runner runs under gVisor, read-only, as docker-compose.yml runs it."
   }
   assert {
+    condition     = strcontains(file("${path.module}/host/parikshaa-start"), "--tmpfs /tmp:size=512m,mode=1777 \\\n    --cap-add SYS_ADMIN \\\n")
+    error_message = "The runner has CAP_SYS_ADMIN, for its per-run namespaces under gVisor, on the lines right after --runtime runsc (never on a runc container)."
+  }
+  assert {
     condition     = !strcontains(local.cloud_config["runner"], "parikshaa-migrate") && !strcontains(local.stack_env["runner"], "rds!db")
     error_message = "A runner machine has neither the migration command nor the database owner's secret."
   }

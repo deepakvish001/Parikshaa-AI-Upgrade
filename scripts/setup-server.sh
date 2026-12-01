@@ -16,6 +16,8 @@
 # sealed answer unreadable), rebuilds and restarts the service, and checks it.
 #
 #   --config-only   write the settings file and the Caddyfile, and stop
+#   --check-runner  only check that the code runner is up, as the end of a
+#                   setup does (docs/STAGING.md, "Code runner"), and stop
 #
 # Without questions (every value from the environment):
 #
@@ -43,16 +45,48 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_FILE="${ENV_FILE:-/etc/parikshaa.env}"
 CADDYFILE="${CADDYFILE:-/etc/caddy/Caddyfile}"
 CONFIG_ONLY=false
+CHECK_RUNNER=false
 for arg in "$@"; do
   case "$arg" in
     --config-only) CONFIG_ONLY=true ;;
-    -h | --help) sed -n '2,44p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --check-runner) CHECK_RUNNER=true ;;
+    -h | --help) sed -n '2,41p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option: $arg" >&2; exit 2 ;;
   esac
 done
 
 say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 die() { printf '\n\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
+
+# The code runner answers /health only once its sandbox has run a program
+# (packages/runner/src/main.ts), so an answer means candidate code can run.
+# It is asked from the API's container, over the network the API reaches it
+# on. A runner that exits at start leaves the API up and every code run and
+# content item failing; this fails the setup, and so the deploy, instead.
+check_runner() {
+  say "Waiting for the code runner"
+  for _ in $(seq 1 "${RUNNER_WAIT_TRIES:-30}"); do
+    if "${compose[@]}" exec -T api node -e \
+      'fetch(process.env.RUNNER_URL + "/health").then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))' >/dev/null 2>&1; then
+      echo "The code runner answers: its sandbox ran a program at start."
+      return 0
+    fi
+    sleep 2
+  done
+  "${compose[@]}" logs --tail 40 runner >&2 || true
+  die "The code runner is not up (its log is above), so every code run would fail. See docs/STAGING.md, \"Code runner\"."
+}
+
+if [[ "$CHECK_RUNNER" == true ]]; then
+  [[ -r "$ENV_FILE" ]] || die "$ENV_FILE is missing: set the machine up first."
+  compose=(docker compose --project-directory "$REPO" --env-file "$ENV_FILE")
+  # As the setup starts it: the API and the runner alone when the database is Supabase's.
+  if grep -q "^DATABASE_URL='postgres" "$ENV_FILE"; then
+    compose+=(-f "$REPO/docker-compose.yml" -f "$REPO/deploy/vm/external-db.yml")
+  fi
+  check_runner
+  exit 0
+fi
 
 if [[ "$CONFIG_ONLY" == false ]]; then
   [[ $EUID -eq 0 ]] || die "Run as root: sudo $0"
@@ -336,6 +370,9 @@ EOF
   "$REPO/scripts/backup.sh" || die "The first backup failed; see above."
   [[ -n "$BACKUP_UPLOAD" ]] || echo "Backups are on this machine only. Set BACKUP_UPLOAD in $ENV_FILE to copy each one elsewhere."
 fi
+
+# Last of the setup, so HTTPS and backups are in place even when it fails.
+check_runner
 
 say "The server check"
 here="$(curl -fsS -4 https://api.ipify.org 2>/dev/null || true)"

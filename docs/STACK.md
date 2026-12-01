@@ -75,6 +75,17 @@ namespaces, its own slot uid, `prlimit` limits and a wall-clock kill, and after
 every run the runner stops and kills everything that uid owns until it owns
 nothing — which is what contains a fork bomb that escapes its process group.
 
+gVisor's kernel makes those namespaces only for a process with CAP_SYS_ADMIN,
+so the runner's container, and only it, is given that capability (`cap_add:
+[SYS_ADMIN]` next to `runtime: runsc`). Under gVisor it is a capability in
+gVisor's own kernel, never the host's, and candidate code never holds it: each
+run is dropped to its slot uid with no capabilities and `no_new_privs`. Before
+it serves, the runner runs one program through that same wrapper and refuses
+to start unless it ran as the slot uid, as process 1 of a fresh PID namespace,
+with no capabilities (`packages/runner/src/selftest.ts`); without this check a
+missing capability left the runner healthy and failed every run (staging,
+1 Dec 2026).
+
 ### 1. Ledger integrity is enforced in the database, not only in app code
 
 - `UNIQUE (attempt_id, seq)`. Two concurrent appends then fail loudly instead of

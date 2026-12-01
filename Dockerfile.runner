@@ -2,8 +2,12 @@
 # candidate code never shares a process, a filesystem or a network with the
 # database credentials or the model API key.
 #
-# It must run under gVisor (runtime: runsc). The runner checks this at start
-# and refuses otherwise; see packages/runner/src/main.ts.
+# It must run under gVisor (runtime: runsc), with CAP_SYS_ADMIN (cap_add:
+# [SYS_ADMIN]): gVisor's kernel makes each run's namespaces only with it, and
+# it is gVisor's capability, not the host's. Candidate code never holds it.
+# The runner checks gVisor at start, then runs one program through the same
+# sandbox as every run, and refuses to start if either fails; see
+# packages/runner/src/main.ts and selftest.ts. Never add SYS_ADMIN under runc.
 
 FROM node:26-bookworm-slim AS build
 WORKDIR /app

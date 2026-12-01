@@ -306,6 +306,8 @@ describe("the validator's sandbox (plan P02a, D28)", () => {
       if (value !== undefined) expect(run[at + 1], flag).toBe(value);
     }
     expect(run).toContain("RUNNER_ISOLATION=unsafe-none");
+    // CAP_SYS_ADMIN only ever under gVisor: under runc it would be the host's.
+    expect(run).not.toContain("--cap-add");
     // /tmp may run what is compiled there (Docker's tmpfs is noexec unless told): the C and C++ binaries.
     expect(run[run.indexOf("--tmpfs") + 1]?.split(",")).toContain("exec");
     // The token goes by name, from the environment: never on the command line.
@@ -315,6 +317,20 @@ describe("the validator's sandbox (plan P02a, D28)", () => {
     const name = run[run.indexOf("--name") + 1]!;
     expect(calls.find((c) => c[0] === "exec")?.slice(0, 4)).toEqual(["exec", "-i", name, "node"]);
     expect(calls.at(-1)).toEqual(["rm", "-f", name]);
+  });
+
+  it("under gVisor, starts the runner as production does: runsc, with the CAP_SYS_ADMIN its namespaces need", () => {
+    const fake = fakeDocker({ FAKE_DOCKER_RUNSC: "1" });
+    const good = validateWith(fake.env, folder({ l: lesson("5\n") }), "--json");
+    expect(good.stderr).toContain("under gVisor, with no network");
+    expect(good.status).toBe(0);
+    const run = fake.calls().find((c) => c[0] === "run")!;
+    const at = run.indexOf("--runtime");
+    // Without it every run fails "unshare failed: Operation not permitted" (staging, 1 Dec 2026).
+    expect(run.slice(at, at + 4)).toEqual(["--runtime", "runsc", "--cap-add", "SYS_ADMIN"]);
+    expect(run).toContain("RUNNER_ISOLATION=gvisor");
+    expect(run.filter((a) => a === "--cap-add")).toHaveLength(1);
+    for (const flag of ["--network", "--read-only", "--pids-limit"]) expect(run, flag).toContain(flag);
   });
 
   it("uses a runner that is already up with --runner-url, and refuses two ways at once", async () => {
