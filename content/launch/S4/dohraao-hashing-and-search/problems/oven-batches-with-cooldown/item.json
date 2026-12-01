@@ -1,0 +1,706 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "oven-batches-with-cooldown",
+  "version": 1,
+  "title": "Tandoor batches with a rest gap",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "greedy",
+      "hashing"
+    ],
+    "patterns": [
+      "frequency-counting",
+      "lower-bound-and-construction"
+    ],
+    "extra": [
+      "most-frequent",
+      "ties",
+      "scheduling",
+      "64-bit",
+      "overflow",
+      "timed-checkpoint"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own wedding tandoor story with resting skewers, statement, tests, solutions and editorial; the counting bound for spaced-out tasks is common knowledge, the story, numbers, proof walk-through and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Sorting thinking, binary search and the basics of greedy",
+      "position": 612
+    }
+  ],
+  "statement": "Harjeet runs the tandoor for a wedding in Amritsar. The kitchen has ordered `n` batches, and batch `i` is of type `t[i]`: a number that names the dish (naan, kulcha, paneer tikka, ...). Several batches can be of the same type. Harjeet may bake the batches in any order.\n\nThe tandoor bakes **exactly 1 batch per minute**, and the minutes are numbered 1, 2, 3, .... A minute can also be left **idle**. The skewers of a type must rest between 2 batches of that type: if a batch of type `x` is baked in minute `m`, the next batch of type `x` can be baked in minute `m + c + 1` at the earliest. So at least `c` other minutes (other types or idle) lie between 2 batches of the same type. Different types do not wait for each other.\n\n**Print the fewest minutes Harjeet needs: the smallest number `T` such that all `n` batches can be baked in the minutes 1 to `T`.**",
+  "input_format": "The first line has 2 integers `n` and `c`: the number of batches and the rest gap.\n\nThe second line has `n` integers `t[1] t[2] ... t[n]`, the type of each batch.",
+  "output_format": "Print 1 integer: the fewest minutes needed to bake all the batches.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ c ≤ 10^9`\n- `1 ≤ t[i] ≤ 10^9`\n- the answer can reach about `2 · 10^14`, more than a 32-bit `int` holds",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "the rest gap between 2 batches of the same type"
+    },
+    {
+      "name": "t[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "a number naming the type of batch i"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least 1 batch, so the answer is at least 1. With c = 0 no type ever waits and the answer is n.",
+    "multiple_answers": "Many baking orders can reach the fewest minutes; print only the number of minutes, which is unique.",
+    "ties": "If several types share the largest number of batches, each of them needs its own minute in the last round; the answer counts all of them."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-total.py"
+      },
+      "expect": "WA",
+      "why": "Prints (top - 1) · (c + 1) + ties without taking the larger of it and n, so with many types it answers fewer minutes than there are batches."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gap-c.py"
+      },
+      "expect": "WA",
+      "why": "Takes a round as c minutes instead of c + 1: the batch itself also uses a minute, so it answers too few minutes."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ignore-ties.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds only 1 minute for the last round, but every type with the largest count needs its own minute there."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-overflow.java"
+      },
+      "expect": "WA",
+      "why": "Computes (top - 1) · (c + 1) in int; the answer reaches about 2 · 10^14 and wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-minute-sim.cpp"
+      },
+      "expect": "TLE",
+      "why": "Simulates the tandoor minute by minute, idle minutes included, scanning all types each minute; the answer can be 2 · 10^14 minutes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "c",
+        "mode",
+        "D",
+        "share"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 2\n5 5 5 9 9 3 9\n",
+          "expected": "8\n",
+          "explanation": "Types 5 and 9 have 3 batches each. Baking 5, 9, 3, 5, 9, idle, 5, 9 takes 8 minutes: each 5 and each 9 is 3 minutes after the one before, so 2 other minutes lie between them. 7 minutes are not enough: the third 5 and the third 9 need minutes 7 and 8 at the earliest."
+        },
+        {
+          "input": "6 1\n1 2 3 1 2 4\n",
+          "expected": "6\n",
+          "explanation": "No type has more than 2 batches, and with c = 1 an order like 1, 2, 3, 1, 2, 4 never repeats a type in 2 neighbouring minutes. There are 6 batches, so 6 minutes, with no idle minute."
+        },
+        {
+          "input": "4 1000000000\n7 7 7 7\n",
+          "expected": "3000000004\n",
+          "explanation": "Every batch is of type 7, so after each batch the tandoor waits 10^9 minutes: minutes 1, 1000000002, 2000000003 and 3000000004. The answer is more than a 32-bit int holds."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n5\n",
+          "note": "1 batch, no gap"
+        },
+        {
+          "input": "1 1000000000\n7\n",
+          "note": "1 batch: the gap never matters"
+        },
+        {
+          "input": "2 0\n3 3\n",
+          "note": "c = 0: the same type in 2 neighbouring minutes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          999999999,
+          "one",
+          1,
+          0
+        ],
+        [
+          102,
+          200000,
+          0,
+          "rand",
+          999,
+          0
+        ],
+        [
+          103,
+          70000,
+          1000000000,
+          "bigids",
+          70000,
+          0
+        ],
+        [
+          104,
+          200000,
+          5,
+          "spread",
+          999,
+          0
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 0\n9 9 9 9\n",
+          "note": "c = 0: the answer is n even with 1 type"
+        },
+        {
+          "input": "3 1000000000\n1 2 3\n",
+          "note": "a huge gap but no type repeats"
+        },
+        {
+          "input": "6 2\n1 1 2 2 3 3\n",
+          "note": "3 tied types exactly fill the rounds: no idle minute"
+        },
+        {
+          "input": "4 3\n1 1 2 2\n",
+          "note": "2 tied types with 2 idle minutes in the middle"
+        },
+        {
+          "input": "3 1\n4 4 5\n",
+          "note": "the other type fills the gap: 4, 5, 4"
+        },
+        {
+          "input": "5 1\n8 8 8 2 2\n",
+          "note": "8, 2, 8, 2, 8: the frame and n are equal"
+        },
+        {
+          "input": "5 800000000\n1 1 1 1 2\n",
+          "note": "2400000004 minutes: just above what an int holds"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          2,
+          "ties",
+          3,
+          60
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          1,
+          "rand",
+          2,
+          0
+        ],
+        [
+          2,
+          8,
+          2,
+          "rand",
+          3,
+          0
+        ],
+        [
+          3,
+          10,
+          3,
+          "skew",
+          4,
+          50
+        ],
+        [
+          4,
+          12,
+          1,
+          "ties",
+          3,
+          75
+        ],
+        [
+          5,
+          15,
+          0,
+          "rand",
+          4,
+          0
+        ],
+        [
+          6,
+          20,
+          4,
+          "spread",
+          5,
+          0
+        ],
+        [
+          7,
+          30,
+          2,
+          "skew",
+          6,
+          30
+        ],
+        [
+          8,
+          50,
+          7,
+          "ties",
+          2,
+          40
+        ],
+        [
+          9,
+          100,
+          1000,
+          "rand",
+          10,
+          0
+        ],
+        [
+          10,
+          300,
+          3,
+          "bigids",
+          40,
+          0
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000,
+          30000,
+          "skew",
+          200,
+          1
+        ],
+        [
+          202,
+          200000,
+          1000,
+          "ties",
+          50,
+          40
+        ],
+        [
+          203,
+          200000,
+          3,
+          "spread",
+          999,
+          0
+        ],
+        [
+          204,
+          70000,
+          1000000000,
+          "bigids",
+          5,
+          0
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          1000000000,
+          "one",
+          1,
+          0
+        ],
+        [
+          302,
+          200000,
+          100000,
+          "ties",
+          20,
+          30
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          200000,
+          1000000000,
+          "one",
+          1,
+          0
+        ],
+        [
+          402,
+          200000,
+          1000000000,
+          "ties",
+          2,
+          100
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Only how many batches each type has matters, not the type numbers. Count them (the numbers go up to 10^9, so use a map). Which type makes the tandoor wait the longest?",
+    "Let top be the largest count. That type needs top batches, each c + 1 minutes after the one before, so at least (top - 1) · (c + 1) + 1 minutes. If several types have top batches, each needs its own minute in the last round. And there are n batches, so at least n minutes.",
+    "The answer is max(n, (top - 1) · (c + 1) + ties), where ties is the number of types with top batches. Show it is reachable by filling top - 1 rounds of c + 1 minutes column by column, the most frequent types first. Use 64-bit: (top - 1) · (c + 1) reaches about 2 · 10^14."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T · types)",
+      "space": "O(n)",
+      "summary": "Simulate the tandoor minute by minute: each minute bake the allowed type with the most batches left, or stay idle. Correct, but T can be 2 · 10^14 minutes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Count the batches per type in a hash map. With top the largest count and ties the number of types that have it, the answer is max(n, (top - 1) · (c + 1) + ties), in 64-bit. A lower-bound argument shows nothing faster exists, and a round-by-round filling shows it is reachable."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "tandoor-dry-run",
+      "kind": "dry-run",
+      "alt": "The 7 batches 5, 5, 5, 9, 9, 3, 9 are counted: type 5 has 3, type 9 has 3 and type 3 has 1. The largest count is 3 and 2 types have it, so the frame is (3 - 1) · (2 + 1) + 2 = 8. That is more than the 7 batches, so the answer is 8.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "t",
+          "freq",
+          "n",
+          "c",
+          "top",
+          "ties",
+          "frame",
+          "ans"
+        ],
+        "steps": {
+          "count": {
+            "caption": "A batch of type {t}: type {t} now has {freq[t]} batches."
+          },
+          "frame": {
+            "caption": "The largest count is {top}, and {ties} types have it: ({top} - 1) · ({c} + 1) + {ties} = {frame} minutes for the rounds."
+          },
+          "answer": {
+            "caption": "There are {n} batches and the rounds need {frame} minutes: the answer is max({n}, {frame}) = {ans}."
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "label": "the values right now",
+            "names": [
+              "t",
+              "top",
+              "ties",
+              "frame",
+              "ans"
+            ]
+          },
+          {
+            "id": "printed",
+            "layer": "output",
+            "label": "printed"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n tasks of given types, 1 per minute, the same type at least c minutes apart, idle allowed. What is the fewest number of minutes, why can nothing do better, and which type do you need?",
+    "back": "Count per type (map). top = largest count, ties = types with that count. Answer = max(n, (top - 1) · (c + 1) + ties). Lower bound: the tied types start in different minutes and each needs (top - 1) · (c + 1) more; and 1 batch per minute. Reachable: fill top - 1 rounds column by column, most frequent first. 64-bit (about 2 · 10^14). Traps: forgetting n, c instead of c + 1, ignoring ties, int, simulating minutes."
+  },
+  "related": [
+    "least-frequent-badge",
+    "trim-k-outliers",
+    "matching-letter-tiles-pairs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aaram ke gap ke saath tandoor ke batches",
+      "statement": "Harjeet Amritsar ki ek shaadi me tandoor chalata hai. Kitchen ne `n` batches order kiye hain, aur batch `i` type `t[i]` ka hai: ek number jo dish ka naam batata hai (naan, kulcha, paneer tikka, ...). Kai batches same type ke ho sakte hain. Harjeet batches kisi bhi kram me bake kar sakta hai.\n\nTandoor **har minute theek 1 batch** bake karta hai, aur minutes ke number 1, 2, 3, ... hain. Koi minute **khaali** (idle) bhi chhoda ja sakta hai. Ek type ke 2 batches ke beech us type ki seekhon ko aaram chahiye: agar type `x` ka batch minute `m` me bake hua, to type `x` ka agla batch sabse jaldi minute `m + c + 1` me bake ho sakta hai. To same type ke 2 batches ke beech kam se kam `c` doosre minutes (doosre types ya khaali) hote hain. Alag types ek doosre ka intezaar nahi karte.\n\n**Harjeet ko kam se kam kitne minute chahiye, print karo: sabse chhota number `T` jisse saare `n` batches minutes 1 se `T` me bake ho sakein.**",
+      "input_format": "Pehli line me 2 integers `n` aur `c`: batches ki ginti aur aaram ka gap.\n\nDoosri line me `n` integers `t[1] t[2] ... t[n]`, har batch ka type.",
+      "output_format": "1 integer print karo: saare batches bake karne ke liye kam se kam minute.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ c ≤ 10^9`\n- `1 ≤ t[i] ≤ 10^9`\n- jawab lagbhag `2 · 10^14` tak ja sakta hai, jo 32-bit `int` me nahi aata",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam 1 batch hai, to jawab kam se kam 1 hai. c = 0 ke saath koi type kabhi intezaar nahi karta aur jawab n hai.",
+        "multiple_answers": "Bake karne ke bahut se kram sabse kam minutes tak pahunch sakte hain; sirf minutes ki ginti print karo, jo unique hai.",
+        "ties": "Agar kai types ke paas sabse zyada batches hon, to aakhri round me har ek ko apna minute chahiye; jawab un sabko ginta hai."
+      },
+      "hints": [
+        "Sirf ye maayne rakhta hai ki har type ke kitne batches hain, type ke number nahi. Unhe gino (numbers 10^9 tak hain, to map use karo). Kaunsa type tandoor ko sabse lamba intezaar karvaata hai?",
+        "top ko sabse badi ginti maano. Us type ko top batches chahiye, har ek pichhle se c + 1 minute baad, to kam se kam (top - 1) · (c + 1) + 1 minute. Agar kai types ke top batches hain, to aakhri round me har ek ko apna minute chahiye. Aur n batches hain, to kam se kam n minute.",
+        "Jawab max(n, (top - 1) · (c + 1) + ties) hai, jahan ties top batches wale types ki ginti hai. Dikhao ki ye pahunch me hai: c + 1 minute ke top - 1 rounds column-by-column bharo, sabse zyada aane wale types pehle. 64-bit use karo: (top - 1) · (c + 1) lagbhag 2 · 10^14 tak jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Tandoor ko minute-by-minute simulate karo: har minute sabse zyada bache batches wala allowed type bake karo, ya khaali raho. Sahi hai, par T 2 · 10^14 minute ho sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Hash map me har type ke batches gino. top sabse badi ginti aur ties uske types ki ginti ho, to jawab 64-bit me max(n, (top - 1) · (c + 1) + ties) hai. Lower-bound argument dikhata hai ki isse tez kuch nahi, aur round-by-round bharna dikhata hai ki ye pahunch me hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Types 5 aur 9 me se har ek ke 3 batches hain. 5, 9, 3, 5, 9, khaali, 5, 9 bake karne me 8 minute lagte hain: har 5 aur har 9 pichhle wale se 3 minute baad hai, to unke beech 2 doosre minute hain. 7 minute kaafi nahi: teesre 5 aur teesre 9 ko sabse jaldi minute 7 aur 8 chahiye."
+            },
+            {
+              "explanation": "Kisi type ke 2 se zyada batches nahi, aur c = 1 ke saath 1, 2, 3, 1, 2, 4 jaisa kram kabhi 2 padosi minutes me type nahi dohraata. 6 batches hain, to 6 minute, bina kisi khaali minute ke."
+            },
+            {
+              "explanation": "Har batch type 7 ka hai, to har batch ke baad tandoor 10^9 minute intezaar karta hai: minutes 1, 1000000002, 2000000003 aur 3000000004. Jawab 32-bit int ki pahunch se zyada hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tandoor-dry-run",
+          "alt": "7 batches 5, 5, 5, 9, 9, 3, 9 gine jaate hain: type 5 ke 3, type 9 ke 3 aur type 3 ka 1. Sabse badi ginti 3 hai aur 2 types ke paas hai, to frame (3 - 1) · (2 + 1) + 2 = 8 hai. Ye 7 batches se zyada hai, to jawab 8 hai.",
+          "data": {
+            "steps": {
+              "count": {
+                "caption": "Type {t} ka ek batch: ab type {t} ke {freq[t]} batches hain."
+              },
+              "frame": {
+                "caption": "Sabse badi ginti {top} hai, aur {ties} types ke paas hai: ({top} - 1) · ({c} + 1) + {ties} = {frame} minute rounds ke liye."
+              },
+              "answer": {
+                "caption": "{n} batches hain aur rounds ko {frame} minute chahiye: jawab max({n}, {frame}) = {ans} hai."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "vars",
+                "label": "abhi ki values"
+              },
+              {
+                "id": "printed",
+                "label": "print hua"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Diye gaye types ke n kaam, har minute 1, same type kam se kam c minute door, khaali minute allowed. Kam se kam kitne minute, isse behtar kuch kyun nahi, aur kaunsa type chahiye?",
+        "back": "Har type gino (map). top = sabse badi ginti, ties = us ginti wale types. Jawab = max(n, (top - 1) · (c + 1) + ties). Lower bound: tied types alag minutes me shuru hote hain aur har ek ko (top - 1) · (c + 1) aur chahiye; aur har minute 1 batch. Pahunch me: top - 1 rounds column-by-column bharo, sabse zyada aane wale pehle. 64-bit (lagbhag 2 · 10^14). Jaal: n bhoolna, c + 1 ki jagah c, ties ignore karna, int, minutes simulate karna."
+      }
+    }
+  }
+}
