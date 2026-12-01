@@ -201,12 +201,12 @@ Aam galtiyan:
 - `≤` ki jagah `<` se compare karna.
 - 0-based indexes print karna, ya pair galat order me.
 
-Is chapter ke related problems: `distinct-in-windows` (counts ke map ke saath `k` ki window) aur `first-repeat-ticket` (kisi bhi doori par pehla repeat, set ke saath).
+Is chapter ke related problems: `mithai-box-flavours` (counts ke map ke saath `k` ki window) aur `first-repeat-ticket` (kisi bhi doori par pehla repeat, set ke saath).
 
 Interview follow-ups:
 
 - **Agar hume poori list me 2 barabar passes ke beech sabse chhoti doori chahiye?** Wahi map use karo, kabhi jaldi mat ruko, aur `j − last[v]` ka minimum rakho.
-- **Agar saare paas wale pairs ginne hon?** Tab sabse paas wali copy kaafi nahi: `k` ke andar ki har copy ek pair banati hai. Aakhri `k` scans ki window counts ke map ke saath slide karo (jaise `distinct-in-windows` me), aur scan `j` jodne se pehle total me `count[pass[j]]` jodo.
+- **Agar saare paas wale pairs ginne hon?** Tab sabse paas wali copy kaafi nahi: `k` ke andar ki har copy ek pair banati hai. Aakhri `k` scans ki window counts ke map ke saath slide karo (jaise `mithai-box-flavours` me), aur scan `j` jodne se pehle total me `count[pass[j]]` jodo.
 - **Agar hum sirf aakhri `k` passes ka set rakhein?** Wo bhi chalta hai: scan `j` se pehle set me scans `j − k` se `j − 1` tak ke passes hain. Agar `pass[j]` usme hai, to paas wala repeat hai. Phir `pass[j]` jodo aur `pass[j − k]` hatao. Set ko kabhi counts nahi chahiye, kyunki agar koi pass window me 2 baar hota, to hum pehle hi ruk chuke hote.
 - **Agar "paas" ka matlab ye bhi ho ki pass numbers me zyada se zyada `t` ka fark ho, sirf barabar nahi?** Hash map "kya `x` ke paas koi value hai?" ka jawab nahi de sakta. Aakhri `k` values ka ordered set (C++ `set`, Java `TreeSet`) `lower_bound` ke saath de sakta hai. Wo baad ke chapter me aata hai.
 - **Agar scans kabhi khatam na hon, jaise live gate?** Wahi loop stream par chalta hai: 1 scan padhta hai, check karta hai, store karta hai, aur purane scans ki kabhi zaroorat nahi padti.

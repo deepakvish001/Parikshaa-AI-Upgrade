@@ -168,7 +168,13 @@ Chapter 5 (`merge-sort-and-inversions`):
 
 - `closer-than-k-pairs` was renamed `gap-above-k-pairs` (the problem counts a[i] − a[j] > k; the old slug said the
   opposite).
-- double-trouble-pairs, range-sum-count and gap-above-k-pairs state n ≤ 10^5 or 2·10^5 with values up to 10^9 or
+- `double-trouble-pairs` was renamed `mithai-double-trouble-pairs` by the coordinator (1 Dec 2026, folder too; title
+  still "Double trouble pairs" / "Double trouble jode"): the DSA starter pack, which the staging demo site took in,
+  has a problem at that slug ("More than double", the same count), and the import refuses a slug a problem that was
+  not uploaded has. The chapter's `related` lists point to the new slug. `node scripts/content-launch-dupes.mjs` now
+  also checks every stage against every starter pack's addresses. Validator: S5 `--no-run` 87/87; full gates
+  (`--unsafe-local`) on the renamed problem: PASS.
+- mithai-double-trouble-pairs, range-sum-count and gap-above-k-pairs state n ≤ 10^5 or 2·10^5 with values up to 10^9 or
   2·10^9, which allows inputs over 900 KB; the actual tests stay under 900 KB (large n with small values). Lower n would
   make the C++ O(n^2) TLE unreliable.
 - crossing-ropes-count: n ≤ 10^5 (so int counts overflow) and the sum of |x − y| ≤ 10^7 (Python reference about 0.9 s).
