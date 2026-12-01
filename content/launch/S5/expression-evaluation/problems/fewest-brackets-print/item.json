@@ -1,0 +1,608 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fewest-brackets-print",
+  "version": 1,
+  "title": "Fewest brackets on the blackboard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stack",
+      "expression-parsing"
+    ],
+    "patterns": [
+      "postfix",
+      "operator-precedence",
+      "expression-tree"
+    ],
+    "extra": [
+      "associativity",
+      "minimal-brackets",
+      "iterative-inorder",
+      "no-recursion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own classroom-chalk story, statement, tests, solutions and editorial; precedence and associativity are public textbook ideas, the words, rules and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 204
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of lines.\n\nEach of the next `t` lines has one postfix expression `s` with no spaces.",
+  "output_format": "Print `t` lines. Line `q` is the infix form of the `q`-th expression with the fewest brackets, with no spaces.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ |s|`, and the lengths of all lines add up to at most `2 · 10^5`\n- `s` has only lowercase letters and `+ - * / ^`, and is a valid postfix expression\n- the expression can be nested up to `10^5` levels deep: do not use recursion",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "|s| (sum over all lines)",
+      "type": "int",
+      "min": 1,
+      "max": 200000,
+      "note": "nesting up to 100000 levels"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A line that is one letter is printed as that letter, with no brackets.",
+    "multiple_answers": "The answer is unique: a bracket pair is printed exactly when the reading rules would otherwise group that operand differently. Brackets that only algebra would allow you to drop, as in a+(b+c), stay.",
+    "ties": "Operators of the same level: + - * / group left to right, ^ groups right to left."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-precedence-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Puts brackets only around a weaker child and never around an equal one, so a+(b-c) is printed as a+b-c, which reads as (a+b)-c."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-power-left.java"
+      },
+      "expect": "WA",
+      "why": "Treats ^ as left-associative like the others, so (a^b)^c loses its brackets and a^(b^c) gets brackets it does not need."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/slow-string-stack.py"
+      },
+      "expect": "TLE",
+      "why": "Builds the answer with a stack of strings and copies both operands at every operator: correct, but about 2 * 10^10 character copies on a chain of 10^5 operators."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "total",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nab+c*\nabc-+\nab-c-\n",
+          "expected": "(a+b)*c\na+(b-c)\na-b-c\n",
+          "explanation": "a+b is weaker than *, so it needs brackets. b-c is the right operand of + at the same level, and a+b-c would be read as (a+b)-c, so it needs brackets. ab-c- is (a-b)-c, which is exactly how a-b-c is read."
+        },
+        {
+          "input": "3\nab^c^\nabc^^\nab+cd-*e/\n",
+          "expected": "(a^b)^c\na^b^c\n(a+b)*(c-d)/e\n",
+          "explanation": "^ groups right to left, so (a^b)^c keeps its brackets and a^(b^c) needs none. In the last line both sums are weaker than *, and the product is the left operand of / at the same level, so it needs no brackets."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nq\n",
+          "note": "one letter"
+        },
+        {
+          "input": "1\nxy-\n",
+          "note": "one operator, no brackets"
+        },
+        {
+          "input": "2\nabc++\nab+c+\n",
+          "note": "a+(b+c) keeps its brackets, (a+b)+c needs none"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nabcdefghij---------\n",
+          "note": "a right chain of minus: every inner operator wrapped"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          199999,
+          "rightchain"
+        ],
+        [
+          102,
+          1,
+          199999,
+          "leftchain"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nab*c/\nabc/*\n",
+          "note": "same level * and / on both sides"
+        },
+        {
+          "input": "2\nab-c^\nabc^-\n",
+          "note": "a weaker base of ^, and ^ inside -"
+        },
+        {
+          "input": "1\nabc^*de-/\n",
+          "note": "three levels, one bracket needed"
+        },
+        {
+          "input": "1\nab^c^d^\n",
+          "note": "left chain of ^: nested brackets"
+        },
+        {
+          "input": "1\nabcd^^^\n",
+          "note": "right chain of ^: no brackets"
+        },
+        {
+          "input": "2\nab+cd+^\nabcd++/\n",
+          "note": "both operands wrapped"
+        },
+        {
+          "input": "1\naa-aa--\n",
+          "note": "repeated letter: brackets still decided by the tree"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          30
+        ],
+        [
+          2,
+          5,
+          40,
+          "power"
+        ],
+        [
+          3,
+          5,
+          40,
+          "samelevel"
+        ],
+        [
+          4,
+          4,
+          40,
+          "flat"
+        ],
+        [
+          5,
+          3,
+          40,
+          "leftchain"
+        ],
+        [
+          6,
+          3,
+          40,
+          "rightchain"
+        ],
+        [
+          7,
+          10,
+          60,
+          "single"
+        ],
+        [
+          8,
+          8,
+          120
+        ],
+        [
+          9,
+          6,
+          100,
+          "power"
+        ],
+        [
+          10,
+          20,
+          300
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          199999
+        ],
+        [
+          202,
+          3,
+          199999,
+          "power"
+        ],
+        [
+          203,
+          40,
+          199999,
+          "samelevel"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1,
+          199999,
+          "rightchain"
+        ],
+        [
+          302,
+          1,
+          199999,
+          "leftchain"
+        ],
+        [
+          303,
+          1,
+          199999,
+          "flat"
+        ],
+        [
+          304,
+          1,
+          199999,
+          "power"
+        ],
+        [
+          305,
+          1,
+          199999,
+          "rightchain"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nabcdefghijklmnopqrstuvwxyz-------------------------\nz\n",
+          "note": "the most brackets for 26 letters, and none"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Compare abc-+ and ab-c-. Both have a minus inside a plus or a minus at the same level. Why does one need brackets and the other not?",
+    "A child needs brackets if it is weaker than its parent, or equally strong and on the wrong side: the right side for + - * /, the left side for ^. Letters never need brackets. The rule only looks at the parent.",
+    "Joining strings at every operator is quadratic on long chains. Build the tree with a stack of indexes (left[i], right[i]), set wrap[] for each child, then write the tree in-order with an explicit stack of tasks: visit node, write operator, write ')'."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L^2)",
+      "space": "O(L^2)",
+      "summary": "A stack of (text, level) pieces: an operator pops the right and left pieces, wraps each one the rule says, and pushes the joined text. Correct, but every join copies both operands, about 2 * 10^10 characters on a long chain."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L)",
+      "space": "O(L)",
+      "summary": "Pass 1: a stack of indexes rebuilds the tree and sets wrap[] for both children of each operator (weaker, or equal on the wrong side for the associativity). Pass 2: an in-order walk with an explicit task stack writes each character once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "fewest-brackets-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. In ab+c* the star finds a plus on its left, which is weaker: brackets. In abc-+ the plus finds a minus on its right at the same level: brackets. In ab-c- the second minus finds a minus on its left at the same level, which is the safe side: no brackets.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "c",
+          "a",
+          "b",
+          "need_left",
+          "need_right",
+          "result"
+        ],
+        "steps": {
+          "link": {
+            "caption": "'{c}' at index {i} takes the operand ending at {a} (left) and at {b} (right). Brackets: left {need_left}, right {need_right}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'c'"
+            }
+          },
+          "done": {
+            "caption": "The walk wrote the line in infix: {result}",
+            "focus": {
+              "layer": "vars",
+              "at": "'result'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "c",
+              "a",
+              "b",
+              "need_left",
+              "need_right",
+              "result"
+            ]
+          },
+          {
+            "id": "stack",
+            "layer": "stack",
+            "label": "stack (indexes of finished operands, top on the right)",
+            "value": "stack"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Print a postfix expression in infix with the fewest brackets (^ right-assoc): the bracket rule, and how to stay linear?",
+    "back": "Child needs brackets if level(child) < level(parent), or equal and on the right for + - * / (on the left for ^); letters never. Build the tree with an index stack and set wrap[], then an in-order walk with an explicit stack. O(L). Traps: only 'weaker' (a+(b-c)), ^ as left-assoc, string joins (O(L^2)), recursion."
+  },
+  "related": [
+    "signal-cabin-prefix-codes",
+    "club-rulebook-operators",
+    "counter-rounds-tree"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Blackboard par sabse kam brackets",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: lines ki ginti.\n\nAgli `t` lines me har line par ek postfix expression `s`, bina spaces ke.",
+      "output_format": "`t` lines print karo. Line `q` me `q`-ve expression ka sabse kam brackets wala infix form, bina spaces ke.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ |s|`, aur saari lines ki lambai milakar zyada se zyada `2 · 10^5`\n- `s` me sirf lowercase letters aur `+ - * / ^` hain, aur ye ek valid postfix expression hai\n- expression `10^5` levels tak gehra nested ho sakta hai: recursion use mat karo",
+      "statement_rules": {
+        "output_when_empty": "Jo line ek letter hai wo wahi letter print hoti hai, bina brackets ke.",
+        "multiple_answers": "Jawab unique hai: bracket jodi theek tab print hoti hai jab padhne ke niyam warna us operand ko alag tarah group karte. Jo brackets sirf algebra hata sakti, jaise a+(b+c) me, wo rehte hain.",
+        "ties": "Ek hi level ke operators: + - * / left se right group hote hain, ^ right se left."
+      },
+      "hints": [
+        "abc-+ aur ab-c- ko milao. Dono me barabar level par plus ya minus ke andar ek minus hai. Ek ko brackets kyun chahiye aur doosre ko nahi?",
+        "Child ko brackets chahiye agar wo parent se kamzor hai, ya barabar mazboot aur galat side par: + - * / ke liye right side, ^ ke liye left side. Letters ko kabhi nahi. Niyam sirf parent ko dekhta hai.",
+        "Har operator par strings jodna lambi chains par quadratic hai. Indexes ke stack se tree banao (left[i], right[i]), har child ka wrap[] set karo, phir tree ko tasks ke explicit stack se in-order likho: node visit karo, operator likho, ')' likho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "(text, level) tukdon ka stack: operator right aur left tukde pop karta hai, niyam jise kahe use wrap karta hai, aur juda text push karta hai. Sahi hai, par har join dono operands copy karta hai, lambi chain par lagbhag 2 * 10^10 characters."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pass 1: indexes ka stack tree dobara banata hai aur har operator ke dono children ka wrap[] set karta hai (kamzor, ya associativity ke hisaab se galat side par barabar). Pass 2: explicit task stack wala in-order walk har character ek baar likhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "a+b * se kamzor hai, to use brackets chahiye. b-c barabar level par + ka right operand hai, aur a+b-c ko (a+b)-c padha jaata, to use brackets chahiye. ab-c- hai (a-b)-c, jo bilkul waise hai jaise a-b-c padha jaata hai."
+            },
+            {
+              "explanation": "^ right se left group hota hai, to (a^b)^c apne brackets rakhta hai aur a^(b^c) ko koi nahi chahiye. Aakhri line me dono sums * se kamzor hain, aur product barabar level par / ka left operand hai, to use brackets nahi chahiye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "fewest-brackets-dry-run",
+          "alt": "Pehla sample. ab+c* me star ko left me plus milta hai, jo kamzor hai: brackets. abc-+ me plus ko right me barabar level ka minus milta hai: brackets. ab-c- me doosre minus ko left me barabar level ka minus milta hai, jo surakshit side hai: brackets nahi.",
+          "data": {
+            "steps": {
+              "link": {
+                "caption": "Index {i} wala '{c}' {a} par khatam hone wala operand (left) aur {b} par khatam hone wala (right) leta hai. Brackets: left {need_left}, right {need_right}."
+              },
+              "done": {
+                "caption": "Walk ne line ko infix me likha: {result}"
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Postfix expression ko sabse kam brackets wale infix me print karo (^ right-assoc): bracket ka niyam, aur linear kaise rahein?",
+        "back": "Child ko brackets agar level(child) < level(parent), ya barabar aur + - * / ke liye right par (^ ke liye left par); letters ko kabhi nahi. Index stack se tree banao aur wrap[] set karo, phir explicit stack se in-order walk. O(L). Jaal: sirf 'kamzor' (a+(b-c)), ^ ko left-assoc maanna, string joins (O(L^2)), recursion."
+      }
+    }
+  }
+}

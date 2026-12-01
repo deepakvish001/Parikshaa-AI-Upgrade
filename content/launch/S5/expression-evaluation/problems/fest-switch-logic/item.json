@@ -1,0 +1,591 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fest-switch-logic",
+  "version": 1,
+  "title": "Fest stage light switch logic",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stack",
+      "expression-parsing"
+    ],
+    "patterns": [
+      "shunting-yard",
+      "operator-precedence"
+    ],
+    "extra": [
+      "boolean-expression",
+      "right-associative",
+      "prefix-not",
+      "two-stack-evaluator",
+      "no-recursion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school-fest lighting story, statement, tests, solutions and editorial; evaluating boolean expressions with precedence is a public textbook idea, the words, operator rules and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 206
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`: the number of lines.\n\nEach of the next `t` lines has one expression `s` with no spaces.",
+  "output_format": "Print `t` lines. Line `q` is `T` if the `q`-th expression is true and `F` if it is false.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ |s|`, and the lengths of all lines add up to at most `2 · 10^5`\n- `s` has only `T F ! & ^ | > ( )` and is a well-formed expression\n- brackets are nested at most `5 · 10^4` deep: use stacks, not recursion",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "|s| (sum over all lines)",
+      "type": "int",
+      "min": 1,
+      "max": 200000,
+      "note": "brackets nest at most 50000 deep"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A line that is one letter has that letter as its value.",
+    "ties": "Without brackets: ! first, then &, then ^, then |, then >. & ^ | go left to right; > goes right to left, so F>F>F is F>(F>F) = T."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-implies-left.cpp"
+      },
+      "expect": "WA",
+      "why": "Pops on an equal level for every operator, so > is done left to right and F>F>F gives (F>F)>F = F instead of T."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-flat-levels.java"
+      },
+      "expect": "WA",
+      "why": "Gives &, ^ and | one shared level, so T|T&F is read as (T|T)&F = F instead of T|(T&F) = T."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/slow-innermost-bracket.py"
+      },
+      "expect": "TLE",
+      "why": "Walks from the start to the first ')', evaluates that bracket, writes T or F back and walks from the start again: about 7 * 10^9 steps on a line nested 4.7 * 10^4 deep."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "total",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nT|T&F\nF>F>F\n!(T&F)^T\n",
+          "expected": "T\nT\nF\n",
+          "explanation": "T|T&F is T|(T&F) = T|F = T, because & comes before |. F>F>F is F>(F>F) = F>T = T, because > groups from the right. !(T&F)^T is !F^T = T^T = F."
+        },
+        {
+          "input": "3\nF^T^T\n!T>F\nT&(F|!F)>F\n",
+          "expected": "F\nT\nF\n",
+          "explanation": "F^T^T is (F^T)^T = T^T = F. !T>F is (!T)>F = F>F = T, because ! binds tighter than >. T&(F|!F)>F is (T&T)>F = T>F = F."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nT\n",
+          "note": "one letter"
+        },
+        {
+          "input": "1\n!F\n",
+          "note": "one not"
+        },
+        {
+          "input": "2\nT&F\nF|T\n",
+          "note": "one binary operator each"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n!!!!!!!!!!!!!!!!!!!!T\n",
+          "note": "twenty nots in a row"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          199000,
+          "deep"
+        ],
+        [
+          102,
+          1,
+          199000,
+          "nots"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nT^T&F\nF^T|T\n",
+          "note": "& before ^, ^ before |"
+        },
+        {
+          "input": "2\n(F>F)>F\nT>F>F\n",
+          "note": "brackets against right-to-left >"
+        },
+        {
+          "input": "2\n!T&F\n!(T&F)\n",
+          "note": "! binds tighter than &"
+        },
+        {
+          "input": "2\nT>F|T\nF|T>F\n",
+          "note": "| is stronger than >"
+        },
+        {
+          "input": "1\nT&(F|T)^!T\n",
+          "note": "bracket, & , ^ and ! together"
+        },
+        {
+          "input": "3\n((((T))))\n!(!(!(F)))\nF>(F>(F>F))\n",
+          "note": "brackets around single values and around nots"
+        },
+        {
+          "input": "1\nF>T>F>T>F\n",
+          "note": "a long > chain"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          80
+        ],
+        [
+          2,
+          4,
+          80,
+          "implies"
+        ],
+        [
+          3,
+          4,
+          60,
+          "nots"
+        ],
+        [
+          4,
+          3,
+          60,
+          "deep"
+        ],
+        [
+          5,
+          3,
+          120,
+          "pairs"
+        ],
+        [
+          6,
+          4,
+          60,
+          "flat"
+        ],
+        [
+          7,
+          6,
+          80,
+          "mixed"
+        ],
+        [
+          8,
+          20,
+          400
+        ],
+        [
+          9,
+          10,
+          300,
+          "implies"
+        ],
+        [
+          10,
+          15,
+          300,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          199000
+        ],
+        [
+          202,
+          50,
+          199000,
+          "implies"
+        ],
+        [
+          203,
+          50,
+          199000,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1,
+          199000,
+          "deep"
+        ],
+        [
+          302,
+          1,
+          199000,
+          "deep"
+        ],
+        [
+          303,
+          2,
+          199000,
+          "pairs"
+        ],
+        [
+          304,
+          3000,
+          199000,
+          "implies"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nT\nF\nF>F>F\nT>F\n",
+          "note": "both answers, and > giving T and F"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Evaluate F>F>F both ways, (F>F)>F and F>(F>F). Which one do the rules ask for, and what does that mean for an equal operator waiting on a stack?",
+    "Use the calculator's two stacks with levels ! 4, & 3, ^ 2, | 1, > 0. Before pushing a binary operator c, reduce while the top is stronger, or equally strong and c is not '>'. Stop at '('.",
+    "'!' is a prefix operator: push it without popping anything, and when it is reduced pop one value a and push 1 - a. For a > b push (1 - a) | b. No recursion: brackets nest 5 * 10^4 deep."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(P * n) per line",
+      "space": "O(n)",
+      "summary": "Innermost bracket first: walk to the first ')', evaluate that flat piece, write T or F back, walk from the start again. Or recursive descent, one function per level, which crashes at about five frames per bracket level."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per line",
+      "space": "O(n)",
+      "summary": "Two stacks: values (0/1) and operators. '(' and '!' are pushed without popping; ')' reduces to '('; a binary operator reduces while the top is stronger, or equal and it is not '>'. ! flips one value; > is (1 - a) | b."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "fest-switch-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. In T|T&F the & is reduced first (T&F = F) and then the | gives T. In F>F>F the second > waits on the first, so the right one is reduced first: F>F = T, then F>T = T. In !(T&F)^T the bracket gives F, the ! turns it into T, and T^T gives F.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "op",
+          "a",
+          "b",
+          "val",
+          "result"
+        ],
+        "steps": {
+          "reduce": {
+            "caption": "Reduced '{op}' with a = {a} and b = {b}: pushed {val} (1 is T, 0 is F; '!' uses only a).",
+            "focus": {
+              "layer": "vars",
+              "at": "'val'"
+            }
+          },
+          "done": {
+            "caption": "The line is over: the one value left gives {result}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'result'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "op",
+              "a",
+              "b",
+              "val",
+              "result"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Evaluate T/F lines with ! & ^ | > (> right-assoc) and deep brackets: the levels, the pop rule, and how ! and > are reduced?",
+    "back": "Levels ! 4, & 3, ^ 2, | 1, > 0. Two stacks. '(' and '!' push without popping; ')' reduces to '('; binary c reduces while top > c, or top == c and c is not '>'. ! : 1 - a. > : (1 - a) | b. O(n). Traps: > left to right (F>F>F), one level for & ^ |, ! popping or taking two values, recursion or rescans on deep brackets."
+  },
+  "related": [
+    "mess-bill-variables",
+    "club-rulebook-operators",
+    "fewest-brackets-print"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fest stage lights ka switch logic",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t`: lines ki ginti.\n\nAgli `t` lines me har line par ek expression `s`, bina spaces ke.",
+      "output_format": "`t` lines print karo. Line `q` me `T` agar `q`-va expression true hai aur `F` agar false hai.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ |s|`, aur saari lines ki lambai milakar zyada se zyada `2 · 10^5`\n- `s` me sirf `T F ! & ^ | > ( )` hain aur ye ek sahi bana expression hai\n- brackets zyada se zyada `5 · 10^4` gehre nested hain: stacks use karo, recursion nahi",
+      "statement_rules": {
+        "output_when_empty": "Jo line ek letter hai, uski value wahi letter hai.",
+        "ties": "Brackets ke bina: pehle !, phir &, phir ^, phir |, phir >. & ^ | left se right chalte hain; > right se left, to F>F>F hai F>(F>F) = T."
+      },
+      "hints": [
+        "F>F>F dono tarah evaluate karo, (F>F)>F aur F>(F>F). Niyam kaunsa maangte hain, aur stack par intezaar karte barabar operator ke liye iska kya matlab hai?",
+        "Calculator ke do stacks levels ! 4, & 3, ^ 2, | 1, > 0 ke saath use karo. Binary operator c push karne se pehle tab tak reduce karo jab tak top mazboot hai, ya barabar mazboot hai aur c '>' nahi hai. '(' par ruko.",
+        "'!' prefix operator hai: use bina kuch pop kiye push karo, aur reduce hone par ek value a pop karke 1 - a push karo. a > b ke liye (1 - a) | b push karo. Recursion nahi: brackets 5 * 10^4 gehre nest hote hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sabse andar wala bracket pehle: pehle ')' tak chalo, wo flat tukda evaluate karo, T ya F wapas likho, phir shuruaat se chalo. Ya recursive descent, har level ka ek function, jo har bracket level par lagbhag paanch frames se crash hota hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do stacks: values (0/1) aur operators. '(' aur '!' bina pop kiye push hote hain; ')' '(' tak reduce karta hai; binary operator tab tak reduce karta hai jab tak top mazboot hai, ya barabar hai aur wo '>' nahi. ! ek value palatta hai; > hai (1 - a) | b."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "T|T&F hai T|(T&F) = T|F = T, kyunki & | se pehle aata hai. F>F>F hai F>(F>F) = F>T = T, kyunki > right se group hota hai. !(T&F)^T hai !F^T = T^T = F."
+            },
+            {
+              "explanation": "F^T^T hai (F^T)^T = T^T = F. !T>F hai (!T)>F = F>F = T, kyunki ! > se zyada kas kar baandhta hai. T&(F|!F)>F hai (T&T)>F = T>F = F."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "fest-switch-dry-run",
+          "alt": "Pehla sample. T|T&F me pehle & reduce hota hai (T&F = F) aur phir | T deta hai. F>F>F me doosra > pehle wale par rukta hai, to right wala pehle reduce hota hai: F>F = T, phir F>T = T. !(T&F)^T me bracket F deta hai, ! use T banata hai, aur T^T F deta hai.",
+          "data": {
+            "steps": {
+              "reduce": {
+                "caption": "'{op}' reduce hua, a = {a} aur b = {b} ke saath: {val} push hua (1 matlab T, 0 matlab F; '!' sirf a use karta hai)."
+              },
+              "done": {
+                "caption": "Line khatam: bachi ek value {result} deti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "! & ^ | > (> right-assoc) aur gehre brackets wali T/F lines evaluate karo: levels, pop ka niyam, aur ! aur > kaise reduce hote hain?",
+        "back": "Levels ! 4, & 3, ^ 2, | 1, > 0. Do stacks. '(' aur '!' bina pop push; ')' '(' tak reduce; binary c tab tak reduce karta hai jab tak top > c, ya top == c aur c '>' nahi. ! : 1 - a. > : (1 - a) | b. O(n). Jaal: > left se right (F>F>F), & ^ | ka ek level, ! ka pop karna ya do values lena, gehre brackets par recursion ya rescans."
+      }
+    }
+  }
+}

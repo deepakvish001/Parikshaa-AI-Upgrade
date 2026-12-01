@@ -1,0 +1,609 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "quiz-top-k-score-total",
+  "version": 1,
+  "title": "Top k total on the quiz board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "heap",
+      "priority-queue",
+      "design",
+      "hashing"
+    ],
+    "patterns": [
+      "two-heaps",
+      "lazy-deletion",
+      "running-sum",
+      "order-statistic-border"
+    ],
+    "extra": [
+      "long-long",
+      "multiset",
+      "class-design"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own quiz-league scoreboard story, statement, tests, solutions and editorial; keeping the k largest of a changing multiset with two heaps and lazy deletion is a known technique, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S5 ladder",
+      "position": 16
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `q k`: the number of commands and the size of the top group.\n\nEach of the next `q` lines is one command: `1 x`, `2 x`, or `3`.",
+  "output_format": "For every command `3`, print one line: the sum of the `k` highest scores on the board, or of all scores if there are fewer than `k`.",
+  "constraints": "- `1 ≤ q ≤ 8 · 10^4`\n- `1 ≤ k ≤ q`\n- `1 ≤ x ≤ 10^6`\n- Every `2 x` removes a score that is on the board.\n- There is at least one command `3`.\n- The sum can reach `8 · 10^10`: use 64-bit integers.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 80000,
+      "note": "k ≤ q"
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty board gives 0. With fewer than k scores, print the sum of all of them.",
+    "ties": "Equal scores are separate entries and each counts. A removal takes away one copy only."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-move-up.py"
+      },
+      "expect": "WA",
+      "why": "Removes a score from the best k but never moves the best of the rest up, so after such a removal the sum covers fewer than k scores."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-sum.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the sum of the best k in int; with thousands of scores near 10^6 it passes 2147483647 and wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sort-each-query.cpp"
+      },
+      "expect": "TLE",
+      "why": "Copies and sorts the whole board for every question: correct, but about 4 · 10^4 sorts of 4 · 10^4 scores on the large tests."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "k",
+        "maxv",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9 2\n1 5\n1 9\n1 7\n3\n2 9\n3\n1 7\n2 5\n3\n",
+          "expected": "16\n12\n14\n",
+          "explanation": "The best two of 5, 9, 7 are 9 + 7 = 16. When 9 is wiped off, 5 moves into the best two: 12. A new 7 pushes 5 out: 14. Wiping 5 off then changes nothing."
+        },
+        {
+          "input": "6 3\n3\n1 4\n1 4\n3\n2 4\n3\n",
+          "expected": "0\n8\n4\n",
+          "explanation": "The empty board gives 0. With k = 3 and only two scores, all of them count, and the two 4s are separate entries: 8. Removing one 4 leaves 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n3\n",
+          "note": "a question on an empty board"
+        },
+        {
+          "input": "2 1\n1 1000000\n3\n",
+          "note": "one score"
+        },
+        {
+          "input": "4 1\n1 3\n2 3\n1 2\n3\n",
+          "note": "add, remove, add again"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n1 1000000\n1 1000000\n1 1000000\n3\n",
+          "note": "k equal to q, the largest scores"
+        },
+        {
+          "input": "5 1\n1 1\n1 1\n2 1\n3\n3\n",
+          "note": "the smallest scores, k = 1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          80000,
+          80000,
+          1000000,
+          "fill"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2\n1 5\n1 9\n1 7\n1 7\n2 5\n3\n",
+          "note": "removing a score from the rest changes nothing"
+        },
+        {
+          "input": "5 2\n1 7\n1 7\n1 7\n2 7\n3\n",
+          "note": "equal scores on both sides of the border"
+        },
+        {
+          "input": "8 2\n1 1\n1 2\n1 3\n1 4\n2 4\n2 3\n3\n3\n",
+          "note": "two removals from the top, refilled twice"
+        },
+        {
+          "input": "7 3\n1 10\n1 20\n2 20\n2 10\n3\n1 5\n3\n",
+          "note": "the board becomes empty and fills again"
+        },
+        {
+          "input": "6 1\n1 4\n1 8\n3\n2 8\n3\n3\n",
+          "note": "k = 1: the maximum before and after a removal"
+        },
+        {
+          "input": "6 5\n1 2\n1 9\n3\n2 2\n3\n3\n",
+          "note": "k larger than the board"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          2,
+          20,
+          "random"
+        ],
+        [
+          2,
+          40,
+          3,
+          10,
+          "churn"
+        ],
+        [
+          3,
+          30,
+          1,
+          5,
+          "dup"
+        ],
+        [
+          4,
+          35,
+          4,
+          50,
+          "small"
+        ],
+        [
+          5,
+          40,
+          2,
+          8,
+          "churn"
+        ],
+        [
+          6,
+          25,
+          5,
+          20,
+          "fill"
+        ],
+        [
+          7,
+          40,
+          3,
+          3,
+          "dup"
+        ],
+        [
+          8,
+          30,
+          2,
+          100,
+          "random"
+        ],
+        [
+          9,
+          40,
+          1,
+          15,
+          "churn"
+        ],
+        [
+          10,
+          36,
+          6,
+          30,
+          "small"
+        ],
+        [
+          11,
+          40,
+          4,
+          12,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          80000,
+          500,
+          1000000,
+          "random"
+        ],
+        [
+          202,
+          80000,
+          3000,
+          1000000,
+          "churn"
+        ],
+        [
+          203,
+          80000,
+          1000,
+          50,
+          "dup"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          80000,
+          40000,
+          1000000,
+          "fill"
+        ],
+        [
+          302,
+          80000,
+          5000,
+          1000000,
+          "fill"
+        ],
+        [
+          303,
+          80000,
+          2500,
+          1000000,
+          "churn"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 1000000\n1 999999\n3\n",
+          "note": "the sum of the two largest scores"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Between two questions the board changes by one score. Can you keep the answer up to date instead of computing it again?",
+    "Split the board at a border: a min-heap top with the k largest scores and their running sum, and a max-heap rest with the others. Every top score is ≥ every rest score.",
+    "Add: if top has room push x; else if x > min(top) swap it with min(top); else push to rest. Remove x: if x ≥ min(top) it is in top: mark it dead, subtract it, and move max(rest) up; else mark it dead in rest. Clean dead entries off a heap top before every look; count live entries separately; 64-bit sum."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n) per question",
+      "space": "O(n)",
+      "summary": "Keep the board in a list; for every question sort it and add up the k largest. Correct, but about 6 · 10^9 steps when half the commands are questions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log q) amortized per command",
+      "space": "O(q)",
+      "summary": "Two heaps split at a border: min-heap top (the k largest, with a running sum) and max-heap rest. Each change moves at most one score across the border; removals by value are lazy (dead counters, cleaned when a dead entry reaches a heap top)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "quiz-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample with k = 2. Adding 5 and 9 fills the top group: 14. Adding 7 pushes 5 down to the rest: 16. Removing 9 marks it dead in the top group and moves 5 up: 12. Adding 7 pushes 5 down again: 14. Removing 5 marks it dead in the rest, and the sum stays 14.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "best"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Score {x} is written on the board. The sum of the best k is now {best}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'best'"
+            }
+          },
+          "remove": {
+            "caption": "Score {x} is wiped off. The sum of the best k is now {best}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'best'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Scores are added and removed by value; after each change, the sum of the k largest. q up to 8 · 10^4. The method and the traps?",
+    "back": "Two heaps at a border: min-heap top (k largest, running sum) and max-heap rest. Add: push into top if room, else swap with min(top) if bigger, else rest. Remove: x ≥ min(top) means top: mark dead, subtract, pull max(rest) up; else mark dead in rest. Clean before every look; live counters; 64-bit sum. Traps: no refill, subtracting rest removals, physical heap size, int sum, sorting per question."
+  },
+  "related": [
+    "halwai-orders-cancel-serve",
+    "bank-flow-window-median",
+    "trials-strongest-squad"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Quiz board par top k ka total",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `q k`: commands ki ginti aur top group ka size.\n\nAgli `q` lines me har line ek command hai: `1 x`, `2 x`, ya `3`.",
+      "output_format": "Har command `3` ke liye ek line print karo: board ke `k` sabse bade scores ka sum, ya `k` se kam scores hon to sabka.",
+      "constraints": "- `1 ≤ q ≤ 8 · 10^4`\n- `1 ≤ k ≤ q`\n- `1 ≤ x ≤ 10^6`\n- Har `2 x` aisa score hatata hai jo board par hai.\n- Kam se kam ek command `3` hai.\n- Sum `8 · 10^10` tak ja sakta hai: 64-bit integers lo.",
+      "statement_rules": {
+        "output_when_empty": "Khaali board 0 deta hai. k se kam scores hon to sabka sum print karo.",
+        "ties": "Barabar scores alag entries hain aur har ek gina jaata hai. Removal sirf ek copy hatata hai."
+      },
+      "hints": [
+        "Do sawaalon ke beech board ek score se badalta hai. Kya answer dobara nikaalne ki jagah use update rakh sakte ho?",
+        "Board ko border par baanto: k sabse bade scores aur unke running sum wala min-heap top, aur baaki ka max-heap rest. Har top score har rest score se ≥ hai.",
+        "Add: top me jagah ho to x push karo; warna x > min(top) ho to use min(top) se badlo; warna rest me push. Remove x: agar x ≥ min(top) to wo top me hai: mara mark karo, ghatao, aur max(rest) upar lao; warna rest me mara mark karo. Har baar dekhne se pehle heap top se mari entries saaf karo; zinda entries alag gino; 64-bit sum."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Board ko list me rakho; har sawaal par sort karke k sabse bade jodo. Sahi, par jab aadhe commands sawaal hon to lagbhag 6 · 10^9 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Border par bante do heaps: min-heap top (k sabse bade, running sum ke saath) aur max-heap rest. Har badlaav zyada se zyada ek score border paar karata hai; value se removals lazy hain (mari counters, jab mari entry heap top par aaye tab saaf)."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5, 9, 7 me best do 9 + 7 = 16 hain. 9 mitne par 5 best do me aata hai: 12. Naya 7 5 ko bahar dhakelta hai: 14. Phir 5 mitane se kuch nahi badalta."
+            },
+            {
+              "explanation": "Khaali board 0 deta hai. k = 3 aur sirf do scores ke saath sab gine jaate hain, aur do 4 alag entries hain: 8. Ek 4 hatane par 4 bachta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "quiz-dry-run",
+          "alt": "Pehla sample, k = 2. 5 aur 9 jodne se top group bharta hai: 14. 7 jodne se 5 rest me neeche jaata hai: 16. 9 hatane par wo top group me mara mark hota hai aur 5 upar aata hai: 12. 7 jodne par 5 phir neeche jaata hai: 14. 5 hatane par wo rest me mara mark hota hai, aur sum 14 rehta hai.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Score {x} board par likha gaya. Best k ka sum ab {best} hai."
+              },
+              "remove": {
+                "caption": "Score {x} mitaya gaya. Best k ka sum ab {best} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Scores value se jodte aur hatte hain; har badlaav ke baad k sabse bade ka sum. q 8 · 10^4 tak. Method aur jaal?",
+        "back": "Border par do heaps: min-heap top (k sabse bade, running sum) aur max-heap rest. Add: jagah ho to top me, warna bada ho to min(top) se badlo, warna rest. Remove: x ≥ min(top) matlab top: mara mark, ghatao, max(rest) upar kheencho; warna rest me mara. Har baar dekhne se pehle saaf; zinda counters; 64-bit sum. Jaal: refill nahi, rest removals ghatana, heap ki physical size, int sum, har sawaal par sort."
+      }
+    }
+  }
+}

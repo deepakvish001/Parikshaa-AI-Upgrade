@@ -1,0 +1,607 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "board-pointer-drill",
+  "version": 1,
+  "title": "Pointer drill on the board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "pointers"
+    ],
+    "patterns": [
+      "references",
+      "aliasing",
+      "pointer-basics"
+    ],
+    "extra": [
+      "simulation",
+      "hash-map"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own coding-club story, mini script language, statement, tests, solutions and editorial; tracing references is a standard exercise, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Linked lists",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `m`: the number of lines in the script.\n\nEach of the next `m` lines is one line of the script, in one of the six forms `x = new v`, `x = y`, `x = null`, `x.val = v`, `print x`, `same x y`, with single spaces between the parts.",
+  "output_format": "For every `print x` line, print the number in the box `x` points to, or `null`. For every `same x y` line, print `YES` or `NO`. One answer per line, in script order.",
+  "constraints": "- `1 ≤ m ≤ 20000`\n- A variable name is 1 to 10 lowercase letters and is never `new`, `null`, `print` or `same`.\n- `-10^9 ≤ v ≤ 10^9`\n- `x.val = v` only appears when `x` points to a box.\n- At least one line is a `print` or `same` line.",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A variable that points to nothing prints null. The script always has at least one print or same line.",
+    "ties": "same compares boxes, not numbers: two different boxes with equal numbers give NO, and two null variables give YES."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-value.py"
+      },
+      "expect": "WA",
+      "why": "Stores the number in each variable, so x = y copies the value: after b = a; b.val = 7, print a still shows the old number."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-same-by-value.cpp"
+      },
+      "expect": "WA",
+      "why": "Answers same by comparing the numbers inside the boxes, so two different boxes that both hold 7 give YES instead of NO."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-new-reuses-box.java"
+      },
+      "expect": "WA",
+      "why": "Treats x = new v as writing v into the box x already points to, so every alias of x sees the new number instead of keeping the old box."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "m",
+        "names",
+        "vmax",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11\na = new 5\nb = a\nb.val = 7\nprint a\nc = new 7\nsame a c\nsame a b\na = c\nc.val = 9\nprint a\nprint b\n",
+          "expected": "7\nNO\nYES\n9\n7\n",
+          "explanation": "b = a makes two arrows to one box, so b.val = 7 shows through a. a and c hold 7 in different boxes: NO. After a = c, c.val = 9 shows through a, while b still leads to the first box with 7."
+        },
+        {
+          "input": "6\np = new 3\nq = p\np = null\nprint p\nprint q\nsame p r\n",
+          "expected": "null\n3\nYES\n",
+          "explanation": "p = null moves only p's arrow, so print p shows null and q still reaches the box with 3. r was never set, so it is null too, and two null variables count as the same."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nprint a\n",
+          "note": "one line, a name never set"
+        },
+        {
+          "input": "2\nx = new -4\nprint x\n",
+          "note": "one box, a negative number"
+        },
+        {
+          "input": "1\nsame a b\n",
+          "note": "two null names are the same"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nabcdefghij = new 1000000000\nz = new -1000000000\nprint abcdefghij\nprint z\nsame abcdefghij z\n",
+          "note": "the longest name and the extreme numbers"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20000,
+          24,
+          1000000000
+        ],
+        [
+          12,
+          20000,
+          3,
+          2,
+          "alias"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\na = new 1\nb = a\na = new 2\nprint b\n",
+          "note": "new on a name that shares its box"
+        },
+        {
+          "input": "3\na = new 7\nb = new 7\nsame a b\n",
+          "note": "equal numbers in different boxes"
+        },
+        {
+          "input": "8\na = new 1\nb = a\nc = b\nd = c\nd.val = 5\nprint a\nsame a d\nsame d a\n",
+          "note": "a chain of aliases"
+        },
+        {
+          "input": "6\na = new 3\nb = a\na = null\nsame a b\nb = a\nsame a b\n",
+          "note": "null against a box, then both null"
+        },
+        {
+          "input": "7\nx = new 0\ny = x\nx.val = 5\ny.val = 6\nprint x\nx = x\nprint y\n",
+          "note": "two writes through two names, and x = x"
+        },
+        {
+          "input": "6\na = new 4\nb = new 4\na = b\nb = new 9\nprint a\nsame a b\n",
+          "note": "a keeps the second box after b moves"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          4,
+          5
+        ],
+        [
+          2,
+          10,
+          3,
+          3,
+          "renew"
+        ],
+        [
+          3,
+          15,
+          5,
+          2,
+          "alias"
+        ],
+        [
+          4,
+          20,
+          6,
+          10,
+          "nulls"
+        ],
+        [
+          5,
+          25,
+          4,
+          1
+        ],
+        [
+          6,
+          30,
+          8,
+          3,
+          "renew"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          20000,
+          24,
+          1000000000
+        ],
+        [
+          202,
+          20000,
+          10,
+          5,
+          "alias"
+        ],
+        [
+          203,
+          20000,
+          50,
+          100,
+          "nulls"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          5000,
+          5,
+          3,
+          "renew"
+        ],
+        [
+          302,
+          5000,
+          6,
+          1,
+          "alias"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nq = new -1000000000\np = q\np.val = 1000000000\nprint q\nq = null\nprint q\n",
+          "note": "the largest number through an alias, then null"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the first sample as boxes and arrows. After b = a, how many boxes are there?",
+    "Keep two tables: for each name, the id of its box (or -1 for null); for each box id, its number. Which lines change which table?",
+    "new appends a box and moves one name; x = y copies the id; x.val changes vals[ref[x]]; same compares ids. A name never set is -1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m)",
+      "space": "O(m)",
+      "summary": "Use real language objects: a Box object per new, a dictionary from names to objects or None, and identity (is) for same."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m)",
+      "space": "O(m)",
+      "summary": "Number the boxes in order of new. ref[name] is a box id or -1, vals[id] its number. Each line is one O(1) update or lookup; same compares ids."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 1000
+  },
+  "visuals": [
+    {
+      "id": "drill-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one line per frame: a box with 5 is made, b becomes a second arrow to it, b.val = 7 changes it, a new box with 7 appears for c, same compares box ids, a moves to c's box, and the last prints show 9 and 7.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "line",
+          "ref",
+          "vals",
+          "out"
+        ],
+        "steps": {
+          "new": {
+            "caption": "{line}: a new box {len(vals) - 1} holding {vals[len(vals) - 1]}; ref is now {ref}.",
+            "focus": {
+              "layer": "vals",
+              "at": "len(vals) - 1"
+            }
+          },
+          "point": {
+            "caption": "{line}: only this arrow moves, no box changes. ref is now {ref}.",
+            "focus": {
+              "layer": "ref",
+              "at": "line[0]"
+            }
+          },
+          "write": {
+            "caption": "{line}: the box itself changes, so every name pointing to it sees it. vals is now {vals}.",
+            "focus": {
+              "layer": "vals",
+              "at": "ref[line[0]]"
+            }
+          },
+          "show": {
+            "caption": "{line} follows the arrow and prints {out[len(out) - 1]}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'line'"
+            }
+          },
+          "same": {
+            "caption": "{line}: compare box ids, not numbers. Prints {out[len(out) - 1]}.",
+            "focus": {
+              "layer": "ref",
+              "at": "line[5]"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "ref",
+            "layer": "map",
+            "label": "ref (name -> box id, -1 is null)",
+            "value": "ref"
+          },
+          {
+            "id": "vals",
+            "layer": "array",
+            "label": "vals (box id -> number)",
+            "value": "vals"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "line"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Simulate x = new v, x = y, x = null, x.val = v, print x, same x y: the two tables, and the three traps?",
+    "back": "ref[name] = box id or -1; vals[id] = number. new appends a box and moves one name; x = y copies the id; .val writes vals[ref[x]]; same compares ids. O(m). Traps: copying the value on x = y, comparing numbers in same, reusing the old box on new."
+  },
+  "related": [
+    "treasure-hunt-clue-cards",
+    "gullak-swap-days",
+    "dabba-routes-same-end"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Board par pointer drill",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `m`: script ki lines ki ginti.\n\nAgli `m` lines me se har ek script ki ek line hai, chhe roopon `x = new v`, `x = y`, `x = null`, `x.val = v`, `print x`, `same x y` me se kisi ek me, hisson ke beech ek-ek space ke saath.",
+      "output_format": "Har `print x` line ke liye, jis box ki taraf `x` point karta hai uska number print karo, ya `null`. Har `same x y` line ke liye `YES` ya `NO` print karo. Har line me ek jawab, script ke kram me.",
+      "constraints": "- `1 ≤ m ≤ 20000`\n- Variable ka naam 1 se 10 lowercase letters ka hai aur kabhi `new`, `null`, `print` ya `same` nahi hota.\n- `-10^9 ≤ v ≤ 10^9`\n- `x.val = v` sirf tab aata hai jab `x` kisi box ki taraf point karta hai.\n- Kam se kam ek line `print` ya `same` line hai.",
+      "statement_rules": {
+        "output_when_empty": "Jo variable kisi ki taraf point nahi karta wo null print karta hai. Script me hamesha kam se kam ek print ya same line hai.",
+        "ties": "same boxes ki tulna karta hai, numbers ki nahi: barabar numbers wale do alag boxes NO dete hain, aur do null variables YES dete hain."
+      },
+      "hints": [
+        "Pehle sample ko boxes aur arrows ki tarah banao. b = a ke baad kitne boxes hain?",
+        "Do tables rakho: har naam ke liye uske box ki id (ya null ke liye -1); har box id ke liye uska number. Kaun si lines kaun si table badalti hain?",
+        "new ek box jodta hai aur ek naam hilata hai; x = y id copy karta hai; x.val vals[ref[x]] badalta hai; same ids ki tulna karta hai. Kabhi set na hua naam -1 hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Language ke asli objects lo: har new ke liye ek Box object, naamon se objects ya None ki dictionary, aur same ke liye identity (is)."
+        },
+        {
+          "name": "optimal",
+          "summary": "Boxes ko new ke kram me number do. ref[name] ek box id ya -1, vals[id] uska number. Har line ek O(1) update ya lookup hai; same ids ki tulna karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "b = a ek box ki taraf do arrows banata hai, to b.val = 7 a se dikhta hai. a aur c alag boxes me 7 rakhte hain: NO. a = c ke baad, c.val = 9 a se dikhta hai, jabki b abhi bhi 7 wale pehle box tak le jaata hai."
+            },
+            {
+              "explanation": "p = null sirf p ka arrow hilata hai, to print p null dikhata hai aur q abhi bhi 3 wale box tak pahunchta hai. r kabhi set nahi hua, to wo bhi null hai, aur do null variables ek jaise gine jaate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "drill-dry-run",
+          "alt": "Pehla sample, har frame me ek line: 5 wala box banta hai, b uski taraf doosra arrow banta hai, b.val = 7 use badalta hai, c ke liye 7 wala naya box aata hai, same box ids ki tulna karta hai, a c ke box par jaata hai, aur aakhri prints 9 aur 7 dikhate hain.",
+          "data": {
+            "steps": {
+              "new": {
+                "caption": "{line}: naya box {len(vals) - 1} jisme {vals[len(vals) - 1]} hai; ref ab {ref} hai."
+              },
+              "point": {
+                "caption": "{line}: sirf ye arrow hilta hai, koi box nahi badalta. ref ab {ref} hai."
+              },
+              "write": {
+                "caption": "{line}: box khud badalta hai, to uski taraf point karne wala har naam ise dekhta hai. vals ab {vals} hai."
+              },
+              "show": {
+                "caption": "{line} arrow ke peeche jaati hai aur {out[len(out) - 1]} print karti hai."
+              },
+              "same": {
+                "caption": "{line}: box ids ki tulna, numbers ki nahi. Print hota hai {out[len(out) - 1]}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "ref",
+                "label": "ref (naam -> box id, -1 null hai)"
+              },
+              {
+                "id": "vals",
+                "label": "vals (box id -> number)"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "x = new v, x = y, x = null, x.val = v, print x, same x y simulate karo: do tables, aur teen jaal?",
+        "back": "ref[name] = box id ya -1; vals[id] = number. new ek box jodta hai aur ek naam hilata hai; x = y id copy karta hai; .val vals[ref[x]] likhta hai; same ids ki tulna karta hai. O(m). Jaal: x = y par value copy karna, same me numbers ki tulna, new par purana box dobara use karna."
+      }
+    }
+  }
+}

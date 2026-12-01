@@ -1,0 +1,565 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "gift-box-nesting-value",
+  "version": 1,
+  "title": "Gift boxes inside gift boxes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stack",
+      "strings"
+    ],
+    "patterns": [
+      "balanced-brackets",
+      "stack-of-partial-sums",
+      "nested-structure",
+      "modular-arithmetic",
+      "one-pass"
+    ],
+    "extra": [
+      "empty-pair-check",
+      "deep-nesting",
+      "no-recursion-needed",
+      "ladder-mixed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Diwali gift shop story, statement, tests, solutions and editorial; scoring nested brackets is a known exercise, the words, the rupee rule and the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S5 ladder",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with a string `s` of the characters `(` and `)`: the boxes on the table, as the shopkeeper writes them.",
+  "output_format": "Print one integer: the total value of all the boxes on the table, modulo `1000000007`.",
+  "constraints": "- `2 ≤ |s| ≤ 400000`\n- `s` is balanced: every `(` has its own `)` after it, and no `)` comes before its `(`.\n- Boxes can be nested up to 200000 deep, so a recursive solution would need 200000 frames.",
+  "constraints_structured": [
+    {
+      "name": "|s|",
+      "type": "int",
+      "min": 2,
+      "max": 400000,
+      "note": "balanced brackets; nesting up to 200000 deep"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The string is never empty and always holds at least one box, so the value is at least 1 before taking the remainder."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-plus-one.cpp"
+      },
+      "expect": "WA",
+      "why": "Values a box with things inside at inside + 1 instead of twice the inside, so (()) gives 2 by luck but (()()) gives 3 instead of 4."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-mod.java"
+      },
+      "expect": "WA",
+      "why": "Keeps exact values in a long and takes the remainder only at the end; a nest 64 or more boxes deep overflows the long."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-depth-off-by-one.py"
+      },
+      "expect": "WA",
+      "why": "Adds 2^depth for every empty box but counts the box itself in its depth, so an empty box on the table is worth 2 and every answer doubles."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-split-each-time.py"
+      },
+      "expect": "TLE",
+      "why": "Follows the definition on substrings, scanning forward for every box to find its matching close; a 200000-deep nest makes each level rescan the rest, about n squared steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "(()(()))\n",
+          "expected": "6\n",
+          "explanation": "Inside the big box are an empty box (1) and a box holding one empty box (2 · 1 = 2). The inside is worth 1 + 2 = 3, so the big box is worth 2 · 3 = 6."
+        },
+        {
+          "input": "(((((((((((((((((((((((((((((((((((((((())))))))))))))))))))))))))))))))))))))))()\n",
+          "expected": "755810046\n",
+          "explanation": "40 boxes, one inside the other: the innermost empty box is worth 1 and each of the 39 boxes around it doubles, so 2^39 = 549755813888. Its remainder modulo 1000000007 is 755810045, and the empty box beside it adds 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "()\n",
+          "note": "one empty box: 1"
+        },
+        {
+          "input": "(())\n",
+          "note": "a box holding one empty box: 2"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          400000,
+          "deep"
+        ],
+        [
+          102,
+          400000,
+          "flat"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "()()()\n",
+          "note": "three empty boxes side by side: 3"
+        },
+        {
+          "input": "(()())\n",
+          "note": "a box with two empty boxes: 2 · 2 = 4"
+        },
+        {
+          "input": "((()))\n",
+          "note": "three deep: 4"
+        },
+        {
+          "input": "(()(()(())))\n",
+          "note": "each level holds an empty box and the next level"
+        },
+        {
+          "input": "()(())((()))\n",
+          "note": "nests of depth 1, 2 and 3 side by side: 1 + 2 + 4"
+        },
+        {
+          "input": "(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((())))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))\n",
+          "note": "68 deep: 2^67 passes a 64-bit long"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          10,
+          "comb"
+        ],
+        [
+          5,
+          12,
+          "bushy"
+        ],
+        [
+          6,
+          14
+        ],
+        [
+          11,
+          22,
+          "flat"
+        ],
+        [
+          7,
+          16,
+          "deep"
+        ],
+        [
+          8,
+          18
+        ],
+        [
+          9,
+          20,
+          "bushy"
+        ],
+        [
+          10,
+          24
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          400000
+        ],
+        [
+          202,
+          400000,
+          "bushy"
+        ],
+        [
+          203,
+          399998,
+          "comb"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          400000,
+          "deep"
+        ],
+        [
+          302,
+          400000,
+          "comb"
+        ],
+        [
+          303,
+          200000,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "(((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((())))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))\n",
+          "note": "62 deep: 2^61 is still exact in a long, and its remainder is printed"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When you read a ), which box closes? You need the value collected inside it so far, and then you add the box's value to the box around it.",
+    "Keep a stack with one running total per open box, and one at the bottom for the table. ( pushes 0. ) pops the total of the closing box, turns it into the box's value, and adds that to the new top.",
+    "The box is empty exactly when the character before ) is (. Then its value is 1; otherwise it is 2 · inside. Take % 1000000007 after every addition and doubling, and print the bottom of the stack."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2) worst case",
+      "space": "O(n) stack of calls",
+      "summary": "Follow the rules on substrings: split the row into top-level boxes by counting brackets, and value each box as 1 or twice the value of its inside, recursively. Deep nests make every level rescan the rest of the string."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(depth)",
+      "summary": "One left-to-right pass with a stack of running totals, one per open box plus one for the table. ( pushes 0; ) pops the inside total, makes the box value (1 if the previous character is (, else 2 · inside), and adds it to the new top, all modulo 10^9 + 7."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "gift-box-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample (()(())). The table total is at the bottom of the stack. The big box opens, then an empty box opens and closes, adding 1 to the big box. A middle box opens, an empty box inside it adds 1 to it, and when it closes it adds 2 · 1 = 2 to the big box, which now holds 3. The big box closes and adds 2 · 3 = 6 to the table.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "inside",
+          "val",
+          "st"
+        ],
+        "steps": {
+          "open": {
+            "caption": "Character {i}: a box opens. A new running total 0 goes on the stack, which now has {len(st)} totals.",
+            "focus": {
+              "layer": "st",
+              "at": "len(st) - 1"
+            }
+          },
+          "close": {
+            "caption": "Character {i}: a box closes with {inside} inside, so it is worth {val}. That is added to the box around it, whose total is now {st[-1]}.",
+            "focus": {
+              "layer": "st",
+              "at": "len(st) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "st",
+            "layer": "stack",
+            "label": "st (running totals; the table at the bottom)",
+            "value": "st"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "inside",
+              "val"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Value of nested boxes: () = 1, side by side add, (A) = 2 · A, modulo 10^9 + 7, up to 4 · 10^5 characters?",
+    "back": "Stack of running totals, st = [0]. ( push 0. ) inside = pop; val = 1 if previous char is ( else 2 · inside % M; top = (top + val) % M. Answer st[0]. O(n), no recursion (depth 2 · 10^5). Traps: (A) = A + 1, no mod (2^63 overflows), recursion on substrings is O(n^2)."
+  },
+  "related": [
+    "toran-longest-balanced-run",
+    "magazine-tag-check",
+    "rangoli-code-kth-char"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gift box ke andar gift box",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me `(` aur `)` characters ki string `s`: table par rakhe boxes, jaise dukaandaar unhe likhta hai.",
+      "output_format": "Ek integer print karo: table par saare boxes ki kul keemat, modulo `1000000007`.",
+      "constraints": "- `2 ≤ |s| ≤ 400000`\n- `s` balanced hai: har `(` ka apna `)` uske baad hai, aur koi `)` apne `(` se pehle nahi aata.\n- Boxes 200000 gehre tak ek ke andar ek ho sakte hain, to recursive hal ko 200000 frames chahiye honge.",
+      "statement_rules": {
+        "output_when_empty": "String kabhi khaali nahi hoti aur usme hamesha kam se kam ek box hai, to remainder lene se pehle keemat kam se kam 1 hai."
+      },
+      "hints": [
+        "Jab tum ek ) padhte ho, kaunsa box band hota hai? Tumhe uske andar ab tak jama keemat chahiye, aur phir box ki keemat uske bahar wale box me jodni hai.",
+        "Ek stack rakho jisme har khule box ka ek chalta total ho, aur neeche table ke liye ek. ( 0 push karta hai. ) band hone wale box ka total pop karta hai, use box ki keemat banata hai, aur naye top me jodta hai.",
+        "Box tabhi khaali hai jab ) se pehle ka character ( ho. Tab uski keemat 1 hai; warna 2 · inside. Har jod aur double ke baad % 1000000007 lo, aur stack ka sabse neeche wala print karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Niyam substrings par chalao: brackets gin kar row ko top-level boxes me todo, aur har box ki keemat 1 ya uske andar ki keemat ka double, recursively. Gehre nest har level par baaki string dobara scan karwaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Baayen se daayen ek pass, chalte totals ke stack ke saath, har khule box ke liye ek plus table ke liye ek. ( 0 push karta hai; ) andar ka total pop karta hai, box ki keemat banata hai (pichhla character ( ho to 1, warna 2 · inside), aur use naye top me jodta hai, sab 10^9 + 7 modulo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bade box ke andar ek khaali box (1) aur ek box hai jisme ek khaali box hai (2 · 1 = 2). Andar ki keemat 1 + 2 = 3 hai, to bada box 2 · 3 = 6 ka hai."
+            },
+            {
+              "explanation": "40 boxes, ek ke andar ek: sabse andar ka khaali box 1 ka hai aur uske aas-paas ka har ek (39 boxes) keemat double karta hai, to 2^39 = 549755813888. Iska 1000000007 se remainder 755810045 hai, aur bagal ka khaali box 1 jodta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "gift-box-dry-run",
+          "alt": "Pehla sample (()(())). Table ka total stack ke sabse neeche hai. Bada box khulta hai, phir ek khaali box khulta aur band hota hai, bade box me 1 jodta hai. Ek beech ka box khulta hai, uske andar ka khaali box usme 1 jodta hai, aur jab wo band hota hai to bade box me 2 · 1 = 2 jodta hai, jisme ab 3 hai. Bada box band hota hai aur table me 2 · 3 = 6 jodta hai.",
+          "data": {
+            "steps": {
+              "open": {
+                "caption": "Character {i}: ek box khulta hai. Ek naya chalta total 0 stack par jaata hai, jisme ab {len(st)} totals hain."
+              },
+              "close": {
+                "caption": "Character {i}: ek box band hota hai jiske andar {inside} hai, to uski keemat {val} hai. Ye uske bahar wale box me juda, jiska total ab {st[-1]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "st",
+                "label": "st (chalte totals; table sabse neeche)"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Nested boxes ki keemat: () = 1, bagal-bagal jodo, (A) = 2 · A, modulo 10^9 + 7, 4 · 10^5 characters tak?",
+        "back": "Chalte totals ka stack, st = [0]. ( par 0 push. ) par inside = pop; val = 1 agar pichhla char ( hai warna 2 · inside % M; top = (top + val) % M. Jawab st[0]. O(n), recursion nahi (depth 2 · 10^5). Jaal: (A) = A + 1, mod nahi (2^63 overflow), substrings par recursion O(n^2)."
+      }
+    }
+  }
+}

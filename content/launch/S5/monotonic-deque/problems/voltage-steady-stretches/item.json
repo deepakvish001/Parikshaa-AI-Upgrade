@@ -1,0 +1,631 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "voltage-steady-stretches",
+  "version": 1,
+  "title": "Counting steady voltage stretches",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "deque",
+      "arrays",
+      "two-pointers"
+    ],
+    "patterns": [
+      "monotonic-deque",
+      "sliding-window-maximum",
+      "sliding-window-minimum",
+      "two-pointers",
+      "window-with-condition"
+    ],
+    "extra": [
+      "counting-subarrays",
+      "long-long",
+      "max-minus-min"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hostel-logger story, statement, tests, solutions and editorial; two pointers with a max deque and a min deque is a standard idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 409
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n d`: the number of readings and the largest allowed difference.\n\nThe second line has `n` integers `v[1] ... v[n]`: the readings in volts.",
+  "output_format": "Print one integer: the number of pairs `l ≤ r` with `max(v[l..r]) − min(v[l..r]) ≤ d`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ d ≤ 1000`\n- `0 ≤ v[i] ≤ 1000`\n- The answer can reach `n(n + 1) / 2 = 5000050000`, more than `2147483647`: use a 64-bit integer.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "v[i]",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every single reading is a steady stretch, so the answer is at least n, even when d = 0.",
+    "ties": "Stretches are counted by their position l..r: two stretches with the same readings at different minutes count twice."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-count.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the count in an int; when all 10^5 readings are steady the count is 5000050000, which wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pop-by-value.py"
+      },
+      "expect": "WA",
+      "why": "Removes a deque front when its value equals the reading that leaves; the deques keep only the newest of equal values, so a later reading that is still inside is thrown away."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-shrink-once.cpp"
+      },
+      "expect": "WA",
+      "why": "Moves the left end at most one step per new reading (if instead of while), so after a sudden jump a shaky stretch is still counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-grow-each-start.cpp"
+      },
+      "expect": "TLE",
+      "why": "Grows a stretch from every start until it turns shaky: correct, but about 5 · 10^9 steps when every stretch is steady."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "d",
+        "maxv",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 2\n230 232 231 234 233 228\n",
+          "expected": "10\n",
+          "explanation": "The 6 single readings are steady. Three pairs are steady: 230 232, 232 231 and 234 233 (231 234 differs by 3, too much). One triple is steady: 230 232 231, with highest 232 and lowest 230. Nothing longer is steady, so the count is 6 + 3 + 1 = 10."
+        },
+        {
+          "input": "5 0\n230 230 231 230 230\n",
+          "expected": "7\n",
+          "explanation": "With d = 0 a steady stretch has all readings equal. The run 230 230 at the start gives 3 stretches (two singles and the pair), the 231 gives 1, and the run 230 230 at the end gives 3 more: 7."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n5\n",
+          "note": "one reading"
+        },
+        {
+          "input": "2 0\n1 2\n",
+          "note": "two different readings, d = 0: only the singles"
+        },
+        {
+          "input": "2 1\n1 2\n",
+          "note": "two readings within d: 3"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1000\n1000\n",
+          "note": "the largest d and reading"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          0,
+          1000,
+          "equal"
+        ],
+        [
+          102,
+          100000,
+          -1,
+          1000
+        ],
+        [
+          103,
+          100000,
+          0,
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\n1 4 1 4 1\n",
+          "note": "zigzag inside d: every stretch is steady"
+        },
+        {
+          "input": "5 2\n1 4 1 4 1\n",
+          "note": "zigzag just outside d: only the singles"
+        },
+        {
+          "input": "6 2\n1 2 3 4 5 6\n",
+          "note": "a slow climb: each new reading pushes the oldest one out"
+        },
+        {
+          "input": "7 1\n3 3 3 9 3 3 3\n",
+          "note": "one spike splits two calm runs"
+        },
+        {
+          "input": "4 4\n5 5 3 0\n",
+          "note": "a repeated high value at the start, then a big drop"
+        },
+        {
+          "input": "8 3\n0 1 2 3 10 9 8 7\n",
+          "note": "a sudden jump: the left end must move several steps at once"
+        },
+        {
+          "input": "6 0\n7 7 7 7 7 7\n",
+          "note": "all equal with d = 0: every stretch is steady"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          2,
+          10
+        ],
+        [
+          2,
+          10,
+          0,
+          3
+        ],
+        [
+          3,
+          12,
+          5,
+          20,
+          "walk"
+        ],
+        [
+          4,
+          9,
+          4,
+          10,
+          "zigzag"
+        ],
+        [
+          5,
+          12,
+          3,
+          1000,
+          "spikes"
+        ],
+        [
+          6,
+          10,
+          1,
+          5,
+          "rising"
+        ],
+        [
+          7,
+          12,
+          2,
+          8,
+          "falling"
+        ],
+        [
+          8,
+          11,
+          6,
+          15
+        ],
+        [
+          9,
+          12,
+          -1,
+          7
+        ],
+        [
+          10,
+          8,
+          0,
+          2
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          50,
+          1000,
+          "walk"
+        ],
+        [
+          202,
+          100000,
+          500,
+          1000
+        ],
+        [
+          203,
+          100000,
+          20,
+          1000,
+          "spikes"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          1000,
+          1000,
+          "walk"
+        ],
+        [
+          302,
+          100000,
+          700,
+          1000,
+          "zigzag"
+        ],
+        [
+          303,
+          100000,
+          100,
+          1000,
+          "spikes"
+        ],
+        [
+          304,
+          100000,
+          3,
+          6
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "3 0\n0 1000 0\n",
+          "note": "the smallest possible answer, n"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          100000,
+          0,
+          0,
+          "equal"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix the right end r. If l..r is steady, is l + 1..r steady too? What does that say about the set of good left ends for r?",
+    "The good left ends of r form one block left..r, and left never moves back as r grows. So add r − left + 1 for every r. To know whether left..r is steady you need its max and min: keep a max deque and a min deque of indices.",
+    "For each r: push r into both deques (pop from the back first), then WHILE max − min > d move left one step and pop each deque's front if its index is now < left. Compare indices, not values. Keep the total in a 64-bit integer."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(1) extra",
+      "summary": "From every start l, grow r with a running max and min and stop when the stretch turns shaky. Correct, but about 5 · 10^9 steps when every stretch is steady."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Two pointers: for each r keep the smallest left with left..r steady; it never moves back. A falling deque gives the max and a rising deque the min of left..r. Add r − left + 1 for every r, in a 64-bit total. Every index enters and leaves each deque once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "steady-stretch-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample 230 232 231 234 233 228 with d = 2: the right end moves one reading at a time. When 234 arrives, the left end has to move past 230, 232 and 231, so only the stretch 234 counts. The counts 1, 2, 3, 1, 2 and 1 add up to 10.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "r",
+          "left",
+          "total"
+        ],
+        "steps": {
+          "count": {
+            "caption": "Right end at minute {r + 1}: the max deque front shows {v[hi[0]]} and the min deque front {v[lo[0]]}, so minutes {left + 1} to {r + 1} are steady. Add {r - left + 1}; the total is {total}.",
+            "focus": {
+              "layer": "v",
+              "at": "r"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "v",
+            "layer": "array",
+            "label": "v (volts)",
+            "value": "v"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "r",
+              "left",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count subarrays with max − min ≤ d: why does one left pointer suffice, and what do the two deques hold?",
+    "back": "Shrinking a steady stretch keeps it steady, so the good lefts for r are left..r, and left only moves right. Max deque (values falling) and min deque (values rising) of indices; push r, then WHILE max − min > d: left++, pop fronts with index < left. Add r − left + 1. O(n). Traps: int count (5 · 10^9), if instead of while, popping fronts by value."
+  },
+  "related": [
+    "platform-loudest-recent",
+    "mithai-buy-sell-within-k",
+    "flattest-fest-stage-plot"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Steady voltage stretches ki ginti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n d`: readings ki ginti aur sabse bada allowed fark.\n\nDoosri line me `n` integers `v[1] ... v[n]`: volts me readings.",
+      "output_format": "Ek integer print karo: aise jodon `l ≤ r` ki ginti jinke liye `max(v[l..r]) − min(v[l..r]) ≤ d`.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ d ≤ 1000`\n- `0 ≤ v[i] ≤ 1000`\n- Jawab `n(n + 1) / 2 = 5000050000` tak ja sakta hai, jo `2147483647` se zyada hai: 64-bit integer lo.",
+      "statement_rules": {
+        "output_when_empty": "Har akeli reading ek steady stretch hai, isliye jawab kam se kam n hai, d = 0 par bhi.",
+        "ties": "Stretches apni position l..r se gine jaate hain: alag minutes par same readings wale do stretches do baar ginte hain."
+      },
+      "hints": [
+        "Right end r fix karo. Agar l..r steady hai, to kya l + 1..r bhi steady hai? Isse r ke achhe left ends ke set ke baare me kya pata chalta hai?",
+        "r ke achhe left ends ek block left..r banate hain, aur r badhne par left kabhi peeche nahi jaata. To har r ke liye r − left + 1 jodo. left..r steady hai ya nahi, ye jaanne ke liye uska max aur min chahiye: ek max deque aur ek min deque of indices rakho.",
+        "Har r ke liye: r ko dono deques me push karo (pehle back se pop), phir JAB TAK max − min > d, left ko ek step aage karo aur har deque ka front pop karo agar uska index ab < left hai. Indices compare karo, values nahi. Total 64-bit integer me rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start l se running max aur min ke saath r badhao aur stretch ke shaky hote hi ruk jao. Sahi hai, par jab har stretch steady ho tab lagbhag 5 · 10^9 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Two pointers: har r ke liye sabse chhota left rakho jisse left..r steady ho; ye kabhi peeche nahi jaata. Girta deque left..r ka max deta hai aur badhta deque min. Har r ke liye r − left + 1 jodo, 64-bit total me. Har index har deque me ek baar aata aur ek baar jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "6 akeli readings steady hain. Teen pairs steady hain: 230 232, 232 231 aur 234 233 (231 234 me 3 ka fark hai, bahut zyada). Ek triple steady hai: 230 232 231, sabse ooncha 232 aur sabse neecha 230. Isse lamba kuch steady nahi, to ginti 6 + 3 + 1 = 10."
+            },
+            {
+              "explanation": "d = 0 par steady stretch ki saari readings barabar hoti hain. Shuru ka run 230 230 3 stretches deta hai (do singles aur pair), 231 se 1 milta hai, aur aakhir ka run 230 230 3 aur: 7."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "steady-stretch-dry-run",
+          "alt": "Pehla sample 230 232 231 234 233 228, d = 2: right end ek-ek reading aage badhta hai. Jab 234 aata hai, left end ko 230, 232 aur 231 ke aage jaana padta hai, to sirf stretch 234 ginta hai. Ginti 1, 2, 3, 1, 2 aur 1 milkar 10 banti hai.",
+          "data": {
+            "steps": {
+              "count": {
+                "caption": "Right end minute {r + 1} par: max deque ka front {v[hi[0]]} dikhata hai aur min deque ka front {v[lo[0]]}, to minutes {left + 1} se {r + 1} steady hain. {r - left + 1} jodo; total {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "max − min ≤ d wale subarrays gino: ek hi left pointer kyun kaafi hai, aur dono deques me kya hai?",
+        "back": "Steady stretch ko chhota karne se wo steady rehta hai, isliye r ke achhe left left..r hain, aur left sirf daayen jaata hai. Max deque (girti values) aur min deque (badhti values) of indices; r push, phir JAB TAK max − min > d: left++, < left index wale fronts pop. r − left + 1 jodo. O(n). Jaal: int ginti (5 · 10^9), while ki jagah if, fronts ko value se pop karna."
+      }
+    }
+  }
+}

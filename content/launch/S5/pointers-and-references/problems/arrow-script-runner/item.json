@@ -1,0 +1,625 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "arrow-script-runner",
+  "version": 1,
+  "title": "Run the arrow script",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "pointers",
+      "linked-list"
+    ],
+    "patterns": [
+      "aliasing",
+      "references",
+      "pointer-basics",
+      "array-pool",
+      "null-checks"
+    ],
+    "extra": [
+      "simulation",
+      "parsing",
+      "object-vs-arrow"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own toy-language (Teer) lab story, command language, statement, tests, solutions and editorial; tracing pointer assignments is a common classroom exercise, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Linked lists",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `m`: the number of commands.\n\nEach of the next `m` lines has one command, in one of the six forms of the table, with single spaces between the words: `X = new V`, `X = Y`, `X = Y.next`, `X.next = Y`, `X.val = V`, `print X`.",
+  "output_format": "For each `print` command, in order, print one line: the values on the chain separated by single spaces, or the word `null`.",
+  "constraints": "- `1 ≤ m ≤ 3 · 10^4`\n- A name has 1 to 6 small letters and is never `new`, `null` or `print`.\n- `−1000 ≤ V ≤ 1000`\n- The script is fair (see the statement), and all `print` commands together show at most `10^5` values (a `null` counts as one).",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "V",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "note": "1 to 6 letters a-z, not new / null / print"
+    },
+    {
+      "name": "printed values",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "over all print commands"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "print X with X = null prints the word null. A script with no print command prints nothing.",
+    "multiple_answers": "There is one answer: the commands run in the given order, and each print shows the chain as it is at that moment."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copy-on-assign.py"
+      },
+      "expect": "WA",
+      "why": "Treats X = Y as \"copy the box\": X gets a new box with the same val and next, so a later X.val = V is not seen through Y."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-link-to-copy.cpp"
+      },
+      "expect": "WA",
+      "why": "On X.next = Y it links a copy of Y's node (new Node(*y)) instead of Y's node itself, so changes made later through Y are not seen on X's chain."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-print-null.java"
+      },
+      "expect": "RE",
+      "why": "Prints with a do-while that reads cur.val before checking cur, so print X with X = null throws NullPointerException."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "m",
+        "k",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\np = new 5\nq = new 8\nq.next = p\nr = q\nr.val = 9\nprint q\nq = new 4\ns = r.next\ns.next = q\nprint r\n",
+          "expected": "9 5\n9 5 4\n",
+          "explanation": "q's box (8) points to p's box (5). r = q makes r a second arrow to the same box, so r.val = 9 is seen through q: print q shows 9 5. Then q moves to a new box 4, but r still points to the 9 box. s = r.next is the 5 box, and s.next = q hangs 4 behind it: print r shows 9 5 4."
+        },
+        {
+          "input": "10\nx = new 1\ny = x.next\nprint y\nz = new 2\nz.next = x\nx = null\nprint z\nprint x\nz.next = null\nprint z\n",
+          "expected": "null\n2 1\nnull\n2\n",
+          "explanation": "x's box has next = null, so y = x.next is null and print y shows null. z's box (2) points to x's box (1). x = null moves only x, so print z still shows 2 1, and print x shows null. z.next = null cuts the arrow: print z shows 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\na = new 7\nprint a\n",
+          "note": "one box, one print"
+        },
+        {
+          "input": "2\na = null\nprint a\n",
+          "note": "a variable that is null from the start"
+        },
+        {
+          "input": "3\na = new 1\nb = a\nprint b\n",
+          "note": "print through an alias"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nabcdef = new -1000\nz = new 1000\nabcdef.next = z\nprint abcdef\n",
+          "note": "the longest name and the smallest and largest values"
+        },
+        {
+          "input": "5\na = new 0\na.val = -1000\nb = a\nb.val = 1000\nprint a\n",
+          "note": "the value changes twice, the second time through an alias"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\na = new 1\nb = new 2\na.next = b\nb.val = 5\nprint a\n",
+          "note": "a change through b is seen on a's chain"
+        },
+        {
+          "input": "6\na = new 1\nb = a\nb = new 2\nb.val = 3\nprint a\nprint b\n",
+          "note": "moving b after the alias does not touch a"
+        },
+        {
+          "input": "4\na = new 1\nb = a.next\nprint b\nprint a\n",
+          "note": "following a null arrow gives null"
+        },
+        {
+          "input": "8\na = new 1\nb = new 2\nc = new 3\na.next = b\nb.next = c\nprint a\na.next = c\nprint a\n",
+          "note": "cutting the middle box out of a chain"
+        },
+        {
+          "input": "7\nh = new 1\nt = h\nt = new 2\nh.next = t\nt = null\nprint h\nprint t\n",
+          "note": "a tail pointer moved and then cleared"
+        },
+        {
+          "input": "4\na = new 4\na = a\na.val = 6\nprint a\n",
+          "note": "a = a changes nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          3
+        ],
+        [
+          2,
+          15,
+          4,
+          "alias"
+        ],
+        [
+          3,
+          15,
+          3,
+          "nulls"
+        ],
+        [
+          4,
+          18,
+          4,
+          "copytrap"
+        ],
+        [
+          5,
+          20,
+          3,
+          "long"
+        ],
+        [
+          6,
+          25,
+          5
+        ],
+        [
+          7,
+          14,
+          2,
+          "alias"
+        ],
+        [
+          8,
+          30,
+          3,
+          "train"
+        ],
+        [
+          9,
+          20,
+          6,
+          "nulls"
+        ],
+        [
+          10,
+          40,
+          4,
+          "copytrap"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000,
+          30
+        ],
+        [
+          202,
+          30000,
+          10,
+          "alias"
+        ],
+        [
+          203,
+          30000,
+          20,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          30000,
+          8,
+          "copytrap"
+        ],
+        [
+          302,
+          30000,
+          6,
+          "nulls"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          30000,
+          3,
+          "train"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw boxes on the right and variables on the left, with arrows. For each command ask: does it change a box, or move one variable's arrow?",
+    "Store boxes in a pool: val[i] and nxt[i], box 0 = null. Store variables in a map from name to box number. X = Y copies the number (an arrow), never the box; X.next = Y writes nxt[var[X]] = var[Y].",
+    "X = new V: append a box, var[X] = its number. X = Y.next: var[X] = nxt[var[Y]]. X.val = V: val[var[X]] = V. print X: walk from var[X] until 0, and print null when var[X] is 0 — check before reading any val."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m + P)",
+      "space": "O(m)",
+      "summary": "Simulate with real objects: a Box class with val and next, and a dictionary from names to references (or None). Python assignment already copies references, so the script runs as written. P is the number of values printed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m + P)",
+      "space": "O(m)",
+      "summary": "The same simulation on an array pool: val[] and nxt[] indexed by box number, a hash map from names to box numbers, 0 for null. Each command is O(1) (plus a hash lookup); each print walks its chain once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "arrow-script-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Boxes 1 (5) and 2 (8) are made, box 2 points to box 1, r becomes a second arrow to box 2 and changes its val to 9, so print q shows 9 5. q moves to a new box 3 (4); s follows r's next to box 1 and links box 1 to box 3, so print r shows 9 5 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "name",
+          "box"
+        ],
+        "steps": {
+          "new": {
+            "caption": "{name} = new: box {box} is made with val {val[box]} and next 0 (null), and {name} points to it.",
+            "focus": {
+              "layer": "vars",
+              "at": "'box'"
+            }
+          },
+          "alias": {
+            "caption": "{name} now points to box {box}, the same box as the other name. No box is copied.",
+            "focus": {
+              "layer": "vars",
+              "at": "'name'"
+            }
+          },
+          "follow": {
+            "caption": "{name} follows an arrow and now points to box {box}. No box changed.",
+            "focus": {
+              "layer": "vars",
+              "at": "'name'"
+            }
+          },
+          "link": {
+            "caption": "The next arrow of box {box} ({name}'s box) now points to box {target}. Every name on box {box} sees it.",
+            "focus": {
+              "layer": "nxt",
+              "at": "box"
+            }
+          },
+          "setval": {
+            "caption": "Box {box} gets val {val[box]}. It is a change to the box, so every name that points to box {box} sees it.",
+            "focus": {
+              "layer": "val",
+              "at": "box"
+            }
+          },
+          "print": {
+            "caption": "print {name} walks the chain and shows: {out[len(out) - 1]}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'name'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "name",
+              "box"
+            ]
+          },
+          {
+            "id": "val",
+            "layer": "array",
+            "label": "val (value in each box; box 0 = null)",
+            "value": "val"
+          },
+          {
+            "id": "nxt",
+            "layer": "array",
+            "label": "nxt (next arrow of each box, 0 = null)",
+            "value": "nxt"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Trace a script of pointer/reference assignments (new, X = Y, X = Y.next, X.next = Y, X.val = V, print): the one question per line and the three classic traps?",
+    "back": "Ask: does the line change a box (X.next = …, X.val = …: every alias sees it) or move one arrow (X = …: only X changes)? Model: pool val[]/nxt[], map name -> box, 0 = null; each command O(1). Traps: thinking X = Y copies the box; linking a copy instead of the node; reading val of a null variable (check null first)."
+  },
+  "related": [
+    "extra-coaches-in-rake",
+    "desk-referral-loop",
+    "reverse-first-k-batters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Arrow script chalao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `m`: commands ki ginti.\n\nAgli `m` lines me har line par ek command, table ke chhe roopon me se ek me, shabdon ke beech single space ke saath: `X = new V`, `X = Y`, `X = Y.next`, `X.next = Y`, `X.val = V`, `print X`.",
+      "output_format": "Har `print` command ke liye, kram se, ek line print karo: chain ki values single space se alag, ya shabd `null`.",
+      "constraints": "- `1 ≤ m ≤ 3 · 10^4`\n- Naam me 1 se 6 chhote letters hain aur wo kabhi `new`, `null` ya `print` nahi hota.\n- `−1000 ≤ V ≤ 1000`\n- Script imaandaar hai (statement dekho), aur saare `print` commands milkar zyada se zyada `10^5` values dikhate hain (ek `null` ek gina jaata hai).",
+      "statement_rules": {
+        "output_when_empty": "X = null ke saath print X shabd null print karta hai. Jis script me koi print command nahi, wo kuch print nahi karti.",
+        "multiple_answers": "Jawab ek hi hai: commands diye gaye kram me chalte hain, aur har print chain ko usi pal jaisi hai waisi dikhata hai."
+      },
+      "hints": [
+        "Daayein boxes aur baayein variables banao, arrows ke saath. Har command ke liye poochho: kya ye box badalta hai, ya ek variable ka arrow hilata hai?",
+        "Boxes ko pool me rakho: val[i] aur nxt[i], box 0 = null. Variables ko naam se box number ke map me rakho. X = Y number (ek arrow) copy karta hai, box kabhi nahi; X.next = Y likhta hai nxt[var[X]] = var[Y].",
+        "X = new V: ek box jodo, var[X] = uska number. X = Y.next: var[X] = nxt[var[Y]]. X.val = V: val[var[X]] = V. print X: var[X] se 0 tak chalo, aur var[X] 0 ho to null print karo — koi val padhne se pehle jaancho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Asli objects se simulate karo: val aur next wali ek Box class, aur naamon se references (ya None) ki dictionary. Python assignment pehle se references copy karta hai, to script waisi hi chalti hai jaisi likhi hai. P print hui values ki ginti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Wahi simulation array pool par: box number se indexed val[] aur nxt[], naamon se box numbers ka hash map, null ke liye 0. Har command O(1) hai (plus ek hash lookup); har print apni chain par ek baar chalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "q ka box (8) p ke box (5) ki taraf point karta hai. r = q se r usi box ki taraf doosra arrow ban jaata hai, to r.val = 9 q se bhi dikhta hai: print q 9 5 dikhata hai. Phir q naye box 4 par jaata hai, par r abhi bhi 9 wale box par hai. s = r.next 5 wala box hai, aur s.next = q uske peeche 4 latka deta hai: print r 9 5 4 dikhata hai."
+            },
+            {
+              "explanation": "x ke box ka next = null hai, to y = x.next null hai aur print y null dikhata hai. z ka box (2) x ke box (1) ki taraf point karta hai. x = null sirf x ko hilata hai, to print z abhi bhi 2 1 dikhata hai, aur print x null dikhata hai. z.next = null arrow kaat deta hai: print z 2 dikhata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "arrow-script-dry-run",
+          "alt": "Pehla sample. Box 1 (5) aur box 2 (8) bante hain, box 2 box 1 ki taraf point karta hai, r box 2 ki taraf doosra arrow banta hai aur uska val 9 kar deta hai, to print q 9 5 dikhata hai. q naye box 3 (4) par jaata hai; s r ke next se box 1 par jaata hai aur box 1 ko box 3 se jodta hai, to print r 9 5 4 dikhata hai.",
+          "data": {
+            "steps": {
+              "new": {
+                "caption": "{name} = new: box {box} val {val[box]} aur next 0 (null) ke saath banta hai, aur {name} uski taraf point karta hai."
+              },
+              "alias": {
+                "caption": "{name} ab box {box} ki taraf point karta hai, doosre naam wala hi box. Koi box copy nahi hota."
+              },
+              "follow": {
+                "caption": "{name} ek arrow follow karta hai aur ab box {box} ki taraf point karta hai. Koi box nahi badla."
+              },
+              "link": {
+                "caption": "Box {box} ({name} ka box) ka next arrow ab box {target} ki taraf point karta hai. Box {box} par har naam ise dekhta hai."
+              },
+              "setval": {
+                "caption": "Box {box} ko val {val[box]} milta hai. Ye box ka badlaav hai, to box {box} ki taraf point karne wala har naam ise dekhta hai."
+              },
+              "print": {
+                "caption": "print {name} chain par chalta hai aur dikhata hai: {out[len(out) - 1]}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Pointer/reference assignments ki script trace karo (new, X = Y, X = Y.next, X.next = Y, X.val = V, print): har line ka ek sawaal aur teen classic jaal?",
+        "back": "Poochho: kya line box badalti hai (X.next = …, X.val = …: har alias dekhta hai) ya ek arrow hilati hai (X = …: sirf X badalta hai)? Model: pool val[]/nxt[], map naam -> box, 0 = null; har command O(1). Jaal: sochna ki X = Y box copy karta hai; node ki jagah copy jodna; null variable ka val padhna (pehle null jaancho)."
+      }
+    }
+  }
+}

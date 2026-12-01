@@ -1,0 +1,566 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "banner-palindrome-cuts",
+  "version": 1,
+  "title": "Mirror pieces of the fest banner",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "recursion",
+      "strings"
+    ],
+    "patterns": [
+      "backtracking",
+      "choose-explore-undo",
+      "palindrome-check",
+      "generate-all"
+    ],
+    "extra": [
+      "output-order",
+      "undo-step",
+      "ladder-mixed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school fest banner story, statement, tests, solutions and editorial; cutting a word into palindromes is a well known exercise, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S5 ladder",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with the banner word `s`: lowercase letters only.",
+  "output_format": "On the first line print `w`, the number of ways. Then print `w` lines, one way per line: its pieces from left to right, separated by single spaces, in the order the statement gives.",
+  "constraints": "- `1 ≤ |s| ≤ 12`\n- `s` has only the letters `a` to `z`.\n- There are at most `2^11 = 2048` ways, and the recursion is at most 13 calls deep.",
+  "constraints_structured": [
+    {
+      "name": "|s|",
+      "type": "int",
+      "min": 1,
+      "max": 12,
+      "note": "lowercase letters; at most 2048 ways"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one way: every single letter reads the same both ways, so cutting after every letter works. w is never 0.",
+    "multiple_answers": "Print every way exactly once, in the order: compare two ways piece by piece from the left; at the first piece where they differ, the way with the shorter piece comes first."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-longest-first.py"
+      },
+      "expect": "WA",
+      "why": "Tries the longest next piece first, so it finds the same ways but prints them in the reverse order: for aab it prints aa b before a a b."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-undo.cpp"
+      },
+      "expect": "WA",
+      "why": "Never removes the last piece after the recursive call, so every way after the first one carries leftover pieces from the branch before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-ends-only.java"
+      },
+      "expect": "WA",
+      "why": "Checks only the first and the last letter of a piece, so a piece like abca is accepted and extra wrong ways are printed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "alpha",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "aab\n",
+          "expected": "2\na a b\naa b\n",
+          "explanation": "After the first a, the next piece can be a or ab; ab does not read the same backwards. So the ways are a a b and aa b. Both have a first piece starting at the same place; a is shorter than aa, so a a b comes first."
+        },
+        {
+          "input": "abba\n",
+          "expected": "3\na b b a\na bb a\nabba\n",
+          "explanation": "The whole word abba is itself a mirror piece, and so is bb in the middle. The ways with first piece a come before abba, and among them the second piece b comes before bb."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\n",
+          "note": "one letter: one way"
+        },
+        {
+          "input": "zz\n",
+          "note": "two equal letters: z z and zz"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaaaaaaaaa\n",
+          "note": "12 equal letters: every cutting works, 2048 ways"
+        },
+        {
+          "input": "zzzzzzzzzzzy\n",
+          "note": "11 equal letters then a different one: 1024 ways"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abca\n",
+          "note": "first and last letters match but abca is not a mirror piece"
+        },
+        {
+          "input": "racecar\n",
+          "note": "nested mirror pieces: cec, aceca, racecar"
+        },
+        {
+          "input": "abab\n",
+          "note": "overlapping aba and bab"
+        },
+        {
+          "input": "noonnoon\n",
+          "note": "a palindrome made of two palindromes"
+        },
+        {
+          "input": "abcba\n",
+          "note": "one centre letter with mirrors around it"
+        },
+        {
+          "input": "aabbaa\n",
+          "note": "runs of equal letters inside a long mirror piece"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          2
+        ],
+        [
+          2,
+          4,
+          2
+        ],
+        [
+          3,
+          5,
+          3
+        ],
+        [
+          4,
+          6,
+          2,
+          "mirror"
+        ],
+        [
+          5,
+          6,
+          3,
+          "ends"
+        ],
+        [
+          6,
+          7,
+          2
+        ],
+        [
+          7,
+          7,
+          3,
+          "blocks"
+        ],
+        [
+          8,
+          8,
+          2,
+          "mirror"
+        ],
+        [
+          9,
+          8,
+          4,
+          "ends"
+        ],
+        [
+          10,
+          5,
+          1,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          12,
+          2
+        ],
+        [
+          202,
+          12,
+          3,
+          "blocks"
+        ],
+        [
+          203,
+          12,
+          2,
+          "mirror"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          12,
+          5,
+          "ends"
+        ],
+        [
+          302,
+          12,
+          3,
+          "ends"
+        ],
+        [
+          303,
+          11,
+          2,
+          "mirror"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdefghijkl\n",
+          "note": "all letters different: exactly 1 way, every piece one letter"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix the first piece. It must start at index 0 and read the same both ways. What is left after it?",
+    "After the first piece s[0..end], the rest s[end+1..] is the same problem again. Write place(start): try every end from start upwards, and recurse on end + 1.",
+    "Keep a list of pieces: add s[start..end], call place(end + 1), then remove it again. When start == len(s), save the joined pieces. Trying the shorter piece first gives exactly the asked order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^(n-1) · n log)",
+      "space": "O(2^n · n)",
+      "summary": "Every gap between letters is cut or not: 2^(n-1) cuttings. Build each, keep it if every piece is a palindrome, then sort the kept ones by their piece lengths."
+    },
+    {
+      "name": "optimal",
+      "time": "O(2^(n-1) · n)",
+      "space": "O(n) stack + output",
+      "summary": "Backtracking: place(start) tries every mirror piece s[start..end], shortest first, adds it, recurses on end + 1 and removes it. A branch stops at once when the piece is not a mirror piece, and the ways come out already in order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "banner-cuts-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample aab. From index 0 the piece a is taken, then a again, then b, and the first way a a b is saved. Back at index 0 the piece aa is taken, then b, and the second way aa b is saved. The pieces ab and aab are skipped because they do not read the same backwards.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "start",
+          "end",
+          "pieces",
+          "ways"
+        ],
+        "steps": {
+          "take": {
+            "caption": "s[{start}..{end}] reads the same both ways, so it becomes the next piece. Pieces now: {join(pieces)}.",
+            "focus": {
+              "layer": "pieces",
+              "at": "len(pieces) - 1"
+            }
+          },
+          "done": {
+            "caption": "start = {start} is the end of the word: the pieces cover it all. Way number {len(ways)} is saved.",
+            "focus": {
+              "layer": "vars",
+              "at": "'start'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "pieces",
+            "layer": "stack",
+            "label": "pieces (the cut so far)",
+            "value": "pieces"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "start",
+              "end"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Print every way to cut a word into palindrome pieces, shorter first piece first: the shape and the two traps?",
+    "back": "place(start): if start == n save the pieces; else for end = start .. n-1, if s[start..end] is a palindrome: add it, place(end + 1), remove it. Shortest first gives the order. Traps: forgetting the remove (leftover pieces), checking only the end letters (abca)."
+  },
+  "related": [
+    "ip-like-splits",
+    "additive-number-split",
+    "sorted-distinct-subsequences"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fest banner ke mirror tukde",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me banner ka shabd `s`: sirf chhote angrezi akshar.",
+      "output_format": "Pehli line me `w` print karo, tareekon ki ginti. Phir `w` lines print karo, har line me ek tareeka: uske tukde baayen se daayen, ek-ek space se alag, us kram me jo statement batata hai.",
+      "constraints": "- `1 ≤ |s| ≤ 12`\n- `s` me sirf `a` se `z` tak ke akshar hain.\n- Zyada se zyada `2^11 = 2048` tareeke hain, aur recursion zyada se zyada 13 calls gehri hai.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek tareeka hamesha hai: har akela akshar dono taraf se same padha jaata hai, to har akshar ke baad kaatna chalta hai. w kabhi 0 nahi hota.",
+        "multiple_answers": "Har tareeka theek ek baar print karo, is kram me: do tareekon ko baayen se tukda-tukda milao; jis pehle tukde par wo alag hon, wahan jiska tukda chhota hai wo pehle aata hai."
+      },
+      "hints": [
+        "Pehla tukda tay karo. Wo index 0 se shuru hona chahiye aur dono taraf se same padha jaana chahiye. Uske baad kya bachta hai?",
+        "Pehle tukde s[0..end] ke baad, baaki s[end+1..] wahi samasya phir se hai. place(start) likho: start se upar har end try karo, aur end + 1 par recurse karo.",
+        "Tukdon ki ek list rakho: s[start..end] jodo, place(end + 1) bulao, phir use wapas hatao. Jab start == len(s), jode hue tukde save karo. Chhota tukda pehle try karne se theek wahi kram milta hai jo poocha gaya."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Akshar ke beech ka har gap kata ya nahi: 2^(n-1) cuttings. Har ek banao, agar har tukda palindrome hai to rakho, phir rakhe hue ko tukdon ki lambai se sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Backtracking: place(start) har mirror tukda s[start..end] try karta hai, chhota pehle, use jodta hai, end + 1 par recurse karta hai aur hata deta hai. Tukda mirror na ho to branch wahin ruk jaati hai, aur tareeke pehle se kram me nikalte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle a ke baad agla tukda a ya ab ho sakta hai; ab ulta padhne par same nahi. To tareeke a a b aur aa b hain. Dono ka pehla tukda ek hi jagah se shuru hota hai; a chhota hai aa se, isliye a a b pehle aata hai."
+            },
+            {
+              "explanation": "Poora shabd abba khud ek mirror tukda hai, aur beech ka bb bhi. Jinka pehla tukda a hai wo abba se pehle aate hain, aur unme doosra tukda b, bb se pehle aata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "banner-cuts-dry-run",
+          "alt": "Pehla sample aab. Index 0 se tukda a liya, phir phir se a, phir b, aur pehla tareeka a a b save hua. Wapas index 0 par tukda aa liya, phir b, aur doosra tareeka aa b save hua. Tukde ab aur aab chhod diye kyunki wo ulte padhne par same nahi.",
+          "data": {
+            "steps": {
+              "take": {
+                "caption": "s[{start}..{end}] dono taraf se same padha jaata hai, to ye agla tukda banta hai. Ab tukde: {join(pieces)}."
+              },
+              "done": {
+                "caption": "start = {start} shabd ka ant hai: tukdon ne poora shabd dhak liya. Tareeka number {len(ways)} save hua."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            },
+            "view": [
+              {
+                "id": "pieces",
+                "label": "pieces (ab tak ki cutting)"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Shabd ko palindrome tukdon me kaatne ke saare tareeke print karo, chhota pehla tukda pehle: dhaancha aur do jaal?",
+        "back": "place(start): agar start == n to tukde save karo; warna end = start .. n-1 ke liye, agar s[start..end] palindrome hai: jodo, place(end + 1), hatao. Chhota pehle se kram milta hai. Jaal: hatana bhool jaana (bache hue tukde), sirf kinaare ke akshar dekhna (abca)."
+      }
+    }
+  }
+}

@@ -1,0 +1,639 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lab-server-priority-runs",
+  "version": 1,
+  "title": "The lab server's job order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "heap",
+      "simulation",
+      "sorting"
+    ],
+    "patterns": [
+      "event-simulation",
+      "greedy-with-heap"
+    ],
+    "extra": [
+      "non-preemptive-scheduling",
+      "idle-jump",
+      "three-key-comparator",
+      "long-long"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own robotics-club server story, statement, tests, solutions and editorial; simulating a non-preemptive priority scheduler with a heap is a public textbook idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Priority queue patterns and greedy II",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of jobs.\n\nEach of the next `n` lines has three integers `a[i]`, `d[i]` and `p[i]`: the arrival time, the running time and the priority of job `i`.",
+  "output_format": "Print two lines. The first has the `n` job numbers in the order they run, separated by spaces. The second has the total waiting time.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `0 ≤ a[i] ≤ 2 · 10^9`\n- `1 ≤ d[i] ≤ 1000`\n- `1 ≤ p[i] ≤ 100`\n- The total waiting time can reach about `1.25 · 10^12`: use 64-bit integers.\n- Scanning all jobs every time the server is free is `n²`, `2.5 · 10^9` checks; moving the clock one minute at a time through an idle gap can take `2 · 10^9` steps: both too slow.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": 0,
+      "max": 2000000000
+    },
+    {
+      "name": "d[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "p[i]",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "the total wait reaches about 1.25 · 10^12"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "n ≥ 1, so the first line always has at least one number. If no job ever waits, the second line is 0.",
+    "ties": "Equal priority: the earlier arrival runs first; equal priority and arrival: the smaller job number runs first. A job arriving exactly when the server becomes free can be chosen at once."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/slow-scan-all-jobs.cpp"
+      },
+      "expect": "TLE",
+      "why": "Uses no heap: every time the server is free it scans all n jobs for the best one that has arrived, n scans of n jobs, 2.5 · 10^9 checks."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-step-idle.cpp"
+      },
+      "expect": "TLE",
+      "why": "When nobody is waiting it moves the clock forward by 1 and checks again instead of jumping to the next arrival, so an idle gap of 2 · 10^9 minutes takes 2 · 10^9 loop rounds."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tie-by-id.py"
+      },
+      "expect": "WA",
+      "why": "Breaks equal priorities by the smaller job number and forgets the earlier-arrival rule; the jobs are not listed in arrival order, so the two rules differ."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-wait.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the total waiting time in an int; with many jobs queued at once it passes 2147483647 and wraps round."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-arrival.cpp"
+      },
+      "expect": "WA",
+      "why": "When idle it jumps to the next arrival but lets in only that one job and runs it, so a more urgent job arriving at the same moment is passed over."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n0 3 2\n2 2 5\n1 1 5\n10 2 1\n10 1 4\n",
+          "expected": "1 3 2 5 4\n5\n",
+          "explanation": "Job 1 runs from 0 to 3. Jobs 3 and 2 have arrived by then with the same priority 5; job 3 came earlier and runs 3 to 4, then job 2 runs 4 to 6. The server is idle until 10, when jobs 4 and 5 arrive together; job 5 has the higher priority. Waits: 0 + 2 + 2 + 0 + 1 = 5."
+        },
+        {
+          "input": "3\n1000000000 5 1\n1000000000 5 9\n999999999 1 1\n",
+          "expected": "3 2 1\n5\n",
+          "explanation": "The server is idle from 0 until 999999999, when job 3 arrives and runs for 1 minute. Then jobs 1 and 2 are both waiting; job 2 has priority 9 and runs first, and job 1 waits 5 minutes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 1 1\n",
+          "note": "one job at time 0"
+        },
+        {
+          "input": "1\n2000000000 1000 100\n",
+          "note": "one job after a long idle time"
+        },
+        {
+          "input": "2\n5 2 1\n5 2 9\n",
+          "note": "two jobs at the same moment: priority decides"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2000000000 1000 1\n0 1000 100\n",
+          "note": "the earliest and the latest arrival"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          50000,
+          "dense"
+        ],
+        [
+          102,
+          40000,
+          "random"
+        ],
+        [
+          103,
+          50000,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 5 1\n1 1 9\n2 1 9\n",
+          "note": "an urgent job must wait for a running one"
+        },
+        {
+          "input": "4\n3 2 5\n3 2 5\n3 2 5\n3 2 5\n",
+          "note": "all the same: by job number"
+        },
+        {
+          "input": "3\n10 1 1\n10 1 9\n0 1 1\n",
+          "note": "after idle time two jobs arrive together"
+        },
+        {
+          "input": "3\n2 1 5\n1 1 5\n0 3 1\n",
+          "note": "equal priority: the earlier arrival, not the smaller number"
+        },
+        {
+          "input": "2\n0 1000 1\n1000 1 100\n",
+          "note": "a job arrives exactly when the server becomes free"
+        },
+        {
+          "input": "3\n100 5 3\n0 5 3\n50 5 3\n",
+          "note": "idle between every job: no waits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small"
+        ],
+        [
+          2,
+          5,
+          "small"
+        ],
+        [
+          3,
+          6,
+          "small"
+        ],
+        [
+          4,
+          7,
+          "small"
+        ],
+        [
+          5,
+          8,
+          "small"
+        ],
+        [
+          6,
+          6,
+          "ties"
+        ],
+        [
+          7,
+          8,
+          "ties"
+        ],
+        [
+          8,
+          5,
+          "gaps"
+        ],
+        [
+          9,
+          8,
+          "random"
+        ],
+        [
+          10,
+          7,
+          "dense"
+        ],
+        [
+          11,
+          8,
+          "small"
+        ],
+        [
+          12,
+          3,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          40000,
+          "random"
+        ],
+        [
+          202,
+          50000,
+          "dense"
+        ],
+        [
+          203,
+          40000,
+          "gaps"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          50000,
+          "dense"
+        ],
+        [
+          302,
+          40000,
+          "random"
+        ],
+        [
+          303,
+          50000,
+          "ties"
+        ],
+        [
+          304,
+          40000,
+          "gaps"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 3 2\n",
+          "note": "the smallest output: one job, no wait"
+        },
+        {
+          "input": "6\n0 1000 1\n0 1000 1\n0 1000 1\n0 1000 1\n0 1000 1\n0 1000 1\n",
+          "note": "everyone queues at once: waits 0 to 5000"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Sort the jobs by arrival time. Then simulate a clock t: when the server is free, which jobs can it choose from, and what should happen to t if there are none?",
+    "Keep the jobs that have arrived in a heap ordered by (priority high, arrival early, number small). Each time the server is free: let in every job with a[i] ≤ t, pop the best, add t - a[i] to the wait, and move t to t + d[i].",
+    "If the heap is empty, jump t straight to the next arrival, and only then let in every job that arrives at that same moment before you pop. Compare with all three keys, and keep the total wait in 64 bits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "Simulate with no heap: each time the server is free, scan every job for the best one that has arrived and not run, or jump to the earliest arrival if none. 2.5 · 10^9 checks when n = 50000."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort by arrival. Keep a clock t and a heap of arrived jobs by (-priority, arrival, number). Loop: if the heap is empty, jump t to the next arrival; let in every job with a ≤ t; pop the best, add t - a to the wait, t += d."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "server-queue-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Job 1 joins at time 0 and runs until 3. Jobs 3 and 2 join; both have priority 5, so job 3, which came first, runs until 4, then job 2 until 6. The server is idle until 10, when jobs 4 and 5 join; job 5 runs first. The order is 1 3 2 5 4 and the total wait is 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "t",
+          "j",
+          "i",
+          "wait"
+        ],
+        "steps": {
+          "idle": {
+            "caption": "Nobody is waiting, so the clock jumps to the next arrival: t = {t}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'t'"
+            }
+          },
+          "join": {
+            "caption": "Job {j + 1} (arrived at {a[j]}, priority {p[j]}) joins the waiting room.",
+            "focus": {
+              "layer": "vars",
+              "at": "'j'"
+            }
+          },
+          "run": {
+            "caption": "Job {i + 1} is the best waiting job and runs; it ends at t = {t}. Total wait so far: {wait}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'wait'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "a (arrival of each job, index 0 is job 1)",
+            "value": "a"
+          },
+          {
+            "id": "p",
+            "layer": "array",
+            "label": "p (priority of each job)",
+            "value": "p"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "t",
+              "j",
+              "i",
+              "wait"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Simulate one machine that runs the most urgent waiting job (ties: earlier arrival, then smaller id), never interrupting: how, and which traps?",
+    "back": "Sort by arrival; clock t; heap of arrived jobs by (-priority, arrival, id). Loop: heap empty → t = next arrival; push every job with a ≤ t; pop, wait += t - a, t += d. O(n log n). Traps: t += 1 while idle, letting in only one job after an idle jump, ties by id alone, int total wait, scanning all jobs per step."
+  },
+  "related": [
+    "halwai-orders-cancel-serve",
+    "khoa-press-k-at-once",
+    "fest-stalls-seed-money"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lab server ka job kram",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: jobs ki ginti.\n\nAgli `n` lines me har line par teen integers `a[i]`, `d[i]` aur `p[i]`: job `i` ka aane ka samay, chalne ka samay aur priority.",
+      "output_format": "Do lines print karo. Pehli me `n` job numbers us kram me jisme wo chalte hain, space se alag. Doosri me kul waiting time.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `0 ≤ a[i] ≤ 2 · 10^9`\n- `1 ≤ d[i] ≤ 1000`\n- `1 ≤ p[i] ≤ 100`\n- Kul waiting time lagbhag `1.25 · 10^12` tak ja sakta hai: 64-bit integers lo.\n- Har baar server khaali hone par saare jobs scan karna `n²`, `2.5 · 10^9` checks hai; khaali gap me ghadi ek-ek minute aage badhana `2 · 10^9` steps le sakta hai: dono bahut dheeme.",
+      "statement_rules": {
+        "output_when_empty": "n ≥ 1, to pehli line me hamesha kam se kam ek number hai. Agar koi job kabhi intezaar nahi karta, to doosri line 0 hai.",
+        "ties": "Barabar priority: pehle aaya job pehle chalta hai; barabar priority aur aagman: chhota job number pehle chalta hai. Jo job theek server khaali hone par aata hai wo turant chuna ja sakta hai."
+      },
+      "hints": [
+        "Jobs ko aane ke samay se sort karo. Phir ek ghadi t simulate karo: jab server khaali ho, wo kin jobs me se chun sakta hai, aur agar koi nahi to t ka kya hona chahiye?",
+        "Aa chuke jobs ko (priority badi, aagman jaldi, number chhota) ke kram wale heap me rakho. Har baar server khaali ho: a[i] ≤ t wale har job ko andar lo, best pop karo, wait me t - a[i] jodo, aur t ko t + d[i] par le jao.",
+        "Agar heap khaali hai, to t ko seedhe agle aagman par kudao, aur pop se pehle usi pal aane wale har job ko andar lo. Teeno keys se compare karo, aur kul wait 64 bits me rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina heap ke simulate karo: har baar server khaali ho, har job me se aaya hua aur na chala best dhoondho, ya koi na ho to sabse pehle aagman par kudo. n = 50000 par 2.5 · 10^9 checks."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aagman se sort karo. Ek ghadi t aur aa chuke jobs ka (-priority, arrival, number) heap rakho. Loop: heap khaali ho to t ko agle aagman par kudao; a ≤ t wale har job ko andar lo; best pop karo, wait me t - a jodo, t += d."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Job 1 0 se 3 tak chalta hai. Tab tak job 3 aur 2 same priority 5 ke saath aa chuke hain; job 3 pehle aaya aur 3 se 4 tak chalta hai, phir job 2 4 se 6 tak. Server 10 tak khaali rehta hai, jab job 4 aur 5 saath aate hain; job 5 ki priority badi hai. Waits: 0 + 2 + 2 + 0 + 1 = 5."
+            },
+            {
+              "explanation": "Server 0 se 999999999 tak khaali hai, jab job 3 aata hai aur 1 minute chalta hai. Phir job 1 aur 2 dono intezaar me hain; job 2 ki priority 9 hai aur wo pehle chalta hai, aur job 1 5 minute intezaar karta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "server-queue-dry-run",
+          "alt": "Pehla sample. Job 1 samay 0 par judta hai aur 3 tak chalta hai. Job 3 aur 2 judte hain; dono ki priority 5 hai, to job 3, jo pehle aaya, 4 tak chalta hai, phir job 2 6 tak. Server 10 tak khaali hai, jab job 4 aur 5 judte hain; job 5 pehle chalta hai. Kram 1 3 2 5 4 hai aur kul wait 5.",
+          "data": {
+            "steps": {
+              "idle": {
+                "caption": "Koi intezaar nahi kar raha, to ghadi agle aagman par kudti hai: t = {t}."
+              },
+              "join": {
+                "caption": "Job {j + 1} ({a[j]} par aaya, priority {p[j]}) waiting room me judta hai."
+              },
+              "run": {
+                "caption": "Job {i + 1} intezaar karne walon me best hai aur chalta hai; wo t = {t} par khatam hota hai. Ab tak kul wait: {wait}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek machine simulate karo jo sabse urgent intezaar karta job chalati hai (tie: pehle aagman, phir chhota id), kabhi beech me nahi rokti: kaise, aur kaun se jaal?",
+        "back": "Aagman se sort; ghadi t; aa chuke jobs ka (-priority, arrival, id) heap. Loop: heap khaali → t = agla aagman; a ≤ t wala har job push; pop, wait += t - a, t += d. O(n log n). Jaal: khaali me t += 1, idle jump ke baad sirf ek job andar lena, sirf id se ties, int kul wait, har step saare jobs scan karna."
+      }
+    }
+  }
+}

@@ -1,0 +1,581 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "dabba-line-two-stacks",
+  "version": 1,
+  "title": "Dabbas through two crates",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "complexity",
+      "queue",
+      "stack"
+    ],
+    "patterns": [
+      "two-stack-queue",
+      "amortized-analysis",
+      "operation-counting"
+    ],
+    "extra": [
+      "simulation",
+      "empty-case",
+      "each-item-moves-once"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own dabbawala story, statement, tests, solutions and editorial; a queue built from two stacks is a standard idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 502
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`: the number of commands.\n\nEach of the next `q` lines is one command: `+ x` (a dabba with number `x` comes) or `-` (give out the oldest dabba).",
+  "output_format": "For every `-`, print one line: the number of the dabba given out, or `EMPTY`. Then print one more line: the total number of moves.",
+  "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ x ≤ 10^6`; numbers may repeat\n- There is at least one `-` command.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "at least one '-' command"
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A `-` when both crates are empty prints EMPTY and moves nothing. The last line (the moves) is always printed, even if it is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-move-back.py"
+      },
+      "expect": "WA",
+      "why": "For every delivery it moves all of crate A into B, takes the top and moves everything back, so the numbers are right but the moves are counted twice per dabba per delivery (and the run is O(q^2))."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-refill-always.cpp"
+      },
+      "expect": "WA",
+      "why": "Moves crate A onto crate B before every delivery, even when B still has dabbas, so a newer dabba lands on top of older ones and is given out too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-count-transfers.java"
+      },
+      "expect": "WA",
+      "why": "Adds 1 each time crate A is emptied into B instead of 1 for every dabba carried, so it counts transfers, not moves."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n+ 5\n+ 8\n-\n+ 2\n-\n-\n-\n",
+          "expected": "5\n8\n2\nEMPTY\n3\n",
+          "explanation": "The first `-` finds B empty and moves 8 and 5 (2 moves); 5 is on top and goes out. 2 then goes onto A. The next `-` takes 8 from B without touching A. The third finds B empty, moves 2 (1 move) and gives it out. The last finds both crates empty. Moves: 2 + 1 = 3."
+        },
+        {
+          "input": "8\n+ 1\n+ 2\n+ 3\n-\n-\n+ 4\n-\n-\n",
+          "expected": "1\n2\n3\n4\n4\n",
+          "explanation": "The first `-` moves 3, 2, 1 (3 moves). Dabba 4 waits in A while 2 and 3 are still in B. Only the last `-` finds B empty and moves 4 (1 move). Every dabba moved exactly once: 4 moves."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n-\n",
+          "note": "one delivery on an empty line: EMPTY and 0 moves"
+        },
+        {
+          "input": "2\n+ 7\n-\n",
+          "note": "one dabba in, one out: 1 move"
+        },
+        {
+          "input": "3\n+ 4\n-\n-\n",
+          "note": "the second delivery finds both crates empty"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          50000,
+          "pushfirst"
+        ],
+        [
+          102,
+          50000,
+          "alternate"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n+ 1\n+ 2\n-\n+ 3\n-\n",
+          "note": "3 must wait in A while 2 is still in B"
+        },
+        {
+          "input": "4\n-\n-\n+ 9\n-\n",
+          "note": "EMPTY twice before anything comes"
+        },
+        {
+          "input": "7\n+ 3\n+ 3\n+ 3\n-\n-\n-\n-\n",
+          "note": "equal numbers, then one EMPTY"
+        },
+        {
+          "input": "6\n+ 1\n-\n+ 2\n-\n+ 3\n-\n",
+          "note": "every delivery moves exactly one dabba"
+        },
+        {
+          "input": "10\n+ 10\n+ 20\n+ 30\n+ 40\n-\n+ 50\n-\n-\n-\n-\n",
+          "note": "a long wait: 50 moves only after 20, 30 and 40 are out"
+        },
+        {
+          "input": "6\n+ 1000000\n+ 1\n-\n+ 999999\n-\n-\n",
+          "note": "the biggest and smallest numbers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          8,
+          "alternate"
+        ],
+        [
+          3,
+          10,
+          "empties"
+        ],
+        [
+          4,
+          12,
+          "waves"
+        ],
+        [
+          5,
+          15,
+          "drip"
+        ],
+        [
+          6,
+          20
+        ],
+        [
+          7,
+          25,
+          "pushfirst"
+        ],
+        [
+          8,
+          30,
+          "waves"
+        ],
+        [
+          9,
+          40
+        ],
+        [
+          10,
+          60,
+          "empties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50000
+        ],
+        [
+          202,
+          50000,
+          "waves"
+        ],
+        [
+          203,
+          50000,
+          "drip"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          50000,
+          "pushfirst"
+        ],
+        [
+          302,
+          50000,
+          "empties"
+        ],
+        [
+          303,
+          40000,
+          "waves"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n-\n-\n-\n",
+          "note": "only EMPTY lines and 0 moves"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Crate A is a stack, but the line is first come, first served. When does the oldest dabba come to the top of a crate?",
+    "Carry dabbas from A to B only when B is empty: carrying the whole of A reverses it, so the oldest dabba ends on top of B. While B is not empty, its top is already the oldest.",
+    "popDabba: if B is empty, pop every dabba of A and push it on B, adding 1 per dabba to moves; then if B is still empty return -1, else pop and return the top of B."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep the line in one list and remove from the front (pop(0)), only counting how many of the oldest dabbas are in crate B. Each front removal shifts the whole list, so the run is O(q^2) in the worst case."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q) total, O(1) amortized per command",
+      "space": "O(q)",
+      "summary": "Two stacks: + pushes on A; - moves all of A to B only when B is empty, then pops B. Each dabba is pushed on A once, moved once and popped once, so there are at most 3q steps in all."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "dabba-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample. 5 and 8 go on crate A. The first delivery finds B empty: 8 and then 5 move to B, and 5 goes out. 2 goes on A. The second delivery takes 8 from B. The third finds B empty, moves 2 and gives it out. The fourth finds both crates empty. Total 3 moves.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "moves",
+          "inp",
+          "out"
+        ],
+        "steps": {
+          "push": {
+            "caption": "Dabba {x} goes on top of crate A.",
+            "focus": {
+              "layer": "crate_a",
+              "at": "len(inp) - 1"
+            }
+          },
+          "move": {
+            "caption": "Crate B was empty, so dabba {x} is carried from A to B. Moves so far: {moves}.",
+            "focus": {
+              "layer": "crate_b",
+              "at": "len(out) - 1"
+            }
+          },
+          "pop": {
+            "caption": "The top of crate B, dabba {x}, is the oldest, so it goes out.",
+            "focus": {
+              "layer": "vars",
+              "at": "'x'"
+            }
+          },
+          "empty": {
+            "caption": "Both crates are empty: the answer is EMPTY and nothing moves.",
+            "focus": {
+              "layer": "vars",
+              "at": "'moves'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "moves"
+            ]
+          },
+          {
+            "id": "crate_a",
+            "layer": "stack",
+            "label": "inp (crate A, newest on top)",
+            "value": "inp"
+          },
+          {
+            "id": "crate_b",
+            "layer": "stack",
+            "label": "out (crate B, oldest on top)",
+            "value": "out"
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Queue from two stacks: when do you move, what do you count, and why is it O(1) amortized?",
+    "back": "Push on A. On a pop, move all of A to B only if B is empty (that reverses A, so the oldest is on top), then pop B; both empty means EMPTY. Each item is pushed, moved and popped at most once: at most 3q steps for q commands. Traps: moving back after each pop (O(q^2)), refilling B while it is not empty (wrong order), counting transfers instead of items."
+  },
+  "related": [
+    "dabba-queue-bulk-moves",
+    "long-jump-record-board",
+    "peda-box-sell-k"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do crates se dabbas",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q`: commands ki ginti.\n\nAgli `q` lines me har line ek command hai: `+ x` (number `x` wala dabba aata hai) ya `-` (sabse purana dabba do).",
+      "output_format": "Har `-` ke liye ek line print karo: diye gaye dabba ka number, ya `EMPTY`. Phir ek aur line print karo: kul moves.",
+      "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ x ≤ 10^6`; numbers dohra sakte hain\n- Kam se kam ek `-` command hai.",
+      "statement_rules": {
+        "output_when_empty": "Dono crates khaali hone par `-` EMPTY print karta hai aur kuch move nahi karta. Aakhri line (moves) hamesha print hoti hai, chahe wo 0 ho."
+      },
+      "hints": [
+        "Crate A ek stack hai, par line pehle aao, pehle pao wali hai. Sabse purana dabba kisi crate ke upar kab aata hai?",
+        "Dabbas A se B tabhi le jaao jab B khaali ho: poora A le jaana use ulat deta hai, to sabse purana dabba B ke upar aata hai. Jab tak B khaali nahi, uska upar wala pehle se sabse purana hai.",
+        "popDabba: agar B khaali hai, A ka har dabba pop karke B par push karo, har dabba par moves me 1 jodo; phir agar B abhi bhi khaali hai to -1 lautao, warna B ka upar wala pop karke lautao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori line ek list me rakho aur aage se hatao (pop(0)), sirf ginte raho ki sabse purane kitne dabbas crate B me hain. Har aage se hatana poori list khiskaata hai, to worst case me run O(q^2) hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do stacks: + A par push karta hai; - A ka sab kuch B par tabhi le jaata hai jab B khaali ho, phir B se pop karta hai. Har dabba A par ek baar push, ek baar move aur ek baar pop hota hai, to kul zyada se zyada 3q steps."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla `-` B ko khaali paata hai aur 8 aur 5 move karta hai (2 moves); 5 upar hai aur bahar jaata hai. Phir 2 A par jaata hai. Agla `-` A ko chhue bina B se 8 leta hai. Teesra B ko khaali paata hai, 2 move karta hai (1 move) aur use deta hai. Aakhri ko dono crates khaali milte hain. Moves: 2 + 1 = 3."
+            },
+            {
+              "explanation": "Pehla `-` 3, 2, 1 move karta hai (3 moves). Dabba 4 A me rukta hai jab tak 2 aur 3 abhi B me hain. Sirf aakhri `-` B ko khaali paata hai aur 4 move karta hai (1 move). Har dabba theek ek baar move hua: 4 moves."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "dabba-dry-run",
+          "alt": "Pehla sample. 5 aur 8 crate A par jaate hain. Pehli delivery B ko khaali paati hai: pehle 8 aur phir 5 B par jaate hain, aur 5 bahar jaata hai. 2 A par jaata hai. Doosri delivery B se 8 leti hai. Teesri B ko khaali paati hai, 2 move karti hai aur use deti hai. Chauthi ko dono crates khaali milte hain. Kul 3 moves.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "Dabba {x} crate A ke upar jaata hai."
+              },
+              "move": {
+                "caption": "Crate B khaali tha, to dabba {x} A se B le jaaya gaya. Ab tak moves: {moves}."
+              },
+              "pop": {
+                "caption": "Crate B ka upar wala dabba {x} sabse purana hai, to wo bahar jaata hai."
+              },
+              "empty": {
+                "caption": "Dono crates khaali hain: jawab EMPTY hai aur kuch move nahi hota."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do stacks se queue: move kab karte ho, kya ginte ho, aur ye O(1) amortized kyun hai?",
+        "back": "A par push. Pop par A ka sab kuch B par tabhi le jaao jab B khaali ho (isse A ulat jaata hai, to sabse purana upar aata hai), phir B se pop; dono khaali matlab EMPTY. Har item zyada se zyada ek baar push, move aur pop hota hai: q commands ke liye zyada se zyada 3q steps. Jaal: har pop ke baad wapas le jaana (O(q^2)), B khaali na ho tab bhi bharna (galat kram), items ki jagah transfers ginna."
+      }
+    }
+  }
+}

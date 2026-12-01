@@ -1,0 +1,622 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "selectors-steady-batter",
+  "version": 1,
+  "title": "The steady batter for the selectors",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "deque",
+      "arrays"
+    ],
+    "patterns": [
+      "monotonic-deque",
+      "sliding-window-minimum"
+    ],
+    "extra": [
+      "max-of-window-minimums",
+      "earliest-on-ties",
+      "index-deque"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own district-cricket story, statement, tests, solutions and editorial; the sliding window minimum is a public textbook idea, the words and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Stack, queue and monotonic structures",
+      "position": 401
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`: the number of matches and the length of a stretch.\n\nThe second line has `n` integers `s[1..n]`: the scores, in match order.",
+  "output_format": "Print two integers on one line: the highest floor, and the number of the first match of the earliest stretch with that floor.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 100000`\n- `0 ≤ s[i] ≤ 400`\n- With `n = 100000` and `k = 50000`, taking the minimum of every stretch from scratch is about `2.5 · 10^9` steps: use a deque.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "k ≤ n"
+    },
+    {
+      "name": "s[i]",
+      "type": "int",
+      "min": 0,
+      "max": 400
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one stretch, because k ≤ n. A floor of 0 is a normal answer: print 0 and the first match of the earliest stretch.",
+    "ties": "If several stretches share the highest floor, print the earliest one (the smallest first match number)."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-latest-tie.py"
+      },
+      "expect": "WA",
+      "why": "Uses >= when it compares floors, so on a tie the later stretch replaces the earlier one and the start printed is the last best stretch, not the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-window-too-long.cpp"
+      },
+      "expect": "WA",
+      "why": "Removes the front only when front < i - k, so the match i - k stays in the window and every stretch is k + 1 matches long; a low score just before a stretch drags its floor down."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-read-before-evict.java"
+      },
+      "expect": "WA",
+      "why": "Reads the front of the deque before it removes the match that just left the window, so a low score that is already outside still counts as the floor."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "k",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 3\n45 12 60 38 70 55\n",
+          "expected": "38 3\n",
+          "explanation": "The stretches of 3 matches have floors 12, 12, 38 and 38. The highest floor is 38, and two stretches have it: the ones starting at match 3 and match 4. The earliest is match 3."
+        },
+        {
+          "input": "5 1\n18 72 0 72 40\n",
+          "expected": "72 2\n",
+          "explanation": "With k = 1 every stretch is one match, so the floor is just the score. 72 is the best, in match 2 and match 4; the earliest is match 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0\n",
+          "note": "one match with score 0"
+        },
+        {
+          "input": "1 1\n400\n",
+          "note": "one match with the top score"
+        },
+        {
+          "input": "2 2\n5 3\n",
+          "note": "one stretch of two matches"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n400 400 400\n",
+          "note": "k = n and every score is the largest"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          100000
+        ],
+        [
+          102,
+          100000,
+          1,
+          "ties"
+        ],
+        [
+          103,
+          100000,
+          99999,
+          "rise"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2\n10 10 10 10 10 10\n",
+          "note": "every stretch has the same floor: the first one must win"
+        },
+        {
+          "input": "5 3\n1 2 3 4 5\n",
+          "note": "rising scores: the match just before a stretch is lower than all of it"
+        },
+        {
+          "input": "5 2\n9 1 9 1 9\n",
+          "note": "every stretch holds a 1"
+        },
+        {
+          "input": "7 3\n0 0 0 5 0 0 0\n",
+          "note": "floor 0 everywhere"
+        },
+        {
+          "input": "8 3\n50 40 30 20 60 70 80 10\n",
+          "note": "the best stretch is right after a fall"
+        },
+        {
+          "input": "6 4\n100 7 100 100 100 100\n",
+          "note": "a low score just outside the best stretch"
+        },
+        {
+          "input": "6 3\n90 80 70 60 50 40\n",
+          "note": "falling scores: the first stretch is the best"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          3
+        ],
+        [
+          2,
+          10,
+          0,
+          "ties"
+        ],
+        [
+          3,
+          12,
+          4,
+          "rise"
+        ],
+        [
+          4,
+          9,
+          2,
+          "fall"
+        ],
+        [
+          5,
+          15,
+          5,
+          "valley"
+        ],
+        [
+          6,
+          20,
+          0,
+          "plateau"
+        ],
+        [
+          7,
+          25,
+          6,
+          "low"
+        ],
+        [
+          8,
+          30,
+          0
+        ],
+        [
+          9,
+          40,
+          7,
+          "ties"
+        ],
+        [
+          10,
+          50,
+          10,
+          "valley"
+        ],
+        [
+          11,
+          60,
+          0,
+          "plateau"
+        ],
+        [
+          12,
+          80,
+          20,
+          "rise"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          50000
+        ],
+        [
+          202,
+          100000,
+          300,
+          "plateau"
+        ],
+        [
+          203,
+          100000,
+          1000,
+          "valley"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          50000,
+          "rise"
+        ],
+        [
+          302,
+          100000,
+          2000,
+          "ties"
+        ],
+        [
+          303,
+          100000,
+          7,
+          "low"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n400 400 0 0\n",
+          "note": "the biggest floor 400 at the very start"
+        },
+        {
+          "input": "3 1\n0 0 0\n",
+          "note": "the smallest answer: floor 0 at match 1"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the floors of all stretches for the first sample by hand. Two neighbouring stretches share k - 1 matches: what changes when you slide by one?",
+    "This is the window minimum: keep a deque of match indices whose scores rise from front to back. A new match removes every score at the back that is not lower than it.",
+    "For each i: pop the back while s[back] >= s[i], push i, drop the front if it is <= i - k, and once i >= k - 1 the floor is s[front]. Then take the largest floor with a strict >, so ties keep the earliest start."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · k)",
+      "space": "O(1)",
+      "summary": "For every start j, take min(s[j..j + k - 1]) with a loop and keep the best with a strict >. About 2.5 · 10^9 steps when n = 100000 and k = 50000."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Sliding window minimum with a deque of indices whose scores rise from front to back: each index is pushed once and popped at most once. Then scan the floors and keep the first largest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "steady-batter-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample with k = 3. Each match is pushed at the back after higher or equal scores are popped. From match 3 on, the front of the deque is the floor of the stretch that ends there: 12, 12, 38 and 38. The best is 38, first reached by the stretch starting at match 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "dq",
+          "mins"
+        ],
+        "steps": {
+          "push": {
+            "caption": "Match {i + 1} (score {s[i]}) joins the back. Deque of indices: {dq}.",
+            "focus": {
+              "layer": "s",
+              "at": "i"
+            }
+          },
+          "window": {
+            "caption": "The stretch ending at match {i + 1} is full. Its floor is the front's score, {s[dq[0]]}. Floors so far: {mins}.",
+            "focus": {
+              "layer": "mins",
+              "at": "len(mins) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "s",
+            "layer": "array",
+            "label": "s (scores)",
+            "value": "s"
+          },
+          {
+            "id": "dq",
+            "layer": "queue",
+            "label": "dq (indices, scores rising from front to back)",
+            "value": "dq"
+          },
+          {
+            "id": "mins",
+            "layer": "array",
+            "label": "mins (floor of each full stretch)",
+            "value": "mins"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Highest floor (lowest score) over all stretches of k matches, earliest on ties: how?",
+    "back": "Sliding window minimum: deque of indices with rising scores; pop back while s[back] >= s[i], push i, drop front if <= i - k, floor = s[front] once i >= k - 1. O(n). Pick the best with strict > for the earliest start. Traps: >= on ties, front < i - k (window k + 1), reading the front before dropping the old one."
+  },
+  "related": [
+    "hostel-wifi-peak-hours",
+    "rangoli-diya-ring-brightest",
+    "scooter-trip-cheapest-petrol"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Selectors ke liye bharosemand batter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k`: matches ki ginti aur ek stretch ki lambai.\n\nDoosri line me `n` integers `s[1..n]`: scores, match ke kram me.",
+      "output_format": "Ek line me do integers print karo: sabse ooncha floor, aur us floor wale sabse pehle stretch ke pehle match ka number.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 100000`\n- `0 ≤ s[i] ≤ 400`\n- `n = 100000` aur `k = 50000` ke saath har stretch ka minimum shuru se nikaalna lagbhag `2.5 · 10^9` steps hai: deque use karo.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek stretch hamesha hota hai, kyunki k ≤ n. 0 ka floor ek normal jawab hai: 0 aur sabse pehle stretch ka pehla match print karo.",
+        "ties": "Agar kai stretches ka floor barabar sabse ooncha hai, to sabse pehla print karo (sabse chhota pehle match ka number)."
+      },
+      "hints": [
+        "Pehle sample ke saare stretches ke floors haath se likho. Do padosi stretches k - 1 matches share karte hain: ek khisakne par kya badalta hai?",
+        "Ye window minimum hai: match indices ka ek deque rakho jinke scores front se back tak badhte hain. Naya match back se har wo score hataata hai jo usse kam nahi hai.",
+        "Har i ke liye: jab tak s[back] >= s[i] back pop karo, i push karo, front <= i - k ho to hatao, aur i >= k - 1 hote hi floor s[front] hai. Phir strict > se sabse bada floor lo, taaki tie par sabse pehla start bache."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start j ke liye loop se min(s[j..j + k - 1]) lo aur strict > se best rakho. n = 100000 aur k = 50000 par lagbhag 2.5 · 10^9 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Indices ke deque se sliding window minimum, jinke scores front se back tak badhte hain: har index ek baar push aur zyada se zyada ek baar pop. Phir floors scan karke pehla sabse bada rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "3 matches ke stretches ke floors 12, 12, 38 aur 38 hain. Sabse ooncha floor 38 hai, aur do stretches me hai: match 3 aur match 4 se shuru hone wale. Sabse pehla match 3 hai."
+            },
+            {
+              "explanation": "k = 1 ke saath har stretch ek match hai, to floor bas score hai. 72 sabse accha hai, match 2 aur match 4 me; sabse pehla match 2 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "steady-batter-dry-run",
+          "alt": "Pehla sample, k = 3 ke saath. Har match back par push hota hai, usse pehle ooncha ya barabar score pop hota hai. Match 3 se aage, deque ka front us stretch ka floor hai jo wahan khatam hota hai: 12, 12, 38 aur 38. Best 38 hai, jo pehli baar match 3 se shuru hone wale stretch me milta hai.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "Match {i + 1} (score {s[i]}) back par judta hai. Indices ka deque: {dq}."
+              },
+              "window": {
+                "caption": "Match {i + 1} par khatam hone wala stretch poora hai. Uska floor front ka score {s[dq[0]]} hai. Ab tak ke floors: {mins}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "k matches ke saare stretches me sabse ooncha floor (sabse kam score), tie par sabse pehla: kaise?",
+        "back": "Sliding window minimum: badhte scores wale indices ka deque; jab tak s[back] >= s[i] back pop, i push, front <= i - k ho to hatao, i >= k - 1 hote hi floor = s[front]. O(n). Sabse pehle start ke liye strict > se best chuno. Jaal: tie par >=, front < i - k (window k + 1), purana front hataane se pehle padhna."
+      }
+    }
+  }
+}

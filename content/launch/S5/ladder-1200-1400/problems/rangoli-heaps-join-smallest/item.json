@@ -1,0 +1,585 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rangoli-heaps-join-smallest",
+  "version": 1,
+  "title": "Joining the rangoli powder heaps",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "linked-list",
+      "heap",
+      "priority-queue"
+    ],
+    "patterns": [
+      "doubly-linked-list-by-index",
+      "min-heap-of-candidates",
+      "lazy-deletion",
+      "neighbour-merge-simulation",
+      "stale-entry-check"
+    ],
+    "extra": [
+      "leftmost-on-ties",
+      "64-bit-total",
+      "ladder-mixed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Republic Day rangoli story, statement, tests, solutions and editorial; simulating neighbour merges with a linked list and a heap with lazy deletion is a known technique, the words and the rules are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S5 ladder",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of heaps.\n\nThe second line has `n` integers: the weights of the heaps in the row, from left to right.",
+  "output_format": "Print one integer: the total cost of all the rounds.",
+  "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ w[i] ≤ 10^6`\n- A heap can weigh up to `10^11` grams and the total cost can pass `10^15`: use 64-bit integers.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With a single heap there is no round: print 0.",
+    "ties": "If several neighbouring pairs share the smallest total, the leftmost pair is joined first."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-stale-check.py"
+      },
+      "expect": "WA",
+      "why": "Trusts every entry it pops from the heap, so it joins pairs that no longer exist or whose weight has grown, with their old, too small sums."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forget-left-pair.cpp"
+      },
+      "expect": "WA",
+      "why": "After a join it pushes only the new pair with the right neighbour; the pair with the left neighbour never gets its new sum, so the joins come in the wrong order."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-sum.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the weights and the total in int; joined heaps and the total cost pass 2147483647 and wrap around."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rescan.py"
+      },
+      "expect": "TLE",
+      "why": "Scans the whole row for the lightest pair in every round: correct, but about n · n / 2 steps for 100000 heaps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "maxw",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n3 1 4 1 5\n",
+          "expected": "32\n",
+          "explanation": "3 + 1 = 4 is the lightest pair: the row becomes 4 4 1 5. Then 4 + 1 = 5 gives 4 5 5, then 4 + 5 = 9 gives 9 5, then 9 + 5 = 14. The costs add up to 4 + 5 + 9 + 14 = 32."
+        },
+        {
+          "input": "4\n2 2 2 2\n",
+          "expected": "16\n",
+          "explanation": "All three pairs total 4, so the leftmost one is joined: 4 2 2. Now 2 + 2 = 4 is the lightest: 4 4. Then 8. The cost is 4 + 4 + 8 = 16."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7\n",
+          "note": "one heap: no round, cost 0"
+        },
+        {
+          "input": "2\n5 9\n",
+          "note": "two heaps: one round, cost 14"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          1000000,
+          "heavy"
+        ],
+        [
+          102,
+          100000,
+          1,
+          "equal"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000000 1 1000000\n",
+          "note": "a light heap between two heavy ones"
+        },
+        {
+          "input": "6\n1 2 3 4 5 6\n",
+          "note": "rising weights: the left end grows again and again"
+        },
+        {
+          "input": "6\n6 5 4 3 2 1\n",
+          "note": "falling weights: joins start at the right end"
+        },
+        {
+          "input": "7\n9 1 9 1 9 1 9\n",
+          "note": "every light heap sits between heavy ones"
+        },
+        {
+          "input": "5\n1 1 1 1 1\n",
+          "note": "ties everywhere: always the leftmost pair"
+        },
+        {
+          "input": "4\n10 1 1 10\n",
+          "note": "a stale pair: after 1 + 1 the old pairs with 10 are out of date"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          5
+        ],
+        [
+          2,
+          4,
+          3,
+          "few"
+        ],
+        [
+          3,
+          5,
+          10
+        ],
+        [
+          4,
+          6,
+          2,
+          "equal"
+        ],
+        [
+          5,
+          7,
+          20,
+          "rising"
+        ],
+        [
+          6,
+          8,
+          9,
+          "valley"
+        ],
+        [
+          7,
+          9,
+          100
+        ],
+        [
+          8,
+          10,
+          4,
+          "few"
+        ],
+        [
+          9,
+          12,
+          1000
+        ],
+        [
+          10,
+          15,
+          30,
+          "valley"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          1000000
+        ],
+        [
+          202,
+          100000,
+          1000,
+          "few"
+        ],
+        [
+          203,
+          100000,
+          1000000,
+          "valley"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          1000000,
+          "rising"
+        ],
+        [
+          302,
+          100000,
+          1000000,
+          "heavy"
+        ],
+        [
+          303,
+          100000,
+          5,
+          "few"
+        ],
+        [
+          304,
+          60000,
+          1000000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000000 1000000 1000000\n",
+          "note": "the biggest small answer: 2000000 + 3000000"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each round needs the lightest neighbouring pair right now, and each join removes one heap and changes two pairs. Which structure gives the smallest candidate again and again, and which one lets you remove a heap from the middle of the row in O(1)?",
+    "Keep the row as a doubly linked list over indexes (prev / next arrays) and the pairs in a min-heap of (sum, left, right). After joining l and r, push the two new pairs (prev[l], l) and (l, next[l]) with their new sums.",
+    "Old entries stay in the heap: when you pop one, skip it unless both heaps are alive, next[left] is right, and their weights still add up to the stored sum. Ties are leftmost because the joined heap keeps the left index. Use 64-bit numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Keep the row as a plain list; every round scan all neighbour pairs for the smallest sum (the first on ties), replace the two heaps by one, and repeat."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "A doubly linked list over indexes for the row and a min-heap of (sum, left, right) for the candidate pairs. Pop the lightest; skip it if it is stale; otherwise join the two heaps in the list, add the cost, and push the two new neighbour pairs. Each join pushes at most two entries, so the heap sees O(n) entries in all."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "rangoli-heaps-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample 3 1 4 1 5. The heap first gives the pair 3 1 (sum 4): joined. The old pair 1 4 is now stale and skipped. 4 1 (sum 5) is joined. Two more stale pairs are skipped and 4 5 (sum 9) is joined; one more stale pair is skipped and finally 9 5 (sum 14) is joined. The total is 32.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "l",
+          "r",
+          "total",
+          "joins"
+        ],
+        "steps": {
+          "stale": {
+            "caption": "The entry (sum {s}, heaps at {l} and {r}) is out of date: one heap is gone or a weight changed. It is skipped.",
+            "focus": {
+              "layer": "vars",
+              "at": "'s'"
+            }
+          },
+          "join": {
+            "caption": "The heaps at {l} and {r} are joined into one heap of {s}. Round {joins} costs {s}; the total is {total}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "s",
+              "l",
+              "r",
+              "joins",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Repeatedly join the lightest neighbouring pair (leftmost on ties), paying the new weight. Total cost for n up to 10^5?",
+    "back": "prev / next arrays for the row, min-heap of (sum, left, right). Pop; skip if a heap is dead, next[left] != right, or the sum changed; else join into left, total += sum, push (prev[l], l) and (l, next[l]). O(n log n), 64-bit. Traps: no stale check, pushing only one new pair, int sums, rescanning the row."
+  },
+  "related": [
+    "halwai-orders-cancel-serve",
+    "mithai-counter-trays",
+    "trek-buddy-roster"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rangoli powder ke dher jodna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: dheron ki ginti.\n\nDoosri line me `n` integers: line me dheron ke wazan, baayen se daayen.",
+      "output_format": "Ek integer print karo: saare rounds ka kul kharcha.",
+      "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ w[i] ≤ 10^6`\n- Ek dher `10^11` gram tak ka ho sakta hai aur kul kharcha `10^15` paar kar sakta hai: 64-bit integers lo.",
+      "statement_rules": {
+        "output_when_empty": "Ek hi dher ho to koi round nahi: 0 print karo.",
+        "ties": "Agar kai padosi jodon ka sabse kam kul barabar hai, to sabse baayen wala joda pehle juda jaata hai."
+      },
+      "hints": [
+        "Har round ko abhi ka sabse halka padosi joda chahiye, aur har judaai ek dher hataati hai aur do jode badalti hai. Kaunsa structure baar-baar sabse chhota umeedwar deta hai, aur kaunsa line ke beech se ek dher O(1) me hatane deta hai?",
+        "Line ko indexes par doubly linked list (prev / next arrays) ki tarah rakho aur jodon ko (sum, left, right) ke min-heap me. l aur r ko jodne ke baad do naye jode (prev[l], l) aur (l, next[l]) unke naye sums ke saath push karo.",
+        "Purani entries heap me rehti hain: jab ek pop karo, use chhod do jab tak dono dher zinda na hon, next[left] right na ho, aur unke wazan abhi bhi rakhe hue sum ke barabar na jodein. Ties sabse baayen isliye hain kyunki juda hua dher baayen ka index rakhta hai. 64-bit numbers lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Line ko ek saadi list rakho; har round sabse chhote sum ke liye saare padosi jode scan karo (barabari par pehla), do dheron ko ek se badlo, aur dohrao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Line ke liye indexes par doubly linked list aur umeedwar jodon ke liye (sum, left, right) ka min-heap. Sabse halka pop karo; purana ho to chhodo; warna list me dono dher jodo, kharcha jodo, aur do naye padosi jode push karo. Har judaai zyada se zyada do entries push karti hai, to heap kul O(n) entries dekhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "3 + 1 = 4 sabse halka joda hai: line 4 4 1 5 ban jaati hai. Phir 4 + 1 = 5 se 4 5 5, phir 4 + 5 = 9 se 9 5, phir 9 + 5 = 14. Kharche ka jod 4 + 5 + 9 + 14 = 32 hai."
+            },
+            {
+              "explanation": "Teeno jodon ka kul 4 hai, to sabse baayen wala juda: 4 2 2. Ab 2 + 2 = 4 sabse halka hai: 4 4. Phir 8. Kharcha 4 + 4 + 8 = 16 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rangoli-heaps-dry-run",
+          "alt": "Pehla sample 3 1 4 1 5. Heap pehle joda 3 1 (sum 4) deta hai: juda. Purana joda 1 4 ab purana hai aur chhoda gaya. 4 1 (sum 5) juda. Do aur purane jode chhode gaye aur 4 5 (sum 9) juda; ek aur purana joda chhoda gaya aur ant me 9 5 (sum 14) juda. Kul 32 hai.",
+          "data": {
+            "steps": {
+              "stale": {
+                "caption": "Entry (sum {s}, jagah {l} aur {r} ke dher) purani hai: ek dher ja chuka ya wazan badal gaya. Ise chhoda gaya."
+              },
+              "join": {
+                "caption": "Jagah {l} aur {r} ke dher jud kar {s} ka ek dher bane. Round {joins} ka kharcha {s}; kul {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Baar-baar sabse halka padosi joda jodo (barabari par sabse baayen), naye wazan ka kharcha. n 10^5 tak ke liye kul kharcha?",
+        "back": "Line ke liye prev / next arrays, (sum, left, right) ka min-heap. Pop; chhodo agar koi dher mara, next[left] != right, ya sum badla; warna left me jodo, total += sum, (prev[l], l) aur (l, next[l]) push. O(n log n), 64-bit. Jaal: purane ka check nahi, sirf ek naya joda push, int sums, line dobara scan."
+      }
+    }
+  }
+}

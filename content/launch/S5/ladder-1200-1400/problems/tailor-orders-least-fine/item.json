@@ -1,0 +1,638 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "tailor-orders-least-fine",
+  "version": 1,
+  "title": "Eid orders at the tailor",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "greedy",
+      "sorting",
+      "arrays"
+    ],
+    "patterns": [
+      "exchange-argument",
+      "sort-by-ratio",
+      "cross-multiplication-compare",
+      "weighted-completion-time"
+    ],
+    "extra": [
+      "long-long",
+      "ties-do-not-matter",
+      "subset-dp-check",
+      "ladder-mixed"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Laad Bazaar tailor story, statement, tests, solutions and editorial; ordering jobs by time over weight is a classic scheduling rule, and the proof, the words and the examples here are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S5 ladder",
+      "position": 29
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`: the number of orders.\n\nThe second line has `n` integers `t[0..n-1]`: the stitching hours of each order.\n\nThe third line has `n` integers `w[0..n-1]`: the discount per hour of waiting for each order.",
+  "output_format": "Print one integer: the smallest possible total discount over all stitching orders.",
+  "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ t[i] ≤ 1000`, `1 ≤ w[i] ≤ 1000`\n- The total can reach about `5 · 10^15`: use 64-bit integers.\n- Scanning all waiting orders to pick each next one is about `5 · 10^9` steps: too slow.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "t[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "w[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "the total can reach about 5 · 10^15"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one order, so the answer is at least t[0] × w[0] for a single order.",
+    "multiple_answers": "Several stitching orders can give the same smallest total; only the total is printed."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/slow-pick-best-each-time.cpp"
+      },
+      "expect": "TLE",
+      "why": "The right rule, but it scans all waiting orders for the best next one each time, like a selection sort: about 5 · 10^9 compares for n = 100000."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shortest-first.py"
+      },
+      "expect": "WA",
+      "why": "Stitches the shortest orders first, as if every customer had the same discount per hour; a long order with a huge discount should often go first."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-heaviest-first.cpp"
+      },
+      "expect": "WA",
+      "why": "Stitches the orders with the biggest discount per hour first, ignoring their length, so a long order with a slightly bigger discount makes everybody wait."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-total.java"
+      },
+      "expect": "WA",
+      "why": "The right order, but the total is an int; with thousands of orders the discounts pass 2147483647 and the total wraps round."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "maxv",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n3 1 2 4 2\n1 4 2 4 1\n",
+          "expected": "59\n",
+          "explanation": "The ratios t / w are 3, 0.25, 1, 1 and 2. In that order from small to big, the finish hours are 1, 3, 7, 9 and 12, and the discounts 4 · 1, 2 · 3, 4 · 7, 1 · 9 and 1 · 12 add up to 4 + 6 + 28 + 9 + 12 = 59. The two orders with ratio 1 can go either way."
+        },
+        {
+          "input": "3\n1 10 100\n1 100 2\n",
+          "expected": "1233\n",
+          "explanation": "Stitching the 10-hour order first (it has the biggest discount per hour of stitching) gives 100 · 10 + 1 · 11 + 2 · 111 = 1233. Shortest first gives 1 + 1100 + 222 = 1323, and biggest discount first gives 1000 + 220 + 111 = 1331."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n7\n",
+          "note": "one order: 5 hours at 7 rupees"
+        },
+        {
+          "input": "2\n100 1\n2 1\n",
+          "note": "the short order goes first: 203"
+        },
+        {
+          "input": "2\n1 1\n1 1\n",
+          "note": "two equal orders"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1000 1000\n1000 1000\n",
+          "note": "the largest values"
+        },
+        {
+          "input": "3\n1 1 1\n1 1 1\n",
+          "note": "the smallest values"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          1000,
+          "big"
+        ],
+        [
+          102,
+          100000,
+          1000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n2 4 6 8\n1 2 3 4\n",
+          "note": "every ratio is 2: any order gives the same total"
+        },
+        {
+          "input": "3\n5 3 1\n1 1 1\n",
+          "note": "equal discounts: shortest first is right here"
+        },
+        {
+          "input": "3\n2 2 2\n1 5 3\n",
+          "note": "equal times: biggest discount first is right here"
+        },
+        {
+          "input": "2\n10 1\n1000 1\n",
+          "note": "a long order with a huge discount goes first"
+        },
+        {
+          "input": "3\n1 1000 1000\n1 999 1000\n",
+          "note": "ratios close to 1: 1, 1.001 and 1"
+        },
+        {
+          "input": "4\n3 3 1 1\n2 2 1 1\n",
+          "note": "two kinds of ties"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          12,
+          9,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          9,
+          "random"
+        ],
+        [
+          2,
+          6,
+          9,
+          "trap"
+        ],
+        [
+          3,
+          8,
+          20,
+          "ties"
+        ],
+        [
+          4,
+          10,
+          50,
+          "random"
+        ],
+        [
+          5,
+          11,
+          9,
+          "trap"
+        ],
+        [
+          6,
+          12,
+          100,
+          "random"
+        ],
+        [
+          7,
+          13,
+          1000,
+          "trap"
+        ],
+        [
+          8,
+          14,
+          30,
+          "ties"
+        ],
+        [
+          9,
+          15,
+          1000,
+          "random"
+        ],
+        [
+          10,
+          16,
+          9,
+          "random"
+        ],
+        [
+          11,
+          16,
+          1000,
+          "trap"
+        ],
+        [
+          12,
+          9,
+          5,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          1000,
+          "trap"
+        ],
+        [
+          202,
+          100000,
+          1000,
+          "ties"
+        ],
+        [
+          203,
+          100000,
+          500,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          100000,
+          1000,
+          "random"
+        ],
+        [
+          302,
+          100000,
+          1000,
+          "trap"
+        ],
+        [
+          303,
+          100000,
+          1000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000 1000 1000\n1000 1000 1000\n",
+          "note": "the biggest total for three orders: 6000000"
+        },
+        {
+          "input": "1\n1\n1\n",
+          "note": "the smallest total: 1"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take any plan and look at two orders right next to each other in it. If you swap them, the orders before and after finish at the same hours. Which of the two should go first?",
+    "For neighbours i then j, the total changes only by w[j] · t[i] (j waits for i) against w[i] · t[j] (i waits for j). So i should go first when t[i] · w[j] < t[j] · w[i], that is, when t[i] / w[i] is smaller.",
+    "Sort all orders by t / w from small to big, comparing t[i] · w[j] with t[j] · w[i] (no division, no doubles needed). Then walk the sorted orders with a clock and add w · clock. Use 64 bits for the clock product and the total."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(2^n)",
+      "summary": "A DP over subsets: the best total for doing exactly a set S of orders first, where the order added last finishes at the sum of the times in S. Exact without any rule, but only for n up to about 16."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Exchange argument: swapping two neighbours changes the total by w[j] · t[i] - w[i] · t[j], so in a best plan the orders are sorted by t / w. Sort with cross products, then add w · finish time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "tailor-orders-dry-run",
+      "kind": "dry-run",
+      "alt": "The first sample after sorting by t / w: the order of 1 hour with discount 4, the orders of 2 and 4 hours with ratio 1, the order of 2 hours with discount 1, and the order of 3 hours with discount 1. The clock moves to 1, 3, 7, 9 and 12, and the total grows to 4, 10, 38, 47 and 59.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "clock",
+          "total"
+        ],
+        "steps": {
+          "clock": {
+            "caption": "Order {i} is stitched next and finishes at hour {clock}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'clock'"
+            }
+          },
+          "add": {
+            "caption": "Its customer gets {w[i]} × {clock} rupees off. Total so far: {total}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the same as the expected output."
+        },
+        "view": [
+          {
+            "id": "t",
+            "layer": "array",
+            "label": "t (hours)",
+            "value": "t"
+          },
+          {
+            "id": "w",
+            "layer": "array",
+            "label": "w (discount per hour)",
+            "value": "w"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "clock",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Jobs with time t and weight w on one machine: minimise the sum of w × finish time. Rule, proof and traps?",
+    "back": "Sort by t / w ascending (compare t[i] · w[j] < t[j] · w[i]). Proof: swapping neighbours i, j changes the total by w[j] · t[i] - w[i] · t[j], so a best plan has no neighbour pair out of this order; ties give equal totals. O(n log n). Traps: shortest first, heaviest first, int total, O(n^2) selection, doubles on bigger values."
+  },
+  "related": [
+    "clerk-shortest-left-first",
+    "project-files-least-late",
+    "tshirt-print-then-pack"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Darzi ke Eid wale orders",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`: orders ki ginti.\n\nDoosri line me `n` integers `t[0..n-1]`: har order ke silaai ke ghante.\n\nTeesri line me `n` integers `w[0..n-1]`: har order ke intezaar ke har ghante ka discount.",
+      "output_format": "Ek integer print karo: silaai ke saare kramon me sabse kam sambhav total discount.",
+      "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ t[i] ≤ 1000`, `1 ≤ w[i] ≤ 1000`\n- Total lagbhag `5 · 10^15` tak ja sakta hai: 64-bit integers lo.\n- Har agla order chunne ke liye saare ruke orders scan karna lagbhag `5 · 10^9` steps hai: bahut dheema.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek order hamesha hota hai, to ek order ke liye jawab kam se kam t[0] × w[0] hai.",
+        "multiple_answers": "Silaai ke kai kram same sabse kam total de sakte hain; sirf total print hota hai."
+      },
+      "hints": [
+        "Koi bhi plan lo aur usme ek doosre ke theek bagal ke do orders dekho. Agar unhe swap karo, to pehle aur baad ke orders usi ghante par poore hote hain. Dono me se pehle kaun jaana chahiye?",
+        "Padosi i phir j ke liye, total sirf w[j] · t[i] (j i ka intezaar karta hai) ke against w[i] · t[j] (i j ka intezaar karta hai) se badalta hai. To i pehle jaana chahiye jab t[i] · w[j] < t[j] · w[i], yaani jab t[i] / w[i] chhota ho.",
+        "Saare orders ko t / w se chhote se bade sort karo, t[i] · w[j] ko t[j] · w[i] se compare karke (koi division nahi, doubles ki zaroorat nahi). Phir sorted orders par ek ghadi ke saath chalo aur w · clock jodo. Clock product aur total ke liye 64 bits lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Subsets par DP: orders ke theek ek set S ko pehle karne ka sabse accha total, jahan aakhir me joda gaya order S ke times ke jod par poora hota hai. Kisi niyam ke bina exact, par sirf lagbhag 16 tak n ke liye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Exchange argument: do padosiyon ko swap karne se total w[j] · t[i] - w[i] · t[j] badalta hai, to sabse acche plan me orders t / w se sorted hain. Cross products se sort karo, phir w · finish time jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ratios t / w 3, 0.25, 1, 1 aur 2 hain. Chhote se bade us kram me, finish ghante 1, 3, 7, 9 aur 12 hain, aur discounts 4 · 1, 2 · 3, 4 · 7, 1 · 9 aur 1 · 12 milkar 4 + 6 + 28 + 9 + 12 = 59 hote hain. Ratio 1 wale do orders kisi bhi kram me ja sakte hain."
+            },
+            {
+              "explanation": "10 ghante wala order pehle silna (silaai ke har ghante par uska discount sabse bada hai) 100 · 10 + 1 · 11 + 2 · 111 = 1233 deta hai. Sabse chhota pehle 1 + 1100 + 222 = 1323 deta hai, aur sabse bada discount pehle 1000 + 220 + 111 = 1331."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tailor-orders-dry-run",
+          "alt": "t / w se sort karne ke baad pehla sample: 1 ghante aur discount 4 wala order, ratio 1 wale 2 aur 4 ghante ke orders, discount 1 wala 2 ghante ka order, aur discount 1 wala 3 ghante ka order. Ghadi 1, 3, 7, 9 aur 12 par jaati hai, aur total 4, 10, 38, 47 aur 59 tak badhta hai.",
+          "data": {
+            "steps": {
+              "clock": {
+                "caption": "Order {i} agla sila jaata hai aur hour {clock} par poora hota hai."
+              },
+              "add": {
+                "caption": "Uske customer ko {w[i]} × {clock} rupees kam lagte hain. Ab tak total: {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: expected output jaisa hi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek machine par time t aur weight w wale jobs: w × finish time ka jod sabse kam karo. Niyam, proof aur jaal?",
+        "back": "t / w ke badhte kram me sort karo (t[i] · w[j] < t[j] · w[i] compare karo). Proof: padosi i, j swap karne se total w[j] · t[i] - w[i] · t[j] badalta hai, to sabse acche plan me koi padosi pair is kram ke bahar nahi; barabari same total deti hai. O(n log n). Jaal: sabse chhota pehle, sabse bhaari pehle, int total, O(n^2) selection, bade values par doubles."
+      }
+    }
+  }
+}
