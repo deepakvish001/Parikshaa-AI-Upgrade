@@ -79,6 +79,32 @@ export interface UploadDraft {
   readonly gates?: GateMode;
 }
 
+/**
+ * What a console upload is held to as it is recorded (F4-A15): at most
+ * `waiting` of the organisation's items waiting for the runner once the
+ * upload's are added, and at most `uploadsPerHour` console uploads since
+ * `since`. Checked in the transaction that records the upload, under a lock
+ * per organisation, so uploads sent at once cannot pass the caps together.
+ */
+export interface IntakeCaps {
+  readonly waiting: number;
+  readonly uploadsPerHour: number;
+  readonly since: Date;
+}
+
+/** An upload the intake caps refused as it was recorded (IntakeCaps): nothing of it is kept. */
+export class IntakeFull extends Error {
+  constructor(
+    readonly reason: "waiting" | "uploads",
+    /** The organisation's items waiting, and its console uploads since `since`, as the upload came. */
+    readonly waiting: number,
+    readonly uploads: number,
+  ) {
+    super(reason === "waiting" ? `${waiting} items are waiting already` : `${uploads} console uploads in the last hour`);
+    this.name = "IntakeFull";
+  }
+}
+
 export interface UploadCounts {
   readonly total: number;
   readonly pending: number;
@@ -234,6 +260,16 @@ const json = (value: unknown) => JSON.stringify(value ?? null);
 
 const staff = (orgId: OrgId): TransactionSettings => ({ "parikshaa.org_id": orgId, "parikshaa.actor": "staff", "parikshaa.attempt_id": "", "parikshaa.learner_id": "" });
 
+/** The organisation's items waiting for the runner or on it, and its console uploads since `since` (ContentStore.intake). */
+async function intakeCounts(tx: SqlExecutor, orgId: OrgId, since: Date): Promise<{ readonly waiting: number; readonly uploads: number }> {
+  const rows = await tx.query<{ waiting: number | string; uploads: number | string }>(
+    `SELECT (SELECT count(*) FROM content_upload_items WHERE org_id = $1 AND status IN ('pending', 'checking')) AS waiting,
+            (SELECT count(*) FROM content_uploads WHERE org_id = $1 AND source = 'console' AND created_at >= $2) AS uploads`,
+    [orgId, since],
+  );
+  return { waiting: Number(rows[0]?.waiting ?? 0), uploads: Number(rows[0]?.uploads ?? 0) };
+}
+
 interface UploadRow {
   id: string;
   bundle_id: string;
@@ -354,14 +390,26 @@ export class ContentStore {
 
   // --- uploads --------------------------------------------------------------------------------
 
-  /** Record an upload and its items. Done at once when no item waits for the runner. */
-  async createUpload(orgId: OrgId, draft: UploadDraft, at: Date = new Date()): Promise<string> {
+  /**
+   * Record an upload and its items. Done at once when no item waits for the
+   * runner. With `caps` (a console upload), refused with IntakeFull past
+   * them, counted in the same transaction under a lock per organisation.
+   */
+  async createUpload(orgId: OrgId, draft: UploadDraft, at: Date = new Date(), caps?: IntakeCaps): Promise<string> {
     const id = this.#newId();
-    const waiting = draft.items.some((i) => i.status === "pending");
+    const pending = draft.items.filter((i) => i.status === "pending").length;
+    const waiting = pending > 0;
     const source = draft.source ?? "console";
     const gates = draft.gates ?? "full";
     if (gates === "produce" && source !== "repo") throw new Error("produce-only gates are for the repository's content import only");
     await this.#sql.transaction(async (tx) => {
+      if (caps !== undefined) {
+        // One organisation's uploads are recorded one at a time here, so each counts the ones before it.
+        await tx.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`content-intake:${orgId}`]);
+        const now = await intakeCounts(tx, orgId, caps.since);
+        if (now.uploads >= caps.uploadsPerHour) throw new IntakeFull("uploads", now.waiting, now.uploads);
+        if (pending > 0 && now.waiting + pending > caps.waiting) throw new IntakeFull("waiting", now.waiting, now.uploads);
+      }
       await tx.query(
         `INSERT INTO content_uploads (org_id, id, bundle_id, bundle_version, title, file_name, bytes, manifest, problems, state, created_by_id, created_by_name, created_at, finished_at, source, gates)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
@@ -523,6 +571,68 @@ export class ContentStore {
         gates: r.gates,
       };
     }, staff(orgId));
+  }
+
+  /**
+   * A worker's word that it is still on an item (PLAN P16): the claim's time
+   * moves on to `at`, so no other worker takes the item as gone quiet. The
+   * claim comes back with its new time, which proves it from then on; null
+   * when it is no longer this worker's (it went quiet too long and another
+   * took the item, or the item has its report).
+   */
+  async touchClaim<C extends Pick<ClaimedItem, "uploadId" | "position" | "claimedAt">>(orgId: OrgId, claim: C, at: Date = new Date()): Promise<C | null> {
+    const rows = await this.#sql.transaction(
+      (tx) =>
+        tx.query<{ claimed_at: string | Date }>(
+          `UPDATE content_upload_items SET claimed_at = GREATEST(claimed_at, $5::timestamptz)
+            WHERE org_id = $1 AND upload_id = $2 AND position = $3 AND status = 'checking' AND claimed_at = $4
+            RETURNING claimed_at`,
+          [orgId, claim.uploadId, claim.position, claim.claimedAt, at],
+        ),
+      staff(orgId),
+    );
+    const r = rows[0];
+    return r === undefined ? null : { ...claim, claimedAt: iso(r.claimed_at) };
+  }
+
+  /**
+   * What a console upload is held to as it comes in (F4-A15): the
+   * organisation's items still waiting for the runner or on it, whatever
+   * upload or import brought them, and its console uploads since `since` (the
+   * repository's content import is not counted: it is not held to the cap).
+   */
+  async intake(orgId: OrgId, since: Date): Promise<{ readonly waiting: number; readonly uploads: number }> {
+    return this.#sql.transaction((tx) => intakeCounts(tx, orgId, since), staff(orgId));
+  }
+
+  /**
+   * The positions of an upload's items a worker is on now: being checked,
+   * under a claim taken or touched at `since` or later (one older is a
+   * worker gone quiet, which claimNext takes back).
+   */
+  async claimedSince(orgId: OrgId, uploadId: string, since: Date): Promise<readonly number[]> {
+    const rows = await this.#sql.transaction(
+      (tx) =>
+        tx.query<{ position: number }>(
+          `SELECT position FROM content_upload_items WHERE org_id = $1 AND upload_id = $2 AND status = 'checking' AND claimed_at >= $3 ORDER BY position`,
+          [orgId, uploadId, since],
+        ),
+      staff(orgId),
+    );
+    return rows.map((r) => Number(r.position));
+  }
+
+  /** Whether the organisation has an item claimNext would take now: one pending, or one whose claim is older than `staleMs`. */
+  async claimable(orgId: OrgId, staleMs: number, at: Date = new Date()): Promise<boolean> {
+    const rows = await this.#sql.transaction(
+      (tx) =>
+        tx.query<{ found: boolean }>(
+          `SELECT EXISTS (SELECT 1 FROM content_upload_items WHERE org_id = $1 AND (status = 'pending' OR (status = 'checking' AND claimed_at < $2))) AS found`,
+          [orgId, new Date(at.getTime() - staleMs)],
+        ),
+      staff(orgId),
+    );
+    return rows[0]?.found === true;
   }
 
   /** Put a claimed item back to wait, as when the runner could not be reached. */

@@ -176,7 +176,7 @@ variable "settings" {
   default     = {}
   validation {
     condition = alltrue([for key in keys(var.settings) : !contains([
-      "ANTHROPIC_API_KEY", "ATTEMPT_TOKEN_SECRET", "PARIKSHAA_DATA_KEY", "RUNNER_TOKEN", "PARIKSHAA_APP_PASSWORD",
+      "ANTHROPIC_API_KEY", "ATTEMPT_TOKEN_SECRET", "PARIKSHAA_DATA_KEY", "RUNNER_TOKEN", "CONTENT_RUNNER_TOKEN", "PARIKSHAA_APP_PASSWORD",
       "DATABASE_URL", "SMTP_URL", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET", "WHATSAPP_TOKEN", "MSG91_AUTH_KEY", "VAPID_PRIVATE_KEY",
     ], key)])
     error_message = "A secret does not belong in settings (it would sit in Terraform's state and the launch template): put it in Secrets Manager with deploy/aws/scripts/put-secrets.sh."

@@ -1,7 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId } from "@parikshaa/core";
-import { ContentStore, versionDecision, type ContentDraft, type UploadDraft, type UploadItemDraft } from "./content-store.js";
+import { ContentStore, IntakeFull, versionDecision, type ContentDraft, type IntakeCaps, type UploadDraft, type UploadItemDraft } from "./content-store.js";
 import { migrate } from "./migrate.js";
 import { PracticeStore } from "./practice-store.js";
 import { pgliteExecutor, type SqlExecutor } from "./sql.js";
@@ -132,6 +132,84 @@ describe("uploads", () => {
     // The first worker's report comes too late and changes nothing.
     expect(await store.finishItem(A, first!, { problems: [], warnings: [], draft: draft("apt-one", first!.uploadId) }, at())).toBe("lost");
     expect(await store.item(A, "problem", "apt-one")).toBeNull();
+  });
+
+  it("keeps an item with the worker that says it is still on it, and the new claim proves it from then on (P16)", async () => {
+    await store.createUpload(A, upload([item("apt-one")]), at());
+    const claim = (await store.claimNext(A, 300_000, at()))!;
+    clock += 240_000;
+    const touched = (await store.touchClaim(A, claim, at()))!;
+    expect(Date.parse(touched.claimedAt)).toBeGreaterThan(Date.parse(claim.claimedAt));
+    expect(touched.slug).toBe("apt-one");
+    // Six minutes after the claim, but two after the touch: nobody else takes it.
+    clock += 120_000;
+    expect(await store.claimNext(A, 300_000, at())).toBeNull();
+    // The old claim no longer proves anything: neither a touch nor a report.
+    expect(await store.touchClaim(A, claim, at())).toBeNull();
+    expect(await store.finishItem(A, claim, { problems: [], warnings: [], draft: null }, at())).toBe("lost");
+    // Quiet for five minutes after the touch, it goes to another worker, and the first one's touch finds it gone.
+    clock += 301_000;
+    const other = await store.claimNext(A, 300_000, at());
+    expect(other?.slug).toBe("apt-one");
+    expect(await store.touchClaim(A, touched, at())).toBeNull();
+    expect(await store.finishItem(A, other!, { problems: [{ gate: "rules", message: "no" }], warnings: [], draft: null }, at())).toBe("failed");
+    // An item with its report is nobody's to touch.
+    expect(await store.touchClaim(A, other!, at())).toBeNull();
+  });
+
+  it("counts what a console upload is held to: every item waiting or on the runner, and the console uploads since a time", async () => {
+    const since = new Date(clock);
+    await store.createUpload(A, upload([item("apt-one"), item("apt-two"), item("apt-bad", { status: "failed", item: null, problems: [{ gate: "schema", message: "x" }] })]), at());
+    await store.createUpload(A, upload([item("apt-three")]), at());
+    await store.claimNext(A, 300_000, at());
+    await store.createUpload(B, upload([item("apt-one")]), at());
+    expect(await store.intake(A, since)).toEqual({ waiting: 3, uploads: 2 });
+    expect(await store.intake(A, new Date(clock + 1))).toEqual({ waiting: 3, uploads: 0 });
+    expect(await store.intake(B, since)).toEqual({ waiting: 1, uploads: 1 });
+    // The repository's import: its items wait on the same runner; its upload is not a console upload.
+    await store.createUpload(A, upload([item("apt-four"), item("apt-five")], { source: "repo", gates: "produce" }), at());
+    expect(await store.intake(A, since)).toEqual({ waiting: 5, uploads: 2 });
+  });
+
+  it("holds a console upload to the caps as it records it, counting under the organisation's lock, and keeps nothing it refuses", async () => {
+    const since = new Date(clock);
+    const caps = (over: Partial<IntakeCaps> = {}): IntakeCaps => ({ waiting: 3, uploadsPerHour: 2, since, ...over });
+    await store.createUpload(A, upload([item("apt-one"), item("apt-two")]), at(), caps());
+    // Two wait: two more would be four.
+    const full = await store.createUpload(A, upload([item("apt-three"), item("apt-four")]), at(), caps()).catch((e: unknown) => e);
+    expect(full).toBeInstanceOf(IntakeFull);
+    expect(full).toMatchObject({ reason: "waiting", waiting: 2, uploads: 1 });
+    // One more fits; one with nothing to wait for fits whatever waits.
+    await store.createUpload(A, upload([item("apt-three")]), at(), caps());
+    await store.createUpload(B, upload([item("apt-one"), item("apt-two"), item("apt-three")]), at(), caps());
+    // Two console uploads since `since`: a third is refused, even with nothing to wait for.
+    const hourly = await store.createUpload(A, upload([item("apt-bad", { status: "failed", item: null, problems: [{ gate: "schema", message: "x" }] })]), at(), caps()).catch((e: unknown) => e);
+    expect(hourly).toMatchObject({ name: "IntakeFull", reason: "uploads", waiting: 3, uploads: 2 });
+    expect((await store.uploads(A)).length).toBe(2);
+    expect(await store.intake(A, since)).toEqual({ waiting: 3, uploads: 2 });
+    // Without caps (the repository's import), nothing is held.
+    await store.createUpload(A, upload([item("apt-four"), item("apt-five")], { source: "repo" }), at());
+    expect(await store.intake(A, since)).toEqual({ waiting: 5, uploads: 2 });
+  });
+
+  it("says which of an upload's items a worker is on now, and whether an organisation has one to take", async () => {
+    const id = await store.createUpload(A, upload([item("apt-one"), item("apt-two"), item("apt-three")]), at());
+    expect(await store.claimable(A, 300_000, at())).toBe(true);
+    expect(await store.claimable(B, 300_000, at())).toBe(false);
+    const first = (await store.claimNext(A, 300_000, at()))!;
+    await store.claimNext(A, 300_000, at());
+    await store.claimNext(A, 300_000, at());
+    // All three taken, all fresh: none to take, and all three being worked on.
+    expect(await store.claimable(A, 300_000, at())).toBe(false);
+    expect(await store.claimedSince(A, id, new Date(clock - 300_000))).toEqual([0, 1, 2]);
+    // Four minutes on, the first is touched; the other two go quiet past five minutes.
+    clock += 240_000;
+    await store.touchClaim(A, first, at());
+    clock += 70_000;
+    expect(await store.claimedSince(A, id, new Date(clock - 300_000))).toEqual([0]);
+    expect(await store.claimable(A, 300_000, at())).toBe(true);
+    // Another organisation's view of the same upload id is empty.
+    expect(await store.claimedSince(B, id, new Date(0))).toEqual([]);
   });
 
   it("puts an item back to wait when the runner cannot be reached", async () => {

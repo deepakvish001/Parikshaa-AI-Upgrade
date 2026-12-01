@@ -596,17 +596,26 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       schema: {
         tags: ADMIN,
         summary: "The judge's queue, on this server",
-        description: "Programs running and waiting, by lane (a running contest's go first), and how many were served and turned away since the server started.",
+        description:
+          "Programs running and waiting, by lane (a running contest's go first; the content upload's gates go last, in their own lane), and how many were served and turned away since the server started.",
         security: STAFF,
         response: {
           200: z.object({
             judge: z
               .object({
                 concurrency: z.number(),
-                running: z.number(),
-                waiting: z.object({ contest: z.number(), practice: z.number() }),
-                served: z.object({ contest: z.number(), practice: z.number() }),
-                refused: z.number(),
+                running: z.number().describe("Slots in use on the learners' runner, content's included when it shares that runner."),
+                waiting: z.object({ contest: z.number(), practice: z.number(), content: z.number() }),
+                served: z.object({ contest: z.number(), practice: z.number(), content: z.number() }),
+                refused: z.number().describe("Learners' programs turned away as busy."),
+                content: z
+                  .object({
+                    concurrency: z.number(),
+                    running: z.number(),
+                    ownRunner: z.boolean().describe("Whether content gates run on a runner of their own (CONTENT_RUNNER_URL)."),
+                    refused: z.number().describe("Content programs that found no room; the upload's worker tries them again."),
+                  })
+                  .describe("The content upload's gates (PLAN P16)."),
               })
               .nullable()
               .describe("Null when no code runner is set up."),

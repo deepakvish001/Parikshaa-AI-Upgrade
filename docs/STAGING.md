@@ -142,6 +142,29 @@ Kya hota hai:
 7. Pichhla import beech me kat gaya (timeout, SSH toota, cancel) to uske jo items runner ka intezaar kar rahe the, wo
    agle import me us bundle ke naye upload ke ho jaate hain: purane upload me wo `FAIL` "Superseded by upload …" dikhte
    hain, aur runner har item ko ek hi baar chalata hai.
+8. Ek stage ke saare items runner se nikal jaayein, tabhi agla stage padha jaata hai. Runner der tak band ya bhara
+   rahe (worker har item ko dhai minute me 6 baar koshish karta hai, claim rakhte hue; aise 4 daur, lagbhag 10
+   minute, me ek bhi item aage na badhe) to import wahin rukta hai: wo stage `the runner did
+   not take N items`, aur baaki stage `not imported: the runner did not finish S…` (job laal). Dobara chalaiye: wahi
+   stage aage se, phir baaki. Isliye import ka ek hi stage ek waqt par runner ka intezaar karta hai.
+   Jab tak koi doosra worker (jaise API ka, jo Console → Content me us upload ka page khulne par jaagta hai) stage ka
+   koi item chala raha ho, ye 10 minute nahi gine jaate: import uska intezaar karta hai, chahe API ki lane me wo
+   der tak ruke. Log me `another server's worker is checking N of them` dikhta hai. Wo worker 5 minute chup rahe (API
+   beech me restart hua) to import khud wo item le leta hai.
+9. Console ki seemaayein (Learn PLAN P16: ek org ke 3,000 item intezaar me, ghante me 60 upload, usse upar 429 `busy`)
+   import par nahi lagtin: ye route nahi, operator ka command hai, aur upar ke 7-8 ki wajah se khud ek stage ek baar
+   me chalta hai. Saare stage (S0-S12, 3,600+ item, 13 upload) ek run me aa sakte hain. Import ke upload console ke
+   ghante wale 60 me nahi gine jaate; par uske intezaar wale item console ke 3,000 me gine jaate hain (runner wahi
+   hai), to bade import ke beech console ka bada upload 429 pa sakta hai.
+10. Runner: wahi jo API ki content lane leti hai. `CONTENT_RUNNER_URL` (+ `CONTENT_RUNNER_TOKEN`, warna
+    `RUNNER_TOKEN`) `/etc/parikshaa.env` me ho to content ka apna runner, warna API ka in-house runner
+    (`http://runner:4000`); Judge0 kabhi nahi (D26). Apne runner par `CONTENT_GATE_CONCURRENCY` (default 2) ek saath
+    kitne item. Learners wale runner par import hamesha 1 item ek saath chalata hai, setting kuch bhi ho: wo API ki
+    queue ke peeche nahi rukta (alag process hai), seedha learners ke slot leta hai. Abhi staging par teeno khaali
+    hain, isliye bade import shaant samay par chalaiye. Log ki pehli line batati hai kaunsa runner aur kitne ek saath.
+    `/etc/parikshaa.env` me `JUDGE_CONCURRENCY` VM ke CPU jitna rakhiye (runner ke utne hi slot hain; 2 CPU wale
+    VM par `JUDGE_CONCURRENCY=2`). Khaali chhodne par API ki queue 8 maanti hai, aur jo program runner ke 2 slot
+    se zyada hon wo runner ke andar line me lagte hain, jahan learner ko content check se pehle jagah nahi milti.
 
 Abhi ki seema: Learn English base dikhata hai (Hinglish P19 me), dry run ki jagah alt text, pictures baad me.
 
