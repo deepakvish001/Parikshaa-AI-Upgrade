@@ -96,11 +96,34 @@ function isMissing(status: number, body: string): boolean {
   }
 }
 
-/** Storage from the environment, or null when it is not configured (photos then stay in Postgres). */
-export function storageFromEnv(env: NodeJS.ProcessEnv): SupabaseStorage | null {
+/** The project's address and secret key, or null when neither is set. */
+function supabaseOf(env: NodeJS.ProcessEnv, what: string): { readonly url: string; readonly secretKey: string } | null {
   const url = env["SUPABASE_URL"];
   const secretKey = env["SUPABASE_SECRET_KEY"];
   if ((url ?? "") === "" && (secretKey ?? "") === "") return null;
-  if ((url ?? "") === "" || (secretKey ?? "") === "") throw new Error("Set both SUPABASE_URL and SUPABASE_SECRET_KEY to keep photos in Supabase Storage, or neither");
-  return new SupabaseStorage({ url: url!, secretKey: secretKey!, bucket: env["MEDIA_BUCKET"] || "proctor-media" });
+  if ((url ?? "") === "" || (secretKey ?? "") === "") throw new Error(`Set both SUPABASE_URL and SUPABASE_SECRET_KEY to keep ${what} in Supabase Storage, or neither`);
+  return { url: url!, secretKey: secretKey! };
+}
+
+const MEDIA_BUCKET = "proctor-media";
+const TESTS_BUCKET = "learn-tests";
+
+/** Storage from the environment, or null when it is not configured (photos then stay in Postgres). */
+export function storageFromEnv(env: NodeJS.ProcessEnv): SupabaseStorage | null {
+  const project = supabaseOf(env, "photos");
+  return project === null ? null : new SupabaseStorage({ ...project, bucket: env["MEDIA_BUCKET"] || MEDIA_BUCKET });
+}
+
+/**
+ * Where large test sets are kept (test-sets.ts): the same project, its own
+ * private bucket, `LEARN_TESTS_BUCKET` ("learn-tests" unless set). Never the
+ * photos' bucket: tests are not sealed, and the two are swept apart. Null when
+ * the project is not configured.
+ */
+export function testsStorageFromEnv(env: NodeJS.ProcessEnv): SupabaseStorage | null {
+  const project = supabaseOf(env, "large test sets");
+  if (project === null) return null;
+  const bucket = env["LEARN_TESTS_BUCKET"] || TESTS_BUCKET;
+  if (bucket === (env["MEDIA_BUCKET"] || MEDIA_BUCKET)) throw new Error(`LEARN_TESTS_BUCKET must not be the photos' bucket (${bucket}): give the tests a bucket of their own`);
+  return new SupabaseStorage({ ...project, bucket });
 }

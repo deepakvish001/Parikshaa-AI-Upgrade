@@ -7,6 +7,7 @@ import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
 import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
   AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, ContentStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
 import { ContentUploads } from "./content-uploads.js";
+import { TestSets } from "./test-sets.js";
 import { LabService } from "./lab.js";
 import { RecheckService } from "./rechecks.js";
 import { MarkingService } from "./marking.js";
@@ -105,6 +106,15 @@ export interface AssembleOptions {
   readonly pilotReportTo?: string | null;
   /** A bucket for proctoring photos (Supabase Storage). Absent: they stay in Postgres. */
   readonly blobs?: BlobStore | null;
+  /**
+   * A bucket for test sets over 64 KiB (Supabase Storage, `learn-tests`; test-sets.ts). Absent: they stay in their
+   * rows, unless `requireTestStorage`, when an item with one fails its check and nothing large reaches the database.
+   */
+  readonly testBlobs?: BlobStore | null;
+  /** Production: a large test set is never kept in the database (NODE_ENV=production). */
+  readonly requireTestStorage?: boolean;
+  /** The judge's cache of stored test sets, in bytes (256 MiB unless set). */
+  readonly testsCacheBytes?: number;
   /** Parikshaa's operators by address (PARIKSHAA_OPERATORS): the operator panel is theirs alone. */
   readonly operators?: readonly string[];
   /** Parikshaa's grievance officer, named in Hire's notice (S8). Absent or null: Hire takes no applications. */
@@ -286,7 +296,9 @@ export function assemble(o: AssembleOptions): {
     publicUrl: o.publicUrl,
   });
   const practiceStore = new PracticeStore(o.sql);
-  const practice = new PracticeService({ store: practiceStore, bank, ...(o.runner === undefined ? {} : { runner: o.runner }), ...(o.judge === undefined ? {} : { judge: o.judge }) });
+  // One set of stored tests for the judge and the content worker: one cache, one bucket.
+  const testSets = new TestSets({ blobs: o.testBlobs ?? null, requireStorage: o.requireTestStorage ?? false, ...(o.testsCacheBytes === undefined ? {} : { cacheBytes: o.testsCacheBytes }) });
+  const practice = new PracticeService({ store: practiceStore, bank, tests: testSets, ...(o.runner === undefined ? {} : { runner: o.runner }), ...(o.judge === undefined ? {} : { judge: o.judge }) });
   const prepCampus = new PrepCampus({ store: new PrepCampusStore(o.sql), plus: new PrepPlusStore(o.sql) });
   const practiceIdentity = new PracticeIdentity({
     store: practiceStore,
@@ -334,6 +346,7 @@ export function assemble(o: AssembleOptions): {
     // The judge's content lane (P16): behind learners, on the own runner, as many items at once as it runs.
     run: practice.contentJudging ? (request) => practice.judgeRun(request, "content") : null,
     inFlight: practice.contentConcurrency,
+    tests: testSets,
     onError: (error) => app.log.error({ err: error }, "The content upload's worker stopped"),
     log: (line) => app.log.warn(`The content upload's worker: ${line}`),
   });

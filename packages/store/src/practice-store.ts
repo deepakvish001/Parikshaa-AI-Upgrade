@@ -579,6 +579,48 @@ export class PracticeStore {
     });
   }
 
+  /**
+   * Code problems whose question holds its tests inline, over `minBytes` of
+   * JSON as Postgres writes it, by id after `after`, `limit` at a time: what
+   * moving tests to storage goes through (content-tests-move.ts). `seen` is
+   * the row's `updated_at` as read, for `replaceQuestion`'s guard.
+   */
+  async inlineTestProblems(
+    orgId: OrgId,
+    options: { readonly after: string | null; readonly limit: number; readonly minBytes: number; readonly withQuestion: boolean },
+  ): Promise<readonly { readonly id: string; readonly slug: string; readonly seen: string; readonly textBytes: number; readonly storedBytes: number; readonly question?: Question }[]> {
+    return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
+      const rows = await tx.query<{ id: string; slug: string; seen: string; text_bytes: number | string; stored_bytes: number | string; question?: Question }>(
+        `SELECT id, slug, updated_at::text AS seen, octet_length((question->'tests')::text) AS text_bytes, pg_column_size(question) AS stored_bytes${options.withQuestion ? ", question" : ""}
+           FROM practice_problems
+          WHERE org_id = $1 AND question->>'kind' = 'code' AND jsonb_typeof(question->'tests') = 'array' AND octet_length((question->'tests')::text) > $2
+            AND ($3::text IS NULL OR id > $3::text)
+          ORDER BY id
+          LIMIT $4`,
+        [orgId, options.minBytes, options.after, options.limit],
+      );
+      return rows.map((r) => ({
+        id: r.id,
+        slug: r.slug,
+        seen: r.seen,
+        textBytes: Number(r.text_bytes),
+        storedBytes: Number(r.stored_bytes),
+        ...(options.withQuestion ? { question: r.question! } : {}),
+      }));
+    });
+  }
+
+  /** Replace a problem's question, only if the row is as it was read (`seen`, its `updated_at` as text). False when it changed since. */
+  async replaceQuestion(orgId: OrgId, id: string, seen: string, question: Question): Promise<boolean> {
+    return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
+      const rows = await tx.query<{ id: string }>(
+        `UPDATE practice_problems SET question = $4, updated_at = now() WHERE org_id = $1 AND id = $2 AND updated_at = $3::timestamptz RETURNING id`,
+        [orgId, id, seen, JSON.stringify(question)],
+      );
+      return rows.length > 0;
+    });
+  }
+
   // --- contests ---------------------------------------------------------------------
 
   async contests(scope: PracticeScope): Promise<readonly Contest[]> {

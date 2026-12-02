@@ -990,24 +990,161 @@ export class ContentStore {
     }, staff(orgId));
   }
 
-  /** Mark a version published, where it was written. Refused (false) if the draft changed meanwhile. */
+  /**
+   * Mark a version published, where it was written. Refused (false) if the
+   * draft changed meanwhile. With `built`, the row keeps that in place of
+   * what the gates made, in the same update and under the same guard: the
+   * published version's slim built (its tests' reference, not their bytes),
+   * as a published version is never published again.
+   */
   async markPublished(
     orgId: OrgId,
     key: { readonly namespace: ContentNamespace; readonly slug: string; readonly version: number; readonly hash: string },
     where: { readonly problemId?: string | null; readonly lessonId?: string | null; readonly children?: Readonly<Record<string, string>> },
     by: ContentAuthor,
     at: Date = new Date(),
+    built?: unknown,
   ): Promise<boolean> {
     return this.#sql.transaction(async (tx) => {
       const rows = await tx.query<{ slug: string }>(
         `UPDATE content_items
             SET state = 'published', published_version = version, published_hash = hash, published_at = $6, published_by_id = $7, published_by_name = $8,
-                problem_id = coalesce($9, problem_id), lesson_id = coalesce($10, lesson_id), children = coalesce($11, children), updated_at = $6
+                problem_id = coalesce($9, problem_id), lesson_id = coalesce($10, lesson_id), children = coalesce($11, children),
+                built = coalesce($12::jsonb, built), updated_at = $6
           WHERE org_id = $1 AND namespace = $2 AND slug = $3 AND version = $4 AND hash = $5
           RETURNING slug`,
-        [orgId, key.namespace, key.slug, key.version, key.hash, at, by.id, by.name, where.problemId ?? null, where.lessonId ?? null, where.children === undefined ? null : json(where.children)],
+        [
+          orgId,
+          key.namespace,
+          key.slug,
+          key.version,
+          key.hash,
+          at,
+          by.id,
+          by.name,
+          where.problemId ?? null,
+          where.lessonId ?? null,
+          where.children === undefined ? null : json(where.children),
+          built === undefined ? null : json(built),
+        ],
       );
       return rows.length > 0;
     }, staff(orgId));
   }
+
+  // --- tests out of the rows (content-tests-move.ts) ----------------------------------------------
+
+  /**
+   * The items whose `built` still holds its tests inline, over `minBytes` of
+   * JSON as Postgres writes it, by namespace and slug after `after`, `limit`
+   * at a time: what moving tests to storage goes through. `textBytes` is that
+   * JSON's size; `storedBytes` what the row's built takes on disk now. With
+   * `withBuilt`, the built itself.
+   */
+  async inlineTests(
+    orgId: OrgId,
+    options: { readonly after: { readonly namespace: ContentNamespace; readonly slug: string } | null; readonly limit: number; readonly minBytes: number; readonly withBuilt: boolean },
+  ): Promise<readonly InlineTestsItem[]> {
+    return this.#sql.transaction(async (tx) => {
+      const rows = await tx.query<{ namespace: ContentNamespace; slug: string; version: number; hash: string; state: "draft" | "published"; text_bytes: number | string; stored_bytes: number | string; built?: unknown }>(
+        `SELECT namespace, slug, version, hash, state, octet_length((built->'tests')::text) AS text_bytes, pg_column_size(built) AS stored_bytes${options.withBuilt ? ", built" : ""}
+           FROM content_items
+          WHERE org_id = $1 AND jsonb_typeof(built->'tests') = 'array' AND octet_length((built->'tests')::text) > $2
+            AND ($3::text IS NULL OR (namespace, slug) > ($3::text, $4::text))
+          ORDER BY namespace, slug
+          LIMIT $5`,
+        [orgId, options.minBytes, options.after?.namespace ?? null, options.after?.slug ?? "", options.limit],
+      );
+      return rows.map((r) => ({
+        namespace: r.namespace,
+        slug: r.slug,
+        version: Number(r.version),
+        hash: r.hash,
+        state: r.state,
+        textBytes: Number(r.text_bytes),
+        storedBytes: Number(r.stored_bytes),
+        ...(options.withBuilt ? { built: r.built } : {}),
+      }));
+    }, staff(orgId));
+  }
+
+  /** Put a slim built (its tests' reference) in place of an item's, only at the version and hash it was read at. False when it changed since. */
+  async slimBuilt(orgId: OrgId, key: { readonly namespace: ContentNamespace; readonly slug: string; readonly version: number; readonly hash: string }, built: unknown): Promise<boolean> {
+    return this.#sql.transaction(async (tx) => {
+      const rows = await tx.query<{ slug: string }>(
+        `UPDATE content_items SET built = $6 WHERE org_id = $1 AND namespace = $2 AND slug = $3 AND version = $4 AND hash = $5 RETURNING slug`,
+        [orgId, key.namespace, key.slug, key.version, key.hash, json(built)],
+      );
+      return rows.length > 0;
+    }, staff(orgId));
+  }
+
+  /**
+   * Published problems whose practice row has no tests: what an older server
+   * leaves when it publishes a draft whose tests are in storage (it reads
+   * `built.tests` alone, and finds none). Where the item is still that
+   * version (`state` published), its built names the stored set and
+   * `storedTests` is it. Where a newer version has come in as a draft since
+   * (`state` draft), the built is that version's and the published one's
+   * reference is gone: `storedTests` is null, and only publishing the draft
+   * gives the problem tests again. `seen` is the practice row's `updated_at`
+   * as read, to replace its question only if nothing changed it since.
+   */
+  async testlessPublished(orgId: OrgId): Promise<readonly TestlessProblem[]> {
+    return this.#sql.transaction(async (tx) => {
+      const rows = await tx.query<{ slug: string; problem_id: string; state: "draft" | "published"; version: number; published_version: number; stored: unknown; question: unknown; seen: string }>(
+        `SELECT c.slug, c.problem_id, c.state, c.version, c.published_version, CASE WHEN c.state = 'published' THEN c.built->'storedTests' END AS stored,
+                p.question, p.updated_at::text AS seen
+           FROM content_items c
+           JOIN practice_problems p ON p.org_id = c.org_id AND p.id = c.problem_id
+          WHERE c.org_id = $1 AND c.namespace = 'problem' AND c.published_version IS NOT NULL
+            AND ((c.state = 'published' AND jsonb_typeof(c.built->'storedTests') = 'object') OR c.state = 'draft')
+            AND p.question->>'kind' = 'code' AND NOT (p.question ? 'storedTests')
+            AND (jsonb_typeof(p.question->'tests') IS DISTINCT FROM 'array' OR jsonb_array_length(p.question->'tests') = 0)
+          ORDER BY c.slug`,
+        [orgId],
+      );
+      return rows.map((r) => ({
+        slug: r.slug,
+        problemId: r.problem_id,
+        state: r.state,
+        version: Number(r.version),
+        publishedVersion: Number(r.published_version),
+        storedTests: r.stored ?? null,
+        question: r.question,
+        seen: r.seen,
+      }));
+    }, staff(orgId));
+  }
+}
+
+/** A published problem with no tests in its practice row (`ContentStore.testlessPublished`). */
+export interface TestlessProblem {
+  readonly slug: string;
+  readonly problemId: string;
+  /** published: the item is still the version live, and `storedTests` is its built's. draft: a newer version waits as a draft. */
+  readonly state: "draft" | "published";
+  /** The item's version now: the draft's, when `state` is draft. */
+  readonly version: number;
+  /** The version live on the site. */
+  readonly publishedVersion: number;
+  /** The item's stored reference, when `state` is published; null when a draft holds the item. */
+  readonly storedTests: unknown;
+  readonly question: unknown;
+  readonly seen: string;
+}
+
+/** An item whose built holds its tests inline (`ContentStore.inlineTests`). */
+export interface InlineTestsItem {
+  readonly namespace: ContentNamespace;
+  readonly slug: string;
+  readonly version: number;
+  readonly hash: string;
+  readonly state: "draft" | "published";
+  /** The inline tests' JSON as Postgres writes it, in bytes (a little more than JSON.stringify's). */
+  readonly textBytes: number;
+  /** What the row's built takes on disk now, compressed or not. */
+  readonly storedBytes: number;
+  /** With `withBuilt` only. */
+  readonly built?: unknown;
 }

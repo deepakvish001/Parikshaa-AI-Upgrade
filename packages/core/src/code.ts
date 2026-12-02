@@ -58,6 +58,15 @@ export function decodeCodeAnswer(answer: string, question: CodeQuestion): CodeAn
 export const languagesOf = (question: CodeQuestion): readonly string[] =>
   question.languages !== undefined && question.languages.length > 0 ? question.languages : [question.language];
 
+/**
+ * The tests shown as examples and run by Run: the visible ones, from the row
+ * whether the question keeps its tests inline or in storage (`storedTests`).
+ */
+export const sampleTests = (question: CodeQuestion): readonly CodeTest[] => question.storedTests?.samples ?? (question.tests ?? []).filter((t) => !t.hidden);
+
+/** Whether a code question has tests to judge by, inline or in storage. */
+export const hasTests = (question: CodeQuestion): boolean => (question.tests ?? []).length > 0 || (question.storedTests?.count ?? 0) > 0;
+
 /** Marks for a set of passed tests: the question's marks, shared by weight, to two decimals. */
 export function scoreTests(question: CodeQuestion, passedIds: ReadonlySet<string>): number {
   const tests: readonly CodeTest[] = question.tests ?? [];

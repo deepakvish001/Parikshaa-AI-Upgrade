@@ -224,13 +224,35 @@ export class JudgeQueue {
     }
   }
 
+  /**
+   * Turn a learner's program away now, as `run` would at once, when the queue has no room for it: before work the
+   * caller would waste on it (a stored test set fetched from storage, test-sets.ts). One that finds room here may
+   * still wait, and be turned away when its wait runs out.
+   */
+  refuseIfFull(): void {
+    if (!this.#free() && this.#full()) {
+      this.#refused += 1;
+      throw new JudgeBusy("queue_full");
+    }
+  }
+
+  /** A learners' slot is free and nobody waits for one. */
+  #free(): boolean {
+    return this.#running < this.#concurrency && this.#lanes.contest.length === 0 && this.#lanes.practice.length === 0;
+  }
+
+  /** The learners' queue holds as many as it may. */
+  #full(): boolean {
+    return this.#lanes.contest.length + this.#lanes.practice.length >= this.#maxWaiting;
+  }
+
   /** Resolves when it is this program's turn; the slot is taken by then. */
   #turn(lane: "contest" | "practice"): Promise<void> {
-    if (this.#running < this.#concurrency && this.#lanes.contest.length === 0 && this.#lanes.practice.length === 0) {
+    if (this.#free()) {
       this.#running += 1;
       return Promise.resolve();
     }
-    if (this.#lanes.contest.length + this.#lanes.practice.length >= this.#maxWaiting) {
+    if (this.#full()) {
       this.#refused += 1;
       return Promise.reject(new JudgeBusy("queue_full"));
     }
@@ -244,7 +266,7 @@ export class JudgeQueue {
   #contentRoom(): boolean {
     if (this.#contentRunning >= this.#contentConcurrency) return false;
     if (this.#contentRunner !== null) return true;
-    return this.#running < this.#concurrency && this.#lanes.contest.length === 0 && this.#lanes.practice.length === 0;
+    return this.#free();
   }
 
   #startContent(): void {
