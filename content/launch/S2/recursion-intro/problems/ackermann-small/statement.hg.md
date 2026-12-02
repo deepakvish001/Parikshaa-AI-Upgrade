@@ -10,4 +10,4 @@ Tumhe `t` pairs `m n` milte hain. **Har pair ke liye `A(m, n)` print karo.**
 
 Ise ek recursive function `ackermann(m, n)` se likho jo teeno niyam theek waise hi follow kare.
 
-Har test me `m ≤ 3` aur `A(m, n) ≤ 4000` hai, to call stack zyada se zyada lagbhag 4000 frames gehra hai. Ek test ke saare jawab milakar zyada se zyada 6000 hain.
+Har test me `m ≤ 3` aur `A(m, n) ≤ 1000` hai, to call stack zyada se zyada lagbhag 1000 frames gehra hai. Ek test ke saare jawab milakar zyada se zyada 1500 hain.

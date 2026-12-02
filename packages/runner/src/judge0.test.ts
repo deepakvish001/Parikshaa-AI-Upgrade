@@ -355,6 +355,33 @@ describe("the in-house runner's client", () => {
     const refused = await new HttpCodeRunner(`http://127.0.0.1:${port}`, "t", { timeoutMs: 5_000 }).run(sum).catch((e: unknown) => e);
     expect(refused).toBeInstanceOf(RunnerUnavailable);
     expect(refused).not.toBeInstanceOf(RunnerTimedOut);
+    expect(refused).toMatchObject({ status: undefined });
+  });
+
+  it("says what the runner answered, and with which status: a request refused as it is, a runner that failed", async () => {
+    // As the runner answers them (server.ts, and Fastify for an error in a run).
+    const answers: Record<string, { status: number; body: string }> = {
+      "/a/run": { status: 400, body: JSON.stringify({ error: "invalid_request", message: "tests: Too big: expected array to have <=100 items" }) },
+      "/b/run": { status: 500, body: JSON.stringify({ statusCode: 500, error: "Internal Server Error", message: "Processes of uid 61001 survived cleanup; this slot must not be reused" }) },
+      "/c/run": { status: 502, body: "<html>bad gateway</html>" },
+      "/d/run": { status: 503, body: "" },
+    };
+    const server = createServer((req, res) => {
+      const a = answers[req.url ?? ""]!;
+      req.resume();
+      req.on("end", () => res.writeHead(a.status, { "content-type": "application/json" }).end(a.body));
+    });
+    open.push(server);
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const error = (path: string) => new HttpCodeRunner(`${base}/${path}`, "t").run(sum).catch((e: unknown) => e);
+    expect(await error("a")).toMatchObject({ name: "RunnerUnavailable", status: 400, message: "The code runner answered 400: invalid_request: tests: Too big: expected array to have <=100 items" });
+    expect(await error("b")).toMatchObject({
+      status: 500,
+      message: "The code runner answered 500: Internal Server Error: Processes of uid 61001 survived cleanup; this slot must not be reused",
+    });
+    expect(await error("c")).toMatchObject({ status: 502, message: "The code runner answered 502: <html>bad gateway</html>" });
+    expect(await error("d")).toMatchObject({ status: 503, message: "The code runner answered 503" });
   });
 });
 

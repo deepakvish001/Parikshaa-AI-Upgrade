@@ -31,11 +31,11 @@ for q in range(1, t + 1):
     m, n = int(parts[0]), int(parts[1])
     if not 0 <= m <= 3:
         fail(f"line {q + 1}: m = {m} is outside 0..3")
-    if not 0 <= n <= 4000:
-        fail(f"line {q + 1}: n = {n} is outside 0..4000")
+    if not 0 <= n <= 1000:
+        fail(f"line {q + 1}: n = {n} is outside 0..1000")
     a = value(m, n)
-    if a > 4000:
-        fail(f"line {q + 1}: A({m}, {n}) = {a} is above 4000")
+    if a > 1000:
+        fail(f"line {q + 1}: A({m}, {n}) = {a} is above 1000")
     total += a
-if total > 6000:
-    fail(f"the answers add up to {total}, more than 6000")
+if total > 1500:
+    fail(f"the answers add up to {total}, more than 1500")

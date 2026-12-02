@@ -178,6 +178,8 @@ export interface ClaimedItem {
   readonly claimedAt: string;
   /** The upload's gate mode: what the worker runs. */
   readonly gates: GateMode;
+  /** How many looks the runner did not take this item at (migration 0089; `deferItem`). */
+  readonly deferrals: number;
 }
 
 export interface ContentItem {
@@ -399,6 +401,13 @@ const toItem = (r: ItemRow): ContentItem => ({
   updatedAt: iso(r.updated_at),
 });
 
+/**
+ * An item a worker may take now ($2, the time; $3, `staleMs` before it): one
+ * pending and not put off past now (`deferItem`), or one whose checker went
+ * quiet (claimed before $3).
+ */
+const TAKEABLE = `((status = 'pending' AND (not_before IS NULL OR not_before <= $2)) OR (status = 'checking' AND claimed_at < $3))`;
+
 export class ContentStore {
   readonly #sql: SqlExecutor;
   readonly #newId: () => string;
@@ -557,23 +566,36 @@ export class ContentStore {
   }
 
   /**
-   * Take the next item that waits for the runner: one pending, or one whose
-   * checker went quiet for `staleMs` (a server that stopped mid-item). Many
-   * workers may ask at once; each item goes to one of them.
+   * Take the next item that waits for the runner: one pending (and not put
+   * off past `at`: `deferItem`), or one whose checker went quiet for
+   * `staleMs` (a server that stopped mid-item). Many workers may ask at once;
+   * each item goes to one of them.
    */
   async claimNext(orgId: OrgId, staleMs: number, at: Date = new Date()): Promise<ClaimedItem | null> {
     return this.#sql.transaction(async (tx) => {
-      const rows = await tx.query<{ upload_id: string; position: number; namespace: ContentNamespace; slug: string; type: string; version: number; hash: string; item: unknown; claimed_at: string | Date; gates: GateMode }>(
+      const rows = await tx.query<{
+        upload_id: string;
+        position: number;
+        namespace: ContentNamespace;
+        slug: string;
+        type: string;
+        version: number;
+        hash: string;
+        item: unknown;
+        claimed_at: string | Date;
+        gates: GateMode;
+        deferrals: number;
+      }>(
         `UPDATE content_upload_items i SET status = 'checking', claimed_at = $2
            FROM content_uploads u
           WHERE u.org_id = i.org_id AND u.id = i.upload_id
             AND (i.org_id, i.upload_id, i.position) = (
             SELECT org_id, upload_id, position FROM content_upload_items
-             WHERE org_id = $1 AND (status = 'pending' OR (status = 'checking' AND claimed_at < $3))
+             WHERE org_id = $1 AND ${TAKEABLE}
              ORDER BY upload_id, position
              LIMIT 1
              FOR UPDATE SKIP LOCKED)
-          RETURNING i.upload_id, i.position, i.namespace, i.slug, i.type, i.version, i.hash, i.item, i.claimed_at, u.gates`,
+          RETURNING i.upload_id, i.position, i.namespace, i.slug, i.type, i.version, i.hash, i.item, i.claimed_at, u.gates, i.deferrals`,
         [orgId, at, new Date(at.getTime() - staleMs)],
       );
       const r = rows[0];
@@ -589,6 +611,7 @@ export class ContentStore {
         item: r.item,
         claimedAt: iso(r.claimed_at),
         gates: r.gates,
+        deferrals: Number(r.deferrals),
       };
     }, staff(orgId));
   }
@@ -642,20 +665,59 @@ export class ContentStore {
     return rows.map((r) => Number(r.position));
   }
 
-  /** Whether the organisation has an item claimNext would take now: one pending, or one whose claim is older than `staleMs`. */
+  /** Whether the organisation has an item claimNext would take now: one pending and not put off past `at`, or one whose claim is older than `staleMs`. */
   async claimable(orgId: OrgId, staleMs: number, at: Date = new Date()): Promise<boolean> {
     const rows = await this.#sql.transaction(
       (tx) =>
-        tx.query<{ found: boolean }>(
-          `SELECT EXISTS (SELECT 1 FROM content_upload_items WHERE org_id = $1 AND (status = 'pending' OR (status = 'checking' AND claimed_at < $2))) AS found`,
-          [orgId, new Date(at.getTime() - staleMs)],
-        ),
+        tx.query<{ found: boolean }>(`SELECT EXISTS (SELECT 1 FROM content_upload_items WHERE org_id = $1 AND ${TAKEABLE}) AS found`, [
+          orgId,
+          at,
+          new Date(at.getTime() - staleMs),
+        ]),
       staff(orgId),
     );
     return rows[0]?.found === true;
   }
 
-  /** Put a claimed item back to wait, as when the runner could not be reached. */
+  /**
+   * An upload's items put off now (`deferItem`): how many still wait for
+   * their time at `at`, and the first of those times; null when none does.
+   */
+  async deferred(orgId: OrgId, uploadId: string, at: Date = new Date()): Promise<{ readonly count: number; readonly next: Date | null }> {
+    const rows = await this.#sql.transaction(
+      (tx) =>
+        tx.query<{ count: number | string; next: string | Date | null }>(
+          `SELECT count(*) AS count, min(not_before) AS next FROM content_upload_items
+            WHERE org_id = $1 AND upload_id = $2 AND status = 'pending' AND not_before > $3`,
+          [orgId, uploadId, at],
+        ),
+      staff(orgId),
+    );
+    const next = rows[0]?.next ?? null;
+    return { count: Number(rows[0]?.count ?? 0), next: next === null ? null : new Date(next) };
+  }
+
+  /**
+   * Put a claimed item off (migration 0089): back to wait, not to be taken
+   * before `until`, one more look the runner did not take it at. The worker
+   * then goes on to the items behind it. False when the claim is no longer
+   * this worker's.
+   */
+  async deferItem(orgId: OrgId, claim: Pick<ClaimedItem, "uploadId" | "position" | "claimedAt">, until: Date): Promise<boolean> {
+    const rows = await this.#sql.transaction(
+      (tx) =>
+        tx.query<{ position: number }>(
+          `UPDATE content_upload_items SET status = 'pending', claimed_at = NULL, deferrals = deferrals + 1, not_before = $5
+            WHERE org_id = $1 AND upload_id = $2 AND position = $3 AND status = 'checking' AND claimed_at = $4
+            RETURNING position`,
+          [orgId, claim.uploadId, claim.position, claim.claimedAt, until],
+        ),
+      staff(orgId),
+    );
+    return rows.length > 0;
+  }
+
+  /** Put a claimed item back to wait, as when the runner could not be reached: not put off, and no look counted against it. */
   async releaseItem(orgId: OrgId, claim: Pick<ClaimedItem, "uploadId" | "position" | "claimedAt">): Promise<void> {
     await this.#sql.transaction(
       (tx) =>

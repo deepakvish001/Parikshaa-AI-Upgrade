@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
 import { z } from "zod";
-import { execute, MAX_LIMITS, type RunRequest, type SandboxOptions, type Slot } from "./execute.js";
+import { execute, MAX_LIMITS, SlotUnclean, type RunRequest, type SandboxOptions, type Slot } from "./execute.js";
 import { LANGUAGES } from "./languages.js";
 
 /**
@@ -12,6 +12,13 @@ import { LANGUAGES } from "./languages.js";
  * time, so a run never shares a uid with another; and the queue in front of
  * the slots has a ceiling, past which the runner answers 503 rather than
  * accumulating work it will not finish in time.
+ *
+ * Slots are handed out in turn, and a slot whose uid still owns processes
+ * after a run (`SlotUnclean`) is taken out of service: that request answers
+ * 500, the next ones go to the other slots, and once none is left the runner
+ * answers 503 and /health says so. On staging (1 Dec 2026) the last slot freed
+ * was always the next one taken, so one unclean slot failed nearly every
+ * request that came one at a time, as an import's do.
  */
 
 const runBody = z.object({
@@ -62,17 +69,27 @@ export function buildRunnerServer(options: RunnerServerOptions): FastifyInstance
   const maxQueue = options.maxQueue ?? 200;
 
   const free: (Slot | null)[] = options.slots.length > 0 ? [...options.slots] : [null];
-  const waiting: ((slot: Slot | null) => void)[] = [];
-  const acquire = (): Promise<Slot | null> => {
-    const slot = free.pop();
+  const total = free.length;
+  /** Slots taken out of service: their uid still owned processes after a run. */
+  let unclean = 0;
+  const waiting: { readonly take: (slot: Slot | null) => void; readonly refuse: () => void }[] = [];
+  /** A slot, the one free longest first (null: the runner's own uid, without root); "none" when every slot is out of service. */
+  const acquire = (): Promise<Slot | null | "none"> => {
+    if (unclean >= total) return Promise.resolve("none");
+    const slot = free.shift();
     if (slot !== undefined) return Promise.resolve(slot);
-    return new Promise((resolve) => waiting.push(resolve));
+    return new Promise((resolve) => waiting.push({ take: resolve, refuse: () => resolve("none") }));
   };
   const release = (slot: Slot | null) => {
     const next = waiting.shift();
-    if (next !== undefined) next(slot);
+    if (next !== undefined) next.take(slot);
     else free.push(slot);
   };
+  const retire = () => {
+    unclean += 1;
+    if (unclean >= total) for (const w of waiting.splice(0)) w.refuse();
+  };
+  const noSlot = { error: "no_clean_slot", message: "Every slot of this runner still has processes from an earlier run: restart the runner" };
 
   const expected = Buffer.from(`Bearer ${options.token}`);
   const authorised = (header: string | undefined): boolean => {
@@ -81,7 +98,10 @@ export function buildRunnerServer(options: RunnerServerOptions): FastifyInstance
     return given.length === expected.length && timingSafeEqual(given, expected);
   };
 
-  app.get("/health", async () => ({ ok: true, free: free.length, waiting: waiting.length }));
+  app.get("/health", async (_request, reply) => {
+    const ok = unclean < total;
+    return reply.code(ok ? 200 : 503).send({ ok, free: free.length, waiting: waiting.length, unclean });
+  });
 
   app.post("/run", async (request, reply) => {
     if (!authorised(request.headers.authorization)) return reply.code(401).send({ error: "unauthorised" });
@@ -90,10 +110,16 @@ export function buildRunnerServer(options: RunnerServerOptions): FastifyInstance
     if (waiting.length >= maxQueue) return reply.code(503).send({ error: "busy" });
 
     const slot = await acquire();
+    if (slot === "none") return reply.code(503).send(noSlot);
+    let clean = true;
     try {
       return reply.send(await run(parsed.data as RunRequest, { workRoot: options.workRoot, slot }));
+    } catch (error) {
+      if (error instanceof SlotUnclean) clean = false;
+      throw error;
     } finally {
-      release(slot);
+      if (clean) release(slot);
+      else retire();
     }
   });
 

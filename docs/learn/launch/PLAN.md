@@ -159,6 +159,7 @@ number may merge before a lower one only when it does not depend on it (marked "
 | `0086_content_reports.sql` | P39 | `content_reports` (learner reports on an item; staff-only RLS; inserted through the service) | independent |
 | `0087_problem_tier.sql` | P40 | `practice_problems.tier text NOT NULL DEFAULT 'public' CHECK (tier IN ('public','premium'))` + backfill from the published item's `tier` (VF32) | 0080; only if P40 is built |
 | `0088_content_import.sql` | launch preview (LP-api, built first) | `content_uploads.source` (`console`, `repo`) and `gates` (`full`, `produce`), `CHECK (gates = 'full' OR source = 'repo')`: the repository's content import (`content-import-cli.ts`, docs/STAGING.md §2a) | independent (merged before 0076–0087) |
+| `0089_content_deferrals.sql` | launch preview (import fix, 1 Dec 2026) | `content_upload_items.deferrals integer NOT NULL DEFAULT 0` and `not_before timestamptz`: an item the runner did not take while it took other work is put off (not taken again before `not_before`) and the worker goes on to the items behind it; at `DEFER.looks` looks it fails with a runner problem (content-uploads.ts) | independent (merged before 0077–0087) |
 
 Every new table: `tenant_isolation` RESTRICTIVE + `<table>_staff` policy (0075 DO-block pattern), grants to
 `parikshaa_app` only, learner policy only where stated. **Every new function sets `search_path`** (`''` with

@@ -13,10 +13,32 @@ export interface CodeRunner {
 
 /** Raised when the runner cannot be reached or refuses the work. */
 export class RunnerUnavailable extends Error {
-  constructor(message: string) {
+  /**
+   * The runner's HTTP status, when it answered with one: 400, 413 or 422 is
+   * this request, refused as it is (sent again, it is refused again); the
+   * rest is the runner (down, full, failing).
+   */
+  readonly status: number | undefined;
+
+  constructor(message: string, status?: number) {
     super(message);
     this.name = "RunnerUnavailable";
+    this.status = status;
   }
+}
+
+/** What the runner said with an error status, in a line: its message (or error) from the JSON it answers, cut short. */
+function said(text: string): string {
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    body = null;
+  }
+  const fields = typeof body === "object" && body !== null ? (body as { error?: unknown; message?: unknown }) : {};
+  const parts = [fields.error, fields.message].filter((p): p is string => typeof p === "string" && p !== "");
+  const line = (parts.length > 0 ? parts.join(": ") : text).replace(/\s+/g, " ").trim();
+  return line === "" ? "" : `: ${line.length > 300 ? `${line.slice(0, 300)}…` : line}`;
 }
 
 /**
@@ -59,7 +81,8 @@ export class HttpCodeRunner implements CodeRunner {
       }
       throw new RunnerUnavailable(`The code runner could not be reached: ${error instanceof Error ? error.message : String(error)}`);
     }
-    if (!response.ok) throw new RunnerUnavailable(`The code runner answered ${response.status}`);
+    // What it said goes with it, so a worker's log or an item's report shows why (staging, 1 Dec 2026: "survived cleanup").
+    if (!response.ok) throw new RunnerUnavailable(`The code runner answered ${response.status}${said(await response.text().catch(() => ""))}`, response.status);
     return (await response.json()) as RunResult;
   }
 }

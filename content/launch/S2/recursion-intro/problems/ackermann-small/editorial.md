@@ -26,7 +26,7 @@ Let's break the statement into its **key parts**:
   - `m = 0`: rule 1, the answer is `n + 1`. This is the **only base case**.
   - `m ≥ 1` and `n = 0`: rule 2, go to `A(m − 1, 1)`.
   - `m ≥ 1` and `n ≥ 1`: rule 3, first find `A(m, n − 1)`, then use that value as the second number of `A(m − 1, ...)`.
-- `m` is **at most 3**, and every answer is **at most 4000**.
+- `m` is **at most 3**, and every answer is **at most 1000**.
 - The function must be **recursive** and follow the rules exactly. We are not asked for a clever formula; we will still find formulas, but only to check our code.
 
 Before any logic, let's write the shape of the function we will fill in:
@@ -46,21 +46,21 @@ We don't know every line yet. But we know it takes two numbers, returns one, and
 - Can `m` be 0? **Yes**. Then the answer is just `n + 1`.
 - Can `n` be 0? **Yes**. Then rule 2 applies (unless `m = 0`).
 - How big is `m`? **At most 3.** For `m = 4` the answers explode: `A(4, 1)` is 65533 and `A(4, 2)` has 19729 digits.
-- How big is `n`? It depends on `m`. The promise is `A(m, n) ≤ 4000`, so for `m = 3` we have `n ≤ 8`, for `m = 2` we have `n ≤ 1998`, and for `m = 1` we have `n ≤ 3998`.
-- How many pairs? **Up to 1000**, and all answers of a test add up to at most 6000.
+- How big is `n`? It depends on `m`. The promise is `A(m, n) ≤ 1000`, so for `m = 3` we have `n ≤ 6`, for `m = 2` we have `n ≤ 498`, and for `m = 1` we have `n ≤ 998`.
+- How many pairs? **Up to 1000**, and all answers of a test add up to at most 1500.
 
 ### Questions about the output
 
 - One number per line. The answer is always at least 1, because `A(0, 0) = 1` is the smallest value.
-- Does it fit in `int`? **Yes**: at most 4000.
+- Does it fit in `int`? **Yes**: at most 1000.
 
 ### Questions about the recursion
 
 - Does it always end? **Yes**, and we will prove it below. It is not obvious.
-- How deep does the stack go? **About as deep as the answer**: at most about 4000 frames here, which every language handles.
-- How many calls? For `m = 2` and `m = 3` it is about `A²/2` calls, where `A` is the answer. For an answer of 4000, that is about 8 million calls. This is why the sum of the answers is limited.
+- How deep does the stack go? **About as deep as the answer**: at most about 1000 frames here, which every language handles.
+- How many calls? For `m = 2` and `m = 3` it is about `A²/2` calls, where `A` is the answer. For an answer of 1000, that is about half a million calls. This is why the sum of the answers is limited.
 
-> **Note:** The constraints of a recursion problem are often about depth and calls, not about input size. "`A(m, n) ≤ 4000`" looks like a promise about the output, but it is really a promise that the stack and the running time stay small.
+> **Note:** The constraints of a recursion problem are often about depth and calls, not about input size. "`A(m, n) ≤ 1000`" looks like a promise about the output, but it is really a promise that the stack and the running time stay small.
 
 Now we understand the input and the output. Let's find the solution.
 
@@ -194,13 +194,13 @@ Let's find what `A(m, n)` is for `m = 0, 1, 2, 3`. We do not use these in the co
 
 Check: `A(1, 2) = 4` ✓, `A(2, 1) = 5` ✓, `A(2, 3) = 9`, `A(3, 3) = 64 − 3 = 61`. Each level of `m` turns the previous level's "add" into a repeat: `m = 1` adds, `m = 2` adds twice as fast, `m = 3` doubles. That is why `m = 4` explodes.
 
-The forms also explain the limits. `A ≤ 4000` gives `n ≤ 3999` for `m = 0`, `n ≤ 3998` for `m = 1`, `n ≤ 1998` for `m = 2`, and `n ≤ 8` for `m = 3` (`2^11 − 3 = 2045`, while `2^12 − 3 = 4093` is too big).
+The forms also explain the limits. `A ≤ 1000` gives `n ≤ 999` for `m = 0`, `n ≤ 998` for `m = 1`, `n ≤ 498` for `m = 2`, and `n ≤ 6` for `m = 3` (`2^9 − 3 = 509`, while `2^10 − 3 = 1021` is too big).
 
 #### How deep, and how many calls?
 
-The stack depth for `A(m, n)` is about `A(m, n) + m` frames: for `A(1, 3998)` and `A(2, 1998)` it is 4000, and for `A(3, 8)` it is 2047. So it stays far below the 5000 that Java and JavaScript handle safely.
+The stack depth for `A(m, n)` is about `A(m, n) + m` frames: for `A(1, 998)` and `A(2, 498)` it is 1000, and for `A(3, 6)` it is 511. So it stays far below the 5000 that Java and JavaScript handle safely.
 
-The number of calls is bigger. For `m = 1` it is `2n + 2`. For `m = 2`, each step of `n` calls `A(1, x)` once with `x` up to the answer, so the total is about `2n²`: for `n = 1998` that is about 8 million calls. For `m = 3, n = 8` it is about 2.8 million. A computer does that in well under a second in C++ or Java, and in about half a second in Python. That is why the test keeps the sum of all answers at most 6000.
+The number of calls is bigger. For `m = 1` it is `2n + 2`. For `m = 2`, each step of `n` calls `A(1, x)` once with `x` up to the answer, so the total is about `2n²`: for `n = 498` that is about half a million calls. For `m = 3, n = 6` it is about 170 thousand. A computer does that in a few milliseconds in C++ or Java, and in about 50 milliseconds in Python. That is why the test keeps the sum of all answers at most 1500.
 
 #### Wrong turns worth seeing
 
@@ -225,8 +225,8 @@ If the examples and the plan are done, this part is easy. Some sanity checks bef
 - Does rule 2 call `(m − 1, 1)`, with a **1**? Yes.
 - Does rule 3 make the **inner** call first and pass its value to the **outer** call? Yes.
 - Is every call on a smaller pair in dictionary order? Yes, checked above.
-- Is the depth safe? At most about 4000 frames.
-- Does `int` suffice? Yes, every value is at most 4000.
+- Is the depth safe? At most about 1000 frames.
+- Does `int` suffice? Yes, every value is at most 1000.
 
 [[code-tabs]]
 
@@ -240,16 +240,16 @@ Let's watch the code on the first sample, step by step: base cases, the `n = 0` 
 
 ### What is the time complexity?
 
-The time is the number of calls, which here is about `A²/2` for `m = 2` and `m = 3`, where `A` is the answer, and about `2A` for `m = 1`. With every `A ≤ 4000` and the answers adding up to at most 6000, the total is at most about 10 million calls per test. The time complexity is `O(A²)` per pair; no simple bound in `m` and `n` alone captures it, because the function grows so fast.
+The time is the number of calls, which here is about `A²/2` for `m = 2` and `m = 3`, where `A` is the answer, and about `2A` for `m = 1`. With every `A ≤ 1000` and the answers adding up to at most 1500, the total is under about a million calls per test. The time complexity is `O(A²)` per pair; no simple bound in `m` and `n` alone captures it, because the function grows so fast.
 
 ### What is the space complexity?
 
-The stack depth is about `A + m` frames, so the space is `O(A)`, at most about 4000 frames.
+The stack depth is about `A + m` frames, so the space is `O(A)`, at most about 1000 frames.
 
 ### Interesting observations
 
 - A recursion can end even when no single argument shrinks. What shrinks is the **pair**, in dictionary order.
-- Depth and number of calls are different things. Here the depth is about 4000 but the calls are about 8 million. A deep recursion crashes; a busy one is only slow.
+- Depth and number of calls are different things. Here the depth is about 1000 but the calls are about half a million. A deep recursion crashes; a busy one is only slow.
 - The closed forms come from the recursion itself: each one uses the level below. This is the leap of faith used for maths instead of code.
 - The brute force with a list is the call stack made visible. Every time you see a "list of waiting work", think of recursion, and the other way round.
 
@@ -263,7 +263,7 @@ The stack depth is about `A + m` frames, so the space is `O(A)`, at most about 4
 
 ### Edge cases our tests check
 
-`m = 0` with `n = 0` and with `n = 3999`, `n = 0` for every `m`, the largest allowed `n` for each `m` (`3999`, `3998`, `1998`, `8`), the answers 4000 and 2045, many small pairs at once, and tests built so that each of the three wrong rules gives a wrong answer or never ends.
+`m = 0` with `n = 0` and with `n = 999`, `n = 0` for every `m`, the largest allowed `n` for each `m` (`999`, `998`, `498`, `6`), the answers 1000 and 509, many small pairs at once, and tests built so that each of the three wrong rules gives a wrong answer or never ends.
 
 ### Interview follow-ups
 
