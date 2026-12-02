@@ -25,13 +25,15 @@ import { INLINE_MAX, type TestSets } from "./test-sets.js";
  *   tests.
  *
  * Resumable: a row moved is no longer listed, so a run cut off goes on where
- * it stopped. Rows are found by what their value takes on disk, with no jsonb
- * operator in the WHERE (staging, 2 Dec 2026: measuring tests there read every
- * row's built for every page, and the first page hit the statement timeout),
- * then read `pageSize` at a time and their tests measured as read; the rows
- * not over 64 KiB are passed over (@parikshaa/store, inline-tests.ts). A dry
- * run (the default of the command) reads the same pages, changes nothing and
- * needs no storage. What the move frees is free inside the tables only:
+ * it stopped. Every read is a page of `pageSize` rows, chosen by key and by
+ * what a value takes on disk, with no jsonb operator in the WHERE (staging,
+ * 2 Dec 2026: measuring tests there read every row's built for every page,
+ * and the first page hit the statement timeout); the page's tests are
+ * measured in Postgres, and the rows not over 64 KiB are passed over
+ * (@parikshaa/store, inline-tests.ts). A dry run (the default of the
+ * command) reads the same pages, changes nothing, needs no storage, and gets
+ * sizes alone back: no built or question leaves Postgres. The move gets back
+ * the values it rewrites. What it frees is free inside the tables only:
  * `VACUUM (FULL, ANALYZE) content_items`, then practice_problems, gives it
  * back to the disk (docs/STAGING.md).
  */
@@ -47,7 +49,7 @@ export interface MoveCounts {
   readonly changed: number;
   /** What those rows' built or question took on disk before (TOAST-compressed): about what the move frees, once vacuumed. */
   readonly storedBytes: number;
-  /** Their inline tests' JSON, as Postgres writes it. */
+  /** Their inline tests' JSON, as Postgres writes it (`::text`). */
   readonly textBytes: number;
 }
 
@@ -85,7 +87,7 @@ export async function moveInlineTests(options: {
   /** Count, read sizes, change nothing. */
   readonly dryRun: boolean;
   readonly log?: (line: string) => void;
-  /** Rows read at once, each with its built or question, a dry run's too (their tests are measured as read): a content item's tests are up to ~13 MB. */
+  /** Rows read at once, by each page of each step: their tests are measured in Postgres, and a row the move rewrites comes back with its built or question (a content item's tests are up to ~13 MB). */
   readonly pageSize?: number;
 }): Promise<MoveReport> {
   const { content, practice, tests, orgId, dryRun } = options;
@@ -149,31 +151,38 @@ export async function moveInlineTests(options: {
   }
 
   // Published by an older server from a draft whose tests are in storage: no tests in the row. Their reference back.
-  const bare = await content.testlessPublished(orgId);
+  // Paged as well: in a dry run nothing is slim yet, and every published problem's question still holds its tests.
+  let bare = 0;
   let repaired = 0;
   let toPublish = 0;
-  for (const row of bare) {
-    if (row.state === "draft") {
-      // A newer version came in as a draft since: the item's built is its, and the live version's reference is gone.
-      toPublish++;
-      log(`${orgId}: problem ${row.slug} v${row.publishedVersion} is live with no tests, and its item holds v${row.version} as a draft now: publish v${row.version} to give it tests`);
-      continue;
+  for (let after: string | null = null; ; ) {
+    const page = await content.testlessPublished(orgId, { after, limit });
+    for (const row of page.items) {
+      bare++;
+      if (row.state === "draft") {
+        // A newer version came in as a draft since: the item's built is its, and the live version's reference is gone.
+        toPublish++;
+        log(`${orgId}: problem ${row.slug} v${row.publishedVersion} is live with no tests, and its item holds v${row.version} as a draft now: publish v${row.version} to give it tests`);
+        continue;
+      }
+      if (dryRun) {
+        log(`${orgId}: problem ${row.slug} is published with no tests (an older server published it): the move gives it its reference back`);
+        continue;
+      }
+      if (!isRef(row.storedTests)) {
+        log(`${orgId}: problem ${row.slug} is published with no tests, and its item's reference is not one: publish a new version`);
+        continue;
+      }
+      const { tests: _, ...rest } = row.question as CodeQuestion;
+      if (await practice.replaceQuestion(orgId, row.problemId, row.seen, { ...rest, storedTests: row.storedTests } as Question)) {
+        repaired++;
+        log(`${orgId}: problem ${row.slug} had no tests (an older server published it): its reference is back`);
+      }
     }
-    if (dryRun) {
-      log(`${orgId}: problem ${row.slug} is published with no tests (an older server published it): the move gives it its reference back`);
-      continue;
-    }
-    if (!isRef(row.storedTests)) {
-      log(`${orgId}: problem ${row.slug} is published with no tests, and its item's reference is not one: publish a new version`);
-      continue;
-    }
-    const { tests: _, ...rest } = row.question as CodeQuestion;
-    if (await practice.replaceQuestion(orgId, row.problemId, row.seen, { ...rest, storedTests: row.storedTests } as Question)) {
-      repaired++;
-      log(`${orgId}: problem ${row.slug} had no tests (an older server published it): its reference is back`);
-    }
+    if (page.next === null) break;
+    after = page.next;
   }
-  return { dryRun, content: items, practice: problems, bare: bare.length, repaired, toPublish };
+  return { dryRun, content: items, practice: problems, bare, repaired, toPublish };
 }
 
 /** The report as an operator reads it. */

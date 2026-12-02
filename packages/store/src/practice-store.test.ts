@@ -1,10 +1,11 @@
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId, questionId, type Question } from "@parikshaa/core";
-import { jsonTextBytes, storedFloor } from "./inline-tests.js";
+import { storedFloor } from "./inline-tests.js";
 import { migrate } from "./migrate.js";
 import { EmailTaken, practiceLearner, practiceStaff, PracticeStore, SlugTaken, type ProblemDraft } from "./practice-store.js";
 import { pgliteExecutor, type SqlExecutor, type TransactionSettings } from "./sql.js";
+import { jsonTextBytes } from "./testing/json-text.js";
 
 /** Practice sites, learners and what they do (migration 0013). Runs as `parikshaa_app`. */
 
@@ -325,7 +326,7 @@ describe("a problem's inline tests, moved to storage", () => {
     expect((await store.inlineTestProblems(A, { after: null, limit: 10, minBytes: 64 * 1024, withQuestion: false })).items.map((r) => r.id)).toEqual([other.id]);
   });
 
-  it("finds them by what the question takes on disk alone, measures the tests as read, and passes over the rows not over 64 KiB", async () => {
+  it("finds them by what the question takes on disk alone, measures the tests on the page's rows in Postgres, and passes over the rows not over 64 KiB", async () => {
     // Exactly `bytes` of tests' JSON as Postgres writes it.
     const sized = (bytes: number) => [{ ...t(0, 0), input: "x".repeat(bytes - jsonTextBytes([t(0, 0)])) }];
     const slimmed: Question = { id: questionId("q"), kind: "code", stem: "Add.", maxScore: 10, rubric: [], language: "python", storedTests: { sha256: "c".repeat(64), count: 2, hidden: 1, bytes: 70_200, samples: [t(0, 10)] } };

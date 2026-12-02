@@ -1,11 +1,12 @@
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId } from "@parikshaa/core";
-import { ContentStore, IntakeFull, versionDecision, type ContentDraft, type IntakeCaps, type UploadDraft, type UploadItemDraft } from "./content-store.js";
-import { jsonTextBytes, storedFloor } from "./inline-tests.js";
+import { ContentStore, IntakeFull, versionDecision, type ContentDraft, type IntakeCaps, type TestlessProblem, type UploadDraft, type UploadItemDraft } from "./content-store.js";
+import { storedFloor } from "./inline-tests.js";
 import { migrate } from "./migrate.js";
 import { PracticeStore } from "./practice-store.js";
 import { pgliteExecutor, type SqlExecutor, type TransactionSettings } from "./sql.js";
+import { jsonTextBytes } from "./testing/json-text.js";
 
 /** Bulk content uploads (migration 0075): the queue, the version rule, drafts and publishing, and who may read them. As `parikshaa_app`. */
 
@@ -442,7 +443,7 @@ describe("a draft's tests, out of the row (staging, 2 Dec 2026: built held 1.27 
     expect((await store.inlineTests(A, { after: null, limit: 10, minBytes: 64 * 1024, withBuilt: false })).items.map((r) => r.slug)).toEqual(["c-big"]);
   });
 
-  it("finds them by what the built takes on disk alone, measures the tests as read, and passes over the rows not over 64 KiB", async () => {
+  it("finds them by what the built takes on disk alone, measures the tests on the page's rows in Postgres, and passes over the rows not over 64 KiB", async () => {
     // Exactly `bytes` of tests' JSON as Postgres writes it.
     const sized = (bytes: number) => {
       const base = [{ id: "t-0", group: "g", hidden: false, input: "", expected: "1\n" }];
@@ -483,6 +484,10 @@ describe("a draft's tests, out of the row (staging, 2 Dec 2026: built held 1.27 
 
     const all = await store.inlineTests(A, { after: null, limit: 50, minBytes: 64 * 1024, withBuilt: true });
     expect(all.next).toBeNull();
+    // A number Postgres writes longer than JavaScript does is measured as Postgres writes it.
+    await kept("j-numbers", { tests: [{ ...sized(64 * 1024 - 30)[0]!, weight: 1e21 }] });
+    const numbers = (await store.inlineTests(A, { after: { namespace: "problem", slug: "i-none" }, limit: 1, minBytes: 64 * 1024, withBuilt: false })).items;
+    expect(numbers.map((r) => [r.slug, r.textBytes])).toEqual([["j-numbers", 64 * 1024 - 30 + `, "weight": 1000000000000000000000`.length]]);
     expect(all.items.map((r) => r.slug)).toEqual(own.filter((r) => (r.text_bytes ?? 0) > 64 * 1024).map((r) => r.slug));
     expect(pg.get("b-over")!.text_bytes).toBe(64 * 1024 + 1);
     expect(pg.get("c-under")!.text_bytes).toBe(64 * 1024);
@@ -510,7 +515,7 @@ describe("a draft's tests, out of the row (staging, 2 Dec 2026: built held 1.27 
     const watched = new ContentStore(spy);
     await watched.inlineTests(A, { after: null, limit: 4, minBytes: 64 * 1024, withBuilt: false });
     await watched.slimBuilt(A, { namespace: "problem", slug: "a-big", version: 1, hash: HASH(1) }, ref);
-    await watched.testlessPublished(A);
+    await watched.testlessPublished(A, { after: null, limit: 4 });
     await watched.item(A, "problem", "a-big");
     expect(seen).toEqual(["1min", "1min", "1min", "0"]);
   });
@@ -520,25 +525,88 @@ describe("a draft's tests, out of the row (staging, 2 Dec 2026: built held 1.27 
     const code = (over: Record<string, unknown>) => ({ id: "q", kind: "code", stem: "?", maxScore: 10, rubric: [], language: "python", ...over }) as never;
     const add = (slug: string, question: unknown) =>
       practice.addProblem(A, { slug, title: slug, question: question as never, difficulty: "easy", tags: [], editorial: "", fromBank: null, position: 0, published: true });
+    /** Every page, one problem at a time: a page can list none and still go on. */
+    const testless = async (org: typeof A) => {
+      const found: TestlessProblem[] = [];
+      const read: string[] = [];
+      for (let after: string | null = null; ; ) {
+        const page = await store.testlessPublished(org, { after, limit: 1 });
+        found.push(...page.items);
+        if (page.next === null) break;
+        read.push(page.next);
+        after = page.next;
+      }
+      return { found, read };
+    };
     await kept("left-bare", ref);
     const bare = await add("left-bare", code({ tests: [] }));
     expect(await store.markPublished(A, { namespace: "problem", slug: "left-bare", version: 1, hash: HASH(1) }, { problemId: bare.id }, ME, at())).toBe(true);
     await kept("judged-well", ref);
     const good = await add("judged-well", code({ storedTests: ref.storedTests }));
     expect(await store.markPublished(A, { namespace: "problem", slug: "judged-well", version: 1, hash: HASH(1) }, { problemId: good.id }, ME, at())).toBe(true);
-    const found = await store.testlessPublished(A);
+    // Published with its tests inline, and published with no reference in its built: neither is listed.
+    await kept("inline-tests", { tests: tests(2, 10) });
+    const inline = await add("inline-tests", code({ tests: [{ id: "t-0", input: "1\n", expected: "1\n", hidden: false, weight: 1 }] }));
+    expect(await store.markPublished(A, { namespace: "problem", slug: "inline-tests", version: 1, hash: HASH(1) }, { problemId: inline.id }, ME, at())).toBe(true);
+    await kept("no-ref", { tests: [] });
+    const noRef = await add("no-ref", code({ tests: [] }));
+    expect(await store.markPublished(A, { namespace: "problem", slug: "no-ref", version: 1, hash: HASH(1) }, { problemId: noRef.id }, ME, at())).toBe(true);
+    // A draft never published, bare or not, is not read.
+    await kept("never-published", ref);
+
+    const { found, read } = await testless(A);
     expect(found.map((f) => [f.slug, f.problemId])).toEqual([["left-bare", bare.id]]);
     expect(found[0]).toMatchObject({ state: "published", version: 1, publishedVersion: 1, storedTests: ref.storedTests, question: { kind: "code", tests: [] } });
     expect(typeof found[0]!.seen).toBe("string");
-    expect(await store.testlessPublished(B)).toEqual([]);
+    // Every published problem is read, once, in order, the ones not listed too; the draft is not.
+    expect(read).toEqual(["inline-tests", "judged-well", "left-bare", "no-ref"]);
+    expect(await store.testlessPublished(A, { after: null, limit: 10 })).toMatchObject({ items: [{ slug: "left-bare" }], next: null });
+    expect(await store.testlessPublished(B, { after: null, limit: 10 })).toEqual({ items: [], next: null });
 
     // Version 2 comes in as a draft: the item's built is v2's now, v1 is still live, bare. Still found, with no reference.
     await store.createUpload(A, upload([item("left-bare", { type: "dsa-problem", version: 2, hash: HASH(2) })]), at());
     expect(await pass(A, { type: "dsa-problem", built: { storedTests: { ...ref.storedTests, sha256: "c".repeat(64) } } })).toBe("passed");
-    expect(await store.testlessPublished(A)).toMatchObject([{ slug: "left-bare", problemId: bare.id, state: "draft", version: 2, publishedVersion: 1, storedTests: null }]);
+    expect((await testless(A)).found).toMatchObject([{ slug: "left-bare", problemId: bare.id, state: "draft", version: 2, publishedVersion: 1, storedTests: null }]);
     // A draft of a problem whose live version has its tests is not listed.
     await store.createUpload(A, upload([item("judged-well", { type: "dsa-problem", version: 2, hash: HASH(2) })]), at());
     expect(await pass(A, { type: "dsa-problem", built: ref })).toBe("passed");
-    expect((await store.testlessPublished(A)).map((f) => f.slug)).toEqual(["left-bare"]);
+    expect((await testless(A)).found.map((f) => f.slug)).toEqual(["left-bare"]);
+  });
+
+  it("looks at the practice questions of the page's problems alone, and sends only a bare one's", async () => {
+    const practice = new PracticeStore(sql);
+    const code = (over: Record<string, unknown>) => ({ id: "q", kind: "code", stem: "?", maxScore: 10, rubric: [], language: "python", ...over }) as never;
+    const add = (slug: string, question: unknown) =>
+      practice.addProblem(A, { slug, title: slug, question: question as never, difficulty: "easy", tags: [], editorial: "", fromBank: null, position: 0, published: true });
+    for (const slug of ["a-full", "b-bare", "c-full"]) {
+      await kept(slug, ref);
+      const p = await add(slug, slug === "b-bare" ? code({ tests: [] }) : code({ tests: tests(2, 40_000).map((t) => ({ ...t, weight: 1 })) }));
+      expect(await store.markPublished(A, { namespace: "problem", slug, version: 1, hash: HASH(1) }, { problemId: p.id }, ME, at())).toBe(true);
+    }
+    // What leaves Postgres: a page of three, one of them bare.
+    const sent: unknown[] = [];
+    const spy: SqlExecutor = {
+      query: <Row>(text: string, params?: readonly unknown[]) => sql.query<Row>(text, params),
+      exec: (text: string) => sql.exec(text),
+      transaction: <T>(fn: (tx: SqlExecutor) => Promise<T>, settings?: TransactionSettings) =>
+        sql.transaction(
+          (tx) =>
+            fn({
+              ...tx,
+              query: async <Row>(text: string, params?: readonly unknown[]) => {
+                const rows = await tx.query<Row>(text, params);
+                sent.push(...rows);
+                return rows;
+              },
+            }),
+          settings,
+        ),
+    };
+    const page = await new ContentStore(spy).testlessPublished(A, { after: null, limit: 3 });
+    expect(page.items.map((f) => f.slug)).toEqual(["b-bare"]);
+    expect(page.next).toBe("c-full");
+    expect(sent).toHaveLength(3);
+    expect(sent.map((r) => (r as { question: unknown }).question === null)).toEqual([true, false, true]);
+    expect(JSON.stringify(sent).length).toBeLessThan(2_000);
   });
 });

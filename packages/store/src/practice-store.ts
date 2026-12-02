@@ -1,6 +1,6 @@
 import type { OrgId, Question } from "@parikshaa/core";
 import type { Difficulty } from "./question-bank.js";
-import { jsonTextBytes, moveTimeout, storedFloor } from "./inline-tests.js";
+import { moveTimeout, storedFloor } from "./inline-tests.js";
 import { enqueue } from "./outbox-store.js";
 import type { SqlExecutor, TransactionSettings } from "./sql.js";
 
@@ -42,11 +42,11 @@ export interface InlineTestProblem {
   readonly slug: string;
   /** The row's `updated_at` as read. */
   readonly seen: string;
-  /** The inline tests' JSON as Postgres writes it, in bytes, measured on the question read (`jsonTextBytes`). */
+  /** The inline tests' JSON as Postgres writes it (`octet_length((question->'tests')::text)`), in bytes. */
   readonly textBytes: number;
   /** What the row's question takes on disk now, compressed or not. */
   readonly storedBytes: number;
-  /** With `withQuestion` only. */
+  /** With `withQuestion` only: the question read, with its inline tests. */
   readonly question?: Question;
 }
 
@@ -56,13 +56,6 @@ export interface InlineTestProblemsPage {
   readonly items: readonly InlineTestProblem[];
   /** Where the next page starts: the last id read, listed or skipped. Null when this page read the last. */
   readonly next: string | null;
-}
-
-/** A code question's inline tests (`question->>'kind' = 'code' AND jsonb_typeof(question->'tests') = 'array'`); else null. */
-function codeTestsOf(question: unknown): readonly unknown[] | null {
-  if (typeof question !== "object" || question === null || Array.isArray(question)) return null;
-  const q = question as { readonly kind?: unknown; readonly tests?: unknown };
-  return q.kind === "code" && Array.isArray(q.tests) ? q.tests : null;
 }
 
 export interface PracticeSite {
@@ -613,17 +606,18 @@ export class PracticeStore {
 
   /**
    * Code problems whose question holds its tests inline, over `minBytes` of
-   * JSON as Postgres writes it, by id after `after`: what moving tests to
-   * storage goes through (content-tests-move.ts). `limit` rows are read at a
-   * time, each with its question; those that are not code, hold no inline
-   * tests or hold `minBytes` or less are skipped, and `next` goes on past
-   * them. `seen` is the row's `updated_at` as read, for `replaceQuestion`'s
-   * guard.
+   * JSON as Postgres writes it (`octet_length((question->'tests')::text)`), by
+   * id after `after`: what moving tests to storage goes through
+   * (content-tests-move.ts). `limit` rows are read at a time; those that are
+   * not code, hold no inline tests or hold `minBytes` or less are skipped, and
+   * `next` goes on past them. `seen` is the row's `updated_at` as read, for
+   * `replaceQuestion`'s guard. With `withQuestion`, the question of each row
+   * listed is given back; without it (a dry run) no question leaves Postgres.
    *
    * The WHERE holds no jsonb operator, which would detoast every row's
-   * question for every page (inline-tests.ts): a row is read when its
-   * question takes more than `storedFloor(minBytes)` on disk, and its tests
-   * are measured here.
+   * question for every page (inline-tests.ts): the page's ids are chosen
+   * first, a row when its question takes more than `storedFloor(minBytes)` on
+   * disk, and the tests are measured on those rows alone.
    */
   async inlineTestProblems(
     orgId: OrgId,
@@ -634,22 +628,32 @@ export class PracticeStore {
       this.#sql,
       practiceStaff(orgId),
       async (tx) => {
-        // After '' on the first page: every id sorts after the empty string.
-        const rows = await tx.query<{ id: string; slug: string; seen: string; stored_bytes: number | string; question: unknown }>(
-          `SELECT id, slug, updated_at::text AS seen, pg_column_size(question) AS stored_bytes, question
-             FROM practice_problems
-            WHERE org_id = $1 AND pg_column_size(question) > $2 AND id > $3::text
-            ORDER BY id
-            LIMIT $4`,
-          [orgId, storedFloor(options.minBytes), options.after ?? "", limit],
+        // After '' on the first page: every id sorts after the empty string. `k` is the page, chosen with no jsonb
+        // operator; OFFSET 0 keeps each lateral a step of its own, so the tests are taken and measured once a row.
+        const rows = await tx.query<{ id: string; slug: string; seen: string; stored_bytes: number | string; text_bytes: number | string | null; question: unknown }>(
+          `SELECT k.id, k.slug, k.seen, k.stored_bytes, m.text_bytes,
+                  CASE WHEN $5::boolean AND m.text_bytes > $6 THEN k.question END AS question
+             FROM (SELECT id, slug, updated_at::text AS seen, pg_column_size(question) AS stored_bytes, question
+                     FROM practice_problems
+                    WHERE org_id = $1 AND pg_column_size(question) > $2 AND id > $3::text
+                    ORDER BY id
+                    LIMIT $4) k
+            CROSS JOIN LATERAL (SELECT CASE WHEN k.question->>'kind' = 'code' THEN k.question->'tests' END AS tests OFFSET 0) t
+            CROSS JOIN LATERAL (SELECT CASE WHEN jsonb_typeof(t.tests) = 'array' THEN octet_length(t.tests::text) END AS text_bytes OFFSET 0) m
+            ORDER BY k.id`,
+          [orgId, storedFloor(options.minBytes), options.after ?? "", limit, options.withQuestion, options.minBytes],
         );
         const items: InlineTestProblem[] = [];
         for (const r of rows) {
-          const tests = codeTestsOf(r.question);
-          if (tests === null) continue;
-          const textBytes = jsonTextBytes(tests);
-          if (textBytes <= options.minBytes) continue;
-          items.push({ id: r.id, slug: r.slug, seen: r.seen, textBytes, storedBytes: Number(r.stored_bytes), ...(options.withQuestion ? { question: r.question as Question } : {}) });
+          if (r.text_bytes === null || Number(r.text_bytes) <= options.minBytes) continue;
+          items.push({
+            id: r.id,
+            slug: r.slug,
+            seen: r.seen,
+            textBytes: Number(r.text_bytes),
+            storedBytes: Number(r.stored_bytes),
+            ...(options.withQuestion ? { question: r.question as Question } : {}),
+          });
         }
         const last = rows.at(-1);
         return { items, next: rows.length < limit || last === undefined ? null : last.id };

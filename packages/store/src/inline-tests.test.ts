@@ -1,7 +1,8 @@
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { jsonTextBytes, MOVE_STATEMENT_TIMEOUT, storedFloor } from "./inline-tests.js";
+import { MOVE_STATEMENT_TIMEOUT, storedFloor } from "./inline-tests.js";
 import { pgliteExecutor, type SqlExecutor } from "./sql.js";
+import { jsonTextBytes } from "./testing/json-text.js";
 
 /** Measuring tests in JS as Postgres writes them, and the floor the move's WHERE keeps rows by (inline-tests.ts). */
 
@@ -45,6 +46,13 @@ describe("a test set's JSON, measured in JS", () => {
       const { text, back } = await roundTrip(value);
       expect([value, jsonTextBytes(back)]).toEqual([value, text]);
     }
+  });
+
+  it("is short of Postgres's for a number Postgres writes in full, and never over it", async () => {
+    // Postgres writes 1e21 as 22 digits, keeps 1.50's zero and writes 1e-7 as 0.0000001; JavaScript writes 1e+21, 1.5, 1e-7.
+    const [row] = await sql.query<{ text: number; back: unknown }>(`SELECT octet_length(v::text) AS text, v AS back FROM (SELECT '[1e21, 1.50, 1e-7, 123456789012345678901234]'::jsonb AS v) x`);
+    expect(row!.text).toBe(67);
+    expect(jsonTextBytes(row!.back)).toBe(42);
   });
 
   it("keeps the floor under any set over 64 KiB, even one pglz packs as tight as it can", async () => {
