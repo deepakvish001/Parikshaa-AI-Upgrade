@@ -406,6 +406,10 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   false positive mark, ya wording badlo). #122 ka `security` = purana `npm audit` (branch #123 se pehle ki). #122 merge ke baad: P03 gates ke saath
   validator, dupes, content tests (chapter 20–29 P03 se pehle likhe gaye).
 - **142m PR [#126](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/126)** (`claude/content-tests-storage`, `c14b11e3`, `main` #125 mila): merge ke baad deploy → `tests-move` → owner ki haan se `VACUUM (FULL, ANALYZE)` → S3, S4, S5 import.
+- **2 Dec ~14:15 UTC:** #126 (142m) merge + deploy hara (`55949277`). **S3 import (run 46899015658) ne mana kiya, kuch nahi likha:** VM ki
+  `/etc/parikshaa.env` me `SUPABASE_URL`/`SUPABASE_SECRET_KEY` nahi (tracker "Ruka hua kaam"). Owner ke daalne ke baad: Deploy API (VM)
+  workflow_dispatch target staging, phir S3 import (wo shuru me purane rows ke tests storage me bhejega), DB size naapo, owner ki haan se
+  `VACUUM (FULL, ANALYZE)`, phir S4, S5. #127 (`claude/learn-v2` → `main`) ke liye `main` (#126) mila (`af35240b`), check ke baad push.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 
