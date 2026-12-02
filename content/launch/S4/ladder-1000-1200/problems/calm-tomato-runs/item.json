@@ -1,0 +1,698 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "calm-tomato-runs",
+  "version": 1,
+  "title": "No crash in the tomato rates",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "arrays",
+      "sliding-window"
+    ],
+    "patterns": [
+      "fixed-length-window",
+      "count-bad-pairs-in-window",
+      "pairs-as-new-array"
+    ],
+    "extra": [
+      "ladder-mixed",
+      "multiple-test-cases",
+      "off-by-one",
+      "inclusive-half"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tomato-rate story, statement, numbers, tests, solutions and editorial; counting fixed-length runs with no bad neighbour pair is a common idea, the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Contest skills I and the S4 ladder",
+      "position": 212
+    }
+  ],
+  "statement": "Sunita buys tomatoes for her sabzi stall from the wholesale market, and she writes down the rate of every day: `a[1], a[2], ..., a[n]` rupees per crate.\n\nThe night between day `j` and day `j + 1` is a **crash** if the rate on day `j + 1` is half of the rate on day `j` or even lower, that is, if `2 · a[j + 1] ≤ a[j]`. A rise, a small fall, or a fall to more than half is not a crash.\n\nA **calm run** is `k + 1` days in a row, from day `i` to day `i + k`, with no crash on any of the `k` nights inside it. **For every test case, count the calm runs.** 2 runs are different when they start on different days.",
+  "input_format": "The first line has 1 integer `t`, the number of test cases.\n\nEach test case has 2 lines. The first has 2 integers `n` and `k`. The second has `n` integers `a[1] a[2] ... a[n]`, the rates, separated by spaces.",
+  "output_format": "For each test case print 1 line with 1 integer: the number of calm runs of `k + 1` days.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `2 ≤ n ≤ 3 · 10^5`\n- `1 ≤ k ≤ n - 1`\n- `1 ≤ a[i] ≤ 10^9`\n- The sum of `n` over all test cases is at most `3 · 10^5`.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 300000,
+      "note": "the sum of n over all test cases is at most 3 · 10^5"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 299999,
+      "note": "k ≤ n - 1"
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every run of k + 1 days holds a crash, print 0 for that test case.",
+    "no_answer": "The count is always defined; there are n - k runs to look at.",
+    "multiple_answers": "Each test case has 1 count, so the output is unique."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-recheck.cpp"
+      },
+      "expect": "TLE",
+      "why": "Checks all k nights of every run again, about 2.25 · 10^10 checks when n = 3 · 10^5, k = 1.5 · 10^5 and no night crashes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strict-half.py"
+      },
+      "expect": "WA",
+      "why": "Calls a night a crash only when the rate falls below half (a[j] > 2 · a[j + 1]), so a fall to exactly half is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-k-days.cpp"
+      },
+      "expect": "WA",
+      "why": "Treats a run as k days (k - 1 nights) instead of k + 1 days, so the window is 1 night short; on 20 12 5 8 9 3 with k = 2 it prints 3 instead of 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-last-run.java"
+      },
+      "expect": "WA",
+      "why": "Adds the runs of a calm streak only when a crash ends it, so the last streak, which reaches the last day, is never added; on 5 6 7 8 9 10 11 with k = 3 it prints 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "n",
+        "k",
+        "maxv",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n6 2\n20 12 5 8 9 3\n2 1\n4 2\n",
+          "expected": "1\n0\n",
+          "explanation": "In the first case the crashes are the nights 12 → 5 (5 is less than half of 12) and 9 → 3. The runs of 3 days are 20 12 5, 12 5 8, 5 8 9 and 8 9 3; only 5 8 9 has no crash. In the second case the rate falls from 4 to exactly half, 2, which is a crash, so the only run is not calm."
+        },
+        {
+          "input": "1\n5 1\n1000000000 600000000 300000000 200000000 200000001\n",
+          "expected": "3\n",
+          "explanation": "With k = 1 a run is 2 days, so we count the calm nights. 600000000 → 300000000 is exactly half, a crash. The other 3 nights are calm."
+        },
+        {
+          "input": "1\n7 3\n5 6 7 8 9 10 11\n",
+          "expected": "4\n",
+          "explanation": "The rate only rises, so no night crashes. Every run of 4 days is calm: they start on days 1, 2, 3 and 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n5 3\n",
+          "note": "2 days, 5 to 3 is not a crash"
+        },
+        {
+          "input": "1\n2 1\n6 3\n",
+          "note": "2 days, exactly half"
+        },
+        {
+          "input": "1\n2 1\n1 1\n",
+          "note": "the smallest rates"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2\n1000000000 999999999 1000000000\n",
+          "note": "the largest rates, no crash"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1,
+          300000,
+          150000,
+          9,
+          "tail"
+        ],
+        [
+          102,
+          1,
+          300000,
+          1,
+          9,
+          "random"
+        ],
+        [
+          103,
+          1,
+          300000,
+          299999,
+          9,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1\n8 4 2 1\n",
+          "note": "every night is exactly half"
+        },
+        {
+          "input": "1\n4 3\n8 5 3 2\n",
+          "note": "every night falls, but never to half"
+        },
+        {
+          "input": "3\n3 1\n2 1 1\n3 2\n2 1 1\n5 2\n3 2 2 2 1\n",
+          "note": "3 small test cases"
+        },
+        {
+          "input": "1\n5 2\n4 4 4 4 2\n",
+          "note": "the crash is on the last night"
+        },
+        {
+          "input": "1\n5 4\n9 3 3 3 3\n",
+          "note": "the crash is on the first night, k = n - 1"
+        },
+        {
+          "input": "1\n4 3\n1 100 10000 1000000\n",
+          "note": "big rises are never crashes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          5,
+          1,
+          10,
+          "random"
+        ],
+        [
+          2,
+          2,
+          8,
+          0,
+          10,
+          "half"
+        ],
+        [
+          3,
+          3,
+          10,
+          3,
+          6,
+          "sparse"
+        ],
+        [
+          4,
+          1,
+          12,
+          11,
+          9,
+          "calm"
+        ],
+        [
+          5,
+          4,
+          15,
+          0,
+          20,
+          "random"
+        ],
+        [
+          6,
+          2,
+          20,
+          4,
+          100,
+          "tail"
+        ],
+        [
+          7,
+          5,
+          40,
+          0,
+          50,
+          "half"
+        ],
+        [
+          8,
+          1,
+          60,
+          20,
+          1000000000,
+          "sparse"
+        ],
+        [
+          9,
+          3,
+          100,
+          0,
+          5,
+          "random"
+        ],
+        [
+          10,
+          1,
+          300,
+          100,
+          99,
+          "half"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1,
+          200000,
+          100000,
+          999,
+          "sparse"
+        ],
+        [
+          202,
+          10,
+          20000,
+          0,
+          999,
+          "random"
+        ],
+        [
+          203,
+          1,
+          60000,
+          30000,
+          1000000000,
+          "half"
+        ],
+        [
+          204,
+          1000,
+          200,
+          0,
+          99,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1,
+          300000,
+          150000,
+          9,
+          "calm"
+        ],
+        [
+          302,
+          1,
+          300000,
+          100000,
+          9,
+          "half"
+        ],
+        [
+          303,
+          3,
+          100000,
+          50000,
+          9,
+          "tail"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          1,
+          3000,
+          1,
+          99,
+          "calm"
+        ],
+        [
+          402,
+          3000,
+          20,
+          0,
+          99,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Whether a run is calm depends only on its nights. Make a new list with 1 entry per night: 1 if that night is a crash, 0 if not. What does a calm run look like in that list?",
+    "A calm run of k + 1 days is a block of k neighbouring nights with no 1 in it. Moving the run 1 day later adds 1 night on the right and drops 1 night on the left, so keep a count of crashes in the current block.",
+    "A night j is a crash when 2 · a[j + 1] ≤ a[j]: exactly half counts. The runs start on days 1 .. n - k, so check every block of k nights, including the one that ends on the last night, and start fresh for every test case."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · k)",
+      "space": "O(n)",
+      "summary": "For every first day, check the k nights of the run one by one. When no night crashes this is (n - k) · k checks, about 2.25 · 10^10 for n = 3 · 10^5 and k = n / 2."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Turn the n - 1 nights into crash marks and slide a fixed block of k nights over them, adding the night that comes in and removing the night that leaves. Count the blocks with 0 crashes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "tomato-dry-run",
+      "kind": "dry-run",
+      "alt": "The first case is 20 12 5 8 9 3 with k = 2. The nights 12 to 5 and 9 to 3 are crashes. The blocks of 2 nights hold 1, 1, 0 and 1 crashes, so 1 run is calm. The second case, 4 to 2, is exactly half, a crash, so it prints 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "k",
+          "a",
+          "j",
+          "cnt",
+          "ans"
+        ],
+        "steps": {
+          "crash": {
+            "caption": "Night {j + 1}: {a[j]} → {a[j + 1]} is half or lower, a crash. Crashes in the block: {cnt}.",
+            "focus": {
+              "layer": "a",
+              "at": "j + 1"
+            }
+          },
+          "run": {
+            "caption": "Days {j - k + 2} to {j + 2}: crashes in the block = {cnt}. Calm runs so far: {ans}.",
+            "focus": {
+              "layer": "a",
+              "at": "j + 1"
+            }
+          },
+          "calm": {
+            "caption": "No crash in this block, so it is a calm run: count = {ans}."
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the calm runs of each test case."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "j",
+              "cnt",
+              "ans"
+            ]
+          },
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "rate of each day",
+            "value": "a"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the windows of k + 1 consecutive days in which every neighbour pair satisfies a[j] < 2 · a[j + 1]. What array do you slide over, how long is the window, and where are the off-by-one traps?",
+    "back": "Make bad[j] = 1 when 2 · a[j + 1] ≤ a[j] (n - 1 nights). Slide a fixed window of k nights: add bad[j], remove bad[j - k], count windows with sum 0; there are n - k of them. O(n). Traps: k days instead of k + 1, > instead of >= for exactly half, missing the last streak in a run-length version, rechecking each window (O(n · k))."
+  },
+  "related": [
+    "march-past-house-pattern",
+    "staircase-gift-sets",
+    "three-tents-close"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tamatar ke rate me koi crash nahi",
+      "statement": "Sunita apni sabzi ki dukaan ke liye mandi se tamatar khareedti hai, aur har din ka rate likhti hai: `a[1], a[2], ..., a[n]` rupaye per crate.\n\nDin `j` aur din `j + 1` ke beech ki raat **crash** hai agar din `j + 1` ka rate din `j` ke rate ka aadha ya usse bhi kam ho, yaani agar `2 · a[j + 1] ≤ a[j]`. Badhat, chhoti girawat, ya aadhe se upar tak ki girawat crash nahi hai.\n\nEk **calm run** lagaatar `k + 1` din hain, din `i` se din `i + k` tak, jinke andar ki `k` raaton me se kisi par crash nahi. **Har test case ke liye calm runs gino.** 2 runs alag hain jab wo alag dino par shuru hon.",
+      "input_format": "Pehli line me 1 integer `t`, test cases ki ginti.\n\nHar test case me 2 lines hain. Pehli me 2 integers `n` aur `k`. Doosri me `n` integers `a[1] a[2] ... a[n]`, rates, spaces se alag.",
+      "output_format": "Har test case ke liye 1 line par 1 integer print karo: `k + 1` dino ke calm runs ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `2 ≤ n ≤ 3 · 10^5`\n- `1 ≤ k ≤ n - 1`\n- `1 ≤ a[i] ≤ 10^9`\n- Saare test cases ka `n` ka jod zyada se zyada `3 · 10^5` hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar k + 1 dino ke har run me crash hai, to us test case ke liye 0 print karo.",
+        "no_answer": "Ginti hamesha defined hai; dekhne ke liye n - k runs hain.",
+        "multiple_answers": "Har test case ki 1 ginti hai, isliye output unique hai."
+      },
+      "hints": [
+        "Run calm hai ya nahi, ye sirf uski raaton par nirbhar hai. Ek nayi list banao jisme har raat ki 1 entry ho: 1 agar wo raat crash hai, 0 agar nahi. Us list me calm run kaisa dikhta hai?",
+        "k + 1 dino ka calm run k padosi raaton ka ek block hai jisme koi 1 nahi. Run ko 1 din aage khiskane se right par 1 raat judti hai aur left se 1 raat hatti hai, to current block me crashes ki ginti rakho.",
+        "Raat j crash hai jab 2 · a[j + 1] ≤ a[j]: theek aadha bhi ginta hai. Runs din 1 .. n - k par shuru hote hain, to k raaton ka har block check karo, us block samet jo aakhri raat par khatam hota hai, aur har test case ke liye naye sire se shuru karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pehle din ke liye, run ki k raatein ek-ek karke check karo. Jab koi raat crash nahi hoti to ye (n - k) · k checks hain, n = 3 · 10^5 aur k = n / 2 par lagbhag 2.25 · 10^10."
+        },
+        {
+          "name": "optimal",
+          "summary": "n - 1 raaton ko crash marks me badlo aur unpar k raaton ka fixed block khiskao, aane wali raat jodo aur jaane wali hatao. 0 crashes wale blocks gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle case me crashes raatein 12 → 5 (5, 12 ke aadhe se kam hai) aur 9 → 3 hain. 3 dino ke runs 20 12 5, 12 5 8, 5 8 9 aur 8 9 3 hain; sirf 5 8 9 me crash nahi. Doosre case me rate 4 se girkar theek aadha, 2, ho jaata hai, jo crash hai, to ikalauta run calm nahi."
+            },
+            {
+              "explanation": "k = 1 ke saath run 2 din ka hai, to hum calm raatein ginte hain. 600000000 → 300000000 theek aadha hai, ek crash. Baaki 3 raatein calm hain."
+            },
+            {
+              "explanation": "Rate sirf badhta hai, to koi raat crash nahi hoti. 4 dino ka har run calm hai: wo din 1, 2, 3 aur 4 par shuru hote hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tomato-dry-run",
+          "alt": "Pehla case 20 12 5 8 9 3 hai k = 2 ke saath. Raatein 12 se 5 aur 9 se 3 crashes hain. 2 raaton ke blocks me 1, 1, 0 aur 1 crashes hain, to 1 run calm hai. Doosra case, 4 se 2, theek aadha hai, ek crash, to wo 0 print karta hai.",
+          "data": {
+            "steps": {
+              "crash": {
+                "caption": "Raat {j + 1}: {a[j]} → {a[j + 1]} aadha ya usse kam hai, ek crash. Block me crashes: {cnt}."
+              },
+              "run": {
+                "caption": "Din {j - k + 2} se {j + 2}: block me crashes = {cnt}. Ab tak calm runs: {ans}."
+              },
+              "calm": {
+                "caption": "Is block me koi crash nahi, to ye calm run hai: ginti = {ans}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: har test case ke calm runs."
+            },
+            "view": [
+              {
+                "id": "a",
+                "label": "har din ka rate"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "k + 1 lagaatar dino ki wo windows gino jinme har padosi pair a[j] < 2 · a[j + 1] maanta hai. Kis array par khiskaate ho, window kitni lambi hai, aur off-by-one ke jaal kahan hain?",
+        "back": "bad[j] = 1 banao jab 2 · a[j + 1] ≤ a[j] (n - 1 raatein). k raaton ki fixed window khiskao: bad[j] jodo, bad[j - k] hatao, sum 0 wali windows gino; aisi n - k windows hain. O(n). Jaal: k + 1 ki jagah k din, theek aadhe ke liye >= ki jagah >, run-length version me aakhri streak chhootna, har window dobara check karna (O(n · k))."
+      }
+    }
+  }
+}
