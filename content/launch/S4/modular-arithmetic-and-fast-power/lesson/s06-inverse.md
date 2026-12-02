@@ -1,0 +1,16 @@
+**The question.** You need (a / b) mod M. Dividing the remainders does not work: 12 / 4 = 3, but mod 7, 12 is 5, and 5 / 4 is not a whole number. What you want instead is a number x with b · x ≡ 1 (mod M). It is the **inverse** of b, written b^(−1). Then a / b ≡ a · b^(−1). Mod 7, the inverse of 4 is 2, since 4 · 2 = 8 ≡ 1. And 5 · 2 = 10 ≡ 3, the right answer.
+
+**Fermat's little theorem.** If M is prime and a is not a multiple of M, then a^(M − 1) ≡ 1 (mod M). Split off 1 factor: a · a^(M − 2) ≡ 1. So **a^(−1) = a^(M − 2) mod M**. That is 1 call of binary exponentiation: for M = 10^9+7, 30 squarings and 15 more multiplications. For example, the inverse of 2 is 500000004, since 2 · 500000004 = 1000000008 ≡ 1.
+
+**2 conditions, and both are needed.**
+
+- **M must be prime.** For M = 12, the numbers 2, 3, 4, 6, 8, 9 and 10 share a factor with 12 and have no inverse at all. Even 5, which has one (5 · 5 = 25 ≡ 1), gets a wrong value from the formula: 5 · 5^10 mod 12 = 5, not 1. Worked example 3 prints it. For a prime M, every a from 1 to M − 1 has exactly 1 inverse.
+- **a must not be a multiple of M.** 0 has no inverse. If a = M, or a = 2M from an input you reduced, then a^(M − 2) mod M is 0, and the program quietly divides by 0. Reduce a first and check that it is not 0. In a formula with r − 1 in the denominator, the case r ≡ 1 needs its own answer.
+
+**A fraction as the answer.** "Print P/Q as P · Q^(−1) mod M" is common for probabilities and averages. 7/12 prints as 583333338, and 583333338 · 12 mod M is 7 again. Equal fractions print the same: 27/216 and 1/8 both give 125000001.
+
+**Huge exponents: reduce mod M − 1.** Fermat also says that the powers of a repeat every M − 1 steps: a^e ≡ a^(e mod (M − 1)) (mod M) when a is not a multiple of M. 10^18 mod (10^9 + 6) is 36, so 2^(10^18) ≡ 2^36. That is how a^(b^c) is done: b^c is far too big to hold, but b^c mod (M − 1) is 1 more binary exponentiation. **Mod M − 1 in the exponent, mod M in the value.** Reducing the exponent mod M is a common bug. And watch a ≡ 0. Then a^e = 0 for every e ≥ 1, but if e is a multiple of M − 1, the reduced exponent is 0 and the formula says 1. Worked example 3 shows it: with e2 = 3(M − 1), `MOD^e2` is 0 directly and 1 after the reduction.
+
+**Factorials and C(n, r).** C(n, r) = n! / (r! · (n − r)!), and the division goes through inverses. Build `fact[i]` up to the largest n in 1 pass. Then you need the inverse of every factorial. 10^6 Fermat calls would work, about 4.5 · 10^7 multiplications, but there is a neater way. Compute 1 inverse, `invFact[N] = fact[N]^(M − 2)`, and walk down with `invFact[i - 1] = invFact[i] * i % MOD`, because 1/(i − 1)! = i / i!. That is O(N) plus 1 power. Then `C(n, r) = fact[n] * invFact[r] % MOD * invFact[n - r] % MOD`, O(1) per query, and each `*` multiplies 2 values below M. This needs n < M, which holds for n ≤ 10^6. Lucas' theorem handles n ≥ M in a later stage.
+
+**Worked example 3** prints the inverses and fractions above, the trap for 12, both sides of the exponent reduction, and C(10, 3) = 120, C(100, 50) and C(10^6, 500000) mod M. It checks every C(n, r) for n ≤ 1000 against Pascal's triangle built with only `+` (0 mismatches), and checks that the 10^6 + 1 values C(10^6, r) add up to 2^(10^6) mod M.

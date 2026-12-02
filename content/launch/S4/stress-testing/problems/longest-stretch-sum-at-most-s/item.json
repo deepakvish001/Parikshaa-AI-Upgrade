@@ -1,0 +1,677 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-stretch-sum-at-most-s",
+  "version": 1,
+  "title": "Longest stretch inside the power plan",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "prefix-sums",
+      "binary-search",
+      "stress-testing"
+    ],
+    "patterns": [
+      "prefix-maximum",
+      "longest-subarray-with-limit"
+    ],
+    "extra": [
+      "negative-values",
+      "sliding-window-trap",
+      "64-bit",
+      "brute-vs-fast"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own cold storage and solar power story, statement, tests, solutions and editorial; prefix sums with a prefix maximum are common knowledge, the days, numbers and stress-test runs are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Contest skills I and the S4 ladder",
+      "position": 5
+    }
+  ],
+  "statement": "Farhan runs a potato cold storage near Agra. It has solar panels on the roof and is also joined to the power grid. Every evening he writes down the net energy of the day, `a[i]` watt-hours. A positive number means the cold storage took that much from the grid. A negative number means the panels sent that much extra back to the grid. A 0 means the two balanced.\n\nThe grid company offers a plan. A stretch of days in a row, days `l` to `r` with `l ≤ r`, is **inside the plan** when its net total `a[l] + a[l + 1] + ... + a[r]` is **at most** `S`. A total equal to `S` is inside. `S` can be negative: then the stretch must have sent at least `-S` watt-hours back.\n\n**Print the number of days in the longest stretch that is inside the plan.** If no stretch is inside the plan, print 0.",
+  "input_format": "The first line has 2 integers `n` and `S`, the number of days and the limit of the plan.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the net energy of each day.",
+  "output_format": "Print 1 integer: the length of the longest stretch of days in a row whose total is at most `S`, or 0 if there is none.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- `-10^15 ≤ S ≤ 10^15`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000,
+      "note": "can be negative or 0"
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": -1000000000000000,
+      "max": 1000000000000000,
+      "note": "can be negative or 0"
+    }
+  ],
+  "statement_rules": {
+    "ties": "Only the length is printed, so when several stretches share the longest length, the answer is the same.",
+    "no_answer": "If every stretch has a total above S, print 0.",
+    "output_when_empty": "There is always at least 1 day, but there may be no stretch inside the plan: then the answer is 0, not -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-two-pointer-window.cpp"
+      },
+      "expect": "WA",
+      "why": "The sliding window that drops days from the left while the total is over S: it passes all 3 samples, but with a negative day a stretch that went over S can come back under it, so the window gives up on early starts (the stress run finds 8 -6 with S = 5: the answer is 2, the window says 1)."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strict-search.py"
+      },
+      "expect": "WA",
+      "why": "Searches for the first best[l] > need instead of best[l] >= need, so it drops every stretch whose total is exactly S; no sample has its longest stretch at exactly S, so the samples pass, and the stress run finds 1 day 6 with S = 6 (answer 1, it says 0)."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-prefix.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the prefix sums in int: the samples and every small random test pass, but 3 days of 10^9 already pass 2^31 - 1, and the wrapped sums give wrong lengths on the hidden big-value tests."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-all-stretches.cpp"
+      },
+      "expect": "TLE",
+      "why": "Tries every start and every end: about 2 · 10^10 steps for 2 · 10^5 days."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "vmode",
+        "smode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 5\n8 2 -5 -6 5 8\n",
+          "expected": "5\n",
+          "explanation": "Days 1 to 5 total 8 + 2 - 5 - 6 + 5 = 4, and days 2 to 6 total 2 - 5 - 6 + 5 + 8 = 4. Both are at most 5, so 5 days fit. All 6 days total 12, which is over 5."
+        },
+        {
+          "input": "5 -3\n2 -1 4 -2 1\n",
+          "expected": "0\n",
+          "explanation": "The plan asks for a total of at most -3. The smallest total of any stretch is -2 (day 4 alone), so no stretch is inside the plan and the answer is 0."
+        },
+        {
+          "input": "4 5\n-2 4 -1 3\n",
+          "expected": "4\n",
+          "explanation": "All 4 days total -2 + 4 - 1 + 3 = 4, which is at most 5, so the whole record is 1 stretch inside the plan."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n0\n",
+          "note": "1 day whose total equals S: the answer is 1"
+        },
+        {
+          "input": "1 -1\n0\n",
+          "note": "1 day just over S: the answer is 0"
+        },
+        {
+          "input": "1 1000000000000000\n-1000000000\n",
+          "note": "1 day, S at its largest"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          "digit",
+          "rand"
+        ],
+        [
+          102,
+          200000,
+          "pos",
+          "high"
+        ],
+        [
+          103,
+          70000,
+          "min",
+          "low"
+        ],
+        [
+          104,
+          70000,
+          "max",
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 0\n0 0 0 0 0\n",
+          "note": "every total equals S: a strict search finds nothing"
+        },
+        {
+          "input": "4 -5\n-5 3 -5 3\n",
+          "note": "negative S; the best stretch -5 3 -5 goes over S in the middle"
+        },
+        {
+          "input": "2 5\n8 -6\n",
+          "note": "the first failing test of the stress run: the window says 1, the answer is 2"
+        },
+        {
+          "input": "3 1000000000\n1000000000 1000000000 1000000000\n",
+          "note": "the third prefix sum is 3 · 10^9: int wraps it and says 3, the answer is 1"
+        },
+        {
+          "input": "6 3\n10 -4 -4 -4 2 2\n",
+          "note": "a big first day that the negative days pay back"
+        },
+        {
+          "input": "5 -1\n4 3 2 1 -1\n",
+          "note": "only the last day fits"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          "dip",
+          "rand"
+        ],
+        [
+          12,
+          1000,
+          "small",
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "digit",
+          "rand"
+        ],
+        [
+          2,
+          5,
+          "small",
+          "exact"
+        ],
+        [
+          3,
+          8,
+          "digit",
+          "zero"
+        ],
+        [
+          4,
+          10,
+          "big",
+          "rand"
+        ],
+        [
+          5,
+          20,
+          "dip",
+          "rand"
+        ],
+        [
+          6,
+          30,
+          "neg",
+          "neg"
+        ],
+        [
+          7,
+          50,
+          "big",
+          "exact"
+        ],
+        [
+          8,
+          100,
+          "wave",
+          "exact"
+        ],
+        [
+          9,
+          300,
+          "big",
+          "rand"
+        ],
+        [
+          10,
+          1000,
+          "digit",
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000,
+          "digit",
+          "rand"
+        ],
+        [
+          202,
+          200000,
+          "small",
+          "exact"
+        ],
+        [
+          203,
+          200000,
+          "dip",
+          "rand"
+        ],
+        [
+          204,
+          70000,
+          "big",
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          "dip",
+          "zero"
+        ],
+        [
+          302,
+          200000,
+          "small",
+          "zero"
+        ],
+        [
+          303,
+          70000,
+          "big",
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          1000,
+          "pos",
+          "high"
+        ],
+        [
+          402,
+          1000,
+          "big",
+          "low"
+        ],
+        [
+          403,
+          1000,
+          "neg",
+          "neg"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Try the sliding window from the sliding-window chapter on 2 days 8 -6 with S = 5 before you trust it. Both days together total 2, so the answer is 2, but the window drops day 1 at once because 8 > 5, and never gets it back.",
+    "With prefix sums, days l + 1 to r total pre[r] - pre[l]. That is at most S exactly when pre[l] ≥ pre[r] - S. For each end r, you want the smallest l < r with that property.",
+    "Keep best[i] = max(pre[0], ..., pre[i]). It never goes down, and the first l with best[l] ≥ need is also the first l with pre[l] ≥ need. So a closed binary search on best finds it in O(log n). Use 64-bit sums."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Try every start, extend the end with a running total, and keep the longest stretch whose total is at most S. Correct, but about 2 · 10^10 steps for 2 · 10^5 days."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Prefix sums pre and their running maximum best. For each end r, a closed binary search finds the smallest l with best[l] ≥ pre[r] - S; the stretch has r - l days."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "power-plan-dry-run",
+      "kind": "dry-run",
+      "alt": "The days are 8 2 -5 -6 5 8 and S = 5. The prefix sums become 8, 10, 5, -1, 4, 12 and the running maximum stays 8, then 10. For each end day a binary search finds the first start whose running maximum is at least pre minus S. The longest stretch has 5 days, so 5 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "S",
+          "pre",
+          "best",
+          "r",
+          "need",
+          "l",
+          "cand",
+          "ans"
+        ],
+        "steps": {
+          "end-at-r": {
+            "caption": "Day {r}: pre[{r}] = {pre[r]}, so a start needs pre[l] ≥ {pre[r]} - {S} = {need}. The search in best[0..{r - 1}] gives l = {l} (l = {r} would mean no start works), so the longest stretch ending on day {r} has length {cand}. Best so far: {ans}.",
+            "focus": {
+              "layer": "best",
+              "at": "l"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the longest stretch inside the plan."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "r",
+              "need",
+              "l",
+              "cand",
+              "ans"
+            ]
+          },
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "a: net energy of each day",
+            "value": "a"
+          },
+          {
+            "id": "pre",
+            "layer": "array",
+            "label": "pre[i]: total of the first i days",
+            "value": "pre"
+          },
+          {
+            "id": "best",
+            "layer": "array",
+            "label": "best[i]: max of pre[0..i]",
+            "value": "best"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Values may be negative. Longest stretch with total at most S: why does the sliding window fail, and what works?",
+    "back": "With a negative day, a total can drop back under S, so dropping days from the left is not safe. Use pre[] and best[i] = max(pre[0..i]); for each r, closed binary search for the first l with best[l] ≥ pre[r] - S; length r - l. O(n log n), 64-bit. Check it against an O(n^2) brute on random small tests with negatives."
+  },
+  "related": [
+    "closest-pair-on-circle",
+    "delete-one-strictly-increasing",
+    "floor-and-ceil-mean"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Power plan ke andar sabse lamba stretch",
+      "statement": "Farhan Agra ke paas aaloo ka ek cold storage chalata hai. Uski chhat par solar panel hain aur wo power grid se bhi juda hai. Har shaam wo din ki net energy likhta hai, `a[i]` watt-hours. Positive number ka matlab hai cold storage ne grid se utni bijli li. Negative number ka matlab hai panels ne utni extra bijli grid ko wapas bheji. 0 ka matlab hai dono barabar rahe.\n\nGrid company ek plan deti hai. Lagaatar dinon ka ek stretch, din `l` se `r` tak jahan `l ≤ r`, **plan ke andar** hai jab uska net total `a[l] + a[l + 1] + ... + a[r]` **zyada se zyada** `S` ho. `S` ke barabar total andar hai. `S` negative ho sakta hai: tab stretch ko kam se kam `-S` watt-hours wapas bhejne honge.\n\n**Plan ke andar wale sabse lambe stretch ke dinon ki ginti print karo.** Agar koi stretch plan ke andar nahi, to 0 print karo.",
+      "input_format": "Pehli line me 2 integers `n` aur `S`, dinon ki ginti aur plan ki limit.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, har din ki net energy.",
+      "output_format": "1 integer print karo: lagaatar dinon ke us sabse lambe stretch ki lambai jiska total zyada se zyada `S` ho, ya 0 agar aisa koi nahi.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `-10^9 ≤ a[i] ≤ 10^9`\n- `-10^15 ≤ S ≤ 10^15`",
+      "statement_rules": {
+        "ties": "Sirf lambai print hoti hai, to jab kai stretch sabse lambi lambai share karein, jawab wahi rehta hai.",
+        "no_answer": "Agar har stretch ka total S se upar hai, to 0 print karo.",
+        "output_when_empty": "Kam se kam 1 din hamesha hai, par ho sakta hai koi stretch plan ke andar na ho: tab jawab 0 hai, -1 nahi."
+      },
+      "hints": [
+        "Sliding-window chapter wali sliding window par bharosa karne se pehle use 2 din 8 -6 aur S = 5 par aazmao. Dono din milkar 2 dete hain, to jawab 2 hai, par window din 1 ko turant hata deti hai kyunki 8 > 5, aur use kabhi wapas nahi laati.",
+        "Prefix sums se din l + 1 se r ka total pre[r] - pre[l] hai. Ye zyada se zyada S tabhi hai jab pre[l] ≥ pre[r] - S. Har ant r ke liye tumhe aisa sabse chhota l < r chahiye.",
+        "best[i] = max(pre[0], ..., pre[i]) rakho. Ye kabhi neeche nahi jaata, aur pehla l jiska best[l] ≥ need hai wahi pehla l hai jiska pre[l] ≥ need hai. To best par closed binary search use O(log n) me dhoondh leta hai. 64-bit sums use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shuruaat aazmao, running total ke saath ant badhao, aur sabse lamba stretch rakho jiska total zyada se zyada S ho. Sahi hai, par 2 · 10^5 dinon ke liye lagbhag 2 · 10^10 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Prefix sums pre aur unka running maximum best. Har ant r ke liye closed binary search sabse chhota l dhoondhta hai jiska best[l] ≥ pre[r] - S; stretch me r - l din hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 1 se 5 ka total 8 + 2 - 5 - 6 + 5 = 4 hai, aur din 2 se 6 ka total 2 - 5 - 6 + 5 + 8 = 4. Dono zyada se zyada 5 hain, to 5 din fit hote hain. Saare 6 dinon ka total 12 hai, jo 5 se upar hai."
+            },
+            {
+              "explanation": "Plan zyada se zyada -3 ka total maangta hai. Kisi bhi stretch ka sabse chhota total -2 hai (akela din 4), to koi stretch plan ke andar nahi aur jawab 0 hai."
+            },
+            {
+              "explanation": "Saare 4 dinon ka total -2 + 4 - 1 + 3 = 4 hai, jo zyada se zyada 5 hai, to poora record plan ke andar 1 stretch hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "power-plan-dry-run",
+          "alt": "Din 8 2 -5 -6 5 8 hain aur S = 5. Prefix sums 8, 10, 5, -1, 4, 12 bante hain aur running maximum 8, phir 10 rehta hai. Har ant ke din ke liye binary search pehli shuruaat dhoondhta hai jiska running maximum kam se kam pre minus S ho. Sabse lambe stretch me 5 din hain, to 5 print hota hai.",
+          "data": {
+            "steps": {
+              "end-at-r": {
+                "caption": "Din {r}: pre[{r}] = {pre[r]}, to shuruaat ko pre[l] ≥ {pre[r]} - {S} = {need} chahiye. best[0..{r - 1}] me search l = {l} deta hai (l = {r} ka matlab hota koi shuruaat kaam nahi karti), to din {r} par khatam hone wale sabse lambe stretch ki lambai {cand} hai. Ab tak ka best: {ans}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: plan ke andar sabse lamba stretch."
+            },
+            "view": [
+              {
+                "id": "a",
+                "label": "a: har din ki net energy"
+              },
+              {
+                "id": "pre",
+                "label": "pre[i]: pehle i dinon ka total"
+              },
+              {
+                "id": "best",
+                "label": "best[i]: pre[0..i] ka max"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Values negative ho sakti hain. Total zyada se zyada S wala sabse lamba stretch: sliding window kyun fail hoti hai, aur kya kaam karta hai?",
+        "back": "Negative din ke saath total wapas S ke neeche aa sakta hai, to baayein se din hatana safe nahi. pre[] aur best[i] = max(pre[0..i]) use karo; har r ke liye pehle l ka closed binary search jiska best[l] ≥ pre[r] - S; lambai r - l. O(n log n), 64-bit. Negative values wale chhote random tests par O(n^2) brute se jaancho."
+      }
+    }
+  }
+}

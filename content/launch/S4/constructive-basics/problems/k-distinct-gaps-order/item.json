@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "k-distinct-gaps-order",
+  "version": 1,
+  "title": "Exactly k kinds of hops",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["constructive", "permutations", "multiple-test-cases"], "patterns": ["zig-zag", "direct-construction", "print-any"], "extra": ["print-any-checker", "distinct-differences", "small-cases-by-hand"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mela tile-hopping story, statement, tests, solutions, checker and editorial; the zig-zag order for k different differences is a common contest idea, the words, examples and tests are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Bits and the basics of maths", "position": 412 }],
+  "statement": "At the Dussehra mela in Mysuru, Kavya runs a tile game. There are `n` tiles in a straight row, numbered `1` to `n` from left to right, 1 step apart. A player stands on 1 tile, then hops to another, and so on, until every tile has been stood on **exactly once**. The order of the tiles is a permutation `p[1], p[2], ..., p[n]` of `1..n`. The hop from tile `p[i]` to tile `p[i + 1]` has length `|p[i] - p[i + 1]|`, so there are `n - 1` hops.\n\nEach round, Kavya calls out a number `k`. The player wins if the `n - 1` hop lengths take **exactly `k` different values**. For example, the order `1 3 2 4 5` has the hops 2, 1, 2, 1: 2 different values.\n\nKavya has `t` rounds. **For each round, print any order of the tiles `1..n` whose hop lengths take exactly `k` different values.**",
+  "input_format": "The first line has 1 integer `t`, the number of rounds.\n\nEach of the next `t` lines has 2 integers `n` and `k`: the number of tiles and the number of different hop lengths wanted.",
+  "output_format": "For each round print 1 line with `n` integers `p[1] p[2] ... p[n]`, separated by spaces: an order of the tiles `1..n` (every tile exactly once) whose `n - 1` hop lengths take exactly `k` different values.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `2 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ n - 1`\n- the total of `n` over all rounds is at most `10^5`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "n", "type": "int", "min": 2, "max": 100000, "note": "the total of n over all rounds is at most 10^5" },
+    { "name": "k", "type": "int", "min": 1, "max": 99999, "note": "1 ≤ k ≤ n - 1" }
+  ],
+  "statement_rules": {
+    "no_answer": "For every 1 ≤ k ≤ n - 1 such an order exists, so there is no -1 case. Printing -1 is always wrong.",
+    "multiple_answers": "Most rounds have many good orders, and any of them is accepted. A checker tests that you printed exactly n numbers, that they are 1..n with each tile once, and that the hop lengths take exactly k different values. Your order does not have to match the sample output.",
+    "output_when_empty": "Every round has at least 2 tiles, so every line has at least 2 numbers. Print exactly t lines, in the order of the rounds."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-zigzag-short.py" }, "expect": "WA", "why": "Zig-zags over the tiles 1..k instead of 1..k+1, so the zig-zag makes only k - 1 different hops and the walk is 1 kind short whenever k ≥ 2." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-rest-descending.cpp" }, "expect": "WA", "why": "Puts the leftover tiles in the order n, n - 1, ..., k + 2; the hop from the middle of the zig-zag up to tile n is usually a new length, so the walk gets k + 1 kinds." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-repeat-tile.java" }, "expect": "WA", "why": "Starts the leftover tiles at k + 1, which the zig-zag already used, so tile k + 1 is printed twice and tile n is missing: not an order of the tiles." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-recount-every-step.cpp" }, "expect": "TLE", "why": "Recounts the different hops of the whole walk after every new tile, O(n^2): about 5 · 10^9 steps for n = 10^5." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "nlo", "nhi", "kmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "2\n5 2\n4 3\n", "expected": "1 3 2 4 5\n1 4 2 3\n", "explanation": "Round 1: the hops of 1 3 2 4 5 are 2, 1, 2, 1, which is 2 different values. Round 2: the hops of 1 4 2 3 are 3, 2, 1, which is 3 different values. Other orders are accepted too, for example 4 1 3 2 in round 2." },
+        { "input": "2\n6 1\n6 5\n", "expected": "1 2 3 4 5 6\n1 6 2 5 3 4\n", "explanation": "Round 1 wants only 1 kind of hop: walking the row in order gives the hop 1 five times (6 5 4 3 2 1 is also fine). Round 2 wants 5 different hops out of 5 hops, so every hop must be new: 1 6 2 5 3 4 has the hops 5, 4, 3, 2, 1." },
+        { "input": "3\n2 1\n7 4\n3 2\n", "expected": "1 2\n1 5 2 4 3 6 7\n1 3 2\n", "explanation": "With 2 tiles there is 1 hop, so k is 1. With 7 tiles and k = 4: the hops of 1 5 2 4 3 6 7 are 4, 3, 2, 1, 3, 1, which is 4 different values. With 3 tiles and k = 2: 1 3 2 has the hops 2 and 1." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n2 1\n", "note": "the smallest round: 2 tiles, 1 hop" },
+        { "input": "1\n3 1\n", "note": "3 tiles, only 1 kind of hop" },
+        { "input": "1\n3 2\n", "note": "3 tiles, both hops different" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 1, 100000, 100000, "one"], [102, 1, 100000, 100000, "max"], [103, 10000, 10, 10, "mixed"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "7\n8 1\n8 2\n8 3\n8 4\n8 5\n8 6\n8 7\n", "note": "every k for 8 tiles" },
+        { "input": "3\n4 1\n4 2\n4 3\n", "note": "every k for 4 tiles" },
+        { "input": "1\n5 3\n", "note": "the zig-zag ends at tile 3 and the hop to tile 5 is 2" },
+        { "input": "2\n7 6\n7 5\n", "note": "k = n - 1 and k = n - 2" },
+        { "input": "2\n8 1\n8 7\n", "note": "the 2 extremes for 8 tiles" }
+      ],
+      "gen": "gen",
+      "args": [[11, 60, 2, 8, "big"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 2, 5, "rand"], [2, 10, 2, 6, "rand"], [3, 10, 5, 7, "small"], [4, 8, 6, 7, "big"], [5, 12, 2, 7, "half"], [6, 6, 7, 7, "rand"], [7, 10, 3, 7, "mixed"], [8, 4, 8, 8, "rand"], [9, 20, 2, 4, "rand"], [10, 6, 6, 8, "small"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1, 100000, 100000, "rand"], [202, 1, 100000, 100000, "half"], [203, 2, 50000, 50000, "small"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 2000, 10, 60, "small"], [302, 1, 100000, 100000, "big"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 1, 100000, 100000, "rand"], [402, 10000, 10, 10, "max"]]
+    }
+  ],
+  "checker": { "kind": "custom", "source": { "$file": "checker.py" } },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Solve tiny rounds by hand. With n tiles, what are the smallest and the largest possible hop lengths? How do you get only the hop 1? How do you get every hop different when k = n - 1?",
+    "Walk 1, k + 1, 2, k, 3, ...: jump from the low end to the high end and back, closing in. On the tiles 1..k + 1 this gives the hops k, k - 1, ..., 1, all different. Now place the other tiles without making a new length.",
+    "After the zig-zag, visit k + 2, k + 3, ..., n in order. Each of those hops is 1, which is already used, and the first one, from the middle of the zig-zag to k + 2, is between 1 and k, so also already used. That is exactly k kinds."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n! · n)", "space": "O(n)", "summary": "Try the orders of 1..n one by one and stop at the first whose hops take exactly k different values. Fine for n ≤ 8, hopeless beyond about 12 tiles." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "Zig-zag over 1..k + 1 (1, k + 1, 2, k, ...), which makes the hops k, k - 1, ..., 1, then append k + 2, ..., n in order, which only repeats lengths already used." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "k-gaps-dry-run",
+      "kind": "dry-run",
+      "alt": "Round 1 has 5 tiles and k = 2. The zig-zag places 1, then 3, then 2, with the hops 2 and 1, and then tiles 4 and 5 follow in order. Round 2 has 4 tiles and k = 3: the zig-zag places 1, 4, 2, 3 with the hops 3, 2, 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["n", "k", "lo", "hi", "v", "p"],
+        "steps": {
+          "low": { "caption": "Tile {lo} from the low end. The walk is now {join(p)}.", "focus": { "layer": "p", "at": "len(p) - 1" } },
+          "high": { "caption": "Tile {hi} from the high end, a hop of {hi - lo + 1}. The walk is now {join(p)}.", "focus": { "layer": "p", "at": "len(p) - 1" } },
+          "rest": { "caption": "The zig-zag is done. Tile {v} goes next with a hop of {v - p[len(p) - 2]}, a length already used.", "focus": { "layer": "p", "at": "len(p) - 1" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["n", "k", "lo", "hi"] },
+          { "id": "p", "layer": "array", "label": "p: the walk so far", "value": "p" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Print an order of 1..n whose neighbour differences take exactly k different values (1 ≤ k < n). What is the construction and why does it give exactly k?",
+    "back": "Zig-zag 1, k + 1, 2, k, ... over 1..k + 1: the hops are k, k - 1, ..., 1, all different. Then k + 2, ..., n in order: hops of 1, and the first hop (from the middle to k + 2) is between 1 and k. So exactly k kinds. O(n). Traps: zig-zag over 1..k (1 short), leftovers in reverse (a new long hop), reusing tile k + 1."
+  },
+  "related": ["far-apart-neighbours", "no-fixed-point-order", "k-inversions-order"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Theek k tarah ki chhalaang",
+      "statement": "Mysuru ke Dussehra mela me Kavya ek tile game chalati hai. Ek seedhi row me `n` tiles hain, baayen se daayen `1` se `n` tak numbered, 1 kadam ki doori par. Player 1 tile par khada hota hai, phir doosre par chhalaang lagata hai, aur aise hi, jab tak har tile par **theek ek baar** khada na ho jaaye. Tiles ka order ek permutation `p[1], p[2], ..., p[n]` hai `1..n` ka. Tile `p[i]` se tile `p[i + 1]` tak ki chhalaang ki lambai `|p[i] - p[i + 1]|` hai, to kul `n - 1` chhalaangein hain.\n\nHar round me Kavya ek number `k` bolti hai. Player tab jeetta hai jab `n - 1` chhalaangon ki lambaiyan **theek `k` alag values** leti hain. Jaise, order `1 3 2 4 5` ki chhalaangein 2, 1, 2, 1 hain: 2 alag values.\n\nKavya ke `t` rounds hain. **Har round ke liye tiles `1..n` ka koi bhi order print karo jiski chhalaangon ki lambaiyan theek `k` alag values leti hain.**",
+      "input_format": "Pehli line me 1 integer `t`, rounds ki ginti.\n\nAgli `t` lines me se har ek me 2 integers `n` aur `k`: tiles ki ginti aur chahiye utni alag chhalaang lambaiyan.",
+      "output_format": "Har round ke liye 1 line print karo jisme `n` integers `p[1] p[2] ... p[n]` hon, spaces se alag: tiles `1..n` ka ek order (har tile theek ek baar) jiski `n - 1` chhalaang lambaiyan theek `k` alag values leti hain.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `2 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ n - 1`\n- saare rounds ke `n` ka total zyada se zyada `10^5` hai",
+      "statement_rules": {
+        "no_answer": "Har 1 ≤ k ≤ n - 1 ke liye aisa order hota hai, isliye -1 wala case nahi hai. -1 print karna hamesha galat hai.",
+        "multiple_answers": "Zyadatar rounds ke bahut se achhe orders hain, aur unme se koi bhi accept hota hai. Ek checker test karta hai ki tumne theek n numbers print kiye, ki wo 1..n hain aur har tile ek baar hai, aur ki chhalaang lambaiyan theek k alag values leti hain. Tumhara order sample output se match hona zaroori nahi.",
+        "output_when_empty": "Har round me kam se kam 2 tiles hain, isliye har line me kam se kam 2 numbers hain. Theek t lines print karo, rounds ke order me."
+      },
+      "hints": [
+        "Chhote rounds haath se solve karo. n tiles ke saath sabse chhoti aur sabse badi chhalaang kitni ho sakti hai? Sirf chhalaang 1 kaise milegi? k = n - 1 par har chhalaang alag kaise hogi?",
+        "1, k + 1, 2, k, 3, ... chalo: neeche wale end se upar wale end par koodo aur waapas, beech ki taraf badhte hue. Tiles 1..k + 1 par isse chhalaangein k, k - 1, ..., 1 milti hain, sab alag. Ab baaki tiles ko bina nayi lambai banaye rakho.",
+        "Zig-zag ke baad k + 2, k + 3, ..., n order me jao. Unme se har chhalaang 1 hai, jo pehle se use ho chuki hai, aur pehli chhalaang, zig-zag ke beech se k + 2 tak, 1 aur k ke beech hai, to wo bhi pehle se use hui hai. Yahi theek k tarah hain."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "1..n ke orders ek ek karke try karo aur pehle order par ruko jiski chhalaangein theek k alag values leti hain. n ≤ 8 ke liye theek, lagbhag 12 tiles ke baad bekaar." },
+        { "name": "optimal", "summary": "1..k + 1 par zig-zag (1, k + 1, 2, k, ...), jo chhalaangein k, k - 1, ..., 1 banata hai, phir k + 2, ..., n order me jodo, jo sirf pehle se use hui lambaiyan dohraata hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Round 1: 1 3 2 4 5 ki chhalaangein 2, 1, 2, 1 hain, yaani 2 alag values. Round 2: 1 4 2 3 ki chhalaangein 3, 2, 1 hain, yaani 3 alag values. Doosre orders bhi accept hote hain, jaise round 2 me 4 1 3 2." },
+            { "explanation": "Round 1 ko sirf 1 tarah ki chhalaang chahiye: row ko order me chalne se chhalaang 1 paanch baar milti hai (6 5 4 3 2 1 bhi theek hai). Round 2 ko 5 chhalaangon me 5 alag chahiye, to har chhalaang nayi honi chahiye: 1 6 2 5 3 4 ki chhalaangein 5, 4, 3, 2, 1 hain." },
+            { "explanation": "2 tiles ke saath 1 chhalaang hai, to k 1 hai. 7 tiles aur k = 4: 1 5 2 4 3 6 7 ki chhalaangein 4, 3, 2, 1, 3, 1 hain, yaani 4 alag values. 3 tiles aur k = 2: 1 3 2 ki chhalaangein 2 aur 1 hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "k-gaps-dry-run",
+          "alt": "Round 1 me 5 tiles aur k = 2 hain. Zig-zag pehle 1, phir 3, phir 2 rakhta hai, chhalaangein 2 aur 1, aur phir tiles 4 aur 5 order me aate hain. Round 2 me 4 tiles aur k = 3: zig-zag 1, 4, 2, 3 rakhta hai, chhalaangein 3, 2, 1.",
+          "data": {
+            "steps": {
+              "low": { "caption": "Neeche wale end se tile {lo}. Ab walk {join(p)} hai." },
+              "high": { "caption": "Upar wale end se tile {hi}, {hi - lo + 1} ki chhalaang. Ab walk {join(p)} hai." },
+              "rest": { "caption": "Zig-zag poora hua. Agla tile {v} hai, {v - p[len(p) - 2]} ki chhalaang ke saath, ek pehle se use hui lambai." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "p", "label": "p: ab tak ki walk" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "1..n ka aisa order print karo jisme padosiyon ke antar theek k alag values len (1 ≤ k < n). Construction kya hai aur wo theek k kyun deta hai?",
+        "back": "1..k + 1 par zig-zag 1, k + 1, 2, k, ...: chhalaangein k, k - 1, ..., 1, sab alag. Phir k + 2, ..., n order me: 1 ki chhalaangein, aur pehli chhalaang (beech se k + 2 tak) 1 aur k ke beech hai. To theek k tarah. O(n). Jaal: 1..k par zig-zag (1 kam), bache tiles ulte order me (ek nayi lambi chhalaang), tile k + 1 dobara use karna."
+      }
+    }
+  }
+}

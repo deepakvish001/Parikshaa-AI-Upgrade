@@ -1,0 +1,224 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "reviews-due-queries",
+  "version": 1,
+  "title": "Mistake reviews between two dates",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["binary-search", "sorting"], "patterns": ["count-in-range", "first-true-last-true"], "extra": ["spaced-repetition", "mistake-log", "lower-bound", "upper-bound", "closed-template", "duplicates"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hostel coding club and mistake diary story, statement, tests, solutions and editorial; counting sorted values in a range with 2 binary searches is common knowledge, the days, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Contest skills I and the S4 ladder", "position": 105 }],
+  "statement": "The coding club of a hostel in Pune keeps a shared mistake diary. When a member gets a problem wrong, the mistake is logged with the day it happened. Days are numbered 1, 2, 3, and so on from the day the club started.\n\nThe club follows the spaced review rule: a mistake logged on day `d` comes back for review on days `d + 1`, `d + 3`, `d + 7` and `d + 21`. So every mistake brings exactly 4 reviews. Many mistakes can be logged on the same day, and reviews of different mistakes can fall on the same day. Every review counts on its own, even when it shares its day with another review.\n\nThe club mentor books practice rooms and has `q` questions. **For each question `(l, r)`, print how many reviews fall on the days from `l` to `r`, both included.**",
+  "input_format": "The first line has 2 integers `m` and `q`, the number of logged mistakes and the number of questions.\n\nThe second line has `m` integers `d[1] d[2] ... d[m]`, the day each mistake was logged. They are in no particular order and can repeat.\n\nEach of the next `q` lines has 2 integers `l` and `r`.",
+  "output_format": "Print `q` lines. Line `k` has 1 integer: the number of reviews on the days `l` to `r` of question `k`. It can be 0.",
+  "constraints": "- `1 ≤ m ≤ 5 · 10^4`\n- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ d[i] ≤ 10^9`\n- `1 ≤ l ≤ r ≤ 2 · 10^9`",
+  "constraints_structured": [
+    { "name": "m", "type": "int", "min": 1, "max": 50000 },
+    { "name": "q", "type": "int", "min": 1, "max": 50000 },
+    { "name": "d[i]", "type": "int", "min": 1, "max": 1000000000 },
+    { "name": "l", "type": "int", "min": 1, "max": 2000000000 },
+    { "name": "r", "type": "int", "min": 1, "max": 2000000000, "note": "l ≤ r" }
+  ],
+  "statement_rules": {
+    "ties": "2 or more reviews on the same day are all counted: the answer counts reviews, not days.",
+    "no_answer": "If no review falls on the days l to r, the answer is 0. Every question has an answer.",
+    "multiple_answers": "Each question has exactly 1 count, so the output is unique.",
+    "output_when_empty": "A question whose days hold no review prints 0. The log day d itself is not a review day."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-strict-first.py" }, "expect": "WA", "why": "Searches the first review day greater than l instead of at least l, so the reviews that fall exactly on day l are not counted (an edge case slip)." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-distinct-days.java" }, "expect": "WA", "why": "Keeps the review days in a TreeSet, so 2 reviews on the same day count once; it counts busy days, not reviews (a misread)." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-logged-in-range.cpp" }, "expect": "WA", "why": "Counts the mistakes logged on days l to r and prints 4 times that, but a review falls 1 to 21 days after its log day, not on it (a misread)." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-scan-every-mistake.cpp" }, "expect": "TLE", "why": "Checks the 4 review days of every mistake for every question: about 7.6 · 10^9 checks for 5 · 10^4 mistakes and 3.8 · 10^4 questions (an algorithm choice that is too slow)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "m", "q", "maxd", "dmode", "qmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3 3\n4 1 4\n5 7\n12 21\n4 22\n", "expected": "4\n0\n9\n", "explanation": "The 2 mistakes of day 4 bring reviews on days 5, 7, 11 and 25 each; the mistake of day 1 brings 2, 4, 8 and 22. Sorted: 2 4 5 5 7 7 8 11 11 22 25 25. Days 5 to 7 hold 5, 5, 7, 7: 4 reviews. Days 12 to 21 hold none. Days 4 to 22 hold 9 reviews." },
+        { "input": "1 3\n1000000000\n1000000001 1000000001\n1 1000000000\n1000000004 1000000021\n", "expected": "1\n0\n2\n", "explanation": "1 mistake on day 1000000000 brings reviews on days 1000000001, 1000000003, 1000000007 and 1000000021. Day 1000000001 alone holds 1. The log day itself is not a review, so days 1 to 1000000000 hold 0. Days 1000000004 to 1000000021 hold 1000000007 and 1000000021: 2." },
+        { "input": "2 3\n1 2\n1 1\n2 23\n8 9\n", "expected": "0\n8\n2\n", "explanation": "The reviews are on days 2, 4, 8, 22 and 3, 5, 9, 23. Day 1 holds none. Days 2 to 23 hold all 8, and both ends are review days. Days 8 to 9 hold 2." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n1\n1 1\n", "note": "1 mistake, the question is its log day: 0" },
+        { "input": "1 1\n1\n2 2\n", "note": "1 mistake, the question is its first review day: 1" },
+        { "input": "1 1\n1000000000\n1 2000000000\n", "note": "the largest log day and the widest question: 4" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 50000, 2000, 1000000000, "rand", "rand"], [102, 50000, 50000, 100000, "rand", "point"], [103, 30000, 20000, 1000000000, "top", "onedge"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 3\n10 10 10 10\n11 11\n10 10\n12 30\n", "note": "4 mistakes on 1 day: 4 reviews share each review day; the log day holds 0" },
+        { "input": "3 4\n2 4 4\n5 5\n2 4\n3 3\n1 2000000000\n", "note": "reviews of different log days meet on day 5; a question that only covers log days" },
+        { "input": "2 4\n5 5\n6 6\n8 8\n12 12\n26 26\n", "note": "every question is exactly 1 review day, l = r" },
+        { "input": "2 3\n1 100\n23 100\n27 100\n102 120\n", "note": "questions that start right after reviews and end on log days" },
+        { "input": "3 3\n7 7 8\n8 10\n9 9\n15 28\n", "note": "log days and review days mixed; day 8 is both a log day and a review day" },
+        { "input": "1 2\n999999979\n1000000000 1000000000\n999999980 999999999\n", "note": "the last review is exactly on day 10^9, and the first 3 lie below" }
+      ],
+      "gen": "gen",
+      "args": [[11, 200, 300, 60, "dense", "onedge"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 5, 10, "rand", "rand"], [2, 5, 8, 20, "rand", "onedge"], [3, 6, 10, 15, "same", "point"], [4, 8, 10, 30, "chain", "rand"], [5, 10, 15, 40, "dense", "gap"], [6, 20, 20, 50, "rand", "logday"], [7, 40, 30, 100, "rand", "wide"], [8, 60, 50, 1000, "rand", "onedge"], [9, 100, 80, 1000000000, "top", "point"], [10, 300, 200, 5000, "chain", "rand"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 50000, 38000, 100000, "rand", "wide"], [202, 50000, 38000, 100000, "dense", "rand"], [203, 50000, 38000, 100000, "chain", "wide"], [204, 30000, 25000, 1000000000, "rand", "rand"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 50000, 40000, 100000, "rand", "all"], [302, 20000, 20000, 100000, "rand", "onedge"], [303, 5000, 5000, 1000000, "dense", "logday"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2 3\n50 60\n1 50\n52 56\n82 2000000000\n", "note": "every answer is 0: the questions fall before, between and after the reviews" }
+      ],
+      "gen": "gen",
+      "args": [[401, 50000, 3, 100000, "same", "all"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Forget the mistakes for a moment and write down every review day: 4 per mistake. Each question now counts numbers between l and r in 1 big list.",
+    "Sort that list of 4m days once. In a sorted list, the days from l to r sit next to each other. Where does that block start, and where does it end?",
+    "Use the closed binary search template 2 times: first index with day ≥ l (start at total), last index with day ≤ r (start at -1). The answer is last - first + 1, which is 0 when the block is empty. Keep equal days: they are separate reviews."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(m · q)", "space": "O(m)", "summary": "For each question check the 4 review days of every mistake and count those between l and r. Correct, but about 7.6 · 10^9 checks for 5 · 10^4 mistakes and 3.8 · 10^4 questions." },
+    { "name": "optimal", "time": "O(m log m + q log m)", "space": "O(m)", "summary": "Put all 4m review days in 1 array and sort it once. For each question, 2 closed-template binary searches find the first index with day ≥ l and the last index with day ≤ r; the answer is last - first + 1." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "reviews-due-dry-run",
+      "kind": "dry-run",
+      "alt": "The mistakes of days 4, 1 and 4 add the review days 5, 7, 11, 25, then 2, 4, 8, 22, then 5, 7, 11, 25. Sorted, the 12 days are 2 4 5 5 7 7 8 11 11 22 25 25. Days 5 to 7 cover indexes 2 to 5: 4 reviews. Days 12 to 21 give first 9 and last 8: 0 reviews. Days 4 to 22 cover indexes 1 to 9: 9 reviews.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["i", "d", "days", "total", "l", "r", "first", "last", "ans"],
+        "steps": {
+          "mistake": { "caption": "Mistake {i + 1} was logged on day {d}, so its reviews are on days {d + 1}, {d + 3}, {d + 7} and {d + 21}. Review days so far: {len(days)}." },
+          "sorted": { "caption": "Sorted once, the {total} review days are {join(days)}. Equal days stay: each one is a separate review." },
+          "query": { "caption": "Days {l} to {r}: the first day ≥ {l} is at index {first} and the last day ≤ {r} is at index {last}, so {last} - {first} + 1 = {ans} reviews.", "focus": { "layer": "days", "at": "first" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["d", "l", "r", "first", "last", "ans"] },
+          { "id": "days", "layer": "array", "label": "days: every review day", "value": "days" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "m mistakes, each with reviews on d + 1, d + 3, d + 7, d + 21; many questions ask how many reviews fall on days l..r. What do you build, how is each answer found, and which 2 slips are common?",
+    "back": "1 array of all 4m review days, sorted once. Per question: first index with day ≥ l (closed template, ans starts at total) and last index with day ≤ r (ans starts at -1); answer = last - first + 1. O((m + q) log m). Slips: > l instead of ≥ l, and a set that merges equal days."
+  },
+  "related": ["review-days-schedule", "weakest-category-in-days", "rating-stays-above"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do taareekhon ke beech mistake reviews",
+      "statement": "Pune ke ek hostel ka coding club ek saanjhi mistake diary rakhta hai. Jab kisi member ka koi problem galat hota hai, to wo mistake us din ke saath log hoti hai jis din wo hui. Din club shuru hone ke din se 1, 2, 3, aur aage gine jaate hain.\n\nClub spaced review ka niyam maanta hai: din `d` par log hui mistake review ke liye din `d + 1`, `d + 3`, `d + 7` aur `d + 21` par wapas aati hai. To har mistake theek 4 reviews laati hai. Ek hi din kai mistakes log ho sakti hain, aur alag mistakes ke reviews ek hi din par pad sakte hain. Har review apne aap me gina jaata hai, chahe wo apna din kisi doosre review ke saath baante.\n\nClub ke mentor practice rooms book karte hain aur unke `q` sawaal hain. **Har sawaal `(l, r)` ke liye print karo ki din `l` se `r` tak, dono shaamil, kitne reviews padte hain.**",
+      "input_format": "Pehli line me 2 integers `m` aur `q`, log hui mistakes ki ginti aur sawaalon ki ginti.\n\nDoosri line me `m` integers `d[1] d[2] ... d[m]`, har mistake ka log din. Ye kisi khaas order me nahi hain aur repeat ho sakte hain.\n\nAgli `q` lines me se har ek me 2 integers `l` aur `r`.",
+      "output_format": "`q` lines print karo. Line `k` me 1 integer: sawaal `k` ke din `l` se `r` par reviews ki ginti. Ye 0 ho sakti hai.",
+      "constraints": "- `1 ≤ m ≤ 5 · 10^4`\n- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ d[i] ≤ 10^9`\n- `1 ≤ l ≤ r ≤ 2 · 10^9`",
+      "statement_rules": {
+        "ties": "Ek hi din par 2 ya zyada reviews sab gine jaate hain: jawab reviews ginta hai, din nahi.",
+        "no_answer": "Agar din l se r par koi review nahi padta, to jawab 0 hai. Har sawaal ka jawab hai.",
+        "multiple_answers": "Har sawaal ki theek 1 ginti hai, isliye output unique hai.",
+        "output_when_empty": "Jis sawaal ke dinon me koi review nahi, wo 0 print karta hai. Log din d khud review ka din nahi hai."
+      },
+      "hints": [
+        "Thodi der mistakes bhool jao aur har review din likho: har mistake ke 4. Ab har sawaal 1 badi list me l aur r ke beech ke numbers ginta hai.",
+        "4m dinon ki us list ko ek baar sort karo. Sorted list me l se r tak ke din ek doosre ke paas baithte hain. Wo block kahan shuru hota hai, aur kahan khatam?",
+        "Closed binary search template 2 baar use karo: day ≥ l wala pehla index (total se shuru), day ≤ r wala aakhri index (-1 se shuru). Jawab last - first + 1 hai, jo block khaali hone par 0 hai. Barabar din rakho: wo alag reviews hain."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har sawaal ke liye har mistake ke 4 review din check karo aur l aur r ke beech wale gino. Sahi hai, par 5 · 10^4 mistakes aur 3.8 · 10^4 sawaalon ke liye lagbhag 7.6 · 10^9 checks." },
+        { "name": "optimal", "summary": "Saare 4m review din 1 array me daalo aur use ek baar sort karo. Har sawaal ke liye 2 closed-template binary searches day ≥ l wala pehla index aur day ≤ r wala aakhri index dhoondhti hain; jawab last - first + 1 hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Din 4 ki 2 mistakes me se har ek din 5, 7, 11 aur 25 par reviews laati hai; din 1 ki mistake 2, 4, 8 aur 22 laati hai. Sorted: 2 4 5 5 7 7 8 11 11 22 25 25. Din 5 se 7 me 5, 5, 7, 7 hain: 4 reviews. Din 12 se 21 me koi nahi. Din 4 se 22 me 9 reviews hain." },
+            { "explanation": "Din 1000000000 par 1 mistake din 1000000001, 1000000003, 1000000007 aur 1000000021 par reviews laati hai. Akele din 1000000001 me 1 hai. Log din khud review nahi hai, to din 1 se 1000000000 me 0 hain. Din 1000000004 se 1000000021 me 1000000007 aur 1000000021 hain: 2." },
+            { "explanation": "Reviews din 2, 4, 8, 22 aur 3, 5, 9, 23 par hain. Din 1 me koi nahi. Din 2 se 23 me saare 8 hain, aur dono ends review din hain. Din 8 se 9 me 2 hain." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "reviews-due-dry-run",
+          "alt": "Din 4, 1 aur 4 ki mistakes review din 5, 7, 11, 25, phir 2, 4, 8, 22, phir 5, 7, 11, 25 jodti hain. Sorted, 12 din 2 4 5 5 7 7 8 11 11 22 25 25 hain. Din 5 se 7 indexes 2 se 5 lete hain: 4 reviews. Din 12 se 21 first 9 aur last 8 dete hain: 0 reviews. Din 4 se 22 indexes 1 se 9 lete hain: 9 reviews.",
+          "data": {
+            "steps": {
+              "mistake": { "caption": "Mistake {i + 1} din {d} par log hui, to uske reviews din {d + 1}, {d + 3}, {d + 7} aur {d + 21} par hain. Ab tak review din: {len(days)}." },
+              "sorted": { "caption": "Ek baar sort karke {total} review din {join(days)} hain. Barabar din rehte hain: har ek alag review hai." },
+              "query": { "caption": "Din {l} se {r}: pehla din ≥ {l} index {first} par hai aur aakhri din ≤ {r} index {last} par, to {last} - {first} + 1 = {ans} reviews." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "days", "label": "days: har review din" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "m mistakes, har ek ke reviews d + 1, d + 3, d + 7, d + 21 par; bahut se sawaal poochhte hain ki din l..r par kitne reviews hain. Kya banaoge, har jawab kaise milega, aur kaunsi 2 galtiyan aam hain?",
+        "back": "Saare 4m review dinon ka 1 array, ek baar sorted. Har sawaal: day ≥ l wala pehla index (closed template, ans total se shuru) aur day ≤ r wala aakhri index (ans -1 se shuru); jawab = last - first + 1. O((m + q) log m). Galtiyan: ≥ l ki jagah > l, aur set jo barabar din mila deta hai."
+      }
+    }
+  }
+}

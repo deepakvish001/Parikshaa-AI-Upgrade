@@ -1,0 +1,224 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "days-between-far-dates",
+  "version": 1,
+  "title": "Days apart in a long saga",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["math", "dates", "stress-testing"], "patterns": ["count-from-a-fixed-origin", "brute-vs-fast-compare"], "extra": ["gregorian-calendar", "leap-years", "64-bit", "overflow", "random-tests"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story of a writer and her editor checking the timeline of a very long saga, statement, tests, solutions and editorial; counting days from a fixed origin with the Gregorian leap rule is common knowledge, the dates, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Contest skills I and the S4 ladder", "position": 8 }],
+  "statement": "Meera lives in Pune and writes a fantasy saga that spans a billion years. Her world uses our calendar, and its rules hold for every year from year 1 on: a year has 365 days, except a **leap year**, which has 366 because February gets a 29th day. A year is leap when it is divisible by 4, but a year divisible by 100 is not leap, unless it is also divisible by 400. So 2024 and 2000 are leap years, and 1900 and 2100 are not.\n\nHer editor keeps a timeline and has `q` questions. Each question gives 2 dates. **For each question, print how many days apart the 2 dates are:** the number of days you move forward to go from the earlier date to the later one. The same date twice is 0 days apart, and 2 neighbouring days are 1 day apart. The earlier date can come first or second in the question.",
+  "input_format": "The first line has 1 integer `q`, the number of questions.\n\nEach of the next `q` lines has 6 integers `d1 m1 y1 d2 m2 y2`: the first date is day `d1` of month `m1` of year `y1`, and the second date is day `d2` of month `m2` of year `y2`.",
+  "output_format": "Print `q` lines. Line `k` has 1 integer: how many days apart the 2 dates of question `k` are.",
+  "constraints": "- `1 ≤ q ≤ 2 · 10^4`\n- `1 ≤ y1, y2 ≤ 10^9`\n- `1 ≤ m1, m2 ≤ 12`\n- every date is a real date: the day exists in that month of that year (29 February only in a leap year)",
+  "constraints_structured": [
+    { "name": "q", "type": "int", "min": 1, "max": 20000 },
+    { "name": "d1, d2", "type": "int", "min": 1, "max": 31, "note": "the day must exist in its month and year" },
+    { "name": "m1, m2", "type": "int", "min": 1, "max": 12 },
+    { "name": "y1, y2", "type": "int", "min": 1, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "no_answer": "Every question has an answer, because both dates are real dates.",
+    "multiple_answers": "The number of days between 2 dates is 1 number, so the output is unique.",
+    "output_when_empty": "If the 2 dates are the same, print 0. The answer is never negative: it does not matter which date comes first."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-every-fourth-leap.cpp" }, "expect": "WA", "why": "Treats every 4th year as leap and forgets that 1900, 2100, ... are not; it passes all 3 samples, whose years stay between 1901 and 2099, and fails any hidden question that steps over such a century year." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-leaps-through-this-year.py" }, "expect": "WA", "why": "Counts the leap years up to y instead of up to y - 1, so every date of a leap year comes out 1 day late; it passes all 3 samples, where both dates of a question are in leap years or both are not, and fails when only 1 of them is." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-days.java" }, "expect": "WA", "why": "Keeps day numbers in int; it passes all 3 samples, whose years are small, but 365 * (y - 1) passes 2^31 - 1 from about year 5.9 * 10^6 and wraps around on the hidden far years." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-walk-years.cpp" }, "expect": "TLE", "why": "Correct, and it passes all 3 samples, but it walks the years 1 at a time: about 10^9 steps for a question from year 50 to year 9.5 * 10^8, and the hidden tests have 2 * 10^4 such questions." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "q", "ymode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n15 8 1947 26 1 1950\n1 1 2001 1 1 2025\n28 2 2024 1 3 2024\n", "expected": "895\n8766\n2\n", "explanation": "From 15 August 1947 it is 139 days to 1 January 1948. 1948 is leap, so 366 more days reach 1 January 1949, 365 more reach 1 January 1950, and 25 more reach 26 January: 139 + 366 + 365 + 25 = 895. From 1 January 2001 to 1 January 2025 is 24 years with 6 leap days: 24 · 365 + 6 = 8766. 2024 is a leap year, so 28 February to 1 March is 2 days: 29 February comes in between." },
+        { "input": "2\n26 1 2050 15 8 1947\n31 12 1999 1 1 2001\n", "expected": "37420\n367\n", "explanation": "The later date comes first in the first question; the answer is still positive: 37420 days. From 31 December 1999 it is 1 day to 1 January 2000, and 2000 is a leap year (divisible by 400), so 366 more days reach 1 January 2001: 367." },
+        { "input": "2\n9 11 2019 9 11 2019\n29 2 1996 29 2 2096\n", "expected": "0\n36525\n", "explanation": "The same date twice is 0 days apart. From 29 February 1996 to 29 February 2096 is 100 years. The leap days 2000, 2004, ..., 2096 are 25, and 2000 is leap because it is divisible by 400: 100 · 365 + 25 = 36525." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1 1 1 1 1\n", "note": "the very first day, twice: 0" },
+        { "input": "1\n1 1 1 2 1 1\n", "note": "2 neighbouring days of year 1: 1" },
+        { "input": "1\n1 1 2 31 12 1\n", "note": "the last day of year 1 and the first of year 2, later date first: 1" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1 1000000000 31 12 1000000000\n", "note": "the whole last year; 10^9 is divisible by 400, so it is leap: 365" }
+      ],
+      "gen": "gen",
+      "args": [[101, 20000, "big"], [102, 20000, "max"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1 1900 1 1 1901\n", "note": "1900 is not leap: 365 (every 4th year as leap gives 366)" },
+        { "input": "1\n28 2 1900 1 3 1900\n", "note": "no 29 February in 1900: 1" },
+        { "input": "1\n28 2 2000 1 3 2000\n", "note": "2000 is leap: 2" },
+        { "input": "1\n31 12 2023 1 1 2024\n", "note": "only the second date is in a leap year: 1 (leaps counted through y gives 2)" },
+        { "input": "1\n1 3 2099 1 3 2100\n", "note": "a year that ends before the 2100 century day: 365" },
+        { "input": "1\n1 1 1600 1 1 2000\n", "note": "400 full years: 146097 days" },
+        { "input": "1\n29 2 2000 28 2 2001\n", "note": "from a leap day to the next 28 February: 365" },
+        { "input": "1\n1 1 2024 1 3 2024\n", "note": "January and February of a leap year: 60" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, "centsmall"], [12, 300, "leapjan"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small"], [2, 10, "small"], [3, 10, "span"], [4, 20, "centsmall"], [5, 20, "leapjan"], [6, 30, "span"], [7, 50, "small"], [8, 100, "small"], [9, 100, "centsmall"], [10, 200, "span"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 20000, "big"], [202, 20000, "far"], [203, 20000, "cent"], [204, 20000, "big"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 20000, "far"], [302, 20000, "cent"], [303, 5000, "leapjan"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        { "input": "1\n31 12 1000000000 1 1 1\n", "note": "the largest answer, later date first: 365242499999" }
+      ],
+      "gen": "gen",
+      "args": [[401, 20000, "max"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Walking from 1 date to the other, year by year, is up to 10^9 steps per question. Instead give every date 1 number: its day count from a fixed first day. The answer is the difference of 2 such numbers.",
+    "Let day 1 be 1 January of year 1. Before year y come y - 1 full years, and among them (y - 1) / 4 - (y - 1) / 100 + (y - 1) / 400 leap years. Add the days of the months before m, the day d, and 1 more if m > 2 and y itself is leap.",
+    "Day numbers reach about 3.65 · 10^11, so use long long (C++) or long (Java). Then test your formula against a slow year-by-year walk on random dates from years 1 to 2500: that stress test finds a wrong leap rule within a few tries."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(q · Y)", "space": "O(1)", "summary": "Put the 2 dates in order and walk the years from the earlier to the later, adding 365 or 366 each, then fix both ends with the day of the year. Plainly correct and a good stress-test brute, but Y, the gap in years, can be 10^9." },
+    { "name": "optimal", "time": "O(q)", "space": "O(1)", "summary": "Turn each date into its day number from 1 January of year 1 with 365 · p + p / 4 - p / 100 + p / 400 for p = y - 1 full years, the month offsets, the day and the leap day of year y after February. Print the absolute difference, in 64 bits." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "far-dates-dry-run",
+      "kind": "dry-run",
+      "alt": "3 questions. 15 August 1947 is day 710988 and 26 January 1950 is day 711883, so they are 895 days apart. 1 January 2001 is day 730486 and 1 January 2025 is day 739252: 8766 days. 28 February 2024 is day 738944 and 1 March 2024 is day 738946: 2 days.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["d1", "m1", "y1", "d2", "m2", "y2", "n1", "n2", "ans"],
+        "steps": {
+          "numbers": { "caption": "{d1}.{m1}.{y1} is day number {n1}, and {d2}.{m2}.{y2} is day number {n2}.", "focus": { "layer": "vars", "at": "n2" } },
+          "answer": { "caption": "The dates are |{n2} - {n1}| = {ans} days apart.", "focus": { "layer": "vars", "at": "ans" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "dates", "layer": "vars", "names": ["d1", "m1", "y1", "d2", "m2", "y2"] },
+          { "id": "numbers", "layer": "vars", "names": ["n1", "n2", "ans"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "q questions, each 2 dates with years up to 10^9 (Gregorian rule for all years). How do you get the days between them in O(1), and which 3 bugs does a stress test or a far-year test catch?",
+    "back": "Day number from 1 January of year 1: p = y - 1; 365p + p/4 - p/100 + p/400 + days of months before m + d, + 1 if m > 2 and y is leap. Answer = |N2 - N1|, 64-bit (up to about 3.65 · 10^11). Traps: every 4th year as leap (1900, 2100), leaps counted through y instead of y - 1, int overflow, walking the years."
+  },
+  "related": ["shortest-first-vs-best", "equal-sum-one-swap", "floor-and-ceil-mean"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lambi kahani me dates ki doori",
+      "statement": "Meera Pune me rehti hai aur ek fantasy saga likhti hai jo ek arab saal tak chalti hai. Uski duniya hamara calendar use karti hai, aur uske niyam year 1 se har saal par lagte hain: ek saal me 365 din hote hain, sivaay **leap year** ke, jisme 366 hote hain kyunki February ko 29va din milta hai. Ek saal leap hai jab wo 4 se divisible ho, par 100 se divisible saal leap nahi hai, jab tak wo 400 se bhi divisible na ho. To 2024 aur 2000 leap years hain, aur 1900 aur 2100 nahi.\n\nUska editor ek timeline rakhta hai aur uske `q` sawaal hain. Har sawaal 2 dates deta hai. **Har sawaal ke liye print karo ki 2 dates kitne din door hain:** pehli wali (earlier) date se baad wali date tak jaane ke liye kitne din aage badhna padta hai. Ek hi date do baar 0 din door hai, aur 2 padosi din 1 din door hain. Earlier date sawaal me pehle ya doosre number par aa sakti hai.",
+      "input_format": "Pehli line me 1 integer `q`, sawaalon ki ginti.\n\nAgli `q` lines me se har ek me 6 integers `d1 m1 y1 d2 m2 y2`: pehli date saal `y1` ke mahine `m1` ka din `d1` hai, aur doosri date saal `y2` ke mahine `m2` ka din `d2` hai.",
+      "output_format": "`q` lines print karo. Line `k` me 1 integer: sawaal `k` ki 2 dates kitne din door hain.",
+      "constraints": "- `1 ≤ q ≤ 2 · 10^4`\n- `1 ≤ y1, y2 ≤ 10^9`\n- `1 ≤ m1, m2 ≤ 12`\n- har date asli date hai: wo din us saal ke us mahine me hota hai (29 February sirf leap year me)",
+      "statement_rules": {
+        "no_answer": "Har sawaal ka jawab hai, kyunki dono dates asli dates hain.",
+        "multiple_answers": "2 dates ke beech ke din 1 number hain, isliye output unique hai.",
+        "output_when_empty": "Agar 2 dates same hain, to 0 print karo. Jawab kabhi negative nahi hota: farak nahi padta ki kaunsi date pehle aati hai."
+      },
+      "hints": [
+        "1 date se doosri tak saal dar saal chalna har sawaal me 10^9 steps tak hai. Uski jagah har date ko 1 number do: ek fixed pehle din se uski din ginti. Jawab aise 2 numbers ka farak hai.",
+        "Din 1 ko saal 1 ki 1 January maano. Saal y se pehle y - 1 poore saal aate hain, aur unme (y - 1) / 4 - (y - 1) / 100 + (y - 1) / 400 leap years. m se pehle ke mahinon ke din jodo, din d jodo, aur 1 aur agar m > 2 hai aur y khud leap hai.",
+        "Day numbers lagbhag 3.65 · 10^11 tak jaate hain, to long long (C++) ya long (Java) use karo. Phir apne formula ko saal 1 se 2500 ki random dates par dheemi saal-dar-saal walk ke against test karo: wo stress test galat leap rule kuch hi tries me pakad leta hai."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "2 dates ko order me rakho aur earlier se baad wale saal tak chalo, har saal 365 ya 366 jodte hue, phir dono sire saal ke din se theek karo. Saaf sahi aur stress test ke liye achha brute, par Y, saalon ka gap, 10^9 ho sakta hai." },
+        { "name": "optimal", "summary": "Har date ko saal 1 ki 1 January se uske day number me badlo: p = y - 1 poore saalon ke liye 365 · p + p / 4 - p / 100 + p / 400, mahinon ke offsets, din, aur February ke baad saal y ka leap day. Absolute farak print karo, 64 bits me." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "15 August 1947 se 1 January 1948 tak 139 din hain. 1948 leap hai, to 366 din aur 1 January 1949 tak pahunchate hain, 365 aur 1 January 1950 tak, aur 25 aur 26 January tak: 139 + 366 + 365 + 25 = 895. 1 January 2001 se 1 January 2025 tak 24 saal hain 6 leap days ke saath: 24 · 365 + 6 = 8766. 2024 leap year hai, to 28 February se 1 March 2 din hai: beech me 29 February aata hai." },
+            { "explanation": "Pehle sawaal me baad wali date pehle aati hai; jawab phir bhi positive hai: 37420 din. 31 December 1999 se 1 January 2000 tak 1 din hai, aur 2000 leap year hai (400 se divisible), to 366 din aur 1 January 2001 tak pahunchate hain: 367." },
+            { "explanation": "Ek hi date do baar 0 din door hai. 29 February 1996 se 29 February 2096 tak 100 saal hain. Leap days 2000, 2004, ..., 2096 kul 25 hain, aur 2000 leap hai kyunki wo 400 se divisible hai: 100 · 365 + 25 = 36525." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "far-dates-dry-run",
+          "alt": "3 sawaal. 15 August 1947 day 710988 hai aur 26 January 1950 day 711883, to wo 895 din door hain. 1 January 2001 day 730486 hai aur 1 January 2025 day 739252: 8766 din. 28 February 2024 day 738944 hai aur 1 March 2024 day 738946: 2 din.",
+          "data": {
+            "steps": {
+              "numbers": { "caption": "{d1}.{m1}.{y1} day number {n1} hai, aur {d2}.{m2}.{y2} day number {n2} hai." },
+              "answer": { "caption": "Dates |{n2} - {n1}| = {ans} din door hain." }
+            },
+            "end": { "caption": "{join($out)} print hua." }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "q sawaal, har ek me 2 dates jinke saal 10^9 tak (har saal par Gregorian rule). Unke beech ke din O(1) me kaise, aur kaunse 3 bugs stress test ya door ke saal wala test pakadta hai?",
+        "back": "Saal 1 ki 1 January se day number: p = y - 1; 365p + p/4 - p/100 + p/400 + m se pehle ke mahinon ke din + d, + 1 agar m > 2 aur y leap hai. Jawab = |N2 - N1|, 64-bit (lagbhag 3.65 · 10^11 tak). Jaal: har 4tha saal leap (1900, 2100), leaps y - 1 ki jagah y tak ginna, int overflow, saal dar saal chalna."
+      }
+    }
+  }
+}

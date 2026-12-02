@@ -1,0 +1,10 @@
+- **Clue first, tool second.** Read the statement for a clue, then pick from the clue table.
+- **Exact match, counts, pairs:** a hash map, or an `int` array for small values. Look up the partner, then insert.
+- **Stretch with sum or count exactly T:** prefix sum + map, `seen[0] = 1`, look up `pre - T` before you insert.
+- **Same letters:** a signature, sorted letters or 26 counts.
+- **Range, order, k-th:** sort once, then binary search for the 2 boundaries.
+- **Neighbours, gaps, remove k:** sort, then 1 scan. **Most or fewest:** sort, greedy, and an exchange proof.
+- **Smallest or largest x that works:** binary search on the answer with a monotone `ok(x)`.
+- **One template:** closed `lo..hi`, `while (lo <= hi)`, `mid = lo + (hi - lo) / 2`, an answer variable that starts outside the range.
+- **Traps:** `unordered_map` anti-hash, `lower_bound` and `end()`, `mid` overflow; `HashMap` boxing, `Arrays.binarySearch` on duplicates, `Arrays.sort(int[])` anti-quicksort.
+- **Checkpoint:** 8 problems, 30 minutes, target 5. Read all first, 5 minutes then move on.

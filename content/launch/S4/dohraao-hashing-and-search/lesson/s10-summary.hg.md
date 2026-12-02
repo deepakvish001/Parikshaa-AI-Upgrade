@@ -1,0 +1,10 @@
+- **Pehle clue, phir auzaar.** Statement me clue padho, phir clue table se chuno.
+- **Exact match, counts, pairs:** hash map, ya chhoti values ke liye `int` array. Pehle partner dhoondho, phir insert karo.
+- **Sum ya count theek T wala stretch:** prefix sum + map, `seen[0] = 1`, insert se pehle `pre - T` dhoondho.
+- **Same letters:** signature, sorted letters ya 26 counts.
+- **Range, kram, k-th:** ek baar sort, phir 2 boundaries ke liye binary search.
+- **Padosi, gaps, k hatao:** sort, phir 1 scan. **Sabse zyada ya sabse kam:** sort, greedy, aur exchange saboot.
+- **Sabse chhota ya sabse bada x jo chale:** monotone `ok(x)` ke saath jawab par binary search.
+- **Ek template:** closed `lo..hi`, `while (lo <= hi)`, `mid = lo + (hi - lo) / 2`, ek answer variable jo range ke bahar se shuru hota hai.
+- **Jaal:** `unordered_map` anti-hash, `lower_bound` aur `end()`, `mid` overflow; `HashMap` boxing, duplicates par `Arrays.binarySearch`, `Arrays.sort(int[])` anti-quicksort.
+- **Checkpoint:** 8 problems, 30 minute, target 5. Pehle saare padho, 5 minute phir aage badho.

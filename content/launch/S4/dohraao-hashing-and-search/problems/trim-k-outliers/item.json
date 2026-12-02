@@ -1,0 +1,719 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "trim-k-outliers",
+  "version": 1,
+  "title": "Trimming the odd milk-can readings",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "sorting",
+      "prefix-sums"
+    ],
+    "patterns": [
+      "sort-then-window",
+      "two-pointers",
+      "binary-search-first-true"
+    ],
+    "extra": [
+      "grouped-input",
+      "counts",
+      "64-bit",
+      "overflow",
+      "greedy-trap",
+      "timed-checkpoint"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own dairy story with a compact reading log, statement, tests, solutions and editorial; keeping a window of sorted neighbours is common knowledge, the grouped log, numbers and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Sorting thinking, binary search and the basics of greedy",
+      "position": 611
+    }
+  ],
+  "statement": "At a dairy in Anand, a machine weighs every milk can and compares it with the weight on its label. The **reading** of a can is the difference in milligrams: `-5` means 5 mg too light, `0` means exact. To save paper, the machine prints its log compactly: each line has a reading `v` and a count `c`, meaning \"the reading `v` came up `c` times\". The lines are in no particular order, and the same reading can appear on more than 1 line.\n\nThe log holds `N` readings in all (the sum of the counts). Meena, the quality inspector, knows that some readings came from a faulty sensor. She must throw away **exactly `k` readings**. The **spread** of the readings she keeps is the largest kept reading minus the smallest kept reading.\n\n**Print the smallest spread Meena can get after throwing away exactly `k` readings.**",
+  "input_format": "The first line has 2 integers `g` and `k`: the number of lines in the log and the number of readings to throw away.\n\nEach of the next `g` lines has 2 integers `v` and `c`: a reading and how many times it came up.",
+  "output_format": "Print 1 integer: the smallest possible spread of the `N - k` readings that are kept. It can be 0.",
+  "constraints": "- `1 ≤ g ≤ 2 · 10^5`\n- `-10^9 ≤ v ≤ 10^9`\n- `1 ≤ c ≤ 10^9`\n- `0 ≤ k ≤ N - 1`, where `N` is the sum of all counts (so at least 1 reading is kept; `N` can reach `2 · 10^14`)",
+  "constraints_structured": [
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 200000,
+      "note": "lines in the log"
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000,
+      "note": "a reading in mg"
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "how many times the reading came up"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 199999999999999,
+      "note": "at most N - 1, where N is the sum of the counts"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least 1 reading is always kept. If all kept readings are equal (for example when only 1 is kept), the spread is 0: print 0.",
+    "multiple_answers": "Several choices of readings can give the same smallest spread; print only the spread, which is unique.",
+    "no_answer": "Because k ≤ N - 1, a choice always exists, so there is always an answer."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignore-counts.py"
+      },
+      "expect": "WA",
+      "why": "Treats every line of the log as 1 reading, so it throws away k lines instead of k readings."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-trim-ends.cpp"
+      },
+      "expect": "WA",
+      "why": "Removes readings from the ends greedily, always from the side whose extreme reading is farther from its neighbour; looking only 1 step ahead can trim the wrong side."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-counts.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the prefix counts of readings in int; N can reach 2 · 10^14 (3 · 10^9 already in the tests), so the counts wrap around and the window ends are found in the wrong place."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-fresh-scan.cpp"
+      },
+      "expect": "TLE",
+      "why": "For every start it walks forward to the end of the window and scans the window again for its max and min: about 2 · 10^10 steps for 2 · 10^5 lines."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "g",
+        "mode",
+        "vmax",
+        "cmax",
+        "kmode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\n12 2\n3 1\n10 3\n11 1\n40 2\n",
+          "expected": "2\n",
+          "explanation": "There are 9 readings and 6 are kept. In sorted order they are 3, 10, 10, 10, 11, 12, 12, 40, 40. Keeping the 6 neighbours from 10 to 12 gives the spread 12 - 10 = 2: Meena throws away 3 and both 40s. Starting at 3 would need to reach 12 (spread 9)."
+        },
+        {
+          "input": "3 0\n-5 2\n7 1\n0 4\n",
+          "expected": "12\n",
+          "explanation": "k = 0, so every reading is kept: the smallest is -5 and the largest is 7, and the spread is 7 - (-5) = 12."
+        },
+        {
+          "input": "4 2\n4 6\n1 1\n4 4\n9 1\n",
+          "expected": "0\n",
+          "explanation": "The reading 4 comes up 6 + 4 = 10 times on 2 lines. 12 readings in all, 10 are kept: throw away 1 and 9 and keep only the 4s. The spread is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n5 1\n",
+          "note": "1 reading, nothing thrown away"
+        },
+        {
+          "input": "1 999999999\n-7 1000000000\n",
+          "note": "1 line with the largest count, keep 1 reading"
+        },
+        {
+          "input": "2 1\n3 1\n8 1\n",
+          "note": "2 readings, keep 1: spread 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          "pos",
+          9,
+          9,
+          "small"
+        ],
+        [
+          102,
+          3000,
+          "extreme",
+          1000000000,
+          1000000000,
+          "rand"
+        ],
+        [
+          103,
+          200000,
+          "pos",
+          9,
+          9,
+          "zero"
+        ],
+        [
+          104,
+          100000,
+          "cluster",
+          999,
+          99,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\n9 1\n19 1\n4 1\n18 1\n3 1\n",
+          "note": "trimming the end with the bigger gap first goes wrong: the answer is 3 to 9, spread 6"
+        },
+        {
+          "input": "3 0\n-1000000000 2\n0 1\n1000000000 3\n",
+          "note": "the largest spread, 2 · 10^9: it still fits in int, but only just"
+        },
+        {
+          "input": "3 9\n5 4\n-3 3\n8 3\n",
+          "note": "keep 1 reading: spread 0"
+        },
+        {
+          "input": "6 4\n0 1\n1 1\n50 1\n51 1\n100 1\n101 1\n",
+          "note": "the best window is in the middle"
+        },
+        {
+          "input": "4 3\n1 1\n2 1\n3 1\n100 3\n",
+          "note": "throw away all the small readings and keep the far group"
+        },
+        {
+          "input": "3 1500000000\n10 1000000000\n20 1000000000\n30 1000000000\n",
+          "note": "3 · 10^9 readings: the counts need 64 bits"
+        },
+        {
+          "input": "3 1\n7 1\n7 1\n7 1\n",
+          "note": "the same reading on every line"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          "cluster",
+          1000,
+          5,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "rand",
+          10,
+          2,
+          "rand"
+        ],
+        [
+          2,
+          5,
+          "rand",
+          20,
+          3,
+          "small"
+        ],
+        [
+          3,
+          6,
+          "cluster",
+          50,
+          4,
+          "half"
+        ],
+        [
+          4,
+          8,
+          "pos",
+          30,
+          1,
+          "rand"
+        ],
+        [
+          5,
+          10,
+          "rand",
+          100,
+          5,
+          "big"
+        ],
+        [
+          6,
+          15,
+          "extreme",
+          1000,
+          3,
+          "half"
+        ],
+        [
+          7,
+          20,
+          "cluster",
+          1000,
+          10,
+          "small"
+        ],
+        [
+          8,
+          40,
+          "rand",
+          5,
+          3,
+          "half"
+        ],
+        [
+          9,
+          100,
+          "rand",
+          1000000000,
+          1000000000,
+          "rand"
+        ],
+        [
+          10,
+          300,
+          "cluster",
+          100000,
+          20,
+          "half"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000,
+          "pos",
+          9,
+          9,
+          "small"
+        ],
+        [
+          202,
+          120000,
+          "pos",
+          999,
+          9,
+          "small"
+        ],
+        [
+          203,
+          100000,
+          "cluster",
+          999,
+          99,
+          "half"
+        ],
+        [
+          204,
+          2000,
+          "rand",
+          1000000000,
+          1000000000,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          "pos",
+          9,
+          9,
+          "zero"
+        ],
+        [
+          302,
+          120000,
+          "rand",
+          999,
+          9,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          1000,
+          "extreme",
+          1000000000,
+          1000000000,
+          "zero"
+        ],
+        [
+          402,
+          5000,
+          "rand",
+          1000000000,
+          1000000000,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Imagine all N readings written out in sorted order. If Meena keeps a reading x and a reading z, can it ever help to throw away a reading y between them?",
+    "No: the kept readings are always a block of neighbours in sorted order, and the spread is the last minus the first. So sort the lines by reading and think of each line as a block of c equal readings.",
+    "For each start line i, take all of its readings and find the first line j where lines i..j hold at least N - k readings (prefix sums of the counts). The spread is v[j] - v[i]. As i grows, j never moves back: 2 pointers, or a binary search per i. Counts and k need 64 bits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(g^2)",
+      "space": "O(g)",
+      "summary": "Sort the lines. For each start line walk forward until the window holds N - k readings, then scan the window for its max and min. Correct, but about 2 · 10^10 steps for 2 · 10^5 lines when few readings are thrown away."
+    },
+    {
+      "name": "optimal",
+      "time": "O(g log g)",
+      "space": "O(g)",
+      "summary": "Sort the lines by reading and build prefix sums of the counts. For each start i, the end j is the first line with pre[j + 1] - pre[i] ≥ N - k; j only moves forward, so 2 pointers find all ends in O(g) after sorting. The answer is the smallest v[j] - v[i]."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "trim-window-dry-run",
+      "kind": "dry-run",
+      "alt": "Sorted, the lines are 3 (1 time), 10 (3 times), 11 (1 time), 12 (2 times) and 40 (2 times), so the prefix counts are 0, 1, 4, 5, 7, 9, and 6 of the 9 readings are kept. From 3 the window grows to 12, spread 9. From 10 it already holds 6 readings up to 12, spread 2. From 11 only 5 readings are left, so the search stops. The answer is 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "j",
+          "v",
+          "pre",
+          "m",
+          "spread",
+          "best"
+        ],
+        "steps": {
+          "grow": {
+            "caption": "Start at reading {v[i]}: the lines {i} to {j - 1} hold only {pre[j] - pre[i]} of the {m} kept readings, so the window takes in 1 more line."
+          },
+          "window": {
+            "caption": "From reading {v[i]} the window ends at line {j}, reading {v[j]}: spread {v[j]} - {v[i]} = {spread}. Best so far: {best}."
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "label": "the values right now",
+            "names": [
+              "i",
+              "j",
+              "m",
+              "spread",
+              "best"
+            ]
+          },
+          {
+            "id": "v",
+            "layer": "array",
+            "label": "v[t]: the readings in sorted order",
+            "value": "v"
+          },
+          {
+            "id": "pre",
+            "layer": "array",
+            "label": "pre[t]: readings on the first t lines",
+            "value": "pre"
+          },
+          {
+            "id": "printed",
+            "layer": "output",
+            "label": "printed"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A log of (reading, count) lines; throw away exactly k readings so that max - min of the rest is smallest. Why is the answer a window, how do you handle the counts, and which types do you need?",
+    "back": "The kept readings are neighbours in sorted order (dropping a middle one never helps). Sort the lines, prefix-sum the counts; for each start i the end j is the first line with pre[j + 1] - pre[i] ≥ N - k; answer min v[j] - v[i]. j only moves forward: O(g log g) for the sort. 64-bit counts and k (N up to 2 · 10^14). Traps: lines as single readings, greedy end trimming, int counts, rescanning every window."
+  },
+  "related": [
+    "crate-pairs-divisible-loads",
+    "kth-free-locker",
+    "oven-batches-with-cooldown"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doodh ke dabbon ki ajeeb readings ki chhantai",
+      "statement": "Anand ki ek dairy me ek machine har doodh ke dabbe ko tolti hai aur uske label par likhe weight se milaati hai. Dabbe ki **reading** milligram me antar hai: `-5` ka matlab 5 mg halka, `0` ka matlab bilkul sahi. Kaagaz bachaane ke liye machine apna log chhota karke print karti hai: har line me ek reading `v` aur ek count `c` hai, matlab \"reading `v` `c` baar aayi\". Lines kisi khaas kram me nahi hain, aur same reading 1 se zyada lines par aa sakti hai.\n\nLog me kul `N` readings hain (counts ka jod). Quality inspector Meena jaanti hai ki kuch readings ek kharab sensor se aayi hain. Use **theek `k` readings** phenkni hain. Jo readings wo rakhti hai unka **spread** hai sabse badi rakhi reading minus sabse chhoti rakhi reading.\n\n**Theek `k` readings phenkne ke baad Meena ko milne wala sabse chhota spread print karo.**",
+      "input_format": "Pehli line me 2 integers `g` aur `k`: log ki lines ki ginti aur phenkni wali readings ki ginti.\n\nAgli `g` lines me se har ek me 2 integers `v` aur `c`: ek reading aur wo kitni baar aayi.",
+      "output_format": "1 integer print karo: rakhi gayi `N - k` readings ka sabse chhota mumkin spread. Ye 0 ho sakta hai.",
+      "constraints": "- `1 ≤ g ≤ 2 · 10^5`\n- `-10^9 ≤ v ≤ 10^9`\n- `1 ≤ c ≤ 10^9`\n- `0 ≤ k ≤ N - 1`, jahan `N` saare counts ka jod hai (to kam se kam 1 reading rakhi jaati hai; `N` `2 · 10^14` tak ja sakta hai)",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam 1 reading hamesha rakhi jaati hai. Agar saari rakhi readings barabar hon (jaise jab sirf 1 rakhi jaaye), to spread 0 hai: 0 print karo.",
+        "multiple_answers": "Readings ki kai choices same sabse chhota spread de sakti hain; sirf spread print karo, jo unique hai.",
+        "no_answer": "Kyunki k ≤ N - 1, choice hamesha hai, isliye jawab hamesha hai."
+      },
+      "hints": [
+        "Socho saari N readings sorted kram me likhi hain. Agar Meena ek reading x aur ek reading z rakhti hai, to kya unke beech ki reading y phenkna kabhi madad karta hai?",
+        "Nahi: rakhi readings hamesha sorted kram me padosiyon ka ek block hain, aur spread aakhri minus pehli hai. To lines ko reading se sort karo aur har line ko c barabar readings ka block samjho.",
+        "Har start line i ke liye uski saari readings lo aur pehli line j dhoondho jahan lines i..j me kam se kam N - k readings hon (counts ke prefix sums). Spread v[j] - v[i] hai. Jaise i badhta hai, j kabhi peeche nahi jaata: 2 pointers, ya har i ke liye binary search. Counts aur k ko 64 bits chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Lines sort karo. Har start line se aage chalo jab tak window me N - k readings na hon, phir window me max aur min scan karo. Sahi hai, par jab kam readings phenki jaayein to 2 · 10^5 lines ke liye lagbhag 2 · 10^10 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lines ko reading se sort karo aur counts ke prefix sums banao. Har start i ke liye end j pehli line hai jahan pre[j + 1] - pre[i] ≥ N - k; j sirf aage badhta hai, to sorting ke baad 2 pointers saare ends O(g) me dhoondh lete hain. Jawab sabse chhota v[j] - v[i] hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "9 readings hain aur 6 rakhi jaati hain. Sorted kram me wo 3, 10, 10, 10, 11, 12, 12, 40, 40 hain. 10 se 12 tak ke 6 padosi rakhne par spread 12 - 10 = 2: Meena 3 aur dono 40 phenkti hai. 3 se shuru karne par 12 tak pahunchna padta (spread 9)."
+            },
+            {
+              "explanation": "k = 0, to har reading rakhi jaati hai: sabse chhoti -5 aur sabse badi 7 hai, aur spread 7 - (-5) = 12 hai."
+            },
+            {
+              "explanation": "Reading 4 2 lines par 6 + 4 = 10 baar aati hai. Kul 12 readings, 10 rakhi jaati hain: 1 aur 9 phenko aur sirf 4 rakho. Spread 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "trim-window-dry-run",
+          "alt": "Sort karne par lines hain 3 (1 baar), 10 (3 baar), 11 (1 baar), 12 (2 baar) aur 40 (2 baar), to prefix counts 0, 1, 4, 5, 7, 9 hain, aur 9 me se 6 readings rakhi jaati hain. 3 se window 12 tak badhti hai, spread 9. 10 se wo 12 tak pehle hi 6 readings rakhti hai, spread 2. 11 se sirf 5 readings bachi hain, to search ruk jaati hai. Jawab 2 hai.",
+          "data": {
+            "steps": {
+              "grow": {
+                "caption": "Reading {v[i]} se shuru: lines {i} se {j - 1} me {m} rakhi jaane wali readings me se sirf {pre[j] - pre[i]} hain, to window 1 aur line leti hai."
+              },
+              "window": {
+                "caption": "Reading {v[i]} se window line {j} par khatam hoti hai, reading {v[j]}: spread {v[j]} - {v[i]} = {spread}. Ab tak best: {best}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "vars",
+                "label": "abhi ki values"
+              },
+              {
+                "id": "v",
+                "label": "v[t]: sorted kram me readings"
+              },
+              {
+                "id": "pre",
+                "label": "pre[t]: pehli t lines ki readings"
+              },
+              {
+                "id": "printed",
+                "label": "print hua"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "(reading, count) lines ka log; theek k readings phenko taaki baaki ka max - min sabse chhota ho. Jawab window kyun hai, counts kaise sambhaaloge, aur kaunse types chahiye?",
+        "back": "Rakhi readings sorted kram me padosi hain (beech wali phenkna kabhi madad nahi karta). Lines sort karo, counts ka prefix sum lo; har start i ke liye end j pehli line hai jahan pre[j + 1] - pre[i] ≥ N - k; jawab min v[j] - v[i]. j sirf aage badhta hai: sort ke liye O(g log g). Counts aur k 64-bit (N 2 · 10^14 tak). Jaal: lines ko akeli readings maanna, greedy se ends kaatna, int counts, har window dobara scan karna."
+      }
+    }
+  }
+}
