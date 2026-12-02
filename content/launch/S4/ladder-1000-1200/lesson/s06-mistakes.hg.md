@@ -1,0 +1,12 @@
+Ye wo galtiyan hain jo humne poore S4 me sabse zyaada dekhi. Har ek sirf 1 chhoota hua check hai, aur har ek poora WA ya TLE dilaati hai.
+
+1. **Overflow.** 10^9 tak ki 2 · 10^5 values ka sum 2 · 10^14 tak pahunchta hai, jo 2^31 - 1 se bahut aage hai. Sums aur products `long long` (C++) ya `long` (Java) me rakho. Modular code me har kadam ke baad reduce karo, taaki har product lagbhag 10^18 se neeche rahe.
+2. **Cast galat jagah.** `(long) (a * b)` pehle 2 `int` values ko multiply karta hai aur cast se pehle hi overflow ho jaata hai. `(long) a * b` likho: cast ek factor par jaata hai.
+3. **`1 << 40`.** 1 ek `int` hai, isliye shift 32-bit hai. C++ me ye undefined hai, aur Java chupchaap 256 de deta hai. `1LL << 40` ya `1L << 40` likho.
+4. **Window, prefix ya binary search me off-by-one.** l se r tak ka total `pre[r + 1] - pre[l]` hai, `pre[0] = 0` ke saath. l se r tak ki window ki length `r - l + 1` hai. S4 ka binary search template `lo <= hi` hai, `mid = lo + (hi - lo) / 2` aur ek answer variable ke saath. n = 1 aur poore array jitni lambi window se test karo.
+5. **`map[key]` ka side effect.** C++ me `m[key]` gayab key ko 0 ke saath daal deta hai. Loop me lookup phir map ko badhata hai aur `size()` badal deta hai. Sirf dekhne ke liye `m.find(key)` ya `m.count(key)` use karo.
+6. **`<=` wala comparator.** `sort` ko strict niyam chahiye. `<=` ke saath ek element khud se "chhota" ho jaata hai, aur `std::sort` end ke aage padh kar crash kar sakta hai. `<` use karo, aur ties ko doosri key se todo.
+7. **`unordered_map` hack.** Integer ka default hash khud integer hai, isliye hack test har key ko 1 bucket me daal sakta hai, aur har lookup O(n) ban jaata hai. Random hash (salt ke saath splitmix64) jodo, ya `map` use karo, ya sort karo.
+8. **`Arrays.sort(int[])` aur anti-quicksort test.** `int[]` aur `long[]` par Java ek quicksort use karta hai. Java 8 aur 11 par, jo judges par ab bhi aam hain, hack test use O(n^2) tak dhakel sakta hai. Pehle array shuffle karo, ya `Integer[]` ya `List` sort karo, jo merge sort use karte hain.
+9. **`Integer ==`.** 2 `Integer` objects ke liye `==` references compare karta hai. Ye sirf -128 se 127 tak true hai, isliye `1000 == 1000` false ho sakta hai. `equals()` use karo, ya `int` values.
+10. **`HashMap` boxing.** `HashMap<Integer, Integer>` har key aur value ko object bana deta hai. Ye array se kai guna dheema hai, aur gayab key ke liye `map.get(key)` `null` deta hai, jo `int` me unbox hote hi throw karta hai. Values chhoti hon to `int[]` use karo, warna `getOrDefault` ya `merge`.

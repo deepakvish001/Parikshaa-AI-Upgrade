@@ -1,0 +1,8 @@
+- S4 me bahut auzaar the. Mixed set me topic chhupa hota hai, isliye tum sawaal ki **limits** aur **shabdon** se auzaar dhoondhte ho.
+- 1 shabd auzaar badal deta hai: "kai baar" prefix sums, negatives ke saath "koi bhi stretch" Kadane, "k lagaataar" window, "theek T" prefix sums + map, "zyaada se zyaada" ya "beech" sort aur binary search, "sabse chhota x jo chal jaaye" jawab par binary search.
+- Size check: n ≤ 20 har subset try karo, n ≤ 5000 saare pairs, n up to 2 · 10^5 1 pass ya sort, n up to 10^18 formula ya O(log n).
+- 100 minute me 5 problems ke rounds. Pehle saare 5 padho. 30 minute tak koi naya idea na aaye to aage badho, aur round ke baad hint ladder lagao.
+- Har greedy niyam ko chhote cases par brute force ke against stress test milta hai.
+- 24 ghante me upsolve karo, code khud likho, aur chhoote hue clue ke saath diary row jodo.
+- C++: dekhne ke liye `m[key]` nahi `find`, strict comparator, `unordered_map` ke liye safe hash, `1LL << 40`, `(long long) a * b`.
+- Java: `Arrays.sort(int[])` se pehle shuffle, `Integer` ke liye `equals`, `HashMap` ke liye `getOrDefault` aur `merge`, `(long) a * b`, `1L << 40`.
