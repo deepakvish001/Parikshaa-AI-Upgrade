@@ -1,8 +1,8 @@
 # Args: seed t mlo mhi amax [mode]. Prints one test: t pairs m n with mlo <= m <= mhi.
-# Every pair has A(m, n) <= amax (amax <= 4000), and all answers together add up to at most 6000.
+# Every pair has A(m, n) <= amax (amax <= 1000), and all answers together add up to at most 1500.
 # Modes: random (default: n uniform in the allowed range), big (n as large as allowed),
 #        zero (about a third of the n are 0).
-# The call-stack depth of every pair is computed below and checked to stay at most 4004.
+# The call-stack depth of every pair is computed below and checked to stay at most 1004.
 import random
 import sys
 
@@ -10,7 +10,7 @@ args = sys.stdin.readline().split()
 seed, t, mlo, mhi, amax = map(int, args[:5])
 mode = args[5] if len(args) > 5 else "random"
 rng = random.Random(seed)
-assert amax <= 4000
+assert amax <= 1000
 
 
 def value(m, n):
@@ -20,12 +20,12 @@ def value(m, n):
 
 # depth[m][n]: frames on the stack at the deepest point of A(m, n), from the same three rules:
 # D(0, n) = 1; D(m, 0) = 1 + D(m - 1, 1); D(m, n) = 1 + max(D(m, n - 1), D(m - 1, A(m, n - 1))).
-LIM = 4002
+LIM = 1002
 depth = [[1] * (LIM + 1)]
 for m in range(1, 4):
     row = []
     for n in range(LIM + 1):
-        if value(m, n) > 4000:
+        if value(m, n) > 1000:
             break
         if n == 0:
             row.append(1 + depth[m - 1][1])
@@ -41,11 +41,11 @@ def max_n(m, cap):
     return n
 
 
-budget = 6000
+budget = 1500
 pairs = []
 for k in range(t):
-    left = t - k - 1  # pairs still to come after this one; keep 5 for each (A(3, 0) = 5)
-    cap = min(amax, budget - 5 * left)
+    left = t - k - 1  # pairs still to come after this one; keep 1 for each (A(0, 0) = 1; m may go down to fit)
+    cap = min(amax, budget - left)
     m = rng.randint(mlo, mhi)
     while value(m, 0) > cap:
         m -= 1
@@ -56,7 +56,7 @@ for k in range(t):
         n = 0
     else:
         n = rng.randint(0, top)
-    assert depth[m][n] <= 4004
+    assert depth[m][n] <= 1004
     budget -= value(m, n)
     pairs.append(f"{m} {n}")
 print("\n".join([str(t)] + pairs))

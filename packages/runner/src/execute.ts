@@ -305,6 +305,9 @@ export function sandboxed(argv: readonly string[], options: WrapOptions): string
  */
 export const underFilter = (argv: readonly string[]): string[] => ["python3", "-I", "-S", "-c", `${NO_NAMESPACES}\n${EXEC}`, ...argv];
 
+/** How long a slot's run, stopped by its namespace's first process, has to end before it is stopped again, then whole. */
+const STOP_GRACE_MS = 1000;
+
 /** Run one command inside every layer the options allow. */
 function contained(
   argv: readonly string[],
@@ -340,12 +343,35 @@ function contained(
     let stderr = "";
     let timedOut = false;
     let outputExceeded = false;
-    const killGroup = () => {
+    const killWhole = () => {
       try {
         if (child.pid !== undefined) process.kill(-child.pid, "SIGKILL");
       } catch {
         // Already gone.
       }
+    };
+    // How a run is stopped (its time limit, the output cap). A slot's run is stopped by the first process of its own
+    // PID namespace, which unshare (--fork) started and waits for: the kernel then ends every other process in that
+    // namespace, and unshare reaps the first one and exits. Killed along with the rest of the group, unshare would
+    // leave that process to the container's process 1, the runner itself, which reaps no orphan: its zombie, owned by
+    // the slot's uid, then failed every later run's cleanup on that slot (`sweep`: "survived cleanup", a 500 for
+    // every request there; staging, import run 46619167377, 1 Dec 2026). The whole group goes too when the run has
+    // not ended a while later: unshare had not started that process yet, or it would not die.
+    let ended = false;
+    child.once("close", () => (ended = true));
+    let stopped = false;
+    const stopNamespace = () => {
+      if (child.pid !== undefined) spawnSync("pkill", ["-KILL", "-P", String(child.pid)]);
+    };
+    const killGroup = () => {
+      if (slot === null) return killWhole();
+      stopped = true;
+      stopNamespace();
+      setTimeout(() => {
+        if (ended) return;
+        stopNamespace();
+        setTimeout(() => ended || killWhole(), STOP_GRACE_MS).unref();
+      }, STOP_GRACE_MS).unref();
     };
 
     const timer = setTimeout(() => {
@@ -355,7 +381,9 @@ function contained(
 
     const collect = (which: "stdout" | "stderr") => (chunk: Buffer) => {
       if (which === "stdout") stdout += chunk.toString("utf8");
-      else stderr += chunk.toString("utf8");
+      // Once a slot's run is stopped, unshare's own word on it ("unshare: sigprocmask unblock failed", as it passes
+      // the SIGKILL on) is no part of the program's output.
+      else stderr += stopped ? chunk.toString("utf8").replace(/(^|\n)unshare: [^\n]*\n?/g, "$1") : chunk.toString("utf8");
       if (stdout.length + stderr.length > OUTPUT_CAP && !outputExceeded) {
         outputExceeded = true;
         killGroup();
@@ -422,7 +450,15 @@ async function sweep(slot: Slot | null): Promise<void> {
     if (spawnSync("pgrep", ["-u", uid]).status !== 0) return;
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
-  throw new Error(`Processes of uid ${uid} survived cleanup; this slot must not be reused`);
+  throw new SlotUnclean(slot.uid);
+}
+
+/** A slot whose uid still owns processes after `sweep`: the server takes it out of service (server.ts). */
+export class SlotUnclean extends Error {
+  constructor(readonly uid: number) {
+    super(`Processes of uid ${uid} survived cleanup; this slot must not be reused`);
+    this.name = "SlotUnclean";
+  }
 }
 
 /**

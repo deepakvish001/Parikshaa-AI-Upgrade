@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { RunRequest, RunResult } from "./execute.js";
+import { SlotUnclean, type RunRequest, type RunResult } from "./execute.js";
 import { buildRunnerServer } from "./server.js";
 
 const TOKEN = "t".repeat(40);
@@ -58,6 +58,60 @@ describe("the runner service", () => {
     );
     expect(results.every((r) => r.statusCode === 200)).toBe(true);
     expect(overlap).toBe(false);
+  });
+
+  // Staging, 1 Dec 2026: the last slot freed was the next one taken, so one slot that could not be cleaned (every
+  // run there ended "survived cleanup") failed nearly every request that came one at a time, an import's.
+  it("hands out its slots in turn, takes one it could not clean out of service, and answers 503 once none is left", async () => {
+    const used: number[] = [];
+    const unclean = new Set<number>([1]);
+    const app = buildRunnerServer({
+      token: TOKEN,
+      workRoot: "/tmp",
+      slots: [1, 2, 3].map((uid) => ({ uid, gid: uid })),
+      run: async (_request, options) => {
+        const uid = options.slot!.uid;
+        used.push(uid);
+        if (unclean.has(uid)) throw new SlotUnclean(uid);
+        return ok;
+      },
+    });
+    const headers = { authorization: `Bearer ${TOKEN}` };
+    const send = async () => {
+      const res = await app.inject({ method: "POST", url: "/run", headers, payload: request });
+      return { status: res.statusCode, body: res.json() as { message?: string; error?: string } };
+    };
+    // One after another, as an import's: slot 1 fails once and is out; the others take turns.
+    const first = await send();
+    expect(first.status).toBe(500);
+    expect(first.body.message).toContain("Processes of uid 1 survived cleanup");
+    for (let i = 0; i < 4; i++) expect((await send()).status).toBe(200);
+    expect(used).toEqual([1, 2, 3, 2, 3]);
+    expect((await app.inject({ method: "GET", url: "/health" })).json()).toMatchObject({ ok: true, unclean: 1 });
+    // The other two go the same way: the runner then says it has no slot, and its health check fails.
+    unclean.add(2).add(3);
+    expect((await send()).status).toBe(500);
+    expect((await send()).status).toBe(500);
+    const none = await send();
+    expect(none).toEqual({ status: 503, body: { error: "no_clean_slot", message: expect.stringContaining("restart the runner") } });
+    expect(used).toEqual([1, 2, 3, 2, 3, 2, 3]);
+    const health = await app.inject({ method: "GET", url: "/health" });
+    expect(health.statusCode).toBe(503);
+    expect(health.json()).toMatchObject({ ok: false, unclean: 3 });
+  });
+
+  it("refuses the requests waiting for a slot once the last one is taken out of service", async () => {
+    let fail!: () => void;
+    const gate = new Promise<void>((_, reject) => (fail = () => reject(new SlotUnclean(1))));
+    const app = buildRunnerServer({ token: TOKEN, workRoot: "/tmp", slots: [{ uid: 1, gid: 1 }], run: () => gate.then(() => ok) });
+    const headers = { authorization: `Bearer ${TOKEN}` };
+    const first = app.inject({ method: "POST", url: "/run", headers, payload: request });
+    await new Promise((r) => setTimeout(r, 20));
+    const second = app.inject({ method: "POST", url: "/run", headers, payload: request });
+    await new Promise((r) => setTimeout(r, 20));
+    fail();
+    expect((await first).statusCode).toBe(500);
+    expect((await second).statusCode).toBe(503);
   });
 
   it("answers busy rather than queueing without end", async () => {

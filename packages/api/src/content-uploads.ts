@@ -1,5 +1,5 @@
 import type { OrgId } from "@parikshaa/core";
-import { RunnerTimedOut, RunnerUnavailable } from "@parikshaa/runner";
+import { RunnerTimedOut, RunnerUnavailable, type RunRequest } from "@parikshaa/runner";
 import {
   IntakeFull,
   namespaceOf,
@@ -23,6 +23,7 @@ import {
 } from "@parikshaa/store";
 import { BundleRefused, checkpointSlugs, contentHash, type Bundle, contentTypeOf, manifestLanguages, readBundle, schemaProblems, unknownCheckpointSlug } from "./content-bundle.js";
 import { runGates, type Built, type Run } from "./content-gates.js";
+import { ContentLaneBusy, JudgeBusy } from "./judge-queue.js";
 import { childSlug, project, projectionProblems, type ProblemProjection, type Projection } from "./content-publish.js";
 import { publishRefusal, type PublishRefusalCode } from "./content-publish-rules.js";
 import { CURRICULA } from "./content/curricula.js";
@@ -43,12 +44,18 @@ import { PracticeError } from "./practice.js";
  * takes an item by claiming it in the database, and says it is still on it
  * (a heartbeat between gate steps, and every minute while it waits); an item
  * whose server went quiet for five minutes is taken again. When the runner
- * cannot be reached the worker keeps its claim, waits and tries again, and
- * puts the item back only after `RETRY.attempts` tries (and says so through
- * `onError`). A request the runner did not answer in time is sent again once
- * only: the runner may still be running it. Reading an upload's progress, a
- * console upload (taken or refused) and the server's sweep (`resume`, every
- * few minutes) wake the worker, so a restart does not leave items waiting.
+ * cannot be reached the worker keeps its claim, waits and tries again, up to
+ * `RETRY.attempts` tries. Then it sends a short check program (`PROBE`, again
+ * for a minute or so: `PROBE_TRIES`): if the runner takes nothing at all, the
+ * item goes back uncounted and the loop stops (and says why through
+ * `onError`); if the runner takes the check, the item is put off and the loop
+ * goes on to the items behind it (`DEFER`; a line through `log`), and at its
+ * last look the item fails with a runner problem. A request the runner did not
+ * answer in time is sent again once only: the runner may still be running it.
+ * One it refused as it is (400, 413) fails the item at once. Reading an
+ * upload's progress, a console upload (taken or refused) and the server's
+ * sweep (`resume`, every few minutes) wake the worker, so a restart does not
+ * leave items waiting.
  *
  * An organisation may have at most `INTAKE_LIMITS.waiting` items waiting
  * and make `INTAKE_LIMITS.uploadsPerHour` console uploads an hour (F4-A15):
@@ -90,6 +97,61 @@ export const IN_FLIGHT = 2;
 export const RETRY = { attempts: 6, firstMs: 5_000, maxMs: 120_000, timeouts: 1 } as const;
 
 /**
+ * An item whose request found the runner down or failing at every try
+ * (`RETRY.attempts`), while the runner took a short check program (`PROBE`):
+ * the runner is up, and something in this item is what it does not take.
+ * The worker puts the item off (`firstMs`, doubling up to `maxMs`) and goes on
+ * to the items behind it, which it held up before (staging's S2 import, run
+ * 46619167377: 102 items waited behind ackermann-small for four hours). At
+ * its `looks`-th such look the item fails with a runner problem, so its upload
+ * finishes with a report rather than wait for ever. A look at which the
+ * runner took nothing at all, the check program included at every one of
+ * its tries, is the runner's fault, not the item's: the item goes back
+ * uncounted, and the loop stops.
+ */
+export const DEFER = { firstMs: 60_000, maxMs: 15 * 60_000, looks: 3 } as const;
+
+/**
+ * The check program: what the worker sends, once an item's request found the
+ * runner down or failing at every try, to tell the item's fault from the
+ * runner's. Any answer will do, even a failed run: the runner took it.
+ */
+export const PROBE: RunRequest = { language: "python", source: "print(1)\n", tests: [{ id: "probe", input: "", expected: "1\n" }], limits: { timeMs: 5_000, memoryMb: 64 } };
+
+/**
+ * How many times the check program is sent before the runner counts as down:
+ * at once, then after `RETRY.firstMs`, doubling (0, 5, 15, 35 and 75 s). An
+ * item whose own request takes the runner down (the connection dropped, the
+ * runner restarting) leaves it away for a while after its last try. A check
+ * sent only at once would land in that while every time: the item would be
+ * taken for the runner's fault, put back uncounted and taken first again at
+ * the next look, holding up the items behind it as before.
+ */
+export const PROBE_TRIES = 5;
+
+/**
+ * A request the runner refused as it is (it answered 400, 413 or 422: too many
+ * tests, too large, a limit it does not take). Sent again it is refused
+ * again, so the item fails at once with what the runner said.
+ */
+const refusedAsItIs = (error: unknown): boolean => error instanceof RunnerUnavailable && (error.status === 400 || error.status === 413 || error.status === 422);
+
+/** How long an item is put off after its `k`-th look the runner did not take it at (counting from 0). */
+const deferMs = (k: number) => Math.min(DEFER.maxMs, DEFER.firstMs * 2 ** k);
+
+/** A request the runner did not take at any try: down, full or failing, but not late and not refused as it is. */
+const untaken = (error: unknown): error is RunnerUnavailable => error instanceof RunnerUnavailable && !(error instanceof RunnerTimedOut) && !refusedAsItIs(error);
+
+/**
+ * Whether an untaken request may be the item's fault, for the check program
+ * to tell (`DEFER`): the runner failed on it (a 5xx but busy, or a connection
+ * it dropped). Busy (503, 429), a judge or content lane with no room, a wrong
+ * token or address: the runner's, whatever the item.
+ */
+const mayBeTheItem = (error: RunnerUnavailable): boolean =>
+  !(error instanceof ContentLaneBusy) && !(error instanceof JudgeBusy) && (error.status === undefined || (error.status >= 500 && error.status !== 503));
+
+/**
  * What an organisation's console uploads are held to as they come in
  * (F4-A15, VS15: limits on the upload route): at most `waiting` items waiting
  * for the runner (everyone's, the repository import's included) once the
@@ -109,10 +171,22 @@ export const RETRY = { attempts: 6, firstMs: 5_000, maxMs: 120_000, timeouts: 1 
  */
 export const INTAKE_LIMITS = { waiting: 3_000, uploadsPerHour: 60 } as const;
 
-/** What one item's check came to: its report written, its claim found gone, or the item put back to wait. */
-type CheckOutcome = "reported" | "lost" | "released";
+/**
+ * What one item's check came to: its report written, its claim found gone,
+ * the item put back uncounted (the runner took nothing: the loop stops), or
+ * put off (the runner took other work but not this item's: the loop goes on).
+ * The last two say why, for the server's log.
+ */
+type CheckOutcome = { readonly kind: "reported" | "lost" } | { readonly kind: "released" | "deferred"; readonly why: string };
+
+/** What the check program came to (`PROBE`, `PROBE_TRIES`): taken, or not at any try, with the last answer. */
+type ProbeOutcome = { readonly taken: true } | { readonly taken: false; readonly tries: number; readonly last: unknown };
+
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 const claimKey = (orgId: OrgId, uploadId: string, position: number) => `${orgId}\u0000${uploadId}\u0000${position}`;
+
+const minutes = (ms: number) => `${Math.max(1, Math.round(ms / 60_000))} min`;
 
 /** An item's report when its gates stopped with an error rather than a result. */
 function stoppedBy(error: unknown): GateProblem {
@@ -122,7 +196,23 @@ function stoppedBy(error: unknown): GateProblem {
       message: `${error.message} for one of this item's requests, ${RETRY.timeouts + 1} times: it was too busy, or this item's programs take too long for one request. Upload it again at a quieter time; if it fails the same way, lower the item's time limit or the number of its large tests.`,
     };
   }
+  if (refusedAsItIs(error)) {
+    return {
+      gate: "runner",
+      message: `The runner refused one of this item's requests as it is (${(error as RunnerUnavailable).message}): fix what it names (the number or size of the tests, a limit) and upload the item again.`,
+    };
+  }
   return { gate: "internal", message: `The check stopped with an error: ${error instanceof Error ? error.message : String(error)}` };
+}
+
+/** The report of an item the runner did not take at its last look (`DEFER`), though it took the check program each time. */
+function neverTaken(looks: number, waited: number, error: RunnerUnavailable): GateProblem {
+  return {
+    gate: "runner",
+    message:
+      `The runner did not take this item at ${looks} looks, ${RETRY.attempts} tries each, put off ${minutes(waited)} in all between them, though it took other work meanwhile (last: ${error.message}). ` +
+      "Something in this item's programs is what it does not take: run its gates with scripts/content-validate.mjs, see the runner's log, and upload it again.",
+  };
 }
 
 /** The worker's claim on an item went to another worker: it stops, and drops what it found. */
@@ -158,8 +248,11 @@ export class ContentUploads {
   readonly #limits: { readonly waiting: number; readonly uploadsPerHour: number };
   readonly #sleep: (ms: number) => Promise<void>;
   readonly #onError: (error: unknown) => void;
+  readonly #log: (line: string) => void;
   /** Each organisation's item loops running in this process. */
   readonly #working = new Map<OrgId, Set<Promise<void>>>();
+  /** How many times this process's loops put an organisation's item back because the runner took nothing (`releases`). */
+  readonly #released = new Map<OrgId, number>();
   /** The items this process's loops have claimed and not reported yet: org, upload and position. */
   readonly #mine = new Set<string>();
 
@@ -176,8 +269,10 @@ export class ContentUploads {
     limits?: { readonly waiting?: number; readonly uploadsPerHour?: number };
     /** How the worker waits between tries (tests pass one that moves their clock). */
     sleep?: (ms: number) => Promise<void>;
-    /** An error the worker could not put in any item's report (the database went away). */
+    /** An error the worker could not put in any item's report (the database went away), or why its loop stopped. */
     onError?: (error: unknown) => void;
+    /** A line on an item the worker goes past for now (put off: `DEFER`), so a server's log shows why it waits. */
+    log?: (line: string) => void;
   }) {
     this.#store = options.store;
     this.#practice = options.practice;
@@ -190,6 +285,7 @@ export class ContentUploads {
     this.#limits = { waiting: options.limits?.waiting ?? INTAKE_LIMITS.waiting, uploadsPerHour: options.limits?.uploadsPerHour ?? INTAKE_LIMITS.uploadsPerHour };
     this.#sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms).unref?.()));
     this.#onError = options.onError ?? (() => undefined);
+    this.#log = options.log ?? (() => undefined);
   }
 
   #at = () => new Date(this.#now());
@@ -466,6 +562,31 @@ export class ContentUploads {
   }
 
   /**
+   * How many of an upload's items are put off now (`DEFER`: the runner did
+   * not take them at a look, though it took other work), and in how many
+   * milliseconds the first of them may be taken again; null when none is.
+   * The repository import waits for them (content-import.ts): each has a
+   * last look, at which it fails if the runner still does not take it.
+   */
+  async deferred(orgId: OrgId, uploadId: string): Promise<{ readonly count: number; readonly dueInMs: number | null }> {
+    const now = this.#now();
+    const off = await this.#store.deferred(orgId, uploadId, new Date(now));
+    return { count: off.count, dueInMs: off.next === null ? null : Math.max(0, off.next.getTime() - now) };
+  }
+
+  /**
+   * How many times this process's worker has put one of the organisation's
+   * items back because the runner took nothing at all: not the item, and not
+   * the check program at any of its tries (or it said it was busy). The
+   * repository import counts a look without progress only after one
+   * (content-import.ts): a look at which the worker is on an item put off
+   * before, now due, is not the runner away.
+   */
+  releases(orgId: OrgId): number {
+    return this.#released.get(orgId) ?? 0;
+  }
+
+  /**
    * The server's sweep (main.ts, every `STALE_MS`, and soon after boot): wake
    * the worker of each organisation that has an item to take (one waiting,
    * or one whose worker went quiet), when this process's is not running. A
@@ -484,7 +605,12 @@ export class ContentUploads {
     return woken;
   }
 
-  /** One loop: claim an item, check it, report it, until none waits (or the runner stays down). */
+  /**
+   * One loop: claim an item, check it, report it, until none waits now. An
+   * item the runner does not take while it takes other work is put off, and
+   * the loop goes on to the next (`DEFER`); when the runner takes nothing at
+   * all, the loop stops, and the next look, upload or sweep wakes it.
+   */
   async #loop(orgId: OrgId): Promise<void> {
     for (;;) {
       const claim = await this.#store.claimNext(orgId, this.#staleMs, this.#at());
@@ -497,13 +623,39 @@ export class ContentUploads {
       } finally {
         this.#mine.delete(key);
       }
-      if (outcome !== "released") continue;
-      // Said, so a server's log shows why its items wait: the next look, upload or sweep wakes the worker again.
-      this.#onError(
-        new RunnerUnavailable(`The runner did not take ${claim.slug} (upload ${claim.uploadId}) after ${RETRY.attempts} tries; it waits for the next look at the upload, the next upload or the sweep`),
-      );
+      // Said, so a server's log shows why its items wait, with what the runner answered.
+      if (outcome.kind === "deferred") this.#log(outcome.why);
+      if (outcome.kind !== "released") continue;
+      // The loop stops: the next look, upload or sweep wakes the worker again.
+      this.#released.set(orgId, this.releases(orgId) + 1);
+      this.#onError(new RunnerUnavailable(outcome.why));
       return;
     }
+  }
+
+  /**
+   * Whether the runner takes work at all now: the check program (`PROBE`),
+   * through the items' own way to it, sent up to `PROBE_TRIES` times while
+   * the claim is kept (`stillMine`; `keep` touches it between tries).
+   */
+  async #probe(stillMine: () => boolean, keep: () => Promise<void>): Promise<ProbeOutcome> {
+    let last: unknown = new RunnerUnavailable("No runner is configured");
+    let tries = 0;
+    for (let k = 0; this.#run !== null && k < PROBE_TRIES && stillMine(); k++) {
+      if (k > 0) {
+        await this.#sleep(Math.min(RETRY.maxMs, RETRY.firstMs * 2 ** (k - 1)));
+        await keep().catch(() => undefined);
+        if (!stillMine()) break;
+      }
+      tries++;
+      try {
+        await this.#run(PROBE);
+        return { taken: true };
+      } catch (error) {
+        last = error;
+      }
+    }
+    return { taken: false, tries, last };
   }
 
   async #check(orgId: OrgId, claimed: ClaimedItem): Promise<CheckOutcome> {
@@ -538,7 +690,8 @@ export class ContentUploads {
     const timer = setInterval(() => void touch().catch(() => undefined), this.#touchMs);
     timer.unref?.();
     // A runner request that finds the runner down or the lane full is tried again, the claim kept. One the runner
-    // did not answer in time is sent again only RETRY.timeouts times: the runner may still be running it.
+    // did not answer in time is sent again only RETRY.timeouts times: the runner may still be running it. One it
+    // refused as it is is not sent again: it would be refused again.
     const outer = this.#run;
     let timeouts = 0;
     const run: Run | null =
@@ -549,7 +702,7 @@ export class ContentUploads {
               try {
                 return await outer(request);
               } catch (error) {
-                if (!(error instanceof RunnerUnavailable) || attempt >= RETRY.attempts) throw error;
+                if (!(error instanceof RunnerUnavailable) || refusedAsItIs(error) || attempt >= RETRY.attempts) throw error;
                 if (error instanceof RunnerTimedOut && ++timeouts > RETRY.timeouts) throw error;
               }
               await this.#sleep(Math.min(RETRY.maxMs, RETRY.firstMs * 2 ** (attempt - 1)));
@@ -560,20 +713,42 @@ export class ContentUploads {
     const type = claim.type as ContentType;
     let gates: { problems: GateProblem[]; warnings: string[]; built: Built } | null = null;
     let failure: unknown = null;
+    /** The check program, once this item's request found the runner down or failing at every try; null when not sent. */
+    let probe: ProbeOutcome | null = null;
     try {
       gates = await runGates(type, claim.item, run, { mode: claim.gates, heartbeat: touch });
     } catch (error) {
       failure = error;
+      // The item's fault or the runner's, asked while the claim is still kept fresh (the check may wait in a lane).
+      if (untaken(failure) && mayBeTheItem(failure) && !lost) probe = await this.#probe(() => !lost, touch);
     } finally {
       // No heartbeat from here on: one landing while the item is put back would move its claim, and keep it.
       clearInterval(timer);
     }
     await (touching as Promise<void> | null)?.catch(() => undefined);
-    if (lost || failure instanceof ClaimLost) return "lost";
-    if (failure instanceof RunnerUnavailable && !(failure instanceof RunnerTimedOut)) {
-      // Still down after every try: the item waits for the next look at the upload.
-      await this.#store.releaseItem(orgId, claim);
-      return "released";
+    if (lost || failure instanceof ClaimLost) return { kind: "lost" };
+    if (untaken(failure)) {
+      const item = `${claim.slug} (upload ${claim.uploadId})`;
+      const tried = `The runner did not take ${item} after ${RETRY.attempts} tries (last: ${failure.message})`;
+      // The runner took nothing, the check program included (or was busy, which is never the item): down or full.
+      // The item waits, uncounted, for the next look.
+      if (probe === null || !probe.taken) {
+        await this.#store.releaseItem(orgId, claim);
+        const why =
+          probe === null
+            ? "no check program was sent: that answer is the runner's, whatever the item"
+            : `nor a short check program, ${probe.tries} ${probe.tries === 1 ? "try" : "tries"} (last: ${messageOf(probe.last)})`;
+        return { kind: "released", why: `${tried}; ${why}. It is down or full: the items wait for the next look at the upload, the next upload or the sweep` };
+      }
+      // The runner is up and does not take this item: put it off and go on to the ones behind it, up to its last look.
+      const looks = claim.deferrals + 1;
+      if (looks < DEFER.looks) {
+        const ms = deferMs(claim.deferrals);
+        if (!(await this.#store.deferItem(orgId, claim, new Date(this.#now() + ms)))) return { kind: "lost" };
+        return { kind: "deferred", why: `${tried}, though it took a short check program: put off ${minutes(ms)} (look ${looks} of ${DEFER.looks}); the worker goes on to the items behind it` };
+      }
+      const waited = Array.from({ length: looks - 1 }, (_, k) => deferMs(k)).reduce((a, b) => a + b, 0);
+      gates = { problems: [neverTaken(looks, waited, failure)], warnings: [], built: {} };
     }
     const result = gates ?? { problems: [stoppedBy(failure)], warnings: [], built: {} };
     if (result.problems.length === 0) {
@@ -595,7 +770,7 @@ export class ContentUploads {
       },
       this.#at(),
     );
-    return outcome === "lost" ? "lost" : "reported";
+    return { kind: outcome === "lost" ? "lost" : "reported" };
   }
 
   // --- publishing ---------------------------------------------------------------------------------
