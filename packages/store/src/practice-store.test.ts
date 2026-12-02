@@ -131,6 +131,54 @@ describe("problems", () => {
     expect(await store.problemBySlug(practiceLearner(A, null), "draft-problem")).toBeNull();
     expect(await store.problems(practiceStaff(B))).toEqual([]);
   });
+
+  it("are listed as keys alone, the same problems in the same order as in full, scoped the same way", async () => {
+    await store.addProblem(A, draft("two-sum", { position: 2 }));
+    await store.addProblem(A, draft("stable-sort", { position: 1 }));
+    await store.addProblem(A, draft("draft-problem", { position: 3, published: false }));
+    await store.addProblem(B, draft("b-only"));
+
+    const full = await store.problems(practiceStaff(A));
+    const keys = await store.problemKeys(practiceStaff(A));
+    expect(keys).toEqual(full.map((p) => ({ id: p.id, slug: p.slug, position: p.position })));
+    expect(keys.map((k) => k.slug)).toEqual(["stable-sort", "two-sum", "draft-problem"]);
+    // Nothing else of the row: no question, editorial or hint.
+    expect(Object.keys(keys[0]!).sort()).toEqual(["id", "position", "slug"]);
+    // The learner's scope sees the published ones only; another organisation's are not there.
+    expect((await store.problemKeys(practiceLearner(A, null))).map((k) => k.slug)).toEqual(["stable-sort", "two-sum"]);
+    expect((await store.problemKeys(practiceStaff(B))).map((k) => k.slug)).toEqual(["b-only"]);
+  });
+
+  it("are listed as their texts alone, the same problems in the same order, scoped the same way", async () => {
+    await store.addProblem(A, draft("two-sum", { position: 2, title: "Two sum", question: { ...question, stem: "Find two numbers." } }));
+    await store.addProblem(A, draft("stable-sort", { position: 1 }));
+    await store.addProblem(A, draft("draft-problem", { position: 3, published: false }));
+    await store.addProblem(B, draft("b-only"));
+
+    const texts = await store.problemTexts(practiceStaff(A));
+    expect(texts).toEqual((await store.problems(practiceStaff(A))).map((p) => ({ slug: p.slug, title: p.title, stem: p.question.stem })));
+    expect(texts[1]).toEqual({ slug: "two-sum", title: "Two sum", stem: "Find two numbers." });
+    expect((await store.problemTexts(practiceLearner(A, null))).map((t) => t.slug)).toEqual(["stable-sort", "two-sum"]);
+    expect((await store.problemTexts(practiceStaff(B))).map((t) => t.slug)).toEqual(["b-only"]);
+  });
+
+  it("list every key and text past 2000 problems, the highest places included", async () => {
+    await db.exec(`RESET ROLE`);
+    await sql.query(
+      `INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty, position)
+       SELECT $1, 'bulk-' || g, 'bulk-' || g, 'Bulk ' || g, jsonb_build_object('stem', 'Stem ' || g), 'easy', g FROM generate_series(0, 2100) g`,
+      [A],
+    );
+    await db.exec(`SET ROLE parikshaa_app`);
+
+    const keys = await store.problemKeys(practiceStaff(A));
+    expect(keys).toHaveLength(2101);
+    expect(Math.max(...keys.map((k) => k.position))).toBe(2100);
+    expect(keys.at(-1)).toEqual({ id: "bulk-2100", slug: "bulk-2100", position: 2100 });
+    const texts = await store.problemTexts(practiceStaff(A));
+    expect(texts).toHaveLength(2101);
+    expect(texts.at(-1)).toEqual({ slug: "bulk-2100", title: "Bulk 2100", stem: "Stem 2100" });
+  });
 });
 
 describe("submissions", () => {
