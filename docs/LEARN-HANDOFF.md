@@ -384,6 +384,11 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   items: 1,208 MB; published 383: 63 MB; `built` sirf publish ke waqt padha jaata, `content-uploads.ts:821`). **Owner (2 Dec): Supabase Pro
   karenge, aur slice 142m banao (tests Postgres se bahar).** Pro ke baad: `default_transaction_read_only` jaancho, #124 ka Deploy API dobara,
   phir S2 (concurrency 2), S1, S3, S4, S5.
+- **2 Dec ~11:10 UTC:** owner ne Supabase aur Vercel Pro kiye (dono alag org/team me gaye). #124 ka Deploy API attempt 2 hara (migrate chala,
+  runner self-test paas): database likhne layak, #124 ke language gates staging par. **S2 import dobara: run 46868272497** (`6db951df`,
+  concurrency 2). **Vercel:** staging web deploy run 46868386442 `Project not found` (GitHub me purani team ki `VERCEL_ORG_ID`);
+  owner ko `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `VERCEL_TOKEN` nayi team ke karne hain (tracker "Ruka hua kaam"). Supabase/Vercel connectors
+  nayi orgs nahi dekhte.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 
