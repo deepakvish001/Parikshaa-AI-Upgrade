@@ -88,7 +88,7 @@ Observations:
 
 - **All strings of length `n`: `26^n`.** Each of the `n` places has 26 choices, independent of the others.
 - **Strings with no vowel: `21^n`.** Each place has 21 choices.
-- **Count of allowed passwords = `26^n - 21^n`.** The complement turns many cases into 1 subtraction.
+- **The allowed passwords number `26^n - 21^n`.** The complement turns many cases into 1 subtraction.
 - **`n` is up to `10^18`, so both powers need fast power.**
 
 (The direct count is not wrong, just long: summing over the number of vowels `j` gives `C(n, j) · 5^j · 21^(n - j)` for each `j` from 1 to `n`, and by the binomial theorem that sum is exactly `26^n - 21^n`. The complement gets there without any of it.)

@@ -24,7 +24,7 @@ the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–
   68% of the English length); chapters 20–25 pass, 93/93 items; only warnings (sentences averaging just over 20 words, one Hinglish revision card at 74% of
   the English length, 2 literal tests over 2 KB in zero-sum-distinct-values).
 - PR #122 CI: `security` is red on the base's npm audit (glob/minimatch, nodemailer advisories; lockfile identical to
-  claude/learn-v2); GitGuardian is red on 3 false positives ("All passwords: 26^n" in vowel-passwords-count, reworded
+  claude/learn-v2); GitGuardian is red on 3 false positives (the editorial line that counts all strings as 26^n in vowel-passwords-count, reworded
   since) that only the owner can mark as false positives in the GitGuardian dashboard (incidents 42529728, 42529729).
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
