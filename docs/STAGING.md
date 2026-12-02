@@ -258,7 +258,12 @@ database ko phir bhar dega). Gadbad ho to aage ka fix deploy kijiye (roll forwar
 
 **Purane rows ek baar (operator, VM par), deploy ke baad:**
 
-1. Dry run, kuch nahi badalta, storage nahi chahiye; Postgres se ginti aur MB:
+1. Dry run, kuch nahi badalta, storage nahi chahiye; rows 4-4 karke, har page ke tests Postgres hi naapta hai aur sirf
+   ginti aur MB VM tak aate hain (built ya question nahi). WHERE me koi jsonb operator nahi, sirf `pg_column_size`
+   (`packages/store/src/inline-tests.ts`); har statement apni 60 s ki seema me (staging role ki apni ~2 min). Samay
+   local ginti hai, staging ki nahi: staging jitni local table par (950 items, 1.7 GB built; 650 practice problems,
+   660 MB) poora dry run ~14 s, sabse dheema page ~0.15 s. Staging ka disk aur CPU kai guna dheema hai, wahan minute
+   ya zyada lag sakte hain, par har statement ek page (4 rows) hi padhta hai:
    `docker compose … exec api npm run tests-move -w @parikshaa/api`
 2. Asli: `docker compose … exec api npm run tests-move -w @parikshaa/api -- --move` (ek org: `-- --move --org parikshaa`).
    Har item (draft ya published) aur har practice problem jiske tests row me 64 KiB se bade hain: set storage me, row me

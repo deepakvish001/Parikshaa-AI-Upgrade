@@ -1,4 +1,5 @@
 import type { OrgId } from "@parikshaa/core";
+import { moveTimeout, storedFloor } from "./inline-tests.js";
 import type { SqlExecutor, TransactionSettings } from "./sql.js";
 
 /**
@@ -281,6 +282,8 @@ const isoOrNull = (value: string | Date | null) => (value === null ? null : iso(
 const json = (value: unknown) => JSON.stringify(value ?? null);
 
 const staff = (orgId: OrgId): TransactionSettings => ({ "parikshaa.org_id": orgId, "parikshaa.actor": "staff", "parikshaa.attempt_id": "", "parikshaa.learner_id": "" });
+/** As staff, for moving tests to storage: with the move's own statement timeout (inline-tests.ts). */
+const move = (orgId: OrgId): TransactionSettings => ({ ...staff(orgId), ...moveTimeout });
 
 /** The organisation's items waiting for the runner or on it, and its console uploads since `since` (ContentStore.intake). */
 async function intakeCounts(tx: SqlExecutor, orgId: OrgId, since: Date): Promise<{ readonly waiting: number; readonly uploads: number }> {
@@ -1036,36 +1039,58 @@ export class ContentStore {
 
   /**
    * The items whose `built` still holds its tests inline, over `minBytes` of
-   * JSON as Postgres writes it, by namespace and slug after `after`, `limit`
-   * at a time: what moving tests to storage goes through. `textBytes` is that
-   * JSON's size; `storedBytes` what the row's built takes on disk now. With
-   * `withBuilt`, the built itself.
+   * JSON as Postgres writes it (`octet_length((built->'tests')::text)`), by
+   * namespace and slug after `after`: what moving tests to storage goes
+   * through. `limit` rows are read at a time; those whose tests are not over
+   * `minBytes` (or that hold none) are skipped, and `next` goes on past them.
+   * `textBytes` is the tests' JSON's size, `storedBytes` what the row's built
+   * takes on disk now. With `withBuilt`, the built of each row listed is given
+   * back; without it (a dry run) no built leaves Postgres.
+   *
+   * The WHERE holds no jsonb operator, which would detoast every row's built
+   * for every page (inline-tests.ts): the page's keys are chosen first, a row
+   * when its built takes more than `storedFloor(minBytes)` on disk, and the
+   * tests are measured on those rows alone, each built detoasted once.
    */
   async inlineTests(
     orgId: OrgId,
     options: { readonly after: { readonly namespace: ContentNamespace; readonly slug: string } | null; readonly limit: number; readonly minBytes: number; readonly withBuilt: boolean },
-  ): Promise<readonly InlineTestsItem[]> {
+  ): Promise<InlineTestsPage> {
+    const limit = Math.max(1, Math.floor(options.limit));
     return this.#sql.transaction(async (tx) => {
-      const rows = await tx.query<{ namespace: ContentNamespace; slug: string; version: number; hash: string; state: "draft" | "published"; text_bytes: number | string; stored_bytes: number | string; built?: unknown }>(
-        `SELECT namespace, slug, version, hash, state, octet_length((built->'tests')::text) AS text_bytes, pg_column_size(built) AS stored_bytes${options.withBuilt ? ", built" : ""}
-           FROM content_items
-          WHERE org_id = $1 AND jsonb_typeof(built->'tests') = 'array' AND octet_length((built->'tests')::text) > $2
-            AND ($3::text IS NULL OR (namespace, slug) > ($3::text, $4::text))
-          ORDER BY namespace, slug
-          LIMIT $5`,
-        [orgId, options.minBytes, options.after?.namespace ?? null, options.after?.slug ?? "", options.limit],
+      // The key after ('', ''), on the first page: every namespace sorts after the empty string. `k` is the page,
+      // chosen with no jsonb operator; OFFSET 0 keeps each lateral a step of its own, so `built->'tests'` is
+      // taken once per row of the page, and measured once.
+      const rows = await tx.query<{ namespace: ContentNamespace; slug: string; version: number; hash: string; state: "draft" | "published"; stored_bytes: number | string; text_bytes: number | string | null; built: unknown }>(
+        `SELECT k.namespace, k.slug, k.version, k.hash, k.state, k.stored_bytes, m.text_bytes,
+                CASE WHEN $6::boolean AND m.text_bytes > $7 THEN k.built END AS built
+           FROM (SELECT namespace, slug, version, hash, state, pg_column_size(built) AS stored_bytes, built
+                   FROM content_items
+                  WHERE org_id = $1 AND pg_column_size(built) > $2 AND (namespace, slug) > ($3::text, $4::text)
+                  ORDER BY namespace, slug
+                  LIMIT $5) k
+          CROSS JOIN LATERAL (SELECT k.built->'tests' AS tests OFFSET 0) t
+          CROSS JOIN LATERAL (SELECT CASE WHEN jsonb_typeof(t.tests) = 'array' THEN octet_length(t.tests::text) END AS text_bytes OFFSET 0) m
+          ORDER BY k.namespace, k.slug`,
+        [orgId, storedFloor(options.minBytes), options.after?.namespace ?? "", options.after?.slug ?? "", limit, options.withBuilt, options.minBytes],
       );
-      return rows.map((r) => ({
-        namespace: r.namespace,
-        slug: r.slug,
-        version: Number(r.version),
-        hash: r.hash,
-        state: r.state,
-        textBytes: Number(r.text_bytes),
-        storedBytes: Number(r.stored_bytes),
-        ...(options.withBuilt ? { built: r.built } : {}),
-      }));
-    }, staff(orgId));
+      const items: InlineTestsItem[] = [];
+      for (const r of rows) {
+        if (r.text_bytes === null || Number(r.text_bytes) <= options.minBytes) continue;
+        items.push({
+          namespace: r.namespace,
+          slug: r.slug,
+          version: Number(r.version),
+          hash: r.hash,
+          state: r.state,
+          textBytes: Number(r.text_bytes),
+          storedBytes: Number(r.stored_bytes),
+          ...(options.withBuilt ? { built: r.built } : {}),
+        });
+      }
+      const last = rows.at(-1);
+      return { items, next: rows.length < limit || last === undefined ? null : { namespace: last.namespace, slug: last.slug } };
+    }, move(orgId));
   }
 
   /** Put a slim built (its tests' reference) in place of an item's, only at the version and hash it was read at. False when it changed since. */
@@ -1076,7 +1101,7 @@ export class ContentStore {
         [orgId, key.namespace, key.slug, key.version, key.hash, json(built)],
       );
       return rows.length > 0;
-    }, staff(orgId));
+    }, move(orgId));
   }
 
   /**
@@ -1089,33 +1114,74 @@ export class ContentStore {
    * reference is gone: `storedTests` is null, and only publishing the draft
    * gives the problem tests again. `seen` is the practice row's `updated_at`
    * as read, to replace its question only if nothing changed it since.
+   *
+   * A page at a time, like `inlineTests`: `limit` published problems by slug
+   * after `after`, chosen with no jsonb operator in the WHERE; `next` goes on
+   * past the ones not listed. Their practice questions are looked at on those
+   * rows alone, and only a bare one's question, and its item's `storedTests`,
+   * leave Postgres. Before a move has slimmed anything (a dry run) the
+   * questions still hold their tests: read as one statement, this detoasted
+   * every joined question several times over, and every published built,
+   * under one statement timeout.
    */
-  async testlessPublished(orgId: OrgId): Promise<readonly TestlessProblem[]> {
+  async testlessPublished(orgId: OrgId, options: { readonly after: string | null; readonly limit: number }): Promise<TestlessPage> {
+    const limit = Math.max(1, Math.floor(options.limit));
     return this.#sql.transaction(async (tx) => {
-      const rows = await tx.query<{ slug: string; problem_id: string; state: "draft" | "published"; version: number; published_version: number; stored: unknown; question: unknown; seen: string }>(
-        `SELECT c.slug, c.problem_id, c.state, c.version, c.published_version, CASE WHEN c.state = 'published' THEN c.built->'storedTests' END AS stored,
-                p.question, p.updated_at::text AS seen
-           FROM content_items c
-           JOIN practice_problems p ON p.org_id = c.org_id AND p.id = c.problem_id
-          WHERE c.org_id = $1 AND c.namespace = 'problem' AND c.published_version IS NOT NULL
-            AND ((c.state = 'published' AND jsonb_typeof(c.built->'storedTests') = 'object') OR c.state = 'draft')
-            AND p.question->>'kind' = 'code' AND NOT (p.question ? 'storedTests')
-            AND (jsonb_typeof(p.question->'tests') IS DISTINCT FROM 'array' OR jsonb_array_length(p.question->'tests') = 0)
-          ORDER BY c.slug`,
-        [orgId],
+      // After '' on the first page: every slug sorts after the empty string. OFFSET 0: `bare` is worked out once a row.
+      const rows = await tx.query<{ slug: string; problem_id: string; state: "draft" | "published"; version: number; published_version: number; bare: boolean; stored: unknown; question: unknown; seen: string | null }>(
+        `SELECT k.slug, k.problem_id, k.state, k.version, k.published_version, b.bare,
+                CASE WHEN b.bare AND k.state = 'published' THEN k.built->'storedTests' END AS stored,
+                CASE WHEN b.bare THEN p.question END AS question, p.updated_at::text AS seen
+           FROM (SELECT slug, problem_id, state, version, published_version, built
+                   FROM content_items
+                  WHERE org_id = $1 AND namespace = 'problem' AND published_version IS NOT NULL AND slug > $2::text
+                  ORDER BY slug
+                  LIMIT $3) k
+           LEFT JOIN practice_problems p ON p.org_id = $1 AND p.id = k.problem_id
+          CROSS JOIN LATERAL (SELECT coalesce(p.question->>'kind' = 'code' AND NOT (p.question ? 'storedTests')
+                                              AND (jsonb_typeof(p.question->'tests') IS DISTINCT FROM 'array' OR jsonb_array_length(p.question->'tests') = 0), false) AS bare
+                                OFFSET 0) b
+          ORDER BY k.slug`,
+        [orgId, options.after ?? "", limit],
       );
-      return rows.map((r) => ({
-        slug: r.slug,
-        problemId: r.problem_id,
-        state: r.state,
-        version: Number(r.version),
-        publishedVersion: Number(r.published_version),
-        storedTests: r.stored ?? null,
-        question: r.question,
-        seen: r.seen,
-      }));
-    }, staff(orgId));
+      const items: TestlessProblem[] = [];
+      for (const r of rows) {
+        // A published item is listed only while its built names a stored set (`jsonb_typeof(built->'storedTests') = 'object'`).
+        if (!r.bare || r.seen === null || (r.state === "published" && !isObject(r.stored))) continue;
+        items.push({
+          slug: r.slug,
+          problemId: r.problem_id,
+          state: r.state,
+          version: Number(r.version),
+          publishedVersion: Number(r.published_version),
+          storedTests: r.state === "published" ? r.stored : null,
+          question: r.question,
+          seen: r.seen,
+        });
+      }
+      const last = rows.at(-1);
+      return { items, next: rows.length < limit || last === undefined ? null : last.slug };
+    }, move(orgId));
   }
+}
+
+/** A JSON object, as `jsonb_typeof` names one: not null, not an array. */
+const isObject = (value: unknown): boolean => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** A page of `ContentStore.inlineTests`. */
+export interface InlineTestsPage {
+  /** The rows read whose inline tests are over the size asked, in order. */
+  readonly items: readonly InlineTestsItem[];
+  /** Where the next page starts: the last row read, listed or skipped. Null when this page read the last. */
+  readonly next: { readonly namespace: ContentNamespace; readonly slug: string } | null;
+}
+
+/** A page of `ContentStore.testlessPublished`. */
+export interface TestlessPage {
+  /** The published problems read whose practice row has no tests, by slug. */
+  readonly items: readonly TestlessProblem[];
+  /** Where the next page starts: the last slug read, listed or not. Null when this page read the last. */
+  readonly next: string | null;
 }
 
 /** A published problem with no tests in its practice row (`ContentStore.testlessPublished`). */
@@ -1141,10 +1207,10 @@ export interface InlineTestsItem {
   readonly version: number;
   readonly hash: string;
   readonly state: "draft" | "published";
-  /** The inline tests' JSON as Postgres writes it, in bytes (a little more than JSON.stringify's). */
+  /** The inline tests' JSON as Postgres writes it (`octet_length((built->'tests')::text)`), in bytes: a little more than JSON.stringify's. */
   readonly textBytes: number;
   /** What the row's built takes on disk now, compressed or not. */
   readonly storedBytes: number;
-  /** With `withBuilt` only. */
+  /** With `withBuilt` only: the built read, with its inline tests. */
   readonly built?: unknown;
 }
