@@ -1,0 +1,221 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "upsolve-time-budget",
+  "version": 1,
+  "title": "Upsolving on a holiday time budget",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": { "topics": ["sorting", "prefix-sums", "binary-search"], "patterns": ["greedy-shortest-first", "last-true"], "extra": ["prefix-sum-search", "budget-queries", "64-bit", "overflow", "closed-template"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own upsolve list and holiday budget story, statement, tests, solutions and editorial; taking the shortest items first with prefix sums and a binary search is common knowledge, the times, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Contest skills I and the S4 ladder", "position": 108 }],
+  "statement": "Nisha studies in Guwahati and goes home for the winter break. Before she leaves, she lists the `n` problems from her past contests that she has not upsolved yet. Her practice timer records time in seconds, so next to each problem she writes `t[i]`, the seconds she expects it to take.\n\nShe does not know yet how much free time the break will give her, so she tries `q` budgets. For a budget of `b` seconds she may pick any problems whose times add up to at most `b`. Each problem can be picked once.\n\n**For each budget `b`, print the largest number of problems `k` she can upsolve within `b` seconds, and, for that `k`, the smallest total time those `k` problems can take.**",
+  "input_format": "The first line has 2 integers `n` and `q`, the number of problems and the number of budgets.\n\nThe second line has `n` integers `t[1] t[2] ... t[n]`, the seconds each problem needs, in no particular order.\n\nThe third line has `q` integers `b[1] b[2] ... b[q]`, the budgets.",
+  "output_format": "Print `q` lines. Line `j` has 2 integers for the budget `b[j]`: the largest count `k`, and the smallest total time of `k` problems. If not even 1 problem fits, print `0 0`.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 2 · 10^5`\n- `1 ≤ t[i] ≤ 10^5`\n- `1 ≤ b[j] ≤ 10^11`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "q", "type": "int", "min": 1, "max": 200000 },
+    { "name": "t[i]", "type": "int", "min": 1, "max": 100000 },
+    { "name": "b[j]", "type": "int", "min": 1, "max": 100000000000, "note": "needs 64 bits" }
+  ],
+  "statement_rules": {
+    "ties": "A total exactly equal to b fits: the condition is total ≤ b. Problems with equal times are different problems, and each can be picked once.",
+    "no_answer": "If every problem needs more than b seconds, no problem fits: print 0 0.",
+    "multiple_answers": "Several sets of k problems may fit, but the largest k and the smallest total of k problems are single numbers, so the output is unique.",
+    "output_when_empty": "A budget smaller than the shortest time prints 0 0 (0 problems, 0 seconds)."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-prefix.java" }, "expect": "WA", "why": "Keeps the prefix sums in int; totals reach about 10^10 in the tests, pass 2^31 - 1 and wrap to negative values, so too many problems seem to fit (an overflow)." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-input-order.py" }, "expect": "WA", "why": "Takes the problems in the order of the list instead of shortest first, so a long problem early in the list blocks short ones after it (an algorithm error: the greedy needs sorting)." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-strict-budget.cpp" }, "expect": "WA", "why": "Tests pre[mid] < b instead of <= b, so a plan that uses exactly the whole budget is refused (an edge case slip)." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-resort-each-budget.cpp" }, "expect": "TLE", "why": "Sorts a fresh copy of the times for every budget: 4 · 10^4 sorts of 6 · 10^4 numbers, far over the limit (an algorithm choice that is too slow)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "tmode", "bmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5 4\n2400 900 3600 1500 5400\n3000 4800 100000 600\n", "expected": "2 2400\n3 4800\n5 13800\n0 0\n", "explanation": "Sorted, the times are 900 1500 2400 3600 5400, and the running totals are 900 2400 4800 8400 13800. Budget 3000 fits 2 problems in 2400 seconds. Budget 4800 fits 3, using exactly 4800. Budget 100000 fits all 5 in 13800. Budget 600 fits none: 0 0." },
+        { "input": "3 3\n100000 100000 100000\n99999999999 250000 99999\n", "expected": "3 300000\n2 200000\n0 0\n", "explanation": "3 problems of 100000 seconds each. The huge budget fits all 3. Budget 250000 fits 2 (200000), not 3 (300000). Budget 99999 is 1 second short of even 1 problem." },
+        { "input": "4 3\n1200 1200 1200 600\n1800 3000 1799\n", "expected": "2 1800\n3 3000\n1 600\n", "explanation": "Sorted: 600 1200 1200 1200, running totals 600 1800 3000 4200. Budget 1800 fits 2 exactly. Budget 3000 fits 3 exactly. Budget 1799 fits only the 600-second problem." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n5\n5\n", "note": "1 problem, budget exactly its time" },
+        { "input": "1 1\n5\n4\n", "note": "1 problem, budget 1 short: 0 0" },
+        { "input": "1 1\n100000\n100000000000\n", "note": "the longest problem and the largest budget" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, 1000, "small", "rand"], [102, 1000, 80000, "rand", "short"], [103, 100000, 3, "big", "huge"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 4\n700 700 700 700\n700 1399 2100 2800\n", "note": "equal times: budgets exactly at multiples and 1 below" },
+        { "input": "5 3\n90000 10 20 30 40\n100 99 90100\n", "note": "a long problem first in the list: taking the list in order fits 0" },
+        { "input": "3 3\n5 3 4\n12 11 2\n", "note": "budget equal to the total, 1 below, and below the shortest" },
+        { "input": "6 2\n100000 100000 100000 1 1 1\n3 100003\n", "note": "short problems hidden at the end of the list" },
+        { "input": "2 4\n1 100000\n1 100000 100001 100000000000\n", "note": "the shortest and longest times, budgets on both edges" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, 300, "mixed", "mix"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 5, "rand", "rand"], [2, 5, 8, "small", "exact"], [3, 6, 10, "same", "minus"], [4, 8, 10, "front", "rand"], [5, 10, 15, "mixed", "mix"], [6, 20, 20, "rand", "exact"], [7, 40, 30, "front", "mix"], [8, 60, 50, "small", "minus"], [9, 100, 80, "rand", "tiny"], [10, 300, 200, "mixed", "rand"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 60000, 40000, "rand", "mix"], [202, 60000, 40000, "mixed", "rand"], [203, 60000, 40000, "front", "exact"], [204, 60000, 40000, "big", "rand"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 60000, 40000, "same", "exact"], [302, 25000, 2000, "big", "mix"], [303, 3000, 3000, "front", "rand"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 3\n10 20 30\n100000000000 60 59\n", "note": "every problem fits in the first 2 budgets" }
+      ],
+      "gen": "gen",
+      "args": [[401, 50, 50, "rand", "tiny"], [402, 100000, 3, "big", "huge"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "To fit as many problems as possible, which problems should you take first? Swap a long problem in your plan for a shorter one you left out: does the count get worse?",
+    "Sort the times. The best plan for any budget is the k shortest problems. So build pre[k] = the total of the k shortest, once; pre only grows.",
+    "For each budget find the last k with pre[k] ≤ b, with the closed template (lo = 0, hi = n, ans = -1, move lo = mid + 1 after a true). Print k and pre[k]. pre reaches about 2 · 10^10, so keep it in long long or long."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(q · n log n)", "space": "O(n)", "summary": "For each budget sort the times and take the shortest problems while they fit. Correct, but 4 · 10^4 budgets each sorting 6 · 10^4 numbers is far too slow." },
+    { "name": "optimal", "time": "O(n log n + q log n)", "space": "O(n)", "summary": "Sort the times once and build 64-bit prefix sums pre[k] of the k shortest. For each budget a closed-template binary search finds the last k with pre[k] ≤ b; print k and pre[k]." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "upsolve-budget-dry-run",
+      "kind": "dry-run",
+      "alt": "The times sort to 900 1500 2400 3600 5400, and the running totals grow to 900 2400 4800 8400 13800. Budget 3000 fits 2 problems in 2400, budget 4800 fits 3 in exactly 4800, budget 100000 fits all 5 in 13800, and budget 600 fits none.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["t", "k", "pre", "b", "ans"],
+        "steps": {
+          "prefix": { "caption": "Sorted problem {k} needs {t[k - 1]} seconds, so pre[{k}] = {pre[k - 1]} + {t[k - 1]} = {pre[k]}.", "focus": { "layer": "pre", "at": "k" } },
+          "answer": { "caption": "Budget {b}: the last k with pre[k] ≤ {b} is {ans}, so {ans} problems in {pre[ans]} seconds.", "focus": { "layer": "pre", "at": "ans" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["k", "b", "ans"] },
+          { "id": "t", "layer": "array", "label": "t: times, shortest first", "value": "t" },
+          { "id": "pre", "layer": "array", "label": "pre[k]: total of the k shortest", "value": "pre" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n problems with times t[i], many budgets b: the most problems that fit in b, and their least total. What is the plan, how is each budget answered, and which 3 slips are common?",
+    "back": "Shortest first is optimal: sort once, pre[k] = total of the k shortest (64-bit). Per budget: last k with pre[k] ≤ b (closed template, lo = 0, ans = -1); print k and pre[k]. O((n + q) log n). Slips: int prefix sums, no sort, < b instead of ≤ b."
+  },
+  "related": ["upsolve-list-order", "weakest-category-in-days", "rating-stays-above"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhutti ke time budget me upsolving",
+      "statement": "Nisha Guwahati me padhti hai aur winter break me ghar jaati hai. Jaane se pehle wo apne pichhle contests ki wo `n` problems list karti hai jo usne abhi tak upsolve nahi kin. Uska practice timer samay seconds me record karta hai, to har problem ke aage wo `t[i]` likhti hai, wo seconds jo use lagne ki ummeed hai.\n\nUse abhi nahi pata ki break kitna khaali samay dega, to wo `q` budgets try karti hai. `b` seconds ke budget ke liye wo koi bhi problems chun sakti hai jinke times ka jod zyada se zyada `b` ho. Har problem ek baar chuni ja sakti hai.\n\n**Har budget `b` ke liye sabse badi ginti `k` print karo jitni problems wo `b` seconds me upsolve kar sakti hai, aur us `k` ke liye un `k` problems ka sabse chhota kul samay.**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`, problems ki ginti aur budgets ki ginti.\n\nDoosri line me `n` integers `t[1] t[2] ... t[n]`, har problem ko lagne wale seconds, kisi khaas order me nahi.\n\nTeesri line me `q` integers `b[1] b[2] ... b[q]`, budgets.",
+      "output_format": "`q` lines print karo. Line `j` me budget `b[j]` ke liye 2 integers: sabse badi ginti `k`, aur `k` problems ka sabse chhota kul samay. Agar 1 problem bhi fit nahi hoti, to `0 0` print karo.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 2 · 10^5`\n- `1 ≤ t[i] ≤ 10^5`\n- `1 ≤ b[j] ≤ 10^11`",
+      "statement_rules": {
+        "ties": "Theek b ke barabar total fit hota hai: shart total ≤ b hai. Barabar times wali problems alag problems hain, aur har ek ek baar chuni ja sakti hai.",
+        "no_answer": "Agar har problem ko b se zyada seconds chahiye, to koi problem fit nahi hoti: 0 0 print karo.",
+        "multiple_answers": "k problems ke kai sets fit ho sakte hain, par sabse bada k aur k problems ka sabse chhota total ek-ek number hain, isliye output unique hai.",
+        "output_when_empty": "Sabse chhote time se chhota budget 0 0 print karta hai (0 problems, 0 seconds)."
+      },
+      "hints": [
+        "Zyada se zyada problems fit karne ke liye pehle kaunsi problems leni chahiye? Apne plan ki ek lambi problem ko chhodi hui chhoti problem se badlo: kya ginti kharab hoti hai?",
+        "Times sort karo. Kisi bhi budget ka sabse achha plan k sabse chhoti problems hain. To pre[k] = k sabse chhoti ka total ek baar banao; pre sirf badhta hai.",
+        "Har budget ke liye closed template se pre[k] ≤ b wala aakhri k dhoondho (lo = 0, hi = n, ans = -1, true ke baad lo = mid + 1). k aur pre[k] print karo. pre lagbhag 2 · 10^10 tak jaata hai, to use long long ya long me rakho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har budget ke liye times sort karo aur sabse chhoti problems lo jab tak fit hon. Sahi hai, par 4 · 10^4 budgets jinme har ek 6 · 10^4 numbers sort kare bahut dheema hai." },
+        { "name": "optimal", "summary": "Times ek baar sort karo aur k sabse chhoti ke 64-bit prefix sums pre[k] banao. Har budget ke liye closed-template binary search pre[k] ≤ b wala aakhri k dhoondhti hai; k aur pre[k] print karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Sorted, times 900 1500 2400 3600 5400 hain, aur running totals 900 2400 4800 8400 13800. Budget 3000 me 2 problems 2400 seconds me fit hoti hain. Budget 4800 me 3, theek 4800 use karke. Budget 100000 me saari 5, 13800 me. Budget 600 me koi nahi: 0 0." },
+            { "explanation": "100000 seconds ki 3 problems. Bahut bada budget saari 3 fit karta hai. Budget 250000 me 2 (200000) fit hoti hain, 3 (300000) nahi. Budget 99999 1 problem ke liye bhi 1 second kam hai." },
+            { "explanation": "Sorted: 600 1200 1200 1200, running totals 600 1800 3000 4200. Budget 1800 me theek 2 fit hoti hain. Budget 3000 me theek 3. Budget 1799 me sirf 600 second wali problem fit hoti hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "upsolve-budget-dry-run",
+          "alt": "Times sort hokar 900 1500 2400 3600 5400 bante hain, aur running totals 900 2400 4800 8400 13800 tak badhte hain. Budget 3000 me 2 problems 2400 me, budget 4800 me 3 theek 4800 me, budget 100000 me saari 5 13800 me fit hoti hain, aur budget 600 me koi nahi.",
+          "data": {
+            "steps": {
+              "prefix": { "caption": "Sorted problem {k} ko {t[k - 1]} seconds chahiye, to pre[{k}] = {pre[k - 1]} + {t[k - 1]} = {pre[k]}." },
+              "answer": { "caption": "Budget {b}: pre[k] ≤ {b} wala aakhri k {ans} hai, to {pre[ans]} seconds me {ans} problems." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "t", "label": "t: times, sabse chhota pehle" }, { "id": "pre", "label": "pre[k]: k sabse chhoti ka total" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Times t[i] wali n problems, bahut se budgets b: b me fit hone wali sabse zyada problems, aur unka sabse kam total. Plan kya hai, har budget ka jawab kaise milta hai, aur kaunsi 3 galtiyan aam hain?",
+        "back": "Sabse chhoti pehle optimal hai: ek baar sort, pre[k] = k sabse chhoti ka total (64-bit). Har budget: pre[k] ≤ b wala aakhri k (closed template, lo = 0, ans = -1); k aur pre[k] print karo. O((n + q) log n). Galtiyan: int prefix sums, sort nahi, ≤ b ki jagah < b."
+      }
+    }
+  }
+}
