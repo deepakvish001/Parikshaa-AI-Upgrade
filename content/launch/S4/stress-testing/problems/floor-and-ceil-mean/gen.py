@@ -30,11 +30,14 @@ elif mode == "neardown":
     a = [-maxv] * n
     a[rng.randrange(n)] = -maxv + 1
 elif mode == "divneg":
-    while True:
-        a = [rng.randint(-maxv, -1) for _ in range(n)]
-        a[-1] -= sum(a) % n  # makes the sum a multiple of n, and keeps a[-1] negative
-        if a[-1] >= -maxv:
-            break
+    a = [rng.randint(-maxv, -1) for _ in range(n)]
+    r = sum(a) % n  # lower the sum by r so that n divides it; every value stays in -maxv..-1
+    i = n - 1
+    while r > 0:
+        take = min(r, a[i] + maxv)  # how far a[i] can still go down
+        a[i] -= take
+        r -= take
+        i -= 1
 elif mode == "negodd":
     while True:
         a = [rng.randint(-maxv, maxv // 2) for _ in range(n)]
