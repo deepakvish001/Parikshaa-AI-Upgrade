@@ -389,6 +389,10 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   concurrency 2). **Vercel:** staging web deploy run 46868386442 `Project not found` (GitHub me purani team ki `VERCEL_ORG_ID`);
   owner ko `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `VERCEL_TOKEN` nayi team ke karne hain (tracker "Ruka hua kaam"). Supabase/Vercel connectors
   nayi orgs nahi dekhte.
+- **2 Dec ~11:15 UTC: S2 import run 46868272497:** 332/334 jaanche, 0 fail, 3 minute me; phir **publish par `statement timeout`**
+  (`#problemsBySlug` → `practice.problems()` har problem ka poora `question` jsonb laata, sirf slug/id/position ke liye). Fix workflow
+  `wf_e1d906a8-ab0` → branch `claude/import-publish-light` (halki store query + publish raaste ki baaki bhaari queries), phir PR; merge +
+  deploy ke baad S2 dobara (jaanche hue items phir tez chalenge), phir S1. Saath me 142m workflow `wf_dbf2e334-4a2` → `claude/content-tests-storage`.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 
