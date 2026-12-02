@@ -574,7 +574,12 @@ export class PracticeService {
       this.#code(problem, code.language);
       stored = encodeCodeAnswer(code);
       // Every test: from the row, or from storage through the cache. When they cannot be had the learner gets 503
-      // (TestsUnavailable), and nothing is recorded.
+      // (TestsUnavailable), and nothing is recorded. A judge that would turn it away at once does so before a stored
+      // set is fetched: storage's egress is paid for.
+      if (question.storedTests !== undefined) {
+        if (this.#judge === null || !this.#judging) throw new RunnerUnavailable("No code runner is configured");
+        this.#judge.refuseIfFull();
+      }
       const tests = await this.#tests.testsOf(site.orgId, question);
       if (tests.length === 0) throw new PracticeError("not_practicable", "This problem has no tests to check an answer against");
       const result = await this.#run(question, code, tests, running === null ? "practice" : "contest");

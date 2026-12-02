@@ -452,8 +452,17 @@ describe("a draft's tests, out of the row (staging, 2 Dec 2026: built held 1.27 
     expect(await store.markPublished(A, { namespace: "problem", slug: "judged-well", version: 1, hash: HASH(1) }, { problemId: good.id }, ME, at())).toBe(true);
     const found = await store.testlessPublished(A);
     expect(found.map((f) => [f.slug, f.problemId])).toEqual([["left-bare", bare.id]]);
-    expect(found[0]).toMatchObject({ storedTests: ref.storedTests, question: { kind: "code", tests: [] } });
+    expect(found[0]).toMatchObject({ state: "published", version: 1, publishedVersion: 1, storedTests: ref.storedTests, question: { kind: "code", tests: [] } });
     expect(typeof found[0]!.seen).toBe("string");
     expect(await store.testlessPublished(B)).toEqual([]);
+
+    // Version 2 comes in as a draft: the item's built is v2's now, v1 is still live, bare. Still found, with no reference.
+    await store.createUpload(A, upload([item("left-bare", { type: "dsa-problem", version: 2, hash: HASH(2) })]), at());
+    expect(await pass(A, { type: "dsa-problem", built: { storedTests: { ...ref.storedTests, sha256: "c".repeat(64) } } })).toBe("passed");
+    expect(await store.testlessPublished(A)).toMatchObject([{ slug: "left-bare", problemId: bare.id, state: "draft", version: 2, publishedVersion: 1, storedTests: null }]);
+    // A draft of a problem whose live version has its tests is not listed.
+    await store.createUpload(A, upload([item("judged-well", { type: "dsa-problem", version: 2, hash: HASH(2) })]), at());
+    expect(await pass(A, { type: "dsa-problem", built: ref })).toBe("passed");
+    expect((await store.testlessPublished(A)).map((f) => f.slug)).toEqual(["left-bare"]);
   });
 });

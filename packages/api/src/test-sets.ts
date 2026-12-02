@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { webcrypto } from "node:crypto";
 import { promisify } from "node:util";
 import { gunzip as gunzipCb, gzip as gzipCb } from "node:zlib";
 import type { CodeQuestion, CodeTest, OrgId, StoredTests } from "@parikshaa/core";
@@ -69,7 +69,12 @@ export function testsKey(orgId: OrgId, sha256: string): string {
   return `${orgId}/tests/${sha256}.json.gz`;
 }
 
-const shaOf = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
+/**
+ * The SHA-256 of a set's bytes, off the event loop: Web Crypto's digest runs on libuv's pool, where a set of up to
+ * 13 MB would otherwise hold every other request for its hash (about 7 ms for 8 MB, measured). JSON.parse stays on
+ * the loop (about 13 ms for 8 MB), once a set, at a cache miss.
+ */
+const shaOf = async (bytes: Buffer) => Buffer.from(await webcrypto.subtle.digest("SHA-256", bytes as Uint8Array<ArrayBuffer>)).toString("hex");
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** What `keep` gives: the tests to keep inline, or the reference to keep in their place. */
@@ -140,7 +145,7 @@ export class TestSets {
       if (this.#requireStorage) throw new TestsUnavailable(`These tests are ${raw.length} bytes, over ${this.#inlineMax}, and no test storage is configured (SUPABASE_URL, SUPABASE_SECRET_KEY): they are not kept in the database`);
       return { tests };
     }
-    const sha256 = shaOf(raw);
+    const sha256 = await shaOf(raw);
     const key = testsKey(orgId, sha256);
     const object = await gzip(raw, { level: 6 });
     let last: unknown = null;
@@ -201,7 +206,7 @@ export class TestSets {
     } catch (error) {
       throw new TestsUnavailable(`The stored tests ${key} are not gzip of ${ref.bytes} bytes: ${messageOf(error)}`);
     }
-    if (raw.length !== ref.bytes || shaOf(raw) !== ref.sha256) throw new TestsUnavailable(`The stored tests ${key}: what storage gave does not match their SHA-256`);
+    if (raw.length !== ref.bytes || (await shaOf(raw)) !== ref.sha256) throw new TestsUnavailable(`The stored tests ${key}: what storage gave does not match their SHA-256`);
     let tests: unknown;
     try {
       tests = JSON.parse(raw.toString("utf8"));

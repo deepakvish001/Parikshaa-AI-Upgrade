@@ -19,7 +19,10 @@ import { INLINE_MAX, type TestSets } from "./test-sets.js";
  *   the same, only if the row is as it was read (its `updated_at`);
  * - each published problem an older server left with no tests (it published
  *   a draft whose built names stored tests, reading `built.tests` alone): its
- *   question gets the reference back.
+ *   question gets the reference back. Where a newer version has come in as a
+ *   draft since, the live version's reference is gone with its built: the
+ *   problem is reported (`toPublish`), and publishing that draft gives it
+ *   tests.
  *
  * Resumable: a row moved is no longer listed, so a run cut off goes on where
  * it stopped. A dry run (the default of the command) reads only sizes, in
@@ -51,6 +54,8 @@ export interface MoveReport {
   readonly bare: number;
   /** Of those, given their reference back. */
   readonly repaired: number;
+  /** Of those, ones whose item holds a newer version as a draft now: the live version's reference is gone, and only publishing the draft gives the problem tests. */
+  readonly toPublish: number;
 }
 
 const counts = (): { -readonly [K in keyof MoveCounts]: MoveCounts[K] } => ({ rows: 0, moved: 0, inline: 0, changed: 0, storedBytes: 0, textBytes: 0 });
@@ -141,7 +146,14 @@ export async function moveInlineTests(options: {
   // Published by an older server from a draft whose tests are in storage: no tests in the row. Their reference back.
   const bare = await content.testlessPublished(orgId);
   let repaired = 0;
+  let toPublish = 0;
   for (const row of bare) {
+    if (row.state === "draft") {
+      // A newer version came in as a draft since: the item's built is its, and the live version's reference is gone.
+      toPublish++;
+      log(`${orgId}: problem ${row.slug} v${row.publishedVersion} is live with no tests, and its item holds v${row.version} as a draft now: publish v${row.version} to give it tests`);
+      continue;
+    }
     if (dryRun) {
       log(`${orgId}: problem ${row.slug} is published with no tests (an older server published it): the move gives it its reference back`);
       continue;
@@ -156,7 +168,7 @@ export async function moveInlineTests(options: {
       log(`${orgId}: problem ${row.slug} had no tests (an older server published it): its reference is back`);
     }
   }
-  return { dryRun, content: items, practice: problems, bare: bare.length, repaired };
+  return { dryRun, content: items, practice: problems, bare: bare.length, repaired, toPublish };
 }
 
 /** The report as an operator reads it. */
@@ -170,7 +182,7 @@ export function formatMove(orgId: OrgId, r: MoveReport): string {
     `${orgId}: ${r.dryRun ? "dry run, nothing changed" : "moved"}`,
     line("content items", r.content),
     line("practice problems", r.practice),
-    `  published with no tests (an older server): ${r.bare}${r.dryRun ? "" : `, ${r.repaired} given their reference back`}`,
+    `  published with no tests (an older server): ${r.bare}${r.dryRun ? "" : `, ${r.repaired} given their reference back`}${r.toPublish > 0 ? `, ${r.toPublish} need their newer draft published (listed above)` : ""}`,
     `  ${r.dryRun ? "would free" : "freed"} about ${MB(freed)} inside the tables; VACUUM (FULL, ANALYZE) content_items, then practice_problems, gives it back to the disk`,
   ].join("\n");
 }

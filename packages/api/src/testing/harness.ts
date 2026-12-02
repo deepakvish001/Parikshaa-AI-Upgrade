@@ -221,6 +221,8 @@ export async function wire(
     readonly requireTestStorage?: boolean;
     /** How the test sets wait between a put's tries (tests pass one that does not wait). */
     readonly testSleep?: (ms: number) => Promise<void>;
+    /** The judge's cache of stored test sets, in bytes (0: every load reads storage). */
+    readonly testCacheBytes?: number;
     /** Parikshaa's operators, by address (PARIKSHAA_OPERATORS). */
     readonly operators?: readonly string[];
     /** Hire's grievance officer (S8); null: Hire takes no applications. A test officer when absent. */
@@ -351,7 +353,12 @@ export async function wire(
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   departments = new DepartmentService({ departments: new DepartmentStore(sql), identity, exams: service, invite: (email) => security.requestReset(email) });
-  const testSets = new TestSets({ blobs: options.testBlobs ?? null, requireStorage: options.requireTestStorage ?? false, ...(options.testSleep === undefined ? {} : { sleep: options.testSleep }) });
+  const testSets = new TestSets({
+    blobs: options.testBlobs ?? null,
+    requireStorage: options.requireTestStorage ?? false,
+    ...(options.testSleep === undefined ? {} : { sleep: options.testSleep }),
+    ...(options.testCacheBytes === undefined ? {} : { cacheBytes: options.testCacheBytes }),
+  });
   const practice = new PracticeService({
     store: new PracticeStore(sql),
     bank: new QuestionBank(sql),

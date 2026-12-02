@@ -13,8 +13,13 @@
 # CONTENT_GATE_CONCURRENCY when set, from the settings file) and content/launch mounted
 # read-only. --concurrency N sets this run's items at once (IMPORT_CONCURRENCY,
 # on either runner; without it the settings file's, and 1 on the learners'
-# runner). The running API is not restarted. The CLI prints the report; its
-# exit code is this script's: 1 when any item failed.
+# runner). The running API is not restarted, so it must already read tests
+# kept in storage (test-sets.ts): from this commit on the import keeps sets over
+# 64 KiB there and first moves there what earlier runs kept inline, and an API
+# from before would answer every such problem "no tests". The import stops
+# before anything changes when the API is not running or cannot read them:
+# deploy first. The CLI prints the report; its exit code is this script's: 1
+# when any item failed.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -31,7 +36,7 @@ while (($# > 0)); do
     --gates) gates="${2:-}"; shift 2 ;;
     --concurrency) [[ "${2:-}" =~ ^[1-4]$ ]] || die "--concurrency is 1 to 4, not '${2:-}'"; concurrency="$2"; shift 2 ;;
     --publish) publish=(--publish); shift ;;
-    -h | --help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h | --help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     --*) die "unknown option: $1" ;;
     *) stages+=("$1"); shift ;;
   esac
@@ -59,6 +64,13 @@ compose=(docker compose --project-directory "$REPO" --env-file "$ENV_FILE")
 if grep -q "^DATABASE_URL='postgres" "$ENV_FILE"; then
   compose+=(-f "$REPO/docker-compose.yml" -f "$REPO/deploy/vm/external-db.yml")
 fi
+
+# The running API reads stored tests: a deploy that stopped (staging, 2 Dec 2026: the database went read-only
+# mid-deploy) leaves an older one serving, and so does a rollback past test-sets.js. The import's own image has it.
+api="$("${compose[@]}" ps -q --status running api)"
+[[ -n "$api" ]] || die "Not imported: the API is not running on this machine. Deploy it (Actions → Deploy API (VM)), then import."
+"${compose[@]}" exec -T api node -e 'require("node:fs").accessSync("packages/api/dist/test-sets.js")' >/dev/null 2>&1 ||
+  die "Not imported: the running API is older than this import and cannot read tests kept in storage (packages/api/dist/test-sets.js). Deploy this commit first (Actions → Deploy API (VM)), then import: nothing was changed."
 
 echo "Building the API's image at ${sha:0:12}"
 "${compose[@]}" build --quiet api

@@ -3,10 +3,12 @@ import type { PGlite } from "@electric-sql/pglite";
 import { gunzipSync } from "node:zlib";
 import type { FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it } from "vitest";
-import { orgId, type CodeTest, type StoredTests } from "@parikshaa/core";
+import { orgId, type CodeQuestion, type CodeTest, type StoredTests } from "@parikshaa/core";
 import { ContentStore, MemoryBlobs, PracticeStore, pgliteExecutor, practiceStaff, type BlobStore } from "@parikshaa/store";
-import { moveInlineTests } from "./content-tests-move.js";
+import type { CodeRunner } from "@parikshaa/runner";
+import { formatMove, moveInlineTests } from "./content-tests-move.js";
 import type { ContentUploads } from "./content-uploads.js";
+import type { JudgeOptions } from "./judge-queue.js";
 import { testsKey, TestSets } from "./test-sets.js";
 import { bundleJson, dsaItem, fakeRunner, MANIFEST, sqlItem, SUM } from "./testing/content-fixtures.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
@@ -25,9 +27,10 @@ import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wi
 
 const ORG = orgId("org-a");
 /** The fixture's DSA problem with one test of 20,000 values: its tests come to about 130 KB of JSON. */
-const bigDsa = () =>
+const bigDsa = (over: Record<string, unknown> = {}) =>
   dsaItem({
     test_plan: (dsaItem().test_plan as { group: string }[]).map((g) => (g.group === "random_large" ? { ...g, args: [[2000, 1], [3000, 2], [20000, 3]] } : g)),
+    ...over,
   });
 
 class CountingBlobs implements BlobStore {
@@ -62,7 +65,7 @@ let app: FastifyInstance;
 let uploads: ContentUploads;
 let owner: string;
 
-async function setUp(tests: { testBlobs?: BlobStore; requireTestStorage?: boolean }) {
+async function setUp(tests: { testBlobs?: BlobStore; requireTestStorage?: boolean; testCacheBytes?: number; runner?: CodeRunner; judge?: JudgeOptions }) {
   db = await freshDatabase();
   let identity;
   ({ app, identity, contentUploads: uploads } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, runner: { run: fakeRunner().run }, ...tests, testSleep: async () => undefined }));
@@ -118,8 +121,11 @@ describe("a content problem whose tests are over 64 KiB", () => {
     expect(stored).toHaveLength(25);
     expect(stored.find((t) => t.id === "random_large-3")!.input.length).toBeGreaterThan(60_000);
 
+    expect(blobs.gets).toBe(0);
     const published = await call("POST", owner, "/practice-admin/content/publish", { upload: done.id });
     expect(published.json().refused).toEqual([]);
+    // Publishing read the set back once, checked, before the problem went live.
+    expect(blobs.gets).toBe(1);
     // The practice row names the same object; the item keeps the pointer, no bytes.
     const row = await problem("list-total");
     expect(row.question).toMatchObject({ kind: "code", storedTests: draft.storedTests });
@@ -139,9 +145,9 @@ describe("a content problem whose tests are over 64 KiB", () => {
     const ran = await call("POST", token, "/practice/learn/problems/list-total/run", { language: "python", source: SUM.python });
     expect(ran.statusCode, ran.payload).toBe(200);
     expect(ran.json().results).toHaveLength(2);
-    expect(blobs.gets).toBe(0);
+    expect(blobs.gets).toBe(1);
 
-    // A submission is judged on every test, the set read once and kept.
+    // A submission is judged on every test, the set from the cache publishing filled.
     const first = await call("POST", token, "/practice/learn/problems/list-total/submit", { answer: SUM.python, language: "python" });
     expect(first.statusCode, first.payload).toBe(200);
     expect(first.json()).toMatchObject({ status: "passed", passed: 25, total: 25 });
@@ -152,7 +158,8 @@ describe("a content problem whose tests are over 64 KiB", () => {
 
   it("answers 503 and records nothing when the tests cannot be read: storage down, or the object gone", async () => {
     const blobs = new CountingBlobs();
-    await setUp({ testBlobs: blobs });
+    // No cache: each submission reads storage.
+    await setUp({ testBlobs: blobs, testCacheBytes: 0 });
     const done = await upload([bigDsa()]);
     await call("POST", owner, "/practice-admin/content/publish", { upload: done.id });
     const token = await learner();
@@ -165,6 +172,71 @@ describe("a content problem whose tests are over 64 KiB", () => {
     expect((await call("GET", token, "/practice/learn/problems/list-total/submissions")).json()).toMatchObject({ submissions: [] });
     // Examples still run: they are in the row.
     expect((await call("POST", token, "/practice/learn/problems/list-total/run", { language: "python", source: SUM.python })).statusCode).toBe(200);
+  });
+
+  it("turns a submission away before fetching its stored tests when the judge has no room for it", async () => {
+    const blobs = new CountingBlobs();
+    const fake = fakeRunner();
+    let release: () => void = () => undefined;
+    let held: Promise<void> | null = null;
+    let started = 0;
+    const runner: CodeRunner = {
+      run: async (request) => {
+        started++;
+        await held;
+        return fake.run(request);
+      },
+    };
+    // One program at a time, none waiting: a second submission while one runs is turned away at once.
+    await setUp({ testBlobs: blobs, testCacheBytes: 0, runner, judge: { concurrency: 1, maxWaiting: 0 } });
+    const done = await upload([bigDsa()]);
+    await call("POST", owner, "/practice-admin/content/publish", { upload: done.id });
+    const token = await learner();
+    held = new Promise((resolve) => (release = resolve));
+    const before = started;
+    const first = call("POST", token, "/practice/learn/problems/list-total/submit", { answer: SUM.python, language: "python" });
+    await expect.poll(() => started).toBeGreaterThan(before);
+    const fetched = blobs.gets;
+    const busy = await call("POST", token, "/practice/learn/problems/list-total/submit", { answer: SUM.python, language: "python" });
+    expect(busy.statusCode, busy.payload).toBe(503);
+    expect(busy.json().error).toBe("judge_busy");
+    expect(blobs.gets).toBe(fetched);
+    release();
+    expect((await first).json()).toMatchObject({ status: "passed", total: 25 });
+  });
+
+  it("publishes a problem only once its stored tests read back: storage down refuses it until storage answers", async () => {
+    const blobs = new CountingBlobs();
+    await setUp({ testBlobs: blobs, testCacheBytes: 0 });
+    const done = await upload([bigDsa()]);
+    blobs.failGets = 1;
+    const down = (await call("POST", owner, "/practice-admin/content/publish", { upload: done.id })).json();
+    expect(down).toMatchObject({ published: [], refused: [{ slug: "list-total", message: expect.stringContaining("cannot be read from storage") }] });
+    expect(await problem("list-total")).toBeNull();
+    expect(await content().item(ORG, "problem", "list-total")).toMatchObject({ state: "draft" });
+    const again = (await call("POST", owner, "/practice-admin/content/publish", { upload: done.id })).json();
+    expect(again).toMatchObject({ published: [{ slug: "list-total", version: 1 }], refused: [] });
+    expect((await problem("list-total")).question).toMatchObject({ storedTests: expect.objectContaining({ count: 25 }) });
+  });
+
+  it("refuses to publish a problem whose object is gone from the bucket, or on a server with no test storage", async () => {
+    const blobs = new CountingBlobs();
+    await setUp({ testBlobs: blobs });
+    const done = await upload([bigDsa()]);
+    // A server on the same database with no test storage could judge none of it: it does not publish it.
+    const other = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, runner: { run: fakeRunner().run } });
+    try {
+      const none = await other.app.inject({ method: "POST", url: "/practice-admin/content/publish", headers: bearer(owner), payload: { upload: done.id } });
+      expect(none.statusCode, none.payload).toBe(200);
+      expect(none.json()).toMatchObject({ published: [], refused: [{ slug: "list-total", message: expect.stringContaining("no test storage is configured") }] });
+    } finally {
+      await other.app.close();
+    }
+    // The bucket emptied by hand (or another LEARN_TESTS_BUCKET): nothing goes live that every submission would 503.
+    blobs.inner.objects.clear();
+    const gone = (await call("POST", owner, "/practice-admin/content/publish", { upload: done.id })).json();
+    expect(gone).toMatchObject({ published: [], refused: [{ slug: "list-total", message: expect.stringContaining("missing from storage") }] });
+    expect(await problem("list-total")).toBeNull();
   });
 
   it("fails the item at gate storage when storage does not take its tests, and keeps nothing of it", async () => {
@@ -294,6 +366,31 @@ describe("rows an earlier server kept inline", () => {
     const token = await learner();
     expect((await call("POST", token, "/practice/learn/problems/list-total-copy/submit", { answer: SUM.python, language: "python" })).json()).toMatchObject({ status: "passed", total: 25 });
     expect(copy.id).toBe((await problem("list-total-copy")).id);
+  });
+
+  it("reports a problem an older server published bare whose item has a newer draft since, and publishing that draft gives it tests", async () => {
+    const blobs = new CountingBlobs();
+    await setUp({ testBlobs: blobs });
+    const v1 = await upload([bigDsa()]);
+    await call("POST", owner, "/practice-admin/content/publish", { upload: v1.id });
+    // As an older server publishes it: no tests in the practice row.
+    const live = await problem("list-total");
+    const { storedTests: _, ...question } = live.question as CodeQuestion;
+    await asOwner(`UPDATE practice_problems SET question = $1 WHERE id = $2`, [JSON.stringify({ ...question, tests: [] }), live.id]);
+    // Version 2 comes in as a draft: the item's built is v2's now, v1's reference gone with it.
+    const v2 = await upload([bigDsa({ version: 2, title: "Total of a list, again" })]);
+    expect(v2.items[0].status).toBe("passed");
+    const stores = { content: content(), practice: practice() };
+    const lines: string[] = [];
+    const moved = await moveInlineTests({ ...stores, tests: new TestSets({ blobs, sleep: async () => undefined }), orgId: ORG, dryRun: false, log: (l) => lines.push(l) });
+    expect(moved).toMatchObject({ bare: 1, repaired: 0, toPublish: 1 });
+    expect(lines.join("\n")).toContain("list-total v1 is live with no tests, and its item holds v2 as a draft now: publish v2");
+    expect(formatMove(ORG, moved)).toContain("1 need their newer draft published");
+    expect((await problem("list-total")).question).toMatchObject({ tests: [] });
+    // Publishing v2 gives the problem its tests; then nothing is left to report.
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: v2.id })).json()).toMatchObject({ published: [{ slug: "list-total", version: 2 }], refused: [] });
+    expect((await problem("list-total")).question).toMatchObject({ storedTests: expect.objectContaining({ count: 25 }) });
+    expect(await moveInlineTests({ ...stores, tests: new TestSets({ blobs: null }), orgId: ORG, dryRun: true })).toMatchObject({ bare: 0, toPublish: 0 });
   });
 
   it("leaves a row another writer changed while it was being moved", async () => {

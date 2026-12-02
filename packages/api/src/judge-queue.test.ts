@@ -89,6 +89,25 @@ describe("the judge's queue", () => {
     expect(judge.stats().refused).toBe(1);
   });
 
+  it("says before a run whether it would be turned away at once: a full queue, not a free slot or room to wait", async () => {
+    const { runner, finish } = heldRunner();
+    const judge = new JudgeQueue(runner, { concurrency: 1, maxWaiting: 1 });
+    expect(() => judge.refuseIfFull()).not.toThrow();
+    const first = judge.run(program("a"), "practice");
+    // The slot is taken; one may wait.
+    expect(() => judge.refuseIfFull()).not.toThrow();
+    const second = judge.run(program("b"), "practice");
+    expect(() => judge.refuseIfFull()).toThrow(JudgeBusy);
+    expect(judge.stats().refused).toBe(1);
+    await settle();
+    finish("a");
+    await first;
+    await settle();
+    expect(() => judge.refuseIfFull()).not.toThrow();
+    finish("b");
+    await second;
+  });
+
   it("gives up on one that waits too long, and it never runs", async () => {
     vi.useFakeTimers();
     const { runner, started, finish } = heldRunner();

@@ -1080,27 +1080,58 @@ export class ContentStore {
   }
 
   /**
-   * Published problems whose practice row has no tests, though the item's
-   * built names stored ones: what an older server leaves when it publishes a
-   * draft whose tests are in storage (it reads `built.tests` alone, and finds
-   * none). `seen` is the practice row's `updated_at` as read, to replace its
-   * question only if nothing changed it since.
+   * Published problems whose practice row has no tests: what an older server
+   * leaves when it publishes a draft whose tests are in storage (it reads
+   * `built.tests` alone, and finds none). Where the item is still that
+   * version (`state` published), its built names the stored set and
+   * `storedTests` is it. Where a newer version has come in as a draft since
+   * (`state` draft), the built is that version's and the published one's
+   * reference is gone: `storedTests` is null, and only publishing the draft
+   * gives the problem tests again. `seen` is the practice row's `updated_at`
+   * as read, to replace its question only if nothing changed it since.
    */
-  async testlessPublished(orgId: OrgId): Promise<readonly { readonly slug: string; readonly problemId: string; readonly storedTests: unknown; readonly question: unknown; readonly seen: string }[]> {
+  async testlessPublished(orgId: OrgId): Promise<readonly TestlessProblem[]> {
     return this.#sql.transaction(async (tx) => {
-      const rows = await tx.query<{ slug: string; problem_id: string; stored: unknown; question: unknown; seen: string }>(
-        `SELECT c.slug, c.problem_id, c.built->'storedTests' AS stored, p.question, p.updated_at::text AS seen
+      const rows = await tx.query<{ slug: string; problem_id: string; state: "draft" | "published"; version: number; published_version: number; stored: unknown; question: unknown; seen: string }>(
+        `SELECT c.slug, c.problem_id, c.state, c.version, c.published_version, CASE WHEN c.state = 'published' THEN c.built->'storedTests' END AS stored,
+                p.question, p.updated_at::text AS seen
            FROM content_items c
            JOIN practice_problems p ON p.org_id = c.org_id AND p.id = c.problem_id
-          WHERE c.org_id = $1 AND c.namespace = 'problem' AND c.state = 'published' AND jsonb_typeof(c.built->'storedTests') = 'object'
+          WHERE c.org_id = $1 AND c.namespace = 'problem' AND c.published_version IS NOT NULL
+            AND ((c.state = 'published' AND jsonb_typeof(c.built->'storedTests') = 'object') OR c.state = 'draft')
             AND p.question->>'kind' = 'code' AND NOT (p.question ? 'storedTests')
             AND (jsonb_typeof(p.question->'tests') IS DISTINCT FROM 'array' OR jsonb_array_length(p.question->'tests') = 0)
           ORDER BY c.slug`,
         [orgId],
       );
-      return rows.map((r) => ({ slug: r.slug, problemId: r.problem_id, storedTests: r.stored, question: r.question, seen: r.seen }));
+      return rows.map((r) => ({
+        slug: r.slug,
+        problemId: r.problem_id,
+        state: r.state,
+        version: Number(r.version),
+        publishedVersion: Number(r.published_version),
+        storedTests: r.stored ?? null,
+        question: r.question,
+        seen: r.seen,
+      }));
     }, staff(orgId));
   }
+}
+
+/** A published problem with no tests in its practice row (`ContentStore.testlessPublished`). */
+export interface TestlessProblem {
+  readonly slug: string;
+  readonly problemId: string;
+  /** published: the item is still the version live, and `storedTests` is its built's. draft: a newer version waits as a draft. */
+  readonly state: "draft" | "published";
+  /** The item's version now: the draft's, when `state` is draft. */
+  readonly version: number;
+  /** The version live on the site. */
+  readonly publishedVersion: number;
+  /** The item's stored reference, when `state` is published; null when a draft holds the item. */
+  readonly storedTests: unknown;
+  readonly question: unknown;
+  readonly seen: string;
 }
 
 /** An item whose built holds its tests inline (`ContentStore.inlineTests`). */

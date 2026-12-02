@@ -75,9 +75,11 @@ import { TestSets, TestsUnavailable } from "./test-sets.js";
  * drafts' tests put it read-only). Once an item passes, its set goes to
  * storage before its draft is written, and the draft keeps the reference
  * (test-sets.ts); storage that does not take it fails the item at gate
- * "storage". Publishing copies the reference to the practice problem; a draft
- * an earlier worker kept inline moves to storage as it is published, and the
- * item keeps only the reference from then on.
+ * "storage". Publishing copies the reference to the practice problem, once it
+ * has read the set back as the reference says (else it refuses the item:
+ * learners would get 503 on every submission); a draft an earlier worker kept
+ * inline moves to storage as it is published, and the item keeps only the
+ * reference from then on.
  */
 
 export interface ContentActor {
@@ -876,6 +878,17 @@ export class ContentUploads {
         if (!(error instanceof TestsUnavailable)) throw error;
         refuse(`Its tests could not be kept in storage just now (${error.message}); publish it again in a while`);
         continue;
+      }
+      // Stored tests go live only when this server can read them as the reference says (storage configured, the object
+      // there, its bytes the SHA-256's): else every submission would get 503. One fetch, checked, through the cache.
+      if (built.storedTests !== undefined) {
+        try {
+          await this.#tests.load(actor.orgId, built.storedTests);
+        } catch (error) {
+          if (!(error instanceof TestsUnavailable)) throw error;
+          refuse(`Its tests cannot be read from storage (${error.message}); publish it again once storage answers, or upload a new version if the object is gone`);
+          continue;
+        }
       }
       const projection = built === draft ? first : project(kept.type, kept.item, built);
       if (projection.kind === "none") {

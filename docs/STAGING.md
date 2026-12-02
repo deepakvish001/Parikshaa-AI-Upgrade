@@ -127,7 +127,8 @@ Kya hota hai:
 2. Migrations (jaise `deploy-api.yml`), phir SSH se VM: `~/parikshaa` isi commit par, API ki image isi commit par
    build (sirf content badla ho to Docker cache se jaldi; image me `content/` nahi hota), aur
    `packages/api/dist/content-import-cli.js` ek alag container me chalta hai: `content/launch` read-only, database aur
-   runner VM ki apni settings (`/etc/parikshaa.env`) se. Chalti API restart nahi hoti. Koi naya secret nahi: wahi
+   runner VM ki apni settings (`/etc/parikshaa.env`) se. Chalti API restart nahi hoti, isliye wo stored tests padh
+   sake tabhi import chalta hai (neeche "Tests storage me", "Pehle deploy, phir import"). Koi naya secret nahi: wahi
    `VM_SSH_KEY`, `VM_HOST`, `VM_USER`, `VM_KNOWN_HOSTS`, `MIGRATE_DATABASE_URL`.
 3. Har stage ek upload hai, bilkul console ke bulk upload jaisa: schema, rules, duplicate check (bundle aur site dono se),
    version rule, phir runner. Console → Content me har upload dikhta hai, `source: repo` aur gates ke saath; audit log
@@ -220,17 +221,40 @@ Ab kya hota hai:
   gate `storage`, kuch nahi rakha jaata: dobara upload/import kijiye.
 - `NODE_ENV=production` (VM ki API image, import ka container bhi) me storage set na ho to 64 KiB se bade tests wala
   item `FAIL` (gate `storage`): bade tests database me kabhi nahi jaate. Bina production (local, e2e) pehle jaisa row me.
+  Content import isi haalat me shuru hi nahi hota ("Not imported: no test storage …", exit 2): warna S2 se har item
+  ghanton ke gates ke baad hi gate `storage` par `FAIL` hota.
 - Publish par practice problem me wahi reference jaata hai (draft aur problem ka ek hi object), aur publish ke baad item
   ke `built` me sirf reference bachta hai. Jis draft ko purane worker ne tests ke saath rakha tha, wo publish hote waqt
   storage me jaata hai (storage na le to publish us item ko mana karta hai: "publish it again in a while").
+- Publish se pehle set ek baar storage se padha jaata hai aur sha256 se milaya jaata hai. Na padh paaye (is server par
+  storage set nahi, object gayab, doosra `LEARN_TESTS_BUCKET`, storage band) to wo item mana: "Its tests cannot be read
+  from storage". Warna problem live hota aur har submission 503 paata. Storage band tha to thodi der me dobara publish;
+  object hi gayab hai to naya version upload kijiye.
 - Submit par judge set ek baar laata hai, API ke andar cache me rakhta hai (`TESTS_CACHE_MB`, default 256), aur sha256,
   size aur ginti milata hai. Storage band, object gayab ya kharab: learner ko **503 `tests_unavailable`**, submission
-  record nahi hota, API log me error ("A problem's stored tests could not be read"). Run, problem ka page aur Sahayak
-  sirf samples lete hain: unhe storage nahi chahiye.
+  record nahi hota, API log me error ("A problem's stored tests could not be read"). Judge ki queue bhari ho
+  (`judge_busy`) to submission set laane se **pehle** lauta di jaati hai. Run, problem ka page aur Sahayak sirf samples
+  lete hain: unhe storage nahi chahiye.
+- Cache ka size aur egress: cache sirf API ke process me hai, har deploy par khaali. Ek set lagbhag 1.9 MB gzip (23
+  objects 44.2 MB, napa), JSON me average ~2 MB, sabse bada 13 MB: 256 MiB me ~100 sets. Har cache miss = ek download,
+  Supabase Storage egress (Pro me 250 GB/mahina shaamil). Ek learner submit limit par (0.2/s) har baar naya bada problem
+  le to din ka ~33 GB tak ho sakta hai. VM ki RAM dekh kar `TESTS_CACHE_MB` badhaiye (jitne problems learners sach me
+  khol rahe hain, utne sets); Supabase → Usage me Storage egress dekhte rahiye. Disk par cache abhi nahi (agla slice).
 - Settings: wahi `SUPABASE_URL` + `SUPABASE_SECRET_KEY` (photos wale, 1.2.4). Bucket API (aur import) pehli baar chalte
   hi khud banati hai, private; public mile to shuru nahi hoti. `LEARN_TESTS_BUCKET` kabhi photos ka bucket nahi ho sakta
-  (API mana karti hai). Koi migration nahi: sab jsonb me hai, purani API bhi chalti rehti hai (wo stored problem par
-  "no tests" kehti hai, kabhi sirf samples par nahi jaanchti).
+  (API mana karti hai). Koi migration nahi: sab jsonb me hai, purani API bhi chalti rehti hai, par stored problem ko jaanch
+  nahi sakti: Submit par "no tests" (`not_practicable`), Run aur problem page par koi example nahi. Kabhi sirf samples par
+  nahi jaanchti.
+
+**Pehle deploy, phir import (version skew):** import naye image ke ek one-off container me chalta hai, chalti API
+restart nahi hoti. Isliye `content-import-vm.sh` shuru me hi poochhta hai ki chalti API stored tests padh sakti hai
+(uske container me `packages/api/dist/test-sets.js`). API band ho, ya purani ho (deploy beech me ruka, jaise 2 Dec ko
+database read-only hone par, ya rollback), to import kuch bhi badle bina ruk jaata hai: "Not imported: the running API is
+older than this import … Deploy this commit first". Tab **Actions → Deploy API (VM) → Run workflow**, phir import.
+
+**Rollback ka niyam:** ek baar tests storage me gaye (import chala, ya `tests-move --move`), API ko is commit se peeche
+**mat** le jaaiye: purani API un problems ko jaanch nahi sakti, aur tests wapas row me laane ka koi command nahi (wo
+database ko phir bhar dega). Gadbad ho to aage ka fix deploy kijiye (roll forward).
 
 **Purane rows ek baar (operator, VM par), deploy ke baad:**
 
@@ -241,19 +265,29 @@ Ab kya hota hai:
    reference. Content row version + hash se, practice row `updated_at` se guarded: beech me naya upload ya staff edit
    aaye to wo row chhod deta hai ("changed while it was being moved"), dobara chalaiye. Kat jaaye to dobara chalaiye:
    jahan ruka wahin se. Rolling deploy ke beech purani API ne koi problem bina tests ke publish kiya ho to use bhi theek
-   karta hai ("given their reference back").
-3. Content import bhi har run ke shuru me yahi karta hai (storage ho to). Sirf re-import se purane drafts chhote nahi
-   hote: wahi version aur hash `SKIP` hota hai.
-4. Jagah disk ko wapas, Supabase SQL editor me (owner role `postgres`), shaant samay par. `VACUUM FULL` table ko lock
-   karta hai (us beech import, publish aur practice ki padhai ruk jaati hai) aur table ke naye size jitni khaali disk
-   chahiye:
-   ```sql
-   VACUUM (FULL, ANALYZE) content_items;
-   VACUUM (FULL, ANALYZE) practice_problems;
-   SELECT pg_size_pretty(pg_total_relation_size('content_items')) AS content,
-          pg_size_pretty(pg_total_relation_size('practice_problems')) AS practice,
-          pg_size_pretty(pg_database_size(current_database())) AS db;
+   karta hai ("given their reference back"). Agar us item ka naya version tab tak draft ban chuka ho, to purane version
+   ka reference ja chuka hai: report me "N need their newer draft published", aur log me har problem ka naam aur
+   version ("publish v2 to give it tests"). Wo draft publish kijiye.
+3. Content import bhi har run ke shuru me yahi karta hai (storage ho to, aur sirf nayi API ke saath: upar "Pehle deploy,
+   phir import"). Sirf re-import se purane drafts chhote nahi hote: wahi version aur hash `SKIP` hota hai.
+4. Jagah disk ko wapas, owner role (`postgres`) se, shaant samay par. `VACUUM FULL` table ko lock karta hai (us beech
+   import, publish aur practice ki padhai ruk jaati hai) aur table ke naye size jitni khaali disk chahiye. Pehle dekh
+   lijiye ki koi content import (Actions → Content import (VM)) ya deploy nahi chal raha.
+   **Har `VACUUM` alag command:** ek hi run me kai statements Postgres ek transaction me chalata hai, aur `VACUUM` wahan
+   chalta hi nahi ("VACUUM cannot run inside a transaction block", local PG 16 par napa). psql se (session pooler, wahi
+   URL jo `MIGRATE_DATABASE_URL` hai), har statement apna `-c`, ek hi session me:
+   ```bash
+   psql "$MIGRATE_DATABASE_URL" -v ON_ERROR_STOP=1 \
+     -c "SET lock_timeout = '5s'" \
+     -c "VACUUM (FULL, ANALYZE) content_items" \
+     -c "VACUUM (FULL, ANALYZE) practice_problems" \
+     -c "SELECT pg_size_pretty(pg_total_relation_size('content_items')) AS content, pg_size_pretty(pg_total_relation_size('practice_problems')) AS practice, pg_size_pretty(pg_database_size(current_database())) AS db"
    ```
+   `lock_timeout` isliye: koi lambi query table pakde ho to `VACUUM FULL` ka lock intezaar karte hue uske baad ki har
+   learner ki padhai rok deta; 5 s me "canceling statement due to lock timeout" aaye to thodi der baad wahi command
+   dobara. Supabase SQL editor se karna ho to **ek run me ek hi statement** (sirf wo line select karke Run): pehle
+   `VACUUM (FULL, ANALYZE) content_items`, phir `VACUUM (FULL, ANALYZE) practice_problems`, phir upar wala `SELECT`.
+   Editor me `lock_timeout` nahi lagta (har run alag), isliye wahan sirf bilkul shaant samay par.
    Sirf `VACUUM` (bina FULL) files chhoti nahi karta: jagah andar dobara kaam aati hai, disk par wapas nahi.
 
 **Napa (2 Dec 2026, local Postgres 16, 26 asli launch items S0-S5, runner ke produce gates se bane tests):** pehle har

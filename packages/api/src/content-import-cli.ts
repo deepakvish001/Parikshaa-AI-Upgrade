@@ -26,9 +26,12 @@ import { TestSets } from "./test-sets.js";
  *   --json FILE    also write the report as JSON
  *
  * Test sets over 64 KiB go to storage (test-sets.ts): SUPABASE_URL and SUPABASE_SECRET_KEY, the bucket LEARN_TESTS_BUCKET
- * ("learn-tests" unless set), as the API has them. With NODE_ENV=production and no storage, an item with such a set fails
- * at gate storage rather than fill the database. With storage, the import first moves to it what earlier runs kept inline
- * (content-tests-move.ts): a re-import alone would skip those items, unchanged.
+ * ("learn-tests" unless set), as the API has them. With NODE_ENV=production (the API's image, so every import on the
+ * machine) and no storage, the import stops before it starts: every item with such a set would fail at gate storage only
+ * after its gates, hours in. With storage, the import first moves to it what earlier runs kept inline
+ * (content-tests-move.ts): a re-import alone would skip those items, unchanged. The API that serves the site must read
+ * stored tests (an older one answers such a problem "no tests"): scripts/content-import-vm.sh checks that first.
+ * Publishing checks each stored set is in storage as its reference says (one fetch each; no cache here).
  * IMPORT_COMMIT (optional) names the commit the folders come from, in the upload's author and the audit entries.
  * The runner and how many items at once are the API's content lane's settings (CONTENT_RUNNER_URL, else RUNNER_URL;
  * CONTENT_GATE_CONCURRENCY), unless IMPORT_CONCURRENCY (optional) sets this run's own: see importRunner. The console's intake caps do not hold the import (INTAKE_LIMITS in
@@ -71,19 +74,26 @@ try {
 } catch (error) {
   fail((error as Error).message);
 }
+const requireStorage = process.env["NODE_ENV"] === "production";
+if (requireStorage && testBlobs === null) {
+  fail(
+    "Not imported: no test storage (SUPABASE_URL, SUPABASE_SECRET_KEY) and NODE_ENV=production. Every item whose tests are over 64 KiB (S2 on) would fail at gate storage, after its gates. Set them in the settings file (docs/STAGING.md, 1.2.4), then import again.",
+  );
+}
 
 const sql = connect(database, { max: 2 });
 try {
   const practice = new PracticeStore(sql);
   const { actor, audit } = await importSetup({ practice, ledger: new LedgerStore(sql), org: options.org, site: options.site, commit });
   if (testBlobs !== null) await testBlobs.ensureBucket();
-  const tests = new TestSets({ blobs: testBlobs, requireStorage: process.env["NODE_ENV"] === "production" });
+  // No cache: the import never judges, and publishing reads each set once, to check it is there.
+  const tests = new TestSets({ blobs: testBlobs, requireStorage, cacheBytes: 0 });
   const content = new ContentStore(sql);
   if (tests.stored) {
     // What earlier runs kept inline, out of the database first: drafts the stages below would skip as unchanged.
     const moved = await moveInlineTests({ content, practice, tests, orgId: actor.orgId, dryRun: false, log: (line) => process.stderr.write(`${line}\n`) });
     process.stderr.write(`${formatMove(actor.orgId, moved)}\n`);
-  } else process.stderr.write("No test storage (SUPABASE_URL, SUPABASE_SECRET_KEY): test sets over 64 KiB stay in the database\n");
+  } else process.stderr.write("No test storage (SUPABASE_URL, SUPABASE_SECRET_KEY), outside production: test sets over 64 KiB stay in the database\n");
   const runner = new HttpCodeRunner(gateRunner.url, gateRunner.token, { timeoutMs: CONTENT_RUNNER_TIMEOUT_MS });
   process.stderr.write(`Runner gates on ${gateRunner.own ? "content's own runner (CONTENT_RUNNER_URL)" : "the learners' runner (RUNNER_URL)"}, ${gateRunner.inFlight} items at once\n`);
   const uploads = new ContentUploads({
