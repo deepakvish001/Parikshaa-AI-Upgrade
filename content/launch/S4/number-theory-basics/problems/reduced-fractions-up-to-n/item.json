@@ -1,0 +1,632 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "reduced-fractions-up-to-n",
+  "version": 1,
+  "title": "Proper fraction cards for every n",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "math",
+      "number-theory"
+    ],
+    "patterns": [
+      "euler-totient-sieve",
+      "prefix-sums",
+      "precompute-then-answer"
+    ],
+    "extra": [
+      "64-bit",
+      "phi",
+      "many-queries",
+      "reduced-fractions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own fraction card story, statement, numbers, tests, solutions and editorial; counting reduced fractions with a phi sieve is a classic idea, the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Bits and the basics of maths",
+      "position": 207
+    }
+  ],
+  "statement": "Mrs. Iyer teaches class 8 in Kanpur. For a fraction game she makes cards with proper fractions `a/b`, where `1 ≤ a < b ≤ n`. She writes only fractions in lowest terms: `1/2` gets a card, `2/4` does not, because it is the same number as `1/2`. So a card `a/b` exists exactly when `gcd(a, b) = 1`.\n\nDifferent classes play with different `n`, so she has `q` questions.\n\n**For each `n`, print how many cards she needs: the number of fractions `a/b` with `1 ≤ a < b ≤ n` and `gcd(a, b) = 1`.**",
+  "input_format": "The first line has 1 integer `q`.\n\nEach of the next `q` lines has 1 integer `n`.",
+  "output_format": "Print `q` lines: the answer for each `n`, in the input order.",
+  "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ n ≤ 10^6`\n- An answer can be about 3.04 · 10^11, so it needs a 64-bit integer.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "For n = 1 there is no fraction with 1 ≤ a < b ≤ 1, so print 0.",
+    "no_answer": "Every n has an answer, possibly 0.",
+    "multiple_answers": "Each answer is a count, so the output is unique."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-total.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the running total in an int, which wraps around to a negative number once n reaches 84053 and the count passes 2^31 - 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-one.py"
+      },
+      "expect": "WA",
+      "why": "Adds phi(b) from b = 1, so phi(1) = 1 counts the fraction 1/1 and every answer is 1 too large."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-phi-update.cpp"
+      },
+      "expect": "WA",
+      "why": "Updates phi[m] -= m / p instead of phi[m] -= phi[m] / p, taking 1/p of the original number instead of what is left, so phi(6) becomes 1 instead of 2."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "maxn",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n6\n1\n4\n",
+          "expected": "11\n0\n5\n",
+          "explanation": "For n = 4 the cards are 1/2, 1/3, 2/3, 1/4 and 3/4: 5 cards (2/4 is not written). For n = 6 add 1/5, 2/5, 3/5, 4/5, 1/6 and 5/6: 11. For n = 1 there is no card."
+        },
+        {
+          "input": "3\n10\n100\n2\n",
+          "expected": "31\n3043\n1\n",
+          "explanation": "The counts grow like 0.3 · n^2: 31 cards for n = 10 and 3043 for n = 100. For n = 2 only 1/2 exists."
+        },
+        {
+          "input": "2\n12\n13\n",
+          "expected": "45\n57\n",
+          "explanation": "13 is a prime, so every a from 1 to 12 gives a card a/13 in lowest terms: going from n = 12 to n = 13 adds 12 cards."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n",
+          "note": "n = 1: 0 cards"
+        },
+        {
+          "input": "1\n2\n",
+          "note": "only 1/2"
+        },
+        {
+          "input": "2\n3\n3\n",
+          "note": "the same n twice"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "1\n1000000\n",
+          "note": "the largest n, answer 303963552391"
+        },
+        {
+          "input": "2\n84052\n84053\n",
+          "note": "the last n whose answer fits in an int, and the first that does not"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          50000,
+          1000000,
+          "top"
+        ],
+        [
+          102,
+          50000,
+          1000000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1\n2\n3\n4\n5\n",
+          "note": "the first few n in order"
+        },
+        {
+          "input": "4\n5\n4\n3\n2\n",
+          "note": "n in decreasing order"
+        },
+        {
+          "input": "2\n6\n7\n",
+          "note": "6 has 2 primes (phi 2), 7 is a prime (phi 6)"
+        },
+        {
+          "input": "3\n30\n31\n32\n",
+          "note": "30 = 2 · 3 · 5, then a prime, then a power of 2"
+        },
+        {
+          "input": "1\n210\n",
+          "note": "2 · 3 · 5 · 7"
+        },
+        {
+          "input": "3\n1024\n1000\n997\n",
+          "note": "a power of 2, 10^3 and a prime"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          10,
+          "random"
+        ],
+        [
+          2,
+          10,
+          50,
+          "random"
+        ],
+        [
+          3,
+          20,
+          200,
+          "random"
+        ],
+        [
+          4,
+          10,
+          500,
+          "primes"
+        ],
+        [
+          5,
+          10,
+          1000,
+          "random"
+        ],
+        [
+          6,
+          30,
+          1500,
+          "mixed"
+        ],
+        [
+          7,
+          50,
+          2000,
+          "random"
+        ],
+        [
+          8,
+          5,
+          2000,
+          "top"
+        ],
+        [
+          9,
+          40,
+          300,
+          "same"
+        ],
+        [
+          10,
+          100,
+          100,
+          "random"
+        ],
+        [
+          11,
+          20,
+          1200,
+          "primes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50000,
+          1000000,
+          "random"
+        ],
+        [
+          202,
+          50000,
+          1000000,
+          "mixed"
+        ],
+        [
+          203,
+          50000,
+          500000,
+          "primes"
+        ],
+        [
+          204,
+          50000,
+          100000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          50000,
+          1000000,
+          "top"
+        ],
+        [
+          302,
+          50000,
+          90000,
+          "top"
+        ],
+        [
+          303,
+          50000,
+          1000000,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "3\n1000000\n1\n999999\n",
+          "note": "the largest answer, 0, and the answer just below the largest"
+        },
+        {
+          "input": "1\n999983\n",
+          "note": "the largest prime below 10^6"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Group the cards by the bottom number b. How many tops a < b give a fraction in lowest terms? That count has a name.",
+    "It is Euler's phi(b), the number of a in 1..b with gcd(a, b) = 1. The answer for n is phi(2) + phi(3) + ... + phi(n). Compute phi for every b up to the largest n once, then prefix sums.",
+    "phi sieve: start with phi[b] = b. For every p with phi[p] == p (a prime), for every multiple m of p do phi[m] -= phi[m] / p. Then pre[b] = pre[b - 1] + phi[b] from b = 2, in 64 bits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N^2 log N)",
+      "space": "O(N)",
+      "summary": "For every b up to the largest n, count the a < b with gcd(a, b) = 1, then take prefix sums. Correct, but 5 · 10^11 gcds for N = 10^6."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N log log N + q)",
+      "space": "O(N)",
+      "summary": "A phi sieve up to N = max n: each prime p multiplies its multiples by (1 - 1/p) with phi[m] -= phi[m] / p. Prefix sums of phi from b = 2 in 64 bits answer every query in O(1)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "phi-total-dry-run",
+      "kind": "dry-run",
+      "alt": "The largest n is 6. The phi sieve gives phi(2..6) = 1, 2, 2, 4, 2. The running totals are 1, 3, 5, 9 and 11. The queries 6, 1 and 4 read 11, 0 and 5 from the table.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "phi",
+          "pre",
+          "b",
+          "n",
+          "ans"
+        ],
+        "steps": {
+          "add": {
+            "caption": "b = {b}: phi({b}) = {phi[b]} fractions a/{b} in lowest terms, so the total up to {b} is {pre[b - 1]} + {phi[b]} = {pre[b]}.",
+            "focus": {
+              "layer": "pre",
+              "at": "b"
+            }
+          },
+          "answer": {
+            "caption": "Query n = {n}: read pre[{n}] = {ans}.",
+            "focus": {
+              "layer": "pre",
+              "at": "n"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: 1 answer per query, each read in O(1)."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "b",
+              "n",
+              "ans"
+            ]
+          },
+          {
+            "id": "phi",
+            "layer": "array",
+            "label": "phi[0..N]",
+            "value": "phi"
+          },
+          {
+            "id": "pre",
+            "layer": "array",
+            "label": "cards up to b, pre[0..N]",
+            "value": "pre"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "q queries, n ≤ 10^6: how many fractions a/b with 1 ≤ a < b ≤ n and gcd(a, b) = 1? What do you precompute, and which type holds it?",
+    "back": "Answer = phi(2) + ... + phi(n). phi sieve: phi[b] = b; for each p with phi[p] == p, for m = p, 2p, ...: phi[m] -= phi[m] / p. pre[b] = pre[b - 1] + phi[b] from b = 2, 64-bit (up to 3.04 · 10^11; int fails from n = 84053). O(N log log N + q). Traps: starting at b = 1, phi[m] -= m / p, int total."
+  },
+  "related": [
+    "divisor-count-and-sum",
+    "prime-count-queries",
+    "spf-factor-lines"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har n ke liye proper fraction cards",
+      "statement": "Mrs. Iyer Kanpur me class 8 padhaati hain. Ek fraction game ke liye wo proper fractions `a/b` ke cards banaati hain, jahan `1 ≤ a < b ≤ n`. Wo sirf lowest terms wale fractions likhti hain: `1/2` ka card banta hai, `2/4` ka nahi, kyunki wo `1/2` wala hi number hai. To card `a/b` theek tab hai jab `gcd(a, b) = 1`.\n\nAlag classes alag `n` ke saath khelti hain, to unke paas `q` sawaal hain.\n\n**Har `n` ke liye print karo ki unhe kitne cards chahiye: aise fractions `a/b` ki ginti jahan `1 ≤ a < b ≤ n` aur `gcd(a, b) = 1`.**",
+      "input_format": "Pehli line me 1 integer `q`.\n\nAgli `q` lines me se har ek me 1 integer `n`.",
+      "output_format": "`q` lines print karo: har `n` ka jawab, input ke order me.",
+      "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ n ≤ 10^6`\n- Ek jawab lagbhag 3.04 · 10^11 ho sakta hai, to use 64-bit integer chahiye.",
+      "statement_rules": {
+        "output_when_empty": "n = 1 ke liye 1 ≤ a < b ≤ 1 wala koi fraction nahi, to 0 print karo.",
+        "no_answer": "Har n ka jawab hai, shayad 0.",
+        "multiple_answers": "Har jawab ek ginti hai, to output unique hai."
+      },
+      "hints": [
+        "Cards ko neeche wale number b se group karo. Kitne upar wale a < b lowest terms wala fraction dete hain? Us ginti ka ek naam hai.",
+        "Wo Euler ka phi(b) hai, 1..b me un a ki ginti jinke liye gcd(a, b) = 1. n ka jawab phi(2) + phi(3) + ... + phi(n) hai. Sabse bade n tak har b ka phi ek baar nikaalo, phir prefix sums.",
+        "phi sieve: phi[b] = b se shuru karo. Har p jiske liye phi[p] == p (ek prime), p ke har multiple m par phi[m] -= phi[m] / p karo. Phir b = 2 se pre[b] = pre[b - 1] + phi[b], 64 bits me."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sabse bade n tak har b ke liye un a < b ko gino jinke liye gcd(a, b) = 1, phir prefix sums lo. Sahi hai, par N = 10^6 ke liye 5 · 10^11 gcds."
+        },
+        {
+          "name": "optimal",
+          "summary": "N = max n tak phi sieve: har prime p apne multiples ko phi[m] -= phi[m] / p se (1 - 1/p) se multiply karta hai. b = 2 se phi ke 64-bit prefix sums har query ka jawab O(1) me dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "n = 4 ke liye cards 1/2, 1/3, 2/3, 1/4 aur 3/4 hain: 5 cards (2/4 nahi likha jaata). n = 6 ke liye 1/5, 2/5, 3/5, 4/5, 1/6 aur 5/6 jodo: 11. n = 1 ke liye koi card nahi."
+            },
+            {
+              "explanation": "Ginti lagbhag 0.3 · n^2 ki tarah badhti hai: n = 10 ke liye 31 cards aur n = 100 ke liye 3043. n = 2 ke liye sirf 1/2 hai."
+            },
+            {
+              "explanation": "13 prime hai, to 1 se 12 tak ka har a lowest terms wala card a/13 deta hai: n = 12 se n = 13 par jaane se 12 cards judte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "phi-total-dry-run",
+          "alt": "Sabse bada n 6 hai. phi sieve phi(2..6) = 1, 2, 2, 4, 2 deta hai. Running totals 1, 3, 5, 9 aur 11 hain. Queries 6, 1 aur 4 table se 11, 0 aur 5 padhti hain.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "b = {b}: phi({b}) = {phi[b]} fractions a/{b} lowest terms me, to {b} tak ka total {pre[b - 1]} + {phi[b]} = {pre[b]} hai."
+              },
+              "answer": {
+                "caption": "Query n = {n}: pre[{n}] = {ans} padho."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: har query ka 1 jawab, har ek O(1) me padha."
+            },
+            "view": [
+              {
+                "id": "phi",
+                "label": "phi[0..N]"
+              },
+              {
+                "id": "pre",
+                "label": "b tak ke cards, pre[0..N]"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "q queries, n ≤ 10^6: kitne fractions a/b hain jahan 1 ≤ a < b ≤ n aur gcd(a, b) = 1? Kya precompute karoge, aur use kaunsa type rakhega?",
+        "back": "Jawab = phi(2) + ... + phi(n). phi sieve: phi[b] = b; har p jiske liye phi[p] == p, m = p, 2p, ... par: phi[m] -= phi[m] / p. b = 2 se pre[b] = pre[b - 1] + phi[b], 64-bit (3.04 · 10^11 tak; int n = 84053 se fail). O(N log log N + q). Jaal: b = 1 se shuru, phi[m] -= m / p, int total."
+      }
+    }
+  }
+}

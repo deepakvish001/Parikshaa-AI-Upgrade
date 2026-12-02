@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pair-sum-count-anti-hash",
+  "version": 1,
+  "title": "Scratch cards that add up to the lucky number",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["hashing", "hash-maps"], "patterns": ["pair-counting", "complement-lookup", "anti-hash"], "extra": ["unordered-map", "custom-hash", "splitmix64", "two-pointers", "64-bit", "overflow"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mela lucky draw story, statement, numbers, tests, solutions and editorial; counting pairs with a given sum is a classic idea, and the anti-hash tests were measured on our own runner.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Bits and the basics of maths", "position": 504 }],
+  "statement": "At the Diwali mela in Indore, the lucky draw stall has sold `n` scratch cards. Under the silver coating, card `i` shows a code `a[i]`, a whole number from 0 to `10^12`. 2 cards can show the same code.\n\nAt night the stall announces a lucky number `k`. A **winning pair** is 2 different cards `i < j` whose codes add up to exactly `k`. A card does not pair with itself, but 2 different cards with the same code can pair. **Print how many winning pairs there are.**\n\nThe stall's first program used a hash table and hung on some nights. Some hidden tests are such nights: their codes and `k` are chosen so that every code and every partner `k - a[i]` falls into the same bucket of a weak hash table. Your program must stay fast on them too.",
+  "input_format": "The first line has 2 integers `n` and `k`, the number of cards and the lucky number.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the codes on the cards.",
+  "output_format": "Print 1 integer: the number of pairs `i < j` with `a[i] + a[j] = k`. It can be 0, and it can be larger than `2^31 - 1`.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ k ≤ 2 · 10^12`\n- `0 ≤ a[i] ≤ 10^12`\n- The input is at most 900 KB, so the tests with `n = 2 · 10^5` use short codes.",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "k", "type": "int", "min": 0, "max": 2000000000000, "note": "a 64-bit value" },
+    { "name": "a[i]", "type": "int", "min": 0, "max": 1000000000000, "note": "a 64-bit value" }
+  ],
+  "statement_rules": {
+    "no_answer": "If no 2 cards add up to k, print 0.",
+    "multiple_answers": "The count is a single number, so the output is unique. The pair (i, j) is counted once, not again as (j, i).",
+    "output_when_empty": "With 1 card there is no pair at all: print 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-plain-unordered-map.cpp" }, "expect": "TLE", "why": "Uses the right one-pass count with a plain std::unordered_map<long long, int>; with codes and k all multiples of the bucket count 85229, every code and every partner k - a[i] lands in 1 bucket and each lookup walks a chain of tens of thousands of nodes." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-all-pairs.cpp" }, "expect": "TLE", "why": "Tries every pair i < j: about 2 · 10^10 sums for 2 · 10^5 cards." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-count.java" }, "expect": "WA", "why": "Keeps the pair count in an int; with 2 · 10^5 equal cards there are 19999900000 pairs, past 2^31 - 1, and the count wraps around." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-full-count-halved.py" }, "expect": "WA", "why": "Counts cnt[x] · cnt[k - x] over all codes and halves it; for x = k / 2 that pairs every card with itself too, cnt · cnt instead of cnt · (cnt - 1)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode", "p1", "p2"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6 10\n3 7 5 5 7 2\n", "expected": "3\n", "explanation": "The card with 3 pairs with each of the 2 cards with 7: 2 pairs. The 2 cards with 5 pair with each other: 1 pair. The card with 2 needs an 8, and there is none. In all 2 + 1 = 3." },
+        { "input": "4 0\n0 0 0 0\n", "expected": "6\n", "explanation": "Every code is 0 and k is 0, so any 2 of the 4 cards win: 4 · 3 / 2 = 6 pairs. A card alone does not count." },
+        { "input": "5 1000000000000\n500000000000 999999999999 1 500000000000 1000000000000\n", "expected": "2\n", "explanation": "The 2 cards with 500000000000 add up to k: 1 pair. 999999999999 and 1 add up to k: 1 more. The card with 1000000000000 would need a 0, and there is none. The codes are past 2^31 - 1, so they need 64 bits." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 5\n5\n", "note": "1 card: no pair at all" },
+        { "input": "2 4\n2 2\n", "note": "2 equal cards that pair: 1" },
+        { "input": "2 0\n0 1\n", "note": "2 cards that do not pair" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, "same", 7], [102, 200000, "rand", 999], [103, 60000, "pool", 50000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 5\n10 7 3 2\n", "note": "codes larger than k have a negative partner, which never exists" },
+        { "input": "3 8\n4 1 7\n", "note": "1 card with k / 2 does not pair with itself" },
+        { "input": "5 6\n3 3 3 3 3\n", "note": "5 cards with k / 2: 10 pairs" },
+        { "input": "6 7\n2 4 6 8 10 12\n", "note": "k odd, all codes even: 0" },
+        { "input": "5 0\n0 5 0 3 0\n", "note": "k = 0: only the 3 zeros pair, 3 pairs" },
+        { "input": "4 1000000000000\n0 1000000000000 500000000000 500000000000\n", "note": "0 with 10^12, and 2 halves of 10^12" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, "half"], [12, 1000, "rand", 20]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "rand", 5], [2, 8, "rand", 3], [3, 10, "half"], [4, 12, "pool", 4], [5, 20, "rand", 10], [6, 30, "none"], [7, 50, "same", 4], [8, 100, "anti", 90, 110001], [9, 200, "rand", 50], [10, 500, "pool", 40]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "rand", 999], [202, 200000, "half"], [203, 60000, "pool", 30000], [204, 120000, "rand", 100000]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 78000, "anti", 76000, 110001], [302, 78000, "anti", 76000, 300000], [303, 60000, "anti", 55000, 110001], [304, 70000, "anti", 70000, 300000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 200000, "same", 0], [402, 100000, "none"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Walk the cards from left to right. For card i, which earlier cards pair with it? Only those with code exactly k - a[i]. Keep a map from code to how many earlier cards show it.",
+    "Look first, then add: ans += cnt[k - a[i]], then cnt[a[i]] += 1. That counts each pair once, at its right card, and never pairs a card with itself. The count can reach about 2 · 10^10, so it needs 64 bits.",
+    "In C++ the map is the weak spot: a plain unordered_map<long long, int> puts every multiple of its prime bucket count into 1 bucket, and the tests use exactly such codes and k. Give it a splitmix64 hash with a start-time offset, or sort and count pairs with 2 pointers from both ends."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(1)", "summary": "Try every pair i < j and count those with a[i] + a[j] = k. Correct, but about 2 · 10^10 sums for 2 · 10^5 cards: 13 seconds in C++ here." },
+    { "name": "optimal", "time": "O(n) expected, or O(n log n)", "space": "O(n)", "summary": "One pass: for each card add cnt[k - a[i]] to a 64-bit answer, then add the card to cnt. In C++ the map uses a splitmix64 hash with a start-time offset so the hostile tests cannot fill 1 bucket; Python dict, Java HashMap and JavaScript Map are already safe here. Sorting plus 2 pointers with runs of equal codes gives the same count with no hashing." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "lucky-pairs-dry-run",
+      "kind": "dry-run",
+      "alt": "The cards are 3, 7, 5, 5, 7, 2 and k is 10. Card 3 finds no 7 yet. Card 7 finds 1 earlier 3. The first 5 finds no 5, the second 5 finds 1. The second 7 finds 1 earlier 3. Card 2 looks for 8 and finds none. The answer is 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "k", "i", "x", "need", "cnt", "ans"],
+        "steps": {
+          "look": { "caption": "Card {i + 1} shows {x}, so its partner is {k} - {x} = {need}. Pairs so far: {ans}.", "focus": { "layer": "a", "at": "i" } },
+          "add": { "caption": "Card {i + 1} joins the map: cnt[{x}] = {cnt[x]}.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}: every winning pair counted once, at its right card." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "x", "need", "ans"] },
+          { "id": "a", "layer": "array", "label": "card codes", "value": "a" },
+          { "id": "cnt", "layer": "map", "label": "code -> earlier cards", "value": "cnt" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count pairs i < j with a[i] + a[j] = k (n ≤ 2 · 10^5, values up to 10^12), when the tests are built against std::unordered_map. What is the loop, what type is the answer, and how do you protect the map?",
+    "back": "ans += cnt[k - a[i]] (with find, not operator[]), then cnt[a[i]]++: each pair once, no self pairs. ans is 64-bit (up to about 2 · 10^10). Codes and k that are multiples of the bucket prime (85229 here) put every key and every partner in 1 bucket: use splitmix64(x + start-time offset), or sort and count with 2 pointers. Java HashMap, Python dict, JS Map are fine."
+  },
+  "related": ["most-common-token-anti-hash", "window-distinct-anti-hash", "duplicate-segments-count"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lucky number tak judne wale scratch cards",
+      "statement": "Indore ke Diwali mela me lucky draw stall ne `n` scratch cards beche hain. Silver parat ke neeche card `i` par ek code `a[i]` hai, 0 se `10^12` tak ka poora number. 2 cards par same code ho sakta hai.\n\nRaat ko stall ek lucky number `k` announce karta hai. **Jeetne wala pair** 2 alag cards `i < j` hain jinke codes milkar theek `k` banate hain. Card khud ke saath pair nahi banata, par same code wale 2 alag cards pair bana sakte hain. **Print karo ki kitne jeetne wale pairs hain.**\n\nStall ka pehla program hash table use karta tha aur kuch raaton par atak gaya. Kuch hidden tests aisi hi raatein hain: unke codes aur `k` is tarah chune gaye hain ki har code aur har partner `k - a[i]` ek kamzor hash table ke ek hi bucket me gire. Tumhara program un par bhi tez rehna chahiye.",
+      "input_format": "Pehli line me 2 integers `n` aur `k`, cards ki ginti aur lucky number.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, cards par likhe codes.",
+      "output_format": "1 integer print karo: un pairs `i < j` ki ginti jinke liye `a[i] + a[j] = k`. Ye 0 ho sakta hai, aur `2^31 - 1` se bada bhi ho sakta hai.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ k ≤ 2 · 10^12`\n- `0 ≤ a[i] ≤ 10^12`\n- Input zyada se zyada 900 KB ka hai, isliye `n = 2 · 10^5` wale tests chhote codes use karte hain.",
+      "statement_rules": {
+        "no_answer": "Agar koi 2 cards milkar k nahi banate, to 0 print karo.",
+        "multiple_answers": "Ginti ek hi number hai, isliye output unique hai. Pair (i, j) ek baar gina jaata hai, (j, i) ke roop me dobara nahi.",
+        "output_when_empty": "1 card ke saath koi pair hi nahi: 0 print karo."
+      },
+      "hints": [
+        "Cards ko left se right chalo. Card i ke saath kaunse pehle wale cards pair banate hain? Sirf wo jinka code theek k - a[i] hai. Code se pehle wale cards ki ginti ka ek map rakho.",
+        "Pehle dekho, phir jodo: ans += cnt[k - a[i]], phir cnt[a[i]] += 1. Isse har pair ek baar, apne right card par, ginta hai, aur card kabhi khud ke saath pair nahi banata. Ginti lagbhag 2 · 10^10 tak pahunch sakti hai, to 64 bits chahiye.",
+        "C++ me map kamzor kadi hai: plain unordered_map<long long, int> apne prime bucket count ke har multiple ko 1 bucket me daalta hai, aur tests theek aise hi codes aur k use karte hain. Use start-time offset ke saath splitmix64 hash do, ya sort karke dono siron se 2 pointers se pairs gino."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har pair i < j try karo aur wo gino jinke liye a[i] + a[j] = k. Sahi hai, par 2 · 10^5 cards ke liye lagbhag 2 · 10^10 jod: yahan C++ me 13 seconds." },
+        { "name": "optimal", "summary": "Ek pass: har card ke liye cnt[k - a[i]] ko 64-bit jawab me jodo, phir card ko cnt me daalo. C++ me map start-time offset ke saath splitmix64 hash use karta hai taaki dushman tests 1 bucket na bhar sakein; Python dict, Java HashMap aur JavaScript Map yahan pehle se safe hain. Sorting plus barabar codes ki runs ke saath 2 pointers bina hashing ke wahi ginti dete hain." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "3 wala card 7 wale 2 cards me se har ek ke saath pair banata hai: 2 pairs. 5 wale 2 cards aapas me pair banate hain: 1 pair. 2 wale card ko 8 chahiye, aur wo nahi hai. Kul 2 + 1 = 3." },
+            { "explanation": "Har code 0 hai aur k 0 hai, to 4 me se koi bhi 2 cards jeette hain: 4 · 3 / 2 = 6 pairs. Akela card nahi ginta." },
+            { "explanation": "500000000000 wale 2 cards milkar k banate hain: 1 pair. 999999999999 aur 1 milkar k banate hain: 1 aur. 1000000000000 wale card ko 0 chahiye hota, aur wo nahi hai. Codes 2^31 - 1 se aage hain, to unhe 64 bits chahiye." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lucky-pairs-dry-run",
+          "alt": "Cards 3, 7, 5, 5, 7, 2 hain aur k 10 hai. Card 3 ko abhi koi 7 nahi milta. Card 7 ko 1 pehle wala 3 milta hai. Pehle 5 ko koi 5 nahi milta, doosre 5 ko 1 milta hai. Doosre 7 ko 1 pehle wala 3 milta hai. Card 2 8 dhoondhta hai aur nahi paata. Jawab 3 hai.",
+          "data": {
+            "steps": {
+              "look": { "caption": "Card {i + 1} par {x} hai, to uska partner {k} - {x} = {need} hai. Ab tak pairs: {ans}." },
+              "add": { "caption": "Card {i + 1} map me judta hai: cnt[{x}] = {cnt[x]}." }
+            },
+            "end": { "caption": "{join($out)} print hua: har jeetne wala pair ek baar, apne right card par gina gaya." },
+            "view": [{ "id": "a", "label": "card codes" }, { "id": "cnt", "label": "code -> pehle wale cards" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Pairs i < j gino jinke liye a[i] + a[j] = k (n ≤ 2 · 10^5, values 10^12 tak), jab tests std::unordered_map ke khilaaf bane hon. Loop kya hai, jawab ka type kya hai, aur map ko kaise bachaoge?",
+        "back": "ans += cnt[k - a[i]] (find se, operator[] se nahi), phir cnt[a[i]]++: har pair ek baar, koi self pair nahi. ans 64-bit hai (lagbhag 2 · 10^10 tak). Bucket prime (yahan 85229) ke multiples wale codes aur k har key aur har partner ko 1 bucket me daalte hain: splitmix64(x + start-time offset) use karo, ya sort karke 2 pointers se gino. Java HashMap, Python dict, JS Map theek hain."
+      }
+    }
+  }
+}

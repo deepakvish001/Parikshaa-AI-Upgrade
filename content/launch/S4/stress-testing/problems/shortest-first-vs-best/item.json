@@ -1,0 +1,228 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shortest-first-vs-best",
+  "version": 1,
+  "title": "Shortest gig first for the wedding band",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["greedy", "sorting", "stress-testing"], "patterns": ["greedy-counterexample", "sort-by-end", "brute-vs-fast-compare"], "extra": ["half-open-intervals", "ordered-map", "exhaustive-search", "random-tests"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story of a wedding band owner and his daughter checking his booking rule, statement, tests, solutions and editorial; sorting by end time for the most non-overlapping intervals is common knowledge, the rule under test, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Contest skills I and the S4 ladder", "position": 9 }],
+  "statement": "Raju runs a wedding band in Lucknow, and the band can play at only 1 event at a time. For the wedding season he gets `n` booking requests. Request `i` is a time slot `[l, r)`: it starts at minute `l` of the season and ends at minute `r`, so it uses the minutes `t` with `l ≤ t < r`. Its length is `r - l`. 2 slots **overlap** when they share a minute. A slot that ends at minute 5 and a slot that starts at minute 5 do not overlap. Booked slots must never overlap each other.\n\nRaju has a rule, **shortest first**: he looks at the requests from the shortest to the longest (2 requests of the same length: the one with the smaller `l` first). He books a request if it does not overlap any slot he has already booked; otherwise he turns it down. Then he looks at the next one.\n\nHis daughter Fatima studies computer science, and she wants to know whether the rule is the best possible. **Print how many slots Raju's rule books, and the largest number of slots that any choice of requests can book. Then print YES if the 2 numbers are equal, and NO if they are not.**",
+  "input_format": "The first line has 1 integer `n`, the number of requests.\n\nEach of the next `n` lines has 2 integers `l` and `r`: request `i` is the slot `[l, r)`.",
+  "output_format": "Print 2 lines. The first line has 2 integers: `g`, the number of slots booked by shortest first, and `best`, the largest number of slots that can be booked. The second line is `YES` if `g = best`, else `NO`.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `0 ≤ l < r ≤ 10^9`\n- 2 requests can be the same slot",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 40000 },
+    { "name": "l", "type": "int", "min": 0, "max": 999999999, "note": "l < r" },
+    { "name": "r", "type": "int", "min": 1, "max": 1000000000, "note": "r > l, so every slot has a length of at least 1" }
+  ],
+  "statement_rules": {
+    "ties": "Shortest first takes requests of the same length in order of l, smaller first. 2 requests with the same length and the same l are the same slot, so their order does not change anything.",
+    "multiple_answers": "g and best are each 1 number, so the output is unique, even when several choices reach best.",
+    "output_when_empty": "There is always at least 1 request, and a single slot can always be booked, so g ≥ 1 and best ≥ 1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-greedy-as-max.py" }, "expect": "WA", "why": "Trusts that shortest first is the best and prints its count as the maximum, always YES; it passes all 3 samples, where the rule happens to be best, and fails a hidden test like 0 5, 4 6, 5 10, where it books 1 and the best is 2." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-closed-ends.cpp" }, "expect": "WA", "why": "Treats a slot ending at minute 5 and one starting at minute 5 as overlapping; it passes all 3 samples, which have no touching slots, and fails the hidden chains of slots that touch." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-earliest-start.java" }, "expect": "WA", "why": "Finds the maximum by sorting on the start and taking every free slot; it passes all 3 samples, but on a hidden test a long slot that starts first blocks many short ones inside it." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-check-next-only.cpp" }, "expect": "WA", "why": "Checks only the booked slot that starts at or after l, and misses a booked slot that started before l and is still running; it passes all 3 samples and overcounts shortest first on hidden tests like 0 3, 2 6." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-try-every-set.cpp" }, "expect": "TLE", "why": "Correct, and it passes all 3 samples, but it finds the maximum by trying every set of slots (take or skip each), which grows like 2^n and never finishes for 4 · 10^4 requests." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode", "C"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "4\n1 4\n3 5\n5 8\n7 9\n", "expected": "2 2\nYES\n", "explanation": "Shortest first looks at [3, 5) and [7, 9) (length 2) and books both. [1, 4) overlaps [3, 5), and [5, 8) overlaps [7, 9), so both are turned down: g = 2. No choice books 3, because [1, 4) and [3, 5) overlap and [5, 8) and [7, 9) overlap: best = 2, YES." },
+        { "input": "1\n0 1000000000\n", "expected": "1 1\nYES\n", "explanation": "1 request, the whole wedding season. It is booked: g = 1 and best = 1." },
+        { "input": "3\n5 9\n5 9\n2 4\n", "expected": "2 2\nYES\n", "explanation": "[2, 4) is the shortest and is booked, then [5, 9). The second copy of [5, 9) overlaps the first and is turned down: g = 2. The same slot cannot be booked twice, so best = 2 as well." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0 1\n", "note": "the shortest possible slot" },
+        { "input": "2\n0 2\n1 3\n", "note": "2 slots that overlap: 1 1" },
+        { "input": "2\n0 5\n5 9\n", "note": "2 slots that touch at minute 5: both fit" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n999999999 1000000000\n", "note": "the last minute of the season" }
+      ],
+      "gen": "gen",
+      "args": [[101, 40000, "rand"], [102, 40000, "disjoint"], [103, 40000, "nested"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3\n0 5\n4 6\n5 10\n", "note": "the short slot sits across 2 long ones: shortest first books 1, the best is 2" },
+        { "input": "5\n0 10\n9 12\n11 21\n20 23\n22 32\n", "note": "2 short slots each block 2 long ones: 2 3 NO" },
+        { "input": "5\n0 4\n3 5\n4 8\n7 9\n8 12\n", "note": "a mix of the trap and touching ends: 2 3 NO" },
+        { "input": "4\n1 3\n3 5\n5 7\n7 9\n", "note": "a chain of touching slots: 4 4 (closed ends gives 2)" },
+        { "input": "4\n0 100\n10 20\n30 40\n50 60\n", "note": "1 long slot over 3 short ones: 3 3 (earliest start first gives 1)" },
+        { "input": "2\n0 3\n2 6\n", "note": "the booked slot starts before l: 1 1 (checking only the next start gives 2)" },
+        { "input": "3\n4 8\n4 8\n4 8\n", "note": "the same slot 3 times: 1 1" }
+      ],
+      "gen": "gen",
+      "args": [[11, 12, "trap", 100], [12, 12, "cover", 100], [13, 12, "touch", 40]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "rand", 20], [2, 8, "rand", 30], [3, 10, "trap", 50], [4, 10, "nested", 40], [5, 12, "touch", 30], [6, 12, "cover", 60], [7, 14, "rand", 100], [8, 14, "short", 1000], [9, 14, "rand", 40], [10, 14, "trap", 200]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 40000, "rand"], [202, 40000, "trap"], [203, 40000, "short"], [204, 40000, "cover"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 40000, "touch"], [302, 40000, "trap"], [303, 40000, "nested", 1000000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        { "input": "2\n0 1000000000\n0 1000000000\n", "note": "the whole season, asked for twice: 1 1" }
+      ],
+      "gen": "gen",
+      "args": [[401, 40000, "disjoint"], [402, 39999, "trap"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Do not trust the rule; test it. Try 3 slots by hand: a long one, then a short one that overlaps the end of the first and the start of a third long one. What does shortest first book, and what is the best?",
+    "The true maximum is the classic greedy by END time: sort by r and take every slot whose l is at or after the end of the last slot taken. For Raju's rule, sort by (length, l) and keep the booked slots in an ordered map from start to end.",
+    "A new slot [l, r) is free if the booked slot with the largest start below r ends at or before l: in C++ prev(taken.lower_bound(r)), in Java taken.lowerEntry(r). Check both programs against a brute that tries every set of slots on random tests with n up to 10."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(2^n · n^2)", "space": "O(n)", "summary": "Run Raju's rule literally (each round, scan all free requests for the shortest), and find the maximum by trying every set of requests and keeping the largest set with no overlap. Plainly correct for n up to about 15, hopeless for 4 · 10^4." },
+    { "name": "optimal", "time": "O(n log n)", "space": "O(n)", "summary": "Shortest first: sort by (length, l) and keep the booked slots in an ordered map; a slot is free if the booked slot with the largest start below r ends at or before l. Maximum: sort by r and take each slot with l at or after the last end. Print both counts and YES or NO." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "shortest-first-dry-run",
+      "kind": "dry-run",
+      "alt": "Shortest first books [3, 5) and [7, 9), then turns down [1, 4) and [5, 8) because each overlaps a booked slot: 2 slots. By end time the best plan takes [1, 4) and then [5, 8): also 2. The output is 2 2 and YES.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["l", "r", "g", "starts", "ends", "best", "last"],
+        "steps": {
+          "take": { "caption": "Shortest first: [{l}, {r}) of length {r - l} is free, so Raju books it. Booked so far: {g}.", "focus": { "layer": "booked", "at": "g" } },
+          "skip": { "caption": "Shortest first: [{l}, {r}) overlaps a booked slot, so Raju turns it down. Booked so far: {g}.", "focus": { "layer": "booked", "at": "g" } },
+          "best": { "caption": "By end time: [{l}, {r}) starts at or after the previous end, so the best plan takes it. Taken: {best}, last end now {last}.", "focus": { "layer": "counts", "at": "best" } }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "slot", "layer": "vars", "names": ["l", "r"] },
+          { "id": "booked", "layer": "array", "label": "starts of the slots Raju booked", "value": "starts" },
+          { "id": "ends", "layer": "array", "label": "their ends", "value": "ends" },
+          { "id": "counts", "layer": "vars", "names": ["g", "best", "last"] },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Half-open slots [l, r). How many does shortest first book, what is the true maximum, and how do you check a plausible greedy like shortest first before you trust it?",
+    "back": "Maximum: sort by r, take a slot if l ≥ last end. Shortest first: sort by (r - l, l), keep booked slots in an ordered map start -> end; free if the booked slot with the largest start < r ends ≤ l. Counterexample 0 5, 4 6, 5 10: 1 vs 2. Check with a brute over all subsets on random n ≤ 10 tests. Traps: closed ends, sort by start, checking only the next start."
+  },
+  "related": ["days-between-far-dates", "equal-sum-one-swap", "coin-greedy-counterexample"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shaadi band ke liye sabse chhota gig pehle",
+      "statement": "Raju Lucknow me ek shaadi band chalata hai, aur band ek baar me sirf 1 event par baja sakta hai. Shaadi ke season ke liye use `n` booking requests milti hain. Request `i` ek time slot `[l, r)` hai: wo season ke minute `l` par shuru hota hai aur minute `r` par khatam, to wo un minutes `t` ko use karta hai jinke liye `l ≤ t < r`. Uski lambai `r - l` hai. 2 slots **overlap** karte hain jab wo koi minute share karein. Jo slot minute 5 par khatam hota hai aur jo slot minute 5 par shuru hota hai, wo overlap nahi karte. Book kiye gaye slots kabhi ek doosre se overlap nahi kar sakte.\n\nRaju ka ek rule hai, **shortest first**: wo requests ko sabse chhoti se sabse lambi tak dekhta hai (same lambai ki 2 requests: chhote `l` wali pehle). Wo request book karta hai agar wo ab tak book kiye kisi slot se overlap nahi karti; warna use mana kar deta hai. Phir wo agli dekhta hai.\n\nUski beti Fatima computer science padhti hai, aur wo jaanna chahti hai ki kya ye rule sabse achha hai. **Print karo ki Raju ka rule kitne slots book karta hai, aur requests ki koi bhi choice zyada se zyada kitne slots book kar sakti hai. Phir YES print karo agar 2 numbers barabar hain, aur NO agar nahi.**",
+      "input_format": "Pehli line me 1 integer `n`, requests ki ginti.\n\nAgli `n` lines me se har ek me 2 integers `l` aur `r`: request `i` slot `[l, r)` hai.",
+      "output_format": "2 lines print karo. Pehli line me 2 integers: `g`, shortest first se book hue slots ki ginti, aur `best`, zyada se zyada kitne slots book ho sakte hain. Doosri line `YES` hai agar `g = best`, warna `NO`.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `0 ≤ l < r ≤ 10^9`\n- 2 requests same slot ho sakti hain",
+      "statement_rules": {
+        "ties": "Shortest first same lambai ki requests ko l ke order me leta hai, chhota pehle. Same lambai aur same l wali 2 requests same slot hain, to unka order kuch nahi badalta.",
+        "multiple_answers": "g aur best me se har ek 1 number hai, to output unique hai, tab bhi jab kai choices best tak pahunchti hain.",
+        "output_when_empty": "Hamesha kam se kam 1 request hai, aur akela slot hamesha book ho sakta hai, to g ≥ 1 aur best ≥ 1."
+      },
+      "hints": [
+        "Rule par bharosa mat karo; use test karo. 3 slots haath se try karo: ek lamba, phir ek chhota jo pehle ke ant aur teesre lambe ke shuru dono se overlap kare. Shortest first kya book karta hai, aur best kya hai?",
+        "Sahi maximum classic greedy hai END time se: r se sort karo aur har wo slot lo jiska l pichhle liye gaye slot ke ant par ya uske baad hai. Raju ke rule ke liye (lambai, l) se sort karo aur book kiye slots ko start se end tak ke ordered map me rakho.",
+        "Naya slot [l, r) free hai agar r se neeche sabse bade start wala booked slot l par ya usse pehle khatam hota hai: C++ me prev(taken.lower_bound(r)), Java me taken.lowerEntry(r). Dono programs ko ek brute ke against check karo jo n 10 tak ke random tests par slots ka har set try kare."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Raju ka rule seedha chalao (har round me sabse chhoti free request ke liye saari requests scan karo), aur maximum requests ka har set try karke nikaalo, bina overlap wala sabse bada set rakhte hue. Lagbhag 15 tak ke n ke liye saaf sahi, 4 · 10^4 ke liye bekaar." },
+        { "name": "optimal", "summary": "Shortest first: (lambai, l) se sort karo aur booked slots ordered map me rakho; slot free hai agar r se neeche sabse bade start wala booked slot l par ya pehle khatam hota hai. Maximum: r se sort karo aur har wo slot lo jiska l pichhle end par ya baad hai. Dono counts aur YES ya NO print karo." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Shortest first [3, 5) aur [7, 9) (lambai 2) dekhta hai aur dono book karta hai. [1, 4) [3, 5) se overlap karta hai, aur [5, 8) [7, 9) se, to dono mana hote hain: g = 2. Koi choice 3 book nahi karti, kyunki [1, 4) aur [3, 5) overlap karte hain aur [5, 8) aur [7, 9) bhi: best = 2, YES." },
+            { "explanation": "1 request, shaadi ka poora season. Wo book hoti hai: g = 1 aur best = 1." },
+            { "explanation": "[2, 4) sabse chhota hai aur book hota hai, phir [5, 9). [5, 9) ki doosri copy pehli se overlap karti hai aur mana hoti hai: g = 2. Same slot do baar book nahi ho sakta, to best bhi 2 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "shortest-first-dry-run",
+          "alt": "Shortest first [3, 5) aur [7, 9) book karta hai, phir [1, 4) aur [5, 8) ko mana karta hai kyunki har ek kisi booked slot se overlap karta hai: 2 slots. End time se best plan [1, 4) aur phir [5, 8) leta hai: ye bhi 2. Output 2 2 aur YES hai.",
+          "data": {
+            "steps": {
+              "take": { "caption": "Shortest first: lambai {r - l} ka [{l}, {r}) free hai, to Raju use book karta hai. Ab tak booked: {g}." },
+              "skip": { "caption": "Shortest first: [{l}, {r}) ek booked slot se overlap karta hai, to Raju use mana karta hai. Ab tak booked: {g}." },
+              "best": { "caption": "End time se: [{l}, {r}) pichhle end par ya uske baad shuru hota hai, to best plan use leta hai. Liye gaye: {best}, ab pichhla end {last}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "booked", "label": "Raju ke booked slots ke starts" }, { "id": "ends", "label": "unke ends" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Half-open slots [l, r). Shortest first kitne book karta hai, sahi maximum kya hai, aur shortest first jaise lubhaane wale greedy ko bharosa karne se pehle kaise check karte ho?",
+        "back": "Maximum: r se sort, slot lo agar l ≥ pichhla end. Shortest first: (r - l, l) se sort, booked slots ordered map start -> end me; free agar < r sabse bade start wala booked slot ≤ l par khatam ho. Counterexample 0 5, 4 6, 5 10: 1 vs 2. Random n ≤ 10 tests par saare subsets wale brute se check karo. Jaal: closed ends, start se sort, sirf agla start check karna."
+      }
+    }
+  }
+}

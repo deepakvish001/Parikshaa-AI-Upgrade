@@ -1,0 +1,1382 @@
+{
+  "schema": "parikshaa.content/lesson@1",
+  "slug": "number-theory-basics",
+  "version": 1,
+  "title": "Number theory 1: divisors, sieve, gcd and factorization",
+  "tier": "public",
+  "text_language": "en",
+  "course": "dsa",
+  "difficulty": "medium",
+  "tags": {
+    "topics": [
+      "number-theory",
+      "primes",
+      "gcd"
+    ],
+    "patterns": [
+      "sieve-of-eratosthenes",
+      "smallest-prime-factor-sieve",
+      "multiples-walk",
+      "trial-division",
+      "gcd-of-differences",
+      "prefix-suffix-gcd",
+      "legendre-formula"
+    ],
+    "extra": [
+      "divisor-count",
+      "divisor-sum",
+      "euler-phi",
+      "overflow-safe-lcm",
+      "exact-square-root",
+      "64-bit",
+      "dry-run",
+      "c++",
+      "java"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own lesson text, tables, examples (the sieve to 10^7 and its crossings, spf, d, sigma and phi for every x up to 10^6, water tanks with x litres added, the gcd outside a range, an lcm with a cap, trial division with counted tries, Legendre's formula for 100! and (10^18)!, and locker codes), programs, dry run, quiz and hands-on task on the sieve, the smallest-prime-factor sieve, the multiples walk, gcd and lcm properties, trial division and Legendre's formula; every output was checked by compiling and running with g++ -std=c++17 and OpenJDK.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Bits and the basics of maths",
+      "position": 200
+    }
+  ],
+  "est_minutes": 60,
+  "prerequisites": [
+    "math-with-functions",
+    "constraints-to-algorithm"
+  ],
+  "outcomes": [
+    "can sieve the primes up to 10^6 or 10^7, starting each prime at p * p in 64-bit, explain the N log log N cost, and answer prime-count queries with prefix counts",
+    "can build the smallest-prime-factor table and factorize many numbers in O(log x) each, and get d, sigma and phi for every x with the multiples walk",
+    "can use gcd(a, b) = gcd(a, b - a), gcd(0, x) = x and prefix and suffix gcds, and compute an lcm without overflow, with a cap check",
+    "can factorize a number up to 10^12 by trial division to its square root with 64-bit arithmetic, turn the factorization into d, sigma and phi, and apply Legendre's formula to n!"
+  ],
+  "sections": [
+    {
+      "kind": "why",
+      "heading": "Why it matters",
+      "body": {
+        "$file": "s01-why.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "The sieve",
+      "body": {
+        "$file": "s02-sieve.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    const int N = 10000000;                           // 10^7: 1 byte per number, about 10 MB\n    vector<char> composite(N + 1, 0);                 // 0 = still a prime candidate\n    long long marks = 0;                              // how many times we cross a number off\n    for (long long p = 2; p * p <= N; p++) {          // p * p in 64-bit; stop once p * p > N\n        if (composite[p]) continue;                   // only primes cross off their multiples\n        for (long long j = p * p; j <= N; j += p) {   // smaller multiples were crossed by a smaller prime\n            composite[j] = 1;\n            marks++;\n        }\n    }\n    vector<int> cnt(N + 1, 0);                        // cnt[x] = how many primes are <= x\n    for (int x = 2; x <= N; x++) cnt[x] = cnt[x - 1] + (composite[x] ? 0 : 1);\n    for (int x = 10; x <= N; x *= 10) cout << \"primes up to \" << x << \": \" << cnt[x] << \"\\n\";\n    cout << \"primes from 1000000 to 2000000: \" << cnt[2000000] - cnt[999999] << \"\\n\";\n    long long fromTwoP = 0;                           // the same sieve if every prime started at 2p\n    for (long long p = 2; p <= N / 2; p++)\n        if (!composite[p]) fromTwoP += N / p - 1;\n    cout << \"crossings starting at p * p: \" << marks << \"\\n\";\n    cout << \"crossings starting at 2p:    \" << fromTwoP << \"\\n\";\n    cout << \"crossings per number: \" << marks / N << \".\" << setw(2) << setfill('0') << marks * 100 / N % 100 << \"\\n\";\n}\n",
+          "runnable": true,
+          "expected_output": "primes up to 10: 4\nprimes up to 100: 25\nprimes up to 1000: 168\nprimes up to 10000: 1229\nprimes up to 100000: 9592\nprimes up to 1000000: 78498\nprimes up to 10000000: 664579\nprimes from 1000000 to 2000000: 70435\ncrossings starting at p * p: 22850051\ncrossings starting at 2p:    29465738\ncrossings per number: 2.28\n",
+          "caption": "Worked example 1: the sieve to 10^7, the prime counts up to 10, 100, ..., 10^7 and between 10^6 and 2 * 10^6, and the crossings from p * p and from 2p (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        final int N = 10000000;                       // 10^7: 1 byte per number, about 10 MB\n        boolean[] composite = new boolean[N + 1];     // false = still a prime candidate\n        long marks = 0;                               // how many times we cross a number off\n        for (long p = 2; p * p <= N; p++) {           // p * p in 64-bit; stop once p * p > N\n            if (composite[(int) p]) continue;         // only primes cross off their multiples\n            for (long j = p * p; j <= N; j += p) {    // smaller multiples were crossed by a smaller prime\n                composite[(int) j] = true;\n                marks++;\n            }\n        }\n        int[] cnt = new int[N + 1];                   // cnt[x] = how many primes are <= x\n        for (int x = 2; x <= N; x++) cnt[x] = cnt[x - 1] + (composite[x] ? 0 : 1);\n        StringBuilder out = new StringBuilder();\n        for (int x = 10; x <= N; x *= 10) out.append(\"primes up to \").append(x).append(\": \").append(cnt[x]).append(\"\\n\");\n        out.append(\"primes from 1000000 to 2000000: \").append(cnt[2000000] - cnt[999999]).append(\"\\n\");\n        long fromTwoP = 0;                            // the same sieve if every prime started at 2p\n        for (int p = 2; p <= N / 2; p++)\n            if (!composite[p]) fromTwoP += N / p - 1;\n        out.append(\"crossings starting at p * p: \").append(marks).append(\"\\n\");\n        out.append(\"crossings starting at 2p:    \").append(fromTwoP).append(\"\\n\");\n        out.append(\"crossings per number: \").append(marks / N).append(\".\").append(String.format(\"%02d\", marks * 100 / N % 100)).append(\"\\n\");\n        System.out.print(out);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "primes up to 10: 4\nprimes up to 100: 25\nprimes up to 1000: 168\nprimes up to 10000: 1229\nprimes up to 100000: 9592\nprimes up to 1000000: 78498\nprimes up to 10000000: 664579\nprimes from 1000000 to 2000000: 70435\ncrossings starting at p * p: 22850051\ncrossings starting at 2p:    29465738\ncrossings per number: 2.28\n",
+          "caption": "Worked example 1: the sieve to 10^7, the prime counts up to 10, 100, ..., 10^7 and between 10^6 and 2 * 10^6, and the crossings from p * p and from 2p (Java)"
+        },
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int N = 1000000;\nvector<int> spf(N + 1, 0);                            // spf[x] = smallest prime factor of x\n\nstring factorText(int x) {                            // O(log x): every step divides x by at least 2\n    if (x == 1) return \"1\";\n    string s;\n    while (x > 1) {\n        int p = spf[x], e = 0;\n        while (x % p == 0) { x /= p; e++; }\n        if (!s.empty()) s += \" * \";\n        s += to_string(p);\n        if (e > 1) s += \"^\" + to_string(e);\n    }\n    return s;\n}\n\nint main() {\n    for (long long p = 2; p * p <= N; p++)\n        if (spf[p] == 0)                              // p is prime\n            for (long long j = p * p; j <= N; j += p)\n                if (spf[j] == 0) spf[j] = p;          // the first prime to reach j is the smallest\n    for (int x = 2; x <= N; x++)\n        if (spf[x] == 0) spf[x] = x;                  // nobody reached x: x is prime\n\n    vector<int> d(N + 1, 0), phi(N + 1);\n    vector<long long> sigma(N + 1, 0);\n    long long steps = 0;\n    for (int k = 1; k <= N; k++)                      // k divides k, 2k, 3k, ...: N/1 + N/2 + ... steps\n        for (int j = k; j <= N; j += k) { d[j]++; sigma[j] += k; steps++; }\n    for (int x = 0; x <= N; x++) phi[x] = x;\n    for (int p = 2; p <= N; p++)\n        if (spf[p] == p)                              // only primes: phi[j] loses 1 part in p\n            for (int j = p; j <= N; j += p) phi[j] -= phi[j] / p;\n\n    int bad = 0;                                      // check every x against the formulas from its factors\n    for (int x = 1; x <= N; x++) {\n        long long dd = 1, ss = 1, ph = 1;\n        int y = x;\n        while (y > 1) {\n            int p = spf[y], e = 0;\n            long long pk = 1, sum = 1;\n            while (y % p == 0) { y /= p; e++; pk *= p; sum += pk; }\n            dd *= e + 1;                              // e + 1 choices for the power of p\n            ss *= sum;                                // 1 + p + ... + p^e\n            ph *= pk / p * (p - 1);                   // p^(e-1) * (p - 1)\n        }\n        if (dd != d[x] || ss != sigma[x] || ph != phi[x]) bad++;\n    }\n    int xs[] = {1, 12, 36, 97, 360, 720720, 999983, 1000000};\n    for (int x : xs)\n        cout << x << \" = \" << factorText(x) << \": d = \" << d[x] << \", sigma = \" << sigma[x] << \", phi = \" << phi[x] << \"\\n\";\n    int best = 1;\n    for (int x = 1; x <= N; x++) if (d[x] > d[best]) best = x;\n    cout << \"most divisors up to \" << N << \": \" << best << \" with \" << d[best] << \"\\n\";\n    cout << \"steps of the multiples walk: \" << steps << \"\\n\";\n    cout << \"numbers where a formula disagrees: \" << bad << \"\\n\";\n}\n",
+          "runnable": true,
+          "expected_output": "1 = 1: d = 1, sigma = 1, phi = 1\n12 = 2^2 * 3: d = 6, sigma = 28, phi = 4\n36 = 2^2 * 3^2: d = 9, sigma = 91, phi = 12\n97 = 97: d = 2, sigma = 98, phi = 96\n360 = 2^3 * 3^2 * 5: d = 24, sigma = 1170, phi = 96\n720720 = 2^4 * 3^2 * 5 * 7 * 11 * 13: d = 240, sigma = 3249792, phi = 138240\n999983 = 999983: d = 2, sigma = 999984, phi = 999982\n1000000 = 2^6 * 5^6: d = 49, sigma = 2480437, phi = 400000\nmost divisors up to 1000000: 720720 with 240\nsteps of the multiples walk: 13970034\nnumbers where a formula disagrees: 0\n",
+          "caption": "Worked example 2: spf, d, sigma and phi for every x up to 10^6, printed for 8 numbers and checked against the formulas for all of them (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    static final int N = 1000000;\n    static int[] spf = new int[N + 1];                // spf[x] = smallest prime factor of x\n\n    static String factorText(int x) {                 // O(log x): every step divides x by at least 2\n        if (x == 1) return \"1\";\n        StringBuilder s = new StringBuilder();\n        while (x > 1) {\n            int p = spf[x], e = 0;\n            while (x % p == 0) { x /= p; e++; }\n            if (s.length() > 0) s.append(\" * \");\n            s.append(p);\n            if (e > 1) s.append(\"^\").append(e);\n        }\n        return s.toString();\n    }\n\n    public static void main(String[] args) {\n        for (long p = 2; p * p <= N; p++)\n            if (spf[(int) p] == 0)                    // p is prime\n                for (long j = p * p; j <= N; j += p)\n                    if (spf[(int) j] == 0) spf[(int) j] = (int) p;   // the first prime to reach j is the smallest\n        for (int x = 2; x <= N; x++)\n            if (spf[x] == 0) spf[x] = x;              // nobody reached x: x is prime\n\n        int[] d = new int[N + 1], phi = new int[N + 1];\n        long[] sigma = new long[N + 1];\n        long steps = 0;\n        for (int k = 1; k <= N; k++)                  // k divides k, 2k, 3k, ...: N/1 + N/2 + ... steps\n            for (int j = k; j <= N; j += k) { d[j]++; sigma[j] += k; steps++; }\n        for (int x = 0; x <= N; x++) phi[x] = x;\n        for (int p = 2; p <= N; p++)\n            if (spf[p] == p)                          // only primes: phi[j] loses 1 part in p\n                for (int j = p; j <= N; j += p) phi[j] -= phi[j] / p;\n\n        int bad = 0;                                  // check every x against the formulas from its factors\n        for (int x = 1; x <= N; x++) {\n            long dd = 1, ss = 1, ph = 1;\n            int y = x;\n            while (y > 1) {\n                int p = spf[y], e = 0;\n                long pk = 1, sum = 1;\n                while (y % p == 0) { y /= p; e++; pk *= p; sum += pk; }\n                dd *= e + 1;                          // e + 1 choices for the power of p\n                ss *= sum;                            // 1 + p + ... + p^e\n                ph *= pk / p * (p - 1);               // p^(e-1) * (p - 1)\n            }\n            if (dd != d[x] || ss != sigma[x] || ph != phi[x]) bad++;\n        }\n        StringBuilder out = new StringBuilder();\n        int[] xs = {1, 12, 36, 97, 360, 720720, 999983, 1000000};\n        for (int x : xs)\n            out.append(x).append(\" = \").append(factorText(x)).append(\": d = \").append(d[x]).append(\", sigma = \").append(sigma[x]).append(\", phi = \").append(phi[x]).append(\"\\n\");\n        int best = 1;\n        for (int x = 1; x <= N; x++) if (d[x] > d[best]) best = x;\n        out.append(\"most divisors up to \").append(N).append(\": \").append(best).append(\" with \").append(d[best]).append(\"\\n\");\n        out.append(\"steps of the multiples walk: \").append(steps).append(\"\\n\");\n        out.append(\"numbers where a formula disagrees: \").append(bad).append(\"\\n\");\n        System.out.print(out);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "1 = 1: d = 1, sigma = 1, phi = 1\n12 = 2^2 * 3: d = 6, sigma = 28, phi = 4\n36 = 2^2 * 3^2: d = 9, sigma = 91, phi = 12\n97 = 97: d = 2, sigma = 98, phi = 96\n360 = 2^3 * 3^2 * 5: d = 24, sigma = 1170, phi = 96\n720720 = 2^4 * 3^2 * 5 * 7 * 11 * 13: d = 240, sigma = 3249792, phi = 138240\n999983 = 999983: d = 2, sigma = 999984, phi = 999982\n1000000 = 2^6 * 5^6: d = 49, sigma = 2480437, phi = 400000\nmost divisors up to 1000000: 720720 with 240\nsteps of the multiples walk: 13970034\nnumbers where a formula disagrees: 0\n",
+          "caption": "Worked example 2: spf, d, sigma and phi for every x up to 10^6, printed for 8 numbers and checked against the formulas for all of them (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Properties of gcd and lcm",
+      "body": {
+        "$file": "s03-gcd.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long gcdOf(long long a, long long b) {           // Euclid; our own name, not std::gcd\n    while (b != 0) { long long t = a % b; a = b; b = t; }\n    return a;\n}\n\nlong long lcmCapped(long long a, long long b, long long cap) {   // lcm, or -1 if it is above cap\n    long long g = gcdOf(a, b);\n    long long q = a / g;                              // divide first: q * b is the lcm\n    if (q > cap / b) return -1;                       // q * b > cap, found without multiplying\n    return q * b;\n}\n\nint main() {\n    // 1. Tanks: add x litres to every tank. The largest jug that measures every tank exactly?\n    vector<long long> t = {17, 29, 41, 65};\n    long long g = 0;\n    for (size_t i = 1; i < t.size(); i++) g = gcdOf(g, t[i] - t[0]);   // gcd(a, b) = gcd(a, b - a)\n    cout << \"gcd of the differences: \" << g << \"\\n\";\n    for (long long x : {0, 1, 3, 7, 19}) {\n        long long slow = 0;\n        for (long long v : t) slow = gcdOf(slow, v + x); // the direct way: n gcds per query\n        cout << \"x = \" << x << \": fast \" << gcdOf(t[0] + x, g) << \", direct \" << slow << \"\\n\";\n    }\n    // 2. The gcd of everything outside positions l..r, from prefix and suffix gcds\n    vector<long long> a = {24, 36, 60, 18, 84, 7, 48};\n    int n = a.size();\n    vector<long long> pre(n + 2, 0), suf(n + 2, 0);   // pre[i] = gcd of a[1..i], suf[i] = gcd of a[i..n]\n    for (int i = 1; i <= n; i++) pre[i] = gcdOf(pre[i - 1], a[i - 1]);\n    for (int i = n; i >= 1; i--) suf[i] = gcdOf(suf[i + 1], a[i - 1]);\n    int qs[][2] = {{6, 6}, {5, 6}, {1, 3}, {2, 7}};\n    for (auto& q : qs) {\n        int l = q[0], r = q[1];\n        cout << \"outside \" << l << \"..\" << r << \": \" << gcdOf(pre[l - 1], suf[r + 1]) << \"\\n\";   // gcd(0, x) = x\n    }\n    // 3. lcm without overflow, with a cap of 10^18\n    const long long CAP = 1000000000000000000LL;\n    long long ps[][2] = {{4, 6}, {1000000000, 999999999}, {1000000007, 1000000009}, {1000000000000LL, 1500000000000LL}, {1LL << 40, 3486784401LL}};\n    for (auto& p : ps) {\n        long long r = lcmCapped(p[0], p[1], CAP);\n        cout << \"lcm(\" << p[0] << \", \" << p[1] << \") = \" << (r < 0 ? string(\"more than 10^18\") : to_string(r)) << \"\\n\";\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "gcd of the differences: 12\nx = 0: fast 1, direct 1\nx = 1: fast 6, direct 6\nx = 3: fast 4, direct 4\nx = 7: fast 12, direct 12\nx = 19: fast 12, direct 12\noutside 6..6: 6\noutside 5..6: 6\noutside 1..3: 1\noutside 2..7: 24\nlcm(4, 6) = 12\nlcm(1000000000, 999999999) = 999999999000000000\nlcm(1000000007, 1000000009) = more than 10^18\nlcm(1000000000000, 1500000000000) = 3000000000000\nlcm(1099511627776, 3486784401) = more than 10^18\n",
+          "caption": "Worked example 3: the gcd of 4 tanks after adding x litres, the gcd outside a range from prefix and suffix gcds, and the lcm with a cap of 10^18 (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    static long gcdOf(long a, long b) {               // Euclid; same name as in the C++ program\n        while (b != 0) { long t = a % b; a = b; b = t; }\n        return a;\n    }\n\n    static long lcmCapped(long a, long b, long cap) { // lcm, or -1 if it is above cap\n        long g = gcdOf(a, b);\n        long q = a / g;                               // divide first: q * b is the lcm\n        if (q > cap / b) return -1;                   // q * b > cap, found without multiplying\n        return q * b;\n    }\n\n    public static void main(String[] args) {\n        StringBuilder out = new StringBuilder();\n        // 1. Tanks: add x litres to every tank. The largest jug that measures every tank exactly?\n        long[] t = {17, 29, 41, 65};\n        long g = 0;\n        for (int i = 1; i < t.length; i++) g = gcdOf(g, t[i] - t[0]);   // gcd(a, b) = gcd(a, b - a)\n        out.append(\"gcd of the differences: \").append(g).append(\"\\n\");\n        for (long x : new long[]{0, 1, 3, 7, 19}) {\n            long slow = 0;\n            for (long v : t) slow = gcdOf(slow, v + x); // the direct way: n gcds per query\n            out.append(\"x = \").append(x).append(\": fast \").append(gcdOf(t[0] + x, g)).append(\", direct \").append(slow).append(\"\\n\");\n        }\n        // 2. The gcd of everything outside positions l..r, from prefix and suffix gcds\n        long[] a = {24, 36, 60, 18, 84, 7, 48};\n        int n = a.length;\n        long[] pre = new long[n + 2], suf = new long[n + 2];   // pre[i] = gcd of a[1..i], suf[i] = gcd of a[i..n]\n        for (int i = 1; i <= n; i++) pre[i] = gcdOf(pre[i - 1], a[i - 1]);\n        for (int i = n; i >= 1; i--) suf[i] = gcdOf(suf[i + 1], a[i - 1]);\n        int[][] qs = {{6, 6}, {5, 6}, {1, 3}, {2, 7}};\n        for (int[] q : qs) {\n            int l = q[0], r = q[1];\n            out.append(\"outside \").append(l).append(\"..\").append(r).append(\": \").append(gcdOf(pre[l - 1], suf[r + 1])).append(\"\\n\");   // gcd(0, x) = x\n        }\n        // 3. lcm without overflow, with a cap of 10^18\n        final long CAP = 1000000000000000000L;\n        long[][] ps = {{4, 6}, {1000000000, 999999999}, {1000000007, 1000000009}, {1000000000000L, 1500000000000L}, {1L << 40, 3486784401L}};\n        for (long[] p : ps) {\n            long r = lcmCapped(p[0], p[1], CAP);\n            out.append(\"lcm(\").append(p[0]).append(\", \").append(p[1]).append(\") = \").append(r < 0 ? \"more than 10^18\" : Long.toString(r)).append(\"\\n\");\n        }\n        System.out.print(out);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "gcd of the differences: 12\nx = 0: fast 1, direct 1\nx = 1: fast 6, direct 6\nx = 3: fast 4, direct 4\nx = 7: fast 12, direct 12\nx = 19: fast 12, direct 12\noutside 6..6: 6\noutside 5..6: 6\noutside 1..3: 1\noutside 2..7: 24\nlcm(4, 6) = 12\nlcm(1000000000, 999999999) = 999999999000000000\nlcm(1000000007, 1000000009) = more than 10^18\nlcm(1000000000000, 1500000000000) = 3000000000000\nlcm(1099511627776, 3486784401) = more than 10^18\n",
+          "caption": "Worked example 3: the gcd of 4 tanks after adding x litres, the gcd outside a range from prefix and suffix gcds, and the lcm with a cap of 10^18 (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Factorization",
+      "body": {
+        "$file": "s04-factorization.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long tries;                                      // how many divisions the last factorization tried\n\nstring factorTrial(long long n) {                     // trial division up to sqrt(n), n <= 10^12 or so\n    string s;\n    tries = 0;\n    for (long long i = 2; i * i <= n; i++) {          // i and i * i in 64-bit\n        tries++;\n        if (n % i != 0) continue;\n        int e = 0;\n        while (n % i == 0) { n /= i; e++; }           // i is prime here: its smaller factors are gone\n        s += (s.empty() ? \"\" : \" * \") + to_string(i) + (e > 1 ? \"^\" + to_string(e) : \"\");\n    }\n    if (n > 1) s += (s.empty() ? \"\" : \" * \") + to_string(n);   // what is left is 1 prime above sqrt\n    return s;\n}\n\nlong long powerInFactorial(long long n, long long p) {        // exponent of p in n! = n/p + n/p^2 + ...\n    long long e = 0;\n    while (n > 0) { n /= p; e += n; }                 // divide n, never build p^k: no overflow\n    return e;\n}\n\nint main() {\n    long long ns[] = {360, 1000000000000LL, 999999999989LL, 999966000289LL, 987654321000LL, 2147483647LL * 3};\n    for (long long n : ns) {\n        string f = factorTrial(n);\n        cout << n << \" = \" << f << \" (\" << tries << \" tries)\\n\";\n    }\n    for (long long p : {2, 3, 5, 7, 97}) {\n        long long slow = 0;                           // the direct way: count p in each of 1..100\n        for (long long i = 1; i <= 100; i++) for (long long x = i; x % p == 0; x /= p) slow++;\n        cout << \"exponent of \" << p << \" in 100!: \" << powerInFactorial(100, p) << \" (direct \" << slow << \")\\n\";\n    }\n    long long big = 1000000000000000000LL;\n    cout << \"exponent of 2 in (10^18)!: \" << powerInFactorial(big, 2) << \" = 10^18 - \" << big - powerInFactorial(big, 2) << \"\\n\";\n    cout << \"exponent of 999983 in (10^18)!: \" << powerInFactorial(big, 999983) << \"\\n\";\n}\n",
+          "runnable": true,
+          "expected_output": "360 = 2^3 * 3^2 * 5 (2 tries)\n1000000000000 = 2^12 * 5^12 (4 tries)\n999999999989 = 999999999989 (999998 tries)\n999966000289 = 999983^2 (999982 tries)\n987654321000 = 2^3 * 3^2 * 5^3 * 17^2 * 379721 (615 tries)\n6442450941 = 3 * 2147483647 (46339 tries)\nexponent of 2 in 100!: 97 (direct 97)\nexponent of 3 in 100!: 48 (direct 48)\nexponent of 5 in 100!: 24 (direct 24)\nexponent of 7 in 100!: 16 (direct 16)\nexponent of 97 in 100!: 1 (direct 1)\nexponent of 2 in (10^18)!: 999999999999999976 = 10^18 - 24\nexponent of 999983 in (10^18)!: 1000018000324\n",
+          "caption": "Worked example 4: trial division of 6 numbers with the number of tries, Legendre's formula for 100! checked by counting, and the powers of 2 and 999983 in (10^18)! (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    static long tries;                                // how many divisions the last factorization tried\n\n    static String factorTrial(long n) {               // trial division up to sqrt(n), n <= 10^12 or so\n        StringBuilder s = new StringBuilder();\n        tries = 0;\n        for (long i = 2; i * i <= n; i++) {           // i and i * i in 64-bit\n            tries++;\n            if (n % i != 0) continue;\n            int e = 0;\n            while (n % i == 0) { n /= i; e++; }       // i is prime here: its smaller factors are gone\n            s.append(s.length() == 0 ? \"\" : \" * \").append(i).append(e > 1 ? \"^\" + e : \"\");\n        }\n        if (n > 1) s.append(s.length() == 0 ? \"\" : \" * \").append(n);   // what is left is 1 prime above sqrt\n        return s.toString();\n    }\n\n    static long powerInFactorial(long n, long p) {            // exponent of p in n! = n/p + n/p^2 + ...\n        long e = 0;\n        while (n > 0) { n /= p; e += n; }             // divide n, never build p^k: no overflow\n        return e;\n    }\n\n    public static void main(String[] args) {\n        StringBuilder out = new StringBuilder();\n        long[] ns = {360, 1000000000000L, 999999999989L, 999966000289L, 987654321000L, 2147483647L * 3};\n        for (long n : ns) {\n            String f = factorTrial(n);\n            out.append(n).append(\" = \").append(f).append(\" (\").append(tries).append(\" tries)\\n\");\n        }\n        for (long p : new long[]{2, 3, 5, 7, 97}) {\n            long slow = 0;                            // the direct way: count p in each of 1..100\n            for (long i = 1; i <= 100; i++) for (long x = i; x % p == 0; x /= p) slow++;\n            out.append(\"exponent of \").append(p).append(\" in 100!: \").append(powerInFactorial(100, p)).append(\" (direct \").append(slow).append(\")\\n\");\n        }\n        long big = 1000000000000000000L;\n        out.append(\"exponent of 2 in (10^18)!: \").append(powerInFactorial(big, 2)).append(\" = 10^18 - \").append(big - powerInFactorial(big, 2)).append(\"\\n\");\n        out.append(\"exponent of 999983 in (10^18)!: \").append(powerInFactorial(big, 999983)).append(\"\\n\");\n        System.out.print(out);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "360 = 2^3 * 3^2 * 5 (2 tries)\n1000000000000 = 2^12 * 5^12 (4 tries)\n999999999989 = 999999999989 (999998 tries)\n999966000289 = 999983^2 (999982 tries)\n987654321000 = 2^3 * 3^2 * 5^3 * 17^2 * 379721 (615 tries)\n6442450941 = 3 * 2147483647 (46339 tries)\nexponent of 2 in 100!: 97 (direct 97)\nexponent of 3 in 100!: 48 (direct 48)\nexponent of 5 in 100!: 24 (direct 24)\nexponent of 7 in 100!: 16 (direct 16)\nexponent of 97 in 100!: 1 (direct 1)\nexponent of 2 in (10^18)!: 999999999999999976 = 10^18 - 24\nexponent of 999983 in (10^18)!: 1000018000324\n",
+          "caption": "Worked example 4: trial division of 6 numbers with the number of tries, Legendre's formula for 100! checked by counting, and the powers of 2 and 999983 in (10^18)! (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "heading": "Worked examples (C++ and Java)",
+      "body": {
+        "$file": "s05-worked.md"
+      }
+    },
+    {
+      "kind": "example",
+      "heading": "Dry run: step by step (visual)",
+      "body": {
+        "$file": "s06-dryrun.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    const int N = 24;\n    vector<int> spf(N + 1, 0);                        // 0 = not reached yet\n    for (int p = 2; p * p <= N; p++) {\n        if (spf[p] != 0) { cout << \"p = \" << p << \": not prime, skip\\n\"; continue; }\n        string set;\n        for (int j = p * p; j <= N; j += p)\n            if (spf[j] == 0) { spf[j] = p; set += \" \" + to_string(j); }\n        cout << \"p = \" << p << \": spf set for\" << set << \"\\n\";\n    }\n    string primes;\n    for (int x = 2; x <= N; x++)\n        if (spf[x] == 0) { spf[x] = x; primes += \" \" + to_string(x); }\n    cout << \"primes keep spf = self:\" << primes << \"\\n\";\n    int x = 24;\n    string f;\n    while (x > 1) {\n        int p = spf[x];\n        cout << x << \": spf \" << p << \", \" << x << \" / \" << p << \" = \" << x / p << \"\\n\";\n        f += (f.empty() ? \"\" : \" * \") + to_string(p);\n        x /= p;\n    }\n    cout << \"24 = \" << f << \"\\n\";\n}\n",
+          "runnable": true,
+          "expected_output": "p = 2: spf set for 4 6 8 10 12 14 16 18 20 22 24\np = 3: spf set for 9 15 21\np = 4: not prime, skip\nprimes keep spf = self: 2 3 5 7 11 13 17 19 23\n24: spf 2, 24 / 2 = 12\n12: spf 2, 12 / 2 = 6\n6: spf 2, 6 / 2 = 3\n3: spf 3, 3 / 3 = 1\n24 = 2 * 2 * 2 * 3\n",
+          "caption": "The dry-run program: the smallest-prime-factor table for 2 to 24 and the walk that factorizes 24 (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        final int N = 24;\n        int[] spf = new int[N + 1];                   // 0 = not reached yet\n        StringBuilder out = new StringBuilder();\n        for (int p = 2; p * p <= N; p++) {\n            if (spf[p] != 0) { out.append(\"p = \").append(p).append(\": not prime, skip\\n\"); continue; }\n            StringBuilder set = new StringBuilder();\n            for (int j = p * p; j <= N; j += p)\n                if (spf[j] == 0) { spf[j] = p; set.append(\" \").append(j); }\n            out.append(\"p = \").append(p).append(\": spf set for\").append(set).append(\"\\n\");\n        }\n        StringBuilder primes = new StringBuilder();\n        for (int x = 2; x <= N; x++)\n            if (spf[x] == 0) { spf[x] = x; primes.append(\" \").append(x); }\n        out.append(\"primes keep spf = self:\").append(primes).append(\"\\n\");\n        int x = 24;\n        StringBuilder f = new StringBuilder();\n        while (x > 1) {\n            int p = spf[x];\n            out.append(x).append(\": spf \").append(p).append(\", \").append(x).append(\" / \").append(p).append(\" = \").append(x / p).append(\"\\n\");\n            f.append(f.length() == 0 ? \"\" : \" * \").append(p);\n            x /= p;\n        }\n        out.append(\"24 = \").append(f).append(\"\\n\");\n        System.out.print(out);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "p = 2: spf set for 4 6 8 10 12 14 16 18 20 22 24\np = 3: spf set for 9 15 21\np = 4: not prime, skip\nprimes keep spf = self: 2 3 5 7 11 13 17 19 23\n24: spf 2, 24 / 2 = 12\n12: spf 2, 12 / 2 = 6\n6: spf 2, 6 / 2 = 3\n3: spf 3, 3 / 3 = 1\n24 = 2 * 2 * 2 * 3\n",
+          "caption": "The dry-run program: the smallest-prime-factor table for 2 to 24 and the walk that factorizes 24 (Java)"
+        }
+      ],
+      "visual": {
+        "id": "spf-sieve-steps",
+        "kind": "dry-run",
+        "alt": "The smallest-prime-factor table for the numbers 0 to 24 is filled step by step. p = 2 gives 2 to every even number from 4 to 24, p = 3 gives 3 to 9, 15 and 21 only, p = 4 is skipped, and the primes 2, 3, 5, 7, 11, 13, 17, 19 and 23 take themselves. Then 24 is factorized by walking the table: 24, 12, 6, 3, 1, so 24 = 2^3 * 3.",
+        "data": {
+          "schema": "parikshaa.visual/frames@1",
+          "layers": [
+            {
+              "id": "vars",
+              "layer": "vars",
+              "label": "variables"
+            },
+            {
+              "id": "spf",
+              "layer": "array",
+              "label": "the table spf[0] to spf[24] (a dash = not reached yet; bright = the p or x of the step)"
+            },
+            {
+              "id": "printed",
+              "layer": "output",
+              "label": "printed"
+            }
+          ],
+          "frames": [
+            {
+              "step": "start",
+              "caption": "N = 24. The table spf[0] to spf[24] starts empty: a dash means no prime has reached that number yet. The outer loop will run while p * p is at most 24, so for p = 2, 3 and 4.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "p",
+                      "v": "-"
+                    },
+                    {
+                      "name": "x",
+                      "v": "-"
+                    },
+                    {
+                      "name": "spf[x]",
+                      "v": "-"
+                    }
+                  ]
+                },
+                "spf": {
+                  "cells": [
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-"
+                  ]
+                },
+                "printed": {
+                  "lines": []
+                }
+              }
+            },
+            {
+              "step": "mark",
+              "caption": "p = 2 is not reached, so it is prime. It starts at 2 * 2 = 4 and gives 2 to every even number from 4 to 24: 11 cells.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "p",
+                      "v": 2
+                    },
+                    {
+                      "name": "x",
+                      "v": "-"
+                    },
+                    {
+                      "name": "spf[x]",
+                      "v": "-"
+                    }
+                  ]
+                },
+                "spf": {
+                  "cells": [
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    2,
+                    "-",
+                    2,
+                    "-",
+                    2,
+                    "-",
+                    2,
+                    "-",
+                    2,
+                    "-",
+                    2,
+                    "-",
+                    2,
+                    "-",
+                    2,
+                    "-",
+                    2,
+                    "-",
+                    2,
+                    "-",
+                    2
+                  ],
+                  "active": 2
+                },
+                "printed": {
+                  "lines": [
+                    "p = 2: spf set for 4 6 8 10 12 14 16 18 20 22 24"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "mark",
+              "caption": "p = 3 is prime too. It starts at 3 * 3 = 9 and visits 9, 12, 15, 18, 21 and 24, but only 9, 15 and 21 are still empty. 12, 18 and 24 keep 2, the smaller prime.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "p",
+                      "v": 3
+                    },
+                    {
+                      "name": "x",
+                      "v": "-"
+                    },
+                    {
+                      "name": "spf[x]",
+                      "v": "-"
+                    }
+                  ]
+                },
+                "spf": {
+                  "cells": [
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    2,
+                    "-",
+                    2,
+                    "-",
+                    2,
+                    3,
+                    2,
+                    "-",
+                    2,
+                    "-",
+                    2,
+                    3,
+                    2,
+                    "-",
+                    2,
+                    "-",
+                    2,
+                    3,
+                    2,
+                    "-",
+                    2
+                  ],
+                  "active": 3
+                },
+                "printed": {
+                  "lines": [
+                    "p = 2: spf set for 4 6 8 10 12 14 16 18 20 22 24",
+                    "p = 3: spf set for 9 15 21"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "mark",
+              "caption": "p = 4 already holds 2, so 4 is not prime and does nothing. Next, 5 * 5 = 25 is more than 24, so the outer loop stops.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "p",
+                      "v": 4
+                    },
+                    {
+                      "name": "x",
+                      "v": "-"
+                    },
+                    {
+                      "name": "spf[x]",
+                      "v": "-"
+                    }
+                  ]
+                },
+                "spf": {
+                  "cells": [
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    2,
+                    "-",
+                    2,
+                    "-",
+                    2,
+                    3,
+                    2,
+                    "-",
+                    2,
+                    "-",
+                    2,
+                    3,
+                    2,
+                    "-",
+                    2,
+                    "-",
+                    2,
+                    3,
+                    2,
+                    "-",
+                    2
+                  ],
+                  "active": 4
+                },
+                "printed": {
+                  "lines": [
+                    "p = 2: spf set for 4 6 8 10 12 14 16 18 20 22 24",
+                    "p = 3: spf set for 9 15 21",
+                    "p = 4: not prime, skip"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "fill",
+              "caption": "Every cell still empty is a prime and takes itself: 2, 3, 5, 7, 11, 13, 17, 19 and 23. Now every cell from 2 to 24 holds its smallest prime factor.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "p",
+                      "v": "-"
+                    },
+                    {
+                      "name": "x",
+                      "v": "-"
+                    },
+                    {
+                      "name": "spf[x]",
+                      "v": "-"
+                    }
+                  ]
+                },
+                "spf": {
+                  "cells": [
+                    "-",
+                    "-",
+                    2,
+                    3,
+                    2,
+                    5,
+                    2,
+                    7,
+                    2,
+                    3,
+                    2,
+                    11,
+                    2,
+                    13,
+                    2,
+                    3,
+                    2,
+                    17,
+                    2,
+                    19,
+                    2,
+                    3,
+                    2,
+                    23,
+                    2
+                  ]
+                },
+                "printed": {
+                  "lines": [
+                    "p = 2: spf set for 4 6 8 10 12 14 16 18 20 22 24",
+                    "p = 3: spf set for 9 15 21",
+                    "p = 4: not prime, skip",
+                    "primes keep spf = self: 2 3 5 7 11 13 17 19 23"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "divide",
+              "caption": "Factorize 24 by walking the table. spf[24] = 2, so 2 is a factor and 24 / 2 = 12.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "p",
+                      "v": "-"
+                    },
+                    {
+                      "name": "x",
+                      "v": 24
+                    },
+                    {
+                      "name": "spf[x]",
+                      "v": 2
+                    }
+                  ]
+                },
+                "spf": {
+                  "cells": [
+                    "-",
+                    "-",
+                    2,
+                    3,
+                    2,
+                    5,
+                    2,
+                    7,
+                    2,
+                    3,
+                    2,
+                    11,
+                    2,
+                    13,
+                    2,
+                    3,
+                    2,
+                    17,
+                    2,
+                    19,
+                    2,
+                    3,
+                    2,
+                    23,
+                    2
+                  ],
+                  "active": 24
+                },
+                "printed": {
+                  "lines": [
+                    "p = 2: spf set for 4 6 8 10 12 14 16 18 20 22 24",
+                    "p = 3: spf set for 9 15 21",
+                    "p = 4: not prime, skip",
+                    "primes keep spf = self: 2 3 5 7 11 13 17 19 23",
+                    "24: spf 2, 24 / 2 = 12"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "divide",
+              "caption": "spf[12] = 2 again: another 2, and 12 / 2 = 6.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "p",
+                      "v": "-"
+                    },
+                    {
+                      "name": "x",
+                      "v": 12
+                    },
+                    {
+                      "name": "spf[x]",
+                      "v": 2
+                    }
+                  ]
+                },
+                "spf": {
+                  "cells": [
+                    "-",
+                    "-",
+                    2,
+                    3,
+                    2,
+                    5,
+                    2,
+                    7,
+                    2,
+                    3,
+                    2,
+                    11,
+                    2,
+                    13,
+                    2,
+                    3,
+                    2,
+                    17,
+                    2,
+                    19,
+                    2,
+                    3,
+                    2,
+                    23,
+                    2
+                  ],
+                  "active": 12
+                },
+                "printed": {
+                  "lines": [
+                    "p = 2: spf set for 4 6 8 10 12 14 16 18 20 22 24",
+                    "p = 3: spf set for 9 15 21",
+                    "p = 4: not prime, skip",
+                    "primes keep spf = self: 2 3 5 7 11 13 17 19 23",
+                    "24: spf 2, 24 / 2 = 12",
+                    "12: spf 2, 12 / 2 = 6"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "divide",
+              "caption": "spf[6] = 2: a 3rd factor 2, and 6 / 2 = 3.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "p",
+                      "v": "-"
+                    },
+                    {
+                      "name": "x",
+                      "v": 6
+                    },
+                    {
+                      "name": "spf[x]",
+                      "v": 2
+                    }
+                  ]
+                },
+                "spf": {
+                  "cells": [
+                    "-",
+                    "-",
+                    2,
+                    3,
+                    2,
+                    5,
+                    2,
+                    7,
+                    2,
+                    3,
+                    2,
+                    11,
+                    2,
+                    13,
+                    2,
+                    3,
+                    2,
+                    17,
+                    2,
+                    19,
+                    2,
+                    3,
+                    2,
+                    23,
+                    2
+                  ],
+                  "active": 6
+                },
+                "printed": {
+                  "lines": [
+                    "p = 2: spf set for 4 6 8 10 12 14 16 18 20 22 24",
+                    "p = 3: spf set for 9 15 21",
+                    "p = 4: not prime, skip",
+                    "primes keep spf = self: 2 3 5 7 11 13 17 19 23",
+                    "24: spf 2, 24 / 2 = 12",
+                    "12: spf 2, 12 / 2 = 6",
+                    "6: spf 2, 6 / 2 = 3"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "divide",
+              "caption": "spf[3] = 3, because 3 is prime: factor 3, and 3 / 3 = 1.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "p",
+                      "v": "-"
+                    },
+                    {
+                      "name": "x",
+                      "v": 3
+                    },
+                    {
+                      "name": "spf[x]",
+                      "v": 3
+                    }
+                  ]
+                },
+                "spf": {
+                  "cells": [
+                    "-",
+                    "-",
+                    2,
+                    3,
+                    2,
+                    5,
+                    2,
+                    7,
+                    2,
+                    3,
+                    2,
+                    11,
+                    2,
+                    13,
+                    2,
+                    3,
+                    2,
+                    17,
+                    2,
+                    19,
+                    2,
+                    3,
+                    2,
+                    23,
+                    2
+                  ],
+                  "active": 3
+                },
+                "printed": {
+                  "lines": [
+                    "p = 2: spf set for 4 6 8 10 12 14 16 18 20 22 24",
+                    "p = 3: spf set for 9 15 21",
+                    "p = 4: not prime, skip",
+                    "primes keep spf = self: 2 3 5 7 11 13 17 19 23",
+                    "24: spf 2, 24 / 2 = 12",
+                    "12: spf 2, 12 / 2 = 6",
+                    "6: spf 2, 6 / 2 = 3",
+                    "3: spf 3, 3 / 3 = 1"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "end",
+              "caption": "x = 1, so the walk stops after 4 divisions: 24 = 2 * 2 * 2 * 3 = 2^3 * 3. No look-up tried a number that is not a factor.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "p",
+                      "v": "-"
+                    },
+                    {
+                      "name": "x",
+                      "v": 1
+                    },
+                    {
+                      "name": "spf[x]",
+                      "v": "-"
+                    }
+                  ]
+                },
+                "spf": {
+                  "cells": [
+                    "-",
+                    "-",
+                    2,
+                    3,
+                    2,
+                    5,
+                    2,
+                    7,
+                    2,
+                    3,
+                    2,
+                    11,
+                    2,
+                    13,
+                    2,
+                    3,
+                    2,
+                    17,
+                    2,
+                    19,
+                    2,
+                    3,
+                    2,
+                    23,
+                    2
+                  ]
+                },
+                "printed": {
+                  "lines": [
+                    "p = 2: spf set for 4 6 8 10 12 14 16 18 20 22 24",
+                    "p = 3: spf set for 9 15 21",
+                    "p = 4: not prime, skip",
+                    "primes keep spf = self: 2 3 5 7 11 13 17 19 23",
+                    "24: spf 2, 24 / 2 = 12",
+                    "12: spf 2, 12 / 2 = 6",
+                    "6: spf 2, 6 / 2 = 3",
+                    "3: spf 3, 3 / 3 = 1",
+                    "24 = 2 * 2 * 2 * 3"
+                  ]
+                }
+              },
+              "done": true
+            }
+          ],
+          "check": {
+            "code": "5/0"
+          }
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "C++ and Java: what differs",
+      "body": {
+        "$file": "s07-cpp-java.md"
+      }
+    },
+    {
+      "kind": "misconception",
+      "heading": "Common mistakes and misconceptions",
+      "body": {
+        "$file": "s08-mistakes.md"
+      }
+    },
+    {
+      "kind": "interview",
+      "heading": "How it comes up in interviews and contests",
+      "body": {
+        "$file": "s09-interview.md"
+      },
+      "qa": [
+        {
+          "q": "Count the primes up to 10^7, then answer 10^5 queries: how many primes lie in [l, r]?",
+          "a": "Sieve once to 10^7 with 1 byte per number: for each p with p * p <= N that is still unmarked, cross off p * p, p * p + p, and so on. That is about N ln ln N, roughly 2.3 * 10^7 crossings, well under a second. Then build cnt[x], the number of primes up to x, in 1 pass, and answer each query as cnt[r] - cnt[l - 1], O(1) each. 1 is not a prime, so cnt[1] = 0. Memory: 10 MB of flags and 40 MB for cnt as int, fine in 256 MB. If the interviewer pushes r to 10^12 with short ranges, I switch to a segmented sieve: sieve the primes up to 10^6, then cross off their multiples inside [l, r] only."
+        },
+        {
+          "q": "You get 10^5 numbers, each up to 10^6. Print the prime factorization of each. What is the fastest plan?",
+          "a": "Build the smallest-prime-factor table once: spf[j] = p for the first prime p that reaches j, and spf[x] = x for primes. Then factorize each x by dividing by spf[x] again and again. Every step divides by at least 2, so a number up to 10^6 needs at most 19 steps, and all 10^5 queries need under 2 * 10^6 steps after a sieve of about 2.6 * 10^6 steps. Trial division per query would be up to 1000 tries each, 10^8 in all: it might pass in C++, but the table is safer and simpler. The cost is 4 MB for spf as int. For 10^7 it is 40 MB, still fine. For numbers up to 10^12 the table is impossible, and I would trial divide by the primes up to 10^6 instead."
+        },
+        {
+          "q": "Is n prime, for n up to 10^12? And how many divisors does it have?",
+          "a": "Trial division: try i from 2 while i * i <= n, with i as a 64-bit integer, since i * i reaches 10^12. When i divides n, divide it out fully and count the exponent e; i is always prime at that moment, because its smaller factors are gone. If n > 1 after the loop, the leftover is 1 prime. The worst case is a prime or a square of a prime near 10^12, about 10^6 tries. n is prime when the loop finds nothing and the leftover is n itself. The number of divisors is the product of e + 1 over the primes: for 10^12 = 2^12 * 5^12 that is 13 * 13 = 169. For 10^18 trial division needs 10^9 tries, too slow, so I would mention Miller-Rabin for the prime test and Pollard's rho for the factors."
+        },
+        {
+          "q": "For every x from 1 to 10^6, find the sum of its divisors. Why not run the square-root loop for each x?",
+          "a": "The square-root loop costs about the square root of x per number, and the sum of those over 10^6 numbers is about 6.7 * 10^8 steps. Turn it around instead: for every d from 1 to N, walk its multiples d, 2d, 3d and so on, and add d to sum[j] for each. Every divisor is added exactly once, so squares are not a special case. The work is N/1 + N/2 + ... + N/N, the harmonic sum, about N ln N, 1.4 * 10^7 steps for N = 10^6, about 50 times less. The sums fit in int for N = 10^6, but I keep them in long long, since a sum over a range or a bigger N passes 2^31 - 1. The same walk with cnt[j] += 1 gives the number of divisors, and over primes only it gives phi."
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "heading": "Summary and revision card",
+      "body": {
+        "$file": "s10-summary.md"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "The sieve runs to N = 100. When p = 7, which numbers does the inner loop visit?",
+      "options": [
+        "14, 21, 28, ..., 98: 13 numbers",
+        "49, 56, 63, 70, 77, 84, 91, 98: 8 numbers",
+        "49, 77 and 91 only: 3 numbers",
+        "7, 14, 21, ..., 98: 14 numbers"
+      ],
+      "correct": 1,
+      "explanation": "The loop starts at 7 * 7 = 49 and steps by 7 up to 100: 49, 56, 63, 70, 77, 84, 91 and 98. 14 to 42 are 7 times 2 to 6, so a smaller prime already crossed them. 49, 77 and 91 are the 3 that change from not crossed to crossed, but the loop still visits all 8; it does not look first. Starting at 2p or at p itself is the slower version."
+    },
+    {
+      "stem": "Why may the outer loop of the sieve stop once p * p > N?",
+      "options": [
+        "Because there are no primes above the square root of N",
+        "Because the inner loop would overflow",
+        "Because the primes above the square root of N are all crossed off",
+        "Because every composite x up to N has a prime factor at most the square root of x, which already crossed it off"
+      ],
+      "correct": 3,
+      "explanation": "If x = a * b with a <= b, then a * a <= x, so a, and so some prime factor of a, is at most the square root of x, which is at most the square root of N. That prime crossed x off. There are many primes above the square root of N, such as 97 for N = 100; they are just never crossed off, and that is how they stay prime. Overflow is a separate reason to use 64-bit, not the reason to stop."
+    },
+    {
+      "stem": "With an SPF table up to 10^6, how many divisions does the walk take to factorize 524288 = 2^19?",
+      "options": [
+        "19",
+        "1",
+        "724, up to the square root of 524288",
+        "78498, 1 per prime up to 10^6"
+      ],
+      "correct": 0,
+      "explanation": "spf[524288] = 2, so the walk divides by 2, and every number on the way, 262144, 131072, ..., 2, also has spf 2. That is 1 division per factor 2, so 19 in all. This is the worst case up to 10^6, since 2^20 > 10^6. 1 division would be right only for a prime. 724 is what trial division of a prime near 524288 would need, and 78498 is the count of primes, which the walk never loops over."
+    },
+    {
+      "stem": "The values are 30, 42 and 66. You add x = 6 to each. What is the gcd of the 3 new values?",
+      "options": [
+        "6",
+        "1",
+        "12",
+        "36"
+      ],
+      "correct": 2,
+      "explanation": "The differences are 42 - 30 = 12 and 66 - 30 = 36, and adding 6 to all does not change them. So the answer is gcd(30 + 6, gcd(12, 36)) = gcd(36, 12) = 12. Check: the new values 36, 48 and 72 are all multiples of 12. 6 is the gcd before adding x. 36 is only the first new value. 1 would need 2 values with no common factor."
+    },
+    {
+      "stem": "a and b are up to 10^12, g = gcd(a, b), and the lcm is known to fit in 64 bits. Which expression is safe?",
+      "options": [
+        "`a / g * b`",
+        "`a * b / g`",
+        "`(unsigned long long) a * b / g`",
+        "`a * b / g` computed in `double`"
+      ],
+      "correct": 0,
+      "explanation": "a / g is a whole number at most a, and a / g * b is the lcm itself, so nothing in the middle is bigger than the answer. a * b can be 10^24, far past 2^63 - 1, before the division. unsigned 64-bit only goes to about 1.8 * 10^19, still too small. A double keeps about 16 digits, so the last digits of the lcm come out wrong."
+    },
+    {
+      "stem": "A program factorizes a prime n near 10^12 with `for (int i = 2; i * i <= n; i++)`, where n is `long long`. What goes wrong?",
+      "options": [
+        "Nothing: i never needs to pass 10^6, which fits in `int`",
+        "The loop stops at i = 1000, too early",
+        "It is about 2 times slower than with `long long i`",
+        "`i * i` is computed in `int`, so it overflows once i passes 46340 and the stop test becomes garbage"
+      ],
+      "correct": 3,
+      "explanation": "i fits in int, but i * i is an int times an int, computed in int before it is compared with n. At i = 46341 the product passes 2^31 - 1, which is undefined in C++ and wraps to a negative number in Java, so i * i <= n can stay true or turn false at the wrong place. The fix is long long i, or (long long) i * i. The speed difference is small, and the loop does not stop at 1000."
+    },
+    {
+      "stem": "What is the exponent of 3 in 30! ?",
+      "options": [
+        "10",
+        "13",
+        "14",
+        "15"
+      ],
+      "correct": 2,
+      "explanation": "Legendre: 30/3 + 30/9 + 30/27 = 10 + 3 + 1 = 14. The 10 multiples of 3 give 1 factor each, the 3 multiples of 9 (9, 18, 27) give 1 more, and 27 = 3^3 gives a 3rd. 10 counts only the multiples of 3. 13 forgets 27's 3rd factor. 15 is 10 + 5, dividing by 6 instead of 9 at the 2nd step."
+    },
+    {
+      "stem": "About how many steps does `for d = 1..N: for j = d, 2d, ...: cnt[j]++` take for N = 10^6?",
+      "options": [
+        "10^6, 1 per number",
+        "1.4 * 10^7, about N ln N",
+        "10^12, N squared",
+        "2.6 * 10^6, about N ln ln N"
+      ],
+      "correct": 1,
+      "explanation": "d = 1 walks N numbers, d = 2 walks N/2, and so on: N/1 + N/2 + ... + N/N, about N ln N. Worked example 2 counts 13970034 steps. N squared would be the double loop without the step d. N ln ln N is the sieve, which walks the multiples of primes only. 1 step per number is the cost of the prefix counts, not of this loop."
+    }
+  ],
+  "hands_on": [
+    {
+      "id": "locker-codes-cpp",
+      "title": "Locker codes: sums of smallest prime factors (C++)",
+      "task": {
+        "$file": "handson-task.md"
+      },
+      "lang": "cpp",
+      "starter": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    const int N = 1000000;                           // every n is at most 10^6\n    // TODO: build spf[x], the smallest prime factor of every x from 2 to N, with the SPF sieve.\n    // TODO: build total[n] = spf[2] + spf[3] + ... + spf[n] once. Can it pass 2^31 - 1?\n    int q;\n    cin >> q;\n    while (q--) {\n        int n;\n        cin >> n;\n        cout << 0 << \"\\n\";                           // replace this line: print total[n]\n    }\n}\n",
+      "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    const int N = 1000000;\n    vector<int> spf(N + 1, 0);\n    for (long long p = 2; p * p <= N; p++)\n        if (spf[p] == 0)\n            for (long long j = p * p; j <= N; j += p)\n                if (spf[j] == 0) spf[j] = p;\n    for (int x = 2; x <= N; x++)\n        if (spf[x] == 0) spf[x] = x;\n    vector<long long> total(N + 1, 0);                // total[n] = spf[2] + ... + spf[n], past 2^31 - 1\n    for (int x = 2; x <= N; x++) total[x] = total[x - 1] + spf[x];\n    int q;\n    cin >> q;\n    string out;\n    while (q--) {\n        int n;\n        cin >> n;\n        out += to_string(total[n]) + \"\\n\";\n    }\n    cout << out;\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "3\n10\n2\n6\n",
+          "expected": "28\n2\n14\n",
+          "hidden": false,
+          "group": "samples"
+        },
+        {
+          "id": "visible-2",
+          "input": "3\n30\n25\n3\n",
+          "expected": "174\n136\n5\n",
+          "hidden": false,
+          "group": "samples"
+        },
+        {
+          "id": "visible-3",
+          "input": "1\n100\n",
+          "expected": "1257\n",
+          "hidden": false,
+          "group": "samples"
+        },
+        {
+          "id": "hidden-smallest-n",
+          "input": "1\n2\n",
+          "expected": "2\n",
+          "hidden": true,
+          "group": "minimal"
+        },
+        {
+          "id": "hidden-n-3",
+          "input": "3\n3\n2\n3\n",
+          "expected": "5\n2\n5\n",
+          "hidden": true,
+          "group": "minimal"
+        },
+        {
+          "id": "hidden-largest-n",
+          "input": "1\n1000000\n",
+          "expected": "37568404989\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-largest-prime-below-limit",
+          "input": "3\n999983\n999982\n999984\n",
+          "expected": "37568404159\n37567404176\n37568404161\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-squares-of-primes",
+          "input": "8\n4\n9\n25\n49\n121\n169\n961\n994009\n",
+          "expected": "7\n26\n136\n412\n1842\n3288\n73186\n37131593990\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-past-2-31",
+          "input": "8\n300000\n400000\n500000\n600000\n700000\n800000\n900000\n1000000\n",
+          "expected": "3713228173\n6464307049\n9921472331\n14081014587\n18921539401\n24479071663\n30704991601\n37568404989\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-primes-only",
+          "input": "9\n2\n3\n5\n7\n11\n13\n97\n7919\n104729\n",
+          "expected": "2\n5\n12\n21\n39\n54\n1250\n3720545\n497121908\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-repeats",
+          "input": "20\n500000\n500000\n500000\n500000\n500000\n500000\n500000\n500000\n500000\n500000\n500000\n500000\n500000\n500000\n500000\n500000\n500000\n500000\n500000\n500000\n",
+          "expected": "9921472331\n9921472331\n9921472331\n9921472331\n9921472331\n9921472331\n9921472331\n9921472331\n9921472331\n9921472331\n9921472331\n9921472331\n9921472331\n9921472331\n9921472331\n9921472331\n9921472331\n9921472331\n9921472331\n9921472331\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-powers-of-2",
+          "input": "19\n2\n4\n8\n16\n32\n64\n128\n256\n512\n1024\n2048\n4096\n8192\n16384\n32768\n65536\n131072\n262144\n524288\n",
+          "expected": "2\n7\n23\n61\n207\n615\n1985\n6691\n23915\n83335\n296435\n1086831\n3948029\n14676975\n54276371\n202815417\n762868901\n2870937381\n10870584003\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-random-1",
+          "input": "14\n257\n202545\n70875\n89\n337922\n41\n863\n693356\n820056\n565171\n982\n614\n883337\n406\n",
+          "expected": "6948\n1752696352\n235176317\n1130\n4681734316\n304\n61825\n18580073781\n25667778355\n12541311067\n76158\n32832\n29631107354\n15346\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-2",
+          "input": "34\n602\n382276\n28871\n274\n905866\n444677\n652103\n321085\n163519\n393923\n332\n408\n217\n922655\n670\n432427\n905\n597\n951813\n486989\n233\n650517\n542\n884\n808\n729\n556423\n107811\n492571\n464820\n549312\n221610\n708\n265541\n",
+          "expected": "31576\n5919134329\n42891037\n7790\n31087068872\n7928130496\n16507388317\n4240901368\n1164320935\n6278796831\n10687\n15359\n4940\n32216482545\n38774\n7504218253\n65532\n30370\n34194582730\n9421833724\n5890\n16433105426\n25626\n64531\n52453\n44566\n12172743155\n524463763\n9633005369\n8611662155\n11879619627\n2083134130\n42339\n2943019240\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-3",
+          "input": "11\n213504\n966040\n204911\n78723\n974\n983210\n353118\n868\n352493\n144\n196208\n",
+          "expected": "1940487933\n35176939899\n1790619157\n288102595\n75156\n36374080500\n5093596024\n61839\n5077709082\n2435\n1650918343\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-4",
+          "input": "20\n96\n557884\n41440\n732937\n948\n558256\n39460\n452869\n816759\n390098\n926\n341311\n364\n234130\n819280\n34\n550558\n318071\n153770\n704295\n",
+          "expected": "1153\n12237395549\n84802311\n20682387598\n72159\n12252472561\n77461177\n8201635856\n25467203341\n6153286960\n68336\n4769420069\n12529\n2313379428\n25616125201\n212\n11931886270\n4160650861\n1036941262\n19150537211\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-5",
+          "input": "21\n853928\n209029\n110\n859\n937130\n265675\n995\n590764\n420\n624601\n404895\n448118\n132\n956562\n11532\n703881\n556\n194812\n842\n437964\n354536\n",
+          "expected": "27744672869\n1862700438\n1690\n60955\n33195940468\n2945677751\n78183\n13668823111\n16217\n15219729968\n6607267219\n8036674600\n2123\n34514339398\n7528559\n19124476208\n26227\n1627243191\n58326\n7693168631\n5134668139\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-6",
+          "input": "42\n393\n872836\n973926\n126242\n619228\n637797\n522828\n203372\n315\n974\n365286\n750250\n802\n843397\n893\n173679\n922\n743899\n223504\n318027\n722902\n174260\n670\n306635\n775918\n884\n61017\n83815\n202277\n153\n618248\n285135\n659\n407201\n271\n795986\n355706\n956200\n953765\n280147\n90572\n715449\n",
+          "expected": "14510\n28954711631\n35733903118\n710306128\n14970835445\n15836209454\n10814005365\n1766508909\n9975\n75156\n5431078622\n21616340088\n52428\n27101156310\n65458\n1304252913\n68314\n21276981457\n2118549881\n4160649935\n20136286856\n1313306183\n38774\n3878038655\n23069722802\n64531\n177774640\n324967785\n1748846696\n2754\n14926268463\n3378567631\n38067\n6675516268\n7783\n24245978140\n5168065952\n34493290997\n34326112578\n3262889667\n376596323\n19744877666\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-many-queries",
+          "input": "2000\n147257\n585224\n655423\n631814\n892908\n394042\n323155\n273464\n915390\n1905\n504678\n539710\n697883\n888087\n872544\n842214\n421706\n903726\n338697\n570018\n872599\n293380\n992161\n652734\n430585\n469010\n855670\n468953\n532834\n638456\n800351\n742596\n527588\n64821\n454947\n909965\n422897\n410936\n484522\n668973\n278929\n153378\n716210\n53094\n518533\n139202\n635882\n328977\n182411\n925000\n664899\n802616\n858333\n386347\n913298\n915737\n676838\n190899\n577524\n947301\n877118\n527286\n525939\n345993\n770067\n454040\n124376\n420701\n504032\n185342\n127313\n209974\n772157\n17085\n984185\n389685\n355060\n736105\n957678\n824727\n315149\n932183\n89329\n861922\n557280\n449820\n846565\n623563\n465333\n472203\n528017\n225053\n924408\n598296\n764409\n594160\n143388\n753518\n768816\n708351\n192509\n940876\n135706\n877265\n950620\n133942\n516036\n714175\n295126\n874214\n600112\n199522\n204933\n878439\n653983\n674716\n149961\n335416\n107686\n258819\n717890\n706768\n649319\n52377\n937371\n613497\n764522\n461928\n192447\n825403\n4153\n950692\n141042\n785859\n788942\n281792\n482892\n985935\n926244\n916152\n801753\n695350\n987036\n261004\n452912\n278072\n521674\n145523\n509132\n914240\n169273\n128693\n494503\n661650\n20740\n377600\n795396\n10039\n434197\n246872\n146912\n376654\n839012\n271735\n247375\n879054\n424607\n949979\n889101\n108090\n638257\n550637\n390962\n187044\n795810\n407951\n470630\n978395\n92633\n749373\n41472\n565897\n869001\n71824\n220569\n595782\n583996\n673993\n467098\n875088\n811996\n660075\n649226\n111662\n752870\n411457\n908728\n347175\n655343\n610068\n875295\n107612\n920077\n308174\n670993\n817265\n781551\n135285\n257543\n662623\n401352\n681045\n842525\n977969\n44936\n241943\n584807\n615073\n898566\n325026\n959763\n294851\n264891\n740331\n570888\n691724\n948061\n620619\n63051\n73785\n940102\n3906\n897900\n282488\n258385\n183167\n463038\n428725\n410806\n776789\n663172\n381422\n18958\n414843\n963664\n131078\n173458\n828365\n21914\n933441\n463456\n33225\n647571\n922415\n244340\n544151\n133746\n259033\n76938\n996682\n438202\n420123\n809704\n298821\n867473\n980096\n112014\n913766\n9736\n882341\n499685\n247129\n583639\n405920\n899240\n550014\n393732\n516294\n702611\n509517\n152604\n768044\n786915\n143465\n407919\n974744\n976074\n128128\n222641\n301332\n268636\n491353\n766105\n104484\n498152\n474932\n809876\n640697\n779941\n539317\n386858\n609510\n301131\n972672\n132200\n754041\n254020\n629324\n972346\n476252\n681783\n588851\n833214\n8660\n787304\n865466\n639838\n501758\n353858\n184200\n693344\n502175\n326918\n363581\n125877\n478067\n973309\n97519\n896785\n865323\n123619\n227409\n838752\n915709\n775286\n334163\n127246\n989456\n114603\n734079\n9352\n191446\n357043\n684530\n536399\n472304\n592793\n296090\n179318\n394067\n771801\n458077\n919296\n678501\n893992\n510764\n537235\n523318\n137315\n800463\n682888\n919161\n514067\n379678\n406824\n915489\n856963\n702913\n402809\n767030\n497737\n465029\n895204\n255182\n286424\n927578\n642086\n431734\n369263\n532013\n1794\n426462\n688011\n831712\n760155\n435018\n314187\n80600\n84378\n941332\n591282\n464947\n288157\n198843\n121931\n654683\n850045\n553135\n351381\n817734\n651694\n28475\n672729\n251715\n852765\n838013\n715415\n80329\n583491\n363514\n706478\n693452\n944031\n498991\n418759\n425559\n578717\n216079\n700133\n419204\n465316\n760452\n633497\n655526\n540302\n524718\n259050\n603570\n661365\n686321\n492322\n388083\n748948\n958656\n387705\n833505\n445230\n195986\n81862\n237419\n745032\n714772\n111297\n206063\n741236\n173807\n814689\n204872\n621690\n520633\n25782\n928353\n496892\n632263\n852413\n62190\n328106\n572174\n457099\n618124\n877074\n620972\n105920\n846942\n179466\n354932\n994576\n257653\n856681\n13029\n660940\n790506\n211672\n171640\n669275\n123176\n418192\n552682\n288193\n835280\n107893\n935644\n465341\n744214\n857314\n662995\n671551\n925380\n827739\n498131\n237588\n753841\n559762\n799596\n337695\n108055\n467767\n821406\n384421\n922114\n739317\n21635\n189896\n574157\n35995\n405117\n614463\n435944\n553935\n777\n829411\n960371\n164167\n269856\n851807\n564094\n354077\n197153\n175018\n144710\n446946\n265840\n65473\n97621\n366449\n59106\n538434\n62916\n534510\n100331\n707371\n547828\n606180\n34160\n677855\n422821\n696039\n389488\n873293\n897426\n522990\n792355\n701426\n944321\n354673\n719674\n442392\n892976\n923296\n56891\n743449\n955906\n756768\n313101\n806842\n917011\n591999\n976390\n185814\n321416\n352559\n191347\n536807\n121888\n177411\n233685\n440326\n842060\n466575\n825836\n650895\n707372\n271427\n990784\n138068\n809550\n559356\n636220\n613265\n896303\n141191\n951952\n80888\n207535\n992003\n436843\n798507\n819638\n477149\n213174\n661836\n492829\n871187\n35958\n402562\n850589\n403171\n732555\n293345\n592796\n49336\n475036\n577994\n157129\n888687\n44587\n69788\n650938\n306286\n495799\n172613\n219779\n984044\n488465\n122520\n144720\n696656\n966932\n46481\n120952\n434368\n60258\n403310\n303300\n841232\n107667\n629644\n135854\n893280\n33820\n451149\n579109\n199700\n33011\n678961\n164385\n243271\n33853\n821889\n800368\n614089\n904735\n394081\n350700\n101842\n34649\n683827\n419823\n189275\n93152\n979070\n884146\n995090\n30525\n9390\n182106\n146610\n56324\n516591\n942662\n397086\n349173\n736361\n142898\n147725\n214191\n821926\n674390\n569509\n393177\n424929\n365303\n753945\n253568\n890211\n209438\n892671\n70869\n3612\n904059\n441188\n496739\n695914\n419413\n550516\n987915\n632227\n895609\n673637\n241254\n307020\n306126\n577102\n163022\n190288\n749097\n207200\n385221\n313080\n118729\n549282\n69133\n806559\n247021\n485851\n874296\n234562\n834645\n797182\n47746\n130483\n205562\n327412\n996155\n325891\n455548\n277694\n306053\n776319\n143288\n910537\n463676\n811901\n511143\n183116\n224594\n22987\n936632\n734693\n27779\n840249\n132401\n160000\n807091\n699342\n743548\n480013\n441366\n234508\n695378\n647943\n462152\n350710\n627445\n590899\n157856\n156591\n423085\n351780\n541226\n509488\n32408\n939872\n295862\n297480\n722556\n47629\n353331\n857730\n943474\n979569\n506478\n225942\n658799\n248317\n569960\n597304\n838419\n118434\n497899\n282424\n76947\n846633\n45228\n876499\n557894\n511936\n307755\n516933\n305139\n629759\n922512\n808330\n343111\n362021\n404765\n480876\n67601\n49033\n657916\n477951\n924243\n250521\n91065\n966084\n220553\n21596\n897977\n129318\n918363\n86959\n596688\n602970\n554025\n269637\n407074\n595337\n179695\n646470\n514647\n573093\n403599\n885598\n77382\n231422\n108364\n569889\n837537\n858577\n268119\n559584\n174530\n804488\n129288\n415685\n161228\n3795\n495245\n290210\n580778\n719364\n109101\n156989\n423188\n588684\n43959\n186944\n758438\n195485\n165698\n151273\n253422\n48582\n851868\n305332\n653149\n191132\n661015\n321913\n216161\n466710\n49740\n19437\n883001\n271713\n658722\n186728\n898242\n473753\n664640\n612143\n443334\n252962\n877147\n237230\n719355\n781033\n900262\n383314\n318733\n39477\n247977\n664895\n414235\n242921\n290712\n75329\n269939\n582204\n58247\n122393\n587936\n60155\n782307\n610607\n223444\n683364\n852340\n775451\n591635\n981004\n129379\n954746\n185312\n414510\n881580\n246055\n169077\n573893\n527113\n42780\n794742\n912817\n437043\n618904\n709355\n762267\n228235\n941362\n932195\n894274\n399368\n295062\n849473\n401062\n723599\n839946\n69888\n333373\n516354\n140085\n494611\n812100\n255937\n770590\n50103\n502643\n949091\n983929\n423301\n548200\n829815\n262051\n279350\n624095\n993505\n225890\n179515\n732931\n465378\n771243\n905506\n417207\n366578\n100578\n566279\n163400\n989208\n937066\n837061\n285459\n547877\n218542\n242384\n434477\n990534\n368848\n75769\n845290\n678448\n260964\n902695\n228849\n336444\n604665\n678316\n991895\n657019\n347375\n223889\n655509\n114760\n169144\n204356\n187301\n381685\n510498\n364389\n485271\n980296\n529764\n956334\n343622\n400270\n243180\n764246\n518849\n59387\n423342\n850363\n995434\n749878\n154625\n791692\n269274\n637628\n306136\n418697\n222551\n92390\n451319\n237532\n377113\n844135\n664553\n234604\n415383\n106341\n255521\n397317\n104923\n454429\n461980\n381023\n337407\n795001\n342864\n59633\n940719\n354591\n41271\n609845\n89879\n30632\n776400\n36224\n437696\n223749\n845551\n832373\n135536\n829557\n907049\n909067\n271401\n217113\n420325\n645139\n262895\n825126\n726838\n69866\n55960\n608598\n199640\n996719\n891714\n979845\n907728\n474325\n375601\n623823\n306350\n707534\n7502\n255963\n44567\n367971\n832414\n940337\n782622\n405855\n451608\n644057\n988057\n63603\n950776\n632214\n940332\n244497\n620075\n966213\n511892\n852327\n135371\n54994\n629476\n707238\n711604\n543591\n354289\n443767\n85706\n760555\n731269\n582152\n528486\n983425\n980672\n522767\n808497\n826816\n25241\n65258\n955724\n304100\n271228\n248033\n992857\n397244\n575614\n355387\n49114\n779515\n991849\n81945\n931501\n877684\n213588\n412283\n542279\n963844\n160981\n343882\n119751\n513450\n7509\n997600\n877373\n532536\n842887\n991036\n743052\n851707\n300114\n857579\n679633\n457194\n95603\n12161\n988103\n125188\n319141\n770297\n35658\n600059\n378059\n851372\n720548\n857712\n381194\n733938\n453147\n224035\n689833\n504983\n528132\n187088\n523285\n645961\n351597\n714724\n508616\n569527\n433127\n625249\n91582\n318298\n384119\n574621\n214558\n503352\n184193\n952674\n144986\n111764\n255724\n425594\n96886\n340067\n851881\n303765\n344075\n168785\n885207\n251070\n593937\n980613\n736934\n417861\n123387\n800047\n743166\n343572\n794672\n862120\n659077\n711187\n737742\n351324\n739040\n61739\n591542\n539717\n756854\n800638\n982000\n550925\n435106\n724947\n715177\n364805\n69774\n51713\n176812\n662929\n197034\n896135\n38538\n932231\n352806\n333387\n845313\n112814\n644163\n596358\n615180\n128072\n897413\n60757\n24471\n187363\n175973\n587768\n358533\n253164\n949927\n701352\n139555\n130669\n570794\n797026\n565720\n395298\n791798\n819864\n999942\n943933\n931312\n947164\n269496\n984686\n679093\n859064\n784841\n937748\n441967\n496020\n569328\n826381\n38131\n338782\n411077\n854584\n136154\n603309\n482706\n703441\n601973\n216702\n139106\n859749\n507993\n12053\n668196\n743640\n39348\n674950\n938587\n142806\n594684\n616862\n886007\n982519\n643095\n263855\n544121\n740959\n604245\n544800\n259538\n97741\n92039\n680079\n199498\n482830\n247605\n82527\n444436\n573830\n401869\n877482\n924245\n497491\n451906\n688476\n1015\n804360\n674997\n917150\n372668\n466214\n973739\n70549\n959948\n408999\n572616\n167080\n79077\n775826\n277669\n225573\n572025\n657815\n866014\n124525\n923358\n785941\n290307\n103964\n657778\n970813\n665635\n319768\n572697\n911038\n789694\n114377\n793655\n332321\n773393\n310455\n123082\n33587\n674266\n424992\n630483\n814235\n775028\n5391\n969794\n998872\n414149\n339404\n75043\n597149\n540107\n342664\n284447\n767847\n753431\n371142\n738257\n650647\n6296\n198888\n930174\n197025\n602534\n110618\n123947\n382230\n636132\n699641\n71945\n289322\n132568\n716349\n164405\n276710\n484034\n17630\n764911\n675194\n922917\n986386\n870374\n903658\n113762\n969022\n30078\n363492\n647536\n310888\n559896\n309999\n679340\n18597\n35533\n72692\n470348\n622420\n142148\n416795\n252465\n617958\n302462\n87183\n409835\n49831\n203290\n712180\n770315\n692822\n575524\n465856\n108547\n538788\n192609\n687524\n445162\n824073\n214697\n93140\n198521\n575786\n601973\n448401\n440210\n561842\n352551\n550005\n508529\n232175\n847460\n97266\n75098\n511253\n44574\n9145\n400096\n731093\n26580\n937787\n622663\n201841\n299503\n763034\n627051\n502130\n55700\n455177\n635417\n325700\n187795\n345934\n694202\n706595\n142160\n542243\n598483\n360599\n568928\n17581\n977519\n862413\n884731\n877059\n258842\n660580\n560559\n701592\n988218\n814971\n241869\n169726\n444000\n795105\n468301\n391732\n988694\n266378\n932441\n67754\n137794\n22831\n789488\n135995\n513051\n649434\n480964\n752987\n682894\n766445\n562466\n68834\n558131\n80118\n734310\n124352\n633150\n515662\n574370\n898526\n242664\n237258\n946773\n313003\n982895\n312236\n995700\n940898\n58690\n654336\n390457\n709577\n949145\n687008\n158660\n833372\n72772\n36044\n364351\n583797\n730904\n957511\n875125\n48816\n495719\n319556\n719050\n587436\n581412\n858921\n196604\n571311\n234383\n634728\n269837\n56690\n901021\n190176\n448060\n119982\n20512\n452546\n84353\n630402\n569278\n3609\n171479\n193895\n554149\n571235\n897971\n992109\n681290\n616390\n750079\n269685\n968577\n666501\n404511\n248627\n336581\n731037\n580447\n982628\n228108\n529329\n799704\n346047\n23472\n271397\n806453\n264212\n399742\n682633\n213153\n827466\n971777\n292596\n934618\n853463\n46388\n368877\n145076\n879902\n983395\n769242\n472560\n587216\n233191\n30717\n644869\n634068\n607785\n909855\n596673\n411646\n909735\n164435\n753281\n111982\n615690\n390758\n983706\n744640\n321966\n949859\n984063\n308083\n791161\n726526\n393170\n287499\n670150\n460502\n934116\n528173\n187419\n679666\n831127\n202937\n841736\n825875\n929267\n637761\n813040\n87959\n452864\n402595\n152648\n303067\n599154\n780942\n600915\n413322\n587180\n11894\n412296\n651828\n488022\n398816\n124300\n531833\n377391\n320769\n572268\n824520\n141067\n926922\n581109\n470931\n941496\n929503\n908518\n127543\n411695\n952037\n690601\n877163\n338900\n860584\n882218\n101376\n956442\n273699\n54122\n649002\n521767\n480866\n365930\n210905\n598658\n311835\n848769\n581808\n746575\n628611\n116174\n378260\n849060\n847887\n683123\n269763\n793403\n43272\n415852\n872148\n554859\n157483\n261412\n396094\n521828\n158255\n571173\n771985\n365121\n327232\n372826\n456528\n335230\n52748\n33431\n271887\n940083\n700972\n953467\n360715\n458239\n97143\n376454\n904792\n63183\n732557\n438872\n985687\n873858\n619741\n578547\n966341\n576065\n969999\n734081\n456638\n432875\n536646\n144037\n731601\n83246\n270353\n595093\n933195\n23728\n449552\n294559\n453449\n246230\n107317\n666544\n699672\n431886\n714208\n48918\n570454\n281439\n745165\n501017\n691198\n232149\n587501\n561313\n43152\n575296\n714214\n514556\n828908\n183359\n95743\n277458\n145768\n636202\n86068\n860509\n658755\n497119\n509723\n865665\n916295\n504529\n937338\n792342\n164328\n635806\n481876\n35852\n497057\n287747\n520277\n613750\n515256\n572523\n149360\n488785\n782368\n651527\n599621\n553479\n884187\n970473\n358669\n234337\n964040\n16041\n547253\n894638\n196037\n421774\n987778\n429753\n680567\n160976\n533143\n229252\n710161\n382866\n900430\n413949\n27968\n161289\n745413\n559895\n53830\n351988\n355020\n457974\n506718\n12283\n444381\n101236\n219087\n585927\n214121\n741922\n414862\n766611\n158990\n276604\n644150\n420832\n207052\n331576\n192898\n430790\n991569\n717295\n217905\n296927\n904134\n976551\n208360\n19305\n700286\n398366\n126990\n608458\n144716\n248830\n582444\n700717\n299125\n982465\n832884\n732399\n602766\n720080\n579092\n102421\n753850\n694248\n679810\n918818\n648246\n395996\n451778\n848647\n260342\n157454\n865680\n383612\n658006\n509877\n844704\n1221\n609\n440757\n44595\n470934\n946774\n516061\n849789\n483818\n820573\n224813\n774443\n387455\n309850\n433365\n603340\n969186\n380653\n886351\n811919\n39821\n247423\n151002\n546634\n758094\n282300\n665015\n546074\n374468\n99465\n980935\n346071\n688072\n853664\n114788\n518091\n233826\n418867\n740928\n744161\n225718\n366708\n920995\n810735\n621094\n352437\n641926\n232609\n888833\n13946\n883016\n980035\n186802\n771599\n308048\n256786\n307921\n257689\n355122\n840057\n897468\n63757\n224485\n459038\n183040\n348848\n46590\n536034\n908457\n23603\n703806\n682653\n213981\n261936\n518387\n294111\n835674\n256359\n489759\n971811\n477863\n888164\n690924\n18508\n324929\n835461\n19263\n150326\n943773\n137680\n951257\n239683\n117386\n960840\n561385\n283944\n84839\n63773\n798093\n383424\n211083\n407593\n689344\n105295\n514177\n994993\n707428\n951176\n722764\n823780\n17973\n936093\n719304\n343461\n545842\n414837\n665316\n763768\n351706\n942089\n421427\n623342\n82362\n248826\n941737\n730150\n550392\n789676\n187686\n157120\n953996\n312965\n108389\n566570\n840133\n339595\n",
+          "expected": "952418488\n13419444147\n16676779401\n15542174056\n30249468447\n6282738798\n4294408175\n3117467381\n31723706156\n260168\n10096372592\n11489550324\n18820145389\n29937680403\n28936376169\n27024437208\n7146936696\n30944060344\n4702723190\n12748579040\n28940739491\n3562698619\n37009400268\n16541981140\n7436441630\n8764902384\n27848143014\n8763025248\n11215370470\n15860473759\n24502284245\n21211546369\n11005816325\n198702408\n8268858259\n31383147356\n7184547728\n6798698293\n9339188870\n17339923766\n3238268430\n1031560720\n19787127072\n136057770\n10640527602\n856087296\n15741276574\n4444826090\n1433259171\n32378209879\n17144435481\n24634566147\n28026450704\n6043726863\n31594718756\n31746604044\n17733716014\n1566060315\n13080344327\n33881125618\n29227825536\n10994734500\n10936259161\n4894934520\n22742644305\n8239300209\n690354099\n7114485996\n10071646127\n1478711754\n720969956\n1880102998\n22862981104\n15837256\n36440013316\n6139634720\n5150995967\n20861684652\n34584238692\n25960641269\n4085564436\n32858423981\n366150198\n28248458364\n12212291571\n8094178011\n27290502530\n15166038051\n8633994350\n8884034123\n11022715108\n2145263446\n32335661093\n14005484917\n22414920752\n13817012091\n905573121\n21795361922\n22671057233\n19373117963\n1591007622\n33445806531\n815228714\n29234846664\n34109902763\n794440576\n10532893447\n19680510227\n3602750430\n29031615032\n14085817895\n1704000834\n1791438992\n29308611201\n16602769005\n17626910795\n987083168\n4613343975\n523169622\n2805239529\n19871056750\n19285342353\n16375893271\n132621630\n33208131137\n14702605884\n22419510540\n8507336907\n1590236511\n26008508829\n1115962\n34115607769\n878389514\n23650937211\n23828970404\n3301971269\n9280627119\n36563182735\n32469873571\n31773177939\n24588820282\n18688432630\n36650019869\n2848424487\n8202090159\n3217923003\n10766460434\n931023783\n10267776641\n31642261015\n1240762890\n736733774\n9707069459\n16980525898\n22760715\n5784933005\n24207773123\n5826883\n7564477996\n2561323197\n948000969\n5756256468\n26832694965\n3080097325\n2570721777\n29350801638\n7243476023\n34064271813\n30008791014\n527273578\n15852810110\n11935192040\n6181417914\n1505541353\n24235627258\n6702020375\n8825075640\n36046367413\n392928568\n21568329990\n84927079\n12575253540\n28712506198\n241747351\n2064547670\n13893791058\n13365629285\n17595199258\n8689043802\n29086738479\n25189403297\n16901192687\n16371346488\n561042710\n21764462940\n6814742828\n31289460765\n4928917181\n16672844959\n14544071297\n29101620601\n522737817\n32037676508\n3914642106\n17441135156\n25502341700\n23399263873\n809667638\n2777848043\n17026234717\n6503199369\n17953792020\n27049713450\n36008211286\n99245421\n2463963877\n13398959589\n14772666030\n30625814036\n4342739904\n34728097459\n3595666801\n2928953499\n21091377359\n12791377635\n18493478327\n33938000736\n15034098927\n188652029\n254651152\n33393119868\n986066\n30577293083\n3318627611\n2794373242\n1445331735\n8545284684\n7374967234\n6795819510\n23117097184\n17054087019\n5895826788\n19196402\n6924290479\n35008042955\n762868938\n1300952220\n26185522206\n25392526\n32946135148\n8558727703\n55896680\n16290267881\n32197104585\n2509712957\n11674452947\n792964182\n2809644592\n275556240\n37326742168\n7697991540\n7095557783\n25046656515\n3687159754\n28610021288\n36156081683\n564401240\n31619397422\n5499199\n29566639706\n9909971148\n2566513842\n13351027221\n6640936509\n30665384745\n11909862682\n6273673643\n10544769684\n19061156157\n10280521142\n1021760837\n22623402531\n23706008611\n906291630\n6701203209\n35792387013\n35889950084\n729664471\n2101583644\n3746323081\n3011165861\n9590674824\n22514443418\n494503921\n9849571703\n8982597459\n25062044979\n15960941736\n23303970520\n11476053638\n6058813490\n14519670630\n3741499193\n35654061659\n774863205\n21826276182\n2706430827\n15424838045\n35630713918\n9036838713\n17992649337\n13589749173\n26489719992\n4363565\n23728055375\n28478275574\n15918668044\n9989622476\n5113406124\n1461326151\n18579379509\n10005190919\n4390359264\n5383671310\n705889894\n9096997981\n35694943272\n434032351\n30504581430\n28470483767\n682036303\n2188501482\n26812556329\n31743856656\n23039459954\n4580180299\n719824066\n36808200337\n589014005\n20744761009\n5096277\n1572951070\n5200519551\n18127971816\n11354448807\n8887342175\n13756455426\n3624053108\n1387289310\n6283527737\n22843673648\n8380299534\n31988914767\n17814391424\n30318283825\n10331040599\n11394721583\n10829706560\n834359105\n24507888775\n18045892107\n31980638844\n10460236177\n5844421432\n6667366517\n31728285456\n27937225903\n19078731678\n6546250460\n22570420862\n9835124198\n8620964452\n30398821533\n2730385522\n3404592897\n32554250658\n16025115060\n7477850724\n5546084047\n11179681270\n235568\n7300528168\n18310595345\n26390627101\n22167858197\n7595347600\n4062263771\n301028509\n328927094\n33480637711\n13688930288\n8616313613\n3440810870\n1693633479\n663725047\n16638771019\n27508591070\n12039541475\n5044604252\n25529330136\n16487173488\n41541067\n17526495986\n2660365901\n27675521346\n26765591300\n19742014845\n299496620\n13343437593\n5380035240\n19267669882\n18586315785\n33672057589\n9880996733\n7049402179\n7275374629\n13132976550\n1983908283\n18929943312\n7066586151\n8632598141\n22185351099\n15626346740\n16681370248\n11511704570\n10884229084\n2809644762\n14244170600\n16968610186\n18221227706\n9625121624\n6090997221\n21543599629\n34653252603\n6081293060\n26506394750\n7946830350\n1646798476\n310703590\n2375426397\n21332098829\n19704104029\n557581688\n1810772867\n21139550381\n1306513093\n25348878492\n1790413507\n15082567430\n10723705054\n34498562\n32604379962\n9800789127\n15566831877\n27655051474\n184134154\n4424111810\n12844556734\n8346421843\n14922556725\n29224316022\n15051488261\n507457379\n27310833394\n1389982076\n5145669903\n37175354063\n2779138162\n27914943146\n9518730\n16947447037\n23916666862\n1910481887\n1274880555\n17352645013\n677093669\n7032233075\n12019627972\n3441675836\n26604898869\n525327642\n33099453571\n8634459720\n21291126786\n27959517968\n17044800437\n17469341397\n32409673499\n26148246893\n9849073237\n2377093003\n21817223732\n12315115990\n24453469485\n4674973721\n526949099\n8716166947\n25751517514\n5985113852\n32178652216\n21034390960\n24780581\n1550813333\n12932856752\n64982169\n6614155864\n14743146843\n7628897659\n12074984497\n50734\n26246052263\n34770352557\n1173013099\n3039181463\n27619250005\n12496121870\n5120843376\n1664899526\n1324143842\n921145082\n7998610620\n2949401441\n202552894\n435203772\n5466952994\n167429360\n11438315714\n187895031\n11279979708\n457706447\n19315053593\n11818147287\n14364588869\n58936243\n17783179571\n7180740528\n18722537089\n6133009193\n28977424610\n30543172444\n10821329114\n24028295411\n18995143074\n33689059586\n5138215486\n19957354344\n7841160675\n30253042479\n32253417161\n155349897\n21257631066\n34474165210\n21979666685\n4033078242\n24884931476\n31828190339\n13717933099\n35910460560\n1486513260\n4250224315\n5079119969\n1572375327\n11374845805\n663237033\n1358898933\n2306355244\n7769628342\n27010119487\n8673626519\n26036589955\n16450032499\n19315053595\n3073574145\n36905261105\n842905887\n25040175828\n12296083099\n15758456801\n14690946626\n30473189117\n880084825\n34202202807\n303453299\n1836645455\n36999475437\n7658153321\n24397508903\n25643176408\n9067365492\n1934296376\n16986485851\n9643356586\n28854382433\n64802160\n6538997322\n27545166418\n6557540831\n20664791357\n3562111528\n13756455435\n118202289\n8985449373\n13101151410\n1079266650\n29977669873\n97765119\n228273723\n16452637206\n3869146994\n9763540501\n1289868146\n2050005963\n36431153613\n9481365552\n670697727\n921289869\n18754581417\n35239786693\n105477002\n653876183\n7571428547\n173764648\n6561574960\n3792913111\n26965493465\n523061557\n15440583043\n816860234\n30276267181\n57947445\n8145555202\n13149192470\n1706798877\n55133177\n17842228090\n1176464708\n2489215363\n58049376\n25781109882\n24503084741\n14728395882\n31010094683\n6283921884\n5023532505\n471472684\n60626476\n18091699585\n7087572153\n1540188405\n397856473\n36093362782\n29681497322\n37214163108\n47389618\n5115320\n1428699562\n944620726\n152174949\n10557685343\n33575805660\n6372190060\n4982568872\n20872735760\n900699052\n958470764\n1952687919\n25782754592\n17613411042\n12724641030\n6253991628\n7254951736\n5432539855\n21820996436\n2695765045\n30074654707\n1870029124\n30236963619\n235176166\n853493\n30960338897\n7801817607\n9795320205\n18719051764\n7071620960\n11929683073\n36702375871\n15564933997\n30426587076\n17580367220\n2448250852\n3888169877\n3864857342\n13061863090\n1157945496\n1556141537\n21551841748\n1830004613\n6008602894\n4032451863\n630472802\n11879618954\n224586062\n24872823425\n2565029916\n9378519459\n29036862385\n2322757664\n26570649162\n24320884376\n111097222\n756715641\n1802943558\n4403454565\n37286875131\n4366188627\n8292089009\n3210412748\n3863937082\n23094566907\n904854529\n31416838188\n8566612381\n25183718388\n10344332969\n1444781045\n2137388350\n27779319\n33162200847\n20777821876\n39708303\n26904094882\n777115004\n1117040051\n24897850831\n18890740396\n21258378055\n9170322938\n7807558182\n2321350029\n18690519344\n16310355633\n8514734935\n5023532546\n15344996146\n13674143465\n1089510433\n1072045183\n7190472776\n5055863825\n11547411280\n10280010289\n53133749\n33378075547\n3617833428\n3655829141\n20121100573\n110476452\n5098898389\n27986111534\n33634295770\n36132547720\n10166678428\n2162412818\n16834561977\n2591554728\n12746867331\n13961229191\n26789908707\n627741434\n9841100621\n3317214729\n275633249\n27292197068\n100329853\n29190107755\n12237953476\n10378107071\n3906009947\n10572159712\n3841919325\n15446881953\n32204486369\n24964917724\n4816331125\n5337568030\n6603620418\n9202044829\n215751478\n116773138\n16791094535\n9093650225\n32324565939\n2634481784\n380053034\n35177908911\n2064326698\n24672289\n30580887454\n743709056\n31927330307\n348142289\n13934350845\n14218216284\n12078863784\n3035131792\n6672256854\n13877701820\n1394295199\n16237189900\n10482877685\n12887519952\n6569247085\n29772676862\n278725106\n2266326182\n529981953\n12743446396\n26742119184\n28037617578\n3002567437\n12307276567\n1317146194\n24739876035\n743320549\n6951712454\n1133597895\n939369\n9737267232\n3490872346\n13221721684\n19943676365\n536950704\n1077380378\n7194282583\n13583857275\n94971511\n1504418185\n22066836692\n1638960586\n1192988070\n1003968566\n2691961350\n114670290\n27624361751\n3845280767\n16562882556\n1569312631\n16950753221\n4262457660\n1985854490\n8676896156\n120088147\n20122304\n29608139592\n3079553338\n16832583820\n1501425695\n30601549430\n8937986648\n17130471151\n14640066409\n7877490578\n2684862574\n29228704199\n2371626880\n19943675295\n23364096884\n30723900290\n5950160284\n4178490050\n77500784\n2583113744\n17144435433\n6901067279\n2482645968\n3503661783\n264883406\n3040802389\n13287458647\n163076727\n669226316\n13549133759\n173281915\n23446195795\n14565446691\n2117654971\n18065713157\n27651639095\n23047217145\n13703722521\n36216895453\n744227653\n34392935152\n1478340693\n6911016388\n29523401517\n2544552067\n1238052972\n12922519092\n10987350922\n90667921\n24173568750\n31565491074\n7663839009\n14955353357\n19422051137\n22292736869\n2203321491\n33482521332\n32859356211\n30341535940\n6443115283\n3601273226\n27473737312\n6494367908\n20181139105\n26885606728\n228903443\n4559807908\n10546320130\n866570918\n9711521841\n25195091289\n2746242194\n22772696168\n121938379\n10020273957\n34001581841\n36425245420\n7199786076\n11830212281\n26270119803\n2868576591\n3245532128\n15193496515\n37100774444\n2161733728\n1390700847\n20682387531\n8634925652\n22811258401\n31063513142\n6998382265\n5470253442\n460220772\n12591111745\n1162521331\n36789394821\n33193127542\n26714475286\n3384564379\n11820340312\n2026318936\n2471719325\n7576208834\n36891385474\n5535374507\n268061120\n27219410332\n17810319193\n2847379535\n30881712323\n2215898766\n4639562791\n14294330710\n17802176357\n36986578783\n16749656817\n4934823789\n2124595580\n16680059048\n590735625\n1238899567\n1781608919\n1510410590\n5903461984\n10322354056\n5405526074\n9361026533\n36168828439\n11090981125\n34500944558\n4831447684\n6472714716\n2487268481\n22404979574\n10653502600\n169090631\n7201056742\n27531554307\n37237062896\n21593079606\n1047594932\n23987095749\n3027312400\n15826640045\n3865163605\n7047307468\n2100246537\n391076168\n8151424737\n2376141627\n5770207424\n27143365169\n17123159348\n2323696673\n6941320099\n511495710\n2737540504\n6379344286\n498905971\n8252024812\n8509186825\n5884000819\n4667204367\n24184703598\n4811182095\n170580294\n33432630977\n5136441429\n84304139\n14535526532\n370635893\n47635275\n23096898023\n65742295\n7685720243\n2122132104\n27232943517\n26432242466\n812785611\n26253519502\n31169583950\n31317641307\n3073302298\n2001250448\n7102284918\n16174516183\n2886436743\n25988697874\n20353814056\n228833276\n150430493\n14473974816\n1705599725\n37328738319\n30171811590\n36142355482\n31221318247\n8959328262\n5726898466\n15179140839\n3870679230\n19321424962\n3333402\n2746754707\n97675769\n5511778079\n26434740276\n33409109088\n23461070440\n6638094537\n8159558673\n16113902778\n36713247336\n192015249\n34122265039\n15563669514\n33409108629\n2513869264\n15007413251\n35186606726\n10376570291\n27651638681\n810616229\n145426260\n15432393973\n19309392020\n19545010417\n11647251571\n5126513848\n7893909927\n338975828\n22193718411\n20594499370\n13283964423\n11039099266\n36387851708\n36193349401\n10812435627\n24977046768\n26098588387\n33116850\n201308352\n34459823883\n3814790667\n3069501755\n2584602370\n37053086056\n6376562279\n12994401838\n5158816441\n117117600\n23275893855\n36981617316\n311441376\n32810885824\n29261178593\n1941556663\n6845648953\n11595645763\n35025395045\n1130533224\n4837983140\n640621099\n10437104774\n3340926\n37399555933\n29244498384\n11201516453\n27069105517\n36924095749\n21233841801\n27613285885\n3715329976\n27976672907\n17876208526\n8349166822\n418465615\n8316208\n36717200371\n698475039\n4189977544\n22756511924\n63903780\n14082816105\n5796277729\n27591140097\n20007057801\n27984394931\n5887815380\n20736684608\n8208437949\n2126837171\n18403638038\n10107486367\n11026941945\n1506477187\n10828659446\n16212623594\n5050583962\n19702673873\n10248940095\n12724641715\n7528899271\n15249115594\n384533168\n4167335318\n5975118155\n12951820800\n1958910038\n10043931193\n1461141936\n34252689586\n924624950\n561714017\n2741633959\n7276226260\n429067568\n4735329101\n27625213726\n3806274666\n4842801867\n1234500538\n29746104835\n2645275482\n13808097788\n36191385864\n20900005008\n7019687406\n679069545\n24480672473\n21242017016\n4829729457\n24171183067\n28261393895\n16851700240\n19526503217\n20947208628\n5042846779\n21016645081\n181774037\n13699580298\n11490630214\n21983454200\n24522301892\n36290529035\n11947863954\n7597089932\n20254322929\n19729849654\n5417929228\n228203864\n129492526\n1351273951\n17040821034\n1662927054\n30465118449\n73788280\n32865881853\n5084414420\n4560141373\n27221101994\n571828830\n16120988769\n13920624378\n14776359121\n729150955\n30543172376\n176372036\n31394309\n1511347763\n1336446586\n13541489135\n5243119424\n2688410147\n34055722039\n18988829629\n860412021\n759067926\n12786238320\n24310519606\n12569025479\n6321443024\n23991057450\n25659575257\n37563404142\n33667335116\n32802499053\n33874489895\n3032164457\n36476448128\n17847664528\n28068548167\n23589659714\n33235328905\n7825677931\n9771974665\n12718941889\n26069648778\n72481865\n4705434572\n6803632192\n27785688923\n819856446\n14232096738\n9271935148\n19103355968\n14170000610\n1993871482\n854832918\n28108096064\n10225036294\n8170088\n17305805673\n21262842793\n77026769\n17641760888\n33296329745\n899697540\n13843178009\n14861403136\n29802803317\n36324920243\n16071404511\n2906732813\n11672276010\n21121758773\n14274375742\n11695704105\n2818729980\n435792006\n387844407\n17903410233\n1703601496\n9278694914\n2575427752\n315805271\n7917458155\n12919074916\n6516461974\n29251520544\n32324565946\n9823674233\n8172212104\n18334693243\n81279\n24734241751\n17644461768\n31839200244\n5636676809\n8661958578\n35720265411\n233334018\n34743459203\n6736348797\n12866314479\n1212144401\n290236926\n23067393180\n3209857204\n2155634684\n12837689340\n16787802163\n28518975232\n691600610\n32258034924\n23654868366\n3492035207\n489392713\n16785828518\n35507292606\n17183699771\n4207556619\n12871470030\n31445996850\n23871609772\n587293180\n24102863053\n4534489456\n22931013706\n3968808721\n676230562\n57069677\n17608013938\n7256227747\n15479661713\n25322805889\n23023950325\n1784231\n35437410084\n37492420165\n6898165892\n4719009391\n263150207\n13955850258\n11501977127\n4806037207\n3360901459\n22614949907\n21790839005\n5593138692\n20974524104\n16440915027\n2418365\n1694031507\n32729872160\n1662729928\n14198315756\n551248576\n685505739\n5917222102\n15754637713\n18908233088\n242682698\n3470283874\n779103661\n19791428760\n1176629316\n3189051546\n9321261740\n16848678\n22440932203\n17655268294\n32230330670\n36597709196\n28802117674\n30939540344\n581239820\n35382133696\n46053618\n5379671015\n16288972297\n3980309431\n12321276233\n3958252651\n17860575347\n18686334\n63582060\n247608067\n8812367667\n15116798651\n892138317\n6985446955\n2675756672\n14915754896\n3772001534\n349799325\n6762978003\n120636535\n1764271564\n19577057705\n22758052685\n18557187058\n12989795875\n8649370025\n531719775\n11453403857\n1592933996\n18287202217\n7944602322\n25924353212\n1961701988\n397763275\n1688064648\n13002463198\n14170000610\n8047437022\n7766104644\n12402064572\n5079119883\n11908762610\n10245378924\n2280706395\n27348118415\n432080580\n263301178\n10350979752\n97675816\n4863730\n6467510057\n20582065926\n36546895\n33237206341\n15129877123\n1741768516\n3702129877\n22333937450\n15326170643\n10003683176\n148920751\n8276599418\n15719654632\n4360321037\n1518106379\n4893895218\n18624490862\n19272617589\n892564813\n11594018253\n14013866995\n5298877793\n12699016745\n16760208\n35982780015\n28287264404\n29718657533\n29223437879\n2805498628\n16926294925\n12354340173\n19004967211\n36725108944\n25367626011\n2461786252\n1247209880\n7902791011\n24191861448\n8737237686\n6204519591\n36760703068\n2961649888\n32877076812\n216497914\n840005306\n27480089\n23857393787\n818221133\n10419646267\n16381091690\n9205413385\n21769735897\n18045892510\n22536672940\n12427940346\n222927666\n12246330393\n297729752\n20757981256\n690104979\n15607971588\n10517412244\n12942049420\n30622218004\n2478029499\n2372101706\n33850807898\n4031511321\n36352445349\n4011180599\n37258972277\n33447688470\n165186792\n16621744051\n6166562724\n19432698824\n34004430142\n18254204183\n1099810101\n26498056129\n248190671\n65198717\n5404796393\n13358034816\n20573288577\n34572742715\n29090240526\n115743797\n9759077277\n4201480057\n19926409824\n13522680199\n13252531999\n28058235916\n1656228507\n12809090771\n2319706693\n15685980855\n3038910968\n154268894\n30774353752\n1554808095\n8034881445\n643260684\n22366801\n8192123360\n328842244\n15476507914\n12717802176\n853466\n1272648167\n1614789999\n12083298950\n12806803357\n30580887341\n37004438704\n17966740048\n14836111954\n21603584185\n3036211256\n35355966376\n17222351734\n6599164477\n2598020553\n4643603076\n20579140270\n13206618463\n36332783845\n2200809407\n11074025520\n24461468559\n4896319541\n28896393\n3073302164\n24867175976\n2915450391\n6456705224\n18034962202\n1934083060\n26134171052\n35585011864\n3545399391\n33029292966\n27715635155\n105058383\n5536112760\n925786055\n29407110162\n36386867689\n22693370088\n8895851291\n13513867183\n2297710161\n47973124\n16159676098\n15649810095\n14435642830\n31374955199\n13934350014\n6822154850\n31364945045\n1177287111\n21783299312\n564288812\n14800369226\n6175551328\n36408513696\n21310490077\n4263424028\n34052871539\n36433121785\n3911868153\n23958592042\n20336367350\n6253991600\n3428998409\n17398201004\n8459346296\n32991906537\n11028526888\n1512659915\n17876888700\n26351536323\n1759391852\n26993274025\n26037416667\n32667562499\n15833658208\n25248740597\n356199993\n8201182849\n6540607789\n1022524239\n3787755699\n14043822968\n23357847238\n14121865181\n6875391248\n13512692391\n7929792\n6846061283\n16494345227\n9462316538\n6426344447\n689109903\n11171699838\n5778888905\n4233514606\n12848564573\n25949091367\n878671793\n32516217456\n13236832432\n8835909761\n33492879645\n32683368873\n31272193812\n723011561\n6823390449\n34207917586\n18441614874\n29228704381\n4707808397\n28163164599\n29559578484\n466997021\n34510509708\n3121575727\n141052848\n16360955508\n10770113789\n9202044746\n5450099320\n1896738790\n14020455100\n4001810657\n27427872008\n13269407817\n21414176945\n15395262975\n605187034\n5802709751\n27449097301\n27374405947\n18054777103\n3038100229\n24087780821\n92521995\n6957121219\n28906708323\n12114365435\n1084932603\n2856004305\n6342825850\n10773245903\n1094257719\n12803374848\n22853712954\n5426694390\n4398214075\n5642269676\n8324029259\n4609650952\n134360315\n56532219\n3083633877\n33391238725\n18973394639\n34305126265\n5300322339\n8384884511\n431010361\n5748723078\n31014619451\n189347945\n20664791366\n7721245643\n36547403111\n29012377706\n14992528964\n13124873327\n35198205094\n13015714302\n35451963263\n20744761114\n8329509652\n7519801947\n11365718568\n913628166\n20609134940\n320951796\n3050533638\n13863412246\n32927463037\n29535503\n8083832069\n3589472899\n8218868108\n2548247102\n520799094\n17225018779\n18908933555\n7483465896\n19681224753\n116282180\n12767973880\n3293517231\n21338063676\n9962034128\n18467882414\n2280241680\n13526206256\n12385766626\n92131889\n12981160177\n19681224830\n10479788223\n26219509211\n1448083231\n419615473\n3204857370\n934230885\n15757184306\n341127395\n28158000038\n16833902205\n9809740299\n10291225887\n28492127612\n31784177167\n10090315234\n33207192370\n24028293910\n1175642467\n15736823818\n9241533649\n64477921\n9807254252\n3433605577\n10706524192\n14714882730\n10504516711\n12861732619\n979143969\n9493589576\n23448544005\n16481955327\n14063613346\n12053382483\n29685035187\n35485931284\n5247065870\n2318768666\n35038894999\n14107386\n11791307234\n30366589976\n1647582976\n7149467932\n36693482306\n7410187378\n17931312767\n1130372229\n11226571425\n2224379139\n19465362354\n5936361238\n30732006206\n6891537832\n40294985\n1134405054\n21351484876\n12321276231\n139593264\n5061145445\n5148865519\n8375260394\n10177320414\n8476021\n7916123504\n465779619\n2037267907\n13454008541\n1951187718\n21174419196\n6924705868\n22547406497\n1103308646\n3187390195\n16119700424\n7119117027\n1827517203\n4513897229\n1598142014\n7444198870\n36962767664\n19843057275\n2015397994\n3644230807\n30968476644\n35923157813\n1851004721\n19830592\n18936947460\n6412785256\n717659280\n14467887068\n921145143\n2602500292\n13296197599\n18960074410\n3693143914\n36322953120\n26468887629\n20656729921\n14209771216\n19980397713\n13148612995\n477095676\n21817977600\n18625879903\n17885726996\n31955818080\n16327212196\n6339654937\n8166788322\n27420231573\n2834598106\n1084459926\n28492128419\n5958219453\n16795702416\n10297345220\n27183906973\n114244\n32200\n7786376302\n97765169\n8836380698\n33850807900\n10533926198\n27492435640\n9313998468\n25700600550\n2141435676\n22992174453\n6075085587\n3955150544\n7538000954\n14233304313\n35394736220\n5873710116\n29824965457\n25184530445\n78693172\n2571959417\n1000337942\n11768868490\n22045598376\n3314106709\n17148428285\n11746457394\n5689375739\n450505738\n36213951579\n4896666399\n18314036503\n27725030711\n591194873\n10621342699\n2308226890\n7055266541\n21120276099\n21288148684\n2158344118\n5473555537\n32099370007\n25115543095\n15057701210\n5075241338\n16018690754\n2287918412\n29989226490\n10834272\n29609022931\n36152159583\n1502920288\n22832093567\n3911251141\n2762662076\n3909400340\n2780169274\n5153482020\n26891489274\n30546763057\n193162424\n2135589902\n8413799310\n1443681313\n4974536339\n105943532\n11337818230\n31266741770\n29250565\n19120955204\n18035644998\n1948403302\n2866216787\n10634303529\n3577399145\n26629135942\n2754700985\n9528344487\n35585985781\n9091259519\n29944786925\n18454747591\n18518657\n4338514366\n26616597494\n19753095\n991892198\n33653174690\n838763477\n34156510692\n2417928837\n616999228\n34801103527\n12389135626\n3348673391\n332484907\n193290044\n24371157548\n5952846427\n1900116833\n6689780610\n18379491083\n501854323\n10464864888\n37208190358\n19316470239\n34154605543\n20129778633\n25906219605\n17439110\n33123796890\n19941515809\n4826635398\n11735534474\n6924290356\n17168387513\n22375938427\n5052696560\n33538098550\n7137657175\n15156682174\n314732050\n2602251458\n33512658326\n20533821124\n11924725361\n23870030343\n1516601952\n1079109387\n34341380779\n4029946232\n530199392\n12603580824\n26894851134\n4722408415\n",
+          "hidden": true,
+          "group": "random"
+        }
+      ]
+    }
+  ],
+  "revision_card": {
+    "front": "Number theory 1: which tool for which input, how do the sieve and the SPF sieve work and what do they cost, how do you get d, sigma and phi for every x, which gcd and lcm properties matter, how do you trial divide safely, and what is Legendre's formula?",
+    "back": "1 number up to 10^12: trial division, i * i <= n, 64-bit i, divide each factor out, leftover n > 1 is prime. Many up to 10^12: divide by the 78498 primes up to 10^6. Many up to 10^7: sieve once. Sieve: primes only, from p * p, stop at p * p > N, N ln ln N; cnt[r] - cnt[l - 1]; 1 is not prime. SPF: set spf[j] = p only if 0, leftovers spf[x] = x; walk x /= spf[x], at most log2 x steps. Multiples walk: for d, j = d, 2d, ...: d(x), sigma(x) in N ln N; phi[j] -= phi[j] / p over primes. gcd(a, b) = gcd(a, b - a): list gcd = gcd(a1, differences), adding x keeps them; gcd(0, x) = x; outside l..r = gcd(pre[l - 1], suf[r + 1]). lcm = a / g * b; cap C: a / g > C / b. n = p^e...: d = (e + 1)..., sigma = (1 + p + ... + p^e)..., phi = p^(e - 1)(p - 1).... Square: fix sqrtl by 1. Legendre: n/p + n/p^2 + ..., by n /= p; e += n."
+  },
+  "next": [
+    "modular-arithmetic-and-fast-power"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Number theory 1: divisors, sieve, gcd aur factorization",
+      "outcomes": [
+        "10^6 ya 10^7 tak ke primes sieve kar sakta hai, har prime ko 64-bit me p * p se shuru karke, N log log N cost samjha sakta hai, aur prefix counts se prime-count queries ka jawab de sakta hai",
+        "smallest-prime-factor table bana sakta hai aur bahut saare numbers ko har ek O(log x) me factorize kar sakta hai, aur multiples walk se har x ke liye d, sigma aur phi nikaal sakta hai",
+        "gcd(a, b) = gcd(a, b - a), gcd(0, x) = x aur prefix aur suffix gcds use kar sakta hai, aur cap check ke saath bina overflow ke lcm nikaal sakta hai",
+        "10^12 tak ke number ko 64-bit arithmetic ke saath uske square root tak trial division se factorize kar sakta hai, factorization ko d, sigma aur phi me badal sakta hai, aur n! par Legendre ka formula laga sakta hai"
+      ],
+      "sections": [
+        {
+          "heading": "Kyun zaroori hai",
+          "body": {
+            "$file": "s01-why.hg.md"
+          }
+        },
+        {
+          "heading": "Sieve",
+          "body": {
+            "$file": "s02-sieve.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 1: 10^7 tak sieve, 10, 100, ..., 10^7 tak aur 10^6 aur 2 * 10^6 ke beech prime counts, aur p * p se aur 2p se kaatne ki ginti (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 1: 10^7 tak sieve, 10, 100, ..., 10^7 tak aur 10^6 aur 2 * 10^6 ke beech prime counts, aur p * p se aur 2p se kaatne ki ginti (Java)"
+            },
+            {
+              "caption": "Hal kiya udaharan 2: 10^6 tak har x ke liye spf, d, sigma aur phi, 8 numbers ke liye print, aur sab ke liye formulas se check (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 2: 10^6 tak har x ke liye spf, d, sigma aur phi, 8 numbers ke liye print, aur sab ke liye formulas se check (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "gcd aur lcm ke gun",
+          "body": {
+            "$file": "s03-gcd.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 3: x litre jodne ke baad 4 tanks ka gcd, prefix aur suffix gcd se ek range ke bahar gcd, aur 10^18 cap ke saath lcm (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 3: x litre jodne ke baad 4 tanks ka gcd, prefix aur suffix gcd se ek range ke bahar gcd, aur 10^18 cap ke saath lcm (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Factorization",
+          "body": {
+            "$file": "s04-factorization.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 4: 6 numbers ka trial division tries ki ginti ke saath, 100! ke liye Legendre ka formula ginti se check, aur (10^18)! me 2 aur 999983 ki powers (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 4: 6 numbers ka trial division tries ki ginti ke saath, 100! ke liye Legendre ka formula ginti se check, aur (10^18)! me 2 aur 999983 ki powers (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Hal kiye udaharan (C++ aur Java)",
+          "body": {
+            "$file": "s05-worked.hg.md"
+          }
+        },
+        {
+          "heading": "Dry run: kadam-kadam (visual)",
+          "body": {
+            "$file": "s06-dryrun.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Dry-run program: 2 se 24 tak ka smallest-prime-factor table aur 24 ko factorize karne wali walk (C++)"
+            },
+            {
+              "caption": "Dry-run program: 2 se 24 tak ka smallest-prime-factor table aur 24 ko factorize karne wali walk (Java)"
+            }
+          ],
+          "visual": {
+            "alt": "0 se 24 tak ke numbers ka smallest-prime-factor table kadam-kadam bhara jaata hai. p = 2, 4 se 24 tak har even number ko 2 deta hai, p = 3 sirf 9, 15 aur 21 ko 3 deta hai, p = 4 chhoot jaata hai, aur primes 2, 3, 5, 7, 11, 13, 17, 19 aur 23 khud ko lete hain. Phir table par chalkar 24 factorize hota hai: 24, 12, 6, 3, 1, to 24 = 2^3 * 3.",
+            "data": {
+              "layers": [
+                {
+                  "id": "vars",
+                  "label": "variables"
+                },
+                {
+                  "id": "spf",
+                  "label": "table spf[0] se spf[24] tak (dash = abhi nahi pahuncha; chamakta = step ka p ya x)"
+                },
+                {
+                  "id": "printed",
+                  "label": "chhapa hua"
+                }
+              ],
+              "frames": [
+                {
+                  "caption": "N = 24. Table spf[0] se spf[24] khaali shuru hota hai: dash ka matlab hai us number tak abhi koi prime nahi pahuncha. Bahar ka loop tab tak chalega jab tak p * p 24 se zyada na ho, to p = 2, 3 aur 4 ke liye."
+                },
+                {
+                  "caption": "p = 2 tak koi nahi pahuncha, to wo prime hai. Wo 2 * 2 = 4 se shuru hota hai aur 4 se 24 tak har even number ko 2 deta hai: 11 cells."
+                },
+                {
+                  "caption": "p = 3 bhi prime hai. Wo 3 * 3 = 9 se shuru hota hai aur 9, 12, 15, 18, 21 aur 24 par jaata hai, par sirf 9, 15 aur 21 abhi khaali hain. 12, 18 aur 24 me 2 rehta hai, chhota prime."
+                },
+                {
+                  "caption": "p = 4 me pehle se 2 hai, to 4 prime nahi hai aur kuch nahi karta. Aage 5 * 5 = 25, 24 se zyada hai, to bahar ka loop ruk jaata hai."
+                },
+                {
+                  "caption": "Har cell jo abhi bhi khaali hai prime hai aur khud ko leta hai: 2, 3, 5, 7, 11, 13, 17, 19 aur 23. Ab 2 se 24 tak har cell me uska smallest prime factor hai."
+                },
+                {
+                  "caption": "Table par chalkar 24 ko factorize karo. spf[24] = 2, to 2 ek factor hai aur 24 / 2 = 12."
+                },
+                {
+                  "caption": "spf[12] = 2 phir se: ek aur 2, aur 12 / 2 = 6."
+                },
+                {
+                  "caption": "spf[6] = 2: 3rd factor 2, aur 6 / 2 = 3."
+                },
+                {
+                  "caption": "spf[3] = 3, kyunki 3 prime hai: factor 3, aur 3 / 3 = 1."
+                },
+                {
+                  "caption": "x = 1, to walk 4 divisions ke baad ruk jaati hai: 24 = 2 * 2 * 2 * 3 = 2^3 * 3. Kisi look-up ne aisa number try nahi kiya jo factor na ho."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "heading": "C++ aur Java: kya alag hai",
+          "body": {
+            "$file": "s07-cpp-java.hg.md"
+          }
+        },
+        {
+          "heading": "Aam galtiyan aur galat-fehmiyan",
+          "body": {
+            "$file": "s08-mistakes.hg.md"
+          }
+        },
+        {
+          "heading": "Interview aur contest me kaise aata hai",
+          "body": {
+            "$file": "s09-interview.hg.md"
+          },
+          "qa": [
+            {
+              "q": "10^7 tak primes gino, phir 10^5 queries ka jawab do: [l, r] me kitne primes hain?",
+              "a": "10^7 tak ek baar sieve karo, har number ka 1 byte: har us p ke liye jiska p * p <= N aur jo abhi unmarked hai, p * p, p * p + p, aur aage kaat do. Ye lagbhag N ln ln N hai, mote taur par 2.3 * 10^7 baar kaatna, ek second se kaafi kam. Phir 1 pass me cnt[x] banao, x tak ke primes ki ginti, aur har query ka jawab cnt[r] - cnt[l - 1] do, har ek O(1). 1 prime nahi hai, to cnt[1] = 0. Memory: 10 MB flags aur int ki tarah cnt ke liye 40 MB, 256 MB me theek. Agar interviewer r ko 10^12 tak le jaaye aur ranges chhoti hon, to main segmented sieve par jaata hoon: 10^6 tak ke primes sieve karo, phir unke multiples sirf [l, r] ke andar kaato."
+            },
+            {
+              "q": "Tumhe 10^5 numbers milte hain, har ek 10^6 tak. Har ek ka prime factorization print karo. Sabse tez plan kya hai?",
+              "a": "Smallest-prime-factor table ek baar banao: j tak pahunchne wale pehle prime p ke liye spf[j] = p, aur primes ke liye spf[x] = x. Phir har x ko baar baar spf[x] se divide karke factorize karo. Har step kam se kam 2 se divide karta hai, to 10^6 tak ke number ko zyada se zyada 19 steps chahiye, aur saari 10^5 queries ko lagbhag 2.6 * 10^6 steps ke sieve ke baad 2 * 10^6 se kam steps. Har query par trial division har ek ke 1000 tak tries hote, kul 10^8: C++ me shayad pass ho jaaye, par table zyada safe aur simple hai. Keemat int ki tarah spf ke liye 4 MB hai. 10^7 ke liye 40 MB, phir bhi theek. 10^12 tak ke numbers ke liye table namumkin hai, aur main uski jagah 10^6 tak ke primes se trial division karunga."
+            },
+            {
+              "q": "10^12 tak ke n ke liye, kya n prime hai? Aur uske kitne divisors hain?",
+              "a": "Trial division: i ko 2 se try karo jab tak i * i <= n, i ko 64-bit integer rakhkar, kyunki i * i 10^12 tak pahunchta hai. Jab i, n ko divide kare, use poora divide karo aur exponent e gino; us waqt i hamesha prime hota hai, kyunki uske chhote factors ja chuke hain. Loop ke baad agar n > 1 hai, to bacha hua 1 prime hai. Worst case 10^12 ke paas ka ek prime ya prime ka square hai, lagbhag 10^6 tries. n prime hai jab loop kuch na paaye aur bacha hua khud n ho. Divisors ki ginti primes par e + 1 ka product hai: 10^12 = 2^12 * 5^12 ke liye 13 * 13 = 169. 10^18 ke liye trial division ko 10^9 tries chahiye, bahut dheema, to main prime test ke liye Miller-Rabin aur factors ke liye Pollard's rho ka zikr karunga."
+            },
+            {
+              "q": "1 se 10^6 tak har x ke liye uske divisors ka jod nikalo. Har x ke liye square-root loop kyun nahi chalate?",
+              "a": "Square-root loop har number par lagbhag x ke square root jitna leta hai, aur 10^6 numbers par unka jod lagbhag 6.7 * 10^8 steps hai. Uski jagah ulta socho: 1 se N tak har d ke liye uske multiples d, 2d, 3d aur aage par chalo, aur har ek ke sum[j] me d jodo. Har divisor theek ek baar judta hai, to squares special case nahi hain. Kaam N/1 + N/2 + ... + N/N hai, harmonic sum, lagbhag N ln N, N = 10^6 ke liye 1.4 * 10^7 steps, lagbhag 50 guna kam. N = 10^6 ke liye jod int me fit hote hain, par main unhe long long me rakhta hoon, kyunki range par jod ya bada N 2^31 - 1 ke paar jaata hai. Yahi walk cnt[j] += 1 ke saath divisors ki ginti deti hai, aur sirf primes par phi deti hai."
+            }
+          ]
+        },
+        {
+          "heading": "Saar aur revision card",
+          "body": {
+            "$file": "s10-summary.hg.md"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "stem": "Sieve N = 100 tak chalta hai. p = 7 par andar ka loop kaun se numbers par jaata hai?",
+          "options": [
+            "14, 21, 28, ..., 98: 13 numbers",
+            "49, 56, 63, 70, 77, 84, 91, 98: 8 numbers",
+            "sirf 49, 77 aur 91: 3 numbers",
+            "7, 14, 21, ..., 98: 14 numbers"
+          ],
+          "explanation": "Loop 7 * 7 = 49 se shuru hota hai aur 100 tak 7 ke step se chalta hai: 49, 56, 63, 70, 77, 84, 91 aur 98. 14 se 42 tak 7 guna 2 se 6 hain, to ek chhota prime unhe pehle hi kaat chuka. 49, 77 aur 91 wo 3 hain jo bina kate se kate hue bante hain, par loop phir bhi saare 8 par jaata hai; wo pehle dekhta nahi. 2p ya khud p se shuru karna dheema version hai."
+        },
+        {
+          "stem": "Sieve ka bahar ka loop p * p > N hote hi kyun ruk sakta hai?",
+          "options": [
+            "Kyunki N ke square root se upar koi prime nahi hai",
+            "Kyunki andar ka loop overflow karega",
+            "Kyunki N ke square root se upar ke saare primes kat chuke hain",
+            "Kyunki N tak ke har composite x ka ek prime factor x ke square root se bada nahi, jo use pehle hi kaat chuka"
+          ],
+          "explanation": "Agar x = a * b aur a <= b, to a * a <= x, to a, aur isliye a ka koi prime factor, x ke square root se bada nahi, jo N ke square root se bada nahi. Us prime ne x ko kaat diya. N ke square root se upar bahut primes hain, jaise N = 100 ke liye 97; wo bas kabhi kat-te nahi, aur isi tarah prime bane rehte hain. Overflow 64-bit lene ki alag wajah hai, rukne ki wajah nahi."
+        },
+        {
+          "stem": "10^6 tak ke SPF table ke saath 524288 = 2^19 ko factorize karne me walk kitne divisions leti hai?",
+          "options": [
+            "19",
+            "1",
+            "724, 524288 ke square root tak",
+            "78498, 10^6 tak har prime ka 1"
+          ],
+          "explanation": "spf[524288] = 2, to walk 2 se divide karti hai, aur raaste ka har number, 262144, 131072, ..., 2, ka spf bhi 2 hai. Har factor 2 ka 1 division, to kul 19. 10^6 tak ye worst case hai, kyunki 2^20 > 10^6. 1 division sirf prime ke liye sahi hota. 724 wo hai jo 524288 ke paas ke prime ke trial division ko chahiye, aur 78498 primes ki ginti hai, jis par walk kabhi loop nahi karti."
+        },
+        {
+          "stem": "Values 30, 42 aur 66 hain. Tum har ek me x = 6 jodte ho. 3 nayi values ka gcd kya hai?",
+          "options": [
+            "6",
+            "1",
+            "12",
+            "36"
+          ],
+          "explanation": "Differences 42 - 30 = 12 aur 66 - 30 = 36 hain, aur sab me 6 jodne se ye nahi badalte. To jawab gcd(30 + 6, gcd(12, 36)) = gcd(36, 12) = 12 hai. Check: nayi values 36, 48 aur 72 sab 12 ke multiples hain. 6 x jodne se pehle ka gcd hai. 36 sirf pehli nayi value hai. 1 ke liye 2 aisi values chahiye jinka koi common factor na ho."
+        },
+        {
+          "stem": "a aur b 10^12 tak hain, g = gcd(a, b), aur pata hai ki lcm 64 bits me fit hota hai. Kaun sa expression safe hai?",
+          "options": [
+            "`a / g * b`",
+            "`a * b / g`",
+            "`(unsigned long long) a * b / g`",
+            "`double` me nikala `a * b / g`"
+          ],
+          "explanation": "a / g ek poora number hai jo a se bada nahi, aur a / g * b khud lcm hai, to beech me kuch bhi jawab se bada nahi hota. a * b division se pehle 10^24 ho sakta hai, 2^63 - 1 se bahut aage. unsigned 64-bit sirf lagbhag 1.8 * 10^19 tak jaata hai, phir bhi chhota. double lagbhag 16 digits rakhta hai, to lcm ke aakhri digits galat aate hain."
+        },
+        {
+          "stem": "Ek program 10^12 ke paas ke prime n ko `for (int i = 2; i * i <= n; i++)` se factorize karta hai, jahan n `long long` hai. Kya galat hota hai?",
+          "options": [
+            "Kuch nahi: i ko kabhi 10^6 ke paar nahi jaana, jo `int` me fit hai",
+            "Loop i = 1000 par ruk jaata hai, bahut jaldi",
+            "Ye `long long i` se lagbhag 2 guna dheema hai",
+            "`i * i` `int` me nikalta hai, to i ke 46340 paar karte hi overflow hota hai aur rukne ka test bekaar ho jaata hai"
+          ],
+          "explanation": "i int me fit hai, par i * i ek int guna int hai, jo n se compare hone se pehle int me nikalta hai. i = 46341 par product 2^31 - 1 ke paar jaata hai, jo C++ me undefined hai aur Java me negative number ban jaata hai, to i * i <= n galat jagah true reh sakta hai ya false ho sakta hai. Fix long long i hai, ya (long long) i * i. Speed ka farak chhota hai, aur loop 1000 par nahi rukta."
+        },
+        {
+          "stem": "30! me 3 ka exponent kya hai?",
+          "options": [
+            "10",
+            "13",
+            "14",
+            "15"
+          ],
+          "explanation": "Legendre: 30/3 + 30/9 + 30/27 = 10 + 3 + 1 = 14. 3 ke 10 multiples har ek 1 factor dete hain, 9 ke 3 multiples (9, 18, 27) 1 aur dete hain, aur 27 = 3^3 ek 3rd deta hai. 10 sirf 3 ke multiples ginta hai. 13, 27 ka 3rd factor bhool jaata hai. 15 hai 10 + 5, 2nd step par 9 ki jagah 6 se divide karna."
+        },
+        {
+          "stem": "N = 10^6 ke liye `for d = 1..N: for j = d, 2d, ...: cnt[j]++` lagbhag kitne steps leta hai?",
+          "options": [
+            "10^6, har number par 1",
+            "1.4 * 10^7, lagbhag N ln N",
+            "10^12, N squared",
+            "2.6 * 10^6, lagbhag N ln ln N"
+          ],
+          "explanation": "d = 1 N numbers par chalta hai, d = 2 N/2 par, aur aage: N/1 + N/2 + ... + N/N, lagbhag N ln N. Hal kiya udaharan 2 13970034 steps ginta hai. N squared step d ke bina wala double loop hota. N ln ln N sieve hai, jo sirf primes ke multiples par chalta hai. Har number par 1 step prefix counts ki cost hai, is loop ki nahi."
+        }
+      ],
+      "hands_on": [
+        {
+          "id": "locker-codes-cpp",
+          "title": "Locker codes: smallest prime factors ka jod (C++)",
+          "task": {
+            "$file": "handson-task.hg.md"
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Number theory 1: kis input ke liye kaun sa tool, sieve aur SPF sieve kaise chalte hain aur unki cost kya hai, har x ke liye d, sigma aur phi kaise milte hain, gcd aur lcm ke kaun se gun kaam aate hain, safe trial division kaise karein, aur Legendre ka formula kya hai?",
+        "back": "10^12 tak 1 number: trial division, i * i <= n, 64-bit i, har factor poora nikalo, bacha hua n > 1 prime hai. 10^12 tak bahut saare: 10^6 tak ke 78498 primes se divide karo. 10^7 tak bahut saare: ek baar sieve. Sieve: sirf primes, p * p se, p * p > N par stop, N ln ln N; cnt[r] - cnt[l - 1]; 1 prime nahi. SPF: spf[j] = p sirf 0 ho to, bache hue spf[x] = x; walk x /= spf[x], zyada se zyada log2 x steps. Multiples walk: d ke liye, j = d, 2d, ...: d(x), sigma(x) N ln N me; primes par phi[j] -= phi[j] / p. gcd(a, b) = gcd(a, b - a): list ka gcd = gcd(a1, differences), x jodne se nahi badalte; gcd(0, x) = x; l..r ke bahar = gcd(pre[l - 1], suf[r + 1]). lcm = a / g * b; cap C: a / g > C / b. n = p^e...: d = (e + 1)..., sigma = (1 + p + ... + p^e)..., phi = p^(e - 1)(p - 1).... Square: sqrtl ko 1 se fix karo. Legendre: n/p + n/p^2 + ..., n /= p; e += n se."
+      }
+    }
+  }
+}

@@ -1,0 +1,620 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mulmod-big-modulus",
+  "version": 1,
+  "title": "Seal code with a huge key",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "math",
+      "modular-arithmetic"
+    ],
+    "patterns": [
+      "mulmod",
+      "double-and-add"
+    ],
+    "extra": [
+      "64-bit",
+      "int128",
+      "overflow"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own grain godown story, statement, numbers, tests, solutions and editorial; multiplying mod a modulus up to 10^18 is a classic idea, the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Bits and the basics of maths",
+      "position": 306
+    }
+  ],
+  "statement": "The grain godown at Khanna seals every sack with a code, so that a swapped sack is caught at once. The code uses 3 numbers: the lot number `a`, the sack number `b`, and the godown's secret key `m`. The code is the remainder of `a · b` divided by `m`, that is `a · b mod m`.\n\nTo make the code hard to guess, the key is huge: up to `10^18`. The lot and sack numbers are always smaller than the key.\n\nThe godown clerk has `q` sacks to check. **For each sack, print `a · b mod m`.**\n\nCareful: `a · b` can be close to `10^36`, which does not fit in any 64-bit integer.",
+  "input_format": "The first line has 1 integer `q`, the number of sacks.\n\nEach of the next `q` lines has 3 integers `a`, `b` and `m`, separated by spaces.",
+  "output_format": "Print `q` lines. Line `i` has 1 integer: `a · b mod m` for sack `i`.",
+  "constraints": "- `1 ≤ q ≤ 10^4`\n- `1 ≤ m ≤ 10^18`\n- `0 ≤ a < m` and `0 ≤ b < m`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 999999999999999999,
+      "note": "a < m"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 999999999999999999,
+      "note": "b < m"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every sack has an answer. When a or b is 0, or m = 1, the code is 0 and 0 is printed.",
+    "multiple_answers": "The answer is unique: a number from 0 to m - 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-plain-multiply.java"
+      },
+      "expect": "WA",
+      "why": "Computes a * b % m in long; the product can be near 10^36, so it wraps around mod 2^64 and the remainder is of the wrong number."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-unsigned-wrap.cpp"
+      },
+      "expect": "WA",
+      "why": "Switches to unsigned long long, whose limit of about 1.8 * 10^19 is still far below 10^36, so the product wraps mod 2^64."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-float-product.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies in floating point, which keeps only about 16 significant digits, so the product near 10^36 is rounded and its remainder is wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-add-b-times.cpp"
+      },
+      "expect": "TLE",
+      "why": "Adds a to the result b times; nothing overflows, but b can be close to 10^18 additions."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "maxm",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n987654321987654321 11 1000000000000000000\n4 2 7\n",
+          "expected": "864197541864197531\n1\n",
+          "explanation": "987654321987654321 · 11 = 10864197541864197531, already more than a long long holds; its remainder mod 10^18 drops the leading 10. 4 · 2 = 8, and 8 mod 7 = 1."
+        },
+        {
+          "input": "3\n999999999999999999 999999999999999998 1000000000000000000\n1000000006 1000000006 1000000007\n0 999 1000\n",
+          "expected": "2\n1\n0\n",
+          "explanation": "999999999999999999 is m - 1 and 999999999999999998 is m - 2, so the product is like (-1) · (-2) = 2. The second line is the same idea with m = 1000000007. 0 times anything is 0."
+        },
+        {
+          "input": "3\n0 0 1\n5 7 36\n123456789012 987654321098 999999999999999989\n",
+          "expected": "0\n35\n631136585887516428\n",
+          "explanation": "With m = 1 every remainder is 0. 5 · 7 = 35 is already below 36. The last product is about 1.2 · 10^23, too big for 64 bits, with remainder 631136585887516428."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0 1\n",
+          "note": "m = 1"
+        },
+        {
+          "input": "1\n1 1 2\n",
+          "note": "1 · 1 mod 2"
+        },
+        {
+          "input": "1\n0 1 2\n",
+          "note": "a = 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n999999999999999999 999999999999999999 1000000000000000000\n",
+          "note": "the largest a, b and m: (-1) · (-1) = 1"
+        },
+        {
+          "input": "1\n999999999999999998 999999999999999997 999999999999999999\n",
+          "note": "m = 10^18 - 1, the product of m - 1 and m - 2 is 2"
+        },
+        {
+          "input": "1\n1 999999999999999999 1000000000000000000\n",
+          "note": "a = 1: the answer is b itself"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          10000,
+          1000000000000000000,
+          "top"
+        ],
+        [
+          102,
+          10000,
+          1000000000000000000,
+          "pow2"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3037000499 3037000499 9223372036854775\n",
+          "note": "a · b just under 2^63: the plain product still fits here"
+        },
+        {
+          "input": "1\n4294967296 4294967296 1000000000000000000\n",
+          "note": "2^32 · 2^32 = 2^64 wraps to 0 in unsigned 64 bits"
+        },
+        {
+          "input": "1\n4294967296 4294967295 1000000000000000000\n",
+          "note": "2^64 - 2^32: fits in unsigned, not in signed 64 bits"
+        },
+        {
+          "input": "1\n100000000000000000 10 1000000000000000000\n",
+          "note": "a · b = m exactly: the answer is 0"
+        },
+        {
+          "input": "1\n123456789123456789 987654321987654321 1000000000000000000\n",
+          "note": "the last 18 digits of a 35-digit product"
+        },
+        {
+          "input": "1\n576460752303423487 576460752303423487 576460752303423488\n",
+          "note": "m = 2^59, a = b = m - 1: the answer is 1"
+        },
+        {
+          "input": "2\n999999999999999 999999999999999 1000000000000000000\n12345678901234567 89 99999999999999999\n",
+          "note": "a float keeps only about 16 digits of these products"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          10,
+          "random"
+        ],
+        [
+          2,
+          10,
+          1000,
+          "random"
+        ],
+        [
+          3,
+          20,
+          3000000000,
+          "small"
+        ],
+        [
+          4,
+          20,
+          1000000000000,
+          "random"
+        ],
+        [
+          5,
+          30,
+          1000000000000000000,
+          "random"
+        ],
+        [
+          6,
+          30,
+          1000000000000000000,
+          "neg"
+        ],
+        [
+          7,
+          40,
+          1000000000000000000,
+          "top"
+        ],
+        [
+          8,
+          40,
+          1000000000000000000,
+          "pow2"
+        ],
+        [
+          9,
+          50,
+          999999999999999999,
+          "random"
+        ],
+        [
+          10,
+          50,
+          100000000000000000,
+          "neg"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          10000,
+          1000000000000000000,
+          "random"
+        ],
+        [
+          202,
+          10000,
+          1000000000000000000,
+          "top"
+        ],
+        [
+          203,
+          10000,
+          1000000000000000000,
+          "neg"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          10000,
+          18446744073,
+          "random"
+        ],
+        [
+          302,
+          10000,
+          1000000000000000000,
+          "pow2"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n999999999999999999 1 1000000000000000000\n",
+          "note": "the largest possible answer, 10^18 - 1"
+        },
+        {
+          "input": "2\n0 999999999999999999 1000000000000000000\n500000000000000000 2 1000000000000000000\n",
+          "note": "2 answers that are 0"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "a and b are below 10^18 and fit in 64 bits, but a · b can be near 10^36. What is the largest product a 64-bit integer can hold?",
+    "Either use a wider type for the product (C++ and C have __int128, up to about 1.7 · 10^38), or avoid the product: a · b is a + a + ... + a, and you can add doubled copies of a, like fast power does with squares.",
+    "Double-and-add: result = 0, x = a; for each bit of b from the lowest: if the bit is 1, result = (result + x) % m; then x = (x + x) % m. Every value is below m ≤ 10^18, so every sum is below 2 · 10^18 and fits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b) per sack",
+      "space": "O(1)",
+      "summary": "Add a to the result b times, taking % m each time. Nothing overflows, but b can be close to 10^18 additions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log b) per sack, or O(1) with __int128",
+      "space": "O(1)",
+      "summary": "Double-and-add: walk the bits of b, adding a, 2a, 4a, ... mod m into the result; every sum stays below 2 · 10^18. In C and C++ a 128-bit product (__int128) gives the same answer in 1 step."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "seal-dry-run",
+      "kind": "dry-run",
+      "alt": "Sack 1 is 987654321987654321 · 11 mod 10^18. 11 is 1011 in binary. x starts at a and doubles mod m: a, 2a, 4a, 8a. The result adds x at the 3 bits that are 1, and ends at 864197541864197531. Sack 2 is 4 · 2 mod 7: x goes 4, 1, 2, the result adds x once at the bit for 2 and ends at 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "b",
+          "m",
+          "x",
+          "y",
+          "result"
+        ],
+        "steps": {
+          "add": {
+            "caption": "y = {y} is odd, so add x: result = {result} (mod {m})."
+          },
+          "double": {
+            "caption": "Double x for the next bit: x = {x} (mod {m})."
+          },
+          "print": {
+            "caption": "{a} · {b} mod {m} = {result}."
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: every sum stayed below 2 · m, so nothing overflowed."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "b",
+              "m",
+              "x",
+              "y",
+              "result"
+            ]
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "a · b mod m with a, b < m ≤ 10^18: why does a * b % m in 64 bits fail, and what are the 2 safe ways?",
+    "back": "a · b can be 10^36, past 9.22 · 10^18 (signed) and 1.8 · 10^19 (unsigned); a double keeps only about 16 digits. Safe: (__int128)a * b % m in C/C++ (holds up to 1.7 · 10^38), or double-and-add: result = 0, x = a; if the bit of b is 1, result = (result + x) % m; x = (x + x) % m. Every sum < 2 · 10^18. O(log b)."
+  },
+  "related": [
+    "last-digits-of-power",
+    "mod-ledger-ops",
+    "power-tower-mod-prime",
+    "vowel-passwords-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badi chaabi wala seal code",
+      "statement": "Khanna ka anaaj godown har bori ko ek code se seal karta hai, taaki badli hui bori turant pakdi jaaye. Code 3 numbers use karta hai: lot number `a`, bori number `b`, aur godown ki secret chaabi `m`. Code `a · b` ko `m` se divide karne ka remainder hai, yaani `a · b mod m`.\n\nCode ko guess karna mushkil banane ke liye chaabi bahut badi hai: `10^18` tak. Lot aur bori numbers hamesha chaabi se chhote hote hain.\n\nGodown ke clerk ko `q` boriyan check karni hain. **Har bori ke liye `a · b mod m` print karo.**\n\nDhyaan do: `a · b` `10^36` ke paas ho sakta hai, jo kisi bhi 64-bit integer me fit nahi hota.",
+      "input_format": "Pehli line me 1 integer `q`, boriyon ki ginti.\n\nAgli `q` lines me se har ek me 3 integers `a`, `b` aur `m`, spaces se alag.",
+      "output_format": "`q` lines print karo. Line `i` me 1 integer: bori `i` ke liye `a · b mod m`.",
+      "constraints": "- `1 ≤ q ≤ 10^4`\n- `1 ≤ m ≤ 10^18`\n- `0 ≤ a < m` aur `0 ≤ b < m`",
+      "statement_rules": {
+        "output_when_empty": "Har bori ka jawab hai. Jab a ya b 0 ho, ya m = 1 ho, to code 0 hai aur 0 print hota hai.",
+        "multiple_answers": "Jawab unique hai: 0 se m - 1 tak ka ek number."
+      },
+      "hints": [
+        "a aur b 10^18 se neeche hain aur 64 bits me fit hote hain, par a · b 10^36 ke paas ho sakta hai. 64-bit integer sabse bada kaunsa product rakh sakta hai?",
+        "Ya to product ke liye chauda type use karo (C++ aur C me __int128 hai, lagbhag 1.7 · 10^38 tak), ya product se bacho: a · b matlab a + a + ... + a, aur tum a ki double ki hui copies jod sakte ho, jaise fast power squares ke saath karta hai.",
+        "Double-and-add: result = 0, x = a; b ki har bit ke liye sabse neeche se: agar bit 1 hai, result = (result + x) % m; phir x = (x + x) % m. Har value m ≤ 10^18 se neeche hai, to har jod 2 · 10^18 se neeche hai aur fit hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Result me a ko b baar jodo, har baar % m lekar. Kuch overflow nahi hota, par b lagbhag 10^18 jod tak ho sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Double-and-add: b ki bits par chalo, result me mod m me a, 2a, 4a, ... jodte hue; har jod 2 · 10^18 se neeche rehta hai. C aur C++ me 128-bit product (__int128) wahi jawab 1 kadam me deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "987654321987654321 · 11 = 10864197541864197531, jo pehle hi long long ki seema se zyada hai; mod 10^18 wala remainder aage ka 10 gira deta hai. 4 · 2 = 8, aur 8 mod 7 = 1."
+            },
+            {
+              "explanation": "999999999999999999 hai m - 1 aur 999999999999999998 hai m - 2, to product (-1) · (-2) = 2 jaisa hai. Doosri line wahi idea hai m = 1000000007 ke saath. 0 guna kuch bhi 0 hai."
+            },
+            {
+              "explanation": "m = 1 ke saath har remainder 0 hai. 5 · 7 = 35 pehle se 36 se neeche hai. Aakhri product lagbhag 1.2 · 10^23 hai, 64 bits ke liye bahut bada, remainder 631136585887516428 ke saath."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "seal-dry-run",
+          "alt": "Bori 1 hai 987654321987654321 · 11 mod 10^18. 11 binary me 1011 hai. x a se shuru hota hai aur mod m me double hota hai: a, 2a, 4a, 8a. Result un 3 bits par x jodta hai jo 1 hain, aur 864197541864197531 par khatam hota hai. Bori 2 hai 4 · 2 mod 7: x 4, 1, 2 banta hai, result 2 wali bit par ek baar x jodta hai aur 1 par khatam hota hai.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "y = {y} odd hai, to x jodo: result = {result} (mod {m})."
+              },
+              "double": {
+                "caption": "Agli bit ke liye x double karo: x = {x} (mod {m})."
+              },
+              "print": {
+                "caption": "{a} · {b} mod {m} ka jawab {result} hai."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: har jod 2 · m se neeche raha, to kuch overflow nahi hua."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "a, b < m ≤ 10^18 ke saath a · b mod m: 64 bits me a * b % m kyun fail hota hai, aur 2 safe tareeke kaunse hain?",
+        "back": "a · b 10^36 ho sakta hai, 9.22 · 10^18 (signed) aur 1.8 · 10^19 (unsigned) se aage; double sirf lagbhag 16 digits rakhta hai. Safe: C/C++ me (__int128)a * b % m (1.7 · 10^38 tak rakhta hai), ya double-and-add: result = 0, x = a; b ki bit 1 ho to result = (result + x) % m; x = (x + x) % m. Har jod < 2 · 10^18. O(log b)."
+      }
+    }
+  }
+}

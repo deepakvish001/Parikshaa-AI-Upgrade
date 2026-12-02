@@ -1,0 +1,1352 @@
+{
+  "schema": "parikshaa.content/lesson@1",
+  "slug": "bitmask-subsets-and-xor-tricks",
+  "version": 1,
+  "title": "Bitmask tricks: subsets, submasks, prefix XOR and bit contribution",
+  "tier": "public",
+  "text_language": "en",
+  "course": "dsa",
+  "difficulty": "medium",
+  "tags": {
+    "topics": [
+      "bit-manipulation",
+      "bitmasks",
+      "prefix-xor"
+    ],
+    "patterns": [
+      "subset-enumeration",
+      "subset-sums-by-lowest-bit",
+      "submask-enumeration",
+      "prefix-xor",
+      "bit-contribution",
+      "greedy-from-high-bit",
+      "gray-code"
+    ],
+    "extra": [
+      "three-to-the-n",
+      "xor-1-to-n",
+      "prefix-xor-map",
+      "counting-the-opposite",
+      "64-bit-totals",
+      "dry-run",
+      "c++",
+      "java"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own lesson text, tables, examples (subset sums of parcels, submasks of 13, ticket codes with a stretch of XOR 0, pair sums of AND and OR, a sensor's best stretch, a 3-bit Gray order and boxes of ladoos in trays), programs, dry run, quiz and hands-on task on masks as subsets, subset sums by the lowest bit, submask enumeration and 3^n, prefix XOR and the XOR of 1 to n, per-bit contribution, greedy from the high bit and Gray code; every output was checked by compiling and running with g++ -std=c++17 and OpenJDK.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Bits and the basics of maths",
+      "position": 100
+    }
+  ],
+  "est_minutes": 60,
+  "prerequisites": [
+    "bit-manipulation-basics",
+    "prefix-sums"
+  ],
+  "outcomes": [
+    "can list all subsets of n <= 20 items as masks 0 to 2^n - 1, say when 2^n or n * 2^n is fast enough, and build all subset sums in 2^n steps with the lowest set bit",
+    "can enumerate the submasks of a mask with s = (s - 1) & m, including the empty one, and explain why all submasks of all masks cost 3^n",
+    "can use prefix XOR for range XOR, the XOR of 1 to n by n mod 4, and stretches with a given XOR through a map of prefix values",
+    "can count the contribution of each bit on its own to sums of AND, OR and XOR over all pairs or stretches, with 64-bit totals",
+    "can build the largest AND, or a similar bit result, greedily from the high bit with ans | (1 << b), and knows why it is correct"
+  ],
+  "sections": [
+    {
+      "kind": "why",
+      "heading": "Why it matters: where it is used",
+      "body": {
+        "$file": "s01-why.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "A mask is a subset",
+      "body": {
+        "$file": "s02-masks.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    vector<int> w = {4, 7, 2, 9, 5};               // parcel weights in kg, parcel i is bit i\n    int n = w.size(), target = 16;\n    int full = 1 << n;                              // 2^n masks: 0 to 2^n - 1\n    vector<int> slow(full, 0), fast(full, 0);\n    for (int m = 0; m < full; m++)                  // way 1: look at all n bits of every mask, n * 2^n steps\n        for (int i = 0; i < n; i++)\n            if ((m >> i) & 1) slow[m] += w[i];\n    for (int m = 1; m < full; m++) {                // way 2: reuse a smaller mask, 1 step per mask\n        int low = m & -m;                           // the lowest set bit of m\n        int i = __builtin_ctz(m);                   // the parcel it stands for\n        fast[m] = fast[m ^ low] + w[i];             // m ^ low is m without that parcel, and it is smaller\n    }\n    int count = 0;\n    for (int m = 0; m < full; m++) {\n        if (fast[m] != target) continue;\n        count++;\n        string bits, names;\n        for (int i = n - 1; i >= 0; i--) bits += ((m >> i) & 1) ? '1' : '0';\n        for (int i = 0; i < n; i++)\n            if ((m >> i) & 1) names += \" \" + to_string(w[i]);\n        cout << \"mask \" << m << \" = \" << bits << \": parcels\" << names << \"\\n\";\n    }\n    cout << count << \" of the \" << full << \" subsets weigh exactly \" << target << \" kg\\n\";\n    cout << \"steps: way 1 \" << n * full << \", way 2 \" << full - 1 << \"\\n\";\n    cout << \"the 2 ways agree: \" << (slow == fast ? \"yes\" : \"no\") << \"\\n\";\n}\n",
+          "runnable": true,
+          "expected_output": "mask 10 = 01010: parcels 7 9\nmask 19 = 10011: parcels 4 7 5\nmask 28 = 11100: parcels 2 9 5\n3 of the 32 subsets weigh exactly 16 kg\nsteps: way 1 160, way 2 31\nthe 2 ways agree: yes\n",
+          "caption": "Worked example 1: all 32 subset sums of 5 parcels, built with n bit checks per mask and with 1 step per mask, and the 3 subsets that weigh 16 kg (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        int[] w = {4, 7, 2, 9, 5};                      // parcel weights in kg, parcel i is bit i\n        int n = w.length, target = 16;\n        int full = 1 << n;                              // 2^n masks: 0 to 2^n - 1\n        int[] slow = new int[full], fast = new int[full];\n        for (int m = 0; m < full; m++)                  // way 1: look at all n bits of every mask, n * 2^n steps\n            for (int i = 0; i < n; i++)\n                if (((m >> i) & 1) == 1) slow[m] += w[i];\n        for (int m = 1; m < full; m++) {                // way 2: reuse a smaller mask, 1 step per mask\n            int low = m & -m;                           // the lowest set bit of m\n            int i = Integer.numberOfTrailingZeros(m);   // the parcel it stands for\n            fast[m] = fast[m ^ low] + w[i];             // m ^ low is m without that parcel, and it is smaller\n        }\n        StringBuilder out = new StringBuilder();\n        int count = 0;\n        for (int m = 0; m < full; m++) {\n            if (fast[m] != target) continue;\n            count++;\n            StringBuilder bits = new StringBuilder(), names = new StringBuilder();\n            for (int i = n - 1; i >= 0; i--) bits.append(((m >> i) & 1) == 1 ? '1' : '0');\n            for (int i = 0; i < n; i++)\n                if (((m >> i) & 1) == 1) names.append(\" \").append(w[i]);\n            out.append(\"mask \").append(m).append(\" = \").append(bits).append(\": parcels\").append(names).append(\"\\n\");\n        }\n        out.append(count).append(\" of the \").append(full).append(\" subsets weigh exactly \").append(target).append(\" kg\\n\");\n        out.append(\"steps: way 1 \").append(n * full).append(\", way 2 \").append(full - 1).append(\"\\n\");\n        out.append(\"the 2 ways agree: \").append(java.util.Arrays.equals(slow, fast) ? \"yes\" : \"no\").append(\"\\n\");\n        System.out.print(out);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "mask 10 = 01010: parcels 7 9\nmask 19 = 10011: parcels 4 7 5\nmask 28 = 11100: parcels 2 9 5\n3 of the 32 subsets weigh exactly 16 kg\nsteps: way 1 160, way 2 31\nthe 2 ways agree: yes\n",
+          "caption": "Worked example 1: all 32 subset sums of 5 parcels, built with n bit checks per mask and with 1 step per mask, and the 3 subsets that weigh 16 kg (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Enumerating submasks",
+      "body": {
+        "$file": "s03-submasks.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring bits(int x, int n) {\n    string b;\n    for (int i = n - 1; i >= 0; i--) b += ((x >> i) & 1) ? '1' : '0';\n    return b;\n}\n\nint main() {\n    int m = 13;                                       // 1101: items 0, 2 and 3\n    cout << \"submasks of \" << m << \" = \" << bits(m, 4) << \":\";\n    int listed = 0;\n    for (int s = m; ; s = (s - 1) & m) {              // biggest first; (s - 1) & m is the next smaller submask\n        cout << \" \" << s << \"=\" << bits(s, 4);\n        listed++;\n        if (s == 0) break;                            // 0, the empty set, is a submask too: stop after it\n    }\n    cout << \"\\n\" << listed << \" submasks, and 2^popcount = \" << (1 << __builtin_popcount(m)) << \"\\n\";\n    int missed = 0;\n    for (int s = m; s > 0; s = (s - 1) & m) missed++; // the short loop never visits 0\n    cout << \"the loop with s > 0 visits \" << missed << \"\\n\";\n    int n = 4, low = 5;                               // supermasks of 0101 inside 4 bits\n    cout << \"supermasks of \" << low << \" = \" << bits(low, n) << \":\";\n    for (int s = low; s < (1 << n); s = (s + 1) | low) cout << \" \" << s << \"=\" << bits(s, n);\n    cout << \"\\n\";\n    for (int k = 1; k <= 12; k++) {                   // all submasks of all masks of k bits\n        long long work = 0, power3 = 1;\n        for (int mask = 0; mask < (1 << k); mask++)\n            for (int s = mask; ; s = (s - 1) & mask) {\n                work++;\n                if (s == 0) break;\n            }\n        for (int j = 0; j < k; j++) power3 *= 3;\n        if (k % 3 == 0) cout << \"k = \" << k << \": \" << work << \" steps, 3^k = \" << power3 << \"\\n\";\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "submasks of 13 = 1101: 13=1101 12=1100 9=1001 8=1000 5=0101 4=0100 1=0001 0=0000\n8 submasks, and 2^popcount = 8\nthe loop with s > 0 visits 7\nsupermasks of 5 = 0101: 5=0101 7=0111 13=1101 15=1111\nk = 3: 27 steps, 3^k = 27\nk = 6: 729 steps, 3^k = 729\nk = 9: 19683 steps, 3^k = 19683\nk = 12: 531441 steps, 3^k = 531441\n",
+          "caption": "Worked example 2: the submasks of 13 with the (s - 1) & m loop, the loop that skips 0, the supermasks of 5, and the 3^k count (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    static String bits(int x, int n) {\n        StringBuilder b = new StringBuilder();\n        for (int i = n - 1; i >= 0; i--) b.append(((x >> i) & 1) == 1 ? '1' : '0');\n        return b.toString();\n    }\n\n    public static void main(String[] args) {\n        StringBuilder out = new StringBuilder();\n        int m = 13;                                       // 1101: items 0, 2 and 3\n        out.append(\"submasks of \" + m + \" = \" + bits(m, 4) + \":\");\n        int listed = 0;\n        for (int s = m; ; s = (s - 1) & m) {              // biggest first; (s - 1) & m is the next smaller submask\n            out.append(\" \" + s + \"=\" + bits(s, 4));\n            listed++;\n            if (s == 0) break;                            // 0, the empty set, is a submask too: stop after it\n        }\n        out.append(\"\\n\" + listed + \" submasks, and 2^popcount = \" + (1 << Integer.bitCount(m)) + \"\\n\");\n        int missed = 0;\n        for (int s = m; s > 0; s = (s - 1) & m) missed++; // the short loop never visits 0\n        out.append(\"the loop with s > 0 visits \" + missed + \"\\n\");\n        int n = 4, low = 5;                               // supermasks of 0101 inside 4 bits\n        out.append(\"supermasks of \" + low + \" = \" + bits(low, n) + \":\");\n        for (int s = low; s < (1 << n); s = (s + 1) | low) out.append(\" \" + s + \"=\" + bits(s, n));\n        out.append(\"\\n\");\n        for (int k = 1; k <= 12; k++) {                   // all submasks of all masks of k bits\n            long work = 0, power3 = 1;\n            for (int mask = 0; mask < (1 << k); mask++)\n                for (int s = mask; ; s = (s - 1) & mask) {\n                    work++;\n                    if (s == 0) break;\n                }\n            for (int j = 0; j < k; j++) power3 *= 3;\n            if (k % 3 == 0) out.append(\"k = \" + k + \": \" + work + \" steps, 3^k = \" + power3 + \"\\n\");\n        }\n        System.out.print(out);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "submasks of 13 = 1101: 13=1101 12=1100 9=1001 8=1000 5=0101 4=0100 1=0001 0=0000\n8 submasks, and 2^popcount = 8\nthe loop with s > 0 visits 7\nsupermasks of 5 = 0101: 5=0101 7=0111 13=1101 15=1111\nk = 3: 27 steps, 3^k = 27\nk = 6: 729 steps, 3^k = 729\nk = 9: 19683 steps, 3^k = 19683\nk = 12: 531441 steps, 3^k = 531441\n",
+          "caption": "Worked example 2: the submasks of 13 with the (s - 1) & m loop, the loop that skips 0, the supermasks of 5, and the 3^k count (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Prefix XOR",
+      "body": {
+        "$file": "s04-prefix-xor.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long xorUpTo(long long n) {                      // 1 ^ 2 ^ ... ^ n, from n mod 4\n    long long r = n % 4;\n    if (r == 0) return n;\n    if (r == 1) return 1;\n    if (r == 2) return n + 1;\n    return 0;\n}\n\nint main() {\n    cout << \"n:      \";\n    for (int n = 0; n <= 11; n++) cout << setw(3) << n;\n    cout << \"\\nxorUpTo:\";\n    long long run = 0;\n    bool same = true;\n    for (int n = 0; n <= 11; n++) {\n        if (n > 0) run ^= n;                          // the slow way: XOR them one by one\n        if (run != xorUpTo(n)) same = false;\n        cout << setw(3) << xorUpTo(n);\n    }\n    cout << \"\\nmatches the slow loop: \" << (same ? \"yes\" : \"no\") << \"\\n\";\n    cout << \"xorUpTo(10^18) = \" << xorUpTo(1000000000000000000LL) << \"\\n\";\n\n    vector<int> a = {5, 3, 6, 2, 7, 1, 4, 2, 6};      // ticket codes, positions 1 to 9\n    int n = a.size();\n    vector<int> px(n + 1, 0);                         // px[i] = a[1] ^ ... ^ a[i], px[0] = 0\n    for (int i = 1; i <= n; i++) px[i] = px[i - 1] ^ a[i - 1];\n    cout << \"px:\";\n    for (int v : px) cout << \" \" << v;\n    cout << \"\\n\";\n    map<int, int> first;                              // the first prefix index where each value was seen\n    int best = 0, bestL = 0, bestR = -1;\n    for (int r = 0; r <= n; r++) {\n        auto it = first.find(px[r]);\n        if (it == first.end()) first[px[r]] = r;      // keep only the first: it gives the longest stretch\n        else if (r - it->second > best) {\n            best = r - it->second;                    // stretch it->second + 1 .. r has XOR 0\n            bestL = it->second + 1;\n            bestR = r;\n        }\n    }\n    int slowBest = 0;                                 // check: try every stretch, O(n^2)\n    for (int l = 1; l <= n; l++) {\n        int x = 0;\n        for (int r = l; r <= n; r++) {\n            x ^= a[r - 1];\n            if (x == 0) slowBest = max(slowBest, r - l + 1);\n        }\n    }\n    cout << \"longest stretch with XOR 0: positions \" << bestL << \" to \" << bestR << \", length \" << best << \"\\n\";\n    cout << \"the O(n^2) check agrees: \" << (best == slowBest ? \"yes\" : \"no\") << \"\\n\";\n}\n",
+          "runnable": true,
+          "expected_output": "n:        0  1  2  3  4  5  6  7  8  9 10 11\nxorUpTo:  0  1  3  0  4  1  7  0  8  1 11  0\nmatches the slow loop: yes\nxorUpTo(10^18) = 1000000000000000000\npx: 0 5 6 0 2 5 4 0 2 4\nlongest stretch with XOR 0: positions 1 to 7, length 7\nthe O(n^2) check agrees: yes\n",
+          "caption": "Worked example 3: the XOR of 1 to n for n = 0 to 11 and 10^18, and the longest stretch with XOR 0 in 9 ticket codes (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "import java.util.*;\n\npublic class Main {\n    static long xorUpTo(long n) {                     // 1 ^ 2 ^ ... ^ n, from n mod 4\n        long r = n % 4;\n        if (r == 0) return n;\n        if (r == 1) return 1;\n        if (r == 2) return n + 1;\n        return 0;\n    }\n\n    public static void main(String[] args) {\n        StringBuilder out = new StringBuilder(\"n:      \");\n        for (int n = 0; n <= 11; n++) out.append(String.format(\"%3d\", n));\n        out.append(\"\\nxorUpTo:\");\n        long run = 0;\n        boolean same = true;\n        for (int n = 0; n <= 11; n++) {\n            if (n > 0) run ^= n;                          // the slow way: XOR them one by one\n            if (run != xorUpTo(n)) same = false;\n            out.append(String.format(\"%3d\", xorUpTo(n)));\n        }\n        out.append(\"\\nmatches the slow loop: \" + (same ? \"yes\" : \"no\") + \"\\n\");\n        out.append(\"xorUpTo(10^18) = \" + xorUpTo(1000000000000000000L) + \"\\n\");\n\n        int[] a = {5, 3, 6, 2, 7, 1, 4, 2, 6};            // ticket codes, positions 1 to 9\n        int n = a.length;\n        int[] px = new int[n + 1];                        // px[i] = a[1] ^ ... ^ a[i], px[0] = 0\n        for (int i = 1; i <= n; i++) px[i] = px[i - 1] ^ a[i - 1];\n        out.append(\"px:\");\n        for (int v : px) out.append(\" \" + v);\n        out.append(\"\\n\");\n        Map<Integer, Integer> first = new HashMap<>();    // the first prefix index where each value was seen\n        int best = 0, bestL = 0, bestR = -1;\n        for (int r = 0; r <= n; r++) {\n            Integer seen = first.get(px[r]);\n            if (seen == null) first.put(px[r], r);        // keep only the first: it gives the longest stretch\n            else if (r - seen > best) {\n                best = r - seen;                          // stretch seen + 1 .. r has XOR 0\n                bestL = seen + 1;\n                bestR = r;\n            }\n        }\n        int slowBest = 0;                                 // check: try every stretch, O(n^2)\n        for (int l = 1; l <= n; l++) {\n            int x = 0;\n            for (int r = l; r <= n; r++) {\n                x ^= a[r - 1];\n                if (x == 0) slowBest = Math.max(slowBest, r - l + 1);\n            }\n        }\n        out.append(\"longest stretch with XOR 0: positions \" + bestL + \" to \" + bestR + \", length \" + best + \"\\n\");\n        out.append(\"the O(n^2) check agrees: \" + (best == slowBest ? \"yes\" : \"no\") + \"\\n\");\n        System.out.print(out);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "n:        0  1  2  3  4  5  6  7  8  9 10 11\nxorUpTo:  0  1  3  0  4  1  7  0  8  1 11  0\nmatches the slow loop: yes\nxorUpTo(10^18) = 1000000000000000000\npx: 0 5 6 0 2 5 4 0 2 4\nlongest stretch with XOR 0: positions 1 to 7, length 7\nthe O(n^2) check agrees: yes\n",
+          "caption": "Worked example 3: the XOR of 1 to n for n = 0 to 11 and 10^18, and the longest stretch with XOR 0 in 9 ticket codes (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Greedy bit by bit, from the high bit",
+      "body": {
+        "$file": "s05-greedy.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\n// the longest run of values that contain every bit of want (v & want == want)\nint longestRun(const vector<int>& a, int want) {\n    int best = 0, run = 0;\n    for (int v : a) {\n        run = ((v & want) == want) ? run + 1 : 0;\n        best = max(best, run);\n    }\n    return best;\n}\n\nint main() {\n    vector<int> a = {45, 61, 29, 63, 60, 46, 31, 62, 47, 13};   // 10 days, 6 sensor bits each\n    int L = 3;                                       // a stretch of at least 3 days\n    int ans = 0;\n    for (int b = 5; b >= 0; b--) {                   // from the highest bit down\n        int cand = ans | (1 << b);                   // keep the bits won so far, try bit b too\n        int run = longestRun(a, cand);\n        bool keep = run >= L;\n        cout << \"bit \" << b << \": try \" << cand << \", longest run \" << run << (keep ? \", keep\" : \", drop\") << \"\\n\";\n        if (keep) ans = cand;\n    }\n    int slow = 0;                                    // check: every stretch of length >= L, O(n^2)\n    for (int l = 0; l < (int)a.size(); l++) {\n        int x = -1;                                  // -1 is all 1s: the start of an AND\n        for (int r = l; r < (int)a.size(); r++) {\n            x &= a[r];\n            if (r - l + 1 >= L) slow = max(slow, x);\n        }\n    }\n    cout << \"largest AND of a stretch of at least \" << L << \" days: \" << ans << \" (all stretches: \" << slow << \")\\n\";\n}\n",
+          "runnable": true,
+          "expected_output": "bit 5: try 32, longest run 3, keep\nbit 4: try 48, longest run 2, drop\nbit 3: try 40, longest run 3, keep\nbit 2: try 44, longest run 3, keep\nbit 1: try 46, longest run 2, drop\nbit 0: try 45, longest run 2, drop\nlargest AND of a stretch of at least 3 days: 44 (all stretches: 44)\n",
+          "caption": "The sensor program: the largest AND of a stretch of at least 3 days, built from the high bit down (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    // the longest run of values that contain every bit of want (v & want == want)\n    static int longestRun(int[] a, int want) {\n        int best = 0, run = 0;\n        for (int v : a) {\n            run = ((v & want) == want) ? run + 1 : 0;\n            best = Math.max(best, run);\n        }\n        return best;\n    }\n\n    public static void main(String[] args) {\n        int[] a = {45, 61, 29, 63, 60, 46, 31, 62, 47, 13};   // 10 days, 6 sensor bits each\n        int L = 3;                                       // a stretch of at least 3 days\n        int ans = 0;\n        StringBuilder out = new StringBuilder();\n        for (int b = 5; b >= 0; b--) {                   // from the highest bit down\n            int cand = ans | (1 << b);                   // keep the bits won so far, try bit b too\n            int run = longestRun(a, cand);\n            boolean keep = run >= L;\n            out.append(\"bit \" + b + \": try \" + cand + \", longest run \" + run + (keep ? \", keep\" : \", drop\") + \"\\n\");\n            if (keep) ans = cand;\n        }\n        int slow = 0;                                    // check: every stretch of length >= L, O(n^2)\n        for (int l = 0; l < a.length; l++) {\n            int x = -1;                                  // -1 is all 1s: the start of an AND\n            for (int r = l; r < a.length; r++) {\n                x &= a[r];\n                if (r - l + 1 >= L) slow = Math.max(slow, x);\n            }\n        }\n        out.append(\"largest AND of a stretch of at least \" + L + \" days: \" + ans + \" (all stretches: \" + slow + \")\\n\");\n        System.out.print(out);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "bit 5: try 32, longest run 3, keep\nbit 4: try 48, longest run 2, drop\nbit 3: try 40, longest run 3, keep\nbit 2: try 44, longest run 3, keep\nbit 1: try 46, longest run 2, drop\nbit 0: try 45, longest run 2, drop\nlargest AND of a stretch of at least 3 days: 44 (all stretches: 44)\n",
+          "caption": "The sensor program: the largest AND of a stretch of at least 3 days, built from the high bit down (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Each bit on its own: the contribution technique",
+      "body": {
+        "$file": "s06-contribution.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    vector<long long> a = {12, 5, 9, 14, 7, 3};       // 6 values below 2^4\n    long long n = a.size(), pairs = n * (n - 1) / 2;\n    long long andSum = 0, orSum = 0;\n    cout << \"bit  ones zeros  AND-pairs  OR-pairs\\n\";\n    for (int b = 0; b < 4; b++) {\n        long long ones = 0;\n        for (long long v : a) ones += (v >> b) & 1;\n        long long zeros = n - ones;\n        long long andPairs = ones * (ones - 1) / 2;   // both values have bit b\n        long long orPairs = pairs - zeros * (zeros - 1) / 2;   // all pairs minus those with bit b in neither\n        andSum += andPairs << b;                      // each such pair adds 2^b\n        orSum += orPairs << b;\n        cout << setw(3) << b << setw(6) << ones << setw(6) << zeros << setw(11) << andPairs << setw(10) << orPairs << \"\\n\";\n    }\n    long long slowAnd = 0, slowOr = 0;                // check: every pair, O(n^2)\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++) {\n            slowAnd += a[i] & a[j];\n            slowOr += a[i] | a[j];\n        }\n    cout << \"sum of AND over \" << pairs << \" pairs: \" << andSum << \" (pair by pair: \" << slowAnd << \")\\n\";\n    cout << \"sum of OR over \" << pairs << \" pairs: \" << orSum << \" (pair by pair: \" << slowOr << \")\\n\";\n    long long big = 100000;                           // the worst case: n = 10^5, every value 2^30 - 1\n    long long worst = big * (big - 1) / 2 * ((1LL << 30) - 1);\n    cout << \"worst AND sum for n = 10^5, values below 2^30: \" << worst << \" < \" << LLONG_MAX << \"\\n\";\n}\n",
+          "runnable": true,
+          "expected_output": "bit  ones zeros  AND-pairs  OR-pairs\n  0     4     2          6        14\n  1     3     3          3        12\n  2     4     2          6        14\n  3     3     3          3        12\nsum of AND over 15 pairs: 60 (pair by pair: 60)\nsum of OR over 15 pairs: 190 (pair by pair: 190)\nworst AND sum for n = 10^5, values below 2^30: 5368655427908850000 < 9223372036854775807\n",
+          "caption": "Worked example 4: the sum of AND and of OR over all 15 pairs of 6 values, 1 bit at a time, and the worst case for n = 10^5 (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        long[] a = {12, 5, 9, 14, 7, 3};                  // 6 values below 2^4\n        long n = a.length, pairs = n * (n - 1) / 2;\n        long andSum = 0, orSum = 0;\n        StringBuilder out = new StringBuilder(\"bit  ones zeros  AND-pairs  OR-pairs\\n\");\n        for (int b = 0; b < 4; b++) {\n            long ones = 0;\n            for (long v : a) ones += (v >> b) & 1;\n            long zeros = n - ones;\n            long andPairs = ones * (ones - 1) / 2;        // both values have bit b\n            long orPairs = pairs - zeros * (zeros - 1) / 2;   // all pairs minus those with bit b in neither\n            andSum += andPairs << b;                      // each such pair adds 2^b\n            orSum += orPairs << b;\n            out.append(String.format(\"%3d%6d%6d%11d%10d\\n\", b, ones, zeros, andPairs, orPairs));\n        }\n        long slowAnd = 0, slowOr = 0;                     // check: every pair, O(n^2)\n        for (int i = 0; i < n; i++)\n            for (int j = i + 1; j < n; j++) {\n                slowAnd += a[i] & a[j];\n                slowOr += a[i] | a[j];\n            }\n        out.append(\"sum of AND over \" + pairs + \" pairs: \" + andSum + \" (pair by pair: \" + slowAnd + \")\\n\");\n        out.append(\"sum of OR over \" + pairs + \" pairs: \" + orSum + \" (pair by pair: \" + slowOr + \")\\n\");\n        long big = 100000;                                // the worst case: n = 10^5, every value 2^30 - 1\n        long worst = big * (big - 1) / 2 * ((1L << 30) - 1);\n        out.append(\"worst AND sum for n = 10^5, values below 2^30: \" + worst + \" < \" + Long.MAX_VALUE + \"\\n\");\n        System.out.print(out);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "bit  ones zeros  AND-pairs  OR-pairs\n  0     4     2          6        14\n  1     3     3          3        12\n  2     4     2          6        14\n  3     3     3          3        12\nsum of AND over 15 pairs: 60 (pair by pair: 60)\nsum of OR over 15 pairs: 190 (pair by pair: 190)\nworst AND sum for n = 10^5, values below 2^30: 5368655427908850000 < 9223372036854775807\n",
+          "caption": "Worked example 4: the sum of AND and of OR over all 15 pairs of 6 values, 1 bit at a time, and the worst case for n = 10^5 (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "concept",
+      "heading": "Gray code: change a single bit to visit every mask",
+      "body": {
+        "$file": "s07-gray.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n = 3;\n    for (int i = 0; i < (1 << n); i++) {\n        int g = i ^ (i >> 1);                        // the i-th Gray code\n        string b;\n        for (int k = n - 1; k >= 0; k--) b += ((g >> k) & 1) ? '1' : '0';\n        cout << \"step \" << i << \": \" << b;\n        if (i > 0) {\n            int prev = (i - 1) ^ ((i - 1) >> 1);\n            cout << \"  flip bit \" << __builtin_ctz(g ^ prev);   // exactly 1 bit differs\n        }\n        cout << \"\\n\";\n    }\n    bool ok = true;                                  // check n = 1 to 16\n    for (int k = 1; k <= 16; k++) {\n        vector<bool> seen(1 << k, false);\n        for (int i = 0; i < (1 << k); i++) {\n            int g = i ^ (i >> 1);\n            if (seen[g]) ok = false;                 // every mask once\n            seen[g] = true;\n            if (i > 0 && __builtin_popcount(g ^ ((i - 1) ^ ((i - 1) >> 1))) != 1) ok = false;\n            int back = 0;                            // undo it: XOR of all right shifts of g\n            for (int t = g; t > 0; t >>= 1) back ^= t;\n            if (back != i) ok = false;\n        }\n    }\n    cout << \"n = 1 to 16: every mask once, 1 bit per step, and the inverse works: \" << (ok ? \"yes\" : \"no\") << \"\\n\";\n}\n",
+          "runnable": true,
+          "expected_output": "step 0: 000\nstep 1: 001  flip bit 0\nstep 2: 011  flip bit 1\nstep 3: 010  flip bit 0\nstep 4: 110  flip bit 2\nstep 5: 111  flip bit 0\nstep 6: 101  flip bit 1\nstep 7: 100  flip bit 0\nn = 1 to 16: every mask once, 1 bit per step, and the inverse works: yes\n",
+          "caption": "The Gray program: the Gray order for 3 bits with the bit each step flips, and a check up to 16 bits (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        StringBuilder out = new StringBuilder();\n        int n = 3;\n        for (int i = 0; i < (1 << n); i++) {\n            int g = i ^ (i >> 1);                        // the i-th Gray code\n            StringBuilder b = new StringBuilder();\n            for (int k = n - 1; k >= 0; k--) b.append(((g >> k) & 1) == 1 ? '1' : '0');\n            out.append(\"step \" + i + \": \" + b);\n            if (i > 0) {\n                int prev = (i - 1) ^ ((i - 1) >> 1);\n                out.append(\"  flip bit \" + Integer.numberOfTrailingZeros(g ^ prev));   // exactly 1 bit differs\n            }\n            out.append(\"\\n\");\n        }\n        boolean ok = true;                               // check n = 1 to 16\n        for (int k = 1; k <= 16; k++) {\n            boolean[] seen = new boolean[1 << k];\n            for (int i = 0; i < (1 << k); i++) {\n                int g = i ^ (i >> 1);\n                if (seen[g]) ok = false;                 // every mask once\n                seen[g] = true;\n                if (i > 0 && Integer.bitCount(g ^ ((i - 1) ^ ((i - 1) >> 1))) != 1) ok = false;\n                int back = 0;                            // undo it: XOR of all right shifts of g\n                for (int t = g; t > 0; t >>= 1) back ^= t;\n                if (back != i) ok = false;\n            }\n        }\n        out.append(\"n = 1 to 16: every mask once, 1 bit per step, and the inverse works: \" + (ok ? \"yes\" : \"no\") + \"\\n\");\n        System.out.print(out);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "step 0: 000\nstep 1: 001  flip bit 0\nstep 2: 011  flip bit 1\nstep 3: 010  flip bit 0\nstep 4: 110  flip bit 2\nstep 5: 111  flip bit 0\nstep 6: 101  flip bit 1\nstep 7: 100  flip bit 0\nn = 1 to 16: every mask once, 1 bit per step, and the inverse works: yes\n",
+          "caption": "The Gray program: the Gray order for 3 bits with the bit each step flips, and a check up to 16 bits (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "example",
+      "heading": "Worked examples (C++ and Java)",
+      "body": {
+        "$file": "s08-worked.md"
+      }
+    },
+    {
+      "kind": "example",
+      "heading": "Dry run: step by step (visual)",
+      "body": {
+        "$file": "s09-dryrun.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int w[] = {4, 7, 2};                             // item i is bit i\n    int n = 3;\n    vector<int> sum(1 << n, 0);                      // sum[0] = 0: the empty subset\n    cout << \"sum[0] = 0\\n\";\n    for (int m = 1; m < (1 << n); m++) {\n        int low = m & -m;                            // the lowest set bit of m\n        int i = __builtin_ctz(m);                    // the item it stands for\n        sum[m] = sum[m ^ low] + w[i];                // m without item i, plus item i\n        cout << \"m = \" << m << \": low = \" << low << \", sum[\" << (m ^ low) << \"] + \" << w[i] << \" = \" << sum[m] << \"\\n\";\n    }\n    cout << \"all \" << (1 << n) << \" sums:\";\n    for (int s : sum) cout << \" \" << s;\n    cout << \"\\n\";\n}\n",
+          "runnable": true,
+          "expected_output": "sum[0] = 0\nm = 1: low = 1, sum[0] + 4 = 4\nm = 2: low = 2, sum[0] + 7 = 7\nm = 3: low = 1, sum[2] + 4 = 11\nm = 4: low = 4, sum[0] + 2 = 2\nm = 5: low = 1, sum[4] + 4 = 6\nm = 6: low = 2, sum[4] + 7 = 9\nm = 7: low = 1, sum[6] + 4 = 13\nall 8 sums: 0 4 7 11 2 6 9 13\n",
+          "caption": "The dry-run program: the subset-sum table for 3 items that weigh 4, 7 and 2, 1 line per mask (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    public static void main(String[] args) {\n        int[] w = {4, 7, 2};                             // item i is bit i\n        int n = 3;\n        int[] sum = new int[1 << n];                     // sum[0] = 0: the empty subset\n        StringBuilder out = new StringBuilder(\"sum[0] = 0\\n\");\n        for (int m = 1; m < (1 << n); m++) {\n            int low = m & -m;                            // the lowest set bit of m\n            int i = Integer.numberOfTrailingZeros(m);    // the item it stands for\n            sum[m] = sum[m ^ low] + w[i];                // m without item i, plus item i\n            out.append(\"m = \" + m + \": low = \" + low + \", sum[\" + (m ^ low) + \"] + \" + w[i] + \" = \" + sum[m] + \"\\n\");\n        }\n        out.append(\"all \" + (1 << n) + \" sums:\");\n        for (int s : sum) out.append(\" \" + s);\n        out.append(\"\\n\");\n        System.out.print(out);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "sum[0] = 0\nm = 1: low = 1, sum[0] + 4 = 4\nm = 2: low = 2, sum[0] + 7 = 7\nm = 3: low = 1, sum[2] + 4 = 11\nm = 4: low = 4, sum[0] + 2 = 2\nm = 5: low = 1, sum[4] + 4 = 6\nm = 6: low = 2, sum[4] + 7 = 9\nm = 7: low = 1, sum[6] + 4 = 13\nall 8 sums: 0 4 7 11 2 6 9 13\n",
+          "caption": "The dry-run program: the subset-sum table for 3 items that weigh 4, 7 and 2, 1 line per mask (Java)"
+        }
+      ],
+      "visual": {
+        "id": "subset-sum-table-steps",
+        "kind": "dry-run",
+        "alt": "The table of subset sums for 3 items that weigh 4, 7 and 2 is filled for masks 1 to 7. Each mask takes its lowest set bit, looks up the smaller mask without that item and adds the item's weight: sum[1] = 4, sum[2] = 7, sum[3] = 11, sum[4] = 2, sum[5] = 6, sum[6] = 9 and sum[7] = 13, 1 addition per mask.",
+        "data": {
+          "schema": "parikshaa.visual/frames@1",
+          "layers": [
+            {
+              "id": "vars",
+              "layer": "vars",
+              "label": "variables"
+            },
+            {
+              "id": "mbits",
+              "layer": "array",
+              "label": "the 3 bits of m, bit 2 on the left and bit 0 on the right"
+            },
+            {
+              "id": "table",
+              "layer": "array",
+              "label": "the table sum[0] to sum[7] (bright = the entry just filled)"
+            },
+            {
+              "id": "printed",
+              "layer": "output",
+              "label": "printed"
+            }
+          ],
+          "frames": [
+            {
+              "step": "start",
+              "caption": "3 items weigh 4, 7 and 2, and item i is bit i. The table has 8 entries, 1 per mask. sum[0] = 0 is the empty subset. Every other entry will reuse a smaller one.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "m",
+                      "v": "-"
+                    },
+                    {
+                      "name": "low",
+                      "v": "-"
+                    },
+                    {
+                      "name": "item i",
+                      "v": "-"
+                    },
+                    {
+                      "name": "sum[m]",
+                      "v": "-"
+                    }
+                  ]
+                },
+                "mbits": {
+                  "cells": [
+                    "-",
+                    "-",
+                    "-"
+                  ]
+                },
+                "table": {
+                  "cells": [
+                    0,
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-"
+                  ],
+                  "active": 0
+                },
+                "printed": {
+                  "lines": [
+                    "sum[0] = 0"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "fill",
+              "caption": "m = 1 = 001. low = 1, so item 0, and m ^ low = 0. sum[1] = sum[0] + 4 = 4.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "m",
+                      "v": 1
+                    },
+                    {
+                      "name": "low",
+                      "v": 1
+                    },
+                    {
+                      "name": "item i",
+                      "v": 0
+                    },
+                    {
+                      "name": "sum[m]",
+                      "v": 4
+                    }
+                  ]
+                },
+                "mbits": {
+                  "cells": [
+                    0,
+                    0,
+                    1
+                  ]
+                },
+                "table": {
+                  "cells": [
+                    0,
+                    4,
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-"
+                  ],
+                  "active": 1
+                },
+                "printed": {
+                  "lines": [
+                    "sum[0] = 0",
+                    "m = 1: low = 1, sum[0] + 4 = 4"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "fill",
+              "caption": "m = 2 = 010. low = 2, so item 1. m ^ low = 0, and sum[2] = 0 + 7 = 7.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "m",
+                      "v": 2
+                    },
+                    {
+                      "name": "low",
+                      "v": 2
+                    },
+                    {
+                      "name": "item i",
+                      "v": 1
+                    },
+                    {
+                      "name": "sum[m]",
+                      "v": 7
+                    }
+                  ]
+                },
+                "mbits": {
+                  "cells": [
+                    0,
+                    1,
+                    0
+                  ]
+                },
+                "table": {
+                  "cells": [
+                    0,
+                    4,
+                    7,
+                    "-",
+                    "-",
+                    "-",
+                    "-",
+                    "-"
+                  ],
+                  "active": 2
+                },
+                "printed": {
+                  "lines": [
+                    "sum[0] = 0",
+                    "m = 1: low = 1, sum[0] + 4 = 4",
+                    "m = 2: low = 2, sum[0] + 7 = 7"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "fill",
+              "caption": "m = 3 = 011. The lowest bit is bit 0 again. Drop item 0 to get mask 2, already filled: sum[3] = sum[2] + 4 = 11.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "m",
+                      "v": 3
+                    },
+                    {
+                      "name": "low",
+                      "v": 1
+                    },
+                    {
+                      "name": "item i",
+                      "v": 0
+                    },
+                    {
+                      "name": "sum[m]",
+                      "v": 11
+                    }
+                  ]
+                },
+                "mbits": {
+                  "cells": [
+                    0,
+                    1,
+                    1
+                  ]
+                },
+                "table": {
+                  "cells": [
+                    0,
+                    4,
+                    7,
+                    11,
+                    "-",
+                    "-",
+                    "-",
+                    "-"
+                  ],
+                  "active": 3
+                },
+                "printed": {
+                  "lines": [
+                    "sum[0] = 0",
+                    "m = 1: low = 1, sum[0] + 4 = 4",
+                    "m = 2: low = 2, sum[0] + 7 = 7",
+                    "m = 3: low = 1, sum[2] + 4 = 11"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "fill",
+              "caption": "m = 4 = 100. low = 4, so item 2, and sum[4] = sum[0] + 2 = 2.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "m",
+                      "v": 4
+                    },
+                    {
+                      "name": "low",
+                      "v": 4
+                    },
+                    {
+                      "name": "item i",
+                      "v": 2
+                    },
+                    {
+                      "name": "sum[m]",
+                      "v": 2
+                    }
+                  ]
+                },
+                "mbits": {
+                  "cells": [
+                    1,
+                    0,
+                    0
+                  ]
+                },
+                "table": {
+                  "cells": [
+                    0,
+                    4,
+                    7,
+                    11,
+                    2,
+                    "-",
+                    "-",
+                    "-"
+                  ],
+                  "active": 4
+                },
+                "printed": {
+                  "lines": [
+                    "sum[0] = 0",
+                    "m = 1: low = 1, sum[0] + 4 = 4",
+                    "m = 2: low = 2, sum[0] + 7 = 7",
+                    "m = 3: low = 1, sum[2] + 4 = 11",
+                    "m = 4: low = 4, sum[0] + 2 = 2"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "fill",
+              "caption": "m = 5 = 101: items 0 and 2. Drop item 0 to get mask 4: sum[5] = 2 + 4 = 6.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "m",
+                      "v": 5
+                    },
+                    {
+                      "name": "low",
+                      "v": 1
+                    },
+                    {
+                      "name": "item i",
+                      "v": 0
+                    },
+                    {
+                      "name": "sum[m]",
+                      "v": 6
+                    }
+                  ]
+                },
+                "mbits": {
+                  "cells": [
+                    1,
+                    0,
+                    1
+                  ]
+                },
+                "table": {
+                  "cells": [
+                    0,
+                    4,
+                    7,
+                    11,
+                    2,
+                    6,
+                    "-",
+                    "-"
+                  ],
+                  "active": 5
+                },
+                "printed": {
+                  "lines": [
+                    "sum[0] = 0",
+                    "m = 1: low = 1, sum[0] + 4 = 4",
+                    "m = 2: low = 2, sum[0] + 7 = 7",
+                    "m = 3: low = 1, sum[2] + 4 = 11",
+                    "m = 4: low = 4, sum[0] + 2 = 2",
+                    "m = 5: low = 1, sum[4] + 4 = 6"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "fill",
+              "caption": "m = 6 = 110: items 1 and 2. The lowest bit is bit 1, worth 2, so look at mask 4: sum[6] = 2 + 7 = 9.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "m",
+                      "v": 6
+                    },
+                    {
+                      "name": "low",
+                      "v": 2
+                    },
+                    {
+                      "name": "item i",
+                      "v": 1
+                    },
+                    {
+                      "name": "sum[m]",
+                      "v": 9
+                    }
+                  ]
+                },
+                "mbits": {
+                  "cells": [
+                    1,
+                    1,
+                    0
+                  ]
+                },
+                "table": {
+                  "cells": [
+                    0,
+                    4,
+                    7,
+                    11,
+                    2,
+                    6,
+                    9,
+                    "-"
+                  ],
+                  "active": 6
+                },
+                "printed": {
+                  "lines": [
+                    "sum[0] = 0",
+                    "m = 1: low = 1, sum[0] + 4 = 4",
+                    "m = 2: low = 2, sum[0] + 7 = 7",
+                    "m = 3: low = 1, sum[2] + 4 = 11",
+                    "m = 4: low = 4, sum[0] + 2 = 2",
+                    "m = 5: low = 1, sum[4] + 4 = 6",
+                    "m = 6: low = 2, sum[4] + 7 = 9"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "fill",
+              "caption": "m = 7 = 111, all 3 items. Drop item 0 to get mask 6: sum[7] = 9 + 4 = 13, which is 4 + 7 + 2.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "m",
+                      "v": 7
+                    },
+                    {
+                      "name": "low",
+                      "v": 1
+                    },
+                    {
+                      "name": "item i",
+                      "v": 0
+                    },
+                    {
+                      "name": "sum[m]",
+                      "v": 13
+                    }
+                  ]
+                },
+                "mbits": {
+                  "cells": [
+                    1,
+                    1,
+                    1
+                  ]
+                },
+                "table": {
+                  "cells": [
+                    0,
+                    4,
+                    7,
+                    11,
+                    2,
+                    6,
+                    9,
+                    13
+                  ],
+                  "active": 7
+                },
+                "printed": {
+                  "lines": [
+                    "sum[0] = 0",
+                    "m = 1: low = 1, sum[0] + 4 = 4",
+                    "m = 2: low = 2, sum[0] + 7 = 7",
+                    "m = 3: low = 1, sum[2] + 4 = 11",
+                    "m = 4: low = 4, sum[0] + 2 = 2",
+                    "m = 5: low = 1, sum[4] + 4 = 6",
+                    "m = 6: low = 2, sum[4] + 7 = 9",
+                    "m = 7: low = 1, sum[6] + 4 = 13"
+                  ]
+                }
+              }
+            },
+            {
+              "step": "end",
+              "caption": "The table is full after 7 additions, 1 per mask: 0, 4, 7, 11, 2, 6, 9 and 13. Each look-up went to a smaller mask, filled earlier.",
+              "state": {
+                "vars": {
+                  "vars": [
+                    {
+                      "name": "m",
+                      "v": "-"
+                    },
+                    {
+                      "name": "low",
+                      "v": "-"
+                    },
+                    {
+                      "name": "item i",
+                      "v": "-"
+                    },
+                    {
+                      "name": "sum[m]",
+                      "v": "-"
+                    }
+                  ]
+                },
+                "mbits": {
+                  "cells": [
+                    "-",
+                    "-",
+                    "-"
+                  ]
+                },
+                "table": {
+                  "cells": [
+                    0,
+                    4,
+                    7,
+                    11,
+                    2,
+                    6,
+                    9,
+                    13
+                  ]
+                },
+                "printed": {
+                  "lines": [
+                    "sum[0] = 0",
+                    "m = 1: low = 1, sum[0] + 4 = 4",
+                    "m = 2: low = 2, sum[0] + 7 = 7",
+                    "m = 3: low = 1, sum[2] + 4 = 11",
+                    "m = 4: low = 4, sum[0] + 2 = 2",
+                    "m = 5: low = 1, sum[4] + 4 = 6",
+                    "m = 6: low = 2, sum[4] + 7 = 9",
+                    "m = 7: low = 1, sum[6] + 4 = 13",
+                    "all 8 sums: 0 4 7 11 2 6 9 13"
+                  ]
+                }
+              },
+              "done": true
+            }
+          ],
+          "check": {
+            "code": "8/0"
+          }
+        }
+      }
+    },
+    {
+      "kind": "note",
+      "heading": "C++ and Java: what differs",
+      "body": {
+        "$file": "s10-cpp-java.md"
+      }
+    },
+    {
+      "kind": "misconception",
+      "heading": "Common mistakes and misconceptions",
+      "body": {
+        "$file": "s11-mistakes.md"
+      }
+    },
+    {
+      "kind": "interview",
+      "heading": "How it comes up in interviews and contests",
+      "body": {
+        "$file": "s12-interview.md"
+      },
+      "qa": [
+        {
+          "q": "Print every subset of an array of n distinct numbers, without recursion. What does it cost?",
+          "a": "Use masks. For m from 0 to 2^n - 1, item i is in the subset when (m >> i) & 1 is 1, so an inner loop over i from 0 to n - 1 prints the items. Every subset appears exactly once, since each subset has exactly 1 mask. The cost is O(n * 2^n) time, and the output itself is that big, so nothing can be faster. The memory is O(n) for 1 subset at a time. 1 int is fine up to n = 30; past that use a 64-bit mask with 1LL << i or 1L << i, but 2^31 subsets would not fit in any time limit anyway. If the interviewer wants the subsets in a different order, such as by size, I can sort the masks by popcount, or walk them in Gray order so that each step adds or removes 1 item."
+        },
+        {
+          "q": "Why does looping over every submask of every mask of n bits take 3^n steps and not 4^n?",
+          "a": "Count the pairs (m, s) with s a submask of m. Look at 1 item at a time. There are exactly 3 cases: the item is in s, and so also in m; it is in m but not in s; or it is not in m, and then it cannot be in s either. The 4th case, in s but not in m, is not allowed. The n items choose their cases independently, so there are 3^n pairs, and the loop s = (s - 1) & m visits each pair once. 4^n would count all pairs of masks, but s is tied to m. Numbers: for n = 15, 3^15 is about 1.4 * 10^7, fine; for n = 20, 3^20 is about 3.5 * 10^9, too slow, and you need a smarter method such as SOS DP."
+        },
+        {
+          "q": "Given n up to 10^5 numbers below 2^30, find the sum of the number of differing bits over all pairs.",
+          "a": "The number of differing bits of a pair is the popcount of a ^ b, and that is a sum over bits. So swap the order: for each bit b from 0 to 29, count ones, the numbers with bit b set, and zeros = n - ones. A pair differs at bit b exactly when 1 of them has it, so bit b adds ones * zeros. The answer is the sum of ones * zeros over the 30 bits. That is O(30 * n) instead of O(n^2), which would be 5 * 10^9 pairs. The trap is the type: ones * zeros can be 2.5 * 10^9 at a single bit, and the total up to 30 times that, so keep it in long long or long. If they ask for the sum of a ^ b itself, the same count gets a weight of 2^b."
+        },
+        {
+          "q": "Find the largest value of a[i] & a[j] over all pairs i < j, faster than trying every pair.",
+          "a": "Build the answer from the top bit. Start with ans = 0. For b from 29 down to 0, let cand = ans | (1 << b) and count the numbers x with (x & cand) == cand. If at least 2 numbers contain cand, a pair has all those bits in its AND, so keep ans = cand; if not, bit b can never be in the answer together with the bits already won, so drop it. This is safe because bit b is worth 2^b, more than all lower bits together, 2^b - 1. It costs O(30 * n). The check must use ans | (1 << b), not 1 << b alone, or you may keep a bit that no pair has together with the higher ones. For the largest AND of k numbers, change 2 to k."
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "heading": "Summary and revision card",
+      "body": {
+        "$file": "s13-summary.md"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "Items are numbered from 0. Which mask stands for the subset {0, 2, 3}?",
+      "options": [
+        "11, which is `1011`",
+        "7, which is `0111`",
+        "13, which is `1101`",
+        "26, which is `11010`"
+      ],
+      "correct": 2,
+      "explanation": "Bit i is 1 when item i is in: 2^0 + 2^2 + 2^3 = 1 + 4 + 8 = 13 = `1101`, read from the right. 11 = `1011` is {0, 1, 3}: it reads the items from the left. 7 is {0, 1, 2}, the first 3 items. 26 = `11010` numbers the items from 1, so every bit sits 1 place too high."
+    },
+    {
+      "stem": "In `for (s = m; ; s = (s - 1) & m) { ...; if (s == 0) break; }` with m = 10, which values does s take, in order?",
+      "options": [
+        "10, 8, 2, 0",
+        "10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0",
+        "10, 2, 8, 0",
+        "10, 8, 2"
+      ],
+      "correct": 0,
+      "explanation": "10 = `1010` has bits 3 and 1, so it has 4 submasks. (10 - 1) & 10 = 9 & 10 = 8, (8 - 1) & 10 = 7 & 10 = 2, (2 - 1) & 10 = 1 & 10 = 0, and then the loop breaks. The submasks come biggest first, and 0 is visited. The long list counts down without the AND. The list without 0 is what the loop with `s > 0` gives."
+    },
+    {
+      "stem": "For every mask m of n = 15 bits you loop over every submask of m. About how many steps is that in all?",
+      "options": [
+        "2^15 = 32768",
+        "15 * 2^15, about 4.9 * 10^5",
+        "4^15, about 1.1 * 10^9",
+        "3^15, about 1.4 * 10^7"
+      ],
+      "correct": 3,
+      "explanation": "Each of the 15 items is in s, in m but not in s, or not in m: 3 choices each, so 3^15 = 14348907 pairs (m, s). 4^15 = 1073741824 counts every pair of masks, but s must lie inside m. 2^15 is only the number of masks, and 15 * 2^15 is the cost of looking at every bit of every mask once."
+    },
+    {
+      "stem": "What is `1 ^ 2 ^ 3 ^ ... ^ 14`?",
+      "options": [
+        "14",
+        "15",
+        "1",
+        "0"
+      ],
+      "correct": 1,
+      "explanation": "14 mod 4 = 2, and for that case the XOR of 1 to n is n + 1 = 15. Check: 1 to 11 gives 0, since 11 mod 4 = 3. Then 12 ^ 13 = 1 and 1 ^ 14 = 15. 14 is the case n mod 4 = 0, 1 is n mod 4 = 1 and 0 is n mod 4 = 3: the table shifted by 1 place."
+    },
+    {
+      "stem": "The values at positions 1 to 4 are `6 5 0 6`, so the prefix XOR is px = 0, 6, 3, 3, 5. What is the XOR of positions 2 to 4?",
+      "options": [
+        "5",
+        "6",
+        "0",
+        "3"
+      ],
+      "correct": 3,
+      "explanation": "It is `px[4] ^ px[1]` = 5 ^ 6 = 3. Check: 5 ^ 0 ^ 6 = 3. 6 comes from `px[4] ^ px[2]` = 5 ^ 3, the off-by-one that drops position 2. 5 is px[4] alone, the XOR of all 4 positions. 0 would mean the stretch cancels out, but 5 ^ 0 ^ 6 does not."
+    },
+    {
+      "stem": "For the values `3 5 6`, what is the sum of `a[i] ^ a[j]` over all 3 pairs?",
+      "options": [
+        "14",
+        "7",
+        "28",
+        "6"
+      ],
+      "correct": 0,
+      "explanation": "At each of bits 0, 1 and 2, exactly 2 of the 3 values have the bit: 3 = `011`, 5 = `101`, 6 = `110`. So each bit has ones * zeros = 2 * 1 = 2 pairs, and the sum is 2 * (1 + 2 + 4) = 14. Pair by pair: 3 ^ 5 = 6, 3 ^ 6 = 5, 5 ^ 6 = 3, and 6 + 5 + 3 = 14. 7 forgets that 2 pairs differ at each bit. 28 counts every pair 2 times. 6 is only the first pair."
+    },
+    {
+      "stem": "Greedy for the largest AND of a pair from `12 10 7 14`: at bit 3, 3 values contain 8, so bit 3 is kept. Why may it be kept before the lower bits are looked at?",
+      "options": [
+        "Because the values are sorted",
+        "Because an AND can only grow when you add values",
+        "Because 2^3 = 8 is more than 1 + 2 + 4 = 7, the most that bits 0 to 2 can add",
+        "Because some pair always has every bit"
+      ],
+      "correct": 2,
+      "explanation": "Any result with bit 3 set is at least 8, and any result without it, with the same higher bits, is at most 7. So winning bit 3 is always right, whatever happens below. The values are not sorted here, and the method does not need it. An AND only shrinks when you add values. The run goes on: 12 is kept (12 and 14 contain it), 14 and 13 are dropped, so the answer is 12 = 12 & 14."
+    }
+  ],
+  "hands_on": [
+    {
+      "id": "ladoo-trays-cpp",
+      "title": "Ladoo boxes that fill whole trays (C++)",
+      "task": {
+        "$file": "handson-task.md"
+      },
+      "lang": "cpp",
+      "starter": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    long long k;\n    cin >> n >> k;\n    vector<long long> c(n);                          // box i is bit i; up to 10^9 ladoos each\n    for (auto& x : c) cin >> x;\n    // TODO: fill sum[m] for every mask m from 1 to 2^n - 1 with 1 step each (use the lowest set bit).\n    // TODO: count the masks whose sum is a multiple of k.\n    cout << 0 << \"\\n\";                               // replace this line\n}\n",
+      "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    long long k;\n    cin >> n >> k;\n    vector<long long> c(n);                          // box i is bit i; up to 10^9 ladoos each\n    for (auto& x : c) cin >> x;\n    vector<long long> sum(1 << n, 0);                // a total can reach 2 * 10^10: long long\n    long long ways = 0;\n    for (int m = 1; m < (1 << n); m++) {\n        int low = m & -m;                            // the lowest box in m\n        sum[m] = sum[m ^ low] + c[__builtin_ctz(m)]; // 1 step per mask\n        if (sum[m] % k == 0) ways++;\n    }\n    cout << ways << \"\\n\";\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "4 7\n4 3 10 7\n",
+          "expected": "5\n",
+          "hidden": false,
+          "group": "samples"
+        },
+        {
+          "id": "visible-2",
+          "input": "3 5\n5 10 15\n",
+          "expected": "7\n",
+          "hidden": false,
+          "group": "samples"
+        },
+        {
+          "id": "visible-3",
+          "input": "5 12\n6 6 6 6 6\n",
+          "expected": "15\n",
+          "hidden": false,
+          "group": "samples"
+        },
+        {
+          "id": "hidden-one-box-yes",
+          "input": "1 9\n27\n",
+          "expected": "1\n",
+          "hidden": true,
+          "group": "minimal"
+        },
+        {
+          "id": "hidden-one-box-no",
+          "input": "1 9\n28\n",
+          "expected": "0\n",
+          "hidden": true,
+          "group": "minimal"
+        },
+        {
+          "id": "hidden-k-is-1",
+          "input": "20 1\n530320117 985538137 203688044 97732540 555661868 230851026 512623030 558314554 585777263 163314179 690313717 412575753 102589064 907582056 711540834 176970018 365331174 881378485 650210441 830591579\n",
+          "expected": "1048575\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-k-above-every-total",
+          "input": "5 1000000000\n1 2 3 4 5\n",
+          "expected": "0\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-all-multiples",
+          "input": "18 1000\n170978000 690115000 503491000 242120000 732289000 97843000 881423000 47795000 450076000 841167000 103884000 241313000 644792000 183903000 978569000 123431000 768756000 858877000\n",
+          "expected": "262143\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-big-values-int-trap",
+          "input": "20 1000000000\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "expected": "1048575\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-big-values-mixed",
+          "input": "20 999999999\n999999999 999999993 999999998 999999999 999999996 999999995 999999999 999999992 999999992 999999999 999999991 1000000000 999999999 999999991 999999991 999999999 999999991 999999999 999999999 999999992\n",
+          "expected": "511\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-total-past-2-31",
+          "input": "20 3\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "expected": "349524\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-k-2-parity",
+          "input": "20 2\n609415991 128628676 786480524 86439329 599319171 549055297 505351114 456654086 938852982 751264871 244844114 410269030 955624300 215299784 725976440 451539122 608998411 593011647 46933101 73402260\n",
+          "expected": "524287\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-random-1",
+          "input": "6 85\n65 24 98 77 60 96389311\n",
+          "expected": "1\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-2",
+          "input": "6 59\n495462366 153268127 640911014 100495666 15088921 710112050\n",
+          "expected": "2\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-3",
+          "input": "8 26\n693649763 195026810 30 909415286 266756001 98 838899328 732949508\n",
+          "expected": "11\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-4",
+          "input": "19 36\n34 10 876439420 261271990 296175689 11 10 986350522 10 86 27 32 355699963 70 18 75 90 57 19\n",
+          "expected": "14569\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-5",
+          "input": "10 12\n69335271 93 965157154 7 384411248 890793875 932285965 10 74 64\n",
+          "expected": "84\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-6",
+          "input": "15 6\n492561872 78 818776333 623066726 85 5 273530613 97 522461885 17 100 60 340250425 9 801581787\n",
+          "expected": "5471\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-full-20",
+          "input": "20 17\n333628015 150228096 309953530 494495040 406907097 463997552 346737714 880959285 702889867 859447673 935722121 176181291 89152617 876244116 445250538 956897191 439511617 519783506 930121215 771818486\n",
+          "expected": "61710\n",
+          "hidden": true,
+          "group": "random"
+        }
+      ]
+    }
+  ],
+  "revision_card": {
+    "front": "Bitmasks: how is a subset a mask, what do all subsets, all subset sums and all submasks of all masks cost, how do you list submasks, what are prefix XOR and the XOR of 1 to n, how does the greedy from the high bit work, and how do you count bit by bit?",
+    "back": "Bit i = item i, from 0; masks 0 to 2^n - 1 are all subsets. 2^20 is about 10^6: n * 2^n is fine for n <= 20. Subset sums in 2^n: low = m & -m, sum[m] = sum[m ^ low] + w[ctz(m)], from m = 1 with sum[0] = 0. Submasks: for (s = m; ; s = (s - 1) & m) { ...; if (s == 0) break; }; s > 0 skips the empty one; s >= 0 never ends. All submasks of all masks: 3^n (n <= 15 to 17). Prefix XOR: px[0] = 0, l to r is px[r] ^ px[l - 1]; a stretch is a pair of prefixes; count XOR k with a map and seen[0] = 1. XOR of 1 to n: n, 1, n + 1, 0 for n mod 4 = 0, 1, 2, 3; l to r is f(r) ^ f(l - 1). Greedy: 2^b > 2^b - 1; from the top, keep ans | (1 << b) if some valid choice contains it. Per bit: AND pairs ones(ones - 1)/2, OR pairs all minus zeros(zeros - 1)/2, XOR pairs ones * zeros, times 2^b; 64-bit totals. Gray code: i ^ (i >> 1), 1 bit per step."
+  },
+  "next": [
+    "number-theory-basics"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bitmask tricks: subsets, submasks, prefix XOR aur bit contribution",
+      "outcomes": [
+        "n <= 20 items ke saare subsets masks 0 se 2^n - 1 ki tarah list kar sakta hai, bata sakta hai ki 2^n ya n * 2^n kab kaafi tez hai, aur sabse neeche ke set bit se 2^n steps me saare subset sums bana sakta hai",
+        "s = (s - 1) & m se ek mask ke submasks enumerate kar sakta hai, khaali wale ke saath, aur samjha sakta hai ki saare masks ke saare submasks ki cost 3^n kyun hai",
+        "prefix XOR ko range XOR ke liye, n mod 4 se 1 se n tak ke XOR ke liye, aur prefix values ke map se diye gaye XOR wale stretches ke liye use kar sakta hai",
+        "saare pairs ya stretches par AND, OR aur XOR ke jod me har bit ka contribution alag se gin sakta hai, 64-bit totals ke saath",
+        "ans | (1 << b) se upar ke bit se greedy karke sabse bada AND, ya waisa koi bit result, bana sakta hai, aur jaanta hai ki ye sahi kyun hai"
+      ],
+      "sections": [
+        {
+          "heading": "Kyun zaroori: kahan kaam aata hai",
+          "body": {
+            "$file": "s01-why.hg.md"
+          }
+        },
+        {
+          "heading": "Mask = subset",
+          "body": {
+            "$file": "s02-masks.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 1: 5 parcels ke saare 32 subset sums, har mask par n bit checks se aur har mask par 1 step se, aur 16 kg wale 3 subsets (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 1: 5 parcels ke saare 32 subset sums, har mask par n bit checks se aur har mask par 1 step se, aur 16 kg wale 3 subsets (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Submasks enumerate",
+          "body": {
+            "$file": "s03-submasks.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 2: (s - 1) & m loop se 13 ke submasks, 0 chhodne wala loop, 5 ke supermasks, aur 3^k ki ginti (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 2: (s - 1) & m loop se 13 ke submasks, 0 chhodne wala loop, 5 ke supermasks, aur 3^k ki ginti (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Prefix XOR",
+          "body": {
+            "$file": "s04-prefix-xor.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 3: n = 0 se 11 aur 10^18 ke liye 1 se n tak ka XOR, aur 9 ticket codes me XOR 0 wala sabse lamba stretch (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 3: n = 0 se 11 aur 10^18 ke liye 1 se n tak ka XOR, aur 9 ticket codes me XOR 0 wala sabse lamba stretch (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Bit by bit greedy",
+          "body": {
+            "$file": "s05-greedy.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Sensor program: kam se kam 3 dinon ke stretch ka sabse bada AND, upar ke bit se neeche tak banaya (C++)"
+            },
+            {
+              "caption": "Sensor program: kam se kam 3 dinon ke stretch ka sabse bada AND, upar ke bit se neeche tak banaya (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Har bit alag: contribution technique",
+          "body": {
+            "$file": "s06-contribution.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 4: 6 values ke saare 15 pairs par AND aur OR ka jod, har baar 1 bit, aur n = 10^5 ka worst case (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 4: 6 values ke saare 15 pairs par AND aur OR ka jod, har baar 1 bit, aur n = 10^5 ka worst case (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Gray code: ek bit badal kar saare masks",
+          "body": {
+            "$file": "s07-gray.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Gray program: 3 bits ka Gray order aur har step me palatne wala bit, aur 16 bits tak ka check (C++)"
+            },
+            {
+              "caption": "Gray program: 3 bits ka Gray order aur har step me palatne wala bit, aur 16 bits tak ka check (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Hal kiye udaharan (C++ aur Java)",
+          "body": {
+            "$file": "s08-worked.hg.md"
+          }
+        },
+        {
+          "heading": "Dry run: kadam-kadam (visual)",
+          "body": {
+            "$file": "s09-dryrun.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Dry-run program: 4, 7 aur 2 wazan wale 3 items ka subset-sum table, har mask ki 1 line (C++)"
+            },
+            {
+              "caption": "Dry-run program: 4, 7 aur 2 wazan wale 3 items ka subset-sum table, har mask ki 1 line (Java)"
+            }
+          ],
+          "visual": {
+            "alt": "4, 7 aur 2 wazan wale 3 items ke subset sums ka table masks 1 se 7 ke liye bhara jaata hai. Har mask apna sabse neeche ka set bit leta hai, us item ke bina wala chhota mask dekhta hai aur item ka wazan jodta hai: sum[1] = 4, sum[2] = 7, sum[3] = 11, sum[4] = 2, sum[5] = 6, sum[6] = 9 aur sum[7] = 13, har mask par 1 addition.",
+            "data": {
+              "layers": [
+                {
+                  "id": "vars",
+                  "label": "variables"
+                },
+                {
+                  "id": "mbits",
+                  "label": "m ke 3 bits, bit 2 baayen aur bit 0 daayen"
+                },
+                {
+                  "id": "table",
+                  "label": "table sum[0] se sum[7] tak (chamakta = abhi bhari entry)"
+                },
+                {
+                  "id": "printed",
+                  "label": "chhapa hua"
+                }
+              ],
+              "frames": [
+                {
+                  "caption": "3 items ka wazan 4, 7 aur 2 hai, aur item i bit i hai. Table me 8 entries hain, har mask ki 1. sum[0] = 0 khaali subset hai. Baaki har entry ek chhoti entry ko dobara use karegi."
+                },
+                {
+                  "caption": "m = 1 = 001. low = 1, to item 0, aur m ^ low = 0. sum[1] = sum[0] + 4 = 4."
+                },
+                {
+                  "caption": "m = 2 = 010. low = 2, to item 1. m ^ low = 0, aur sum[2] = 0 + 7 = 7."
+                },
+                {
+                  "caption": "m = 3 = 011. Sabse neeche ka bit phir se bit 0 hai. Item 0 hatao to mask 2 milta hai, jo pehle se bhara hai: sum[3] = sum[2] + 4 = 11."
+                },
+                {
+                  "caption": "m = 4 = 100. low = 4, to item 2, aur sum[4] = sum[0] + 2 = 2."
+                },
+                {
+                  "caption": "m = 5 = 101: items 0 aur 2. Item 0 hatao to mask 4 milta hai: sum[5] = 2 + 4 = 6."
+                },
+                {
+                  "caption": "m = 6 = 110: items 1 aur 2. Sabse neeche ka bit bit 1 hai, value 2, to mask 4 dekho: sum[6] = 2 + 7 = 9."
+                },
+                {
+                  "caption": "m = 7 = 111, teeno 3 items. Item 0 hatao to mask 6 milta hai: sum[7] = 9 + 4 = 13, jo 4 + 7 + 2 hai."
+                },
+                {
+                  "caption": "7 additions ke baad table bhar gaya, har mask ka 1: 0, 4, 7, 11, 2, 6, 9 aur 13. Har look-up ek chhote mask par gaya, jo pehle bhara tha."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "heading": "C++ aur Java: kya alag hai",
+          "body": {
+            "$file": "s10-cpp-java.hg.md"
+          }
+        },
+        {
+          "heading": "Aam galtiyan aur galat-fehmiyan",
+          "body": {
+            "$file": "s11-mistakes.hg.md"
+          }
+        },
+        {
+          "heading": "Interview aur contest me kaise aata hai",
+          "body": {
+            "$file": "s12-interview.hg.md"
+          },
+          "qa": [
+            {
+              "q": "n alag numbers wale array ka har subset print karo, bina recursion ke. Iski cost kya hai?",
+              "a": "Masks use karo. m ko 0 se 2^n - 1 tak chalao, item i subset me hai jab (m >> i) & 1 1 ho, to i par 0 se n - 1 tak ka andar ka loop items print karta hai. Har subset theek ek baar aata hai, kyunki har subset ka theek 1 mask hai. Cost O(n * 2^n) time hai, aur output khud itna bada hai, to isse tez kuch nahi ho sakta. Memory O(n) hai, ek baar me 1 subset. n = 30 tak 1 int theek hai; uske aage 1LL << i ya 1L << i ke saath 64-bit mask lo, par 2^31 subsets waise bhi kisi time limit me nahi aayenge. Agar interviewer subsets kisi aur order me chahe, jaise size ke hisaab se, to main masks ko popcount se sort kar sakta hoon, ya unhe Gray order me chal sakta hoon taaki har step 1 item jode ya hataye."
+            },
+            {
+              "q": "n bits ke har mask ke har submask par loop 3^n steps kyun leta hai, 4^n kyun nahi?",
+              "a": "Un pairs (m, s) ko gino jahan s, m ka submask hai. Ek baar me 1 item dekho. Theek 3 cases hain: item s me hai, aur isliye m me bhi; wo m me hai par s me nahi; ya wo m me nahi hai, aur tab s me bhi nahi ho sakta. 4th case, s me ho par m me nahi, allowed nahi hai. n items apne cases alag alag chunte hain, to 3^n pairs hain, aur loop s = (s - 1) & m har pair par ek baar jaata hai. 4^n masks ke saare pairs ginega, par s, m se bandha hai. Numbers: n = 15 ke liye 3^15 lagbhag 1.4 * 10^7 hai, theek; n = 20 ke liye 3^20 lagbhag 3.5 * 10^9 hai, bahut dheema, aur tumhe SOS DP jaisa smart tareeka chahiye."
+            },
+            {
+              "q": "10^5 tak n numbers diye hain, sab 2^30 se chhote. Saare pairs par alag bits ki ginti ka jod nikalo.",
+              "a": "Ek pair ke alag bits ki ginti a ^ b ka popcount hai, aur wo bits par ek jod hai. To order badlo: har bit b ke liye 0 se 29 tak, ones gino, yaani wo numbers jinme bit b set hai, aur zeros = n - ones. Ek pair bit b par tabhi alag hai jab unme se 1 me wo bit ho, to bit b ones * zeros jodta hai. Jawab 30 bits par ones * zeros ka jod hai. Ye O(n^2) ki jagah O(30 * n) hai, jo 5 * 10^9 pairs hote. Trap type ka hai: ek hi bit par ones * zeros 2.5 * 10^9 ho sakta hai, aur total usse 30 guna tak, to ise long long ya long me rakho. Agar wo khud a ^ b ka jod poochhein, to isi ginti ko 2^b ka weight milta hai."
+            },
+            {
+              "q": "Saare pairs i < j par a[i] & a[j] ki sabse badi value dhoondho, har pair try karne se tez.",
+              "a": "Jawab upar ke bit se banao. ans = 0 se shuru karo. b ko 29 se 0 tak neeche le jao, cand = ans | (1 << b) lo aur wo numbers x gino jinme (x & cand) == cand. Agar kam se kam 2 numbers me cand hai, to ek pair ke AND me wo saare bits hain, to ans = cand rakho; nahi to bit b pehle jeete bits ke saath kabhi jawab me nahi aa sakta, to use chhod do. Ye safe hai kyunki bit b ki value 2^b hai, neeche ke saare bits milakar 2^b - 1 se zyada. Cost O(30 * n) hai. Check me ans | (1 << b) hona chahiye, akela 1 << b nahi, warna tum aisa bit rakh sakte ho jo kisi pair me upar wale bits ke saath nahi hai. k numbers ke sabse bade AND ke liye 2 ko k kar do."
+            }
+          ]
+        },
+        {
+          "heading": "Saar aur revision card",
+          "body": {
+            "$file": "s13-summary.hg.md"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "stem": "Items 0 se gine jaate hain. Subset {0, 2, 3} kis mask se dikhta hai?",
+          "options": [
+            "11, jo `1011` hai",
+            "7, jo `0111` hai",
+            "13, jo `1101` hai",
+            "26, jo `11010` hai"
+          ],
+          "explanation": "Bit i 1 hai jab item i andar hai: 2^0 + 2^2 + 2^3 = 1 + 4 + 8 = 13 = `1101`, daayen se padho. 11 = `1011` {0, 1, 3} hai: ye items ko baayen se padhta hai. 7 {0, 1, 2} hai, pehle 3 items. 26 = `11010` items ko 1 se ginta hai, to har bit 1 jagah upar baitha hai."
+        },
+        {
+          "stem": "`for (s = m; ; s = (s - 1) & m) { ...; if (s == 0) break; }` me m = 10 ke saath s kaun si values leta hai, order me?",
+          "options": [
+            "10, 8, 2, 0",
+            "10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0",
+            "10, 2, 8, 0",
+            "10, 8, 2"
+          ],
+          "explanation": "10 = `1010` me bits 3 aur 1 hain, to iske 4 submasks hain. (10 - 1) & 10 = 9 & 10 = 8, (8 - 1) & 10 = 7 & 10 = 2, (2 - 1) & 10 = 1 & 10 = 0, aur phir loop toot jaata hai. Submasks sabse bade se aate hain, aur 0 bhi aata hai. Lambi list bina AND ke ulti ginti hai. Bina 0 wali list wo hai jo `s > 0` wala loop deta hai."
+        },
+        {
+          "stem": "n = 15 bits ke har mask m ke liye tum m ke har submask par loop chalate ho. Kul milakar lagbhag kitne steps hain?",
+          "options": [
+            "2^15 = 32768",
+            "15 * 2^15, lagbhag 4.9 * 10^5",
+            "4^15, lagbhag 1.1 * 10^9",
+            "3^15, lagbhag 1.4 * 10^7"
+          ],
+          "explanation": "15 me se har item s me hai, m me par s me nahi, ya m me nahi: har ek ke 3 choices, to 3^15 = 14348907 pairs (m, s). 4^15 = 1073741824 masks ke har pair ko ginta hai, par s ko m ke andar hona chahiye. 2^15 sirf masks ki ginti hai, aur 15 * 2^15 har mask ke har bit ko ek baar dekhne ki cost hai."
+        },
+        {
+          "stem": "`1 ^ 2 ^ 3 ^ ... ^ 14` kya hai?",
+          "options": [
+            "14",
+            "15",
+            "1",
+            "0"
+          ],
+          "explanation": "14 mod 4 = 2, aur us case me 1 se n tak ka XOR n + 1 = 15 hai. Check: 1 se 11 tak 0 deta hai, kyunki 11 mod 4 = 3. Phir 12 ^ 13 = 1 aur 1 ^ 14 = 15. 14 n mod 4 = 0 wala case hai, 1 n mod 4 = 1 hai aur 0 n mod 4 = 3 hai: table 1 jagah khisak gaya."
+        },
+        {
+          "stem": "Positions 1 se 4 par values `6 5 0 6` hain, to prefix XOR px = 0, 6, 3, 3, 5 hai. Positions 2 se 4 ka XOR kya hai?",
+          "options": [
+            "5",
+            "6",
+            "0",
+            "3"
+          ],
+          "explanation": "Ye `px[4] ^ px[1]` = 5 ^ 6 = 3 hai. Check: 5 ^ 0 ^ 6 = 3. 6 `px[4] ^ px[2]` = 5 ^ 3 se aata hai, wo off-by-one jo position 2 gira deta hai. 5 akela px[4] hai, saari 4 positions ka XOR. 0 ka matlab hota ki stretch cancel ho jaata hai, par 5 ^ 0 ^ 6 nahi hota."
+        },
+        {
+          "stem": "Values `3 5 6` ke liye saare 3 pairs par `a[i] ^ a[j]` ka jod kya hai?",
+          "options": [
+            "14",
+            "7",
+            "28",
+            "6"
+          ],
+          "explanation": "Bits 0, 1 aur 2 me se har ek par 3 me se theek 2 values me wo bit hai: 3 = `011`, 5 = `101`, 6 = `110`. To har bit ke ones * zeros = 2 * 1 = 2 pairs hain, aur jod 2 * (1 + 2 + 4) = 14 hai. Pair by pair: 3 ^ 5 = 6, 3 ^ 6 = 5, 5 ^ 6 = 3, aur 6 + 5 + 3 = 14. 7 bhool jaata hai ki har bit par 2 pairs alag hain. 28 har pair ko 2 baar ginta hai. 6 sirf pehla pair hai."
+        },
+        {
+          "stem": "`12 10 7 14` se ek pair ke sabse bade AND ka greedy: bit 3 par 3 values me 8 hai, to bit 3 rakha jaata hai. Neeche ke bits dekhne se pehle ise kyun rakh sakte hain?",
+          "options": [
+            "Kyunki values sorted hain",
+            "Kyunki values jodne par AND sirf badhta hai",
+            "Kyunki 2^3 = 8, 1 + 2 + 4 = 7 se zyada hai, jo bits 0 se 2 zyada se zyada jod sakte hain",
+            "Kyunki kisi pair me hamesha har bit hota hai"
+          ],
+          "explanation": "Bit 3 set wala har result kam se kam 8 hai, aur bina uske har result, same upar ke bits ke saath, zyada se zyada 7 hai. To bit 3 jeetna hamesha sahi hai, neeche kuch bhi ho. Yahan values sorted nahi hain, aur tareeke ko iski zaroorat bhi nahi. Values jodne par AND sirf ghatta hai. Run aage chalta hai: 12 rakha jaata hai (12 aur 14 me hai), 14 aur 13 chhode jaate hain, to jawab 12 = 12 & 14 hai."
+        }
+      ],
+      "hands_on": [
+        {
+          "id": "ladoo-trays-cpp",
+          "title": "Ladoo ke dibbe jo poori trays bharein (C++)",
+          "task": {
+            "$file": "handson-task.hg.md"
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bitmasks: subset ek mask kaise hai, saare subsets, saare subset sums aur saare masks ke saare submasks ki cost kya hai, submasks kaise list karein, prefix XOR aur 1 se n tak ka XOR kya hai, upar ke bit se greedy kaise chalta hai, aur bit by bit kaise ginein?",
+        "back": "Bit i = item i, 0 se; masks 0 se 2^n - 1 saare subsets hain. 2^20 lagbhag 10^6 hai: n <= 20 ke liye n * 2^n theek hai. 2^n me subset sums: low = m & -m, sum[m] = sum[m ^ low] + w[ctz(m)], m = 1 se, sum[0] = 0 ke saath. Submasks: for (s = m; ; s = (s - 1) & m) { ...; if (s == 0) break; }; s > 0 khaali wala chhod deta hai; s >= 0 kabhi khatam nahi hota. Saare masks ke saare submasks: 3^n (n <= 15 se 17). Prefix XOR: px[0] = 0, l se r px[r] ^ px[l - 1] hai; stretch prefixes ka ek pair hai; XOR k map aur seen[0] = 1 se gino. 1 se n tak ka XOR: n mod 4 = 0, 1, 2, 3 ke liye n, 1, n + 1, 0; l se r f(r) ^ f(l - 1) hai. Greedy: 2^b > 2^b - 1; upar se, ans | (1 << b) rakho agar kisi valid choice me wo ho. Har bit: AND pairs ones(ones - 1)/2, OR pairs saare minus zeros(zeros - 1)/2, XOR pairs ones * zeros, guna 2^b; totals 64-bit me. Gray code: i ^ (i >> 1), har step 1 bit."
+      }
+    }
+  }
+}

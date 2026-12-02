@@ -1,0 +1,603 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "common-feature-flags",
+  "version": 1,
+  "title": "Feature switches in the hostel app",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "bit-manipulation"
+    ],
+    "patterns": [
+      "bitwise-and-or",
+      "popcount",
+      "bit-counting"
+    ],
+    "extra": [
+      "xor-pitfall",
+      "and-identity"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own hostel app story, statement, numbers, tests, solutions and editorial; AND, OR and counting bits seen exactly once are standard ideas, the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Bits and the basics of maths",
+      "position": 12
+    }
+  ],
+  "statement": "The boys' hostel of a college in Bhopal has a phone app with 30 features: the mess menu, laundry slots, a lost-and-found board, and so on. The features are numbered from 0 to 29. Each of the `n` students turns some features on. Student `i` is described by a mask `a[i]`: bit `b` of `a[i]` is 1 when feature `b` is on for that student. Bits are numbered from 0 (the lowest bit).\n\nThe warden wants 3 numbers:\n\n- the mask of features that **every** student has on (the AND of all masks),\n- the mask of features that **at least 1** student has on (the OR of all masks),\n- **how many** features are on for **exactly 1** student.\n\n**Print these 3 numbers.**",
+  "input_format": "The first line has 1 integer `n`, the number of students.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the feature masks, separated by spaces.",
+  "output_format": "Print 3 integers on 1 line, separated by spaces: the AND of all masks, the OR of all masks, and the number of features that exactly 1 student has on.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `0 ≤ a[i] < 2^30` (at most 1073741823)\n- Every mask fits in a 32-bit `int`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": 0,
+      "max": 1073741823,
+      "note": "below 2^30"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least 1 student. If no feature is shared by everyone, the AND is 0; if nobody turned anything on, the OR is 0; if no feature has exactly 1 student, the count is 0.",
+    "multiple_answers": "The 3 numbers are fixed by the masks, so the output is unique."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-xor-once.py"
+      },
+      "expect": "WA",
+      "why": "Counts the set bits of the XOR of all masks as the features with exactly 1 student, but XOR keeps every feature with an odd number of students, so a feature 3 students have is counted too."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-and-zero.cpp"
+      },
+      "expect": "WA",
+      "why": "Starts the AND at 0, the way a sum starts at 0, so the features everyone has always come out as 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-bit-29.java"
+      },
+      "expect": "WA",
+      "why": "Counts students per feature with b < 29, so feature 29 is never counted as a feature with exactly 1 student."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n13 7 5 12\n",
+          "expected": "4 15 1\n",
+          "explanation": "In binary the masks are 1101, 0111, 0101 and 1100. Feature 2 is on for all 4, so the AND is 4. Features 0 to 3 are each on for someone, so the OR is 15. Feature 0 has 3 students, feature 1 has 1, feature 2 has 4 and feature 3 has 2: only feature 1 has exactly 1 student."
+        },
+        {
+          "input": "1\n1073741823\n",
+          "expected": "1073741823 1073741823 30\n",
+          "explanation": "1 student with all 30 features: the AND and the OR are both that mask, and each of the 30 features has exactly 1 student."
+        },
+        {
+          "input": "5\n0 6 6 6 1\n",
+          "expected": "0 7 1\n",
+          "explanation": "The first student has nothing on, so the AND is 0. Features 1 and 2 have 3 students each and feature 0 has 1, so the count is 1. The XOR of the masks is 7, which wrongly suggests 3 features."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n",
+          "note": "1 student, no feature on"
+        },
+        {
+          "input": "1\n5\n",
+          "note": "1 student: AND = OR = 5, count 2"
+        },
+        {
+          "input": "2\n3 3\n",
+          "note": "2 equal masks: count 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1073741823 1073741823\n",
+          "note": "every feature for both: count 0"
+        },
+        {
+          "input": "2\n536870912 0\n",
+          "note": "only feature 29, for 1 student"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          50000,
+          "random"
+        ],
+        [
+          102,
+          50000,
+          "top"
+        ],
+        [
+          103,
+          50000,
+          "dense"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1 1\n",
+          "note": "a feature with 3 students: XOR keeps it"
+        },
+        {
+          "input": "3\n7 7 7\n",
+          "note": "3 features with 3 students each: count 0"
+        },
+        {
+          "input": "4\n8 4 2 1\n",
+          "note": "every feature has exactly 1 student: count 4, AND 0"
+        },
+        {
+          "input": "3\n536870912 1 1\n",
+          "note": "feature 29 has exactly 1 student"
+        },
+        {
+          "input": "5\n0 0 0 0 0\n",
+          "note": "nobody has anything: 0 0 0"
+        },
+        {
+          "input": "4\n15 15 15 14\n",
+          "note": "AND 14, only feature 0 is missing for 1 student"
+        },
+        {
+          "input": "6\n1 2 1 2 1 4\n",
+          "note": "feature 0 has 3 students, feature 1 has 2, feature 2 has 1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "random"
+        ],
+        [
+          2,
+          5,
+          "sparse"
+        ],
+        [
+          3,
+          6,
+          "triple"
+        ],
+        [
+          4,
+          8,
+          "top"
+        ],
+        [
+          5,
+          10,
+          "dense"
+        ],
+        [
+          6,
+          12,
+          "short"
+        ],
+        [
+          7,
+          20,
+          "triple"
+        ],
+        [
+          8,
+          40,
+          "sparse"
+        ],
+        [
+          9,
+          80,
+          "same"
+        ],
+        [
+          10,
+          150,
+          "triple"
+        ],
+        [
+          11,
+          300,
+          "top"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50000,
+          "random"
+        ],
+        [
+          202,
+          50000,
+          "sparse"
+        ],
+        [
+          203,
+          50000,
+          "short"
+        ],
+        [
+          204,
+          50000,
+          "dense"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          50000,
+          "triple"
+        ],
+        [
+          302,
+          50000,
+          "top"
+        ],
+        [
+          303,
+          50000,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1073741823\n",
+          "note": "the largest output: all 30 features, count 30"
+        },
+        {
+          "input": "3\n0 0 0\n",
+          "note": "the smallest output: 0 0 0"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          20,
+          "dense"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The first 2 numbers are 1 loop each: AND all masks together and OR all masks together. What should the AND start from?",
+    "For the count, you need to know, for every feature, whether 0, 1, or 2 or more students have it. Counting students per bit (30 counters) works. Why does the XOR of all masks not work?",
+    "Keep 2 masks: seen (at least 1 student) and more (at least 2). For each mask m: more |= seen & m, then seen |= m. At the end the answer is the popcount of seen & ~more, and seen is the OR."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(30 · n)",
+      "space": "O(n)",
+      "summary": "For each of the 30 features, count the students who have it: count n puts it in the AND, count at least 1 in the OR, count exactly 1 in the answer."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "One pass with 3 masks: the AND (started from the first mask), seen = OR of all masks, and more = features seen at least twice, updated by more |= seen & m before seen |= m. The answer is popcount(seen & ~more)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "flags-dry-run",
+      "kind": "dry-run",
+      "alt": "Masks 13, 7, 5, 12. After each student, more grows 0, 5, 5, 13 and seen grows 13, 15, 15, 15, while the AND falls 13, 5, 5, 4. At the end seen & ~more = 2: only feature 1 has exactly 1 student. Output 4 15 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "m",
+          "all_and",
+          "seen",
+          "more",
+          "once"
+        ],
+        "steps": {
+          "more": {
+            "caption": "Student {i + 1} has mask {m}. Features already seen that this student also has join more: more = {more}."
+          },
+          "seen": {
+            "caption": "Add the mask to seen: seen = {seen}. The AND so far is {all_and}."
+          },
+          "once": {
+            "caption": "Seen by someone ({seen}) but not by 2 or more ({more}): once = {once}."
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the AND, the OR, and the number of set bits in once."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "m",
+              "all_and",
+              "seen",
+              "more",
+              "once"
+            ]
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n masks: the features everyone has, the features someone has, and how many features exactly 1 has. Which 3 masks do you keep, and why is XOR wrong for the last one?",
+    "back": "and = a[0] then and &= m (never start at 0); seen |= m is the OR; more |= seen & m before seen |= m. Exactly 1 = popcount(seen & ~more). XOR keeps odd counts (1, 3, 5...), not exactly 1. O(n). Traps: AND from 0, XOR, missing bit 29."
+  },
+  "related": [
+    "extra-parcel-code",
+    "flip-count-between-codes",
+    "lamp-row-toggle",
+    "best-and-pair"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel app ke feature switches",
+      "statement": "Bhopal ke ek college ke boys hostel ki ek phone app hai jisme 30 features hain: mess ka menu, laundry slots, kho-paaya board, aur aise hi. Features 0 se 29 tak numbered hain. `n` students me se har ek kuch features on karta hai. Student `i` ko ek mask `a[i]` batata hai: `a[i]` ka bit `b` 1 hai jab us student ke liye feature `b` on ho. Bits 0 se gine jaate hain (sabse neeche wala bit).\n\nWarden ko 3 numbers chahiye:\n\n- un features ka mask jo **har** student ke on hain (saare masks ka AND),\n- un features ka mask jo **kam se kam 1** student ke on hain (saare masks ka OR),\n- **kitne** features **theek 1** student ke on hain.\n\n**Ye 3 numbers print karo.**",
+      "input_format": "Pehli line me 1 integer `n`, students ki ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, feature masks, spaces se alag.",
+      "output_format": "1 line par 3 integers print karo, spaces se alag: saare masks ka AND, saare masks ka OR, aur un features ki ginti jo theek 1 student ke on hain.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `0 ≤ a[i] < 2^30` (zyada se zyada 1073741823)\n- Har mask 32-bit `int` me aata hai.",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam 1 student hai. Agar koi feature sabka common nahi, to AND 0 hai; agar kisi ne kuch on nahi kiya, to OR 0 hai; agar kisi feature ka theek 1 student nahi, to ginti 0 hai.",
+        "multiple_answers": "3 numbers masks se tay hote hain, isliye output unique hai."
+      },
+      "hints": [
+        "Pehle 2 numbers me se har ek 1 loop hai: saare masks ka AND lo aur saare masks ka OR lo. AND kis value se shuru hona chahiye?",
+        "Ginti ke liye har feature ke baare me jaanna hai ki use 0, 1, ya 2 ya zyada students ne on kiya. Har bit ke students ginna (30 counters) chalta hai. Saare masks ka XOR kyun nahi chalta?",
+        "2 masks rakho: seen (kam se kam 1 student) aur more (kam se kam 2). Har mask m ke liye: more |= seen & m, phir seen |= m. Aakhir me jawab seen & ~more ka popcount hai, aur seen hi OR hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "30 features me se har ek ke liye un students ko gino jinke paas wo hai: ginti n ho to wo AND me, kam se kam 1 ho to OR me, theek 1 ho to jawab me."
+        },
+        {
+          "name": "optimal",
+          "summary": "3 masks ke saath ek pass: AND (pehle mask se shuru), seen = saare masks ka OR, aur more = kam se kam do baar dikhe features, jo seen |= m se pehle more |= seen & m se badhta hai. Jawab popcount(seen & ~more) hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Binary me masks 1101, 0111, 0101 aur 1100 hain. Feature 2 saare 4 ke liye on hai, to AND 4 hai. Features 0 se 3 har ek kisi na kisi ke on hain, to OR 15 hai. Feature 0 ke 3 students hain, feature 1 ka 1, feature 2 ke 4 aur feature 3 ke 2: sirf feature 1 ka theek 1 student hai."
+            },
+            {
+              "explanation": "1 student jiske saare 30 features on hain: AND aur OR dono wahi mask hain, aur 30 features me se har ek ka theek 1 student hai."
+            },
+            {
+              "explanation": "Pehle student ke paas kuch on nahi, to AND 0 hai. Features 1 aur 2 me se har ek ke 3 students hain aur feature 0 ka 1, to ginti 1 hai. Masks ka XOR 7 hai, jo galti se 3 features bata deta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "flags-dry-run",
+          "alt": "Masks 13, 7, 5, 12. Har student ke baad more 0, 5, 5, 13 badhta hai aur seen 13, 15, 15, 15, jabki AND 13, 5, 5, 4 tak girta hai. Aakhir me seen & ~more = 2: sirf feature 1 ka theek 1 student hai. Output 4 15 1.",
+          "data": {
+            "steps": {
+              "more": {
+                "caption": "Student {i + 1} ka mask {m} hai. Pehle dikhe features jo is student ke paas bhi hain, more me judte hain: more = {more}."
+              },
+              "seen": {
+                "caption": "Mask ko seen me jodo: seen = {seen}. Ab tak ka AND {all_and} hai."
+              },
+              "once": {
+                "caption": "Kisi ke paas dikha ({seen}) par 2 ya zyada ke paas nahi ({more}): once = {once}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: AND, OR, aur once ke set bits ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n masks: jo features sabke paas hain, jo kisi ke paas hain, aur kitne features theek 1 ke paas hain. Kaunse 3 masks rakhoge, aur aakhri ke liye XOR galat kyun hai?",
+        "back": "and = a[0] phir and &= m (0 se kabhi shuru nahi); seen |= m hi OR hai; seen |= m se pehle more |= seen & m. Theek 1 = popcount(seen & ~more). XOR odd ginti (1, 3, 5...) rakhta hai, theek 1 nahi. O(n). Jaal: AND 0 se, XOR, bit 29 chhootna."
+      }
+    }
+  }
+}

@@ -1,0 +1,668 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "crate-pairs-divisible-loads",
+  "version": 1,
+  "title": "Crate pairs for the goods train",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "hashing",
+      "math"
+    ],
+    "patterns": [
+      "remainder-counting",
+      "complement-lookup"
+    ],
+    "extra": [
+      "modulo",
+      "frequency-map",
+      "pairing",
+      "greedy-proof",
+      "timed-checkpoint"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own goods-shed story with crate pallets weighed in blocks, statement, tests, solutions and editorial; grouping numbers by remainder is common knowledge, the story, numbers and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Sorting thinking, binary search and the basics of greedy",
+      "position": 610
+    }
+  ],
+  "statement": "Suresh works at the railway goods shed in Jhansi. Tonight `n` crates wait for the goods train, and crate `i` has a load of `w[i]` kg. The crates travel on pallets, and **every pallet carries exactly 2 crates**.\n\nThe shed's crane weighs in whole blocks of `k` kg, so the station master accepts a pallet only when the total load of its 2 crates is **a multiple of `k`**. Each crate can go on at most 1 pallet. A crate that does not go on any pallet waits for the next train.\n\n**Print the largest number of pallets Suresh can load.**",
+  "input_format": "The first line has 2 integers `n` and `k`, the number of crates and the block size of the crane.\n\nThe second line has `n` integers `w[1] w[2] ... w[n]`, the loads of the crates.",
+  "output_format": "Print 1 integer: the largest number of pallets, each with 2 crates whose total load is a multiple of `k`. It can be 0.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ k ≤ 10^9`\n- `1 ≤ w[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "w[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no 2 crates have a total that is a multiple of k (for example when n = 1), print 0.",
+    "multiple_answers": "Many different sets of pallets can reach the largest number; print only the number, which is unique.",
+    "no_answer": "Loading 0 pallets is always allowed, so there is always an answer."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-alone.py"
+      },
+      "expect": "WA",
+      "why": "Takes the partner remainder as k - r, which is k (never a remainder) when r = 0, so crates whose loads are multiples of k are never paired with each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-half-double.cpp"
+      },
+      "expect": "WA",
+      "why": "When k is even, the remainder k / 2 must pair with itself, but it is treated like 2 different groups and gives min(c, c) = c pallets instead of c / 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-both-sides.java"
+      },
+      "expect": "WA",
+      "why": "Adds min(cnt[r], cnt[k - r]) for every remainder r, so each pair of groups r and k - r is counted twice, once from each side."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-scan-partner.cpp"
+      },
+      "expect": "TLE",
+      "why": "Lets every unpaired crate scan all later crates for a partner; when few crates fit together that is about 2 · 10^10 checks."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "k",
+        "mode",
+        "vmax"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 4\n13 7 8 5 20 6 10\n",
+          "expected": "3\n",
+          "explanation": "The remainders by 4 are 1, 3, 0, 1, 0, 2, 2. The crates 8 and 20 (remainder 0) go together, 6 and 10 (remainder 2) go together, and 1 crate of remainder 1 goes with 7 (remainder 3). The other crate of remainder 1 has no partner left. 3 pallets."
+        },
+        {
+          "input": "6 5\n5 10 15 3 2 7\n",
+          "expected": "2\n",
+          "explanation": "The remainders by 5 are 0, 0, 0, 3, 2, 2. 3 crates of remainder 0 make only 1 pallet, and the third waits. The crate 3 needs remainder 2: it goes with 2 or 7, 1 pallet. In all 2."
+        },
+        {
+          "input": "7 10\n4 6 6 4 5 5 5\n",
+          "expected": "3\n",
+          "explanation": "4 needs 6, and there are 2 of each: 2 pallets. A 5 needs another 5, so the 3 crates of 5 make 1 pallet and 1 crate waits. In all 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n",
+          "note": "1 crate: no pallet"
+        },
+        {
+          "input": "2 1\n3 4\n",
+          "note": "k = 1: every total is a multiple"
+        },
+        {
+          "input": "2 3\n1 1\n",
+          "note": "2 crates that do not fit: 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          1000,
+          "rem",
+          999
+        ],
+        [
+          102,
+          70000,
+          1000000000,
+          "rand",
+          1000000000
+        ],
+        [
+          103,
+          70000,
+          999999937,
+          "rem",
+          1000000000
+        ],
+        [
+          104,
+          200000,
+          2,
+          "rand",
+          999
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n1 2 3 4\n",
+          "note": "k = 1: all crates pair, n / 2"
+        },
+        {
+          "input": "5 2\n1 3 5 7 9\n",
+          "note": "k = 2 and all loads odd: the remainder k / 2 pairs with itself"
+        },
+        {
+          "input": "3 1000000000\n1000000000 1000000000 1000000000\n",
+          "note": "the largest k and loads equal to k: remainder 0"
+        },
+        {
+          "input": "4 10\n5 5 5 15\n",
+          "note": "4 crates of remainder k / 2: 2 pallets, not 4"
+        },
+        {
+          "input": "6 6\n1 1 1 1 5 11\n",
+          "note": "4 crates of remainder 1 but only 2 of remainder 5"
+        },
+        {
+          "input": "4 7\n3 3 3 3\n",
+          "note": "all the same remainder that is not 0 or k / 2: 0 pallets"
+        },
+        {
+          "input": "6 4\n2 6 10 4 8 1\n",
+          "note": "remainders 2, 2, 2, 0, 0, 1: an odd group of k / 2"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          6,
+          "lopsided",
+          500
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          3,
+          "rand",
+          20
+        ],
+        [
+          2,
+          8,
+          4,
+          "rem",
+          30
+        ],
+        [
+          3,
+          10,
+          6,
+          "half",
+          50
+        ],
+        [
+          4,
+          12,
+          5,
+          "rand",
+          40
+        ],
+        [
+          5,
+          20,
+          7,
+          "lopsided",
+          100
+        ],
+        [
+          6,
+          30,
+          10,
+          "rem",
+          100
+        ],
+        [
+          7,
+          50,
+          2,
+          "rand",
+          100
+        ],
+        [
+          8,
+          100,
+          12,
+          "rem",
+          500
+        ],
+        [
+          9,
+          200,
+          9,
+          "zero",
+          900
+        ],
+        [
+          10,
+          500,
+          50,
+          "rand",
+          999
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000,
+          1000,
+          "rand",
+          999
+        ],
+        [
+          202,
+          200000,
+          500,
+          "rem",
+          999
+        ],
+        [
+          203,
+          200000,
+          998,
+          "lopsided",
+          999
+        ],
+        [
+          204,
+          70000,
+          123456789,
+          "rem",
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          200000,
+          1000,
+          "nomatch",
+          999
+        ],
+        [
+          302,
+          200000,
+          900,
+          "lopsided",
+          999
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          200000,
+          7,
+          "zero",
+          999
+        ],
+        [
+          402,
+          199999,
+          10,
+          "half",
+          999
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Whether 2 crates fit together depends only on their loads modulo k. Replace every load by its remainder and look at Sample 1 again.",
+    "A crate of remainder r fits exactly the crates of remainder (k - r) % k. So the groups pair up: r with k - r. Count the crates of each remainder in a map (k can be 10^9, too big for an array).",
+    "For r < k - r add min(cnt[r], cnt[k - r]). The remainder 0, and k / 2 when k is even, pair with themselves: add cnt / 2. Count each pair of groups only once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Go through the crates in order; each unpaired crate takes the first later unpaired crate whose total with it is a multiple of k. This greedy is correct, but when few crates fit it scans almost all crates for each one: about 2 · 10^10 checks."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) expected (O(n log n) with a sorted map)",
+      "space": "O(n)",
+      "summary": "Count the crates per remainder r = w % k in a map. For r < k - r add min(cnt[r], cnt[k - r]); for r = 0 and r = k / 2 add cnt[r] / 2."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "crate-pairs-dry-run",
+      "kind": "dry-run",
+      "alt": "With k = 4 the loads 13, 7, 8, 5, 20, 6, 10 leave the remainders 1, 3, 0, 1, 0, 2, 2. The map ends as 0: 2, 1: 2, 2: 2, 3: 1. Remainder 0 pairs with itself for 1 pallet, remainder 1 with remainder 3 for min(2, 1) = 1, and remainder 2 with itself for 1. The total is 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "r",
+          "s",
+          "cnt",
+          "other",
+          "pairs"
+        ],
+        "steps": {
+          "count": {
+            "caption": "Load {x} leaves remainder {r}. Crates with remainder {r} so far: {cnt[r]}."
+          },
+          "self": {
+            "caption": "Remainder {r} is its own partner ({s}): its {cnt[r]} crates add {cnt[r] // 2} to the pallets. Pallets so far: {pairs}."
+          },
+          "match": {
+            "caption": "Remainder {r} pairs with remainder {s}: min({cnt[r]}, {other}) = {min(cnt[r], other)} more. Pallets so far: {pairs}."
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "label": "the values right now",
+            "names": [
+              "x",
+              "r",
+              "s",
+              "other",
+              "pairs"
+            ]
+          },
+          {
+            "id": "printed",
+            "layer": "output",
+            "label": "printed"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n crates, pair them (each at most once) so that each pair's total is a multiple of k, k up to 10^9. What do you count, how do the groups pair up, and which 2 groups are special?",
+    "back": "Count crates per remainder w % k in a map. Group r pairs only with group (k - r) % k: for r < k - r add min(cnt[r], cnt[k - r]). Groups 0 and k / 2 (even k) pair inside themselves: cnt / 2. O(n). Traps: k - r for r = 0, min(c, c) for k / 2, counting r and k - r twice, scanning for partners (O(n^2))."
+  },
+  "related": [
+    "matching-letter-tiles-pairs",
+    "least-frequent-badge",
+    "trim-k-outliers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Goods train ke liye crate ki jodiyan",
+      "statement": "Suresh Jhansi ke railway goods shed me kaam karta hai. Aaj raat `n` crates goods train ka intezaar kar rahi hain, aur crate `i` ka load `w[i]` kg hai. Crates pallets par jaati hain, aur **har pallet theek 2 crates le jaata hai**.\n\nShed ki crane poore `k` kg ke blocks me tolti hai, isliye station master pallet tabhi leta hai jab uski 2 crates ka kul load **`k` ka multiple** ho. Har crate zyada se zyada 1 pallet par ja sakti hai. Jo crate kisi pallet par nahi jaati wo agli train ka intezaar karti hai.\n\n**Print karo ki Suresh zyada se zyada kitne pallets load kar sakta hai.**",
+      "input_format": "Pehli line me 2 integers `n` aur `k`, crates ki ginti aur crane ka block size.\n\nDoosri line me `n` integers `w[1] w[2] ... w[n]`, crates ke load.",
+      "output_format": "1 integer print karo: pallets ki sabse badi ginti, har ek me 2 crates jinka kul load `k` ka multiple hai. Ye 0 ho sakti hai.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ k ≤ 10^9`\n- `1 ≤ w[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar kinhi 2 crates ka kul load k ka multiple nahi hai (jaise jab n = 1), to 0 print karo.",
+        "multiple_answers": "Pallets ke bahut se alag sets sabse badi ginti tak pahunch sakte hain; sirf ginti print karo, jo unique hai.",
+        "no_answer": "0 pallets load karna hamesha allowed hai, isliye jawab hamesha hai."
+      },
+      "hints": [
+        "2 crates saath fit hoti hain ya nahi, ye sirf unke load modulo k par nirbhar hai. Har load ko uske remainder se badlo aur Sample 1 dobara dekho.",
+        "Remainder r wali crate theek remainder (k - r) % k wali crates se fit hoti hai. To groups jodi banaate hain: r ke saath k - r. Har remainder ki crates ek map me gino (k 10^9 tak ho sakta hai, array ke liye bahut bada).",
+        "r < k - r ke liye min(cnt[r], cnt[k - r]) jodo. Remainder 0, aur jab k even ho to k / 2, apne aap se jodi banaate hain: cnt / 2 jodo. Groups ki har jodi sirf ek baar gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Crates ko kram se dekho; har bina jodi wali crate pehli baad wali bina jodi crate leti hai jiske saath kul k ka multiple ho. Ye greedy sahi hai, par jab kam crates fit hon to har crate ke liye lagbhag saari crates scan karta hai: lagbhag 2 · 10^10 checks."
+        },
+        {
+          "name": "optimal",
+          "summary": "Map me har remainder r = w % k ki crates gino. r < k - r ke liye min(cnt[r], cnt[k - r]) jodo; r = 0 aur r = k / 2 ke liye cnt[r] / 2 jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "4 se remainders 1, 3, 0, 1, 0, 2, 2 hain. Crates 8 aur 20 (remainder 0) saath jaati hain, 6 aur 10 (remainder 2) saath jaati hain, aur remainder 1 ki 1 crate 7 (remainder 3) ke saath jaati hai. Remainder 1 ki doosri crate ke liye koi partner nahi bacha. 3 pallets."
+            },
+            {
+              "explanation": "5 se remainders 0, 0, 0, 3, 2, 2 hain. Remainder 0 ki 3 crates sirf 1 pallet banaati hain, aur teesri intezaar karti hai. Crate 3 ko remainder 2 chahiye: wo 2 ya 7 ke saath jaati hai, 1 pallet. Kul 2."
+            },
+            {
+              "explanation": "4 ko 6 chahiye, aur dono taraf 2 hain: 2 pallets. Ek 5 ko doosra 5 chahiye, to 5 ki 3 crates 1 pallet banaati hain aur 1 crate intezaar karti hai. Kul 3."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "crate-pairs-dry-run",
+          "alt": "k = 4 ke saath loads 13, 7, 8, 5, 20, 6, 10 remainders 1, 3, 0, 1, 0, 2, 2 dete hain. Map ant me 0: 2, 1: 2, 2: 2, 3: 1 hai. Remainder 0 apne aap se 1 pallet deta hai, remainder 1 remainder 3 ke saath min(2, 1) = 1, aur remainder 2 apne aap se 1. Total 3 hai.",
+          "data": {
+            "steps": {
+              "count": {
+                "caption": "Load {x} remainder {r} deta hai. Ab tak remainder {r} wali crates: {cnt[r]}."
+              },
+              "self": {
+                "caption": "Remainder {r} apna khud ka partner hai ({s}): uski {cnt[r]} crates pallets me {cnt[r] // 2} jodti hain. Ab tak pallets: {pairs}."
+              },
+              "match": {
+                "caption": "Remainder {r} ki jodi remainder {s} se: min({cnt[r]}, {other}) = {min(cnt[r], other)} aur. Ab tak pallets: {pairs}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "vars",
+                "label": "abhi ki values"
+              },
+              {
+                "id": "printed",
+                "label": "print hua"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n crates, unki jodiyan banao (har crate zyada se zyada ek baar) taaki har jodi ka kul k ka multiple ho, k 10^9 tak. Kya ginoge, groups kaise jodi banaate hain, aur kaunse 2 groups khaas hain?",
+        "back": "Map me har remainder w % k ki crates gino. Group r sirf group (k - r) % k se judta hai: r < k - r ke liye min(cnt[r], cnt[k - r]) jodo. Groups 0 aur k / 2 (even k) apne andar judte hain: cnt / 2. O(n). Jaal: r = 0 ke liye k - r, k / 2 ke liye min(c, c), r aur k - r ko do baar ginna, partners scan karna (O(n^2))."
+      }
+    }
+  }
+}

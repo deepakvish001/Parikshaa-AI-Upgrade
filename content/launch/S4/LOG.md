@@ -2,21 +2,30 @@
 
 ## Status (top; updated whenever the lane stops)
 
+Resumed 1 Dec 2026 after the stop for the weekly limit (the limit allowed work again); chapters 20–29 finished and pushed. **S4 is COMPLETE: 29 of 29 chapters, 446 of 446 problems** (2 Dec 2026).
+
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 19 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+- Chapters done: 29 of 29 (S4 COMPLETE) (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
   array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques;
   hashing-patterns, prefix-sum-with-hashmap, hash-set-tricks, string-interview-patterns) — modules "Array techniques"
   and "Hashing patterns" complete; module "Sorting thinking, binary search and the basics of greedy" 1 of 7
   (elementary-sorts, counting-sort-and-sort-thinking, binary-search-basics, binary-search-boundaries, greedy-basics,
-  binary-search-on-answer: 6 of 7); next: dohraao-hashing-and-search
-- Problems done: 305 of 446 (validated and pushed; chapters 1–16 merged via PRs #105, #107, #110, #113, #114, #116;
-  chapters 17–19 in PR #118)
+  binary-search-on-answer, dohraao-hashing-and-search: 7 of 7, module complete); module "Bits and the basics of maths" complete (6 of 6); module "Contest skills I and the S4 ladder" complete (stress-testing, upsolving-and-practice-log, ladder-1000-1200)
+- Problems done: 446 of 446 (validated and pushed; chapters 1–19 merged via PRs #105, #107, #110, #113, #114, #116, #118;
+  chapters 20–29 in PR #122)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; binary-search-basics 17/17 PASS; binary-search-boundaries 21/21 PASS; greedy-basics 19/19 PASS; binary-search-on-answer 24/24 PASS (no warnings); all 324 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; binary-search-basics 17/17 PASS; binary-search-boundaries 21/21 PASS; greedy-basics 19/19 PASS; binary-search-on-answer 24/24 PASS (no warnings); dohraao-hashing-and-search 13/13 PASS; bit-manipulation-basics 17/17 PASS; bitmask-subsets-and-xor-tricks 16/16 PASS; number-theory-basics 17/17 PASS; modular-arithmetic-and-fast-power 15/15 PASS (no warnings); constructive-basics 15/15 PASS; hashing-pitfalls 7/7 PASS; stress-testing 11/11 PASS; upsolving-and-practice-log 9/9 PASS (no warnings); ladder-1000-1200 31/31 PASS; all 475 S4 items (29 lessons, 446 problems) pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
+- Language gates (P03, branch claude/learn-v2-gates, checked on a scratch worktree with `--no-run`): chapters
+  26–29 pass, 58/58 items (2 Dec; warnings only: sentences averaging over 20 words, one Hinglish sample explanation at
+  68% of the English length); chapters 20–25 pass, 93/93 items; only warnings (sentences averaging just over 20 words, one Hinglish revision card at 74% of
+  the English length, 2 literal tests over 2 KB in zero-sum-distinct-values).
+- PR #122 CI: `security` is red on the base's npm audit (glob/minimatch, nodemailer advisories; lockfile identical to
+  claude/learn-v2); GitGuardian is red on 3 false positives (the editorial line that counts all strings as 26^n in vowel-passwords-count, reworded
+  since) that only the owner can mark as false positives in the GitGuardian dashboard (incidents 42529728, 42529729).
 - Notes for the owner and the coordinating session: see "Decisions" and "For the reviewer" below; open owner
   decisions: mandi-best-trade vs S1 best-single-trade; move-zeros-keep-order and remove-repeat-tokens vs their S2
   twins (chapter 4 notes).
@@ -89,6 +98,16 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 17 | binary-search-boundaries (module 3, index 3) | PASS (14 sections, 12 code blocks, 11-frame dry run, 7 quiz, 4 Q&A, hands-on 15 tests) | 20 / 20 (4 L1, 13 L2, 3 L3) | 21/21 PASS (direct); 34–43 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 18 | greedy-basics (module 3, index 4) | PASS (13 sections, 12 code blocks, 10-frame dry run, 8 quiz, 4 Q&A, hands-on 23 tests) | 18 / 18 (8 L1, 9 L2, 1 L3) | 19/19 PASS (direct); 36–43 tests each; 3–5 wrong solutions caught each (each with a tempting wrong greedy); parity 0; viz 0; dupes 0 | done |
 | 19 | binary-search-on-answer (module 3, index 5) | PASS (14 sections, 10 code blocks, 7-frame dry run, 7 quiz, 4 Q&A, hands-on 24 tests) | 23 / 23 (3 L1, 15 L2, 5 L3) | 24/24 PASS (direct, no warnings); 35–45 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 20 | dohraao-hashing-and-search (module 3, index 6) | PASS (10 code blocks) | 12 / 12 (4 L1, 8 L2) | 13/13 PASS (direct); 33–39 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 21 | bit-manipulation-basics (module 4, index 0) | PASS (13 sections, 12 code blocks, 7-frame dry run, 8 quiz, hands-on 22 tests) | 16 / 16 (2 L0, 10 L1, 4 L2) | 17/17 PASS (direct); 32–39 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 22 | bitmask-subsets-and-xor-tricks (module 4, index 1) | PASS (13 sections, 14 code blocks, 9-frame dry run, 7 quiz, 4 Q&A, hands-on 19 tests) | 15 / 15 (4 L1, 9 L2, 2 L3) | 16/16 PASS (direct); 32–43 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 23 | number-theory-basics (module 4, index 2) | PASS (10 sections, 10 code blocks, 10-frame dry run, 8 quiz, 4 Q&A, hands-on 19 tests) | 16 / 16 (10 L1, 6 L2) | 17/17 PASS (direct); 33–39 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 24 | modular-arithmetic-and-fast-power (module 4, index 3) | PASS (12 sections, 10 code blocks, 8-frame dry run, 7 quiz, 4 Q&A, hands-on 20 tests) | 14 / 14 (6 L1, 8 L2) | 15/15 PASS (direct, no warnings); 32–37 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 25 | constructive-basics (module 4, index 4) | PASS (11 sections, 10 code blocks, 8-frame dry run, 6 quiz, 3 Q&A, hands-on 22 tests) | 14 / 14 (8 L1, 6 L2) | 15/15 PASS (direct; custom checker.py on all 14); 32–41 tests each; 3–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 26 | hashing-pitfalls (module 4, index 5) | PASS (11 sections, 8 code blocks, 11-frame dry run, 6 quiz, 3 Q&A, hands-on 21 tests) | 6 / 6 (2 L1, 4 L2) | 7/7 PASS (direct); 37–41 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 27 | stress-testing (module 5, index 0) | PASS (13 sections, 8 code blocks, 8-frame dry run, 6 quiz, 3 Q&A, hands-on C++ + Java 21 tests) | 10 / 10 (4 L1, 6 L2) | 11/11 PASS (direct); 37–41 tests each; 2–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 28 | upsolving-and-practice-log (module 5, index 1) | PASS (11 sections, 6 code blocks, no visual per spec, 6 quiz, 3 Q&A, hands-on C++ + Java 18 tests) | 8 / 8 (4 L1, 4 L2) | 9/9 PASS (direct, no warnings); 35–39 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 29 | ladder-1000-1200 (module 5, index 2) | PASS (10 sections, 8 code blocks, no visual per spec, 5 quiz, 3 Q&A, hands-on C++ + Java 7 tests) | 30 / 30 (18 L1, 12 L2) | 31/31 PASS (direct); 35–41 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -526,3 +545,198 @@ None so far (S4 uses text and dry runs).
   is the template); Java, C and JS write it by hand.
 - Editorials quote outputs of overflowing wrongs seen on this machine (C++ one is UB; the editorial says so).
 - Lesson: about 5,000 words against 2,400; its interview Q&As restate the ideas of 501, 504 and 505 without stories.
+
+### dohraao-hashing-and-search (chapter 20; module 3, positions 600–612)
+
+- A mixed revision chapter: hashing, sorting, binary search and greedy, with the technique never named in a statement.
+- Problems (position: slug): 601 least-frequent-badge (blank-file), 602 one-swap-to-sorted-shelf, 603
+  same-sweets-two-boxes, 604 cube-tower-height (L1); 605 stretches-averaging-target, 606 name-boards-from-letter-stock,
+  607 kth-free-locker, 608 streak-with-k-sick-leaves, 609 matching-letter-tiles-pairs, 610 crate-pairs-divisible-loads,
+  611 trim-k-outliers, 612 oven-batches-with-cooldown (L2).
+- **Please confirm (changes from the plan or overlaps):** 609 counts (A child, B child) pairs whose tiles together
+  make a prize word t (plain cross-list anagram pairs is S4 anagram-roll-call summed); 611 reads a log of (reading,
+  count) lines with N up to 2·10^14 (the plain task is S4 min-diff-k-students); 607 is close to S4 kth-missing-token
+  but unsorted with repeats and values up to 10^18; 608 extends longest-consecutive-roll-numbers /
+  run-after-one-new-card to a budget of k.
+- TLE margins: 608's O(m²) brute is about 5.5× on the largest test (the thinnest); 610's greedy brute is just over 3×
+  on random_large-1 and >10× on the anti tests. 608's largest input is 906 KB (under the cap). In 608, 610 and 611 every
+  value fits in int (the editorials say so), so they have no int-overflow wrong.
+
+### bit-manipulation-basics (chapter 21; module "Bits and the basics of maths", positions 0–16)
+
+- Problems (position: slug): 1 switch-panel-bit-check (blank-file), 2 lamp-row-toggle (L0); 3 extra-parcel-code, 4
+  next-power-of-two-crates, 5 lowest-lit-bulb, 6 flip-count-between-codes, 7 highest-bit-of-ids, 8 flip-bit-range-mask,
+  9 signed-pattern-reader, 10 swap-neighbour-bits, 11 mirror-32-bit-code, 12 common-feature-flags (L1); 13
+  thrice-seen-but-one, 14 range-and-of-days, 15 set-bits-up-to-n, 16 best-and-pair (L2).
+- Every statement numbers bits from 0; every 64-bit editorial shows `1LL`/`1ULL` (C++) and `1L` (Java) and why.
+  Each problem has an int-shift or 32-bit-builtin wrong. The L1 brute forces (≤ 64 steps per query) are fast, and
+  the editorials say so; only the L2s have TLE wrongs (13: O(n²) about 4×; 14 ≥ 5×; 15 and 16 ≥ 6×).
+- Limits trimmed for the 900 KB cap: q ≤ 4·10^4 in 2 and 4, n ≤ 2·10^4 in 3, q ≤ 10^4–5·10^4 in 5–11 and 15; 13 and
+  16 use short numbers in their largest tests (written at the top of gen.py).
+- **Please look at:** 15 extends S1 ones-in-binary-total (loop, small n) to N ≤ 10^15 with queries and a new story;
+  3's overflow wrong uses 32-bit sums (a wrapping 64-bit sum difference gives the right answer, which the editorial
+  explains); the lesson's worked example 4 prints x & −x and the highest bit for fixed values (close to 5 and 7);
+  its XOR section and one interview answer hint at counting bits mod 3 (13) and splitting two single numbers (the
+  next chapter); two lesson programs rely on GCC for `>>` on negatives and `(signed char)0xF0` (C++20 guarantees
+  them; the text says so). 15's C reference takes 295 ms of 1 s (a validator warning: over 25% of the limit).
+- `constraints_structured` in 1, 2, 5 and 13 holds ±9223372036854775807 as JSON numbers (JS reads them rounded;
+  the validator accepts them, as in earlier 10^18 items).
+
+### bitmask-subsets-and-xor-tricks (chapter 22; module 4, positions 100–115)
+
+- Problems (position: slug): 101 menu-mask-decoder (blank-file), 102 range-xor-of-readings, 103 xor-from-l-to-r, 104
+  submask-listing (L1); 105 tiffin-pack-best-taste, 106 xor-pair-sum-total, 107 stretches-with-even-xor-bits, 108
+  or-sum-of-stretches, 109 best-and-of-k-picks, 110 gray-code-seat-order, 111 panel-switch-fewest-presses, 112
+  xor-of-every-stretch, 113 closest-xor-pair (L2); 114 distinct-or-of-stretches, 115 shortest-stretch-or-at-least-k (L3).
+- No binary trie, SOS DP or bitmask DP (later stages; one-line forward pointers only). 105 uses the module's closed
+  binary-search template.
+- **Please confirm (overlaps and changes from the plan):** 107 was planned as "count stretches with XOR k", which is
+  already S4 prefix-sum-with-hashmap/xor-target-stretches; it became "stretches whose XOR has an even number of set
+  bits" with range queries. 102's plain task is S4 prefix-sums/xor-range-locks; the twist (also print the XOR of the
+  rest) is thin — keep, or swap for another task? 109 generalises best-and-pair (k = 2, with a count) to any k. The
+  lesson recaps prefix XOR from prefix-sums / prefix-sum-with-hashmap, and its hands-on task (count subsets with sum
+  divisible by k) is close in spirit to S5 budget-window-subsets.
+- Limits raised so the TLE brute is ≥ 3×: 106 n ≤ 1.5·10^5 (answer < 6.05·10^18, proved), 108 n ≤ 1.3·10^5 (the
+  largest n whose answer fits in signed 64-bit), 104 q ≤ 2·10^4. Largest tests use short numbers where the 900 KB cap
+  needs it (gen.py says so). 103's Java wrong expects RE (Integer.parseInt on 10^18).
+- Validator warnings: 105's and 115's C++ references take about 250 ms of 1 s (over 25%; the machine was busy with
+  other runs).
+
+### number-theory-basics (chapter 23; module 4, positions 200–216)
+
+- Problems (position: slug): 201 prime-count-queries (blank-file), 202 spf-factor-lines, 203 divisor-count-and-sum, 204
+  gcd-after-removal, 205 lcm-of-list-or-big, 206 sieve-primes-factorize-big, 207 reduced-fractions-up-to-n, 208
+  odd-divisor-numbers-in-range, 209 largest-common-step, 210 prime-gap-largest (L1); 211 segmented-prime-count, 212
+  max-gcd-pair, 213 divisor-count-sum-to-n, 214 factorial-divisible-power, 215 square-product-pairs, 216
+  exactly-k-prime-factors (L2).
+- S1–S3 already hold the plain prime / divisor / gcd tasks, so every problem here needs a sieve, a precomputation, many
+  queries or values up to 10^12–10^18. No modular arithmetic (next chapter), no Möbius.
+- **Please look at (overlaps):** 206 factorizes up to 200 numbers ≤ 10^12 by the sieved primes only (one-number versions
+  are S1 count-divisors-fast and S2 largest-prime-factor); 207 is Σφ up to 10^6 with queries (the n ≤ 2000 pair counts
+  are S1 coprime-pairs-count and S2 coprime-pairs-up-to-n); 214 generalises S2 trailing-zeros-factorial (m = 10) to any
+  m ≤ 10^12; 208's story is the classic toggling-lockers puzzle told in our own words.
+- Limits set for Python (reference under half its limit) and the 900 KB cap: 201 n ≤ 10^6; 203 x ≤ 2·10^5 (the
+  multiples walk in Python takes about 3.9 s at 10^6); 206 q ≤ 200; 207 q ≤ 5·10^4; 208 q ≤ 10^4; 210 q ≤ 5·10^4;
+  212 and 215 n ≤ 10^5; 213 q ≤ 10; 216 q ≤ 5·10^4. Largest tests use short numbers where needed (gen.py says so).
+- C++ trap found while writing: a function named `legendre` is ambiguous with C++17 `std::legendre` under `using
+  namespace std`; the lesson teaches it and 214 calls its helper powerInFactorial.
+- Validator warning: 202's C reference takes 318 ms of 1 s (over 25%).
+
+### modular-arithmetic-and-fast-power (chapter 24; module 4, positions 300–314)
+
+- Problems (position: slug): 301 mod-ledger-ops (blank-file), 302 sum-of-squares-mod, 303 power-with-digit-exponent, 305
+  last-digits-of-power, 306 mulmod-big-modulus, 307 vowel-passwords-count (L1); 304 geometric-sum-mod, 308
+  power-tower-mod-prime, 309 fair-share-fraction-mod, 310 ncr-mod-prime-queries, 311 fibonacci-at-huge-n, 312
+  repeated-squaring-steps, 313 divisor-sum-from-factorization, 314 stretch-product-queries-mod (L2).
+- S1–S3 already hold plain a^b mod p (S2 fast-power-big, e ≤ 10^18), n! mod p and Fibonacci mod p for n ≤ 10^6, so this
+  chapter goes to: exponents as digit strings (303), Fermat inverses (302, 304, 309, 313, 314), exponent reduction mod
+  M − 1 (303, 308, 312), mulmod for m ≤ 10^18 (306), matrix power (311), factorial tables for nCr (310). MOD is always
+  the literal 1000000007; every editorial says why each product cannot overflow. Extended Euclid / CRT / Lucas are
+  forward pointers only.
+- **Please look at:** 311 extends S1 fibonacci-mod (n ≤ 10^6, loop) to n ≤ 10^18 with queries; 310 is the mod-p version
+  of S2 ncr-team-pick (n ≤ 60, no mod) for n ≤ 10^6; 314 differs from S4 product-without-own-mod by needing an inverse.
+- Limits raised so the edge cases exist: 304 r ≤ 10^18 (with r ≤ 10^9 only r = 1 is ≡ 1 mod M), 308 a ≤ 10^18 (a ≡ 0
+  mod M needs a ≥ M), 313 p ≤ 10^18 (a prime ≡ 1 mod M, and p = M, need it; the validator uses Miller–Rabin). Lowered
+  for the 900 KB cap: 301 q ≤ 4·10^4, 310 q ≤ 5·10^4, 311 and 312 q ≤ 2·10^4; 309 and 314 use short numbers in their
+  largest tests (gen.py says so).
+- Python references use the built-in pow where allowed (the editorials teach the loop); 311's Python reference is the
+  slowest at about 0.9 s of 3 s.
+
+### constructive-basics (chapter 25; module 4, positions 400–414)
+
+- Problems (position: slug): 401 no-fixed-point-order (blank-file), 402 far-apart-neighbours, 403 distinct-sum-target,
+  404 spaced-ones-string, 405 palindrome-from-letter-counts, 406 zero-sum-distinct-values, 407 array-with-mex-k, 408
+  coprime-seat-pairs (L1); 409 k-inversions-order, 410 runs-binary-string, 411 order-from-prefix-maxima, 412
+  k-distinct-gaps-order, 413 odd-sum-blocks-split, 414 diverse-gcd-grid (L2).
+- Every problem accepts any valid answer through a custom `checker.py` (the S3 any-valid-split shape): it decides
+  feasibility from the input, checks every token and rejects extra or missing output. Each problem has near-miss wrongs
+  (a repeated or out-of-range value, -1 when an answer exists, an answer when -1 is right) so the checker is exercised.
+  Literal sample outputs equal the reference's (the validator requires it); each sample-3 explanation names another
+  valid answer, against the "must match the sample" habit.
+- **Please confirm before launch:** DSA-CP §15 row 11 says the runner's custom checker still needs a live check
+  (packages/runner/src/judge0.ts has a custom branch with tests). These 14 problems depend on it.
+- **Please look at:** 403 differs from S3 build-yes-array by the 10^9 value cap and the upper bound; 413 differs from S3
+  odd-sum-split (2 groups, not contiguous); 405 is near S2's palindrome check but takes counts and accepts any
+  palindrome; 408's twist (two friends fixed in one team) has the rule "gcd(x, y) = 1 and x + y odd", checked against
+  the brute for every n ≤ 6. Classic contest constructions, own stories and tests.
+- Limits: 409 n ≤ 10^5 (2·10^5 would be about 1.3 MB of output); 403 and 413 use short answers/values in their n = 10^5
+  tests (gen.py says so). Thinnest TLE margin: 411 at about 4.3×.
+
+### hashing-pitfalls (chapter 26; module 4, positions 500–506)
+
+- Problems (position: slug): 501 same-count-registers (blank-file), 502 grid-point-key-lookup (L1); 503
+  most-common-token-anti-hash, 504 pair-sum-count-anti-hash, 505 window-distinct-anti-hash, 506 duplicate-segments-count
+  (L2). The counting ideas are familiar (each editorial names the earlier problem); the tests and wrongs make the trap
+  the point: Java Integer `!=` on counts ≥ 128 (501), colliding composite keys (502, 506), anti-hash tests (503–505).
+- **Anti-hash tests depend on gcc's libstdc++.** On this machine's g++ 13.3 (-O2) the bucket count runs …, 42043, 85229,
+  172933, …; the 900 KB cap allows about 78,000 keys, so the map sits at 85229 buckets and the anti tests use multiples
+  of 85229 (reserve(78000) gives 78779, used by 503's anti-5). Plain unordered_map wrongs take 4.9–30 s against 1 s; the
+  splitmix64 references take under 45 ms. **Please check on the runner image:** if its libstdc++ uses a different prime
+  list, these anti tests lose their bite (the problems still judge correctly; only the TLE wrongs would pass). The
+  lesson's measured example prints the bucket count (172933 for its 85,500 keys) in its expected output, so that code
+  block would also fail on a different libstdc++.
+- Limits for the 900 KB cap: 501 n, m ≤ 10^5; 502 n, q ≤ 5·10^4 (short coordinates in the largest tests).
+
+### stress-testing (chapter 27; module "Contest skills I and the S4 ladder", positions 0–10)
+
+- Problems (position: slug): 1 coin-greedy-counterexample (blank-file), 2 compare-two-outputs, 3 floor-and-ceil-mean, 4
+  seeded-generator-stats (L1); 5 longest-stretch-sum-at-most-s, 6 closest-pair-on-circle, 7
+  delete-one-strictly-increasing, 8 days-between-far-dates, 9 shortest-first-vs-best, 10 equal-sum-one-swap (L2; 10 has
+  a custom checker).
+- Every wrong solution is a tempting one that passes all 3 samples and fails a hidden test (its `why` says which).
+  Every editorial has "How a stress test finds it": a seeded generator, the brute, a compare loop in C++ and Java, and
+  the shrunk failing test for each wrong — the seeds and failing tests quoted come from real runs. Editorials also say
+  plainly that small random tests cannot find overflow, and give the limit test instead.
+- The lesson says the Studio stress mode is planned, not built (DSA-CP §15 row 3), and teaches the local 3 files + compare
+  loop. Its runnable examples use a tiny shared LCG (so C++ and Java print the same), with a Note to use mt19937 /
+  Random in real stress tests.
+- **Please look at:** 5 is near S4 sliding-window-variable/shortest-sum-at-least-with-negatives (both have negatives;
+  5 is the longest stretch with sum ≤ S, prefix maximum + binary search); 1 twists S1 fewest-coins-greedy (find where
+  greedy breaks; Kozen–Zaks bound proved and brute-checked); 2's inputs contain trailing spaces at line ends and an
+  empty last content line — please check the importer keeps them; 9's samples all answer YES (a NO sample would expose
+  a tempting wrong), the NO case is in the hints, editorial and hidden tests.
+- Limits changed: 3 |a[i]| ≤ 10^12 (at 10^9 a double never floors wrong, so the float wrong could not fail); 7 n ≤ 10^5;
+  4 dropped the planned range-overflow wrong (the width fits in int). The largest tests use short numbers where the
+  900 KB cap needs it (gen.py says so). 3's `divneg` generator was rewritten after the validator timed it out (it
+  retried until one value could take the remainder).
+
+### upsolving-and-practice-log (chapter 28; module 5, positions 100–108)
+
+- Problems (position: slug): 101 review-days-schedule (blank-file), 102 mistake-category-counts, 103
+  practice-window-picks, 104 upsolve-list-order (L1); 105 reviews-due-queries, 106 weakest-category-in-days, 107
+  rating-stays-above, 108 upsolve-time-budget (L2). The stories are about a learner's own practice data (review days,
+  mistake logs, rating band, upsolve list), so solving them also rehearses the habit. Each editorial's Common Mistakes
+  files every wrong under its mistake-log category (misread / edge case / overflow / algorithm).
+- Lesson: no visual (spec visual_dry_run false). Parikshaa features were checked against LEARN-V2 and PREP-TRACKER:
+  revision cards and problem notes exist (the lesson says review days there come from the learner's grade, not a fixed
+  1-3-7-21); the automatic mistake notebook (LV-B3) is described as planned, with a text file / spreadsheet as today's
+  way. No made-up statistics (one 100-hour comparison is labelled an illustration). Worked examples use Java `record`
+  (Java 16+).
+- Limits for the 900 KB cap: 107 states n, q ≤ 2·10^5 but the largest tests use n = q = 1.1·10^5; 108's largest budget
+  test has 8·10^4 queries; 101 keeps m ≤ 2·10^4 with short days in the largest tests (gen.py says so). 107 also has an
+  O(n + 4000) table shortcut (ratings ≤ 4000), mentioned as a follow-up.
+
+### ladder-1000-1200 (chapter 29; module 5, positions 200–230)
+
+- The S4 ladder: 30 mixed problems, CF 1000–1200 (L2 up to 1400), topic never named in the statement or title (tags
+  still name it; every item has the extra tag `ladder-mixed` for DSA-CP §15 row 8). Five writers chose the problems
+  inside separate topic buckets and checked each idea against S1–S5 (each report's "why it is not a repeat" is in
+  the commit history of this chapter):
+  - 201–206 (prefix sums, difference arrays, Kadane, matrices): mela-drone-x-view (blank-file),
+    same-house-neighbour-queries, quarter-turn-board-repaint, telegraph-retries-letter-count, whole-strip-beats-every-part,
+    price-orders-in-bulletins.
+  - 207–212 (two pointers, windows, in-place): equal-ends-donation-boxes, march-past-house-pattern, comic-return-evenings,
+    staircase-gift-sets, three-tents-close, calm-tomato-runs.
+  - 213–218 (hashing, prefix + map, strings): distinct-kite-counts, same-slope-saplings, letter-block-swaps,
+    repeat-free-playlist-tail, fair-turns-stretches, one-off-plate-codes.
+  - 219–224 (sorting, binary search, greedy): wagons-k-apart, tractors-into-slots, hostel-router-reach,
+    houseboat-best-average, rakhi-hamper-count, camp-squads-count.
+  - 225–230 (bits, number theory, mod, constructive): and-beats-xor-pairs, double-triple-equal-scores,
+    same-parity-coach-split (checker), least-lcm-split, zero-and-max-sum-count, exactly-k-power-packets (checker).
+- Cross-block check: no two problems share an idea; two story clashes were fixed while writing (224 moved from a
+  kho-kho camp to volleyball because 225 is kho-kho; 207 moved from a goods yard because 219 is the Itarsi yard).
+- **Please look at:** the lesson's difficulty is `easy` (the band is 1000–1200; the S5 ladder lesson uses `medium`);
+  its `next` is S5's first lesson `recursion-tree-and-leap-of-faith`. Several ideas are classic contest shapes with
+  our own stories (205 whole sum vs best proper part, 214 a[i] − i keys, 222 best average with length ≥ k by binary
+  search, 228 least lcm split, 230 n as exactly k powers of two). Validator warning: one-off-plate-codes' C reference
+  292 ms of 1 s. Limits trimmed for the 900 KB cap in several items (each gen.py says so).

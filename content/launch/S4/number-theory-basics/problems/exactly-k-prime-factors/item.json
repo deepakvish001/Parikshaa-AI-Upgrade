@@ -1,0 +1,612 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "exactly-k-prime-factors",
+  "version": 1,
+  "title": "Roll numbers with k different primes",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "number-theory",
+      "prefix-sums"
+    ],
+    "patterns": [
+      "sieve-of-eratosthenes",
+      "count-over-multiples",
+      "prefix-count-queries"
+    ],
+    "extra": [
+      "distinct-prime-factors",
+      "omega",
+      "precomputation",
+      "many-queries",
+      "off-by-one"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own school sports day story, statement, tests, solutions and editorial; counting distinct prime factors with a sieve and prefix counts is common knowledge, the numbers and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Bits and the basics of maths",
+      "position": 216
+    }
+  ],
+  "statement": "On sports day at a big school in Indore, every student has a roll number from 1 up. The PT teacher splits students into houses by a maths rule: a roll number goes to house `k` if it has **exactly `k` different prime factors**. For example, `12 = 2 · 2 · 3` has the 2 different primes 2 and 3, so roll number 12 is in house 2. `8 = 2 · 2 · 2` has only the prime 2, so it is in house 1. Roll number 1 has no prime factor and is in no house.\n\nThe teacher asks `q` questions. **For each question `(n, k)`, print how many roll numbers from 1 to `n` (both included) have exactly `k` different prime factors.**",
+  "input_format": "The first line has 1 integer `q`, the number of questions.\n\nEach of the next `q` lines has 2 integers `n` and `k`.",
+  "output_format": "Print `q` lines. Line `j` has 1 integer: how many `x` with `1 ≤ x ≤ n` have exactly `k` distinct prime factors, for question `j`. It can be 0.",
+  "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ n ≤ 10^6`\n- `1 ≤ k ≤ 7`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 7,
+      "note": "no number up to 10^6 has 8 distinct primes: 2 · 3 · 5 · 7 · 11 · 13 · 17 · 19 = 9699690"
+    }
+  ],
+  "statement_rules": {
+    "no_answer": "Every question has an answer, the count, which may be 0.",
+    "multiple_answers": "Each count is a single number, so the output is unique.",
+    "output_when_empty": "If no number from 1 to n has exactly k distinct primes (for example n = 1, or k = 7 with n < 510510), print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-with-multiplicity.py"
+      },
+      "expect": "WA",
+      "why": "Counts prime factors with repeats (also adding 1 for every multiple of p^2, p^3, ...), so 4 = 2 · 2 lands in house 2 and 12 in house 3."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-below-n.cpp"
+      },
+      "expect": "WA",
+      "why": "Prints pre[k][n - 1], the count of numbers below n, so n itself is left out when it has exactly k distinct primes."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-small-primes-only.java"
+      },
+      "expect": "WA",
+      "why": "Copies the prime sieve's stop at p · p ≤ 10^6, so a prime factor above 1000 (like the 1009 in 2018) is never counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-factorize-each.cpp"
+      },
+      "expect": "TLE",
+      "why": "Trial-divides every x from 1 to n again for every question: correct, but around 10^8 steps for 1 question with n = 10^6."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n10 2\n12 1\n12 2\n12 3\n",
+          "expected": "2\n8\n3\n0\n",
+          "explanation": "Up to 10, house 2 has only 6 and 10: 2. Up to 12, house 1 has 2, 3, 4, 5, 7, 8, 9 and 11: 8 numbers, and house 2 has 6, 10 and 12: 3 numbers. The first number with 3 different primes is 30, so house 3 is empty up to 12: 0."
+        },
+        {
+          "input": "3\n30 3\n2000 4\n1 1\n",
+          "expected": "1\n81\n0\n",
+          "explanation": "30 = 2 · 3 · 5 is the only number up to 30 with 3 different primes, and n itself counts. Up to 2000 there are 81 numbers with 4 different primes, the first being 210 = 2 · 3 · 5 · 7. Roll number 1 has no prime at all, so it is in no house: 0."
+        },
+        {
+          "input": "4\n100 1\n97 1\n96 1\n100 2\n",
+          "expected": "35\n35\n34\n56\n",
+          "explanation": "Up to 100 there are 25 primes and 10 more prime powers (4, 8, 16, 32, 64, 9, 27, 81, 25, 49): 35 in house 1. 97 is a prime and the last one in house 1 up to 100, so n = 97 still gives 35 but n = 96 gives 34. 56 numbers up to 100 are in house 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n",
+          "note": "only roll number 1, which has no prime: 0"
+        },
+        {
+          "input": "1\n2 1\n",
+          "note": "the first prime: 1"
+        },
+        {
+          "input": "2\n1 7\n2 2\n",
+          "note": "the smallest n with other k: both 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n1000000 1\n1000000 2\n1000000 3\n1000000 4\n1000000 5\n1000000 6\n1000000 7\n",
+          "note": "every house up to 10^6: 78734, 288726, 379720, 208034, 42492, 2285 and 8"
+        },
+        {
+          "input": "4\n510510 7\n510509 7\n930930 7\n930929 7\n",
+          "note": "the first and the last number below 10^6 with 7 distinct primes, and the numbers just before them"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          50000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n4 1\n4 2\n8 1\n",
+          "note": "prime powers 4 and 8 have 1 distinct prime: counting with repeats breaks"
+        },
+        {
+          "input": "2\n12 2\n12 3\n",
+          "note": "12 = 2^2 · 3 has 2 distinct primes, not 3"
+        },
+        {
+          "input": "3\n30 3\n29 3\n31 3\n",
+          "note": "n is exactly the first number with 3 distinct primes"
+        },
+        {
+          "input": "3\n2018 2\n2017 2\n2018 1\n",
+          "note": "2018 = 2 · 1009: a prime factor above 1000"
+        },
+        {
+          "input": "3\n1999 1\n1998 1\n2000 1\n",
+          "note": "1999 is a prime, so n = 1999 and n = 1998 differ"
+        },
+        {
+          "input": "2\n60 5\n60 7\n",
+          "note": "k bigger than any number up to 60 has: 0"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          50,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "tiny"
+        ],
+        [
+          2,
+          5,
+          "tiny"
+        ],
+        [
+          3,
+          10,
+          "tiny"
+        ],
+        [
+          4,
+          20,
+          "tiny"
+        ],
+        [
+          5,
+          3,
+          "small"
+        ],
+        [
+          6,
+          5,
+          "small"
+        ],
+        [
+          7,
+          8,
+          "small"
+        ],
+        [
+          8,
+          10,
+          "small"
+        ],
+        [
+          9,
+          30,
+          "tiny"
+        ],
+        [
+          10,
+          10,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50000,
+          "rand"
+        ],
+        [
+          202,
+          50000,
+          "at"
+        ],
+        [
+          203,
+          50000,
+          "large"
+        ],
+        [
+          204,
+          20000,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          50000,
+          "big"
+        ],
+        [
+          302,
+          50000,
+          "seven"
+        ],
+        [
+          303,
+          50000,
+          "at"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "2\n1000000 3\n1000000 7\n",
+          "note": "the largest count, 379720, and the smallest non-zero one, 8"
+        },
+        {
+          "input": "3\n510509 7\n9699 6\n1 3\n",
+          "note": "counts of 0 next to large n"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Every question is about the same numbers 1 to 10^6. Compute, once, the number of distinct primes omega(x) of every x up to 10^6, and then answer questions from that table.",
+    "Use the sieve of Eratosthenes, but instead of crossing numbers out, add 1. When you reach p and omega[p] is still 0, p is a prime; walk p, 2p, 3p, ... and add 1 to each. A prime above 1000 must be walked too, so do not stop at p · p ≤ 10^6.",
+    "Then build prefix counts pre[k][x] = how many of 1..x have omega = k, for k = 1..7. Each question (n, k) is pre[k][n], with n included. The sieve is about M log log M steps, the prefixes 7 · 10^6, and each question O(1)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n · √n)",
+      "space": "O(1)",
+      "summary": "For each question, factorize every x from 1 to n by trial division and count those with exactly k distinct primes. Correct, but around 10^8 steps for 1 question with n = 10^6, and there are 5 · 10^4 questions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(M log log M + 7 · M + q)",
+      "space": "O(7 · M)",
+      "summary": "A sieve that adds 1 to every multiple of each prime gives omega(x) for all x up to M = 10^6. Prefix counts per k from 1 to 7 then answer each question as pre[k][n] in O(1)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "prime-houses-dry-run",
+      "kind": "dry-run",
+      "alt": "The sieve runs up to 12. The primes 2, 3, 5, 7 and 11 each add 1 to their multiples, so 6, 10 and 12 end with 2 distinct primes and the other numbers from 2 to 12 with 1. Then the 4 questions read the counts: 2 in house 2 up to 10, 8 in house 1 up to 12, 3 in house 2 up to 12, and 0 in house 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "p",
+          "omega",
+          "n",
+          "k",
+          "res"
+        ],
+        "steps": {
+          "prime": {
+            "caption": "omega[{p}] was 0, so {p} is a prime. Every multiple of {p} gets 1 more distinct prime.",
+            "focus": {
+              "layer": "omega",
+              "at": "p"
+            }
+          },
+          "query": {
+            "caption": "Question n = {n}, k = {k}: {res} numbers from 1 to {n} are in house {k}."
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "p",
+              "n",
+              "k",
+              "res"
+            ]
+          },
+          {
+            "id": "omega",
+            "layer": "array",
+            "label": "omega[x]: distinct primes of x",
+            "value": "omega"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "q questions (n, k), n up to 10^6 and k up to 7: how many x ≤ n have exactly k distinct prime factors? What do you precompute, how, and what is each answer?",
+    "back": "Sieve omega: for each p with omega[p] == 0 (a prime), add 1 to omega[p], omega[2p], ... up to 10^6; do not stop at √10^6. Then pre[k][x] = pre[k][x - 1] + (omega[x] == k) for k = 1..7. Answer = pre[k][n], n included. O(M log log M + 7M + q). Traps: counting repeats (4 → 2), pre[k][n - 1], stopping the sieve at p · p ≤ M, factorizing every x per question."
+  },
+  "related": [
+    "prime-count-queries",
+    "spf-factor-lines",
+    "square-product-pairs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "k alag primes wale roll numbers",
+      "statement": "Indore ke ek bade school me sports day par har student ka 1 se upar ek roll number hai. PT teacher students ko ek maths ke niyam se houses me baant-te hain: roll number house `k` me jaata hai agar uske **theek `k` alag prime factors** hon. Jaise `12 = 2 · 2 · 3` ke 2 alag primes 2 aur 3 hain, to roll number 12 house 2 me hai. `8 = 2 · 2 · 2` me sirf prime 2 hai, to wo house 1 me hai. Roll number 1 ka koi prime factor nahi aur wo kisi house me nahi.\n\nTeacher `q` sawaal poochhte hain. **Har sawaal `(n, k)` ke liye print karo ki 1 se `n` tak (dono shaamil) kitne roll numbers ke theek `k` alag prime factors hain.**",
+      "input_format": "Pehli line me 1 integer `q`, sawaalon ki ginti.\n\nAgli `q` lines me se har ek me 2 integers `n` aur `k`.",
+      "output_format": "`q` lines print karo. Line `j` me 1 integer: sawaal `j` ke liye kitne `x` jinme `1 ≤ x ≤ n` ke theek `k` distinct prime factors hain. Ye 0 ho sakta hai.",
+      "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ n ≤ 10^6`\n- `1 ≤ k ≤ 7`",
+      "statement_rules": {
+        "no_answer": "Har sawaal ka jawab hai, ginti, jo 0 ho sakti hai.",
+        "multiple_answers": "Har ginti ek hi number hai, isliye output unique hai.",
+        "output_when_empty": "Agar 1 se n tak kisi number ke theek k distinct primes nahi (jaise n = 1, ya n < 510510 ke saath k = 7), to 0 print karo."
+      },
+      "hints": [
+        "Har sawaal unhi numbers 1 se 10^6 ke baare me hai. Ek baar 10^6 tak har x ke distinct primes ki ginti omega(x) nikaalo, aur phir us table se sawaalon ke jawab do.",
+        "Sieve of Eratosthenes use karo, par numbers kaatne ki jagah 1 jodo. Jab tum p par pahuncho aur omega[p] abhi bhi 0 ho, to p prime hai; p, 2p, 3p, ... par chalo aur har ek me 1 jodo. 1000 se upar ke prime par bhi chalna hai, to p · p ≤ 10^6 par mat ruko.",
+        "Phir prefix counts banao pre[k][x] = 1..x me se kitno ka omega = k hai, k = 1..7 ke liye. Har sawaal (n, k) pre[k][n] hai, n shaamil. Sieve lagbhag M log log M steps hai, prefixes 7 · 10^6, aur har sawaal O(1)."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye 1 se n tak har x ko trial division se factorize karo aur theek k distinct primes waalon ko gino. Sahi hai, par n = 10^6 wale 1 sawaal ke liye lagbhag 10^8 steps, aur sawaal 5 · 10^4 hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek sieve jo har prime ke har multiple me 1 jodta hai, M = 10^6 tak saare x ka omega(x) deta hai. Phir 1 se 7 tak har k ke prefix counts har sawaal ka jawab pre[k][n] ki tarah O(1) me dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "10 tak house 2 me sirf 6 aur 10 hain: 2. 12 tak house 1 me 2, 3, 4, 5, 7, 8, 9 aur 11 hain: 8 numbers, aur house 2 me 6, 10 aur 12: 3 numbers. 3 alag primes wala pehla number 30 hai, to 12 tak house 3 khaali hai: 0."
+            },
+            {
+              "explanation": "30 = 2 · 3 · 5 30 tak 3 alag primes wala akela number hai, aur n khud ginta hai. 2000 tak 4 alag primes wale 81 numbers hain, pehla 210 = 2 · 3 · 5 · 7. Roll number 1 ka koi prime nahi, to wo kisi house me nahi: 0."
+            },
+            {
+              "explanation": "100 tak 25 primes hain aur 10 aur prime powers (4, 8, 16, 32, 64, 9, 27, 81, 25, 49): house 1 me 35. 97 ek prime hai aur 100 tak house 1 ka aakhri, to n = 97 phir bhi 35 deta hai par n = 96 34 deta hai. 100 tak 56 numbers house 2 me hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "prime-houses-dry-run",
+          "alt": "Sieve 12 tak chalta hai. Primes 2, 3, 5, 7 aur 11 har ek apne multiples me 1 jodte hain, to 6, 10 aur 12 2 distinct primes ke saath khatam hote hain aur 2 se 12 tak ke baaki numbers 1 ke saath. Phir 4 sawaal ginti padhte hain: 10 tak house 2 me 2, 12 tak house 1 me 8, 12 tak house 2 me 3, aur house 3 me 0.",
+          "data": {
+            "steps": {
+              "prime": {
+                "caption": "omega[{p}] 0 tha, to {p} ek prime hai. {p} ke har multiple ko 1 aur distinct prime milta hai."
+              },
+              "query": {
+                "caption": "Sawaal n = {n}, k = {k}: 1 se {n} tak {res} numbers house {k} me hain."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "omega",
+                "label": "omega[x]: x ke distinct primes"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "q sawaal (n, k), n 10^6 tak aur k 7 tak: kitne x ≤ n ke theek k distinct prime factors hain? Kya precompute karoge, kaise, aur har jawab kya hai?",
+        "back": "omega ka sieve: har p jiska omega[p] == 0 (ek prime), omega[p], omega[2p], ... me 10^6 tak 1 jodo; √10^6 par mat ruko. Phir k = 1..7 ke liye pre[k][x] = pre[k][x - 1] + (omega[x] == k). Jawab = pre[k][n], n shaamil. O(M log log M + 7M + q). Jaal: repeats ginna (4 → 2), pre[k][n - 1], sieve ko p · p ≤ M par rokna, har sawaal par har x factorize karna."
+      }
+    }
+  }
+}
