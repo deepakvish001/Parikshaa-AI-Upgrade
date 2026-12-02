@@ -375,6 +375,9 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   par `154277ff` push kiya (`keep_base` sirf statement fields, rakhi copy hubahu item ka text; schema, docs, tests; S4 AUTHORING me RE).
   Owner (2 Dec): "jis per best ho" → **#123, #124 aur `claude/learn-v2` sirf session 7 sambhale**; session 6 ko rukne ka message bheja.
   `154277ff` rakha jayega (CI aur `main` milate waqt check ke baad).
+- **2 Dec 03:44 UTC: owner ne #123 merge kiya** (`main` `c083f123`). Deploy API (VM) run 46804724223 hara: `0089_content_deferrals.sql`
+  applied, runner "its sandbox ran a program at start". **Content import (VM) `S2`, concurrency 2: run 46805289553** (03:48 UTC se).
+  #124: `main` milaya (`32c9fb9a`, takraav sirf `content-uploads.ts` imports, dono rakhe); poori jaanch chal rahi, paas hone par hi push.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 
