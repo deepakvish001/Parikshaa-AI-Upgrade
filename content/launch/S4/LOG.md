@@ -2,25 +2,26 @@
 
 ## Status (top; updated whenever the lane stops)
 
-Resumed 1 Dec 2026 after the stop for the weekly limit (the limit allowed work again); chapters 20–28 finished and pushed.
+Resumed 1 Dec 2026 after the stop for the weekly limit (the limit allowed work again); chapters 20–29 finished and pushed. **S4 is COMPLETE: 29 of 29 chapters, 446 of 446 problems** (2 Dec 2026).
 
 Started 30 Nov 2026, 01:21 UTC; paused 30 Nov 03:40 UTC on the coordinator's request; resumed 1 Dec 01:15 UTC after
 the seven-day reset (claude/learn-v2 merged in first; PR #105 with chapters 1–3 was merged on 30 Nov).
 
-- Chapters done: 28 of 29 (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
+- Chapters done: 29 of 29 (S4 COMPLETE) (prefix-sums, prefix-2d-and-difference-arrays, subarrays-and-kadane, two-pointers,
   array-in-place-tricks, sliding-window-fixed, sliding-window-variable, matrix-patterns, dohraao-array-techniques;
   hashing-patterns, prefix-sum-with-hashmap, hash-set-tricks, string-interview-patterns) — modules "Array techniques"
   and "Hashing patterns" complete; module "Sorting thinking, binary search and the basics of greedy" 1 of 7
   (elementary-sorts, counting-sort-and-sort-thinking, binary-search-basics, binary-search-boundaries, greedy-basics,
-  binary-search-on-answer, dohraao-hashing-and-search: 7 of 7, module complete); module "Bits and the basics of maths" complete (6 of 6); module "Contest skills I and the S4 ladder" 2 of 3 (stress-testing, upsolving-and-practice-log); next: ladder-1000-1200 (being written)
-- Problems done: 416 of 446 (validated and pushed; chapters 1–19 merged via PRs #105, #107, #110, #113, #114, #116, #118;
-  chapters 20–28 in PR #122)
+  binary-search-on-answer, dohraao-hashing-and-search: 7 of 7, module complete); module "Bits and the basics of maths" complete (6 of 6); module "Contest skills I and the S4 ladder" complete (stress-testing, upsolving-and-practice-log, ladder-1000-1200)
+- Problems done: 446 of 446 (validated and pushed; chapters 1–19 merged via PRs #105, #107, #110, #113, #114, #116, #118;
+  chapters 20–29 in PR #122)
 - Validator: from chapter 4 the real folder is validated directly (`node scripts/content-validate.mjs <folder>
   --unsafe-local`; v1.1 accepts translations and `course: "dsa"`; this container has no Docker). All 47 earlier items
-  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; binary-search-basics 17/17 PASS; binary-search-boundaries 21/21 PASS; greedy-basics 19/19 PASS; binary-search-on-answer 24/24 PASS (no warnings); dohraao-hashing-and-search 13/13 PASS; bit-manipulation-basics 17/17 PASS; bitmask-subsets-and-xor-tricks 16/16 PASS; number-theory-basics 17/17 PASS; modular-arithmetic-and-fast-power 15/15 PASS (no warnings); constructive-basics 15/15 PASS; hashing-pitfalls 7/7 PASS; stress-testing 11/11 PASS; upsolving-and-practice-log 9/9 PASS (no warnings); all 444 S4 items pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
+  re-pass the v1.1 gates (--no-run); two-pointers 23/23 PASS; array-in-place-tricks 15/15 PASS; sliding-window-fixed 15/15 PASS; sliding-window-variable 23/23 PASS; matrix-patterns 15/15 PASS; dohraao-array-techniques 13/13 PASS; hashing-patterns 17/17 PASS; prefix-sum-with-hashmap 16/16 PASS; hash-set-tricks 14/14 PASS; string-interview-patterns 17/17 PASS; elementary-sorts 13/13 PASS; counting-sort-and-sort-thinking 15/15 PASS; binary-search-basics 17/17 PASS; binary-search-boundaries 21/21 PASS; greedy-basics 19/19 PASS; binary-search-on-answer 24/24 PASS (no warnings); dohraao-hashing-and-search 13/13 PASS; bit-manipulation-basics 17/17 PASS; bitmask-subsets-and-xor-tricks 16/16 PASS; number-theory-basics 17/17 PASS; modular-arithmetic-and-fast-power 15/15 PASS (no warnings); constructive-basics 15/15 PASS; hashing-pitfalls 7/7 PASS; stress-testing 11/11 PASS; upsolving-and-practice-log 9/9 PASS (no warnings); ladder-1000-1200 31/31 PASS; all 475 S4 items (29 lessons, 446 problems) pass `--no-run` (after `node scripts/content-schemas.mjs && npm run build` on the merged base). Parity 0 errors, viz 0 errors;
   `node scripts/content-launch-dupes.mjs`: 0 duplicates across S0–S5.
-- Language gates (P03, branch claude/learn-v2-gates, checked 1 Dec on a scratch worktree with `--no-run`): chapters
-  20–25 pass, 93/93 items; only warnings (sentences averaging just over 20 words, one Hinglish revision card at 74% of
+- Language gates (P03, branch claude/learn-v2-gates, checked on a scratch worktree with `--no-run`): chapters
+  26–29 pass, 58/58 items (2 Dec; warnings only: sentences averaging over 20 words, one Hinglish sample explanation at
+  68% of the English length); chapters 20–25 pass, 93/93 items; only warnings (sentences averaging just over 20 words, one Hinglish revision card at 74% of
   the English length, 2 literal tests over 2 KB in zero-sum-distinct-values).
 - PR #122 CI: `security` is red on the base's npm audit (glob/minimatch, nodemailer advisories; lockfile identical to
   claude/learn-v2); GitGuardian is red on 3 false positives ("All passwords: 26^n" in vowel-passwords-count, reworded
@@ -106,6 +107,7 @@ never committed; FACTORY §4 says the parity check is not committed, so these ar
 | 26 | hashing-pitfalls (module 4, index 5) | PASS (11 sections, 8 code blocks, 11-frame dry run, 6 quiz, 3 Q&A, hands-on 21 tests) | 6 / 6 (2 L1, 4 L2) | 7/7 PASS (direct); 37–41 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 27 | stress-testing (module 5, index 0) | PASS (13 sections, 8 code blocks, 8-frame dry run, 6 quiz, 3 Q&A, hands-on C++ + Java 21 tests) | 10 / 10 (4 L1, 6 L2) | 11/11 PASS (direct); 37–41 tests each; 2–5 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 | 28 | upsolving-and-practice-log (module 5, index 1) | PASS (11 sections, 6 code blocks, no visual per spec, 6 quiz, 3 Q&A, hands-on C++ + Java 18 tests) | 8 / 8 (4 L1, 4 L2) | 9/9 PASS (direct, no warnings); 35–39 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
+| 29 | ladder-1000-1200 (module 5, index 2) | PASS (10 sections, 8 code blocks, no visual per spec, 5 quiz, 3 Q&A, hands-on C++ + Java 7 tests) | 30 / 30 (18 L1, 12 L2) | 31/31 PASS (direct); 35–41 tests each; 3–4 wrong solutions caught each; parity 0; viz 0; dupes 0 | done |
 
 ## Pictures needed
 
@@ -713,3 +715,28 @@ None so far (S4 uses text and dry runs).
 - Limits for the 900 KB cap: 107 states n, q ≤ 2·10^5 but the largest tests use n = q = 1.1·10^5; 108's largest budget
   test has 8·10^4 queries; 101 keeps m ≤ 2·10^4 with short days in the largest tests (gen.py says so). 107 also has an
   O(n + 4000) table shortcut (ratings ≤ 4000), mentioned as a follow-up.
+
+### ladder-1000-1200 (chapter 29; module 5, positions 200–230)
+
+- The S4 ladder: 30 mixed problems, CF 1000–1200 (L2 up to 1400), topic never named in the statement or title (tags
+  still name it; every item has the extra tag `ladder-mixed` for DSA-CP §15 row 8). Five writers chose the problems
+  inside separate topic buckets and checked each idea against S1–S5 (each report's "why it is not a repeat" is in
+  the commit history of this chapter):
+  - 201–206 (prefix sums, difference arrays, Kadane, matrices): mela-drone-x-view (blank-file),
+    same-house-neighbour-queries, quarter-turn-board-repaint, telegraph-retries-letter-count, whole-strip-beats-every-part,
+    price-orders-in-bulletins.
+  - 207–212 (two pointers, windows, in-place): equal-ends-donation-boxes, march-past-house-pattern, comic-return-evenings,
+    staircase-gift-sets, three-tents-close, calm-tomato-runs.
+  - 213–218 (hashing, prefix + map, strings): distinct-kite-counts, same-slope-saplings, letter-block-swaps,
+    repeat-free-playlist-tail, fair-turns-stretches, one-off-plate-codes.
+  - 219–224 (sorting, binary search, greedy): wagons-k-apart, tractors-into-slots, hostel-router-reach,
+    houseboat-best-average, rakhi-hamper-count, camp-squads-count.
+  - 225–230 (bits, number theory, mod, constructive): and-beats-xor-pairs, double-triple-equal-scores,
+    same-parity-coach-split (checker), least-lcm-split, zero-and-max-sum-count, exactly-k-power-packets (checker).
+- Cross-block check: no two problems share an idea; two story clashes were fixed while writing (224 moved from a
+  kho-kho camp to volleyball because 225 is kho-kho; 207 moved from a goods yard because 219 is the Itarsi yard).
+- **Please look at:** the lesson's difficulty is `easy` (the band is 1000–1200; the S5 ladder lesson uses `medium`);
+  its `next` is S5's first lesson `recursion-tree-and-leap-of-faith`. Several ideas are classic contest shapes with
+  our own stories (205 whole sum vs best proper part, 214 a[i] − i keys, 222 best average with length ≥ k by binary
+  search, 228 least lcm split, 230 n as exactly k powers of two). Validator warning: one-off-plate-codes' C reference
+  292 ms of 1 s. Limits trimmed for the 900 KB cap in several items (each gen.py says so).
