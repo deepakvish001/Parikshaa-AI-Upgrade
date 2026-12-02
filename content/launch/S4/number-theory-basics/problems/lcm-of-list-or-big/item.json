@@ -1,0 +1,637 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lcm-of-list-or-big",
+  "version": 1,
+  "title": "When all the mela lights blink together",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "math",
+      "number-theory"
+    ],
+    "patterns": [
+      "gcd-lcm",
+      "overflow-check"
+    ],
+    "extra": [
+      "64-bit",
+      "lcm",
+      "divide-before-multiply",
+      "capped-answer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own mela lights story, statement, numbers, tests, solutions and editorial; the running lcm with an overflow check is a classic idea, the examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Bits and the basics of maths",
+      "position": 205
+    }
+  ],
+  "statement": "At the Pushkar mela, Kailash has hung `n` strings of lights. String `i` blinks once every `a[i]` seconds. At time 0 every string blinks together.\n\nThe controller can show a time only up to 10^18 seconds.\n\n**Print the first moment after 0 when every string blinks together again, that is the lcm of `a[1], ..., a[n]`. If this number is above 10^18, print `BIG` instead.**",
+  "input_format": "The first line has 1 integer `n`.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the blink periods in seconds, separated by spaces.",
+  "output_format": "Print 1 line: the lcm of all the periods, or the word `BIG` if it is above 10^18.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a[i] ≤ 10^9`\n- Every number you print is at most 10^18, so it fits in a 64-bit integer, but a product of 2 such numbers does not.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "a[i]",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "n ≥ 1, so there is always at least 1 period and the lcm is defined.",
+    "no_answer": "There is always an answer: the lcm itself, or BIG when it is above 10^18.",
+    "multiple_answers": "The lcm is a fixed number, so the output is unique. An lcm of exactly 10^18 would be printed as a number, not BIG."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-multiply-first.java"
+      },
+      "expect": "WA",
+      "why": "Computes cur * x / g, multiplying first: once cur is near 10^18, cur * x passes 2^63, the long wraps around and the result is garbage."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-check-before-divide.py"
+      },
+      "expect": "WA",
+      "why": "Tests cur * x > 10^18 before dividing by the gcd, so a period that shares a big factor with cur makes it print BIG although the lcm still fits."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-product-over-gcd.py"
+      },
+      "expect": "WA",
+      "why": "Uses lcm = product / gcd of the whole list, which is true only for 2 numbers: 4, 6, 10 gives 240 / 2 = 120 instead of 60."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "n",
+        "maxv",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n4 6 10 15 7 9\n",
+          "expected": "1260\n",
+          "explanation": "The running lcm goes 4, 12, 60, 60, 420, 1260. 1260 = 2^2 · 3^2 · 5 · 7 is the first time that every period divides, and it is not above 10^18."
+        },
+        {
+          "input": "3\n1000000000 999999999 7\n",
+          "expected": "BIG\n",
+          "explanation": "10^9 and 10^9 - 1 share no factor, so their lcm is 999999999000000000, still below 10^18. 7 divides neither, so the lcm becomes about 7 · 10^18, above the limit."
+        },
+        {
+          "input": "4\n333667 81081 36963037 81081\n",
+          "expected": "999999999999999999\n",
+          "explanation": "The first 3 periods share no factor and multiply to 10^18 - 1, which fits. The last period repeats 81081, so the lcm does not change."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n",
+          "note": "1 period of 1 second"
+        },
+        {
+          "input": "1\n1000000000\n",
+          "note": "1 period, the largest"
+        },
+        {
+          "input": "2\n1 1\n",
+          "note": "2 periods of 1"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1000000000 999999999\n",
+          "note": "2 coprime periods near 10^9: 999999999000000000 fits"
+        },
+        {
+          "input": "2\n999999937 999999929\n",
+          "note": "2 large primes: their product is below 10^18"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          1000000,
+          "divisors"
+        ],
+        [
+          102,
+          100000,
+          1,
+          "ones"
+        ],
+        [
+          103,
+          70000,
+          1000000000,
+          "divisors"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n7 7 7 7 7\n",
+          "note": "all periods equal"
+        },
+        {
+          "input": "4\n2 4 8 16\n",
+          "note": "each period divides the next"
+        },
+        {
+          "input": "5\n1000000000 1 1 1 1\n",
+          "note": "1s change nothing"
+        },
+        {
+          "input": "4\n999999937 999999929 2 3\n",
+          "note": "BIG at the third period, then 1 more period to read"
+        },
+        {
+          "input": "3\n536870912 387420489 536870912\n",
+          "note": "2^29, 3^18, 2^29: cur * x passes 2^63 at the last period, the lcm fits"
+        },
+        {
+          "input": "6\n2 3 5 7 11 13\n",
+          "note": "coprime primes: the lcm is the product"
+        },
+        {
+          "input": "3\n12 18 30\n",
+          "note": "product / gcd gives 1080, the lcm is 180"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          20,
+          "random"
+        ],
+        [
+          2,
+          8,
+          100,
+          "random"
+        ],
+        [
+          3,
+          10,
+          1000000000,
+          "random"
+        ],
+        [
+          4,
+          6,
+          100,
+          "divisors"
+        ],
+        [
+          5,
+          12,
+          1000,
+          "divisors"
+        ],
+        [
+          6,
+          20,
+          1000000000,
+          "divisors"
+        ],
+        [
+          7,
+          15,
+          1000000000,
+          "bigend"
+        ],
+        [
+          8,
+          30,
+          100000,
+          "bigend"
+        ],
+        [
+          9,
+          25,
+          200,
+          "primes"
+        ],
+        [
+          10,
+          50,
+          1000000,
+          "divisors"
+        ],
+        [
+          11,
+          200,
+          1000000000,
+          "divisors"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          1000000,
+          "divisors"
+        ],
+        [
+          202,
+          70000,
+          1000000000,
+          "divisors"
+        ],
+        [
+          203,
+          70000,
+          1000000000,
+          "random"
+        ],
+        [
+          204,
+          100000,
+          1000000,
+          "primes"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n81081 333667 36963037 333667\n",
+          "note": "the lcm sits at 10^18 - 1 and the last period makes cur * x pass 2^63"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          70000,
+          1000000000,
+          "bigend"
+        ],
+        [
+          302,
+          100000,
+          1000000,
+          "bigend"
+        ],
+        [
+          303,
+          50000,
+          1000000000,
+          "divisors"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n81081 36963037 333667\n",
+          "note": "the largest answer the limits allow, 10^18 - 1"
+        },
+        {
+          "input": "4\n333667 81081 36963037 2\n",
+          "note": "2 · (10^18 - 1) is the smallest kind of BIG here"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "lcm(a, b, c) = lcm(lcm(a, b), c). Can you keep 1 running lcm and add the periods 1 at a time?",
+    "lcm(cur, x) = cur * (x / gcd(cur, x)). The lcm never shrinks, so once it passes 10^18 the answer is BIG whatever comes next.",
+    "Never form cur * x: it can pass 2^63. With step = x / gcd(cur, x), the new lcm passes 10^18 exactly when cur > 10^18 / step (integer division). Check that before you multiply."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((10^18 / max a) · n)",
+      "space": "O(n)",
+      "summary": "Walk the multiples of the largest period until every period divides one, or it passes 10^18. Correct, but up to 10^9 multiples with 10^5 checks each."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · log(max a))",
+      "space": "O(n)",
+      "summary": "Keep a running lcm cur ≤ 10^18. For each period, step = x / gcd(cur, x); if cur > 10^18 / step print BIG and stop, else cur = cur · step. No product ever leaves 64 bits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 2500
+  },
+  "visuals": [
+    {
+      "id": "lcm-dry-run",
+      "kind": "dry-run",
+      "alt": "The periods are 4 6 10 15 7 9. For each one the gcd with the running lcm gives the new part: 4, 3, 5, 1, 7 and 3. The running lcm goes 4, 12, 60, 60, 420, 1260, and 1260 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "i",
+          "x",
+          "cur",
+          "g",
+          "step"
+        ],
+        "steps": {
+          "step": {
+            "caption": "Period {x}: gcd({cur}, {x}) = {g}, so only {step} is new. Check {cur} <= 10^18 / {step} before multiplying.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          },
+          "grow": {
+            "caption": "After period {i + 1}, the lcm is {cur}.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the lcm of all {len(a)} periods."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "g",
+              "step",
+              "cur"
+            ]
+          },
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "blink periods",
+            "value": "a"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "lcm of n numbers up to 10^9, or BIG if above 10^18: how do you build it, and how do you test the product without overflow?",
+    "back": "cur = 1; for each x: g = gcd(cur, x), step = x / g; if cur > 10^18 / step → BIG, stop; else cur *= step. lcm never shrinks, so stopping is safe. Divide before multiplying; never form cur * x. JS needs BigInt. Traps: cur * x / g, checking cur * x, product / gcd for 3+ numbers. O(n log max a)."
+  },
+  "related": [
+    "gcd-after-removal",
+    "sieve-primes-factorize-big",
+    "largest-common-step"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mela ki saari lights kab saath jhapkengi",
+      "statement": "Pushkar mele me Kailash ne `n` lights ki ladiyan lagaayi hain. Ladi `i` har `a[i]` second me ek baar jhapakti hai. Time 0 par har ladi saath jhapakti hai.\n\nController sirf 10^18 second tak ka time dikha sakta hai.\n\n**0 ke baad wo pehla pal print karo jab har ladi phir se saath jhapke, yaani `a[1], ..., a[n]` ka lcm. Agar ye number 10^18 se upar hai, to uski jagah `BIG` print karo.**",
+      "input_format": "Pehli line me 1 integer `n`.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, jhapakne ke periods seconds me, spaces se alag.",
+      "output_format": "1 line print karo: saare periods ka lcm, ya shabd `BIG` agar wo 10^18 se upar hai.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a[i] ≤ 10^9`\n- Jo bhi number tum print karte ho wo zyada se zyada 10^18 hai, to wo 64-bit integer me fit hota hai, par aise 2 numbers ka product nahi.",
+      "statement_rules": {
+        "output_when_empty": "n ≥ 1, to hamesha kam se kam 1 period hai aur lcm defined hai.",
+        "no_answer": "Jawab hamesha hai: khud lcm, ya BIG jab wo 10^18 se upar ho.",
+        "multiple_answers": "lcm ek tay number hai, to output unique hai. Theek 10^18 ka lcm number ki tarah print hota, BIG nahi."
+      },
+      "hints": [
+        "lcm(a, b, c) = lcm(lcm(a, b), c). Kya tum ek running lcm rakh kar periods 1-1 karke jod sakte ho?",
+        "lcm(cur, x) = cur * (x / gcd(cur, x)). lcm kabhi chhota nahi hota, to jaise hi wo 10^18 paar kare, jawab BIG hai, aage kuch bhi aaye.",
+        "cur * x kabhi mat banao: wo 2^63 paar kar sakta hai. step = x / gcd(cur, x) ke saath, naya lcm 10^18 theek tab paar karta hai jab cur > 10^18 / step (integer division). Multiply karne se pehle ye check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sabse bade period ke multiples par chalo jab tak har period kisi ek ko divide na kare, ya wo 10^18 paar na kare. Sahi hai, par 10^9 tak multiples, har ek par 10^5 checks."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek running lcm cur ≤ 10^18 rakho. Har period ke liye step = x / gcd(cur, x); agar cur > 10^18 / step to BIG print karke ruko, warna cur = cur · step. Koi product kabhi 64 bits se bahar nahi jaata."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Running lcm 4, 12, 60, 60, 420, 1260 chalta hai. 1260 = 2^2 · 3^2 · 5 · 7 pehla time hai jise har period divide karta hai, aur wo 10^18 se upar nahi."
+            },
+            {
+              "explanation": "10^9 aur 10^9 - 1 me koi factor common nahi, to unka lcm 999999999000000000 hai, abhi bhi 10^18 se neeche. 7 dono me se kisi ko divide nahi karta, to lcm lagbhag 7 · 10^18 ban jaata hai, limit se upar."
+            },
+            {
+              "explanation": "Pehle 3 periods me koi factor common nahi aur unka product 10^18 - 1 hai, jo fit hota hai. Aakhri period 81081 dohraata hai, to lcm nahi badalta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lcm-dry-run",
+          "alt": "Periods 4 6 10 15 7 9 hain. Har ek ke liye running lcm ke saath gcd naya hissa deta hai: 4, 3, 5, 1, 7 aur 3. Running lcm 4, 12, 60, 60, 420, 1260 chalta hai, aur 1260 print hota hai.",
+          "data": {
+            "steps": {
+              "step": {
+                "caption": "Period {x}: gcd({cur}, {x}) = {g}, to sirf {step} naya hai. Multiply se pehle check karo {cur} <= 10^18 / {step}."
+              },
+              "grow": {
+                "caption": "Period {i + 1} ke baad lcm {cur} hai."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua: saare {len(a)} periods ka lcm."
+            },
+            "view": [
+              {
+                "id": "a",
+                "label": "jhapakne ke periods"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "10^9 tak ke n numbers ka lcm, ya 10^18 se upar ho to BIG: kaise banaoge, aur product ko bina overflow ke kaise test karoge?",
+        "back": "cur = 1; har x ke liye: g = gcd(cur, x), step = x / g; agar cur > 10^18 / step → BIG, ruko; warna cur *= step. lcm kabhi chhota nahi hota, to rukna safe hai. Multiply se pehle divide karo; cur * x kabhi mat banao. JS ko BigInt chahiye. Jaal: cur * x / g, cur * x check karna, 3+ numbers ke liye product / gcd. O(n log max a)."
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+import sys
+
+
+def main():
+    data = sys.stdin.buffer.read().split()
+    n, q = int(data[0]), int(data[1])
+    t = [int(x) for x in data[2:2 + n]]   # the taken locker numbers, as written
+    # TODO: prepare what you need from t here
+    out = []
+    for j in range(q):
+        k = int(data[2 + n + j])
+        # TODO: the k-th smallest free locker number
+        out.append(0)
+    sys.stdout.write("\n".join(map(str, out)) + "\n")
+
+
+main()

@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "weakest-category-in-days",
+  "version": 1,
+  "title": "Most common mistake in a stretch of the log",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["prefix-sums", "arrays"], "patterns": ["range-count-queries", "prefix-count-per-value"], "extra": ["mode-of-range", "small-alphabet", "ties", "mistake-log", "off-by-one"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own coaching centre mistake log story, statement, tests, solutions and editorial; 1 prefix count array per value is common knowledge, the log, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Contest skills I and the S4 ladder", "position": 106 }],
+  "statement": "A study group at a coaching centre in Lucknow keeps 1 mistake log for the whole term. Every wrong submission adds 1 entry at the end of the log, so the entries are in the order the mistakes happened. Each entry has 1 of 6 categories, written as a number:\n\n| number | category |\n|---|---|\n| 1 | `misread` |\n| 2 | `edge-case` |\n| 3 | `overflow` |\n| 4 | `algorithm` |\n| 5 | `implementation` |\n| 6 | `time-limit` |\n\nBefore each practice week, the coach looks at a stretch of the log and asks which category is the group's weakest spot there. The weakest spot is the category with the most entries in that stretch. If 2 or more categories have the same largest count, the coach picks the one that comes first in the table above (the smaller number).\n\nThe coach has `q` questions. **For each question `(l, r)`, print the weakest category among the entries `l` to `r`, both included, and how many entries it has there.**",
+  "input_format": "The first line has 2 integers `n` and `q`, the number of entries in the log and the number of questions.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`: `a[i]` is the category number of entry `i`.\n\nEach of the next `q` lines has 2 integers `l` and `r`.",
+  "output_format": "Print `q` lines. Line `k` has the name of the weakest category for question `k`, exactly as in the table (for example `overflow`), a space, and its count.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ a[i] ≤ 6`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "q", "type": "int", "min": 1, "max": 50000 },
+    { "name": "a[i]", "type": "int", "min": 1, "max": 6 },
+    { "name": "l", "type": "int", "min": 1, "max": 200000 },
+    { "name": "r", "type": "int", "min": 1, "max": 200000, "note": "l ≤ r" }
+  ],
+  "statement_rules": {
+    "ties": "If 2 or more categories share the largest count, print the one with the smaller number (the one higher in the table).",
+    "no_answer": "Every question covers at least 1 entry, because l ≤ r, so the largest count is at least 1 and every question has an answer.",
+    "multiple_answers": "The tie rule picks exactly 1 category, so the output is unique.",
+    "output_when_empty": "A stretch is never empty. A stretch of 1 entry prints that entry's category and the count 1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-last-on-tie.cpp" }, "expect": "WA", "why": "Compares with >= while scanning the 6 categories, so on a tie the last tied category wins instead of the first (an edge case slip)." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-drops-entry-l.java" }, "expect": "WA", "why": "Takes pre[r] - pre[l] instead of pre[r] - pre[l - 1], so entry l is left out of every question (an edge case slip, off by one)." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-from-entry-1.py" }, "expect": "WA", "why": "Uses pre[r] alone, which counts the entries 1 to r, so every entry before l is counted too (a misread of the stretch)." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-count-each-range.cpp" }, "expect": "TLE", "why": "Counts the entries l to r one by one for every question: about 6 · 10^9 steps for 2 · 10^5 entries and 3.4 · 10^4 wide questions (an algorithm choice that is too slow)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "cmode", "qmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "8 3\n1 3 3 4 1 3 2 1\n1 8\n2 4\n5 8\n", "expected": "misread 3\noverflow 2\nmisread 2\n", "explanation": "All 8 entries: misread 3, edge-case 1, overflow 3, algorithm 1. Misread and overflow tie at 3, and misread comes first. Entries 2 to 4 are overflow, overflow, algorithm: overflow 2. Entries 5 to 8 are misread, overflow, edge-case, misread: misread 2." },
+        { "input": "6 3\n1 2 3 4 5 6\n1 6\n6 6\n3 5\n", "expected": "misread 1\ntime-limit 1\noverflow 1\n", "explanation": "Every category appears once. All 6 tie at 1, so misread wins. Entry 6 alone is time-limit. Entries 3 to 5 tie 3 ways, and overflow is the first of them." },
+        { "input": "5 3\n4 4 6 6 4\n1 5\n3 4\n2 3\n", "expected": "algorithm 3\ntime-limit 2\nalgorithm 1\n", "explanation": "All 5 entries: algorithm 3, time-limit 2. Entries 3 to 4 are both time-limit. Entries 2 to 3 are algorithm and time-limit, a tie at 1, and algorithm comes first." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n3\n1 1\n", "note": "1 entry, 1 question" },
+        { "input": "1 1\n6\n1 1\n", "note": "1 entry of the last category" },
+        { "input": "2 1\n2 1\n1 2\n", "note": "2 entries tie at 1; the smaller number wins although it comes later in the log" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, 32000, "rand", "wide"], [102, 60000, 50000, "skew", "rand"], [103, 200000, 3, "one", "full"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 3\n5 5 5 5\n1 4\n2 3\n4 4\n", "note": "1 category everywhere" },
+        { "input": "12 3\n6 5 4 3 2 1 6 5 4 3 2 1\n1 12\n1 6\n2 7\n", "note": "6-way ties: misread wins each time" },
+        { "input": "5 2\n1 1 4 4 6\n3 5\n1 5\n", "note": "inside entries 3 to 5 algorithm wins; counting from entry 1 makes misread tie and win" },
+        { "input": "4 2\n2 5 5 2\n1 4\n2 4\n", "note": "entry l breaks the tie: dropping it changes the answer" },
+        { "input": "6 4\n3 6 3 6 3 6\n1 1\n2 2\n1 6\n2 5\n", "note": "single entries, then ties between overflow and time-limit" },
+        { "input": "7 2\n5 5 5 1 1 1 1\n1 7\n1 6\n", "note": "the winner changes when the stretch ends 1 entry earlier" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, 300, "pair", "rand"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 5, "rand", "rand"], [2, 8, 10, "pair", "rand"], [3, 10, 10, "cycle", "short"], [4, 12, 12, "blocks", "tail"], [5, 20, 15, "skew", "single"], [6, 30, 30, "rand", "wide"], [7, 50, 40, "late", "rand"], [8, 100, 100, "pair", "short"], [9, 200, 150, "blocks", "rand"], [10, 500, 300, "rand", "tail"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, 34000, "rand", "wide"], [202, 200000, 34000, "pair", "wide"], [203, 200000, 34000, "blocks", "wide"], [204, 200000, 34000, "cycle", "wide"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, 50000, "skew", "full"], [302, 2000, 2000, "pair", "rand"], [303, 3000, 3000, "blocks", "tail"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 2\n5 5 2\n1 2\n1 3\n", "note": "the longest name, implementation, is printed" }
+      ],
+      "gen": "gen",
+      "args": [[401, 200000, 3, "one", "full"], [402, 50, 50, "cycle", "single"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "There are only 6 categories. If you knew how many entries of each category lie in l..r, the answer would be the largest of 6 numbers.",
+    "How many entries of 1 category lie in l..r is a range count. A prefix count answers it: cnt_k[r] - cnt_k[l - 1]. Build 1 prefix count array per category.",
+    "Keep pre[i][k] = entries of category k among 1..i, with pre[0] all zeros. Per question compute the 6 differences and scan k from 1 to 6 with a strict >, so a tie keeps the smaller number."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · q)", "space": "O(n)", "summary": "For each question count the categories of the entries l to r one by one, then take the largest. Correct, but about 6 · 10^9 steps for 2 · 10^5 entries and 3.4 · 10^4 wide questions." },
+    { "name": "optimal", "time": "O(6 · (n + q))", "space": "O(6 · n)", "summary": "Build 6 prefix count arrays, 1 per category. Each question takes 6 subtractions pre[r][k] - pre[l - 1][k] and a scan with a strict > for the tie rule." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "weakest-category-dry-run",
+      "kind": "dry-run",
+      "alt": "The 8 entries 1 3 3 4 1 3 2 1 are added in order, and the row of 6 counts grows to 3 1 3 1 0 0. Then entries 1 to 8 give the counts 3 1 3 1 0 0, a tie that misread wins; entries 2 to 4 give 0 0 2 1 0 0, so overflow 2; entries 5 to 8 give 2 1 1 0 0 0, so misread 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["i", "c", "row", "names", "l", "r", "cnts", "best"],
+        "steps": {
+          "entry": { "caption": "Entry {i} is {names[c - 1]}. The counts of the 6 categories in entries 1 to {i} are now {join(row)}." },
+          "query": { "caption": "Entries {l} to {r}: pre[{r}] - pre[{l - 1}] gives the counts {join(cnts)}. The largest is {cnts[best]}, first reached by {names[best]}." }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "c", "l", "r", "best"] },
+          { "id": "row", "layer": "array", "label": "row: counts in entries 1..i", "value": "row" },
+          { "id": "cnts", "layer": "array", "label": "cnts: counts in entries l..r", "value": "cnts" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A log of n entries, each 1 of 6 categories; many questions ask for the most frequent category in entries l..r (smaller number on a tie) and its count. What do you build, and which 3 slips break it?",
+    "back": "6 prefix count arrays, pre[i][k] = entries of category k in 1..i, pre[0] = 0. Per question: cnt_k = pre[r][k] - pre[l - 1][k], scan k = 1..6 with a strict > so ties keep the smaller. O(6 · (n + q)). Slips: >= on the tie, pre[l] instead of pre[l - 1], pre[r] alone."
+  },
+  "related": ["mistake-category-counts", "reviews-due-queries", "upsolve-time-budget"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Log ke ek hisse me sabse aam galti",
+      "statement": "Lucknow ke ek coaching centre ka ek study group poore term ke liye 1 mistake log rakhta hai. Har galat submission log ke ant me 1 entry jodta hai, to entries usi order me hain jisme galtiyan huin. Har entry ki 6 me se 1 category hai, number ke roop me likhi:\n\n| number | category |\n|---|---|\n| 1 | `misread` |\n| 2 | `edge-case` |\n| 3 | `overflow` |\n| 4 | `algorithm` |\n| 5 | `implementation` |\n| 6 | `time-limit` |\n\nHar practice hafte se pehle coach log ka ek hissa dekhte hain aur poochhte hain ki wahan group ki sabse kamzor jagah kaunsi category hai. Sabse kamzor jagah wo category hai jiski us hisse me sabse zyada entries hain. Agar 2 ya zyada categories ki sabse badi ginti barabar hai, to coach wo chunte hain jo upar ki table me pehle aati hai (chhota number).\n\nCoach ke `q` sawaal hain. **Har sawaal `(l, r)` ke liye entries `l` se `r` tak, dono shaamil, me sabse kamzor category aur wahan uski entries ki ginti print karo.**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`, log ki entries ki ginti aur sawaalon ki ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`: `a[i]` entry `i` ka category number hai.\n\nAgli `q` lines me se har ek me 2 integers `l` aur `r`.",
+      "output_format": "`q` lines print karo. Line `k` me sawaal `k` ki sabse kamzor category ka naam, bilkul table jaisa (jaise `overflow`), ek space, aur uski ginti.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ a[i] ≤ 6`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "ties": "Agar 2 ya zyada categories sabse badi ginti baant-ti hain, to chhote number wali print karo (jo table me upar hai).",
+        "no_answer": "Har sawaal kam se kam 1 entry cover karta hai, kyunki l ≤ r, to sabse badi ginti kam se kam 1 hai aur har sawaal ka jawab hai.",
+        "multiple_answers": "Tie ka niyam theek 1 category chunta hai, isliye output unique hai.",
+        "output_when_empty": "Hissa kabhi khaali nahi hota. 1 entry ka hissa us entry ki category aur ginti 1 print karta hai."
+      },
+      "hints": [
+        "Sirf 6 categories hain. Agar tumhe pata ho ki l..r me har category ki kitni entries hain, to jawab 6 numbers me sabse bada hoga.",
+        "l..r me 1 category ki kitni entries hain, ye ek range count hai. Prefix count iska jawab deta hai: cnt_k[r] - cnt_k[l - 1]. Har category ka 1 prefix count array banao.",
+        "pre[i][k] = 1..i me category k ki entries rakho, pre[0] saare zero. Har sawaal par 6 antar nikalo aur k ko 1 se 6 tak strict > ke saath scan karo, taaki tie chhota number rakhe."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har sawaal ke liye entries l se r ki categories ek-ek karke gino, phir sabse badi lo. Sahi hai, par 2 · 10^5 entries aur 3.4 · 10^4 chaude sawaalon ke liye lagbhag 6 · 10^9 steps." },
+        { "name": "optimal", "summary": "6 prefix count arrays banao, har category ka 1. Har sawaal 6 subtractions pre[r][k] - pre[l - 1][k] aur tie ke niyam ke liye strict > wala scan leta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Saari 8 entries: misread 3, edge-case 1, overflow 3, algorithm 1. Misread aur overflow 3 par tie hain, aur misread pehle aati hai. Entries 2 se 4 overflow, overflow, algorithm hain: overflow 2. Entries 5 se 8 misread, overflow, edge-case, misread hain: misread 2." },
+            { "explanation": "Har category ek baar aati hai. Saari 6 1 par tie hain, to misread jeetti hai. Akeli entry 6 time-limit hai. Entries 3 se 5 me 3-tarfa tie hai, aur overflow unme pehli hai." },
+            { "explanation": "Saari 5 entries: algorithm 3, time-limit 2. Entries 3 se 4 dono time-limit hain. Entries 2 se 3 algorithm aur time-limit hain, 1 par tie, aur algorithm pehle aati hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "weakest-category-dry-run",
+          "alt": "8 entries 1 3 3 4 1 3 2 1 ek-ek karke judti hain, aur 6 countings ki row 3 1 3 1 0 0 tak badhti hai. Phir entries 1 se 8 counts 3 1 3 1 0 0 deti hain, ek tie jo misread jeetti hai; entries 2 se 4 0 0 2 1 0 0 deti hain, to overflow 2; entries 5 se 8 2 1 1 0 0 0 deti hain, to misread 2.",
+          "data": {
+            "steps": {
+              "entry": { "caption": "Entry {i} {names[c - 1]} hai. Entries 1 se {i} me 6 categories ki ginti ab {join(row)} hai." },
+              "query": { "caption": "Entries {l} se {r}: pre[{r}] - pre[{l - 1}] counts {join(cnts)} deta hai. Sabse badi {cnts[best]} hai, jis tak pehle {names[best]} pahunchti hai." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "row", "label": "row: entries 1..i me ginti" }, { "id": "cnts", "label": "cnts: entries l..r me ginti" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n entries ka log, har ek 6 me se 1 category; bahut se sawaal entries l..r me sabse zyada aane wali category (tie par chhota number) aur uski ginti poochhte hain. Kya banaoge, aur kaunsi 3 galtiyan ise todti hain?",
+        "back": "6 prefix count arrays, pre[i][k] = 1..i me category k ki entries, pre[0] = 0. Har sawaal: cnt_k = pre[r][k] - pre[l - 1][k], k = 1..6 ko strict > se scan karo taaki tie chhota rakhe. O(6 · (n + q)). Galtiyan: tie par >=, pre[l - 1] ki jagah pre[l], akela pre[r]."
+      }
+    }
+  }
+}

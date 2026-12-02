@@ -1,0 +1,630 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "repeated-squaring-steps",
+  "version": 1,
+  "title": "The rangoli that squares itself",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "modular-arithmetic",
+      "math"
+    ],
+    "patterns": [
+      "fast-power",
+      "fermat-exponent-reduction"
+    ],
+    "extra": [
+      "binary-exponentiation",
+      "power-tower",
+      "mod-1000000007",
+      "64-bit",
+      "overflow",
+      "fermat-little-theorem"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Diwali rangoli story, statement, tests, solutions and editorial; repeated squaring as x^(2^k) with Fermat's exponent reduction is common knowledge, the numbers and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Bits and the basics of maths",
+      "position": 312
+    }
+  ],
+  "statement": "Meher makes square rangolis of dots for the Diwali fair at her school in Jaipur. A square rangoli of side `v` has `v · v` dots.\n\nShe starts with a square of side `x`. Then she plays a game in rounds. In each round she makes a new square rangoli whose side is the number of dots of the last one. So after 1 round the side is `x · x`, after 2 rounds it is `(x · x) · (x · x)`, and so on.\n\nThe sides soon get far too long to write down. So the fair's notebook keeps only the **remainder of a side when divided by `M = 1000000007`**. Meher has `q` questions. **For each question `(x, k)`, print the side after `k` rounds, modulo 1000000007.**",
+  "input_format": "The first line has 1 integer `q`, the number of questions.\n\nEach of the next `q` lines has 2 integers `x` and `k`: the side of the first square and the number of rounds.",
+  "output_format": "Print `q` lines. Line `i` has 1 integer from 0 to 1000000006: the side after `k` rounds for question `i`, modulo 1000000007.",
+  "constraints": "- `1 ≤ q ≤ 2 · 10^4`\n- `0 ≤ x ≤ 10^18`\n- `0 ≤ k ≤ 10^18`\n- `M = 1000000007` is a prime number",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "x",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000,
+      "note": "can be bigger than M; reduce it first"
+    },
+    {
+      "name": "k",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000,
+      "note": "k = 0 means no round"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With k = 0 there is no round, so print x modulo 1000000007. When x is 0 or a multiple of 1000000007, the remainder is 0 and every round keeps it 0, so print 0.",
+    "no_answer": "Every question has an answer: the side after k rounds is a whole number, and its remainder always exists.",
+    "multiple_answers": "The remainder is the one number from 0 to 1000000006 that differs from the true side by a multiple of 1000000007, so the output is unique."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exponent-mod-m.py"
+      },
+      "expect": "WA",
+      "why": "Reduces the power 2^k modulo M instead of modulo M - 1; Fermat makes the exponent repeat every M - 1, so the answers go wrong once 2^k passes M - 1 (k ≥ 30)."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-unreduced-x.java"
+      },
+      "expect": "WA",
+      "why": "Starts the fast power with x itself instead of x mod M; for x above about 3 · 10^9 the first base · base passes 2^63 - 1 and wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-shift-power.cpp"
+      },
+      "expect": "FAIL",
+      "why": "Builds 2^k as the shift 1LL << k before reducing it; a shift by 63 or more is undefined behaviour in C++, and on x86 it gives garbage for every k ≥ 63."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-square-k-times.cpp"
+      },
+      "expect": "TLE",
+      "why": "Squares the side k times, 1 multiply per round: with k up to 10^18 a single question can take 10^18 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "xmode",
+        "kmode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n3 2\n2 5\n5 0\n1000000007 3\n",
+          "expected": "81\n294967268\n5\n0\n",
+          "explanation": "Side 3 becomes 9 and then 81 after 2 rounds. Side 2 after 5 rounds is 2^32 = 4294967296, and 4294967296 - 4 · 1000000007 = 294967268. With 0 rounds the side stays 5. A side of 1000000007 is 0 modulo M, and 0 · 0 is still 0."
+        },
+        {
+          "input": "3\n2 100000\n1000000000000000000 1\n1000000006 60\n",
+          "expected": "848760942\n2401\n1\n",
+          "explanation": "After 100000 rounds side 2 is 2^(2^100000); 2^100000 modulo 1000000006 is 405908510, and 2^405908510 modulo M is 848760942. 10^18 modulo M is 49, so 1 round gives 49 · 49 = 2401. 1000000006 is -1 modulo M, and (-1) · (-1) = 1, which stays 1."
+        },
+        {
+          "input": "4\n7 30\n7 31\n1 1000000\n10 3\n",
+          "expected": "928742408\n379701286\n1\n100000000\n",
+          "explanation": "2^30 = 1073741824 is already more than M - 1, so the power of 7 shrinks to 1073741824 - 1000000006 = 73741818; 31 rounds double it to 147483636. Side 1 stays 1 in every round. Side 10 after 3 rounds is 10^8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0\n",
+          "note": "side 0, no round"
+        },
+        {
+          "input": "1\n1 0\n",
+          "note": "side 1, no round"
+        },
+        {
+          "input": "1\n2 1\n",
+          "note": "1 round of the smallest side that changes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000000000000 1000000000000000000\n",
+          "note": "x and k both at 10^18"
+        },
+        {
+          "input": "3\n0 1000000000000000000\n1000000008 1000000000000000000\n12345 1000000006\n",
+          "note": "0 stays 0, M + 1 stays 1, and k = M - 1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          20000,
+          "big",
+          "max"
+        ],
+        [
+          102,
+          20000,
+          "mix",
+          "bits"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000000007 0\n2000000014 5\n1000000006 0\n",
+          "note": "multiples of M give 0; M - 1 with no round stays M - 1"
+        },
+        {
+          "input": "2\n1000000006 1\n1000000008 7\n",
+          "note": "-1 squares to 1; M + 1 is 1"
+        },
+        {
+          "input": "3\n2 29\n2 30\n2 31\n",
+          "note": "2^k passes M - 1 at k = 30: catches the exponent taken mod M"
+        },
+        {
+          "input": "3\n5 62\n5 63\n5 64\n",
+          "note": "k = 63 and 64: catches 1LL << k"
+        },
+        {
+          "input": "2\n3000000000 1\n999999999999999999 2\n",
+          "note": "x past 3 · 10^9: catches x not reduced before multiplying"
+        },
+        {
+          "input": "3\n7 1\n7 1\n0 5\n",
+          "note": "the same question twice, and side 0 with rounds"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          60,
+          "one",
+          "mid"
+        ],
+        [
+          12,
+          60,
+          "minus",
+          "brute"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "digit",
+          "brute"
+        ],
+        [
+          2,
+          10,
+          "small",
+          "brute"
+        ],
+        [
+          3,
+          10,
+          "big",
+          "small"
+        ],
+        [
+          4,
+          20,
+          "mix",
+          "brute"
+        ],
+        [
+          5,
+          30,
+          "big",
+          "mid"
+        ],
+        [
+          6,
+          50,
+          "small",
+          "mid"
+        ],
+        [
+          7,
+          100,
+          "big",
+          "brute"
+        ],
+        [
+          8,
+          100,
+          "mix",
+          "mid"
+        ],
+        [
+          9,
+          200,
+          "big",
+          "mid"
+        ],
+        [
+          10,
+          300,
+          "digit",
+          "mid"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          20000,
+          "big",
+          "big"
+        ],
+        [
+          202,
+          20000,
+          "mix",
+          "big"
+        ],
+        [
+          203,
+          20000,
+          "big",
+          "bits"
+        ],
+        [
+          204,
+          20000,
+          "small",
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          20000,
+          "big",
+          "max"
+        ],
+        [
+          302,
+          5000,
+          "small",
+          "bits"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1000000006 0\n2000000013 0\n",
+          "note": "the largest possible answer, 1000000006"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          1000,
+          "mult",
+          "mid"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the side after 1, 2 and 3 rounds as powers of x. Which power of x is it after k rounds?",
+    "After k rounds the side is x^(2^k). The number 2^k is far too big to build. But for x not a multiple of M, Fermat's little theorem says x^(M - 1) = 1 modulo M, so only 2^k modulo M - 1 matters.",
+    "Reduce b = x mod M first; if b = 0 the answer is 0. Else compute e = 2^k mod (M - 1) with fast power, then b^e mod M with fast power again. Both factors of every product are below M, so a product stays below about 10^18 and fits in 64 bits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) per question",
+      "space": "O(1)",
+      "summary": "Square the side k times, 1 multiply modulo M per round. Correct, but k can be 10^18, so a single question can take 10^18 steps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q · log k)",
+      "space": "O(1)",
+      "summary": "The side is b^(2^k) with b = x mod M. For b = 0 print 0. Else e = 2^k mod (M - 1) by binary exponentiation (Fermat), then b^e mod M by binary exponentiation: about 2 · 60 steps per question, every product below 10^18."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "squaring-rounds-dry-run",
+      "kind": "dry-run",
+      "alt": "4 questions. Side 3 with 2 rounds: 2^2 = 4, and 3^4 = 81. Side 2 with 5 rounds: 2^5 = 32, and 2^32 modulo M is 294967268. Side 5 with 0 rounds: the power is 1, so 5. Side 1000000007 is 0 modulo M, so the answer is 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "x",
+          "k",
+          "b",
+          "e",
+          "ans"
+        ],
+        "steps": {
+          "reduce": {
+            "caption": "Question {i + 1}: x = {x} is {b} modulo M. {k} rounds make the power 2^{k}, and 2^{k} modulo (M - 1) is {e}."
+          },
+          "answer": {
+            "caption": "So the side after {k} rounds is {b}^{e} modulo M = {ans}."
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "x",
+              "k",
+              "b",
+              "e",
+              "ans"
+            ]
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Start from side x and square it k times modulo 1000000007, with k up to 10^18. What is the side, and how do you get it in O(log k)?",
+    "back": "Side = x^(2^k) mod M. Reduce b = x mod M first; b = 0 gives 0. Else e = 2^k mod (M - 1) (Fermat: b^(M - 1) = 1), answer = b^e mod M: 2 fast powers. Traps: the exponent taken mod M, 1LL << k for k ≥ 63, x not reduced (overflow), squaring k times (TLE)."
+  },
+  "related": [
+    "power-tower-mod-prime",
+    "fibonacci-at-huge-n",
+    "geometric-sum-mod"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khud ko square karne wali rangoli",
+      "statement": "Meher Jaipur me apne school ke Diwali mele ke liye bindiyon ki square rangoli banati hai. Side `v` wali square rangoli me `v · v` bindiyan hoti hain.\n\nWo side `x` ke square se shuru karti hai. Phir wo rounds me ek khel khelti hai. Har round me wo ek nayi square rangoli banati hai jiski side pichhli rangoli ki bindiyon ki ginti hai. To 1 round ke baad side `x · x` hai, 2 rounds ke baad `(x · x) · (x · x)`, aur aise hi aage.\n\nSides jaldi hi itni lambi ho jaati hain ki likhi nahi ja saktin. Isliye mele ki notebook sirf **side ko `M = 1000000007` se divide karne par bacha remainder** rakhti hai. Meher ke `q` sawaal hain. **Har sawaal `(x, k)` ke liye `k` rounds ke baad ki side, modulo 1000000007, print karo.**",
+      "input_format": "Pehli line me 1 integer `q`, sawaalon ki ginti.\n\nAgli `q` lines me se har ek me 2 integers `x` aur `k`: pehle square ki side aur rounds ki ginti.",
+      "output_format": "`q` lines print karo. Line `i` me 0 se 1000000006 tak ka 1 integer: sawaal `i` ke liye `k` rounds ke baad ki side, modulo 1000000007.",
+      "constraints": "- `1 ≤ q ≤ 2 · 10^4`\n- `0 ≤ x ≤ 10^18`\n- `0 ≤ k ≤ 10^18`\n- `M = 1000000007` ek prime number hai",
+      "statement_rules": {
+        "output_when_empty": "k = 0 par koi round nahi hota, to x modulo 1000000007 print karo. Jab x 0 ho ya 1000000007 ka multiple ho, remainder 0 hai aur har round use 0 hi rakhta hai, to 0 print karo.",
+        "no_answer": "Har sawaal ka jawab hai: k rounds ke baad ki side ek poora number hai, aur uska remainder hamesha hota hai.",
+        "multiple_answers": "Remainder 0 se 1000000006 tak ka wo ek number hai jo asli side se 1000000007 ke multiple se alag hai, isliye output unique hai."
+      },
+      "hints": [
+        "1, 2 aur 3 rounds ke baad ki side ko x ki powers me likho. k rounds ke baad x ki kaunsi power hai?",
+        "k rounds ke baad side x^(2^k) hai. Number 2^k banane ke liye bahut bada hai. Par jo x M ka multiple nahi hai, uske liye Fermat ka chhota theorem kehta hai x^(M - 1) = 1 modulo M, to sirf 2^k modulo M - 1 maayne rakhta hai.",
+        "Pehle b = x mod M nikaalo; b = 0 ho to jawab 0 hai. Warna fast power se e = 2^k mod (M - 1) nikaalo, phir fast power se hi b^e mod M. Har product ke dono factors M se chhote hain, to product lagbhag 10^18 se neeche rehta hai aur 64 bits me aata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Side ko k baar square karo, har round me modulo M ke saath 1 multiply. Sahi hai, par k 10^18 tak ho sakta hai, to ek hi sawaal me 10^18 steps lag sakte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Side b^(2^k) hai, jahan b = x mod M. b = 0 par 0 print karo. Warna binary exponentiation se e = 2^k mod (M - 1) (Fermat), phir binary exponentiation se b^e mod M: har sawaal par lagbhag 2 · 60 steps, har product 10^18 se neeche."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Side 3 pehle 9 banti hai aur 2 rounds ke baad 81. Side 2 5 rounds ke baad 2^32 = 4294967296 hai, aur 4294967296 - 4 · 1000000007 = 294967268. 0 rounds par side 5 hi rehti hai. 1000000007 ki side modulo M 0 hai, aur 0 · 0 bhi 0 hi hai."
+            },
+            {
+              "explanation": "100000 rounds ke baad side 2 ban jaati hai 2^(2^100000); 2^100000 modulo 1000000006 hai 405908510, aur 2^405908510 modulo M hai 848760942. 10^18 modulo M 49 hai, to 1 round 49 · 49 = 2401 deta hai. 1000000006 modulo M -1 hai, aur (-1) · (-1) = 1, jo 1 hi rehta hai."
+            },
+            {
+              "explanation": "2^30 = 1073741824 pehle hi M - 1 se zyada hai, to 7 ki power ghat kar 1073741824 - 1000000006 = 73741818 ban jaati hai; 31 rounds use double karke 147483636 banate hain. Side 1 har round me 1 rehti hai. Side 10 3 rounds ke baad 10^8 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "squaring-rounds-dry-run",
+          "alt": "4 sawaal. Side 3 aur 2 rounds: 2^2 = 4, aur 3^4 = 81. Side 2 aur 5 rounds: 2^5 = 32, aur 2^32 modulo M hai 294967268. Side 5 aur 0 rounds: power 1 hai, to 5. Side 1000000007 modulo M 0 hai, to jawab 0 hai.",
+          "data": {
+            "steps": {
+              "reduce": {
+                "caption": "Sawaal {i + 1}: x = {x} modulo M {b} hai. {k} rounds power 2^{k} banate hain, aur 2^{k} modulo (M - 1) hai {e}."
+              },
+              "answer": {
+                "caption": "To {k} rounds ke baad side hai {b}^{e} modulo M = {ans}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Side x se shuru karke use modulo 1000000007 me k baar square karo, k 10^18 tak. Side kya hai, aur O(log k) me kaise nikaaloge?",
+        "back": "Side = x^(2^k) mod M. Pehle b = x mod M; b = 0 ho to 0. Warna e = 2^k mod (M - 1) (Fermat: b^(M - 1) = 1), jawab = b^e mod M: 2 fast powers. Jaal: exponent ko mod M lena, k ≥ 63 par 1LL << k, x reduce na karna (overflow), k baar square karna (TLE)."
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+- S4 had many tools. In a mixed set the topic is hidden, so you find the tool from the **limits** and the **words** of the question.
+- 1 word changes the tool: "many times" prefix sums, "any stretch" with negatives Kadane, "k in a row" a window, "exactly T" prefix sums + a map, "at most" or "between" a sort and a binary search, "the smallest x that works" binary search on the answer.
+- The size check: n ≤ 20 try every subset, n ≤ 5000 all pairs, n up to 2 · 10^5 1 pass or a sort, n up to 10^18 a formula or O(log n).
+- Rounds of 5 problems in 100 minutes. Read all 5 first. Move on after 30 minutes with no new idea, and use the hint ladder after the round.
+- Every greedy rule gets a stress test against a brute force on small cases.
+- Upsolve within 24 hours, write the code yourself, and add a diary row with the clue you missed.
+- C++: `find` not `m[key]` to look, a strict comparator, a safe hash for `unordered_map`, `1LL << 40`, `(long long) a * b`.
+- Java: shuffle before `Arrays.sort(int[])`, `equals` for `Integer`, `getOrDefault` and `merge` for `HashMap`, `(long) a * b`, `1L << 40`.

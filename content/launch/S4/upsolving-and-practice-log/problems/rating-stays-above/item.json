@@ -1,0 +1,222 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rating-stays-above",
+  "version": 1,
+  "title": "Rating that never dipped again",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["binary-search", "arrays"], "patterns": ["suffix-minimum", "first-true"], "extra": ["monotone-array", "closed-template", "rating-history", "no-answer-minus-one"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own rating tracker story, statement, tests, solutions and editorial; a suffix minimum followed by a binary search is common knowledge, the ratings, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Contest skills I and the S4 ladder", "position": 107 }],
+  "statement": "Tanvi practises for contests from her home in Bhopal. Her tracker stores her rating after each of her `n` rated contests, in order: `rating[1]` after the first contest, `rating[n]` after the latest one. A rating goes up and down from contest to contest.\n\nShe sets herself targets like \"1400 for good\". For a target `t`, she wants the **first contest `i` after which her rating never again went below `t`**: the rating after contest `i` and the rating after every later contest are all at least `t`. A rating exactly equal to `t` is fine; only a rating smaller than `t` is a drop.\n\nIf her latest rating `rating[n]` is below `t`, no contest works, and the answer is `-1`.\n\nShe has `q` targets. **For each target `t`, print the smallest such `i`, or `-1`.**",
+  "input_format": "The first line has 2 integers `n` and `q`, the number of contests and the number of targets.\n\nThe second line has `n` integers `rating[1] rating[2] ... rating[n]`.\n\nThe third line has `q` integers `t[1] t[2] ... t[q]`, the targets.",
+  "output_format": "Print `q` lines. Line `k` has the answer for target `t[k]`: a contest number from 1 to `n`, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 2 · 10^5`\n- `0 ≤ rating[i] ≤ 4000`\n- `1 ≤ t[k] ≤ 4000`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "q", "type": "int", "min": 1, "max": 200000 },
+    { "name": "rating[i]", "type": "int", "min": 0, "max": 4000 },
+    { "name": "t[k]", "type": "int", "min": 1, "max": 4000 }
+  ],
+  "statement_rules": {
+    "ties": "A rating equal to t is not a drop: the condition is rating ≥ t.",
+    "no_answer": "If rating[n] < t, no contest works: print -1.",
+    "multiple_answers": "Many contests can work (every contest after a working one also works); print the smallest, so the output is unique.",
+    "output_when_empty": "If even the latest rating is below the target, the line is -1. If every rating is at least t, the answer is 1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-first-reach.py" }, "expect": "WA", "why": "Prints the first contest whose rating reaches t and never checks that it stays there, so a later drop below t is missed (a misread of \"never again\")." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-strict-above.cpp" }, "expect": "WA", "why": "Tests sufmin > t instead of >= t, so a rating exactly equal to t counts as a drop (an edge case slip)." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-search-raw.java" }, "expect": "WA", "why": "Runs the binary search on the raw ratings, which go up and down, instead of on the suffix minimums, so the search can land on any contest (an algorithm error: binary search needs a monotone array)." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-scan-from-end.cpp" }, "expect": "TLE", "why": "Walks back from the last contest for every target: up to n steps each, about 1.2 · 10^10 for 1.1 · 10^5 contests and 1.1 · 10^5 low targets (an algorithm choice that is too slow)." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "q", "mode", "tmode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6 4\n1200 1350 1280 1420 1390 1510\n1300 1500 1600 1390\n", "expected": "4\n6\n-1\n4\n", "explanation": "For 1300: contest 2 reaches 1350, but contest 3 drops to 1280; from contest 4 on the ratings are 1420, 1390, 1510, all at least 1300, so 4. For 1500 only the last contest works: 6. For 1600 even the latest rating 1510 is lower: -1. For 1390 the rating 1390 after contest 5 is equal, which is fine: 4." },
+        { "input": "5 3\n1500 1400 1300 1200 1100\n1100 1101 1000\n", "expected": "1\n-1\n1\n", "explanation": "The rating falls after every contest, and it ends at 1100. Every rating is at least 1100 and 1000, so both answers are 1. For 1101 the latest rating is below: -1." },
+        { "input": "4 3\n1000 1000 999 1000\n1000 999 1001\n", "expected": "4\n1\n-1\n", "explanation": "For 1000 the drop to 999 after contest 3 rules out contests 1 to 3, so 4. For 999 nothing is below 999: 1. For 1001 the latest rating 1000 is below: -1." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n1500\n1500\n", "note": "1 contest, rating equal to the target: 1" },
+        { "input": "1 1\n1499\n1500\n", "note": "1 contest, 1 below the target: -1" },
+        { "input": "1 2\n0\n1 4000\n", "note": "rating 0: every target gives -1" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, 1000, "small", "near"], [102, 1000, 150000, "walk", "near"], [103, 200000, 3, "small", "rand"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 3\n1400 1400 1400 1400 1400\n1400 1401 1\n", "note": "every rating equal: the target equal to it gives 1" },
+        { "input": "5 2\n1600 1700 1800 1900 1399\n1400 1300\n", "note": "the drop is after the very last contest: -1 although every earlier rating is high" },
+        { "input": "6 3\n1500 900 1500 900 1500 1500\n1000 1500 901\n", "note": "a zigzag: only the last 2 contests stay at 1000 or more" },
+        { "input": "4 2\n2000 1000 3000 2999\n2999 1001\n", "note": "the last rating equals the target; the old peak 3000 does not matter" },
+        { "input": "6 2\n100 4000 4000 4000 4000 4000\n4000 101\n", "note": "the top target 4000 is reached after a low start" },
+        { "input": "3 3\n0 0 0\n1 1 1\n", "note": "all ratings 0: -1 for every target" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, 300, "zigzag", "exact"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 3, 5, "rand", "rand"], [2, 5, 8, "walk", "near"], [3, 6, 10, "zigzag", "exact"], [4, 8, 10, "dip", "near"], [5, 10, 15, "rise", "exact"], [6, 20, 20, "fall", "near"], [7, 40, 30, "walk", "exact"], [8, 60, 50, "rand", "near"], [9, 100, 80, "dip", "exact"], [10, 300, 200, "walk", "rand"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 80000, 80000, "walk", "near"], [202, 110000, 110000, "band", "low"], [203, 80000, 80000, "dip", "rand"], [204, 80000, 80000, "zigzag", "low"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 110000, 110000, "band", "low"], [302, 2000, 2000, "walk", "exact"], [303, 3000, 3000, "dip", "near"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        { "input": "4 4\n3000 3100 3200 3300\n1 2000 3000 2999\n", "note": "every answer is 1: the whole history passes" }
+      ],
+      "gen": "gen",
+      "args": [[401, 50, 50, "fall", "above"], [402, 1000, 1000, "flat", "exact"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Contest i works when the smallest rating from contest i to contest n is at least t. Only that smallest value matters, not the others.",
+    "Let sufmin[i] = min(rating[i..n]). As i grows the range gets shorter, so sufmin can only stay the same or go up. A non-decreasing array is exactly what binary search needs.",
+    "Build sufmin from the back: sufmin[n] = rating[n], sufmin[i] = min(rating[i], sufmin[i + 1]). Then the closed template finds the first i with sufmin[i] ≥ t; start ans at -1, so a target above rating[n] prints -1."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · q)", "space": "O(n)", "summary": "For each target walk back from contest n while the rating is at least t; the answer is 1 after the stop. Correct, but up to n steps per target: about 1.2 · 10^10 for 1.1 · 10^5 contests and 1.1 · 10^5 low targets." },
+    { "name": "optimal", "time": "O(n + q log n)", "space": "O(n)", "summary": "Build the suffix minimums sufmin[i] = min(rating[i..n]) from the back. They never decrease, so for each target a closed-template binary search finds the first i with sufmin[i] ≥ t, or -1." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "rating-stays-dry-run",
+      "kind": "dry-run",
+      "alt": "The ratings are 1200 1350 1280 1420 1390 1510. Built from the back, the suffix minimums are 1200 1280 1280 1390 1390 1510. The searches give 4 for the target 1300, 6 for 1500, -1 for 1600 and 4 for 1390.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["i", "rating", "sufmin", "t", "ans"],
+        "steps": {
+          "suffix": { "caption": "Contest {i}: the rating is {rating[i]} and the smallest rating from contest {i + 1} on is {sufmin[i + 1]}, so sufmin[{i}] = {sufmin[i]}.", "focus": { "layer": "sufmin", "at": "i" } },
+          "answer": { "caption": "Target {t}: the first contest whose sufmin is at least {t} is {ans} (-1 means none)." }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "t", "ans"] },
+          { "id": "rating", "layer": "array", "label": "rating[i]: after contest i", "value": "rating" },
+          { "id": "sufmin", "layer": "array", "label": "sufmin[i]: min of rating[i..n]", "value": "sufmin" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n ratings in order; for many targets t, the first contest after which the rating is never below t again (or -1). What do you build, why can you binary search it, and which 3 slips are common?",
+    "back": "sufmin[i] = min(rating[i..n]), built from the back; it never decreases. First true of sufmin[i] ≥ t with the closed template, ans starting at -1. O(n + q log n). Slips: first rating ≥ t (ignores later drops), > t instead of ≥ t, binary search on the raw ratings."
+  },
+  "related": ["practice-window-picks", "reviews-due-queries", "upsolve-time-budget"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rating jo phir kabhi neeche nahi gayi",
+      "statement": "Tanvi Bhopal me apne ghar se contests ki practice karti hai. Uska tracker uske `n` rated contests me se har ek ke baad ki rating order me rakhta hai: pehle contest ke baad `rating[1]`, sabse naye ke baad `rating[n]`. Rating contest dar contest upar-neeche hoti hai.\n\nWo khud ko \"1400 for good\" jaise targets deti hai. Target `t` ke liye wo **pehla contest `i` chahti hai jiske baad uski rating phir kabhi `t` se neeche nahi gayi**: contest `i` ke baad ki rating aur har baad wale contest ke baad ki rating, sab kam se kam `t` hain. Theek `t` ke barabar rating theek hai; sirf `t` se chhoti rating drop hai.\n\nAgar uski sabse nayi rating `rating[n]` `t` se neeche hai, to koi contest kaam nahi karta, aur jawab `-1` hai.\n\nUske `q` targets hain. **Har target `t` ke liye sabse chhota aisa `i`, ya `-1`, print karo.**",
+      "input_format": "Pehli line me 2 integers `n` aur `q`, contests ki ginti aur targets ki ginti.\n\nDoosri line me `n` integers `rating[1] rating[2] ... rating[n]`.\n\nTeesri line me `q` integers `t[1] t[2] ... t[q]`, targets.",
+      "output_format": "`q` lines print karo. Line `k` me target `t[k]` ka jawab: 1 se `n` tak ka contest number, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 2 · 10^5`\n- `0 ≤ rating[i] ≤ 4000`\n- `1 ≤ t[k] ≤ 4000`",
+      "statement_rules": {
+        "ties": "t ke barabar rating drop nahi hai: shart rating ≥ t hai.",
+        "no_answer": "Agar rating[n] < t, to koi contest kaam nahi karta: -1 print karo.",
+        "multiple_answers": "Kai contests kaam kar sakte hain (kaam karne wale ke baad ka har contest bhi kaam karta hai); sabse chhota print karo, isliye output unique hai.",
+        "output_when_empty": "Agar sabse nayi rating bhi target se neeche hai, to line -1 hai. Agar har rating kam se kam t hai, to jawab 1 hai."
+      },
+      "hints": [
+        "Contest i tab kaam karta hai jab contest i se contest n tak ki sabse chhoti rating kam se kam t ho. Sirf wo sabse chhoti value maayne rakhti hai, baaki nahi.",
+        "Maano sufmin[i] = min(rating[i..n]). i badhne par range chhoti hoti hai, to sufmin sirf wahi reh sakta hai ya badh sakta hai. Non-decreasing array theek wahi hai jo binary search ko chahiye.",
+        "sufmin peeche se banao: sufmin[n] = rating[n], sufmin[i] = min(rating[i], sufmin[i + 1]). Phir closed template sufmin[i] ≥ t wala pehla i dhoondhta hai; ans ko -1 se shuru karo, taaki rating[n] se upar ka target -1 print kare."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har target ke liye contest n se peeche chalo jab tak rating kam se kam t hai; jawab rukne ki jagah ke 1 baad hai. Sahi hai, par har target par n tak steps: 1.1 · 10^5 contests aur 1.1 · 10^5 neeche targets ke liye lagbhag 1.2 · 10^10." },
+        { "name": "optimal", "summary": "Suffix minimums sufmin[i] = min(rating[i..n]) peeche se banao. Wo kabhi ghatte nahi, to har target ke liye closed-template binary search sufmin[i] ≥ t wala pehla i, ya -1, dhoondhti hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "1300 ke liye: contest 2 1350 tak pahunchta hai, par contest 3 1280 par gir jaata hai; contest 4 se ratings 1420, 1390, 1510 hain, sab kam se kam 1300, to 4. 1500 ke liye sirf aakhri contest kaam karta hai: 6. 1600 ke liye sabse nayi rating 1510 bhi kam hai: -1. 1390 ke liye contest 5 ke baad ki rating 1390 barabar hai, jo theek hai: 4." },
+            { "explanation": "Rating har contest ke baad girti hai, aur 1100 par khatam hoti hai. Har rating kam se kam 1100 aur 1000 hai, to dono jawab 1 hain. 1101 ke liye sabse nayi rating neeche hai: -1." },
+            { "explanation": "1000 ke liye contest 3 ke baad 999 ka drop contests 1 se 3 ko bahar kar deta hai, to 4. 999 ke liye kuch bhi 999 se neeche nahi: 1. 1001 ke liye sabse nayi rating 1000 neeche hai: -1." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rating-stays-dry-run",
+          "alt": "Ratings 1200 1350 1280 1420 1390 1510 hain. Peeche se banaye suffix minimums 1200 1280 1280 1390 1390 1510 hain. Searches target 1300 ke liye 4, 1500 ke liye 6, 1600 ke liye -1 aur 1390 ke liye 4 deti hain.",
+          "data": {
+            "steps": {
+              "suffix": { "caption": "Contest {i}: rating {rating[i]} hai aur contest {i + 1} se aage ki sabse chhoti rating {sufmin[i + 1]} hai, to sufmin[{i}] = {sufmin[i]}." },
+              "answer": { "caption": "Target {t}: pehla contest jiska sufmin kam se kam {t} hai, {ans} hai (-1 matlab koi nahi)." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "rating", "label": "rating[i]: contest i ke baad" }, { "id": "sufmin", "label": "sufmin[i]: rating[i..n] ka min" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Order me n ratings; bahut se targets t ke liye wo pehla contest jiske baad rating phir kabhi t se neeche nahi (ya -1). Kya banaoge, uspar binary search kyun kar sakte ho, aur kaunsi 3 galtiyan aam hain?",
+        "back": "sufmin[i] = min(rating[i..n]), peeche se bana; ye kabhi ghatta nahi. Closed template se sufmin[i] ≥ t ka first true, ans -1 se shuru. O(n + q log n). Galtiyan: pehli rating ≥ t (baad ke drops ko ignore), ≥ t ki jagah > t, raw ratings par binary search."
+      }
+    }
+  }
+}

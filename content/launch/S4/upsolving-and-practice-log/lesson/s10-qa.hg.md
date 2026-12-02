@@ -1,0 +1,1 @@
+Ye sawaal mentor ke saath, ICPC team ki meeting me, aur kabhi kabhi interview me aate hain ("tum practice kaise karte ho?"). Chhote, sachche jawab sabse achhe hain. Batao ki tum kya karte ho, wo number nahi jiski tumhe umeed hai.

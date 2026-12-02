@@ -1,0 +1,215 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "most-common-token-anti-hash",
+  "version": 1,
+  "title": "The busiest tag at the toll plaza",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": { "topics": ["hashing", "hash-maps"], "patterns": ["frequency-count", "anti-hash"], "extra": ["unordered-map", "custom-hash", "splitmix64", "sort-and-count", "64-bit", "ties"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own toll plaza story, statement, numbers, tests, solutions and editorial; counting the most frequent value is a classic idea, and the anti-hash tests were measured on our own runner.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Bits and the basics of maths", "position": 503 }],
+  "statement": "The toll plaza on the Pune to Nashik highway reads the tag of every vehicle that passes. A tag is a number from 1 to `10^18`. The night log holds `n` reads `a[1], a[2], ..., a[n]`. A vehicle that passed 4 times appears 4 times in the log.\n\nInspector Kavita wants to meet the most regular driver. **Print the tag that appears most often in the log, and how many times it appears.** If 2 or more tags share the top count, print the smallest of those tags.\n\nThe plaza's old software kept the counts in a hash table and froze on some nights. Some hidden tests are logs like that: their tags are chosen to fall into the same bucket of a weak hash table. Your program must stay fast on them too.",
+  "input_format": "The first line has 1 integer `n`, the number of reads.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the tags in the order they were read.",
+  "output_format": "Print 1 line with 2 integers: the tag that appears most often (the smallest one on a tie), and the number of times it appears.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ a[i] ≤ 10^18`\n- The input is at most 900 KB, so the tests with `n = 2 · 10^5` use short tags.",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "a[i]", "type": "int", "min": 1, "max": 1000000000000000000, "note": "a 64-bit value; past 2^31 - 1 and past 2^53" }
+  ],
+  "statement_rules": {
+    "ties": "If 2 or more tags appear the same, largest number of times, print the smallest of them, whatever order they were read in.",
+    "multiple_answers": "The tie rule picks exactly 1 tag, so the output is unique.",
+    "output_when_empty": "The log always has at least 1 read. If every tag appears once, the top count is 1 and the answer is the smallest tag in the log."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-plain-unordered-map.cpp" }, "expect": "TLE", "why": "Counts with a plain std::unordered_map<long long, int>; its hash is the identity, so tags that are all multiples of the bucket count 85229 share 1 bucket and every new tag walks a chain of tens of thousands of nodes." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-first-max.py" }, "expect": "WA", "why": "Uses max(cnt, key=cnt.get), which returns the tag with the top count that was read first, not the smallest one on a tie." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-tags.java" }, "expect": "RE", "why": "Reads the tags with Integer.parseInt; a tag above 2^31 - 1 throws NumberFormatException." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-reserve-only.cpp" }, "expect": "TLE", "why": "Calls reserve(n) on a plain unordered_map and thinks it is safe; reserve(78000) picks 78779 buckets, and a test of multiples of 78779 puts every tag in 1 bucket again." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "mode", "p1", "p2"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "5\n40 7 40 1000000000000 7\n", "expected": "7 2\n", "explanation": "Tags 40 and 7 are both read 2 times, and 1000000000000 once. 40 was read first, but on a tie the smaller tag wins, so the answer is 7 with 2 reads." },
+        { "input": "4\n999999999999999999 3 1000000000000000000 25\n", "expected": "3 1\n", "explanation": "Every tag is read once, so the top count is 1 and all 4 tags tie. The smallest of them is 3." },
+        { "input": "6\n4294967297 1 4294967297 8 1 4294967297\n", "expected": "4294967297 3\n", "explanation": "4294967297 is 2^32 + 1 and is read 3 times; 1 is read 2 times. In a 32-bit int, 4294967297 would turn into 1 and the counts would merge into 5 reads of tag 1, which is wrong." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1\n", "note": "1 read of the smallest tag" },
+        { "input": "1\n1000000000000000000\n", "note": "1 read of the largest tag" },
+        { "input": "2\n9 4\n", "note": "2 different tags: the later, smaller one wins the tie" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, "small", 999], [102, 200000, "same", 7], [103, 40000, "pool", 30000], [104, 44000, "same", 1000000000000000000]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "6\n5 5 5 3 3 3\n", "note": "tie: the larger tag reaches the top count first" },
+        { "input": "3\n4294967297 4294967298 1\n", "note": "tags that are equal in their low 32 bits are still different" },
+        { "input": "5\n1000000000000000000 999999999999999999 1000000000000000000 999999999999999999 1000000000000000000\n", "note": "the largest tag wins by 1 read" },
+        { "input": "7\n2 1 2 1 2 1 3\n", "note": "tie of 2 and 1 with 3 reads each; 2 was read first" },
+        { "input": "4\n9007199254740993 9007199254740992 9007199254740993 9007199254740992\n", "note": "2^53 + 1 and 2^53 are the same as a JavaScript Number but different tags" },
+        { "input": "8\n85229 170458 255687 85229 340916 426145 170458 85229\n", "note": "small multiples of the bucket prime 85229" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, "wrap"], [12, 1000, "tie", 10]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, "small", 3], [2, 8, "small", 5], [3, 10, "pool", 4], [4, 12, "tie", 3], [5, 20, "small", 10], [6, 30, "pool", 12], [7, 50, "wrap"], [8, 100, "anti", 90], [9, 200, "small", 60], [10, 500, "top"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, "small", 999], [202, 120000, "small", 50000], [203, 45000, "pool", 20000], [204, 70000, "tie", 700]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 78000, "anti", 76000], [302, 70000, "anti", 70000], [303, 78000, "anti", 64000], [304, 60000, "anti", 55000], [305, 78000, "anti", 78000, 78779]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 60000, "top"], [402, 200000, "same", 7]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Counting is the easy part: a map from tag to count, and a best-so-far that you update after every read. Before you write it, ask what the hidden tests could do to your map.",
+    "A plain std::unordered_map<long long, int> hashes a number to itself and uses a prime number of buckets. Tags that are all multiples of that prime land in 1 bucket, and every insert walks the whole chain. Can you make the bucket of a tag impossible to plan?",
+    "Give the map your own hash: splitmix64 of (x + an offset taken from the clock at start). Or skip hashing: sort the tags and count runs of equal tags, which is O(n log n) whatever the tags are. Update the best when the count is larger, or equal with a smaller tag."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · d)", "space": "O(d)", "summary": "Keep a list of (tag, count) pairs and search it from the start for every read. Correct, but with d different tags it is about n · d / 2 comparisons, near 2 · 10^10 when every tag is different." },
+    { "name": "optimal", "time": "O(n) expected, or O(n log n)", "space": "O(n)", "summary": "Count in a hash map whose hash the tests cannot plan for (splitmix64 with a start-time offset in C++; Python dict, Java HashMap and JavaScript Map are already safe here), and update the best on a larger count or an equal count with a smaller tag. Sorting and counting runs gives the same answer in O(n log n) with no hashing." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "busiest-tag-dry-run",
+      "kind": "dry-run",
+      "alt": "The reads are 40, 7, 40, 1000000000000, 7. Tag 40 leads first with 1 read, 7 takes over on the tie, 40 leads again with 2 reads, the big tag gets 1 read and changes nothing, and the last 7 ties 40 at 2 reads and wins as the smaller tag. The program prints 7 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "i", "x", "c", "cnt", "best", "best_c"],
+        "steps": {
+          "count": { "caption": "Read {i + 1} is tag {x}: cnt[{x}] becomes {c}.", "focus": { "layer": "a", "at": "i" } },
+          "best": { "caption": "Tag {x} with {c} reads takes the lead: best = {best}, best_c = {best_c}.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}: the most read tag, smallest on a tie, and its count." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "x", "c", "best", "best_c"] },
+          { "id": "a", "layer": "array", "label": "tags in the order read", "value": "a" },
+          { "id": "cnt", "layer": "map", "label": "tag -> reads so far", "value": "cnt" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Most frequent value among n ≤ 2 · 10^5 numbers up to 10^18, smallest on a tie, with anti-hash tests. Why does a plain unordered_map die, and what are the 2 safe ways?",
+    "back": "libstdc++ hashes a long long to itself and keeps a prime bucket count (85229 for 42044 to 85229 keys here); multiples of it share 1 bucket, so n inserts cost about n^2 / 2 steps. Fix 1: custom hash, splitmix64(x + start-time offset), plus reserve. Fix 2: sort and count runs, O(n log n), no hash at all. Best update: count > best_c, or equal and x < best. Keep tags 64-bit (JS: strings)."
+  },
+  "related": ["same-count-registers", "pair-sum-count-anti-hash", "window-distinct-anti-hash"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Toll plaza ka sabse busy tag",
+      "statement": "Pune se Nashik highway ka toll plaza har guzarne wali gaadi ka tag padhta hai. Tag 1 se `10^18` tak ka ek number hai. Raat ke log me `n` reads hain: `a[1], a[2], ..., a[n]`. Jo gaadi 4 baar guzri, wo log me 4 baar aati hai.\n\nInspector Kavita sabse regular driver se milna chahti hai. **Log me sabse zyada baar aane wala tag print karo, aur wo kitni baar aaya.** Agar 2 ya zyada tags ka top count barabar hai, to un tags me se sabse chhota print karo.\n\nPlaza ka purana software counts ek hash table me rakhta tha aur kuch raaton par atak jaata tha. Kuch hidden tests aise hi logs hain: unke tags is tarah chune gaye hain ki ek kamzor hash table ke ek hi bucket me girein. Tumhara program un par bhi tez rehna chahiye.",
+      "input_format": "Pehli line me 1 integer `n`, reads ki ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, tags usi order me jisme padhe gaye.",
+      "output_format": "1 line me 2 integers print karo: sabse zyada baar aane wala tag (tie par sabse chhota), aur wo kitni baar aaya.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `1 ≤ a[i] ≤ 10^18`\n- Input zyada se zyada 900 KB ka hai, isliye `n = 2 · 10^5` wale tests chhote tags use karte hain.",
+      "statement_rules": {
+        "ties": "Agar 2 ya zyada tags barabar, sabse badi ginti me aate hain, to unme se sabse chhota print karo, chahe wo kisi bhi order me padhe gaye hon.",
+        "multiple_answers": "Tie ka niyam theek 1 tag chunta hai, isliye output unique hai.",
+        "output_when_empty": "Log me hamesha kam se kam 1 read hai. Agar har tag ek baar aaya, to top count 1 hai aur jawab log ka sabse chhota tag hai."
+      },
+      "hints": [
+        "Ginti aasaan hissa hai: tag se count ka ek map, aur ek best-so-far jo har read ke baad update hota hai. Likhne se pehle poochho ki hidden tests tumhare map ke saath kya kar sakte hain.",
+        "Plain std::unordered_map<long long, int> ek number ko usi number par hash karta hai aur buckets ki ginti prime rakhta hai. Jo tags sab us prime ke multiples hain wo 1 bucket me girte hain, aur har insert poori chain par chalta hai. Kya tum tag ka bucket aisa bana sakte ho jise koi pehle se plan na kar sake?",
+        "Map ko apna hash do: (x + start par clock se liya offset) ka splitmix64. Ya hashing chhod do: tags sort karo aur barabar tags ki runs gino, jo tags kuch bhi hon O(n log n) hai. Best tab update karo jab count bada ho, ya barabar ho aur tag chhota ho."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "(tag, count) pairs ki ek list rakho aur har read par use shuru se dhoondo. Sahi hai, par d alag tags ke saath lagbhag n · d / 2 comparisons, jab har tag alag ho to 2 · 10^10 ke paas." },
+        { "name": "optimal", "summary": "Aise hash map me gino jiske hash ko tests plan na kar sakein (C++ me start-time offset ke saath splitmix64; Python dict, Java HashMap aur JavaScript Map yahan pehle se safe hain), aur best ko bade count par, ya barabar count aur chhote tag par update karo. Sort karke runs ginna bina hashing ke O(n log n) me wahi jawab deta hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Tags 40 aur 7 dono 2 baar padhe gaye, aur 1000000000000 ek baar. 40 pehle padha gaya, par tie par chhota tag jeetta hai, isliye jawab 7 hai 2 reads ke saath." },
+            { "explanation": "Har tag ek baar padha gaya, to top count 1 hai aur saare 4 tags barabar hain. Unme sabse chhota 3 hai." },
+            { "explanation": "4294967297 hai 2^32 + 1 aur 3 baar padha gaya; 1 2 baar padha gaya. 32-bit int me 4294967297 badal kar 1 ban jaata aur counts mil kar tag 1 ke 5 reads ban jaate, jo galat hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "busiest-tag-dry-run",
+          "alt": "Reads 40, 7, 40, 1000000000000, 7 hain. Pehle tag 40 1 read ke saath aage hai, tie par 7 aage aata hai, 40 2 reads ke saath phir aage hota hai, bada tag 1 read paata hai aur kuch nahi badalta, aur aakhri 7 2 reads par 40 ki barabari karta hai aur chhota tag hone se jeetta hai. Program 7 2 print karta hai.",
+          "data": {
+            "steps": {
+              "count": { "caption": "Read {i + 1} tag {x} hai: cnt[{x}] ab {c} hai." },
+              "best": { "caption": "{c} reads ke saath tag {x} aage aata hai: best = {best}, best_c = {best_c}." }
+            },
+            "end": { "caption": "{join($out)} print hua: sabse zyada padha gaya tag, tie par sabse chhota, aur uska count." },
+            "view": [{ "id": "a", "label": "padhe gaye order me tags" }, { "id": "cnt", "label": "tag -> ab tak ke reads" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "10^18 tak ke n ≤ 2 · 10^5 numbers me sabse zyada aane wala, tie par sabse chhota, anti-hash tests ke saath. Plain unordered_map kyun marta hai, aur 2 safe raaste kaunse hain?",
+        "back": "libstdc++ long long ko usi par hash karta hai aur bucket count prime rakhta hai (yahan 42044 se 85229 keys par 85229); uske multiples 1 bucket share karte hain, to n inserts lagbhag n^2 / 2 steps lete hain. Fix 1: custom hash, splitmix64(x + start-time offset), saath me reserve. Fix 2: sort karke runs gino, O(n log n), koi hash nahi. Best update: count > best_c, ya barabar aur x < best. Tags 64-bit rakho (JS: strings)."
+      }
+    }
+  }
+}

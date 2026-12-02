@@ -1,0 +1,747 @@
+{
+  "schema": "parikshaa.content/lesson@1",
+  "slug": "upsolving-and-practice-log",
+  "version": 1,
+  "title": "Upsolving and the mistake diary: learn from every contest",
+  "tier": "public",
+  "text_language": "en",
+  "course": "dsa",
+  "difficulty": "easy",
+  "tags": {
+    "topics": [
+      "upsolving",
+      "practice-plan",
+      "contest-skills"
+    ],
+    "patterns": [
+      "hint-ladder",
+      "mistake-log",
+      "spaced-repetition",
+      "rating-window",
+      "snippet-library"
+    ],
+    "extra": [
+      "editorial",
+      "error-log",
+      "review-schedule",
+      "weekly-plan",
+      "floor-division",
+      "c++",
+      "java"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own lesson text, tables and programs (a review calendar for 6 logged mistakes on days d + 1, d + 3, d + 7 and d + 21, a mistake-log counter that turns categories into a checklist, and a div_floor / div_ceil snippet with its tiny test), the 100-hour illustration, quiz and the hint-ladder hands-on task; every output was checked by compiling and running with g++ -std=c++17 -O2 and OpenJDK 21.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Contest skills I and the S4 ladder",
+      "position": 100
+    }
+  ],
+  "est_minutes": 35,
+  "prerequisites": [
+    "stress-testing"
+  ],
+  "outcomes": [
+    "can upsolve after a contest in the right order: what you solved, then the next 1 or 2 by difficulty, within 24 hours",
+    "can read an editorial as a hint ladder: 1 hint, 15 to 20 minutes of work, then the next",
+    "can keep a mistake log with categories (misread, edge, overflow, algorithm, io-lang) and review it on days 1, 3, 7 and 21",
+    "can make a weekly practice plan with problems at their rating + 100 to + 200, and keep a tested snippet library in C++ or Java"
+  ],
+  "sections": [
+    {
+      "kind": "why",
+      "heading": "Why: your rating grows from upsolving, not from the contest",
+      "body": {
+        "$file": "s01-why.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "The upsolve rule: what you solved + 1 or 2 more",
+      "body": {
+        "$file": "s02-upsolve-rule.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Reading the editorial as a hint ladder",
+      "body": {
+        "$file": "s03-editorial.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "The error log: categories (misread, edge, overflow, algorithm)",
+      "body": {
+        "$file": "s04-error-log.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Spaced repetition: days 1, 3, 7 and 21",
+      "body": {
+        "$file": "s05-spaced.md"
+      }
+    },
+    {
+      "kind": "concept",
+      "heading": "Picking problems: your rating + 100 to + 200, and a weekly plan",
+      "body": {
+        "$file": "s06-picking.md"
+      }
+    },
+    {
+      "kind": "example",
+      "heading": "Worked examples (C++ and Java)",
+      "body": {
+        "$file": "s07-worked.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Worked example 1: the review calendar.\n// A mistake logged on day d comes back on days d + 1, d + 3, d + 7 and d + 21.\nstruct Entry {\n    string problem, category;\n    int day;\n};\n\nint main() {\n    vector<Entry> book = {\n        {\"pair-sums\", \"overflow\", 1},   {\"lamp-grid\", \"misread\", 1},  {\"bus-queue\", \"edge\", 2},\n        {\"coin-split\", \"algorithm\", 4}, {\"long-lines\", \"io-lang\", 4}, {\"tower-sum\", \"overflow\", 6}};\n    const int OFF[4] = {1, 3, 7, 21};\n    map<int, vector<string>> due;  // day -> \"problem#review\", in log order\n    for (const Entry& e : book)\n        for (int r = 0; r < 4; r++) due[e.day + OFF[r]].push_back(e.problem + \"#\" + to_string(r + 1));\n\n    size_t total = 0, busiest = 0;\n    int busyDay = 0;\n    for (const auto& [day, items] : due) {\n        cout << \"day \" << day << \":\";\n        for (const string& s : items) cout << \" \" << s;\n        cout << \"\\n\";\n        total += items.size();\n        if (items.size() > busiest) {  // strict: the earliest busiest day wins\n            busiest = items.size();\n            busyDay = day;\n        }\n    }\n    cout << total << \" reviews on \" << due.size() << \" days; busiest: day \" << busyDay << \" with \" << busiest << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "day 2: pair-sums#1 lamp-grid#1\nday 3: bus-queue#1\nday 4: pair-sums#2 lamp-grid#2\nday 5: bus-queue#2 coin-split#1 long-lines#1\nday 7: coin-split#2 long-lines#2 tower-sum#1\nday 8: pair-sums#3 lamp-grid#3\nday 9: bus-queue#3 tower-sum#2\nday 11: coin-split#3 long-lines#3\nday 13: tower-sum#3\nday 22: pair-sums#4 lamp-grid#4\nday 23: bus-queue#4\nday 25: coin-split#4 long-lines#4\nday 27: tower-sum#4\n24 reviews on 13 days; busiest: day 5 with 3\n",
+          "caption": "Worked example 1: the review calendar puts 6 mistakes on days d + 1, d + 3, d + 7 and d + 21: 24 reviews on 13 days (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "import java.util.*;\n\n// Worked example 1: the review calendar.\n// A mistake logged on day d comes back on days d + 1, d + 3, d + 7 and d + 21.\npublic class Main {\n    record Entry(String problem, String category, int day) {}\n\n    public static void main(String[] args) {\n        List<Entry> book = List.of(\n            new Entry(\"pair-sums\", \"overflow\", 1),   new Entry(\"lamp-grid\", \"misread\", 1),  new Entry(\"bus-queue\", \"edge\", 2),\n            new Entry(\"coin-split\", \"algorithm\", 4), new Entry(\"long-lines\", \"io-lang\", 4), new Entry(\"tower-sum\", \"overflow\", 6));\n        final int[] OFF = {1, 3, 7, 21};\n        TreeMap<Integer, List<String>> due = new TreeMap<>();  // day -> \"problem#review\", in log order\n        for (Entry e : book)\n            for (int r = 0; r < 4; r++)\n                due.computeIfAbsent(e.day() + OFF[r], k -> new ArrayList<>()).add(e.problem() + \"#\" + (r + 1));\n\n        int total = 0, busiest = 0, busyDay = 0;\n        StringBuilder out = new StringBuilder();\n        for (Map.Entry<Integer, List<String>> d : due.entrySet()) {\n            out.append(\"day \").append(d.getKey()).append(\":\");\n            for (String s : d.getValue()) out.append(\" \").append(s);\n            out.append(\"\\n\");\n            total += d.getValue().size();\n            if (d.getValue().size() > busiest) {  // strict: the earliest busiest day wins\n                busiest = d.getValue().size();\n                busyDay = d.getKey();\n            }\n        }\n        out.append(total).append(\" reviews on \").append(due.size()).append(\" days; busiest: day \")\n           .append(busyDay).append(\" with \").append(busiest).append(\"\\n\");\n        System.out.print(out);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "day 2: pair-sums#1 lamp-grid#1\nday 3: bus-queue#1\nday 4: pair-sums#2 lamp-grid#2\nday 5: bus-queue#2 coin-split#1 long-lines#1\nday 7: coin-split#2 long-lines#2 tower-sum#1\nday 8: pair-sums#3 lamp-grid#3\nday 9: bus-queue#3 tower-sum#2\nday 11: coin-split#3 long-lines#3\nday 13: tower-sum#3\nday 22: pair-sums#4 lamp-grid#4\nday 23: bus-queue#4\nday 25: coin-split#4 long-lines#4\nday 27: tower-sum#4\n24 reviews on 13 days; busiest: day 5 with 3\n",
+          "caption": "Worked example 1: the review calendar puts 6 mistakes on days d + 1, d + 3, d + 7 and d + 21: 24 reviews on 13 days (Java)"
+        },
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Worked example 2: read the mistake log like a coach.\n// Count each category, list the ones seen 3 or more times (they go into the pre-submit checklist),\n// and list the problems logged a 2nd time (the review did not stick).\nstruct Row {\n    int day;\n    string problem, category;\n};\n\nint main() {\n    vector<Row> book = {\n        {1, \"pair-sums\", \"overflow\"}, {1, \"lamp-grid\", \"misread\"},  {2, \"bus-queue\", \"edge\"},\n        {4, \"coin-split\", \"algorithm\"}, {4, \"long-lines\", \"io-lang\"}, {6, \"tower-sum\", \"overflow\"},\n        {8, \"lamp-grid\", \"misread\"},  {9, \"grid-walk\", \"edge\"},     {11, \"stall-rent\", \"overflow\"},\n        {12, \"bus-queue\", \"edge\"},    {13, \"max-gap\", \"edge\"}};\n    const vector<string> CATS = {\"misread\", \"edge\", \"overflow\", \"algorithm\", \"io-lang\"};\n\n    map<string, int> perCat, perProblem;\n    vector<string> again;  // in the order of the 2nd entry\n    for (const Row& r : book) {\n        perCat[r.category]++;\n        if (++perProblem[r.problem] == 2) again.push_back(r.problem);\n    }\n    for (const string& c : CATS) cout << c << \": \" << perCat[c] << \"\\n\";\n    cout << \"checklist (3 or more):\";\n    for (const string& c : CATS)\n        if (perCat[c] >= 3) cout << \" \" << c;\n    cout << \"\\nlogged again (review did not stick):\";\n    for (const string& p : again) cout << \" \" << p;\n    cout << \"\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "misread: 2\nedge: 4\noverflow: 3\nalgorithm: 1\nio-lang: 1\nchecklist (3 or more): edge overflow\nlogged again (review did not stick): lamp-grid bus-queue\n",
+          "caption": "Worked example 2: counting 11 log rows by category gives a checklist (edge, overflow) and 2 problems logged again (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "import java.util.*;\n\n// Worked example 2: read the mistake log like a coach.\n// Count each category, list the ones seen 3 or more times (they go into the pre-submit checklist),\n// and list the problems logged a 2nd time (the review did not stick).\npublic class Main {\n    record Row(int day, String problem, String category) {}\n\n    public static void main(String[] args) {\n        List<Row> book = List.of(\n            new Row(1, \"pair-sums\", \"overflow\"), new Row(1, \"lamp-grid\", \"misread\"),  new Row(2, \"bus-queue\", \"edge\"),\n            new Row(4, \"coin-split\", \"algorithm\"), new Row(4, \"long-lines\", \"io-lang\"), new Row(6, \"tower-sum\", \"overflow\"),\n            new Row(8, \"lamp-grid\", \"misread\"),  new Row(9, \"grid-walk\", \"edge\"),     new Row(11, \"stall-rent\", \"overflow\"),\n            new Row(12, \"bus-queue\", \"edge\"),    new Row(13, \"max-gap\", \"edge\"));\n        final List<String> CATS = List.of(\"misread\", \"edge\", \"overflow\", \"algorithm\", \"io-lang\");\n\n        Map<String, Integer> perCat = new HashMap<>(), perProblem = new HashMap<>();\n        List<String> again = new ArrayList<>();  // in the order of the 2nd entry\n        for (Row r : book) {\n            perCat.merge(r.category(), 1, Integer::sum);\n            if (perProblem.merge(r.problem(), 1, Integer::sum) == 2) again.add(r.problem());\n        }\n        StringBuilder out = new StringBuilder();\n        for (String c : CATS) out.append(c).append(\": \").append(perCat.getOrDefault(c, 0)).append(\"\\n\");\n        out.append(\"checklist (3 or more):\");\n        for (String c : CATS)\n            if (perCat.getOrDefault(c, 0) >= 3) out.append(\" \").append(c);\n        out.append(\"\\nlogged again (review did not stick):\");\n        for (String p : again) out.append(\" \").append(p);\n        out.append(\"\\n\");\n        System.out.print(out);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "misread: 2\nedge: 4\noverflow: 3\nalgorithm: 1\nio-lang: 1\nchecklist (3 or more): edge overflow\nlogged again (review did not stick): lamp-grid bus-queue\n",
+          "caption": "Worked example 2: counting 11 log rows by category gives a checklist (edge, overflow) and 2 problems logged again (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "note",
+      "heading": "C++ and Java: what differs",
+      "body": {
+        "$file": "s08-cpp-java.md"
+      },
+      "code": [
+        {
+          "lang": "cpp",
+          "src": "#include <bits/stdc++.h>\nusing namespace std;\n\n// ---- snippet: div_floor / div_ceil for b > 0 (added after an upsolve where -7 / 2 gave -3) ----\nlong long div_floor(long long a, long long b) { return a / b - (a % b != 0 && a < 0); }\nlong long div_ceil(long long a, long long b) { return a / b + (a % b != 0 && a > 0); }\n// ---- end of snippet ----\n\nint main() {  // the snippet's tiny test: run it after every change to the snippet\n    cout << \"plain: -7 / 2 = \" << -7 / 2 << \"\\n\";\n    const long long T[7][4] = {  // a, b, floor, ceil\n        {7, 2, 3, 4},  {-7, 2, -4, -3}, {6, 3, 2, 2}, {-6, 3, -2, -2},\n        {0, 5, 0, 0},  {-1, 3, -1, 0},  {1000000000000000000LL, 3, 333333333333333333LL, 333333333333333334LL}};\n    int pass = 0;\n    for (const auto& c : T) {\n        long long f = div_floor(c[0], c[1]), g = div_ceil(c[0], c[1]);\n        bool good = f == c[2] && g == c[3];\n        cout << c[0] << \" / \" << c[1] << \": floor \" << f << \", ceil \" << g << (good ? \" ok\" : \" FAIL\") << \"\\n\";\n        pass += good;\n    }\n    cout << pass << \" of 7 tests pass\\n\";\n    return 0;\n}\n",
+          "runnable": true,
+          "expected_output": "plain: -7 / 2 = -3\n7 / 2: floor 3, ceil 4 ok\n-7 / 2: floor -4, ceil -3 ok\n6 / 3: floor 2, ceil 2 ok\n-6 / 3: floor -2, ceil -2 ok\n0 / 5: floor 0, ceil 0 ok\n-1 / 3: floor -1, ceil 0 ok\n1000000000000000000 / 3: floor 333333333333333333, ceil 333333333333333334 ok\n7 of 7 tests pass\n",
+          "caption": "A library snippet with its tiny test: div_floor and div_ceil, 7 of 7 tests pass (C++)"
+        },
+        {
+          "lang": "java",
+          "src": "public class Main {\n    // ---- snippet: Div.floor / Div.ceil for b > 0 (added after an upsolve where -7 / 2 gave -3) ----\n    static final class Div {\n        static long floor(long a, long b) { return a / b - (a % b != 0 && a < 0 ? 1 : 0); }\n        static long ceil(long a, long b) { return a / b + (a % b != 0 && a > 0 ? 1 : 0); }\n\n        // the snippet's tiny test lives next to it: run it after every change to the snippet\n        static int test(StringBuilder out) {\n            final long[][] T = {  // a, b, floor, ceil\n                {7, 2, 3, 4},  {-7, 2, -4, -3}, {6, 3, 2, 2}, {-6, 3, -2, -2},\n                {0, 5, 0, 0},  {-1, 3, -1, 0},  {1000000000000000000L, 3, 333333333333333333L, 333333333333333334L}};\n            int pass = 0;\n            for (long[] c : T) {\n                long f = floor(c[0], c[1]), g = ceil(c[0], c[1]);\n                boolean good = f == c[2] && g == c[3];\n                out.append(c[0]).append(\" / \").append(c[1]).append(\": floor \").append(f).append(\", ceil \").append(g)\n                   .append(good ? \" ok\" : \" FAIL\").append(\"\\n\");\n                if (good) pass++;\n            }\n            return pass;\n        }\n    }\n    // ---- end of snippet ----\n\n    public static void main(String[] args) {\n        StringBuilder out = new StringBuilder();\n        out.append(\"plain: -7 / 2 = \").append(-7 / 2).append(\"\\n\");\n        int pass = Div.test(out);\n        out.append(pass).append(\" of 7 tests pass\\n\");\n        System.out.print(out);\n    }\n}\n",
+          "runnable": true,
+          "expected_output": "plain: -7 / 2 = -3\n7 / 2: floor 3, ceil 4 ok\n-7 / 2: floor -4, ceil -3 ok\n6 / 3: floor 2, ceil 2 ok\n-6 / 3: floor -2, ceil -2 ok\n0 / 5: floor 0, ceil 0 ok\n-1 / 3: floor -1, ceil 0 ok\n1000000000000000000 / 3: floor 333333333333333333, ceil 333333333333333334 ok\n7 of 7 tests pass\n",
+          "caption": "A library snippet with its tiny test: div_floor and div_ceil, 7 of 7 tests pass (Java)"
+        }
+      ]
+    },
+    {
+      "kind": "misconception",
+      "heading": "Misconception: \"500 easy problems = a big rating\"",
+      "body": {
+        "$file": "s09-misconception.md"
+      }
+    },
+    {
+      "kind": "interview",
+      "heading": "Questions and answers",
+      "body": {
+        "$file": "s10-qa.md"
+      },
+      "qa": [
+        {
+          "q": "You solved 2 of 6 problems in a contest. What do you do in the next 2 days?",
+          "a": "Within 24 hours I read the editorials of my 2 solved problems, in case there is a cleaner idea. Then I upsolve problem 3 fully: 20 to 30 minutes alone, then 1 hint at a time with 15 to 20 minutes of work after each, then the full solution, and I write the code myself in an empty file until it is accepted. If that took under 2 hours, I do problem 4 the same way. Problems 5 and 6 wait. Every WA or unsolved problem gets 1 log row with a category, and its reviews go on days 1, 3, 7 and 21 after the entry."
+        },
+        {
+          "q": "How do you choose what to practise between contests?",
+          "a": "Mostly problems rated 100 to 200 above my rating. In that window I solve about half alone and the rest with 1 or 2 hints; if I solve almost all alone, I move the window up by 100, and if I need the full editorial for most, I move it down. I also take 1 topic a week from my log: the category that came up most, such as edge cases, gets a few problems where that trap is common."
+        },
+        {
+          "q": "Your rating has not moved in 2 months. What do you check?",
+          "a": "First the log: is 1 category repeating, so that the same mistake costs me every round? Then whether I really upsolve, or just take the next contest. Then the window: am I practising below my rating because it feels good? And the reviews: do my mistakes really come back on day 21? A rating can stay flat for weeks even while I improve, so I also look at what I can solve now that I could not solve 2 months ago."
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "heading": "Summary and revision card",
+      "body": {
+        "$file": "s11-summary.md"
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "stem": "A round has problems A to F, in order of difficulty. You solved A, B and C. By the upsolve rule, what do you do?",
+      "options": [
+        "Upsolve F first: the hardest problem teaches the most",
+        "Upsolve D, E and F today, so the round is complete",
+        "Read the editorials of A, B and C, upsolve D fully, and E too if D took under 2 hours",
+        "Skip the editorials of A, B and C, since they are accepted"
+      ],
+      "correct": 2,
+      "explanation": "The rule is what you solved plus the next 1 or 2. The solved ones get a quick editorial read, because there may be a cleaner idea or your code was lucky. D and maybe E sit just above your level, so 1 new idea reaches them. F is usually 2 steps away: it takes hours and teaches little now."
+    },
+    {
+      "stem": "You tried a problem alone for 25 minutes and then read hint 1 of the editorial. What is the best next step?",
+      "options": [
+        "Close the editorial and work with the hint for 15 to 20 minutes",
+        "Read hint 2 at once while hint 1 is fresh",
+        "Read the full solution, since you have started reading",
+        "Copy the editorial's code and submit it to see it pass"
+      ],
+      "correct": 0,
+      "explanation": "A hint helps only if you work with it. 15 to 20 minutes gives the hint time to turn into your own idea. Reading on at once turns the ladder back into a full spoiler, and copied code that passes proves nothing about what you can write."
+    },
+    {
+      "stem": "The statement asked for the number of days with at most k visitors. You counted the days with exactly k, and got WA. Which category does the log row get?",
+      "options": [
+        "edge",
+        "overflow",
+        "algorithm",
+        "misread"
+      ],
+      "correct": 3,
+      "explanation": "You solved a different problem from the one asked: \"at most k\" became \"exactly k\". That is a misread, even though the code did what you meant. The fix for the future is a reading rule, such as underlining every \"at most\", \"at least\" and \"exactly\" before you code."
+    },
+    {
+      "stem": "You log a mistake on day 10. On which days does it come back for review?",
+      "options": [
+        "Days 11, 12, 13 and 14",
+        "Days 11, 13, 17 and 31",
+        "Days 13, 17, 21 and 31",
+        "Days 10, 20, 30 and 40"
+      ],
+      "correct": 1,
+      "explanation": "The reviews come on days d + 1, d + 3, d + 7 and d + 21, so with d = 10 they fall on days 11, 13, 17 and 31. The gaps grow: 1, 2, 4 and then 14 days. Days in a row are too close to help, and equal gaps of 10 do not grow."
+    },
+    {
+      "stem": "Your rating is 1150. Which practice set follows this chapter's rule best?",
+      "options": [
+        "Mostly problems rated 1250 to 1350",
+        "Mostly problems rated 800 to 1000, to keep a long streak",
+        "Mostly problems rated 1700 to 1900, to learn the most",
+        "Any rating: only the number of problems counts"
+      ],
+      "correct": 0,
+      "explanation": "The window is your rating + 100 to + 200: 1250 to 1350 here. There you solve about half alone and the rest with 1 or 2 hints. 800 to 1000 trains speed on known ideas, and 1700 to 1900 needs the editorial for almost everything."
+    },
+    {
+      "stem": "A friend says: \"I will solve 500 problems rated 800, and then my rating of 1200 will go up a lot.\" What is the most honest reply?",
+      "options": [
+        "Yes: 500 solved problems guarantee a rating of at least 1500",
+        "No: easy problems are useless, never solve them",
+        "They mostly train speed on ideas you know; upsolves and problems at 1300 to 1400 teach more new ideas, and no plan guarantees a number",
+        "Only the time spent counts, so any 500 problems are equal"
+      ],
+      "correct": 2,
+      "explanation": "A contest result is decided by the problem you could not solve, and 800 problems rarely teach its idea when your rating is 1200. Easy problems still help as a warm-up and for speed, so \"useless\" is wrong too. No count of problems guarantees a rating: it also moves with the problem set, the day and luck."
+    }
+  ],
+  "hands_on": [
+    {
+      "id": "hint-ladder-check-cpp",
+      "title": "Check an upsolve hint log against the hint ladder (C++)",
+      "task": {
+        "$file": "handson-task.md"
+      },
+      "lang": "cpp",
+      "starter": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Check an upsolve hint log against the hint-ladder rule:\n// hint 1 only after 20 minutes alone, every later hint at least 15 minutes after the one before.\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int T;\n    cin >> T;\n    for (int p = 0; p < T; p++) {\n        string name;\n        int k;\n        cin >> name >> k;\n        vector<int> t(k);\n        for (int& x : t) cin >> x;\n        // TODO: print \"name: no hints\", \"name: ok (hints: k)\" or\n        // \"name: hint i too early (gap g, need 20 or 15)\" for the first broken hint\n    }\n    // TODO: print \"too early: R of T\"\n    return 0;\n}\n",
+      "solution": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Check an upsolve hint log against the hint-ladder rule:\n// hint 1 only after 20 minutes alone, every later hint at least 15 minutes after the one before.\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int T;\n    cin >> T;\n    int early = 0;\n    for (int p = 0; p < T; p++) {\n        string name;\n        int k;\n        cin >> name >> k;\n        vector<int> t(k);\n        for (int& x : t) cin >> x;\n        cout << name << \": \";\n        if (k == 0) {\n            cout << \"no hints\\n\";\n            continue;\n        }\n        int bad = -1, gap = 0, need = 0;\n        for (int i = 0; i < k && bad < 0; i++) {\n            int g = (i == 0) ? t[0] : t[i] - t[i - 1];  // hint 1 counts from minute 0\n            int nd = (i == 0) ? 20 : 15;\n            if (g < nd) bad = i, gap = g, need = nd;      // only the first broken hint is reported\n        }\n        if (bad < 0) {\n            cout << \"ok (hints: \" << k << \")\\n\";\n        } else {\n            cout << \"hint \" << bad + 1 << \" too early (gap \" << gap << \", need \" << need << \")\\n\";\n            early++;\n        }\n    }\n    cout << \"too early: \" << early << \" of \" << T << \"\\n\";\n    return 0;\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "3\ntower-sum 2 25 45\nbus-queue 1 12\nlamp-grid 0\n",
+          "expected": "tower-sum: ok (hints: 2)\nbus-queue: hint 1 too early (gap 12, need 20)\nlamp-grid: no hints\ntoo early: 1 of 3\n",
+          "hidden": false,
+          "group": "samples"
+        },
+        {
+          "id": "visible-2",
+          "input": "2\ncoin-split 3 30 38 60\npair-sums 3 20 35 50\n",
+          "expected": "coin-split: hint 2 too early (gap 8, need 15)\npair-sums: ok (hints: 3)\ntoo early: 1 of 2\n",
+          "hidden": false,
+          "group": "samples"
+        },
+        {
+          "id": "hidden-one-no-hints",
+          "input": "1\na 0\n",
+          "expected": "a: no hints\ntoo early: 0 of 1\n",
+          "hidden": true,
+          "group": "minimal"
+        },
+        {
+          "id": "hidden-one-hint-at-0",
+          "input": "1\nb 1 0\n",
+          "expected": "b: hint 1 too early (gap 0, need 20)\ntoo early: 1 of 1\n",
+          "hidden": true,
+          "group": "minimal"
+        },
+        {
+          "id": "hidden-exact-gaps-ok",
+          "input": "2\nexact-20 1 20\nexact-20-15 6 20 35 50 65 80 95\n",
+          "expected": "exact-20: ok (hints: 1)\nexact-20-15: ok (hints: 6)\ntoo early: 0 of 2\n",
+          "hidden": true,
+          "group": "boundary"
+        },
+        {
+          "id": "hidden-one-below",
+          "input": "3\nshort-19 1 19\nshort-14 2 20 34\nlate-ok 1 1000\n",
+          "expected": "short-19: hint 1 too early (gap 19, need 20)\nshort-14: hint 2 too early (gap 14, need 15)\nlate-ok: ok (hints: 1)\ntoo early: 2 of 3\n",
+          "hidden": true,
+          "group": "boundary"
+        },
+        {
+          "id": "hidden-max-minutes",
+          "input": "3\nend-0 2 1000 1000\nend-1 2 985 1000\nend-2 2 0 1000\n",
+          "expected": "end-0: hint 2 too early (gap 0, need 15)\nend-1: ok (hints: 2)\nend-2: hint 1 too early (gap 0, need 20)\ntoo early: 2 of 3\n",
+          "hidden": true,
+          "group": "boundary"
+        },
+        {
+          "id": "hidden-gap-from-previous",
+          "input": "2\nfrom-prev 2 40 50\nfrom-start 3 20 35 45\n",
+          "expected": "from-prev: hint 2 too early (gap 10, need 15)\nfrom-start: hint 3 too early (gap 10, need 15)\ntoo early: 2 of 2\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-first-break-only",
+          "input": "2\ntwo-breaks 4 5 10 100 101\nlate-break 6 30 60 90 95 96 97\n",
+          "expected": "two-breaks: hint 1 too early (gap 5, need 20)\nlate-break: hint 4 too early (gap 5, need 15)\ntoo early: 2 of 2\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-same-minute",
+          "input": "2\nsame-min 2 25 25\nsame-min-2 3 50 70 70\n",
+          "expected": "same-min: hint 2 too early (gap 0, need 15)\nsame-min-2: hint 3 too early (gap 0, need 15)\ntoo early: 2 of 2\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-count-problems",
+          "input": "3\nmany-bad 6 1 2 3 4 5 6\ngood 1 60\nnone 0\n",
+          "expected": "many-bad: hint 1 too early (gap 1, need 20)\ngood: ok (hints: 1)\nnone: no hints\ntoo early: 1 of 3\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-all-ok",
+          "input": "7\np1 1 20\np2 2 20 35\np3 3 20 35 50\np4 4 20 35 50 65\np5 5 20 35 50 65 80\np6 6 20 35 50 65 80 95\np7 0\n",
+          "expected": "p1: ok (hints: 1)\np2: ok (hints: 2)\np3: ok (hints: 3)\np4: ok (hints: 4)\np5: ok (hints: 5)\np6: ok (hints: 6)\np7: no hints\ntoo early: 0 of 7\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-random-1",
+          "input": "7\nrcv-tx50 4 28 31 35 60\ndmrvus-y4l 1 15\ndwi-1wy3 2 20 48\nojfv-8hhe8 2 23 43\nhvmk-i1 2 2 50\ncnbpofad-4u0 5 20 40 85 100 123\ngaszitu-crbs 1 20\n",
+          "expected": "rcv-tx50: hint 2 too early (gap 3, need 15)\ndmrvus-y4l: hint 1 too early (gap 15, need 20)\ndwi-1wy3: ok (hints: 2)\nojfv-8hhe8: ok (hints: 2)\nhvmk-i1: hint 1 too early (gap 2, need 20)\ncnbpofad-4u0: ok (hints: 5)\ngaszitu-crbs: ok (hints: 1)\ntoo early: 3 of 7\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-2",
+          "input": "15\noayfbvkd-l09 3 6 21 53\nhwtpk-6c 6 26 46 49 83 98 105\nhfvt-l9ns 3 20 61 76\nzbpu-1h7p 6 15 33 36 51 51 71\nmbiey-67g 2 20 52\nwox-d6 5 15 35 66 76 82\nbyoich-73c4rq 6 10 31 55 101 101 133\nwablnvb-rqz7o 1 11\nyymkl-5sz67 0\ngrgjre-bf 0\ndrvnq-c3w 5 26 41 78 115 124\nuhpq-doyop 5 20 40 55 58 93\njxrdqnpo-8y5 1 15\ntsopuitm-q5 0\nodwtwnl-n9qxw 2 22 71\n",
+          "expected": "oayfbvkd-l09: hint 1 too early (gap 6, need 20)\nhwtpk-6c: hint 3 too early (gap 3, need 15)\nhfvt-l9ns: ok (hints: 3)\nzbpu-1h7p: hint 1 too early (gap 15, need 20)\nmbiey-67g: ok (hints: 2)\nwox-d6: hint 1 too early (gap 15, need 20)\nbyoich-73c4rq: hint 1 too early (gap 10, need 20)\nwablnvb-rqz7o: hint 1 too early (gap 11, need 20)\nyymkl-5sz67: no hints\ngrgjre-bf: no hints\ndrvnq-c3w: hint 5 too early (gap 9, need 15)\nuhpq-doyop: hint 4 too early (gap 3, need 15)\njxrdqnpo-8y5: hint 1 too early (gap 15, need 20)\ntsopuitm-q5: no hints\nodwtwnl-n9qxw: ok (hints: 2)\ntoo early: 9 of 15\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-3",
+          "input": "12\nhhmerzpd-cle 3 15 42 57\ntpbalno-9pfds 6 8 28 67 87 89 104\naeqdf-nwfr 6 54 69 101 132 145 151\ntsnfubv-66 1 11\ntmbstla-f1mq 6 31 46 80 95 110 130\nxrurz-qskw17 2 15 48\nkdlcwo-ukf 3 13 50 107\nakpfotv-jrmw 0\nloqjn-5l0 5 1 25 40 48 63\ngkgdpm-pq4 2 19 34\nvks-j5d 3 1 16 29\ngom-1tlj9n 2 24 39\n",
+          "expected": "hhmerzpd-cle: hint 1 too early (gap 15, need 20)\ntpbalno-9pfds: hint 1 too early (gap 8, need 20)\naeqdf-nwfr: hint 5 too early (gap 13, need 15)\ntsnfubv-66: hint 1 too early (gap 11, need 20)\ntmbstla-f1mq: ok (hints: 6)\nxrurz-qskw17: hint 1 too early (gap 15, need 20)\nkdlcwo-ukf: hint 1 too early (gap 13, need 20)\nakpfotv-jrmw: no hints\nloqjn-5l0: hint 1 too early (gap 1, need 20)\ngkgdpm-pq4: hint 1 too early (gap 19, need 20)\nvks-j5d: hint 1 too early (gap 1, need 20)\ngom-1tlj9n: ok (hints: 2)\ntoo early: 9 of 12\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-4",
+          "input": "14\nrfsh-fccxza 2 42 62\nrmsaafe-ign8d 6 20 59 64 78 98 118\nrceq-hkl 2 15 45\nlbwh-76g0 5 39 54 69 75 100\nslycui-3nmd 5 11 26 52 57 72\nlmo-l1 5 15 30 45 65 85\nwvqaxnw-u59 1 22\nlylljq-nn 4 19 34 49 64\nbdhufzwr-f4fak 3 8 28 65\ndhnsc-chur 3 30 60 91\noaf-kzh 2 20 41\nuxaehbj-w3 1 38\noasy-ffa8x 6 54 103 118 152 172 223\nrox-4xran 2 9 55\n",
+          "expected": "rfsh-fccxza: ok (hints: 2)\nrmsaafe-ign8d: hint 3 too early (gap 5, need 15)\nrceq-hkl: hint 1 too early (gap 15, need 20)\nlbwh-76g0: hint 4 too early (gap 6, need 15)\nslycui-3nmd: hint 1 too early (gap 11, need 20)\nlmo-l1: hint 1 too early (gap 15, need 20)\nwvqaxnw-u59: ok (hints: 1)\nlylljq-nn: hint 1 too early (gap 19, need 20)\nbdhufzwr-f4fak: hint 1 too early (gap 8, need 20)\ndhnsc-chur: ok (hints: 3)\noaf-kzh: ok (hints: 2)\nuxaehbj-w3: ok (hints: 1)\noasy-ffa8x: ok (hints: 6)\nrox-4xran: hint 1 too early (gap 9, need 20)\ntoo early: 8 of 14\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-5",
+          "input": "6\nadddck-oih 0\nglxndpw-72dobg 5 20 53 68 105 111\nxgqvf-lvs4d 6 29 49 84 102 130 145\noufgdpp-scb0 4 49 64 84 88\nemoxv-ewv 6 10 31 58 78 78 103\nscz-q64h 6 50 73 75 90 110 164\n",
+          "expected": "adddck-oih: no hints\nglxndpw-72dobg: hint 5 too early (gap 6, need 15)\nxgqvf-lvs4d: ok (hints: 6)\noufgdpp-scb0: hint 4 too early (gap 4, need 15)\nemoxv-ewv: hint 1 too early (gap 10, need 20)\nscz-q64h: hint 3 too early (gap 2, need 15)\ntoo early: 4 of 6\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-100",
+          "input": "100\nacxdangv-my4 0\nuqhtdjsn-khjwhw 0\nzmytoj-iy4yna 1 33\ndbyuh-ezmu 0\nacfmf-b31 1 20\nvbig-c0tt61 4 13 26 41 63\newk-pk 5 6 20 26 52 63\nhvejp-gfy70 2 55 96\nnjvnrap-q0t2v 4 15 27 60 80\nyebgamra-jx 0\nohjzv-hwaf 4 15 70 90 110\nskul-l1sk 5 22 47 70 85 86\npil-kqex 4 34 67 99 142\nnukt-z2 5 15 35 50 82 97\nantwsfat-e0f365 4 15 17 70 117\nphucomn-sko65 2 3 23\nolqopx-c3 3 10 25 45\nlesb-x7sq91 0\nghplnk-r6h3fq 3 24 32 47\ngrm-ypspm 4 60 80 95 110\nklefx-ggzm 6 20 35 56 76 98 132\nmar-b22ssg 1 20\ncsn-8z 6 15 26 54 65 74 108\nmmg-ao 3 46 66 103\nhbmueyvn-mz3i 4 38 53 67 96\njgpdeh-9pac 4 53 89 109 123\nygi-2zau1z 0\nqmusr-6ncx 2 20 35\nunfnspa-6uw 6 34 39 92 94 133 155\nxrncica-4gwl8k 0\nkrkz-96re 6 24 60 87 102 130 190\nejp-q1qzrh 2 15 38\nrpsecq-tgn4jn 2 20 22\nqowzm-ef045 3 31 58 68\najs-bgd9ez 0\ntmypwdl-u34zb0 3 20 35 69\nqhepdkuj-lb44mt 6 25 40 61 109 124 144\nihx-8p4qz 6 33 44 72 87 87 124\nyka-92ibkt 2 15 60\nxpbjf-84k 4 15 30 32 52\ntpzkd-r5s 5 40 60 75 79 104\nrrmylb-ko567 3 20 23 38\nxktrlq-rz 6 38 38 82 102 122 137\nilwotsdb-e1s1 5 8 23 43 62 90\npwka-ymn 6 0 20 25 55 75 121\neaty-gu6m 5 20 40 100 130 170\nwrtki-6g 5 47 62 77 103 140\nzrmf-a1 4 23 38 53 68\nspzvgffz-mpppv0 6 20 51 74 112 117 126\nwfzhum-p2 0\nsibly-2o1kz2 2 38 53\ntprpz-96i78 2 35 37\nmypl-bpiu41 6 20 25 45 60 80 95\nmtixub-gnu 0\npkfmhcxh-zhkywt 6 28 43 58 73 91 107\nfavhuv-ukx 0\nikpr-58buf 1 15\nmeodk-vfbp 6 15 15 22 37 52 106\ncjnvkm-m7g 2 26 41\nwlypzbc-dad 2 58 69\ncbakmnbx-wqj 1 15\nnacg-ec 4 38 46 66 86\nmaoppi-xo4pb 0\nzdvppeq-3r 3 15 36 51\nvfjum-y8873 6 15 49 85 105 125 140\njrd-qa14 1 8\nnjfl-0nm 3 4 44 47\naabyhyca-2l95h 1 56\nugyhvf-40 5 5 35 50 57 72\nwlfmglf-wi 5 20 26 47 80 100\nyxnua-fsa 5 20 35 55 75 90\nfilcaadw-vqwb 2 30 45\nyvl-n2utl 0\nxnw-0h 1 41\nbloodyo-3p6pux 6 11 53 110 134 167 187\njyedwu-6x307j 5 14 17 71 86 124\nkbylb-pmy2u 1 31\niwikbdzj-bpwz 5 20 49 58 103 118\nbmkclsm-kj 2 20 30\nnmnuskg-esd8f 0\nyuurjo-27kvl 0\nermnyv-v80vi 3 38 53 86\nwcrtw-olt8e5 3 20 70 97\nmved-ndi 4 50 81 96 104\ngwndo-ixzwq 2 7 22\nxpacqvu-w02jt 4 15 30 51 81\nizhrunac-ux 3 29 54 83\nafwgftbp-3w 3 20 53 73\ndynjxbg-xb3ohc 1 10\ndnbfzozg-of 4 15 29 44 44\nytn-j5xzio 1 20\ndzarfeao-b3ob3p 2 15 35\nvigl-3ob 5 40 53 73 87 102\nlignyhxk-d0a 4 20 59 118 133\nbzok-6eiqv 3 53 66 81\nclkoi-cgve 5 29 44 66 119 134\nbdvw-uy 5 31 46 53 73 93\nimzwcw-j8g 4 15 18 33 51\nrshjgrlj-x2 6 42 57 98 101 105 110\nmkloyah-069z 0\n",
+          "expected": "acxdangv-my4: no hints\nuqhtdjsn-khjwhw: no hints\nzmytoj-iy4yna: ok (hints: 1)\ndbyuh-ezmu: no hints\nacfmf-b31: ok (hints: 1)\nvbig-c0tt61: hint 1 too early (gap 13, need 20)\newk-pk: hint 1 too early (gap 6, need 20)\nhvejp-gfy70: ok (hints: 2)\nnjvnrap-q0t2v: hint 1 too early (gap 15, need 20)\nyebgamra-jx: no hints\nohjzv-hwaf: hint 1 too early (gap 15, need 20)\nskul-l1sk: hint 5 too early (gap 1, need 15)\npil-kqex: ok (hints: 4)\nnukt-z2: hint 1 too early (gap 15, need 20)\nantwsfat-e0f365: hint 1 too early (gap 15, need 20)\nphucomn-sko65: hint 1 too early (gap 3, need 20)\nolqopx-c3: hint 1 too early (gap 10, need 20)\nlesb-x7sq91: no hints\nghplnk-r6h3fq: hint 2 too early (gap 8, need 15)\ngrm-ypspm: ok (hints: 4)\nklefx-ggzm: ok (hints: 6)\nmar-b22ssg: ok (hints: 1)\ncsn-8z: hint 1 too early (gap 15, need 20)\nmmg-ao: ok (hints: 3)\nhbmueyvn-mz3i: hint 3 too early (gap 14, need 15)\njgpdeh-9pac: hint 4 too early (gap 14, need 15)\nygi-2zau1z: no hints\nqmusr-6ncx: ok (hints: 2)\nunfnspa-6uw: hint 2 too early (gap 5, need 15)\nxrncica-4gwl8k: no hints\nkrkz-96re: ok (hints: 6)\nejp-q1qzrh: hint 1 too early (gap 15, need 20)\nrpsecq-tgn4jn: hint 2 too early (gap 2, need 15)\nqowzm-ef045: hint 3 too early (gap 10, need 15)\najs-bgd9ez: no hints\ntmypwdl-u34zb0: ok (hints: 3)\nqhepdkuj-lb44mt: ok (hints: 6)\nihx-8p4qz: hint 2 too early (gap 11, need 15)\nyka-92ibkt: hint 1 too early (gap 15, need 20)\nxpbjf-84k: hint 1 too early (gap 15, need 20)\ntpzkd-r5s: hint 4 too early (gap 4, need 15)\nrrmylb-ko567: hint 2 too early (gap 3, need 15)\nxktrlq-rz: hint 2 too early (gap 0, need 15)\nilwotsdb-e1s1: hint 1 too early (gap 8, need 20)\npwka-ymn: hint 1 too early (gap 0, need 20)\neaty-gu6m: ok (hints: 5)\nwrtki-6g: ok (hints: 5)\nzrmf-a1: ok (hints: 4)\nspzvgffz-mpppv0: hint 5 too early (gap 5, need 15)\nwfzhum-p2: no hints\nsibly-2o1kz2: ok (hints: 2)\ntprpz-96i78: hint 2 too early (gap 2, need 15)\nmypl-bpiu41: hint 2 too early (gap 5, need 15)\nmtixub-gnu: no hints\npkfmhcxh-zhkywt: ok (hints: 6)\nfavhuv-ukx: no hints\nikpr-58buf: hint 1 too early (gap 15, need 20)\nmeodk-vfbp: hint 1 too early (gap 15, need 20)\ncjnvkm-m7g: ok (hints: 2)\nwlypzbc-dad: hint 2 too early (gap 11, need 15)\ncbakmnbx-wqj: hint 1 too early (gap 15, need 20)\nnacg-ec: hint 2 too early (gap 8, need 15)\nmaoppi-xo4pb: no hints\nzdvppeq-3r: hint 1 too early (gap 15, need 20)\nvfjum-y8873: hint 1 too early (gap 15, need 20)\njrd-qa14: hint 1 too early (gap 8, need 20)\nnjfl-0nm: hint 1 too early (gap 4, need 20)\naabyhyca-2l95h: ok (hints: 1)\nugyhvf-40: hint 1 too early (gap 5, need 20)\nwlfmglf-wi: hint 2 too early (gap 6, need 15)\nyxnua-fsa: ok (hints: 5)\nfilcaadw-vqwb: ok (hints: 2)\nyvl-n2utl: no hints\nxnw-0h: ok (hints: 1)\nbloodyo-3p6pux: hint 1 too early (gap 11, need 20)\njyedwu-6x307j: hint 1 too early (gap 14, need 20)\nkbylb-pmy2u: ok (hints: 1)\niwikbdzj-bpwz: hint 3 too early (gap 9, need 15)\nbmkclsm-kj: hint 2 too early (gap 10, need 15)\nnmnuskg-esd8f: no hints\nyuurjo-27kvl: no hints\nermnyv-v80vi: ok (hints: 3)\nwcrtw-olt8e5: ok (hints: 3)\nmved-ndi: hint 4 too early (gap 8, need 15)\ngwndo-ixzwq: hint 1 too early (gap 7, need 20)\nxpacqvu-w02jt: hint 1 too early (gap 15, need 20)\nizhrunac-ux: ok (hints: 3)\nafwgftbp-3w: ok (hints: 3)\ndynjxbg-xb3ohc: hint 1 too early (gap 10, need 20)\ndnbfzozg-of: hint 1 too early (gap 15, need 20)\nytn-j5xzio: ok (hints: 1)\ndzarfeao-b3ob3p: hint 1 too early (gap 15, need 20)\nvigl-3ob: hint 2 too early (gap 13, need 15)\nlignyhxk-d0a: ok (hints: 4)\nbzok-6eiqv: hint 2 too early (gap 13, need 15)\nclkoi-cgve: ok (hints: 5)\nbdvw-uy: hint 3 too early (gap 7, need 15)\nimzwcw-j8g: hint 1 too early (gap 15, need 20)\nrshjgrlj-x2: hint 4 too early (gap 3, need 15)\nmkloyah-069z: no hints\ntoo early: 54 of 100\n",
+          "hidden": true,
+          "group": "random"
+        }
+      ]
+    },
+    {
+      "id": "hint-ladder-check-java",
+      "title": "Check an upsolve hint log against the hint ladder (Java)",
+      "task": {
+        "$file": "handson-task.md"
+      },
+      "lang": "java",
+      "starter": "import java.io.*;\nimport java.util.*;\n\n// Check an upsolve hint log against the hint-ladder rule:\n// hint 1 only after 20 minutes alone, every later hint at least 15 minutes after the one before.\npublic class Main {\n    static BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    static StringTokenizer st = new StringTokenizer(\"\");\n\n    static String next() throws IOException {\n        while (!st.hasMoreTokens()) st = new StringTokenizer(br.readLine());\n        return st.nextToken();\n    }\n\n    public static void main(String[] args) throws IOException {\n        int T = Integer.parseInt(next());\n        for (int p = 0; p < T; p++) {\n            String name = next();\n            int k = Integer.parseInt(next());\n            int[] t = new int[k];\n            for (int i = 0; i < k; i++) t[i] = Integer.parseInt(next());\n            // TODO: print \"name: no hints\", \"name: ok (hints: k)\" or\n            // \"name: hint i too early (gap g, need 20 or 15)\" for the first broken hint\n        }\n        // TODO: print \"too early: R of T\"\n    }\n}\n",
+      "solution": "import java.io.*;\nimport java.util.*;\n\n// Check an upsolve hint log against the hint-ladder rule:\n// hint 1 only after 20 minutes alone, every later hint at least 15 minutes after the one before.\npublic class Main {\n    static BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    static StringTokenizer st = new StringTokenizer(\"\");\n\n    static String next() throws IOException {\n        while (!st.hasMoreTokens()) st = new StringTokenizer(br.readLine());\n        return st.nextToken();\n    }\n\n    public static void main(String[] args) throws IOException {\n        int T = Integer.parseInt(next());\n        int early = 0;\n        StringBuilder out = new StringBuilder();\n        for (int p = 0; p < T; p++) {\n            String name = next();\n            int k = Integer.parseInt(next());\n            int[] t = new int[k];\n            for (int i = 0; i < k; i++) t[i] = Integer.parseInt(next());\n            out.append(name).append(\": \");\n            if (k == 0) {\n                out.append(\"no hints\\n\");\n                continue;\n            }\n            int bad = -1, gap = 0, need = 0;\n            for (int i = 0; i < k && bad < 0; i++) {\n                int g = (i == 0) ? t[0] : t[i] - t[i - 1];  // hint 1 counts from minute 0\n                int nd = (i == 0) ? 20 : 15;\n                if (g < nd) { bad = i; gap = g; need = nd; }  // only the first broken hint is reported\n            }\n            if (bad < 0) {\n                out.append(\"ok (hints: \").append(k).append(\")\\n\");\n            } else {\n                out.append(\"hint \").append(bad + 1).append(\" too early (gap \").append(gap)\n                   .append(\", need \").append(need).append(\")\\n\");\n                early++;\n            }\n        }\n        out.append(\"too early: \").append(early).append(\" of \").append(T).append(\"\\n\");\n        System.out.print(out);\n    }\n}\n",
+      "tests": [
+        {
+          "id": "visible-1",
+          "input": "3\ntower-sum 2 25 45\nbus-queue 1 12\nlamp-grid 0\n",
+          "expected": "tower-sum: ok (hints: 2)\nbus-queue: hint 1 too early (gap 12, need 20)\nlamp-grid: no hints\ntoo early: 1 of 3\n",
+          "hidden": false,
+          "group": "samples"
+        },
+        {
+          "id": "visible-2",
+          "input": "2\ncoin-split 3 30 38 60\npair-sums 3 20 35 50\n",
+          "expected": "coin-split: hint 2 too early (gap 8, need 15)\npair-sums: ok (hints: 3)\ntoo early: 1 of 2\n",
+          "hidden": false,
+          "group": "samples"
+        },
+        {
+          "id": "hidden-one-no-hints",
+          "input": "1\na 0\n",
+          "expected": "a: no hints\ntoo early: 0 of 1\n",
+          "hidden": true,
+          "group": "minimal"
+        },
+        {
+          "id": "hidden-one-hint-at-0",
+          "input": "1\nb 1 0\n",
+          "expected": "b: hint 1 too early (gap 0, need 20)\ntoo early: 1 of 1\n",
+          "hidden": true,
+          "group": "minimal"
+        },
+        {
+          "id": "hidden-exact-gaps-ok",
+          "input": "2\nexact-20 1 20\nexact-20-15 6 20 35 50 65 80 95\n",
+          "expected": "exact-20: ok (hints: 1)\nexact-20-15: ok (hints: 6)\ntoo early: 0 of 2\n",
+          "hidden": true,
+          "group": "boundary"
+        },
+        {
+          "id": "hidden-one-below",
+          "input": "3\nshort-19 1 19\nshort-14 2 20 34\nlate-ok 1 1000\n",
+          "expected": "short-19: hint 1 too early (gap 19, need 20)\nshort-14: hint 2 too early (gap 14, need 15)\nlate-ok: ok (hints: 1)\ntoo early: 2 of 3\n",
+          "hidden": true,
+          "group": "boundary"
+        },
+        {
+          "id": "hidden-max-minutes",
+          "input": "3\nend-0 2 1000 1000\nend-1 2 985 1000\nend-2 2 0 1000\n",
+          "expected": "end-0: hint 2 too early (gap 0, need 15)\nend-1: ok (hints: 2)\nend-2: hint 1 too early (gap 0, need 20)\ntoo early: 2 of 3\n",
+          "hidden": true,
+          "group": "boundary"
+        },
+        {
+          "id": "hidden-gap-from-previous",
+          "input": "2\nfrom-prev 2 40 50\nfrom-start 3 20 35 45\n",
+          "expected": "from-prev: hint 2 too early (gap 10, need 15)\nfrom-start: hint 3 too early (gap 10, need 15)\ntoo early: 2 of 2\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-first-break-only",
+          "input": "2\ntwo-breaks 4 5 10 100 101\nlate-break 6 30 60 90 95 96 97\n",
+          "expected": "two-breaks: hint 1 too early (gap 5, need 20)\nlate-break: hint 4 too early (gap 5, need 15)\ntoo early: 2 of 2\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-same-minute",
+          "input": "2\nsame-min 2 25 25\nsame-min-2 3 50 70 70\n",
+          "expected": "same-min: hint 2 too early (gap 0, need 15)\nsame-min-2: hint 3 too early (gap 0, need 15)\ntoo early: 2 of 2\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-count-problems",
+          "input": "3\nmany-bad 6 1 2 3 4 5 6\ngood 1 60\nnone 0\n",
+          "expected": "many-bad: hint 1 too early (gap 1, need 20)\ngood: ok (hints: 1)\nnone: no hints\ntoo early: 1 of 3\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-all-ok",
+          "input": "7\np1 1 20\np2 2 20 35\np3 3 20 35 50\np4 4 20 35 50 65\np5 5 20 35 50 65 80\np6 6 20 35 50 65 80 95\np7 0\n",
+          "expected": "p1: ok (hints: 1)\np2: ok (hints: 2)\np3: ok (hints: 3)\np4: ok (hints: 4)\np5: ok (hints: 5)\np6: ok (hints: 6)\np7: no hints\ntoo early: 0 of 7\n",
+          "hidden": true,
+          "group": "edge"
+        },
+        {
+          "id": "hidden-random-1",
+          "input": "7\nrcv-tx50 4 28 31 35 60\ndmrvus-y4l 1 15\ndwi-1wy3 2 20 48\nojfv-8hhe8 2 23 43\nhvmk-i1 2 2 50\ncnbpofad-4u0 5 20 40 85 100 123\ngaszitu-crbs 1 20\n",
+          "expected": "rcv-tx50: hint 2 too early (gap 3, need 15)\ndmrvus-y4l: hint 1 too early (gap 15, need 20)\ndwi-1wy3: ok (hints: 2)\nojfv-8hhe8: ok (hints: 2)\nhvmk-i1: hint 1 too early (gap 2, need 20)\ncnbpofad-4u0: ok (hints: 5)\ngaszitu-crbs: ok (hints: 1)\ntoo early: 3 of 7\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-2",
+          "input": "15\noayfbvkd-l09 3 6 21 53\nhwtpk-6c 6 26 46 49 83 98 105\nhfvt-l9ns 3 20 61 76\nzbpu-1h7p 6 15 33 36 51 51 71\nmbiey-67g 2 20 52\nwox-d6 5 15 35 66 76 82\nbyoich-73c4rq 6 10 31 55 101 101 133\nwablnvb-rqz7o 1 11\nyymkl-5sz67 0\ngrgjre-bf 0\ndrvnq-c3w 5 26 41 78 115 124\nuhpq-doyop 5 20 40 55 58 93\njxrdqnpo-8y5 1 15\ntsopuitm-q5 0\nodwtwnl-n9qxw 2 22 71\n",
+          "expected": "oayfbvkd-l09: hint 1 too early (gap 6, need 20)\nhwtpk-6c: hint 3 too early (gap 3, need 15)\nhfvt-l9ns: ok (hints: 3)\nzbpu-1h7p: hint 1 too early (gap 15, need 20)\nmbiey-67g: ok (hints: 2)\nwox-d6: hint 1 too early (gap 15, need 20)\nbyoich-73c4rq: hint 1 too early (gap 10, need 20)\nwablnvb-rqz7o: hint 1 too early (gap 11, need 20)\nyymkl-5sz67: no hints\ngrgjre-bf: no hints\ndrvnq-c3w: hint 5 too early (gap 9, need 15)\nuhpq-doyop: hint 4 too early (gap 3, need 15)\njxrdqnpo-8y5: hint 1 too early (gap 15, need 20)\ntsopuitm-q5: no hints\nodwtwnl-n9qxw: ok (hints: 2)\ntoo early: 9 of 15\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-3",
+          "input": "12\nhhmerzpd-cle 3 15 42 57\ntpbalno-9pfds 6 8 28 67 87 89 104\naeqdf-nwfr 6 54 69 101 132 145 151\ntsnfubv-66 1 11\ntmbstla-f1mq 6 31 46 80 95 110 130\nxrurz-qskw17 2 15 48\nkdlcwo-ukf 3 13 50 107\nakpfotv-jrmw 0\nloqjn-5l0 5 1 25 40 48 63\ngkgdpm-pq4 2 19 34\nvks-j5d 3 1 16 29\ngom-1tlj9n 2 24 39\n",
+          "expected": "hhmerzpd-cle: hint 1 too early (gap 15, need 20)\ntpbalno-9pfds: hint 1 too early (gap 8, need 20)\naeqdf-nwfr: hint 5 too early (gap 13, need 15)\ntsnfubv-66: hint 1 too early (gap 11, need 20)\ntmbstla-f1mq: ok (hints: 6)\nxrurz-qskw17: hint 1 too early (gap 15, need 20)\nkdlcwo-ukf: hint 1 too early (gap 13, need 20)\nakpfotv-jrmw: no hints\nloqjn-5l0: hint 1 too early (gap 1, need 20)\ngkgdpm-pq4: hint 1 too early (gap 19, need 20)\nvks-j5d: hint 1 too early (gap 1, need 20)\ngom-1tlj9n: ok (hints: 2)\ntoo early: 9 of 12\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-4",
+          "input": "14\nrfsh-fccxza 2 42 62\nrmsaafe-ign8d 6 20 59 64 78 98 118\nrceq-hkl 2 15 45\nlbwh-76g0 5 39 54 69 75 100\nslycui-3nmd 5 11 26 52 57 72\nlmo-l1 5 15 30 45 65 85\nwvqaxnw-u59 1 22\nlylljq-nn 4 19 34 49 64\nbdhufzwr-f4fak 3 8 28 65\ndhnsc-chur 3 30 60 91\noaf-kzh 2 20 41\nuxaehbj-w3 1 38\noasy-ffa8x 6 54 103 118 152 172 223\nrox-4xran 2 9 55\n",
+          "expected": "rfsh-fccxza: ok (hints: 2)\nrmsaafe-ign8d: hint 3 too early (gap 5, need 15)\nrceq-hkl: hint 1 too early (gap 15, need 20)\nlbwh-76g0: hint 4 too early (gap 6, need 15)\nslycui-3nmd: hint 1 too early (gap 11, need 20)\nlmo-l1: hint 1 too early (gap 15, need 20)\nwvqaxnw-u59: ok (hints: 1)\nlylljq-nn: hint 1 too early (gap 19, need 20)\nbdhufzwr-f4fak: hint 1 too early (gap 8, need 20)\ndhnsc-chur: ok (hints: 3)\noaf-kzh: ok (hints: 2)\nuxaehbj-w3: ok (hints: 1)\noasy-ffa8x: ok (hints: 6)\nrox-4xran: hint 1 too early (gap 9, need 20)\ntoo early: 8 of 14\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-5",
+          "input": "6\nadddck-oih 0\nglxndpw-72dobg 5 20 53 68 105 111\nxgqvf-lvs4d 6 29 49 84 102 130 145\noufgdpp-scb0 4 49 64 84 88\nemoxv-ewv 6 10 31 58 78 78 103\nscz-q64h 6 50 73 75 90 110 164\n",
+          "expected": "adddck-oih: no hints\nglxndpw-72dobg: hint 5 too early (gap 6, need 15)\nxgqvf-lvs4d: ok (hints: 6)\noufgdpp-scb0: hint 4 too early (gap 4, need 15)\nemoxv-ewv: hint 1 too early (gap 10, need 20)\nscz-q64h: hint 3 too early (gap 2, need 15)\ntoo early: 4 of 6\n",
+          "hidden": true,
+          "group": "random"
+        },
+        {
+          "id": "hidden-random-100",
+          "input": "100\nacxdangv-my4 0\nuqhtdjsn-khjwhw 0\nzmytoj-iy4yna 1 33\ndbyuh-ezmu 0\nacfmf-b31 1 20\nvbig-c0tt61 4 13 26 41 63\newk-pk 5 6 20 26 52 63\nhvejp-gfy70 2 55 96\nnjvnrap-q0t2v 4 15 27 60 80\nyebgamra-jx 0\nohjzv-hwaf 4 15 70 90 110\nskul-l1sk 5 22 47 70 85 86\npil-kqex 4 34 67 99 142\nnukt-z2 5 15 35 50 82 97\nantwsfat-e0f365 4 15 17 70 117\nphucomn-sko65 2 3 23\nolqopx-c3 3 10 25 45\nlesb-x7sq91 0\nghplnk-r6h3fq 3 24 32 47\ngrm-ypspm 4 60 80 95 110\nklefx-ggzm 6 20 35 56 76 98 132\nmar-b22ssg 1 20\ncsn-8z 6 15 26 54 65 74 108\nmmg-ao 3 46 66 103\nhbmueyvn-mz3i 4 38 53 67 96\njgpdeh-9pac 4 53 89 109 123\nygi-2zau1z 0\nqmusr-6ncx 2 20 35\nunfnspa-6uw 6 34 39 92 94 133 155\nxrncica-4gwl8k 0\nkrkz-96re 6 24 60 87 102 130 190\nejp-q1qzrh 2 15 38\nrpsecq-tgn4jn 2 20 22\nqowzm-ef045 3 31 58 68\najs-bgd9ez 0\ntmypwdl-u34zb0 3 20 35 69\nqhepdkuj-lb44mt 6 25 40 61 109 124 144\nihx-8p4qz 6 33 44 72 87 87 124\nyka-92ibkt 2 15 60\nxpbjf-84k 4 15 30 32 52\ntpzkd-r5s 5 40 60 75 79 104\nrrmylb-ko567 3 20 23 38\nxktrlq-rz 6 38 38 82 102 122 137\nilwotsdb-e1s1 5 8 23 43 62 90\npwka-ymn 6 0 20 25 55 75 121\neaty-gu6m 5 20 40 100 130 170\nwrtki-6g 5 47 62 77 103 140\nzrmf-a1 4 23 38 53 68\nspzvgffz-mpppv0 6 20 51 74 112 117 126\nwfzhum-p2 0\nsibly-2o1kz2 2 38 53\ntprpz-96i78 2 35 37\nmypl-bpiu41 6 20 25 45 60 80 95\nmtixub-gnu 0\npkfmhcxh-zhkywt 6 28 43 58 73 91 107\nfavhuv-ukx 0\nikpr-58buf 1 15\nmeodk-vfbp 6 15 15 22 37 52 106\ncjnvkm-m7g 2 26 41\nwlypzbc-dad 2 58 69\ncbakmnbx-wqj 1 15\nnacg-ec 4 38 46 66 86\nmaoppi-xo4pb 0\nzdvppeq-3r 3 15 36 51\nvfjum-y8873 6 15 49 85 105 125 140\njrd-qa14 1 8\nnjfl-0nm 3 4 44 47\naabyhyca-2l95h 1 56\nugyhvf-40 5 5 35 50 57 72\nwlfmglf-wi 5 20 26 47 80 100\nyxnua-fsa 5 20 35 55 75 90\nfilcaadw-vqwb 2 30 45\nyvl-n2utl 0\nxnw-0h 1 41\nbloodyo-3p6pux 6 11 53 110 134 167 187\njyedwu-6x307j 5 14 17 71 86 124\nkbylb-pmy2u 1 31\niwikbdzj-bpwz 5 20 49 58 103 118\nbmkclsm-kj 2 20 30\nnmnuskg-esd8f 0\nyuurjo-27kvl 0\nermnyv-v80vi 3 38 53 86\nwcrtw-olt8e5 3 20 70 97\nmved-ndi 4 50 81 96 104\ngwndo-ixzwq 2 7 22\nxpacqvu-w02jt 4 15 30 51 81\nizhrunac-ux 3 29 54 83\nafwgftbp-3w 3 20 53 73\ndynjxbg-xb3ohc 1 10\ndnbfzozg-of 4 15 29 44 44\nytn-j5xzio 1 20\ndzarfeao-b3ob3p 2 15 35\nvigl-3ob 5 40 53 73 87 102\nlignyhxk-d0a 4 20 59 118 133\nbzok-6eiqv 3 53 66 81\nclkoi-cgve 5 29 44 66 119 134\nbdvw-uy 5 31 46 53 73 93\nimzwcw-j8g 4 15 18 33 51\nrshjgrlj-x2 6 42 57 98 101 105 110\nmkloyah-069z 0\n",
+          "expected": "acxdangv-my4: no hints\nuqhtdjsn-khjwhw: no hints\nzmytoj-iy4yna: ok (hints: 1)\ndbyuh-ezmu: no hints\nacfmf-b31: ok (hints: 1)\nvbig-c0tt61: hint 1 too early (gap 13, need 20)\newk-pk: hint 1 too early (gap 6, need 20)\nhvejp-gfy70: ok (hints: 2)\nnjvnrap-q0t2v: hint 1 too early (gap 15, need 20)\nyebgamra-jx: no hints\nohjzv-hwaf: hint 1 too early (gap 15, need 20)\nskul-l1sk: hint 5 too early (gap 1, need 15)\npil-kqex: ok (hints: 4)\nnukt-z2: hint 1 too early (gap 15, need 20)\nantwsfat-e0f365: hint 1 too early (gap 15, need 20)\nphucomn-sko65: hint 1 too early (gap 3, need 20)\nolqopx-c3: hint 1 too early (gap 10, need 20)\nlesb-x7sq91: no hints\nghplnk-r6h3fq: hint 2 too early (gap 8, need 15)\ngrm-ypspm: ok (hints: 4)\nklefx-ggzm: ok (hints: 6)\nmar-b22ssg: ok (hints: 1)\ncsn-8z: hint 1 too early (gap 15, need 20)\nmmg-ao: ok (hints: 3)\nhbmueyvn-mz3i: hint 3 too early (gap 14, need 15)\njgpdeh-9pac: hint 4 too early (gap 14, need 15)\nygi-2zau1z: no hints\nqmusr-6ncx: ok (hints: 2)\nunfnspa-6uw: hint 2 too early (gap 5, need 15)\nxrncica-4gwl8k: no hints\nkrkz-96re: ok (hints: 6)\nejp-q1qzrh: hint 1 too early (gap 15, need 20)\nrpsecq-tgn4jn: hint 2 too early (gap 2, need 15)\nqowzm-ef045: hint 3 too early (gap 10, need 15)\najs-bgd9ez: no hints\ntmypwdl-u34zb0: ok (hints: 3)\nqhepdkuj-lb44mt: ok (hints: 6)\nihx-8p4qz: hint 2 too early (gap 11, need 15)\nyka-92ibkt: hint 1 too early (gap 15, need 20)\nxpbjf-84k: hint 1 too early (gap 15, need 20)\ntpzkd-r5s: hint 4 too early (gap 4, need 15)\nrrmylb-ko567: hint 2 too early (gap 3, need 15)\nxktrlq-rz: hint 2 too early (gap 0, need 15)\nilwotsdb-e1s1: hint 1 too early (gap 8, need 20)\npwka-ymn: hint 1 too early (gap 0, need 20)\neaty-gu6m: ok (hints: 5)\nwrtki-6g: ok (hints: 5)\nzrmf-a1: ok (hints: 4)\nspzvgffz-mpppv0: hint 5 too early (gap 5, need 15)\nwfzhum-p2: no hints\nsibly-2o1kz2: ok (hints: 2)\ntprpz-96i78: hint 2 too early (gap 2, need 15)\nmypl-bpiu41: hint 2 too early (gap 5, need 15)\nmtixub-gnu: no hints\npkfmhcxh-zhkywt: ok (hints: 6)\nfavhuv-ukx: no hints\nikpr-58buf: hint 1 too early (gap 15, need 20)\nmeodk-vfbp: hint 1 too early (gap 15, need 20)\ncjnvkm-m7g: ok (hints: 2)\nwlypzbc-dad: hint 2 too early (gap 11, need 15)\ncbakmnbx-wqj: hint 1 too early (gap 15, need 20)\nnacg-ec: hint 2 too early (gap 8, need 15)\nmaoppi-xo4pb: no hints\nzdvppeq-3r: hint 1 too early (gap 15, need 20)\nvfjum-y8873: hint 1 too early (gap 15, need 20)\njrd-qa14: hint 1 too early (gap 8, need 20)\nnjfl-0nm: hint 1 too early (gap 4, need 20)\naabyhyca-2l95h: ok (hints: 1)\nugyhvf-40: hint 1 too early (gap 5, need 20)\nwlfmglf-wi: hint 2 too early (gap 6, need 15)\nyxnua-fsa: ok (hints: 5)\nfilcaadw-vqwb: ok (hints: 2)\nyvl-n2utl: no hints\nxnw-0h: ok (hints: 1)\nbloodyo-3p6pux: hint 1 too early (gap 11, need 20)\njyedwu-6x307j: hint 1 too early (gap 14, need 20)\nkbylb-pmy2u: ok (hints: 1)\niwikbdzj-bpwz: hint 3 too early (gap 9, need 15)\nbmkclsm-kj: hint 2 too early (gap 10, need 15)\nnmnuskg-esd8f: no hints\nyuurjo-27kvl: no hints\nermnyv-v80vi: ok (hints: 3)\nwcrtw-olt8e5: ok (hints: 3)\nmved-ndi: hint 4 too early (gap 8, need 15)\ngwndo-ixzwq: hint 1 too early (gap 7, need 20)\nxpacqvu-w02jt: hint 1 too early (gap 15, need 20)\nizhrunac-ux: ok (hints: 3)\nafwgftbp-3w: ok (hints: 3)\ndynjxbg-xb3ohc: hint 1 too early (gap 10, need 20)\ndnbfzozg-of: hint 1 too early (gap 15, need 20)\nytn-j5xzio: ok (hints: 1)\ndzarfeao-b3ob3p: hint 1 too early (gap 15, need 20)\nvigl-3ob: hint 2 too early (gap 13, need 15)\nlignyhxk-d0a: ok (hints: 4)\nbzok-6eiqv: hint 2 too early (gap 13, need 15)\nclkoi-cgve: ok (hints: 5)\nbdvw-uy: hint 3 too early (gap 7, need 15)\nimzwcw-j8g: hint 1 too early (gap 15, need 20)\nrshjgrlj-x2: hint 4 too early (gap 3, need 15)\nmkloyah-069z: no hints\ntoo early: 54 of 100\n",
+          "hidden": true,
+          "group": "random"
+        }
+      ]
+    }
+  ],
+  "revision_card": {
+    "front": "After a contest: which problems do you upsolve, how do you read the editorial, what goes in the log, when do reviews come, and what do you practise next?",
+    "back": "Upsolve: what you solved (read the editorial) + the next 1 or 2 by difficulty, within 24 hours; leave the rest. Hint ladder: 20 to 30 minutes alone, 1 hint, 15 to 20 minutes of work, the next hint; the full solution last, then your own code in an empty file. Log: 1 row per mistake (date, problem, verdict, category, what went wrong, the rule), 1 category: misread, edge, overflow, algorithm, io-lang; count weekly, 3 or more = 1 checklist question. Reviews: days d + 1, d + 3, d + 7, d + 21; solve again, do not just read. Practice: rating + 100 to + 200, about half alone; move by 100. Weekly: window problems, reviews, 1 contest, 1 upsolve day. 500 easy problems do not make a big rating, and no plan promises a number. Snippets: C++ header-like functions, Java small static classes, each with a tiny test. Parikshaa: revision cards and problem notes today; the automatic mistake notebook is planned."
+  },
+  "next": [
+    "ladder-1000-1200"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Upsolving aur galti-diary: har contest se seekhna",
+      "outcomes": [
+        "contest ke baad sahi kram me upsolve kar sakta hai: jo solve kiya, phir difficulty me agle 1 ya 2, 24 ghante ke andar",
+        "editorial ko hint ladder ki tarah padh sakta hai: 1 hint, 15 se 20 minute kaam, phir agla",
+        "categories (misread, edge, overflow, algorithm, io-lang) ke saath mistake log rakh kar use din 1, 3, 7 aur 21 par review kar sakta hai",
+        "apni rating + 100 se + 200 ke problems ke saath weekly practice plan bana sakta hai, aur C++ ya Java me tested snippet library rakh sakta hai"
+      ],
+      "sections": [
+        {
+          "heading": "Kyun: rating contest se nahi, upsolve se badhti hai",
+          "body": {
+            "$file": "s01-why.hg.md"
+          }
+        },
+        {
+          "heading": "Upsolve ka niyam: jo hal kiya + 1 ya 2 aur",
+          "body": {
+            "$file": "s02-upsolve-rule.hg.md"
+          }
+        },
+        {
+          "heading": "Editorial ko hint ki tarah padhna",
+          "body": {
+            "$file": "s03-editorial.hg.md"
+          }
+        },
+        {
+          "heading": "Error log: categories (galat padha, edge, overflow, algo)",
+          "body": {
+            "$file": "s04-error-log.hg.md"
+          }
+        },
+        {
+          "heading": "Spaced repetition: 1, 3, 7, 21 din",
+          "body": {
+            "$file": "s05-spaced.hg.md"
+          }
+        },
+        {
+          "heading": "Problem chunne ka niyam: rating + 100 se + 200, aur weekly plan",
+          "body": {
+            "$file": "s06-picking.hg.md"
+          }
+        },
+        {
+          "heading": "Hal kiye udaharan (C++ aur Java)",
+          "body": {
+            "$file": "s07-worked.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Hal kiya udaharan 1: review calendar 6 galtiyon ko din d + 1, d + 3, d + 7 aur d + 21 par rakhta hai: 13 dinon par 24 reviews (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 1: review calendar 6 galtiyon ko din d + 1, d + 3, d + 7 aur d + 21 par rakhta hai: 13 dinon par 24 reviews (Java)"
+            },
+            {
+              "caption": "Hal kiya udaharan 2: log ki 11 rows ko category se ginne par checklist (edge, overflow) aur dobara log hue 2 problems milte hain (C++)"
+            },
+            {
+              "caption": "Hal kiya udaharan 2: log ki 11 rows ko category se ginne par checklist (edge, overflow) aur dobara log hue 2 problems milte hain (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "C++ aur Java: kya alag hai",
+          "body": {
+            "$file": "s08-cpp-java.hg.md"
+          },
+          "code": [
+            {
+              "caption": "Library ka ek snippet apne chhote test ke saath: div_floor aur div_ceil, 7 me se 7 tests pass (C++)"
+            },
+            {
+              "caption": "Library ka ek snippet apne chhote test ke saath: div_floor aur div_ceil, 7 me se 7 tests pass (Java)"
+            }
+          ]
+        },
+        {
+          "heading": "Galat-fehmi: '500 aasan problems = bada rating'",
+          "body": {
+            "$file": "s09-misconception.hg.md"
+          }
+        },
+        {
+          "heading": "Sawaal-jawab",
+          "body": {
+            "$file": "s10-qa.hg.md"
+          },
+          "qa": [
+            {
+              "q": "Contest me tumne 6 me se 2 problems solve kiye. Agle 2 din kya karte ho?",
+              "a": "24 ghante ke andar main apne 2 solve kiye problems ke editorials padhta hoon, agar koi saaf idea ho. Phir problem 3 ko poora upsolve karta hoon: 20 se 30 minute akele, phir ek baar me 1 hint aur har hint ke baad 15 se 20 minute kaam, phir poora solution, aur code khaali file me khud likhta hoon jab tak accept na ho. Agar isme 2 ghante se kam lage, to problem 4 bhi isi tarah. Problems 5 aur 6 intezaar karte hain. Har WA ya unsolved problem ko category ke saath 1 log row milti hai, aur uske reviews entry ke din 1, 3, 7 aur 21 baad aate hain."
+            },
+            {
+              "q": "Contests ke beech kya practice karna hai, ye kaise chunte ho?",
+              "a": "Zyaadatar apni rating se 100 se 200 upar ke problems. Us window me main lagbhag aadhe akele solve karta hoon aur baaki 1 ya 2 hints ke saath; agar lagbhag sab akele ban jaayein to window 100 upar karta hoon, aur agar zyaadatar ke liye poora editorial chahiye to neeche. Main har hafte apne log se 1 topic bhi leta hoon: jo category sabse zyaada aayi, jaise edge cases, use kuch aise problems milte hain jahan wo jaal aam hai."
+            },
+            {
+              "q": "Tumhari rating 2 mahine se nahi hili. Kya jaanchte ho?",
+              "a": "Pehle log: kya 1 category baar baar aa rahi hai, jisse wahi galti har round me nuksaan kar rahi hai? Phir ye ki main sach me upsolve karta hoon, ya bas agla contest de deta hoon. Phir window: kya main apni rating se neeche practice kar raha hoon kyunki wo achha lagta hai? Aur reviews: kya meri galtiyan sach me din 21 par lautti hain? Rating hafton tak sapaat reh sakti hai jabki main behtar ho raha hoon, isliye main ye bhi dekhta hoon ki ab kya solve kar sakta hoon jo 2 mahine pehle nahi kar paata tha."
+            }
+          ]
+        },
+        {
+          "heading": "Saar aur revision card",
+          "body": {
+            "$file": "s11-summary.hg.md"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "stem": "Round me problems A se F hain, difficulty ke order me. Tumne A, B aur C solve kiye. Upsolve ke niyam se kya karte ho?",
+          "options": [
+            "Pehle F upsolve karo: sabse mushkil problem sabse zyaada sikhata hai",
+            "Aaj hi D, E aur F upsolve karo, taaki round poora ho",
+            "A, B aur C ke editorials padho, D poora upsolve karo, aur E bhi agar D me 2 ghante se kam lage",
+            "A, B aur C ke editorials chhod do, kyunki wo accepted hain"
+          ],
+          "explanation": "Niyam hai jo solve kiya plus agle 1 ya 2. Solve kiye huon ka editorial jaldi padho, kyunki saaf idea ho sakta hai ya tumhara code kismat se chala. D aur shayad E tumhare level se theek upar hain, to 1 naya idea unhe pakad leta hai. F aam taur par 2 kadam door hai: wo ghante leta hai aur abhi kam sikhata hai."
+        },
+        {
+          "stem": "Tumne ek problem 25 minute akele try kiya aur phir editorial ka hint 1 padha. Sabse achha agla kadam kya hai?",
+          "options": [
+            "Editorial band karo aur hint ke saath 15 se 20 minute kaam karo",
+            "Hint 1 taaza hai, to turant hint 2 padho",
+            "Poora solution padho, kyunki padhna shuru kar hi diya",
+            "Editorial ka code copy karke submit karo aur pass hote dekho"
+          ],
+          "explanation": "Hint tabhi madad karta hai jab tum uske saath kaam karo. 15 se 20 minute hint ko tumhare apne idea me badalne ka samay dete hain. Turant aage padhna ladder ko phir poora spoiler bana deta hai, aur copy kiya code pass ho to bhi ye saabit nahi karta ki tum kya likh sakte ho."
+        },
+        {
+          "stem": "Statement ne un dinon ki ginti maangi jin par zyaada se zyaada k visitors the. Tumne theek k wale din gine, aur WA aaya. Log row ko kaun si category milti hai?",
+          "options": [
+            "edge",
+            "overflow",
+            "algorithm",
+            "misread"
+          ],
+          "explanation": "Tumne poochhe gaye problem se alag problem solve kiya: \"at most k\" \"exactly k\" ban gaya. Ye misread hai, bhale hi code ne wahi kiya jo tum chahte the. Aage ke liye fix padhne ka niyam hai, jaise code se pehle har \"at most\", \"at least\" aur \"exactly\" ko underline karna."
+        },
+        {
+          "stem": "Tum din 10 par ek galti log karte ho. Review ke liye wo kin dinon par lautti hai?",
+          "options": [
+            "Din 11, 12, 13 aur 14",
+            "Din 11, 13, 17 aur 31",
+            "Din 13, 17, 21 aur 31",
+            "Din 10, 20, 30 aur 40"
+          ],
+          "explanation": "Reviews din d + 1, d + 3, d + 7 aur d + 21 par aate hain, to d = 10 ke saath wo din 11, 13, 17 aur 31 par padte hain. Gap badhte hain: 1, 2, 4 aur phir 14 din. Lagaataar din madad ke liye bahut paas hain, aur 10 ke barabar gap badhte nahi."
+        },
+        {
+          "stem": "Tumhari rating 1150 hai. Kaun sa practice set is chapter ke niyam ko sabse achhe se maanta hai?",
+          "options": [
+            "Zyaadatar 1250 se 1350 rating wale problems",
+            "Zyaadatar 800 se 1000 rating wale problems, lamba streak rakhne ke liye",
+            "Zyaadatar 1700 se 1900 rating wale problems, sabse zyaada seekhne ke liye",
+            "Koi bhi rating: sirf problems ki ginti maayne rakhti hai"
+          ],
+          "explanation": "Window tumhari rating + 100 se + 200 hai: yahan 1250 se 1350. Wahan tum lagbhag aadhe akele solve karte ho aur baaki 1 ya 2 hints ke saath. 800 se 1000 jaane hue ideas par speed sikhata hai, aur 1700 se 1900 ko lagbhag har cheez ke liye editorial chahiye."
+        },
+        {
+          "stem": "Ek dost kehta hai: \"main 800 rating ke 500 problems solve karunga, phir meri 1200 ki rating bahut badh jaayegi.\" Sabse sachcha jawab kya hai?",
+          "options": [
+            "Haan: 500 solve kiye problems kam se kam 1500 rating ki guarantee hain",
+            "Nahi: aasan problems bekaar hain, unhe kabhi solve mat karo",
+            "Wo zyaadatar jaane hue ideas par speed sikhate hain; upsolves aur 1300 se 1400 ke problems zyaada naye ideas sikhate hain, aur koi plan kisi number ki guarantee nahi deta",
+            "Sirf lagaya samay maayne rakhta hai, to koi bhi 500 problems barabar hain"
+          ],
+          "explanation": "Contest ka nateeja us problem se tay hota hai jo tum solve nahi kar paaye, aur 1200 rating par 800 ke problems uska idea kam hi sikhate hain. Aasan problems warm-up aur speed ke liye phir bhi kaam aate hain, to \"bekaar\" bhi galat hai. Problems ki koi ginti rating ki guarantee nahi deti: wo problem set, din aur kismat se bhi badalti hai."
+        }
+      ],
+      "hands_on": [
+        {
+          "id": "hint-ladder-check-cpp",
+          "title": "Upsolve ka hint log hint ladder par jaancho (C++)",
+          "task": {
+            "$file": "handson-task.hg.md"
+          }
+        },
+        {
+          "id": "hint-ladder-check-java",
+          "title": "Upsolve ka hint log hint ladder par jaancho (Java)",
+          "task": {
+            "$file": "handson-task.hg.md"
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Contest ke baad: kaun se problems upsolve karte ho, editorial kaise padhte ho, log me kya jaata hai, reviews kab aate hain, aur aage kya practice karte ho?",
+        "back": "Upsolve: jo solve kiya (editorial padho) + difficulty me agle 1 ya 2, 24 ghante ke andar; baaki chhodo. Hint ladder: 20 se 30 minute akele, 1 hint, 15 se 20 minute kaam, agla hint; poora solution aakhir me, phir khaali file me apna code. Log: har galti ki 1 row (tareekh, problem, verdict, category, kya galat hua, niyam), 1 category: misread, edge, overflow, algorithm, io-lang; har hafte gino, 3 ya zyaada = 1 checklist sawaal. Reviews: din d + 1, d + 3, d + 7, d + 21; dobara solve karo, sirf padho mat. Practice: rating + 100 se + 200, lagbhag aadhe akele; 100 se khiskao. Hafta: window ke problems, reviews, 1 contest, 1 upsolve ka din. 500 aasan problems bada rating nahi banate, aur koi plan number ka vaada nahi karta. Snippets: C++ me header jaise functions, Java me chhoti static classes, har ek ka chhota test. Parikshaa: aaj revision cards aur problem notes; automatic mistake notebook planned hai."
+      }
+    }
+  }
+}

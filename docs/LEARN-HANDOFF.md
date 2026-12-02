@@ -345,6 +345,76 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   58/58, `npm run check` exit 0. **#121** (`claude/learn-v2` → `main`, S4 chapter 16–19 + docs) ka title/description sahi; owner merge kare.
   S4: 19/29 chapter; lane C4 (`session_01MiRzQ5TJSSKhpaKbQa1ymh`) ki rate limit 8 Dec 01:00 UTC tak; chapter 20 ke 12 items
   autosave `autosave/claude/learn-v2-content-s4--652230b5` me (jaanche nahi). Baaki 10 chapter kaun likhe: owner ka faisla baaki.
+- **Workflow `wf_2129f469-b70` poora (~19:00 UTC).** #121 bhi `main` me (`910dfaf2`), `claude/learn-v2` = `main`.
+  - **A `claude/import-worker-hol` `436a4e91`** (PR abhi nahi): asli jad runner me: time limit par run ka group SIGKILL, namespace ka
+    pehla process zombie (container ka PID 1 node reap nahi karta), `sweep` "Processes of uid N survived cleanup" → us slot par har run
+    500; free slots LIFO, isliye wahi kharab slot. Fix: run namespace ke pehle process se band (wo reap karta), slots FIFO, saaf na ho
+    sakne wala slot bahar (sab bahar ho to 503, `/health` 503); worker: 6 koshish ke baad check program (75 s me 5 baar), runner theek
+    ho to item 1 phir 2 min peeche aur baaki items chalte, teesri baar FAIL "runner" gate; 400/413/422 seedha FAIL; migration **0089**
+    (`deferrals`, `not_before`); CLI sirf apne worker ke release par look ginta. `ackermann-small` v2 (A ≤ 1000, jod ≤ 1500; gVisor
+    par mmap ka khatra). Baaki: Docker `init: true` (runsc par jaancha nahi); `fibonacci-calls-count` ka Python ~1.6 s/3 s.
+  - **C `claude/learn-v2-gates` `084e0b66`** (PR abhi nahi): P02c + P03 + runner-RE; naye niyam par fail S2/S3 items theek; S3
+    `reading-cp-statements` Hinglish; 4 wrong solutions ab RE (robot-wall-bumps, reset-per-case-tally, unsigned-rise-count,
+    empty-safe-neighbours); check 2,490 tests. **Khatra:** 28 badle items version 1 par: gates `main` me S2/S3 import se pehle aaye, warna
+    version 2 chahiye. 181 hands-on test-group chetavniyan (P07 me error banengi).
+  - **Agla (workflow 2):** dono me naya `main` milao (S4 ke 4 naye chapter naye niyam par jaancho), dono saath milne ki jaanch, badle
+    items ka version, phir dono PR (pehle import, phir gates); merge ke baad Deploy API (runner + 0089), phir S2 import concurrency 2.
+- **PR khule (~21:00 UTC):** [#123](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/123) `claude/import-worker-hol` (`e4b18f51`, `main` 910dfaf2 mila hua) aur
+  [#124](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/124) `claude/learn-v2-gates` (`807cbf63`; S4 ke naye chapter P03 par pehle se PASS; badle 31 items v2). **Owner: pehle #123 merge,
+  phir #124.** #123 ke baad: (1) Deploy API (runner image + 0089) hara ho, (2) Content import (VM) `S2` concurrency 2, phir S1, S3, S4, S5
+  ek-ek, har run ke baad staging Playwright; (3) #124 me `main` milao: sirf `packages/api/src/content-uploads.ts` ki import lines (dono
+  rakho: `ContentLaneBusy, JudgeBusy` from judge-queue aur `shownText` wali content-publish line), phir check aur push. #124 merge ke baad
+  badle 31 items ke liye S2, S3, S4 dobara import. Open: robot-wall-bumps ka `wrong-swapped-bounds.cpp` WA expect karta par uska `why` sample
+  2 par crash kehta: full run se pakka karo.
+- **23:05 UTC:** #123 hara (`27fa55e3`) aur ready for review. Usme `npm audit` ka fix bhi: glob 14.0.7, minimatch 11.0.10 (naye
+  advisories se `security` job `main` par bhi laal tha; nodemailer ka moderate dependabot #94 par chhoda). #124 ka `security` isi se laal,
+  #123 merge ke baad `main` milane par hara (PR par comment). Lane C4 phir chal rahi: #122 (`claude/learn-v2-content-s4` → `claude/learn-v2`,
+  S4 chapter 20–24, `377a5c31`); lane ko P03 gates aur `mango-eating-speed-for-guests` v2 ki khabar bheji. #122 merge ke baad wahi jaanch
+  (dupes, validator, content tests, check); #124 ke baad S4 20–24 ko P03 par bhi jaancho.
+- **2 Dec 00:10 UTC:** session 6 (`session_01MiRzQ8bF1sYH2WKdfvLHWh`, chat "Parikshaa2") ke kisi bache workflow ne `claude/learn-v2-gates`
+  par `154277ff` push kiya (`keep_base` sirf statement fields, rakhi copy hubahu item ka text; schema, docs, tests; S4 AUTHORING me RE).
+  Owner (2 Dec): "jis per best ho" → **#123, #124 aur `claude/learn-v2` sirf session 7 sambhale**; session 6 ko rukne ka message bheja.
+  `154277ff` rakha jayega (CI aur `main` milate waqt check ke baad).
+- **2 Dec 03:44 UTC: owner ne #123 merge kiya** (`main` `c083f123`). Deploy API (VM) run 46804724223 hara: `0089_content_deferrals.sql`
+  applied, runner "its sandbox ran a program at start". **Content import (VM) `S2`, concurrency 2: run 46805289553** (03:48 UTC se).
+  #124: `main` milaya (`32c9fb9a`, takraav sirf `content-uploads.ts` imports, dono rakhe); poori jaanch chal rahi, paas hone par hi push.
+- **2 Dec ~09:40 UTC: STAGING DB READ-ONLY.** `parikshaa-mumbai` 1,438 MB (free 500 MB); 03:58 UTC se read-only. S2 import
+  (run 46805289553) 232 → 303/334 9 minute me (import fix chal gaya, 0 fail), phir har write par "read-only transaction", 350 min par kata.
+  #124 ka Deploy API (run 46825833661) migrate par fail, yaani staging par abhi #123 ka code. Bojh: `content_items.built.tests` (draft 539
+  items: 1,208 MB; published 383: 63 MB; `built` sirf publish ke waqt padha jaata, `content-uploads.ts:821`). **Owner (2 Dec): Supabase Pro
+  karenge, aur slice 142m banao (tests Postgres se bahar).** Pro ke baad: `default_transaction_read_only` jaancho, #124 ka Deploy API dobara,
+  phir S2 (concurrency 2), S1, S3, S4, S5.
+- **2 Dec ~11:10 UTC:** owner ne Supabase aur Vercel Pro kiye (dono alag org/team me gaye). #124 ka Deploy API attempt 2 hara (migrate chala,
+  runner self-test paas): database likhne layak, #124 ke language gates staging par. **S2 import dobara: run 46868272497** (`6db951df`,
+  concurrency 2). **Vercel:** staging web deploy run 46868386442 `Project not found` (GitHub me purani team ki `VERCEL_ORG_ID`);
+  owner ko `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `VERCEL_TOKEN` nayi team ke karne hain (tracker "Ruka hua kaam"). Supabase/Vercel connectors
+  nayi orgs nahi dekhte.
+- **2 Dec ~11:15 UTC: S2 import run 46868272497:** 332/334 jaanche, 0 fail, 3 minute me; phir **publish par `statement timeout`**
+  (`#problemsBySlug` → `practice.problems()` har problem ka poora `question` jsonb laata, sirf slug/id/position ke liye). Fix workflow
+  `wf_e1d906a8-ab0` → branch `claude/import-publish-light` (halki store query + publish raaste ki baaki bhaari queries), phir PR; merge +
+  deploy ke baad S2 dobara (jaanche hue items phir tez chalenge), phir S1. Saath me 142m workflow `wf_dbf2e334-4a2` → `claude/content-tests-storage`.
+- **2 Dec ~12:00 UTC: Vercel theek.** Owner ne nayi team (`parikshaa`) ki ID aur naya token GitHub me daala; staging web deploy run
+  46870300326 hara, `https://staging.parikshaa.org` par alias. Ab bacha: `claude/import-publish-light` ka PR (S2 publish ka timeout), phir S2, S1.
+- **2 Dec ~13:20 UTC:** #125 merge + deploy hara; **S2 334/334 live** (run 46885619724; pichhle run ka publish timeout se pehle ho chuka
+  tha) aur **S1 304/304 live** (run 46886255739; 3 naye: `best-single-trade` v2, `juice-stall-best-streak`, `longest-rising-run` v2).
+  Staging course 812 items (Playwright, track API 200; ek baar 502 `ROUTER_EXTERNAL_TARGET_ERROR` kuch minute ke liye). Supabase connector ab
+  nayi org "Parikshaa AI" (plan pro) dekhta: DB 2,085 MB, read-only off; `practice_problems` 647 MB (S2 publish ke baad, ~2 MB/problem).
+  **S3–S5 import 142m merge tak roka** (coordinator, DB na bhare); 142m dono tables (`content_items.built`, `practice_problems.question`) sambhalta.
+- **2 Dec ~14:00 UTC: saari content lanes ne likhna poora kiya: 120/120 chapter, 1,672 sawaal** (S4 lane C4: 29/29, 446; #122
+  `claude/learn-v2-content-s4` → `claude/learn-v2`, draft, head `68bb0e4a`). #122 par GitGuardian "3 secrets": sab `S4/.../vowel-passwords-count/item.json`
+  me editorial ki pankti "All passwords: 26^n ..." (EN + HG) aur captions; asli secret nahi (false positive), lekin faisla owner ka (GitGuardian me
+  false positive mark, ya wording badlo). #122 ka `security` = purana `npm audit` (branch #123 se pehle ki). #122 merge ke baad: P03 gates ke saath
+  validator, dupes, content tests (chapter 20–29 P03 se pehle likhe gaye).
+- **142m PR [#126](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/126)** (`claude/content-tests-storage`, `c14b11e3`, `main` #125 mila): merge ke baad deploy → `tests-move` → owner ki haan se `VACUUM (FULL, ANALYZE)` → S3, S4, S5 import.
+- **2 Dec ~14:15 UTC:** #126 (142m) merge + deploy hara (`55949277`). **S3 import (run 46899015658) ne mana kiya, kuch nahi likha:** VM ki
+  `/etc/parikshaa.env` me `SUPABASE_URL`/`SUPABASE_SECRET_KEY` nahi (tracker "Ruka hua kaam"). Owner ke daalne ke baad: Deploy API (VM)
+  workflow_dispatch target staging, phir S3 import (wo shuru me purane rows ke tests storage me bhejega), DB size naapo, owner ki haan se
+  `VACUUM (FULL, ANALYZE)`, phir S4, S5. #127 (`claude/learn-v2` → `main`) ke liye `main` (#126) mila (`af35240b`), check ke baad push.
+- **2 Dec ~14:40 UTC:** owner ne VM env me Supabase settings daali (lambai 40/41; pehle khaali `""` thi). Deploy API run 46903924054 hara.
+  **S3 import (run 46904131850) ab storage check se aage, lekin `moveInlineTests` ka pehla page statement timeout:** `ContentStore.inlineTests`
+  ka WHERE (`jsonb_typeof(built->'tests')`, `octet_length(... ::text)`) har row ka ~1.4 GB `built` kholta. Fix workflow `wf_81929de4-894` →
+  branch `claude/tests-move-cheap` (`pg_column_size` se sasta filter, sahi size JS me, bounded `statement_timeout`; practice wala bhi), phir PR,
+  merge, deploy, S3 dobara.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 

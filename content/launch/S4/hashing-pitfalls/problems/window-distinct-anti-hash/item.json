@@ -1,0 +1,214 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "window-distinct-anti-hash",
+  "version": 1,
+  "title": "Different cards in every turnstile block",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["hashing", "hash-maps", "sliding-window"], "patterns": ["window-count-map", "anti-hash"], "extra": ["unordered-map", "erase", "custom-hash", "splitmix64", "coordinate-compression"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own metro turnstile story, statement, numbers, tests, solutions and editorial; counting distinct values in a sliding window is a classic idea, and the erase-heavy anti-hash tests were measured on our own runner.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Bits and the basics of maths", "position": 505 }],
+  "statement": "At a metro station in Bengaluru, the entry turnstile logs the number of every smart card that taps in. A card number is a whole number from 1 to `10^12`. In the morning the log holds `n` taps `a[1], a[2], ..., a[n]`. A commuter who taps in 3 times appears 3 times.\n\nThe station manager, Mr. Gowda, looks at the log in **blocks** of `w` taps in a row: taps 1 to `w`, taps 2 to `w + 1`, and so on, up to taps `n - w + 1` to `n`. **For every block, print how many different cards tapped in it.** A card that tapped 2 times in the block counts once.\n\nThe station's old program kept the counts in a hash table, adding a card when it entered a block and removing it when it left, and it hung on some mornings. Some hidden tests are such mornings: their card numbers are chosen to fall into the same bucket of a weak hash table. Your program must stay fast on them too.",
+  "input_format": "The first line has 2 integers `n` and `w`, the number of taps and the block length.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the card numbers in the order they tapped.",
+  "output_format": "Print `n - w + 1` lines. Line `s` has 1 integer: the number of different cards among taps `s` to `s + w - 1`.",
+  "constraints": "- `1 ≤ w ≤ n ≤ 2 · 10^5`\n- `1 ≤ a[i] ≤ 10^12`\n- The input and the output are each at most 900 KB, so the tests with `n = 2 · 10^5` use short card numbers.",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "w", "type": "int", "min": 1, "max": 200000, "note": "w ≤ n" },
+    { "name": "a[i]", "type": "int", "min": 1, "max": 1000000000000, "note": "a 64-bit value" }
+  ],
+  "statement_rules": {
+    "multiple_answers": "Each block has exactly 1 count of different cards, so the output is unique.",
+    "output_when_empty": "There is always at least 1 block, because w ≤ n. With w = n there is exactly 1 line; with w = 1 every line is 1."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-plain-unordered-map.cpp" }, "expect": "TLE", "why": "Slides the window with a plain std::unordered_map<long long, int>; with every card a multiple of the bucket count 85229 and more than 42043 cards in a block, every insert and every erase walks 1 chain of tens of thousands of nodes." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-erase.py" }, "expect": "WA", "why": "Lowers the count of the card that leaves but never deletes a key whose count drops to 0, so len(cnt) also counts cards that already left the block." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-skip-first-window.java" }, "expect": "WA", "why": "Builds the first block, then slides and prints, so the first block is never printed: n - w lines instead of n - w + 1." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-rebuild-each-window.cpp" }, "expect": "TLE", "why": "Builds a fresh std::set for every block: about 10^10 inserts for n = 2 · 10^5 and w = 10^5." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "w", "mode", "p1"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7 3\n5 8 5 5 2 8 2\n", "expected": "2\n2\n2\n3\n2\n", "explanation": "The 5 blocks are 5 8 5, 8 5 5, 5 5 2, 5 2 8 and 2 8 2. They hold 2, 2, 2, 3 and 2 different cards. When the block moves from 8 5 5 to 5 5 2, card 8 leaves for good and must stop counting." },
+        { "input": "4 4\n1000000000000 7 1000000000000 999999999999\n", "expected": "3\n", "explanation": "w = n, so there is only 1 block, the whole log. Card 1000000000000 tapped 2 times and counts once; with 7 and 999999999999 that is 3 different cards." },
+        { "input": "6 2\n4 4 9 9 4 1\n", "expected": "1\n2\n1\n2\n2\n", "explanation": "Blocks of 2 taps: 4 4 has 1 card, 4 9 has 2, 9 9 has 1, 9 4 has 2 and 4 1 has 2. Card 4 leaves the block 9 9 completely and comes back in the block 9 4." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 1\n7\n", "note": "1 tap, 1 block" },
+        { "input": "2 1\n3 3\n", "note": "w = 1: every block has 1 card" },
+        { "input": "2 2\n1 1000000000000\n", "note": "the smallest and the largest card in 1 block" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, 1, "rand", 999], [102, 200000, 200000, "rand", 999], [103, 60000, 30000, "big"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "5 5\n1 2 3 4 5\n", "note": "1 block, all different" },
+        { "input": "6 3\n1 1 1 2 2 2\n", "note": "card 1 leaves completely in the last block" },
+        { "input": "8 4\n3 3 3 3 3 3 3 3\n", "note": "the same card in every tap" },
+        { "input": "5 3\n85229 170458 85229 255687 170458\n", "note": "small multiples of the bucket prime 85229" },
+        { "input": "4 2\n4294967297 1 4294967297 1\n", "note": "cards equal in their low 32 bits are still different" },
+        { "input": "6 4\n9 1 9 1 9 1\n", "note": "2 cards that alternate: counts go up and down but never to 0" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, 7, "runs"], [12, 1000, 50, "rand", 30]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 2, "rand", 3], [2, 8, 3, "rand", 4], [3, 10, 4, "runs"], [4, 12, 5, "pool", 4], [5, 20, 6, "rand", 10], [6, 30, 1, "big"], [7, 50, 50, "rand", 20], [8, 100, 40, "anti", 60], [9, 200, 30, "runs"], [10, 500, 100, "pool", 120]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, 100000, "rand", 999], [202, 200000, 500, "rand", 999], [203, 60000, 20000, "pool", 30000], [204, 200000, 50, "runs"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 78000, 50000, "anti", 78000], [302, 78000, 45000, "anti", 50000], [303, 75000, 60000, "anti", 75000], [304, 70000, 43000, "anti", 46000]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 200000, 1, "same", 5], [402, 60000, 60000, "big"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Do not rebuild every block. When the block moves 1 step, 1 tap comes in on the right and 1 tap leaves on the left. Keep a map from card to how many times it is in the block.",
+    "When a card's count drops to 0, remove its key; then the number of keys is the answer for the block. Print after the first w taps and after every slide: n - w + 1 lines.",
+    "In C++ the map is the weak spot: a plain unordered_map<long long, int> with cards that are all multiples of its prime bucket count makes every insert and every erase walk 1 long chain, and erasing does not shrink the table. Use a splitmix64 hash with a start-time offset, or compress the card numbers to 0..d-1 by sorting and use a plain count array."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n · w)", "space": "O(w)", "summary": "For every block, put its w cards into a fresh set and print its size. Correct, but about 10^10 inserts for n = 2 · 10^5 and w = 10^5." },
+    { "name": "optimal", "time": "O(n) expected, or O(n log n)", "space": "O(n)", "summary": "Slide the block: add the card that enters, lower the count of the card that leaves and erase it at 0, and print the map's size. In C++ the map uses a splitmix64 hash with a start-time offset so the erase-heavy hostile tests cannot fill 1 bucket; Python dict, Java HashMap and JavaScript Map are already safe. Or compress the numbers by sorting and keep the counts in an array." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "turnstile-blocks-dry-run",
+      "kind": "dry-run",
+      "alt": "The taps are 5, 8, 5, 5, 2, 8, 2 and blocks have 3 taps. The first block 5 8 5 has 2 cards. Sliding, a 5 leaves but another 5 stays, so the count stays 2. Then card 8 leaves completely and its key is erased. The block 5 2 8 has 3 cards, and when the last 5 leaves its key is erased too. The program prints 2, 2, 2, 3, 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "w", "i", "x", "y", "cnt", "out"],
+        "steps": {
+          "drop": { "caption": "Tap {i + 1 - w} leaves the block: it was the last copy of card {y}, so the key {y} is erased.", "focus": { "layer": "a", "at": "i" } },
+          "window": { "caption": "The block of taps {i + 2 - w} to {i + 1} has {len(cnt)} different cards.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)}: 1 count per block." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["i", "x", "y"] },
+          { "id": "a", "layer": "array", "label": "card numbers in tap order", "value": "a" },
+          { "id": "cnt", "layer": "map", "label": "card -> taps in the block", "value": "cnt" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Number of different values in every window of w (n ≤ 2 · 10^5, values up to 10^12), with tests built against std::unordered_map. What is the slide, what is the easy bug, and why are erases no help against the attack?",
+    "back": "Add the new value; lower the leaving one and erase it at 0; answer = map size; print n - w + 1 times. Easy bug: not erasing at 0 (size keeps old keys). libstdc++ never shrinks its buckets on erase, so once a window held more than 42043 multiples of 85229 they all sit in bucket 0 and every insert and erase walks the chain. Fix: splitmix64(x + start-time offset), or sort-compress to 0..d-1 and use an int array."
+  },
+  "related": ["most-common-token-anti-hash", "pair-sum-count-anti-hash", "same-count-registers"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har turnstile block me alag cards",
+      "statement": "Bengaluru ke ek metro station par entry turnstile har tap karne wale smart card ka number log karta hai. Card number 1 se `10^12` tak ka poora number hai. Subah log me `n` taps hain: `a[1], a[2], ..., a[n]`. Jo commuter 3 baar tap karta hai wo 3 baar aata hai.\n\nStation manager, Mr. Gowda, log ko lagaatar `w` taps ke **blocks** me dekhte hain: taps 1 se `w`, taps 2 se `w + 1`, aur aise hi, taps `n - w + 1` se `n` tak. **Har block ke liye print karo ki usme kitne alag cards ne tap kiya.** Jo card block me 2 baar tap hua wo ek baar ginta hai.\n\nStation ka purana program counts ek hash table me rakhta tha, card ko block me aane par jodta aur jaane par hataata, aur kuch subah atak gaya. Kuch hidden tests aisi hi subah hain: unke card numbers is tarah chune gaye hain ki ek kamzor hash table ke ek hi bucket me girein. Tumhara program un par bhi tez rehna chahiye.",
+      "input_format": "Pehli line me 2 integers `n` aur `w`, taps ki ginti aur block ki lambai.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, card numbers usi order me jisme tap hue.",
+      "output_format": "`n - w + 1` lines print karo. Line `s` me 1 integer: taps `s` se `s + w - 1` me alag cards ki ginti.",
+      "constraints": "- `1 ≤ w ≤ n ≤ 2 · 10^5`\n- `1 ≤ a[i] ≤ 10^12`\n- Input aur output dono zyada se zyada 900 KB ke hain, isliye `n = 2 · 10^5` wale tests chhote card numbers use karte hain.",
+      "statement_rules": {
+        "multiple_answers": "Har block me alag cards ki theek 1 ginti hai, isliye output unique hai.",
+        "output_when_empty": "Hamesha kam se kam 1 block hai, kyunki w ≤ n. w = n par theek 1 line hai; w = 1 par har line 1 hai."
+      },
+      "hints": [
+        "Har block dobara mat banao. Jab block 1 step khiskta hai, right se 1 tap aata hai aur left se 1 tap jaata hai. Card se block me uski ginti ka ek map rakho.",
+        "Jab kisi card ki ginti 0 ho jaaye, uski key hata do; tab keys ki ginti block ka jawab hai. Pehle w taps ke baad aur har slide ke baad print karo: n - w + 1 lines.",
+        "C++ me map kamzor kadi hai: plain unordered_map<long long, int> aise cards ke saath jo sab uske prime bucket count ke multiples hain, har insert aur har erase ko 1 lambi chain par chalata hai, aur erase karne se table chhoti nahi hoti. Start-time offset ke saath splitmix64 hash use karo, ya card numbers ko sort karke 0..d-1 me compress karo aur seedha count array use karo."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har block ke liye uske w cards ek naye set me daalo aur uska size print karo. Sahi hai, par n = 2 · 10^5 aur w = 10^5 ke liye lagbhag 10^10 inserts." },
+        { "name": "optimal", "summary": "Block ko khiskao: aane wala card jodo, jaane wale card ki ginti ghatao aur 0 par use erase karo, aur map ka size print karo. C++ me map start-time offset ke saath splitmix64 hash use karta hai taaki erase-bhare dushman tests 1 bucket na bhar sakein; Python dict, Java HashMap aur JavaScript Map pehle se safe hain. Ya numbers ko sort karke compress karo aur counts ek array me rakho." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "5 blocks hain 5 8 5, 8 5 5, 5 5 2, 5 2 8 aur 2 8 2. Unme 2, 2, 2, 3 aur 2 alag cards hain. Jab block 8 5 5 se 5 5 2 par jaata hai, card 8 poori tarah chala jaata hai aur use ginna band hona chahiye." },
+            { "explanation": "w = n, to sirf 1 block hai, poora log. Card 1000000000000 ne 2 baar tap kiya aur ek baar ginta hai; 7 aur 999999999999 ke saath ye 3 alag cards hain." },
+            { "explanation": "2 taps ke blocks: 4 4 me 1 card, 4 9 me 2, 9 9 me 1, 9 4 me 2 aur 4 1 me 2. Card 4 block 9 9 se poori tarah chala jaata hai aur block 9 4 me waapas aata hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "turnstile-blocks-dry-run",
+          "alt": "Taps 5, 8, 5, 5, 2, 8, 2 hain aur blocks me 3 taps hain. Pehle block 5 8 5 me 2 cards hain. Khiskne par ek 5 jaata hai par doosra 5 rehta hai, to ginti 2 hi rehti hai. Phir card 8 poori tarah chala jaata hai aur uski key erase hoti hai. Block 5 2 8 me 3 cards hain, aur jab aakhri 5 jaata hai to uski key bhi erase hoti hai. Program 2, 2, 2, 3, 2 print karta hai.",
+          "data": {
+            "steps": {
+              "drop": { "caption": "Tap {i + 1 - w} block se jaata hai: wo card {y} ki aakhri copy thi, to key {y} erase hui." },
+              "window": { "caption": "Taps {i + 2 - w} se {i + 1} ke block me {len(cnt)} alag cards hain." }
+            },
+            "end": { "caption": "{join($out)} print hua: har block ki 1 ginti." },
+            "view": [{ "id": "a", "label": "tap order me card numbers" }, { "id": "cnt", "label": "card -> block me taps" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "w ki har window me alag values ki ginti (n ≤ 2 · 10^5, values 10^12 tak), tests std::unordered_map ke khilaaf bane. Slide kya hai, aasaan bug kya hai, aur hamle ke khilaaf erase kyun madad nahi karta?",
+        "back": "Nayi value jodo; jaane wali ghatao aur 0 par erase karo; jawab = map ka size; n - w + 1 baar print karo. Aasaan bug: 0 par erase na karna (size purani keys rakhta hai). libstdc++ erase par apne buckets kabhi chhote nahi karta, to jab ek window me 85229 ke 42043 se zyada multiples aa gaye, wo sab bucket 0 me baithte hain aur har insert aur erase chain chalta hai. Fix: splitmix64(x + start-time offset), ya sort karke 0..d-1 me compress karo aur int array use karo."
+      }
+    }
+  }
+}

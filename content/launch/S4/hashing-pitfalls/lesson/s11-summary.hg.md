@@ -1,0 +1,8 @@
+- Hash table average me O(1) hai aur **worst case me har operation O(n)**, jab bahut keys 1 bucket share karein.
+- **g++ (libstdc++)**: integer ka hash integer khud hai, aur bucket count ek jaana-pehchaana prime hai (is machine par 85230 se 172933 keys ke liye 172933). Us prime ke multiples sab bucket 0 me girte hain. Yahan naapa: aisi 85500 keys, phir 1000 lookups, plain lagbhag 420 ms aur splitmix64 ke saath lagbhag 8 ms; akele 10^5 inserts, lagbhag 5 seconds.
+- **C++ me fix:** `SafeHash` = key plus clock se padhe seed ka splitmix64. Speed ke liye `reserve(n)` jodo, par wo akela bachaav nahi. Ya `map` use karo, ya sort karke scan karo.
+- **Java `HashMap`** hash ko mix karta hai, 2 ki power wala table use karta hai aur bhari bucket ko tree bana deta hai (Java 8 se), to wo O(n) tak nahi girta. Uske kharche boxing ke hain: memory aur pointers ka peechha.
+- **Integer cache:** `Integer.valueOf` sirf −128 se 127 ke liye objects share karta hai. 2 `Integer` ya `Long` objects par `==` references compare karta hai. `.equals` use karo ya `int` values compare karo.
+- **Composite keys** 1 to 1 honi chahiye: x · W + y jahan W kisi bhi y se bada ho, 64 bits me, negatives ke liye offset ke saath; ya separator wala text; ya C++ me pair hash ya Java me `record`. `x + y`, `x * 100 + y` aur bina separator ka text takraate hain.
+
+**Revision card.** Front: contests me hashing ke 3 jaal kya hain, aur unke fix? Back: g++ ke default hash par anti-hash tests (clock seed ke saath splitmix64, ya `map`, ya sort); 127 ke baad Java `Integer` par `==` (`.equals` ya `int`); takraane wali composite keys (64 bits me x · W + y jahan W y se bada, ya separator).

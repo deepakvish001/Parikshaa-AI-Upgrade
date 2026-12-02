@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "thrice-seen-but-one",
+  "version": 1,
+  "title": "The slip without its carbon copies",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["bit-manipulation"], "patterns": ["per-bit-count", "count-mod-k"], "extra": ["twos-complement", "sign-bit", "64-bit", "shift-literal", "xor-trap"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own tehsil office and carbon copy slips story, statement, tests, solutions and editorial; counting each bit modulo 3 is common knowledge, the slips, numbers and examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Bits and the basics of maths", "position": 13 }],
+  "statement": "Gurpreet is a clerk at the tehsil office in Ludhiana. She writes every ledger entry in triplicate: the same amount, in paise, on 3 slips, with carbon paper between them. A refund is written as a negative amount. At the end of the month all the slips are mixed up in one pile.\n\nShe now has `n` slips. Every amount in the pile is on **exactly 3** slips, except **one amount that is on exactly 1 slip**: its carbon copies were lost. The amounts are signed 64-bit numbers, so they can be negative and very large. **Print the amount that is on only 1 slip.**",
+  "input_format": "The first line has 1 integer `n`, the number of slips.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the amounts on the slips, in any order.",
+  "output_format": "Print 1 integer: the amount that is on exactly 1 slip. Print it with its minus sign if it is negative.",
+  "constraints": "- `1 ≤ n ≤ 10^5`, and `n` leaves remainder 1 when divided by 3\n- `-2^63 ≤ a[i] ≤ 2^63 - 1` (the range of `long long` in C++ and `long` in Java)\n- Exactly 1 amount appears once; every other amount appears exactly 3 times",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 100000, "note": "n % 3 = 1" },
+    { "name": "a[i]", "type": "int", "min": -9223372036854775808, "max": 9223372036854775807, "note": "-2^63 to 2^63 - 1, a signed 64-bit integer" }
+  ],
+  "statement_rules": {
+    "no_answer": "The pile always has exactly 1 amount that appears once, so there is always an answer.",
+    "multiple_answers": "Only 1 amount appears once, so the answer is unique.",
+    "output_when_empty": "The pile is never empty: n ≥ 1. If n = 1, the only slip is the answer. If the single amount is 0, print 0."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-xor-all.py" }, "expect": "WA", "why": "XORs every amount, the trick for pairs; an amount seen 3 times XORs to itself (v ^ v ^ v = v), so every tripled amount is mixed into the result." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-unsigned-print.py" }, "expect": "WA", "why": "Counts every bit correctly but prints the 64-bit pattern as an unsigned number, so a negative answer comes out as answer + 2^64." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-shift.java" }, "expect": "WA", "why": "Sets the answer's bits with the int shift 1 << b; Java shifts an int by b % 32 and 1 << 31 is negative, so every answer with a bit at 31 or above comes out wrong." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-count-each.cpp" }, "expect": "TLE", "why": "For each slip it scans the whole pile to count that amount: O(n^2), about 10^10 comparisons for 10^5 slips when the single slip is near the end." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "vmode", "spos", "sval"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "7\n22 11 22 25 11 22 11\n", "expected": "25\n", "explanation": "22 and 11 are each on 3 slips and 25 is on 1. In binary 22 = 10110, 11 = 01011 and 25 = 11001. Count each bit over all 7 slips: bit 0 is set on 4 slips, bit 1 on 6, bit 2 on 3, bit 3 on 4, bit 4 on 4. Remainders after dividing by 3: 1, 0, 0, 1, 1, which is 11001 = 25." },
+        { "input": "10\n-5 7 -5 7 0 -5 7 0 0 -12\n", "expected": "-12\n", "explanation": "-5, 7 and 0 are each on 3 slips; -12 is on 1. Negative amounts are counted bit by bit in their two's-complement form, bit 63 (the sign bit) too. Bit 63 is set on the 3 slips of -5 and on -12: 4 slips, remainder 1, so the answer is negative." },
+        { "input": "7\n9223372036854775807 5 -9223372036854775808 9223372036854775807 5 5 9223372036854775807\n", "expected": "-9223372036854775808\n", "explanation": "9223372036854775807 = 2^63 - 1 has bits 0 to 62 set and is on 3 slips; 5 is on 3 slips. The single slip is -2^63, the smallest 64-bit number: only bit 63 is set. Bits 0 to 62 have counts that are multiples of 3, and bit 63 has count 1." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n0\n", "note": "1 slip with amount 0" },
+        { "input": "1\n-9223372036854775808\n", "note": "1 slip with the smallest 64-bit amount" },
+        { "input": "4\n-1 0 -1 -1\n", "note": "the single amount 0 hides among 3 copies of -1 (all 64 bits set)" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n9223372036854775807\n", "note": "1 slip with the largest 64-bit amount" }
+      ],
+      "gen": "gen",
+      "args": [[101, 100000, "short", "rand", "same"], [102, 37000, "full", "rand", "max"], [103, 37000, "full", "late", "min"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "7\n-1 -1 -2 -1 -2 -2 0\n", "note": "the single amount is 0; every bit count is a multiple of 3" },
+        { "input": "4\n0 0 -1 0\n", "note": "the single amount is -1: all 64 bits come from 1 slip" },
+        { "input": "4\n7 2147483648 7 7\n", "note": "the answer is 2^31: an int shift 1 << 31 is negative" },
+        { "input": "4\n0 4294967297 0 0\n", "note": "the answer is 2^32 + 1: an int shift 1 << 32 lands on bit 0" },
+        { "input": "7\n3 1 3 2 3 1 1\n", "note": "bit 0 is set on 6 slips: XOR of all gives 0 here" },
+        { "input": "10\n5 -6 5 -6 9 5 -6 9 9 -100\n", "note": "the single slip -100 is the last one; the tripled -6 is negative too, so bit 63 is set on 4 slips" },
+        { "input": "4\n1099511627776 1099511627776 1099511627776 1\n", "note": "the tripled amount is 2^40; the answer is 1" }
+      ],
+      "gen": "gen",
+      "args": [[11, 55, "tiny", "rand", "same"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 4, "tiny", "rand", "same"], [2, 7, "short", "rand", "neg"], [3, 10, "full", "first", "same"], [4, 13, "pow", "rand", "same"], [5, 25, "neg", "rand", "same"], [6, 40, "pos", "last", "same"], [7, 100, "full", "rand", "high"], [8, 301, "pow", "rand", "neg"], [9, 1000, "short", "rand", "zero"], [10, 3001, "full", "rand", "b31"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 100000, "short", "late", "same"], [202, 100000, "short", "late", "neg"], [203, 100000, "short", "late", "b31"], [204, 99997, "short", "late", "same"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 100000, "short", "last", "b31"], [302, 100000, "short", "last", "neg"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[401, 37000, "full", "rand", "min"], [402, 37000, "pos", "rand", "max"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "Look at 1 bit position at a time, say bit 0 (the lowest bit). How many slips have that bit set? What do the 3 copies of an amount add to that count?",
+    "Each tripled amount adds 0 or 3 to the count of every bit. So the count of bit b, divided by 3, leaves remainder 1 exactly when the single amount has bit b set.",
+    "Do it for all 64 bits, b = 0 to 63, on the two's-complement patterns. Set bit b of the answer with a 64-bit shift (1ULL << b in C++, 1L << b in Java). Bit 63 is the sign bit: in Python, subtract 2^64 when it is set."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For each slip, scan the whole pile and count the slips with the same amount; print the first amount whose count is 1. Correct, but about 10^10 comparisons for 10^5 slips." },
+    { "name": "optimal", "time": "O(64 · n)", "space": "O(n)", "summary": "For each bit b from 0 to 63, count the slips that have bit b set. The count mod 3 is bit b of the single amount. Build the answer with 64-bit shifts and read bit 63 as the sign." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "thrice-seen-dry-run",
+      "kind": "dry-run",
+      "alt": "The slips are 22, 11, 22, 25, 11, 22, 11. Bit 0 is set on 4 slips, remainder 1. Bit 1 on 6, remainder 0. Bit 2 on 3, remainder 0. Bit 3 on 4 and bit 4 on 4, remainder 1 each. The answer grows 1, 1, 1, 9, 25, and 25 is printed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["u", "b", "cnt", "rem", "ans"],
+        "steps": {
+          "bit": { "caption": "Bit {b}: {cnt} slips have it set. {cnt} % 3 = {rem}, so bit {b} of the answer is {rem}. Answer so far: {ans}." },
+          "done": { "caption": "Every bit is done and bit 63 is 0, so the amount is not negative: {ans}." }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["b", "cnt", "rem", "ans"] },
+          { "id": "u", "layer": "array", "label": "u[i]: the amount on slip i", "value": "u" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Every value appears 3 times except one that appears once; values are signed 64-bit. How do you find the single one in O(64 · n), and what are the 2 traps?",
+    "back": "For each bit b = 0..63, count the values with bit b set; count % 3 is bit b of the answer. Set it with 1ULL << b (C++) or 1L << b (Java), never 1 << b. Bit 63 is the sign bit: in C++/Java the long is already signed, in Python subtract 2^64. XOR of all works only for pairs, not triples."
+  },
+  "related": ["extra-parcel-code", "common-feature-flags", "signed-pattern-reader"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bina carbon copy wali parchi",
+      "statement": "Gurpreet Ludhiana ke tehsil office me clerk hai. Wo har ledger entry triplicate me likhti hai: wahi amount, paise me, 3 parchiyon par, beech me carbon paper ke saath. Refund negative amount ki tarah likha jaata hai. Mahine ke ant me saari parchiyan ek dher me mil jaati hain.\n\nAb uske paas `n` parchiyan hain. Dher ka har amount **theek 3** parchiyon par hai, sivaay **ek amount ke jo theek 1 parchi par hai**: uski carbon copies kho gayin. Amounts signed 64-bit numbers hain, to wo negative bhi ho sakte hain aur bahut bade bhi. **Wo amount print karo jo sirf 1 parchi par hai.**",
+      "input_format": "Pehli line me 1 integer `n`, parchiyon ki ginti.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, parchiyon ke amounts, kisi bhi order me.",
+      "output_format": "1 integer print karo: wo amount jo theek 1 parchi par hai. Negative ho to minus sign ke saath print karo.",
+      "constraints": "- `1 ≤ n ≤ 10^5`, aur `n` ko 3 se divide karne par remainder 1 bachta hai\n- `-2^63 ≤ a[i] ≤ 2^63 - 1` (C++ me `long long` aur Java me `long` ki range)\n- Theek 1 amount ek baar aata hai; baaki har amount theek 3 baar aata hai",
+      "statement_rules": {
+        "no_answer": "Dher me hamesha theek 1 amount ek baar aata hai, isliye jawab hamesha hai.",
+        "multiple_answers": "Sirf 1 amount ek baar aata hai, isliye jawab unique hai.",
+        "output_when_empty": "Dher kabhi khaali nahi: n ≥ 1. Agar n = 1, to akeli parchi hi jawab hai. Agar akela amount 0 hai, to 0 print karo."
+      },
+      "hints": [
+        "Ek baar me 1 bit position dekho, maan lo bit 0 (sabse neeche wala bit). Kitni parchiyon me wo bit set hai? Ek amount ki 3 copies us ginti me kya jodti hain?",
+        "Har tripled amount har bit ki ginti me 0 ya 3 jodta hai. To bit b ki ginti ko 3 se divide karne par remainder 1 tabhi bachta hai jab akele amount me bit b set ho.",
+        "Ye saare 64 bits ke liye karo, b = 0 se 63, two's-complement patterns par. Jawab ka bit b 64-bit shift se set karo (C++ me 1ULL << b, Java me 1L << b). Bit 63 sign bit hai: Python me, wo set ho to 2^64 ghatao."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har parchi ke liye poora dher scan karo aur usi amount wali parchiyan gino; pehla amount jiski ginti 1 hai print karo. Sahi hai, par 10^5 parchiyon ke liye lagbhag 10^10 comparisons." },
+        { "name": "optimal", "summary": "Har bit b ke liye, 0 se 63 tak, wo parchiyan gino jinme bit b set hai. Ginti mod 3 akele amount ka bit b hai. Jawab 64-bit shifts se banao aur bit 63 ko sign ki tarah padho." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "22 aur 11 me se har ek 3 parchiyon par hai aur 25 1 par. Binary me 22 = 10110, 11 = 01011 aur 25 = 11001. Saari 7 parchiyon par har bit gino: bit 0 4 parchiyon par set hai, bit 1 6 par, bit 2 3 par, bit 3 4 par, bit 4 4 par. 3 se divide karne par remainders: 1, 0, 0, 1, 1, yaani 11001 = 25." },
+            { "explanation": "-5, 7 aur 0 me se har ek 3 parchiyon par hai; -12 1 par. Negative amounts bhi bit-ba-bit unke two's-complement roop me gine jaate hain, bit 63 (sign bit) bhi. Bit 63 -5 ki 3 parchiyon par aur -12 par set hai: 4 parchiyan, remainder 1, to jawab negative hai." },
+            { "explanation": "9223372036854775807 = 2^63 - 1 me bits 0 se 62 set hain aur ye 3 parchiyon par hai; 5 bhi 3 parchiyon par hai. Akeli parchi -2^63 hai, sabse chhota 64-bit number: sirf bit 63 set hai. Bits 0 se 62 ki ginti 3 ke multiples hain, aur bit 63 ki ginti 1 hai." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "thrice-seen-dry-run",
+          "alt": "Parchiyan 22, 11, 22, 25, 11, 22, 11 hain. Bit 0 4 parchiyon par set hai, remainder 1. Bit 1 6 par, remainder 0. Bit 2 3 par, remainder 0. Bit 3 4 par aur bit 4 4 par, dono ka remainder 1. Jawab 1, 1, 1, 9, 25 banta hai, aur 25 print hota hai.",
+          "data": {
+            "steps": {
+              "bit": { "caption": "Bit {b}: {cnt} parchiyon me ye set hai. {cnt} % 3 = {rem}, to jawab ka bit {b} {rem} hai. Ab tak jawab: {ans}." },
+              "done": { "caption": "Har bit ho gaya aur bit 63 0 hai, to amount negative nahi: {ans}." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "u", "label": "u[i]: parchi i ka amount" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har value 3 baar aati hai sivaay ek ke jo ek baar aati hai; values signed 64-bit hain. Akeli value O(64 · n) me kaise dhoondhoge, aur 2 jaal kaunse hain?",
+        "back": "Har bit b = 0..63 ke liye wo values gino jinme bit b set hai; count % 3 jawab ka bit b hai. Use 1ULL << b (C++) ya 1L << b (Java) se set karo, kabhi 1 << b nahi. Bit 63 sign bit hai: C++/Java me long pehle se signed hai, Python me 2^64 ghatao. Sabka XOR sirf pairs ke liye chalta hai, triples ke liye nahi."
+      }
+    }
+  }
+}

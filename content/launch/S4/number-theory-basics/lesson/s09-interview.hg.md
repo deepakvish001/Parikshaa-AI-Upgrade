@@ -1,0 +1,5 @@
+Interviews me number theory aksar ek bade problem ke andar 1 step hota hai: "n se neeche primes gino", "kya ye kisi prime ki power hai", "fraction ko chhota karo", "array ka gcd". Interviewer 3 cheezein chahta hai: ki tum sieve jaante ho aur ye bhi ki wo p · p se kyun shuru hota hai, ki tum har tool ki cost bata sakte ho (√n, N log log N, N ln N, har query par log x), aur ki tum bina poochhe overflow sambhalte ho. Rating 1000 se 1500 tak ke contests me ye tools har jagah hain, aksar ek kahani ke peeche chhupe. Constraints batate hain kaun sa: q ≤ 10^5 aur x ≤ 10^6 kehta hai "ek baar sieve"; kam numbers ke saath x ≤ 10^12 kehta hai "√x tak trial division"; n ≤ 10^18 kehta hai "ek formula, ek gcd, ya Legendre".
+
+Maths ka solution samjhaate waqt ek achhi aadat: formula do, use ek chhote number par haath se check karo (360 achha hai: 24 divisors, σ = 1170, φ = 96), cost batao, aur har us value ka type batao jo 2^31 − 1 ke paar ja sakti hai.
+
+Neeche ke 4 sawaal aam hain. Sawaal padho, khud jawab do, phir milaao.

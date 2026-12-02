@@ -1,0 +1,215 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "stretches-averaging-target",
+  "version": 1,
+  "title": "Trips that average the conductor's target",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": { "topics": ["hashing", "prefix-sums"], "patterns": ["prefix-sum-hashmap", "count-equal-prefix-pairs", "shift-by-target"], "extra": ["average-to-sum", "64-bit", "overflow", "review"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Jaipur bus conductor story, statement, numbers, tests, solutions and editorial; shifting by the target and counting equal prefix totals is common knowledge, the examples are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Sorting thinking, binary search and the basics of greedy", "position": 605 }],
+  "statement": "Bhola is a conductor on city bus route 27 in Jaipur. Today the bus made `n` trips, and on trip `i` he sold `a[i]` tickets. The depot has a target of `k` tickets per trip.\n\nA **stretch** is a run of trips in a row, from trip `l` to trip `r` (`l ≤ r`). Its average is the total number of tickets sold on those trips divided by the number of trips, `r - l + 1`. The average does not have to be a whole number. A stretch of 1 trip has the average `a[l]`.\n\nThe depot manager wants to know how steady Bhola was. **Print how many stretches have an average of exactly `k`.** Two stretches are different if they start or end at a different trip, even when their numbers are the same.",
+  "input_format": "The first line has 2 integers `n` and `k`, the number of trips and the target.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the tickets sold on each trip.",
+  "output_format": "Print 1 integer: the number of stretches whose average is exactly `k`. It can be 0.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ k ≤ 10^9`\n- `0 ≤ a[i] ≤ 10^9`",
+  "constraints_structured": [
+    { "name": "n", "type": "int", "min": 1, "max": 200000 },
+    { "name": "k", "type": "int", "min": 0, "max": 1000000000 },
+    { "name": "a[i]", "type": "int", "min": 0, "max": 1000000000 }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no stretch has an average of exactly k, print 0.",
+    "ties": "Stretches with the same numbers at different trips are counted separately.",
+    "multiple_answers": "The count is a single number, so the output is unique."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-sum-is-k.cpp" }, "expect": "WA", "why": "Reads \"average k\" as \"total k\" and counts the stretches whose plain total is k, so a stretch of 3 trips that needs 9 tickets is missed." },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-start-total.py" }, "expect": "WA", "why": "Starts with an empty map, without the running total 0 before trip 1, so every good stretch that starts at trip 1 is lost." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-int-total.java" }, "expect": "WA", "why": "Keeps the running total and the count in int: totals that differ by 2^32 look equal, and a count of about 2 · 10^10 wraps around." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-all-stretches.cpp" }, "expect": "TLE", "why": "Tries every stretch with a running total: about 2 · 10^10 steps when n = 2 · 10^5." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "n", "k", "mode"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "6 3\n3 1 5 3 2 4\n", "expected": "10\n", "explanation": "Subtract 3 from every trip: 0 -2 2 0 -1 1. The running total is 0 at the start and after trips 1, 3, 4 and 6, so it is 0 at 5 positions. Any 2 of them give a stretch with average 3, for example trips 1 to 3 (9 tickets in 3 trips) or trips 4 to 6 (9 tickets in 3 trips): 10 stretches." },
+        { "input": "4 0\n0 0 5 0\n", "expected": "4\n", "explanation": "With a target of 0, a stretch averages 0 only if every trip in it sold 0 tickets: trip 1, trip 2, trips 1 to 2 and trip 4. The trip with 5 tickets splits the day." },
+        { "input": "3 10\n1 2 3\n", "expected": "0\n", "explanation": "Every trip sold fewer than 10 tickets, so no stretch can average 10. Print 0." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1 5\n5\n", "note": "1 trip on target: 1 stretch" },
+        { "input": "1 5\n4\n", "note": "1 trip below target: 0" },
+        { "input": "1 0\n0\n", "note": "k = 0 and 1 trip with 0 tickets" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 200000, 5, "equal"], [102, 200000, 4, "digit"], [103, 70000, 1000000000, "big"], [104, 100000, 500000000, "pm"]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "3 2\n1 3 2\n", "note": "2 of the 3 good stretches start at trip 1" },
+        { "input": "5 0\n1000000000 1000000000 1000000000 1000000000 294967296\n", "note": "the true totals are 0 and 2^32: a 32-bit total sees them as equal" },
+        { "input": "6 5\n4 6 4 6 4 6\n", "note": "k - 1 and k + 1 in turn: every even-length stretch is good" },
+        { "input": "5 0\n0 0 0 0 0\n", "note": "k = 0 and all zeros: all 15 stretches" },
+        { "input": "4 7\n9 5 6 8\n", "note": "no single trip is on target, but 2 pairs and the whole day are" },
+        { "input": "5 1000000000\n1000000000 999999999 1000000000 1000000000 0\n", "note": "the largest k and counts" }
+      ],
+      "gen": "gen",
+      "args": [[11, 300, 3, "near"]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 2, "digit"], [2, 8, 3, "near"], [3, 10, 0, "digit"], [4, 12, 5, "near"], [5, 20, 4, "digit"], [6, 30, 1, "near"], [7, 50, 9, "near"], [8, 100, 500000000, "pm"], [9, 200, 6, "below"], [10, 500, 2, "near"], [12, 800, 0, "wrap"]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 200000, 5, "digit"], [202, 200000, 4, "near"], [203, 100000, 500000000, "pm"]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 200000, 3, "near"], [302, 70000, 0, "wrap"]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 200000, 7, "equal"], [402, 200000, 8, "below"]]
+    }
+  ],
+  "checker": { "kind": "exact" },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "A stretch averages k exactly when its total equals k times its length. Can you move that k into each trip, so the target becomes a fixed number?",
+    "Replace every count by a[i] - k. Now a good stretch is one whose total is 0, so the running total at its end equals the running total just before its start.",
+    "Walk once with a hash map from running total to how often it was seen, starting with seen[0] = 1. At each trip add seen[total] to the answer, then store the total. The total and the answer need 64 bits."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O(n^2)", "space": "O(n)", "summary": "For every start, walk right with a running total of a[i] - k and count the times it is 0. About 2 · 10^10 steps when n = 2 · 10^5." },
+    { "name": "optimal", "time": "O(n)", "space": "O(n)", "summary": "Subtract k from every count; a good stretch is a pair of equal running totals. One pass with a map that starts at seen[0] = 1 adds seen[total] at every trip. Sorting the n + 1 totals and counting groups is an O(n log n) alternative." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "average-stretches-dry-run",
+      "kind": "dry-run",
+      "alt": "The target is 3 and the counts are 3 1 5 3 2 4. After subtracting 3 the running total becomes 0, -2, 0, 0, -1, 0. Each time it is 0 again, the answer grows by the number of earlier times: 1, then 2, then 3, then 4. The answer is 10.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["a", "k", "i", "total", "before", "ans", "seen"],
+        "steps": {
+          "trip": { "caption": "Trip {i + 1}: {a[i]} - {k} = {a[i] - k}, so the running total is {total}. Earlier positions with this total: {before}. Each starts a stretch averaging {k} that ends here, so ans = {ans}.", "focus": { "layer": "a", "at": "i" } }
+        },
+        "end": { "caption": "Printed {join($out)} stretches with an average of exactly the target." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["k", "i", "total", "before", "ans"] },
+          { "id": "a", "layer": "array", "label": "a[i]: tickets on each trip", "value": "a" },
+          { "id": "seen", "layer": "map", "label": "how often each running total was seen", "value": "seen", "sort": "key" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the stretches a[l..r] whose average is exactly k, n up to 2 · 10^5. What do you change in the array, what do you count, and what are the traps?",
+    "back": "Replace a[i] by a[i] - k; a good stretch has total 0, so P[r] = P[l - 1]. One pass: total += a[i] - k; ans += seen[total]; seen[total]++; start with seen[0] = 1. O(n). 64-bit total and answer (up to about 2 · 10^10). Traps: counting total k, integer division, forgetting seen[0], storing before looking up."
+  },
+  "related": ["least-frequent-badge", "matching-letter-tiles-pairs", "streak-with-k-sick-leaves"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Conductor ke target par average wali trips",
+      "statement": "Bhola Jaipur me city bus route 27 par conductor hai. Aaj bus ne `n` trips kin, aur trip `i` par usne `a[i]` tickets bechi. Depot ka target har trip par `k` tickets ka hai.\n\nEk **stretch** lagaatar trips ka ek hissa hai, trip `l` se trip `r` tak (`l ≤ r`). Uska average un trips par biki kul tickets ko trips ki ginti, `r - l + 1`, se bhaag dene par aata hai. Average ka poora number hona zaroori nahi. 1 trip wale stretch ka average `a[l]` hai.\n\nDepot manager jaanna chahta hai ki Bhola kitna steady tha. **Print karo ki kitne stretches ka average theek `k` hai.** Do stretches alag hain agar wo alag trip par shuru ya khatam hote hain, chahe unke numbers same hon.",
+      "input_format": "Pehli line me 2 integers `n` aur `k`, trips ki ginti aur target.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, har trip par biki tickets.",
+      "output_format": "1 integer print karo: un stretches ki ginti jinka average theek `k` hai. Ye 0 ho sakta hai.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^5`\n- `0 ≤ k ≤ 10^9`\n- `0 ≤ a[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi stretch ka average theek k nahi hai, to 0 print karo.",
+        "ties": "Alag trips par same numbers wale stretches alag-alag gine jaate hain.",
+        "multiple_answers": "Ginti ek hi number hai, isliye output unique hai."
+      },
+      "hints": [
+        "Ek stretch ka average theek k tab hai jab uska total k guna uski lambai ke barabar ho. Kya tum us k ko har trip ke andar le ja sakte ho, taaki target ek fixed number ban jaaye?",
+        "Har count ko a[i] - k se badlo. Ab achha stretch wo hai jiska total 0 hai, yaani uske ant ka running total uske shuru se theek pehle ke running total ke barabar hai.",
+        "Ek hash map ke saath ek baar chalo jo running total se batata hai ki wo kitni baar dikha, seen[0] = 1 se shuru. Har trip par seen[total] ko jawab me jodo, phir total store karo. Total aur jawab ko 64 bits chahiye."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Har start ke liye a[i] - k ke running total ke saath daayein chalo aur gino kitni baar wo 0 hai. n = 2 · 10^5 par lagbhag 2 · 10^10 steps." },
+        { "name": "optimal", "summary": "Har count se k ghataao; achha stretch barabar running totals ka pair hai. seen[0] = 1 se shuru hone wale map ke saath ek pass har trip par seen[total] jodta hai. n + 1 totals ko sort karke groups ginna O(n log n) ka doosra tareeka hai." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Har trip se 3 ghataao: 0 -2 2 0 -1 1. Running total shuru me aur trips 1, 3, 4 aur 6 ke baad 0 hai, yaani 5 positions par 0. Inme se koi bhi 2 average 3 wala stretch dete hain, jaise trips 1 se 3 (3 trips me 9 tickets) ya trips 4 se 6 (3 trips me 9 tickets): 10 stretches." },
+            { "explanation": "Target 0 par stretch ka average tabhi 0 hai jab uski har trip ne 0 tickets bechi hon: trip 1, trip 2, trips 1 se 2 aur trip 4. 5 tickets wali trip din ko baant deti hai." },
+            { "explanation": "Har trip ne 10 se kam tickets bechi, to koi stretch 10 ka average nahi pa sakta. 0 print karo." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "average-stretches-dry-run",
+          "alt": "Target 3 hai aur counts 3 1 5 3 2 4 hain. 3 ghataane ke baad running total 0, -2, 0, 0, -1, 0 banta hai. Har baar jab wo phir 0 hota hai, jawab pehle ki baaron ki ginti se badhta hai: 1, phir 2, phir 3, phir 4. Jawab 10 hai.",
+          "data": {
+            "steps": {
+              "trip": { "caption": "Trip {i + 1}: {a[i]} - {k} = {a[i] - k}, to running total {total} hai. Isi total wali pehle ki positions: {before}. Har ek se {k} average wala stretch shuru hota hai jo yahan khatam hota hai, to ans = {ans}." }
+            },
+            "end": { "caption": "{join($out)} stretches print hue jinka average theek target hai." },
+            "view": [{ "id": "a", "label": "a[i]: har trip ki tickets" }, { "id": "seen", "label": "har running total kitni baar dikha" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Un stretches a[l..r] ko gino jinka average theek k hai, n 2 · 10^5 tak. Array me kya badloge, kya ginoge, aur jaal kya hain?",
+        "back": "a[i] ko a[i] - k se badlo; achhe stretch ka total 0 hai, to P[r] = P[l - 1]. Ek pass: total += a[i] - k; ans += seen[total]; seen[total]++; seen[0] = 1 se shuru. O(n). 64-bit total aur jawab (lagbhag 2 · 10^10 tak). Jaal: total k ginna, integer division, seen[0] bhoolna, dhoondhne se pehle store karna."
+      }
+    }
+  }
+}

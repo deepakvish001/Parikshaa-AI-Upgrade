@@ -1,0 +1,659 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ncr-mod-prime-queries",
+  "version": 1,
+  "title": "Halt plans for the new express",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "modular-arithmetic",
+      "combinatorics"
+    ],
+    "patterns": [
+      "factorial-tables",
+      "modular-inverse"
+    ],
+    "extra": [
+      "binomial-coefficient",
+      "inverse-factorial",
+      "fermat-inverse",
+      "precomputation",
+      "64-bit",
+      "overflow"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own railway halt story, statement, tests, solutions and editorial; factorial and inverse factorial tables are common knowledge, the train, numbers and examples are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Bits and the basics of maths",
+      "position": 310
+    }
+  ],
+  "statement": "Indian Railways is planning a new express train. On its route it passes `n` stations between the first and the last stop, and it will halt at exactly `r` of them. A halt plan is the set of stations where it halts; the order does not matter, because the train always meets the stations in the same order. So the number of halt plans is `C(n, r) = n! / (r! · (n - r)!)`.\n\nThe planning office has `q` questions, each with its own `n` and `r`. The counts are huge, so **for each question, print `C(n, r) mod 1000000007`.**\n\n`C(n, 0) = 1` (the train halts nowhere, which is 1 plan), `C(n, n) = 1`, and `C(0, 0) = 1`.",
+  "input_format": "The first line has 1 integer `q`, the number of questions.\n\nEach of the next `q` lines has 2 integers `n` and `r`.",
+  "output_format": "Print `q` lines. Line `k` has 1 integer: `C(n, r) mod 1000000007` for question `k`, a number from 0 to 1000000006.",
+  "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `0 ≤ r ≤ n ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "r ≤ n"
+    }
+  ],
+  "statement_rules": {
+    "no_answer": "Every question has an answer, because 0 ≤ r ≤ n always.",
+    "multiple_answers": "Each question has exactly 1 value modulo 1000000007, so the output is unique.",
+    "output_when_empty": "When r = 0 or r = n, there is exactly 1 plan: print 1. That includes n = 0, r = 0. The answer is never 0 here, because 1000000007 is a prime larger than n."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divide-factorials.py"
+      },
+      "expect": "WA",
+      "why": "Divides n! mod 1000000007 by (r! (n - r)!) mod 1000000007 with integer division; once n! passes 1000000007 (n ≥ 13) the remainders no longer divide."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-triple-product.java"
+      },
+      "expect": "WA",
+      "why": "Multiplies fact[n] · invfact[r] · invfact[n - r] before a single mod; the product of 3 numbers near 10^9 is about 10^27 and wraps around in long."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-factorial.cpp"
+      },
+      "expect": "FAIL",
+      "why": "Keeps the factorial table in int, so fact[i - 1] · i is an int product that passes 2^31 - 1 (undefined behaviour in C++; in practice a wrong table)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-per-query-product.cpp"
+      },
+      "expect": "TLE",
+      "why": "Builds n (n - 1) ... (n - r + 1) / r! again for every question: up to 5 · 10^5 terms each, about 5 · 10^10 steps for 5 · 10^4 questions near n = 10^6, r = n / 2."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "q",
+        "maxn",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n5 2\n5 5\n4 1\n",
+          "expected": "10\n1\n4\n",
+          "explanation": "From 5 stations, 2 halts can be chosen in 5! / (2! · 3!) = 120 / 12 = 10 ways. Halting at all 5 is 1 plan. Halting at 1 of 4 stations is 4 plans."
+        },
+        {
+          "input": "4\n1000000 500000\n1000000 1\n1000000 0\n0 0\n",
+          "expected": "996692777\n1000000\n1\n1\n",
+          "explanation": "C(1000000, 500000) has about 300000 digits; modulo 1000000007 it is 996692777. Choosing 1 of 1000000 stations gives 1000000 plans. r = 0 is 1 plan, and so is n = 0, r = 0."
+        },
+        {
+          "input": "2\n40 20\n100 50\n",
+          "expected": "846527861\n538992043\n",
+          "explanation": "C(40, 20) = 137846528820, which is too big for a 32-bit int; 137846528820 mod 1000000007 = 846527861. C(100, 50) has 30 digits, and modulo 1000000007 it is 538992043."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0\n",
+          "note": "no stations, no halts: 1 plan"
+        },
+        {
+          "input": "1\n1 0\n",
+          "note": "1 station, no halt"
+        },
+        {
+          "input": "1\n1 1\n",
+          "note": "1 station, 1 halt"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1000000 500000\n1000000 999999\n",
+          "note": "the largest n, with the middle r and r = n - 1"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          50000,
+          1000000,
+          "half"
+        ],
+        [
+          102,
+          50000,
+          1000000,
+          "rand"
+        ],
+        [
+          103,
+          50000,
+          1000000,
+          "ends"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n7 0\n7 7\n7 3\n",
+          "note": "both ends and the middle of row 7"
+        },
+        {
+          "input": "2\n12 6\n13 6\n",
+          "note": "12! is below 1000000007 but 13! is not"
+        },
+        {
+          "input": "2\n10 5\n10 5\n",
+          "note": "the same question twice"
+        },
+        {
+          "input": "3\n2 1\n3 1\n3 2\n",
+          "note": "tiny rows, C(n, r) = C(n, n - r)"
+        },
+        {
+          "input": "1\n1000 500\n",
+          "note": "a large middle value that needs the inverse table"
+        },
+        {
+          "input": "2\n2000 1000\n2000 1\n",
+          "note": "the largest n used in the brute-force groups"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          300,
+          2000,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          5,
+          "rand"
+        ],
+        [
+          2,
+          8,
+          10,
+          "tiny"
+        ],
+        [
+          3,
+          10,
+          15,
+          "rand"
+        ],
+        [
+          4,
+          12,
+          20,
+          "ends"
+        ],
+        [
+          5,
+          20,
+          30,
+          "half"
+        ],
+        [
+          6,
+          30,
+          50,
+          "rand"
+        ],
+        [
+          7,
+          50,
+          100,
+          "mixed"
+        ],
+        [
+          8,
+          100,
+          500,
+          "rand"
+        ],
+        [
+          9,
+          150,
+          1000,
+          "half"
+        ],
+        [
+          10,
+          200,
+          2000,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50000,
+          1000000,
+          "rand"
+        ],
+        [
+          202,
+          50000,
+          1000000,
+          "half"
+        ],
+        [
+          203,
+          50000,
+          1000000,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          50000,
+          1000000,
+          "half"
+        ],
+        [
+          302,
+          50000,
+          999000,
+          "half"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          2000,
+          2000,
+          "ends"
+        ],
+        [
+          402,
+          1500,
+          2000,
+          "half"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "C(n, r) = n! / (r! · (n - r)!). Every question needs factorials up to 10^6, so compute them once, modulo 1000000007, before the questions.",
+    "You cannot divide remainders. Multiply by inverses instead: (r!)^(-1) and ((n - r)!)^(-1). Fermat gives 1 inverse with 1 fast power, but you need up to 10^6 of them, so build a table of inverse factorials.",
+    "invfact[N] = power(fact[N], M - 2), then invfact[i - 1] = invfact[i] · i walking down. Answer = fact[n] · invfact[r] % M · invfact[n - r] % M: take the mod after each of the 2 products, so each stays below 2^60."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(min(r, n - r) + log M) per question",
+      "space": "O(1)",
+      "summary": "For each question multiply n (n - 1) ... (n - r + 1) and r!, then 1 Fermat inverse. Correct, but up to 5 · 10^5 terms per question, about 5 · 10^10 steps for 5 · 10^4 questions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(N + log M + q)",
+      "space": "O(N)",
+      "summary": "Factorials up to N = the largest n, 1 Fermat inverse of N!, then inverse factorials walking down. Each question is 2 multiplications."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "halt-plans-dry-run",
+      "kind": "dry-run",
+      "alt": "The largest n is 5. The factorials become 1, 2, 6, 24, 120. The inverse of 120 is found once with Fermat, and the inverse factorials are built from it. Then C(5, 2) = 10, C(5, 5) = 1 and C(4, 1) = 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "N",
+          "i",
+          "fact",
+          "invfact",
+          "n",
+          "r",
+          "ans"
+        ],
+        "steps": {
+          "fact": {
+            "caption": "fact[{i}] = fact[{i - 1}] · {i} = {fact[i]}, that is {i}! mod 1000000007.",
+            "focus": {
+              "layer": "fact",
+              "at": "i"
+            }
+          },
+          "inv": {
+            "caption": "1 Fermat inverse: invfact[{N}] = fact[{N}]^(1000000005) mod 1000000007 = {invfact[N]}. The rest of the table is built from it, walking down.",
+            "focus": {
+              "layer": "vars",
+              "at": "N"
+            }
+          },
+          "query": {
+            "caption": "C({n}, {r}) = fact[{n}] · invfact[{r}] · invfact[{n - r}] = {ans} plans.",
+            "focus": {
+              "layer": "fact",
+              "at": "n"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "N",
+              "i",
+              "n",
+              "r",
+              "ans"
+            ]
+          },
+          {
+            "id": "fact",
+            "layer": "array",
+            "label": "fact[i]: i! mod 1000000007",
+            "value": "fact"
+          },
+          {
+            "id": "invfact",
+            "layer": "array",
+            "label": "invfact[i]: the inverse of i!",
+            "value": "invfact"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Up to 5 · 10^4 questions C(n, r) mod 1000000007 with n ≤ 10^6. What do you precompute, with how many fast powers, and what is each answer?",
+    "back": "fact[i] = fact[i - 1] · i; invfact[N] = fact[N]^(M - 2) (1 fast power); invfact[i - 1] = invfact[i] · i walking down. C(n, r) = fact[n] · invfact[r] % M · invfact[n - r] % M. O(N + q). Traps: dividing remainders, 3 numbers multiplied before 1 mod, int tables, rebuilding each answer from scratch."
+  },
+  "related": [
+    "fair-share-fraction-mod",
+    "stretch-product-queries-mod",
+    "sum-of-squares-mod"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nayi express ke halt plans",
+      "statement": "Indian Railways ek nayi express train ki planning kar rahi hai. Apne route par wo pehle aur aakhri stop ke beech `n` stations se guzarti hai, aur unme se theek `r` par rukegi. Halt plan un stations ka set hai jahan wo rukti hai; order maayne nahi rakhta, kyunki train stations ko hamesha usi order me milti hai. To halt plans ki ginti `C(n, r) = n! / (r! · (n - r)!)` hai.\n\nPlanning office ke `q` sawaal hain, har ek ke apne `n` aur `r`. Ginti bahut badi hai, isliye **har sawaal ke liye `C(n, r) mod 1000000007` print karo.**\n\n`C(n, 0) = 1` (train kahin nahi rukti, jo 1 plan hai), `C(n, n) = 1`, aur `C(0, 0) = 1`.",
+      "input_format": "Pehli line me 1 integer `q`, sawaalon ki ginti.\n\nAgli `q` lines me se har ek me 2 integers `n` aur `r`.",
+      "output_format": "`q` lines print karo. Line `k` me 1 integer: sawaal `k` ke liye `C(n, r) mod 1000000007`, 0 se 1000000006 tak ka ek number.",
+      "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `0 ≤ r ≤ n ≤ 10^6`",
+      "statement_rules": {
+        "no_answer": "Har sawaal ka jawab hai, kyunki hamesha 0 ≤ r ≤ n.",
+        "multiple_answers": "Har sawaal ki modulo 1000000007 theek 1 value hai, isliye output unique hai.",
+        "output_when_empty": "Jab r = 0 ya r = n, theek 1 plan hai: 1 print karo. Isme n = 0, r = 0 bhi shaamil hai. Yahan jawab kabhi 0 nahi hota, kyunki 1000000007 n se bada prime hai."
+      },
+      "hints": [
+        "C(n, r) = n! / (r! · (n - r)!). Har sawaal ko 10^6 tak factorials chahiye, to unhe sawaalon se pehle ek baar, modulo 1000000007, nikaal lo.",
+        "Remainders ko divide nahi kar sakte. Uski jagah inverses se guna karo: (r!)^(-1) aur ((n - r)!)^(-1). Fermat 1 fast power se 1 inverse deta hai, par tumhe 10^6 tak chahiye, to inverse factorials ki table banao.",
+        "invfact[N] = power(fact[N], M - 2), phir neeche chalte hue invfact[i - 1] = invfact[i] · i. Jawab = fact[n] · invfact[r] % M · invfact[n - r] % M: 2 products me se har ek ke baad mod lo, taaki har ek 2^60 se neeche rahe."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye n (n - 1) ... (n - r + 1) aur r! guna karo, phir 1 Fermat inverse. Sahi hai, par har sawaal me 5 · 10^5 terms tak, 5 · 10^4 sawaalon ke liye lagbhag 5 · 10^10 steps."
+        },
+        {
+          "name": "optimal",
+          "summary": "N = sabse bade n tak factorials, N! ka 1 Fermat inverse, phir neeche chalte hue inverse factorials. Har sawaal 2 multiplications hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5 stations me se 2 halts 5! / (2! · 3!) = 120 / 12 = 10 tareekon se chune ja sakte hain. Saare 5 par rukna 1 plan hai. 4 stations me se 1 par rukna 4 plans hain."
+            },
+            {
+              "explanation": "C(1000000, 500000) me lagbhag 300000 digits hain; modulo 1000000007 ye 996692777 hai. 1000000 stations me se 1 chunna 1000000 plans deta hai. r = 0 1 plan hai, aur n = 0, r = 0 bhi."
+            },
+            {
+              "explanation": "C(40, 20) = 137846528820, jo 32-bit int ke liye bahut bada hai; 137846528820 mod 1000000007 = 846527861. C(100, 50) me 30 digits hain, aur modulo 1000000007 ye 538992043 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "halt-plans-dry-run",
+          "alt": "Sabse bada n 5 hai. Factorials 1, 2, 6, 24, 120 bante hain. 120 ka inverse Fermat se ek baar milta hai, aur inverse factorials usi se bante hain. Phir C(5, 2) = 10, C(5, 5) = 1 aur C(4, 1) = 4.",
+          "data": {
+            "steps": {
+              "fact": {
+                "caption": "fact[{i}] = fact[{i - 1}] · {i} = {fact[i]}, yaani {i}! mod 1000000007."
+              },
+              "inv": {
+                "caption": "1 Fermat inverse: invfact[{N}] = fact[{N}]^(1000000005) mod 1000000007 = {invfact[N]}. Baaki table isi se banti hai, neeche chalte hue."
+              },
+              "query": {
+                "caption": "C({n}, {r}) = fact[{n}] · invfact[{r}] · invfact[{n - r}] = {ans} plans hain."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "fact",
+                "label": "fact[i]: i! mod 1000000007"
+              },
+              {
+                "id": "invfact",
+                "label": "invfact[i]: i! ka inverse"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n ≤ 10^6 ke saath C(n, r) mod 1000000007 ke 5 · 10^4 tak sawaal. Kya precompute karoge, kitni fast powers se, aur har jawab kya hai?",
+        "back": "fact[i] = fact[i - 1] · i; invfact[N] = fact[N]^(M - 2) (1 fast power); neeche chalte hue invfact[i - 1] = invfact[i] · i. C(n, r) = fact[n] · invfact[r] % M · invfact[n - r] % M. O(N + q). Jaal: remainders divide karna, 1 mod se pehle 3 numbers guna karna, int tables, har jawab shuru se banana."
+      }
+    }
+  }
+}

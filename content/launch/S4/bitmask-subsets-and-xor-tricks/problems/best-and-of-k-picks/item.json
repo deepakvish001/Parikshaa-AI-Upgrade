@@ -1,0 +1,678 @@
+{
+ "schema": "parikshaa.content/dsa-problem@1",
+ "slug": "best-and-of-k-picks",
+ "version": 1,
+ "title": "Seed packets with the best shared grade",
+ "text_language": "en",
+ "tier": "public",
+ "difficulty": "medium",
+ "level": "L2",
+ "rating": 1400,
+ "tags": {
+  "topics": [
+   "bit-manipulation",
+   "greedy"
+  ],
+  "patterns": [
+   "greedy-from-high-bit",
+   "max-and-subset"
+  ],
+  "extra": [
+   "bitwise-and",
+   "superset-count",
+   "bits-from-0"
+  ]
+ },
+ "authoring": {
+  "author": "Parikshaa content team",
+  "generated_with": "ai+human",
+  "originality": "Written for Parikshaa: our own seed co-op and bundle grade story, statement, tests, solutions and editorial; building a maximum AND bit by bit from the top is common knowledge, the story, numbers and examples are ours.",
+  "review": {
+   "state": "self-checked"
+  }
+ },
+ "placement": [
+  {
+   "track": "dsa-cp",
+   "module": "Bits and the basics of maths",
+   "position": 109
+  }
+ ],
+ "statement": "The farmers' co-op in Nashik tests every seed packet before it is sold. Packet `i` gets a quality code `a[i]`, a number below 2^30. Bit `b` of the code is 1 when the packet passed test `b`. Bits are numbered from 0, the lowest bit. Test `b` adds `2^b` rupees to the price of a bundle, so 1 higher test is worth more than all the lower tests together.\n\nA bundle keeps only the tests that **every** packet in it passed. So the grade of a bundle is the bitwise AND of the codes of its packets, and its extra price is that grade in rupees.\n\nA wholesale buyer wants a bundle of exactly `k` packets, chosen from the `n` packets in stock. **Print the largest grade a bundle of `k` packets can have.**",
+ "input_format": "The first line has 2 integers `n` and `k`: the packets in stock and the size of the bundle.\n\nThe second line has `n` integers `a[1] a[2] ... a[n]`, the quality codes.",
+ "output_format": "Print 1 integer: the largest bitwise AND of the codes of `k` different packets.",
+ "constraints": "- `2 ≤ k ≤ n ≤ 5 · 10^4`\n- `0 ≤ a[i] < 2^30`\n- Codes can repeat.",
+ "constraints_structured": [
+  {
+   "name": "n",
+   "type": "int",
+   "min": 2,
+   "max": 50000
+  },
+  {
+   "name": "k",
+   "type": "int",
+   "min": 2,
+   "max": 50000,
+   "note": "k ≤ n"
+  },
+  {
+   "name": "a[i]",
+   "type": "int",
+   "min": 0,
+   "max": 1073741823,
+   "note": "below 2^30; bit b is test b, bits numbered from 0"
+  }
+ ],
+ "statement_rules": {
+  "ties": "Several bundles can share the best grade. Print only the grade, not which packets.",
+  "multiple_answers": "The largest grade is 1 number, so the output is unique.",
+  "output_when_empty": "If no bundle of k packets keeps any test at all, the best grade is 0: print 0."
+ },
+ "languages": [
+  "c",
+  "cpp",
+  "java",
+  "python",
+  "javascript"
+ ],
+ "starters": {
+  "python": {
+   "$file": "starters/starter.py"
+  },
+  "cpp": {
+   "$file": "starters/starter.cpp"
+  },
+  "java": {
+   "$file": "starters/starter.java"
+  },
+  "c": {
+   "$file": "starters/starter.c"
+  },
+  "javascript": {
+   "$file": "starters/starter.js"
+  }
+ },
+ "solutions": [
+  {
+   "role": "reference",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/reference.py"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/reference.cpp"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/reference.java"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "c",
+   "src": {
+    "$file": "solutions/reference.c"
+   }
+  },
+  {
+   "role": "reference",
+   "lang": "javascript",
+   "src": {
+    "$file": "solutions/reference.js"
+   }
+  },
+  {
+   "role": "brute",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/brute.py"
+   }
+  },
+  {
+   "role": "wrong",
+   "lang": "python",
+   "src": {
+    "$file": "solutions/wrong-bits-alone.py"
+   },
+   "expect": "WA",
+   "why": "Keeps every bit that at least k codes have on its own, but the k codes for 1 bit need not be the same k codes as for another bit, so the result is often too large."
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-k-largest.cpp"
+   },
+   "expect": "WA",
+   "why": "ANDs the k largest codes, but a large code can share almost no bits with the others, so the AND of the largest codes is not the largest AND."
+  },
+  {
+   "role": "wrong",
+   "lang": "java",
+   "src": {
+    "$file": "solutions/wrong-skip-bit-zero.java"
+   },
+   "expect": "WA",
+   "why": "Runs the bit loop with b > 0 instead of b >= 0, so bit 0 is never tried and every odd answer comes out 1 too small."
+  },
+  {
+   "role": "wrong",
+   "lang": "cpp",
+   "src": {
+    "$file": "solutions/wrong-scan-every-grade.cpp"
+   },
+   "expect": "TLE",
+   "why": "Tries every grade x from 2^30 - 1 downwards and counts the codes that contain x: correct, but up to 2^30 grades times n codes."
+  }
+ ],
+ "generators": [
+  {
+   "name": "gen",
+   "lang": "python",
+   "src": {
+    "$file": "gen.py"
+   },
+   "params": [
+    "seed",
+    "n",
+    "k",
+    "mode",
+    "bits"
+   ]
+  }
+ ],
+ "validator": {
+  "lang": "python",
+  "src": {
+   "$file": "validator.py"
+  }
+ },
+ "test_plan": [
+  {
+   "group": "samples",
+   "hidden": false,
+   "tests": [
+    {
+     "input": "6 3\n13 72 63 59 5 123\n",
+     "expected": "59\n",
+     "explanation": "The codes 63, 59 and 123 all contain 59 (binary 111011), so that bundle has grade 59. No 3 codes share a larger grade: 63 and 123 share 59, but no third code contains 63, and only 2 codes have bit 6."
+    },
+    {
+     "input": "4 4\n12 14 13 15\n",
+     "expected": "12\n",
+     "explanation": "k = n, so the bundle must take every packet. 12 & 14 & 13 & 15 = 12 (binary 1100)."
+    },
+    {
+     "input": "5 2\n1 2 4 8 16\n",
+     "expected": "0\n",
+     "explanation": "Every code has a different single bit, so any 2 packets share no test. The best grade is 0."
+    }
+   ]
+  },
+  {
+   "group": "minimal",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "2 2\n5 3\n",
+     "note": "the smallest input: 5 & 3 = 1"
+    },
+    {
+     "input": "2 2\n0 0\n",
+     "note": "every code is 0"
+    },
+    {
+     "input": "2 2\n1073741823 1073741823\n",
+     "note": "2 packets that passed all 30 tests"
+    }
+   ]
+  },
+  {
+   "group": "boundary",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     101,
+     50000,
+     "2",
+     "rand",
+     30
+    ],
+    [
+     102,
+     50000,
+     "n",
+     "plant",
+     30
+    ],
+    [
+     103,
+     50000,
+     "n",
+     "rand",
+     30
+    ],
+    [
+     104,
+     2,
+     "2",
+     "top",
+     30
+    ]
+   ]
+  },
+  {
+   "group": "edge",
+   "hidden": true,
+   "tests": [
+    {
+     "input": "4 2\n3 5 6 0\n",
+     "note": "bits 0, 1 and 2 are each held by 2 codes, but no 2 codes share 2 bits: the answer is 4, not 7"
+    },
+    {
+     "input": "4 2\n8 7 6 1\n",
+     "note": "the largest code 8 shares nothing: the answer is 7 & 6 = 6, not 8 & 7 = 0"
+    },
+    {
+     "input": "3 2\n5 7 2\n",
+     "note": "the answer 5 is odd: bit 0 must be tried"
+    },
+    {
+     "input": "5 3\n6 6 6 1 1\n",
+     "note": "repeated codes: 3 copies of 6"
+    },
+    {
+     "input": "3 3\n1 2 4\n",
+     "note": "k = n and the AND of all is 0"
+    },
+    {
+     "input": "6 2\n536870912 536870913 1 3 2 1073741823\n",
+     "note": "the best pair uses bit 29"
+    }
+   ],
+   "gen": "gen",
+   "args": [
+    [
+     11,
+     40,
+     "2",
+     "trap",
+     8
+    ]
+   ]
+  },
+  {
+   "group": "random_small",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     1,
+     5,
+     "2",
+     "rand",
+     4
+    ],
+    [
+     2,
+     6,
+     "3",
+     "rand",
+     5
+    ],
+    [
+     3,
+     8,
+     "3",
+     "plant",
+     8
+    ],
+    [
+     4,
+     10,
+     "4",
+     "odd",
+     6
+    ],
+    [
+     5,
+     12,
+     "2",
+     "trap",
+     8
+    ],
+    [
+     6,
+     12,
+     "5",
+     "plant",
+     30
+    ],
+    [
+     7,
+     13,
+     "3",
+     "bigone",
+     10
+    ],
+    [
+     8,
+     14,
+     "2",
+     "rand",
+     30
+    ],
+    [
+     9,
+     14,
+     "7",
+     "dup",
+     12
+    ],
+    [
+     10,
+     9,
+     "n",
+     "plant",
+     30
+    ],
+    [
+     12,
+     14,
+     "4",
+     "top",
+     30
+    ],
+    [
+     13,
+     11,
+     "half",
+     "odd",
+     30
+    ]
+   ]
+  },
+  {
+   "group": "random_large",
+   "hidden": true,
+   "brute": false,
+   "gen": "gen",
+   "args": [
+    [
+     201,
+     50000,
+     "2",
+     "plant",
+     30
+    ],
+    [
+     202,
+     50000,
+     "100",
+     "rand",
+     30
+    ],
+    [
+     203,
+     50000,
+     "2000",
+     "trap",
+     30
+    ],
+    [
+     204,
+     50000,
+     "half",
+     "odd",
+     30
+    ]
+   ]
+  },
+  {
+   "group": "anti",
+   "hidden": true,
+   "brute": false,
+   "gen": "gen",
+   "args": [
+    [
+     301,
+     50000,
+     "1001",
+     "bigone",
+     30
+    ],
+    [
+     302,
+     50000,
+     "3333",
+     "trap",
+     30
+    ],
+    [
+     303,
+     50000,
+     "7",
+     "odd",
+     30
+    ]
+   ]
+  },
+  {
+   "group": "output_edge",
+   "hidden": true,
+   "gen": "gen",
+   "args": [
+    [
+     401,
+     12,
+     "5",
+     "full",
+     30
+    ],
+    [
+     402,
+     14,
+     "2",
+     "zero",
+     30
+    ]
+   ]
+  }
+ ],
+ "checker": {
+  "kind": "exact"
+ },
+ "limits": {
+  "time_ms": {
+   "c": 1000,
+   "cpp": 1000,
+   "java": 2000,
+   "python": 3000,
+   "javascript": 2000
+  },
+  "memory_mb": 256
+ },
+ "hints": [
+  "The grade is an AND, and a higher bit is worth more than all lower bits together. So first ask: can the answer have bit 29 at all?",
+  "Decide the bits from 29 down to 0. Bit b can join the answer only if at least k codes contain every bit already kept plus bit b, because those k codes form a bundle whose AND has all of them.",
+  "Keep ans = 0. For b = 29 down to 0: cand = ans | (1 << b); count the codes v with (v & cand) == cand; if the count is at least k, set ans = cand. That is 30 passes over the codes."
+ ],
+ "approaches": [
+  {
+   "name": "brute",
+   "time": "O(2^30 · n)",
+   "space": "O(n)",
+   "summary": "Try every grade x from 2^30 - 1 down to 0 and stop at the first x that at least k codes contain. Correct, but up to about 10^9 grades, each checked against every code."
+  },
+  {
+   "name": "optimal",
+   "time": "O(30 · n)",
+   "space": "O(n)",
+   "summary": "Greedy from the top bit: keep bit b when at least k codes contain ans | (1 << b). A higher bit beats all lower bits together, so taking it whenever possible is safe."
+  }
+ ],
+ "editorial": {
+  "$file": "editorial.md"
+ },
+ "editorial_length": {
+  "form": "standard",
+  "target_words": 3500
+ },
+ "visuals": [
+  {
+   "id": "best-and-dry-run",
+   "kind": "dry-run",
+   "alt": "The codes are 13, 72, 63, 59, 5, 123 and k = 3. Going from bit 29 down, bit 5 is the first bit that 3 codes contain, so ans becomes 32. Then bit 4 gives 48, bit 3 gives 56, only 1 code contains 60, so bit 2 is dropped, bit 1 gives 58 and bit 0 gives 59.",
+   "data": {
+    "schema": "parikshaa.visual/trace@1",
+    "input": {
+     "test": "samples-1"
+    },
+    "watch": [
+     "a",
+     "k",
+     "b",
+     "cand",
+     "cnt",
+     "ans"
+    ],
+    "steps": {
+     "keep": {
+      "caption": "Bit {b}: {cnt} codes contain cand = {cand}, and {cnt} ≥ k = {k}, so the bit stays: ans = {ans}.",
+      "focus": {
+       "layer": "vars",
+       "at": "ans"
+      }
+     }
+    },
+    "end": {
+     "caption": "No other bit could be added. The best grade is {join($out)}."
+    },
+    "view": [
+     {
+      "id": "vars",
+      "layer": "vars",
+      "names": [
+       "b",
+       "cand",
+       "cnt",
+       "ans"
+      ]
+     },
+     {
+      "id": "codes",
+      "layer": "array",
+      "label": "a[i]: the quality codes",
+      "value": "a"
+     },
+     {
+      "id": "printed",
+      "layer": "output"
+     }
+    ],
+    "frames": {
+     "min": 5,
+     "max": 12,
+     "sample": "spread"
+    },
+    "code_sync": [
+     "cpp",
+     "java",
+     "python"
+    ]
+   }
+  }
+ ],
+ "revision_card": {
+  "front": "n codes below 2^30 and a size k: choose k codes so that their AND is as large as possible. What do you do, and why is it safe?",
+  "back": "Greedy from bit 29 to 0: cand = ans | (1 << b); if at least k codes contain cand, ans = cand. A higher bit beats all lower bits together, and the count must check all kept bits together, not bit b alone. O(30 · n). Traps: counting bits alone, ANDing the k largest, stopping the loop before bit 0, scanning every grade."
+ },
+ "related": [
+  "xor-pair-sum-total",
+  "or-sum-of-stretches",
+  "closest-xor-pair"
+ ],
+ "translations": {
+  "hi-Latn": {
+   "title": "Sabse achhe saanjhe grade wala beej bundle",
+   "statement": "Nashik ki kisaan co-op har beej packet ko bechne se pehle test karti hai. Packet `i` ko ek quality code `a[i]` milta hai, 2^30 se chhota ek number. Code ki bit `b` 1 hai jab packet test `b` me paas hua. Bits 0 se gini jaati hain, sabse neeche wali bit se. Test `b` bundle ki keemat me `2^b` rupaye jodta hai, isliye 1 ooncha test saare neeche wale tests ko milaakar bhi zyada keemti hai.\n\nBundle sirf wahi tests rakhta hai jo usme **har** packet ne paas kiye. To bundle ka grade uske packets ke codes ka bitwise AND hai, aur uski extra keemat wahi grade rupayon me hai.\n\nEk wholesale kharidaar ko theek `k` packets ka bundle chahiye, stock ke `n` packets me se chuna hua. **`k` packets ke bundle ka sabse bada grade print karo.**",
+   "input_format": "Pehli line me 2 integers `n` aur `k`: stock ke packets aur bundle ka size.\n\nDoosri line me `n` integers `a[1] a[2] ... a[n]`, quality codes.",
+   "output_format": "1 integer print karo: `k` alag packets ke codes ka sabse bada bitwise AND.",
+   "constraints": "- `2 ≤ k ≤ n ≤ 5 · 10^4`\n- `0 ≤ a[i] < 2^30`\n- Codes repeat ho sakte hain.",
+   "statement_rules": {
+    "ties": "Kai bundles ka best grade ek jaisa ho sakta hai. Sirf grade print karo, packets nahi.",
+    "multiple_answers": "Sabse bada grade 1 number hai, isliye output unique hai.",
+    "output_when_empty": "Agar k packets ka koi bhi bundle ek bhi test nahi rakhta, to best grade 0 hai: 0 print karo."
+   },
+   "hints": [
+    "Grade ek AND hai, aur ek oonchi bit saari neeche ki bits ko milaakar bhi zyada keemti hai. To pehle poochho: kya jawab me bit 29 aa sakti hai?",
+    "Bits ko 29 se 0 tak tay karo. Bit b jawab me tabhi aa sakti hai jab kam se kam k codes me ab tak rakhi har bit aur bit b dono hon, kyunki wahi k codes ek bundle banate hain jiske AND me ye sab hain.",
+    "ans = 0 rakho. b = 29 se 0 tak: cand = ans | (1 << b); un codes v ko gino jinke liye (v & cand) == cand; agar ginti kam se kam k hai, to ans = cand. Ye codes par 30 chakkar hain."
+   ],
+   "approaches": [
+    {
+     "name": "brute",
+     "summary": "Har grade x ko 2^30 - 1 se 0 tak try karo aur pehle us x par ruko jo kam se kam k codes me hai. Sahi hai, par lagbhag 10^9 grades tak, aur har ek har code se check hota hai."
+    },
+    {
+     "name": "optimal",
+     "summary": "Oopar wali bit se greedy: bit b tab rakho jab kam se kam k codes me ans | (1 << b) ho. Ek oonchi bit saari neeche ki bits se badi hai, isliye jab bhi ho sake use lena safe hai."
+    }
+   ],
+   "editorial": {
+    "$file": "editorial.hg.md"
+   },
+   "test_plan": [
+    {
+     "group": "samples",
+     "tests": [
+      {
+       "explanation": "Codes 63, 59 aur 123 teeno me 59 (binary 111011) hai, to us bundle ka grade 59 hai. Koi 3 codes isse bada grade share nahi karte: 63 aur 123 59 share karte hain, par koi teesra code 63 nahi rakhta, aur bit 6 sirf 2 codes me hai."
+      },
+      {
+       "explanation": "k = n, to bundle ko har packet lena padega. 12 & 14 & 13 & 15 = 12 (binary 1100)."
+      },
+      {
+       "explanation": "Har code me alag akeli bit hai, to koi bhi 2 packets koi test share nahi karte. Best grade 0 hai."
+      }
+     ]
+    }
+   ],
+   "visuals": [
+    {
+     "id": "best-and-dry-run",
+     "alt": "Codes 13, 72, 63, 59, 5, 123 hain aur k = 3. Bit 29 se neeche aate hue bit 5 pehli bit hai jo 3 codes me hai, to ans 32 banta hai. Phir bit 4 se 48, bit 3 se 56, 60 sirf 1 code me hai, to bit 2 chhoot jaati hai, bit 1 se 58 aur bit 0 se 59.",
+     "data": {
+      "steps": {
+       "keep": {
+        "caption": "Bit {b}: {cnt} codes me cand = {cand} hai, aur {cnt} ≥ k = {k}, to bit rehti hai: ans = {ans}."
+       }
+      },
+      "end": {
+       "caption": "Aur koi bit nahi jud saki. Best grade {join($out)} hai."
+      },
+      "view": [
+       {
+        "id": "codes",
+        "label": "a[i]: quality codes"
+       }
+      ]
+     }
+    }
+   ],
+   "revision_card": {
+    "front": "2^30 se chhote n codes aur ek size k: k codes aise chuno ki unka AND sabse bada ho. Kya karoge, aur ye safe kyun hai?",
+    "back": "Bit 29 se 0 tak greedy: cand = ans | (1 << b); agar kam se kam k codes me cand hai, to ans = cand. Ek oonchi bit saari neeche ki bits se badi hai, aur ginti me saari rakhi bits ek saath check honi chahiye, sirf bit b nahi. O(30 · n). Jaal: bits ko akele ginna, k sabse bade codes ka AND, loop ko bit 0 se pehle rokna, har grade scan karna."
+   }
+  }
+ }
+}

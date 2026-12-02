@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "diverse-gcd-grid",
+  "version": 1,
+  "title": "Every line a different gcd",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": { "topics": ["constructive", "gcd", "number-theory", "multiple-test-cases"], "patterns": ["lower-bound-then-match", "direct-construction", "print-any"], "extra": ["print-any-checker", "grid", "consecutive-coprime", "special-case-one-column"] },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own science-mela number board story, statement, tests, solutions, checker and editorial; the grid with row gcd i and column gcd r + j is a known contest construction, the words, proofs, examples and tests are ours.",
+    "review": { "state": "self-checked" }
+  },
+  "placement": [{ "track": "dsa-cp", "module": "Bits and the basics of maths", "position": 414 }],
+  "statement": "At the science mela in Pune, Tanvi builds number boards. A board has `r` rows and `c` columns of cards, and every card shows a positive integer up to `10^9`. Each of the `r` rows gets a **badge**: the gcd (greatest common divisor) of the `c` cards in that row. Each of the `c` columns gets a badge too: the gcd of its `r` cards. So a board has `r + c` badges.\n\nThe judges give a prize only if **all `r + c` badges are different**. Among such boards, Tanvi wants the **largest badge to be as small as possible**.\n\nTanvi has `t` board sizes. **For each size, print a board whose `r + c` badges are all different and whose largest badge is the smallest possible. If no board of that size has all badges different, print 0.**",
+  "input_format": "The first line has 1 integer `t`, the number of boards.\n\nEach of the next `t` lines has 2 integers `r` and `c`: the number of rows and the number of columns.",
+  "output_format": "For each board: if no board of this size has `r + c` different badges, print `0` on 1 line. Otherwise print `r` lines with `c` positive integers each, the cards of the board row by row, each at most `10^9`. The `r + c` badges must be different, and the largest of them must be the smallest possible for this size.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ r, c ≤ 500`\n- the total of `r · c` over all boards is at most `10^5`",
+  "constraints_structured": [
+    { "name": "t", "type": "int", "min": 1, "max": 10000 },
+    { "name": "r", "type": "int", "min": 1, "max": 500, "note": "the total of r · c over all boards is at most 10^5" },
+    { "name": "c", "type": "int", "min": 1, "max": 500 }
+  ],
+  "statement_rules": {
+    "no_answer": "If no board of size r x c has r + c different badges, print the single line 0 for it.",
+    "multiple_answers": "Many boards can be right, and any of them is accepted. A checker recomputes all r + c badges of your board, tests that they are all different, and tests that the largest is exactly the smallest possible value. Your board does not have to match the sample output.",
+    "output_when_empty": "Every board has at least 1 card. Print exactly r lines of c numbers for a board with an answer, and exactly 1 line 0 for a board without one, in the order of the input."
+  },
+  "languages": ["c", "cpp", "java", "python", "javascript"],
+  "starters": {
+    "python": { "$file": "starters/starter.py" },
+    "cpp": { "$file": "starters/starter.cpp" },
+    "java": { "$file": "starters/starter.java" },
+    "c": { "$file": "starters/starter.c" },
+    "javascript": { "$file": "starters/starter.js" }
+  },
+  "solutions": [
+    { "role": "reference", "lang": "python", "src": { "$file": "solutions/reference.py" } },
+    { "role": "reference", "lang": "cpp", "src": { "$file": "solutions/reference.cpp" } },
+    { "role": "reference", "lang": "java", "src": { "$file": "solutions/reference.java" } },
+    { "role": "reference", "lang": "c", "src": { "$file": "solutions/reference.c" } },
+    { "role": "reference", "lang": "javascript", "src": { "$file": "solutions/reference.js" } },
+    { "role": "brute", "lang": "python", "src": { "$file": "solutions/brute.py" } },
+    { "role": "wrong", "lang": "python", "src": { "$file": "solutions/wrong-no-single-column.py" }, "expect": "WA", "why": "Uses the card i · (r + j) for every board; with 1 column the column badge is r + 1, the same as the badge of row 1, so 2 badges are equal." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-line-means-zero.cpp" }, "expect": "WA", "why": "Prints 0 for every board with a single row or a single column, but only the 1 x 1 board is impossible: a 1 x 4 board works with the cards 2 3 4 5." },
+    { "role": "wrong", "lang": "java", "src": { "$file": "solutions/wrong-shifted-badges.java" }, "expect": "WA", "why": "Avoids the badge 1 and uses the badges 2 to r + c + 1; they are all different, but the largest is r + c + 1, not the smallest possible r + c." },
+    { "role": "wrong", "lang": "cpp", "src": { "$file": "solutions/wrong-recheck-every-card.cpp" }, "expect": "TLE", "why": "Recomputes every row and column gcd of the whole board after each card, O((r · c)^2): about 10^10 gcd steps for a 316 x 316 board." }
+  ],
+  "generators": [
+    { "name": "gen", "lang": "python", "src": { "$file": "gen.py" }, "params": ["seed", "t", "rlo", "rhi", "clo", "chi"] }
+  ],
+  "validator": { "lang": "python", "src": { "$file": "validator.py" } },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        { "input": "3\n2 3\n3 1\n1 1\n", "expected": "3 4 5\n6 8 10\n2\n3\n4\n0\n", "explanation": "Board 1: the row badges are gcd(3, 4, 5) = 1 and gcd(6, 8, 10) = 2, the column badges are 3, 4 and 5. All 5 differ and the largest is 5. Board 2 has 1 column: the rows give 2, 3, 4 and the column gives gcd(2, 3, 4) = 1, so the largest is 4. Board 3 has 1 card, which is the badge of its row and of its column: they can never differ, so 0." },
+        { "input": "2\n1 4\n2 2\n", "expected": "2 3 4 5\n3 4\n6 8\n", "explanation": "Board 1: the row badge is gcd(2, 3, 4, 5) = 1 and the column badges are 2, 3, 4, 5. Board 2: the rows give 1 and 2, the columns give gcd(3, 6) = 3 and gcd(4, 8) = 4. In both, the largest badge is r + c." },
+        { "input": "1\n3 3\n", "expected": "4 5 6\n8 10 12\n12 15 18\n", "explanation": "The rows give 1, 2, 3 and the columns give 4, 5, 6: 6 different badges, the largest 6. Other boards are accepted too, for example the same board with its rows and columns swapped." }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        { "input": "1\n1 1\n", "note": "the only impossible size" },
+        { "input": "1\n1 2\n", "note": "1 row, 2 columns" },
+        { "input": "1\n2 1\n", "note": "2 rows, 1 column" }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[101, 1, 316, 316, 316, 316], [102, 1, 200, 200, 500, 500], [103, 1, 500, 500, 200, 200], [104, 1, 1, 1, 500, 500], [105, 1, 500, 500, 1, 1], [106, 10000, 1, 3, 1, 3]]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        { "input": "2\n1 7\n7 1\n", "note": "a single row and a single column of 7" },
+        { "input": "1\n2 2\n", "note": "the smallest square with an answer" },
+        { "input": "1\n4 4\n", "note": "a square with r + c = 8" },
+        { "input": "3\n1 1\n1 1\n1 1\n", "note": "3 impossible boards in a row" },
+        { "input": "2\n2 6\n6 2\n", "note": "a wide and a tall board" },
+        { "input": "1\n3 5\n", "note": "r ≠ c, both at least 2" }
+      ],
+      "gen": "gen",
+      "args": [[11, 30, 1, 4, 1, 4]]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[1, 5, 1, 3, 1, 3], [2, 5, 1, 4, 1, 4], [3, 6, 1, 2, 1, 6], [4, 6, 1, 6, 1, 2], [5, 6, 2, 4, 2, 4], [6, 4, 1, 1, 1, 7], [7, 4, 1, 7, 1, 1], [8, 4, 3, 4, 3, 4], [9, 8, 1, 2, 1, 2], [10, 5, 1, 5, 1, 3]]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[201, 1, 250, 250, 400, 400], [202, 3, 150, 200, 150, 200], [203, 10, 90, 110, 90, 110]]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [[301, 1, 400, 400, 250, 250], [302, 100, 2, 500, 1, 1], [303, 100, 1, 1, 2, 500]]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [[401, 1, 316, 316, 316, 316], [402, 10000, 1, 1, 1, 1]]
+    }
+  ],
+  "checker": { "kind": "custom", "source": { "$file": "checker.py" } },
+  "limits": { "time_ms": { "c": 1000, "cpp": 1000, "java": 2000, "python": 3000, "javascript": 2000 }, "memory_mb": 256 },
+  "hints": [
+    "First find a lower bound: r + c different positive integers cannot all be smaller than r + c. So the largest badge is at least r + c. If you can reach exactly r + c, the badges must be 1, 2, ..., r + c. And a 1 x 1 board has 1 card for both badges.",
+    "Try to give row i the badge i and column j the badge r + j. A card in row i and column j must be a multiple of both, for example i · (r + j). Now compute the row and column gcds of that board.",
+    "Row i: gcd of i · (r + 1), i · (r + 2), ... is i · gcd(r + 1, r + 2, ...) = i, because 2 consecutive numbers are coprime (needs c ≥ 2). Column j: (r + j) · gcd(1, 2, ..., r) = r + j. With c = 1 swap the roles: the cards 2, 3, ..., r + 1 down the column."
+  ],
+  "approaches": [
+    { "name": "brute", "time": "O((r + c)! · r · c · log)", "space": "O(r · c)", "summary": "The badges must be 1..r + c; try every way to give them to the rows and columns, fill each card with the lcm of its row and column badge, and check the real gcds. Only for r + c ≤ 8 or so." },
+    { "name": "optimal", "time": "O(r · c)", "space": "O(1) besides the output", "summary": "Print 0 for 1 x 1. With 1 column print 2, 3, ..., r + 1. Otherwise print the card i · (r + j): row i has gcd i, column j has gcd r + j, so the badges are exactly 1..r + c." }
+  ],
+  "editorial": { "$file": "editorial.md" },
+  "editorial_length": { "form": "standard", "target_words": 3500 },
+  "visuals": [
+    {
+      "id": "gcd-grid-dry-run",
+      "kind": "dry-run",
+      "alt": "Board 1 is 2 x 3: the cards are 3 4 5 in row 1 and 6 8 10 in row 2, each card i times (2 + j). Board 2 is 3 x 1: the cards are 2, 3, 4 down the single column. Board 3 is 1 x 1 and prints 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": { "test": "samples-1" },
+        "watch": ["r", "c", "i", "j", "val", "row"],
+        "steps": {
+          "cell": { "caption": "Row {i}, column {j}: the card is {i} · ({r} + {j}) = {val}. Row {i} so far: {join(row)}.", "focus": { "layer": "row", "at": "len(row) - 1" } },
+          "column": { "caption": "1 column: row {i} gets the card {val}, so its badge is {val}." },
+          "zero": { "caption": "A {r} x {c} board has 1 card for 2 badges: print 0." }
+        },
+        "end": { "caption": "Printed {join($out)}." },
+        "view": [
+          { "id": "vars", "layer": "vars", "names": ["r", "c", "i", "j", "val"] },
+          { "id": "row", "layer": "array", "label": "row: the cards of the current row", "value": "row" },
+          { "id": "printed", "layer": "output" }
+        ],
+        "frames": { "min": 5, "max": 12, "sample": "spread" },
+        "code_sync": ["cpp", "java", "python"]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "An r x c grid of positive integers whose r row gcds and c column gcds are all different, with the largest gcd as small as possible. What is the optimum and the construction?",
+    "back": "Lower bound r + c (r + c different positive integers). 1 x 1 is impossible (print 0). c = 1: cards 2..r + 1 (column gcd 1). Else card i · (r + j): row gcd i · gcd(r + 1, ..., r + c) = i, column gcd (r + j) · gcd(1..r) = r + j. O(r · c). Traps: forgetting c = 1, printing 0 for any single row or column, avoiding the badge 1."
+  },
+  "related": ["odd-sum-blocks-split", "k-distinct-gaps-order", "array-with-mex-k"],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har line ka alag gcd",
+      "statement": "Pune ke science mela me Tanvi number boards banati hai. Ek board me `r` rows aur `c` columns ke cards hain, aur har card par `10^9` tak ka ek positive integer hai. `r` rows me se har ek ko ek **badge** milta hai: us row ke `c` cards ka gcd (greatest common divisor). `c` columns me se har ek ko bhi badge milta hai: uske `r` cards ka gcd. To board ke `r + c` badges hain.\n\nJudges inaam tabhi dete hain jab **saare `r + c` badges alag hon**. Aise boards me Tanvi chahti hai ki **sabse bada badge jitna ho sake utna chhota ho**.\n\nTanvi ke paas `t` board sizes hain. **Har size ke liye aisa board print karo jiske `r + c` badges sab alag hon aur jiska sabse bada badge sabse chhota sambhav ho. Agar us size ke kisi board ke saare badges alag nahi ho sakte, to 0 print karo.**",
+      "input_format": "Pehli line me 1 integer `t`, boards ki ginti.\n\nAgli `t` lines me se har ek me 2 integers `r` aur `c`: rows ki ginti aur columns ki ginti.",
+      "output_format": "Har board ke liye: agar is size ke kisi board ke `r + c` alag badges nahi ho sakte, 1 line par `0` print karo. Warna `r` lines print karo, har ek me `c` positive integers, board ke cards row by row, har ek zyada se zyada `10^9`. `r + c` badges alag hone chahiye, aur unme sabse bada is size ke liye sabse chhota sambhav hona chahiye.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ r, c ≤ 500`\n- saare boards ke `r · c` ka total zyada se zyada `10^5` hai",
+      "statement_rules": {
+        "no_answer": "Agar r x c size ke kisi board ke r + c alag badges nahi ho sakte, to uske liye ek line 0 print karo.",
+        "multiple_answers": "Bahut se boards sahi ho sakte hain, aur unme se koi bhi accept hota hai. Ek checker tumhare board ke saare r + c badges dobara nikaalta hai, test karta hai ki wo sab alag hain, aur test karta hai ki sabse bada theek sabse chhoti sambhav value hai. Tumhara board sample output se match hona zaroori nahi.",
+        "output_when_empty": "Har board me kam se kam 1 card hai. Jawab wale board ke liye theek r lines, har ek me c numbers, aur bina jawab wale board ke liye theek 1 line 0 print karo, input ke order me."
+      },
+      "hints": [
+        "Pehle ek lower bound dhoondho: r + c alag positive integers sab r + c se chhote nahi ho sakte. To sabse bada badge kam se kam r + c hai. Agar theek r + c tak pahunch sako, to badges 1, 2, ..., r + c hi hone chahiye. Aur 1 x 1 board me dono badges ke liye 1 hi card hai.",
+        "Row i ko badge i aur column j ko badge r + j dene ki koshish karo. Row i aur column j ka card dono ka multiple hona chahiye, jaise i · (r + j). Ab us board ke row aur column gcds nikaalo.",
+        "Row i: i · (r + 1), i · (r + 2), ... ka gcd i · gcd(r + 1, r + 2, ...) = i hai, kyunki 2 lagaataar numbers coprime hain (c ≥ 2 chahiye). Column j: (r + j) · gcd(1, 2, ..., r) = r + j. c = 1 par bhoomika badlo: column me neeche cards 2, 3, ..., r + 1."
+      ],
+      "approaches": [
+        { "name": "brute", "summary": "Badges 1..r + c hi hone chahiye; unhe rows aur columns ko dene ka har tareeka try karo, har card ko uske row aur column badge ke lcm se bharo, aur asli gcds check karo. Sirf r + c ≤ 8 ya utne ke liye." },
+        { "name": "optimal", "summary": "1 x 1 ke liye 0 print karo. 1 column ke saath 2, 3, ..., r + 1 print karo. Warna card i · (r + j) print karo: row i ka gcd i hai, column j ka gcd r + j, to badges theek 1..r + c hain." }
+      ],
+      "editorial": { "$file": "editorial.hg.md" },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            { "explanation": "Board 1: row badges gcd(3, 4, 5) = 1 aur gcd(6, 8, 10) = 2 hain, column badges 3, 4 aur 5. Saare 5 alag hain aur sabse bada 5 hai. Board 2 me 1 column hai: rows 2, 3, 4 deti hain aur column gcd(2, 3, 4) = 1 deta hai, to sabse bada 4 hai. Board 3 me 1 card hai, jo apni row aur apne column dono ka badge hai: wo kabhi alag nahi ho sakte, to 0." },
+            { "explanation": "Board 1: row badge gcd(2, 3, 4, 5) = 1 hai aur column badges 2, 3, 4, 5. Board 2: rows 1 aur 2 deti hain, columns gcd(3, 6) = 3 aur gcd(4, 8) = 4. Dono me sabse bada badge r + c hai." },
+            { "explanation": "Rows 1, 2, 3 deti hain aur columns 4, 5, 6: 6 alag badges, sabse bada 6. Doosre boards bhi accept hote hain, jaise yahi board rows aur columns adla-badli karke." }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "gcd-grid-dry-run",
+          "alt": "Board 1 2 x 3 ka hai: row 1 me cards 3 4 5 aur row 2 me 6 8 10, har card i guna (2 + j). Board 2 3 x 1 ka hai: akele column me neeche cards 2, 3, 4. Board 3 1 x 1 ka hai aur 0 print karta hai.",
+          "data": {
+            "steps": {
+              "cell": { "caption": "Row {i}, column {j}: card {i} · ({r} + {j}) = {val} hai. Ab tak row {i}: {join(row)}." },
+              "column": { "caption": "1 column: row {i} ko card {val} milta hai, to uska badge {val} hai." },
+              "zero": { "caption": "{r} x {c} board me 2 badges ke liye 1 card hai: 0 print karo." }
+            },
+            "end": { "caption": "{join($out)} print hua." },
+            "view": [{ "id": "row", "label": "row: abhi wali row ke cards" }]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Positive integers ka r x c grid jiske r row gcds aur c column gcds sab alag hon, aur sabse bada gcd jitna ho sake chhota. Optimum aur construction kya hai?",
+        "back": "Lower bound r + c (r + c alag positive integers). 1 x 1 impossible (0 print karo). c = 1: cards 2..r + 1 (column gcd 1). Warna card i · (r + j): row gcd i · gcd(r + 1, ..., r + c) = i, column gcd (r + j) · gcd(1..r) = r + j. O(r · c). Jaal: c = 1 bhoolna, har single row ya column par 0 print karna, badge 1 se bachna."
+      }
+    }
+  }
+}
