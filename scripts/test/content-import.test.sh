@@ -42,10 +42,13 @@ cat >"$fake/sudo" <<'EOF'
 #!/usr/bin/env bash
 exec "$@"
 EOF
-# docker: every call kept; `run` exits FAKE_RUN_EXIT.
+# docker: every call kept; `run` exits FAKE_RUN_EXIT. The running API: `ps` names a container unless FAKE_API_DOWN,
+# and `exec` (whether it has test-sets.js) exits FAKE_API_OLD, 0 unless set.
 cat >"$fake/docker" <<'EOF'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >>"$WORK/docker.log"
+[[ " $* " != *" ps "* ]] || { [[ -n "${FAKE_API_DOWN:-}" ]] || echo 3f2a1b9c0d4e; exit 0; }
+[[ " $* " != *" exec "* ]] || exit "${FAKE_API_OLD:-0}"
 [[ " $* " != *" run "* ]] || exit "${FAKE_RUN_EXIT:-0}"
 EOF
 chmod +x "$fake"/*
@@ -77,6 +80,9 @@ run_line="$(grep " run " "$work/docker.log" || true)"
 check "the CLI runs in a one-off API container, the content read-only" '[[ "$run_line" == *"run --rm --no-deps -T -v $VM/content/launch:/content:ro -e IMPORT_COMMIT=$SHA api node packages/api/dist/content-import-cli.js"* ]]'
 check "with the inputs, each stage a folder of content/launch" '[[ "$run_line" == *"--org parikshaa --site demo --gates produce --publish /content/S0 /content/S1" ]]'
 check "the build comes before the run" '[[ "$(grep -n " build " "$work/docker.log" | cut -d: -f1)" -lt "$(grep -n " run " "$work/docker.log" | cut -d: -f1)" ]]'
+check "before both, the running API is asked whether it reads stored tests" \
+  'grep -q " ps -q --status running api$" "$work/docker.log" && grep -q " exec -T api node -e .*packages/api/dist/test-sets.js" "$work/docker.log" &&
+   [[ "$(grep -n " exec " "$work/docker.log" | cut -d: -f1)" -lt "$(grep -n " build " "$work/docker.log" | cut -d: -f1)" ]]'
 check "without a concurrency, the machine's own: no --concurrency, no IMPORT_CONCURRENCY" \
   '! grep -q -- --concurrency "$work/ssh.args" && [[ "$run_line" != *IMPORT_CONCURRENCY* ]]'
 
@@ -146,6 +152,15 @@ if import FAKE_HEAD=fedcba9876543210fedcba9876543210fedcba98; then fail "a check
 fi
 if import STAGES="S0 S99"; then fail "a stage the commit does not have is refused"; else
   check "a stage the commit does not have is refused" 'grep -q "content/launch/S99 has no manifest.json" "$work/out.log" && [[ ! -e "$work/docker.log" ]]'
+fi
+
+# The running API must read tests kept in storage: a deploy that stopped, or a rollback, leaves an older one.
+if import FAKE_API_OLD=1; then fail "an API that cannot read stored tests stops the import"; else
+  check "an API that cannot read stored tests stops the import" \
+    'grep -q "the running API is older than this import" "$work/out.log" && grep -q "Deploy this commit first" "$work/out.log" && ! grep -qs " build \| run " "$work/docker.log"'
+fi
+if import FAKE_API_DOWN=1; then fail "an API that is not running stops the import"; else
+  check "an API that is not running stops the import" 'grep -q "the API is not running on this machine" "$work/out.log" && ! grep -qs " exec \| build \| run " "$work/docker.log"'
 fi
 
 # --- the first job: no deploy of the machine running or waiting -----------------

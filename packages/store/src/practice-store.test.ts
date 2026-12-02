@@ -293,3 +293,33 @@ async function staffUser(): Promise<string> {
   await db.exec(`SET ROLE parikshaa_app`);
   return "s1";
 }
+
+describe("a problem's inline tests, moved to storage", () => {
+  const code = (tests: unknown[]): Question => ({ id: questionId("q"), kind: "code", stem: "Add.", maxScore: 10, rubric: [], language: "python", tests: tests as never });
+  const t = (i: number, size: number) => ({ id: `t-${i}`, input: "x".repeat(size), expected: "1\n", hidden: i > 0, weight: 1 });
+
+  it("lists code problems whose inline tests are over a size, a page at a time, and replaces a question only as it was read", async () => {
+    const big = await store.addProblem(A, draft("big", { question: code([t(0, 10), t(1, 70_000)]) }));
+    await store.addProblem(A, draft("small", { question: code([t(0, 10), t(1, 10)]) }));
+    await store.addProblem(A, draft("mcq"));
+    const other = await store.addProblem(A, draft("big-two", { question: code([t(0, 10), t(1, 80_000)]) }));
+    const all = await store.inlineTestProblems(A, { after: null, limit: 10, minBytes: 64 * 1024, withQuestion: true });
+    expect(all.map((r) => r.slug).sort()).toEqual(["big", "big-two"]);
+    const first = all[0]!;
+    expect(first.textBytes).toBeGreaterThan(64 * 1024);
+    expect(first.question).toMatchObject({ kind: "code" });
+    const rest = await store.inlineTestProblems(A, { after: first.id, limit: 10, minBytes: 64 * 1024, withQuestion: false });
+    expect(rest.map((r) => r.id)).toEqual([all[1]!.id]);
+    expect(rest[0]!.question).toBeUndefined();
+    expect(await store.inlineTestProblems(B, { after: null, limit: 10, minBytes: 0, withQuestion: false })).toEqual([]);
+
+    const slim: Question = { id: questionId(big.id), kind: "code", stem: "Add.", maxScore: 10, rubric: [], language: "python", storedTests: { sha256: "c".repeat(64), count: 2, hidden: 1, bytes: 70_200, samples: [t(0, 10)] } };
+    const row = all.find((r) => r.id === big.id)!;
+    expect(await store.replaceQuestion(A, big.id, "2001-01-01 00:00:00+00", slim)).toBe(false);
+    expect(await store.replaceQuestion(A, big.id, row.seen, slim)).toBe(true);
+    // Read once, replaced once: a second write on the same reading is refused.
+    expect(await store.replaceQuestion(A, big.id, row.seen, slim)).toBe(false);
+    expect((await store.problemBySlug(practiceStaff(A), "big"))!.question).toEqual(slim);
+    expect((await store.inlineTestProblems(A, { after: null, limit: 10, minBytes: 64 * 1024, withQuestion: false })).map((r) => r.id)).toEqual([other.id]);
+  });
+});

@@ -1,7 +1,9 @@
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { SupabaseStorage, storageFromEnv } from "./storage.js";
+import { orgId } from "@parikshaa/core";
+import { SupabaseStorage, storageFromEnv, testsStorageFromEnv } from "./storage.js";
+import { TestSets } from "./test-sets.js";
 
 /**
  * Supabase Storage for proctoring photos (docs/F1-GO-LIVE-PLAN.md §8.2),
@@ -120,5 +122,24 @@ describe("Supabase Storage", () => {
     expect(storageFromEnv({})).toBeNull();
     expect(storageFromEnv({ SUPABASE_URL: base, SUPABASE_SECRET_KEY: SECRET })).toBeInstanceOf(SupabaseStorage);
     expect(() => storageFromEnv({ SUPABASE_URL: base })).toThrow(/both/);
+  });
+
+  it("keeps large test sets in a private bucket of their own, never the photos' (2 Dec 2026)", async () => {
+    expect(testsStorageFromEnv({})).toBeNull();
+    expect(() => testsStorageFromEnv({ SUPABASE_SECRET_KEY: SECRET })).toThrow(/both/);
+    expect(() => testsStorageFromEnv({ SUPABASE_URL: base, SUPABASE_SECRET_KEY: SECRET, LEARN_TESTS_BUCKET: "proctor-media" })).toThrow(/photos' bucket/);
+    expect(() => testsStorageFromEnv({ SUPABASE_URL: base, SUPABASE_SECRET_KEY: SECRET, MEDIA_BUCKET: "media", LEARN_TESTS_BUCKET: "media" })).toThrow(/photos' bucket/);
+    const storage = testsStorageFromEnv({ SUPABASE_URL: base, SUPABASE_SECRET_KEY: SECRET })!;
+    await storage.ensureBucket();
+    expect(buckets.get("learn-tests")).toEqual({ public: false });
+
+    // Kept and loaded back through the REST API, gzipped under the organisation and the SHA-256.
+    const sets = new TestSets({ blobs: storage });
+    const tests = Array.from({ length: 10 }, (_, i) => ({ id: `t-${i}`, input: `${i}\n`.repeat(4000), expected: `${i}\n`, hidden: i > 0, weight: 1 }));
+    const kept = await sets.keep(orgId("org-a"), tests);
+    if (!("storedTests" in kept)) throw new Error("expected the set in storage");
+    const object = objects.get(`learn-tests/org-a/tests/${kept.storedTests.sha256}.json.gz`)!;
+    expect(object.subarray(0, 2).toString("hex")).toBe("1f8b");
+    expect(await new TestSets({ blobs: storage }).load(orgId("org-a"), kept.storedTests)).toEqual(tests);
   });
 });

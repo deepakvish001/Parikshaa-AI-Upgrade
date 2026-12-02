@@ -28,6 +28,7 @@ import {
 import { attemptId, candidateId, examId, questionId, vivaId, type CodeQuestion, type Exam } from "@parikshaa/core";
 import { RunnerUnavailable } from "@parikshaa/runner";
 import { JudgeBusy } from "./judge-queue.js";
+import { TestsUnavailable } from "./test-sets.js";
 import { ExamFrozen, type FeedbackStore, type IdentityStore, type QuestionBank, type QuestionMedia } from "@parikshaa/store";
 import { registerAccountRoutes } from "./account-routes.js";
 import type { Onboarding } from "./onboarding.js";
@@ -567,6 +568,12 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     }
     if (error instanceof RunnerUnavailable) {
       return reply.code(503).send({ error: "runner_unavailable", message: "Code cannot be run just now." });
+    }
+    if (error instanceof TestsUnavailable) {
+      // A problem's stored tests could not be had (storage down, the object missing or not what its row names): the
+      // operator must hear of it, and the learner tries again; nothing was recorded.
+      request.log.error({ err: error }, "A problem's stored tests could not be read");
+      return reply.code(503).header("retry-after", "60").send({ error: "tests_unavailable", message: "This problem's tests cannot be read just now, so the answer was not judged or recorded. Try again in a minute." });
     }
     if (error instanceof Forbidden) {
       return reply.code(403).send({ error: "forbidden", message: error.message });

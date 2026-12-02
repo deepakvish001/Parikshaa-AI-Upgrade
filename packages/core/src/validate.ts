@@ -39,6 +39,29 @@ function validateImages(images: readonly { readonly media: string; readonly alt:
   return problems;
 }
 
+/**
+ * A stored set's reference (`CodeQuestion.storedTests`): its name a SHA-256,
+ * its counts whole and adding up (every test but the samples hidden), its
+ * samples visible, and no inline tests beside it.
+ */
+function storedTestsProblems(stored: NonNullable<Extract<Question, { kind: "code" }>["storedTests"]>, inline: boolean, at: string): ExamProblem[] {
+  const problems: ExamProblem[] = [];
+  const whole = (n: unknown, min: number) => typeof n === "number" && Number.isInteger(n) && n >= min;
+  if (inline) problems.push({ path: at, message: "A question's tests are kept inline or in storage (storedTests), not both." });
+  if (typeof stored.sha256 !== "string" || !SHA256.test(stored.sha256)) problems.push({ path: `${at}.sha256`, message: "Stored tests are named by the SHA-256 of their JSON, 64 lowercase hex." });
+  if (!whole(stored.count, 1)) problems.push({ path: `${at}.count`, message: "Stored tests count one test or more." });
+  if (!whole(stored.hidden, 0) || (whole(stored.count, 1) && stored.hidden > stored.count)) problems.push({ path: `${at}.hidden`, message: "The hidden count is a whole number, at most the count." });
+  if (!whole(stored.bytes, 1)) problems.push({ path: `${at}.bytes`, message: "The stored tests' size is a whole number of bytes." });
+  if (!Array.isArray(stored.samples)) problems.push({ path: `${at}.samples`, message: "The samples are a list of the visible tests." });
+  else {
+    if (stored.samples.some((t) => t.hidden !== false)) problems.push({ path: `${at}.samples`, message: "A sample is a visible test." });
+    if (whole(stored.count, 1) && whole(stored.hidden, 0) && stored.samples.length !== stored.count - stored.hidden) {
+      problems.push({ path: `${at}.samples`, message: `Every visible test is a sample: ${stored.count - stored.hidden} by the counts, ${stored.samples.length} given.` });
+    }
+  }
+  return problems;
+}
+
 /** Problems with one question, reported under `at` (e.g. `questions.2`). */
 export function validateQuestion(question: Question, at: string): ExamProblem[] {
   const problems: ExamProblem[] = [];
@@ -146,7 +169,10 @@ export function validateQuestion(question: Question, at: string): ExamProblem[] 
       break;
     }
     case "code": {
-      const tests = question.tests ?? [];
+      const stored = question.storedTests;
+      // Kept in storage (a content item's large set): the row's samples stand for the tests the checks below can see.
+      const tests = stored === undefined ? (question.tests ?? []) : stored.samples;
+      if (stored !== undefined) problems.push(...storedTestsProblems(stored, (question.tests ?? []).length > 0, `${at}.storedTests`));
       for (const language of languagesOf(question)) {
         if (!(CODE_LANGUAGES as readonly string[]).includes(language)) {
           problems.push({
@@ -159,7 +185,7 @@ export function validateQuestion(question: Question, at: string): ExamProblem[] 
         problems.push({ path: `${at}.languages`, message: "The default language must be one of those offered." });
       }
       // Scored by its tests if it has any; otherwise a grader needs a rubric.
-      if (tests.length === 0 && question.rubric.length === 0) {
+      if (tests.length === 0 && stored === undefined && question.rubric.length === 0) {
         problems.push({
           path: `${at}.rubric`,
           message: "A code question is scored by its tests, or by a rubric if it has none; it needs one or the other.",
@@ -173,7 +199,7 @@ export function validateQuestion(question: Question, at: string): ExamProblem[] 
           problems.push({ path: `${at}.tests.${j}.weight`, message: "Every test needs a weight greater than zero." });
         }
       });
-      if (tests.length > 0 && tests.every((t) => !t.hidden)) {
+      if (stored === undefined ? tests.length > 0 && tests.every((t) => !t.hidden) : Number.isInteger(stored.hidden) && stored.hidden === 0 && stored.count > 0) {
         problems.push({
           path: `${at}.tests`,
           message: "At least one test must be hidden; a candidate who has seen every test can print the answers.",
