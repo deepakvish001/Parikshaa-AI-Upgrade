@@ -5,6 +5,7 @@ import { Unzip, UnzipInflate } from "fflate";
 import { CONTENT_TYPES, type ContentType, type GateProblem } from "@parikshaa/store";
 import { CURRICULA } from "./content/curricula.js";
 import { CONTENT_SCHEMAS } from "./content/schemas.js";
+import { linkProblems } from "./content-text.js";
 import type { ManifestTrack } from "./content/types.js";
 
 /**
@@ -53,6 +54,18 @@ export interface BundleItem {
   readonly item: unknown;
   /** What went wrong reading it (a `$file` that is missing, or outside the bundle). */
   readonly problems: readonly GateProblem[];
+  /**
+   * Each `$file` the item was read from: the field it filled
+   * (`translations.hi-Latn.editorial`) and the path as written. Gate 2 warns
+   * when a file's name says the other language (L13, content-text.ts).
+   */
+  readonly sources?: readonly FileSource[];
+}
+
+/** A field filled from a `$file`: where in the item, and the path the item gave. */
+export interface FileSource {
+  readonly at: string;
+  readonly file: string;
 }
 
 export interface Bundle {
@@ -242,8 +255,10 @@ export function filesBundle(files: ReadonlyMap<string, Uint8Array>): Bundle {
     if (!isObject(doc) || typeof doc.schema !== "string" || !doc.schema.startsWith("parikshaa.content/") || doc.schema === BUNDLE_SCHEMA) continue;
     if (items.length >= BUNDLE_LIMITS.items) throw new BundleRefused("too_large", `The bundle has more than ${BUNDLE_LIMITS.items} items; at most ${BUNDLE_LIMITS.items} go in one upload`);
     const local: GateProblem[] = [];
+    const sources: FileSource[] = [];
     const dir = posix.dirname(path);
     const resolved = resolveFiles(doc, (relative, where) => {
+      sources.push({ at: where, file: relative });
       const target = posix.normalize(posix.join(dir, relative));
       if (relative.startsWith("/") || target === ".." || target.startsWith("../") || !target.startsWith(root) || hidden(target)) {
         local.push({ gate: "file", message: `${where}: $file ${relative} is outside the bundle` });
@@ -261,7 +276,7 @@ export function filesBundle(files: ReadonlyMap<string, Uint8Array>): Bundle {
         return "";
       }
     });
-    items.push({ file: path.slice(root.length), item: resolved, problems: local });
+    items.push({ file: path.slice(root.length), item: resolved, problems: local, sources });
   }
   const assets = new Map<string, Uint8Array>();
   for (const [path, data] of files) if (path.startsWith(root) && !hidden(path) && !path.endsWith(".json")) assets.set(path.slice(root.length), data);
@@ -393,9 +408,12 @@ export function manifestProblems(doc: unknown): GateProblem[] {
   const problem = (t: ManifestTrack, message: string) => out.push({ gate: "manifest", message: `manifest: tracks ${t.slug}: ${message}` });
   const checkpointIds = new Map<string, string>();
   for (const t of manifest.tracks ?? []) {
+    // L15: Learn's course page draws a track's description as Markdown, links and all.
+    for (const p of linkProblems(t.description)) problem(t, `description: ${p}`);
     for (const [lang, text] of Object.entries(t.translations ?? {})) {
       if (text === undefined) continue;
       if (lang === base) problem(t, `translations.${lang} is the tracks' own language (text_language ${base})`);
+      if (typeof text.description === "string") for (const p of linkProblems(text.description)) problem(t, `translations.${lang}.description: ${p}`);
       if (text.modules !== undefined && text.modules.length !== t.modules.length) {
         problem(t, `translations.${lang}.modules has ${text.modules.length} titles, the track has ${t.modules.length} modules (the same count, in the same order)`);
       }

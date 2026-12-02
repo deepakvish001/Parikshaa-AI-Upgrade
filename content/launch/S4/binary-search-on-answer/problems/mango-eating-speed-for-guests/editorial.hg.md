@@ -62,7 +62,7 @@ Pehle kuch cases haath se nikaalte hain.
 
 **Example 1:** `n = 4, h = 7`, crates `9 4 12 7` → `6`.
 
-**Kyun ye example?** Jawab 1 se 12 ki range ke beech me hai, aur usse neeche ki speeds sirf 1 ghante se fail hoti hain. Ye dikhata hai ki upar round karna sach me maayne rakhta hai: speed 6 par 7 wala crate ab bhi 2 ghante leta hai.
+**Kyun ye example?** Jawab 1 se 12 ki range ke beech me hai, aur usse theek neeche wali speed, 5, sirf 1 ghante se fail hoti hai. Ye dikhata hai ki upar round karna sach me maayne rakhta hai: speed 6 par 7 wala crate ab bhi 2 ghante leta hai.
 
 **Example 2:** `n = 3, h = 3`, crates `5 3 8` → `8`.
 

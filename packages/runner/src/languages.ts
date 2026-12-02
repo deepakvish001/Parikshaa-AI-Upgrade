@@ -29,6 +29,13 @@ export interface LanguageSpec {
   readonly run: (memoryMb: number) => readonly string[];
   /** Whether a hard address-space limit can be applied to the run. */
   readonly addressSpaceLimit: boolean;
+  /**
+   * The native program the build makes. Its fixed-size data (its code and its
+   * global and static arrays) is mapped before main runs, under the
+   * address-space limit, so it must fit in the memory limit for the program to
+   * start at all.
+   */
+  readonly binary?: string;
 }
 
 /**
@@ -88,12 +95,14 @@ export const SPECS: Readonly<Record<Language, LanguageSpec>> = {
     compile: ["gcc", "-O2", "-std=c17", "-o", "main", "main.c", "-lm"],
     run: () => ["./main"],
     addressSpaceLimit: true,
+    binary: "main",
   },
   cpp: {
     file: "main.cpp",
     compile: ["g++", "-O2", "-std=c++17", "-o", "main", "main.cpp"],
     run: () => ["./main"],
     addressSpaceLimit: true,
+    binary: "main",
   },
   java: {
     file: "Main.java",

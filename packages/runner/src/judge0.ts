@@ -1,8 +1,8 @@
 import { RunnerUnavailable, type CodeRunner } from "./client.js";
 import {
   CHECKER_LIMITS,
-  OUT_OF_MEMORY,
   clampLimits,
+  crashVerdict,
   truncate,
   type Limits,
   type RunRequest,
@@ -312,7 +312,7 @@ function failure(s: Submission, stderr: string, limits: Limits): TestStatus | nu
   if (id === STATUS.timeLimit) return "time_limit";
   if (id === STATUS.outputLimit) return "output_limit";
   const nearCap = typeof s.memory === "number" && s.memory >= limits.memoryMb * 1024 * 0.9;
-  return OUT_OF_MEMORY.test(stderr) || OUT_OF_MEMORY.test(decode(s.message)) || nearCap ? "memory_limit" : "runtime_error";
+  return crashVerdict(`${stderr}\n${decode(s.message)}`, nearCap);
 }
 
 /** A checker says right by ending 0 and wrong by ending 1; anything else is the question's fault. */

@@ -144,6 +144,18 @@ describe("a bulk upload", () => {
     expect((await call("GET", owner, "/practice-admin/problems")).json().problems.filter((p: { slug: string }) => p.slug === "apt-quant-two-numbers")).toHaveLength(1);
   });
 
+  it("takes a slug the site never had at version 2 as its first version, and publishes it as version 2", async () => {
+    const first = await upload([mcqItem({ version: 2 })]);
+    expect(statuses(first)).toEqual([["apt-quant-two-numbers", "passed"]]);
+    expect(first.items[0].current).toMatchObject({ version: 2, state: "draft", publishedVersion: null });
+    const res = await call("POST", owner, "/practice-admin/content/publish", { upload: first.id });
+    expect(res.json()).toMatchObject({ published: [{ namespace: "problem", slug: "apt-quant-two-numbers", version: 2 }], refused: [] });
+    expect((await call("GET", null, "/practice/learn/problems/apt-quant-two-numbers")).json().title).toBe("Two piles of mangoes");
+    // Version 1 of it afterwards is older than the live one: refused.
+    const older = await upload([mcqItem({ title: "Two piles of ripe mangoes" })]);
+    expect(older.items[0]).toMatchObject({ status: "failed", problems: [{ gate: "version", message: expect.stringContaining("older") }] });
+  });
+
   it("reports gate 1 and 2 problems at once, item by item, and sends only good items to the runner", async () => {
     const noEmpty = sqlItem().datasets.map((d) => (d.purpose === "empty" ? { ...d, purpose: "edge" } : d));
     const res = await send(owner, bundleJson([mcqItem({ correct: 7 }), mcqItem({ slug: "apt-copy" }), sqlItem({ datasets: noEmpty }), mcqItem({ slug: "apt-quant-two-numbers" })]));

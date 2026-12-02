@@ -62,7 +62,7 @@ Let's work out a few cases by hand first.
 
 **Example 1:** `n = 4, h = 7`, crates `9 4 12 7` → `6`.
 
-**Why this example?** The answer is in the middle of the range 1 to 12, and the speeds just below it fail by only 1 hour. It shows that the rounding up really matters: at speed 6, the crate of 7 still costs 2 hours.
+**Why this example?** The answer is in the middle of the range 1 to 12, and the speed just below it, 5, fails by only 1 hour. It shows that the rounding up really matters: at speed 6, the crate of 7 still costs 2 hours.
 
 **Example 2:** `n = 3, h = 3`, crates `5 3 8` → `8`.
 

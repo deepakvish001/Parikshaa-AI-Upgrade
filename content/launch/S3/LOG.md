@@ -62,6 +62,13 @@
   recursion segfault) is reported as WA, not MLE/RE. Probable cause noted by a problem agent: the meter in
   `packages/runner/src/execute.ts` ends with WEXITSTATUS of a signalled status (0). Lanes therefore avoid C++
   wrong solutions that crash. Worth a fix and a re-run of the gates.
+  Coordinator (1 Dec 2026): fixed by the runner-RE slice (a signal death is RE). The 2 C++ wrongs that crashed on
+  every failing test, unsigned-rise-count and empty-safe-neighbours (`wrong-size-minus-one.cpp`, segfault, exit 139),
+  now expect RE; their `why`, editorials and revision card say RE instead of "a crash is judged as WA here".
+  Review (1 Dec 2026): 2 more C++ wrongs of local-setup-and-debugger crash on the samples and now expect RE too:
+  robot-wall-bumps `wrong-no-edge-check.cpp` (SIGSEGV on all 3 samples; 27 RE, 3 WA, 8 pass) and reset-per-case-tally
+  `wrong-sized-by-first.cpp` (SIGSEGV on sample 2; 10 RE, 3 WA, 23 pass). Their WA rested on undefined behaviour.
+  robot-wall-bumps `wrong-swapped-bounds.cpp` keeps WA (16 WA, deterministic on the 1 x 2 room); its `why` names both.
 - Trace spec: some dry runs watch `array.array` values or attributes (`nums.items`); F2 lists list/tuple/str/bytes.
   Check these when the trace harness lands (generics-templates-and-boxing: primitive-memory-sum, two-type-stacks).
 
@@ -622,6 +629,16 @@ None so far.
     subarray-or-subsequence, big-product-modulo and non-decreasing-fix keep their statement (input, output,
     constraints) in English in the Hinglish file too, with one italic Hinglish line on top saying so; titles, hints,
     sample explanations and editorials are fully Hinglish. Check the player and importer are fine with this.
+    Coordinator (1 Dec 2026, language gates P03): the gate fails such a copy as "not translated" (L8), so each of the
+    four now names its English fields in `translations["hi-Latn"].keep_base` (statement, input_format,
+    output_format, constraints; non-decreasing-fix also statement_rules.no_answer and output_when_empty), which L8
+    accepts for exactly those fields; Learn shows the English text there (CONTENT-FORMAT §2h). The validator prints
+    them as a note.
+    Owner's decision (1 Dec 2026, later): every chapter in simple English and Hinglish. So the four no longer use
+    `keep_base`: their Hinglish statement, formats, constraints and statement rules are translated, and the
+    statement's task line stays in English as a quoted example (a `>` quote after "Task wali line contest me English
+    me aise likhi hoti hai:", then a one-line Hinglish "Yaani ..."). Numbers and `code` are the same as the English
+    text, so L5 holds; the full English statement is the English version, and the editorials quote its key phrases.
   - Custom checkers (any case or any valid answer): is-it-a-permutation and yes-in-any-case (YES/NO in any case;
     yes-in-any-case rejects anything that is not YES/NO and was tested with `yEs`/`no`), pairwise-distinct-blocks (any
     optimal split; it prints block lengths, not cut positions, to keep output under 1 MiB), any-valid-pair (any pair).

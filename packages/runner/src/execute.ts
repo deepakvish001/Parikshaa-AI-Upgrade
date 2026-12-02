@@ -1,5 +1,7 @@
 import { spawn, spawnSync } from "node:child_process";
-import { chmod, chown, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { constants as fsConstants } from "node:fs";
+import { chmod, chown, mkdtemp, open, rm, writeFile, type FileHandle } from "node:fs/promises";
+import { constants as osConstants } from "node:os";
 import { join } from "node:path";
 import { accepts, EXACT, splitResult, type Checker } from "./judge.js";
 import { SPECS, type Language } from "./languages.js";
@@ -161,11 +163,15 @@ export const truncate = (text: string, cap = REPORT_CAP): string =>
   text.length <= cap ? text : `${text.slice(0, cap)}\n… (${text.length - cap} more characters)`;
 
 interface Outcome {
+  /** The program's exit code; null when a signal ended it. */
   readonly exitCode: number | null;
-  readonly signal: NodeJS.Signals | null;
+  /** The signal that ended the program, by name ("SIGFPE"); null when it exited. */
+  readonly signal: string | null;
   readonly stdout: string;
   readonly stderr: string;
   readonly timeMs: number;
+  /** Processor time the program used, from the meter; null when it was not measured. */
+  readonly cpuMs: number | null;
   readonly memoryKb: number | null;
   readonly timedOut: boolean;
   readonly outputExceeded: boolean;
@@ -173,14 +179,38 @@ interface Outcome {
 
 /**
  * The meter: the innermost wrapper of a test run. It starts the program as its
- * child, waits for it, and reports the child's peak resident memory and the
- * time it ran on descriptor 3, which the program itself never gets. A program
- * killed by a signal is reported the same way, and the meter then dies of the
- * same signal so the outcome reads exactly as it would without it.
+ * child, waits for it, and reports on descriptor 3, which the program itself
+ * never gets, one line: the child's peak resident memory (KiB), the time it ran
+ * and the processor time it used (ms), its exit code, and the signal that
+ * ended it (0 for none). The meter then exits with the child's code, or 128 +
+ * the signal's number, as a shell reports it.
+ *
+ * It once died of the child's signal instead, so that the outcome read as it
+ * would without it. That failed twice. In a slot's run the meter is process 1
+ * of the run's own PID namespace (unshare --pid --fork starts it), and the
+ * kernel drops a signal that process 1 sends itself without a handler: the
+ * meter lived on and exited 0, so a division by zero, an abort() or a segfault
+ * read as a normal exit and was judged on its output, as a wrong answer. And
+ * Python cannot reset SIGKILL's handler, so a program stopped at the
+ * processor-time limit read as the meter's own crash, a runtime error. The
+ * report holds in every case, so `contained` takes how the program ended from
+ * it (`meterReport`), and from the wrapper's own status when there is none.
+ *
+ * The program runs as the meter's own uid, so the meter makes itself
+ * undumpable before it starts it: the program can then neither trace the
+ * meter nor take a copy of its descriptor 3 (pidfd_getfd, which the run's
+ * filter allows), and so cannot write a report of its own. Python's own
+ * SIGINT handler goes too: without a handler, process 1 of a namespace cannot
+ * be signalled from inside it, so the program cannot stop the meter before it
+ * reports. (The program itself gets the default SIGINT either way: exec
+ * resets a handler.)
  */
 const METER = [
-  "import os, sys, time, resource, signal",
+  "import ctypes, os, sys, time, resource, signal",
   "resource.setrlimit(resource.RLIMIT_CORE, (0, 0))",
+  "# PR_SET_DUMPABLE (4) to 0: exec makes the program dumpable again, as ever.",
+  "ctypes.CDLL(None).prctl(4, ctypes.c_ulong(0), ctypes.c_ulong(0), ctypes.c_ulong(0), ctypes.c_ulong(0))",
+  "signal.signal(signal.SIGINT, signal.SIG_DFL)",
   "argv = sys.argv[1:]",
   "t0 = time.monotonic()",
   "pid = os.fork()",
@@ -193,13 +223,51 @@ const METER = [
   "        os._exit(127)",
   "_, status, usage = os.wait4(pid, 0)",
   "elapsed = int((time.monotonic() - t0) * 1000)",
-  "os.write(3, ('%d %d\\n' % (usage.ru_maxrss, elapsed)).encode())",
-  "if os.WIFSIGNALED(status):",
-  "    sig = os.WTERMSIG(status)",
-  "    signal.signal(sig, signal.SIG_DFL)",
-  "    os.kill(os.getpid(), sig)",
-  "os._exit(os.WEXITSTATUS(status))",
+  "cpu = int((usage.ru_utime + usage.ru_stime) * 1000)",
+  "sig = os.WTERMSIG(status) if os.WIFSIGNALED(status) else 0",
+  "code = 128 + sig if sig else os.WEXITSTATUS(status)",
+  "os.write(3, ('%d %d %d %d %d\\n' % (usage.ru_maxrss, elapsed, cpu, code, sig)).encode())",
+  "os._exit(code)",
 ].join("\n");
+
+/** A signal's name from its number on this machine, as the meter reports it. */
+const signalName = (signal: number): string =>
+  Object.entries(osConstants.signals).find(([, n]) => n === signal)?.[0] ?? `signal ${signal}`;
+
+/** The meter's line on one run. */
+export interface MeterReport {
+  /** Peak resident memory, KiB. */
+  readonly maxRssKb: number;
+  /** Time the program ran, ms. */
+  readonly ranMs: number;
+  /** Processor time it used, ms: the kernel's exact count. */
+  readonly cpuMs: number;
+  /** The code the meter exits with: the program's, or 128 + the signal's number. */
+  readonly code: number;
+  /** The signal that ended the program, by number; 0 when it exited. */
+  readonly signal: number;
+}
+
+/**
+ * The meter's report on a run, from what came on descriptor 3 and how the
+ * wrapper ended; null when there is none to trust, and the wrapper's own status
+ * is then all there is. Either the meter never reported (the runner stopped it
+ * at the time limit or the output cap), or the line is not its own.
+ *
+ * Only one line is taken, and only when the wrapper exited with the code that
+ * line names, as the meter does once it has reported (unshare and prlimit pass
+ * that code on). So a line the program wrote itself, had it got hold of the
+ * descriptor despite METER, is not taken: the meter would write its own as
+ * well, or the program would have to stop it, and the meter then exits some
+ * other way.
+ */
+export function meterReport(text: string, exitCode: number | null, signal: string | null): MeterReport | null {
+  const fields = /^(\d+) (\d+) (\d+) (\d+) (\d+)$/.exec(text.trim())?.slice(1).map(Number);
+  if (fields === undefined) return null;
+  const [maxRssKb, ranMs, cpuMs, code, killedBy] = fields as [number, number, number, number, number];
+  if (signal !== null || exitCode !== code || (killedBy !== 0 && code !== 128 + killedBy)) return null;
+  return { maxRssKb, ranMs, cpuMs, code, signal: killedBy };
+}
 
 /**
  * The run's own seccomp filter, installed after setpriv and inherited by
@@ -253,6 +321,21 @@ const EXEC = [
   "    os._exit(127)",
 ].join("\n");
 
+/**
+ * The processor-time limit of a run, a second over its wall-clock limit: the
+ * wall clock stops a single-threaded program first, so only a program with
+ * several threads gets here. This is the soft limit, where the kernel sends
+ * SIGXCPU; the hard limit, a second later, is SIGKILL, for a program that
+ * ignores SIGXCPU.
+ *
+ * The two must differ. With soft and hard alike the kernel sends SIGKILL
+ * alone, which tells nothing about why, and the processor time the meter sees
+ * cannot tell it either: the kernel enforces the limit on its sampled count,
+ * and the meter's exact count is well short of it on a busy machine (6.85 s
+ * at a 7 s limit, 1 Dec 2026). See `atCpuLimit`.
+ */
+const cpuSeconds = (limits: Limits): number => Math.ceil(limits.timeMs / 1000) + 1;
+
 let meterAvailable: boolean | undefined;
 /** Whether the meter can run here: it needs python3, which every runner image has. */
 const canMeasure = (): boolean => (meterAvailable ??= spawnSync("python3", ["-c", ""]).status === 0);
@@ -274,11 +357,10 @@ export interface WrapOptions {
  */
 export function sandboxed(argv: readonly string[], options: WrapOptions): string[] {
   const { limits, slot } = options;
-  const cpuSeconds = Math.ceil(limits.timeMs / 1000) + 1;
   return [
     ...(slot === null ? [] : ["unshare", "--net", "--ipc", "--uts", "--pid", "--fork", "--kill-child", "--"]),
     "prlimit",
-    `--cpu=${cpuSeconds}`,
+    `--cpu=${cpuSeconds(limits)}:${cpuSeconds(limits) + 1}`,
     `--fsize=${MAX_FILE_BYTES}`,
     `--nofile=${MAX_OPEN_FILES}`,
     "--core=0",
@@ -403,15 +485,21 @@ function contained(
     child.on("close", (exitCode, signal) => {
       clearTimeout(timer);
       const wall = Number((process.hrtime.bigint() - started) / 1_000_000n);
-      const [maxRssKb, ranMs] = /^(\d+) (\d+)$/.exec(metered.trim())?.slice(1).map(Number) ?? [];
+      const report = measure ? meterReport(metered, exitCode, signal) : null;
+      if (report === null) {
+        resolve({ exitCode, signal, stdout, stderr, timeMs: wall, cpuMs: null, memoryKb: null, timedOut, outputExceeded });
+        return;
+      }
       resolve({
-        exitCode,
-        signal,
+        // How the program ended, as the meter saw it: see METER for why not the wrapper's status.
+        exitCode: report.signal === 0 ? report.code : null,
+        signal: report.signal === 0 ? null : signalName(report.signal),
         stdout,
         stderr,
         // The meter's own clock leaves out the wrappers' start-up.
-        timeMs: ranMs ?? wall,
-        memoryKb: maxRssKb ?? null,
+        timeMs: report.ranMs,
+        cpuMs: report.cpuMs,
+        memoryKb: report.maxRssKb,
         timedOut,
         outputExceeded,
       });
@@ -421,15 +509,145 @@ function contained(
 
 /** What each language says when it runs out of memory. */
 export const OUT_OF_MEMORY = /MemoryError|std::bad_alloc|OutOfMemoryError|heap out of memory|Cannot allocate memory/;
+/** What each language says when its call stack overflows: a runtime error, however much memory the run held. */
+export const STACK_OVERFLOW = /StackOverflowError|RecursionError|Maximum call stack size exceeded/;
 
-/** How a run ended, before its output is judged; null when it ended normally. */
-function failure(outcome: Outcome, limits: Limits): TestStatus | null {
+/**
+ * A crashed run's verdict: a memory limit when the program said it ran out of
+ * memory, or used nearly all it may without saying its stack overflowed (a
+ * JVM's -Xss stack counts in its peak memory); a runtime error otherwise.
+ */
+export const crashVerdict = (said: string, nearCap: boolean): "memory_limit" | "runtime_error" =>
+  OUT_OF_MEMORY.test(said) || (nearCap && !STACK_OVERFLOW.test(said)) ? "memory_limit" : "runtime_error";
+
+/**
+ * Whether the kernel stopped the program at the processor-time limit (a
+ * program with several threads gets there before the wall clock runs out):
+ * SIGXCPU at the soft limit, or SIGKILL at the hard one for a program that
+ * ignores SIGXCPU. That SIGKILL is told from others by the processor time the
+ * meter saw, which may fall short of what the kernel counted, so the test
+ * allows the whole second between the two limits.
+ */
+const atCpuLimit = (outcome: Outcome, limits: Limits): boolean =>
+  outcome.signal === "SIGXCPU" ||
+  (outcome.signal === "SIGKILL" && outcome.cpuMs !== null && outcome.cpuMs >= cpuSeconds(limits) * 1000);
+
+/**
+ * Whether a run held nearly all the memory it may (nine tenths of the limit):
+ * its peak resident memory, or its fixed-size data, which C and C++ map whole
+ * under the address-space limit before main runs. Such a program can fail in
+ * the loader or at its first allocation having touched little of its arrays.
+ */
+const nearCap = (outcome: Outcome, limits: Limits, fixedKb: number | null): boolean =>
+  Math.max(outcome.memoryKb ?? 0, fixedKb ?? 0) >= limits.memoryMb * 1024 * 0.9;
+
+/**
+ * How a run ended, before its output is judged; null when it ended normally.
+ *
+ * Time and output first: the runner itself stopped those. Then the program's
+ * own end: a non-zero exit or a death by any other signal (a division by zero,
+ * an abort, a segfault) is a runtime error, or a memory limit when the program
+ * said it ran out of memory or held nearly all it may.
+ */
+function failure(outcome: Outcome, limits: Limits, fixedKb: number | null): TestStatus | null {
   if (outcome.outputExceeded) return "output_limit";
-  if (outcome.timedOut || outcome.signal === "SIGXCPU") return "time_limit";
+  if (outcome.timedOut || atCpuLimit(outcome, limits)) return "time_limit";
   if (outcome.exitCode === 0 && outcome.signal === null) return null;
-  const nearCap = outcome.memoryKb !== null && outcome.memoryKb >= limits.memoryMb * 1024 * 0.9;
-  return OUT_OF_MEMORY.test(outcome.stderr) || nearCap ? "memory_limit" : "runtime_error";
+  return crashVerdict(outcome.stderr, nearCap(outcome, limits, fixedKb));
 }
+
+/** KiB as whole MB, for a learner's note. */
+const megabytes = (kb: number): number => Math.round(kb / 1024);
+
+/**
+ * A native program's fixed-size data once loaded, in KiB: the memory sizes of
+ * its ELF file's loadable segments added up (its code, its initialised data,
+ * and the zero-filled global and static arrays, which take no room in the
+ * file). Null when the file is not an ELF file this can read.
+ *
+ * The file is the compiler's output, read before any test runs, without
+ * following a link and without waiting on a pipe.
+ */
+export async function loadedKb(path: string): Promise<number | null> {
+  let file: FileHandle | undefined;
+  try {
+    file = await open(path, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW | fsConstants.O_NONBLOCK);
+    const head = Buffer.alloc(64);
+    const { bytesRead } = await file.read(head, 0, head.length, 0);
+    // "\x7fELF", then the class (1: 32-bit, 2: 64-bit) and the byte order (1: little-endian, 2: big).
+    if (bytesRead < 52 || head.readUInt32BE(0) !== 0x7f454c46) return null;
+    const wide = head[4] === 2;
+    const little = head[5] === 1;
+    if ((!wide && head[4] !== 1) || (!little && head[5] !== 2) || (wide && bytesRead < 64)) return null;
+    const read16 = (b: Buffer, at: number) => (little ? b.readUInt16LE(at) : b.readUInt16BE(at));
+    const readWord = (b: Buffer, at: number) =>
+      wide ? Number(little ? b.readBigUInt64LE(at) : b.readBigUInt64BE(at)) : little ? b.readUInt32LE(at) : b.readUInt32BE(at);
+    const tableAt = readWord(head, wide ? 0x20 : 0x1c);
+    const entrySize = read16(head, wide ? 0x36 : 0x2a);
+    const entries = read16(head, wide ? 0x38 : 0x2c);
+    if (entries === 0 || entries > 512 || entrySize < (wide ? 56 : 32)) return null;
+    const table = Buffer.alloc(entrySize * entries);
+    if ((await file.read(table, 0, table.length, tableAt)).bytesRead < table.length) return null;
+    let bytes = 0;
+    for (let i = 0; i < entries; i++) {
+      const at = i * entrySize;
+      const type = little ? table.readUInt32LE(at) : table.readUInt32BE(at);
+      if (type === 1) bytes += readWord(table, at + (wide ? 0x28 : 0x14)); // PT_LOAD: its p_memsz
+    }
+    return Math.ceil(bytes / 1024);
+  } catch {
+    return null;
+  } finally {
+    await file?.close();
+  }
+}
+
+/** What the common deadly signals mean, in a learner's words. */
+const SIGNAL_MEANING: Readonly<Record<string, string>> = {
+  SIGFPE: "an arithmetic error, such as a division by zero",
+  SIGSEGV: "an invalid memory access, such as a stack overflow from deep recursion, a null pointer or an index far out of range",
+  SIGABRT: "the program aborted, as an uncaught C++ exception, std::bad_alloc, a failed assert or abort() does",
+  SIGBUS: "an invalid memory access",
+  SIGILL: "an illegal instruction",
+  SIGKILL: "the program was killed, as happens when it runs out of memory",
+};
+
+/**
+ * A line for the end of a test's stderr, saying how the program ended when it
+ * cannot say so itself: the signal that killed it (a shell prints "Floating
+ * point exception"; the runner has no shell), the processor-time limit, or a
+ * non-zero exit code with nothing printed. For a memory limit it says so
+ * instead of what the signal usually means: a SIGSEGV there is a failed
+ * allocation, not a bad index. Empty for every other end.
+ */
+function endNote(outcome: Outcome, status: TestStatus, limits: Limits, fixedKb: number | null): string {
+  if (outcome.timedOut || outcome.outputExceeded) return "";
+  if (status === "time_limit") return `Stopped at the processor-time limit of ${cpuSeconds(limits)} s (${outcome.signal ?? "killed"}).`;
+  if (status === "memory_limit") {
+    const ended = outcome.signal !== null ? `Killed by signal ${outcome.signal}` : `Exited with code ${outcome.exitCode ?? "unknown"}`;
+    const limit = limits.memoryMb;
+    if (fixedKb !== null && fixedKb >= limit * 1024 * 0.9) {
+      return `${ended}: the program's global and static arrays take ${megabytes(fixedKb)} MB of the ${limit} MB memory limit, which leaves too little for the rest of the program.`;
+    }
+    // A crash with no word of its own (malloc gave NULL, and the program used it): memory, not an index.
+    if (outcome.signal !== null && nearCap(outcome, limits, fixedKb)) {
+      return `${ended} after using nearly all of the ${limit} MB memory limit: it most likely ran out of memory.`;
+    }
+  }
+  if (outcome.signal !== null) {
+    const meaning = SIGNAL_MEANING[outcome.signal];
+    return `Killed by signal ${outcome.signal}${meaning === undefined ? "" : `: ${meaning}`}.`;
+  }
+  if (outcome.exitCode !== null && outcome.exitCode !== 0 && outcome.stderr.trim() === "") return `Exited with code ${outcome.exitCode}.`;
+  return "";
+}
+
+/** `stderr`, cut to a report's size, with the note on how the program ended after it. */
+const withNote = (stderr: string, note: string): string => {
+  const kept = truncate(stderr, 2048);
+  if (note === "") return kept;
+  return `${kept}${kept === "" || kept.endsWith("\n") ? "" : "\n"}${note}\n`;
+};
 
 /**
  * Kill everything the slot's uid owns, until it owns nothing.
@@ -540,6 +758,25 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
 
     const checker = request.checker ?? EXACT;
     const marker = request.resultMarker;
+    const fixedKb = spec.binary !== undefined && spec.addressSpaceLimit ? await loadedKb(join(dir, spec.binary)) : null;
+    if (fixedKb !== null && fixedKb >= limits.memoryMb * 1024) {
+      // It cannot start: the kernel kills it with SIGSEGV inside execve, before
+      // main, which would read as an invalid memory access. A DSA learner's
+      // oversized global array is the commonest way past the memory limit.
+      const note = `Not run: the program's global and static arrays need ${megabytes(fixedKb)} MB before it starts, and the memory limit is ${limits.memoryMb} MB.\n`;
+      return {
+        compiled: true,
+        tests: request.tests.map((test) => ({
+          id: test.id,
+          status: "memory_limit" as const,
+          timeMs: 0,
+          memoryKb: null,
+          stdout: "",
+          stderr: note,
+          ...(marker === undefined ? {} : { result: null }),
+        })),
+      };
+    }
     const tests: TestResult[] = [];
     for (const test of request.tests) {
       const outcome = await contained(spec.run(limits.memoryMb), {
@@ -554,7 +791,7 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
 
       const { printed, result } = marker === undefined ? { printed: outcome.stdout, result: null } : splitResult(outcome.stdout, marker);
       const judged = marker === undefined ? outcome.stdout : result;
-      let status = failure(outcome, limits);
+      let status = failure(outcome, limits, fixedKb);
       let checkerMessage: string | undefined;
       if (status === null) {
         if (judged === null) status = "wrong_answer";
@@ -570,7 +807,7 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
         timeMs: outcome.timeMs,
         memoryKb: outcome.memoryKb,
         stdout: request.fullOutput === true ? printed : truncate(printed),
-        stderr: truncate(outcome.stderr, 2048),
+        stderr: withNote(outcome.stderr, endNote(outcome, status, limits, fixedKb)),
         ...(marker === undefined ? {} : { result: result === null ? null : truncate(result) }),
         ...(checkerMessage === undefined || checkerMessage === "" ? {} : { checkerMessage: truncate(checkerMessage, 1024) }),
       });

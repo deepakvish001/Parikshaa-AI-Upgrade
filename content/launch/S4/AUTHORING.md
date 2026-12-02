@@ -47,8 +47,10 @@ goes in `.md` files through `{"$file": "editorial.md"}`; the Hinglish mirror poi
   minimal, edge, random_small, output_edge (5 s), so keep those groups small enough for it.
 - **Wrong solutions**: at least 2 (3 is better), in different languages, each a mistake a learner really makes
   (off-by-one in `pre[r] - pre[l-1]`, 32-bit overflow, answer started at 0 with negatives, strict vs non-strict, a
-  forgotten case). `expect` is `WA`, `TLE` or `RE`; use `FAIL` for C++ undefined behaviour (out-of-bounds, `% 0`) and
-  for C++ crashes by signal (the runner reports those as WA). `why` says the mistake in one sentence. Each must fail,
+  forgotten case). `expect` is `WA`, `TLE` or `RE`: the runner reports a death by signal (a C++ segmentation fault,
+  SIGFPE, an abort) as `RE`, so a wrong that crashes on every failing test expects `RE`. Use `FAIL` for C++
+  undefined behaviour (out-of-bounds, `% 0`) whose verdict can change from test to test (a crash on one, garbage
+  output on another). `why` says the mistake in one sentence. Each must fail,
   and the tests must be designed so they do.
 - **L2 and L3: the slow idea must TLE.** Add a wrong solution that is the brute force written in **C++ or Java**
   (`expect: "TLE"`), and make the `random_large` (and `anti`) tests big enough that it runs at least 3× over the time

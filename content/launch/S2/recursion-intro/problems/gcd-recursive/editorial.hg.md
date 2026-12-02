@@ -1,6 +1,6 @@
 ## Samasya
 
-**Har pair `a b` (10^18 tak, dono 0 nahi) ke liye `gcd(a, b)` print karo, Euclid ke niyam wale recursive function `gcdOf(a, b)` se.**
+**Har pair `a b` (10^18 tak, dono ek saath 0 nahi) ke liye `gcd(a, b)` print karo, Euclid ke niyam wale recursive function `gcdOf(a, b)` se.**
 
 ```text
 Input     Output

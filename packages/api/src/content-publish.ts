@@ -235,6 +235,30 @@ function lesson(original: LessonItem): Extract<Projection, { kind: "lesson" }> {
   };
 }
 
+/**
+ * An item's base text as Learn shows it once published, without running
+ * anything: the title, then the statement, the stem (an MCQ's solver values
+ * not filled in) or the lesson's body. What the language rule compares with
+ * the live version's (F1-A2: `ContentStore.publishedTexts` reads the same from
+ * the live row).
+ */
+export function shownText(type: ContentType, original: unknown): string {
+  if (type === "dsa-problem") {
+    const item = defaultSet(original as DsaItem);
+    return `${item.title}\n${item.statement}`;
+  }
+  if (type === "sql-problem" || type === "mcq") {
+    const item = defaultSet(original as SqlItem | McqItem);
+    const unit = type === "mcq" && (item as McqItem).kind === "numeric" && (item as McqItem).unit !== undefined ? `\n\nGive the answer in ${(item as McqItem).unit}.` : "";
+    return `${item.title}\n${item.stem}${unit}`;
+  }
+  if (type === "lesson") {
+    const item = defaultSet(original as LessonItem);
+    return `${item.title}\n${lessonBody(item)}`;
+  }
+  return "";
+}
+
 /** What an item is published as. */
 export function project(type: ContentType, item: unknown, built: Built): Projection {
   if (type === "dsa-problem") return { kind: "problem", problem: dsa(item as DsaItem, built) };
