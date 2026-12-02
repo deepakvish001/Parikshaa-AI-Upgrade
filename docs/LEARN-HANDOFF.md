@@ -393,6 +393,8 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   (`#problemsBySlug` → `practice.problems()` har problem ka poora `question` jsonb laata, sirf slug/id/position ke liye). Fix workflow
   `wf_e1d906a8-ab0` → branch `claude/import-publish-light` (halki store query + publish raaste ki baaki bhaari queries), phir PR; merge +
   deploy ke baad S2 dobara (jaanche hue items phir tez chalenge), phir S1. Saath me 142m workflow `wf_dbf2e334-4a2` → `claude/content-tests-storage`.
+- **2 Dec ~12:00 UTC: Vercel theek.** Owner ne nayi team (`parikshaa`) ki ID aur naya token GitHub me daala; staging web deploy run
+  46870300326 hara, `https://staging.parikshaa.org` par alias. Ab bacha: `claude/import-publish-light` ka PR (S2 publish ka timeout), phir S2, S1.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 
