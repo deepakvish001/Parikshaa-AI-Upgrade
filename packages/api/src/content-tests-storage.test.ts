@@ -337,7 +337,7 @@ describe("rows an earlier server kept inline", () => {
     await asOwner(`UPDATE practice_problems SET question = $1 WHERE id = $2`, [JSON.stringify({ ...bare.question, tests: [] }), bare.id]);
     const stores = { content: content(), practice: practice() };
 
-    // A dry run needs no storage, reads sizes in Postgres, and changes nothing.
+    // A dry run needs no storage, measures the tests of the rows it reads, and changes nothing.
     const dry = await moveInlineTests({ ...stores, tests: new TestSets({ blobs: null }), orgId: ORG, dryRun: true });
     expect(dry).toMatchObject({ dryRun: true, content: { rows: 1, moved: 0 }, practice: { rows: 1, moved: 0 }, bare: 1, repaired: 0 });
     expect(dry.content.storedBytes).toBeGreaterThan(10_000);

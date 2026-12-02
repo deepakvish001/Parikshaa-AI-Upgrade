@@ -2,9 +2,10 @@ import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId } from "@parikshaa/core";
 import { ContentStore, IntakeFull, versionDecision, type ContentDraft, type IntakeCaps, type UploadDraft, type UploadItemDraft } from "./content-store.js";
+import { jsonTextBytes, storedFloor } from "./inline-tests.js";
 import { migrate } from "./migrate.js";
 import { PracticeStore } from "./practice-store.js";
-import { pgliteExecutor, type SqlExecutor } from "./sql.js";
+import { pgliteExecutor, type SqlExecutor, type TransactionSettings } from "./sql.js";
 
 /** Bulk content uploads (migration 0075): the queue, the version rule, drafts and publishing, and who may read them. As `parikshaa_app`. */
 
@@ -423,20 +424,95 @@ describe("a draft's tests, out of the row (staging, 2 Dec 2026: built held 1.27 
     await kept("d-stored", ref);
     await kept("e-mcq", { values: { s: 1 } });
     const page1 = await store.inlineTests(A, { after: null, limit: 1, minBytes: 64 * 1024, withBuilt: true });
-    expect(page1.map((r) => [r.slug, r.state, r.version, r.hash])).toEqual([["a-big", "draft", 1, HASH(1)]]);
-    expect(page1[0]!.textBytes).toBeGreaterThan(120_000);
-    expect(page1[0]!.storedBytes).toBeGreaterThan(0);
-    expect((page1[0]!.built as { tests: unknown[] }).tests).toHaveLength(3);
-    const page2 = await store.inlineTests(A, { after: { namespace: "problem", slug: "a-big" }, limit: 10, minBytes: 64 * 1024, withBuilt: false });
-    expect(page2.map((r) => r.slug)).toEqual(["c-big"]);
-    expect(page2[0]!.built).toBeUndefined();
+    expect(page1.items.map((r) => [r.slug, r.state, r.version, r.hash])).toEqual([["a-big", "draft", 1, HASH(1)]]);
+    expect(page1.next).toEqual({ namespace: "problem", slug: "a-big" });
+    expect(page1.items[0]!.textBytes).toBeGreaterThan(120_000);
+    expect(page1.items[0]!.storedBytes).toBeGreaterThan(0);
+    expect((page1.items[0]!.built as { tests: unknown[] }).tests).toHaveLength(3);
+    const page2 = await store.inlineTests(A, { after: page1.next, limit: 10, minBytes: 64 * 1024, withBuilt: false });
+    expect(page2.items.map((r) => r.slug)).toEqual(["c-big"]);
+    expect(page2.items[0]!.built).toBeUndefined();
+    expect(page2.next).toBeNull();
     // Another organisation's rows are not listed.
-    expect(await store.inlineTests(B, { after: null, limit: 10, minBytes: 0, withBuilt: false })).toEqual([]);
+    expect(await store.inlineTests(B, { after: null, limit: 10, minBytes: 0, withBuilt: false })).toEqual({ items: [], next: null });
 
     expect(await store.slimBuilt(A, { namespace: "problem", slug: "a-big", version: 1, hash: HASH(2) }, ref)).toBe(false);
     expect(await store.slimBuilt(A, { namespace: "problem", slug: "a-big", version: 1, hash: HASH(1) }, ref)).toBe(true);
     expect((await store.item(A, "problem", "a-big"))!.built).toEqual(ref);
-    expect((await store.inlineTests(A, { after: null, limit: 10, minBytes: 64 * 1024, withBuilt: false })).map((r) => r.slug)).toEqual(["c-big"]);
+    expect((await store.inlineTests(A, { after: null, limit: 10, minBytes: 64 * 1024, withBuilt: false })).items.map((r) => r.slug)).toEqual(["c-big"]);
+  });
+
+  it("finds them by what the built takes on disk alone, measures the tests as read, and passes over the rows not over 64 KiB", async () => {
+    // Exactly `bytes` of tests' JSON as Postgres writes it.
+    const sized = (bytes: number) => {
+      const base = [{ id: "t-0", group: "g", hidden: false, input: "", expected: "1\n" }];
+      return [{ ...base[0]!, input: "x".repeat(bytes - jsonTextBytes(base)) }];
+    };
+    await kept("a-small", { tests: tests(2, 10) });
+    await kept("b-over", { tests: sized(64 * 1024 + 1) });
+    await kept("c-under", { tests: sized(64 * 1024) });
+    await kept("d-slim", ref);
+    await kept("e-mcq", { values: { s: 1 } });
+    // The worst pglz does for us: a byte JSON writes in six (\u0001), over and over.
+    await kept("f-packed", { tests: [{ id: "t-0", group: "g", hidden: true, input: "\u0001".repeat(11_000), expected: "1\n" }] });
+    await kept("g-big", { tests: tests(3, 40_000) });
+    await kept("h-empty", { tests: [] });
+    await kept("i-none", {});
+    // Postgres's own sizes, as the old WHERE measured them.
+    await db.exec(`RESET ROLE`);
+    const own = await sql.query<{ slug: string; text_bytes: number | null; stored_bytes: number }>(
+      `SELECT slug, octet_length((built->'tests')::text) AS text_bytes, pg_column_size(built) AS stored_bytes FROM content_items WHERE org_id = $1 ORDER BY slug`,
+      [A],
+    );
+    await db.exec(`SET ROLE parikshaa_app`);
+    const pg = new Map(own.map((r) => [r.slug, r]));
+    expect(pg.get("i-none")!.stored_bytes).toBeLessThanOrEqual(storedFloor(64 * 1024));
+
+    // One row at a time: a page can list none and still go on.
+    const pages: { items: string[]; next: string | null }[] = [];
+    for (let after: { namespace: "problem" | "lesson"; slug: string } | null = null; ; ) {
+      const page = await store.inlineTests(A, { after, limit: 1, minBytes: 64 * 1024, withBuilt: false });
+      pages.push({ items: page.items.map((r) => r.slug), next: page.next?.slug ?? null });
+      if (page.next === null) break;
+      after = page.next;
+    }
+    expect(pages[0]).toEqual({ items: [], next: "a-small" });
+    expect(pages.flatMap((p) => p.items)).toEqual(["b-over", "f-packed", "g-big"]);
+    // Every row whose built is over the floor is read, once, in order; the others are not.
+    expect(pages.map((p) => p.next).filter((s) => s !== null)).toEqual(own.filter((r) => r.stored_bytes > storedFloor(64 * 1024)).map((r) => r.slug));
+
+    const all = await store.inlineTests(A, { after: null, limit: 50, minBytes: 64 * 1024, withBuilt: true });
+    expect(all.next).toBeNull();
+    expect(all.items.map((r) => r.slug)).toEqual(own.filter((r) => (r.text_bytes ?? 0) > 64 * 1024).map((r) => r.slug));
+    expect(pg.get("b-over")!.text_bytes).toBe(64 * 1024 + 1);
+    expect(pg.get("c-under")!.text_bytes).toBe(64 * 1024);
+    for (const row of all.items) expect([row.slug, row.textBytes, row.storedBytes]).toEqual([row.slug, pg.get(row.slug)!.text_bytes, pg.get(row.slug)!.stored_bytes]);
+    const packed = all.items.find((r) => r.slug === "f-packed")!;
+    expect(packed.textBytes).toBeGreaterThan(64 * 1024);
+    // Over a hundred bytes of JSON per byte on disk.
+    expect(packed.storedBytes * 100).toBeLessThan(packed.textBytes);
+    expect(packed.storedBytes).toBeGreaterThan(storedFloor(64 * 1024));
+    expect((all.items.find((r) => r.slug === "b-over")!.built as { tests: unknown[] }).tests).toHaveLength(1);
+  });
+
+  it("runs the move's statements under its own statement timeout, and only those", async () => {
+    await kept("a-big", { tests: tests(3, 40_000) });
+    const seen: string[] = [];
+    const spy: SqlExecutor = {
+      query: <Row>(text: string, params?: readonly unknown[]) => sql.query<Row>(text, params),
+      exec: (text: string) => sql.exec(text),
+      transaction: <T>(fn: (tx: SqlExecutor) => Promise<T>, settings?: TransactionSettings) =>
+        sql.transaction(async (tx) => {
+          seen.push((await tx.query<{ statement_timeout: string }>(`SHOW statement_timeout`))[0]!.statement_timeout);
+          return fn(tx);
+        }, settings),
+    };
+    const watched = new ContentStore(spy);
+    await watched.inlineTests(A, { after: null, limit: 4, minBytes: 64 * 1024, withBuilt: false });
+    await watched.slimBuilt(A, { namespace: "problem", slug: "a-big", version: 1, hash: HASH(1) }, ref);
+    await watched.testlessPublished(A);
+    await watched.item(A, "problem", "a-big");
+    expect(seen).toEqual(["1min", "1min", "1min", "0"]);
   });
 
   it("finds a published problem an older server left without its tests: its built names stored tests, its practice row has none", async () => {

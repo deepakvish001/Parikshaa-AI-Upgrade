@@ -258,7 +258,8 @@ database ko phir bhar dega). Gadbad ho to aage ka fix deploy kijiye (roll forwar
 
 **Purane rows ek baar (operator, VM par), deploy ke baad:**
 
-1. Dry run, kuch nahi badalta, storage nahi chahiye; Postgres se ginti aur MB:
+1. Dry run, kuch nahi badalta, storage nahi chahiye; rows 4-4 karke padh kar ginti aur MB (staging jitni local table par
+   ~20 s, har page 0.3 s se kam; WHERE me koi jsonb operator nahi, sirf `pg_column_size`, `packages/store/src/inline-tests.ts`):
    `docker compose … exec api npm run tests-move -w @parikshaa/api`
 2. Asli: `docker compose … exec api npm run tests-move -w @parikshaa/api -- --move` (ek org: `-- --move --org parikshaa`).
    Har item (draft ya published) aur har practice problem jiske tests row me 64 KiB se bade hain: set storage me, row me

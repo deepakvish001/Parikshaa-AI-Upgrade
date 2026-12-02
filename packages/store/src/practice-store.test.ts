@@ -1,9 +1,10 @@
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId, questionId, type Question } from "@parikshaa/core";
+import { jsonTextBytes, storedFloor } from "./inline-tests.js";
 import { migrate } from "./migrate.js";
 import { EmailTaken, practiceLearner, practiceStaff, PracticeStore, SlugTaken, type ProblemDraft } from "./practice-store.js";
-import { pgliteExecutor, type SqlExecutor } from "./sql.js";
+import { pgliteExecutor, type SqlExecutor, type TransactionSettings } from "./sql.js";
 
 /** Practice sites, learners and what they do (migration 0013). Runs as `parikshaa_app`. */
 
@@ -304,22 +305,94 @@ describe("a problem's inline tests, moved to storage", () => {
     await store.addProblem(A, draft("mcq"));
     const other = await store.addProblem(A, draft("big-two", { question: code([t(0, 10), t(1, 80_000)]) }));
     const all = await store.inlineTestProblems(A, { after: null, limit: 10, minBytes: 64 * 1024, withQuestion: true });
-    expect(all.map((r) => r.slug).sort()).toEqual(["big", "big-two"]);
-    const first = all[0]!;
+    expect(all.items.map((r) => r.slug).sort()).toEqual(["big", "big-two"]);
+    expect(all.next).toBeNull();
+    const first = all.items[0]!;
     expect(first.textBytes).toBeGreaterThan(64 * 1024);
     expect(first.question).toMatchObject({ kind: "code" });
     const rest = await store.inlineTestProblems(A, { after: first.id, limit: 10, minBytes: 64 * 1024, withQuestion: false });
-    expect(rest.map((r) => r.id)).toEqual([all[1]!.id]);
-    expect(rest[0]!.question).toBeUndefined();
-    expect(await store.inlineTestProblems(B, { after: null, limit: 10, minBytes: 0, withQuestion: false })).toEqual([]);
+    expect(rest.items.map((r) => r.id)).toEqual([all.items[1]!.id]);
+    expect(rest.items[0]!.question).toBeUndefined();
+    expect(await store.inlineTestProblems(B, { after: null, limit: 10, minBytes: 0, withQuestion: false })).toEqual({ items: [], next: null });
 
     const slim: Question = { id: questionId(big.id), kind: "code", stem: "Add.", maxScore: 10, rubric: [], language: "python", storedTests: { sha256: "c".repeat(64), count: 2, hidden: 1, bytes: 70_200, samples: [t(0, 10)] } };
-    const row = all.find((r) => r.id === big.id)!;
+    const row = all.items.find((r) => r.id === big.id)!;
     expect(await store.replaceQuestion(A, big.id, "2001-01-01 00:00:00+00", slim)).toBe(false);
     expect(await store.replaceQuestion(A, big.id, row.seen, slim)).toBe(true);
     // Read once, replaced once: a second write on the same reading is refused.
     expect(await store.replaceQuestion(A, big.id, row.seen, slim)).toBe(false);
     expect((await store.problemBySlug(practiceStaff(A), "big"))!.question).toEqual(slim);
-    expect((await store.inlineTestProblems(A, { after: null, limit: 10, minBytes: 64 * 1024, withQuestion: false })).map((r) => r.id)).toEqual([other.id]);
+    expect((await store.inlineTestProblems(A, { after: null, limit: 10, minBytes: 64 * 1024, withQuestion: false })).items.map((r) => r.id)).toEqual([other.id]);
+  });
+
+  it("finds them by what the question takes on disk alone, measures the tests as read, and passes over the rows not over 64 KiB", async () => {
+    // Exactly `bytes` of tests' JSON as Postgres writes it.
+    const sized = (bytes: number) => [{ ...t(0, 0), input: "x".repeat(bytes - jsonTextBytes([t(0, 0)])) }];
+    const slimmed: Question = { id: questionId("q"), kind: "code", stem: "Add.", maxScore: 10, rubric: [], language: "python", storedTests: { sha256: "c".repeat(64), count: 2, hidden: 1, bytes: 70_200, samples: [t(0, 10)] } };
+    const ids = new Map<string, string>();
+    for (const [slug, q] of [
+      ["a-small", code([t(0, 10), t(1, 10)])],
+      ["b-over", code(sized(64 * 1024 + 1))],
+      ["c-under", code(sized(64 * 1024))],
+      ["d-slim", slimmed],
+      ["e-mcq", question],
+      // The worst pglz does for us: a byte JSON writes in six (\u0001), over and over.
+      ["f-packed", code([{ ...t(1, 0), input: "\u0001".repeat(11_000) }])],
+      ["g-big", code([t(0, 10), t(1, 70_000)])],
+    ] as const) {
+      ids.set(slug, (await store.addProblem(A, draft(slug, { question: q as Question }))).id);
+    }
+    await db.exec(`RESET ROLE`);
+    const own = await sql.query<{ id: string; slug: string; text_bytes: number | null; stored_bytes: number }>(
+      `SELECT id, slug, CASE WHEN question->>'kind' = 'code' THEN octet_length((question->'tests')::text) END AS text_bytes, pg_column_size(question) AS stored_bytes FROM practice_problems WHERE org_id = $1 ORDER BY id`,
+      [A],
+    );
+    await db.exec(`SET ROLE parikshaa_app`);
+    const pg = new Map(own.map((r) => [r.slug, r]));
+    expect(pg.get("b-over")!.text_bytes).toBe(64 * 1024 + 1);
+    expect(pg.get("c-under")!.text_bytes).toBe(64 * 1024);
+
+    // One row at a time: a page can list none and still go on.
+    const listed: string[] = [];
+    const read: string[] = [];
+    for (let after: string | null = null; ; ) {
+      const page = await store.inlineTestProblems(A, { after, limit: 1, minBytes: 64 * 1024, withQuestion: false });
+      listed.push(...page.items.map((r) => r.slug));
+      if (page.next === null) break;
+      read.push(page.next);
+      after = page.next;
+    }
+    expect(read).toEqual(own.filter((r) => r.stored_bytes > storedFloor(64 * 1024)).map((r) => r.id));
+    const over = own.filter((r) => (r.text_bytes ?? 0) > 64 * 1024).map((r) => r.slug);
+    expect([...listed].sort()).toEqual(["b-over", "f-packed", "g-big"]);
+    expect(listed).toEqual(over);
+
+    const all = await store.inlineTestProblems(A, { after: null, limit: 50, minBytes: 64 * 1024, withQuestion: true });
+    for (const row of all.items) expect([row.slug, row.textBytes, row.storedBytes]).toEqual([row.slug, pg.get(row.slug)!.text_bytes, pg.get(row.slug)!.stored_bytes]);
+    const packed = all.items.find((r) => r.slug === "f-packed")!;
+    expect(packed.textBytes).toBeGreaterThan(64 * 1024);
+    // Over a hundred bytes of JSON per byte on disk.
+    expect(packed.storedBytes * 100).toBeLessThan(packed.textBytes);
+    expect(packed.storedBytes).toBeGreaterThan(storedFloor(64 * 1024));
+    expect(all.items.find((r) => r.slug === "b-over")!.question).toMatchObject({ kind: "code", tests: [{ id: "t-0" }] });
+  });
+
+  it("runs the move's statements under its own statement timeout, and only those", async () => {
+    const big = await store.addProblem(A, draft("big", { question: code([t(0, 10), t(1, 70_000)]) }));
+    const seen: string[] = [];
+    const spy: SqlExecutor = {
+      query: <Row>(text: string, params?: readonly unknown[]) => sql.query<Row>(text, params),
+      exec: (text: string) => sql.exec(text),
+      transaction: <T>(fn: (tx: SqlExecutor) => Promise<T>, settings?: TransactionSettings) =>
+        sql.transaction(async (tx) => {
+          seen.push((await tx.query<{ statement_timeout: string }>(`SHOW statement_timeout`))[0]!.statement_timeout);
+          return fn(tx);
+        }, settings),
+    };
+    const watched = new PracticeStore(spy);
+    const [row] = (await watched.inlineTestProblems(A, { after: null, limit: 4, minBytes: 64 * 1024, withQuestion: false })).items;
+    expect(await watched.replaceQuestion(A, big.id, row!.seen, code([t(0, 10)]))).toBe(true);
+    await watched.problemBySlug(practiceStaff(A), "big");
+    expect(seen).toEqual(["1min", "1min", "0"]);
   });
 });

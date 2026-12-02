@@ -25,10 +25,15 @@ import { INLINE_MAX, type TestSets } from "./test-sets.js";
  *   tests.
  *
  * Resumable: a row moved is no longer listed, so a run cut off goes on where
- * it stopped. A dry run (the default of the command) reads only sizes, in
- * Postgres, and needs no storage. What the move frees is free inside the
- * tables only: `VACUUM (FULL, ANALYZE) content_items`, then practice_problems,
- * gives it back to the disk (docs/STAGING.md).
+ * it stopped. Rows are found by what their value takes on disk, with no jsonb
+ * operator in the WHERE (staging, 2 Dec 2026: measuring tests there read every
+ * row's built for every page, and the first page hit the statement timeout),
+ * then read `pageSize` at a time and their tests measured as read; the rows
+ * not over 64 KiB are passed over (@parikshaa/store, inline-tests.ts). A dry
+ * run (the default of the command) reads the same pages, changes nothing and
+ * needs no storage. What the move frees is free inside the tables only:
+ * `VACUUM (FULL, ANALYZE) content_items`, then practice_problems, gives it
+ * back to the disk (docs/STAGING.md).
  */
 
 export interface MoveCounts {
@@ -80,21 +85,19 @@ export async function moveInlineTests(options: {
   /** Count, read sizes, change nothing. */
   readonly dryRun: boolean;
   readonly log?: (line: string) => void;
-  /** Rows read at once: a content item's tests are up to ~13 MB. */
+  /** Rows read at once, each with its built or question, a dry run's too (their tests are measured as read): a content item's tests are up to ~13 MB. */
   readonly pageSize?: number;
 }): Promise<MoveReport> {
   const { content, practice, tests, orgId, dryRun } = options;
   const log = options.log ?? (() => undefined);
-  const limit = Math.max(1, options.pageSize ?? (dryRun ? 500 : 4));
+  const limit = Math.max(1, options.pageSize ?? 4);
   const items = counts();
   const problems = counts();
 
-  // Content items: drafts and published.
+  // Content items: drafts and published. A page can list none (every row read was small) and still have a next.
   for (let after: { namespace: "problem" | "lesson"; slug: string } | null = null; ; ) {
     const page = await content.inlineTests(orgId, { after, limit, minBytes: INLINE_MAX, withBuilt: !dryRun });
-    if (page.length === 0) break;
-    for (const row of page) {
-      after = { namespace: row.namespace, slug: row.slug };
+    for (const row of page.items) {
       items.rows++;
       items.storedBytes += row.storedBytes;
       items.textBytes += row.textBytes;
@@ -114,14 +117,14 @@ export async function moveInlineTests(options: {
         log(`${orgId}: ${row.namespace} ${row.slug} changed while it was being moved; left for the next run`);
       }
     }
+    if (page.next === null) break;
+    after = page.next;
   }
 
   // Practice problems: what publishing wrote before storage, and anything else with a large set inline.
   for (let after: string | null = null; ; ) {
     const page = await practice.inlineTestProblems(orgId, { after, limit, minBytes: INLINE_MAX, withQuestion: !dryRun });
-    if (page.length === 0) break;
-    for (const row of page) {
-      after = row.id;
+    for (const row of page.items) {
       problems.rows++;
       problems.storedBytes += row.storedBytes;
       problems.textBytes += row.textBytes;
@@ -141,6 +144,8 @@ export async function moveInlineTests(options: {
         log(`${orgId}: practice problem ${row.slug} changed while it was being moved; left for the next run`);
       }
     }
+    if (page.next === null) break;
+    after = page.next;
   }
 
   // Published by an older server from a draft whose tests are in storage: no tests in the row. Their reference back.

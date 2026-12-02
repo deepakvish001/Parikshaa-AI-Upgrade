@@ -12,8 +12,9 @@ import { TestSets } from "./test-sets.js";
  *   DATABASE_URL=… SUPABASE_URL=… SUPABASE_SECRET_KEY=… npm run tests-move -w @parikshaa/api -- --move [--org ID]
  *
  * As the runtime role (parikshaa_app), organisation by organisation, or the
- * one --org names. A dry run reads sizes in Postgres alone and needs no
- * storage. A run cut off can be run again: it goes on where it stopped. It
+ * one --org names. A dry run reads the rows a few at a time to measure their
+ * tests, changes nothing, and needs no storage. A run cut off can be run
+ * again: it goes on where it stopped. It
  * frees space inside the tables; `VACUUM (FULL, ANALYZE) content_items`, then
  * the same for practice_problems, gives it back to the disk (docs/STAGING.md).
  */

@@ -1,7 +1,8 @@
 import type { OrgId, Question } from "@parikshaa/core";
 import type { Difficulty } from "./question-bank.js";
+import { jsonTextBytes, moveTimeout, storedFloor } from "./inline-tests.js";
 import { enqueue } from "./outbox-store.js";
-import type { SqlExecutor } from "./sql.js";
+import type { SqlExecutor, TransactionSettings } from "./sql.js";
 
 /**
  * Practice (ROADMAP §15): an organisation's practice site, its learners, the
@@ -24,13 +25,44 @@ export type PracticeScope =
 export const practiceStaff = (orgId: OrgId): PracticeScope => ({ orgId, actor: "staff" });
 export const practiceLearner = (orgId: OrgId, learnerId: string | null): PracticeScope & { readonly actor: "learner" } => ({ orgId, actor: "learner", learnerId });
 
-function scoped<T>(sql: SqlExecutor, scope: PracticeScope, fn: (tx: SqlExecutor) => Promise<T>): Promise<T> {
+/** In the scope's transaction; `extra`, settings of the caller's code (the move's statement timeout), with it. */
+function scoped<T>(sql: SqlExecutor, scope: PracticeScope, fn: (tx: SqlExecutor) => Promise<T>, extra: TransactionSettings = {}): Promise<T> {
   return sql.transaction(fn, {
+    ...extra,
     "parikshaa.org_id": scope.orgId,
     "parikshaa.actor": scope.actor,
     "parikshaa.attempt_id": "",
     "parikshaa.learner_id": scope.actor === "learner" ? (scope.learnerId ?? "") : "",
   });
+}
+
+/** A code problem whose question holds its tests inline (`PracticeStore.inlineTestProblems`). */
+export interface InlineTestProblem {
+  readonly id: string;
+  readonly slug: string;
+  /** The row's `updated_at` as read. */
+  readonly seen: string;
+  /** The inline tests' JSON as Postgres writes it, in bytes, measured on the question read (`jsonTextBytes`). */
+  readonly textBytes: number;
+  /** What the row's question takes on disk now, compressed or not. */
+  readonly storedBytes: number;
+  /** With `withQuestion` only. */
+  readonly question?: Question;
+}
+
+/** A page of `PracticeStore.inlineTestProblems`. */
+export interface InlineTestProblemsPage {
+  /** The rows read whose inline tests are over the size asked, by id. */
+  readonly items: readonly InlineTestProblem[];
+  /** Where the next page starts: the last id read, listed or skipped. Null when this page read the last. */
+  readonly next: string | null;
+}
+
+/** A code question's inline tests (`question->>'kind' = 'code' AND jsonb_typeof(question->'tests') = 'array'`); else null. */
+function codeTestsOf(question: unknown): readonly unknown[] | null {
+  if (typeof question !== "object" || question === null || Array.isArray(question)) return null;
+  const q = question as { readonly kind?: unknown; readonly tests?: unknown };
+  return q.kind === "code" && Array.isArray(q.tests) ? q.tests : null;
 }
 
 export interface PracticeSite {
@@ -581,44 +613,65 @@ export class PracticeStore {
 
   /**
    * Code problems whose question holds its tests inline, over `minBytes` of
-   * JSON as Postgres writes it, by id after `after`, `limit` at a time: what
-   * moving tests to storage goes through (content-tests-move.ts). `seen` is
-   * the row's `updated_at` as read, for `replaceQuestion`'s guard.
+   * JSON as Postgres writes it, by id after `after`: what moving tests to
+   * storage goes through (content-tests-move.ts). `limit` rows are read at a
+   * time, each with its question; those that are not code, hold no inline
+   * tests or hold `minBytes` or less are skipped, and `next` goes on past
+   * them. `seen` is the row's `updated_at` as read, for `replaceQuestion`'s
+   * guard.
+   *
+   * The WHERE holds no jsonb operator, which would detoast every row's
+   * question for every page (inline-tests.ts): a row is read when its
+   * question takes more than `storedFloor(minBytes)` on disk, and its tests
+   * are measured here.
    */
   async inlineTestProblems(
     orgId: OrgId,
     options: { readonly after: string | null; readonly limit: number; readonly minBytes: number; readonly withQuestion: boolean },
-  ): Promise<readonly { readonly id: string; readonly slug: string; readonly seen: string; readonly textBytes: number; readonly storedBytes: number; readonly question?: Question }[]> {
-    return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
-      const rows = await tx.query<{ id: string; slug: string; seen: string; text_bytes: number | string; stored_bytes: number | string; question?: Question }>(
-        `SELECT id, slug, updated_at::text AS seen, octet_length((question->'tests')::text) AS text_bytes, pg_column_size(question) AS stored_bytes${options.withQuestion ? ", question" : ""}
-           FROM practice_problems
-          WHERE org_id = $1 AND question->>'kind' = 'code' AND jsonb_typeof(question->'tests') = 'array' AND octet_length((question->'tests')::text) > $2
-            AND ($3::text IS NULL OR id > $3::text)
-          ORDER BY id
-          LIMIT $4`,
-        [orgId, options.minBytes, options.after, options.limit],
-      );
-      return rows.map((r) => ({
-        id: r.id,
-        slug: r.slug,
-        seen: r.seen,
-        textBytes: Number(r.text_bytes),
-        storedBytes: Number(r.stored_bytes),
-        ...(options.withQuestion ? { question: r.question! } : {}),
-      }));
-    });
+  ): Promise<InlineTestProblemsPage> {
+    const limit = Math.max(1, Math.floor(options.limit));
+    return scoped(
+      this.#sql,
+      practiceStaff(orgId),
+      async (tx) => {
+        // After '' on the first page: every id sorts after the empty string.
+        const rows = await tx.query<{ id: string; slug: string; seen: string; stored_bytes: number | string; question: unknown }>(
+          `SELECT id, slug, updated_at::text AS seen, pg_column_size(question) AS stored_bytes, question
+             FROM practice_problems
+            WHERE org_id = $1 AND pg_column_size(question) > $2 AND id > $3::text
+            ORDER BY id
+            LIMIT $4`,
+          [orgId, storedFloor(options.minBytes), options.after ?? "", limit],
+        );
+        const items: InlineTestProblem[] = [];
+        for (const r of rows) {
+          const tests = codeTestsOf(r.question);
+          if (tests === null) continue;
+          const textBytes = jsonTextBytes(tests);
+          if (textBytes <= options.minBytes) continue;
+          items.push({ id: r.id, slug: r.slug, seen: r.seen, textBytes, storedBytes: Number(r.stored_bytes), ...(options.withQuestion ? { question: r.question as Question } : {}) });
+        }
+        const last = rows.at(-1);
+        return { items, next: rows.length < limit || last === undefined ? null : last.id };
+      },
+      moveTimeout,
+    );
   }
 
   /** Replace a problem's question, only if the row is as it was read (`seen`, its `updated_at` as text). False when it changed since. */
   async replaceQuestion(orgId: OrgId, id: string, seen: string, question: Question): Promise<boolean> {
-    return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
-      const rows = await tx.query<{ id: string }>(
-        `UPDATE practice_problems SET question = $4, updated_at = now() WHERE org_id = $1 AND id = $2 AND updated_at = $3::timestamptz RETURNING id`,
-        [orgId, id, seen, JSON.stringify(question)],
-      );
-      return rows.length > 0;
-    });
+    return scoped(
+      this.#sql,
+      practiceStaff(orgId),
+      async (tx) => {
+        const rows = await tx.query<{ id: string }>(
+          `UPDATE practice_problems SET question = $4, updated_at = now() WHERE org_id = $1 AND id = $2 AND updated_at = $3::timestamptz RETURNING id`,
+          [orgId, id, seen, JSON.stringify(question)],
+        );
+        return rows.length > 0;
+      },
+      moveTimeout,
+    );
   }
 
   // --- contests ---------------------------------------------------------------------
