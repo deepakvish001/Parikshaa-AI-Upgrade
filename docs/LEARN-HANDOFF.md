@@ -378,6 +378,12 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
 - **2 Dec 03:44 UTC: owner ne #123 merge kiya** (`main` `c083f123`). Deploy API (VM) run 46804724223 hara: `0089_content_deferrals.sql`
   applied, runner "its sandbox ran a program at start". **Content import (VM) `S2`, concurrency 2: run 46805289553** (03:48 UTC se).
   #124: `main` milaya (`32c9fb9a`, takraav sirf `content-uploads.ts` imports, dono rakhe); poori jaanch chal rahi, paas hone par hi push.
+- **2 Dec ~09:40 UTC: STAGING DB READ-ONLY.** `parikshaa-mumbai` 1,438 MB (free 500 MB); 03:58 UTC se read-only. S2 import
+  (run 46805289553) 232 → 303/334 9 minute me (import fix chal gaya, 0 fail), phir har write par "read-only transaction", 350 min par kata.
+  #124 ka Deploy API (run 46825833661) migrate par fail, yaani staging par abhi #123 ka code. Bojh: `content_items.built.tests` (draft 539
+  items: 1,208 MB; published 383: 63 MB; `built` sirf publish ke waqt padha jaata, `content-uploads.ts:821`). **Owner (2 Dec): Supabase Pro
+  karenge, aur slice 142m banao (tests Postgres se bahar).** Pro ke baad: `default_transaction_read_only` jaancho, #124 ka Deploy API dobara,
+  phir S2 (concurrency 2), S1, S3, S4, S5.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 
