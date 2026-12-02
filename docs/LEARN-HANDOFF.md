@@ -419,6 +419,12 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   `statement_timeout`; local staging jaisa data par pehla page 18.5 s → 0.76 ms) `main` me (`6fb2bb87`). Ab: Deploy API → S3 import
   (pehle `moveInlineTests`) → DB size naapo → owner ki haan se `VACUUM (FULL, ANALYZE)` → S4, S5. Seekh: #128 ka CI 16:43 par hara tha,
   lekin GitHub ka "CodeQL" status `queued` atka raha, isliye "check_suite.completed" nahi aaya; CI khud bhi jaancho.
+- **2 Dec raat (owner so gaye; owner: "har chij ki full permission", merge bhi khud karo, import poora karo; UI/features/content baad me):**
+  S3 import run 46949886365: **move chala** (578 content + 363 practice rows storage me, 1,326 + 636 MB), S3 **298/313 live**; 15 S3
+  lessons FAIL "Version 1 is published, and this content differs": 1 Dec `3d36466e` ne `course` `lang-cpp` → `dsa` kiya tha live v1 ke
+  baad. Staging ke published hash se poora milaan (`scratchpad/vb/livediff.mjs`): 980 same, sirf yahi 15 alag (S4/S5 saaf). Branch
+  `claude/s3-lessons-v2`: 15 lessons v2 → PR → CI → merge → deploy → S3 dobara (script `s3v2-run.sh`). Uske baad: DB size, `VACUUM (FULL,
+  ANALYZE)`, S4, S5.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 
