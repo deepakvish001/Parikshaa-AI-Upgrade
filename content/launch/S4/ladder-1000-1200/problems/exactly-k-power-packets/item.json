@@ -1,0 +1,647 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "exactly-k-power-packets",
+  "version": 1,
+  "title": "Tea pouches in doubling sizes",
+  "text_language": "en",
+  "tier": "public",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "bit-manipulation",
+      "constructive",
+      "greedy"
+    ],
+    "patterns": [
+      "binary-representation",
+      "split-largest-first",
+      "bulk-steps",
+      "popcount-bounds"
+    ],
+    "extra": [
+      "ladder-mixed",
+      "any-valid-answer",
+      "custom-checker",
+      "multiple-test-cases",
+      "impossible-case"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own Darjeeling tea garden story, statement, numbers, tests, solutions, checker and editorial; writing n as a sum of exactly k powers of two is a known contest idea, and the compressed size-and-count output with k up to 10^9 is our twist.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Contest skills I and the S4 ladder",
+      "position": 230
+    }
+  ],
+  "statement": "A tea garden near Darjeeling sells loose tea in pouches. The packing machine can only make pouches of **1, 2, 4, 8, 16, ... grams**: every pouch weighs a power of two, and it can make as many pouches of each size as needed.\n\nAn order asks for `n` grams of tea packed in **exactly `k` pouches**, with no tea left over. Pouches of the same size may repeat.\n\nThere are `t` orders. **For each order, print a way to pack it, or say that it cannot be done.** If several ways exist, print any of them.",
+  "input_format": "The first line has 1 integer `t`, the number of orders.\n\nEach of the next `t` lines has 2 integers `n` and `k`: the grams of tea and the number of pouches of 1 order.",
+  "output_format": "For each order, if it cannot be packed, print 1 line with `NO`.\n\nOtherwise print `YES` on 1 line, then 1 line with `m`, the number of different pouch sizes you use, then `m` lines with 2 integers each: a pouch size `s` (in grams) and how many pouches `c` of that size. Every `s` must be a power of two, the `m` sizes must be different, every `c` must be at least 1, the counts must add up to `k`, and the weights `s · c` must add up to `n`.",
+  "constraints": "- `1 ≤ t ≤ 1000`\n- `1 ≤ n ≤ 10^9`\n- `1 ≤ k ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A pouch can never weigh 0 grams, so every one of the k pouches holds at least 1 gram; if no packing exists, print NO.",
+    "no_answer": "Print NO when n grams cannot be split into exactly k pouches whose weights are powers of two.",
+    "multiple_answers": "Any valid packing is accepted, and the sizes may be listed in any order; the checker tests the power-of-two sizes, the different sizes, the counts and both totals."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-split-at-a-time.cpp"
+      },
+      "expect": "TLE",
+      "why": "Splits 1 pouch per step and searches for the largest size each time, up to about 10^9 steps for 1 order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-lower-bound.py"
+      },
+      "expect": "WA",
+      "why": "Only checks k <= n, so when k is below the number of ones in n's binary form it prints YES with too many pouches."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bottom-up.py"
+      },
+      "expect": "WA",
+      "why": "Splits from the small sizes upward, so halves made at a level the loop has passed are never split again; for 4 grams in 4 pouches it prints NO."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-upper-bound.java"
+      },
+      "expect": "WA",
+      "why": "Checks the lower bound but forgets k <= n, so for 5 grams in 6 pouches it prints YES with only 5 pouches."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      },
+      "params": [
+        "seed",
+        "t",
+        "maxn",
+        "mode"
+      ]
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n9 4\n8 1\n5 6\n3 1\n",
+          "expected": "YES\n3\n1 1\n2 2\n4 1\nYES\n1\n8 1\nNO\nNO\n",
+          "explanation": "Order 1: 1 + 2 + 2 + 4 = 9 grams in 4 pouches (1 + 4 + 4 would be only 3 pouches). Order 2: 1 pouch of 8. Order 3: every pouch holds at least 1 gram, so 6 pouches need at least 6 grams, and there are only 5. Order 4: 3 grams need at least 2 pouches (1 + 2), so 1 pouch is impossible."
+        },
+        {
+          "input": "2\n10 10\n6 3\n",
+          "expected": "YES\n1\n1 10\nYES\n1\n2 3\n",
+          "explanation": "Order 1: 10 pouches for 10 grams means every pouch holds 1 gram. Order 2: 2 + 2 + 2 = 6 in 3 pouches; 1 + 1 + 4 would also be accepted."
+        },
+        {
+          "input": "2\n1000000000 13\n1023 10\n",
+          "expected": "YES\n13\n512 1\n2048 1\n16384 1\n32768 1\n131072 1\n524288 1\n1048576 1\n8388608 1\n16777216 1\n33554432 1\n134217728 1\n268435456 1\n536870912 1\nYES\n10\n1 1\n2 1\n4 1\n8 1\n16 1\n32 1\n64 1\n128 1\n256 1\n512 1\n",
+          "explanation": "10^9 has 13 ones in binary, so its 13 powers of two are already exactly 13 pouches. 1023 = 1 + 2 + 4 + ... + 512 uses 10 pouches, the fewest possible for 1023 grams."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n",
+          "note": "1 gram, 1 pouch"
+        },
+        {
+          "input": "1\n1 2\n",
+          "note": "more pouches than grams: NO"
+        },
+        {
+          "input": "1\n2 2\n",
+          "note": "1 + 1"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000000000 1000000000\n1000000000 12\n536870912 1\n",
+          "note": "all 1-gram pouches, 1 pouch below the fewest, and a single 2^29 pouch"
+        },
+        {
+          "input": "2\n1000000000 999999999\n999999999 21\n",
+          "note": "1 short of all ones (1 pouch of 2), and the fewest pouches for 999999999"
+        }
+      ],
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1000,
+          1000000000,
+          "bigk"
+        ],
+        [
+          102,
+          1000,
+          1000000000,
+          "ends"
+        ]
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 4\n",
+          "note": "the halves must be split again: 1 + 1 + 1 + 1"
+        },
+        {
+          "input": "1\n4 3\n",
+          "note": "1 + 1 + 2"
+        },
+        {
+          "input": "1\n7 2\n",
+          "note": "7 needs 3 pouches at least: NO"
+        },
+        {
+          "input": "1\n16 5\n",
+          "note": "from 1 pouch to 5"
+        },
+        {
+          "input": "1\n5 5\n",
+          "note": "k = n: all 1-gram pouches"
+        },
+        {
+          "input": "1\n5 6\n",
+          "note": "k = n + 1: NO"
+        },
+        {
+          "input": "2\n6 2\n6 1\n",
+          "note": "the binary form exactly, then 1 too few"
+        },
+        {
+          "input": "1\n12 7\n",
+          "note": "several sizes in the answer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          20,
+          "random"
+        ],
+        [
+          2,
+          10,
+          50,
+          "feasible"
+        ],
+        [
+          3,
+          10,
+          100,
+          "low"
+        ],
+        [
+          4,
+          10,
+          100,
+          "high"
+        ],
+        [
+          5,
+          20,
+          200,
+          "ends"
+        ],
+        [
+          6,
+          20,
+          64,
+          "pow2"
+        ],
+        [
+          7,
+          20,
+          1000,
+          "feasible"
+        ],
+        [
+          8,
+          20,
+          3000,
+          "random"
+        ],
+        [
+          9,
+          30,
+          500,
+          "feasible"
+        ],
+        [
+          10,
+          10,
+          20000,
+          "feasible"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1000,
+          1000000000,
+          "random"
+        ],
+        [
+          202,
+          1000,
+          1000000000,
+          "feasible"
+        ],
+        [
+          203,
+          1000,
+          1000000000,
+          "pow2"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          1000,
+          1000000000,
+          "bigk"
+        ],
+        [
+          302,
+          1000,
+          1000000000,
+          "low"
+        ],
+        [
+          303,
+          1000,
+          1000000000,
+          "high"
+        ]
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "tests": [
+        {
+          "input": "1\n536870911 29\n",
+          "note": "29 different sizes, the longest answer: 2^29 - 1 in its binary form"
+        },
+        {
+          "input": "1\n1000000000 1000000000\n",
+          "note": "the largest count on 1 line: 10^9 pouches of 1 gram"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is the fewest number of pouches for n grams? What is the most? Try n = 9 and n = 12 and write them in binary.",
+    "The fewest is the number of 1s in the binary form of n (each 1 is 1 pouch); the most is n (all pouches of 1 gram). Splitting 1 pouch of 2s grams into 2 of s grams adds exactly 1 pouch, so every count in between is possible.",
+    "Start from the binary form, then split from the largest size down, many pouches at once: at size 2^j split x = min(count, still needed) pouches. Halves land on the next size down, which you visit next. k can be 10^9, so never split 1 pouch per step; print sizes and counts, not k numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k log k) per order",
+      "space": "O(k)",
+      "summary": "Start from the binary form and split the largest pouch, 1 split at a time, until there are k pouches. Correct, but k can be 10^9."
+    },
+    {
+      "name": "optimal",
+      "time": "O(log n) per order",
+      "space": "O(log n)",
+      "summary": "Possible exactly when popcount(n) ≤ k ≤ n. Keep a count per size; from the top size down, split min(count, still needed) pouches at once into the next size. About 30 steps, and the answer is printed as sizes with counts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 3500
+  },
+  "visuals": [
+    {
+      "id": "pouch-split-dry-run",
+      "kind": "dry-run",
+      "alt": "9 grams in 4 pouches: 9 is 1001 in binary, 2 pouches of 8 and 1. 2 more are needed: the 8 splits into 4 + 4, then 1 of the 4s splits into 2 + 2, giving 1, 2, 2 and 4. 8 grams in 1 pouch is already 1 pouch. 5 grams in 6 pouches and 3 grams in 1 pouch are impossible.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "k",
+          "have",
+          "need",
+          "j",
+          "x",
+          "cnt"
+        ],
+        "steps": {
+          "start": {
+            "caption": "n = {n} grams, k = {k} pouches. The binary form needs {have}, the fewest possible."
+          },
+          "no": {
+            "caption": "k = {k} is outside the range {have} to {n}: NO."
+          },
+          "split": {
+            "caption": "At size 2^{j}, split x = {x} into 2 halves each. Still needed: {need}."
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "n",
+              "k",
+              "have",
+              "need",
+              "j",
+              "x"
+            ]
+          },
+          {
+            "id": "cnt",
+            "layer": "array",
+            "label": "pouches of each size 2^j",
+            "value": "cnt"
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Write n as a sum of exactly k powers of two (k up to 10^9): when is it possible, and how do you build it fast?",
+    "back": "Possible ⇔ popcount(n) ≤ k ≤ n. Start from the binary form; each split of 2s into s + s adds 1. From the top size down, split x = min(cnt[j], need) at once into cnt[j - 1]. O(log n). Print size and count pairs. Traps: missing either bound, splitting bottom-up, 1 split per step."
+  },
+  "related": [
+    "zero-and-max-sum-count",
+    "same-parity-coach-split",
+    "least-lcm-split"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doubling sizes wale tea pouches",
+      "statement": "Darjeeling ke paas ek tea garden khuli chai pouches me bechta hai. Packing machine sirf **1, 2, 4, 8, 16, ... grams** ke pouches bana sakti hai: har pouch ka vazan ek power of two hai, aur wo har size ke jitne chahiye utne pouches bana sakti hai.\n\nEk order `n` grams chai ko **theek `k` pouches** me pack karne ko kehta hai, bina koi chai bachaaye. Same size ke pouches dohra sakte hain.\n\n`t` orders hain. **Har order ke liye use pack karne ka ek tareeka print karo, ya batao ki ye nahi ho sakta.** Agar kai tareeke hain, to koi bhi print karo.",
+      "input_format": "Pehli line me 1 integer `t`, orders ki ginti.\n\nAgli `t` lines me se har ek me 2 integers `n` aur `k`: 1 order ke chai ke grams aur pouches ki ginti.",
+      "output_format": "Har order ke liye, agar wo pack nahi ho sakta, to 1 line par `NO` print karo.\n\nWarna 1 line par `YES` print karo, phir 1 line par `m`, tumhare use kiye alag pouch sizes ki ginti, phir `m` lines jinme har ek me 2 integers: pouch size `s` (grams me) aur us size ke kitne pouches `c`. Har `s` power of two hona chahiye, `m` sizes alag hone chahiye, har `c` kam se kam 1 hona chahiye, counts ka jod `k` hona chahiye, aur vazan `s · c` ka jod `n` hona chahiye.",
+      "constraints": "- `1 ≤ t ≤ 1000`\n- `1 ≤ n ≤ 10^9`\n- `1 ≤ k ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Pouch kabhi 0 grams ka nahi ho sakta, to k me se har pouch me kam se kam 1 gram hai; agar koi packing nahi hai, to NO print karo.",
+        "no_answer": "Jab n grams ko theek k aise pouches me nahi baanta ja sakta jinke vazan powers of two hon, NO print karo.",
+        "multiple_answers": "Koi bhi sahi packing maani jaati hai, aur sizes kisi bhi kram me likhe ja sakte hain; checker power-of-two sizes, alag sizes, counts aur dono totals test karta hai."
+      },
+      "hints": [
+        "n grams ke liye sabse kam kitne pouches? Sabse zyada kitne? n = 9 aur n = 12 aazmao aur unhe binary me likho.",
+        "Sabse kam n ke binary roop me 1s ki ginti hai (har 1 bit 1 pouch); sabse zyada n hai (saare pouches 1 gram ke). 2s grams ke 1 pouch ko s grams ke 2 me todna theek 1 pouch jodta hai, to beech ki har ginti mumkin hai.",
+        "Binary roop se shuru karo, phir sabse bade size se neeche ki taraf todo, kai pouches ek saath: size 2^j par x = min(count, abhi chahiye) pouches todo. Aadhe agle chhote size par jaate hain, jahan tum aage jaate ho. k 10^9 ho sakta hai, to kabhi har kadam par 1 pouch mat todo; k numbers nahi, sizes aur counts print karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Binary roop se shuru karo aur sabse bada pouch todo, ek baar me 1, jab tak k pouches na ho jaayein. Sahi hai, par k 10^9 ho sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Theek tab mumkin jab popcount(n) ≤ k ≤ n. Har size ki ginti rakho; sabse upar ke size se neeche, min(count, abhi chahiye) pouches ek saath agle size me todo. Lagbhag 30 kadam, aur jawab sizes aur counts ki tarah print hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Order 1: 4 pouches me 1 + 2 + 2 + 4 = 9 grams (1 + 4 + 4 sirf 3 pouches hote). Order 2: 8 ka 1 pouch. Order 3: har pouch me kam se kam 1 gram hai, to 6 pouches ko kam se kam 6 grams chahiye, aur sirf 5 hain. Order 4: 3 grams ko kam se kam 2 pouches chahiye (1 + 2), to 1 pouch namumkin hai."
+            },
+            {
+              "explanation": "Order 1: 10 grams ke liye 10 pouches matlab har pouch me 1 gram. Order 2: 3 pouches me 2 + 2 + 2 = 6; 1 + 1 + 4 bhi maana jaata."
+            },
+            {
+              "explanation": "10^9 ke binary me 13 ones hain, to uske 13 powers of two pehle se theek 13 pouches hain. 1023 = 1 + 2 + 4 + ... + 512 10 pouches leta hai, 1023 grams ke liye sabse kam."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "pouch-split-dry-run",
+          "alt": "4 pouches me 9 grams: 9 binary me 1001 hai, 8 aur 1 ke 2 pouches. 2 aur chahiye: 8 4 + 4 me tootta hai, phir 4s me se 1 2 + 2 me, jisse 1, 2, 2 aur 4 milte hain. 1 pouch me 8 grams pehle se 1 pouch hai. 6 pouches me 5 grams aur 1 pouch me 3 grams namumkin hain.",
+          "data": {
+            "steps": {
+              "start": {
+                "caption": "n = {n} grams, k = {k} pouches. Binary roop ko {have} chahiye, sabse kam mumkin."
+              },
+              "no": {
+                "caption": "k = {k} range {have} se {n} ke bahar hai: NO."
+              },
+              "split": {
+                "caption": "Size 2^{j} par x = {x} me se har ek ko 2 aadhon me todo. Abhi chahiye: {need}."
+              }
+            },
+            "end": {
+              "caption": "{join($out)} print hua."
+            },
+            "view": [
+              {
+                "id": "vars"
+              },
+              {
+                "id": "cnt",
+                "label": "har size 2^j ke pouches"
+              },
+              {
+                "id": "printed"
+              }
+            ]
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n ko theek k powers of two ke jod ki tarah likho (k 10^9 tak): kab mumkin hai, aur ise tezi se kaise banao?",
+        "back": "Mumkin ⇔ popcount(n) ≤ k ≤ n. Binary roop se shuru karo; 2s ko s + s me har todna 1 jodta hai. Sabse upar ke size se neeche, x = min(cnt[j], need) ek saath cnt[j - 1] me todo. O(log n). Size aur count ke jode print karo. Jaal: koi ek seema bhoolna, neeche se upar todna, har kadam 1 todna."
+      }
+    }
+  }
+}
