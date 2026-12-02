@@ -371,6 +371,10 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   #123 merge ke baad `main` milane par hara (PR par comment). Lane C4 phir chal rahi: #122 (`claude/learn-v2-content-s4` → `claude/learn-v2`,
   S4 chapter 20–24, `377a5c31`); lane ko P03 gates aur `mango-eating-speed-for-guests` v2 ki khabar bheji. #122 merge ke baad wahi jaanch
   (dupes, validator, content tests, check); #124 ke baad S4 20–24 ko P03 par bhi jaancho.
+- **2 Dec 00:10 UTC:** session 6 (`session_01MiRzQ8bF1sYH2WKdfvLHWh`, chat "Parikshaa2") ke kisi bache workflow ne `claude/learn-v2-gates`
+  par `154277ff` push kiya (`keep_base` sirf statement fields, rakhi copy hubahu item ka text; schema, docs, tests; S4 AUTHORING me RE).
+  Owner (2 Dec): "jis per best ho" → **#123, #124 aur `claude/learn-v2` sirf session 7 sambhale**; session 6 ko rukne ka message bheja.
+  `154277ff` rakha jayega (CI aur `main` milate waqt check ke baad).
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 
