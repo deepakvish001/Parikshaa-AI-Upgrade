@@ -415,6 +415,10 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   ka WHERE (`jsonb_typeof(built->'tests')`, `octet_length(... ::text)`) har row ka ~1.4 GB `built` kholta. Fix workflow `wf_81929de4-894` →
   branch `claude/tests-move-cheap` (`pg_column_size` se sasta filter, sahi size JS me, bounded `statement_timeout`; practice wala bhi), phir PR,
   merge, deploy, S3 dobara.
+- **2 Dec ~19:05 UTC:** #127 (S4 20–29, saare 120 chapter) aur #128 (tests move ki sasti queries: `pg_column_size` filter, pages, 60 s
+  `statement_timeout`; local staging jaisa data par pehla page 18.5 s → 0.76 ms) `main` me (`6fb2bb87`). Ab: Deploy API → S3 import
+  (pehle `moveInlineTests`) → DB size naapo → owner ki haan se `VACUUM (FULL, ANALYZE)` → S4, S5. Seekh: #128 ka CI 16:43 par hara tha,
+  lekin GitHub ka "CodeQL" status `queued` atka raha, isliye "check_suite.completed" nahi aaya; CI khud bhi jaancho.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 
