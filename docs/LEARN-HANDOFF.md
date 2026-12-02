@@ -400,6 +400,12 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   Staging course 812 items (Playwright, track API 200; ek baar 502 `ROUTER_EXTERNAL_TARGET_ERROR` kuch minute ke liye). Supabase connector ab
   nayi org "Parikshaa AI" (plan pro) dekhta: DB 2,085 MB, read-only off; `practice_problems` 647 MB (S2 publish ke baad, ~2 MB/problem).
   **S3–S5 import 142m merge tak roka** (coordinator, DB na bhare); 142m dono tables (`content_items.built`, `practice_problems.question`) sambhalta.
+- **2 Dec ~14:00 UTC: saari content lanes ne likhna poora kiya: 120/120 chapter, 1,672 sawaal** (S4 lane C4: 29/29, 446; #122
+  `claude/learn-v2-content-s4` → `claude/learn-v2`, draft, head `68bb0e4a`). #122 par GitGuardian "3 secrets": sab `S4/.../vowel-passwords-count/item.json`
+  me editorial ki pankti "All passwords: 26^n ..." (EN + HG) aur captions; asli secret nahi (false positive), lekin faisla owner ka (GitGuardian me
+  false positive mark, ya wording badlo). #122 ka `security` = purana `npm audit` (branch #123 se pehle ki). #122 merge ke baad: P03 gates ke saath
+  validator, dupes, content tests (chapter 20–29 P03 se pehle likhe gaye).
+- **142m PR [#126](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/126)** (`claude/content-tests-storage`, `c14b11e3`, `main` #125 mila): merge ke baad deploy → `tests-move` → owner ki haan se `VACUUM (FULL, ANALYZE)` → S3, S4, S5 import.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 
