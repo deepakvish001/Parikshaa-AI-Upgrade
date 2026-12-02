@@ -24,13 +24,14 @@ import {
 import { BundleRefused, checkpointSlugs, contentHash, type Bundle, contentTypeOf, manifestLanguages, readBundle, schemaProblems, unknownCheckpointSlug } from "./content-bundle.js";
 import { runGates, type Built, type Run } from "./content-gates.js";
 import { ContentLaneBusy, JudgeBusy } from "./judge-queue.js";
-import { childSlug, project, projectionProblems, shownText, type ProblemProjection, type Projection } from "./content-publish.js";
+import { childSlug, codeTests, project, projectionProblems, shownText, type ProblemProjection, type Projection } from "./content-publish.js";
 import { publishRefusal, type PublishRefusalCode } from "./content-publish-rules.js";
 import { CURRICULA } from "./content/curricula.js";
 import { ruleGates, shingles, TextIndex } from "./content-rules.js";
 import { duplicateProblems, inLanguage, languageDocs, LEARN_TYPES, textKept, type LanguageDoc } from "./content-text.js";
 import type { Placement } from "./content/types.js";
 import { PracticeError } from "./practice.js";
+import { TestSets, TestsUnavailable } from "./test-sets.js";
 
 /**
  * The console's bulk content upload (tracker plan row 141, part B;
@@ -69,6 +70,14 @@ import { PracticeError } from "./practice.js";
  * it until a reviewer publishes it: then its projection is written to the
  * practice site (problems, lessons, their quiz and hands-on problems, and
  * their place in a track) and that version is marked published.
+ *
+ * Tests over 64 KiB never go in the database (staging, 2 Dec 2026: 1.27 GB of
+ * drafts' tests put it read-only). Once an item passes, its set goes to
+ * storage before its draft is written, and the draft keeps the reference
+ * (test-sets.ts); storage that does not take it fails the item at gate
+ * "storage". Publishing copies the reference to the practice problem; a draft
+ * an earlier worker kept inline moves to storage as it is published, and the
+ * item keeps only the reference from then on.
  */
 
 export interface ContentActor {
@@ -242,6 +251,7 @@ export class ContentUploads {
   readonly #practice: PracticeStore;
   readonly #prep: PrepStore;
   readonly #run: Run | null;
+  readonly #tests: TestSets;
   readonly #now: () => number;
   readonly #staleMs: number;
   readonly #touchMs: number;
@@ -263,6 +273,8 @@ export class ContentUploads {
     prep: PrepStore;
     /** The runner, through the judge's content lane; null when none is configured. */
     run: Run | null;
+    /** Where tests over 64 KiB are kept (test-sets.ts). Absent: no storage, so they stay inline, as before. */
+    tests?: TestSets;
     now?: () => number;
     staleMs?: number;
     /** Items checked at once per organisation (the content lane's concurrency). */
@@ -279,6 +291,7 @@ export class ContentUploads {
     this.#practice = options.practice;
     this.#prep = options.prep;
     this.#run = options.run;
+    this.#tests = options.tests ?? new TestSets({ blobs: null });
     this.#now = options.now ?? (() => Date.now());
     this.#staleMs = options.staleMs ?? STALE_MS;
     this.#touchMs = Math.max(1, Math.floor(this.#staleMs / 5));
@@ -764,10 +777,22 @@ export class ContentUploads {
       gates = { problems: [neverTaken(looks, waited, failure)], warnings: [], built: {} };
     }
     const result = gates ?? { problems: [stoppedBy(failure)], warnings: [], built: {} };
+    let built = result.built;
     if (result.problems.length === 0) {
+      // Checked on every test, as the gates made them.
       const projection = project(type, claim.item, result.built);
       result.problems.push(...projectionProblems(projection));
       if (projection.kind === "none") result.warnings.push(`not published to Learn: ${projection.reason}`);
+    }
+    if (result.problems.length === 0) {
+      // A set over 64 KiB goes to storage before any row is written; the draft keeps its reference.
+      try {
+        built = await this.#slim(orgId, result.built, touch);
+      } catch (error) {
+        if (error instanceof ClaimLost || lost) return { kind: "lost" };
+        if (!(error instanceof TestsUnavailable)) throw error;
+        result.problems.push({ gate: "storage", message: `${error.message}. Nothing of the item is kept: upload it again once storage takes it.` });
+      }
     }
     const title = isObject(claim.item) && typeof claim.item.title === "string" ? claim.item.title : claim.slug;
     const outcome = await this.#store.finishItem(
@@ -779,11 +804,24 @@ export class ContentUploads {
         draft:
           result.problems.length > 0
             ? null
-            : { namespace: claim.namespace, slug: claim.slug, type, title, version: claim.version, hash: claim.hash, item: claim.item, built: result.built, uploadId: claim.uploadId, warnings: result.warnings },
+            : { namespace: claim.namespace, slug: claim.slug, type, title, version: claim.version, hash: claim.hash, item: claim.item, built, uploadId: claim.uploadId, warnings: result.warnings },
       },
       this.#at(),
     );
     return { kind: outcome === "lost" ? "lost" : "reported" };
+  }
+
+  /**
+   * What a draft keeps of what the gates made: tests over 64 KiB as their
+   * reference in storage (test-sets.ts), the rest as made. TestsUnavailable
+   * when storage does not take them (or there is none, in production).
+   */
+  async #slim(orgId: OrgId, built: Built, heartbeat?: () => Promise<void>): Promise<Built> {
+    if (built.tests === undefined) return built;
+    const kept = await this.#tests.keep(orgId, codeTests(built.tests), heartbeat);
+    if ("tests" in kept) return built;
+    const { tests: _, ...rest } = built;
+    return { ...rest, storedTests: kept.storedTests };
   }
 
   // --- publishing ---------------------------------------------------------------------------------
@@ -818,9 +856,10 @@ export class ContentUploads {
         refuse(`Version ${kept.version} is published already`);
         continue;
       }
-      const projection = project(kept.type, kept.item, kept.built as Built);
-      if (projection.kind === "none") {
-        refuse(projection.reason);
+      const draft = kept.built as Built;
+      const first = project(kept.type, kept.item, draft);
+      if (first.kind === "none") {
+        refuse(first.reason);
         continue;
       }
       // What Learn cannot show yet, premium problems, a lesson's tier against its place (plan D30).
@@ -829,9 +868,25 @@ export class ContentUploads {
         refuse(rule.message, rule.code);
         continue;
       }
+      // A draft an earlier worker kept with its tests inline: over 64 KiB, they go to storage now, and the item keeps their reference.
+      let built: Built;
+      try {
+        built = await this.#slim(actor.orgId, draft);
+      } catch (error) {
+        if (!(error instanceof TestsUnavailable)) throw error;
+        refuse(`Its tests could not be kept in storage just now (${error.message}); publish it again in a while`);
+        continue;
+      }
+      const projection = built === draft ? first : project(kept.type, kept.item, built);
+      if (projection.kind === "none") {
+        refuse(projection.reason);
+        continue;
+      }
       try {
         const where = await site.write(projection, kept, upload.manifest);
-        if (await this.#store.markPublished(actor.orgId, { namespace: kept.namespace, slug: kept.slug, version: kept.version, hash: kept.hash }, where, { id: actor.id, name: actor.name }, this.#at())) {
+        const key = { namespace: kept.namespace, slug: kept.slug, version: kept.version, hash: kept.hash };
+        // The published version's built is its tests' reference from now on: the bytes stay in storage alone.
+        if (await this.#store.markPublished(actor.orgId, key, where, { id: actor.id, name: actor.name }, this.#at(), built === draft ? undefined : built)) {
           published.push({ namespace: kept.namespace, slug: kept.slug, version: kept.version });
         } else refuse("A later upload changed this item while it was being published; publish it again from that upload");
       } catch (error) {

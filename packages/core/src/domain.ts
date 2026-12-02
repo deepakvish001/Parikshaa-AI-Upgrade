@@ -161,6 +161,28 @@ export interface CodeTest {
 }
 
 /**
+ * A code question's tests kept in storage rather than in its row (the content
+ * import's large sets: the database keeps about a kilobyte, not megabytes).
+ * The object holds the canonical JSON of every test, gzipped, under a key the
+ * server derives from the organisation and `sha256`: never from stored text.
+ * The judge checks what it reads against `sha256`, `bytes`, `count` and
+ * `hidden`. The visible tests stay here, so showing and running the examples
+ * never reads storage.
+ */
+export interface StoredTests {
+  /** SHA-256 of the tests' canonical JSON, 64 lowercase hex: the object's name. */
+  readonly sha256: string;
+  /** How many tests, hidden and visible. */
+  readonly count: number;
+  /** How many of them are hidden. */
+  readonly hidden: number;
+  /** The canonical JSON's length in bytes, before gzip. */
+  readonly bytes: number;
+  /** The visible tests, in order: the examples. */
+  readonly samples: readonly CodeTest[];
+}
+
+/**
  * How a program's output is judged, when not exactly. A function question is
  * judged by value (see `Signature`) unless it brings its own checker.
  */
@@ -199,6 +221,12 @@ export interface CodeQuestion extends QuestionBase {
   readonly constraints?: string;
   /** When present, the answer is scored by running these, not by a rubric grader. */
   readonly tests?: readonly CodeTest[];
+  /**
+   * The tests, when they are too large to keep in the row (a published
+   * content item's, over 64 KiB): kept in storage, this names them. In place
+   * of `tests`, never beside it. Server-side only: no route schema carries it.
+   */
+  readonly storedTests?: StoredTests;
   readonly limits?: { readonly timeMs?: number; readonly memoryMb?: number };
   /**
    * An AI-fluency question (plan row 87): the candidate may ask an AI

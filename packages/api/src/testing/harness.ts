@@ -92,6 +92,7 @@ import { PrepEngage } from "../prep-engage.js";
 import { PrepCampus } from "../prep-campus.js";
 import { StarterPacks } from "../starter-packs.js";
 import { ContentUploads } from "../content-uploads.js";
+import { TestSets } from "../test-sets.js";
 import { Sahayak } from "../sahayak.js";
 import { PracticeIdentity } from "../practice-identity.js";
 import { buildServer, type ServerOptions } from "../server.js";
@@ -214,6 +215,12 @@ export async function wire(
     readonly signup?: SignupPolicy;
     /** A bucket for proctoring photos, as when Supabase Storage is configured. */
     readonly blobs?: BlobStore;
+    /** A bucket for test sets over 64 KiB, as when Supabase Storage is configured (test-sets.ts). */
+    readonly testBlobs?: BlobStore;
+    /** As in production: a large test set with no bucket fails its item. */
+    readonly requireTestStorage?: boolean;
+    /** How the test sets wait between a put's tries (tests pass one that does not wait). */
+    readonly testSleep?: (ms: number) => Promise<void>;
     /** Parikshaa's operators, by address (PARIKSHAA_OPERATORS). */
     readonly operators?: readonly string[];
     /** Hire's grievance officer (S8); null: Hire takes no applications. A test officer when absent. */
@@ -344,9 +351,11 @@ export async function wire(
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   departments = new DepartmentService({ departments: new DepartmentStore(sql), identity, exams: service, invite: (email) => security.requestReset(email) });
+  const testSets = new TestSets({ blobs: options.testBlobs ?? null, requireStorage: options.requireTestStorage ?? false, ...(options.testSleep === undefined ? {} : { sleep: options.testSleep }) });
   const practice = new PracticeService({
     store: new PracticeStore(sql),
     bank: new QuestionBank(sql),
+    tests: testSets,
     ...(options.runner === undefined ? {} : { runner: options.runner }),
     ...(options.judge === undefined ? {} : { judge: options.judge }),
     ...(options.now === undefined ? {} : { now: options.now }),
@@ -462,6 +471,7 @@ export async function wire(
     prep: new PrepStore(sql),
     run: practice.contentJudging ? (request) => practice.judgeRun(request, "content") : null,
     inFlight: practice.contentConcurrency,
+    tests: testSets,
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   const app = buildServer({

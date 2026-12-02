@@ -1,4 +1,4 @@
-import { languagesOf, starterOf } from "./code.js";
+import { languagesOf, sampleTests, starterOf } from "./code.js";
 import type { Parameter, ValueType } from "./signature.js";
 import type { ContentLocale, Exam, ExamId, ProctoringPolicy, Question, QuestionId, QuestionImage, QuestionKind, QuestionTranslation } from "./domain.js";
 import { choosesSeveral } from "./scoring.js";
@@ -153,8 +153,8 @@ export function candidateQuestion(question: Question): CandidateQuestion {
         outputFormat: question.outputFormat ?? null,
         constraints: question.constraints ?? null,
         aiAssist: question.aiAssist === true,
-        samples: (question.tests ?? [])
-          .filter((t) => !t.hidden)
+        // The visible tests, inline or kept with a stored set's reference.
+        samples: sampleTests(question)
           // `output`, not `expected`: `expected` is the numeric answer key's
           // name, and the contract test forbids it anywhere a candidate sees.
           .map((t) => ({ input: t.input, output: t.expected, explanation: t.explanation ?? null })),

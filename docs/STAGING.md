@@ -22,6 +22,7 @@ Code me kya hai:
 | Headers ek jagah (API aur Vercel dono) | `packages/api/src/page-headers.ts` |
 | VM: Supabase DB ke saath sirf API + runner | `scripts/setup-server.sh` (`DATABASE_URL`, `APP_DOMAIN`), `deploy/vm/external-db.yml` |
 | Photos Supabase Storage me | `packages/api/src/storage.ts`, migration 0066, `npm run media-move -w @parikshaa/api` |
+| Bade tests (64 KiB se upar) Supabase Storage me, bucket `learn-tests` | `packages/api/src/test-sets.ts`, `content-tests-move.ts`, `npm run tests-move -w @parikshaa/api` (neeche 2a, "Tests storage me") |
 | Deploy | `.github/workflows/deploy-web.yml` (Vercel), `deploy-api.yml` (migrate → VM → server check) |
 | Tests | `vercel-output.test.ts`, `storage.test.ts`, `store/src/pooler.test.ts`, `proctor-store.test.ts`, `scripts/test/setup-server.test.sh` |
 
@@ -96,6 +97,7 @@ Jab tak ye set nahi, dono workflows kuch nahi karte aur "Not deployed: set …" 
 - `main` par merge → `deploy-web.yml` Vercel staging, `deploy-api.yml` migrations → VM update → server check. PR par Vercel ka preview link (staging ki API se).
 - Production: Actions → *Deploy API (VM)* → Run → `production`, phir *Deploy pages (Vercel)* → `production`. Pehle API, phir pages.
 - Purane photos (Storage se pehle ke) ek baar: VM par `docker compose … exec api npm run media-move -w @parikshaa/api`. Dobara chalane par jahan ruka tha wahin se.
+- Purane bade tests (database me rakhe hue) ek baar: `npm run tests-move -w @parikshaa/api`, pehle dry run, phir `-- --move`, phir `VACUUM FULL` (2a, "Tests storage me").
 
 ## 2a. Content import (Learn ka course repo se staging par)
 
@@ -200,6 +202,69 @@ Kya hota hai:
     3-4 tabhi jab runner ke slot zyada hon (bada VM ya content ka apna runner); 2 slot par wo bas runner ke andar line
     lambi karte hain. Kaise: **Actions → Content import (VM) → Run workflow** → `stages` `S2`, `concurrency` `2`.
     Log ki pehli line me `2 items at once` dikhna chahiye.
+
+### Tests storage me (2 Dec 2026 se)
+
+**Kyun:** staging ka database 1,438 MB tak pahuncha aur Supabase ke free plan ne use read-only kar diya (import aur
+deploy dono ruke). `content_items` 1,343 MB tha: uske `built` me 922 items ke tests 1,271 MB (539 drafts 1,208 MB, 383
+published 63 MB), sabse bada 9.8 MB (canteen-queue-rotation). Launch ke 3,617 problems par yahi 15 GB ek copy hota
+(draft + practice row: do copy). Owner ka faisla (2 Dec): tests Postgres se bahar, Supabase Storage me gzip karke, aur
+publish ke baad `built` se bytes hata do.
+
+Ab kya hota hai:
+
+- Jis item ke tests ka JSON 64 KiB se bada hai (S2 se aage lagbhag sab), uske saare tests gzip karke **private bucket
+  `learn-tests`** (`LEARN_TESTS_BUCKET`) me ek object: `<org>/tests/<sha256>.json.gz`. Row me sirf `storedTests`
+  (sha256, ginti, hidden ginti, size, aur dikhne wale samples), 1-2 KB. Chhote sets (S0, S1: 2-3 KB) row me hi rehte hain.
+- Worker item paas hote hi set storage me rakhta hai, draft likhne se **pehle** (3 koshish). Storage na le to item `FAIL`,
+  gate `storage`, kuch nahi rakha jaata: dobara upload/import kijiye.
+- `NODE_ENV=production` (VM ki API image, import ka container bhi) me storage set na ho to 64 KiB se bade tests wala
+  item `FAIL` (gate `storage`): bade tests database me kabhi nahi jaate. Bina production (local, e2e) pehle jaisa row me.
+- Publish par practice problem me wahi reference jaata hai (draft aur problem ka ek hi object), aur publish ke baad item
+  ke `built` me sirf reference bachta hai. Jis draft ko purane worker ne tests ke saath rakha tha, wo publish hote waqt
+  storage me jaata hai (storage na le to publish us item ko mana karta hai: "publish it again in a while").
+- Submit par judge set ek baar laata hai, API ke andar cache me rakhta hai (`TESTS_CACHE_MB`, default 256), aur sha256,
+  size aur ginti milata hai. Storage band, object gayab ya kharab: learner ko **503 `tests_unavailable`**, submission
+  record nahi hota, API log me error ("A problem's stored tests could not be read"). Run, problem ka page aur Sahayak
+  sirf samples lete hain: unhe storage nahi chahiye.
+- Settings: wahi `SUPABASE_URL` + `SUPABASE_SECRET_KEY` (photos wale, 1.2.4). Bucket API (aur import) pehli baar chalte
+  hi khud banati hai, private; public mile to shuru nahi hoti. `LEARN_TESTS_BUCKET` kabhi photos ka bucket nahi ho sakta
+  (API mana karti hai). Koi migration nahi: sab jsonb me hai, purani API bhi chalti rehti hai (wo stored problem par
+  "no tests" kehti hai, kabhi sirf samples par nahi jaanchti).
+
+**Purane rows ek baar (operator, VM par), deploy ke baad:**
+
+1. Dry run, kuch nahi badalta, storage nahi chahiye; Postgres se ginti aur MB:
+   `docker compose … exec api npm run tests-move -w @parikshaa/api`
+2. Asli: `docker compose … exec api npm run tests-move -w @parikshaa/api -- --move` (ek org: `-- --move --org parikshaa`).
+   Har item (draft ya published) aur har practice problem jiske tests row me 64 KiB se bade hain: set storage me, row me
+   reference. Content row version + hash se, practice row `updated_at` se guarded: beech me naya upload ya staff edit
+   aaye to wo row chhod deta hai ("changed while it was being moved"), dobara chalaiye. Kat jaaye to dobara chalaiye:
+   jahan ruka wahin se. Rolling deploy ke beech purani API ne koi problem bina tests ke publish kiya ho to use bhi theek
+   karta hai ("given their reference back").
+3. Content import bhi har run ke shuru me yahi karta hai (storage ho to). Sirf re-import se purane drafts chhote nahi
+   hote: wahi version aur hash `SKIP` hota hai.
+4. Jagah disk ko wapas, Supabase SQL editor me (owner role `postgres`), shaant samay par. `VACUUM FULL` table ko lock
+   karta hai (us beech import, publish aur practice ki padhai ruk jaati hai) aur table ke naye size jitni khaali disk
+   chahiye:
+   ```sql
+   VACUUM (FULL, ANALYZE) content_items;
+   VACUUM (FULL, ANALYZE) practice_problems;
+   SELECT pg_size_pretty(pg_total_relation_size('content_items')) AS content,
+          pg_size_pretty(pg_total_relation_size('practice_problems')) AS practice,
+          pg_size_pretty(pg_database_size(current_database())) AS db;
+   ```
+   Sirf `VACUUM` (bina FULL) files chhoti nahi karta: jagah andar dobara kaam aati hai, disk par wapas nahi.
+
+**Napa (2 Dec 2026, local Postgres 16, 26 asli launch items S0-S5, runner ke produce gates se bane tests):** pehle har
+item ke dono rows (draft + practice problem) milakar 5.5 MB average (64 KiB se bade 23 items: 6.2 MB; canteen-queue-rotation
+akela 9.9 MB + 9.9 MB). Move aur `VACUUM FULL` ke baad 42 KB average: `built` 0.6-0.9 KB, baaki item ka apna JSON aur
+editorial. Tables: `content_items` 73.1 MB se 0.9 MB, `practice_problems` 72.7 MB se 0.4 MB; storage me 44.2 MB (23
+objects). Move 26 s me; judge ka pehla load (spiral-cell-value-query, 42 tests, 13 MB JSON) 131 ms, uske baad cache se.
+Launch ke 3,617 problems par database me lagbhag 150 MB (pehle 31 GB ka andaza), storage me lagbhag 5 GB (Pro me 100 GB).
+
+Abhi nahi (agla slice): bucket ki safai. Draft ka naya version aaye to purana object bucket me reh jaata hai (bucket ki
+list bannam rows ke reference, 7 din ki chhoot ke baad). Console ka staff problem view stored tests nahi dikhata.
 
 Abhi ki seema: Learn English base dikhata hai (Hinglish P19 me), dry run ki jagah alt text, pictures baad me.
 

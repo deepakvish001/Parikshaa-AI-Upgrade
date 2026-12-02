@@ -394,3 +394,66 @@ describe("uploads", () => {
     ).rejects.toThrow(/row-level security/);
   });
 });
+
+describe("a draft's tests, out of the row (staging, 2 Dec 2026: built held 1.27 GB)", () => {
+  const tests = (n: number, size: number) => Array.from({ length: n }, (_, i) => ({ id: `t-${i}`, group: "g", hidden: i > 0, input: "x".repeat(size), expected: `${i}\n` }));
+  const ref = { storedTests: { sha256: "b".repeat(64), count: 3, hidden: 2, bytes: 90_000, samples: [{ id: "t-0", input: "1\n", expected: "1\n", hidden: false, weight: 1 }] } };
+  async function kept(slug: string, built: unknown, hash = HASH(1)) {
+    await store.createUpload(A, upload([item(slug, { type: "dsa-problem", hash })]), at());
+    expect(await pass(A, { type: "dsa-problem", built })).toBe("passed");
+  }
+
+  it("drops the bytes at publish: markPublished keeps the slim built given, in the same guarded update", async () => {
+    await kept("big-one", { tests: tests(3, 40_000) });
+    // Another version's built is never written: the guard is the version and hash.
+    expect(await store.markPublished(A, { namespace: "problem", slug: "big-one", version: 1, hash: HASH(9) }, {}, ME, at(), ref)).toBe(false);
+    expect(((await store.item(A, "problem", "big-one"))!.built as { tests: unknown[] }).tests).toHaveLength(3);
+    expect(await store.markPublished(A, { namespace: "problem", slug: "big-one", version: 1, hash: HASH(1) }, {}, ME, at(), ref)).toBe(true);
+    expect(await store.item(A, "problem", "big-one")).toMatchObject({ state: "published", built: ref });
+    // Without one, built stays as it was.
+    await kept("small-one", { tests: tests(2, 10) });
+    expect(await store.markPublished(A, { namespace: "problem", slug: "small-one", version: 1, hash: HASH(1) }, {}, ME, at())).toBe(true);
+    expect(((await store.item(A, "problem", "small-one"))!.built as { tests: unknown[] }).tests).toHaveLength(2);
+  });
+
+  it("lists the rows still holding inline tests over a size, a page at a time, and slims one only at the version and hash it read", async () => {
+    await kept("a-big", { tests: tests(3, 40_000) });
+    await kept("b-small", { tests: tests(2, 10) });
+    await kept("c-big", { tests: tests(2, 50_000) });
+    await kept("d-stored", ref);
+    await kept("e-mcq", { values: { s: 1 } });
+    const page1 = await store.inlineTests(A, { after: null, limit: 1, minBytes: 64 * 1024, withBuilt: true });
+    expect(page1.map((r) => [r.slug, r.state, r.version, r.hash])).toEqual([["a-big", "draft", 1, HASH(1)]]);
+    expect(page1[0]!.textBytes).toBeGreaterThan(120_000);
+    expect(page1[0]!.storedBytes).toBeGreaterThan(0);
+    expect((page1[0]!.built as { tests: unknown[] }).tests).toHaveLength(3);
+    const page2 = await store.inlineTests(A, { after: { namespace: "problem", slug: "a-big" }, limit: 10, minBytes: 64 * 1024, withBuilt: false });
+    expect(page2.map((r) => r.slug)).toEqual(["c-big"]);
+    expect(page2[0]!.built).toBeUndefined();
+    // Another organisation's rows are not listed.
+    expect(await store.inlineTests(B, { after: null, limit: 10, minBytes: 0, withBuilt: false })).toEqual([]);
+
+    expect(await store.slimBuilt(A, { namespace: "problem", slug: "a-big", version: 1, hash: HASH(2) }, ref)).toBe(false);
+    expect(await store.slimBuilt(A, { namespace: "problem", slug: "a-big", version: 1, hash: HASH(1) }, ref)).toBe(true);
+    expect((await store.item(A, "problem", "a-big"))!.built).toEqual(ref);
+    expect((await store.inlineTests(A, { after: null, limit: 10, minBytes: 64 * 1024, withBuilt: false })).map((r) => r.slug)).toEqual(["c-big"]);
+  });
+
+  it("finds a published problem an older server left without its tests: its built names stored tests, its practice row has none", async () => {
+    const practice = new PracticeStore(sql);
+    const code = (over: Record<string, unknown>) => ({ id: "q", kind: "code", stem: "?", maxScore: 10, rubric: [], language: "python", ...over }) as never;
+    const add = (slug: string, question: unknown) =>
+      practice.addProblem(A, { slug, title: slug, question: question as never, difficulty: "easy", tags: [], editorial: "", fromBank: null, position: 0, published: true });
+    await kept("left-bare", ref);
+    const bare = await add("left-bare", code({ tests: [] }));
+    expect(await store.markPublished(A, { namespace: "problem", slug: "left-bare", version: 1, hash: HASH(1) }, { problemId: bare.id }, ME, at())).toBe(true);
+    await kept("judged-well", ref);
+    const good = await add("judged-well", code({ storedTests: ref.storedTests }));
+    expect(await store.markPublished(A, { namespace: "problem", slug: "judged-well", version: 1, hash: HASH(1) }, { problemId: good.id }, ME, at())).toBe(true);
+    const found = await store.testlessPublished(A);
+    expect(found.map((f) => [f.slug, f.problemId])).toEqual([["left-bare", bare.id]]);
+    expect(found[0]).toMatchObject({ storedTests: ref.storedTests, question: { kind: "code", tests: [] } });
+    expect(typeof found[0]!.seen).toBe("string");
+    expect(await store.testlessPublished(B)).toEqual([]);
+  });
+});

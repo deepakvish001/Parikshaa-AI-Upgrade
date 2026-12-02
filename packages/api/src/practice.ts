@@ -4,8 +4,10 @@ import {
   candidateQuestion,
   decodeCodeAnswer,
   encodeCodeAnswer,
+  hasTests,
   languagesOf,
   runnable,
+  sampleTests,
   scoreDeterministic,
   similarPairs,
   type CandidateQuestion,
@@ -33,6 +35,7 @@ import { editorialPrograms } from "./editorial-code.js";
 import { patternsOf } from "./patterns.js";
 import { RateLimiter } from "./rate-limit.js";
 import { digest, hashPassword } from "./staff-auth.js";
+import { TestSets } from "./test-sets.js";
 
 /**
  * Practice (ROADMAP §15): what a learner does on an institution's practice
@@ -286,13 +289,17 @@ export class PracticeService {
   #people: People = async () => new Map();
   #companies: ProblemCompanies = async () => new Map();
   readonly #now: () => number;
+  /** Where a problem's tests are, when they are not in its row (test-sets.ts). */
+  readonly #tests: TestSets;
   readonly #runs = new RateLimiter({ perSecond: 0.5, burst: 20 });
   readonly #submits = new RateLimiter({ perSecond: 0.2, burst: 10 });
   readonly #comments = new RateLimiter({ perSecond: 0.05, burst: 5 });
 
-  constructor(options: { store: PracticeStore; bank: QuestionBank; runner?: CodeRunner | null; judge?: JudgeOptions; now?: () => number }) {
+  constructor(options: { store: PracticeStore; bank: QuestionBank; runner?: CodeRunner | null; judge?: JudgeOptions; now?: () => number; tests?: TestSets }) {
     this.#store = options.store;
     this.#bank = options.bank;
+    // Absent: no storage, so a problem whose tests are stored cannot be judged here (503), and every other one is as before.
+    this.#tests = options.tests ?? new TestSets({ blobs: null });
     const runner = options.runner ?? null;
     const contentRunner = options.judge?.content?.runner;
     this.#judging = runner !== null;
@@ -523,7 +530,8 @@ export class PracticeService {
     const { problem, contest } = await this.#find(site, slug, contestSlug);
     const question = this.#code(problem, answer.language);
     this.#limit(this.#runs, learner.id);
-    const samples = (question.tests ?? []).filter((t) => !t.hidden);
+    // The visible tests, from the row: Run never reads storage.
+    const samples = sampleTests(question);
     const tests =
       input !== undefined ? [{ id: "custom", input, expected: "" }] : samples.map((t, i) => ({ id: `sample-${i + 1}`, input: t.input, expected: t.expected }));
     const result = await this.#run(question, answer, tests, this.#lane(contest), input !== undefined);
@@ -565,7 +573,9 @@ export class PracticeService {
       const code: CodeAnswer = { language: language ?? question.language, source: answer };
       this.#code(problem, code.language);
       stored = encodeCodeAnswer(code);
-      const tests = question.tests ?? [];
+      // Every test: from the row, or from storage through the cache. When they cannot be had the learner gets 503
+      // (TestsUnavailable), and nothing is recorded.
+      const tests = await this.#tests.testsOf(site.orgId, question);
       if (tests.length === 0) throw new PracticeError("not_practicable", "This problem has no tests to check an answer against");
       const result = await this.#run(question, code, tests, running === null ? "practice" : "contest");
       verdict = this.#codeVerdict(tests, result);
@@ -842,7 +852,7 @@ export class PracticeService {
   /** Can a question be practised: checked by machine, and a code question by tests. */
   static practicable(question: Question): string | null {
     if (question.kind === "short") return "A short answer needs a person or a model to mark it; practice checks answers automatically.";
-    if (question.kind === "code" && (question.tests ?? []).length === 0) return "A code question needs tests to be practised.";
+    if (question.kind === "code" && !hasTests(question)) return "A code question needs tests to be practised.";
     return null;
   }
 
@@ -852,11 +862,12 @@ export class PracticeService {
    * being saved. A block marked `no-check` is a fragment and is not run; with
    * no runner configured, nothing can be checked and nothing is refused.
    */
-  async #checkEditorial(question: Question, editorial: string): Promise<void> {
-    if (question.kind !== "code" || !this.#judging) return;
-    const tests = (question.tests ?? []).map((t) => ({ id: t.id, input: t.input, expected: t.expected }));
-    if (tests.length === 0) return;
-    for (const program of editorialPrograms(editorial, question.languages ?? [question.language])) {
+  async #checkEditorial(orgId: OrgId, question: Question, editorial: string): Promise<void> {
+    if (question.kind !== "code" || !this.#judging || !hasTests(question)) return;
+    const programs = editorialPrograms(editorial, question.languages ?? [question.language]);
+    if (programs.length === 0) return;
+    const tests = (await this.#tests.testsOf(orgId, question)).map((t) => ({ id: t.id, input: t.input, expected: t.expected }));
+    for (const program of programs) {
       const result = await this.#run(question, { language: program.language, source: program.source }, tests, "practice");
       const where = `The editorial's code block ${program.block} (${program.language})`;
       if (!result.compiled) throw new PracticeError("invalid", `${where} does not compile. Fix it, or mark the block no-check if it is only a fragment.`);
@@ -873,7 +884,7 @@ export class PracticeService {
     if (entry === undefined) throw new PracticeError("not_found", "No such question in the bank");
     const unfit = PracticeService.practicable(entry.question);
     if (unfit !== null) throw new PracticeError("not_practicable", unfit);
-    if (input.editorial !== undefined) await this.#checkEditorial(entry.question, input.editorial);
+    if (input.editorial !== undefined) await this.#checkEditorial(orgId, entry.question, input.editorial);
     const title = (input.title ?? entry.question.stem.split("\n")[0]!.replace(/[`*_#]/g, "").slice(0, 80)).trim() || "Problem";
     const existing = await this.#store.problems(practiceStaff(orgId));
     let slug = input.slug ?? slugOf(title);
@@ -919,7 +930,7 @@ export class PracticeService {
       published: patch.published ?? current.published,
     };
     if (!SLUG.test(next.slug)) throw new PracticeError("invalid", "An address is lowercase letters, digits and dashes");
-    if (patch.editorial !== undefined && patch.editorial !== current.editorial) await this.#checkEditorial(current.question, patch.editorial);
+    if (patch.editorial !== undefined && patch.editorial !== current.editorial) await this.#checkEditorial(orgId, current.question, patch.editorial);
     try {
       const saved = await this.#store.updateProblem(orgId, id, next);
       if (saved === null) throw new PracticeError("not_found", "No such problem");

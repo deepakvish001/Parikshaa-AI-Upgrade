@@ -90,8 +90,13 @@ function editorialText(md: string, code: readonly { readonly lang: string; reado
 
 const checkerOf = (c: ContentChecker | undefined): CodeQuestion["checker"] | undefined => (c === undefined || c.kind === "exact" ? undefined : c);
 
-const codeTests = (tests: readonly BuiltTest[]): CodeTest[] =>
+/** The gates' tests as a question's: weight 1 each. The same tests give the same JSON, so a draft and its problem share one stored set. */
+export const codeTests = (tests: readonly BuiltTest[]): CodeTest[] =>
   tests.map((t) => ({ id: t.id, input: t.input, expected: t.expected, hidden: t.hidden, weight: 1, ...(t.explanation === undefined ? {} : { explanation: t.explanation }) }));
+
+/** A problem's tests from what the gates made: the reference to them in storage when the draft keeps one (test-sets.ts), else inline. */
+const testsOf = (built: Built): Pick<CodeQuestion, "tests" | "storedTests"> =>
+  built.storedTests !== undefined ? { storedTests: built.storedTests } : { tests: codeTests(built.tests ?? []) };
 
 function dsa(original: DsaItem, built: Built): ProblemProjection {
   const item = defaultSet(original);
@@ -109,7 +114,7 @@ function dsa(original: DsaItem, built: Built): ProblemProjection {
     inputFormat: item.input_format,
     outputFormat: item.output_format,
     constraints: item.constraints,
-    tests: codeTests(built.tests ?? []),
+    ...testsOf(built),
     ...(checker === undefined ? {} : { checker }),
     limits: { timeMs: Math.max(...Object.values(item.limits.time_ms).map(Number)), memoryMb: item.limits.memory_mb },
   };
@@ -136,7 +141,7 @@ function sql(original: SqlItem, built: Built): ProblemProjection {
     languages: ["sql"],
     starter: item.starter,
     outputFormat: "One row to a line, columns separated by a tab, `NULL` for a null.",
-    tests: codeTests(built.tests ?? []),
+    ...testsOf(built),
     ...(item.order_matters ? {} : { checker: { kind: "unordered" as const } }),
   };
   const code = [item.reference, ...(item.alternatives ?? [])].map((src) => ({ lang: "sql", src }));

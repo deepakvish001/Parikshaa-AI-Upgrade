@@ -11,7 +11,7 @@ import { judgeSettingsFromEnv } from "./judge-queue.js";
 import { webPushSender } from "./push.js";
 import { androidAppFromEnv } from "./android-app.js";
 import { RazorpayGateway } from "./razorpay.js";
-import { storageFromEnv } from "./storage.js";
+import { storageFromEnv, testsStorageFromEnv } from "./storage.js";
 
 /** Read a required environment variable, or fail at boot rather than at 10:00am. */
 function required(name: string): string {
@@ -121,9 +121,23 @@ async function main(): Promise<void> {
   // them, photos stay in Postgres as before.
   const blobs = storageFromEnv(process.env);
   if (blobs !== null) await blobs.ensureBucket();
+  // Test sets over 64 KiB (the content import's problems) in their own private bucket, LEARN_TESTS_BUCKET
+  // ("learn-tests" unless set), in the same project: Postgres keeps a reference and the samples (test-sets.ts). In
+  // production, with no storage, such a set fails its item rather than fill the database.
+  const testBlobs = testsStorageFromEnv(process.env);
+  if (testBlobs !== null) await testBlobs.ensureBucket();
+  const requireTestStorage = process.env["NODE_ENV"] === "production";
+  if (requireTestStorage && testBlobs === null) {
+    process.stderr.write("No test storage (SUPABASE_URL, SUPABASE_SECRET_KEY): content items with tests over 64 KiB will fail their check, and problems whose tests are stored cannot be judged\n");
+  }
+  const testsCacheMb = Number.parseInt(process.env["TESTS_CACHE_MB"] || "256", 10);
 
   const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, contentUploads } = assemble({
     blobs,
+    testBlobs,
+    requireTestStorage,
+    // The judge's cache of stored test sets, in MiB of their JSON (TESTS_CACHE_MB, 256 unless set).
+    testsCacheBytes: (Number.isFinite(testsCacheMb) && testsCacheMb >= 0 ? testsCacheMb : 256) * 1024 * 1024,
     // Parikshaa's own operators, by address: they see and open every organisation (docs/STAGING.md).
     operators: (process.env["PARIKSHAA_OPERATORS"] ?? "").split(","),
     // Parikshaa's grievance officer for Hire, named in every apply notice (S8).

@@ -1,4 +1,5 @@
 import { accepts, normalise, type Checker, type RunRequest, type RunResult, type TestResult } from "@parikshaa/runner";
+import type { StoredTests } from "@parikshaa/core";
 import type { ContentType, GateMode, GateProblem } from "@parikshaa/store";
 import { bruteHeldTo } from "./content-rules.js";
 import type { ContentChecker, DesignItem, DsaItem, LessonItem, McqItem, SqlItem } from "./content/types.js";
@@ -50,10 +51,16 @@ export interface BuiltTest {
   readonly explanation?: string;
 }
 
-/** What the gates made that publishing needs. */
+/**
+ * What the gates made that publishing needs. As kept with a draft, a set of
+ * tests over 64 KiB is in storage: `storedTests` names it, in place of
+ * `tests` (test-sets.ts). The gates themselves always give `tests`.
+ */
 export interface Built {
   /** DSA and SQL: the tests, expected outputs filled in. */
   readonly tests?: readonly BuiltTest[];
+  /** DSA and SQL, as kept: the tests' reference in storage, with the samples. */
+  readonly storedTests?: StoredTests;
   /** MCQ: the values the solver derived for the default set, for the {{name}} in its text. */
   readonly values?: Readonly<Record<string, unknown>>;
 }

@@ -1,5 +1,5 @@
 import type Anthropic from "@anthropic-ai/sdk";
-import type { Question } from "@parikshaa/core";
+import { sampleTests, type Question } from "@parikshaa/core";
 import { practiceLearner, practiceStaff, type Learner, type PracticeProblem, type PracticeSite, type PracticeStore, type PrepStore, type TutorEntry } from "@parikshaa/store";
 import { measure } from "@parikshaa/viva";
 import { z } from "zod";
@@ -171,7 +171,7 @@ const statementOf = (question: Question): string => {
     if (question.inputFormat) parts.push(`Input format:\n${question.inputFormat}`);
     if (question.outputFormat) parts.push(`Output format:\n${question.outputFormat}`);
     if (question.constraints) parts.push(`Constraints:\n${question.constraints}`);
-    const examples = (question.tests ?? []).filter((t) => !t.hidden).slice(0, 3);
+    const examples = sampleTests(question).slice(0, 3);
     for (const [i, t] of examples.entries()) parts.push(`Example ${i + 1}\nInput:\n${t.input}\nOutput:\n${t.expected}`);
   }
   if (question.kind === "mcq") parts.push(`Options:\n${question.options.map((o, i) => `${i + 1}. ${o}`).join("\n")}`);
