@@ -395,6 +395,11 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   deploy ke baad S2 dobara (jaanche hue items phir tez chalenge), phir S1. Saath me 142m workflow `wf_dbf2e334-4a2` → `claude/content-tests-storage`.
 - **2 Dec ~12:00 UTC: Vercel theek.** Owner ne nayi team (`parikshaa`) ki ID aur naya token GitHub me daala; staging web deploy run
   46870300326 hara, `https://staging.parikshaa.org` par alias. Ab bacha: `claude/import-publish-light` ka PR (S2 publish ka timeout), phir S2, S1.
+- **2 Dec ~13:20 UTC:** #125 merge + deploy hara; **S2 334/334 live** (run 46885619724; pichhle run ka publish timeout se pehle ho chuka
+  tha) aur **S1 304/304 live** (run 46886255739; 3 naye: `best-single-trade` v2, `juice-stall-best-streak`, `longest-rising-run` v2).
+  Staging course 812 items (Playwright, track API 200; ek baar 502 `ROUTER_EXTERNAL_TARGET_ERROR` kuch minute ke liye). Supabase connector ab
+  nayi org "Parikshaa AI" (plan pro) dekhta: DB 2,085 MB, read-only off; `practice_problems` 647 MB (S2 publish ke baad, ~2 MB/problem).
+  **S3–S5 import 142m merge tak roka** (coordinator, DB na bhare); 142m dono tables (`content_items.built`, `practice_problems.question`) sambhalta.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 
