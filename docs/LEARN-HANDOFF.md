@@ -410,6 +410,11 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   `/etc/parikshaa.env` me `SUPABASE_URL`/`SUPABASE_SECRET_KEY` nahi (tracker "Ruka hua kaam"). Owner ke daalne ke baad: Deploy API (VM)
   workflow_dispatch target staging, phir S3 import (wo shuru me purane rows ke tests storage me bhejega), DB size naapo, owner ki haan se
   `VACUUM (FULL, ANALYZE)`, phir S4, S5. #127 (`claude/learn-v2` → `main`) ke liye `main` (#126) mila (`af35240b`), check ke baad push.
+- **2 Dec ~14:40 UTC:** owner ne VM env me Supabase settings daali (lambai 40/41; pehle khaali `""` thi). Deploy API run 46903924054 hara.
+  **S3 import (run 46904131850) ab storage check se aage, lekin `moveInlineTests` ka pehla page statement timeout:** `ContentStore.inlineTests`
+  ka WHERE (`jsonb_typeof(built->'tests')`, `octet_length(... ::text)`) har row ka ~1.4 GB `built` kholta. Fix workflow `wf_81929de4-894` →
+  branch `claude/tests-move-cheap` (`pg_column_size` se sasta filter, sahi size JS me, bounded `statement_timeout`; practice wala bhi), phir PR,
+  merge, deploy, S3 dobara.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 
