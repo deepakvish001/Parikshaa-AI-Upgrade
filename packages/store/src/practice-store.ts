@@ -83,6 +83,13 @@ export interface PracticeProblem {
 /** A problem's address, id and place, without its question (problemKeys). */
 export type ProblemKey = Pick<PracticeProblem, "id" | "slug" | "position">;
 
+/** A problem's address, title and stem, without the rest of its question (problemTexts). */
+export interface ProblemText {
+  readonly slug: string;
+  readonly title: string;
+  readonly stem: string;
+}
+
 export interface ProblemDraft {
   readonly slug: string;
   readonly title: string;
@@ -508,19 +515,26 @@ export class PracticeStore {
   }
 
   /**
-   * The same problems as problems(), in the same order, as their address, id
-   * and place only: for a caller that matches addresses to ids (publishing
-   * content). problems() reads each question with its tests, some 67 MB on
-   * staging's site, which ran past the statement timeout (2 Dec 2026).
+   * Every problem, in problems()' order, as its address, id and place only:
+   * for a caller that matches addresses to ids (publishing content). problems()
+   * reads each question with its tests, some 67 MB on staging's site, which ran
+   * past the statement timeout (2 Dec 2026). No cap: a cut would drop the
+   * highest places, so a publish would reuse them and miss the problems there.
    */
   async problemKeys(scope: PracticeScope): Promise<readonly ProblemKey[]> {
     return scoped(this.#sql, scope, async (tx) =>
       (
-        await tx.query<{ id: string; slug: string; position: number }>(
-          `SELECT id, slug, position FROM practice_problems WHERE org_id = $1 ORDER BY position, created_at LIMIT 2000`,
-          [scope.orgId],
-        )
+        await tx.query<{ id: string; slug: string; position: number }>(`SELECT id, slug, position FROM practice_problems WHERE org_id = $1 ORDER BY position, created_at`, [
+          scope.orgId,
+        ])
       ).map((r) => ({ id: r.id, slug: r.slug, position: Number(r.position) })),
+    );
+  }
+
+  /** Every problem's address, title and stem, in problems()' order, without the rest of its question (content's duplicate check). */
+  async problemTexts(scope: PracticeScope): Promise<readonly ProblemText[]> {
+    return scoped(this.#sql, scope, async (tx) =>
+      tx.query<ProblemText>(`SELECT slug, title, COALESCE(question->>'stem', '') AS stem FROM practice_problems WHERE org_id = $1 ORDER BY position, created_at`, [scope.orgId]),
     );
   }
 
