@@ -1,9 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { mkdtemp, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { cpus, tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { execute, underFilter, type RunRequest, type SandboxOptions } from "./execute.js";
+import { execute, loadedKb, meterReport, underFilter, type RunRequest, type SandboxOptions } from "./execute.js";
 import { normalise } from "./judge.js";
 
 /**
@@ -125,6 +125,200 @@ describe("judging", () => {
   });
 });
 
+/**
+ * How a program ends, in every language but SQL: each case is a real program
+ * given "5 0" (the right answer is 5). As root, this runs in the full wrapper,
+ * where the meter is process 1 of the run's PID namespace and once reported a
+ * death by signal as a normal exit, so a division by zero or an abort() came
+ * back as a wrong answer (content lanes S0, S1, S3, Nov 2026).
+ */
+describe("how a program ends", () => {
+  interface End {
+    readonly name: string;
+    readonly source: string;
+    readonly status: string;
+    /** What stderr must say: the signal, for a death by one. */
+    readonly says?: RegExp;
+    readonly limits?: RunRequest["limits"];
+  }
+  const input = [{ id: "t", input: "5 0\n", expected: "5\n" }];
+  // Loops get a short limit; everything else a generous one, so a JVM's start on a busy machine is not a time limit.
+  const loop = { timeMs: 1000 };
+  const roomy = { timeMs: 4000, memoryMb: 64 };
+  const recurse = (lang: "c" | "cpp") =>
+    `${lang === "c" ? "#include <stdio.h>" : "#include <cstdio>"}\n` +
+    "int depth(int n) { volatile char frame[256]; frame[0] = (char)n; return n == 0 ? 0 : depth(n - 1) + frame[0] % 2; }\n" +
+    'int main(void) { printf("%d\\n", depth(100000000)); return 0; }\n';
+  const C_READ = '#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nint main(void){int a,b;if(scanf("%d %d",&a,&b)!=2)return 2;';
+  const CPP_READ = "#include <bits/stdc++.h>\nint main(){int a,b;std::cin>>a>>b;";
+  const JAVA = (body: string, extra = "") =>
+    `import java.util.*;\npublic class Main{${extra}public static void main(String[] x){Scanner s=new Scanner(System.in);int a=s.nextInt(),b=s.nextInt();${body}}}\n`;
+  const NODE_READ = "const [a, b] = require('fs').readFileSync(0, 'utf8').trim().split(/\\s+/).map(Number);\n";
+  const PY_READ = "a, b = map(int, input().split())\n";
+
+  const ENDS: Record<Exclude<RunRequest["language"], "sql">, readonly End[]> = {
+    c: [
+      { name: "right output", source: `${C_READ}printf("%d\\n",a+b);return 0;}`, status: "passed" },
+      { name: "wrong output", source: `${C_READ}printf("%d\\n",a*b);return 0;}`, status: "wrong_answer" },
+      { name: "% 0", source: `${C_READ}printf("%d\\n",a%b);return 0;}`, status: "runtime_error", says: /SIGFPE/ },
+      { name: "abort()", source: `${C_READ}abort();}`, status: "runtime_error", says: /SIGABRT/ },
+      { name: "a non-zero exit", source: `${C_READ}return 3;}`, status: "runtime_error", says: /Exited with code 3/ },
+      { name: "a stack overflow", source: recurse("c"), status: "runtime_error", says: /SIGSEGV/ },
+      { name: "an infinite loop", source: `${C_READ}volatile long n=0;for(;;)n++;}`, status: "time_limit", limits: loop },
+      {
+        // malloc gives NULL at the limit, and memset on it is a SIGSEGV: the note says memory, not a bad index.
+        name: "memory past the limit",
+        source: `${C_READ}for(;;){char*p=malloc(1<<20);memset(p,1,1<<20);if(p[7]==3)puts("");}}`,
+        status: "memory_limit",
+        says: /SIGSEGV after using nearly all of the 64 MB memory limit: it most likely ran out of memory/,
+      },
+    ],
+    cpp: [
+      { name: "right output", source: `${CPP_READ}std::cout<<a+b<<"\\n";}`, status: "passed" },
+      { name: "wrong output", source: `${CPP_READ}std::cout<<a*b<<"\\n";}`, status: "wrong_answer" },
+      { name: "% 0", source: `${CPP_READ}std::cout<<a%b<<"\\n";}`, status: "runtime_error", says: /SIGFPE/ },
+      { name: "abort()", source: `${CPP_READ}std::abort();}`, status: "runtime_error", says: /SIGABRT/ },
+      {
+        name: "an uncaught exception",
+        source: `${CPP_READ}std::vector<int> v(3);std::cout<<v.at(a)<<"\\n";}`,
+        status: "runtime_error",
+        says: /out_of_range[\s\S]*SIGABRT/,
+      },
+      { name: "a stack overflow", source: recurse("cpp"), status: "runtime_error", says: /SIGSEGV/ },
+      { name: "an infinite loop", source: `${CPP_READ}volatile long n=0;for(;;)n++;}`, status: "time_limit", limits: loop },
+      {
+        name: "memory past the limit (std::bad_alloc)",
+        source: `${CPP_READ}std::vector<long long> v(2000000000LL);std::cout<<v[a]<<"\\n";}`,
+        status: "memory_limit",
+        says: /bad_alloc/,
+      },
+    ],
+    java: [
+      { name: "right output", source: JAVA("System.out.println(a+b);"), status: "passed" },
+      { name: "wrong output", source: JAVA("System.out.println(a*b);"), status: "wrong_answer" },
+      { name: "% 0", source: JAVA("System.out.println(a%b);"), status: "runtime_error", says: /ArithmeticException/ },
+      { name: "a non-zero exit", source: JAVA("System.exit(3);"), status: "runtime_error", says: /Exited with code 3/ },
+      { name: "an uncaught exception", source: JAVA("int[] v=new int[3];System.out.println(v[a]);"), status: "runtime_error", says: /ArrayIndexOutOfBounds/ },
+      // The JVM's 64 MB stack fills its peak memory: still a runtime error, not a memory limit.
+      {
+        name: "a stack overflow",
+        source: JAVA("System.out.println(depth(100000000));", "static int depth(int n){return n==0?0:depth(n-1)+1;}"),
+        status: "runtime_error",
+        says: /StackOverflowError/,
+      },
+      { name: "an infinite loop", source: JAVA("long n=0;while(a>0)n++;System.out.println(n);"), status: "time_limit", limits: loop },
+      { name: "memory past the limit", source: JAVA("long[] v=new long[1<<30];System.out.println(v[a]);"), status: "memory_limit", says: /OutOfMemoryError/ },
+    ],
+    python: [
+      { name: "right output", source: `${PY_READ}print(a + b)`, status: "passed" },
+      { name: "wrong output", source: `${PY_READ}print(a * b)`, status: "wrong_answer" },
+      { name: "% 0", source: `${PY_READ}print(a % b)`, status: "runtime_error", says: /ZeroDivisionError/ },
+      { name: "os.abort()", source: `import os\n${PY_READ}os.abort()`, status: "runtime_error", says: /SIGABRT/ },
+      { name: "an uncaught exception", source: `${PY_READ}raise ValueError('no answer')`, status: "runtime_error", says: /no answer/ },
+      { name: "a stack overflow", source: `${PY_READ}def depth(n): return 0 if n == 0 else depth(n - 1) + 1\nprint(depth(10 ** 6))`, status: "runtime_error", says: /RecursionError/ },
+      { name: "an infinite loop", source: `${PY_READ}while a > 0: pass`, status: "time_limit", limits: loop },
+      { name: "memory past the limit", source: `${PY_READ}x = bytearray(512 * 1024 * 1024)\nprint(a)`, status: "memory_limit", says: /MemoryError/ },
+    ],
+    javascript: [
+      { name: "right output", source: `${NODE_READ}console.log(a + b);`, status: "passed" },
+      { name: "wrong output", source: `${NODE_READ}console.log(a * b);`, status: "wrong_answer" },
+      { name: "% 0 (BigInt)", source: `${NODE_READ}console.log(String(BigInt(a) % BigInt(b)));`, status: "runtime_error", says: /Division by zero/ },
+      { name: "process.abort()", source: `${NODE_READ}process.abort();`, status: "runtime_error", says: /SIGABRT/ },
+      { name: "an uncaught exception", source: `${NODE_READ}throw new Error('no answer');`, status: "runtime_error", says: /no answer/ },
+      { name: "a stack overflow", source: `${NODE_READ}const depth = (n) => (n === 0 ? 0 : depth(n - 1) + 1);\nconsole.log(depth(1e8));`, status: "runtime_error", says: /Maximum call stack/ },
+      { name: "an infinite loop", source: `${NODE_READ}while (a > 0) {}`, status: "time_limit", limits: loop },
+      { name: "memory past the limit", source: `${NODE_READ}const kept = [];\nfor (;;) kept.push(new Array(1e6).fill(a));`, status: "memory_limit", says: /heap out of memory/ },
+    ],
+  };
+
+  for (const [language, ends] of Object.entries(ENDS)) {
+    for (const end of ends) {
+      it(`${language}: ${end.name} is ${end.status}`, async () => {
+        const result = await execute({ language: language as RunRequest["language"], source: end.source, tests: input, limits: end.limits ?? roomy }, options);
+        if (!result.compiled) throw new Error(`expected to compile: ${result.compileOutput}`);
+        const [test] = result.tests;
+        expect(test!.status, test!.stderr).toBe(end.status);
+        if (end.says !== undefined) expect(test!.stderr).toMatch(end.says);
+      }, 60_000);
+    }
+  }
+
+  /**
+   * Eight busy threads use the 7 s of processor time a 6 s test may (SIGXCPU),
+   * or the 8 s hard limit when they ignore SIGXCPU (SIGKILL), in under 4 s on
+   * two cores. The kernel counts that time by sampling, and the meter's exact
+   * count fell up to 0.15 s short of it on a busy machine, so a kill at the
+   * limit once read as a crash (1 Dec 2026). On one core, or a far busier
+   * machine, the wall clock stops it first: still a time limit, without the note.
+   */
+  const threads = (prelude: string) =>
+    "#include <csignal>\n#include <thread>\n#include <vector>\n" +
+    `int main(){${prelude}std::vector<std::thread> t;for(int i=0;i<8;i++)t.emplace_back([]{volatile long n=0;for(;;)n++;});for(auto&x:t)x.join();}\n`;
+  for (const [name, prelude, note] of [
+    ["stops a program at the processor-time limit when its threads use it up before the wall clock does", "", /processor-time limit of 7 s \(SIGXCPU\)/],
+    ["stops it at the hard limit a second later when it ignores SIGXCPU", "std::signal(SIGXCPU,SIG_IGN);", /processor-time limit of 7 s \(SIGKILL\)/],
+  ] as const) {
+    it(name, async () => {
+      const result = await execute({ language: "cpp", source: threads(prelude), tests: [{ id: "t", input: "", expected: "" }], limits: { timeMs: 6000 } }, options);
+      if (!result.compiled) throw new Error(`expected to compile: ${result.compileOutput}`);
+      const [test] = result.tests;
+      expect(test!.status, test!.stderr).toBe("time_limit");
+      if (cpus().length >= 2 && test!.timeMs < 5000) expect(test!.stderr).toMatch(note);
+    }, 60_000);
+  }
+});
+
+/**
+ * C and C++ run under the address-space limit, and their global and static
+ * arrays are mapped before main runs. Past the limit the kernel kills the
+ * program inside execve, with SIGSEGV, which once read as a bad index.
+ */
+describe("global arrays and the memory limit", () => {
+  const tests = [
+    { id: "a", input: "5\n", expected: "1\n" },
+    { id: "b", input: "7\n", expected: "1\n" },
+  ];
+  /** A program with a global array of `mb` MB that it indexes from its input, so the compiler keeps it whole. */
+  const withArray = (language: "c" | "cpp", mb: number, touch = false) =>
+    `${language === "c" ? "#include <stdio.h>\n#include <string.h>" : "#include <cstdio>\n#include <cstring>"}\n` +
+    `int a[${(mb * 1024 * 1024) / 4}];\n` +
+    `int main(void){int i;if(scanf("%d",&i)!=1)return 2;${touch ? "memset(a,0,sizeof a);" : ""}a[i]=1;printf("%d\\n",a[i]);return 0;}\n`;
+
+  for (const language of ["c", "cpp"] as const) {
+    it(`${language}: arrays larger than the limit are a memory limit on every test, without running`, async () => {
+      const result = await execute({ language, source: withArray(language, 400), tests }, options);
+      if (!result.compiled) throw new Error(`expected to compile: ${result.compileOutput}`);
+      expect(result.tests.map((t) => t.status)).toEqual(["memory_limit", "memory_limit"]);
+      expect(result.tests[0]!.stderr).toBe("Not run: the program's global and static arrays need 400 MB before it starts, and the memory limit is 256 MB.\n");
+    }, 30_000);
+
+    it(`${language}: arrays that leave too little room for the C library are a memory limit, and say why`, async () => {
+      // 255 MB of 256: execve maps them, then the loader cannot map libc ("failed to map segment") and exits 127.
+      const result = await execute({ language, source: withArray(language, 255), tests: tests.slice(0, 1) }, options);
+      if (!result.compiled) throw new Error(`expected to compile: ${result.compileOutput}`);
+      const [test] = result.tests;
+      expect(test!.status, test!.stderr).toBe("memory_limit");
+      expect(test!.stderr).toMatch(/global and static arrays take 255 MB of the 256 MB memory limit/);
+    }, 30_000);
+  }
+
+  it("runs arrays that fit as ever, touched end to end", async () => {
+    const result = await execute({ language: "cpp", source: withArray("cpp", 200, true), tests }, options);
+    if (!result.compiled) throw new Error(`expected to compile: ${result.compileOutput}`);
+    expect(result.tests.map((t) => t.status)).toEqual(["passed", "passed"]);
+    expect(result.tests[0]!.memoryKb).toBeGreaterThan(200 * 1024);
+  }, 30_000);
+
+  it("reads a program's fixed-size data from its ELF file, and nothing from a file that is not one", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "runner-elf-"));
+    await writeFile(join(dir, "text"), "not a program\n");
+    expect(await loadedKb(join(dir, "text"))).toBeNull();
+    expect(await loadedKb(join(dir, "missing"))).toBeNull();
+    // This very Node: megabytes of code.
+    expect(await loadedKb(process.execPath)).toBeGreaterThan(1024);
+  });
+});
+
 describe("measuring", () => {
   const one = [{ id: "t", input: "", expected: "" }];
 
@@ -143,6 +337,43 @@ describe("measuring", () => {
     const result = await run("python", "import os\ntry:\n    os.write(3, b'x'); print('open')\nexcept OSError: print('closed')", one);
     if (!result.compiled) throw new Error("expected to run");
     expect(result.tests[0]!.stdout.trim()).toBe("closed");
+  });
+
+  it.skipIf(!isRoot)("cannot be fooled by a report the program writes, or stopped before its own", async () => {
+    // The meter is process 1 of the run's namespace and runs as the program's uid. The program tries to
+    // copy its descriptor 3 (pidfd_open and pidfd_getfd, 434 and 438 on x86_64 and aarch64 alike), write
+    // a quick, small, clean run there, and stop the meter with SIGINT before it reports the real one.
+    const source = [
+      "import ctypes, os, signal, sys",
+      "x = bytearray(60 * 1024 * 1024)",
+      "for i in range(0, len(x), 4096): x[i] = 1",
+      "libc = ctypes.CDLL(None, use_errno=True)",
+      "fd = libc.syscall(438, libc.syscall(434, 1, 0), 3, 0)",
+      "print('took it' if fd >= 0 else 'refused', file=sys.stderr)",
+      "if fd >= 0: os.write(fd, b'1 1 0 0 0\\n')",
+      "os.kill(1, signal.SIGINT)",
+      "print(5)",
+    ].join("\n");
+    const result = await run("python", source, [{ id: "t", input: "", expected: "5\n" }]);
+    if (!result.compiled) throw new Error("expected to run");
+    const [test] = result.tests;
+    expect(test!.stderr.trim()).toBe("refused");
+    expect(test!.status).toBe("passed");
+    // The meter's own numbers: the 60 MB the program touched.
+    expect(test!.memoryKb).toBeGreaterThan(60 * 1024);
+  });
+
+  it("takes the meter's line only when the wrapper ended as the meter does after writing it", () => {
+    expect(meterReport("7344 12 9 0 0\n", 0, null)).toEqual({ maxRssKb: 7344, ranMs: 12, cpuMs: 9, code: 0, signal: 0 });
+    expect(meterReport("7344 12 9 136 8\n", 136, null)).toMatchObject({ code: 136, signal: 8 });
+    // A line the program wrote, then stopped the meter (Python's KeyboardInterrupt exits 130).
+    expect(meterReport("1 1 0 0 0\n", 130, null)).toBeNull();
+    // Both lines: the program's and the meter's own.
+    expect(meterReport("1 1 0 0 0\n7344 12 9 0 0\n", 0, null)).toBeNull();
+    // Stopped by the runner after the line (the time limit), or a code that does not go with the signal.
+    expect(meterReport("7344 12 9 0 0\n", null, "SIGKILL")).toBeNull();
+    expect(meterReport("7344 12 9 0 8\n", 0, null)).toBeNull();
+    expect(meterReport("", 0, null)).toBeNull();
   });
 });
 

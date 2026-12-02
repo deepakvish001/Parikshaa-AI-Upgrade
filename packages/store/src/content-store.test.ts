@@ -82,6 +82,8 @@ async function pass(orgIdOf = A, over: Partial<ContentDraft> = {}) {
 describe("the version rule", () => {
   it("creates, replaces, skips and refuses as the owner decided (17 Nov 2026)", () => {
     expect(versionDecision(null, { version: 1, hash: "a" })).toEqual({ action: "create" });
+    // A slug the site never had may come in at any version: a launch item raised on its branch before main's copy was imported.
+    expect(versionDecision(null, { version: 2, hash: "a" })).toEqual({ action: "create" });
     expect(versionDecision({ version: 1, hash: "a", publishedVersion: null }, { version: 2, hash: "b" })).toEqual({ action: "replace" });
     expect(versionDecision({ version: 1, hash: "a", publishedVersion: null }, { version: 1, hash: "a" })).toEqual({ action: "skip" });
     // The same version, other content: the draft is replaced while that version was never published...
@@ -219,6 +221,43 @@ describe("uploads", () => {
     expect((await store.claimNext(A, 300_000, at()))?.slug).toBe("apt-one");
   });
 
+  it("puts off an item the runner did not take (0089): the items behind it are taken first, and it once its time has come", async () => {
+    const id = await store.createUpload(A, upload([item("apt-one"), item("apt-two"), item("apt-three")]), at());
+    const first = (await store.claimNext(A, 300_000, at()))!;
+    expect(first).toMatchObject({ slug: "apt-one", deferrals: 0 });
+    const until = new Date(clock + 60_000);
+    expect(await store.deferItem(A, first, until)).toBe(true);
+    // A put-off claim is no one's: deferring it again, or reporting on it, finds it gone.
+    expect(await store.deferItem(A, first, until)).toBe(false);
+    expect(await store.finishItem(A, first, { problems: [], warnings: [], draft: null }, at())).toBe("lost");
+    expect(await store.deferred(A, id, at())).toEqual({ count: 1, next: until });
+    // Not before its time: the next claims are the items behind it, then none.
+    expect((await store.claimNext(A, 300_000, at()))?.slug).toBe("apt-two");
+    expect((await store.claimNext(A, 300_000, at()))?.slug).toBe("apt-three");
+    expect(await store.claimNext(A, 300_000, at())).toBeNull();
+    expect(await store.claimable(A, 300_000, at())).toBe(false);
+    // Its time comes: it is taken again, the look counted, and it waits no longer.
+    clock = until.getTime();
+    expect(await store.claimable(A, 300_000, at())).toBe(true);
+    const again = (await store.claimNext(A, 300_000, at()))!;
+    expect(again).toMatchObject({ slug: "apt-one", deferrals: 1 });
+    expect(await store.deferred(A, id, at())).toEqual({ count: 0, next: null });
+    // Put back uncounted (the runner took nothing): no look more, and taken again at once.
+    await store.releaseItem(A, again);
+    expect(await store.claimNext(A, 300_000, at())).toMatchObject({ slug: "apt-one", deferrals: 1 });
+    // The upload is still checking while an item is put off, and counts it as waiting.
+    expect((await store.upload(A, id))!.state).toBe("checking");
+    expect((await store.intake(A, new Date(0))).waiting).toBe(3);
+  });
+
+  it("keeps a look's count and time on an item only as the runner's gates see them: 0089's columns and their check", async () => {
+    await store.createUpload(A, upload([item("apt-one")]), at());
+    await db.exec("RESET ROLE");
+    const [row] = await sql.query<{ deferrals: number; not_before: string | null }>(`SELECT deferrals, not_before FROM content_upload_items`);
+    expect(row).toEqual({ deferrals: 0, not_before: null });
+    await expect(sql.exec(`UPDATE content_upload_items SET deferrals = -1`)).rejects.toThrow(/content_upload_items_deferrals_check/);
+  });
+
   it("keeps a passed item as a draft, a failed one not at all, and closes the upload with its last item", async () => {
     const id = await store.createUpload(A, upload([item("apt-one"), item("apt-two")]), at());
     expect(await pass()).toBe("passed");
@@ -302,6 +341,42 @@ describe("uploads", () => {
     ]);
     expect(standing.get("problem:apt-one")).toEqual({ version: 1, hash: HASH(1), publishedVersion: null });
     expect(standing.has("problem:apt-two")).toBe(false);
+  });
+
+  it("keeps the warnings from intake before the runner's, in the report and the draft", async () => {
+    const id = await store.createUpload(A, upload([item("apt-one", { warnings: ["languages: en 120 words, hi-Latn 131 words"] })]), at());
+    const claim = await store.claimNext(A, 300_000, at());
+    expect(await store.finishItem(A, claim!, { problems: [], warnings: ["mutation: not checked yet"], draft: draft("apt-one", id, { warnings: ["mutation: not checked yet"] }) }, at())).toBe("passed");
+    expect((await store.upload(A, id))?.items[0]?.warnings).toEqual(["languages: en 120 words, hi-Latn 131 words", "mutation: not checked yet"]);
+    expect((await store.item(A, "problem", "apt-one"))?.warnings).toEqual(["languages: en 120 words, hi-Latn 131 words", "mutation: not checked yet"]);
+  });
+
+  it("gives the language rules a published version's languages and text, and each published item's translations (F1-A2, L14)", async () => {
+    const practice = new PracticeStore(sql);
+    const live = async (slug: string, stem: string) =>
+      practice.addProblem(A, { slug, title: `Live ${slug}`, question: { id: slug, kind: "mcq", stem, maxScore: 1, rubric: [], options: ["a", "b"], correctIndex: 0 } as never, difficulty: "easy", tags: [], editorial: "", fromBank: null, position: 0, published: true });
+    const bilingual = { slug: "apt-two", text_language: "en", title: "Two", stem: "How many?", translations: { "hi-Latn": { title: "Do", stem: "Kitne hain?" } } };
+    await store.createUpload(A, upload([item("apt-one"), item("apt-two")]), at());
+    await pass(A, { item: { slug: "apt-one", text_language: "en", title: "One", stem: "What is one?" } });
+    await pass(A, { item: bilingual });
+    const one = await live("apt-one", "What is one?");
+    const two = await live("apt-two", "How many?");
+    expect(await store.markPublished(A, { namespace: "problem", slug: "apt-one", version: 1, hash: HASH(1) }, { problemId: one.id }, ME, at())).toBe(true);
+    expect(await store.markPublished(A, { namespace: "problem", slug: "apt-two", version: 1, hash: HASH(1) }, { problemId: two.id }, ME, at())).toBe(true);
+    const keys = [{ namespace: "problem" as const, slug: "apt-one" }, { namespace: "problem" as const, slug: "apt-two" }, { namespace: "problem" as const, slug: "apt-three" }];
+    const texts = await store.publishedTexts(A, keys);
+    expect([...texts]).toEqual([
+      ["problem:apt-one", { version: 1, languages: ["en"], text: "Live apt-one\nWhat is one?" }],
+      ["problem:apt-two", { version: 1, languages: ["en", "hi-Latn"], text: "Live apt-two\nHow many?" }],
+    ]);
+    expect(await store.translatedTexts(A)).toEqual([{ namespace: "problem", slug: "apt-two", lang: "hi-Latn", text: "Do\nKitne hain?" }]);
+    // A newer draft on the live version: that version's item is not kept, so its languages are not known; the draft's are.
+    await store.createUpload(A, upload([item("apt-two", { version: 2, hash: HASH(2) })]), at());
+    await pass(A, { item: { ...bilingual, translations: {} } });
+    expect((await store.publishedTexts(A, keys)).get("problem:apt-two")).toEqual({ version: 1, languages: null, draft: { version: 2, languages: ["en"] }, text: "Live apt-two\nHow many?" });
+    // Another organisation's staff see none of it.
+    expect((await store.publishedTexts(B, keys)).size).toBe(0);
+    expect(await store.translatedTexts(B)).toEqual([]);
   });
 
   it("is one organisation's staff's alone: another organisation and every learner read nothing", async () => {

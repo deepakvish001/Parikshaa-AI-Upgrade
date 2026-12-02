@@ -178,6 +178,8 @@ export interface ClaimedItem {
   readonly claimedAt: string;
   /** The upload's gate mode: what the worker runs. */
   readonly gates: GateMode;
+  /** How many looks the runner did not take this item at (migration 0089; `deferItem`). */
+  readonly deferrals: number;
 }
 
 export interface ContentItem {
@@ -214,6 +216,26 @@ export interface PlacedItem {
   readonly placement: readonly { readonly track: string; readonly module: string; readonly position: number }[];
   /** A lesson's hands-on task ids, in order. */
   readonly handsOn: readonly string[];
+}
+
+/** A slug's published version as the language rules see it (`ContentStore.publishedTexts`). */
+export interface LiveText {
+  readonly version: number;
+  /** Its languages, base first; null when the published version's item is no longer kept (a newer draft sits on it). */
+  readonly languages: readonly string[] | null;
+  /** The newer draft kept over it, if any: its version and languages, base first (what stands in for `languages` until P09). */
+  readonly draft?: { readonly version: number; readonly languages: readonly string[] };
+  /** Its base text as Learn shows it: the live row's title, then its stem or lesson body. */
+  readonly text: string;
+}
+
+/** One translation of a published item, as the duplicate check reads it (`ContentStore.translatedTexts`). */
+export interface TranslatedText {
+  readonly namespace: ContentNamespace;
+  readonly slug: string;
+  readonly lang: string;
+  /** The translation's title, then its statement, stem or sections' bodies. */
+  readonly text: string;
 }
 
 /** The draft an item that passed its gates becomes. */
@@ -379,6 +401,13 @@ const toItem = (r: ItemRow): ContentItem => ({
   updatedAt: iso(r.updated_at),
 });
 
+/**
+ * An item a worker may take now ($2, the time; $3, `staleMs` before it): one
+ * pending and not put off past now (`deferItem`), or one whose checker went
+ * quiet (claimed before $3).
+ */
+const TAKEABLE = `((status = 'pending' AND (not_before IS NULL OR not_before <= $2)) OR (status = 'checking' AND claimed_at < $3))`;
+
 export class ContentStore {
   readonly #sql: SqlExecutor;
   readonly #newId: () => string;
@@ -537,23 +566,36 @@ export class ContentStore {
   }
 
   /**
-   * Take the next item that waits for the runner: one pending, or one whose
-   * checker went quiet for `staleMs` (a server that stopped mid-item). Many
-   * workers may ask at once; each item goes to one of them.
+   * Take the next item that waits for the runner: one pending (and not put
+   * off past `at`: `deferItem`), or one whose checker went quiet for
+   * `staleMs` (a server that stopped mid-item). Many workers may ask at once;
+   * each item goes to one of them.
    */
   async claimNext(orgId: OrgId, staleMs: number, at: Date = new Date()): Promise<ClaimedItem | null> {
     return this.#sql.transaction(async (tx) => {
-      const rows = await tx.query<{ upload_id: string; position: number; namespace: ContentNamespace; slug: string; type: string; version: number; hash: string; item: unknown; claimed_at: string | Date; gates: GateMode }>(
+      const rows = await tx.query<{
+        upload_id: string;
+        position: number;
+        namespace: ContentNamespace;
+        slug: string;
+        type: string;
+        version: number;
+        hash: string;
+        item: unknown;
+        claimed_at: string | Date;
+        gates: GateMode;
+        deferrals: number;
+      }>(
         `UPDATE content_upload_items i SET status = 'checking', claimed_at = $2
            FROM content_uploads u
           WHERE u.org_id = i.org_id AND u.id = i.upload_id
             AND (i.org_id, i.upload_id, i.position) = (
             SELECT org_id, upload_id, position FROM content_upload_items
-             WHERE org_id = $1 AND (status = 'pending' OR (status = 'checking' AND claimed_at < $3))
+             WHERE org_id = $1 AND ${TAKEABLE}
              ORDER BY upload_id, position
              LIMIT 1
              FOR UPDATE SKIP LOCKED)
-          RETURNING i.upload_id, i.position, i.namespace, i.slug, i.type, i.version, i.hash, i.item, i.claimed_at, u.gates`,
+          RETURNING i.upload_id, i.position, i.namespace, i.slug, i.type, i.version, i.hash, i.item, i.claimed_at, u.gates, i.deferrals`,
         [orgId, at, new Date(at.getTime() - staleMs)],
       );
       const r = rows[0];
@@ -569,6 +611,7 @@ export class ContentStore {
         item: r.item,
         claimedAt: iso(r.claimed_at),
         gates: r.gates,
+        deferrals: Number(r.deferrals),
       };
     }, staff(orgId));
   }
@@ -622,20 +665,59 @@ export class ContentStore {
     return rows.map((r) => Number(r.position));
   }
 
-  /** Whether the organisation has an item claimNext would take now: one pending, or one whose claim is older than `staleMs`. */
+  /** Whether the organisation has an item claimNext would take now: one pending and not put off past `at`, or one whose claim is older than `staleMs`. */
   async claimable(orgId: OrgId, staleMs: number, at: Date = new Date()): Promise<boolean> {
     const rows = await this.#sql.transaction(
       (tx) =>
-        tx.query<{ found: boolean }>(
-          `SELECT EXISTS (SELECT 1 FROM content_upload_items WHERE org_id = $1 AND (status = 'pending' OR (status = 'checking' AND claimed_at < $2))) AS found`,
-          [orgId, new Date(at.getTime() - staleMs)],
-        ),
+        tx.query<{ found: boolean }>(`SELECT EXISTS (SELECT 1 FROM content_upload_items WHERE org_id = $1 AND ${TAKEABLE}) AS found`, [
+          orgId,
+          at,
+          new Date(at.getTime() - staleMs),
+        ]),
       staff(orgId),
     );
     return rows[0]?.found === true;
   }
 
-  /** Put a claimed item back to wait, as when the runner could not be reached. */
+  /**
+   * An upload's items put off now (`deferItem`): how many still wait for
+   * their time at `at`, and the first of those times; null when none does.
+   */
+  async deferred(orgId: OrgId, uploadId: string, at: Date = new Date()): Promise<{ readonly count: number; readonly next: Date | null }> {
+    const rows = await this.#sql.transaction(
+      (tx) =>
+        tx.query<{ count: number | string; next: string | Date | null }>(
+          `SELECT count(*) AS count, min(not_before) AS next FROM content_upload_items
+            WHERE org_id = $1 AND upload_id = $2 AND status = 'pending' AND not_before > $3`,
+          [orgId, uploadId, at],
+        ),
+      staff(orgId),
+    );
+    const next = rows[0]?.next ?? null;
+    return { count: Number(rows[0]?.count ?? 0), next: next === null ? null : new Date(next) };
+  }
+
+  /**
+   * Put a claimed item off (migration 0089): back to wait, not to be taken
+   * before `until`, one more look the runner did not take it at. The worker
+   * then goes on to the items behind it. False when the claim is no longer
+   * this worker's.
+   */
+  async deferItem(orgId: OrgId, claim: Pick<ClaimedItem, "uploadId" | "position" | "claimedAt">, until: Date): Promise<boolean> {
+    const rows = await this.#sql.transaction(
+      (tx) =>
+        tx.query<{ position: number }>(
+          `UPDATE content_upload_items SET status = 'pending', claimed_at = NULL, deferrals = deferrals + 1, not_before = $5
+            WHERE org_id = $1 AND upload_id = $2 AND position = $3 AND status = 'checking' AND claimed_at = $4
+            RETURNING position`,
+          [orgId, claim.uploadId, claim.position, claim.claimedAt, until],
+        ),
+      staff(orgId),
+    );
+    return rows.length > 0;
+  }
+
+  /** Put a claimed item back to wait, as when the runner could not be reached: not put off, and no look counted against it. */
   async releaseItem(orgId: OrgId, claim: Pick<ClaimedItem, "uploadId" | "position" | "claimedAt">): Promise<void> {
     await this.#sql.transaction(
       (tx) =>
@@ -662,15 +744,18 @@ export class ContentStore {
     at: Date = new Date(),
   ): Promise<FinishOutcome> {
     return this.#sql.transaction(async (tx) => {
-      const mine = await tx.query<{ position: number }>(
-        `SELECT position FROM content_upload_items WHERE org_id = $1 AND upload_id = $2 AND position = $3 AND status = 'checking' AND claimed_at = $4 FOR UPDATE`,
+      const mine = await tx.query<{ position: number; warnings: unknown }>(
+        `SELECT position, warnings FROM content_upload_items WHERE org_id = $1 AND upload_id = $2 AND position = $3 AND status = 'checking' AND claimed_at = $4 FOR UPDATE`,
         [orgId, claim.uploadId, claim.position, claim.claimedAt],
       );
       if (mine.length === 0) return "lost";
+      // The warnings from intake (gates 1, 2 and 11: the language rules, a near duplicate) stay, before the runner's.
+      const intake = Array.isArray(mine[0]!.warnings) ? (mine[0]!.warnings as unknown[]).filter((w): w is string => typeof w === "string") : [];
+      const warnings = [...intake, ...result.warnings];
       const problems = [...result.problems];
       let status: "passed" | "failed" | "skipped" = problems.length === 0 ? "passed" : "failed";
       if (status === "passed" && result.draft !== null) {
-        const kept = await this.#keep(tx, orgId, result.draft, at);
+        const kept = await this.#keep(tx, orgId, { ...result.draft, warnings: [...intake, ...result.draft.warnings] }, at);
         if (kept.action === "refuse") {
           problems.push({ gate: "version", message: kept.reason });
           status = "failed";
@@ -679,7 +764,7 @@ export class ContentStore {
       await tx.query(
         `UPDATE content_upload_items SET status = $4, problems = $5, warnings = $6, item = NULL, checked_at = $7
           WHERE org_id = $1 AND upload_id = $2 AND position = $3`,
-        [orgId, claim.uploadId, claim.position, status, json(problems), json(result.warnings), at],
+        [orgId, claim.uploadId, claim.position, status, json(problems), json(warnings), at],
       );
       await tx.query(
         `UPDATE content_uploads SET state = 'done', finished_at = $3
@@ -803,6 +888,74 @@ export class ContentStore {
         [orgId, ["dsa-problem", "sql-problem", "mcq"] satisfies ContentType[], [...new Set(slugs)]],
       );
       return new Set(rows.map((r) => r.slug));
+    }, staff(orgId));
+  }
+
+  /**
+   * Each of these slugs that has a published version: which version, its
+   * languages, and its base text as Learn shows it (the live row's title and
+   * stem, or a lesson's title and body), for the language rule on a later
+   * version (F1-A2). `languages` is null when the kept item is a newer draft,
+   * so the published version's item is not kept (the languages of each version
+   * are stored from P09, `content_items.languages`); `draft` then gives that
+   * draft's version and languages. A slug whose live row is gone is left out.
+   */
+  async publishedTexts(orgId: OrgId, keys: readonly { readonly namespace: ContentNamespace; readonly slug: string }[]): Promise<ReadonlyMap<string, LiveText>> {
+    const out = new Map<string, LiveText>();
+    if (keys.length === 0) return out;
+    return this.#sql.transaction(async (tx) => {
+      const rows = await tx.query<{ namespace: ContentNamespace; slug: string; version: number; published_version: number; base: string; translations: string[] | null; title: string | null; body: string | null }>(
+        `SELECT c.namespace, c.slug, c.version, c.published_version,
+                COALESCE(c.item->>'text_language', 'en') AS base,
+                CASE WHEN jsonb_typeof(c.item->'translations') = 'object'
+                     THEN ARRAY(SELECT jsonb_object_keys(c.item->'translations')) END AS translations,
+                COALESCE(p.title, l.title) AS title, COALESCE(p.question->>'stem', l.body) AS body
+           FROM content_items c
+           LEFT JOIN practice_problems p ON c.namespace = 'problem' AND p.org_id = c.org_id AND p.id = c.problem_id
+           LEFT JOIN prep_lessons l ON c.namespace = 'lesson' AND l.org_id = c.org_id AND l.id = c.lesson_id
+          WHERE c.org_id = $1 AND c.published_version IS NOT NULL
+            AND ((c.namespace = 'problem' AND c.slug = ANY($2)) OR (c.namespace = 'lesson' AND c.slug = ANY($3)))`,
+        [orgId, keys.filter((k) => k.namespace === "problem").map((k) => k.slug), keys.filter((k) => k.namespace === "lesson").map((k) => k.slug)],
+      );
+      for (const r of rows) {
+        if (r.title === null) continue;
+        // The kept item's languages: the published version's, or a newer draft's.
+        const languages = [r.base, ...(r.translations ?? []).filter((l) => l !== r.base)];
+        const published = Number(r.published_version);
+        const kept = Number(r.version);
+        out.set(`${r.namespace}:${r.slug}`, {
+          version: published,
+          languages: kept === published ? languages : null,
+          ...(kept === published ? {} : { draft: { version: kept, languages } }),
+          text: `${r.title}\n${r.body ?? ""}`,
+        });
+      }
+      return out;
+    }, staff(orgId));
+  }
+
+  /**
+   * The translations of every published item, as the duplicate check reads a
+   * text (its title and statement, stem or lesson body), by language: what the
+   * site has in a language besides each live row's own (F1 L14). From the kept
+   * item, which is the published one or a newer draft of it.
+   */
+  async translatedTexts(orgId: OrgId): Promise<readonly TranslatedText[]> {
+    return this.#sql.transaction(async (tx) => {
+      const rows = await tx.query<{ namespace: ContentNamespace; slug: string; lang: string; title: string | null; body: string | null; sections: unknown }>(
+        `SELECT c.namespace, c.slug, t.key AS lang, t.value->>'title' AS title,
+                COALESCE(t.value->>'statement', t.value->>'stem') AS body,
+                jsonb_path_query_array(t.value, '$.sections[*].body') AS sections
+           FROM content_items c
+          CROSS JOIN LATERAL jsonb_each(CASE WHEN jsonb_typeof(c.item->'translations') = 'object' THEN c.item->'translations' ELSE '{}'::jsonb END) t
+          WHERE c.org_id = $1 AND c.published_version IS NOT NULL AND jsonb_typeof(t.value) = 'object'
+          ORDER BY c.namespace, c.slug, t.key`,
+        [orgId],
+      );
+      return rows.map((r) => {
+        const sections = Array.isArray(r.sections) ? r.sections.filter((s): s is string => typeof s === "string").join("\n") : "";
+        return { namespace: r.namespace, slug: r.slug, lang: r.lang, text: `${r.title ?? ""}\n${r.body ?? sections}` };
+      });
     }, staff(orgId));
   }
 

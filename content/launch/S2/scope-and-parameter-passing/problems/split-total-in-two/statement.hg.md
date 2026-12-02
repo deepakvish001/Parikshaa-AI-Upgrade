@@ -2,7 +2,7 @@ Raghav aur Sohan bhai hain. Unke pita unke liye Indore ki Sarafa Bazaar lane me 
 
 Wo lane ko ek jagah se baant-te hain: Raghav **pehli `k` dukaanein** leta hai, aur Sohan **baaki saari**. Har bhai ko **kam se kam ek dukaan** milni chahiye, isliye `1 ≤ k ≤ n − 1`.
 
-Wo chahte hain ki bantwara jitna ho sake utna barabar ho. Bantware ka **difference** hai `|(Raghav ke profits ka sum) − (Sohan ke profits ka sum)|`.
+Wo chahte hain ki bantwara jitna ho sake utna barabar ho. Bantware ka **difference** hai `|(sum of Raghav's profits) − (sum of Sohan's profits)|`, yaani Raghav ke profits ke sum aur Sohan ke profits ke sum ka fark, bina minus sign ke.
 
 **Sabse chhote difference wala `k` dhoondho, aur `k` aur wo difference print karo.** Agar kai `k` ek hi sabse chhota difference dein, to unme se **sabse chhota** `k` print karo.
 

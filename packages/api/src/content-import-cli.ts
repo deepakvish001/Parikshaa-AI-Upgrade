@@ -71,6 +71,7 @@ try {
     run: (request) => runner.run(request),
     inFlight: gateRunner.inFlight,
     onError: (error) => process.stderr.write(`the import's worker stopped: ${(error as Error).message}\n`),
+    log: (line) => process.stderr.write(`the import's worker: ${line}\n`),
   });
   const report = await importStages({
     uploads,

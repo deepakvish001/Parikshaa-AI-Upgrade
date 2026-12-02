@@ -26,7 +26,7 @@ Chalo statement ko uske **key hisson** me todte hain:
   - `m = 0`: niyam 1, jawab `n + 1` hai. Yahi **akela base case** hai.
   - `m ≥ 1` aur `n = 0`: niyam 2, `A(m − 1, 1)` par jao.
   - `m ≥ 1` aur `n ≥ 1`: niyam 3, pehle `A(m, n − 1)` nikaalo, phir us value ko `A(m − 1, ...)` ke doosre number ki tarah use karo.
-- `m` **zyada se zyada 3** hai, aur har jawab **zyada se zyada 4000** hai.
+- `m` **zyada se zyada 3** hai, aur har jawab **zyada se zyada 1000** hai.
 - Function **recursive** hona chahiye aur niyam theek follow kare. Hum se koi chalaak formula nahi maanga gaya; hum formulas phir bhi dhoondhenge, par sirf apna code jaanchne ke liye.
 
 Koi logic likhne se pehle, chalo function ka dhaancha likh lete hain jise hum bharenge:
@@ -46,21 +46,21 @@ Har line abhi nahi pata. Par ye pata hai ki ye do numbers leta hai, ek lautata h
 - Kya `m` 0 ho sakta hai? **Haan**. Tab jawab bas `n + 1` hai.
 - Kya `n` 0 ho sakta hai? **Haan**. Tab niyam 2 lagta hai (jab tak `m = 0` na ho).
 - `m` kitna bada hai? **Zyada se zyada 3.** `m = 4` par jawab phat padte hain: `A(4, 1)` 65533 hai aur `A(4, 2)` me 19729 digits hain.
-- `n` kitna bada hai? Ye `m` par nirbhar hai. Vaada `A(m, n) ≤ 4000` hai, to `m = 3` ke liye `n ≤ 8`, `m = 2` ke liye `n ≤ 1998`, aur `m = 1` ke liye `n ≤ 3998`.
-- Kitne pairs? **1000 tak**, aur ek test ke saare jawab milakar zyada se zyada 6000.
+- `n` kitna bada hai? Ye `m` par nirbhar hai. Vaada `A(m, n) ≤ 1000` hai, to `m = 3` ke liye `n ≤ 6`, `m = 2` ke liye `n ≤ 498`, aur `m = 1` ke liye `n ≤ 998`.
+- Kitne pairs? **1000 tak**, aur ek test ke saare jawab milakar zyada se zyada 1500.
 
 ### Output ke baare me sawaal
 
 - Har line me ek number. Jawab hamesha kam se kam 1 hai, kyunki sabse chhoti value `A(0, 0) = 1` hai.
-- Kya ye `int` me aata hai? **Haan**: zyada se zyada 4000.
+- Kya ye `int` me aata hai? **Haan**: zyada se zyada 1000.
 
 ### Recursion ke baare me sawaal
 
 - Kya ye hamesha khatam hota hai? **Haan**, aur neeche hum ise saabit karenge. Ye saaf nahi dikhta.
-- Stack kitna gehra jaata hai? **Lagbhag jawab jitna**: yahan zyada se zyada lagbhag 4000 frames, jo har language sambhal leti hai.
-- Kitni calls? `m = 2` aur `m = 3` ke liye lagbhag `A²/2` calls, jahan `A` jawab hai. 4000 ke jawab ke liye ye lagbhag 8 million calls hain. Isiliye jawabon ka jod seemit hai.
+- Stack kitna gehra jaata hai? **Lagbhag jawab jitna**: yahan zyada se zyada lagbhag 1000 frames, jo har language sambhal leti hai.
+- Kitni calls? `m = 2` aur `m = 3` ke liye lagbhag `A²/2` calls, jahan `A` jawab hai. 1000 ke jawab ke liye ye lagbhag aadha million calls hain. Isiliye jawabon ka jod seemit hai.
 
-> **Note:** Recursion wali samasya ki constraints aksar gehraai aur calls ke baare me hoti hain, input size ke baare me nahi. "`A(m, n) ≤ 4000`" output ka vaada lagta hai, par asal me ye vaada hai ki stack aur running time chhote rahenge.
+> **Note:** Recursion wali samasya ki constraints aksar gehraai aur calls ke baare me hoti hain, input size ke baare me nahi. "`A(m, n) ≤ 1000`" output ka vaada lagta hai, par asal me ye vaada hai ki stack aur running time chhote rahenge.
 
 Ab input aur output samajh aa gaye. Chalo hal dhoondhte hain.
 
@@ -194,13 +194,13 @@ Chalo `m = 0, 1, 2, 3` ke liye dhoondhte hain ki `A(m, n)` kya hai. Hum inhe cod
 
 Jaanch: `A(1, 2) = 4` ✓, `A(2, 1) = 5` ✓, `A(2, 3) = 9`, `A(3, 3) = 64 − 3 = 61`. `m` ka har level pichhle level ke "jodo" ko dohraav bana deta hai: `m = 1` jodta hai, `m = 2` do guna tez jodta hai, `m = 3` dugna karta hai. Isiliye `m = 4` phat padta hai.
 
-Ye forms limits bhi samjhaate hain. `A ≤ 4000` se `m = 0` ke liye `n ≤ 3999`, `m = 1` ke liye `n ≤ 3998`, `m = 2` ke liye `n ≤ 1998`, aur `m = 3` ke liye `n ≤ 8` (`2^11 − 3 = 2045`, jabki `2^12 − 3 = 4093` bahut bada hai).
+Ye forms limits bhi samjhaate hain. `A ≤ 1000` se `m = 0` ke liye `n ≤ 999`, `m = 1` ke liye `n ≤ 998`, `m = 2` ke liye `n ≤ 498`, aur `m = 3` ke liye `n ≤ 6` (`2^9 − 3 = 509`, jabki `2^10 − 3 = 1021` bahut bada hai).
 
 #### Kitna gehra, aur kitni calls?
 
-`A(m, n)` ke liye stack ki gehraai lagbhag `A(m, n) + m` frames hai: `A(1, 3998)` aur `A(2, 1998)` ke liye 4000, aur `A(3, 8)` ke liye 2047. To ye us 5000 se bahut neeche rehti hai jo Java aur JavaScript surakshit sambhaalte hain.
+`A(m, n)` ke liye stack ki gehraai lagbhag `A(m, n) + m` frames hai: `A(1, 998)` aur `A(2, 498)` ke liye 1000, aur `A(3, 6)` ke liye 511. To ye us 5000 se bahut neeche rehti hai jo Java aur JavaScript surakshit sambhaalte hain.
 
-Calls ki ginti badi hai. `m = 1` ke liye `2n + 2`. `m = 2` ke liye `n` ka har kadam `A(1, x)` ko ek baar bulata hai, `x` jawab tak, to kul lagbhag `2n²`: `n = 1998` ke liye lagbhag 8 million calls. `m = 3, n = 8` ke liye lagbhag 2.8 million. Computer ye C++ ya Java me ek second se bahut kam me, aur Python me lagbhag aadhe second me kar leta hai. Isiliye test saare jawabon ka jod zyada se zyada 6000 rakhta hai.
+Calls ki ginti badi hai. `m = 1` ke liye `2n + 2`. `m = 2` ke liye `n` ka har kadam `A(1, x)` ko ek baar bulata hai, `x` jawab tak, to kul lagbhag `2n²`: `n = 498` ke liye lagbhag aadha million calls. `m = 3, n = 6` ke liye lagbhag 170 hazaar. Computer ye C++ ya Java me kuch milliseconds me, aur Python me lagbhag 50 milliseconds me kar leta hai. Isiliye test saare jawabon ka jod zyada se zyada 1500 rakhta hai.
 
 #### Galat raaste jo dekhne chahiye
 
@@ -225,8 +225,8 @@ Agar examples aur plan ho gaye, to ye hissa aasan hai. Likhne se pehle kuch sani
 - Kya niyam 2 `(m − 1, 1)` bulata hai, **1** ke saath? Haan.
 - Kya niyam 3 pehle **andar** wali call karta hai aur uski value **bahar** wali call ko deta hai? Haan.
 - Kya har call dictionary order me chhote pair par hai? Haan, upar jaancha.
-- Kya gehraai surakshit hai? Zyada se zyada lagbhag 4000 frames.
-- Kya `int` kaafi hai? Haan, har value zyada se zyada 4000 hai.
+- Kya gehraai surakshit hai? Zyada se zyada lagbhag 1000 frames.
+- Kya `int` kaafi hai? Haan, har value zyada se zyada 1000 hai.
 
 [[code-tabs]]
 
@@ -240,16 +240,16 @@ Chalo pehle sample par code ko kadam-kadam chalte dekhte hain: base cases, `n = 
 
 ### Time complexity kya hai?
 
-Time calls ki ginti hai, jo yahan `m = 2` aur `m = 3` ke liye lagbhag `A²/2` hai, jahan `A` jawab hai, aur `m = 1` ke liye lagbhag `2A`. Har `A ≤ 4000` aur jawabon ka jod zyada se zyada 6000 hone se, ek test me kul zyada se zyada lagbhag 10 million calls. Time complexity har pair ke liye `O(A²)` hai; sirf `m` aur `n` me koi aasan seema ise nahi pakadti, kyunki function itna tez badhta hai.
+Time calls ki ginti hai, jo yahan `m = 2` aur `m = 3` ke liye lagbhag `A²/2` hai, jahan `A` jawab hai, aur `m = 1` ke liye lagbhag `2A`. Har `A ≤ 1000` aur jawabon ka jod zyada se zyada 1500 hone se, ek test me kul lagbhag ek million calls se kam. Time complexity har pair ke liye `O(A²)` hai; sirf `m` aur `n` me koi aasan seema ise nahi pakadti, kyunki function itna tez badhta hai.
 
 ### Space complexity kya hai?
 
-Stack ki gehraai lagbhag `A + m` frames hai, to space `O(A)` hai, zyada se zyada lagbhag 4000 frames.
+Stack ki gehraai lagbhag `A + m` frames hai, to space `O(A)` hai, zyada se zyada lagbhag 1000 frames.
 
 ### Dilchasp observations
 
 - Recursion tab bhi khatam ho sakta hai jab koi akela argument chhota na ho. Jo chhota hota hai wo **pair** hai, dictionary order me.
-- Gehraai aur calls ki ginti alag cheezein hain. Yahan gehraai lagbhag 4000 hai par calls lagbhag 8 million. Gehra recursion crash hota hai; vyast recursion bas dheema hota hai.
+- Gehraai aur calls ki ginti alag cheezein hain. Yahan gehraai lagbhag 1000 hai par calls lagbhag aadha million. Gehra recursion crash hota hai; vyast recursion bas dheema hota hai.
 - Closed forms khud recursion se aate hain: har ek apne neeche wale level ko use karta hai. Ye leap of faith hai, code ki jagah maths ke liye.
 - List wala brute force dikhne wala call stack hai. Jab bhi "intezaar karte kaam ki list" dikhe, recursion socho, aur ulta bhi.
 
@@ -263,7 +263,7 @@ Stack ki gehraai lagbhag `A + m` frames hai, to space `O(A)` hai, zyada se zyada
 
 ### Edge cases jo hamare tests jaanchte hain
 
-`m = 0` ke saath `n = 0` aur `n = 3999`, har `m` ke liye `n = 0`, har `m` ka sabse bada allowed `n` (`3999`, `3998`, `1998`, `8`), jawab 4000 aur 2045, ek saath kai chhote pairs, aur aise tests jinme teeno galat niyam galat jawab dete hain ya kabhi khatam nahi hote.
+`m = 0` ke saath `n = 0` aur `n = 999`, har `m` ke liye `n = 0`, har `m` ka sabse bada allowed `n` (`999`, `998`, `498`, `6`), jawab 1000 aur 509, ek saath kai chhote pairs, aur aise tests jinme teeno galat niyam galat jawab dete hain ya kabhi khatam nahi hote.
 
 ### Interview follow-ups
 

@@ -111,7 +111,7 @@ for (size_t i = 0; i < a.size() - 1; i++)
     if (a[i] < a[i + 1]) rises++;
 ```
 
-It looks perfect, and on the first sheet of Example 1 it prints 2, which is right. Then comes the empty sheet. `a.size()` is 0, and `a.size() - 1` is computed in `size_t`, which has no negative numbers. So 0 - 1 wraps to 18446744073709551615. The condition `0 < 18446744073709551615` is true, and the loop reads `a[0]` from a vector with no elements. **But this gives the wrong answer!** On our machine the program crashes with a segmentation fault at that moment and prints nothing at all. On another day, with another vector, it might read garbage memory and print a huge count instead. Either way, the answer for the empty sheet should simply be 0.
+It looks perfect, and on the first sheet of Example 1 it prints 2, which is right. Then comes the empty sheet. `a.size()` is 0, and `a.size() - 1` is computed in `size_t`, which has no negative numbers. So 0 - 1 wraps to 18446744073709551615. The condition `0 < 18446744073709551615` is true, and the loop reads `a[0]` from a vector with no elements. **But this crashes!** On our machine the program dies with a segmentation fault at that moment and prints nothing at all. On another day, with another vector, it might read garbage memory and print a huge count instead. Either way, the answer for the empty sheet should simply be 0.
 
 Why "crash or garbage"? A fresh `vector<int> a(0)` owns no memory at all, so its data pointer is usually null, and reading `a[0]` touches address 0. The operating system stops the program at once. But if a program reuses 1 vector and calls `a.clear()` between sheets, the old memory is still there. Then `a[0]`, `a[1]` and so on read old readings and whatever lies after them, the loop runs on and on, and the program either crashes later or counts rises that do not exist. Undefined behaviour means exactly this: the result depends on luck, not on your code. A test that happens to have no empty sheet passes, which is why this bug survives in real code for a long time.
 
@@ -179,7 +179,7 @@ How we tested it:
 - Tests with readings from 1 to 3 have many equal neighbours, which catches `<=`.
 - Tests where every sheet rises, and where the borders between sheets also rise, catch a loop that crosses into the next sheet.
 - Tests with 10^5 sheets of 0 or 1 reading check that every answer is 0.
-- Our judge reports a C++ program that is killed by a crash as a wrong answer, so the `size() - 1` program is listed as WA. On another judge the same program would show "runtime error".
+- Our judge reports a C++ program that is killed by a crash as a runtime error, so the `size() - 1` program is listed as RE. If the same bug read leftover memory instead of crashing, it would print a wrong count and get WA.
 
 Common mistakes:
 
@@ -196,6 +196,6 @@ Interview follow-ups:
 - **What if we must also count falls and flat steps?** Use the same loop with 3 counters, 1 for `<`, 1 for `>` and 1 for `==`. Their sum is always `k - 1` for `k ≥ 1`, which is a nice check for your code.
 - **What if the readings come as 1 stream and a sheet ends at a marker value?** Then the "previous reading" way fits even better: reset `prev` and the count at each marker, and print when the sheet ends.
 
-**Revision card:** count `a[i] < a[i+1]` inside each sheet. In C++ write `for (size_t i = 0; i + 1 < a.size(); i++)`, never `i < a.size() - 1`: for an empty vector it wraps to about 1.8 · 10^19 and reads outside the vector (a crash, judged here as WA). In Java `a.length - 1` is a signed -1, so that loop is safe. Counting `<=` is WA, and letting a pair cross 2 sheets is WA.
+**Revision card:** count `a[i] < a[i+1]` inside each sheet. In C++ write `for (size_t i = 0; i + 1 < a.size(); i++)`, never `i < a.size() - 1`: for an empty vector it wraps to about 1.8 · 10^19 and reads outside the vector (a crash: RE). In Java `a.length - 1` is a signed -1, so that loop is safe. Counting `<=` is WA, and letting a pair cross 2 sheets is WA.
 
 **Never subtract from an unsigned size: write `i + 1 < n`, and an empty sheet is just 0.**
