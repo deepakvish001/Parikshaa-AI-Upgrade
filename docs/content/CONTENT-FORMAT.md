@@ -187,23 +187,25 @@ module names (default `en`), and `tracks[].translations["hi-Latn"]` gives them i
 
 **Kept in the item's language on purpose (`keep_base`).** Some text may stay in the base language by design, where
 the curriculum asks for it: say an English contest statement the learner practises reading (DSA-CP §5d). The
-translation says so with `keep_base`, a list of the text fields it keeps, each a key of the type's `$defs/text` that
-holds one text, a nested one by its path:
+translation says so with `keep_base`, a list of the fields it keeps, a nested one by its path:
 
 ```json
 "translations": { "hi-Latn": { "title": "Eye camp ki token slips", "hints": ["…"], "editorial": "…",
   "keep_base": ["statement", "input_format", "output_format", "constraints", "statement_rules.no_answer"] } }
 ```
 
-- Only text fields: `title`, `statement`, `input_format`, `output_format`, `constraints`, `statement_rules.<rule>`,
-  `editorial`, `revision_card.front` and `.back` (DSA); `stem`, `passage.title`, `explanation`, `shortcut`, `unit`
-  and the like for the other types. Never a list (`hints`, `options`, `sections`), an entry of one, a whole object
-  (`statement_rules`), or a field the item has no text at: gate 2 refuses each by name.
-- A kept field may be left out of the translation (L3 does not ask for it), or keep a copy of the item's text (a line
-  on top may say it is in English on purpose). Either way the not-translated rule (L8) does not hold it, it is not
-  read as the translation's language (L10, L11, and the word count of the report's `languages:` line, which names the
-  kept fields), and **Learn shows the item's own text for it** in that language (P19, P21). A copy is still held to
-  the item's code, numbers, markers and headings (L4, L5).
+- Only the text the learner is asked to read, as each type's schema lists it (the enum of its `keep_base`):
+  `statement`, `input_format`, `output_format`, `constraints` and `statement_rules.<rule>` (DSA); `stem` (SQL);
+  `stem`, `passage.title` and `passage.text` (MCQ); none for a lesson. Never a title, a hint, an editorial, an
+  explanation, a shortcut or a revision card: the language gate reads those in every translation. Never a list
+  (`hints`, `options`), a whole object (`statement_rules`), or a field the item has no text at. The schema (gate 1)
+  refuses a name the type does not list; gate 2 refuses a field the item has no text at.
+- A kept field is left out of the translation (L3 does not ask for it), or is the item's text exactly, byte for
+  byte: any other text there is an error, because **Learn shows the item's own text for it** in that language (P19,
+  P21) and never the copy. So a line such as "this statement is in English on purpose" goes in a field Learn shows
+  in the learner's language (a hint, the editorial), not on top of the kept field. A kept field is not held to the
+  not-translated rule (L8), and is not read as the translation's language (L10, L11, and the word count of the
+  report's `languages:` line, which names the kept fields).
 - Every other field is translated as usual: `keep_base` excuses only the fields it names. The validator prints the
   kept fields under the item as a `note:` line.
 - Use it only where the curriculum asks for the base language on purpose; never to skip a translation.
@@ -219,7 +221,7 @@ same code, `content-text.ts`):
 |---|---|---|
 | L1 | A Learn item without every language it needs: `REQUIRED_TEXT_LANGUAGES` (empty until P43), the manifest's `languages`, and the live version's: "translations.hi-Latn missing: this bundle's manifest asks for en and hi-Latn". A later version of a live item may miss a language the live version lacked, with a warning, while its base text changes by less than 20% (F1-A2; the upload only, the validator cannot see the site). An item in one language while nothing asks for the other: "only English: Learn shows English to every learner" | error; the one-language note and F1-A2's small change a warning; project, system-design: a warning ("not on Learn: language not required") |
 | L2 | A translation in the item's own language: "the item is written in en already" | error |
-| L3 | A text key the item has (not empty) missing from a translation, unless `keep_base` names it; a key the item lacks; a list entry with no match key, a match key twice, or no entry in the item with that key; a list matched by position with another count; a non-text value that differs ("only text is translated"); a `keep_base` entry that is not one text field of the type, or names a field the item has no text at | error |
+| L3 | A text key the item has (not empty) missing from a translation, unless `keep_base` names it; a key the item lacks; a list entry with no match key, a match key twice, or no entry in the item with that key; a list matched by position with another count; a non-text value that differs ("only text is translated"); a `keep_base` entry that is not a field its type may keep (the schema refuses it first), or names a field the item has no text at; a kept field whose text is not the item's, byte for byte | error |
 | L4 | Fenced code blocks not the item's, byte for byte; other `[[…]]` markers or `{{placeholders}}`; another number of `##` or `###` headings, `> **Note:**` callouts or tables. A DSA or SQL editorial in a translation is checked as an editorial in that language: its own `##` headings, Notes, "Why this example?" (Hinglish: "Kyun ye example?"), `[[code-tabs]]`, visual markers, time complexity ("samay" in Hinglish), step 2's `###` headings (§4); an aptitude explanation its own `###` headings (§6) | error |
 | L5 | Other numbers, other inline `code` spans (code is never translated, inside backticks too) or other web addresses | error in `statement`, `input_format`, `output_format`, `constraints`, `statement_rules`, `hints`, `stem`, `options` and `quiz`; a warning elsewhere |
 | L6 | A field of 8 words or more with under half the item's words: "it looks cut short"; a field of 20 words or more outside 75%–160% of them | cut short an error; outside the range a warning |

@@ -415,13 +415,12 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
         "minLength": 1
       },
       "keep_base": {
-        "description": "CONTENT-FORMAT v1.1 §2h: the text fields this translation keeps in the item's own language on purpose (an English contest statement in the Hinglish chapter that teaches reading one, DSA-CP §5d). Each is a text key of the type's $defs/text, a nested one by its path (statement_rules.no_answer), never a list or an entry in one. Such a field may be left out of the translation; the not-translated rule (L8) does not hold it, and Learn shows the item's own text for it. Gate 2 refuses a key the type has no single text field at, or one the item has no text at (content-text.ts).",
+        "description": "CONTENT-FORMAT v1.1 §2h: the text fields this translation keeps in the item's own language on purpose (an English contest statement in the Hinglish chapter that teaches reading one, DSA-CP §5d). Only the text the learner is asked to read: each type's keep_base names its fields in an enum (a DSA problem's statement, formats, constraints and statement rules, a nested one by its path such as statement_rules.no_answer; an SQL problem's stem; an MCQ's stem and passage), never a title, hint, editorial, explanation or revision card; a lesson keeps none. Such a field is left out of the translation or is the item's text exactly: the not-translated rule (L8) does not hold it, and Learn shows the item's own text for it. Gate 2 refuses a field the item has no text at, and a kept field whose text differs from the item's (content-text.ts).",
         "type": "array",
         "minItems": 1,
         "uniqueItems": true,
         "items": {
-          "type": "string",
-          "pattern": "^[a-z][a-z_]*(\\.[a-z][a-z_]*)*$"
+          "type": "string"
         }
       },
       "text_revision_card": {
@@ -1652,7 +1651,21 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
             "$ref": "common.schema.json#/$defs/text"
           },
           "keep_base": {
-            "$ref": "common.schema.json#/$defs/keep_base"
+            "$ref": "common.schema.json#/$defs/keep_base",
+            "items": {
+              "enum": [
+                "statement",
+                "input_format",
+                "output_format",
+                "constraints",
+                "statement_rules.case",
+                "statement_rules.ties",
+                "statement_rules.no_answer",
+                "statement_rules.multiple_answers",
+                "statement_rules.output_when_empty",
+                "statement_rules.floating"
+              ]
+            }
           },
           "statement": {
             "$ref": "common.schema.json#/$defs/text"
@@ -2086,9 +2099,6 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
           "title": {
             "$ref": "common.schema.json#/$defs/text"
           },
-          "keep_base": {
-            "$ref": "common.schema.json#/$defs/keep_base"
-          },
           "outcomes": {
             "type": "array",
             "items": {
@@ -2451,7 +2461,14 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
             "$ref": "common.schema.json#/$defs/text"
           },
           "keep_base": {
-            "$ref": "common.schema.json#/$defs/keep_base"
+            "$ref": "common.schema.json#/$defs/keep_base",
+            "items": {
+              "enum": [
+                "stem",
+                "passage.title",
+                "passage.text"
+              ]
+            }
           },
           "stem": {
             "$ref": "common.schema.json#/$defs/text"
@@ -3027,7 +3044,12 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
             "$ref": "common.schema.json#/$defs/text"
           },
           "keep_base": {
-            "$ref": "common.schema.json#/$defs/keep_base"
+            "$ref": "common.schema.json#/$defs/keep_base",
+            "items": {
+              "enum": [
+                "stem"
+              ]
+            }
           },
           "stem": {
             "$ref": "common.schema.json#/$defs/text"

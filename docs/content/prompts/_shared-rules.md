@@ -33,8 +33,11 @@ docs/content/CONTENT-FORMAT.md (v1.1); where a rule here names a section (§2h),
      constraints too), and as long and as complete as the English (under half is "cut short", an error).
    Only when the request says a field stays in English on purpose (the launch content has none: owner, 1 Dec 2026),
    leave that field out of the translation and list it in the translation's `keep_base`, by its key or
-   path: `"keep_base": ["statement", "input_format", "output_format", "constraints"]`. Only single text fields
-   (never `hints`, `options` or another list), and never to skip a translation; everything else is translated.
+   path: `"keep_base": ["statement", "input_format", "output_format", "constraints"]`. Only the text the learner
+   is asked to read (a DSA problem's statement, formats, constraints and statement rules; an SQL or MCQ stem; an
+   MCQ passage), never a title, hint, editorial, explanation or revision card, and never to skip a translation;
+   everything else is translated. A note that the field is in English on purpose goes in a hint or the editorial:
+   Learn shows the English text of a kept field, never a copy of it.
    When the request says `text_language: hi-Latn`, swap the roles: Hinglish first, `translations.en` in simple
    English.
 6. **Numbers as digits** in both languages: "3 students" and "3 students hain", never "three" or "teen". The
