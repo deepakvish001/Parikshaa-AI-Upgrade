@@ -80,6 +80,9 @@ export interface PracticeProblem {
   readonly updatedAt: string;
 }
 
+/** A problem's address, id and place, without its question (problemKeys). */
+export type ProblemKey = Pick<PracticeProblem, "id" | "slug" | "position">;
+
 export interface ProblemDraft {
   readonly slug: string;
   readonly title: string;
@@ -501,6 +504,23 @@ export class PracticeStore {
           scope.orgId,
         ])
       ).map(toProblem),
+    );
+  }
+
+  /**
+   * The same problems as problems(), in the same order, as their address, id
+   * and place only: for a caller that matches addresses to ids (publishing
+   * content). problems() reads each question with its tests, some 67 MB on
+   * staging's site, which ran past the statement timeout (2 Dec 2026).
+   */
+  async problemKeys(scope: PracticeScope): Promise<readonly ProblemKey[]> {
+    return scoped(this.#sql, scope, async (tx) =>
+      (
+        await tx.query<{ id: string; slug: string; position: number }>(
+          `SELECT id, slug, position FROM practice_problems WHERE org_id = $1 ORDER BY position, created_at LIMIT 2000`,
+          [scope.orgId],
+        )
+      ).map((r) => ({ id: r.id, slug: r.slug, position: Number(r.position) })),
     );
   }
 

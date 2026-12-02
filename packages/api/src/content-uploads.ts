@@ -903,7 +903,8 @@ class SiteWriter {
 
   async #problemsBySlug() {
     if (this.#problems === null) {
-      const all = await this.#practice.problems(practiceStaff(this.#orgId));
+      // Keys only: the full rows carry every question with its tests (statement timeout on staging, 2 Dec 2026).
+      const all = await this.#practice.problemKeys(practiceStaff(this.#orgId));
       this.#problems = new Map(all.map((p) => [p.slug, { id: p.id, position: p.position }]));
       this.#next = Math.max(-1, ...all.map((p) => p.position)) + 1;
     }

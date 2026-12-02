@@ -131,6 +131,23 @@ describe("problems", () => {
     expect(await store.problemBySlug(practiceLearner(A, null), "draft-problem")).toBeNull();
     expect(await store.problems(practiceStaff(B))).toEqual([]);
   });
+
+  it("are listed as keys alone, the same problems in the same order as in full, scoped the same way", async () => {
+    await store.addProblem(A, draft("two-sum", { position: 2 }));
+    await store.addProblem(A, draft("stable-sort", { position: 1 }));
+    await store.addProblem(A, draft("draft-problem", { position: 3, published: false }));
+    await store.addProblem(B, draft("b-only"));
+
+    const full = await store.problems(practiceStaff(A));
+    const keys = await store.problemKeys(practiceStaff(A));
+    expect(keys).toEqual(full.map((p) => ({ id: p.id, slug: p.slug, position: p.position })));
+    expect(keys.map((k) => k.slug)).toEqual(["stable-sort", "two-sum", "draft-problem"]);
+    // Nothing else of the row: no question, editorial or hint.
+    expect(Object.keys(keys[0]!).sort()).toEqual(["id", "position", "slug"]);
+    // The learner's scope sees the published ones only; another organisation's are not there.
+    expect((await store.problemKeys(practiceLearner(A, null))).map((k) => k.slug)).toEqual(["stable-sort", "two-sum"]);
+    expect((await store.problemKeys(practiceStaff(B))).map((k) => k.slug)).toEqual(["b-only"]);
+  });
 });
 
 describe("submissions", () => {
