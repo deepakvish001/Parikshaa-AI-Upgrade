@@ -527,8 +527,9 @@ export class ContentUploads {
    */
   async #indexSite(orgId: OrgId, index: TextIndex): Promise<void> {
     const scope = practiceStaff(orgId);
-    const [problems, lessons, translated] = await Promise.all([this.#practice.problems(scope), this.#prep.lessons(scope), this.#store.translatedTexts(orgId)]);
-    for (const p of problems) index.add({ label: `the site's problem ${p.slug}`, key: `problem:${p.slug}`, shingles: shingles(`${p.title}\n${p.question.stem}`) });
+    // Problems as their texts alone: the full rows carry every question with its tests (statement timeout on staging, 2 Dec 2026).
+    const [problems, lessons, translated] = await Promise.all([this.#practice.problemTexts(scope), this.#prep.lessons(scope), this.#store.translatedTexts(orgId)]);
+    for (const p of problems) index.add({ label: `the site's problem ${p.slug}`, key: `problem:${p.slug}`, shingles: shingles(`${p.title}\n${p.stem}`) });
     for (const l of lessons) index.add({ label: `the site's lesson ${l.slug}`, key: `lesson:${l.slug}`, shingles: shingles(`${l.title}\n${l.body}`) });
     for (const t of translated) index.add({ label: inLanguage(`the site's ${t.namespace} ${t.slug}`, t.lang), key: `${t.namespace}:${t.slug}`, shingles: shingles(t.text) });
   }
@@ -971,7 +972,8 @@ class SiteWriter {
 
   async #problemsBySlug() {
     if (this.#problems === null) {
-      const all = await this.#practice.problems(practiceStaff(this.#orgId));
+      // Keys only: the full rows carry every question with its tests (statement timeout on staging, 2 Dec 2026).
+      const all = await this.#practice.problemKeys(practiceStaff(this.#orgId));
       this.#problems = new Map(all.map((p) => [p.slug, { id: p.id, position: p.position }]));
       this.#next = Math.max(-1, ...all.map((p) => p.position)) + 1;
     }
