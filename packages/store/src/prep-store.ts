@@ -1,7 +1,9 @@
-import type { OrgId } from "@parikshaa/core";
+import type { OrgId, TextLanguage } from "@parikshaa/core";
+import { z } from "zod";
 import { moveTimeout } from "./inline-tests.js";
 import { practiceStaff, type PracticeScope } from "./practice-store.js";
 import type { SqlExecutor, TransactionSettings } from "./sql.js";
+import { readTranslations, storedTranslations, translationsOf, type Translations } from "./translations.js";
 
 /**
  * Prep (ROADMAP §16, migration 0019): tracks of lessons and problems, the study
@@ -42,6 +44,32 @@ export class PrepSlugTaken extends Error {
 
 // --- content -----------------------------------------------------------------------
 
+// A lesson's, a track's and a module's texts in one language (plan P09; docs/learn/launch/F1-bilingual.md §3.4): what
+// their `translations[lang]` holds, checked by these strict schemas on every write and read. A lesson's quiz and
+// hands-on problems have their own (practice-store.ts `ProblemTextOverlay`).
+
+/** A lesson's (packages/api content-publish.ts `textOf`, whose type this is). */
+export interface LessonTextOverlay {
+  readonly title: string;
+  readonly body: string;
+}
+/** A track's: its title and description, as the base's (migration 0019). */
+export interface TrackTextOverlay {
+  readonly title: string;
+  readonly description: string;
+}
+/** A module's: its title, in a language other than its track's. */
+export interface ModuleTextOverlay {
+  readonly title: string;
+}
+
+export const lessonTextOverlay: z.ZodType<LessonTextOverlay> = z.strictObject({ title: z.string().min(1).max(160), body: z.string().max(200_000) });
+export const trackTextOverlay: z.ZodType<TrackTextOverlay> = z.strictObject({ title: z.string().min(1).max(160), description: z.string().max(20_000) });
+export const moduleTextOverlay: z.ZodType<ModuleTextOverlay> = z.strictObject({ title: z.string().min(1).max(160) });
+const lessonTranslations = translationsOf(lessonTextOverlay);
+const trackTranslations = translationsOf(trackTextOverlay);
+const moduleTranslations = translationsOf(moduleTextOverlay);
+
 export interface Lesson {
   readonly id: string;
   readonly slug: string;
@@ -51,6 +79,13 @@ export interface Lesson {
   readonly estMinutes: number;
   readonly published: boolean;
   readonly updatedAt: string;
+  /**
+   * The language of its texts (plan P09). Read only when asked (lessonBySlug's `withTranslations`), never by a list.
+   * In a draft: absent, English for a new lesson; for one saved before, as it was.
+   */
+  readonly textLanguage?: TextLanguage;
+  /** Its texts in other languages: read and written as `textLanguage`. */
+  readonly translations?: Translations<LessonTextOverlay>;
 }
 export type LessonDraft = Omit<Lesson, "id" | "updatedAt">;
 
@@ -65,6 +100,8 @@ export interface TrackModule {
   readonly title: string;
   readonly position: number;
   readonly items: readonly TrackItem[];
+  /** Its title in other languages than its track's: read only with `withTranslations` (tracks()). */
+  readonly translations?: Translations<ModuleTextOverlay>;
 }
 export interface Track {
   readonly id: string;
@@ -75,6 +112,10 @@ export interface Track {
   readonly published: boolean;
   readonly updatedAt: string;
   readonly modules: readonly TrackModule[];
+  /** The language of its texts and its modules' (plan P09): read only with `withTranslations` (tracks()). */
+  readonly textLanguage?: TextLanguage;
+  /** Its texts in other languages: read only with `textLanguage`. */
+  readonly translations?: Translations<TrackTextOverlay>;
 }
 export interface TrackDraft {
   readonly slug: string;
@@ -82,7 +123,16 @@ export interface TrackDraft {
   readonly description: string;
   readonly position: number;
   readonly published: boolean;
-  readonly modules: readonly { readonly title: string; readonly items: readonly ({ readonly problemId: string } | { readonly lessonId: string })[] }[];
+  /** Absent: English for a new track; for one saved before, as it was. */
+  readonly textLanguage?: TextLanguage;
+  /** Absent: none for a new track; for one saved before, as they were. */
+  readonly translations?: Translations<TrackTextOverlay>;
+  /** A module's `translations` absent: those of the module of the same title the track had (none for a new title). */
+  readonly modules: readonly {
+    readonly title: string;
+    readonly items: readonly ({ readonly problemId: string } | { readonly lessonId: string })[];
+    readonly translations?: Translations<ModuleTextOverlay>;
+  }[];
 }
 
 // --- a learner's own ------------------------------------------------------------------
@@ -251,26 +301,35 @@ export class PrepStore {
     );
   }
 
-  async lessonBySlug(scope: PracticeScope, slug: string): Promise<Lesson | null> {
+  /** A lesson; with `withTranslations`, its language and its texts in other languages too (plan P09). */
+  async lessonBySlug(scope: PracticeScope, slug: string, options: { readonly withTranslations?: boolean } = {}): Promise<Lesson | null> {
+    const texts = options.withTranslations === true;
     return scoped(this.#sql, scope, async (tx) => {
-      const rows = await tx.query<LessonRow>(`SELECT ${LESSON_COLUMNS} FROM prep_lessons WHERE org_id = $1 AND slug = $2`, [scope.orgId, slug]);
-      return rows[0] === undefined ? null : toLesson(rows[0]);
+      const rows = await tx.query<LessonRow & { text_language?: TextLanguage; translations?: unknown }>(
+        `SELECT ${LESSON_COLUMNS}${texts ? ", text_language, translations" : ""} FROM prep_lessons WHERE org_id = $1 AND slug = $2`,
+        [scope.orgId, slug],
+      );
+      const r = rows[0];
+      if (r === undefined) return null;
+      return texts ? { ...toLesson(r), textLanguage: r.text_language!, translations: readTranslations(lessonTextOverlay, r.translations) } : toLesson(r);
     });
   }
 
   async saveLesson(orgId: OrgId, id: string | null, draft: LessonDraft): Promise<Lesson | null> {
+    const translations = storedTranslations(lessonTranslations, draft.translations);
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
-      const params = [orgId, id ?? this.#newId(), draft.slug, draft.title, draft.body, draft.videoUrl, draft.estMinutes, draft.published];
+      const params = [orgId, id ?? this.#newId(), draft.slug, draft.title, draft.body, draft.videoUrl, draft.estMinutes, draft.published, draft.textLanguage ?? null, translations];
       try {
         const rows =
           id === null
             ? await tx.query<LessonRow>(
-                `INSERT INTO prep_lessons (org_id, id, slug, title, body, video_url, est_minutes, published)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ${LESSON_COLUMNS}`,
+                `INSERT INTO prep_lessons (org_id, id, slug, title, body, video_url, est_minutes, published, text_language, translations)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, COALESCE($9, 'en'), COALESCE($10::jsonb, '{}')) RETURNING ${LESSON_COLUMNS}`,
                 params,
               )
             : await tx.query<LessonRow>(
-                `UPDATE prep_lessons SET slug = $3, title = $4, body = $5, video_url = $6, est_minutes = $7, published = $8, updated_at = now()
+                `UPDATE prep_lessons SET slug = $3, title = $4, body = $5, video_url = $6, est_minutes = $7, published = $8,
+                        text_language = COALESCE($9, text_language), translations = COALESCE($10::jsonb, translations), updated_at = now()
                   WHERE org_id = $1 AND id = $2 RETURNING ${LESSON_COLUMNS}`,
                 params,
               );
@@ -303,17 +362,50 @@ export class PrepStore {
     );
   }
 
+  /**
+   * Put a lesson's texts in other languages in place of its own, only if the row is as it was read (`seen`, its
+   * `updated_at`): publishing's texts written to a live row (plan P09, slice H3's re-projection). Checked against the
+   * strict overlay first: a key no overlay has throws, and nothing is written. Nothing else of the row changes. False
+   * when it changed since.
+   */
+  async setLessonTranslations(orgId: OrgId, id: string, seen: string, translations: Translations<LessonTextOverlay>): Promise<boolean> {
+    const json = storedTranslations(lessonTranslations, translations);
+    return scoped(
+      this.#sql,
+      practiceStaff(orgId),
+      async (tx) => {
+        const rows = await tx.query<{ id: string }>(
+          `UPDATE prep_lessons SET translations = $4::jsonb, updated_at = now() WHERE org_id = $1 AND id = $2 AND updated_at = $3::timestamptz RETURNING id`,
+          [orgId, id, seen, json],
+        );
+        return rows.length > 0;
+      },
+      moveTimeout,
+    );
+  }
+
   // --- tracks --------------------------------------------------------------------------
 
-  async tracks(scope: PracticeScope): Promise<readonly Track[]> {
+  /** Every track the scope may read, with its modules; with `withTranslations`, their languages and texts in other languages too (plan P09). */
+  async tracks(scope: PracticeScope, options: { readonly withTranslations?: boolean } = {}): Promise<readonly Track[]> {
+    const texts = options.withTranslations === true;
     return scoped(this.#sql, scope, async (tx) => {
-      const tracks = await tx.query<{ id: string; slug: string; title: string; description: string; position: number; published: boolean; updated_at: string | Date }>(
-        `SELECT id, slug, title, description, position, published, updated_at FROM prep_tracks WHERE org_id = $1 ORDER BY position, title`,
-        [scope.orgId],
-      );
+      const tracks = await tx.query<{
+        id: string;
+        slug: string;
+        title: string;
+        description: string;
+        position: number;
+        published: boolean;
+        updated_at: string | Date;
+        text_language?: TextLanguage;
+        translations?: unknown;
+      }>(`SELECT id, slug, title, description, position, published, updated_at${texts ? ", text_language, translations" : ""} FROM prep_tracks WHERE org_id = $1 ORDER BY position, title`, [
+        scope.orgId,
+      ]);
       if (tracks.length === 0) return [];
-      const modules = await tx.query<{ id: string; track_id: string; title: string; position: number }>(
-        `SELECT id, track_id, title, position FROM prep_modules WHERE org_id = $1 AND track_id = ANY($2) ORDER BY position`,
+      const modules = await tx.query<{ id: string; track_id: string; title: string; position: number; translations?: unknown }>(
+        `SELECT id, track_id, title, position${texts ? ", translations" : ""} FROM prep_modules WHERE org_id = $1 AND track_id = ANY($2) ORDER BY position`,
         [scope.orgId, tracks.map((t) => t.id)],
       );
       const items = await tx.query<{ id: string; module_id: string; position: number; problem_id: string | null; lesson_id: string | null }>(
@@ -329,7 +421,13 @@ export class PrepStore {
       const modulesOf = new Map<string, TrackModule[]>();
       for (const m of modules) {
         const list = modulesOf.get(m.track_id) ?? [];
-        list.push({ id: m.id, title: m.title, position: Number(m.position), items: itemsOf.get(m.id) ?? [] });
+        list.push({
+          id: m.id,
+          title: m.title,
+          position: Number(m.position),
+          items: itemsOf.get(m.id) ?? [],
+          ...(texts ? { translations: readTranslations(moduleTextOverlay, m.translations) } : {}),
+        });
         modulesOf.set(m.track_id, list);
       }
       return tracks.map((t) => ({
@@ -341,35 +439,60 @@ export class PrepStore {
         published: t.published,
         updatedAt: iso(t.updated_at),
         modules: modulesOf.get(t.id) ?? [],
+        ...(texts ? { textLanguage: t.text_language!, translations: readTranslations(trackTextOverlay, t.translations) } : {}),
       }));
     });
   }
 
-  /** Save a track whole: its modules and items are replaced by the draft's. */
+  /**
+   * Save a track whole: its modules and items are replaced by the draft's. A module's texts in other languages are the
+   * draft's, or else those of the module of the same title the track had: the console and publishing save a track
+   * whole, with no texts but its own, and a reorder keeps them (plan P09). Never in the track's own language: given,
+   * that throws; kept from before a change of the track's language, it goes.
+   */
   async saveTrack(orgId: OrgId, id: string | null, draft: TrackDraft): Promise<string | null> {
+    const translations = storedTranslations(trackTranslations, draft.translations);
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
       const trackId = id ?? this.#newId();
+      let own: TextLanguage;
       try {
         const rows =
           id === null
-            ? await tx.query<{ id: string }>(
-                `INSERT INTO prep_tracks (org_id, id, slug, title, description, position, published) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-                [orgId, trackId, draft.slug, draft.title, draft.description, draft.position, draft.published],
+            ? await tx.query<{ id: string; text_language: TextLanguage }>(
+                `INSERT INTO prep_tracks (org_id, id, slug, title, description, position, published, text_language, translations)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, COALESCE($8, 'en'), COALESCE($9::jsonb, '{}')) RETURNING id, text_language`,
+                [orgId, trackId, draft.slug, draft.title, draft.description, draft.position, draft.published, draft.textLanguage ?? null, translations],
               )
-            : await tx.query<{ id: string }>(
-                `UPDATE prep_tracks SET slug = $3, title = $4, description = $5, position = $6, published = $7, updated_at = now()
-                  WHERE org_id = $1 AND id = $2 RETURNING id`,
-                [orgId, trackId, draft.slug, draft.title, draft.description, draft.position, draft.published],
+            : await tx.query<{ id: string; text_language: TextLanguage }>(
+                `UPDATE prep_tracks SET slug = $3, title = $4, description = $5, position = $6, published = $7,
+                        text_language = COALESCE($8, text_language), translations = COALESCE($9::jsonb, translations), updated_at = now()
+                  WHERE org_id = $1 AND id = $2 RETURNING id, text_language`,
+                [orgId, trackId, draft.slug, draft.title, draft.description, draft.position, draft.published, draft.textLanguage ?? null, translations],
               );
         if (rows[0] === undefined) return null;
+        own = rows[0].text_language;
       } catch (error) {
         if (isUnique(error)) throw new PrepSlugTaken("track");
         throw error;
       }
+      const before = new Map<string, Translations<ModuleTextOverlay>>();
+      if (id !== null) {
+        const old = await tx.query<{ title: string; translations: unknown }>(`SELECT title, translations FROM prep_modules WHERE org_id = $1 AND track_id = $2`, [orgId, trackId]);
+        for (const m of old) before.set(m.title, readTranslations(moduleTextOverlay, m.translations));
+      }
       await tx.query(`DELETE FROM prep_modules WHERE org_id = $1 AND track_id = $2`, [orgId, trackId]);
       for (const [m, module] of draft.modules.entries()) {
         const moduleId = this.#newId();
-        await tx.query(`INSERT INTO prep_modules (org_id, id, track_id, title, position) VALUES ($1, $2, $3, $4, $5)`, [orgId, moduleId, trackId, module.title, m]);
+        const texts = module.translations ?? Object.fromEntries(Object.entries(before.get(module.title) ?? {}).filter(([lang]) => lang !== own));
+        if (Object.hasOwn(texts, own)) throw new Error(`The module ${module.title} has a text in its track's own language (${own}): its title is that text`);
+        await tx.query(`INSERT INTO prep_modules (org_id, id, track_id, title, position, translations) VALUES ($1, $2, $3, $4, $5, $6::jsonb)`, [
+          orgId,
+          moduleId,
+          trackId,
+          module.title,
+          m,
+          storedTranslations(moduleTranslations, texts),
+        ]);
         for (const [i, item] of module.items.entries()) {
           await tx.query(`INSERT INTO prep_items (org_id, id, module_id, position, problem_id, lesson_id) VALUES ($1, $2, $3, $4, $5, $6)`, [
             orgId,

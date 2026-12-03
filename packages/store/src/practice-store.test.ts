@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { languagesOf, orgId, questionId, type Question } from "@parikshaa/core";
 import { storedFloor } from "./inline-tests.js";
 import { migrate } from "./migrate.js";
-import { EmailTaken, practiceLearner, practiceStaff, PracticeStore, SlugTaken, type ProblemDraft } from "./practice-store.js";
+import { EmailTaken, practiceLearner, practiceStaff, PracticeStore, SlugTaken, type ProblemDraft, type ProblemTextOverlay } from "./practice-store.js";
 import { pgliteExecutor, type SqlExecutor, type TransactionSettings } from "./sql.js";
 import { jsonTextBytes } from "./testing/json-text.js";
 
@@ -517,5 +517,86 @@ describe("a problem's inline tests, moved to storage", () => {
     expect(after.editorial).toBe("Written again.");
     expect(after.question).toEqual(before.question);
     expect(timeouts).toEqual(["1min", "1min", "1min", "1min"]);
+  });
+});
+
+// Plan P09 (slice H2 of docs/learn/launch/NEXT-UI.md; F1-bilingual.md §3.4): a problem's text in its other language.
+describe("a problem's text in another language", () => {
+  const hinglish: ProblemTextOverlay = {
+    title: "Kaunsa sort stable hai",
+    stem: "Kaunsa sort stable hai?",
+    options: ["quicksort", "mergesort"],
+    editorial: "Merge sort barabar keys ka order rakhta hai.",
+    hint: "",
+  };
+  const english: ProblemTextOverlay = { title: "Which sort is stable", stem: "Which sort is stable?", options: ["quicksort", "mergesort"], editorial: "Merge sort keeps equal keys in order.", hint: "" };
+  const staff = practiceStaff(A);
+  const seenOf = async (id: string) => {
+    await db.exec(`RESET ROLE`);
+    const [row] = await sql.query<{ seen: string }>(`SELECT updated_at::text AS seen FROM practice_problems WHERE id = $1`, [id]);
+    await db.exec(`SET ROLE parikshaa_app`);
+    return row!.seen;
+  };
+
+  it("is kept with the problem, and read only when asked, by the one problem's read: never by a list", async () => {
+    const p = await store.addProblem(A, draft("stable-sort", { translations: { "hi-Latn": hinglish } }));
+    await store.addProblem(A, draft("draft-problem", { published: false, translations: { "hi-Latn": hinglish } }));
+    expect(p).not.toHaveProperty("translations");
+    const visitor = practiceLearner(A, null);
+    expect(await store.problemBySlug(visitor, "stable-sort", { withTranslations: true })).toEqual({ ...p, textLanguage: "en", translations: { "hi-Latn": hinglish } });
+    expect(await store.problemBySlug(visitor, "stable-sort")).toEqual(p);
+    // A learner reads a hidden problem's no more than the problem.
+    expect(await store.problemBySlug(visitor, "draft-problem", { withTranslations: true })).toBeNull();
+    expect(await store.problemBySlug(practiceLearner(B, null), "stable-sort", { withTranslations: true })).toBeNull();
+    const lists = [await store.problems(staff), await store.problemsByIds(staff, [p.id]), await store.problemBriefs(staff), await store.problemBriefsByIds(staff, [p.id]), await store.problemTexts(staff)];
+    for (const list of lists) expect(JSON.stringify(list)).not.toMatch(/translations|textLanguage|Kaunsa/);
+  });
+
+  it("stays when the problem is saved without it, and changes, with the problem's language, when saved with them", async () => {
+    const p = await store.addProblem(A, draft("stable-sort"));
+    const read = async () => store.problemBySlug(staff, "stable-sort", { withTranslations: true });
+    expect(await read()).toMatchObject({ textLanguage: "en", translations: {} });
+    await store.updateProblem(A, p.id, draft("stable-sort", { translations: { "hi-Latn": hinglish } }));
+    // The console saves a problem without its texts in other languages: they stay.
+    await store.updateProblem(A, p.id, draft("stable-sort", { editorial: "Edited." }));
+    expect(await read()).toMatchObject({ editorial: "Edited.", textLanguage: "en", translations: { "hi-Latn": hinglish } });
+    await store.updateProblem(A, p.id, draft("stable-sort", { textLanguage: "hi-Latn", translations: { en: english } }));
+    expect(await read()).toMatchObject({ textLanguage: "hi-Latn", translations: { en: english } });
+    await store.updateProblem(A, p.id, draft("stable-sort", { textLanguage: "en", translations: {} }));
+    expect(await read()).toMatchObject({ textLanguage: "en", translations: {} });
+  });
+
+  it("refuses a text with a key no overlay has (an answer key), in a language there is none of, or in the problem's own, and writes nothing", async () => {
+    const leaky = { ...hinglish, correctIndex: 1 } as ProblemTextOverlay;
+    await expect(store.addProblem(A, draft("leaky", { translations: { "hi-Latn": leaky } }))).rejects.toThrow(/correctIndex/);
+    await expect(store.addProblem(A, draft("leaky", { translations: { "hi-Latn": { ...hinglish, passage: { text: "Ek", expected: "2" } as never } } }))).rejects.toThrow(/expected/);
+    await expect(store.addProblem(A, draft("leaky", { translations: { fr: hinglish } as never }))).rejects.toThrow(/fr/);
+    await expect(store.addProblem(A, draft("leaky", { translations: { "hi-Latn": { ...hinglish, title: "" } } }))).rejects.toThrow();
+    await expect(store.addProblem(A, draft("leaky", { translations: { en: english } }))).rejects.toThrow(/practice_problems_translations_ok/);
+    const p = await store.addProblem(A, draft("stable-sort"));
+    await expect(store.updateProblem(A, p.id, draft("stable-sort", { editorial: "Edited.", translations: { "hi-Latn": leaky } }))).rejects.toThrow(/correctIndex/);
+    expect((await store.problems(staff)).map((x) => [x.slug, x.editorial])).toEqual([["stable-sort", "Merge sort keeps equal keys in order."]]);
+  });
+
+  it("is put in place only while the row is as it was read, moves its updated_at, and leaves the rest of the row", async () => {
+    const p = await store.addProblem(A, draft("stable-sort"));
+    const seen = await seenOf(p.id);
+    expect(await store.setTranslations(A, p.id, "2001-01-01 00:00:00+00", { "hi-Latn": hinglish })).toBe(false);
+    expect(await store.setTranslations(B, p.id, seen, { "hi-Latn": hinglish })).toBe(false);
+    await expect(store.setTranslations(A, p.id, seen, { "hi-Latn": { ...hinglish, tests: { "samples-1": 1 } } as never })).rejects.toThrow(/tests/);
+    expect(await seenOf(p.id)).toBe(seen);
+    expect(await store.setTranslations(A, p.id, seen, { "hi-Latn": hinglish })).toBe(true);
+    // Read once, written once: its updated_at moved, so a second write on the same reading is refused.
+    expect(await seenOf(p.id)).not.toBe(seen);
+    expect(await store.setTranslations(A, p.id, seen, {})).toBe(false);
+    expect(await store.problemBySlug(staff, "stable-sort", { withTranslations: true })).toEqual({ ...p, updatedAt: expect.any(String), textLanguage: "en", translations: { "hi-Latn": hinglish } });
+  });
+
+  it("reads a text the strict overlay refuses as missing, so the problem shows in its own language", async () => {
+    const p = await store.addProblem(A, draft("stable-sort", { translations: { "hi-Latn": hinglish } }));
+    await db.exec(`RESET ROLE`);
+    await sql.query(`UPDATE practice_problems SET translations = $2 WHERE id = $1`, [p.id, JSON.stringify({ "hi-Latn": { ...hinglish, correctIndex: 1 } })]);
+    await db.exec(`SET ROLE parikshaa_app`);
+    expect(await store.problemBySlug(practiceLearner(A, null), "stable-sort", { withTranslations: true })).toMatchObject({ textLanguage: "en", translations: {} });
   });
 });

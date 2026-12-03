@@ -1,8 +1,12 @@
-import type { OrgId, Question } from "@parikshaa/core";
+import type { OrgId, Question, TextLanguage } from "@parikshaa/core";
+import { z } from "zod";
 import type { Difficulty } from "./question-bank.js";
 import { moveTimeout, storedFloor } from "./inline-tests.js";
 import { enqueue } from "./outbox-store.js";
 import type { SqlExecutor, TransactionSettings } from "./sql.js";
+import { readTranslations, storedTranslations, translationsOf, type Translations } from "./translations.js";
+
+export type { Translations } from "./translations.js";
 
 /**
  * Practice (ROADMAP §15): an organisation's practice site, its learners, the
@@ -89,6 +93,43 @@ export interface LearnerWithSecret extends Learner {
   readonly passwordHash: string;
 }
 
+/**
+ * A problem's texts in one language (plan P09; docs/learn/launch/F1-bilingual.md §3.4): what its `translations[lang]`
+ * holds, as publishing makes it (packages/api content-publish.ts `textOf`, whose type this is). Text only: never an
+ * answer key, a tolerance, an expected output, a hidden test or anything a learner does not read. The strict schema
+ * (`problemTextOverlay`) has no key for one and refuses a key it does not have, on every write and read. Not
+ * `ProblemText`, the duplicate check's title and stem.
+ */
+export interface ProblemTextOverlay {
+  readonly title: string;
+  readonly stem: string;
+  readonly inputFormat?: string;
+  readonly outputFormat?: string;
+  readonly constraints?: string;
+  /** An MCQ's, in the question's order: its key holds in every language. */
+  readonly options?: readonly string[];
+  readonly passage?: { readonly title?: string; readonly text: string };
+  readonly editorial: string;
+  readonly hint: string;
+  /** The visible tests' explanations, by the gates' test id (`samples-1`): never a hidden test's. */
+  readonly tests?: Readonly<Record<string, string>>;
+}
+
+export const problemTextOverlay: z.ZodType<ProblemTextOverlay> = z.strictObject({
+  // As practice_problems.title (0013).
+  title: z.string().min(1).max(160),
+  stem: z.string(),
+  inputFormat: z.exactOptional(z.string()),
+  outputFormat: z.exactOptional(z.string()),
+  constraints: z.exactOptional(z.string()),
+  options: z.exactOptional(z.array(z.string())),
+  passage: z.exactOptional(z.strictObject({ title: z.exactOptional(z.string()), text: z.string() })),
+  editorial: z.string(),
+  hint: z.string(),
+  tests: z.exactOptional(z.record(z.string(), z.string())),
+});
+const problemTranslations = translationsOf(problemTextOverlay);
+
 export interface PracticeProblem {
   readonly id: string;
   readonly slug: string;
@@ -103,6 +144,13 @@ export interface PracticeProblem {
   readonly position: number;
   readonly published: boolean;
   readonly updatedAt: string;
+  /**
+   * The language of the texts above (plan P09). Read only when asked (problemBySlug's `withTranslations`), never by a
+   * list: a problem's texts in another language are as large as its own (F1-A7).
+   */
+  readonly textLanguage?: TextLanguage;
+  /** Its texts in other languages: read only with `textLanguage`. */
+  readonly translations?: Translations<ProblemTextOverlay>;
 }
 
 /** A problem's address, id and place, without its question (problemKeys). */
@@ -146,6 +194,10 @@ export interface ProblemDraft {
   readonly fromBank: string | null;
   readonly position: number;
   readonly published: boolean;
+  /** The language of its texts. Absent: English for a new problem; for one saved before, as it was. */
+  readonly textLanguage?: TextLanguage;
+  /** Its texts in other languages (strict: `ProblemTextOverlay`). Absent: none for a new problem; for one saved before, as they were. */
+  readonly translations?: Translations<ProblemTextOverlay>;
 }
 
 export interface Contest {
@@ -666,21 +718,44 @@ export class PracticeStore {
     );
   }
 
-  async problemBySlug(scope: PracticeScope, slug: string): Promise<PracticeProblem | null> {
+  /** A problem; with `withTranslations`, its language and its texts in other languages too (plan P09). */
+  async problemBySlug(scope: PracticeScope, slug: string, options: { readonly withTranslations?: boolean } = {}): Promise<PracticeProblem | null> {
+    const texts = options.withTranslations === true;
     return scoped(this.#sql, scope, async (tx) => {
-      const rows = await tx.query<ProblemRow>(`SELECT ${PROBLEM_COLUMNS} FROM practice_problems WHERE org_id = $1 AND slug = $2`, [scope.orgId, slug]);
-      return rows[0] === undefined ? null : toProblem(rows[0]);
+      const rows = await tx.query<ProblemRow & { text_language?: TextLanguage; translations?: unknown }>(
+        `SELECT ${PROBLEM_COLUMNS}${texts ? ", text_language, translations" : ""} FROM practice_problems WHERE org_id = $1 AND slug = $2`,
+        [scope.orgId, slug],
+      );
+      const r = rows[0];
+      if (r === undefined) return null;
+      return texts ? { ...toProblem(r), textLanguage: r.text_language!, translations: readTranslations(problemTextOverlay, r.translations) } : toProblem(r);
     });
   }
 
   async addProblem(orgId: OrgId, draft: ProblemDraft): Promise<PracticeProblem> {
+    const translations = storedTranslations(problemTranslations, draft.translations);
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
       const id = this.#newId();
       try {
         const rows = await tx.query<ProblemRow>(
-          `INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty, tags, editorial, from_bank, position, published, hint)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING ${PROBLEM_COLUMNS}`,
-          [orgId, id, draft.slug, draft.title, JSON.stringify({ ...draft.question, id }), draft.difficulty, [...draft.tags], draft.editorial, draft.fromBank, draft.position, draft.published, draft.hint ?? ""],
+          `INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty, tags, editorial, from_bank, position, published, hint, text_language, translations)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, COALESCE($13, 'en'), COALESCE($14::jsonb, '{}')) RETURNING ${PROBLEM_COLUMNS}`,
+          [
+            orgId,
+            id,
+            draft.slug,
+            draft.title,
+            JSON.stringify({ ...draft.question, id }),
+            draft.difficulty,
+            [...draft.tags],
+            draft.editorial,
+            draft.fromBank,
+            draft.position,
+            draft.published,
+            draft.hint ?? "",
+            draft.textLanguage ?? null,
+            translations,
+          ],
         );
         return toProblem(rows[0]!);
       } catch (error) {
@@ -691,13 +766,29 @@ export class PracticeStore {
   }
 
   async updateProblem(orgId: OrgId, id: string, draft: ProblemDraft): Promise<PracticeProblem | null> {
+    const translations = storedTranslations(problemTranslations, draft.translations);
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
       try {
         const rows = await tx.query<ProblemRow>(
           `UPDATE practice_problems
-              SET slug = $3, title = $4, question = $5, difficulty = $6, tags = $7, editorial = $8, position = $9, published = $10, hint = $11, updated_at = now()
+              SET slug = $3, title = $4, question = $5, difficulty = $6, tags = $7, editorial = $8, position = $9, published = $10, hint = $11,
+                  text_language = COALESCE($12, text_language), translations = COALESCE($13::jsonb, translations), updated_at = now()
             WHERE org_id = $1 AND id = $2 RETURNING ${PROBLEM_COLUMNS}`,
-          [orgId, id, draft.slug, draft.title, JSON.stringify({ ...draft.question, id }), draft.difficulty, [...draft.tags], draft.editorial, draft.position, draft.published, draft.hint ?? ""],
+          [
+            orgId,
+            id,
+            draft.slug,
+            draft.title,
+            JSON.stringify({ ...draft.question, id }),
+            draft.difficulty,
+            [...draft.tags],
+            draft.editorial,
+            draft.position,
+            draft.published,
+            draft.hint ?? "",
+            draft.textLanguage ?? null,
+            translations,
+          ],
         );
         return rows[0] === undefined ? null : toProblem(rows[0]);
       } catch (error) {
@@ -795,6 +886,28 @@ export class PracticeStore {
         const rows = await tx.query<{ id: string }>(
           `UPDATE practice_problems SET editorial = $4, updated_at = now() WHERE org_id = $1 AND id = $2 AND updated_at = $3::timestamptz RETURNING id`,
           [orgId, id, seen, editorial],
+        );
+        return rows.length > 0;
+      },
+      moveTimeout,
+    );
+  }
+
+  /**
+   * Put a problem's texts in other languages in place of its own, only if the row is as it was read (`seen`, its
+   * `updated_at`): publishing's texts written to a live row (plan P09, slice H3's re-projection). Checked against the
+   * strict overlay first: a key no overlay has throws, and nothing is written. Nothing else of the row changes. False
+   * when it changed since.
+   */
+  async setTranslations(orgId: OrgId, id: string, seen: string, translations: Translations<ProblemTextOverlay>): Promise<boolean> {
+    const json = storedTranslations(problemTranslations, translations);
+    return scoped(
+      this.#sql,
+      practiceStaff(orgId),
+      async (tx) => {
+        const rows = await tx.query<{ id: string }>(
+          `UPDATE practice_problems SET translations = $4::jsonb, updated_at = now() WHERE org_id = $1 AND id = $2 AND updated_at = $3::timestamptz RETURNING id`,
+          [orgId, id, seen, json],
         );
         return rows.length > 0;
       },
