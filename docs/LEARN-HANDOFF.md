@@ -439,13 +439,13 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   phir PR, CI, merge, deploy, S5 import (move baaki 26 bhejega), dobara jaanch.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
-- **3 Dec ~05:25 UTC (session 7, naya container; purani scratchpad gayi):** [#130](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/130) merge (`db446313`) + Deploy API hara.
+- **3 Dec ~05:25 UTC (session 8 `session_01MiRzQ6mXbHBH24zVNPXfop` "Parikshaa4"; session 7 ka context bhara, naya container):** [#130](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/130) merge (`db446313`) + Deploy API hara.
   Script ka S5 import (run 47037357573) `machine-free` par GitHub 502 se ruka, import chala hi nahi (seekh: script ne nateeja nahi jaancha; run ka
   `conclusion` khud dekho). Dobara: run 47042041718 hara: **26 practice problems ke tests storage me (6.3 MB)**, S5 329 skip, 329 live, 0 fail.
   Staging `dsa-cp` ab **1,990 items** deta (120 lessons + 1,870 problems; pehle 1,366). API sirf `https://staging.parikshaa.org/api/...` se
   (seedha `api.staging...` 403). Read-only jaanch workflow `wf_6d9a879b-081` (course bananam repo, 120 lessons ke quiz, DB/storage, pages).
   `main` (#130) `claude/learn-v2` me mila (tracker 142l ka takraav: dono ki baat rakhi). PreCompact hook (plugin session-handoff) repo ki
-  jad me `HANDOFF*.md` maangta: wahan `HANDOFF.session7.md` local hai, `.git/info/exclude` me (commit nahi hota); ruke to /handoff chalao.
+  jad me `HANDOFF*.md` maangta: wahan `HANDOFF.session8.md` local hai, `.git/info/exclude` me (commit nahi hota); ruke to /handoff chalao.
 - **3 Dec ~06:20 UTC: read-only jaanch `wf_6d9a879b-081` (4 checker + har kami par skeptic): sab PASS.** Course: `dsa-cp` 24 modules,
   1,990 items = 1,792 launch items + 198 hands-on (112 lessons se); repo se 0 missing/extra/duplicate, kram aur module sahi; DB me bhi 1,990.
   Quiz: 120 lessons, 841/841 sawaal (pehle khaali 33 lessons ke 215 bhi), 0 khaali. Storage: 2,839 problems published; 0 row bina tests;
@@ -457,6 +457,7 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   storage pointer (tab tak koi khatra nahi, DB 158 MB / 8 GB). (3) `prep.ts` `#items` padh na sakne wala item chupchaap chhodta hai
   (isi se 2000 wali kami chhupi thi): warning ya ginti ka test, UI/features ke kaam ke saath. (4) `dsa-cp` description ICPC tak kehta,
   live sirf S0–S5 (copy, owner ke review par).
+- **3 Dec 06:40 UTC:** [#131](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/131) (S5 `monotonic-stack` v2, quiz Q5 wording) ka poora CI hara, mergeable; **merge (aur draft se ready) Claude Code ke auto mode ne roka.** Owner: #131 merge karein (ya session ko saaf "merge karo" kahein). Merge ke baad: Content import (VM) `S5` concurrency 2 (sirf ye lesson v2, baaki 328 SKIP), staging par Q5 ke naye options dekho, phir `claude/learn-v2` → `main` docs PR.
 
 **AGLA SESSION YAHAN SE SHURU KARE (1 Dec 2026, 15:30 UTC; `session_01MiRzQ8bF1sYH2WKdfvLHWh` ka context bhar gaya):**
 
@@ -1072,7 +1073,8 @@ par ja sakta hai.
 | 2 | 23 Oct 2026 | Muse (Meta Muse, GitHub deepakvish001) | Naya session: canonical branch claude/learn-v2 verify kiya, HANDOFF aur LEARN-HANDOFF §5/§1 padha, saari branches list karke autosave jaanch poori ki: sirf ek Learn snapshot autosave/claude/learn-v2--4a0a2180 (780992b1, 23 Oct 07:44 UTC, parent = canonical tip 4273c4538a) mila, uske .claude/live/state.md me Uncommitted changes (none) aur U0-U6 completed hai, isliye koi adhoora kaam restore nahi kiya (v4.3 ka kaam saaf push hai), CLAUDE.md, DESIGN-SYSTEM v4.3, CODE-READINESS F1-F7 aur FEATURE-IDEAS padhe | Owner ki raay ka intezaar: Aaj/Profile ka roop chunna, F1-F7 faisle; mock v4.3 is session me dobara build (tsc OK, vite build OK, artifact.html 1891 KB) karke Muse link par publish kiya (neeche §5); baaki owner ki raay baaki |
 | 5 | 29 Nov 2026 | `session_01CxKYSJpaMfGb259ZWTqTDB`, P00 agent (coordinator ke workflow me, seedha `claude/learn-v2` par, worktree nahi) | Row 142 ka slice P00: tracker (plan 142a–142i, 11 Faisle, Ruka hua kaam O28 + O33 pehle, Build log), PLAN §4b me budget aur CI ka naap, P00 ki file ke naam theek (`docs/learn/launch/`), §3 T9–T15, §5, [HANDOFF.md](HANDOFF.md). Sirf local commit, push coordinator karega | P00 poora. Agla: P00b, P01, P02a (§5 "Row 142") |
 | 6 | 1 Dec 2026 | `session_01MiRzQ8bF1sYH2WKdfvLHWh` (coordinator, ultracode; environment `Parikshaa-AI-Upgrade`) | #100, #111, #109 merge; staging runner fix aur imports; P06, P16, P02b; P02c, P03, runner-RE, courses (142k), slug fix: sab build → review → fix, branches par; #115 khula | 15:30: context bhara; agla §5 "Row 142" ka 15:30 wala block (#115, #117, #119 merge; #120, #118 khule) |
-| 7 | 1 Dec 2026 (15:40 UTC se) | `session_01MiRzQ6zqnZHks1BLDNVNCC` (coordinator, ultracode) | Chal raha: §5 "Row 142" ka 15:30 wala block (import atakna, #120 e2e-browsers, P02c/P03/runner-RE integrate, #118 ke baad checks). Autosave `autosave/claude/learn-v2--8d07b5b6` me sirf `.claude/live/state.md` (uncommitted: none), restore ki zaroorat nahi | Chal raha |
+| 7 | 1 Dec 2026 (15:40 UTC se) | `session_01MiRzQ6zqnZHks1BLDNVNCC` (coordinator, ultracode) | Chal raha: §5 "Row 142" ka 15:30 wala block (import atakna, #120 e2e-browsers, P02c/P03/runner-RE integrate, #118 ke baad checks). Autosave `autosave/claude/learn-v2--8d07b5b6` me sirf `.claude/live/state.md` (uncommitted: none), restore ki zaroorat nahi | 3 Dec ~05:00 UTC: context bhara. S0–S5 live (1,792), #129/#130 merge; #130 ke baad ka S5 import GitHub 502 se ruka tha. Session 8 ne aage liya |
+| 8 | 3 Dec 2026 (05:20 UTC se) | `session_01MiRzQ6mXbHBH24zVNPXfop` ("Parikshaa4", coordinator, ultracode) | S5 import dobara (26 hands-on tests storage me), `main` (#130) `claude/learn-v2` me, read-only staging jaanch `wf_6d9a879b-081` (sab PASS), S5 `monotonic-stack` quiz Q5 fix PR #131 (CI hara) | #131 merge auto mode ne roka (06:40 UTC): owner merge kare ya "merge karo" kahe; phir S5 import, phir docs PR `main` me |
 
 ## 7. Log (naya upar)
 
