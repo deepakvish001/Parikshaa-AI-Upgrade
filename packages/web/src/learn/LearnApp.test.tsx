@@ -2,7 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fakeApi, renderLearn, SESSION } from "./fake-api.tsx";
+import { fakeApi, PLUS_SOON, renderLearn, SESSION } from "./fake-api.tsx";
 import { findScreens, routeOf } from "./LearnApp.tsx";
 import { LEARN_GROUPS, LEARN_SCREENS } from "./screens.ts";
 import { D, T, pick } from "./text.ts";
@@ -190,6 +190,14 @@ describe("Learn v2's shell", () => {
     expect(within(nav).queryByRole("button", { name: en(T.expand) })).not.toBeInTheDocument();
     media.set(wide);
     expect(sideNav()).not.toHaveClass("ln-mini");
+  });
+
+  it("narrow, while AI is coming in the paid plan (142t): Sahayak's tooltip says Soon, as its name does", async () => {
+    mockMedia(narrow);
+    fakeApi().routes["GET /practice/demo/plus"] = () => ({ body: PLUS_SOON });
+    renderLearn();
+    const button = await within(sideNav()).findByRole("button", { name: "Ask Sahayak Soon" });
+    expect(button).toHaveAttribute("title", "Ask Sahayak · Soon");
   });
 
   it("narrows and widens the side bar by its button and by Ctrl+\\ on a wide screen", async () => {

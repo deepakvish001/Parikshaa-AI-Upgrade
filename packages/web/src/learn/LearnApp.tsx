@@ -6,12 +6,12 @@ import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { AajBody, AajRail } from "./Aaj.tsx";
 import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type SahayakAbout } from "./context.tsx";
-import { LearnDataProvider, Loading, SoonTag, useLearnData, useMe, useSignInOptions } from "./data.tsx";
+import { LearnDataProvider, Loading, SoonTag, useAiSoon, useLearnData, useMe, useSignInOptions } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
 import { COURSE_IDS, courseFromAddress, LAUNCH_HOME, launchModeOn, launchRoute, placeQuery } from "./launch.ts";
 import { LEARN_GROUPS, LEARN_SCREENS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen } from "./screens.ts";
-import { A, D, fill, T, useLearnLang } from "./text.ts";
+import { A, AI, D, fill, T, useLearnLang } from "./text.ts";
 import "./learn.css";
 
 // Screens with more to them than the day come in chunks of their own (K2-2), so Aaj stays light.
@@ -395,6 +395,7 @@ function SideNav({
 }) {
   const { t } = useLearn();
   const id = useId();
+  const soon = useAiSoon() === true;
   // In the narrow side bar each name is hidden from the eye, not from a screen reader, and shown as a tooltip.
   const name = (text: string) => <span className={mini ? "ln-sr" : "ln-grow"}>{text}</span>;
   return (
@@ -458,7 +459,7 @@ function SideNav({
         })}
       </div>
       <div className="ln-side-foot">
-        <button type="button" className={`ln-side-ai${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai} aria-keyshortcuts="Control+J" {...(mini ? { title: t(T.askSahayak) } : {})}>
+        <button type="button" className={`ln-side-ai${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai} aria-keyshortcuts="Control+J" {...(mini ? { title: soon ? `${t(T.askSahayak)} · ${t(AI.soon)}` : t(T.askSahayak) } : {})}>
           <Sparkles aria-hidden="true" />
           {name(t(T.askSahayak))}
           <SoonTag quiet={mini} />

@@ -582,6 +582,25 @@ describe("while AI is coming in the paid plan (tracker row 142t)", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("the site's overview wins: a history that says hint 2 is not soon (an API with its AI open) still shows it coming, and asks nothing", async () => {
+    api.routes["GET /practice/demo/problems/pair-sum/tutor"] = tutor({ level: 2, credits: 20, available: true, soon: false }, [
+      { id: "h1", mode: "hint", hintLevel: 1, answer: "The array is sorted.", credits: 0, createdAt: "2026-10-27T10:00:00Z", question: "" },
+    ]);
+    await workspace();
+    expect(await within(hints()).findByText(/Hint 2 · Coming soon in paid plan/)).toBeInTheDocument();
+    expect(within(hints()).queryByRole("button")).toBeNull();
+    expect(within(hints()).queryByText(/credits/)).toBeNull();
+    expect(aiPosts()).toEqual([]);
+  });
+
+  it("with AI on, a hint the history says is coming soon is not a button either", async () => {
+    api.routes["GET /practice/demo/plus"] = () => ({ body: { ...PLUS_SOON, ai: "on" } });
+    api.routes["GET /practice/demo/problems/pair-sum/tutor"] = tutor({ level: 2, credits: 5, available: true, soon: true });
+    await workspace();
+    expect(await within(hints()).findByText(/Hint 2 · Coming soon in paid plan/)).toBeInTheDocument();
+    expect(within(hints()).queryByRole("button")).toBeNull();
+  });
+
   it("an API from before `soon`: an AI hint (hint 1 not the author's, hint 2) is still \"Coming soon\"", async () => {
     api.routes["GET /practice/demo/problems/pair-sum/tutor"] = tutor({ level: 1, credits: 10, available: true });
     await workspace();
@@ -600,5 +619,68 @@ describe("while AI is coming in the paid plan (tracker row 142t)", () => {
     expect(document.querySelector('a[href*="/plus"]')).toBeNull();
     expect(aiPosts()).toEqual([]);
     expect(api.calls.some((c) => c.path.endsWith("/credits"))).toBe(false);
+  });
+
+  it("on a phone, the Sahayak tab says Soon in its name and opens the card; closing it goes back to the code", async () => {
+    window.matchMedia = vi.fn((query: string) => ({ matches: query.includes("860") || query.includes("1180"), media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
+    await workspace();
+    const tabs = screen.getByRole("tablist", { name: en(LW.panesTabs) });
+    const tab = await within(tabs).findByRole("tab", { name: "Sahayak Soon" });
+    await userEvent.click(tab);
+    expect(tab).toHaveAttribute("aria-selected", "true");
+    const panel = screen.getByRole("tabpanel", { name: "Sahayak Soon" });
+    expect(await within(panel).findByRole("heading", { name: "Coming soon in paid plan" })).toBeVisible();
+    await userEvent.click(within(panel).getByRole("button", { name: en(T.close) }));
+    expect(within(tabs).getByRole("tab", { name: "Code" })).toHaveAttribute("aria-selected", "true");
+    expect(aiPosts()).toEqual([]);
+  });
+});
+
+describe("Learn's chrome is English: what the learner reads is marked data-content (STAGING-FINISH §9 T2)", () => {
+  // The staging check's own words (learn-ai-soon.spec.ts): none may show outside [data-content].
+  const HINGLISH = /\b(karo|kholo|baaki|nahi|aapka|aapki|aapke|chuno|dikhao|poochho|jaari|rakho|seekho|abhyas|kaam|mera|meri|taiyari|dekho|likho|padho)\b/i;
+  const chrome = () => {
+    const copy = document.body.cloneNode(true) as HTMLElement;
+    for (const el of copy.querySelectorAll("[data-content], script, style")) el.remove();
+    return copy.textContent ?? "";
+  };
+  const SAY = "Koi sawaal ho to class teacher ko call karo.\n";
+  const STARTER = "# the token number is already read\n# yahan likho: print the call for token t\n";
+
+  it("a starter, samples, Run and Submit's tests, a custom input and a submission's code hold Hinglish, and the chrome none", async () => {
+    localStorage.removeItem(DRAFT);
+    api.routes["GET /practice/demo/plus"] = () => ({ body: PLUS_SOON });
+    api.routes["GET /practice/demo/problems/pair-sum"] = () => ({
+      body: { ...PAIR, question: { ...PAIR.question, starter: STARTER, starters: { python: STARTER, cpp: "// yahan likho\n" }, samples: [{ input: SAY, output: "karo\n", explanation: "Dekho: one line." }] } },
+    });
+    const ran = { input: SAY, expectedOutput: "karo\n", stdout: "nahi\n", stderr: "", timeMs: 9, memoryKb: 800 };
+    api.routes["POST /practice/demo/problems/pair-sum/run"] = () => ({ body: { compiled: true, results: [{ ...ran, status: "wrong_answer" }] } });
+    submitted = verdict("wrong_answer", [testCase(1, "wrong_answer", true, { input: SAY, expectedOutput: "karo\n", stdout: "nahi\n" })]);
+    api.routes["GET /practice/demo/problems/pair-sum/submissions"] = () => ({
+      body: { submissions: [{ id: "s2", language: "python", answer: "print('kaam karo')", status: "wrong_answer", passed: 0, total: 1, timeMs: 46, memoryKb: 4100, createdAt: "2026-10-27T10:00:00Z", inContest: false }] },
+    });
+    await workspace();
+    await waitFor(() => expect(document.querySelector(".lw-editor")?.textContent).toContain("yahan likho"));
+    expect(chrome().match(HINGLISH)?.[0] ?? null).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: en(LW.run) }));
+    expect(await within(result()).findAllByText(/nahi/)).not.toHaveLength(0);
+    expect(chrome().match(HINGLISH)?.[0] ?? null).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: en(LW.submit) }));
+    expect(await within(result()).findByRole("region", { name: /failing test/ })).toBeInTheDocument();
+    expect(chrome().match(HINGLISH)?.[0] ?? null).toBeNull();
+
+    await userEvent.click(screen.getByRole("tab", { name: en(LW.testcase) }));
+    await userEvent.click(screen.getByRole("button", { name: en(LW.custom) }));
+    expect(chrome().match(HINGLISH)?.[0] ?? null).toBeNull();
+
+    await userEvent.click(screen.getByRole("tab", { name: /Submissions/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /Submission 1/ }));
+    expect(await screen.findByText("print('kaam karo')")).toBeInTheDocument();
+    expect(chrome().match(HINGLISH)?.[0] ?? null).toBeNull();
+    // The check is not empty: the page does hold the Hinglish, inside what the learner reads.
+    expect(document.body.textContent).toMatch(/yahan likho/);
+    expect(document.body.textContent).toMatch(/karo/);
   });
 });

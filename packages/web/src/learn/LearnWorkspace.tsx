@@ -413,6 +413,15 @@ function Loaded({
     setAi(true);
     setPhoneTab("ai");
   };
+  // On a phone the panes are tabs, and Sahayak's pane shows only while it is open: its tab opens it, opening it any
+  // other way (Ctrl+J, the shell) shows its tab, and closing it goes back to the code rather than an empty pane.
+  const choosePhoneTab = (id: Pane) => {
+    setPhoneTab(id);
+    if (id === "ai") setAi(true);
+  };
+  useEffect(() => {
+    setPhoneTab((tab) => (ai ? "ai" : tab === "ai" ? "code" : tab));
+  }, [ai]);
   // A hint reads the code as it stands, when there is some.
   const draftCode = () => {
     if (problem.question.kind !== "code") return undefined;
@@ -422,6 +431,9 @@ function Loaded({
   const code = problem.question.kind === "code";
   const sql = isSql(problem.question);
   const labels: Record<Pane, string> = { stmt: t(LW.problem), code: t(sql ? LW.query : code ? LW.code : LW.answer), ai: t(T.sahayak) };
+  // Sahayak's pane as a phone's tab (kit Panes takes a plain string) says "Soon" in words while AI is coming in the
+  // paid plan; the toggles below draw it as the tag, and a divider keeps the short names.
+  const aiPane = useAiSoon() === true ? `${labels.ai} ${t(AI.soon)}` : labels.ai;
   const icons: Record<Pane, ReactNode> = { stmt: <FileText />, code: sql ? <Database /> : <CodeXml />, ai: <Sparkles /> };
   const sub = [t(LW[problem.difficulty]), ...problem.tags.slice(0, 2)].join(" · ");
   const toggles = (
@@ -443,10 +455,10 @@ function Loaded({
         open={open}
         toggle={toggle}
         phoneTab={phoneTab}
-        onPhoneTab={setPhoneTab}
+        onPhoneTab={choosePhoneTab}
         tabsLabel={t(LW.panesTabs)}
-        railLabel={(pane) => fill(t(LW.show), { pane: pane.label })}
-        resizeLabel={(a, b) => fill(t(LW.resize), { a: a.label, b: b.label })}
+        railLabel={(pane) => fill(t(LW.show), { pane: labels[pane.id] })}
+        resizeLabel={(a, b) => fill(t(LW.resize), { a: labels[a.id], b: labels[b.id] })}
         panes={[
           {
             id: "stmt",
@@ -468,7 +480,7 @@ function Loaded({
               <AnswerPane problem={problem} value={value} onChange={change} onClose={() => panes.toggle("code")} onAskWhy={openAi} onEditorial={() => setSide("editorial")} />
             ),
           },
-          { id: "ai", label: labels.ai, icon: icons.ai, tone: "ai", weight: 0.3, min: 320, rail: false, content: <SahayakPane open={ai} onClose={closeAi} about={{ kind: "problem", slug: problem.slug, title: problem.title, why }} code={draftCode} /> },
+          { id: "ai", label: aiPane, icon: icons.ai, tone: "ai", weight: 0.3, min: 320, rail: false, content: <SahayakPane open={ai} onClose={closeAi} about={{ kind: "problem", slug: problem.slug, title: problem.title, why }} code={draftCode} /> },
         ]}
       />
     </div>
@@ -624,11 +636,13 @@ function CodeSections({ question }: { readonly question: CandidateCodeQuestion }
             <dt>{t(sql ? LW.rowsOut : LW.output)}</dt>
             <dd>
               {sql ? (
-                <Suspense fallback={<pre tabIndex={0}>{sample.output}</pre>}>
+                <Suspense fallback={<pre tabIndex={0} data-content>{sample.output}</pre>}>
                   <SqlRows t={t} text={sample.output} label={`${fill(t(LW.example), { n: i + 1 })}: ${t(LW.rowsOut)}`} />
                 </Suspense>
               ) : (
-                <pre tabIndex={0}>{sample.output}</pre>
+                <pre tabIndex={0} data-content>
+                  {sample.output}
+                </pre>
               )}
             </dd>
             {sample.explanation === null || sample.explanation.trim() === "" ? null : (
@@ -651,15 +665,20 @@ function Input({ question, input }: { readonly question: CandidateCodeQuestion; 
   const { t } = useLearn();
   if (isSql(question)) {
     return (
-      <Suspense fallback={<pre tabIndex={0}>{input}</pre>}>
+      <Suspense fallback={<pre tabIndex={0} data-content>{input}</pre>}>
         <SqlSetup setup={input} t={t} />
       </Suspense>
     );
   }
-  if (question.function === null) return <pre tabIndex={0}>{input}</pre>;
+  if (question.function === null)
+    return (
+      <pre tabIndex={0} data-content>
+        {input}
+      </pre>
+    );
   const values = argumentsOf(input);
   return (
-    <div className="lw-args">
+    <div className="lw-args" data-content>
       {question.function.params.map((p, i) => (
         <div key={p.name}>
           <span className="lw-arg">{p.name} =</span> <code>{values[i] ?? ""}</code>
@@ -712,9 +731,10 @@ function Hints({ problem }: { readonly problem: Problem }) {
   }
   const opened = tutor.data.entries.filter((e) => e.mode === "hint");
   const next = tutor.data.nextHint;
-  // While AI comes with the paid plan, only the author's own first hint opens (free, written, no model): the API says
-  // which (`soon`); an API from before that field is read by the hint's cost (the author's hint 1 costs nothing).
-  const nextSoon = next !== null && (next.soon ?? (soon !== false && !(next.level === 1 && next.credits === 0)));
+  // While AI comes with the paid plan, only the author's own first hint opens (free, written, no model). The site's
+  // overview (`ai`) is the switch; the API's per-hint `soon` can add to it but never lift it, so with AI coming soon
+  // every hint but the author's hint 1 (the one that costs nothing) is "Coming soon", whatever the history says.
+  const nextSoon = next !== null && (next.soon === true || (soon !== false && !(next.level === 1 && next.credits === 0)));
   const why = hint.isError ? refusal(hint.error) : null;
   return (
     <section className="lw-hints" aria-labelledby={`${id}-h`}>
@@ -861,7 +881,7 @@ function Submissions({ problem, onLoad }: { readonly problem: Problem; readonly 
             </button>
             {open === s.id ? (
               <div className="lw-sub-code">
-                <pre tabIndex={0} aria-label={fill(t(LW.subN), { n })}>
+                <pre tabIndex={0} aria-label={fill(t(LW.subN), { n })} data-content>
                   {s.answer}
                 </pre>
                 <button
@@ -931,7 +951,7 @@ function ProblemNote({ slug }: { readonly slug: string }) {
         >
           <label className="ln-field">
             <span>{t(LW.noteText)}</span>
-            <textarea ref={box} className="ln-input" rows={8} maxLength={50_000} value={body} onChange={(event) => setBody(event.target.value)} aria-describedby={`${id}-hint`} />
+            <textarea ref={box} className="ln-input" rows={8} maxLength={50_000} value={body} onChange={(event) => setBody(event.target.value)} aria-describedby={`${id}-hint`} data-content />
           </label>
           <p className="ln-faint lw-small" id={`${id}-hint`}>
             {t(LW.noteHint)}
@@ -1086,7 +1106,7 @@ function CodePane({
           <RotateCcw aria-hidden="true" />
         </button>
       </PaneHead>
-      <div className="lw-editor">
+      <div className="lw-editor" data-content>
         <Suspense fallback={plain}>
           <CodeEditor value={source} language={language} label={t(sql ? LW.queryEditor : LW.editor)} disabled={false} onChange={(next) => write({ language, source: next })} dark={theme === "dark"} completion onRunShortcut={doRun} onSubmitShortcut={doSubmit} />
         </Suspense>
@@ -1115,7 +1135,7 @@ function CodePane({
               {picked === "custom" ? (
                 <label className="ln-field">
                   <span>{t(sql ? LW.customSql : LW.customStdin)}</span>
-                  <textarea className="ln-input lw-mono" rows={4} spellCheck={false} value={custom} onChange={(event) => setCustom(event.target.value)} />
+                  <textarea className="ln-input lw-mono" rows={4} spellCheck={false} value={custom} onChange={(event) => setCustom(event.target.value)} data-content />
                 </label>
               ) : (
                 <Input question={question} input={question.samples[picked]?.input ?? ""} />
@@ -1179,7 +1199,7 @@ function Block({ label, text }: { readonly label: string; readonly text: string 
   return (
     <div className="lw-block">
       <span className="ln-eyebrow">{label}</span>
-      <pre tabIndex={0} aria-label={label}>
+      <pre tabIndex={0} aria-label={label} data-content={text === "" ? undefined : true}>
         {text === "" ? t(LW.noOutput) : text}
       </pre>
     </div>

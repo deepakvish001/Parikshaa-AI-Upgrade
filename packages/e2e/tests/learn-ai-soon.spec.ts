@@ -9,13 +9,15 @@ import { seedLearnDay, type LearnDay } from "./learn-day.js";
  * the launch's (`ai: "soon"`, whatever the stack's default): every way into
  * Sahayak says "Soon" (the side bar, the top bar, Aaj's "Ask why it fails",
  * the workspace's pane and its "Why does it fail? Ask", a lesson's "Ask
- * Sahayak", a phone's tab); each opens one card, "Coming soon in paid plan"
- * and "Every course, lesson, problem and editorial is free now", with no
- * credits and no way to buy them; Ctrl+J opens it too; the author's own first
- * hint still opens, free, and the next says it is coming; nothing asks the
- * tutor for an answer. Learn's words are English: outside what a learner
- * reads (`data-content`), no Hinglish word shows. Axe finds nothing serious
- * or critical. Sahayak with AI on (a paid plan) is learn-sahayak.spec.ts.
+ * Sahayak", a phone's tab, the workspace's tab on a phone); each opens one
+ * card, "Coming soon in paid plan" and "Every course, lesson, problem and
+ * editorial is free now", with no credits and no way to buy them; Ctrl+J
+ * opens it too; the author's own first hint still opens, free, and the next
+ * says it is coming (the overview decides, even where the stack's own AI is
+ * open and its tutor history calls hint 2 open); nothing asks the tutor for an
+ * answer. Learn's words are English: outside what a learner reads
+ * (`data-content`), no Hinglish word shows. Axe finds nothing serious or
+ * critical. Sahayak with AI on (a paid plan) is learn-sahayak.spec.ts.
  */
 
 const unique = () => Math.random().toString(36).slice(2, 8);
@@ -115,7 +117,7 @@ test("on a laptop: Soon on every way in, the card from each, the author's hint 1
   expect(asked.filter((r) => r.url().endsWith("/credits"))).toEqual([]);
 });
 
-test("on a phone, on paper: the Sahayak tab and a lesson's Ask Sahayak open the card as a sheet", async ({ page, request }) => {
+test("on a phone, on paper: the Sahayak tab and a lesson's Ask Sahayak open the card as a sheet, the workspace's Sahayak tab in its pane", async ({ page, request }) => {
   const { site, day, asked } = await seeded(page, request, "light");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/practice/${site}?learn_v2=1&learn_full=1`);
@@ -133,5 +135,14 @@ test("on a phone, on paper: the Sahayak tab and a lesson's Ask Sahayak open the 
   await page.getByRole("button", { name: "Ask Sahayak about this lesson Soon" }).click();
   await card(page.getByRole("dialog", { name: "Sahayak" }));
   await chromeIsEnglish(page);
+
+  // The workspace on a phone: its panes are tabs, and Sahayak's says Soon in its name and opens the card.
+  await page.goto(`/practice/${site}/problems/${day.code!.slug}?learn_v2=1&learn_full=1`);
+  await expect(page.getByRole("heading", { level: 1, name: day.code!.title })).toBeVisible();
+  await page.getByRole("tablist", { name: "Workspace panes" }).getByRole("tab", { name: "Sahayak Soon" }).click();
+  await card(page.getByRole("tabpanel", { name: "Sahayak Soon" }));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await chromeIsEnglish(page);
+  expect(await seriousOrCritical(page)).toEqual([]);
   expect(asked.filter((r) => r.method() !== "GET")).toEqual([]);
 });
