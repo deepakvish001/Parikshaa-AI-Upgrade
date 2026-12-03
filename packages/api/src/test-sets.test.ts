@@ -75,6 +75,23 @@ describe("keeping a test set", () => {
     expect(gunzipSync(object).toString()).toBe(json);
   });
 
+  it("keeps a set of exactly 64 KiB of canonical JSON inline, and one byte more in storage", async () => {
+    const blobs = new CountingBlobs();
+    const sets = new TestSets({ blobs, ...quick });
+    /** A sample and a hidden test, their canonical JSON exactly `bytes`. */
+    const sized = (bytes: number) => {
+      const base = [test(0, 0, false), { ...test(1), input: "" }];
+      return [base[0]!, { ...base[1]!, input: "x".repeat(bytes - Buffer.byteLength(canonicalTests(base))) }];
+    };
+    const at = sized(INLINE_MAX);
+    expect(Buffer.byteLength(canonicalTests(at))).toBe(INLINE_MAX);
+    expect(await sets.keep(ORG, at)).toEqual({ tests: at });
+    expect(blobs.puts).toBe(0);
+    const over = sized(INLINE_MAX + 1);
+    expect(await sets.keep(ORG, over)).toMatchObject({ storedTests: { bytes: INLINE_MAX + 1, count: 2, hidden: 1 } });
+    expect(blobs.puts).toBe(1);
+  });
+
   it("writes the canonical JSON: fixed key order, weight given, explanation only when there is one", () => {
     const json = canonicalTests([{ expected: "6\n", weight: 2, hidden: false, input: "1\n", id: "a", explanation: "E." } as CodeTest, { id: "b", input: "2\n", expected: "7\n", hidden: true, weight: 1 }]);
     expect(json).toBe('[{"id":"a","hidden":false,"weight":2,"input":"1\\n","expected":"6\\n","explanation":"E."},{"id":"b","hidden":true,"weight":1,"input":"2\\n","expected":"7\\n"}]');

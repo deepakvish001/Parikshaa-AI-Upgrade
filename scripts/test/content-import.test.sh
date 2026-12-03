@@ -43,15 +43,31 @@ cat >"$fake/sudo" <<'EOF'
 exec "$@"
 EOF
 # docker: every call kept; `run` exits FAKE_RUN_EXIT. The running API: `ps` names a container unless FAKE_API_DOWN,
-# and `exec` (whether it has test-sets.js) exits FAKE_API_OLD, 0 unless set.
+# and `exec` runs its command (node -e …, its last three arguments) in FAKE_API, the files of the running API's image.
 cat >"$fake/docker" <<'EOF'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >>"$WORK/docker.log"
 [[ " $* " != *" ps "* ]] || { [[ -n "${FAKE_API_DOWN:-}" ]] || echo 3f2a1b9c0d4e; exit 0; }
-[[ " $* " != *" exec "* ]] || exit "${FAKE_API_OLD:-0}"
+[[ " $* " != *" exec "* ]] || { cd "$FAKE_API" && exec "${@: -3}"; }
 [[ " $* " != *" run "* ]] || exit "${FAKE_RUN_EXIT:-0}"
 EOF
 chmod +x "$fake"/*
+
+# The running API's files, as its image has them (packages/api/dist). This commit's: tsc keeps the names, so the
+# sources stand for the built files. One from plan 142o, before 142p: it reads a lesson's stored hands-on tests, and
+# publishes a dry run as a table and code with its `// viz:` markers. One from after PR #130 and before plan 142o:
+# it reads tests kept in storage, and a lesson's hands-on tests only inline (its lesson() reads h.tests). One from
+# before PR #130: neither.
+api_now="$work/api-now" api_142o="$work/api-142o" api_130="$work/api-130" api_old="$work/api-old"
+for dir in "$api_now" "$api_142o" "$api_130" "$api_old"; do mkdir -p "$dir/packages/api/dist"; done
+cp "$REPO/packages/api/src/test-sets.ts" "$api_now/packages/api/dist/test-sets.js"
+cp "$REPO/packages/api/src/content-publish.ts" "$api_now/packages/api/dist/content-publish.js"
+cp "$REPO/packages/api/src/test-sets.ts" "$api_142o/packages/api/dist/test-sets.js"
+grep -v stripVizMarkers "$REPO/packages/api/src/content-publish.ts" >"$api_142o/packages/api/dist/content-publish.js"
+cp "$REPO/packages/api/src/test-sets.ts" "$api_130/packages/api/dist/test-sets.js"
+before_142o='tests: h.tests.map((t) => ({ id: t.id, input: t.input, expected: t.expected, hidden: t.hidden, weight: t.weight ?? 1 })),'
+printf '%s\n' "$before_142o" >"$api_130/packages/api/dist/content-publish.js"
+printf '%s\n' "$before_142o" >"$api_old/packages/api/dist/content-publish.js"
 
 printf "DATABASE_URL='postgresql://app:pw@db.example.in:6543/postgres'\nRUNNER_TOKEN='x'\n" >"$work/split.env"
 printf "DATABASE_URL=''\n" >"$work/one.env"
@@ -59,7 +75,7 @@ printf "DATABASE_URL=''\n" >"$work/one.env"
 # One run of the workflow's step: the settings as the workflow gives them, then whatever the call adds.
 import() {
   rm -f "$work"/ssh.* "$work"/git.* "$work"/docker.log
-  env -i PATH="$fake:$PATH" HOME="$work/home" WORK="$work" FAKE_HEAD="$SHA" ENV_FILE="$work/split.env" \
+  env -i PATH="$fake:$PATH" HOME="$work/home" WORK="$work" FAKE_HEAD="$SHA" FAKE_API="$api_now" ENV_FILE="$work/split.env" \
     SHA="$SHA" FETCH_TOKEN=tok-123 STAGES="S0 S1" PUBLISH=true GATES=produce ORG=parikshaa SITE=demo \
     VM_SSH_KEY=key-abc VM_HOST=api.staging.example.in VM_USER=ubuntu VM_KNOWN_HOSTS='api.staging.example.in ssh-ed25519 AAAA' \
     "$@" "$REPO/scripts/content-import.sh" >"$work/out.log" 2>&1
@@ -80,8 +96,9 @@ run_line="$(grep " run " "$work/docker.log" || true)"
 check "the CLI runs in a one-off API container, the content read-only" '[[ "$run_line" == *"run --rm --no-deps -T -v $VM/content/launch:/content:ro -e IMPORT_COMMIT=$SHA api node packages/api/dist/content-import-cli.js"* ]]'
 check "with the inputs, each stage a folder of content/launch" '[[ "$run_line" == *"--org parikshaa --site demo --gates produce --publish /content/S0 /content/S1" ]]'
 check "the build comes before the run" '[[ "$(grep -n " build " "$work/docker.log" | cut -d: -f1)" -lt "$(grep -n " run " "$work/docker.log" | cut -d: -f1)" ]]'
-check "before both, the running API is asked whether it reads stored tests" \
-  'grep -q " ps -q --status running api$" "$work/docker.log" && grep -q " exec -T api node -e .*packages/api/dist/test-sets.js" "$work/docker.log" &&
+check "before both, the running API is asked whether it reads stored tests, a lesson's stored hands-on tests, and writes the import's text" \
+  'grep -q " ps -q --status running api$" "$work/docker.log" &&
+   grep -q " exec -T api node -e .*packages/api/dist/test-sets.js.*packages/api/dist/content-publish.js.*storeHandsOn.*stripVizMarkers" "$work/docker.log" &&
    [[ "$(grep -n " exec " "$work/docker.log" | cut -d: -f1)" -lt "$(grep -n " build " "$work/docker.log" | cut -d: -f1)" ]]'
 check "without a concurrency, the machine's own: no --concurrency, no IMPORT_CONCURRENCY" \
   '! grep -q -- --concurrency "$work/ssh.args" && [[ "$run_line" != *IMPORT_CONCURRENCY* ]]'
@@ -107,7 +124,7 @@ check "the log says how many at once" 'grep -q "concurrency 4)" "$work/out.log" 
 # The machine's script checks it again, for a run by hand.
 vm() {
   rm -f "$work/docker.log"
-  env -i PATH="$fake:$PATH" WORK="$work" FAKE_HEAD="$SHA" ENV_FILE="$work/one.env" \
+  env -i PATH="$fake:$PATH" WORK="$work" FAKE_HEAD="$SHA" FAKE_API="$api_now" ENV_FILE="$work/one.env" \
     "$REPO/scripts/content-import-vm.sh" --sha "$SHA" --org parikshaa --site demo --gates produce "$@" S0 >"$work/out.log" 2>&1
 }
 if vm --concurrency 2; then
@@ -154,10 +171,24 @@ if import STAGES="S0 S99"; then fail "a stage the commit does not have is refuse
   check "a stage the commit does not have is refused" 'grep -q "content/launch/S99 has no manifest.json" "$work/out.log" && [[ ! -e "$work/docker.log" ]]'
 fi
 
-# The running API must read tests kept in storage: a deploy that stopped, or a rollback, leaves an older one.
-if import FAKE_API_OLD=1; then fail "an API that cannot read stored tests stops the import"; else
+# The running API must read what the import writes: a deploy that stopped, or a rollback, leaves an older one.
+if import FAKE_API="$api_old"; then fail "an API that cannot read stored tests stops the import"; else
   check "an API that cannot read stored tests stops the import" \
     'grep -q "the running API is older than this import" "$work/out.log" && grep -q "Deploy this commit first" "$work/out.log" && ! grep -qs " build \| run " "$work/docker.log"'
+fi
+# Plan 142o: the import's check and its move write lesson drafts whose hands-on tests are a stored set's reference.
+# An API from before reads every task's tests: publishing such a draft from the console would fail on it.
+if import FAKE_API="$api_130"; then fail "an API that reads stored tests but not a lesson's stored hands-on tests stops the import"; else
+  check "an API that reads stored tests but not a lesson's stored hands-on tests stops the import" \
+    'grep -q "the running API is older than this import" "$work/out.log" && grep -q "storeHandsOn" "$work/out.log" &&
+     grep -q "Deploy this commit first" "$work/out.log" && ! grep -qs " build \| run " "$work/docker.log"'
+fi
+# Plan 142p: the import writes the live rows' text again as publishing writes it now. An API from before writes the
+# earlier text at its next publish, and its language rule compares a lesson's new version with a body written here.
+if import FAKE_API="$api_142o"; then fail "an API that publishes the earlier text (before plan 142p) stops the import"; else
+  check "an API that publishes the earlier text (before plan 142p) stops the import" \
+    'grep -q "the running API is older than this import" "$work/out.log" && grep -q "stripVizMarkers" "$work/out.log" &&
+     grep -q "Deploy this commit first" "$work/out.log" && ! grep -qs " build \| run " "$work/docker.log"'
 fi
 if import FAKE_API_DOWN=1; then fail "an API that is not running stops the import"; else
   check "an API that is not running stops the import" 'grep -q "the API is not running on this machine" "$work/out.log" && ! grep -qs " exec \| build \| run " "$work/docker.log"'

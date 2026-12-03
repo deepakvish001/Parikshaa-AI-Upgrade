@@ -128,6 +128,9 @@ export class PrepService {
   readonly #plus: PrepPlus | null;
   readonly #companyProblems: (site: PracticeSite, learner: Learner) => Promise<readonly string[]>;
   readonly #planLate: (site: PracticeSite, learner: Learner, plan: { finishOn: string; deadline: string }) => Promise<void>;
+  readonly #warn: (line: string) => void;
+  /** Tracks already warned of, each with the count it was warned at: a page is read often, the log hears once. */
+  readonly #warned = new Map<string, number>();
 
   constructor(options: {
     practice: PracticeStore;
@@ -137,6 +140,8 @@ export class PrepService {
     companyProblems?: (site: PracticeSite, learner: Learner) => Promise<readonly string[]>;
     /** Told when a plan's finish date has just slipped past its deadline (once a week at most): an email goes out. */
     planLate?: (site: PracticeSite, learner: Learner, plan: { finishOn: string; deadline: string }) => Promise<void>;
+    /** Told when a track names items a learner cannot be shown (missing or not published): the server's log. */
+    warn?: (line: string) => void;
     now?: () => number;
   }) {
     this.#practice = options.practice;
@@ -144,6 +149,7 @@ export class PrepService {
     this.#plus = options.plus ?? null;
     this.#companyProblems = options.companyProblems ?? (async () => []);
     this.#planLate = options.planLate ?? (async () => undefined);
+    this.#warn = options.warn ?? (() => undefined);
     this.#now = options.now ?? (() => Date.now());
   }
 
@@ -209,12 +215,16 @@ export class PrepService {
   }
 
   #items(track: Track, state: State, locked: ReadonlySet<string> = new Set()) {
-    return track.modules.map((m) => ({
+    const missing: string[] = [];
+    const modules = track.modules.map((m) => ({
       title: m.title,
       items: m.items.flatMap((item): (ItemView & { id: string })[] => {
         if (item.problemId !== null) {
           const p = state.problems.get(item.problemId);
-          if (p === undefined) return [];
+          if (p === undefined) {
+            missing.push(`problem ${item.problemId}`);
+            return [];
+          }
           return [
             {
               id: p.id,
@@ -230,12 +240,35 @@ export class PrepService {
           ];
         }
         const l = item.lessonId === null ? undefined : state.lessons.get(item.lessonId);
-        if (l === undefined) return [];
+        if (l === undefined) {
+          missing.push(`lesson ${item.lessonId ?? "(none)"}`);
+          return [];
+        }
         return [
           { id: l.id, kind: "lesson", slug: l.slug, title: l.title, difficulty: null, estMinutes: l.estMinutes, status: state.lessonsDone.has(l.id) ? "done" : null, locked: locked.has(l.id), languages: [] },
         ];
       }),
     }));
+    this.#dropped(track, missing);
+    return modules;
+  }
+
+  /**
+   * A track item a learner cannot be shown is left out of the page, but not
+   * without a word: a cap once hid 624 of dsa-cp's 1,990 items with none
+   * (staging, 3 Dec 2026). Once per track and count, so a page read often
+   * logs once; again when the count changes.
+   */
+  #dropped(track: Track, missing: readonly string[]) {
+    if (missing.length === 0) {
+      this.#warned.delete(track.id);
+      return;
+    }
+    if (this.#warned.get(track.id) === missing.length) return;
+    this.#warned.set(track.id, missing.length);
+    const stored = track.modules.reduce((n, m) => n + m.items.length, 0);
+    const named = missing.slice(0, 5).join(", ") + (missing.length > 5 ? ` and ${missing.length - 5} more` : "");
+    this.#warn(`Track ${track.slug} (${track.id}) shows ${stored - missing.length} of its ${stored} items: ${missing.length} name a problem or lesson that is missing or not published (${named})`);
   }
 
   // --- tracks and lessons -------------------------------------------------------------------

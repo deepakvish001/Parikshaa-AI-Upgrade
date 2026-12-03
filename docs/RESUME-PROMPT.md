@@ -38,7 +38,9 @@ badhao. Jo ho chuka hai use dobara mat banana. Ultracode (workflows) se hi kaam 
 4. Har kadam ke baad commit + push karo, aur handoff update karke push karo. Limit kabhi bhi
    khatam ho sakti hai, isliye koi bhi kaam ya faisla sirf apne paas mat rakhna. Har kadam se
    pehle apni limit dekho (handoff me tareeka: list_events rate_limit_event). 90% se upar ho to
-   turant sab save karke mujhe bata do ki doosre account se shuru karun.
+   turant sab save karke mujhe bata do ki doosre account se shuru karun. Context window ~75% bhar
+   jaye to bhi yahi: handoff update karke push karo, phir mujhe naye chat ka ye hi prompt do.
+   Tokens bachao: bhaari padhai aur code workflows ke agents karein, tum sirf nateeje padho.
 5. Repo ke niyam CLAUDE.md me hain. Mujhe Hinglish me chhote updates dete raho.
 ```
 

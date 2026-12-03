@@ -377,6 +377,7 @@ export async function wire(
     plus: prepPlus,
     companyProblems: (site, learner) => prepCommunity.targetProblems(site, learner),
     planLate: (site, learner, plan) => prepEngage.queueLate(site, learner, plan),
+    warn: (line) => app.log.warn(line),
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   prepService.usePeople((orgId, ids) => prepCommunity.people(orgId, ids));

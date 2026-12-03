@@ -4,7 +4,7 @@ import { orgId, questionId, type OrgId, type Question } from "@parikshaa/core";
 import { migrate } from "./migrate.js";
 import { practiceLearner, practiceStaff, PracticeStore } from "./practice-store.js";
 import { PrepSlugTaken, PrepStore } from "./prep-store.js";
-import { pgliteExecutor, type SqlExecutor } from "./sql.js";
+import { pgliteExecutor, type SqlExecutor, type TransactionSettings } from "./sql.js";
 
 /** Prep: tracks, lessons, plans, revision, notes, lists, coins (migration 0019). Runs as `parikshaa_app`. */
 
@@ -86,6 +86,42 @@ describe("content", () => {
     await store.setPotd(A, "2026-10-02", p.id);
     await store.setPotd(A, "2026-10-02", null);
     expect(await store.potd(practiceLearner(A, null), "2026-09-01", "2026-10-31")).toEqual([{ day: "2026-10-01", problemId: q.id }]);
+  });
+});
+
+// Plan 142p (content-reproject.ts): a live lesson's body written again as publishing writes it now.
+describe("a lesson's body written again", () => {
+  it("is put in place only while the row is as it was read, moves its updated_at, and runs under the move's statement timeout", async () => {
+    const lesson = (await store.saveLesson(A, null, lessonDraft("intro")))!;
+    const seenOf = async () => {
+      await db.exec(`RESET ROLE`);
+      const [row] = (await db.query<{ seen: string }>(`SELECT updated_at::text AS seen FROM prep_lessons WHERE id = $1`, [lesson.id])).rows;
+      await db.exec(`SET ROLE parikshaa_app`);
+      return row!.seen;
+    };
+    const timeouts: string[] = [];
+    const spy: SqlExecutor = {
+      query: <Row>(text: string, params?: readonly unknown[]) => sql.query<Row>(text, params),
+      exec: (text: string) => sql.exec(text),
+      transaction: <T>(fn: (tx: SqlExecutor) => Promise<T>, settings?: TransactionSettings) =>
+        sql.transaction(async (tx) => {
+          timeouts.push((await tx.query<{ statement_timeout: string }>(`SHOW statement_timeout`))[0]!.statement_timeout);
+          return fn(tx);
+        }, settings),
+    };
+    const watched = new PrepStore(spy);
+    const seen = await seenOf();
+    const before = (await store.lessonBySlug(practiceStaff(A), "intro"))!;
+    expect(await watched.setLessonBody(A, lesson.id, "2001-01-01 00:00:00+00", "# Stale")).toBe(false);
+    expect(await watched.setLessonBody(B, lesson.id, seen, "# Another organisation's")).toBe(false);
+    expect(await store.lessonBySlug(practiceStaff(A), "intro")).toEqual(before);
+    expect(await seenOf()).toBe(seen);
+    expect(await watched.setLessonBody(A, lesson.id, seen, "# Written again")).toBe(true);
+    // Read once, written once: its updated_at moved, so a second write on the same reading is refused.
+    expect(await seenOf()).not.toBe(seen);
+    expect(await watched.setLessonBody(A, lesson.id, seen, "# Twice")).toBe(false);
+    expect(await store.lessonBySlug(practiceStaff(A), "intro")).toEqual({ ...before, body: "# Written again", updatedAt: expect.any(String) });
+    expect(timeouts).toEqual(["1min", "1min", "1min", "1min"]);
   });
 });
 

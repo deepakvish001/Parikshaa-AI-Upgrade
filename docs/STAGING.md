@@ -248,13 +248,26 @@ Ab kya hota hai:
 
 **Pehle deploy, phir import (version skew):** import naye image ke ek one-off container me chalta hai, chalti API
 restart nahi hoti. Isliye `content-import-vm.sh` shuru me hi poochhta hai ki chalti API stored tests padh sakti hai
-(uske container me `packages/api/dist/test-sets.js`). API band ho, ya purani ho (deploy beech me ruka, jaise 2 Dec ko
+(uske container me `packages/api/dist/test-sets.js`, aur 142o se `dist/content-publish.js` me `storeHandsOn`: lesson ke
+source item me hands-on ke tests ab pointer ho sakte hain, jise 142o se purani API publish nahi kar sakti). API band ho, ya purani ho (deploy beech me ruka, jaise 2 Dec ko
 database read-only hone par, ya rollback), to import kuch bhi badle bina ruk jaata hai: "Not imported: the running API is
 older than this import … Deploy this commit first". Tab **Actions → Deploy API (VM) → Run workflow**, phir import.
 
 **Rollback ka niyam:** ek baar tests storage me gaye (import chala, ya `tests-move --move`), API ko is commit se peeche
 **mat** le jaaiye: purani API un problems ko jaanch nahi sakti, aur tests wapas row me laane ka koi command nahi (wo
-database ko phir bhar dega). Gadbad ho to aage ka fix deploy kijiye (roll forward).
+database ko phir bhar dega). 142o ke baad (lesson ke `content_items.item` me hands-on tests ki jagah `storedTests`) API ko
+142o se peeche bhi mat le jaaiye: purani API aise lesson draft ko publish karte waqt ruk jaati hai. Gadbad ho to aage ka fix
+deploy kijiye (roll forward).
+
+**Live text dobara project karna (142p, 3 Dec 2026):** 142p se dry run (frames@1) numbered captions ki list ban kar aur
+solution tabs bina `// viz:` / `# viz:` ke publish hote hain. Pehle se live rows (wahi version + hash, re-import `SKIP` karta)
+`reproject` se badalte hain: sirf `practice_problems.editorial` aur `prep_lessons.body`, aur sirf wo row jo abhi bhi bilkul
+purane (142p se pehle) publish jaisi hai; staff ka console edit "edited" gina jaata aur chhoda jaata (naam log me). Content
+import ise har run me move ke baad, stages se pehle chalata (kabhi `--force` nahi), aur chalti API me `stripVizMarkers` maangta.
+Haath se: `docker compose … exec api npm run reproject -w @parikshaa/api` (dry run: ~1,672 editorials + 112 lesson body
+"would be written again"), phir `-- --write`. `--force` sirf naam wale rows dekh kar: wo staff edit mita deta hai. Deploy ke
+baad aur reproject se pehle console se aaya lesson purane body se milaya jaata hai: S0–S5 par nuksaan nahi (112 me sabse
+kam milaan 0.9717, niyam 0.8).
 
 **Purane rows ek baar (operator, VM par), deploy ke baad:**
 
@@ -267,7 +280,8 @@ database ko phir bhar dega). Gadbad ho to aage ka fix deploy kijiye (roll forwar
    `docker compose … exec api npm run tests-move -w @parikshaa/api`
 2. Asli: `docker compose … exec api npm run tests-move -w @parikshaa/api -- --move` (ek org: `-- --move --org parikshaa`).
    Har item (draft ya published) aur har practice problem jiske tests row me 64 KiB se bade hain: set storage me, row me
-   reference. Content row version + hash se, practice row `updated_at` se guarded: beech me naya upload ya staff edit
+   reference. 142o se teesri qism bhi: lesson ke source item (`content_items.item.hands_on[].tests`) me 64 KiB se bade
+   hands-on tests, item me `storedTests` (wahi naam jo task ki problem row rakhti hai). Content row version + hash se, practice row `updated_at` se guarded: beech me naya upload ya staff edit
    aaye to wo row chhod deta hai ("changed while it was being moved"), dobara chalaiye. Kat jaaye to dobara chalaiye:
    jahan ruka wahin se. Rolling deploy ke beech purani API ne koi problem bina tests ke publish kiya ho to use bhi theek
    karta hai ("given their reference back"). Agar us item ka naya version tab tak draft ban chuka ho, to purane version

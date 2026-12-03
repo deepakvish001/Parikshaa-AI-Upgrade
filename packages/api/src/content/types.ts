@@ -1,4 +1,4 @@
-import type { TextLanguage } from "@parikshaa/core";
+import type { StoredTests, TextLanguage } from "@parikshaa/core";
 
 /**
  * The content format's items as TypeScript reads them (docs/content/schema,
@@ -234,6 +234,15 @@ export interface HandsOn {
   readonly checker?: ContentChecker;
 }
 
+/**
+ * A hands-on task as a lesson's kept item may hold it (`content_items.item`):
+ * tests over 64 KiB in storage, their reference (with the samples) in place of
+ * `tests` (plan 142o; content-publish.ts storeHandsOn); the tests' `group`,
+ * `milestone` and `note` are not kept. Never in an upload: the schema wants
+ * `tests` and no other key, so a bundle cannot name a stored set.
+ */
+export type KeptHandsOn = HandsOn | (Omit<HandsOn, "tests"> & { readonly storedTests: StoredTests });
+
 export interface LessonItem extends Common {
   readonly difficulty: Difficulty;
   readonly course: string;
@@ -245,6 +254,35 @@ export interface LessonItem extends Common {
   readonly video_url?: string;
   readonly glossary?: readonly GlossaryEntry[];
   readonly media?: readonly MediaRef[];
+}
+
+// --- what a learner reads of a published item, in one language (F1 §3.4, plan P19) --------------
+
+/**
+ * A problem's texts in one language, from its projection (content-publish.ts `textOf`): what a language's overlay
+ * holds (F1 §3.4; the store's strict overlays come with P09; practice-store.ts `ProblemText` is the duplicate index's,
+ * another thing). Text only: never an answer key, a tolerance, an expected output, a hidden test or anything a learner
+ * does not read.
+ */
+export interface ProblemTextOverlay {
+  readonly title: string;
+  readonly stem: string;
+  readonly inputFormat?: string;
+  readonly outputFormat?: string;
+  readonly constraints?: string;
+  /** An MCQ's, in the question's order: its key holds in every language. */
+  readonly options?: readonly string[];
+  readonly passage?: { readonly title?: string; readonly text: string };
+  readonly editorial: string;
+  readonly hint: string;
+  /** The visible tests' explanations, by the gates' test id (`samples-1`): never a hidden test's. */
+  readonly tests?: Readonly<Record<string, string>>;
+}
+
+/** A lesson's texts in one language; its quiz and hands-on problems have their own (`ProblemTextOverlay`). */
+export interface LessonTextOverlay {
+  readonly title: string;
+  readonly body: string;
 }
 
 export interface ContentFile {

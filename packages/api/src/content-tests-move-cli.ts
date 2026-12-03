@@ -17,6 +17,15 @@ import { TestSets } from "./test-sets.js";
  * needs no storage. A run cut off can be run again: it goes on where it
  * stopped. It frees space inside the tables; `VACUUM (FULL, ANALYZE) content_items`, then
  * the same for practice_problems, gives it back to the disk (docs/STAGING.md).
+ *
+ * Run --move only once every API serving the database has this code, and never
+ * roll an API back past it afterwards. The move writes what an older server
+ * cannot read: tests in storage (an API from before PR #130 answers those
+ * problems "no tests"), and lessons whose item holds a hands-on task's stored
+ * set in place of its tests (plan 142o: an API from before throws on such a
+ * draft when staff publish it, and the publish stops part-way). The content
+ * import, which runs this move first, checks the running API for both
+ * (scripts/content-import-vm.sh); by hand, deploy first.
  */
 
 const USAGE = "usage: DATABASE_URL=… [SUPABASE_URL=… SUPABASE_SECRET_KEY=… LEARN_TESTS_BUCKET=…] tests-move [--move] [--org ID]\n";
@@ -44,8 +53,9 @@ try {
   let freed = 0;
   for (const org of orgs) {
     const report = await moveInlineTests({ content, practice, tests, orgId: org, dryRun: !move, log: (line) => process.stderr.write(`${line}\n`) });
+    // A lesson's item is more than its hands-on tests: formatMove gives its size apart, not in this sum.
     freed += report.content.storedBytes + report.practice.storedBytes;
-    if (report.content.rows + report.practice.rows + report.bare > 0) process.stdout.write(`${formatMove(org, report)}\n`);
+    if (report.content.rows + report.handsOn.rows + report.practice.rows + report.bare > 0) process.stdout.write(`${formatMove(org, report)}\n`);
   }
   process.stdout.write(`${move ? "Freed" : "A move would free"} about ${(freed / 1024 / 1024).toFixed(1)} MB inside the tables, across ${orgs.length} organisations${move ? "" : " (a dry run: nothing changed; run with --move)"}\n`);
 } catch (error) {
