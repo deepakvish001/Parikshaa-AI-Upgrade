@@ -1,7 +1,7 @@
 import type { CodeQuestion, OrgId, Question, StoredTests } from "@parikshaa/core";
 import type { ContentStore, PracticeStore } from "@parikshaa/store";
 import type { Built, BuiltTest } from "./content-gates.js";
-import { codeTests } from "./content-publish.js";
+import { codeTests, storeHandsOn } from "./content-publish.js";
 import { INLINE_MAX, type TestSets } from "./test-sets.js";
 
 /**
@@ -15,6 +15,13 @@ import { INLINE_MAX, type TestSets } from "./test-sets.js";
  *   or published: the set goes to storage, and the row keeps the reference,
  *   only at the version and hash it was read at (a re-import alone would not
  *   shrink a draft: the same version and hash is skipped);
+ * - each lesson whose item holds a hands-on task's tests inline, over 64 KiB,
+ *   draft or published (plan 142o, owner, 3 Dec 2026: on staging 84 of 198
+ *   sets, the item column ~26 MB): each such set goes to storage, and the item
+ *   keeps its reference in the task, as a draft written now does
+ *   (content-publish.ts storeHandsOn), under the same name the check and
+ *   publishing give it; again only at the version and hash read, the hash the
+ *   uploaded item's still, so the same version imported again is skipped;
  * - each practice problem whose question holds its tests inline, over 64 KiB:
  *   the same, only if the row is as it was read (its `updated_at`);
  * - each published problem an older server left with no tests (it published
@@ -56,6 +63,11 @@ export interface MoveCounts {
 export interface MoveReport {
   readonly dryRun: boolean;
   readonly content: MoveCounts;
+  /**
+   * Lessons whose item holds a hands-on task's tests inline: a row is a lesson, moved when any of its sets went to
+   * storage; `storedBytes` is the whole item's (its text too), more than the move frees.
+   */
+  readonly handsOn: MoveCounts;
   readonly practice: MoveCounts;
   /** Published problems an older server left with no tests, found. */
   readonly bare: number;
@@ -94,6 +106,7 @@ export async function moveInlineTests(options: {
   const log = options.log ?? (() => undefined);
   const limit = Math.max(1, options.pageSize ?? 4);
   const items = counts();
+  const lessons = counts();
   const problems = counts();
 
   // Content items: drafts and published. A page can list none (every row read was small) and still have a next.
@@ -117,6 +130,31 @@ export async function moveInlineTests(options: {
       } else {
         items.changed++;
         log(`${orgId}: ${row.namespace} ${row.slug} changed while it was being moved; left for the next run`);
+      }
+    }
+    if (page.next === null) break;
+    after = page.next;
+  }
+
+  // Lessons: a hands-on task's tests are the item's own, and an item written before plan 142o holds them inline.
+  for (let after: string | null = null; ; ) {
+    const page = await content.inlineHandsOn(orgId, { after, limit, minBytes: INLINE_MAX, withItem: !dryRun });
+    for (const row of page.items) {
+      lessons.rows++;
+      lessons.storedBytes += row.storedBytes;
+      lessons.textBytes += row.textBytes;
+      if (dryRun) continue;
+      const slim = await storeHandsOn(row.item, (set) => tests.keep(orgId, set));
+      if (slim.stored === 0) {
+        lessons.inline++;
+        continue;
+      }
+      if (await content.slimItem(orgId, { namespace: "lesson", slug: row.slug, version: row.version, hash: row.hash }, slim.item)) {
+        lessons.moved++;
+        log(`${orgId}: lesson ${row.slug} v${row.version} (${row.state}): ${slim.stored} hands-on ${slim.stored === 1 ? "set" : "sets"} to storage, the item ${MB(row.storedBytes)} on disk before`);
+      } else {
+        lessons.changed++;
+        log(`${orgId}: lesson ${row.slug} changed while its hands-on tests were being moved; left for the next run`);
       }
     }
     if (page.next === null) break;
@@ -182,7 +220,7 @@ export async function moveInlineTests(options: {
     if (page.next === null) break;
     after = page.next;
   }
-  return { dryRun, content: items, practice: problems, bare, repaired, toPublish };
+  return { dryRun, content: items, handsOn: lessons, practice: problems, bare, repaired, toPublish };
 }
 
 /** The report as an operator reads it. */
@@ -195,8 +233,10 @@ export function formatMove(orgId: OrgId, r: MoveReport): string {
   return [
     `${orgId}: ${r.dryRun ? "dry run, nothing changed" : "moved"}`,
     line("content items", r.content),
+    // On disk: the lessons' whole items, their text as well; the JSON is the tests' alone, about what leaves the table.
+    line("lessons' hands-on tasks", r.handsOn),
     line("practice problems", r.practice),
     `  published with no tests (an older server): ${r.bare}${r.dryRun ? "" : `, ${r.repaired} given their reference back`}${r.toPublish > 0 ? `, ${r.toPublish} need their newer draft published (listed above)` : ""}`,
-    `  ${r.dryRun ? "would free" : "freed"} about ${MB(freed)} inside the tables; VACUUM (FULL, ANALYZE) content_items, then practice_problems, gives it back to the disk`,
+    `  ${r.dryRun ? "would free" : "freed"} about ${MB(freed)} inside the tables${r.handsOn.rows > 0 ? `, and part of the ${MB(r.handsOn.storedBytes)} the lessons' items take` : ""}; VACUUM (FULL, ANALYZE) content_items, then practice_problems, gives it back to the disk`,
   ].join("\n");
 }

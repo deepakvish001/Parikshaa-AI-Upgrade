@@ -380,6 +380,14 @@ interface ItemRow {
   children: Record<string, string>;
   updated_at: string | Date;
 }
+/**
+ * `item` is the item as uploaded, but for a lesson's hands-on tasks whose
+ * tests are over 64 KiB: those keep their reference in storage in place of
+ * the tests (plan 142o; content-publish.ts storeHandsOn), and their tests'
+ * `group`, `milestone` and `note` are not kept anywhere (only what the judge
+ * reads is). `hash` is always the uploaded item's, never worked out again from
+ * `item`: a row so slimmed no longer holds all its hash names.
+ */
 const ITEM_COLUMNS = `namespace, slug, type, title, version, hash, item, built, upload_id, warnings, state, published_version, published_hash, published_at,
   published_by_id, published_by_name, problem_id, lesson_id, children, updated_at`;
 const toItem = (r: ItemRow): ContentItem => ({
@@ -1093,6 +1101,95 @@ export class ContentStore {
     }, move(orgId));
   }
 
+  /**
+   * The lessons whose kept `item` still holds a hands-on task's tests inline,
+   * over `minBytes` of JSON as Postgres writes them, by slug after `after`.
+   * A task's tests are the item's own, not the gates' (plan 142o, owner, 3 Dec
+   * 2026: on staging 84 of 198 sets were over 64 KiB, the item column ~26 MB);
+   * a draft written since keeps a large set's reference in their place
+   * (content-publish.ts storeHandsOn), and this lists what was written before.
+   * `sets` is how many of a lesson's tasks may be over `minBytes`, `textBytes`
+   * their tests' JSON together, `storedBytes` what the whole item takes on disk
+   * now (its sections and quiz too). With `withItem`, the item of each lesson
+   * listed is given back; without it (a dry run) no item leaves Postgres.
+   *
+   * A task counts when its tests may be over `minBytes` as the move keeps them
+   * (`TestSets.keep`'s canonical JSON), not only as Postgres writes them: a
+   * hands-on test seldom gives a weight, and canonical JSON writes it
+   * (`"weight":1,`, 11 bytes) where Postgres writes a space after each of the
+   * four keys' `:` and three `,` within a test and one `,` between tests: at
+   * most 3 bytes a test and 1 more over Postgres's text (every other field is
+   * dropped or written the same, a number never longer). The move keeps a set
+   * listed so but not over inline, as for a built.
+   *
+   * Paged as `inlineTests` is (inline-tests.ts): the page's keys chosen with
+   * no jsonb operator, a lesson when its item takes more than
+   * `storedFloor(minBytes)` on disk (every lesson does: the floor is 32 bytes
+   * for 64 KiB), and the tasks measured on those rows alone, each item
+   * detoasted once.
+   */
+  async inlineHandsOn(
+    orgId: OrgId,
+    options: { readonly after: string | null; readonly limit: number; readonly minBytes: number; readonly withItem: boolean },
+  ): Promise<InlineHandsOnPage> {
+    const limit = Math.max(1, Math.floor(options.limit));
+    return this.#sql.transaction(async (tx) => {
+      // After '' on the first page: every slug sorts after the empty string. `k` is the page, chosen with no jsonb
+      // operator; OFFSET 0 keeps each lateral a step of its own, so `item->'hands_on'` is taken once per row of the
+      // page, and each task's tests once per task.
+      const rows = await tx.query<{ slug: string; version: number; hash: string; state: "draft" | "published"; stored_bytes: number | string; sets: number | string; text_bytes: number | string; item: unknown }>(
+        `SELECT k.slug, k.version, k.hash, k.state, k.stored_bytes, m.sets, m.text_bytes,
+                CASE WHEN $5::boolean AND m.sets > 0 THEN k.item END AS item
+           FROM (SELECT slug, version, hash, state, pg_column_size(item) AS stored_bytes, item
+                   FROM content_items
+                  WHERE org_id = $1 AND namespace = 'lesson' AND pg_column_size(item) > $2 AND slug > $3::text
+                  ORDER BY slug
+                  LIMIT $4) k
+          CROSS JOIN LATERAL (SELECT k.item->'hands_on' AS tasks OFFSET 0) h
+          CROSS JOIN LATERAL (SELECT count(*) FILTER (WHERE s.over) AS sets, coalesce(sum(s.text_bytes) FILTER (WHERE s.over), 0) AS text_bytes
+                                FROM jsonb_array_elements(CASE WHEN jsonb_typeof(h.tasks) = 'array' THEN h.tasks ELSE '[]'::jsonb END) e(task)
+                               CROSS JOIN LATERAL (SELECT e.task->'tests' AS tests OFFSET 0) t
+                               CROSS JOIN LATERAL (SELECT CASE WHEN jsonb_typeof(t.tests) = 'array' THEN octet_length(t.tests::text) END AS text_bytes,
+                                                          CASE WHEN jsonb_typeof(t.tests) = 'array' THEN jsonb_array_length(t.tests) END AS n OFFSET 0) z
+                               CROSS JOIN LATERAL (SELECT z.text_bytes, coalesce(z.text_bytes + 3 * z.n + 1 > $6, false) AS over OFFSET 0) s) m
+          ORDER BY k.slug`,
+        [orgId, storedFloor(options.minBytes), options.after ?? "", limit, options.withItem, options.minBytes],
+      );
+      const items: InlineHandsOnItem[] = [];
+      for (const r of rows) {
+        if (Number(r.sets) === 0) continue;
+        items.push({
+          slug: r.slug,
+          version: Number(r.version),
+          hash: r.hash,
+          state: r.state,
+          sets: Number(r.sets),
+          textBytes: Number(r.text_bytes),
+          storedBytes: Number(r.stored_bytes),
+          ...(options.withItem ? { item: r.item } : {}),
+        });
+      }
+      const last = rows.at(-1);
+      return { items, next: rows.length < limit || last === undefined ? null : last.slug };
+    }, move(orgId));
+  }
+
+  /**
+   * Put a slim item (its hands-on tasks' large tests as their reference) in
+   * place of a lesson's, only at the version and hash it was read at. False
+   * when it changed since. The hash stays the uploaded item's, so the same
+   * version and content uploaded again is still skipped.
+   */
+  async slimItem(orgId: OrgId, key: { readonly namespace: ContentNamespace; readonly slug: string; readonly version: number; readonly hash: string }, item: unknown): Promise<boolean> {
+    return this.#sql.transaction(async (tx) => {
+      const rows = await tx.query<{ slug: string }>(
+        `UPDATE content_items SET item = $6 WHERE org_id = $1 AND namespace = $2 AND slug = $3 AND version = $4 AND hash = $5 RETURNING slug`,
+        [orgId, key.namespace, key.slug, key.version, key.hash, json(item)],
+      );
+      return rows.length > 0;
+    }, move(orgId));
+  }
+
   /** Put a slim built (its tests' reference) in place of an item's, only at the version and hash it was read at. False when it changed since. */
   async slimBuilt(orgId: OrgId, key: { readonly namespace: ContentNamespace; readonly slug: string; readonly version: number; readonly hash: string }, built: unknown): Promise<boolean> {
     return this.#sql.transaction(async (tx) => {
@@ -1198,6 +1295,30 @@ export interface TestlessProblem {
   readonly storedTests: unknown;
   readonly question: unknown;
   readonly seen: string;
+}
+
+/** A page of `ContentStore.inlineHandsOn`. */
+export interface InlineHandsOnPage {
+  /** The lessons read with a hands-on task's tests inline over the size asked, by slug. */
+  readonly items: readonly InlineHandsOnItem[];
+  /** Where the next page starts: the last slug read, listed or skipped. Null when this page read the last. */
+  readonly next: string | null;
+}
+
+/** A lesson whose kept item holds a hands-on task's tests inline (`ContentStore.inlineHandsOn`). */
+export interface InlineHandsOnItem {
+  readonly slug: string;
+  readonly version: number;
+  readonly hash: string;
+  readonly state: "draft" | "published";
+  /** How many of its tasks hold tests that may be over the size asked as canonical JSON (Postgres's text, and 3 bytes a test and 1). */
+  readonly sets: number;
+  /** Those tasks' tests' JSON as Postgres writes it (`octet_length((task->'tests')::text)`), together, in bytes. */
+  readonly textBytes: number;
+  /** What the lesson's whole item takes on disk now, compressed or not: its text as well as its tests. */
+  readonly storedBytes: number;
+  /** With `withItem` only: the item read, its tests inline. */
+  readonly item?: unknown;
 }
 
 /** An item whose built holds its tests inline (`ContentStore.inlineTests`). */

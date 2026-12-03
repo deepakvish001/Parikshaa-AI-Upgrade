@@ -24,9 +24,10 @@ const gunzip = promisify(gunzipCb);
  * showing and running the examples never read storage. A set of 64 KiB or
  * less stays inline, as before. A lesson's hands-on tasks are kept the same
  * way: their tests are the item's own, not the gates', and are not small as
- * a rule (staging, 3 Dec 2026: 84 of 198 sets over 64 KiB), so the check and
- * then publishing keep each one (content-uploads.ts), and a task's row holds
- * the reference like a problem's.
+ * a rule (staging, 3 Dec 2026: 84 of 198 sets over 64 KiB), so the check
+ * keeps each one and the draft's item holds its reference in place of the
+ * tests (plan 142o, content-publish.ts storeHandsOn), and a task's row holds
+ * the same reference like a problem's.
  *
  * Loading is for judging (a submission, an editorial's check): through an
  * in-process cache bounded by the sets' raw bytes (256 MiB unless set), the

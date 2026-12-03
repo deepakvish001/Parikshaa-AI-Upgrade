@@ -1,7 +1,8 @@
 import { questionId, validateQuestion, type CodeQuestion, type CodeTest, type Question } from "@parikshaa/core";
 import type { ContentType, GateProblem } from "@parikshaa/store";
 import { defaultSet, type Built, type BuiltTest } from "./content-gates.js";
-import type { ContentChecker, DsaItem, LessonItem, McqItem, SqlItem, Tags, Visual } from "./content/types.js";
+import type { ContentChecker, DsaItem, HandsOn, KeptHandsOn, LessonItem, McqItem, SqlItem, Tags, Visual } from "./content/types.js";
+import type { KeptTests } from "./test-sets.js";
 
 /**
  * What a content item becomes on the practice site when it is published
@@ -171,6 +172,48 @@ function mcq(original: McqItem, built: Built): ProblemProjection {
   };
 }
 
+/**
+ * A hands-on task's tests as its problem's question holds them: weight 1 unless the item gives one, no group or note.
+ * The same tests give the same JSON, so a lesson's draft and its task's problem share one stored set (`storeHandsOn`).
+ */
+export const handsOnTests = (h: HandsOn): CodeTest[] => h.tests.map((t) => ({ id: t.id, input: t.input, expected: t.expected, hidden: t.hidden, weight: t.weight ?? 1 }));
+
+/**
+ * A lesson item as its draft keeps it in `content_items.item` (plan 142o, owner, 3 Dec 2026: "Storage me rakho"; on
+ * staging 84 of 198 hands-on sets were over 64 KiB, the item column ~26 MB): each hands-on task whose tests `keep`
+ * puts in storage (over 64 KiB) holds their reference, `storedTests` with the samples, in place of `tests`; the rest
+ * of the item as it came, a task already holding a reference too. `keep` gets the task's problem's tests
+ * (`handsOnTests`), so the object is the one publishing names. `stored` is how many tasks went to storage; with none
+ * the item given is given back. Whatever `keep` throws (TestsUnavailable) comes through, and the caller writes nothing
+ * of the item: never one with some tasks moved and others not.
+ *
+ * A stored task keeps its tests only as its problem does: a weight always, and each test's `group`, `milestone` and
+ * `note` kept nowhere, in the item or the object (re-importing the same version is skipped by the hash, so they do not
+ * come back). Nothing reads them from a kept item: the rules and the shortfall read the incoming upload's item, before
+ * this, and the bundle in the repository keeps them. A feature that wants them later reads the bundle, not this.
+ */
+export async function storeHandsOn(item: unknown, keep: (tests: readonly CodeTest[]) => Promise<KeptTests>): Promise<{ readonly item: unknown; readonly stored: number }> {
+  const tasks = typeof item === "object" && item !== null ? (item as { hands_on?: unknown }).hands_on : undefined;
+  if (!Array.isArray(tasks)) return { item, stored: 0 };
+  let stored = 0;
+  const handsOn: KeptHandsOn[] = [];
+  for (const task of tasks as readonly KeptHandsOn[]) {
+    if (typeof task !== "object" || task === null || !("tests" in task) || !Array.isArray(task.tests)) {
+      handsOn.push(task);
+      continue;
+    }
+    const kept = await keep(handsOnTests(task));
+    if ("tests" in kept) {
+      handsOn.push(task);
+      continue;
+    }
+    const { tests: _, ...rest } = task;
+    handsOn.push({ ...rest, storedTests: kept.storedTests });
+    stored++;
+  }
+  return stored === 0 ? { item, stored } : { item: { ...(item as object), hands_on: handsOn }, stored };
+}
+
 /** A child problem's slug: the lesson's, then a suffix, cut so the whole stays a slug (80 characters). */
 export function childSlug(lesson: string, suffix: string): string {
   const tail = `-${suffix}`;
@@ -208,7 +251,8 @@ function lesson(original: LessonItem): Extract<Projection, { kind: "lesson" }> {
       hint: "",
     };
   });
-  const handsOn = (item.hands_on ?? []).map((h): ProblemProjection => {
+  // A draft's item may hold a task's tests as their reference in storage (`storeHandsOn`): its problem gets the same one.
+  const handsOn = ((item.hands_on ?? []) as readonly KeptHandsOn[]).map((h): ProblemProjection => {
     const slug = childSlug(item.slug, h.id);
     const checker = checkerOf(h.checker);
     return {
@@ -223,7 +267,7 @@ function lesson(original: LessonItem): Extract<Projection, { kind: "lesson" }> {
         language: h.lang,
         languages: [h.lang],
         starter: h.starter,
-        tests: h.tests.map((t) => ({ id: t.id, input: t.input, expected: t.expected, hidden: t.hidden, weight: t.weight ?? 1 })),
+        ...("storedTests" in h ? { storedTests: h.storedTests } : { tests: handsOnTests(h) }),
         ...(checker === undefined ? {} : { checker }),
       },
       difficulty: item.difficulty,

@@ -500,8 +500,136 @@ describe("a draft's tests, out of the row (staging, 2 Dec 2026: built held 1.27 
     expect((all.items.find((r) => r.slug === "b-over")!.built as { tests: unknown[] }).tests).toHaveLength(1);
   });
 
+  /** A lesson kept as a draft, its item holding these hands-on tasks (plan 142o: their tests are the item's own). */
+  async function lesson(slug: string, handsOn: unknown) {
+    await store.createUpload(A, upload([item(slug, { namespace: "lesson", type: "lesson" })]), at());
+    expect(await pass(A, { namespace: "lesson", type: "lesson", item: { schema: "parikshaa.content/lesson@1", slug, ...(handsOn === undefined ? {} : { hands_on: handsOn }) } })).toBe("passed");
+  }
+  const task = (id: string, taskTests: unknown) => ({ id, title: `Task ${id}`, task: "Print one.", lang: "python", starter: "pass\n", solution: "print(1)\n", tests: taskTests });
+  /** A task as a draft keeps it once its tests are in storage: their reference in their place. */
+  const storedTask = (id: string) => {
+    const { tests: _, ...rest } = task(id, []);
+    return { ...rest, storedTests: ref.storedTests };
+  };
+
+  it("lists the lessons whose item still holds a hands-on task's tests over a size, a page at a time, and slims one only at the version and hash it read", async () => {
+    await lesson("a-big", [task("one", tests(2, 10)), task("two", tests(3, 40_000))]);
+    await lesson("b-small", [task("one", tests(3, 10))]);
+    await lesson("c-none", undefined);
+    await lesson("d-stored", [storedTask("one")]);
+    // A problem's built with large tests: the other listing's (inlineTests), not this one's.
+    await kept("e-problem", { tests: tests(3, 40_000) });
+    await lesson("f-two", [task("one", tests(2, 40_000)), task("two", tests(2, 50_000))]);
+    expect(await store.markPublished(A, { namespace: "lesson", slug: "f-two", version: 1, hash: HASH(1) }, {}, ME, at())).toBe(true);
+
+    // One lesson at a time: a page can list none and still go on; every lesson is read, once, in order, and no problem.
+    const pages: { items: string[]; next: string | null }[] = [];
+    for (let after: string | null = null; ; ) {
+      const page = await store.inlineHandsOn(A, { after, limit: 1, minBytes: 64 * 1024, withItem: false });
+      pages.push({ items: page.items.map((r) => r.slug), next: page.next });
+      if (page.next === null) break;
+      after = page.next;
+    }
+    expect(pages.map((p) => p.next)).toEqual(["a-big", "b-small", "c-none", "d-stored", "f-two", null]);
+    expect(pages.flatMap((p) => p.items)).toEqual(["a-big", "f-two"]);
+
+    // Each task's tests measured as Postgres writes them; only the sets over the size are counted.
+    const all = await store.inlineHandsOn(A, { after: null, limit: 10, minBytes: 64 * 1024, withItem: true });
+    expect(all.next).toBeNull();
+    expect(all.items.map((r) => [r.slug, r.state, r.version, r.hash, r.sets, r.textBytes])).toEqual([
+      ["a-big", "draft", 1, HASH(1), 1, jsonTextBytes(tests(3, 40_000))],
+      ["f-two", "published", 1, HASH(1), 2, jsonTextBytes(tests(2, 40_000)) + jsonTextBytes(tests(2, 50_000))],
+    ]);
+    expect(all.items.every((r) => r.storedBytes > 0)).toBe(true);
+    expect((all.items[0]!.item as { hands_on: unknown[] }).hands_on).toEqual([task("one", tests(2, 10)), task("two", tests(3, 40_000))]);
+    // A dry run's pages send no item.
+    expect((await store.inlineHandsOn(A, { after: null, limit: 10, minBytes: 64 * 1024, withItem: false })).items.map((r) => r.item)).toEqual([undefined, undefined]);
+    // Another organisation's lessons are not listed.
+    expect(await store.inlineHandsOn(B, { after: null, limit: 10, minBytes: 0, withItem: false })).toEqual({ items: [], next: null });
+
+    const slim = { schema: "parikshaa.content/lesson@1", slug: "a-big", hands_on: [task("one", tests(2, 10)), storedTask("two")] };
+    expect(await store.slimItem(A, { namespace: "lesson", slug: "a-big", version: 1, hash: HASH(2) }, slim)).toBe(false);
+    expect(await store.slimItem(A, { namespace: "lesson", slug: "a-big", version: 2, hash: HASH(1) }, slim)).toBe(false);
+    expect((await store.item(A, "lesson", "a-big"))!.item).toEqual(all.items[0]!.item);
+    expect(await store.slimItem(A, { namespace: "lesson", slug: "a-big", version: 1, hash: HASH(1) }, slim)).toBe(true);
+    // The version and hash stay the uploaded item's: the version rule still skips the same content.
+    expect(await store.item(A, "lesson", "a-big")).toMatchObject({ version: 1, hash: HASH(1), state: "draft", item: slim });
+    expect((await store.inlineHandsOn(A, { after: null, limit: 10, minBytes: 64 * 1024, withItem: false })).items.map((r) => r.slug)).toEqual(["f-two"]);
+  });
+
+  it("counts a hands-on set by the JSON the move keeps it as: over 64 KiB with its weight written is listed, though Postgres writes it in less", async () => {
+    /** Tests with no weight, their canonical JSON (packages/api/src/test-sets.ts canonicalTests: a weight written, no spaces). */
+    const canonical = (t: { id: string; hidden: boolean; input: string; expected: string }[]) =>
+      Buffer.byteLength(JSON.stringify(t.map((x) => ({ id: x.id, hidden: x.hidden, weight: 1, input: x.input, expected: x.expected }))));
+    /** `n` tests with no weight, their canonical JSON exactly `bytes`: the first one's input made up to it (a byte that JSON escapes, and one UTF-8 writes in two, in it). */
+    const atLine = (bytes: number, n = 1) => {
+      const base = Array.from({ length: n }, (_, i) => ({ id: `t-${i}`, hidden: i > 0, input: i === 0 ? '"é' : `${i} ${i}\n`, expected: `${i}\n` }));
+      return [{ ...base[0]!, input: `${base[0]!.input}${"x".repeat(bytes - canonical(base))}` }, ...base.slice(1)];
+    };
+    for (const n of [1, 5, 30]) {
+      expect(canonical(atLine(64 * 1024 + 1, n))).toBe(64 * 1024 + 1);
+      expect(canonical(atLine(64 * 1024, n))).toBe(64 * 1024);
+      // Postgres writes the one over the line in less than 64 KiB: 3 bytes a test and 1 under its canonical JSON.
+      expect(jsonTextBytes(atLine(64 * 1024 + 1, n))).toBe(64 * 1024 + 1 - (3 * n + 1));
+    }
+    await lesson("a-over", [task("one", atLine(64 * 1024 + 1))]);
+    await lesson("b-at", [task("one", atLine(64 * 1024))]);
+    // However many tests a set has: the margin is 3 bytes a test and 1, not a constant.
+    await lesson("c-five-over", [task("one", atLine(64 * 1024 + 1, 5))]);
+    await lesson("d-five-at", [task("one", atLine(64 * 1024, 5))]);
+    await lesson("e-thirty-over", [task("one", atLine(64 * 1024 + 1, 30))]);
+    await lesson("f-thirty-at", [task("one", atLine(64 * 1024, 30))]);
+    const listed = await store.inlineHandsOn(A, { after: null, limit: 10, minBytes: 64 * 1024, withItem: false });
+    expect(listed.items.map((r) => [r.slug, r.sets, r.textBytes])).toEqual([
+      ["a-over", 1, 64 * 1024 - 3],
+      ["c-five-over", 1, 64 * 1024 + 1 - 16],
+      ["e-thirty-over", 1, 64 * 1024 + 1 - 91],
+    ]);
+  });
+
+  it("sends no item out of Postgres in a dry run, and in a move only the listed lessons'", async () => {
+    await lesson("a-big", [task("one", tests(2, 10)), task("two", tests(3, 40_000))]);
+    await lesson("b-small", [task("one", tests(3, 10))]);
+    await lesson("c-stored", [storedTask("one")]);
+    // Every row the listing's statement gives back, as Postgres sends it.
+    const sent: Record<string, unknown>[] = [];
+    const spy: SqlExecutor = {
+      query: <Row>(text: string, params?: readonly unknown[]) => sql.query<Row>(text, params),
+      exec: (text: string) => sql.exec(text),
+      transaction: <T>(fn: (tx: SqlExecutor) => Promise<T>, settings?: TransactionSettings) =>
+        sql.transaction(
+          (tx) =>
+            fn({
+              query: async <Row>(text: string, params?: readonly unknown[]) => {
+                const rows = await tx.query<Row>(text, params);
+                sent.push(...(rows as Record<string, unknown>[]));
+                return rows;
+              },
+              exec: (text: string) => tx.exec(text),
+              transaction: (inner, more) => tx.transaction(inner, more),
+            }),
+          settings,
+        ),
+    };
+    const watched = new ContentStore(spy);
+    expect((await watched.inlineHandsOn(A, { after: null, limit: 10, minBytes: 64 * 1024, withItem: false })).items.map((r) => r.slug)).toEqual(["a-big"]);
+    expect(sent.map((r) => [r["slug"], r["item"]])).toEqual([
+      ["a-big", null],
+      ["b-small", null],
+      ["c-stored", null],
+    ]);
+    sent.length = 0;
+    expect((await watched.inlineHandsOn(A, { after: null, limit: 10, minBytes: 64 * 1024, withItem: true })).items.map((r) => r.slug)).toEqual(["a-big"]);
+    expect(sent.map((r) => [r["slug"], r["item"] === null ? null : (r["item"] as { slug: string }).slug])).toEqual([
+      ["a-big", "a-big"],
+      ["b-small", null],
+      ["c-stored", null],
+    ]);
+  });
+
   it("runs the move's statements under its own statement timeout, and only those", async () => {
     await kept("a-big", { tests: tests(3, 40_000) });
+    await lesson("l-big", [task("one", tests(3, 40_000))]);
     const seen: string[] = [];
     const spy: SqlExecutor = {
       query: <Row>(text: string, params?: readonly unknown[]) => sql.query<Row>(text, params),
@@ -516,8 +644,10 @@ describe("a draft's tests, out of the row (staging, 2 Dec 2026: built held 1.27 
     await watched.inlineTests(A, { after: null, limit: 4, minBytes: 64 * 1024, withBuilt: false });
     await watched.slimBuilt(A, { namespace: "problem", slug: "a-big", version: 1, hash: HASH(1) }, ref);
     await watched.testlessPublished(A, { after: null, limit: 4 });
+    await watched.inlineHandsOn(A, { after: null, limit: 4, minBytes: 64 * 1024, withItem: false });
+    await watched.slimItem(A, { namespace: "lesson", slug: "l-big", version: 1, hash: HASH(1) }, { slug: "l-big" });
     await watched.item(A, "problem", "a-big");
-    expect(seen).toEqual(["1min", "1min", "1min", "0"]);
+    expect(seen).toEqual(["1min", "1min", "1min", "1min", "1min", "0"]);
   });
 
   it("finds a published problem an older server left without its tests: its built names stored tests, its practice row has none", async () => {

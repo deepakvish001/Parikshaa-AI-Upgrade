@@ -2,8 +2,9 @@ import type { TransactionSettings } from "./sql.js";
 
 /**
  * Finding the rows that still hold a large test set inline, cheaply
- * (`ContentStore.inlineTests`, `PracticeStore.inlineTestProblems`,
- * `ContentStore.testlessPublished`, for content-tests-move.ts).
+ * (`ContentStore.inlineTests`, `ContentStore.inlineHandsOn`,
+ * `PracticeStore.inlineTestProblems`, `ContentStore.testlessPublished`, for
+ * content-tests-move.ts).
  *
  * Staging, 2 Dec 2026 (Content import (VM), main 55949277): the import's
  * first page of the move died at the statement timeout. Its WHERE measured

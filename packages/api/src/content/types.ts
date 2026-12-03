@@ -1,4 +1,4 @@
-import type { TextLanguage } from "@parikshaa/core";
+import type { StoredTests, TextLanguage } from "@parikshaa/core";
 
 /**
  * The content format's items as TypeScript reads them (docs/content/schema,
@@ -233,6 +233,15 @@ export interface HandsOn {
   readonly tests: readonly (IoTest & { readonly group?: HandsOnTestGroup })[];
   readonly checker?: ContentChecker;
 }
+
+/**
+ * A hands-on task as a lesson's kept item may hold it (`content_items.item`):
+ * tests over 64 KiB in storage, their reference (with the samples) in place of
+ * `tests` (plan 142o; content-publish.ts storeHandsOn); the tests' `group`,
+ * `milestone` and `note` are not kept. Never in an upload: the schema wants
+ * `tests` and no other key, so a bundle cannot name a stored set.
+ */
+export type KeptHandsOn = HandsOn | (Omit<HandsOn, "tests"> & { readonly storedTests: StoredTests });
 
 export interface LessonItem extends Common {
   readonly difficulty: Difficulty;

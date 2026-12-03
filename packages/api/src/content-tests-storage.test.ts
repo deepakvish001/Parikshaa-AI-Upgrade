@@ -10,7 +10,7 @@ import type { CodeRunner } from "@parikshaa/runner";
 import { formatMove, moveInlineTests } from "./content-tests-move.js";
 import type { ContentUploads } from "./content-uploads.js";
 import type { JudgeOptions } from "./judge-queue.js";
-import { canonicalTests, testsKey, TestSets } from "./test-sets.js";
+import { canonicalTests, INLINE_MAX, testsKey, TestSets } from "./test-sets.js";
 import { ADD, bundleJson, dsaItem, fakeRunner, lessonItem, MANIFEST, sqlItem, SUM } from "./testing/content-fixtures.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
@@ -100,6 +100,61 @@ const content = () => new ContentStore(pgliteExecutor(db));
 const practice = () => new PracticeStore(pgliteExecutor(db));
 const problem = async (slug: string) => (await practice().problemBySlug(practiceStaff(ORG), slug))!;
 const builtOf = async (slug: string) => (await content().item(ORG, "problem", slug))!.built as { tests?: unknown[]; storedTests?: StoredTests };
+
+/** The fixture's lesson, its hands-on task given a hidden test of 35,000 numbers: its tests come to about 70 KB of JSON. */
+const bigLesson = () => {
+  const lesson = lessonItem();
+  const task = lesson.hands_on[0]!;
+  return lessonItem({ hands_on: [{ ...task, tests: [...task.tests, { id: "t4", input: `${"1 ".repeat(35_000)}\n`, expected: "35000\n", hidden: true }] }] });
+};
+const LESSON = "os-what-a-process-is";
+const TASK = "os-what-a-process-is-add-two";
+type Lesson = ReturnType<typeof lessonItem>;
+const taskTests = (item: Lesson, at = 0): CodeTest[] => item.hands_on[at]!.tests.map((t) => ({ ...t, weight: 1 }));
+/** A task's reference to its tests in storage: one object, by the SHA-256 of their canonical JSON, the samples alone inline. */
+const refOf = (item: Lesson, at = 0): StoredTests => {
+  const tests = taskTests(item, at);
+  const raw = canonicalTests(tests);
+  return { sha256: createHash("sha256").update(raw).digest("hex"), count: tests.length, hidden: tests.filter((t) => t.hidden).length, bytes: raw.length, samples: tests.filter((t) => !t.hidden) };
+};
+/** The big task's reference: one object, by the SHA-256 of its tests' canonical JSON, the sample alone inline. */
+const taskRef = (): StoredTests => {
+  const raw = canonicalTests(taskTests(bigLesson()));
+  return { sha256: createHash("sha256").update(raw).digest("hex"), count: 4, hidden: 3, bytes: raw.length, samples: [{ id: "t1", input: "1 2\n", expected: "3\n", hidden: false, weight: 1 }] };
+};
+/** A lesson as a draft keeps it from the check on (plan 142o): each task as it came, the reference in place of the tests of each one over 64 KiB. */
+const slimmed = (lesson: Lesson) => ({
+  ...lesson,
+  hands_on: lesson.hands_on.map((task, at) => {
+    if (canonicalTests(taskTests(lesson, at)).length <= INLINE_MAX) return task;
+    const { tests: _, ...rest } = task;
+    return { ...rest, storedTests: refOf(lesson, at) };
+  }),
+});
+/** The big lesson as a draft keeps it from the check on (plan 142o): its task as it came, the reference in place of the tests. */
+const slimLesson = () => {
+  const lesson = bigLesson();
+  const { tests: _, ...task } = lesson.hands_on[0]!;
+  return { ...lesson, hands_on: [{ ...task, storedTests: taskRef() }] };
+};
+/** The fixture's lesson with two tasks: a small one first (the fixture's tests), then the big one. */
+const mixedLesson = () => lessonItem({ hands_on: [{ ...lessonItem().hands_on[0]!, id: "add-again", title: "Add two numbers, again" }, bigLesson().hands_on[0]!] });
+const SMALL_TASK = "os-what-a-process-is-add-again";
+/** The fixture's lesson, its task given a hidden test of zeros (their sum is 0) so that its tests' canonical JSON, as the task's problem keeps them, is exactly `bytes`. */
+const lessonAt = (bytes: number, over: Record<string, unknown> = {}) => {
+  const task = lessonItem().hands_on[0]!;
+  const withInput = (input: string) => lessonItem({ hands_on: [{ ...task, tests: [...task.tests, { id: "t4", input, expected: "0\n", hidden: true }] }], ...over });
+  const pad = bytes - canonicalTests(taskTests(withInput("\n"))).length;
+  return withInput(`${"0 ".repeat(Math.floor(pad / 2))}${" ".repeat(pad % 2)}\n`);
+};
+const kept = async () => (await content().item(ORG, "lesson", LESSON))!;
+/** As owner, outside the row policies: write a row as an older server left it. */
+async function asOwner(text: string, params: unknown[]) {
+  await db.exec(`RESET ROLE`);
+  await db.query(text, params);
+  await db.exec(`SET ROLE parikshaa_app`);
+}
+const quickTests = (blobs: BlobStore | null) => new TestSets({ blobs, sleep: async () => undefined });
 
 describe("a content problem whose tests are over 64 KiB", () => {
   it("keeps them in storage from the check on, publishes the reference, and judges by every test, read once", async () => {
@@ -271,14 +326,104 @@ describe("a content problem whose tests are over 64 KiB", () => {
 });
 
 describe("a lesson's hands-on task whose tests are over 64 KiB", () => {
-  /** The fixture's lesson, its hands-on task given a hidden test of 35,000 numbers: its tests come to about 70 KB of JSON. */
-  const bigLesson = () => {
-    const lesson = lessonItem();
-    const task = lesson.hands_on[0]!;
-    return lessonItem({ hands_on: [{ ...task, tests: [...task.tests, { id: "t4", input: `${"1 ".repeat(35_000)}\n`, expected: "35000\n", hidden: true }] }] });
-  };
-  const TASK = "os-what-a-process-is-add-two";
-  const taskTests = (item: ReturnType<typeof lessonItem>): CodeTest[] => item.hands_on[0]!.tests.map((t) => ({ ...t, weight: 1 }));
+  it("keeps them in storage from the check on: the draft's item holds the reference, publishing serves the same set, and the same version again is skipped", async () => {
+    const blobs = new CountingBlobs();
+    await setUp({ testBlobs: blobs });
+    const done = await upload([bigLesson()]);
+    expect(done.items[0]).toMatchObject({ slug: LESSON, status: "passed" });
+    // The draft's item is the lesson as it came, its task's tests the reference to the one object the check put
+    // (plan 142o, owner, 3 Dec 2026: on staging 84 of 198 sets were over 64 KiB, the item column ~26 MB).
+    const draft = await kept();
+    expect(draft.item).toEqual(slimLesson());
+    expect(JSON.stringify(draft.item).length).toBeLessThan(10_000);
+    // Its hash is still the uploaded item's: the version rule compares the next upload's with it.
+    expect(draft.hash).toBe(done.items[0].hash);
+    expect([...blobs.inner.objects.keys()]).toEqual([testsKey(ORG, taskRef().sha256)]);
+    expect(blobs.puts).toBe(1);
+
+    // Publishing reads the set back once, puts nothing more, and the task's row names the same object.
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: done.id })).json()).toMatchObject({ published: [{ slug: LESSON }], refused: [] });
+    expect([blobs.puts, blobs.gets]).toEqual([1, 1]);
+    const row = (await problem(TASK)).question as CodeQuestion;
+    expect(row.storedTests).toEqual(taskRef());
+    expect("tests" in row).toBe(false);
+    // The judge gets every test.
+    const token = await learner();
+    expect((await call("POST", token, `/practice/learn/problems/${TASK}/submit`, { answer: ADD.solution, language: "python" })).json()).toMatchObject({ status: "passed", passed: 4, total: 4 });
+    expect((await call("POST", token, `/practice/learn/problems/${TASK}/submit`, { answer: ADD.starter, language: "python" })).json()).toMatchObject({ status: "wrong_answer", total: 4 });
+
+    // The same version and content again: skipped by the hash of the item as uploaded; nothing is checked, put or changed.
+    const again = await upload([bigLesson()]);
+    expect(again.items[0]).toMatchObject({ status: "skipped", hash: done.items[0].hash });
+    expect(blobs.puts).toBe(1);
+    expect((await kept()).item).toEqual(slimLesson());
+  });
+
+  it("keeps a lesson's small task as it came and its big one by reference, each in its place, from the check to the tasks' rows and through the move", async () => {
+    const blobs = new CountingBlobs();
+    await setUp({ testBlobs: blobs });
+    const lesson = mixedLesson();
+    const done = await upload([lesson]);
+    expect(done.items[0]).toMatchObject({ slug: LESSON, status: "passed" });
+    // The small task first, exactly as uploaded; the big one second, its reference in place of its tests.
+    const { tests: _, ...big } = lesson.hands_on[1]!;
+    const slim = { ...lesson, hands_on: [lesson.hands_on[0]!, { ...big, storedTests: taskRef() }] };
+    expect(slimmed(lesson)).toEqual(slim);
+    expect((await kept()).item).toEqual(slim);
+    expect([...blobs.inner.objects.keys()]).toEqual([testsKey(ORG, taskRef().sha256)]);
+    expect(blobs.puts).toBe(1);
+
+    // Published: the small task's row holds its tests inline, the big one's the reference; nothing more is put.
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: done.id })).json()).toMatchObject({ published: [{ slug: LESSON }], refused: [] });
+    const small = (await problem(SMALL_TASK)).question as CodeQuestion;
+    expect(small.tests).toEqual(taskTests(lesson, 0));
+    expect(small.storedTests).toBeUndefined();
+    const stored = (await problem(TASK)).question as CodeQuestion;
+    expect(stored.storedTests).toEqual(taskRef());
+    expect("tests" in stored).toBe(false);
+    expect(blobs.puts).toBe(1);
+    const token = await learner();
+    expect((await call("POST", token, `/practice/learn/problems/${SMALL_TASK}/submit`, { answer: ADD.solution, language: "python" })).json()).toMatchObject({ status: "passed", total: 3 });
+    expect((await call("POST", token, `/practice/learn/problems/${TASK}/submit`, { answer: ADD.solution, language: "python" })).json()).toMatchObject({ status: "passed", total: 4 });
+
+    // The same lesson as an earlier server kept it, both tasks' tests inline: the move gives the same item, under the same name.
+    await asOwner(`UPDATE content_items SET item = $1 WHERE slug = $2`, [JSON.stringify(lesson), LESSON]);
+    const moved = await moveInlineTests({ content: content(), practice: practice(), tests: quickTests(blobs), orgId: ORG, dryRun: false });
+    expect(moved.handsOn).toMatchObject({ rows: 1, moved: 1, inline: 0, changed: 0 });
+    expect((await kept()).item).toEqual(slim);
+    expect([...blobs.inner.objects.keys()]).toEqual([testsKey(ORG, taskRef().sha256)]);
+  });
+
+  it("gives a new version of the lesson its own: changed big tests a new object and reference, small ones inline again", async () => {
+    const blobs = new CountingBlobs();
+    await setUp({ testBlobs: blobs });
+    const v1 = await upload([bigLesson()]);
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: v1.id })).json()).toMatchObject({ published: [{ slug: LESSON }], refused: [] });
+
+    // Version 2 over the published version 1, its hidden test changed: a set of its own, the draft's item its reference.
+    const task = lessonItem().hands_on[0]!;
+    const v2Lesson = lessonItem({ version: 2, hands_on: [{ ...task, tests: [...task.tests, { id: "t4", input: `${"2 ".repeat(35_000)}\n`, expected: "70000\n", hidden: true }] }] });
+    const v2 = await upload([v2Lesson]);
+    expect(v2.items[0]).toMatchObject({ status: "passed", version: 2 });
+    expect(refOf(v2Lesson).sha256).not.toBe(taskRef().sha256);
+    expect(await kept()).toMatchObject({ version: 2, state: "draft", hash: v2.items[0].hash });
+    expect((await kept()).item).toEqual(slimmed(v2Lesson));
+    expect((await kept()).item).toMatchObject({ hands_on: [{ storedTests: refOf(v2Lesson) }] });
+    // Version 1's object stays (nothing is deleted here); its task's row still names it until version 2 is published.
+    expect([...blobs.inner.objects.keys()].sort()).toEqual([testsKey(ORG, taskRef().sha256), testsKey(ORG, refOf(v2Lesson).sha256)].sort());
+    expect((await problem(TASK)).question).toMatchObject({ storedTests: taskRef() });
+
+    // Version 3 over the draft, its tests small again: the item as uploaded, the tests inline; nothing is put.
+    const v3Lesson = lessonItem({ version: 3 });
+    const v3 = await upload([v3Lesson]);
+    expect(v3.items[0]).toMatchObject({ status: "passed", version: 3 });
+    expect((await kept()).item).toEqual(v3Lesson);
+    expect(blobs.puts).toBe(2);
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: v3.id })).json()).toMatchObject({ published: [{ slug: LESSON, version: 3 }], refused: [] });
+    const row = (await problem(TASK)).question as CodeQuestion;
+    expect(row.tests).toEqual(taskTests(v3Lesson));
+    expect(row.storedTests).toBeUndefined();
+  });
 
   it("keeps them in storage when the lesson is published, as a problem's, and judges by every test", async () => {
     const blobs = new CountingBlobs();
@@ -316,20 +461,31 @@ describe("a lesson's hands-on task whose tests are over 64 KiB", () => {
     expect((await call("POST", token, `/practice/learn/problems/${TASK}/submit`, { answer: ADD.starter, language: "python" })).json()).toMatchObject({ status: "wrong_answer", total: 4 });
     expect(blobs.gets).toBe(1);
 
-    // Nothing is left inline for the move to find.
+    // Nothing is left inline for the move to find: not in the task's row, not in the lesson's item.
     const left = await moveInlineTests({ content: content(), practice: practice(), tests: new TestSets({ blobs: null }), orgId: ORG, dryRun: true });
     expect(left.practice.rows).toBe(0);
+    expect(left.handsOn.rows).toBe(0);
   });
 
-  it("keeps a set of 64 KiB or less inline, as before", async () => {
+  it("keeps a set of 64 KiB or less inline, as before, in the draft's item and the task's row", async () => {
     const blobs = new CountingBlobs();
     await setUp({ testBlobs: blobs });
     const done = await upload([lessonItem()]);
+    expect((await kept()).item).toEqual(lessonItem());
     expect((await call("POST", owner, "/practice-admin/content/publish", { upload: done.id })).json()).toMatchObject({ refused: [] });
     const row = (await problem(TASK)).question as CodeQuestion;
     expect(row.tests).toEqual(taskTests(lessonItem()));
     expect(row.storedTests).toBeUndefined();
     expect(blobs.puts + blobs.gets).toBe(0);
+  });
+
+  it("fails the lesson at gate storage when storage does not take a hands-on set, and keeps nothing of it", async () => {
+    const blobs = new CountingBlobs();
+    blobs.failPuts = 3;
+    await setUp({ testBlobs: blobs });
+    const done = await upload([bigLesson()]);
+    expect(done.items[0]).toMatchObject({ status: "failed", problems: [{ gate: "storage", message: expect.stringContaining("3 tries") }] });
+    expect(await content().item(ORG, "lesson", LESSON)).toBeNull();
   });
 
   it("in production without storage, fails the lesson at gate storage rather than keep the set in the database; a small one passes", async () => {
@@ -341,15 +497,13 @@ describe("a lesson's hands-on task whose tests are over 64 KiB", () => {
     expect(small.items[0].status).toBe("passed");
   });
 
-  it("refuses to publish the lesson while storage does not take the set or cannot read it back, and publishes it after", async () => {
+  it("refuses to publish the lesson while storage cannot read the set back, and publishes it after", async () => {
     const blobs = new CountingBlobs();
     await setUp({ testBlobs: blobs, testCacheBytes: 0 });
     const done = await upload([bigLesson()]);
     expect(done.items[0].status).toBe("passed");
+    // The draft's item names the set the check put: publishing puts nothing, so storage refusing puts does not hold it up.
     blobs.failPuts = 3;
-    const notKept = (await call("POST", owner, "/practice-admin/content/publish", { upload: done.id })).json();
-    expect(notKept).toMatchObject({ published: [], refused: [{ slug: "os-what-a-process-is", message: expect.stringContaining("could not be kept in storage") }] });
-    expect(await problem(TASK)).toBeNull();
     blobs.failGets = 1;
     const notRead = (await call("POST", owner, "/practice-admin/content/publish", { upload: done.id })).json();
     expect(notRead).toMatchObject({ published: [], refused: [{ slug: "os-what-a-process-is", message: expect.stringContaining("cannot be read from storage") }] });
@@ -363,17 +517,12 @@ describe("a lesson's hands-on task whose tests are over 64 KiB", () => {
       await other.app.close();
     }
     expect((await call("POST", owner, "/practice-admin/content/publish", { upload: done.id })).json()).toMatchObject({ published: [{ slug: "os-what-a-process-is" }], refused: [] });
-    expect((await problem(TASK)).question).toMatchObject({ storedTests: expect.objectContaining({ count: 4 }) });
+    expect((await problem(TASK)).question).toMatchObject({ storedTests: taskRef() });
+    expect(blobs.puts).toBe(1);
   });
 });
 
 describe("rows an earlier server kept inline", () => {
-  /** As owner, outside the row policies: write a row as an older server left it. */
-  async function asOwner(text: string, params: unknown[]) {
-    await db.exec(`RESET ROLE`);
-    await db.query(text, params);
-    await db.exec(`SET ROLE parikshaa_app`);
-  }
   /** The built an older worker kept: every test inline. */
   const inlineBuilt = (tests: readonly CodeTest[]) => JSON.stringify({ tests: tests.map(({ weight: _, ...t }) => ({ ...t, group: t.id.replace(/-\d+$/, "") })) });
 
@@ -388,6 +537,158 @@ describe("rows an earlier server kept inline", () => {
     expect((await builtOf("list-total")).tests).toHaveLength(25);
     return { done, ref, tests };
   }
+
+  /** The big lesson checked, then its item put back as an earlier server kept it (its task's tests inline), the bucket empty: what staging has now. */
+  async function legacyLesson(blobs: CountingBlobs) {
+    await setUp({ testBlobs: blobs });
+    const done = await upload([bigLesson()]);
+    expect(done.items[0].status).toBe("passed");
+    blobs.inner.objects.clear();
+    await asOwner(`UPDATE content_items SET item = $1 WHERE slug = $2`, [JSON.stringify(bigLesson()), LESSON]);
+    expect((await kept()).item).toEqual(bigLesson());
+    return done;
+  }
+
+  it("publishes a legacy lesson draft whose item holds its hands-on tests inline: refused while storage does not take them, the same reference after", async () => {
+    const blobs = new CountingBlobs();
+    const done = await legacyLesson(blobs);
+    blobs.failPuts = 3;
+    const notKept = (await call("POST", owner, "/practice-admin/content/publish", { upload: done.id })).json();
+    expect(notKept).toMatchObject({ published: [], refused: [{ slug: LESSON, message: expect.stringContaining("could not be kept in storage") }] });
+    expect(await problem(TASK)).toBeNull();
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: done.id })).json()).toMatchObject({ published: [{ slug: LESSON }], refused: [] });
+    expect((await problem(TASK)).question).toMatchObject({ storedTests: taskRef() });
+    expect([...blobs.inner.objects.keys()]).toEqual([testsKey(ORG, taskRef().sha256)]);
+
+    // Publishing does not slim the item (the move does): it is live as the earlier server kept it.
+    const live = await kept();
+    expect(live.state).toBe("published");
+    expect(live.item).toEqual(bigLesson());
+    // The move then gives it the reference its task's row holds: the same object, no second one, the row as it was.
+    const moved = await moveInlineTests({ content: content(), practice: practice(), tests: quickTests(blobs), orgId: ORG, dryRun: false });
+    expect(moved).toMatchObject({ handsOn: { rows: 1, moved: 1, changed: 0 }, practice: { rows: 0 } });
+    expect(await kept()).toMatchObject({ state: "published", version: 1, hash: done.items[0].hash });
+    expect((await kept()).item).toEqual(slimLesson());
+    expect((await problem(TASK)).question).toMatchObject({ storedTests: taskRef() });
+    expect([...blobs.inner.objects.keys()]).toEqual([testsKey(ORG, taskRef().sha256)]);
+    expect((await moveInlineTests({ content: content(), practice: practice(), tests: new TestSets({ blobs: null }), orgId: ORG, dryRun: true })).handsOn.rows).toBe(0);
+  });
+
+  it("draws the line at 64 KiB of the tests as the task's problem keeps them: at it, inline and never listed; one byte over, stored at the check, and listed and moved where an earlier server kept it inline", async () => {
+    const blobs = new CountingBlobs();
+    await setUp({ testBlobs: blobs });
+    const at = lessonAt(INLINE_MAX);
+    expect(canonicalTests(taskTests(at)).length).toBe(INLINE_MAX);
+    expect((await upload([at])).items[0].status).toBe("passed");
+    expect((await kept()).item).toEqual(at);
+    expect(blobs.puts).toBe(0);
+    const dry = () => moveInlineTests({ content: content(), practice: practice(), tests: new TestSets({ blobs: null }), orgId: ORG, dryRun: true });
+    expect((await dry()).handsOn.rows).toBe(0);
+
+    const over = lessonAt(INLINE_MAX + 1, { version: 2 });
+    expect(canonicalTests(taskTests(over)).length).toBe(INLINE_MAX + 1);
+    const done = await upload([over]);
+    expect(done.items[0]).toMatchObject({ status: "passed", version: 2 });
+    expect((await kept()).item).toEqual(slimmed(over));
+    expect((await kept()).item).toMatchObject({ hands_on: [{ storedTests: { bytes: INLINE_MAX + 1 } }] });
+    expect(blobs.puts).toBe(1);
+    expect((await dry()).handsOn.rows).toBe(0);
+
+    // As an earlier server kept it: listed, moved to the same reference.
+    blobs.inner.objects.clear();
+    await asOwner(`UPDATE content_items SET item = $1 WHERE slug = $2`, [JSON.stringify(over), LESSON]);
+    expect((await dry()).handsOn).toMatchObject({ rows: 1, moved: 0 });
+    const moved = await moveInlineTests({ content: content(), practice: practice(), tests: quickTests(blobs), orgId: ORG, dryRun: false });
+    expect(moved.handsOn).toMatchObject({ rows: 1, moved: 1, inline: 0 });
+    expect((await kept()).item).toEqual(slimmed(over));
+    expect([...blobs.inner.objects.keys()]).toEqual([testsKey(ORG, refOf(over).sha256)]);
+  });
+
+  it("passes over a lesson listed for a set only Postgres writes over 64 KiB, and a task holding its reference already: nothing put, nothing written, run after run", async () => {
+    const blobs = new CountingBlobs();
+    await setUp({ testBlobs: blobs });
+    expect((await upload([bigLesson()])).items[0].status).toBe("passed");
+    expect(blobs.puts).toBe(1);
+    // A second task whose tests carry a group and a note: over 64 KiB as Postgres writes them, within it as the task's
+    // problem keeps them (canonical JSON drops both), so the listing names the lesson and the move keeps them inline.
+    const task = lessonItem().hands_on[0]!;
+    const near = {
+      ...task,
+      id: "add-near",
+      tests: [
+        { ...task.tests[0]!, group: "samples" },
+        { id: "t2", input: `${"0 ".repeat(32_600)}\n`, expected: "0\n", hidden: true, group: "random", note: "Zeros, many of them. ".repeat(40) },
+      ],
+    };
+    const nearTests = near.tests.map((t) => ({ id: t.id, input: t.input, expected: t.expected, hidden: t.hidden, weight: 1 }));
+    expect(canonicalTests(nearTests).length).toBeLessThanOrEqual(INLINE_MAX);
+    const item = { ...slimLesson(), hands_on: [slimLesson().hands_on[0]!, near] };
+    await asOwner(`UPDATE content_items SET item = $1 WHERE slug = $2`, [JSON.stringify(item), LESSON]);
+    const dry = await moveInlineTests({ content: content(), practice: practice(), tests: new TestSets({ blobs: null }), orgId: ORG, dryRun: true });
+    expect(dry.handsOn).toMatchObject({ rows: 1 });
+    expect(dry.handsOn.textBytes).toBeGreaterThan(INLINE_MAX);
+    for (let run = 0; run < 2; run++) {
+      const moved = await moveInlineTests({ content: content(), practice: practice(), tests: quickTests(blobs), orgId: ORG, dryRun: false });
+      expect(moved.handsOn).toMatchObject({ rows: 1, inline: 1, moved: 0, changed: 0 });
+      expect(blobs.puts).toBe(1);
+      expect((await kept()).item).toEqual(item);
+    }
+  });
+
+  it("moves a lesson's hands-on tests out of its item with the one-off command: a dry run first, then the move, then nothing; the same version is still skipped", async () => {
+    const blobs = new CountingBlobs();
+    const done = await legacyLesson(blobs);
+    const stores = { content: content(), practice: practice() };
+
+    // A dry run needs no storage, has Postgres measure each task's tests on the rows it reads, and changes nothing.
+    const dry = await moveInlineTests({ ...stores, tests: new TestSets({ blobs: null }), orgId: ORG, dryRun: true });
+    expect(dry).toMatchObject({ dryRun: true, content: { rows: 0 }, handsOn: { rows: 1, moved: 0 }, practice: { rows: 0 } });
+    expect(dry.handsOn.textBytes).toBeGreaterThan(64 * 1024);
+    expect(dry.handsOn.storedBytes).toBeGreaterThan(0);
+    expect(formatMove(ORG, dry)).toContain("lessons' hands-on tasks: 1 with tests over 64 KiB inline");
+    expect((await kept()).item).toEqual(bigLesson());
+    expect(blobs.inner.objects.size).toBe(0);
+
+    const lines: string[] = [];
+    const moved = await moveInlineTests({ ...stores, tests: new TestSets({ blobs, sleep: async () => undefined }), orgId: ORG, dryRun: false, pageSize: 1, log: (l) => lines.push(l) });
+    expect(moved).toMatchObject({ handsOn: { rows: 1, moved: 1, inline: 0, changed: 0 } });
+    expect(lines.join("\n")).toContain(LESSON);
+    // The item as a draft written now keeps it, at the same version and hash: the object the check and publishing name.
+    expect(await kept()).toMatchObject({ version: 1, hash: done.items[0].hash, state: "draft" });
+    expect((await kept()).item).toEqual(slimLesson());
+    expect([...blobs.inner.objects.keys()]).toEqual([testsKey(ORG, taskRef().sha256)]);
+
+    // Run again: nothing left.
+    const again = await moveInlineTests({ ...stores, tests: new TestSets({ blobs, sleep: async () => undefined }), orgId: ORG, dryRun: false });
+    expect(again.handsOn).toMatchObject({ rows: 0, moved: 0 });
+    expect(blobs.puts).toBe(2);
+
+    // The same version and content imported again is skipped: the hash is the uploaded item's, not the slim one's.
+    expect((await upload([bigLesson()])).items[0]).toMatchObject({ status: "skipped" });
+    // Publishing the moved draft gives the task the same reference, and the judge every test.
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: done.id })).json()).toMatchObject({ published: [{ slug: LESSON }], refused: [] });
+    expect((await problem(TASK)).question).toMatchObject({ storedTests: taskRef() });
+    const token = await learner();
+    expect((await call("POST", token, `/practice/learn/problems/${TASK}/submit`, { answer: ADD.solution, language: "python" })).json()).toMatchObject({ status: "passed", passed: 4, total: 4 });
+  });
+
+  it("leaves a lesson another writer changed while its hands-on tests were being moved", async () => {
+    const blobs = new CountingBlobs();
+    await legacyLesson(blobs);
+    const racing = new ContentStore(pgliteExecutor(db));
+    const slim = racing.slimItem.bind(racing);
+    let raced = false;
+    racing.slimItem = async (org, key, item) => {
+      if (!raced) {
+        raced = true;
+        await asOwner(`UPDATE content_items SET hash = $1 WHERE slug = $2`, ["f".repeat(64), LESSON]);
+      }
+      return slim(org, key, item);
+    };
+    const moved = await moveInlineTests({ content: racing, practice: practice(), tests: new TestSets({ blobs, sleep: async () => undefined }), orgId: ORG, dryRun: false });
+    expect(moved.handsOn).toMatchObject({ rows: 1, moved: 0, changed: 1 });
+    expect((await kept()).item).toEqual(bigLesson());
+  });
 
   it("moves a legacy draft's tests to storage when it is published", async () => {
     const blobs = new CountingBlobs();

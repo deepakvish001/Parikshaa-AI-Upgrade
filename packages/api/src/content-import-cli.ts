@@ -30,7 +30,8 @@ import { TestSets } from "./test-sets.js";
  * machine) and no storage, the import stops before it starts: every item with such a set would fail at gate storage only
  * after its gates, hours in. With storage, the import first moves to it what earlier runs kept inline
  * (content-tests-move.ts): a re-import alone would skip those items, unchanged. The API that serves the site must read
- * stored tests (an older one answers such a problem "no tests"): scripts/content-import-vm.sh checks that first.
+ * stored tests (an older one answers such a problem "no tests"), and a lesson draft whose hands-on tests are a stored
+ * set's reference (plan 142o: an older one fails publishing it): scripts/content-import-vm.sh checks both first.
  * Publishing checks each stored set is in storage as its reference says (one fetch each; no cache here).
  * IMPORT_COMMIT (optional) names the commit the folders come from, in the upload's author and the audit entries.
  * The runner and how many items at once are the API's content lane's settings (CONTENT_RUNNER_URL, else RUNNER_URL;

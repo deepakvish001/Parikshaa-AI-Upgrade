@@ -24,7 +24,7 @@ import {
 import { BundleRefused, checkpointSlugs, contentHash, type Bundle, contentTypeOf, manifestLanguages, readBundle, schemaProblems, unknownCheckpointSlug } from "./content-bundle.js";
 import { runGates, type Built, type Run } from "./content-gates.js";
 import { ContentLaneBusy, JudgeBusy } from "./judge-queue.js";
-import { childSlug, codeTests, project, projectionProblems, shownText, type ProblemProjection, type Projection } from "./content-publish.js";
+import { childSlug, codeTests, project, projectionProblems, shownText, storeHandsOn, type ProblemProjection, type Projection } from "./content-publish.js";
 import { publishRefusal, type PublishRefusalCode } from "./content-publish-rules.js";
 import { CURRICULA } from "./content/curricula.js";
 import { ruleGates, shingles, TextIndex } from "./content-rules.js";
@@ -75,11 +75,16 @@ import { TestSets, TestsUnavailable } from "./test-sets.js";
  * drafts' tests put it read-only). Once an item passes, its set goes to
  * storage before its draft is written, and the draft keeps the reference
  * (test-sets.ts); storage that does not take it fails the item at gate
- * "storage". Publishing copies the reference to the practice problem, once it
- * has read the set back as the reference says (else it refuses the item:
- * learners would get 503 on every submission); a draft an earlier worker kept
- * inline moves to storage as it is published, and the item keeps only the
- * reference from then on.
+ * "storage". A lesson's hands-on sets are its item's own: the draft's item
+ * keeps each large one's reference in place of its tests (plan 142o,
+ * content-publish.ts storeHandsOn), its hash still the uploaded item's.
+ * Publishing copies the reference to the practice problem, once it has read
+ * the set back as the reference says (else it refuses the item: learners
+ * would get 503 on every submission); a draft an earlier worker kept inline
+ * moves to storage as it is published, and the item keeps only the reference
+ * from then on. A lesson's item an earlier worker wrote keeps its hands-on
+ * tests until the move takes them (content-tests-move.ts, the content
+ * import's first step); publishing it puts them in storage for the tasks.
  */
 
 export interface ContentActor {
@@ -784,6 +789,7 @@ export class ContentUploads {
     }
     const result = gates ?? { problems: [stoppedBy(failure)], warnings: [], built: {} };
     let built = result.built;
+    let item = claim.item;
     let projection: Projection | null = null;
     if (result.problems.length === 0) {
       // Checked on every test, as the gates made them.
@@ -793,10 +799,11 @@ export class ContentUploads {
     }
     if (result.problems.length === 0) {
       // A set over 64 KiB goes to storage before any row is written; the draft keeps its reference. A lesson's
-      // hands-on sets are its item's own: storage takes them now too, so one it will not keep fails here, as a problem's does.
+      // hands-on sets are its item's own: storage takes them now too, and the draft's item keeps their reference in
+      // place of the tests (plan 142o), so one it will not keep fails here, as a problem's does, and nothing is kept.
       try {
         built = await this.#slim(orgId, result.built, touch);
-        if (projection?.kind === "lesson") await this.#keepHandsOn(orgId, projection, touch);
+        if (projection?.kind === "lesson") ({ item } = await storeHandsOn(claim.item, (tests) => this.#tests.keep(orgId, tests, touch)));
       } catch (error) {
         if (error instanceof ClaimLost || lost) return { kind: "lost" };
         if (!(error instanceof TestsUnavailable)) throw error;
@@ -813,7 +820,7 @@ export class ContentUploads {
         draft:
           result.problems.length > 0
             ? null
-            : { namespace: claim.namespace, slug: claim.slug, type, title, version: claim.version, hash: claim.hash, item: claim.item, built, uploadId: claim.uploadId, warnings: result.warnings },
+            : { namespace: claim.namespace, slug: claim.slug, type, title, version: claim.version, hash: claim.hash, item, built, uploadId: claim.uploadId, warnings: result.warnings },
       },
       this.#at(),
     );
@@ -837,12 +844,13 @@ export class ContentUploads {
    * A lesson's hands-on tasks as their rows keep them: a set over 64 KiB in
    * storage, the task's question holding its reference and samples
    * (test-sets.ts), exactly as a problem's; the rest inline. Their tests are
-   * the item's own, not the gates', so no draft holds the reference: the
-   * check keeps them (one storage will not take fails the item there), and
-   * publishing keeps them again, under the same name, before any row is
-   * written (staging, 3 Dec 2026: 26 tasks went live with over 64 KiB
-   * inline). TestsUnavailable when storage does not take one, or there is
-   * none, in production.
+   * the item's own, not the gates': the check keeps them and the draft's item
+   * holds the reference in their place (plan 142o, storeHandsOn), so a task
+   * projected from it has `storedTests` and nothing to keep here. A lesson
+   * whose item an earlier server wrote holds its tests inline: publishing
+   * keeps them, under the same name, before any row is written (staging, 3
+   * Dec 2026: 26 tasks went live with over 64 KiB inline). TestsUnavailable
+   * when storage does not take one, or there is none, in production.
    */
   async #keepHandsOn(orgId: OrgId, projection: LessonProjected, heartbeat?: () => Promise<void>): Promise<LessonProjected> {
     const handsOn: ProblemProjection[] = [];
