@@ -1,7 +1,12 @@
-import { render } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-import { Markdown } from "@parikshaa/brand/markdown";
+import { describe, expect, it, vi } from "vitest";
+import { Markdown, type Embeds } from "@parikshaa/brand/markdown";
+import { highlight } from "../../../brand/src/highlight.ts";
 
 const html = (source: string) => render(<Markdown source={source} />).container.innerHTML;
 
@@ -214,7 +219,7 @@ describe("statement Markdown tables", () => {
     }
   });
 
-  it("draws what has no table exactly as before", () => {
+  it("draws what has no table as before, but a quote's lines, which are blocks now (a callout's paragraphs)", () => {
     const source = [
       "Given `nums`, return **two** indices.",
       "",
@@ -235,7 +240,7 @@ describe("statement Markdown tables", () => {
       "x | y on one line",
     ].join("\n");
     expect(html(source)).toBe(
-      '<div class="markdown"><p>Given <code>nums</code>, return <strong>two</strong> indices.</p><h5>Constraints</h5><ul><li><code>2 &lt;= n &lt;= 10<sup>4</sup></code> and more</li></ul><ol><li>first</li></ol><blockquote>a | b quote</blockquote><hr><pre class="md-code"><code>a | b\n|---|</code></pre><p>x | y on one line</p></div>',
+      '<div class="markdown"><p>Given <code>nums</code>, return <strong>two</strong> indices.</p><h5>Constraints</h5><ul><li><code>2 &lt;= n &lt;= 10<sup>4</sup></code> and more</li></ul><ol><li>first</li></ol><blockquote><p>a | b quote</p></blockquote><hr><pre class="md-code"><code>a | b\n|---|</code></pre><p>x | y on one line</p></div>',
     );
   });
 
@@ -278,7 +283,7 @@ describe("statement Markdown that only looks like a block", () => {
   it("closes a fence left open at the end of the text, a lone ``` too", () => {
     expect(html("Text\n```")).toBe('<div class="markdown"><p>Text</p><pre class="md-code"><code></code></pre></div>');
     expect(html("```")).toBe('<div class="markdown"><pre class="md-code"><code></code></pre></div>');
-    expect(html("```js\nlet x = 1;")).toBe('<div class="markdown"><pre class="md-code" data-language="js"><code>let x = 1;</code></pre></div>');
+    expect(html("```sh\nls -l")).toBe('<div class="markdown"><pre class="md-code" data-language="sh"><code>ls -l</code></pre></div>');
   });
 
   it("reads four backticks or tildes, a fence with more after its language, or an indented heading as text", () => {
@@ -287,7 +292,7 @@ describe("statement Markdown that only looks like a block", () => {
     expect(html("ok\n```python3.11\nx = 1\n```")).toBe('<div class="markdown"><p>ok</p><p>```python3.11 x = 1</p><pre class="md-code"><code></code></pre></div>');
     expect(html("text\n  ## an indented heading")).toBe('<div class="markdown"><p>text</p><p>## an indented heading</p></div>');
     // A heading with a line separator in it: `.` stops at U+2028, so it was no heading, and yet it opened one.
-    expect(html("# a b")).toBe('<div class="markdown"><p># a b</p></div>');
+    expect(html("# a\u2028b")).toBe('<div class="markdown"><p># a\u2028b</p></div>');
   });
 
   it("reads triple backticks in the middle of a line as inline code, or as text when they do not close", () => {
@@ -296,7 +301,7 @@ describe("statement Markdown that only looks like a block", () => {
   });
 
   it("finishes every text, however it is made: random lines of the characters that start blocks", () => {
-    const tokens = ["`", "```", "~~~", "|", "|---|", ">", "-", "*", "#", "## ", "1", ".", "[", "]", "!", "\n", "\n", "\r\n", " ", "  ", "\t", " ", "a", "b", "x y"];
+    const tokens = ["`", "```", "~~~", "|", "|---|", ">", "-", "*", "#", "## ", "1", ".", "[", "]", "!", "\n", "\n", "\r\n", " ", "  ", "\t", "\u2028", "a", "b", "x y"];
     let seed = 20261203;
     const next = () => {
       seed ^= seed << 13;
@@ -316,6 +321,338 @@ describe("statement Markdown that only looks like a block", () => {
       const filled = source.replace(/\r\n?/g, "\n").split("\n").filter((l) => l.trim() !== "").length;
       expect(root.childElementCount > 0, JSON.stringify(source)).toBe(filled > 0);
       expect(root.childElementCount, JSON.stringify(source)).toBeLessThanOrEqual(filled);
+    }
+  });
+});
+
+const dom = (source: string, props: Omit<Parameters<typeof Markdown>[0], "source"> = {}) => render(<Markdown source={source} {...props} />).container;
+
+async function violations(container: Element): Promise<string[]> {
+  const result = await axe.run(container, {
+    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa", "best-practice"] },
+    rules: { "color-contrast": { enabled: false }, "target-size": { enabled: false }, region: { enabled: false }, "page-has-heading-one": { enabled: false } },
+    resultTypes: ["violations"],
+  });
+  return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+}
+
+// STAGING-FINISH §3 (format v1): GitHub alerts as callouts, `[!STEPS]` as cards, the old `> **Note:**` as a note.
+describe("callouts", () => {
+  const note = (source: string) => dom(source).querySelector(".markdown > [role=note]");
+
+  it("draws each callout as a named note with its title, the text under the marker as blocks", () => {
+    for (const [marker, cls, title] of [
+      ["NOTE", "md-note", "Note"],
+      ["TIP", "md-tip", "Tip"],
+      ["INTERVIEW", "md-interview", "Interview angle"],
+      ["WARNING", "md-warning", "Where people slip"],
+      ["SUMMARY", "md-summary", "Cheat sheet"],
+    ] as const) {
+      const box = note(`> [!${marker}]\n> First **line**.\n>\n> - one\n> - two`)!;
+      expect(box.className, marker).toBe(`md-callout ${cls}`);
+      expect(box.innerHTML, marker).toBe(`<p class="md-callout-title">${title}</p><p>First <strong>line</strong>.</p><ul><li>one</li><li>two</li></ul>`);
+    }
+  });
+
+  it("reads the marker in any case, and text after it on its line as the first line", () => {
+    expect(note("> [!tip] Sort first.\n> Then scan.")!.innerHTML).toBe('<p class="md-callout-title">Tip</p><p>Sort first. Then scan.</p>');
+  });
+
+  it("draws an old `> **Note:**` as a note, its label the note's title", () => {
+    // 9,593 of them in content/launch, every editorial in both languages.
+    expect(note("> **Note:** C++ me `stoi(\"\")` error phenkta hai.")!.innerHTML).toBe('<p class="md-callout-title">Note</p><p>C++ me <code>stoi("")</code> error phenkta hai.</p>');
+    // Bold that is not the label stays bold in a plain quote.
+    expect(dom("> **Tip:** x").innerHTML).toBe('<div class="markdown"><blockquote><p><strong>Tip:</strong> x</p></blockquote></div>');
+  });
+
+  it("holds a table, inline code and links in a callout", () => {
+    const box = note("> [!SUMMARY]\n> | idea | cost |\n> |---|---|\n> | `two pointers` | [O(n)](https://example.org/o) |")!;
+    expect(box.querySelector(".md-table th")!.textContent).toBe("idea");
+    expect(box.querySelector("tbody td")!.innerHTML).toBe("<code>two pointers</code>");
+    expect(box.querySelector("a")!.getAttribute("href")).toBe("https://example.org/o");
+  });
+
+  it("draws a quote with a marker it does not know, or one not on its first line, as a plain quote with the marker as text", () => {
+    expect(dom("> [!CAUTION]\n> careful").innerHTML).toBe('<div class="markdown"><blockquote><p>[!CAUTION] careful</p></blockquote></div>');
+    expect(dom("> Said once:\n> [!NOTE] not a note").innerHTML).toBe('<div class="markdown"><blockquote><p>Said once: [!NOTE] not a note</p></blockquote></div>');
+    // Outside a quote a marker is text.
+    expect(dom("[!NOTE] text\n\n- [!TIP] item").innerHTML).toBe('<div class="markdown"><p>[!NOTE] text</p><ul><li>[!TIP] item</li></ul></div>');
+  });
+
+  it("draws what a writer nests wrongly as well as it can: a callout in a callout, code in a callout, a quote too deep", () => {
+    const nested = dom("> [!NOTE]\n> outer\n> > [!WARNING]\n> > inner");
+    expect([...nested.querySelectorAll("[role=note]")].map((n) => n.className)).toEqual(["md-callout md-note", "md-callout md-warning"]);
+    // Fenced code is not in the format for a callout, but it is drawn as code rather than lost.
+    expect(note("> [!TIP]\n> ```\n> x = 1\n> ```")!.querySelector("pre")!.textContent).toBe("x = 1");
+    // Quotes are read as blocks three deep; deeper, a quote is a line of text, so no text nests without end.
+    expect(dom("> > > > > deep **x**\n> > > > > more").querySelector("blockquote blockquote blockquote blockquote")!.innerHTML).toBe("&gt; deep <strong>x</strong> &gt; more");
+  });
+
+  it("draws `[!STEPS]` as numbered cards: each item's bold title, then its text", () => {
+    const out = dom(
+      ["## All four must hold at once", "", "> [!STEPS]", "> 1. **Mutual exclusion**: one process at a time.", "> 2. **Hold and wait:** holds one, waits for another.", "> 3. No title here."].join("\n"),
+    );
+    const list = out.querySelector("ol.md-steps")!;
+    expect(list.getAttribute("role")).toBe("list");
+    expect(list.innerHTML).toBe(
+      '<li><span class="md-step-n">1</span><span class="md-step"><b>Mutual exclusion</b><span>one process at a time.</span></span></li>' +
+        '<li><span class="md-step-n">2</span><span class="md-step"><b>Hold and wait</b><span>holds one, waits for another.</span></span></li>' +
+        '<li><span class="md-step-n">3</span><span class="md-step"><span>No title here.</span></span></li>',
+    );
+    // The cards are the block: no note box, no title of ours.
+    expect(out.querySelector("[role=note]")).toBeNull();
+  });
+
+  it("draws a `[!STEPS]` with no numbered list as its blocks", () => {
+    expect(dom("> [!STEPS]\n> Intro.\n>\n> - a\n> - b").innerHTML).toBe('<div class="markdown"><p>Intro.</p><ul><li>a</li><li>b</li></ul></div>');
+  });
+
+  it("takes its titles from `words`, for a page in another language", () => {
+    expect(dom("> [!NOTE]\n> x", { words: { note: "ध्यान दें" } }).querySelector(".md-callout-title")!.textContent).toBe("ध्यान दें");
+  });
+});
+
+// Format v1: fenced blocks one after another, each in another language, are one set of tabs (an editorial's
+// `[[code-tabs]]` publishes as its references' code, C++, Java and Python, one after another).
+describe("code tabs", () => {
+  const CPP = "int main() {\n  return 0; // done\n}";
+  const JAVA = 'String s = "hi";';
+  const PY = "# sum\nprint(1 + 2)";
+  const three = `\`\`\`cpp\n${CPP}\n\`\`\`\n\n\`\`\`java\n${JAVA}\n\`\`\`\n\`\`\`python\n${PY}\n\`\`\``;
+
+  it("draws one tab per language, named for people, the first chosen, the others' panels hidden", () => {
+    const out = dom(three);
+    const list = within(out).getByRole("tablist", { name: "Code" });
+    const tabs = within(list).getAllByRole("tab");
+    expect(tabs.map((t) => [t.textContent, t.getAttribute("aria-selected"), t.tabIndex])).toEqual([
+      ["C++", "true", 0],
+      ["Java", "false", -1],
+      ["Python", "false", -1],
+    ]);
+    const panels = [...out.querySelectorAll("[role=tabpanel]")];
+    expect(panels.map((p) => [p.getAttribute("aria-labelledby") === tabs[panels.indexOf(p)]!.id, tabs[panels.indexOf(p)]!.getAttribute("aria-controls") === p.id, p.hasAttribute("hidden")])).toEqual([
+      [true, true, false],
+      [true, true, true],
+      [true, true, true],
+    ]);
+    // Each panel's text is its code, exactly: the line numbers are the page's (CSS), not the text's.
+    expect(panels.map((p) => p.querySelector("code")!.textContent)).toEqual([CPP, JAVA, PY]);
+    expect(out.querySelectorAll("pre")).toHaveLength(3);
+  });
+
+  it("moves between tabs with the arrow keys, Home and End, and on a click", async () => {
+    const user = userEvent.setup();
+    dom(three);
+    const [cpp, java, py] = screen.getAllByRole("tab");
+    await user.click(java!);
+    expect(java).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel")).toHaveTextContent(JAVA);
+    await user.keyboard("{ArrowRight}");
+    expect(py).toHaveFocus();
+    expect(py).toHaveAttribute("aria-selected", "true");
+    await user.keyboard("{ArrowRight}");
+    expect(cpp).toHaveFocus();
+    await user.keyboard("{ArrowLeft}");
+    expect(py).toHaveFocus();
+    await user.keyboard("{Home}");
+    expect(cpp).toHaveAttribute("aria-selected", "true");
+    await user.keyboard("{End}");
+    expect(py).toHaveAttribute("aria-selected", "true");
+    // Tab leaves the tab list for the chosen panel's code, which a keyboard can scroll.
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("tabpanel").querySelector("pre"));
+  });
+
+  it("copies the chosen language's code", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    dom(three, { copy: { label: "Copy", done: "Copied" } });
+    await user.click(screen.getByRole("tab", { name: "Python" }));
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+    expect(writeText).toHaveBeenCalledWith(PY);
+    expect(await screen.findByRole("button", { name: "Copied" })).toBeInTheDocument();
+    // The copy button is beside the tab list, not in it: a tab list holds tabs only.
+    expect(within(screen.getByRole("tablist")).queryByRole("button", { name: "Copy" })).toBeNull();
+  });
+
+  it("makes no tabs of code with text between, the same language twice, or a language it does not know", () => {
+    for (const source of ["```cpp\na\n```\nThen:\n```java\nb\n```", "```cpp\na\n```\n```cpp\nb\n```", "```cpp\na\n```\n```text\nb\n```", "```\na\n```\n```java\nb\n```"]) {
+      expect(dom(source).querySelector("[role=tablist]"), source).toBeNull();
+      expect(dom(source).querySelectorAll("pre"), source).toHaveLength(2);
+    }
+    // Three in a row where the middle one repeats: the first alone, then a pair.
+    const out = dom("```cpp\na\n```\n```cpp\nb\n```\n```java\nc\n```");
+    expect([...out.querySelector(".markdown")!.children].map((e) => e.className)).toEqual(["md-code", "md-tabs"]);
+  });
+
+  it("numbers and tones a lone block too, where the page asks (a lesson, an editorial), in a box a keyboard can reach", () => {
+    const source = "```cpp\n#include <vector>\nint x = 42; // the answer\nauto s = \"a\\\"b\";\n```";
+    // Without codeLines (a statement, a chat answer) a lone block is drawn as it was.
+    expect(dom(source).querySelector("pre")!.outerHTML).toBe('<pre class="md-code" data-language="cpp"><code>#include &lt;vector&gt;\nint x = 42; // the answer\nauto s = "a\\"b";</code></pre>');
+    const pre = dom(source, { codeLines: true }).querySelector("pre")!;
+    expect(pre.className).toBe("md-code md-lines");
+    expect(pre.tabIndex).toBe(0);
+    expect(pre.querySelectorAll(".md-ln")).toHaveLength(3);
+    expect([...pre.querySelectorAll("[class^=md-]:not(.md-ln)")].map((e) => `${e.className}:${e.textContent}`)).toEqual([
+      "md-kw:#include",
+      "md-kw:vector",
+      "md-kw:int",
+      "md-num:42",
+      "md-com:// the answer",
+      "md-kw:auto",
+      'md-str:"a\\"b"',
+    ]);
+    expect(pre.textContent).toBe('#include <vector>\nint x = 42; // the answer\nauto s = "a\\"b";');
+  });
+
+  it("tones each language its own way: Python's #, SQL's -- and any-case keywords, a comment over lines", () => {
+    const tones = (source: string) => [...dom(source, { codeLines: true }).querySelectorAll("pre [class^=md-]:not(.md-ln)")].map((e) => `${e.className}:${e.textContent}`);
+    expect(tones('```python\ndef f(): # x\n    return """a\nb"""\n```')).toEqual(["md-kw:def", "md-com:# x", "md-kw:return", 'md-str:"""a', 'md-str:b"""']);
+    expect(tones("```sql\nSELECT name -- who\nFROM t WHERE id = 'x'\n```")).toEqual(["md-kw:SELECT", "md-com:-- who", "md-kw:FROM", "md-kw:WHERE", "md-str:'x'"]);
+    expect(tones("```java\n/* a\n b */ int i;\n```")).toEqual(["md-com:/* a", "md-com: b */", "md-kw:int"]);
+  });
+
+  it("keeps code in a language it does not know as it was", () => {
+    expect(dom("```text\n1 2 3\n```", { codeLines: true }).innerHTML).toBe('<div class="markdown"><pre class="md-code" data-language="text"><code>1 2 3</code></pre></div>');
+  });
+
+  it("lets a phone scroll code sideways inside its box, the tab list too, never the page (320 px)", () => {
+    // jsdom has no layout: the rules that keep a 320 px page from scrolling are in the brand's base.css, checked here.
+    const css = readFileSync(join(__dirname, "../../../brand/src/base.css"), "utf8").replace(/\s+/g, " ");
+    const rule = (selector: string) => new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{[^}]*\\}`).exec(css)?.[0] ?? "";
+    expect(rule(".markdown .md-tabs")).toMatch(/min-width: 0;/);
+    expect(rule(".markdown .md-tabs")).toMatch(/max-width: 100%;/);
+    expect(rule(".markdown .md-tablist")).toMatch(/overflow-x: auto;/);
+    expect(rule(".markdown pre.md-code.md-lines")).toMatch(/overflow-x: auto;/);
+    expect(rule(".markdown .md-tablist")).toMatch(/min-width: 0;/);
+  });
+});
+
+describe("headings", () => {
+  const tags = (source: string, headingBase?: number) => [...dom(source, headingBase === undefined ? {} : { headingBase }).querySelectorAll("h1, h2, h3, h4, h5, h6")].map((h) => h.tagName);
+
+  it("sits a statement's headings below its page's: # is h3 by default", () => {
+    expect(tags("# a\n## b\n### c\n#### d")).toEqual(["H3", "H4", "H5", "H6"]);
+  });
+
+  it("makes a lesson's ## sections h2 when the page gives headingBase 1, and stops at h6", () => {
+    expect(tags("## Section\n### Part", 1)).toEqual(["H2", "H3"]);
+    expect(tags("#### deep", 4)).toEqual(["H6"]);
+  });
+});
+
+// Plan D10: markers are the page's to draw (Learn's visuals.tsx); without `embeds` they stay text.
+describe("pictures and dry runs", () => {
+  it("leaves every marker as text without embeds", () => {
+    expect(dom("[[img:fork-table]]\n\n[[visual:walk]]\n\nA [[img:dot]] inline.").innerHTML).toBe(
+      '<div class="markdown"><p>[[img:fork-table]]</p><p>[[visual:walk]]</p><p>A [[img:dot]] inline.</p></div>',
+    );
+  });
+
+  it("draws a marker alone in its paragraph as a block, and a picture inside text or a cell as an inline one", () => {
+    const media = vi.fn((key: string, inline: boolean) => <span data-key={key} data-inline={String(inline)} />);
+    const visual = vi.fn((id: string) => <figure data-visual={id} />);
+    const embeds: Embeds = { media, visual };
+    const out = dom("[[img:fork-table]]\n\n[[visual:walk]]\n\nSee [[img:dot]] here.\n\n| a |\n|---|\n| [[img:cell]] |", { embeds });
+    expect([...out.querySelector(".markdown")!.children].map((e) => e.tagName)).toEqual(["SPAN", "FIGURE", "P", "DIV"]);
+    expect(media.mock.calls).toEqual([
+      ["fork-table", false],
+      ["dot", true],
+      ["cell", true],
+    ]);
+    expect(visual.mock.calls).toEqual([["walk"]]);
+  });
+
+  it("leaves markers as text inside code, with a key it cannot be, and a dry run inside text", () => {
+    const media = vi.fn(() => <img alt="" />);
+    const visual = vi.fn(() => <figure />);
+    const out = dom("`[[img:a]]` and [[img:Bad_Key]] and [[visual:walk]] in text\n\n```\n[[img:a]]\n```", { embeds: { media, visual } });
+    expect(media).not.toHaveBeenCalled();
+    expect(visual).not.toHaveBeenCalled();
+    expect(out.querySelector("p")!.textContent).toBe("[[img:a]] and [[img:Bad_Key]] and [[visual:walk]] in text");
+  });
+
+  it("draws a dry run's marker as text where the page draws only pictures", () => {
+    expect(dom("[[visual:walk]]", { embeds: { media: () => <img alt="" /> } }).innerHTML).toBe('<div class="markdown"><p>[[visual:walk]]</p></div>');
+  });
+});
+
+describe("rich Markdown, as a whole", () => {
+  const LESSON = [
+    "## Deadlocks",
+    "",
+    "A deadlock is when every process waits. See [the notes](https://example.org/os).",
+    "",
+    "> [!STEPS]",
+    "> 1. **Mutual exclusion**: one at a time.",
+    "> 2. **Circular wait**: a loop.",
+    "",
+    "| Condition | Break it by |",
+    "|---|---|",
+    "| Circular wait | one lock order |",
+    "",
+    "> [!WARNING]",
+    "> Locking `A` then `B` in one place and `B` then `A` in another.",
+    "",
+    "```cpp",
+    "lock(a); lock(b);",
+    "```",
+    "```java",
+    "synchronized (a) { synchronized (b) {} }",
+    "```",
+    "",
+    "> [!SUMMARY]",
+    "> Break any one condition.",
+    "",
+    "> **Note:** the old way.",
+  ].join("\n");
+
+  it("finds nothing for axe in a lesson with every block", async () => {
+    const out = dom(LESSON, { headingBase: 1, codeLines: true, copy: { label: "Copy", done: "Copied" } });
+    expect(await violations(out)).toEqual([]);
+  });
+
+  it("reads a long line of backticks in time linear in its length (0D: 8,000 backticks and 8,000 letters took 73 s)", () => {
+    const ticks = "`".repeat(8000) + "a".repeat(8000);
+    for (const source of [ticks, `| ${ticks} | b |\n|---|---|\n| ${ticks} | ${"`|".repeat(8000)} |`, "`a".repeat(50_000), `${"> ".repeat(20_000)}x`]) {
+      const started = performance.now();
+      act(() => {
+        render(<Markdown source={source} />);
+      });
+      expect(performance.now() - started, source.slice(0, 12)).toBeLessThan(3000);
+    }
+  });
+});
+
+// The small highlighter (brand/src/highlight.ts): one pass, no pattern that backtracks; what it cannot tell, it leaves plain.
+describe("the highlighter", () => {
+  const tones = (language: string, code: string) => [...dom(`\`\`\`${language}\n${code}\n\`\`\``, { codeLines: true }).querySelectorAll("pre [class^=md-]:not(.md-ln)")].map((e) => `${e.className}:${e.textContent}`);
+
+  it("ends a string left open at its line, and a block comment left open at the code's end", () => {
+    expect(tones("cpp", 'cout << "oops;\nint x;')).toEqual(["md-kw:cout", 'md-str:"oops;', "md-kw:int"]);
+    expect(tones("java", "int a; /* never closed\nint b;")).toEqual(["md-kw:int", "md-com:/* never closed", "md-com:int b;"]);
+  });
+
+  it("reads numbers only where a number starts, keywords only as whole words", () => {
+    expect(tones("python", "x1 = 10_000 + 2.5e3\nprint_all = intx")).toEqual(["md-num:10_000", "md-num:2.5e3"]);
+    expect(tones("cpp", "long long v = 1e18; // 10^18")).toEqual(["md-kw:long", "md-kw:long", "md-num:1e18", "md-com:// 10^18"]);
+  });
+
+  it("knows JavaScript's template strings over lines, and SQL's doubled quote", () => {
+    expect(tones("js", "const s = `a\nb`;")).toEqual(["md-kw:const", "md-str:`a", "md-str:b`"]);
+    expect(tones("sql", "select 'it''s'")).toEqual(["md-kw:select", "md-str:'it'", "md-str:'s'"]);
+  });
+
+  it("takes time linear in the code, however it is broken", () => {
+    // The highlighter alone: drawing 50,000 spans is jsdom's time, not the reading's.
+    for (const code of ['"'.repeat(200_000), "/*".repeat(100_000), "'\\".repeat(100_000), `${"a".repeat(200_000)} 1${".1".repeat(100_000)}`, '"""'.repeat(60_000), "#".repeat(200_000), "-".repeat(200_000)]) {
+      for (const language of ["cpp", "python", "sql", "js"]) {
+        const started = performance.now();
+        const lines = highlight(code, language);
+        expect(performance.now() - started, `${language} ${code.slice(0, 6)}`).toBeLessThan(1000);
+        expect(lines.flat().map((p) => (typeof p === "string" ? p : p[1])).join(""), language).toBe(code);
+      }
     }
   });
 });
