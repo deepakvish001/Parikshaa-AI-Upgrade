@@ -208,6 +208,71 @@ export function handsOnShortfall(tests: readonly { readonly group?: string; read
   return `a task needs at least ${HANDS_ON_MIN_TESTS} tests, ${HANDS_ON_MIN_PER_GROUP} or more each of ${HANDS_ON_GROUPS.join(", ")} (its "group"), and 1 hidden; it has ${lacks.join(", ")}`;
 }
 
+/**
+ * The callouts Learn draws, by the name in a quote's first line `> [!NAME]`, in
+ * any case (STAGING-FINISH §3, CONTENT-FORMAT §2d; brand `markdown.tsx`). A quote
+ * that opens with any other name shows as a plain quote, marker and all.
+ */
+export const CALLOUT_NAMES: readonly string[] = ["NOTE", "TIP", "WARNING", "SUMMARY", "STEPS", "INTERVIEW"];
+/** Fields that hold code or a test's data, not Markdown: their lines are never read as callouts. */
+const CODE_FIELDS = new Set(["src", "starter", "solution", "stdin", "expected_output", "input", "expected", "output", "content"]);
+const CALLOUT_LINE = /^ {0,3}(?:> ?)+\[!([A-Za-z]+)\]/;
+const VISUAL_MARKER = /\[\[visual:[^\]\n]*\]\]/;
+
+/** Each line of a Markdown text outside its fenced code blocks (``` or ~~~). */
+function proseLines(md: string): string[] {
+  const out: string[] = [];
+  let fence: string | null = null;
+  for (const line of md.split("\n")) {
+    const open = /^ {0,3}(`{3,}|~{3,})/.exec(line);
+    if (fence !== null) {
+      if (open !== null && open[1]![0] === fence[0] && open[1]!.length >= fence.length && line.trim() === open[1]) fence = null;
+    } else if (open !== null) fence = open[1]!;
+    else out.push(line);
+  }
+  return out;
+}
+
+/**
+ * Every Markdown text of an item, in every language, with its path
+ * (`editorial`, `translations.hi-Latn.sections[2].body`): each string that is
+ * not code or a test's data.
+ */
+function markdownTexts(value: unknown, at: string, out: { readonly at: string; readonly text: string }[], depth = 0): void {
+  if (depth > 32) return;
+  if (typeof value === "string") {
+    if (value.includes("\n") || value.includes("[")) out.push({ at, text: value });
+  } else if (Array.isArray(value)) value.forEach((v, i) => markdownTexts(v, `${at}[${i}]`, out, depth + 1));
+  else if (typeof value === "object" && value !== null) {
+    for (const [k, v] of Object.entries(value)) if (!CODE_FIELDS.has(k)) markdownTexts(v, at === "" ? k : `${at}.${k}`, out, depth + 1);
+  }
+}
+
+/**
+ * The rich-format rules on any Markdown text (CONTENT-FORMAT §2d, §7a): a
+ * quote that opens with a `[!NAME]` Learn does not draw is a warning (it
+ * shows as a plain quote); in a lesson, a `[[visual:...]]` in a section's
+ * body is an error, since a lesson section's one visual (`sections[].visual`)
+ * is drawn at the section's end and a marker would show as it is.
+ */
+function checkMarkdown(type: ContentType, item: Record<string, unknown>, r: RuleReport): void {
+  const texts: { readonly at: string; readonly text: string }[] = [];
+  markdownTexts(item, "", texts);
+  for (const { at, text } of texts) {
+    const lines = proseLines(text);
+    const unknown = new Set<string>();
+    for (const line of lines) {
+      const name = CALLOUT_LINE.exec(line)?.[1];
+      if (name !== undefined && !CALLOUT_NAMES.includes(name.toUpperCase())) unknown.add(name);
+    }
+    for (const name of unknown) r.warnings.push(`${at}: [!${name}] is not a callout Learn draws (${CALLOUT_NAMES.join(", ")}): it shows as a plain quote`);
+    if (type === "lesson" && /(?:^|\.)sections\[\d+\]\.body$/.test(at)) {
+      const marker = lines.map((l) => VISUAL_MARKER.exec(l.replace(/`[^`]*`/g, ""))?.[0]).find((m) => m !== undefined);
+      if (marker !== undefined) r.errors.push(`${at}: ${marker} is not drawn in a lesson: a section's one visual is its \`visual\`, shown at the section's end; take the marker out`);
+    }
+  }
+}
+
 function checkCommon(item: Record<string, unknown>, r: RuleReport) {
   const text = JSON.stringify(item);
   const site = PROBLEM_SITES.exec(text);
@@ -424,6 +489,7 @@ export function ruleProblems(type: ContentType, item: unknown, context: RuleCont
 export function ruleGates(type: ContentType, item: unknown, context: RuleContext = {}): { readonly errors: readonly { readonly gate: "rules" | "language"; readonly message: string }[]; readonly warnings: readonly string[] } {
   const r: RuleReport = { errors: [], warnings: [] };
   checkCommon(item as Record<string, unknown>, r);
+  checkMarkdown(type, item as Record<string, unknown>, r);
   if (type === "dsa-problem") dsa(item as DsaItem, r);
   else if (type === "sql-problem") sql(item as SqlItem, r);
   else if (type === "mcq") mcq(item as McqItem, r);

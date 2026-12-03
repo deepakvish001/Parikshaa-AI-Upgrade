@@ -270,3 +270,50 @@ describe("the search fields, seo (tracker 142w)", () => {
     );
   });
 });
+
+describe("the rich format's callouts and a lesson's visuals (CONTENT-FORMAT §2d, §7a)", () => {
+  const withBody = (item: ReturnType<typeof bilingualLesson>, i: number, en: string, hg = en) => ({
+    ...item,
+    sections: item.sections.map((s, k) => (k === i ? { ...s, body: `${s.body}\n\n${en}` } : s)),
+    translations: { "hi-Latn": { ...item.translations["hi-Latn"], sections: item.translations["hi-Latn"].sections.map((s, k) => (k === i ? { ...s, body: `${s.body}\n\n${hg}` } : s)) } },
+  });
+
+  it("warns on a quote that opens with a [!NAME] Learn does not draw, in every language and field", () => {
+    const base = bilingualLesson();
+    const before = ruleProblems("lesson", base);
+    const odd = ruleProblems("lesson", withBody(base, 1, "> [!FOO]\n> A box Learn has no style for.", "> [!foo]\n> Ek box."));
+    expect(odd.errors).toEqual(before.errors);
+    const callouts = (warnings: readonly string[]) => warnings.filter((w) => w.includes("is not a callout"));
+    expect(callouts(before.warnings)).toEqual([]);
+    expect(callouts(odd.warnings)).toEqual([
+      "sections[1].body: [!FOO] is not a callout Learn draws (NOTE, TIP, WARNING, SUMMARY, STEPS, INTERVIEW): it shows as a plain quote",
+      "translations.hi-Latn.sections[1].body: [!foo] is not a callout Learn draws (NOTE, TIP, WARNING, SUMMARY, STEPS, INTERVIEW): it shows as a plain quote",
+    ]);
+    // The six callouts, in any case, and a [!NAME] in a code block or not opening a quote, are fine.
+    const fine = ["> [!NOTE]\n> a", "> [!tip]\n> b", "> [!Warning] c", "> [!SUMMARY]\n> d", "> [!STEPS]\n> 1. **Read**: e", "> [!INTERVIEW]\n> f", "```markdown\n> [!FOO]\n```", "Write [!FOO] in a sentence."];
+    expect(callouts(ruleProblems("lesson", withBody(base, 1, fine.join("\n\n"))).warnings)).toEqual([]);
+    // A DSA editorial too.
+    const dsaWarnings = ruleProblems("dsa-problem", dsaItem({ editorial: `${dsa.editorial}\n\n> [!HINT]\n> Try 2 pointers.` })).warnings;
+    expect(dsaWarnings).toContain("editorial: [!HINT] is not a callout Learn draws (NOTE, TIP, WARNING, SUMMARY, STEPS, INTERVIEW): it shows as a plain quote");
+  });
+
+  it("refuses a [[visual:...]] in a lesson section's body: the section's visual is drawn at its end", () => {
+    const base = bilingualLesson();
+    const before = ruleProblems("lesson", base);
+    const marked = ruleProblems("lesson", withBody(base, 2, "The walk:\n\n[[visual:courier-501]]"));
+    expect(marked.errors.filter((e) => !before.errors.includes(e))).toEqual([
+      "sections[2].body: [[visual:courier-501]] is not drawn in a lesson: a section's one visual is its `visual`, shown at the section's end; take the marker out",
+      "translations.hi-Latn.sections[2].body: [[visual:courier-501]] is not drawn in a lesson: a section's one visual is its `visual`, shown at the section's end; take the marker out",
+    ]);
+    // In code, it is text; in a DSA editorial, it is the visual's place (content-visual-rules.ts reads those).
+    expect(ruleProblems("lesson", withBody(base, 2, "Write `[[visual:id]]` in an editorial.\n\n```text\n[[visual:x]]\n```")).errors).toEqual(before.errors);
+  });
+
+  it("finds nothing new in the samples' lessons and editorials", () => {
+    for (const b of readBundle(samplesZip()).items) {
+      const r = ruleProblems(contentTypeOf(b.item)!, b.item);
+      expect(r.warnings.filter((w) => w.includes("is not a callout")), b.file).toEqual([]);
+      expect(r.errors.filter((e) => e.includes("is not drawn in a lesson")), b.file).toEqual([]);
+    }
+  });
+});
