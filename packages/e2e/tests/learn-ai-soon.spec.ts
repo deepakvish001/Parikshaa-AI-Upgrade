@@ -95,6 +95,7 @@ test("on a laptop: Soon on every way in, the card from each, the author's hint 1
   // The workspace: the author's first hint opens free; the next is coming; the pane and "Why does it fail? Ask" open the card.
   await page.goto(`/practice/${site}/problems/${day.code!.slug}?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: day.code!.title })).toBeVisible();
+  await expect(page.locator(".cm-content")).toBeVisible();
   await page.getByRole("button", { name: "Open hint 1 · free" }).click();
   await expect(page.getByText("The array is sorted. What does a sum that is too small tell you?")).toBeVisible();
   await expect(page.getByText("Hint 2 · Coming soon in paid plan")).toBeVisible();
@@ -104,7 +105,7 @@ test("on a laptop: Soon on every way in, the card from each, the author's hint 1
   const result = page.getByRole("tabpanel", { name: "Result" });
   await expect(result.getByText("Wrong answer", { exact: true })).toBeVisible({ timeout: 30_000 });
   await result.getByRole("button", { name: "Why does it fail? Ask Soon" }).click();
-  await card(page.locator(".lw-panes"));
+  await card(page.locator(".lw-panes .kit-pane-ai"));
   await expect(page.getByRole("button", { name: "Sahayak Soon", pressed: true })).toBeVisible();
   await chromeIsEnglish(page);
   expect(await seriousOrCritical(page)).toEqual([]);
