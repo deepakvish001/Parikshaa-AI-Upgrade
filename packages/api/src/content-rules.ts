@@ -83,12 +83,21 @@ const APTITUDE_HEADINGS: Record<string, readonly string[]> = { en: ["Understand"
 /**
  * An L0 problem's editorial (DSA-CP §5d, §16 #15; plan P03): one approach, the
  * optimal one, under this `###` heading in step 2 instead of the brute → optimal
- * journey, and 800 words are enough. The brute and optimal headings are still
- * taken.
+ * journey. The brute and optimal headings are still taken. A `standard` L0
+ * editorial needs only 800 words (`L0_EDITORIAL_WORDS`); a `long` one is held to
+ * its level's target (`LONG_EDITORIAL_WORDS`).
  */
 export const L0_EDITORIAL_HEADING: Readonly<Record<string, string>> = { en: "Direct approach", "hi-Latn": "Seedha tareeka" };
-/** An L0 editorial's word target: lower than the item's own `target_words`, this one holds. */
+/** A `standard` L0 editorial's word target: lower than the item's own `target_words`, this one holds. */
 export const L0_EDITORIAL_WORDS = 800;
+/**
+ * A `long` DSA editorial's word target by the problem's level (owner decision 11,
+ * 3 Dec 2026; tracker 142w): the length grows with the problem's depth, never
+ * with filler. Higher than the item's own `target_words`, this one holds, in
+ * each language; the gate fails below 85% of it (2,550 · 4,675 · 8,075 · 9,350),
+ * words counted outside code blocks.
+ */
+export const LONG_EDITORIAL_WORDS: Readonly<Record<string, number>> = { L0: 3000, L1: 5500, L2: 9500, L3: 11000, L4: 11000 };
 /**
  * Whether a lesson's hands-on task must have at least 8 tests with 2 or more
  * each of samples, minimal, boundary and edge and 1 hidden (plan D17, D20, VF29):
@@ -122,10 +131,27 @@ export const bruteHeldTo = (group: { readonly group: string; readonly brute?: bo
 export interface EditorialOptions {
   readonly needCodeTabs?: boolean;
   readonly visuals?: readonly { id: string }[];
-  /** The problem's level: an L0 editorial may take the one-approach shape, and 800 words are enough (`L0_EDITORIAL_*`). */
+  /**
+   * The problem's level: an L0 editorial may take the one-approach shape, and a `standard` one needs only 800 words
+   * (`L0_EDITORIAL_*`); a `long` DSA editorial is held to its level's target (`LONG_EDITORIAL_WORDS`).
+   */
   readonly level?: string | undefined;
   /** A DSA editorial: step 2 walks from `### Brute force` to `### Optimal` (or, at L0, has the one direct approach). */
   readonly approaches?: boolean;
+}
+
+/**
+ * The word target the gate holds an editorial to, in every language, and how a
+ * report names it: a `standard` L0 editorial the lower of its own target and 800;
+ * a `long` DSA editorial (`approaches`) the higher of its own target and its
+ * level's (`LONG_EDITORIAL_WORDS`); any other its own target.
+ */
+export function editorialTarget(length: { readonly form: string; readonly target_words: number }, options: EditorialOptions = {}): { readonly target: number; readonly named: string } {
+  const own = length.target_words;
+  if (length.form === "standard" && options.level === "L0" && own > L0_EDITORIAL_WORDS) return { target: L0_EDITORIAL_WORDS, named: `the L0 target ${L0_EDITORIAL_WORDS}` };
+  const level = length.form === "long" && options.approaches === true && options.level !== undefined ? LONG_EDITORIAL_WORDS[options.level] : undefined;
+  if (level !== undefined && level > own) return { target: level, named: `the ${options.level} long target ${level}` };
+  return { target: own, named: `the target ${own}` };
 }
 
 /** An editorial's headings, callouts, markers and length, in the language `lang` (the translations' too, content-text.ts). */
@@ -152,10 +178,9 @@ export function checkEditorial(md: string, length: { form: string; target_words:
   }
   const words = countWords(md);
   if (length !== undefined) {
-    const target = l0 ? Math.min(length.target_words, L0_EDITORIAL_WORDS) : length.target_words;
-    const of = target < length.target_words ? `the L0 target ${target}` : `the target ${target}`;
-    if (words < 0.85 * target) r.errors.push(`editorial: ${words} words, below 85% of ${of}`);
-    else if (words < target) r.warnings.push(`editorial: ${words} words, under ${of}`);
+    const { target, named } = editorialTarget(length, options);
+    if (words < 0.85 * target) r.errors.push(`editorial: ${words} words, below 85% of ${named}`);
+    else if (words < target) r.warnings.push(`editorial: ${words} words, under ${named}`);
   }
   if (!/time complexity/i.test(md) && !/samay/i.test(md)) r.errors.push("editorial: no time complexity in Testing / Reflection");
 }
@@ -199,6 +224,47 @@ function checkCommon(item: Record<string, unknown>, r: RuleReport) {
     });
     for (const n of names) if (!text.includes(`{{${n}}}`)) r.warnings.push(`variant parameter ${n} is never used as {{${n}}}`);
   }
+  if (typeof item.seo === "object" && item.seo !== null) checkSeo(item.seo as SeoFields, r);
+}
+
+/** An item's search fields (CONTENT-FORMAT §2j), as the schema has already shaped them. */
+interface SeoFields {
+  readonly title?: unknown;
+  readonly description?: unknown;
+  readonly keywords?: unknown;
+}
+/** Common Hindi words: two of them in the search fields read as Hinglish (the language gate's L10 uses more). */
+const HINGLISH_WORDS = new Set(["hai", "hain", "ka", "ki", "ke", "ko", "se", "aur", "mein", "kya", "kaise", "nahi", "karo", "seekho", "sawaal"]);
+
+/**
+ * The search fields (tracker 142w): the schema holds their lengths (title up to
+ * 60 characters, description 120–155, 4–8 keywords); gate 2 holds them to plain
+ * English, which is what a search page shows: no Devanagari, Markdown, markers or
+ * links, and no keyword twice in another case. Hinglish words are a warning.
+ */
+function checkSeo(seo: SeoFields, r: RuleReport): void {
+  const fields: [string, string][] = [];
+  if (typeof seo.title === "string") fields.push(["seo.title", seo.title]);
+  if (typeof seo.description === "string") fields.push(["seo.description", seo.description]);
+  const keywords = Array.isArray(seo.keywords) ? seo.keywords.filter((k): k is string => typeof k === "string") : [];
+  keywords.forEach((k, i) => fields.push([`seo.keywords[${i}]`, k]));
+  for (const [at, value] of fields) {
+    if (/[ऀ-ॿ]/.test(value)) r.errors.push(`${at}: search fields are in English (Latin script), not Devanagari`);
+    if (/\[\[|\]\(|`|\*\*|<[a-z/]|https?:\/\/|www\./i.test(value)) r.errors.push(`${at}: plain text only (no Markdown, [[markers]], HTML or links)`);
+  }
+  const seen = new Map<string, number>();
+  keywords.forEach((k, i) => {
+    const key = k.trim().toLowerCase().replace(/\s+/g, " ");
+    const first = seen.get(key);
+    if (first !== undefined) r.errors.push(`seo.keywords[${i}]: "${k}" repeats seo.keywords[${first}]`);
+    else seen.set(key, i);
+  });
+  const prose = fields.filter(([at]) => !at.startsWith("seo.keywords")).map(([, v]) => v).join(" ");
+  const hindi = prose
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    .filter((w) => HINGLISH_WORDS.has(w));
+  if (hindi.length >= 2) r.warnings.push(`seo: reads as Hinglish (${[...new Set(hindi)].join(", ")}): write the search fields in English`);
 }
 
 function dsa(item: DsaItem, r: RuleReport) {
@@ -235,6 +301,10 @@ function dsa(item: DsaItem, r: RuleReport) {
   // An L0 problem may have the one optimal approach (L0_EDITORIAL_HEADING).
   for (const a of item.level === "L0" ? ["optimal"] : ["brute", "optimal"]) if (!item.approaches.some((x) => x.name === a)) r.errors.push(`approaches: no ${a}`);
   checkEditorial(item.editorial, item.editorial_length, item.text_language, r, { visuals: item.visuals ?? [], level: item.level, approaches: true });
+  const levelTarget = item.editorial_length.form === "long" ? LONG_EDITORIAL_WORDS[item.level] : undefined;
+  if (levelTarget !== undefined && item.editorial_length.target_words < levelTarget) {
+    r.warnings.push(`editorial_length: target_words ${item.editorial_length.target_words} is under the ${item.level} long target ${levelTarget}, which the gate holds the editorial to: write ${levelTarget}`);
+  }
 }
 
 function sql(item: SqlItem, r: RuleReport) {
