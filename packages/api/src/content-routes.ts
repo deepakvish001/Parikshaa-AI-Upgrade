@@ -60,6 +60,10 @@ const itemReport = z.object({
   problems: z.array(gateProblem).readonly(),
   warnings: z.array(z.string()).readonly().describe("For the reviewer: what to look at, and what was not checked yet."),
   checkedAt: z.string().nullable(),
+  languages: z
+    .array(z.string())
+    .readonly()
+    .describe("The item's languages: its own first (text_language), then those it has a translation in, e.g. [\"en\", \"hi-Latn\"]. Empty when it could not be read."),
   current: z
     .object({
       version: z.number(),

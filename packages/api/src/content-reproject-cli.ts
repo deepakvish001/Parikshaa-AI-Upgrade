@@ -4,31 +4,43 @@ import { formatReproject, reprojectLive } from "./content-reproject.js";
 
 /**
  * Write the live rows' text again as publishing writes it now (plan 142p,
- * content-reproject.ts): the published problems' editorials and lessons'
- * bodies, where they differ and still hold what a publish wrote, nothing else.
+ * 142r, lane 1A; content-reproject.ts), with their texts in other languages
+ * (plan H3): the published problems' editorials, lessons' bodies and
+ * `translations`, their quiz and hands-on problems' `translations`, and the
+ * declared tracks' and modules' `translations`, where they differ and still
+ * hold what a publish wrote; nothing else.
  *
  *   DATABASE_URL=… npm run reproject -w @parikshaa/api                   # a dry run: how many would be written
  *   DATABASE_URL=… npm run reproject -w @parikshaa/api -- --write [--org ID]
  *   DATABASE_URL=… npm run reproject -w @parikshaa/api -- --write --force [--org ID]
  *
+ * On the API's machine, as scripts/content-import-vm.sh --reproject runs it:
+ *
+ *   docker compose … run --rm --no-deps -T api node packages/api/dist/content-reproject-cli.js --org parikshaa [--write]
+ *
  * A row whose text is not as a publish wrote it (edited on the site, or
- * published by an older server) is left and named; --force writes it too,
- * and a staff edit on it is lost: read the names a run without it gives first.
+ * published by an older server) is left and named, its texts in other
+ * languages with it; --force writes it too, and a staff edit on it is lost:
+ * read the names a run without it gives first.
  *
  * As the runtime role (parikshaa_app), organisation by organisation, or the
  * one --org names. A dry run reads the same pages and writes nothing: run it
- * first and read the counts (staging, 3 Dec 2026: up to 1,792 rows). A run
- * cut off can be run again: a row written is passed over. The content import
- * runs this itself, after the move (content-import-cli.ts).
+ * first and read the counts (staging S0-S5, 3 Dec 2026: 2,711 problem rows,
+ * 1,672 problems and 841 quiz and 198 hands-on problems; 120 lessons; the
+ * dsa-cp track from the 6 stage manifests, 24 modules). A run cut off can be
+ * run again: a row written is passed over. The content import runs this
+ * itself, after the move (content-import-cli.ts).
  *
  * Run --write once every API serving the database has this code: an older one
- * writes the earlier text at its next publish, and its language rule would
- * compare a lesson's new version (the earlier text) with a body written here.
- * After a deploy, until this or an import has run, the other way round: a
- * lesson uploaded from the console is compared with the body an earlier server
- * wrote (a dry run as a table): a little less alike, never past the rule's
- * line for S0-S5 (each of the 112 at least 0.97 alike, the line 0.8; measured
- * 3 Dec 2026).
+ * writes the earlier text, and no texts in other languages, at its next
+ * publish, and its language rule would compare a lesson's new version (the
+ * earlier text) with a body written here. After a deploy, until this or an
+ * import has run, the other way round: a lesson uploaded from the console is
+ * compared with the body an earlier server wrote: a little less alike, never
+ * past the rule's line for S0-S5.
+ *
+ * Exit code 0; 1 when it could not run, or when --write left a row that
+ * changed while it was written (run it again).
  */
 
 const USAGE = "usage: DATABASE_URL=… reproject [--write [--force]] [--org ID]\n";
@@ -53,19 +65,30 @@ try {
   let differ = 0;
   let rewritten = 0;
   let edited = 0;
+  let unfit = 0;
+  let failed = 0;
+  let changed = 0;
   for (const org of orgs) {
     const report = await reprojectLive({ content, practice, prep, orgId: org, dryRun: !write, force, log: (line) => process.stderr.write(`${line}\n`) });
-    differ += report.problems.differ + report.lessons.differ;
-    rewritten += report.problems.rewritten + report.lessons.rewritten;
-    edited += report.problems.edited + report.lessons.edited;
-    if (report.problems.rows + report.lessons.rows + report.drafts + report.missing + report.failed > 0) process.stdout.write(`${formatReproject(org, report)}\n`);
+    const rows = [report.problems, report.lessons, report.children];
+    differ += rows.reduce((n, c) => n + c.differ, 0) + report.tracks.differ;
+    rewritten += rows.reduce((n, c) => n + c.rewritten, 0) + report.tracks.rewritten;
+    edited += rows.reduce((n, c) => n + c.edited, 0);
+    unfit += rows.reduce((n, c) => n + c.unfit, 0);
+    failed += report.failed;
+    changed += rows.reduce((n, c) => n + c.changed, 0) + report.tracks.changed;
+    if (rows.reduce((n, c) => n + c.rows, 0) + report.tracks.rows + report.drafts + report.missing + report.failed > 0) process.stdout.write(`${formatReproject(org, report)}\n`);
   }
   process.stdout.write(
     (write
-      ? `Wrote ${rewritten} of ${differ - edited} rows' text again, across ${orgs.length} organisations`
-      : `${differ - edited} rows' text would be written again, across ${orgs.length} organisations (a dry run: nothing changed; run with --write)`) +
-      (edited > 0 ? `; ${edited} not as a publish wrote them, left (named above; --force writes them, a staff edit lost)\n` : "\n"),
+      ? `Wrote ${rewritten} of ${differ - edited - unfit} rows' text again, across ${orgs.length} organisations${changed > 0 ? `; ${changed} changed meanwhile: run again` : ""}`
+      : `${differ - edited - unfit} rows' text would be written again, across ${orgs.length} organisations (a dry run: nothing changed; run with --write)`) +
+      (edited > 0 ? `; ${edited} not as a publish wrote them, left (named above; --force writes them, a staff edit lost)` : "") +
+      (unfit > 0 ? `; ${unfit} whose question no longer takes their texts in other languages, left (named above: fix the question, or publish a new version)` : "") +
+      (failed > 0 ? `; ${failed} could not be projected or written (named above)` : "") +
+      "\n",
   );
+  if (write && changed > 0) process.exitCode = 1;
 } catch (error) {
   process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 1;
