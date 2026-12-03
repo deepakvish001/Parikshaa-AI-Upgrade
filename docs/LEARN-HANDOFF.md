@@ -446,6 +446,17 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   (seedha `api.staging...` 403). Read-only jaanch workflow `wf_6d9a879b-081` (course bananam repo, 120 lessons ke quiz, DB/storage, pages).
   `main` (#130) `claude/learn-v2` me mila (tracker 142l ka takraav: dono ki baat rakhi). PreCompact hook (plugin session-handoff) repo ki
   jad me `HANDOFF*.md` maangta: wahan `HANDOFF.session7.md` local hai, `.git/info/exclude` me (commit nahi hota); ruke to /handoff chalao.
+- **3 Dec ~06:20 UTC: read-only jaanch `wf_6d9a879b-081` (4 checker + har kami par skeptic): sab PASS.** Course: `dsa-cp` 24 modules,
+  1,990 items = 1,792 launch items + 198 hands-on (112 lessons se); repo se 0 missing/extra/duplicate, kram aur module sahi; DB me bhi 1,990.
+  Quiz: 120 lessons, 841/841 sawaal (pehle khaali 33 lessons ke 215 bhi), 0 khaali. Storage: 2,839 problems published; 0 row bina tests;
+  64 KiB se bade inline tests 0; bucket `learn-tests` 1,403 objects (2.37 GB), 0 gayab, 0 anath; DB 158 MB. Pages: 23 item + 5 course pages
+  200, 0 console error; S6–S12 "Jald aa raha". Judge ka sign-in submit abhi bhi jaancha nahi (sign-in mana tha).
+  **Pakki chhoti kamiyan:** (1) S5 `monotonic-stack` quiz Q5 me do options "the right answer" (EN + HG; key sahi): fix branch
+  `claude/s5-quiz-wording` (`01ca6a92`, lesson v2), PR → merge → S5 import. (2) `content_items.item` (lesson ka source) me 198 hands-on
+  ke tests ab bhi inline (~26 MB, 84 > 64 KiB); learner/judge storage se padhte. Owner faisla: source hubahu rakhna hai ya publish par
+  storage pointer (tab tak koi khatra nahi, DB 158 MB / 8 GB). (3) `prep.ts` `#items` padh na sakne wala item chupchaap chhodta hai
+  (isi se 2000 wali kami chhupi thi): warning ya ginti ka test, UI/features ke kaam ke saath. (4) `dsa-cp` description ICPC tak kehta,
+  live sirf S0–S5 (copy, owner ke review par).
 
 **AGLA SESSION YAHAN SE SHURU KARE (1 Dec 2026, 15:30 UTC; `session_01MiRzQ8bF1sYH2WKdfvLHWh` ka context bhar gaya):**
 
