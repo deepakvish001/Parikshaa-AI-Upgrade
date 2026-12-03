@@ -89,7 +89,8 @@ export interface AssembleOptions {
   readonly tutorModel?: string;
   /**
    * Sahayak's AI is coming soon (sahayak.ts TUTOR_COMING_SOON): every ask that would call the model is refused with
-   * 403 coming_soon. Absent: the constant. False only for a server that opens the AI on purpose (`SAHAYAK=on`).
+   * 403 coming_soon. Absent: the constant. False only for a server that opens the AI on purpose (`SAHAYAK=on`), and
+   * for the browser suite's stack, which answers with a scripted model.
    */
   readonly tutorSoon?: boolean;
   /** Who Parikshaa's tax invoices are issued by. */
