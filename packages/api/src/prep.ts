@@ -87,6 +87,7 @@ export interface Reward {
 const NONE: Reward = { coins: 0, reasons: [] };
 
 interface State {
+  /** The problems the tracks name, read by their ids: for a learner, the published ones. */
   readonly problems: ReadonlyMap<string, PracticeProblem>;
   readonly lessons: ReadonlyMap<string, Lesson>;
   readonly tracks: readonly Track[];
@@ -178,14 +179,19 @@ export class PrepService {
 
   async #state(site: PracticeSite, learner: Learner | null): Promise<State> {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
-    const [problems, lessons, tracks, progress, done, frozen] = await Promise.all([
-      this.#practice.problems(scope),
+    const [lessons, tracks, progress, done, frozen] = await Promise.all([
       this.#store.lessons(scope),
       this.#store.tracks(scope),
       this.#practice.progress(scope),
       this.#store.lessonsDone(scope),
       this.#store.freezes(scope),
     ]);
+    // By their ids, wherever they stand: a list of the site's problems once stopped at 2,000 and dropped
+    // the rest from every track without a word (staging, 3 Dec 2026: dsa-cp showed 1,366 of its 1,990 items).
+    const problems = await this.#practice.problemsByIds(
+      scope,
+      tracks.flatMap((t) => t.modules.flatMap((m) => m.items.flatMap((i) => (i.problemId === null ? [] : [i.problemId])))),
+    );
     return {
       problems: new Map(problems.map((p) => [p.id, p])),
       lessons: new Map(lessons.map((l) => [l.id, l])),
@@ -287,7 +293,7 @@ export class PrepService {
   async #quiz(site: PracticeSite, lessonId: string): Promise<readonly PracticeProblem[]> {
     const ids = await this.#store.lessonQuiz(practiceStaff(site.orgId), lessonId);
     if (ids.length === 0) return [];
-    const byId = new Map((await this.#practice.problems(practiceStaff(site.orgId))).map((p) => [p.id, p]));
+    const byId = new Map((await this.#practice.problemsByIds(practiceStaff(site.orgId), ids)).map((p) => [p.id, p]));
     return ids
       .map((id) => byId.get(id))
       .filter((p): p is PracticeProblem => p !== undefined && p.published && (p.question.kind === "mcq" || p.question.kind === "numeric"));
@@ -508,8 +514,9 @@ export class PrepService {
       .at(-1)!;
     // Open once its work is done, or its days are over.
     const open = tasks.every((t) => t.doneAt !== null) || today > lastDay;
-    const problems = new Map((await this.#practice.problems(practiceStaff(site.orgId))).map((p) => [p.id, p]));
-    const asked = [...new Set(tasks.filter((t) => t.kind === "practice" && t.itemId !== null).map((t) => t.itemId!))]
+    const practiced = [...new Set(tasks.filter((t) => t.kind === "practice" && t.itemId !== null).map((t) => t.itemId!))];
+    const problems = new Map((await this.#practice.problemsByIds(practiceStaff(site.orgId), practiced)).map((p) => [p.id, p]));
+    const asked = practiced
       .map((id) => problems.get(id))
       .filter((p): p is PracticeProblem => p !== undefined && (p.question.kind === "mcq" || p.question.kind === "numeric"))
       .slice(0, QUIZ_QUESTIONS);
@@ -571,7 +578,11 @@ export class PrepService {
   async sprintNotes(site: PracticeSite, learner: Learner, sprint: number) {
     const { scope, tasks } = await this.#sprint(site, learner, sprint);
     const staff = practiceStaff(site.orgId);
-    const [problems, lessons, notes] = await Promise.all([this.#practice.problems(staff), this.#store.lessons(staff), this.#store.notes(scope)]);
+    const [problems, lessons, notes] = await Promise.all([
+      this.#practice.problemsByIds(staff, tasks.flatMap((t) => (t.itemId === null ? [] : [t.itemId]))),
+      this.#store.lessons(staff),
+      this.#store.notes(scope),
+    ]);
     const problemOf = new Map(problems.map((p) => [p.id, p]));
     const lessonOf = new Map(lessons.map((l) => [l.id, l]));
     const noteOf = new Map(notes.map((n) => [`${n.refKind}:${n.refId}`, n]));
@@ -636,10 +647,11 @@ export class PrepService {
    * plan and not solved, easiest first: one a day through the middle of the
    * plan, after the day's own work.
    */
-  #withRole(state: State, role: string | null, tasks: readonly TaskDraft[]): readonly TaskDraft[] {
+  async #withRole(site: PracticeSite, learner: Learner, state: State, role: string | null, tasks: readonly TaskDraft[]): Promise<readonly TaskDraft[]> {
     if (role === null || tasks.length === 0) return tasks;
     const order = { easy: 0, medium: 1, hard: 2 } as const;
-    const extras = [...state.problems.values()]
+    // Any of the site's problems may be one: every one the learner may read, whole (problems() has no cap).
+    const extras = (await this.#practice.problems(practiceLearner(site.orgId, learner.id)))
       .filter((p) => !tasks.some((t) => t.itemId === p.id) && !state.solved.has(p.id) && fitsRole(role, p))
       .sort((a, b) => order[a.difficulty] - order[b.difficulty] || a.title.localeCompare(b.title))
       .slice(0, ROLE_EXTRAS);
@@ -700,7 +712,7 @@ export class PrepService {
     await this.#planAllowed(site, learner);
     const { track, level, offDays, weekendMinutes, role, state, outcome } = await this.#planFor(site, learner, input);
     const goal = (input.goal ?? "").trim().slice(0, 200);
-    const tasks = await this.#withCompanies(site, learner, this.#withRole(state, role, outcome.tasks));
+    const tasks = await this.#withCompanies(site, learner, await this.#withRole(site, learner, state, role, outcome.tasks));
     await this.#store.startPlan(
       practiceLearner(site.orgId, learner.id),
       { trackId: track.id, level, deadline: input.deadline, dailyMinutes: input.dailyMinutes, weekendMinutes, offDays, goal, role },
@@ -717,7 +729,7 @@ export class PrepService {
   async #withCompanies(site: PracticeSite, learner: Learner, tasks: readonly TaskDraft[]): Promise<readonly TaskDraft[]> {
     const ids = (await this.#companyProblems(site, learner)).filter((id) => !tasks.some((t) => t.itemId === id));
     if (ids.length === 0 || tasks.length === 0) return tasks;
-    const problems = new Map((await this.#practice.problems(practiceStaff(site.orgId))).map((p) => [p.id, p]));
+    const problems = new Map((await this.#practice.problemsByIds(practiceStaff(site.orgId), ids)).map((p) => [p.id, p]));
     const days = [...new Set(tasks.map((t) => t.day))].sort();
     const tail = days.slice(Math.floor(days.length * 0.7));
     const out = [...tasks];
@@ -762,7 +774,7 @@ export class PrepService {
     const begun = Math.max(0, ...tasks.filter((t) => t.doneAt !== null || t.day < settings.today).map((t) => t.sprint));
     const outcome = generatePlan({ ...settings, items: this.#remaining(track, state, plan.role), level: plan.level, start: settings.today });
     // Role problems already in the plan, done or kept, are not added twice.
-    const withRole = this.#withRole(state, plan.role, outcome.tasks).filter((t) => !kept.some((k) => k.itemId !== null && k.itemId === t.itemId));
+    const withRole = (await this.#withRole(site, learner, state, plan.role, outcome.tasks)).filter((t) => !kept.some((k) => k.itemId !== null && k.itemId === t.itemId));
     const laid = (await this.#withCompanies(site, learner, withRole)).map((t) => ({ ...t, sprint: t.sprint + begun, title: t.kind === "revise" && t.itemId === null ? `Sprint ${t.sprint + begun} revision` : t.title }));
     // A task kept for today goes first; new ones follow it on the same day.
     const after = new Map<string, number>();
@@ -831,7 +843,7 @@ export class PrepService {
   async #taskViews(site: PracticeSite, tasks: readonly Task[]) {
     if (tasks.length === 0) return [];
     const scope = practiceStaff(site.orgId);
-    const [problems, lessons] = await Promise.all([this.#practice.problems(scope), this.#store.lessons(scope)]);
+    const [problems, lessons] = await Promise.all([this.#practice.problemsByIds(scope, tasks.flatMap((t) => (t.itemId === null ? [] : [t.itemId]))), this.#store.lessons(scope)]);
     const problemOf = new Map(problems.map((p) => [p.id, p]));
     const lessonOf = new Map(lessons.map((l) => [l.id, l]));
     return tasks.map((t) => {
@@ -894,8 +906,8 @@ export class PrepService {
   async revision(site: PracticeSite, learner: Learner) {
     const scope = practiceLearner(site.orgId, learner.id);
     const today = this.#today();
-    const [cards, problems, notes] = await Promise.all([this.#store.cards(scope), this.#practice.problems(scope), this.#store.notes(scope)]);
-    const problemOf = new Map(problems.map((p) => [p.id, p]));
+    const [cards, notes] = await Promise.all([this.#store.cards(scope), this.#store.notes(scope)]);
+    const problemOf = new Map((await this.#practice.problemsByIds(scope, cards.map((c) => c.problemId))).map((p) => [p.id, p]));
     const noteOf = new Map(notes.filter((n) => n.refKind === "problem").map((n) => [n.refId, n.body]));
     const due = cards.filter((c) => c.dueOn <= today && problemOf.has(c.problemId));
     const at = new Date(this.#now()).toISOString();
@@ -936,14 +948,16 @@ export class PrepService {
 
   async lists(site: PracticeSite, learner: Learner) {
     const scope = practiceLearner(site.orgId, learner.id);
-    const [saved, state] = await Promise.all([this.#store.saved(scope), this.#state(site, learner)]);
+    const [saved, progress] = await Promise.all([this.#store.saved(scope), this.#practice.progress(scope)]);
+    const problemOf = new Map((await this.#practice.problemsByIds(scope, saved.map((s) => s.problemId))).map((p) => [p.id, p]));
+    const solved = new Set(progress.solved.map((s) => s.problemId));
     const names = [...new Set(["Bookmarks", ...saved.map((s) => s.list)])];
     return names.map((name) => {
       const problems = saved
         .filter((s) => s.list === name)
         .flatMap((s) => {
-          const p = state.problems.get(s.problemId);
-          return p === undefined ? [] : [{ slug: p.slug, title: p.title, difficulty: p.difficulty, solved: state.solved.has(p.id) }];
+          const p = problemOf.get(s.problemId);
+          return p === undefined ? [] : [{ slug: p.slug, title: p.title, difficulty: p.difficulty, solved: solved.has(p.id) }];
         });
       return { name, problems, solved: problems.filter((p) => p.solved).length };
     });
@@ -973,8 +987,8 @@ export class PrepService {
 
   async notes(site: PracticeSite, learner: Learner) {
     const scope = practiceLearner(site.orgId, learner.id);
-    const [notes, problems, lessons] = await Promise.all([this.#store.notes(scope), this.#practice.problems(scope), this.#store.lessons(scope)]);
-    const problemOf = new Map(problems.map((p) => [p.id, p]));
+    const [notes, lessons] = await Promise.all([this.#store.notes(scope), this.#store.lessons(scope)]);
+    const problemOf = new Map((await this.#practice.problemsByIds(scope, notes.flatMap((n) => (n.refKind === "problem" ? [n.refId] : [])))).map((p) => [p.id, p]));
     const lessonOf = new Map(lessons.map((l) => [l.id, l]));
     return notes.map((n) => ({
       kind: n.refKind,
@@ -1070,14 +1084,13 @@ export class PrepService {
       to = last < today ? last : today;
     }
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
-    const [days, todays, problems, progress, frozen] = await Promise.all([
+    const [days, todays, progress, frozen] = await Promise.all([
       from <= to ? this.#store.potd(scope, from, to) : Promise.resolve([]),
       to < today ? this.#store.potd(scope, today, today) : Promise.resolve([]),
-      this.#practice.problems(scope),
       this.#practice.progress(scope),
       learner === null ? Promise.resolve([] as readonly string[]) : this.#store.freezes(scope),
     ]);
-    const problemOf = new Map(problems.map((p) => [p.id, p]));
+    const problemOf = new Map((await this.#practice.problemsByIds(scope, [...days, ...todays].map((d) => d.problemId))).map((p) => [p.id, p]));
     const solvedOn = new Map(progress.solved.map((s) => [s.problemId, istDay(Date.parse(s.at))]));
     const view = (d: { day: string; problemId: string }) => {
       const p = problemOf.get(d.problemId);
@@ -1133,7 +1146,8 @@ export class PrepService {
     if (!/^[a-z0-9][a-z0-9-]{0,78}[a-z0-9]$/.test(slug)) throw new PracticeError("invalid", "An address is lowercase letters, digits and dashes");
     if (input.modules.length > 60) throw new PracticeError("invalid", "A track has 60 modules at most");
     const scope = practiceStaff(orgId);
-    const [problems, lessons] = await Promise.all([this.#practice.problems(scope), this.#store.lessons(scope)]);
+    const named = input.modules.flatMap((m) => m.items.flatMap((i) => (i.problemId === undefined ? [] : [i.problemId])));
+    const [problems, lessons] = await Promise.all([this.#practice.problemsByIds(scope, named), this.#store.lessons(scope)]);
     const problemIds = new Set(problems.map((p) => p.id));
     const lessonIds = new Set(lessons.map((l) => l.id));
     const modules = input.modules.map((m) => {
@@ -1195,8 +1209,8 @@ export class PrepService {
 
   /** The solutions a learner shared, with the problem each is for. */
   async myShares(site: PracticeSite, learner: Learner) {
-    const [shares, problems] = await Promise.all([this.#store.sharesOf(site.orgId, learner.id), this.#practice.problems(practiceStaff(site.orgId))]);
-    const byId = new Map(problems.map((p) => [p.id, p]));
+    const shares = await this.#store.sharesOf(site.orgId, learner.id);
+    const byId = new Map((await this.#practice.problemsByIds(practiceStaff(site.orgId), shares.map((s) => s.problemId))).map((p) => [p.id, p]));
     return shares.map((s) => {
       const p = byId.get(s.problemId);
       return { id: s.id, path: `/shares/${s.id}`, problem: p === undefined || !p.published ? null : { slug: p.slug, title: p.title }, language: s.language, createdAt: s.createdAt };
@@ -1212,10 +1226,7 @@ export class PrepService {
   async sharedCode(site: PracticeSite, id: string) {
     const share = /^[A-Za-z0-9_-]{10,24}$/.test(id) ? await this.#store.share(site.orgId, id) : null;
     if (share === null) throw new PracticeError("not_found", "No such shared solution");
-    const [problem, author] = await Promise.all([
-      (await this.#practice.problems(practiceStaff(site.orgId))).find((p) => p.id === share.problemId),
-      this.#practice.learnerById(site.orgId, share.learnerId),
-    ]);
+    const [[problem], author] = await Promise.all([this.#practice.problemsByIds(practiceStaff(site.orgId), [share.problemId]), this.#practice.learnerById(site.orgId, share.learnerId)]);
     return {
       problem: problem === undefined || !problem.published ? null : { slug: problem.slug, title: problem.title },
       author: author?.name ?? "A learner",
@@ -1236,7 +1247,7 @@ export class PrepService {
     if (!(await this.#store.lessons(practiceStaff(orgId))).some((l) => l.id === lessonId)) throw new PracticeError("not_found", "No such lesson");
     const ids = [...new Set(problemIds)];
     if (ids.length > LESSON_QUIZ_MAX) throw new PracticeError("invalid", `A quiz asks ${LESSON_QUIZ_MAX} questions at most`);
-    const byId = new Map((await this.#practice.problems(practiceStaff(orgId))).map((p) => [p.id, p]));
+    const byId = new Map((await this.#practice.problemsByIds(practiceStaff(orgId), ids)).map((p) => [p.id, p]));
     for (const id of ids) {
       const p = byId.get(id);
       if (p === undefined) throw new PracticeError("not_found", "No such problem");
@@ -1289,8 +1300,7 @@ export class PrepService {
   async setPotd(orgId: OrgId, day: string, problemId: string | null): Promise<void> {
     if (!DAY.test(day) || Number.isNaN(Date.parse(`${day}T00:00:00Z`))) throw new PracticeError("invalid", "A day is written YYYY-MM-DD");
     if (problemId !== null) {
-      const problems = await this.#practice.problems(practiceStaff(orgId));
-      const p = problems.find((x) => x.id === problemId);
+      const [p] = await this.#practice.problemsByIds(practiceStaff(orgId), [problemId]);
       if (p === undefined) throw new PracticeError("invalid", "The problem must be one of the site's");
       if (!p.published) throw new PracticeError("invalid", "The problem of the day must be published");
     }

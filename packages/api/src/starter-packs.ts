@@ -243,7 +243,7 @@ export class StarterPacks {
     if (pack === undefined) throw new PracticeError("not_found", "That pack is not offered yet");
     if (pack.imported) throw new PracticeError("slug_taken", "That pack is on this site already");
     const scope = practiceStaff(orgId);
-    const taken = new Set((await this.#practice.problems(scope)).map((p) => p.slug));
+    const taken = new Set((await this.#practice.problemKeys(scope)).map((p) => p.slug));
     let position = taken.size;
     const free = (wanted: string) => freeSlug(taken, wanted);
     const addProblem = async (p: { slug: string; title: string; question: Question; difficulty: "easy" | "medium" | "hard"; tags: readonly string[]; editorial: string; hint?: string }) =>

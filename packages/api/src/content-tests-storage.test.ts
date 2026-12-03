@@ -1,5 +1,6 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
+import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import type { FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it } from "vitest";
@@ -9,8 +10,8 @@ import type { CodeRunner } from "@parikshaa/runner";
 import { formatMove, moveInlineTests } from "./content-tests-move.js";
 import type { ContentUploads } from "./content-uploads.js";
 import type { JudgeOptions } from "./judge-queue.js";
-import { testsKey, TestSets } from "./test-sets.js";
-import { bundleJson, dsaItem, fakeRunner, MANIFEST, sqlItem, SUM } from "./testing/content-fixtures.js";
+import { canonicalTests, testsKey, TestSets } from "./test-sets.js";
+import { ADD, bundleJson, dsaItem, fakeRunner, lessonItem, MANIFEST, sqlItem, SUM } from "./testing/content-fixtures.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
@@ -266,6 +267,103 @@ describe("a content problem whose tests are over 64 KiB", () => {
     expect((await problem("list-total")).question).toMatchObject({ tests: expect.any(Array) });
     const token = await learner();
     expect((await call("POST", token, "/practice/learn/problems/list-total/submit", { answer: SUM.python, language: "python" })).json()).toMatchObject({ status: "passed", total: 25 });
+  });
+});
+
+describe("a lesson's hands-on task whose tests are over 64 KiB", () => {
+  /** The fixture's lesson, its hands-on task given a hidden test of 35,000 numbers: its tests come to about 70 KB of JSON. */
+  const bigLesson = () => {
+    const lesson = lessonItem();
+    const task = lesson.hands_on[0]!;
+    return lessonItem({ hands_on: [{ ...task, tests: [...task.tests, { id: "t4", input: `${"1 ".repeat(35_000)}\n`, expected: "35000\n", hidden: true }] }] });
+  };
+  const TASK = "os-what-a-process-is-add-two";
+  const taskTests = (item: ReturnType<typeof lessonItem>): CodeTest[] => item.hands_on[0]!.tests.map((t) => ({ ...t, weight: 1 }));
+
+  it("keeps them in storage when the lesson is published, as a problem's, and judges by every test", async () => {
+    const blobs = new CountingBlobs();
+    await setUp({ testBlobs: blobs });
+    const done = await upload([bigLesson()]);
+    expect(done.items.map((i: { slug: string; status: string }) => [i.slug, i.status])).toEqual([["os-what-a-process-is", "passed"]]);
+    const published = await call("POST", owner, "/practice-admin/content/publish", { upload: done.id });
+    expect(published.json()).toMatchObject({ published: [{ slug: "os-what-a-process-is" }], refused: [] });
+
+    // The task's row names one object, by the SHA-256 of its tests' canonical JSON, and keeps the sample alone inline.
+    const row = (await problem(TASK)).question as CodeQuestion;
+    expect("tests" in row).toBe(false);
+    const raw = canonicalTests(taskTests(bigLesson()));
+    expect(raw.length).toBeGreaterThan(64 * 1024);
+    expect(row.storedTests).toEqual({
+      sha256: createHash("sha256").update(raw).digest("hex"),
+      count: 4,
+      hidden: 3,
+      bytes: raw.length,
+      samples: [{ id: "t1", input: "1 2\n", expected: "3\n", hidden: false, weight: 1 }],
+    });
+    const key = testsKey(ORG, row.storedTests!.sha256);
+    expect([...blobs.inner.objects.keys()]).toEqual([key]);
+    expect(gunzipSync(blobs.inner.objects.get(key)!).toString()).toBe(raw);
+    expect(JSON.stringify(row).length).toBeLessThan(10_000);
+    // Publishing read it back once, checked, before the task went live.
+    expect(blobs.gets).toBe(1);
+
+    // A learner sees the sample and is judged on all four, the stored set from the cache publishing filled.
+    const token = await learner();
+    const shown = (await call("GET", token, `/practice/learn/problems/${TASK}`)).json();
+    expect(shown.question.samples).toEqual([expect.objectContaining({ input: "1 2\n", output: "3\n" })]);
+    const passed = await call("POST", token, `/practice/learn/problems/${TASK}/submit`, { answer: ADD.solution, language: "python" });
+    expect(passed.json()).toMatchObject({ status: "passed", passed: 4, total: 4 });
+    expect((await call("POST", token, `/practice/learn/problems/${TASK}/submit`, { answer: ADD.starter, language: "python" })).json()).toMatchObject({ status: "wrong_answer", total: 4 });
+    expect(blobs.gets).toBe(1);
+
+    // Nothing is left inline for the move to find.
+    const left = await moveInlineTests({ content: content(), practice: practice(), tests: new TestSets({ blobs: null }), orgId: ORG, dryRun: true });
+    expect(left.practice.rows).toBe(0);
+  });
+
+  it("keeps a set of 64 KiB or less inline, as before", async () => {
+    const blobs = new CountingBlobs();
+    await setUp({ testBlobs: blobs });
+    const done = await upload([lessonItem()]);
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: done.id })).json()).toMatchObject({ refused: [] });
+    const row = (await problem(TASK)).question as CodeQuestion;
+    expect(row.tests).toEqual(taskTests(lessonItem()));
+    expect(row.storedTests).toBeUndefined();
+    expect(blobs.puts + blobs.gets).toBe(0);
+  });
+
+  it("in production without storage, fails the lesson at gate storage rather than keep the set in the database; a small one passes", async () => {
+    await setUp({ requireTestStorage: true });
+    const done = await upload([bigLesson()]);
+    expect(done.items[0]).toMatchObject({ status: "failed", problems: [{ gate: "storage", message: expect.stringContaining("no test storage is configured") }] });
+    expect(await content().item(ORG, "lesson", "os-what-a-process-is")).toBeNull();
+    const small = await upload([lessonItem()]);
+    expect(small.items[0].status).toBe("passed");
+  });
+
+  it("refuses to publish the lesson while storage does not take the set or cannot read it back, and publishes it after", async () => {
+    const blobs = new CountingBlobs();
+    await setUp({ testBlobs: blobs, testCacheBytes: 0 });
+    const done = await upload([bigLesson()]);
+    expect(done.items[0].status).toBe("passed");
+    blobs.failPuts = 3;
+    const notKept = (await call("POST", owner, "/practice-admin/content/publish", { upload: done.id })).json();
+    expect(notKept).toMatchObject({ published: [], refused: [{ slug: "os-what-a-process-is", message: expect.stringContaining("could not be kept in storage") }] });
+    expect(await problem(TASK)).toBeNull();
+    blobs.failGets = 1;
+    const notRead = (await call("POST", owner, "/practice-admin/content/publish", { upload: done.id })).json();
+    expect(notRead).toMatchObject({ published: [], refused: [{ slug: "os-what-a-process-is", message: expect.stringContaining("cannot be read from storage") }] });
+    expect(await problem(TASK)).toBeNull();
+    // A server on the same database with no test storage would keep the set in the database: it does not publish it.
+    const other = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, runner: { run: fakeRunner().run }, requireTestStorage: true });
+    try {
+      const none = await other.app.inject({ method: "POST", url: "/practice-admin/content/publish", headers: bearer(owner), payload: { upload: done.id } });
+      expect(none.json()).toMatchObject({ published: [], refused: [{ slug: "os-what-a-process-is", message: expect.stringContaining("no test storage is configured") }] });
+    } finally {
+      await other.app.close();
+    }
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: done.id })).json()).toMatchObject({ published: [{ slug: "os-what-a-process-is" }], refused: [] });
+    expect((await problem(TASK)).question).toMatchObject({ storedTests: expect.objectContaining({ count: 4 }) });
   });
 });
 

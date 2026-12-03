@@ -529,11 +529,35 @@ export class PracticeStore {
 
   // --- problems --------------------------------------------------------------------
 
+  /**
+   * Every problem the scope may read (a learner's: the published ones), in
+   * place order, each whole: question, editorial and all. No cap: staging held
+   * 2,839 problems on 3 Dec 2026, and the 2,000 this once stopped at dropped
+   * the highest places from every list, track and quiz without a word. A
+   * caller that knows which problems it wants reads them by id
+   * (`problemsByIds`); one that wants addresses or texts alone, `problemKeys`
+   * or `problemTexts`.
+   */
   async problems(scope: PracticeScope): Promise<readonly PracticeProblem[]> {
     return scoped(this.#sql, scope, async (tx) =>
+      (await tx.query<ProblemRow>(`SELECT ${PROBLEM_COLUMNS} FROM practice_problems WHERE org_id = $1 ORDER BY position, created_at`, [scope.orgId])).map(toProblem),
+    );
+  }
+
+  /**
+   * The problems with these ids that the scope may read (a learner's: the
+   * published ones, by row-level security), each once, in problems()' order.
+   * An id that is not one of them is left out. What a track, a lesson's quiz,
+   * a plan or a list names, read by its ids wherever the problems stand.
+   */
+  async problemsByIds(scope: PracticeScope, ids: readonly string[]): Promise<readonly PracticeProblem[]> {
+    const wanted = [...new Set(ids)];
+    if (wanted.length === 0) return [];
+    return scoped(this.#sql, scope, async (tx) =>
       (
-        await tx.query<ProblemRow>(`SELECT ${PROBLEM_COLUMNS} FROM practice_problems WHERE org_id = $1 ORDER BY position, created_at LIMIT 2000`, [
+        await tx.query<ProblemRow>(`SELECT ${PROBLEM_COLUMNS} FROM practice_problems WHERE org_id = $1 AND id = ANY($2::text[]) ORDER BY position, created_at`, [
           scope.orgId,
+          wanted,
         ])
       ).map(toProblem),
     );
