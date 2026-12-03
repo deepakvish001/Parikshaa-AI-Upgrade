@@ -640,7 +640,7 @@ Upar ka listing reference hai, bina uski comment lines ke, to neeche ke line num
 
 ### Java program, line by line
 
-Upar ka listing reference hai, bina uski comment lines ke, to neeche ke line numbers is listing ke hain, tab wali file ke nahi.
+Yahan bhi line numbers upar ki Java listing ke hain, uski comment lines ke bina, Java tab wali file ke nahi.
 
 - **Line 5** wahi map hai, `Long` values ke saath 10^14 ki bound ki wajah se. `HashMap` ka koi order nahi, to hum aakhir me sort karte hain.
 - **Lines 7 se 12** `allowed` hain, C++ ke wahi 4 rules ke saath. `containsKey` bina insert kiye padhta hai. Line 10: `bal.get(x) >= v` ek `Long` ko `long` me unbox karta hai. Ye tabhi safe hai kyunki `containsKey(x)` pehle aaya aur `true` hai: agar key missing hoti, to `get` `null` deta aur unboxing `NullPointerException` fenkta.

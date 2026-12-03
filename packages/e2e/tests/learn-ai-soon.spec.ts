@@ -13,9 +13,9 @@ import { seedLearnDay, type LearnDay } from "./learn-day.js";
  * card, "Coming soon in paid plan" and "Every course, lesson, problem and
  * editorial is free now", with no credits and no way to buy them; Ctrl+J
  * opens it too; the author's own first hint still opens, free, and the next
- * says it is coming (the overview decides, even where the stack's own AI is
- * open and its tutor history calls hint 2 open); nothing asks the tutor for an
- * answer. Learn's words are English: outside what a learner reads
+ * says it is coming (the tutor history is answered as a real server's, hint 2
+ * "soon", over the stack's open AI; the overview alone would decide it too:
+ * LearnWorkspace.test.tsx); nothing asks the tutor for an answer. Learn's words are English: outside what a learner reads
  * (`data-content`), no Hinglish word shows. Axe finds nothing serious or
  * critical. Sahayak with AI on (a paid plan) is learn-sahayak.spec.ts.
  */
@@ -41,6 +41,16 @@ async function seeded(page: Page, request: Parameters<typeof seedLearnDay>[0], t
   await page.route(/\/api\/practice\/[^/]+\/plus$/, async (route) => {
     const response = await route.fetch();
     await route.fulfill({ response, json: { ...((await response.json()) as Record<string, unknown>), ai: "soon" } });
+  });
+  // The stack keeps Sahayak's AI open (packages/e2e/src/server.ts, unless SAHAYAK=soon), so its tutor history calls
+  // every next hint open. A real server, AI coming soon, opens only the author's own first hint (0 credits) and calls
+  // every other one "soon" (sahayak.ts history()): the history is answered as that server would answer it.
+  await page.route(/\/api\/practice\/[^/]+\/problems\/[^/]+\/tutor$/, async (route) => {
+    if (route.request().method() !== "GET") return route.fallback();
+    const response = await route.fetch();
+    const history = (await response.json()) as { nextHint: { level: number; credits: number; soon?: boolean } | null };
+    const nextHint = history.nextHint === null ? null : { ...history.nextHint, soon: !(history.nextHint.level === 1 && history.nextHint.credits === 0) };
+    await route.fulfill({ response, json: { ...history, nextHint } });
   });
   await page.addInitScript(([key, token, t]) => {
     localStorage.setItem(key!, token!);

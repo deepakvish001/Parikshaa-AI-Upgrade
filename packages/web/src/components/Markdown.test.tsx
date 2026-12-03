@@ -415,6 +415,34 @@ describe("callouts", () => {
   it("takes its titles from `words`, for a page in another language", () => {
     expect(dom("> [!NOTE]\n> x", { words: { note: "ध्यान दें" } }).querySelector(".md-callout-title")!.textContent).toBe("ध्यान दें");
   });
+
+  it("draws a real lesson's callouts as publishing writes them (content/launch S4 upsolving-and-practice-log)", () => {
+    // The API's content-lesson-callouts.test.ts holds this file to lessonBody's text for the lesson, byte for byte.
+    const source = readFileSync(join(__dirname, "../../../api/src/testing/fixtures/lesson-callouts.en.md"), "utf8");
+    const out = dom(source, { headingBase: 1 });
+    const notes = [...out.querySelectorAll(".markdown > [role=note]")];
+    expect(notes.map((n) => [n.className, n.querySelector(".md-callout-title")!.textContent])).toEqual([
+      ["md-callout md-warning", "Where people slip"],
+      ["md-callout md-interview", "Interview angle"],
+      ["md-callout md-summary", "Cheat sheet"],
+    ]);
+    // No marker is left as text, and no line of the quoted table as a paragraph of pipes.
+    expect(out.textContent).not.toMatch(/\[!\w+\]/);
+    expect([...out.querySelectorAll("p, li")].filter((e) => /^\s*\|/.test(e.textContent ?? ""))).toEqual([]);
+    // The misconception's table, quoted line by line, is a table in its callout: an empty corner, so each of its 4
+    // rows is headed by its first cell.
+    const [warning, interview, summary] = notes as [Element, Element, Element];
+    const table = warning.querySelector("table")!;
+    expect([...table.querySelectorAll("thead th")].map((th) => th.textContent)).toEqual(["learner A", "learner B"]);
+    expect([...table.querySelectorAll("tbody th[scope=row]")].map((th) => th.textContent)).toEqual(["what", "per problem", "after a mistake", "new ideas met"]);
+    expect(warning.querySelectorAll(":scope > ul > li")).toHaveLength(3);
+    // The interview's questions and answers are paragraphs in its callout.
+    expect([...interview.querySelectorAll(":scope > p > strong:first-child")].map((s) => s.textContent)).toEqual(["Q:", "A:", "Q:", "A:", "Q:", "A:"]);
+    expect(summary.querySelectorAll(":scope > ul > li")).toHaveLength(10);
+    expect(summary.lastElementChild!.tagName).toBe("P");
+    // The sections' own headings stand outside the callouts, as the lesson's h2s.
+    expect([...out.querySelectorAll(".markdown > h2")].map((h) => h.textContent)).toEqual(['Misconception: "500 easy problems = a big rating"', "Questions and answers", "Summary and revision card"]);
+  });
 });
 
 // Format v1: fenced blocks one after another, each in another language, are one set of tabs (an editorial's
