@@ -428,6 +428,9 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
 - **3 Dec ~00:30 UTC:** #129 (15 S3 lessons v2) CI hara, khud merge (owner ki permission), deploy hara; **S3 313/313 live** (run 47002979338).
   `VACUUM (FULL, ANALYZE)` `content_items` aur `practice_problems` par (Supabase SQL, koi import/deploy nahi chal raha tha): **DB 2,125 MB →
   78 MB**. Ab S4 import (phir S5), har ek ke baad staging Playwright jaanch.
+- **3 Dec subah: S4 475/475 (run 47006372451) aur S5 329/329 (run 47017424645) live. S0–S5: 1,792 items live, 0 fail.** Har import ne
+  shuru me bache inline tests storage me bheje (S4 14, S5 25 practice rows). Ab ek read-only jaanch workflow (`wf_d66b6ba6-053`): course
+  ki ginti repo se, har stage ke pages, judge ka storage path, DB aur bucket ki sehat. Agla (owner ke kehne par): UI, features, naya content.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 
