@@ -431,6 +431,12 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
 - **3 Dec subah: S4 475/475 (run 47006372451) aur S5 329/329 (run 47017424645) live. S0–S5: 1,792 items live, 0 fail.** Har import ne
   shuru me bache inline tests storage me bheje (S4 14, S5 25 practice rows). Ab ek read-only jaanch workflow (`wf_d66b6ba6-053`): course
   ki ginti repo se, har stage ke pages, judge ka storage path, DB aur bucket ki sehat. Agla (owner ke kehne par): UI, features, naya content.
+- **3 Dec ~03:30 UTC, read-only jaanch (`wf_d66b6ba6-053`):** S0–S3 course me poore; modules ka kram sahi; 120 lessons 200; 30 page-loads 0
+  error. **Kami 1:** `practice-store.ts` `problems()` `LIMIT 2000` (org me 2,839 problems): course me 839 S4/S5 items gayab (569 sawaal, 55
+  hands-on) aur 33 lessons ke quiz khaali (215 sawaal); sab slug se khulte. **Kami 2:** 26 S5 hands-on ke tests (>64 KiB) `practice_problems`
+  me inline (hands-on publish storage nahi use karta). Bucket `learn-tests` private, 1,377 objects 2.2 GiB, 0 gayab/0 mismatch; DB 158 MB.
+  Judge ka storage se padhna sign-in submit ke bina jaancha nahi gaya. Fix workflow `wf_221b7830-5c7` → branch `claude/course-cap-handson`,
+  phir PR, CI, merge, deploy, S5 import (move baaki 26 bhejega), dobara jaanch.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 
