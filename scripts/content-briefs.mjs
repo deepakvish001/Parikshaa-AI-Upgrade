@@ -34,6 +34,8 @@ const BRIEFS = join(ROOT, "docs", "content", "briefs");
 export const STAGES = Object.freeze(["S0", "S1", "S2", "S3", "S4", "S5"]);
 /** Every S0-S5 lesson is at least this long (STAGING-FINISH §6.1: max(reading target, 2,500)). */
 export const LESSON_WORDS = 2500;
+/** A section holds at most this many programs, each in C++ and Java: the schema's 6 code blocks (lesson.schema.json). */
+export const PROGRAMS_PER_SECTION = 3;
 /** A quick check has this many questions at least and at most (owner decision 11: 3-5). */
 export const QUIZ_MIN = 3;
 export const QUIZ_MAX = 5;
@@ -115,29 +117,249 @@ export function sectionWords(kinds, total) {
   return weights.map((w) => Math.max(100, Math.round((total * w) / sum / 50) * 50));
 }
 
-/** A frames@1 dry run as the writer kit's slides table (WRITER-GUIDE §6): Step, What happens, and its layers. */
+/** A slides table's column for each frames@1 layer (WRITER-GUIDE §6, CONTENT-FORMAT §7a), in the table's order. */
+export const SLIDE_COLUMNS = Object.freeze({ vars: "Variables", array: "Array", stack: "Stack", queue: "Queue", grid: "Grid", output: "Output" });
+/** What a layer's frame may mark that a slides table cannot show: named under the table. */
+const UNSHOWN = Object.freeze({ done: "cells marked done", muted: "pale cells", compare: "cells compared", pointers: "named pointers" });
+
+const valueText = (v) => (typeof v === "string" ? v : JSON.stringify(v));
+const activeSet = (active) => new Set(Array.isArray(active) ? active : active === undefined || active === null ? [] : [active]);
+/** Text in backticks, as a slides table keeps a value its separators would split or trim (WRITER-GUIDE §6). */
+const ticked = (t) => (t.includes("`") ? t : `\`${t}\``);
+/** A cell of a list, in backticks when a comma, a bracket, a quote, spaces at its ends or stars would change it. */
+const cellLiteral = (t) => (t === "" || t !== t.trim() || splitTop(t).length !== 1 || !closed(t) || /^\*.*\*$|^_.*_$|^`.*`$/.test(t) ? ticked(t) : t);
+/** An output line or a variable's value, in backticks when spaces at its ends (or "; " in a value) would be lost. */
+const lineLiteral = (t, sep) => (t !== "" && (t !== t.trim() || (sep !== undefined && sep.test(t)) || /<br/i.test(t) || /^`.*`$/.test(t)) ? ticked(t) : t);
+/** A row of cells as `[a, *b*, c]`: the cells looked at (`active`) in stars, those on the `path` (a grid's) in `_`. */
+const cellsText = (cells, on, path = new Set()) =>
+  `[${cells
+    .map((x, i) => {
+      const lit = cellLiteral(valueText(x));
+      const t = path.has(i) ? `_${lit}_` : lit;
+      return on.has(i) ? `*${t}*` : t;
+    })
+    .join(", ")}]`;
+
+/** One layer's state in a frame, as its slides-table cell (WRITER-GUIDE §6); "" when the frame has none. */
+function slideCell(layer, state) {
+  if (state === undefined || state === null) return "";
+  if (layer === "vars") return (state.vars ?? []).map((v) => `${v.name} = ${lineLiteral(valueText(v.v), /;\s/)}`).join("; ");
+  if (layer === "output") return (state.lines ?? []).map((l) => lineLiteral(l)).join("<br>");
+  if (layer === "grid") {
+    const at = (rc) => (Array.isArray(rc) ? `${rc[0]},${rc[1]}` : "");
+    const path = new Set((state.path ?? []).map(at));
+    return (state.rows ?? [])
+      .map((row, r) => {
+        const cols = (set) => new Set(row.map((_, c) => c).filter((c) => set.has(`${r},${c}`)));
+        return cellsText(row, cols(new Set([at(state.active)])), cols(path));
+      })
+      .join("<br>");
+  }
+  return cellsText(state.cells ?? state.items ?? [], activeSet(state.active));
+}
+
+/**
+ * A frames@1 dry run as the writer kit's slides table (WRITER-GUIDE §6): Step, What happens, and a column per layer
+ * (`Array: <label>` when a kind comes twice). What a table cannot show (cells marked done, pointers) is named under it.
+ */
 export function slidesTable(visual) {
   const data = visual?.data;
   if (data?.schema !== "parikshaa.visual/frames@1" || !Array.isArray(data.frames)) return null;
-  const layers = (data.layers ?? []).filter((l) => ["vars", "array", "stack", "output"].includes(l.layer));
-  const head = { vars: "Variables", array: "Array", stack: "Stack", output: "Output" };
-  const columns = ["Step", "What happens", ...layers.map((l) => head[l.layer])];
-  const show = (layer, state) => {
-    if (state === undefined) return "";
-    if (layer === "vars") return (state.vars ?? []).map((v) => `${v.name} = ${typeof v.v === "string" ? v.v : JSON.stringify(v.v)}`).join(", ");
-    if (layer === "output") return (state.lines ?? []).join(" / ");
-    const items = (state.cells ?? state.items ?? []).map((x, i) => (i === state.active ? `*${x}*` : String(x)));
-    return `[${items.join(", ")}]`;
-  };
-  const rows = data.frames.map((f, i) => [String(i + 1), f.caption ?? "", ...layers.map((l) => show(l.layer, f.state?.[l.id]))]);
+  const all = data.layers ?? [];
+  const layers = all.filter((l) => Object.hasOwn(SLIDE_COLUMNS, l.layer));
+  const twice = (kind) => layers.filter((l) => l.layer === kind).length > 1;
+  const columns = ["Step", "What happens", ...layers.map((l) => (twice(l.layer) ? `${SLIDE_COLUMNS[l.layer]}: ${l.label ?? l.id}` : SLIDE_COLUMNS[l.layer]))];
+  const rows = data.frames.map((f, i) => [String(i + 1), f.caption ?? "", ...layers.map((l) => slideCell(l.layer, f.state?.[l.id]))]);
+  const left = [...new Set(all.filter((l) => !Object.hasOwn(SLIDE_COLUMNS, l.layer)).map((l) => `a ${l.layer}`))];
+  for (const f of data.frames) for (const l of layers) for (const k of Object.keys(UNSHOWN)) if (f.state?.[l.id]?.[k] !== undefined && (!Array.isArray(f.state[l.id][k]) || f.state[l.id][k].length > 0)) left.push(UNSHOWN[k]);
+  const unshown = [...new Set(left)];
   return [
     "> [!STEPS]",
     `> ${cell(visual.alt)}`,
     ">",
-    `> | ${columns.join(" | ")} |`,
+    `> | ${columns.map(cell).join(" | ")} |`,
     `> |${columns.map(() => "---").join("|")}|`,
     ...rows.map((r) => `> | ${r.map(cell).join(" | ")} |`),
+    ...(unshown.length === 0 ? [] : ["", `The walk on the page now also shows ${unshown.join(", ")}, which a table cannot: say them in "What happens".`]),
   ].join("\n");
+}
+
+/** Where a list's text has its commas outside backticks, double quotes, brackets, parentheses and braces; and its depth at the end. */
+function scan(text) {
+  const commas = [];
+  let depth = 0;
+  let quoted = false;
+  let code = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === "`" && !quoted) code = !code;
+    else if (code) continue;
+    else if (c === '"') quoted = !quoted;
+    else if (quoted) continue;
+    else if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) depth--;
+    else if (c === "," && depth === 0) commas.push(i);
+  }
+  return { commas, closed: depth === 0 && !quoted && !code };
+}
+const closed = (text) => scan(text).closed;
+/** A list's text split at its commas outside backticks, quotes and brackets (`[main, sumSq(3, 4)]` has 2 cells). */
+function splitTop(text) {
+  const out = [];
+  let start = 0;
+  for (const i of scan(text).commas) {
+    out.push(text.slice(start, i).trim());
+    start = i + 1;
+  }
+  out.push(text.slice(start).trim());
+  return out;
+}
+/** A Variables cell's `name = value` pairs: split at each "; " outside backticks. */
+function pairsOf(text) {
+  const out = [];
+  let code = false;
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "`") code = !code;
+    else if (!code && text[i] === ";" && /\s/.test(text[i + 1] ?? "")) {
+      out.push(text.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  out.push(text.slice(start).trim());
+  return out;
+}
+/** A value as written: the text inside backticks as it is, else trimmed. */
+const unticked = (t) => /^`([^`]*)`$/.exec(t.trim())?.[1] ?? t.trim();
+
+/** `[a, *b*, c]` as its cells, those in stars `active` and (a grid's) those in `_` on the `path`. */
+function readCells(text, where) {
+  const m = /^\[(.*)\]$/.exec(text.trim());
+  if (m === null) throw new Error(`${where}: "${text}" is not a list in square brackets, like [5, *3*, 5]`);
+  if (m[1].trim() === "") return { cells: [], active: [], path: [] };
+  const cells = [];
+  const active = [];
+  const path = [];
+  splitTop(m[1]).forEach((raw, i) => {
+    let t = raw;
+    const star = /^\*(.+)\*$/.exec(t);
+    if (star !== null) {
+      active.push(i);
+      t = star[1];
+    }
+    const line = /^_(.+)_$/.exec(t);
+    if (line !== null) {
+      path.push(i);
+      t = line[1];
+    }
+    cells.push(unticked(t));
+  });
+  return { cells, active, path };
+}
+
+/**
+ * A writer's slides table (WRITER-GUIDE §6) read back as a frames@1 doc: the reference the converter
+ * (scripts/content-from-docs.mjs, wave 2) follows, CONTENT-FORMAT §7a. Values come back as text; an empty cell is a
+ * layer the frame does not show. Throws on a table it cannot read, naming the row.
+ * @returns {{ alt: string, layers: { id: string, layer: string, label?: string }[], frames: { step: string, caption: string, state: Record<string, object> }[] }}
+ */
+export function parseSlidesTable(md) {
+  const lines = md.split("\n").map((l) => l.replace(/^\s*>\s?/, ""));
+  if (!/^\[!STEPS\]\s*$/i.test(lines[0]?.trim() ?? "")) throw new Error("a slides table starts with > [!STEPS]");
+  const tableAt = lines.findIndex((l) => l.trim().startsWith("|"));
+  if (tableAt === -1) throw new Error("a slides table needs a table: | Step | What happens | ... |");
+  const alt = lines.slice(1, tableAt).map((l) => l.trim()).filter(Boolean).join(" ");
+  const row = (l) =>
+    l
+      .trim()
+      .replace(/^\|/, "")
+      .replace(/(?<!\\)\|$/, "")
+      .split(/(?<!\\)\|/)
+      .map((c) => c.trim().replace(/\\\|/g, "|"));
+  const table = [];
+  for (const l of lines.slice(tableAt)) {
+    if (!l.trim().startsWith("|")) break;
+    table.push(l);
+  }
+  const [head, , ...body] = table.map(row);
+  const kinds = Object.fromEntries(Object.entries(SLIDE_COLUMNS).map(([k, v]) => [v.toLowerCase(), k]));
+  if (head?.[0]?.toLowerCase() !== "step" || head?.[1]?.toLowerCase() !== "what happens") throw new Error('a slides table\'s first columns are "Step" and "What happens"');
+  const seen = {};
+  const layers = head.slice(2).map((h) => {
+    const m = /^([A-Za-z]+)(?::\s*(.+))?$/.exec(h);
+    const layer = m === null ? undefined : kinds[m[1].toLowerCase()];
+    if (layer === undefined) throw new Error(`column "${h}": a slides table's columns are ${Object.values(SLIDE_COLUMNS).join(", ")} (or "Array: <name>" when there are two)`);
+    seen[layer] = (seen[layer] ?? 0) + 1;
+    return { id: seen[layer] === 1 ? layer : `${layer}-${seen[layer]}`, layer, ...(m[2] === undefined ? {} : { label: m[2] }) };
+  });
+  const frames = body.map((cells, n) => {
+    const where = `row ${n + 1}`;
+    const state = {};
+    layers.forEach((l, i) => {
+      const text = cells[i + 2] ?? "";
+      if (text === "") return;
+      if (l.layer === "vars") {
+        state[l.id] = {
+          vars: pairsOf(text).map((pair) => {
+            const at = pair.indexOf(" = ");
+            if (at === -1) throw new Error(`${where}: "${pair}" is not name = value (pairs are separated by "; ")`);
+            return { name: pair.slice(0, at).trim(), v: unticked(pair.slice(at + 3)) };
+          }),
+        };
+      } else if (l.layer === "output") state[l.id] = { lines: text.split(/<br\s*\/?>/i).map(unticked) };
+      else if (l.layer === "grid") {
+        const rows = text.split(/<br\s*\/?>/i).map((r) => readCells(r, where));
+        const active = rows.flatMap((r, i) => r.active.map((c) => [i, c]));
+        const path = rows.flatMap((r, i) => r.path.map((c) => [i, c]));
+        state[l.id] = { rows: rows.map((r) => r.cells), ...(active.length > 0 ? { active: active[0] } : {}), ...(path.length > 0 ? { path } : {}) };
+      } else {
+        const { cells: values, active } = readCells(text, where);
+        const key = l.layer === "array" ? "cells" : "items";
+        state[l.id] = { [key]: values, ...(active.length === 0 ? {} : { active: active.length === 1 ? active[0] : active }) };
+      }
+    });
+    return { step: cells[0] ?? String(n + 1), caption: cells[1] ?? "", state };
+  });
+  return { alt, layers, frames };
+}
+
+/** An outcome as the verb after "can" / "Learn to": "can make ..." → "make ...", "knows ..." → "know ...". */
+export function outcomeVerb(outcome) {
+  const o = outcome.trim().replace(/^can /, "");
+  if (o === outcome.trim() || /^(?:does|has|is)\b/.test(o)) {
+    const [first, ...rest] = o.split(" ");
+    const base = { does: "do", has: "have", is: "be" }[first] ?? first.replace(/ies$/, "y").replace(/(ss|sh|ch|x|z)es$/, "$1").replace(/([^s])s$/, "$1");
+    return [base, ...rest].join(" ");
+  }
+  return o;
+}
+
+/** Text for a search page: no code marks, bold or emphasis; `lower_bound` keeps its `_`. */
+const plain = (x) =>
+  x
+    .replace(/[`*]/g, "")
+    .replace(/(^|[\s(])_(\S(?:.*?\S)?)_(?=[\s).,:;!?]|$)/g, "$1$2")
+    .replace(/\s+/g, " ")
+    .trim();
+/** Words a cut title may not end on. */
+const DANGLING = /(?:[\s:,;\-–—]+|\s+(?:and|or|the|a|an|to|from|of|with|in|for|by|on|at|vs|versus))+$/i;
+
+/**
+ * A title cut to `max` characters at a clean place: the longest part that ends before a ", ", ": ", " - " or " ("
+ * outside brackets and fits, else the last whole word that fits (before an unclosed bracket); never in the middle of
+ * a word or a bracket, never on "and" or a comma.
+ */
+export function cutTitle(name, max = 60) {
+  if (name.length <= max) return name;
+  const clean = (t) => t.replace(DANGLING, "").trim();
+  const depth = (i) => [...name.slice(0, i)].reduce((d, c) => d + (c === "(" || c === "[" ? 1 : c === ")" || c === "]" ? -1 : 0), 0);
+  const cuts = [...name.matchAll(/, |: | - | – | \(/g)].map((m) => m.index).filter((i) => i <= max && depth(i) === 0);
+  const part = cuts.length > 0 ? clean(name.slice(0, Math.max(...cuts))) : "";
+  if (part.length >= 25) return part;
+  const space = name.lastIndexOf(" ", max);
+  let words = name.slice(0, space > 0 ? space : max);
+  if (depth(words.length) > 0) words = words.slice(0, words.lastIndexOf(words.includes(" (") ? " (" : " ["));
+  return clean(words);
 }
 
 /**
@@ -145,15 +367,18 @@ export function slidesTable(visual) {
  * limits where the data allows: the brief keeps a better one written over it.
  */
 export function seoDraft(lesson, moduleTitle) {
-  const plain = (x) => x.replace(/[`*_]/g, "").replace(/\s+/g, " ").trim();
   const name = plain(lesson.title);
-  const title = name.length + " in C++ and Java".length <= 60 ? `${name} in C++ and Java` : name.slice(0, 60).trim();
-  const outcomes = (lesson.outcomes ?? []).map((o) => plain(o).replace(/^can /, "").replace(/\.$/, ""));
+  const title = name.length + " in C++ and Java".length <= 60 ? `${name} in C++ and Java` : cutTitle(name);
+  const outcomes = (lesson.outcomes ?? []).map((o) => outcomeVerb(plain(o)).replace(/\.$/, ""));
   const list = (xs) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
   const tries = [3, 2, 1].map((n) => `Learn to ${list(outcomes.slice(0, n))} in C++ and Java.`).filter((d) => d.length <= 155);
-  let description = tries[0] ?? `${name}: worked examples in C++ and Java.`;
-  for (const more of [" With worked examples, common mistakes and a quick check.", " With worked examples and a quick check.", " With worked examples."]) {
-    if (description.length < 120 && description.length + more.length <= 155) description += more;
+  const short = name.length <= 120 ? name : cutTitle(name, 120);
+  let description = tries[0] ?? (short.endsWith("?") ? `${short} Learn it in C++ and Java.` : `${short}, in C++ and Java.`);
+  if (description.length < 120) {
+    // The first ending that fits and brings it to 120, else the first that fits.
+    const endings = [" With worked examples, common mistakes and a quick check.", " With worked examples, common mistakes, interview questions and a quick check.", " With worked examples and a quick check.", " With worked examples."];
+    const fits = endings.filter((m) => description.length + m.length <= 155);
+    description += fits.find((m) => description.length + m.length >= 120) ?? fits[0] ?? "";
   }
   const keywords = [...new Set([...(lesson.tags?.topics ?? []), ...(lesson.tags?.patterns ?? [])].map((t) => t.replace(/-/g, " ")))].slice(0, 6);
   if (moduleTitle !== undefined && keywords.length < 4) keywords.push(moduleTitle.toLowerCase().replace(/[:,]/g, ""));
@@ -201,9 +426,21 @@ export function brief(entry, options = {}) {
   const angle = options.angle ?? null;
   const total = Math.max(chapter.reading?.target_words ?? 0, LESSON_WORDS);
   const quiz = Math.min(QUIZ_MAX, Math.max(QUIZ_MIN, chapter.quiz_mcq ?? QUIZ_MIN));
-  const kinds = lesson.sections.map((s) => s.kind);
+  // Worked examples, 3 programs (6 code blocks) to a section at most: more example sections when the lesson has too few.
+  const worked = chapter.worked_examples ?? 0;
+  const exampleSections = Math.max(1, Math.ceil(worked / PROGRAMS_PER_SECTION));
+  const planned = lesson.sections.map((s) => ({ ...s, added: false }));
+  const have = planned.filter((s) => s.kind === "example").length;
+  if (exampleSections > have) {
+    const kindsNow = planned.map((s) => s.kind);
+    const last = kindsNow.lastIndexOf("example");
+    const at = last >= 0 ? last + 1 : kindsNow.lastIndexOf("concept") + 1 || planned.length - 1;
+    const extra = Array.from({ length: exampleSections - have }, (_, k) => ({ kind: "example", heading: `More worked examples${k > 0 ? ` (${k + 1})` : ""}`, body: "", added: true }));
+    planned.splice(at, 0, ...extra);
+  }
+  const kinds = planned.map((s) => s.kind);
   const words = sectionWords(kinds, total);
-  const sections = lesson.sections.map((s, i) => ({ ...s, words: words[i], now: countWords(text(s.body, lessonDir)) }));
+  const sections = planned.map((s, i) => ({ ...s, words: words[i], now: s.added ? 0 : countWords(text(s.body, lessonDir)) }));
   const nowWords = sections.reduce((n, s) => n + s.now, 0);
   const dryRuns = lesson.sections.flatMap((s) => (s.visual?.kind === "dry-run" ? [s.visual] : []));
   const tables = lesson.sections.flatMap((s) => (s.visual?.kind === "table" ? [s.visual] : []));
@@ -228,14 +465,14 @@ export function brief(entry, options = {}) {
   out.push(`| Sections | ${sections.length}, in the order below |`);
   out.push(`| Slides | ${chapter.visual_dry_run === true ? `yes: at least 1 dry run as a \`[!STEPS]\` table (§ Slides)` : "only if a walk helps; not required"} |`);
   out.push(`| Pictures | at least 1 concept picture: WebP or PNG, 1600 px wide or more, alt text and a caption (§ Pictures) |`);
-  out.push(`| Code | C++ and Java, the same program in both, each one whole and runnable; worked examples: ${chapter.worked_examples ?? 0} or more |`);
+  out.push(`| Code | C++ and Java, the same program in both, each one whole and runnable; worked examples: ${worked} or more, at most ${PROGRAMS_PER_SECTION} programs (${PROGRAMS_PER_SECTION * 2} code blocks) in a section${exampleSections > 1 ? `, so over ${exampleSections} \`example\` sections` : ""} |`);
   out.push(`| Quick check | ${quiz} questions in \`quiz.md\` |`);
   out.push(`| Asked in interviews | ${chapter.interview ?? "medium"} |`);
   out.push(`| Hand in | a folder or zip \`${chapter.slug}/\` with \`lesson.md\`, \`quiz.md\` and \`images/\` |`);
   out.push("");
   out.push("## After this lesson the learner can");
   out.push("");
-  for (const o of lesson.outcomes ?? []) out.push(`- ${o.replace(/^can /, "")}`);
+  for (const o of lesson.outcomes ?? []) out.push(`- ${outcomeVerb(o)}`);
   out.push("");
   out.push("## Angle");
   out.push("");
@@ -249,7 +486,8 @@ export function brief(entry, options = {}) {
   out.push("");
   out.push("| # | Kind | Heading | Words | What goes in it |");
   out.push("|---|---|---|---|---|");
-  sections.forEach((s, i) => out.push(`| ${i + 1} | \`${s.kind}\` | ${cell(s.heading)} | ${s.words} | ${cell(KIND_WHAT[s.kind] ?? "")} |`));
+  const added = `New: ${worked} worked examples need ${exampleSections} example sections (at most ${PROGRAMS_PER_SECTION} programs in one).`;
+  sections.forEach((s, i) => out.push(`| ${i + 1} | \`${s.kind}\` | ${cell(s.heading)} | ${s.words} | ${cell(`${KIND_WHAT[s.kind] ?? ""}${s.added ? ` ${added}` : ""}`)} |`));
   out.push("");
   out.push("## Slides");
   out.push("");
@@ -257,6 +495,7 @@ export function brief(entry, options = {}) {
   else {
     out.push(`The lesson on the page now has ${dryRuns.length === 1 ? "this walk" : "these walks"}. Keep the idea and make it better: every step one`);
     out.push("short sentence, the values after the step, 5-12 steps. The sentence above the table says what the whole walk shows.");
+    out.push("One slides table in a section: Learn shows it at the end of its section, after the text and the programs.");
     for (const v of dryRuns) {
       const table = slidesTable(v);
       if (table === null) continue;
@@ -323,6 +562,7 @@ export function brief(entry, options = {}) {
   out.push("- [ ] Simple English: short sentences, one idea in each, everyday words, no story about yourself, no links to other problem sites.");
   out.push(`- [ ] ${chapter.visual_dry_run === true ? "A dry run as a `[!STEPS]` table; " : ""}a cheat sheet (\`[summary]\`) and an interview section with 2 or more questions.`);
   out.push("- [ ] Every program runs, in C++ and in Java, and prints what you wrote under it.");
+  out.push(`- [ ] At most ${PROGRAMS_PER_SECTION} programs (${PROGRAMS_PER_SECTION * 2} code blocks) and 1 slides table in a section.`);
   out.push("- [ ] Every picture in `images/`, WebP or PNG, 1600 px wide or more, with alt text and a caption.");
   out.push(`- [ ] \`quiz.md\` with ${quiz} questions.`);
   out.push("");

@@ -14,7 +14,7 @@ says what this lesson needs; the guide says how every lesson is written.
 | Sections | 9, in the order below |
 | Slides | yes: at least 1 dry run as a `[!STEPS]` table (§ Slides) |
 | Pictures | at least 1 concept picture: WebP or PNG, 1600 px wide or more, alt text and a caption (§ Pictures) |
-| Code | C++ and Java, the same program in both, each one whole and runnable; worked examples: 3 or more |
+| Code | C++ and Java, the same program in both, each one whole and runnable; worked examples: 3 or more, at most 3 programs (6 code blocks) in a section |
 | Quick check | 5 questions in `quiz.md` |
 | Asked in interviews | medium |
 | Hand in | a folder or zip `dohraao-decisions/` with `lesson.md`, `quiz.md` and `images/` |
@@ -66,8 +66,9 @@ sections 3, 4 and 8, so the learner sees one table turn into one ladder and one 
    number line with the threshold 500 marked and 3 test points: 499 just below it, 500 on it and 501 just above it."
    Caption: "Test just below, on and just above every threshold."
 
-**Slides.** Keep the courier walk below for 1100 grams; add the same walk for 501 grams (1 started block, cost 55), so
-the learner sees the edge.
+**Slides.** Keep the courier walk below for 1100 grams in section 4. Add the same walk for 501 grams (1 started block,
+cost 55) in section 8, as the edge row's example run by hand before submitting, so the learner sees the edge. One
+slides table in a section: Learn shows it at the end of its section (WRITER-GUIDE §6).
 
 **Quick check (5).** The ladder order (4 4 4); which 3 inputs test "free delivery from 499"; what `1 < x < 5` gives in
 C++ for `x = 9`; what a `switch` without `break` prints; which tool fits "day 1 to 7".
@@ -93,6 +94,7 @@ Keep this order and these kinds; you may make a heading clearer. Each section st
 
 The lesson on the page now has this walk. Keep the idea and make it better: every step one
 short sentence, the values after the step, 5-12 steps. The sentence above the table says what the whole walk shows.
+One slides table in a section: Learn shows it at the end of its section, after the text and the programs.
 
 > [!STEPS]
 > Dry run of the courier charge for 1100 grams: above 500, so extra is 600, which is 3 started blocks of 250 grams, and the cost 40 + 45 = 85 is printed.
@@ -101,10 +103,10 @@ short sentence, the values after the step, 5-12 steps. The sentence above the ta
 > |---|---|---|---|
 > | 1 | Read weight = 1100 grams. | weight = 1100 |  |
 > | 2 | Is 1100 <= 500? No, so take the else. | weight = 1100 |  |
-> | 3 | extra = 1100 - 500 = 600 grams above the base. | weight = 1100, extra = 600 |  |
-> | 4 | Started blocks of 250 g: (600 + 249) / 250 = 3 (250, 250 and a started third). | weight = 1100, extra = 600 |  |
-> | 5 | cost = 40 + 3 × 15 = 85. | weight = 1100, extra = 600, cost = 85 |  |
-> | 6 | Print 85. | weight = 1100, extra = 600, cost = 85 | 85 |
+> | 3 | extra = 1100 - 500 = 600 grams above the base. | weight = 1100; extra = 600 |  |
+> | 4 | Started blocks of 250 g: (600 + 249) / 250 = 3 (250, 250 and a started third). | weight = 1100; extra = 600 |  |
+> | 5 | cost = 40 + 3 × 15 = 85. | weight = 1100; extra = 600; cost = 85 |  |
+> | 6 | Print 85. | weight = 1100; extra = 600; cost = 85 | 85 |
 
 Tables on the page now: "A decision table for the triangle problem: each row is a case with the condition that decides it, an example input and the output.". Write them as Markdown tables.
 
@@ -184,5 +186,6 @@ seo_keywords: ["if else practice","decision table","else if ladder","boundary te
 - [ ] Simple English: short sentences, one idea in each, everyday words, no story about yourself, no links to other problem sites.
 - [ ] A dry run as a `[!STEPS]` table; a cheat sheet (`[summary]`) and an interview section with 2 or more questions.
 - [ ] Every program runs, in C++ and in Java, and prints what you wrote under it.
+- [ ] At most 3 programs (6 code blocks) and 1 slides table in a section.
 - [ ] Every picture in `images/`, WebP or PNG, 1600 px wide or more, with alt text and a caption.
 - [ ] `quiz.md` with 5 questions.

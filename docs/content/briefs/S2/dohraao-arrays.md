@@ -14,7 +14,7 @@ says what this lesson needs; the guide says how every lesson is written.
 | Sections | 9, in the order below |
 | Slides | yes: at least 1 dry run as a `[!STEPS]` table (§ Slides) |
 | Pictures | at least 1 concept picture: WebP or PNG, 1600 px wide or more, alt text and a caption (§ Pictures) |
-| Code | C++ and Java, the same program in both, each one whole and runnable; worked examples: 3 or more |
+| Code | C++ and Java, the same program in both, each one whole and runnable; worked examples: 3 or more, at most 3 programs (6 code blocks) in a section |
 | Quick check | 5 questions in `quiz.md` |
 | Asked in interviews | high |
 | Hand in | a folder or zip `dohraao-arrays/` with `lesson.md`, `quiz.md` and `images/` |
@@ -96,19 +96,20 @@ Keep this order and these kinds; you may make a heading clearer. Each section st
 
 The lesson on the page now has this walk. Keep the idea and make it better: every step one
 short sentence, the values after the step, 5-12 steps. The sentence above the table says what the whole walk shows.
+One slides table in a section: Learn shows it at the end of its section, after the text and the programs.
 
 > [!STEPS]
 > Worked example 3 on 5 3 5 0 3 8 0: each value is added to the output list only the first time it is seen, giving 5 3 0 8 with size 4.
 >
 > | Step | What happens | Array | Variables | Output |
 > |---|---|---|---|---|
-> | 1 | Read 5: not seen yet. Mark it and add it: out = 5. | [*5*] | x = 5, seen[x] before = false |  |
-> | 2 | Read 3: new. out = 5 3. | [5, *3*] | x = 3, seen[x] before = false |  |
-> | 3 | Read 5 again: seen[5] is true, so it is skipped. | [5, *3*] | x = 5, seen[x] before = true |  |
-> | 4 | Read 0: a real value here, and new. out = 5 3 0. | [5, 3, *0*] | x = 0, seen[x] before = false |  |
-> | 5 | Read 3 again: skipped. | [5, 3, *0*] | x = 3, seen[x] before = true |  |
-> | 6 | Read 8: new. out = 5 3 0 8. | [5, 3, 0, *8*] | x = 8, seen[x] before = false |  |
-> | 7 | Read 0 again: skipped. The input ends; the size 4 and the list are printed. | [5, 3, 0, *8*] | x = 0, seen[x] before = true | 4: 5 3 0 8 |
+> | 1 | Read 5: not seen yet. Mark it and add it: out = 5. | [*5*] | x = 5; seen[x] before = false |  |
+> | 2 | Read 3: new. out = 5 3. | [5, *3*] | x = 3; seen[x] before = false |  |
+> | 3 | Read 5 again: seen[5] is true, so it is skipped. | [5, *3*] | x = 5; seen[x] before = true |  |
+> | 4 | Read 0: a real value here, and new. out = 5 3 0. | [5, 3, *0*] | x = 0; seen[x] before = false |  |
+> | 5 | Read 3 again: skipped. | [5, 3, *0*] | x = 3; seen[x] before = true |  |
+> | 6 | Read 8: new. out = 5 3 0 8. | [5, 3, 0, *8*] | x = 8; seen[x] before = false |  |
+> | 7 | Read 0 again: skipped. The input ends; the size 4 and the list are printed. | [5, 3, 0, *8*] | x = 0; seen[x] before = true | 4: 5 3 0 8 |
 
 ## Pictures
 
@@ -186,5 +187,6 @@ seo_keywords: ["array practice","frequency array","off by one error","2d array",
 - [ ] Simple English: short sentences, one idea in each, everyday words, no story about yourself, no links to other problem sites.
 - [ ] A dry run as a `[!STEPS]` table; a cheat sheet (`[summary]`) and an interview section with 2 or more questions.
 - [ ] Every program runs, in C++ and in Java, and prints what you wrote under it.
+- [ ] At most 3 programs (6 code blocks) and 1 slides table in a section.
 - [ ] Every picture in `images/`, WebP or PNG, 1600 px wide or more, with alt text and a caption.
 - [ ] `quiz.md` with 5 questions.
