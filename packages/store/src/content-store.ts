@@ -1,4 +1,4 @@
-import type { OrgId, Question, TextLanguage } from "@parikshaa/core";
+import type { OrgId, TextLanguage } from "@parikshaa/core";
 import { moveTimeout, storedFloor } from "./inline-tests.js";
 import { problemTextOverlay, type ProblemTextOverlay } from "./practice-store.js";
 import { lessonTextOverlay, moduleTextOverlay, trackTextOverlay, type LessonTextOverlay, type ModuleTextOverlay, type TrackTextOverlay } from "./prep-store.js";
@@ -1317,6 +1317,7 @@ export class ContentStore {
         text: string | null;
         text_language: string | null;
         translations: unknown;
+        fit: LiveFit | null;
         seen: string | null;
       }>(
         `SELECT k.namespace, k.slug, k.type, k.version, k.published_version, k.kept,
@@ -1332,6 +1333,7 @@ export class ContentStore {
                 CASE WHEN k.kept THEN coalesce(p.editorial, l.body) END AS text,
                 coalesce(p.text_language, l.text_language) AS text_language,
                 CASE WHEN k.kept THEN coalesce(p.translations, l.translations) END AS translations,
+                CASE WHEN k.kept AND p.id IS NOT NULL THEN ${fitOf("p.question")} END AS fit,
                 coalesce(p.updated_at, l.updated_at)::text AS seen
            FROM (SELECT namespace, slug, type, version, published_version, problem_id, lesson_id, item, built, children,
                         version = published_version AND hash = published_hash AS kept
@@ -1349,8 +1351,9 @@ export class ContentStore {
       const kids =
         childIds.length === 0
           ? []
-          : await tx.query<{ id: string; title: string; stem: string | null; editorial: string; translations: unknown; seen: string }>(
-              `SELECT id, title, question->>'stem' AS stem, editorial, translations, updated_at::text AS seen FROM practice_problems WHERE org_id = $1 AND id = ANY($2)`,
+          : await tx.query<{ id: string; title: string; stem: string | null; editorial: string; text_language: string; translations: unknown; fit: LiveFit; seen: string }>(
+              `SELECT id, title, question->>'stem' AS stem, editorial, text_language, translations, ${fitOf("question")} AS fit, updated_at::text AS seen
+                 FROM practice_problems WHERE org_id = $1 AND id = ANY($2)`,
               [orgId, childIds],
             );
       const kid = new Map(kids.map((k) => [k.id, k]));
@@ -1371,12 +1374,14 @@ export class ContentStore {
           row:
             r.row_id === null || r.seen === null
               ? null
-              : { id: r.row_id, text: r.text ?? "", seen: r.seen, textLanguage: (r.text_language ?? "en") as TextLanguage, translations: r.translations ?? {} },
+              : { id: r.row_id, text: r.text ?? "", seen: r.seen, textLanguage: (r.text_language ?? "en") as TextLanguage, translations: r.translations ?? {}, fit: r.fit ?? null },
           children:
             r.kept && r.namespace === "lesson" && isObject(r.children)
               ? Object.entries(r.children ?? {}).flatMap(([slug, id]): LiveChild[] => {
                   const k = kid.get(id);
-                  return k === undefined ? [] : [{ slug, id, title: k.title, stem: k.stem ?? "", editorial: k.editorial, translations: k.translations ?? {}, seen: k.seen }];
+                  return k === undefined
+                    ? []
+                    : [{ slug, id, title: k.title, stem: k.stem ?? "", editorial: k.editorial, textLanguage: k.text_language as TextLanguage, translations: k.translations ?? {}, fit: k.fit, seen: k.seen }];
                 })
               : [],
         };
@@ -1395,8 +1400,10 @@ export class ContentStore {
    * are checked as every write of them is (practice-store.ts, prep-store.ts):
    * the strict overlays, never the row's own language, and a problem's against
    * its question (its options one for each, its explanations on tests the
-   * learner is shown): one that does not fit throws, and nothing is written.
-   * Nothing else of the row changes. False when it changed since.
+   * learner is shown): one that does not fit throws, and nothing is written
+   * (`liveTextRefusal`, with the question read as `liveTexts` reads it, so a
+   * dry run names what this refuses). Nothing else of the row changes. False
+   * when it changed since.
    */
   async setLiveText(
     orgId: OrgId,
@@ -1409,13 +1416,13 @@ export class ContentStore {
     const table = lesson ? "prep_lessons" : "practice_problems";
     const column = lesson ? "body" : "editorial";
     return this.#sql.transaction(async (tx) => {
-      const [row] = await tx.query<{ question: Question | null; text_language: string }>(
-        `SELECT ${lesson ? "NULL::jsonb AS question" : "question"}, text_language FROM ${table} WHERE org_id = $1 AND id = $2 AND updated_at = $3::timestamptz FOR UPDATE`,
+      const [row] = await tx.query<{ fit: LiveFit | null; text_language: string }>(
+        `SELECT ${lesson ? "NULL::jsonb" : fitOf("question")} AS fit, text_language FROM ${table} WHERE org_id = $1 AND id = $2 AND updated_at = $3::timestamptz FOR UPDATE`,
         [orgId, write.id, write.seen],
       );
       if (row === undefined) return false;
-      if (Object.hasOwn(write.translations, row.text_language)) throw new Error(`${table} ${write.id}: a text in its own language (${row.text_language})`);
-      if (row.question !== null) fits(row.question, write.translations as Translations<ProblemTextOverlay>);
+      const refused = liveTextRefusal({ namespace: write.namespace, textLanguage: row.text_language, fit: row.fit }, write.translations);
+      if (refused !== null) throw new Error(`${table} ${write.id}: ${refused}`);
       await tx.query(`UPDATE ${table} SET ${column} = COALESCE($3, ${column}), translations = $4::jsonb, updated_at = now() WHERE org_id = $1 AND id = $2`, [
         orgId,
         write.id,
@@ -1512,19 +1519,52 @@ const TRACK_TRANSLATIONS = translationsOf(trackTextOverlay);
 const MODULE_TRANSLATIONS = translationsOf(moduleTextOverlay);
 
 /**
- * Whether a problem's texts in other languages fit its question, as
- * practice-store.ts `checkFit` has it for every other write of them: an
- * explanation only on a test the learner is shown, an MCQ's options one for
- * each. Throws when one does not.
+ * What of a live problem's question its texts in other languages must fit (practice-store.ts `checkFit`): the ids of
+ * the tests the learner is shown, and an MCQ's number of options (0 for any other question).
  */
-function fits(question: Question, translations: Translations<ProblemTextOverlay>): void {
-  const shown = new Set(question.kind === "code" ? (question.tests ?? question.storedTests?.samples ?? []).filter((t) => !t.hidden).map((t) => t.id) : []);
-  const options = question.kind === "mcq" ? question.options.length : 0;
-  for (const [lang, text] of Object.entries(translations)) {
+export interface LiveFit {
+  readonly shown: readonly string[];
+  readonly options: number;
+}
+
+/**
+ * SQL for the `LiveFit` of a problem's question (`q`, a jsonb expression), read as `checkFit` reads the question: a
+ * code question's `tests`, else its stored tests' `samples`, each one not hidden; an MCQ's `options`. Only ids and a
+ * count leave the database, never a test. One definition for the read (`liveTexts`, so a dry run names what a write
+ * would refuse) and the write (`setLiveText`).
+ */
+const fitOf = (q: string) => `jsonb_build_object(
+  'shown', CASE WHEN ${q}->>'kind' = 'code'
+           THEN (SELECT coalesce(jsonb_agg(t->'id' ORDER BY n), '[]'::jsonb)
+                   FROM jsonb_array_elements(CASE WHEN jsonb_typeof(${q}->'tests') = 'array' THEN ${q}->'tests'
+                                                  WHEN jsonb_typeof(${q}->'storedTests'->'samples') = 'array' THEN ${q}->'storedTests'->'samples'
+                                                  ELSE '[]'::jsonb END) WITH ORDINALITY AS x(t, n)
+                  WHERE t->'hidden' IS DISTINCT FROM 'true'::jsonb)
+           ELSE '[]'::jsonb END,
+  'options', CASE WHEN ${q}->>'kind' = 'mcq' AND jsonb_typeof(${q}->'options') = 'array' THEN jsonb_array_length(${q}->'options') ELSE 0 END)`;
+
+/**
+ * Why `ContentStore.setLiveText` refuses a live row these texts in other languages, as every write of them is checked
+ * (practice-store.ts, prep-store.ts): the strict overlays; never the row's own language; and a problem's (`fit`, as
+ * `liveTexts` reads it; null for a lesson) against its question: an explanation only on a test the learner is shown,
+ * an MCQ's options one for each. Null when it takes them. For a dry run to name the rows a write would refuse
+ * (content-reproject.ts): a staff edit to a question in the console (P10 does not lock it yet).
+ */
+export function liveTextRefusal(
+  row: { readonly namespace: ContentNamespace; readonly textLanguage: string; readonly fit: LiveFit | null },
+  translations: Translations<ProblemTextOverlay> | Translations<LessonTextOverlay>,
+): string | null {
+  const parsed = (row.namespace === "lesson" ? LESSON_TRANSLATIONS : PROBLEM_TRANSLATIONS).safeParse(translations);
+  if (!parsed.success) return `translations: ${parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`;
+  if (Object.hasOwn(translations, row.textLanguage)) return `a text in its own language (${row.textLanguage})`;
+  if (row.fit === null) return null;
+  const shown = new Set(row.fit.shown);
+  for (const [lang, text] of Object.entries(translations as Translations<ProblemTextOverlay>)) {
     if (text === undefined) continue;
-    for (const test of Object.keys(text.tests ?? {})) if (!shown.has(test)) throw new Error(`translations.${lang}.tests.${test}: not a test the learner is shown`);
-    if (text.options !== undefined && text.options.length !== options) throw new Error(`translations.${lang}.options: ${text.options.length} of them, the question has ${options}`);
+    for (const test of Object.keys(text.tests ?? {})) if (!shown.has(test)) return `translations.${lang}.tests.${test}: not a test the learner is shown`;
+    if (text.options !== undefined && text.options.length !== row.fit.options) return `translations.${lang}.options: ${text.options.length} of them, the question has ${row.fit.options}`;
   }
+  return null;
 }
 
 /** A page of `ContentStore.liveTexts`. */
@@ -1555,10 +1595,11 @@ export interface LiveTextItem {
   readonly values: Readonly<Record<string, unknown>> | null;
   /**
    * The practice problem (DSA, SQL, MCQ) or lesson it was written to: its id, its editorial or body (empty when the
-   * item is not the one kept), its language and texts in other languages, and its `updated_at` as read, for a guarded
-   * write. Null when the row is gone.
+   * item is not the one kept), its language and texts in other languages, what of its question they must fit (a
+   * problem's, when its item is the one kept; else null), and its `updated_at` as read, for a guarded write. Null when
+   * the row is gone.
    */
-  readonly row: { readonly id: string; readonly text: string; readonly seen: string; readonly textLanguage: TextLanguage; readonly translations: unknown } | null;
+  readonly row: { readonly id: string; readonly text: string; readonly seen: string; readonly textLanguage: TextLanguage; readonly translations: unknown; readonly fit: LiveFit | null } | null;
   /** A lesson's quiz and hands-on problems whose rows are there, when its item is the one kept; none for the rest. */
   readonly children: readonly LiveChild[];
 }
@@ -1572,7 +1613,10 @@ export interface LiveChild {
   /** Its question's stem. */
   readonly stem: string;
   readonly editorial: string;
+  readonly textLanguage: TextLanguage;
   readonly translations: unknown;
+  /** What of its question its texts in other languages must fit. */
+  readonly fit: LiveFit;
   readonly seen: string;
 }
 

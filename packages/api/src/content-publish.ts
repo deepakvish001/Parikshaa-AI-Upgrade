@@ -698,11 +698,17 @@ export interface TrackTexts {
  * A track's and its modules' texts in the languages other than the track's own, from the manifests that declare it
  * (`specs`, the one to prefer first; plan H3). A title or description in a language is a manifest's only where that
  * manifest's own one is the track's on the site (the S0-S5 manifests give dsa-cp three descriptions, 3 Dec 2026: the
- * site keeps the first a publish wrote); a language with one of the two gets the track's own other one (NEXT-UI, H2
- * note b: the overlay wants both). A module's title in a language is the first manifest's that lists the module by its
- * title. Only what the store's strict overlays take (a title of 1 to 160 characters).
+ * site keeps the first a publish wrote). A language with one of the two gets the other from what the track has in that
+ * language now (`translations`, as read), else the track's own (NEXT-UI, H2 note b: the overlay wants both): so a
+ * later stage's manifest, which describes dsa-cp otherwise, never puts the English description in place of the
+ * Hinglish one (review of lane 1A, 3 Dec 2026). A module's title in a language is the first manifest's that lists the
+ * module by its title. Only what the store's strict overlays take (a title of 1 to 160 characters). The languages no
+ * manifest gives a text in are not in it: the caller keeps the track's own.
  */
-export function trackTexts(track: { readonly slug: string; readonly title: string; readonly description: string; readonly textLanguage: TextLanguage; readonly modules: readonly string[] }, specs: readonly TrackSpec[]): TrackTexts {
+export function trackTexts(
+  track: { readonly slug: string; readonly title: string; readonly description: string; readonly textLanguage: TextLanguage; readonly modules: readonly string[]; readonly translations?: unknown },
+  specs: readonly TrackSpec[],
+): TrackTexts {
   const titles = new Map<TextLanguage, string>();
   const descriptions = new Map<TextLanguage, string>();
   const modules = new Map<string, Partial<Record<TextLanguage, ModuleTextOverlay>>>();
@@ -723,7 +729,11 @@ export function trackTexts(track: { readonly slug: string; readonly title: strin
   }
   const translations: Partial<Record<TextLanguage, TrackTextOverlay>> = {};
   for (const lang of new Set([...titles.keys(), ...descriptions.keys()])) {
-    const overlay = { title: titles.get(lang) ?? track.title, description: descriptions.get(lang) ?? track.description };
+    const now = isRecord(track.translations) && isRecord(track.translations[lang]) ? track.translations[lang] : {};
+    const overlay = {
+      title: titles.get(lang) ?? (said(now.title) ? now.title : track.title),
+      description: descriptions.get(lang) ?? (said(now.description) ? now.description : track.description),
+    };
     if (trackTextOverlay.safeParse(overlay).success) translations[lang] = overlay;
   }
   return { translations, modules };

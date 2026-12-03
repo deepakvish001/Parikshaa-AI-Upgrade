@@ -11,7 +11,7 @@ import { INTAKE_LIMITS, type ContentUploads } from "./content-uploads.js";
 import { TWO_FACTOR_MESSAGE } from "./staff-auth.js";
 import { bundleJson, dsaItem, fakeRunner, lessonItem, MANIFEST, mcqItem, sqlItem } from "./testing/content-fixtures.js";
 import { BILINGUAL_MANIFEST, bilingualDsa, bilingualItems, bilingualLesson } from "./testing/bilingual-fixtures.js";
-import { DSA_CP_TRACK_V11, FIGURE_FILES, MANIFEST_CHECKPOINTS, pictureMcq } from "./testing/content-v11-fixtures.js";
+import { DSA_CP_TRACK, DSA_CP_TRACK_V11, FIGURE_FILES, MANIFEST_CHECKPOINTS, pictureMcq } from "./testing/content-v11-fixtures.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, PASSWORD, signIn, wire } from "./testing/harness.js";
 
 /**
@@ -209,6 +209,33 @@ describe("a bulk upload", () => {
       { title: "First program and first mistakes", translations: { "hi-Latn": { title: "Pehla program aur pehli galtiyan" } } },
       { title: "How to learn", translations: { "hi-Latn": { title: "Seekhna kaise hai" } } },
     ]);
+  });
+
+  // Review of lane 1A (3 Dec 2026): the S0-S5 manifests describe dsa-cp three ways (S0 and S1 as the site does, S2, S4
+  // and S5 otherwise), so a later stage's publish gives the track's title in Hinglish but not its description.
+  it("keeps a track's Hinglish description when a later bundle's manifest describes the track otherwise", async () => {
+    const report = await upload(bilingualItems(), BILINGUAL_MANIFEST);
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: report.id })).json()).toMatchObject({ refused: [] });
+    const track = async () => {
+      await db.exec(`RESET ROLE`);
+      const rows = (await db.query<{ description: string; translations: unknown }>(`SELECT description, translations FROM prep_tracks WHERE slug = 'dsa-cp'`)).rows;
+      await db.exec(`SET ROLE parikshaa_app`);
+      return rows;
+    };
+    const first = [{ description: DSA_CP_TRACK.description, translations: { "hi-Latn": { title: DSA_CP_TRACK.title, description: DSA_CP_TRACK.translations["hi-Latn"].description } } }];
+    expect(await track()).toEqual(first);
+
+    // A later stage's bundle: the track described otherwise, with its own Hinglish; a new version of the lesson placed in it.
+    const later = {
+      ...DSA_CP_TRACK,
+      description: "From your first program to contest-level problem solving, in C++ and Java.",
+      translations: { "hi-Latn": { ...DSA_CP_TRACK.translations["hi-Latn"], description: "Pehle program se contest-level problem solving tak, C++ aur Java me." } },
+    };
+    const second = await upload([bilingualLesson({ version: 2, est_minutes: 25 })], { ...BILINGUAL_MANIFEST, bundle_id: "content-tests-bilingual-later", tracks: [...MANIFEST.tracks, later] });
+    expect(statuses(second), JSON.stringify(second.items[0].problems)).toEqual([["os-what-a-process-is", "passed"]]);
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: second.id })).json()).toMatchObject({ published: [{ slug: "os-what-a-process-is", version: 2 }], refused: [] });
+    // The site keeps the first description, in English and in Hinglish: never the English one in the Hinglish's place.
+    expect(await track()).toEqual(first);
   });
 
   it("takes a slug the site never had at version 2 as its first version, and publishes it as version 2", async () => {

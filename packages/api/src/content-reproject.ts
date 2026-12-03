@@ -1,5 +1,16 @@
-import type { OrgId } from "@parikshaa/core";
-import type { ContentStore, LiveChild, LiveTextItem, PracticeStore, PrepStore } from "@parikshaa/store";
+import { isTextLanguage, type OrgId, type TextLanguage } from "@parikshaa/core";
+import {
+  liveTextRefusal,
+  moduleTextOverlay,
+  trackTextOverlay,
+  type ContentStore,
+  type LiveChild,
+  type LiveTextItem,
+  type PracticeStore,
+  type PrepStore,
+  type Translations,
+} from "@parikshaa/store";
+import type { z } from "zod";
 import type { Built } from "./content-gates.js";
 import { overlaysOf, project, TEXT_FORMATS, trackSpecs, trackTexts, type ProblemProjection, type RowTexts, type TextFormat } from "./content-publish.js";
 
@@ -42,6 +53,13 @@ import { overlaysOf, project, TEXT_FORMATS, trackSpecs, trackTexts, type Problem
  * `updated_at` as read: a row changed between the read and the write (a
  * publish, a staff edit) is left and named, and the next run reads it again.
  *
+ * A row whose question no longer takes its texts in other languages (a staff
+ * edit in the console hid a test their explanation is on, or changed an MCQ's
+ * options; `liveTextRefusal`, the write's own checks on the question as read)
+ * is left whole, counted (`unfit`) and named, in a dry run too, `force` or not;
+ * a write that fails anyway is counted (`failed`) and named. Either way the
+ * run, and the import after it, goes on (review of lane 1A, 3 Dec 2026).
+ *
  * A slug whose newer version is kept as a draft over the live one is left and
  * named: the live version's item is no longer kept, so its text cannot be
  * worked out; publishing the draft writes it.
@@ -77,6 +95,12 @@ export interface ReprojectCounts {
    * was edited on the site or published by an older server. Written only with `force`.
    */
   readonly edited: number;
+  /**
+   * Left (of `differ`, not `edited`): the row would refuse its texts in other languages (`liveTextRefusal`: its
+   * question edited on the site, a test hidden or an MCQ's options changed), so nothing of it is written, even with
+   * `force`. Named in the log, in a dry run too.
+   */
+  readonly unfit: number;
 }
 
 /** The tracks the stored manifests declare (plan H3): their and their modules' texts in other languages. */
@@ -107,12 +131,12 @@ export interface ReprojectReport {
   readonly drafts: number;
   /** Published items whose live row is gone, and lessons' quiz and hands-on problems whose row is gone: nothing to write. */
   readonly missing: number;
-  /** Items that could not be projected: left, named in the log. */
+  /** Items that could not be projected, and rows whose write failed (the database's error): left, named in the log. */
   readonly failed: number;
 }
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
-const counts = (): Mutable<ReprojectCounts> => ({ rows: 0, differ: 0, text: 0, translations: 0, rewritten: 0, changed: 0, edited: 0 });
+const counts = (): Mutable<ReprojectCounts> => ({ rows: 0, differ: 0, text: 0, translations: 0, rewritten: 0, changed: 0, edited: 0, unfit: 0 });
 
 /** JSON with every object's keys in order: two values with the same content give the same text, as jsonb keeps them in its own order. */
 function canonical(value: unknown): string {
@@ -187,6 +211,19 @@ export async function reprojectLive(options: {
   let drafts = 0;
   let missing = 0;
   let failed = 0;
+  /**
+   * One guarded write (true: written; false: the row changed since it was read). An error, the database's or a check
+   * the read could not make, is counted and named and the run goes on (null): one row never stops the import.
+   */
+  const guarded = async (write: () => Promise<boolean>, what: string): Promise<boolean | null> => {
+    try {
+      return await write();
+    } catch (error) {
+      failed++;
+      log(`${orgId}: ${what} could not be written (${(error as Error).message}); left`);
+      return null;
+    }
+  };
 
   for (let after: { namespace: "problem" | "lesson"; slug: string } | null = null; ; ) {
     const page = await content.liveTexts(orgId, { after, limit });
@@ -226,17 +263,23 @@ export async function reprojectLive(options: {
         log(`${orgId}: ${what} v${live.version}: its ${field} is not as a publish wrote it (edited on the site, or published by an older server); left, its texts in other languages with it`);
       } else {
         c.differ++;
-        if (textDiffers) c.text++;
-        if (translationsDiffer) c.translations++;
-        if (!dryRun) {
-          const wrote = await content.setLiveText(orgId, { namespace: live.namespace, id: row.id, seen: row.seen, ...(textDiffers ? { text: want.text } : {}), translations: want.texts.main });
-          if (wrote) {
-            c.rewritten++;
-            const parts = [...(textDiffers ? [`${field} (${row.text.length} to ${want.text.length} characters)`] : []), ...(translationsDiffer ? [`texts in ${Object.keys(want.texts.main).join(", ") || "no other language"}`] : [])];
-            log(`${orgId}: ${what} v${live.version}: ${parts.join(" and ")} written again${published ? "" : ", over text a publish did not write (--force)"}`);
-          } else {
-            c.changed++;
-            log(`${orgId}: ${what} changed while its text was being written again; left for the next run`);
+        const refused = liveTextRefusal({ namespace: live.namespace, textLanguage: row.textLanguage, fit: row.fit }, want.texts.main);
+        if (refused !== null) {
+          c.unfit++;
+          log(`${orgId}: ${what} v${live.version}: the row would refuse its texts in other languages (${refused}); left, its ${field} with it`);
+        } else {
+          if (textDiffers) c.text++;
+          if (translationsDiffer) c.translations++;
+          if (!dryRun) {
+            const wrote = await guarded(() => content.setLiveText(orgId, { namespace: live.namespace, id: row.id, seen: row.seen, ...(textDiffers ? { text: want.text } : {}), translations: want.texts.main }), `${what} v${live.version}`);
+            if (wrote === true) {
+              c.rewritten++;
+              const parts = [...(textDiffers ? [`${field} (${row.text.length} to ${want.text.length} characters)`] : []), ...(translationsDiffer ? [`texts in ${Object.keys(want.texts.main).join(", ") || "no other language"}`] : [])];
+              log(`${orgId}: ${what} v${live.version}: ${parts.join(" and ")} written again${published ? "" : ", over text a publish did not write (--force)"}`);
+            } else if (wrote === false) {
+              c.changed++;
+              log(`${orgId}: ${what} changed while its text was being written again; left for the next run`);
+            }
           }
         }
       }
@@ -257,10 +300,17 @@ export async function reprojectLive(options: {
           log(`${orgId}: ${what}'s problem ${p.slug}: its text is not as a publish wrote it (edited on the site); left`);
           continue;
         }
+        const refused = liveTextRefusal({ namespace: "problem", textLanguage: kid.textLanguage, fit: kid.fit }, overlay);
+        if (refused !== null) {
+          children.unfit++;
+          log(`${orgId}: ${what}'s problem ${p.slug}: the row would refuse its texts in other languages (${refused}); left`);
+          continue;
+        }
         children.translations++;
         if (dryRun) continue;
-        if (await content.setLiveText(orgId, { namespace: "problem", id: kid.id, seen: kid.seen, translations: overlay })) children.rewritten++;
-        else {
+        const wrote = await guarded(() => content.setLiveText(orgId, { namespace: "problem", id: kid.id, seen: kid.seen, translations: overlay }), `${what}'s problem ${p.slug}`);
+        if (wrote === true) children.rewritten++;
+        else if (wrote === false) {
           children.changed++;
           log(`${orgId}: ${what}'s problem ${p.slug} changed while its texts were being written again; left for the next run`);
         }
@@ -280,14 +330,17 @@ async function reprojectTracks(content: ContentStore, orgId: OrgId, dryRun: bool
   for (const track of await content.liveTracks(orgId)) {
     if (!specs.some((s) => s.slug === track.slug)) continue;
     out.rows++;
+    // A title or description a language's manifests do not give stays as the track has it in that language (trackTexts).
     const texts = trackTexts({ ...track, modules: track.modules.map((m) => m.title) }, specs);
     out.modules += track.modules.filter((m) => texts.modules.has(m.title)).length;
-    // A module no manifest names keeps its texts as they are; so do the track's, when no manifest gives one.
+    // As publishing writes them (content-uploads.ts saveTracks): a module no manifest names keeps its texts as they are,
+    // so do the track's when no manifest gives one, and a language no manifest gives a text in keeps its own.
     const modules = track.modules.flatMap((m) => {
       const want = texts.modules.get(m.title);
-      return want === undefined || canonical(m.translations) === canonical(want) ? [] : [{ id: m.id, translations: want }];
+      const merged = want === undefined ? undefined : { ...ownTexts(moduleTextOverlay, m.translations, track.textLanguage), ...want };
+      return merged === undefined || canonical(m.translations) === canonical(merged) ? [] : [{ id: m.id, translations: merged }];
     });
-    const translations = Object.keys(texts.translations).length === 0 ? null : texts.translations;
+    const translations = Object.keys(texts.translations).length === 0 ? null : { ...ownTexts(trackTextOverlay, track.translations, track.textLanguage), ...texts.translations };
     if (modules.length === 0 && (translations === null || canonical(translations) === canonical(track.translations))) continue;
     out.differ++;
     if (dryRun) continue;
@@ -302,13 +355,29 @@ async function reprojectTracks(content: ContentStore, orgId: OrgId, dryRun: bool
   return out;
 }
 
+/**
+ * A track's or module's texts in other languages as read: each language Learn has but the track's own, whose text the
+ * store's strict overlay takes (as prep-store.ts reads them for publishing), so writing them back is never refused.
+ */
+function ownTexts<T>(overlay: z.ZodType<T>, value: unknown, own: TextLanguage): Translations<T> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return {};
+  const out: Partial<Record<TextLanguage, T>> = {};
+  for (const [lang, text] of Object.entries(value)) {
+    const parsed = overlay.safeParse(text);
+    if (isTextLanguage(lang) && lang !== own && parsed.success) out[lang] = parsed.data;
+  }
+  return out;
+}
+
 /** The report as an operator reads it. */
 export function formatReproject(orgId: OrgId, r: ReprojectReport): string {
-  const edited = (c: ReprojectCounts) => (c.edited > 0 ? `; ${c.edited} not as a publish wrote them, left (listed above)` : "");
+  const edited = (c: ReprojectCounts) =>
+    (c.edited > 0 ? `; ${c.edited} not as a publish wrote them, left (listed above)` : "") +
+    (c.unfit > 0 ? `; ${c.unfit} whose row would refuse their texts in other languages (a question edited on the site), left (listed above)` : "");
   const parts = (c: ReprojectCounts) => `${c.text} text, ${c.translations} texts in other languages`;
   const line = (what: string, c: ReprojectCounts) =>
     r.dryRun
-      ? `  ${what}: ${c.differ - c.edited} of ${c.rows} would be written again (${parts(c)})${edited(c)}`
+      ? `  ${what}: ${c.differ - c.edited - c.unfit} of ${c.rows} would be written again (${parts(c)})${edited(c)}`
       : `  ${what}: ${c.rewritten} written again (${parts(c)}), ${c.changed} changed meanwhile (run again), of ${c.rows}; ${c.rows - c.differ} already as publishing writes them${edited(c)}`;
   const t = r.tracks;
   return [
@@ -322,6 +391,6 @@ export function formatReproject(orgId: OrgId, r: ReprojectReport): string {
     }`,
     ...(r.drafts > 0 ? [`  ${r.drafts} left: a newer version is kept as a draft over the live one (listed above); publishing it writes its text`] : []),
     ...(r.missing > 0 ? [`  ${r.missing} with no row on the site (listed above)`] : []),
-    ...(r.failed > 0 ? [`  ${r.failed} could not be projected (listed above)`] : []),
+    ...(r.failed > 0 ? [`  ${r.failed} could not be projected or written (listed above)`] : []),
   ].join("\n");
 }

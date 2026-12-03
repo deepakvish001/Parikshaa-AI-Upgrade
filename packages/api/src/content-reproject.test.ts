@@ -422,4 +422,70 @@ describe("writing the live rows' texts in other languages (plan H3)", () => {
     expect(next.children).toMatchObject({ differ: report.children.changed + 1, edited: 1 });
     expect((await reprojectLive({ ...stores(), orgId: ORG, dryRun: false })).children).toMatchObject({ differ: 1, edited: 1, rewritten: 0 });
   });
+
+  // Review of lane 1A (3 Dec 2026): the S0-S5 manifests describe dsa-cp three ways; when none describes it as the site
+  // does, the Hinglish description the site has stays (never the English one in its place).
+  it("keeps a track's Hinglish description when no manifest describes the track as the site does", async () => {
+    await liveWithoutHinglish();
+    const own = { "hi-Latn": { title: "DSA + competitive programming", description: "Pehle program se aage, C++ aur Java me." } };
+    await asOwner(`UPDATE prep_tracks SET description = 'From the first program onwards, in C++ and Java.', translations = $1 WHERE slug = 'dsa-cp'`, [JSON.stringify(own)]);
+    const report = await reprojectLive({ ...stores(), orgId: ORG, dryRun: false });
+    // Its modules' Hinglish written again; the track's as it was.
+    expect(report.tracks).toMatchObject({ rows: 1, differ: 1, rewritten: 1, modules: 2 });
+    expect(await asOwner(`SELECT description, translations FROM prep_tracks WHERE slug = 'dsa-cp'`)).toEqual([{ description: "From the first program onwards, in C++ and Java.", translations: own }]);
+    expect((await reprojectLive({ ...stores(), orgId: ORG, dryRun: true })).tracks).toMatchObject({ differ: 0 });
+
+    // No Hinglish yet: the manifest's title, and the track's own description until a manifest gives one for it.
+    await asOwner(`UPDATE prep_tracks SET translations = '{}'`);
+    await reprojectLive({ ...stores(), orgId: ORG, dryRun: false });
+    expect(await asOwner(`SELECT translations FROM prep_tracks WHERE slug = 'dsa-cp'`)).toEqual([
+      { translations: { "hi-Latn": { title: "DSA + competitive programming", description: "From the first program onwards, in C++ and Java." } } },
+    ]);
+  });
+
+  // Review of lane 1A (3 Dec 2026): the console's PUT does not lock a content-managed row's question (P10). A row whose
+  // question no longer takes its texts in other languages (an MCQ's options, a test hidden) is named by the dry run
+  // and left, and the run goes on; so does a write that fails.
+  it("leaves a row whose question would refuse its texts in other languages, names it in the dry run too, and goes on; and a write that fails", async () => {
+    await liveWithoutHinglish();
+    // A staff edit to the MCQ's and to the first quiz problem's options: one fewer than their Hinglish has.
+    await asOwner(`UPDATE practice_problems SET question = jsonb_set(question, '{options}', (question->'options') - 0) WHERE slug = ANY($1)`, [["apt-quant-two-numbers", `${LESSON}-q1`]]);
+    const before = await asOwner<{ slug: string; translations: unknown }>(`SELECT slug, translations FROM practice_problems WHERE slug = ANY($1) ORDER BY slug`, [["apt-quant-two-numbers", `${LESSON}-q1`]]);
+    const lines: string[] = [];
+    const dry = await reprojectLive({ ...stores(), orgId: ORG, dryRun: true, log: (l) => lines.push(l) });
+    expect(dry).toMatchObject({
+      problems: { rows: 3, differ: 3, unfit: 1, translations: 2, edited: 0 },
+      children: { rows: 4, differ: 4, unfit: 1, translations: 3, edited: 0 },
+      failed: 0,
+    });
+    expect(lines.join("\n")).toContain("problem apt-quant-two-numbers v1: the row would refuse its texts in other languages (");
+    expect(lines.join("\n")).toContain(`lesson ${LESSON}'s problem ${LESSON}-q1: the row would refuse its texts in other languages (`);
+    expect(lines.join("\n")).toMatch(/options: 4 of them, the question has 3/);
+    expect(formatReproject(ORG, dry)).toContain("problems' editorials: 2 of 3 would be written again (0 text, 2 texts in other languages); 1 whose row would refuse their texts in other languages");
+
+    // The write: the rest written, those two left as they are; then the import's stages run.
+    const wrote = await reprojectLive({ ...stores(), orgId: ORG, dryRun: false });
+    expect(wrote).toMatchObject({ problems: { rewritten: 2, unfit: 1 }, lessons: { rewritten: 1 }, children: { rewritten: 3, unfit: 1 }, tracks: { rewritten: 1 }, failed: 0 });
+    expect(await asOwner(`SELECT slug, translations FROM practice_problems WHERE slug = ANY($1) ORDER BY slug`, [["apt-quant-two-numbers", `${LESSON}-q1`]])).toEqual(before);
+    expect(await reprojectLive({ ...stores(), orgId: ORG, dryRun: true })).toMatchObject({ problems: { differ: 1, unfit: 1 }, children: { differ: 1, unfit: 1 }, lessons: { differ: 0 } });
+
+    // A write that fails (the database, or a check the dry run does not know): named, counted, and the run goes on.
+    await asOwner(`UPDATE practice_problems SET translations = '{}'`);
+    const failing = new ContentStore(pgliteExecutor(db));
+    const set = failing.setLiveText.bind(failing);
+    let thrown = false;
+    failing.setLiveText = async (org, write) => {
+      if (!thrown && write.namespace === "problem" && write.text === undefined) {
+        thrown = true;
+        throw new Error("the connection was lost");
+      }
+      return set(org, write);
+    };
+    const failed: string[] = [];
+    const report = await reprojectLive({ ...stores(), content: failing, orgId: ORG, dryRun: false, log: (l) => failed.push(l) });
+    expect(report.failed).toBe(1);
+    expect(report.problems.rewritten + report.children.rewritten).toBe(2 + 3 - 1);
+    expect(failed.join("\n")).toMatch(/could not be written \(the connection was lost\); left/);
+    expect(formatReproject(ORG, report)).toContain("1 could not be projected or written (listed above)");
+  });
 });

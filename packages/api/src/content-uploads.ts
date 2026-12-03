@@ -1316,8 +1316,12 @@ class SiteWriter {
     for (const slug of this.#touched) {
       const t = this.#tracks!.get(slug)!;
       // Its and its modules' texts in other languages from this publish's manifests, over what the site has (plan H3):
-      // a language or a module they say nothing of keeps its own.
-      const texts = trackTexts({ slug: t.slug, title: t.title, description: t.description, textLanguage: t.textLanguage, modules: t.modules.map((m) => m.title) }, t.specs);
+      // a language or a module they say nothing of keeps its own, and so does a language's title or description they
+      // do not give (a later stage's manifest describes dsa-cp otherwise: its Hinglish description stays).
+      const texts = trackTexts(
+        { slug: t.slug, title: t.title, description: t.description, textLanguage: t.textLanguage, modules: t.modules.map((m) => m.title), translations: t.translations },
+        t.specs,
+      );
       const translations = Object.keys(texts.translations).length === 0 ? undefined : { ...t.translations, ...texts.translations };
       const modules = t.modules.map((m) => {
         const own = texts.modules.get(m.title);

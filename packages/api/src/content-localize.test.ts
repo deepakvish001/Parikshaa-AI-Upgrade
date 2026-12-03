@@ -497,6 +497,16 @@ describe("the rows' texts in other languages (plan H3)", () => {
     // Another stage's manifest describes the track otherwise (S0-S5: three descriptions): its description is not the site's.
     const other = { ...SPEC, description: "Contest level.", modules: ["Graphs"], translations: { "hi-Latn": { title: "DSA + CP", description: "Contest tak.", modules: ["Graphs (jaal)"] } } };
     expect(trackTexts(ROW, [other])).toEqual({ translations: { "hi-Latn": { title: "DSA + CP", description: "From the first program." } }, modules: new Map([["Graphs", { "hi-Latn": { title: "Graphs (jaal)" } }]]) });
+    // What the track has in the language now stands for what the manifests do not give (review of lane 1A): never the
+    // English description in place of the Hinglish one a publish or a re-projection wrote before; the title likewise.
+    const now = { "hi-Latn": { title: "DSA aur CP", description: "Pehle program se." } };
+    expect(trackTexts({ ...ROW, translations: now }, [other]).translations).toEqual({ "hi-Latn": { title: "DSA + CP", description: "Pehle program se." } });
+    const retitled = { ...SPEC, title: "DSA and CP", translations: { "hi-Latn": { title: "DSA and CP", description: "Pehle program se, naya." } } };
+    expect(trackTexts({ ...ROW, translations: now }, [retitled]).translations).toEqual({ "hi-Latn": { title: "DSA aur CP", description: "Pehle program se, naya." } });
+    // None, or one with no text in its place: the track's own.
+    for (const translations of [undefined, {}, { "hi-Latn": { title: "", description: 3 } }, { "hi-Latn": "Pehle." }, []]) {
+      expect(trackTexts({ ...ROW, translations }, [other]).translations).toEqual({ "hi-Latn": { title: "DSA + CP", description: "From the first program." } });
+    }
     // The first that gives one wins; a module title it lacks, an empty one, a language not Learn's or the track's own: none.
     const first = { ...SPEC, translations: { "hi-Latn": { title: "Pehla", description: "Pehla.", modules: ["", "Arrays (pehla)"] }, fr: { title: "DSA" }, en: { title: "Own" } } };
     const texts2 = trackTexts(ROW, [first, SPEC]);

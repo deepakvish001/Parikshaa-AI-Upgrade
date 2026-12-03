@@ -1,7 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId } from "@parikshaa/core";
-import { ContentStore, IntakeFull, versionDecision, type ContentDraft, type IntakeCaps, type TestlessProblem, type UploadDraft, type UploadItemDraft } from "./content-store.js";
+import { ContentStore, IntakeFull, liveTextRefusal, versionDecision, type ContentDraft, type IntakeCaps, type TestlessProblem, type UploadDraft, type UploadItemDraft } from "./content-store.js";
 import { storedFloor } from "./inline-tests.js";
 import { migrate } from "./migrate.js";
 import { PracticeStore } from "./practice-store.js";
@@ -819,8 +819,13 @@ describe("the live rows' texts in other languages (plan H3)", () => {
     expect(s!.built).toEqual({ storedTests: ref });
     expect([m!.built, m!.values]).toEqual([{ values: { s: 42 } }, { s: 42 }]);
     expect(d!.row).toMatchObject({ id: dsa.id, text: "Editorial of p-dsa.", textLanguage: "en", translations: {} });
+    // What of each row's question its texts in other languages must fit: the ids of the tests shown (inline, else the
+    // stored samples), an MCQ's number of options; never a test. None for a lesson.
+    expect([d, s, m, l].map((x) => x!.row!.fit)).toEqual([{ shown: ["samples-1", "samples-2"], options: 0 }, { shown: ["samples-1"], options: 0 }, { shown: [], options: 2 }, null]);
     // A child whose row is gone is not listed.
-    expect(l!.children).toEqual([{ slug: "l-one-q1", id: q1.id, title: "l-one-q1", stem: "Which?", editorial: "Editorial of l-one-q1.", translations: {}, seen: expect.any(String) }]);
+    expect(l!.children).toEqual([
+      { slug: "l-one-q1", id: q1.id, title: "l-one-q1", stem: "Which?", editorial: "Editorial of l-one-q1.", textLanguage: "en", translations: {}, fit: { shown: [], options: 2 }, seen: expect.any(String) },
+    ]);
     expect([d, m, s].map((x) => x!.children)).toEqual([[], [], []]);
     expect(await all(B)).toEqual([]);
   });
@@ -837,6 +842,14 @@ describe("the live rows' texts in other languages (plan H3)", () => {
     await expect(write({ translations: { en: HI } })).rejects.toThrow(/its own language/);
     await expect(write({ translations: { "hi-Latn": { ...HI, options: ["a"] } } })).rejects.toThrow(/options: 1 of them, the question has 0/);
     expect(await read()).toEqual(first);
+    // The same refusals from the row as read, before any write: what a dry run names (content-reproject.ts).
+    const refusal = (translations: Record<string, unknown>) => liveTextRefusal({ namespace: "problem", textLanguage: first.textLanguage, fit: first.fit }, translations as never);
+    expect(refusal({ "hi-Latn": { ...HI, tests: { "edge-1": "Chhupa." } } })).toBe("translations.hi-Latn.tests.edge-1: not a test the learner is shown");
+    expect(refusal({ "hi-Latn": { ...HI, expected: "3\n" } })).toMatch(/^translations: hi-Latn: /);
+    expect(refusal({ en: HI })).toBe("a text in its own language (en)");
+    expect(refusal({ "hi-Latn": { ...HI, options: ["a"] } })).toBe("translations.hi-Latn.options: 1 of them, the question has 0");
+    expect(refusal({ "hi-Latn": { ...HI, tests: { "samples-1": "1 + 2 = 3.", "samples-2": "5 + 5 = 10." } } })).toBeNull();
+    expect(liveTextRefusal({ namespace: "lesson", textLanguage: "en", fit: null }, { "hi-Latn": { title: "Ek", body: "B", stem: "x" } } as never)).toMatch(/^translations: /);
 
     expect(await write({ text: "New editorial.", translations: { "hi-Latn": { ...HI, tests: { "samples-1": "1 + 2 = 3." } } } })).toBe(true);
     const second = await read();
