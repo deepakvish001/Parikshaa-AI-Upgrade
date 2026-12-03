@@ -139,7 +139,9 @@ async function open(page: Page, path: string, theme: "light" | "dark", signedIn 
   if (path.startsWith("/problems/")) {
     // The editor's own chunk, and the hint (in the problem pane, a hidden tab on a phone).
     await expect(page.locator(".cm-content")).toContainText(site === SQL ? "SELECT" : "n = int(input())");
-    await expect(page.locator(".lw-hint-next")).toHaveCount(1);
+    // Hint 1 is a button when its author wrote it (free); otherwise, while Sahayak's AI is coming soon (142t),
+    // the ladder shows "Hint 1 · Coming soon in paid plan" as text.
+    await expect(page.locator(".lw-hint-next, .lw-hint-soon")).toHaveCount(1);
   }
   await page.waitForLoadState("networkidle");
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset["theme"])).toBe(theme);
