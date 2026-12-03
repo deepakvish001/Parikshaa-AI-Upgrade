@@ -123,9 +123,11 @@ function blocks(source: string): Block[] {
       out.push({ kind: "table", head: table.head, cls, rows });
       continue;
     }
-    const paragraph: string[] = [];
+    // Text. Its first line is taken whatever it starts with: a line that looks like a block's start but opens
+    // none (```a``` text, ````, an indented ## heading) is text too, so every turn of this loop moves on a line.
+    const paragraph = [lines[i++]!.trim()];
     // A table may follow a paragraph's last line with no blank line between (GFM), as written answers do.
-    while (i < lines.length && lines[i]!.trim() !== "" && !opens(lines[i]!) && (paragraph.length === 0 || !tableAt(lines, i))) {
+    while (i < lines.length && lines[i]!.trim() !== "" && !opens(lines[i]!) && !tableAt(lines, i)) {
       paragraph.push(lines[i++]!.trim());
     }
     out.push({ kind: "paragraph", text: paragraph.join(" ") });

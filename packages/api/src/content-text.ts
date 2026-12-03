@@ -706,32 +706,33 @@ function baseLeaves(node: TextNode, value: unknown, at: string, top: string, out
 /**
  * L15 on one learner text outside an item (a track's description in a
  * manifest, which Learn's course page draws as Markdown): what is wrong with
- * each link Learn would draw, and each line it cannot draw.
+ * each link Learn would draw, and each line that looks like a code block's or
+ * a heading's start but shows as text.
  */
 export function linkProblems(md: string): string[] {
   const shown = renderedMarkdown(md);
-  return [...shown.links.flatMap((l) => linkProblem(l) ?? []), ...shown.stuck.map(stuckLine)];
+  return [...shown.links.flatMap((l) => linkProblem(l) ?? []), ...shown.stray.map(strayLine)];
 }
 
-/** A line Learn's renderer cannot draw: it loops on it, so the page never shows. */
-const stuckLine = (line: number) => `line ${line} stops Learn's page: \`\`\` or ~~~ opens a code block only with a language name alone after it, and a # heading starts at the beginning of its line`;
+/** A line that looks like a code block's or a heading's start but opens none: Learn's renderer draws it as plain text. */
+const strayLine = (line: number) => `line ${line} shows as plain text on Learn's page: \`\`\` or ~~~ opens a code block only with a language name alone after it, and a # heading starts at the beginning of its line`;
 
 // --- a language as a whole ----------------------------------------------------------------------------
 
 /**
  * L9–L11, L15 on one language's text: `label` names it in the messages. Links
  * are read as Learn's renderer reads them (content-markdown.ts), a visual's
- * data as a table row of the published editorial; a line the renderer cannot
- * draw (it stops the page) is named too.
+ * data as a table row of the published editorial; a line that looks like a
+ * code block's or a heading's start but shows as text is named too.
  */
 function languageProblems(lang: string, leaves: readonly Leaf[], label: string, r: RuleReport): void {
   for (const leaf of leaves) {
-    const shown = leaf.data === true ? { links: inlineLinks(leaf.text.replace(/\n/g, " ")), stuck: [] } : renderedMarkdown(leaf.text);
+    const shown = leaf.data === true ? { links: inlineLinks(leaf.text.replace(/\n/g, " ")), stray: [] } : renderedMarkdown(leaf.text);
     for (const link of shown.links) {
       const problem = linkProblem(link);
       if (problem !== null) r.errors.push(`${leaf.at}: ${problem}`);
     }
-    for (const line of shown.stuck) r.errors.push(`${leaf.at}: ${stuckLine(line)}`);
+    for (const line of shown.stray) r.errors.push(`${leaf.at}: ${strayLine(line)}`);
   }
   // A field kept in the item's language (keep_base) is not this language's prose.
   const prose = leaves.filter((l) => l.data !== true && l.kept !== true && !NOTATION.has(l.top));
