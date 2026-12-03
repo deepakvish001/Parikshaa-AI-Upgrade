@@ -25,6 +25,7 @@ Code me kya hai:
 | Bade tests (64 KiB se upar) Supabase Storage me, bucket `learn-tests` | `packages/api/src/test-sets.ts`, `content-tests-move.ts`, `npm run tests-move -w @parikshaa/api` (neeche 2a, "Tests storage me") |
 | Deploy | `.github/workflows/deploy-web.yml` (Vercel), `deploy-api.yml` (migrate → VM → server check) |
 | Tests | `vercel-output.test.ts`, `storage.test.ts`, `store/src/pooler.test.ts`, `proctor-store.test.ts`, `scripts/test/setup-server.test.sh` |
+| Staging ki jaanch (deploy ke baad, owner ke test se pehle) | `.github/workflows/staging-acceptance.yml`, `packages/e2e/playwright.staging.config.ts` + `packages/e2e/staging/`, `scripts/staging-sweep.mjs`; kaise aur kya: [learn/launch/STAGING-ACCEPTANCE.md](learn/launch/STAGING-ACCEPTANCE.md) |
 
 ---
 
@@ -404,10 +405,22 @@ hai aur `$C exec runner` kaam nahi karta. Uski jagah:
 
 ## 3. Jaanch (owner, staging par)
 
-1. `https://staging.<domain>/console/` khule; `https://staging.<domain>/api/health` → ok.
+**Pehle Claude ki jaanch:** `main` ke har deploy ke baad (dono deploy hare hon tab) Actions → *Staging acceptance* khud
+chalta: T0 infra, T1 poora course API se, T2 66 pages browser me, T4 jo band rehna chahiye. T3 (naya learner + ~70 judge
+submissions) sirf haath se, raat IST me. Report artifact `staging-acceptance` (14 din) aur run ki summary; har run ki ek row
+[learn/launch/STAGING-ACCEPTANCE.md](learn/launch/STAGING-ACCEPTANCE.md) "Record" me. Neeche ke 1, 2 aur 4 ab T0 karta hai.
+
+1. `https://staging.<domain>/console/` khule; `https://staging.<domain>/api/health` → `{"ok":true,"sha":"<commit>"}`
+   (`sha` = jo commit VM par chal raha: deploy `GIT_SHA` deta, `setup-server.sh` use `/etc/parikshaa.env` me likhta;
+   pages ka commit `index.html` ke `<meta name="parikshaa-build">` me). Har response par `X-Robots-Tag: noindex`
+   (staging search engines se bahar; production par nahi).
 2. `https://api.staging.<domain>/api/health` seedha kholiye → **403** aana chahiye.
 3. Ek proctored exam do: photos Supabase → Storage → `proctor-media` me `org/attempt/photo` naam se dikhen, file kholne par kuch padha na jaaye (sealed).
-4. Galat password 10 baar → sirf aapka email/IP ruke, baaki log nahi.
+4. Galat password 10 baar → sirf aapka email/IP ruke, baaki log nahi. Nakli `X-Forwarded-For` bhej kar bhi 11va try 429
+   (T0 ka probe). Probe fail ho to hop count: Vercel ke baad Caddy, isliye asli client do hop peeche. `setup-server.sh`
+   ise khud nahi lagata: pehle VM par ek request ka `X-Forwarded-For` dekho, phir ek baar
+   `sudo TRUST_PROXY_HOPS=2 ./scripts/setup-server.sh` (uske baad har deploy wahi rakhta). Poora tareeka:
+   [STAGING-ACCEPTANCE.md](learn/launch/STAGING-ACCEPTANCE.md) §3.
 
 ## 4. Abhi kya baaki hai (G0)
 
