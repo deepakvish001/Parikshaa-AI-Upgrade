@@ -488,6 +488,63 @@ describe("the end of a sprint, and a day off", () => {
   });
 });
 
+describe("a site past 2000 problems (staging, 3 Dec 2026: 2,839 problems)", () => {
+  /**
+   * 2,100 published choice questions after the three of the setup, places 100
+   * to 2199: the last, `bulk-2099`, stands where a list capped at 2,000 never
+   * reached. A track, a lesson's quiz and the rest name it by its id.
+   */
+  async function bulk() {
+    await db.exec(`RESET ROLE`);
+    await db.query(
+      `INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty, position, published)
+       SELECT 'org-a', 'bulk-' || g, 'bulk-' || g, 'Bulk question ' || g,
+              jsonb_build_object('id', 'bulk-' || g, 'kind', 'mcq', 'stem', 'Which is ' || g || '?', 'maxScore', 1, 'rubric', '[]'::jsonb,
+                                 'options', jsonb_build_array('this', 'that'), 'correctIndex', 1),
+              'easy', 100 + g, true
+         FROM generate_series(0, 2099) g`,
+    );
+    await db.exec(`SET ROLE parikshaa_app`);
+    return { id: "bulk-2099", slug: "bulk-2099", title: "Bulk question 2099" };
+  }
+
+  it("serves every problem a track, a lesson's quiz, a plan, a list, a note, revision and the day's problem name, wherever it stands", async () => {
+    const late = await bulk();
+    const lesson = await ok("POST", owner, "/practice-admin/lessons", { title: "Choosing well", body: "# Choosing\nPick one.", videoUrl: "", estMinutes: 10, published: true });
+    await ok("PUT", owner, `/practice-admin/lessons/${lesson.id}/quiz`, { problemIds: [late.id, problems.arrays!.id] }, 200);
+    await ok("POST", owner, "/practice-admin/tracks", {
+      title: "Long Track",
+      description: "Past the cap.",
+      published: true,
+      modules: [{ title: "Only", items: [{ lessonId: lesson.id }, { problemId: late.id }, { problemId: problems.arrays!.id }] }],
+    });
+    await ok("PUT", owner, `/practice-admin/potd/2026-10-05`, { problemId: late.id }, 200);
+
+    // The track and the lesson's quiz: every item and question they name.
+    expect((await ok("GET", null, `${S}/tracks`)).tracks).toEqual([expect.objectContaining({ slug: "long-track", items: 3 })]);
+    const track = await ok("GET", null, `${S}/tracks/long-track`);
+    expect(track.modules[0].items.map((i: { slug: string }) => i.slug)).toEqual(["choosing-well", late.slug, problems.arrays!.slug]);
+    expect((await ok("GET", null, `${S}/lessons/choosing-well`)).quiz.map((q: { slug: string }) => q.slug)).toEqual([late.slug, problems.arrays!.slug]);
+    expect((await ok("GET", null, `${S}/problems`)).problems.map((p: { slug: string }) => p.slug)).toContain(late.slug);
+    expect((await ok("GET", null, `${S}/potd`)).today).toMatchObject({ slug: late.slug });
+
+    const asha = await signUp();
+    const handedIn = await ok("POST", asha, `${S}/lessons/choosing-well/quiz`, { answers: { [late.slug]: "1" } }, 200);
+    expect(handedIn).toMatchObject({ total: 2, results: [{ slug: late.slug, right: true }, { slug: problems.arrays!.slug, right: false }] });
+    await ok("POST", asha, `${S}/plan`, { track: "long-track", level: "beginner", deadline: "2026-10-30", dailyMinutes: 60, offDays: [] });
+    const { plan } = await ok("GET", asha, `${S}/plan`);
+    expect([...plan.today, ...plan.upcoming].find((t: { title: string }) => t.title === late.title)).toMatchObject({ link: { kind: "problem", slug: late.slug } });
+    expect((await ok("GET", asha, `${S}/plan/sprints/1/quiz`)).count).toBe(2);
+    await ok("PUT", asha, `${S}/lists/Bookmarks/${late.slug}`, undefined, 200);
+    expect((await ok("GET", asha, `${S}/lists`)).lists[0].problems).toEqual([{ slug: late.slug, title: late.title, difficulty: "easy", solved: false }]);
+    await ok("PUT", asha, `${S}/notes/problem/${late.slug}`, { body: "That one." }, 200);
+    expect((await ok("GET", asha, `${S}/notes`)).notes).toEqual([expect.objectContaining({ kind: "problem", ref: late.slug })]);
+    // The note gave it a card for tomorrow; the quiz's wrong answer one for today.
+    clock += DAY;
+    expect((await ok("GET", asha, `${S}/revise`)).due.map((d: { slug: string }) => d.slug).sort()).toEqual([late.slug, problems.arrays!.slug].sort());
+  });
+});
+
 describe("a deleted account (plan row 47)", () => {
   beforeEach(() => buildTrack());
 

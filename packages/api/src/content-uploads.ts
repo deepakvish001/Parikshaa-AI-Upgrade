@@ -194,6 +194,9 @@ type CheckOutcome = { readonly kind: "reported" | "lost" } | { readonly kind: "r
 /** What the check program came to (`PROBE`, `PROBE_TRIES`): taken, or not at any try, with the last answer. */
 type ProbeOutcome = { readonly taken: true } | { readonly taken: false; readonly tries: number; readonly last: unknown };
 
+/** A lesson as it is published: its page, its quiz and its hands-on tasks. */
+type LessonProjected = Extract<Projection, { kind: "lesson" }>;
+
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 const claimKey = (orgId: OrgId, uploadId: string, position: number) => `${orgId}\u0000${uploadId}\u0000${position}`;
@@ -781,16 +784,19 @@ export class ContentUploads {
     }
     const result = gates ?? { problems: [stoppedBy(failure)], warnings: [], built: {} };
     let built = result.built;
+    let projection: Projection | null = null;
     if (result.problems.length === 0) {
       // Checked on every test, as the gates made them.
-      const projection = project(type, claim.item, result.built);
+      projection = project(type, claim.item, result.built);
       result.problems.push(...projectionProblems(projection));
       if (projection.kind === "none") result.warnings.push(`not published to Learn: ${projection.reason}`);
     }
     if (result.problems.length === 0) {
-      // A set over 64 KiB goes to storage before any row is written; the draft keeps its reference.
+      // A set over 64 KiB goes to storage before any row is written; the draft keeps its reference. A lesson's
+      // hands-on sets are its item's own: storage takes them now too, so one it will not keep fails here, as a problem's does.
       try {
         built = await this.#slim(orgId, result.built, touch);
+        if (projection?.kind === "lesson") await this.#keepHandsOn(orgId, projection, touch);
       } catch (error) {
         if (error instanceof ClaimLost || lost) return { kind: "lost" };
         if (!(error instanceof TestsUnavailable)) throw error;
@@ -825,6 +831,50 @@ export class ContentUploads {
     if ("tests" in kept) return built;
     const { tests: _, ...rest } = built;
     return { ...rest, storedTests: kept.storedTests };
+  }
+
+  /**
+   * A lesson's hands-on tasks as their rows keep them: a set over 64 KiB in
+   * storage, the task's question holding its reference and samples
+   * (test-sets.ts), exactly as a problem's; the rest inline. Their tests are
+   * the item's own, not the gates', so no draft holds the reference: the
+   * check keeps them (one storage will not take fails the item there), and
+   * publishing keeps them again, under the same name, before any row is
+   * written (staging, 3 Dec 2026: 26 tasks went live with over 64 KiB
+   * inline). TestsUnavailable when storage does not take one, or there is
+   * none, in production.
+   */
+  async #keepHandsOn(orgId: OrgId, projection: LessonProjected, heartbeat?: () => Promise<void>): Promise<LessonProjected> {
+    const handsOn: ProblemProjection[] = [];
+    for (const task of projection.handsOn) {
+      const question = task.question;
+      if (question.kind !== "code" || question.tests === undefined) {
+        handsOn.push(task);
+        continue;
+      }
+      const kept = await this.#tests.keep(orgId, question.tests, heartbeat);
+      if ("tests" in kept) {
+        handsOn.push(task);
+        continue;
+      }
+      const { tests: _, ...rest } = question;
+      handsOn.push({ ...task, question: { ...rest, storedTests: kept.storedTests } });
+    }
+    return { ...projection, handsOn };
+  }
+
+  /** Why a hands-on task's stored tests cannot be read back as their reference says, or null when every one can. One fetch each, checked, through the cache. */
+  async #unreadable(orgId: OrgId, projection: LessonProjected): Promise<string | null> {
+    for (const task of projection.handsOn) {
+      if (task.question.kind !== "code" || task.question.storedTests === undefined) continue;
+      try {
+        await this.#tests.load(orgId, task.question.storedTests);
+      } catch (error) {
+        if (!(error instanceof TestsUnavailable)) throw error;
+        return `${task.slug}: ${error.message}`;
+      }
+    }
+    return null;
   }
 
   // --- publishing ---------------------------------------------------------------------------------
@@ -891,10 +941,26 @@ export class ContentUploads {
           continue;
         }
       }
-      const projection = built === draft ? first : project(kept.type, kept.item, built);
-      if (projection.kind === "none") {
-        refuse(projection.reason);
+      const projected = built === draft ? first : project(kept.type, kept.item, built);
+      if (projected.kind === "none") {
+        refuse(projected.reason);
         continue;
+      }
+      // A lesson's hands-on sets over 64 KiB go to storage now, and are read back, as a problem's above.
+      let projection: Exclude<Projection, { kind: "none" }> = projected;
+      if (projected.kind === "lesson") {
+        try {
+          projection = await this.#keepHandsOn(actor.orgId, projected);
+        } catch (error) {
+          if (!(error instanceof TestsUnavailable)) throw error;
+          refuse(`Its hands-on tasks' tests could not be kept in storage just now (${error.message}); publish it again in a while`);
+          continue;
+        }
+        const unread = await this.#unreadable(actor.orgId, projection);
+        if (unread !== null) {
+          refuse(`Its hands-on tasks' tests cannot be read from storage (${unread}); publish it again once storage answers, or upload a new version if the object is gone`);
+          continue;
+        }
       }
       try {
         const where = await site.write(projection, kept, upload.manifest);

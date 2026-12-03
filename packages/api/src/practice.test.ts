@@ -488,6 +488,63 @@ describe("the judge's queue", () => {
   });
 });
 
+describe("a site past 2000 problems (staging, 3 Dec 2026: 2,839 problems)", () => {
+  it("lists, edits, schedules and compares every one, the last places included", async () => {
+    await openSite();
+    await db.exec(`RESET ROLE`);
+    // 2,100 published choice questions at places 0 to 2099; the last stands where a list capped at 2,000 never reached.
+    await db.query(
+      `INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty, position, published)
+       SELECT 'org-a', 'bulk-' || g, 'bulk-' || g, 'Bulk question ' || g,
+              jsonb_build_object('id', 'bulk-' || g, 'kind', 'mcq', 'stem', 'Which is ' || g || '?', 'maxScore', 1, 'rubric', '[]'::jsonb,
+                                 'options', jsonb_build_array('this', 'that'), 'correctIndex', 1),
+              'easy', g, true
+         FROM generate_series(0, 2099) g`,
+    );
+    await db.exec(`SET ROLE parikshaa_app`);
+    const late = { id: "bulk-2099", slug: "bulk-2099" };
+
+    // Publishing from the bank goes after every problem there is, at an address of its own.
+    const sum = await publish("sum");
+    const staffList = (await call("GET", owner, "/practice-admin/problems")).json().problems as { id: string; position: number }[];
+    expect(staffList).toHaveLength(2101);
+    expect(staffList.find((p) => p.id === sum.id)!.position).toBe(2100);
+    expect((await call("GET", null, "/practice/nit-practice/problems")).json().problems.map((p: { slug: string }) => p.slug)).toContain(late.slug);
+
+    // Edited, hidden and shown again by its id.
+    const edited = await call("PATCH", owner, `/practice-admin/problems/${late.id}`, { title: "The last question", published: false });
+    expect(edited.statusCode, edited.payload).toBe(200);
+    expect(edited.json()).toMatchObject({ id: late.id, title: "The last question", published: false, position: 2099 });
+    expect((await call("PATCH", owner, `/practice-admin/problems/${late.id}`, { published: true })).statusCode).toBe(200);
+
+    // A contest of it, and its view once it runs.
+    const contest = await call("POST", owner, "/practice-admin/contests", {
+      title: "Last one",
+      description: "",
+      startsAt: new Date(Date.now() - 60_000).toISOString(),
+      endsAt: new Date(Date.now() + 3_600_000).toISOString(),
+      problemIds: [late.id, sum.id],
+    });
+    expect(contest.statusCode, contest.payload).toBe(201);
+    const view = (await call("GET", null, `/practice/nit-practice/contests/${contest.json().slug}`)).json();
+    expect(view.problems.map((p: { label: string; slug: string }) => [p.label, p.slug])).toEqual([
+      ["A", late.slug],
+      ["B", sum.slug],
+    ]);
+
+    // A learner's progress counts it; staff see what is said about it and compare answers to the code problem.
+    const token = await signUp();
+    expect((await submit(token, late.slug, "1")).json().status).toBe("passed");
+    const progress = (await call("GET", token, "/practice/nit-practice/progress")).json();
+    expect(progress).toMatchObject({ solved: { easy: 1, total: 1 }, available: { easy: 2100, medium: 1, total: 2101 }, recent: [{ slug: late.slug }] });
+    expect((await call("POST", token, `/practice/nit-practice/problems/${late.slug}/comments`, { body: "Why that?" })).statusCode).toBe(201);
+    expect((await call("GET", owner, "/practice-admin/comments")).json().comments).toEqual([expect.objectContaining({ problemSlug: late.slug, problemTitle: "The last question" })]);
+    const similar = await call("GET", owner, `/practice-admin/problems/${sum.id}/similarity`);
+    expect(similar.statusCode, similar.payload).toBe(200);
+    expect(similar.json()).toMatchObject({ problem: { id: sum.id }, compared: 0 });
+  });
+});
+
 describe("discussion", () => {
   let mcq: { slug: string };
 

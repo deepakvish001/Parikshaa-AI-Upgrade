@@ -1,6 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { orgId, questionId, type Question } from "@parikshaa/core";
+import { languagesOf, orgId, questionId, type Question } from "@parikshaa/core";
 import { storedFloor } from "./inline-tests.js";
 import { migrate } from "./migrate.js";
 import { EmailTaken, practiceLearner, practiceStaff, PracticeStore, SlugTaken, type ProblemDraft } from "./practice-store.js";
@@ -164,6 +164,55 @@ describe("problems", () => {
     expect((await store.problemTexts(practiceStaff(B))).map((t) => t.slug)).toEqual(["b-only"]);
   });
 
+  it("are listed as briefs, the same problems in the same order as in full, scoped the same way, and read by id", async () => {
+    const editorial = "x".repeat(20_000);
+    const sql: Question = { id: questionId("q"), kind: "code", stem: "Select.", maxScore: 10, rubric: [], language: "sql", tests: [{ id: "t", input: "", expected: "1\n", hidden: false, weight: 1 }] };
+    const many: Question = { ...sql, language: "python", languages: ["python", "cpp"] };
+    await store.addProblem(A, draft("two-sum", { position: 2, difficulty: "medium", tags: ["arrays", "hashing"], question: many, editorial }));
+    await store.addProblem(A, draft("top-rows", { position: 3, question: sql, editorial }));
+    await store.addProblem(A, draft("stable-sort", { position: 1 }));
+    await store.addProblem(A, draft("draft-problem", { position: 4, published: false }));
+    await store.addProblem(B, draft("b-only"));
+
+    const full = await store.problems(practiceStaff(A));
+    const briefs = await store.problemBriefs(practiceStaff(A));
+    // What lists and tracks read of a problem's question: its kind and languages, as languagesOf gives them.
+    expect(briefs).toEqual(
+      full.map((p) => ({
+        id: p.id,
+        slug: p.slug,
+        title: p.title,
+        difficulty: p.difficulty,
+        tags: p.tags,
+        position: p.position,
+        published: p.published,
+        kind: p.question.kind,
+        language: p.question.kind === "code" ? p.question.language : null,
+        languages: p.question.kind === "code" ? languagesOf(p.question) : [],
+      })),
+    );
+    expect(briefs.map((b) => [b.slug, b.kind, b.language, b.languages])).toEqual([
+      ["stable-sort", "mcq", null, []],
+      ["two-sum", "code", "python", ["python", "cpp"]],
+      ["top-rows", "code", "sql", ["sql"]],
+      ["draft-problem", "mcq", null, []],
+    ]);
+    // Nothing else of the row: no question, tests, editorial or hint.
+    expect(JSON.stringify(briefs)).not.toContain("Select.");
+    expect(JSON.stringify(briefs).length).toBeLessThan(2_000);
+
+    // The learner's scope: the published ones only; another organisation's are not there.
+    expect((await store.problemBriefs(practiceLearner(A, null))).map((b) => b.slug)).toEqual(["stable-sort", "two-sum", "top-rows"]);
+    expect((await store.problemBriefs(practiceStaff(B))).map((b) => b.slug)).toEqual(["b-only"]);
+
+    // By id: each once, in place order, as problemsByIds; hidden ones only for staff.
+    const ids = [full[3]!.id, full[1]!.id, full[1]!.id, "no-such"];
+    expect(await store.problemBriefsByIds(practiceStaff(A), ids)).toEqual([briefs[1], briefs[3]]);
+    expect(await store.problemBriefsByIds(practiceLearner(A, null), ids)).toEqual([briefs[1]]);
+    expect(await store.problemBriefsByIds(practiceStaff(B), ids)).toEqual([]);
+    expect(await store.problemBriefsByIds(practiceStaff(A), [])).toEqual([]);
+  });
+
   it("list every key and text past 2000 problems, the highest places included", async () => {
     await db.exec(`RESET ROLE`);
     await sql.query(
@@ -180,6 +229,51 @@ describe("problems", () => {
     const texts = await store.problemTexts(practiceStaff(A));
     expect(texts).toHaveLength(2101);
     expect(texts.at(-1)).toEqual({ slug: "bulk-2100", title: "Bulk 2100", stem: "Stem 2100" });
+  });
+
+  /** 2,101 problems of A's, places 0 to 2100, one in four hidden, past the 2,000 a list once stopped at (staging, 3 Dec 2026). */
+  async function bulk() {
+    await db.exec(`RESET ROLE`);
+    await sql.query(
+      `INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty, position, published)
+       SELECT $1, 'bulk-' || g, 'bulk-' || g, 'Bulk ' || g, jsonb_build_object('stem', 'Stem ' || g), 'easy', g, g % 4 <> 3 FROM generate_series(0, 2100) g`,
+      [A],
+    );
+    await db.exec(`SET ROLE parikshaa_app`);
+  }
+
+  it("list every problem past 2000, the highest places included", async () => {
+    await bulk();
+    const all = await store.problems(practiceStaff(A));
+    expect(all).toHaveLength(2101);
+    expect(all.at(-1)).toMatchObject({ id: "bulk-2100", slug: "bulk-2100", position: 2100, question: { stem: "Stem 2100" } });
+    // A learner's list: the published ones, all of them.
+    const shown = await store.problems(practiceLearner(A, null));
+    expect(shown).toHaveLength(2101 - 525);
+    expect(shown.every((p) => p.published)).toBe(true);
+    expect(shown.at(-1)!.id).toBe("bulk-2100");
+    // And as briefs, the same.
+    expect((await store.problemBriefs(practiceStaff(A))).map((b) => b.id)).toEqual(all.map((p) => p.id));
+    expect((await store.problemBriefs(practiceLearner(A, null))).map((b) => b.id)).toEqual(shown.map((p) => p.id));
+    expect(await store.problemBriefsByIds(practiceStaff(A), all.map((p) => p.id))).toHaveLength(2101);
+  });
+
+  it("are read by id, every one asked for wherever it stands, in problems()' order, scoped the same way", async () => {
+    await bulk();
+    await store.addProblem(B, draft("b-only"));
+    const [bOnly] = await store.problems(practiceStaff(B));
+    // Places past 2000 come back like any other; an id asked twice, once; one that is not A's, or no problem, not at all.
+    const ids = ["bulk-2100", "bulk-2099", "bulk-5", "bulk-2100", "bulk-2003", bOnly!.id, "no-such"];
+    const staff = await store.problemsByIds(practiceStaff(A), ids);
+    expect(staff.map((p) => p.id)).toEqual(["bulk-5", "bulk-2003", "bulk-2099", "bulk-2100"]);
+    expect(staff[3]).toEqual((await store.problems(practiceStaff(A))).at(-1));
+    // A learner reads the published ones only (bulk-2003 and bulk-2099 are hidden), by row-level security.
+    expect((await store.problemsByIds(practiceLearner(A, null), ids)).map((p) => p.id)).toEqual(["bulk-5", "bulk-2100"]);
+    expect((await store.problemsByIds(practiceStaff(B), ids)).map((p) => p.slug)).toEqual(["b-only"]);
+    expect(await store.problemsByIds(practiceStaff(A), [])).toEqual([]);
+    // Every one of a track's worth, past any cap.
+    const many = Array.from({ length: 2101 }, (_, g) => `bulk-${g}`);
+    expect(await store.problemsByIds(practiceStaff(A), many)).toHaveLength(2101);
   });
 });
 
