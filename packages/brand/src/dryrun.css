@@ -1,0 +1,586 @@
+/*
+ * The dry-run player (dryrun.tsx; F2 §3.7.1, PLAN P15), ported from the mock's
+ * .dry and .dry2 rules (docs/learn/mock-v3/app/src/styles/practice.css,
+ * launch.css). Tokens only: load tokens.css, learn.css and kit.css first.
+ * The figure's body is a size container, so the player lays itself out by its
+ * own width (a 300 px workspace pane, a 320 px phone, a full-screen dialog),
+ * not the page's. Only transform and opacity animate, only on what a step
+ * changed, and nothing moves under reduced motion or in screenshots.
+ */
+
+.dry {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+}
+.dry:focus-visible {
+  outline: 2px solid var(--pen);
+  outline-offset: 2px;
+}
+.dry-body {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+}
+.dry-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- the stage: paper grid, the drawing ----------------------------------- */
+
+.dry-stage-wrap {
+  position: relative;
+}
+.dry-stage {
+  display: flex;
+  justify-content: center;
+  padding: 14px 12px 8px;
+  background-color: var(--page);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-position: -1px -1px;
+  background-size: 24px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.dry.fit-narrow .dry-stage {
+  padding: 12px 6px 6px;
+}
+/* A drawing too small to read is drawn at 0.75 in a box that scrolls sideways; block, so the left edge stays reachable. */
+.dry-stage.scroll {
+  display: block;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+}
+.dry-stage.scroll:focus-visible {
+  outline: 2px solid var(--pen);
+  outline-offset: -2px;
+}
+.dry-stage-wrap::before,
+.dry-stage-wrap::after {
+  position: absolute;
+  top: 0;
+  bottom: 22px;
+  z-index: 1;
+  width: 28px;
+  pointer-events: none;
+  content: "";
+  opacity: 0;
+  transition: opacity var(--duration) var(--ease);
+}
+.dry-stage-wrap::before {
+  left: 0;
+  background: linear-gradient(to right, var(--panel), transparent);
+}
+.dry-stage-wrap::after {
+  right: 0;
+  background: linear-gradient(to left, var(--panel), transparent);
+}
+.dry-stage-wrap.fade-l::before,
+.dry-stage-wrap.fade-r::after {
+  opacity: 1;
+}
+.dry-scroll-hint {
+  margin: 0;
+  padding: 2px 12px 6px;
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+.dry-canvas {
+  width: 100%;
+  margin: 0 auto;
+}
+.dry-stage.scroll .dry-canvas {
+  flex: 0 0 auto;
+  margin: 0;
+}
+.dry-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.dry-hand {
+  font-family: var(--f-hand);
+  fill: var(--ink);
+}
+.dry-idx {
+  font-family: var(--f-mono);
+  fill: var(--ink-3);
+}
+.dry-val {
+  font-family: var(--f-mono);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink);
+}
+.dry-mark {
+  fill: var(--marker-ink);
+}
+.dry-ok {
+  font-weight: var(--weight-bold);
+  fill: var(--tick-text);
+}
+.dry-window {
+  fill: var(--pen-soft);
+  stroke: var(--pen-line);
+  stroke-dasharray: 4 4;
+}
+.dry-path {
+  stroke: var(--pen);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* --- motion: only what a step changed ------------------------------------- */
+
+.dry-move {
+  transition: transform 0.42s var(--ease);
+}
+.dry-fade {
+  transition: opacity 0.24s var(--ease);
+}
+.dry-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dry-pop 0.45s var(--ease);
+}
+.dry-drop {
+  animation: dry-drop 0.28s var(--ease);
+}
+.dry-pulse {
+  animation: dry-pulse 0.5s var(--ease);
+}
+@keyframes dry-pop {
+  40% {
+    transform: scale(1.18);
+  }
+}
+@keyframes dry-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+@keyframes dry-pulse {
+  40% {
+    transform: scale(1.06);
+  }
+}
+.dry-still *,
+html.shots .dry * {
+  transition: none !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dry * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* --- words below the drawing: variables and printed output ---------------- */
+
+.dry-varbar:empty,
+.dry-outbar:empty {
+  display: none;
+}
+.dry-varbar,
+.dry-outbar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.dry-vars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-family: var(--f-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+.dry-vars-l {
+  flex-basis: 100%;
+  font-family: var(--f-hand);
+  font-size: var(--text-base);
+  color: var(--ink-2);
+}
+.dry-var {
+  display: inline-block;
+  padding: 3px 9px;
+  background: var(--sunk);
+  border-radius: var(--r-xs);
+}
+.dry-var b {
+  color: var(--ink);
+}
+.dry-var.chg {
+  color: var(--pen-text);
+  background: var(--pen-soft);
+}
+.dry-var.chg b {
+  color: inherit;
+}
+/* A doc with only variables draws them big on the paper, as boxes with their names. */
+.dry-stage-vars {
+  justify-content: flex-start;
+  padding: 16px;
+}
+.dry-stage-vars .dry-vars + .dry-vars {
+  margin-top: 12px;
+}
+.dry-stage-vars .dry-vars {
+  gap: 10px 12px;
+}
+.dry-vars.big .dry-var {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  min-width: 64px;
+  padding: 6px 12px 8px;
+  font-size: var(--text-md);
+  background: var(--panel);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--r-xs);
+}
+.dry-vars.big .dry-var.chg {
+  background: var(--pen-soft);
+  border-color: var(--pen);
+}
+.dry-var-n {
+  font-family: var(--f-hand);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+.dry-out {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: baseline;
+}
+.dry-out-l {
+  font-family: var(--f-hand);
+  font-size: var(--text-base);
+  color: var(--ink-2);
+}
+.dry-out-lines {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  min-width: 0;
+  padding: 4px 10px;
+  font-family: var(--f-mono);
+  font-size: var(--text-xs);
+  background: var(--tick-soft);
+  border: 1px solid var(--tick-line);
+  border-radius: var(--r-xs);
+}
+.dry-out-line {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.dry-out-line.new {
+  font-weight: var(--weight-bold);
+}
+.dry-out-more {
+  color: var(--ink-3);
+}
+
+/* --- the caption strip ---------------------------------------------------- */
+
+.dry-cap {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 52px;
+  padding: 12px 16px;
+  font-size: var(--text-base);
+  line-height: 1.45;
+  border-bottom: 1px solid var(--line);
+  touch-action: pan-y;
+}
+.dry-step {
+  flex: none;
+  padding: 3px 8px;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--pen-text);
+  white-space: nowrap;
+  background: var(--pen-soft);
+  border-radius: var(--r-xs);
+}
+.dry-step.ok {
+  color: var(--tick-text);
+  background: var(--tick-soft);
+}
+.dry-capt {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* --- controls ------------------------------------------------------------- */
+
+.dry-ctrl {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px 6px;
+  background: var(--panel-2);
+}
+.dry-btns {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+}
+.dry-btns .kit-icon-btn:disabled {
+  color: var(--ink-4);
+  cursor: default;
+}
+.dry-play {
+  min-width: 92px;
+  margin: 0 4px;
+}
+.dry-range {
+  flex: 1;
+  min-width: 80px;
+  accent-color: var(--pen);
+}
+.dry-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 12px 10px;
+  background: var(--panel-2);
+}
+.dry-grow {
+  flex: 1;
+}
+.dry-opts .dry-opt {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  color: var(--ink-2);
+}
+/* Table and Code are on or off: "on" is a sunk fill, a stronger edge and heavier words, not colour alone. */
+.dry-opts .dry-opt[aria-pressed="true"],
+.dry-opts .dry-opt[aria-expanded="true"] {
+  font-weight: var(--weight-semibold);
+  color: var(--ink);
+  background: var(--sunk);
+  border-color: var(--line-2);
+}
+.dry-lnum {
+  font-weight: var(--weight-medium);
+  color: var(--ink-3);
+}
+
+/* --- the code panel ------------------------------------------------------- */
+
+.dry-code {
+  border-top: 1px solid var(--line);
+}
+.dry-code-h {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 14px;
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  background: var(--panel-2);
+}
+.dry-code-h b {
+  color: var(--ink);
+}
+.dry-code pre {
+  max-height: 300px;
+  margin: 0;
+  padding: 10px 0;
+  overflow: auto;
+  font-family: var(--f-mono);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--code-bg);
+}
+.dry-code pre:focus-visible {
+  outline: 2px solid var(--pen);
+  outline-offset: -2px;
+}
+.dry-ln {
+  display: block;
+  padding-right: 14px;
+  white-space: pre;
+}
+.dry-ln.mark {
+  background: var(--pen-soft);
+}
+.dry-no {
+  display: inline-block;
+  width: 3ch;
+  margin-right: 1.5ch;
+  color: var(--code-gutter);
+  text-align: right;
+  user-select: none;
+}
+.dry-tag {
+  margin-left: 12px;
+  padding: 1px 6px;
+  font-family: var(--f-ui);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  color: var(--pen-text);
+  background: var(--pen-soft);
+  border-radius: var(--r-xs);
+}
+
+/* --- the table view ------------------------------------------------------- */
+
+.dry-table {
+  max-height: 360px;
+  overflow: auto;
+  border-bottom: 1px solid var(--line);
+}
+.dry-table:focus-visible {
+  outline: 2px solid var(--pen);
+  outline-offset: -2px;
+}
+.dry-table table {
+  width: 100%;
+  font-size: var(--text-sm);
+  border-collapse: collapse;
+}
+.dry-table th,
+.dry-table td {
+  padding: 7px 10px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.dry-table th {
+  position: sticky;
+  top: 0;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--ink-2);
+  background: var(--panel-2);
+}
+.dry-table tr.on td {
+  color: var(--ink);
+  background: var(--pen-soft);
+}
+.dry-tstep {
+  white-space: nowrap;
+}
+.dry-table tr.on .dry-tstep {
+  font-weight: var(--weight-bold);
+  color: var(--pen-text);
+}
+.dry-mono {
+  font-family: var(--f-mono);
+  font-size: var(--text-xs);
+}
+.dry-links {
+  display: block;
+  color: var(--ink-3);
+}
+
+/* --- a doc that cannot be shown, and the full-screen dialog --------------- */
+
+.dry-fallback p {
+  margin: 0;
+  padding: 14px 16px;
+  font-style: italic;
+  color: var(--ink-2);
+}
+.ui-dialog.dry-dialog {
+  width: min(100%, 1100px);
+  padding: 0;
+  overflow: auto;
+}
+.dry-dialog-h {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 10px 18px;
+  font-weight: var(--weight-semibold);
+  border-bottom: 1px solid var(--line);
+}
+.dry-dialog-t {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dry.in-dialog {
+  border: 0;
+  border-radius: 0;
+}
+.dry.in-dialog .dry-canvas {
+  max-width: 860px;
+}
+
+/* --- narrow: a phone, a 300 px pane --------------------------------------- */
+
+@container (max-width: 480px) {
+  .dry-ctrl {
+    flex-wrap: wrap;
+    padding-bottom: 4px;
+  }
+  .dry-btns {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .dry-btns .kit-icon-btn,
+  .dry-play {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+  }
+  .dry-play-l {
+    display: none;
+  }
+  .dry-range {
+    flex-basis: 100%;
+    min-height: 24px;
+  }
+  .dry-grow {
+    display: none;
+  }
+  .dry-opts .dry-opt {
+    min-height: 40px;
+  }
+  .dry-cap {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    font-size: var(--text-sm);
+  }
+  /* The pill on its own line, the caption the whole width below it (the mock's 320 px player). */
+  .dry-capt {
+    flex-basis: 100%;
+  }
+  .dry-code pre {
+    font-size: var(--text-xs);
+  }
+}
