@@ -6,7 +6,7 @@ import { ApiError } from "../api.ts";
 import type { Lesson, QuizResult, TrackItem, TrackView } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { courseById, courseTrack, forLanguage, inLanguageQuiz, type CodeLang } from "./courses.ts";
-import { Failed, Loading, Offline, useLearnData, useLearnQuery, useLesson, useOnline, usePlan, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
+import { Failed, Loading, Offline, SoonTag, useLearnData, useLearnQuery, useLesson, useOnline, usePlan, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, BookOpen, icon, Sparkles } from "./icons.tsx";
 import { courseFromAddress, LAUNCH_HOME, LAUNCH_TRACK } from "./launch.ts";
 import { LESSON_SCREEN, screenById, type Tri } from "./screens.ts";
@@ -296,7 +296,7 @@ function Reader({ lesson }: { readonly lesson: Lesson }) {
             </a>
           </section>
         ) : (
-          <div className="ln-md ll-body">
+          <div className="ln-md ll-body" data-content>
             <Markdown source={body} />
           </div>
         )}
@@ -318,6 +318,7 @@ function Reader({ lesson }: { readonly lesson: Lesson }) {
             <button type="button" className="ln-btn ln-btn-ai" onClick={() => openSahayak({ kind: "lesson", slug: lesson.slug, title: lesson.title })}>
               <Sparkles aria-hidden="true" />
               {t(LL.askSahayak)}
+              <SoonTag />
             </button>
           )}
           <span className="ln-grow" />
@@ -452,7 +453,7 @@ function Quiz({ lesson, lang, offline }: { readonly lesson: Lesson; readonly lan
             <li key={q.slug} className={r === undefined ? undefined : r.right ? "ll-right" : "ll-wrong"}>
               <fieldset className="ll-q">
                 <legend className="ln-sr">{fill(t(LL.question), { i: i + 1 })}</legend>
-                <div className="ln-md ll-stem">
+                <div className="ln-md ll-stem" data-content>
                   <Markdown source={q.question.stem} />
                 </div>
                 {q.question.kind === "mcq" ? (
@@ -475,7 +476,7 @@ function Quiz({ lesson, lang, offline }: { readonly lesson: Lesson; readonly lan
                               set(q.slug, [...now].map(Number).sort((a, b) => a - b).join(","));
                             }}
                           />
-                          <span>{option}</span>
+                          <span data-content>{option}</span>
                         </label>
                       );
                     })}
@@ -493,7 +494,7 @@ function Quiz({ lesson, lang, offline }: { readonly lesson: Lesson; readonly lan
                     <b>{r.right ? t(LL.right) : fill(t(LL.wrong), { answer: answerText(q.question, r.answer) })}</b>
                   </p>
                   {r.explanation.trim() === "" ? null : (
-                    <div className="ln-md">
+                    <div className="ln-md" data-content>
                       <Markdown source={r.explanation} />
                     </div>
                   )}
@@ -609,7 +610,7 @@ function LessonNote({ slug, offline }: { readonly slug: string; readonly offline
       ) : saved === "" ? (
         <p className="ln-faint">{t(LL.noteNone)}</p>
       ) : (
-        <div className="ln-md ll-note-body">
+        <div className="ln-md ll-note-body" data-content>
           <Markdown source={saved} />
         </div>
       )}

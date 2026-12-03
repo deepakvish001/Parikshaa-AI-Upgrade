@@ -40,31 +40,31 @@ for (const [name, viewport] of [
     // The heading: the learner's name and what is left of today's plan.
     const h1 = page.getByRole("heading", { level: 1 });
     await expect(h1).toContainText("Asha.");
-    await expect(h1).toContainText("kaam baaki");
-    await expect(page.locator(".ln-eyebrow").first()).toContainText("din 1/31");
+    await expect(h1).toContainText("left, about");
+    await expect(page.locator(".ln-eyebrow").first()).toContainText("day 1 of 31");
 
     // The task at hand: the problem after the done lesson, with its wrong answer from the judge.
     const now = page.getByRole("region", { name: day.now.title });
     await expect(now).toBeVisible();
-    await expect(now).toContainText("Galat jawab · 1 me se 0 test");
-    await expect(now.getByRole("progressbar", { name: "Aaj ke kaam" })).toHaveAttribute("aria-valuenow", "1");
-    await expect(now.getByRole("button", { name: "Fail kyun? Poochho" })).toBeVisible();
+    await expect(now).toContainText("Wrong answer · 0 of 1 tests");
+    await expect(now.getByRole("progressbar", { name: "Today's tasks" })).toHaveAttribute("aria-valuenow", "1");
+    await expect(now.getByRole("button", { name: "Ask why it fails" })).toBeVisible();
 
     // Beside it (below it on a phone): the target company, the streak, and what is coming up.
-    await expect(page.getByRole("progressbar", { name: "Infosys ki taiyari" })).toHaveAttribute("aria-valuenow", "33");
-    const ahead = page.getByRole("region", { name: "Aage" });
+    await expect(page.getByRole("progressbar", { name: "Ready for Infosys" })).toHaveAttribute("aria-valuenow", "33");
+    const ahead = page.getByRole("region", { name: "Coming up" });
     await expect(ahead).toContainText(day.potd.title);
     await expect(ahead).toContainText("Sprint 1 test");
     await expect(ahead).toContainText(day.contest);
 
     expect(await seriousOrCritical(page)).toEqual([]);
-    await page.getByRole("button", { name: "Aur vikalp" }).click();
-    await page.getByRole("menuitem", { name: "Kaagaz (light)" }).click();
+    await page.getByRole("button", { name: "More options" }).click();
+    await page.getByRole("menuitem", { name: "Paper (light)" }).click();
     await expect.poll(() => page.evaluate(() => document.documentElement.dataset["theme"])).toBe("light");
     expect(await seriousOrCritical(page)).toEqual([]);
 
     // The task's own address opens its workspace in Learn (K2-5).
-    await now.getByRole("link", { name: "Jaari rakho" }).click();
+    await now.getByRole("link", { name: "Resume" }).click();
     await expect(page).toHaveURL(new RegExp(`/practice/${site}/problems/${day.now.slug}$`));
     await expect(page.getByRole("heading", { level: 1, name: day.now.title })).toBeVisible();
   });
@@ -77,9 +77,9 @@ test("signed out, Aaj asks the learner to sign in on Learn's own page, and asks 
     if (r.url().includes("/api/")) asked.push(new URL(r.url()).pathname);
   });
   await page.goto(`/practice/${site}?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: "Aaj" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Apna din dekhne ke liye sign in karo" })).toBeVisible();
-  await expect(page.getByRole("main").getByRole("link", { name: "Sign in karo" })).toHaveAttribute("href", `/practice/${site}/signin`);
+  await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Sign in to see your day" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Sign in" })).toHaveAttribute("href", `/practice/${site}/signin`);
   expect(asked.filter((path) => /\/(home|me|companies\/targets)$/.test(path))).toEqual([]);
   expect(await seriousOrCritical(page)).toEqual([]);
 });

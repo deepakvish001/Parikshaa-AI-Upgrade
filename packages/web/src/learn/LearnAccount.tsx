@@ -4,7 +4,7 @@ import { CalendarRange, Check, ShieldCheck } from "lucide-react";
 import { ApiError } from "../api.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { isNotFound, keepNext, safeNext, useLearnData, useSignInOptions } from "./data.tsx";
-import { ArrowRight, Sparkles } from "./icons.tsx";
+import { ArrowRight, BookOpen } from "./icons.tsx";
 import type { Tri } from "./screens.ts";
 import { fill } from "./text.ts";
 import "./learn-account.css";
@@ -55,7 +55,8 @@ export const W = {
   sampleTasks: ["Stack: the LIFO idea|Pair with target sum|Valid brackets|6 revision cards", "Stack: LIFO idea|Pair with target sum|Valid brackets|6 revision cards", "स्टैक: LIFO का विचार|Pair with target sum|Valid brackets|6 दोहराई कार्ड"],
   pointPlan: ["A plan for every evening", "Har shaam ka plan", "हर शाम की योजना"],
   pointJudge: ["A judge that shows why", "Judge jo wajah dikhaye", "कारण दिखाने वाला जज"],
-  pointTutor: ["A tutor that asks first", "Tutor jo pehle poochhe", "पहले पूछने वाला शिक्षक"],
+  // The launch is free (owner, 3 Dec 2026; tracker row 142t); the tutor comes with the paid plan.
+  pointFree: ["Free: every lesson, problem and editorial", "Free: har lesson, problem aur editorial", "मुफ़्त: हर पाठ, प्रश्न और हल"],
 } as const satisfies Record<string, Tri>;
 
 function GoogleG() {
@@ -213,8 +214,8 @@ export function AccountPage({ mode }: { readonly mode: "signin" | "signup" }) {
               {t(W.pointJudge)}
             </li>
             <li>
-              <Sparkles />
-              {t(W.pointTutor)}
+              <BookOpen />
+              {t(W.pointFree)}
             </li>
           </ul>
         </div>

@@ -36,7 +36,7 @@ async function seeded(page: Page, request: Parameters<typeof seedLearnSql>[0], t
 /** The editor's own text box, filled in one go. */
 async function write(page: Page, query: string) {
   await expect(page.locator(".cm-content")).toBeVisible();
-  const editor = page.getByRole("textbox", { name: "Aapki query" });
+  const editor = page.getByRole("textbox", { name: "Your query" });
   await editor.fill(query);
   await expect(editor).toContainText(query.slice(0, 20));
 }
@@ -46,42 +46,42 @@ test("SQL on a laptop: the SQL screen, a problem's tables, a query error, a wron
   await page.setViewportSize({ width: 1440, height: 900 });
 
   await page.goto(`/practice/${site}/sql?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: "Asli tables par queries." })).toBeVisible();
-  await expect(page.getByRole("status")).toHaveText("8 me se 8 problems");
+  await expect(page.getByRole("heading", { level: 1, name: "Queries on real tables." })).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText("8 of 8 problems");
   expect(await seriousOrCritical(page)).toEqual([]);
 
   await page.getByRole("link", { name: sql.problem.title }).click();
   await expect(page.getByRole("heading", { level: 1, name: sql.problem.title })).toBeVisible();
-  const columns = page.getByRole("region", { name: "World ke columns" });
+  const columns = page.getByRole("region", { name: "Columns of World" });
   await expect(columns).toContainText("population");
   await expect(columns).toContainText("INTEGER");
   // The example's rows in the statement (the Testcase pane shows the same table as the run's input).
   await expect(page.getByRole("tabpanel", { name: "Problem" }).getByRole("region", { name: "World · 4 rows" }).getByRole("cell", { name: "Bhutan" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Wapas" })).toHaveAttribute("href", `/practice/${site}/sql`);
+  await expect(page.getByRole("link", { name: "Back" })).toHaveAttribute("href", `/practice/${site}/sql`);
   expect(await seriousOrCritical(page)).toEqual([]);
 
   // A typo: the database's own words, no empty result.
   await write(page, BIG_COUNTRIES.typo);
-  await page.getByRole("button", { name: "Chalao" }).click();
-  const result = page.getByRole("tabpanel", { name: "Nateeja" });
-  await expect(result.getByLabel("Query me error")).toContainText("no such column: nme", { timeout: 30_000 });
+  await page.getByRole("button", { name: "Run" }).click();
+  const result = page.getByRole("tabpanel", { name: "Result" });
+  await expect(result.getByLabel("Query error")).toContainText("no such column: nme", { timeout: 30_000 });
 
   // Wrong: the judge's verdict, and on the visible test the learner's rows beside the expected, Nepal missing.
   await write(page, BIG_COUNTRIES.wrong);
   await page.getByRole("button", { name: "Submit", exact: true }).click();
-  await expect(result.getByText("Galat jawab", { exact: true })).toBeVisible({ timeout: 30_000 });
-  const failing = result.getByRole("region", { name: "Pehla fail test: test 1" });
-  await expect(failing.getByRole("group", { name: "Aapka nateeja" }).getByRole("row")).toHaveCount(2);
-  await expect(failing.getByRole("group", { name: "Sahi nateeja" }).locator("tr.lq-missing")).toContainText("Nepal");
-  await expect(failing.getByText("1 rows kam, 0 rows zyada")).toBeVisible();
+  await expect(result.getByText("Wrong answer", { exact: true })).toBeVisible({ timeout: 30_000 });
+  const failing = result.getByRole("region", { name: "The first failing test: test 1" });
+  await expect(failing.getByRole("group", { name: "Your result" }).getByRole("row")).toHaveCount(2);
+  await expect(failing.getByRole("group", { name: "Expected" }).locator("tr.lq-missing")).toContainText("Nepal");
+  await expect(failing.getByText("1 rows missing, 0 rows extra")).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
 
   // Right: accepted on every test, and the editorial opens with its approaches.
   await write(page, BIG_COUNTRIES.right);
   await page.getByRole("button", { name: "Submit", exact: true }).click();
   await expect(result.getByText("Accepted", { exact: true })).toBeVisible({ timeout: 30_000 });
-  await expect(result.getByText("3 me se 3 test pass")).toBeVisible();
-  await result.getByRole("button", { name: "Editorial padho" }).click();
+  await expect(result.getByText("3 of 3 tests pass")).toBeVisible();
+  await result.getByRole("button", { name: "Read the editorial" }).click();
   await expect(page.getByRole("button", { name: /Optimal/ })).toBeVisible();
 });
 
@@ -91,12 +91,12 @@ test("SQL on a phone, on paper, from the sheet: the query first, the tables in t
   await page.goto(`/practice/${site}/sheet?learn_v2=1&learn_full=1`);
   await page.getByRole("link", { name: sql.problem.title }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: sql.problem.title })).toBeVisible();
-  const tabs = page.getByRole("tablist", { name: "Workspace ke pane" });
+  const tabs = page.getByRole("tablist", { name: "Workspace panes" });
   await expect(tabs.getByRole("tab", { name: "Query" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("button", { name: "Chalao" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Run" })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
   await tabs.getByRole("tab", { name: "Problem" }).click();
-  await expect(page.getByRole("region", { name: "World ke columns" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Columns of World" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await seriousOrCritical(page)).toEqual([]);
 });

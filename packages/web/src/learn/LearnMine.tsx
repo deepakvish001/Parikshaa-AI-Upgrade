@@ -558,7 +558,9 @@ function NotesPage({ notes, offline }: { readonly notes: readonly Note[]; readon
               />
             ) : (
               <>
-                <Markdown source={current.body} className="ln-md" />
+                <div data-content>
+                  <Markdown source={current.body} className="ln-md" />
+                </div>
                 <Linked note={current} />
                 <div className="lm-row">
                   <button type="button" className="ln-btn" onClick={() => setEditing(true)} disabled={offline}>
@@ -754,7 +756,9 @@ function NoteBookView({ track, onBack }: { readonly track: string; readonly onBa
               <h3 className="ln-h3">
                 <span className="lm-kind">{t(KIND_WORD[n.kind])}</span> {n.title}
               </h3>
-              <Markdown source={n.body} className="ln-md" />
+              <div data-content>
+                <Markdown source={n.body} className="ln-md" />
+              </div>
             </div>
           ))}
         </section>
@@ -765,7 +769,9 @@ function NoteBookView({ track, onBack }: { readonly track: string; readonly onBa
           {b.topics.map((n) => (
             <div key={n.title} className="lm-book-note">
               <h3 className="ln-h3">{n.title}</h3>
-              <Markdown source={n.body} className="ln-md" />
+              <div data-content>
+                <Markdown source={n.body} className="ln-md" />
+              </div>
             </div>
           ))}
         </section>

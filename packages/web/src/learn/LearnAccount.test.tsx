@@ -25,7 +25,7 @@ async function violations(container: Element): Promise<string[]> {
 }
 
 let api: FakeApi;
-const hg = (tri: readonly [string, string, string]) => tri[1];
+const en = (tri: readonly [string, string, string]) => tri[0];
 const session = (token: string) => ({ token, expiresAt: "2026-11-27T00:00:00Z", learner: { id: "l2", name: "Asha Verma", email: "asha@example.com", emailVerified: false } });
 const bodyOf = async (method: string, path: string) => {
   const call = vi.mocked(fetch).mock.calls.find(([url, init]) => new URL(url as string, "http://x").pathname === `/api${path}` && (init?.method ?? "GET") === method);
@@ -56,18 +56,18 @@ describe("signing in", () => {
   it("signs in with email and password on the practice site's route, keeps its session, and goes back where it set out from", async () => {
     at("/signin?next=plan");
     const { container } = renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: hg(W.inTitle) })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: en(W.inTitle) })).toBeInTheDocument();
     // No side bar here: a page of its own.
     expect(screen.queryByRole("navigation", { name: "Learn menu" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: hg(W.google) })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: en(W.google) })).not.toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
-    await userEvent.type(screen.getByLabelText(hg(W.email)), "asha@example.com");
-    await userEvent.type(screen.getByLabelText(hg(W.password)), "practice every single day");
-    await userEvent.click(screen.getByRole("button", { name: hg(W.signIn) }));
+    await userEvent.type(screen.getByLabelText(en(W.email)), "asha@example.com");
+    await userEvent.type(screen.getByLabelText(en(W.password)), "practice every single day");
+    await userEvent.click(screen.getByRole("button", { name: en(W.signIn) }));
     await waitFor(() => expect(window.location.pathname).toBe(`/practice/${SITE}/plan`));
     expect(await bodyOf("POST", "/practice/demo/signin")).toEqual({ email: "asha@example.com", password: "practice every single day" });
     expect(localStorage.getItem(SESSION)).toBe("pl_new");
-    expect(await screen.findByRole("heading", { level: 2, name: "Abhi koi plan nahi" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: "No plan yet" })).toBeInTheDocument();
     expect(api.calls.find((c) => c.path === "/practice/demo/plan")?.auth).toBe("Bearer pl_new");
   });
 
@@ -75,10 +75,10 @@ describe("signing in", () => {
     api.routes["POST /practice/demo/signin"] = () => ({ status: 401, body: { error: "sign_in_failed" } });
     at("/signin");
     renderLearn();
-    await userEvent.type(await screen.findByLabelText(hg(W.email)), "asha@example.com");
-    await userEvent.type(screen.getByLabelText(hg(W.password)), "not it at all");
-    await userEvent.click(screen.getByRole("button", { name: hg(W.signIn) }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(hg(W.wrong));
+    await userEvent.type(await screen.findByLabelText(en(W.email)), "asha@example.com");
+    await userEvent.type(screen.getByLabelText(en(W.password)), "not it at all");
+    await userEvent.click(screen.getByRole("button", { name: en(W.signIn) }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(en(W.wrong));
     expect(window.location.pathname).toBe(`/practice/${SITE}/signin`);
     expect(localStorage.getItem(SESSION)).toBeNull();
     expect(refusal(new ApiError(409, "email_taken"))).toBe(W.taken);
@@ -93,15 +93,15 @@ describe("signing in", () => {
     api.routes["POST /practice/demo/signup"] = () => ({ status: 404, body: { error: "not_found" } });
     at("/signup");
     const { container } = renderLearn();
-    expect(await screen.findByRole("alert")).toHaveTextContent(hg(W.siteMissing));
-    await userEvent.type(screen.getByLabelText(hg(W.name)), "Asha Verma");
-    await userEvent.type(screen.getByLabelText(hg(W.email)), "asha@example.com");
-    await userEvent.type(screen.getByLabelText(hg(W.password)), "practice every single day");
-    await userEvent.click(screen.getByRole("button", { name: hg(W.signUp) }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(en(W.siteMissing));
+    await userEvent.type(screen.getByLabelText(en(W.name)), "Asha Verma");
+    await userEvent.type(screen.getByLabelText(en(W.email)), "asha@example.com");
+    await userEvent.type(screen.getByLabelText(en(W.password)), "practice every single day");
+    await userEvent.click(screen.getByRole("button", { name: en(W.signUp) }));
     await waitFor(() => expect(api.calls.some((c) => c.method === "POST" && c.path === "/practice/demo/signup")).toBe(true));
     // Said once, and never "that did not go through".
     expect(screen.getAllByRole("alert")).toHaveLength(1);
-    expect(screen.queryByText(hg(W.failed))).not.toBeInTheDocument();
+    expect(screen.queryByText(en(W.failed))).not.toBeInTheDocument();
     expect(refusal(new ApiError(404, "not_found"))).toBe(W.siteMissing);
     expect(await violations(container)).toEqual([]);
   });
@@ -109,9 +109,9 @@ describe("signing in", () => {
   it("never follows a return address off this site's screens", async () => {
     at("/signin?next=%2F%2Fevil.example%2Fplan");
     renderLearn();
-    await userEvent.type(await screen.findByLabelText(hg(W.email)), "asha@example.com");
-    await userEvent.type(screen.getByLabelText(hg(W.password)), "practice every single day");
-    await userEvent.click(screen.getByRole("button", { name: hg(W.signIn) }));
+    await userEvent.type(await screen.findByLabelText(en(W.email)), "asha@example.com");
+    await userEvent.type(screen.getByLabelText(en(W.password)), "practice every single day");
+    await userEvent.click(screen.getByRole("button", { name: en(W.signIn) }));
     await waitFor(() => expect(window.location.pathname).toBe(`/practice/${SITE}/aaj`));
   });
 
@@ -119,7 +119,7 @@ describe("signing in", () => {
     api.routes["GET /practice/demo/sign-in-options"] = () => ({ body: { google: true, requireVerified: false } });
     at("/signin?next=plan");
     renderLearn();
-    const google = await screen.findByRole("link", { name: hg(W.google) });
+    const google = await screen.findByRole("link", { name: en(W.google) });
     expect(google).toHaveAttribute("href", "/api/practice/demo/auth/google");
     google.addEventListener("click", (event) => event.preventDefault());
     await userEvent.click(google);
@@ -130,7 +130,7 @@ describe("signing in", () => {
     sessionStorage.setItem(`parikshaa.learn.next.${SITE}`, "plan");
     at("#session=pl_google");
     renderLearn();
-    expect(await screen.findByRole("heading", { level: 2, name: "Abhi koi plan nahi" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: "No plan yet" })).toBeInTheDocument();
     expect(window.location.pathname).toBe(`/practice/${SITE}/plan`);
     expect(window.location.hash).toBe("");
     expect(localStorage.getItem(SESSION)).toBe("pl_google");
@@ -139,7 +139,7 @@ describe("signing in", () => {
   it("sends a failed Google sign-in back to signing in, saying so", async () => {
     at("?signin_error=sign_in_failed");
     renderLearn();
-    expect(await screen.findByRole("alert")).toHaveTextContent(hg(D.googleFailed));
+    expect(await screen.findByRole("alert")).toHaveTextContent(en(D.googleFailed));
     expect(window.location.pathname).toBe(`/practice/${SITE}/signin`);
     expect(window.location.search).toBe("");
   });
@@ -155,7 +155,7 @@ describe("signing in", () => {
     api.routes["POST /practice/demo/verify"] = () => ({ body: { ok: true } });
     at("?verify=l1.aaaaaaaaaaaa");
     renderLearn();
-    expect(await screen.findByText(hg(D.verified))).toBeInTheDocument();
+    expect(await screen.findByText(en(D.verified))).toBeInTheDocument();
     expect(await bodyOf("POST", "/practice/demo/verify")).toEqual({ token: "l1.aaaaaaaaaaaa" });
     expect(window.location.search).toBe("");
   });
@@ -165,8 +165,8 @@ describe("signing in", () => {
     localStorage.setItem(SESSION, "pl_good");
     at("");
     renderLearn();
-    await userEvent.click(screen.getByRole("button", { name: "Aur vikalp" }));
-    await userEvent.click(screen.getByRole("menuitem", { name: hg(D.signOut) }));
+    await userEvent.click(screen.getByRole("button", { name: "More options" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: en(D.signOut) }));
     await waitFor(() => expect(window.location.pathname).toBe(`/practice/${SITE}/signin`));
     expect(api.calls.find((c) => c.path === "/practice/demo/signout")?.auth).toBe("Bearer pl_good");
     expect(localStorage.getItem(SESSION)).toBeNull();
@@ -177,30 +177,30 @@ describe("signing up", () => {
   it("makes the account on the practice site's route, then onboarding, saying a link was sent", async () => {
     at("/signin");
     const { container } = renderLearn();
-    await userEvent.click(await screen.findByRole("link", { name: hg(W.makeOne) }));
-    expect(await screen.findByRole("heading", { level: 1, name: hg(W.upTitle) })).toBeInTheDocument();
-    expect(screen.getByLabelText(hg(W.password))).toHaveAccessibleDescription(hg(W.passwordHint));
+    await userEvent.click(await screen.findByRole("link", { name: en(W.makeOne) }));
+    expect(await screen.findByRole("heading", { level: 1, name: en(W.upTitle) })).toBeInTheDocument();
+    expect(screen.getByLabelText(en(W.password))).toHaveAccessibleDescription(en(W.passwordHint));
     expect(await violations(container)).toEqual([]);
-    await userEvent.type(screen.getByLabelText(hg(W.name)), "Asha Verma");
-    await userEvent.type(screen.getByLabelText(hg(W.email)), "asha@example.com");
-    await userEvent.type(screen.getByLabelText(hg(W.password)), "practice every single day");
-    await userEvent.click(screen.getByRole("button", { name: hg(W.signUp) }));
+    await userEvent.type(screen.getByLabelText(en(W.name)), "Asha Verma");
+    await userEvent.type(screen.getByLabelText(en(W.email)), "asha@example.com");
+    await userEvent.type(screen.getByLabelText(en(W.password)), "practice every single day");
+    await userEvent.click(screen.getByRole("button", { name: en(W.signUp) }));
     await waitFor(() => expect(window.location.pathname).toBe(`/practice/${SITE}/onboarding`));
     expect(await bodyOf("POST", "/practice/demo/signup")).toEqual({ name: "Asha Verma", email: "asha@example.com", password: "practice every single day" });
     expect(localStorage.getItem(SESSION)).toBe("pl_made");
-    expect(screen.getByText(/asha@example.com par link bheja hai/)).toBeInTheDocument();
+    expect(screen.getByText(/We sent a link to asha@example.com/)).toBeInTheDocument();
   });
 
   it("says when the address has an account already", async () => {
     api.routes["POST /practice/demo/signup"] = () => ({ status: 409, body: { error: "email_taken" } });
     at("/signup");
     renderLearn();
-    await userEvent.type(await screen.findByLabelText(hg(W.name)), "Asha");
-    await userEvent.type(screen.getByLabelText(hg(W.email)), "asha@example.com");
-    await userEvent.type(screen.getByLabelText(hg(W.password)), "practice every single day");
-    await userEvent.click(screen.getByRole("button", { name: hg(W.signUp) }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(hg(W.taken));
+    await userEvent.type(await screen.findByLabelText(en(W.name)), "Asha");
+    await userEvent.type(screen.getByLabelText(en(W.email)), "asha@example.com");
+    await userEvent.type(screen.getByLabelText(en(W.password)), "practice every single day");
+    await userEvent.click(screen.getByRole("button", { name: en(W.signUp) }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(en(W.taken));
     await act(async () => undefined);
-    expect(within(screen.getByRole("main")).getByRole("link", { name: hg(W.signIn) })).toHaveAttribute("href", `/practice/${SITE}/signin`);
+    expect(within(screen.getByRole("main")).getByRole("link", { name: en(W.signIn) })).toHaveAttribute("href", `/practice/${SITE}/signin`);
   });
 });

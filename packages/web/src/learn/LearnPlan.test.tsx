@@ -23,7 +23,7 @@ async function violations(container: Element): Promise<string[]> {
   return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
-const hg = (tri: readonly [string, string, string]) => tri[1];
+const en = (tri: readonly [string, string, string]) => tri[0];
 const bodyOf = (method: string, path: string) => {
   const calls = vi.mocked(fetch).mock.calls.filter(([url, init]) => new URL(url as string, "http://x").pathname === `/api${path}` && (init?.method ?? "GET") === method);
   return calls.map(([, init]) => JSON.parse(String(init?.body ?? "null")) as unknown);
@@ -90,7 +90,7 @@ afterEach(() => {
   document.documentElement.removeAttribute("data-theme");
 });
 const at = (path: string) => window.history.replaceState(null, "", `/practice/${SITE}${path}`);
-const next = () => userEvent.click(screen.getByRole("button", { name: hg(P.nextStep) }));
+const next = () => userEvent.click(screen.getByRole("button", { name: en(P.nextStep) }));
 
 describe("the plan's arithmetic", () => {
   it("turns answers into what the API is asked, and lays out seven days", () => {
@@ -122,40 +122,40 @@ describe("onboarding", () => {
     api.routes["GET /practice/demo/companies/targets"] = () => ({ body: { targets: [] } });
     at("/onboarding");
     const { container } = renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: hg(P.qTrack) })).toBeInTheDocument();
-    expect(await screen.findByText("1 / 6")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: hg(P.nextStep) })).toBeDisabled();
+    expect(await screen.findByRole("heading", { level: 1, name: en(P.qTrack) })).toBeInTheDocument();
+    expect(await screen.findByText("1 of 6")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en(P.nextStep) })).toBeDisabled();
     expect(await violations(container)).toEqual([]);
     await userEvent.click(screen.getByRole("button", { name: /^DSA for placements/ }));
     expect(screen.getByRole("button", { name: /^DSA for placements/ })).toHaveAttribute("aria-pressed", "true");
     await next();
-    await userEvent.click(screen.getByRole("button", { name: hg(P.sde) }));
+    await userEvent.click(screen.getByRole("button", { name: en(P.sde) }));
     await next();
-    expect(screen.getByRole("heading", { level: 1, name: hg(P.qCompanies) })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: en(P.qCompanies) })).toBeInTheDocument();
     await userEvent.click(await screen.findByRole("button", { name: /^Infosys/ }));
     await waitFor(() => expect(bodyOf("PUT", "/practice/demo/companies/infosys/target")).toEqual([{ on: true }]));
     await next();
-    await userEvent.click(screen.getByRole("button", { name: hg(P.in90) }));
+    await userEvent.click(screen.getByRole("button", { name: en(P.in90) }));
     await next();
-    await userEvent.click(screen.getByRole("button", { name: hg(P.h2) }));
-    await userEvent.click(screen.getByRole("radio", { name: hg(P.more) }));
+    await userEvent.click(screen.getByRole("button", { name: en(P.h2) }));
+    await userEvent.click(screen.getByRole("radio", { name: en(P.more) }));
     await next();
-    await userEvent.click(screen.getByRole("button", { name: /^Basics aate hain/ }));
+    await userEvent.click(screen.getByRole("button", { name: /^Comfortable with the basics/ }));
     // The paper beside the questions holds every answer.
-    const paper = screen.getByRole("complementary", { name: "Aarav ka plan" });
+    const paper = screen.getByRole("complementary", { name: "Plan for Aarav" });
     expect(paper).toHaveTextContent("DSA for placements");
-    expect(paper).toHaveTextContent("120 min roz");
-    await userEvent.click(screen.getByRole("button", { name: hg(P.write) }));
-    expect(await screen.findByRole("heading", { level: 1, name: /Taiyaar/ })).toHaveTextContent("20 Jan");
+    expect(paper).toHaveTextContent("120 min a day");
+    await userEvent.click(screen.getByRole("button", { name: en(P.write) }));
+    expect(await screen.findByRole("heading", { level: 1, name: /Ready by/ })).toHaveTextContent("20 Jan");
     expect(bodyOf("POST", "/practice/demo/plan/preview")).toEqual([
       { track: "dsa", level: "intermediate", deadline: "2027-01-25", dailyMinutes: 120, weekendMinutes: 180, offDays: [], role: "sde" },
     ]);
     expect(await violations(container)).toEqual([]);
-    await userEvent.click(screen.getByRole("button", { name: hg(P.start) }));
-    expect(await screen.findByRole("heading", { level: 1, name: hg(P.readyTitle) })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(P.start) }));
+    expect(await screen.findByRole("heading", { level: 1, name: en(P.readyTitle) })).toBeInTheDocument();
     expect(bodyOf("POST", "/practice/demo/plan")).toHaveLength(1);
-    expect(screen.getByRole("link", { name: hg(P.toToday) })).toHaveAttribute("href", `/practice/${SITE}/aaj`);
-    expect(screen.getByRole("link", { name: hg(P.toPlan) })).toHaveAttribute("href", `/practice/${SITE}/plan`);
+    expect(screen.getByRole("link", { name: en(P.toToday) })).toHaveAttribute("href", `/practice/${SITE}/aaj`);
+    expect(screen.getByRole("link", { name: en(P.toPlan) })).toHaveAttribute("href", `/practice/${SITE}/plan`);
   });
 
   it("chooses the level from the 8-question check", async () => {
@@ -168,20 +168,20 @@ describe("onboarding", () => {
     renderLearn();
     await userEvent.click(await screen.findByRole("button", { name: /^DSA for placements/ }));
     await next();
-    await userEvent.click(screen.getByRole("button", { name: hg(P.roleNone) + hg(P.roleNoneSub) }));
+    await userEvent.click(screen.getByRole("button", { name: en(P.roleNone) + en(P.roleNoneSub) }));
     await next();
     // No companies on this site: that question is left out.
-    expect(screen.getByText("3 / 5")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: hg(P.in60) }));
+    expect(screen.getByText("3 of 5")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(P.in60) }));
     await next();
-    await userEvent.click(screen.getByRole("button", { name: hg(P.h1) }));
+    await userEvent.click(screen.getByRole("button", { name: en(P.h1) }));
     await next();
-    await userEvent.click(screen.getByRole("button", { name: hg(P.takeCheck) }));
+    await userEvent.click(screen.getByRole("button", { name: en(P.takeCheck) }));
     await userEvent.click(await screen.findByRole("radio", { name: "0" }));
-    await userEvent.click(screen.getByRole("button", { name: hg(P.checkMark) }));
-    expect(await screen.findByText(/1 me se 1 sahi/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(P.checkMark) }));
+    expect(await screen.findByText(/1 of 1 right/)).toBeInTheDocument();
     expect(bodyOf("POST", "/practice/demo/placement")).toEqual([{ answers: [{ id: "q1", choice: 0 }] }]);
-    await userEvent.click(screen.getByRole("button", { name: hg(P.checkClose) }));
+    await userEvent.click(screen.getByRole("button", { name: en(P.checkClose) }));
     expect(screen.getByRole("button", { name: /^Strong/ })).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -194,39 +194,39 @@ describe("onboarding", () => {
     at("/onboarding");
     renderLearn();
     // An existing plan is set aside by a new one, and the page says so.
-    expect(await screen.findByText(/Aapka plan chal raha hai \(DSA for placements\)/)).toBeInTheDocument();
+    expect(await screen.findByText(/You have a plan \(DSA for placements\)/)).toBeInTheDocument();
     await userEvent.click(await screen.findByRole("button", { name: /^DSA for placements/ }));
     await next();
-    await userEvent.click(screen.getByRole("button", { name: hg(P.data) }));
+    await userEvent.click(screen.getByRole("button", { name: en(P.data) }));
     await next();
-    await userEvent.click(screen.getByRole("button", { name: hg(P.in90) }));
+    await userEvent.click(screen.getByRole("button", { name: en(P.in90) }));
     await next();
-    await userEvent.click(screen.getByRole("button", { name: hg(P.h1) }));
+    await userEvent.click(screen.getByRole("button", { name: en(P.h1) }));
     await next();
-    await userEvent.click(screen.getByRole("button", { name: /^Bilkul naya/ }));
-    await userEvent.click(screen.getByRole("button", { name: hg(P.write) }));
-    expect(await screen.findByText(/60 min roz par ye deadline ke baad/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /^New to it/ }));
+    await userEvent.click(screen.getByRole("button", { name: en(P.write) }));
+    expect(await screen.findByText(/At 60 min a day it ends after your deadline/)).toBeInTheDocument();
     fits = true;
-    await userEvent.click(screen.getByRole("button", { name: "150 min roz" }));
+    await userEvent.click(screen.getByRole("button", { name: "150 min a day" }));
     await waitFor(() => expect(bodyOf("POST", "/practice/demo/plan/preview").at(-1)).toMatchObject({ dailyMinutes: 150 }));
-    expect(await screen.findByRole("heading", { level: 1, name: /Taiyaar/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: /Ready by/ })).toBeInTheDocument();
 
     api.routes["POST /practice/demo/plan/preview"] = () => ({ status: 402, body: { error: "plus_required" } });
-    await userEvent.click(screen.getByRole("button", { name: hg(P.change) }));
-    await userEvent.click(screen.getByRole("button", { name: hg(P.write) }));
-    expect(await screen.findByRole("link", { name: hg(P.getPlus) })).toHaveAttribute("href", `/practice/${SITE}/plus?learn_v2=0`);
+    await userEvent.click(screen.getByRole("button", { name: en(P.change) }));
+    await userEvent.click(screen.getByRole("button", { name: en(P.write) }));
+    expect(await screen.findByRole("link", { name: en(P.getPlus) })).toHaveAttribute("href", `/practice/${SITE}/plus?learn_v2=0`);
   });
 
   it("asks a signed-out learner to sign in first", async () => {
     localStorage.removeItem(SESSION);
     at("/onboarding");
     renderLearn();
-    expect(await screen.findByRole("heading", { level: 2, name: hg(P.signInFirst) })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Sign in karo" })).toHaveAttribute("href", `/practice/${SITE}/signin?next=onboarding`);
+    expect(await screen.findByRole("heading", { level: 2, name: en(P.signInFirst) })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", `/practice/${SITE}/signin?next=onboarding`);
   });
 });
 
-describe("Mera plan", () => {
+describe("My plan", () => {
   it("shows the running plan: its finish, sprints, the next seven days and what decides it", async () => {
     at("/plan");
     const { container } = renderLearn();
@@ -234,20 +234,20 @@ describe("Mera plan", () => {
     expect(h1).toHaveTextContent("16 Dec");
     expect(screen.getByText("2 / 3")).toBeInTheDocument();
     expect(screen.getByText("8 / 60")).toBeInTheDocument();
-    expect(screen.getByText("Deadline se 2 din pehle")).toBeInTheDocument();
-    expect(screen.getByText("Sprint 2: 12 me se 1")).toBeInTheDocument();
-    const week = screen.getByRole("region", { name: /Saat din/ });
+    expect(screen.getByText("2 days before the deadline")).toBeInTheDocument();
+    expect(screen.getByText("Sprint 2: 1 of 12 done")).toBeInTheDocument();
+    const week = screen.getByRole("region", { name: /Seven days/ });
     expect(within(week).getAllByRole("listitem").length).toBeGreaterThan(7);
     expect(within(week).getByText("Next greater element")).toBeInTheDocument();
-    expect(within(week).getByText(hg(P.rest))).toBeInTheDocument();
+    expect(within(week).getByText(en(P.rest))).toBeInTheDocument();
     expect(within(week).getByRole("link", { name: "Pair with target sum" })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
-    expect(screen.getByText(/Chhoote dino se 1 kaam aage khiske/)).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: hg(P.rules) })).toHaveTextContent(hg(P.rule2));
+    expect(screen.getByText(/1 tasks moved on from missed days/)).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: en(P.rules) })).toHaveTextContent(en(P.rule2));
     expect(await violations(container)).toEqual([]);
     // The next seven days, and back.
-    await userEvent.click(screen.getByRole("button", { name: hg(P.nextWeek) }));
+    await userEvent.click(screen.getByRole("button", { name: en(P.nextWeek) }));
     expect(within(week).queryByText("Next greater element")).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: hg(P.prevWeek) }));
+    await userEvent.click(screen.getByRole("button", { name: en(P.prevWeek) }));
     expect(within(week).getByText("Next greater element")).toBeInTheDocument();
   });
 
@@ -257,23 +257,23 @@ describe("Mera plan", () => {
     api.routes["PATCH /practice/demo/plan"] = () => ({ body: { plan: { ...PLAN, finishOn: "2026-12-10" } } });
     at("/plan");
     renderLearn();
-    await userEvent.click(await screen.findByRole("button", { name: "Ho gaya: Update my resume" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Done: Update my resume" }));
     await waitFor(() => expect(bodyOf("PUT", "/practice/demo/plan/tasks/t5")).toEqual([{ done: true }]));
 
-    await userEvent.type(screen.getByLabelText(hg(P.ownTitle)), "Mock HR round");
-    await userEvent.click(screen.getByRole("button", { name: hg(P.add) }));
+    await userEvent.type(screen.getByLabelText(en(P.ownTitle)), "Mock HR round");
+    await userEvent.click(screen.getByRole("button", { name: en(P.add) }));
     await waitFor(() => expect(bodyOf("POST", "/practice/demo/plan/tasks")).toEqual([{ title: "Mock HR round", estMinutes: 30, day: "2026-10-27" }]));
-    expect(await screen.findByText(hg(P.added))).toBeInTheDocument();
+    expect(await screen.findByText(en(P.added))).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: hg(P.settings) }));
-    const dialog = await screen.findByRole("dialog", { name: hg(P.settings) });
-    const weekday = within(dialog).getByLabelText(hg(P.weekday));
+    await userEvent.click(screen.getByRole("button", { name: en(P.settings) }));
+    const dialog = await screen.findByRole("dialog", { name: en(P.settings) });
+    const weekday = within(dialog).getByLabelText(en(P.weekday));
     await userEvent.clear(weekday);
     await userEvent.type(weekday, "150");
     await userEvent.click(within(dialog).getByRole("checkbox", { name: "Sat" }));
-    await userEvent.click(within(dialog).getByRole("button", { name: hg(P.save) }));
+    await userEvent.click(within(dialog).getByRole("button", { name: en(P.save) }));
     await waitFor(() => expect(bodyOf("PATCH", "/practice/demo/plan")).toEqual([{ deadline: "2026-12-18", dailyMinutes: 150, weekendMinutes: 180, offDays: [0, 6] }]));
-    expect(await screen.findByText("Save ho gaya. Plan ab 10 Dec ko khatam.")).toBeInTheDocument();
+    expect(await screen.findByText("Saved. The plan now finishes 10 Dec.")).toBeInTheDocument();
   });
 
   it("makes today lighter with a day off, and stops the plan when asked twice", async () => {
@@ -281,20 +281,20 @@ describe("Mera plan", () => {
     api.routes["DELETE /practice/demo/plan"] = () => ({ body: { ok: true } });
     at("/plan");
     const { container } = renderLearn();
-    await userEvent.click(await screen.findByRole("button", { name: hg(P.lighter) }));
-    const dialog = await screen.findByRole("dialog", { name: hg(P.lighter) });
-    expect(await within(dialog).findByText(/Is mahine 1 chhutti baaki/)).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: en(P.lighter) }));
+    const dialog = await screen.findByRole("dialog", { name: en(P.lighter) });
+    expect(await within(dialog).findByText(/1 days off left this month/)).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
-    await userEvent.click(within(dialog).getByRole("button", { name: hg(P.update) }));
-    expect(await screen.findByText("Aaj chhutti. Streak bachi; 4 kaam aage khiske.")).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole("button", { name: en(P.update) }));
+    expect(await screen.findByText("Today is off. Your streak is safe; 4 tasks moved on.")).toBeInTheDocument();
     expect(api.calls.filter((c) => c.path === "/practice/demo/streak/freeze")).toHaveLength(1);
 
-    await userEvent.click(screen.getByRole("button", { name: hg(P.stop) }));
-    const ask = await screen.findByRole("dialog", { name: hg(P.stop) });
+    await userEvent.click(screen.getByRole("button", { name: en(P.stop) }));
+    const ask = await screen.findByRole("dialog", { name: en(P.stop) });
     api.routes["GET /practice/demo/plan"] = () => ({ body: { plan: null } });
-    await userEvent.click(within(ask).getByRole("button", { name: hg(P.stop) }));
-    expect(await screen.findByRole("heading", { level: 2, name: hg(P.noPlanTitle) })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: hg(P.makePlan) })).toHaveAttribute("href", `/practice/${SITE}/onboarding`);
+    await userEvent.click(within(ask).getByRole("button", { name: en(P.stop) }));
+    expect(await screen.findByRole("heading", { level: 2, name: en(P.noPlanTitle) })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: en(P.makePlan) })).toHaveAttribute("href", `/practice/${SITE}/onboarding`);
     expect(api.calls.filter((c) => c.method === "DELETE" && c.path === "/practice/demo/plan")).toHaveLength(1);
   });
 
@@ -303,32 +303,32 @@ describe("Mera plan", () => {
     api.routes["GET /practice/demo/plan"] = () => answer();
     at("/plan");
     const { container, unmount } = renderLearn();
-    expect(await screen.findByRole("status")).toHaveTextContent("Load ho raha hai");
+    expect(await screen.findByRole("status")).toHaveTextContent("Loading");
     const failed = await screen.findByRole("alert");
     expect(failed).toHaveTextContent("server_error · 500");
     expect(await violations(container)).toEqual([]);
     answer = () => ({ body: { plan: null } });
-    await userEvent.click(within(failed).getByRole("button", { name: "Phir koshish karo" }));
-    expect(await screen.findByRole("heading", { level: 2, name: hg(P.noPlanTitle) })).toBeInTheDocument();
+    await userEvent.click(within(failed).getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { level: 2, name: en(P.noPlanTitle) })).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
     unmount();
 
     act(() => onlineManager.setOnline(false));
     renderLearn();
-    expect(await screen.findByText("Net aate hi ye dikhega.")).toBeInTheDocument();
+    expect(await screen.findByText("This shows once the network is back.")).toBeInTheDocument();
     act(() => onlineManager.setOnline(true));
 
     localStorage.removeItem(SESSION);
     renderLearn();
-    expect((await screen.findAllByRole("link", { name: "Sign in karo" })).at(-1)).toHaveAttribute("href", `/practice/${SITE}/signin?next=plan`);
+    expect((await screen.findAllByRole("link", { name: "Sign in" })).at(-1)).toHaveAttribute("href", `/practice/${SITE}/signin?next=plan`);
   });
 
-  it("speaks Hindi when the learner chooses it", async () => {
+  it("speaks English even when the app's language is Hindi (tracker row 142u)", async () => {
     localStorage.setItem("parikshaa.language", "hi");
     at("/plan");
     renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: /DSA for placements, तैयार/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: P.settings[2] })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: /DSA for placements, ready by/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en(P.settings) })).toBeInTheDocument();
     expect(HOME.name).toBe("Aarav Sharma");
   });
 });
