@@ -479,6 +479,9 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   7. **Pictures poori aayein, lesson ka design mock UI jaisa render ho.**
   8. **Kaam parallel chalao** (kai workflows ek saath).
   Plan workflow `wf_ef6be4bf-485` (read-only, 5 readers → plan) `docs/learn/launch/STAGING-FINISH.md` likhega; session ruke to wahi workflow dobara: lanes, file ownership, kram, editorial ka naap aur kharch.
+- **3 Dec ~15:35 UTC: owner ke aur faisle (session 9):**
+  9. **Claude PRs khud `main` me merge kare** (owner: "haan tum khud main me merge kar lo"), CI hari hone par, PR ke raaste. Seedha `main` par push ab bhi nahi.
+  10. **Content owner likhwayega, Claude nahi.** Owner saare lessons aur editorials bahar se likhwa kar, verify karwa kar dega. Claude ka kaam: (a) platform poora banana; (b) curriculum aur **har topic ka detail brief** dena: kya likhna, kaise, "world best yet simple", SEO optimised (title, description, keywords, slug), kitne shabd, kaunsi pictures/slides/code; (c) upload par content ko best UI me dikhana: slider (steps), pictures, code runner tab me, waghera. Isliye editorial/lesson ka bulk text Claude nahi banayega; item 6 (8–10k shabd) ab owner ke brief ka lakshya hai. Plan workflow `wf_ef6be4bf-485` isse pehle shuru hua tha: uske editorial-regeneration lanes hatao, "writer's brief" aur "rich lesson format (slider, pictures, code tabs)" lanes jodo.
 
 **AGLA SESSION YAHAN SE SHURU KARE (1 Dec 2026, 15:30 UTC; `session_01MiRzQ8bF1sYH2WKdfvLHWh` ka context bhar gaya):**
 
