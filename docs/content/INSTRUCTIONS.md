@@ -80,7 +80,9 @@ originality ke niyam, har type ki quality checklist, aur review ka niyam. Format
 | `reference (java) does not pass` | Bhashayein sahmat nahi | Usi bhasha ka reference theek karo (aksar overflow ya I/O) |
 | `starter ... already passes` | Starter me jawab | Starter ka function default lautaye |
 | `breaks the constraints (validator)` | Test niyam todta | Generator ke args ya validator theek karo |
-| `editorial: N words, below 85%` | Chhota editorial (Hinglish wale par bhi lagta) | Gehrai badhao: aur examples, galat raaste, proof; bharti nahi |
+| `editorial: N words, below 85%` | Chhota editorial (Hinglish wale par bhi lagta; long DSA editorial level ke target par: "the L2 long target 9500") | Gehrai badhao: aur examples, galat raaste, proof, variants; bharti nahi (EDITORIAL-STYLE §6) |
+| `editorial_length: target_words N is under the L2 long target 9500` (warning) | Long editorial ka `target_words` level se kam | `target_words` level ka likho (§4 ki table) |
+| `seo.title: ...` / `seo: reads as Hinglish` | Search fields galat (CONTENT-FORMAT §2j) | Sirf saada English, bina Markdown/link; title ≤ 60, description 120–155, 4–8 keywords |
 | `## headings must be exactly ...` | Dhaancha galat | 5 headings isi kram me (Hinglish me apne naam: Samasya, ...) |
 | `"### Brute force" missing in step 2` | L1 se upar dono chahiye | `### Brute force` aur `### Optimal` dono likho; L0 par inki jagah ek `### Direct approach` (Hinglish: `### Seedha tareeka`) chal jaata hai (EDITORIAL-STYLE §2a) |
 | `solver says ..., the key is ...` | Jawab galat | Sawaal ya key theek karo; solver ko sach maano jab tak galat na nikle |
@@ -102,6 +104,7 @@ originality ke niyam, har type ki quality checklist, aur review ka niyam. Format
 | `kept in English (keep_base), so it is the item's text exactly, or left out` | Kept field me English se alag text (upar ek line, ya badla hua copy) | Field translation se hata do, ya bilkul item wala text rakho: Learn wahan item ka text dikhata hai. "English jaan-boojh kar" wali baat hint ya editorial me likho |
 | `it looks cut short` | Translation aadhe se chhota (L6) | Poora matlab likho; warning `check it says the same` 75%–160% ke bahar par |
 | `link to x is not on the allowed list` | Link allowed host par nahi (L15) | Link hatao ya allowed host (cppreference, Oracle docs, Python docs, MDN, PostgreSQL docs, cp-algorithms) |
+| `line N shows as plain text on Learn's page` | Line code block ya heading jaisi dikhti hai par khulti nahi (` ```cpp run `, ` ```a``` text `, beech me `#`) | Fence ke baad sirf bhasha ka naam (` ```cpp `); `#` heading line ke shuru me |
 | `[[img:x]] names no picture in media` | Marker ka picture nahi | `media` me us key ki entry, ya marker hatao |
 | `images: pictures in an upload are not taken yet` | MCQ `images` abhi upload nahi hote (P18 tak) | Sawaal bina picture ke likho, ya baad me console me jodo |
 | `glossary: the term "x" twice` | Ek shabd do baar | Ek hi entry |
@@ -113,24 +116,31 @@ originality ke niyam, har type ki quality checklist, aur review ka niyam. Format
 
 ## 4. Quality checklist (type ke hisaab se)
 
-**Editorial ki lambai (owner ki checklist: yahi `editorial_length.target_words` me jaata hai).** Owner ne DSA ke liye
-lamba editorial maanga (7,000–8,000 shabd). Shuru ke targets, owner badal sakte hain:
+**Editorial ki lambai (owner ki checklist: yahi `editorial_length.target_words` me jaata hai).** Owner ka faisla 11
+(3 Dec 2026, tracker 142w): **DSA editorial Claude likhta hai**, har naya ya dobara likha DSA editorial
+`form: "long"`, lambai **level ke hisaab se**, public aur premium dono, dono bhasha:
 
-| Type | Public | Premium |
+| Type | `target_words` | Gate fail (85% se neeche) |
 |---|---|---|
-| DSA easy (L1) | standard 2,500 | long 7,000 |
-| DSA medium (L2) | standard 3,500 | long 7,500 |
-| DSA hard (L3+) | long 5,000 | long 8,000 |
-| SQL | standard 600 (easy) · 900 (medium) · 1,200 (hard) | +30% |
-| Aptitude explanation | 120–300 shabd | 200–400 |
-| Lesson | 1,200–2,500 shabd | wahi |
-| HLD/LLD reference solution | 1,200–2,500 | 2,000–3,500 |
+| DSA L0 | long 3,000 | 2,550 |
+| DSA L1 | long 5,500 | 4,675 |
+| DSA L2 | long 9,500 | 8,075 |
+| DSA L3, L4 | long 11,000 | 9,350 |
+| SQL | standard 600 (easy) · 900 (medium) · 1,200 (hard); premium +30% | 85% |
+| Aptitude explanation | 120–300 shabd (premium 200–400) | — |
+| Lesson (owner ke writers, [WRITER-GUIDE.md](WRITER-GUIDE.md)) | ~2,500 shabd (S0–S5: `dsa-cp.json` ka target ya 2,500, jo bada) | 800 se neeche fail, 1,200 se neeche warning |
+| HLD/LLD reference solution | 1,200–2,500 (premium 2,000–3,500) | — |
 
-Gate 85% se neeche fail karta hai; DSA aur SQL ka Hinglish editorial bhi usi target par jaancha jaata hai, aur lesson
-ka 800 shabd wala niyam har bhasha par (L7). L0 editorial ke liye 800 shabd kaafi hain. **Lamba matlab gehra, bhara
-hua nahi:** har example poora hal, galat raaste aur kyun galat, sahi hone ka proof sketch, follow-up variants hal ke
-saath, aam galtiyan. DSA + CP curriculum ke L0 ke liye [curriculum/FACTORY.md](curriculum/FACTORY.md) §3 aur
-EDITORIAL-STYLE §2a.
+Gate long DSA editorial ko uske apne `target_words` aur level ke target me jo bada ho, uske 85% se neeche fail karta
+hai (`LONG_EDITORIAL_WORDS`, `content-rules.ts`); DSA aur SQL ka Hinglish editorial bhi usi target par jaancha jaata
+hai, aur lesson ka 800 shabd wala niyam har bhasha par (L7). Shabd code blocks ke bahar gine jaate hain. 800 ki L0
+chhoot sirf purane `standard` editorials par hai (S0–S5 ke 1,672 launch editorials `standard` hain: L0 1,000, L1
+2,500, L2 3,500, L3 5,000; naya roop aane tak live). **Lamba matlab gehra, bhara hua nahi:** har example poora hal,
+galat raaste aur unka galat output, sahi hone ka proof sketch, follow-up variants hal ke saath, aam galtiyan
+(EDITORIAL-STYLE §6 ki ginti, level ke hisaab se). Har lamba editorial `node scripts/content-editorial-depth.mjs
+<folder>` se bhi jaata hai: dohraaya paragraph error, baaki kami note (`--strict` par error; target ke 85% se upar
+ki kami sirf warning, gate jaisi). DSA + CP curriculum ke
+L0 ke liye [curriculum/FACTORY.md](curriculum/FACTORY.md) §3 aur EDITORIAL-STYLE §2a.
 
 **DSA**
 - [ ] Statement apna; har variable ki seema; "jawab nahi" aur khaali output ka niyam likha; ties ka niyam.
@@ -141,8 +151,9 @@ EDITORIAL-STYLE §2a.
 - [ ] Overflow: jahan 2^31 paar ho, starter 64-bit aur ek test jo `int` ko todta hai.
 - [ ] Starter 5 bhasha, fast I/O, compile hota hai, pass nahi. Java ki `In` class `// fold:start In` aur
       `// fold:end` ke beech.
-- [ ] Editorial: 5 headings, 3+ Note, 3+ "Why this example?", brute → better → optimal, ek galat raasta,
-      `[[code-tabs]]`, dry run visual, time/space, observations, related, lambai.
+- [ ] Editorial: 5 headings, 3+ Note, 3+ "Why this example?", brute → better → optimal, galat raaste unke galat
+      output ke saath, proof sketch (L1 se), hal kiye variants (ginti EDITORIAL-STYLE §6), `[[code-tabs]]`, dry run
+      visual, time/space, observations, related, lambai level ke hisaab se (§4); depth script paas.
 - [ ] `--mutate` me 95%+ (bache hue mutants equivalent hain, reviewer ne dekha).
 - [ ] L3/L4 jahan Python reference time me na nikle: `expected_from: "cpp"` (P35g tak Python hi outputs banata hai,
       isliye tests Python ke hisaab se).
@@ -160,7 +171,8 @@ EDITORIAL-STYLE §2a.
 - [ ] Verbal: passage apna; ek hi jawab defensible.
 - [ ] `images` nahi (P18 tak upload refuse karta hai); `reserved: true` sirf checkpoint ke sawaal par.
 
-**Lesson**
+**Lesson** (owner ke writers [WRITER-GUIDE.md](WRITER-GUIDE.md) aur [templates/](templates/) se likhte hain; har
+chapter ka brief [briefs/](briefs/) me, `scripts/content-briefs.mjs` se)
 - [ ] why → concept (diagram ke saath) → example → misconception → interview Q&A → summary.
 - [ ] Har chalne wala code `expected_output` ke saath runner par sahi; language lesson me hands-on task.
 - [ ] Hands-on ke har test ka `group` (samples, minimal, boundary, edge, random): kam se kam 8 test, pehle chaar group

@@ -1159,6 +1159,45 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
         },
         "x-needs-platform": "The statement's glossary toggle (DSA-CP §16 #18). Until then the glossary is kept with the item only."
       },
+      "seo": {
+        "description": "Search fields for the item's page (tracker 142w; CONTENT-FORMAT §2j), in English only: never in a translation. Optional now; required from P43. The slug is the page's address and never changes. Gate 2 refuses Devanagari, Markdown, markers and links here, and a keyword twice.",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "description",
+          "keywords"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 60,
+            "description": "The page title a search result shows: at most 60 characters."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 120,
+            "maxLength": 155,
+            "description": "The snippet under it: 120-155 characters, one or two plain sentences."
+          },
+          "keywords": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 8,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 60,
+              "pattern": "^[^,\\n]+$"
+            },
+            "description": "4-8 search phrases, one phrase each (no commas)."
+          }
+        },
+        "x-db": "seo on the practice_problems or prep_lessons row (migration 0090)",
+        "x-needs-platform": "Stored with the published row and served with its page (tracker 142w). Until then it is kept with the item only."
+      },
       "reserved": {
         "description": "v1.1 (plan D20; DSA-CP §16 #7): true keeps the question out of practice lists, for a checkpoint's timed sets (manifest tracks[].checkpoints). Default false.",
         "type": "boolean",
@@ -1214,7 +1253,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
             "type": "integer",
             "minimum": 200,
             "maximum": 12000,
-            "description": "The owner's checklist sets it per tier and difficulty (INSTRUCTIONS.md). The gate fails below 85% of it."
+            "description": "The owner's target (INSTRUCTIONS.md §4). The gate fails below 85% of it, in each language. A long DSA editorial is held to at least its level's target (L0 3,000, L1 5,500, L2 9,500, L3 and L4 11,000: owner decision 11, 3 Dec 2026); a standard L0 one to at most 800 (CONTENT-FORMAT §4)."
           }
         }
       }
@@ -1633,6 +1672,9 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
       "media": {
         "$ref": "common.schema.json#/$defs/media_list"
       },
+      "seo": {
+        "$ref": "common.schema.json#/$defs/seo"
+      },
       "translations": {
         "$ref": "common.schema.json#/$defs/translations",
         "additionalProperties": {
@@ -2035,6 +2077,9 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
       },
       "media": {
         "$ref": "common.schema.json#/$defs/media_list"
+      },
+      "seo": {
+        "$ref": "common.schema.json#/$defs/seo"
       },
       "translations": {
         "$ref": "common.schema.json#/$defs/translations",
@@ -2439,6 +2484,9 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
       },
       "media": {
         "$ref": "common.schema.json#/$defs/media_list"
+      },
+      "seo": {
+        "$ref": "common.schema.json#/$defs/seo"
       },
       "revision_card": {
         "$ref": "common.schema.json#/$defs/revision_card"
@@ -3025,6 +3073,9 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
       },
       "media": {
         "$ref": "common.schema.json#/$defs/media_list"
+      },
+      "seo": {
+        "$ref": "common.schema.json#/$defs/seo"
       },
       "translations": {
         "$ref": "common.schema.json#/$defs/translations",
