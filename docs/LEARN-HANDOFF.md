@@ -415,8 +415,50 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   ka WHERE (`jsonb_typeof(built->'tests')`, `octet_length(... ::text)`) har row ka ~1.4 GB `built` kholta. Fix workflow `wf_81929de4-894` →
   branch `claude/tests-move-cheap` (`pg_column_size` se sasta filter, sahi size JS me, bounded `statement_timeout`; practice wala bhi), phir PR,
   merge, deploy, S3 dobara.
+- **2 Dec ~19:05 UTC:** #127 (S4 20–29, saare 120 chapter) aur #128 (tests move ki sasti queries: `pg_column_size` filter, pages, 60 s
+  `statement_timeout`; local staging jaisa data par pehla page 18.5 s → 0.76 ms) `main` me (`6fb2bb87`). Ab: Deploy API → S3 import
+  (pehle `moveInlineTests`) → DB size naapo → owner ki haan se `VACUUM (FULL, ANALYZE)` → S4, S5. Seekh: #128 ka CI 16:43 par hara tha,
+  lekin GitHub ka "CodeQL" status `queued` atka raha, isliye "check_suite.completed" nahi aaya; CI khud bhi jaancho.
+- **2 Dec raat (owner so gaye; owner: "har chij ki full permission", merge bhi khud karo, import poora karo; UI/features/content baad me):**
+  S3 import run 46949886365: **move chala** (578 content + 363 practice rows storage me, 1,326 + 636 MB), S3 **298/313 live**; 15 S3
+  lessons FAIL "Version 1 is published, and this content differs": 1 Dec `3d36466e` ne `course` `lang-cpp` → `dsa` kiya tha live v1 ke
+  baad. Staging ke published hash se poora milaan (`scratchpad/vb/livediff.mjs`): 980 same, sirf yahi 15 alag (S4/S5 saaf). Branch
+  `claude/s3-lessons-v2`: 15 lessons v2 → PR → CI → merge → deploy → S3 dobara (script `s3v2-run.sh`). Uske baad: DB size, `VACUUM (FULL,
+  ANALYZE)`, S4, S5.
+- **3 Dec ~00:30 UTC:** #129 (15 S3 lessons v2) CI hara, khud merge (owner ki permission), deploy hara; **S3 313/313 live** (run 47002979338).
+  `VACUUM (FULL, ANALYZE)` `content_items` aur `practice_problems` par (Supabase SQL, koi import/deploy nahi chal raha tha): **DB 2,125 MB →
+  78 MB**. Ab S4 import (phir S5), har ek ke baad staging Playwright jaanch.
+- **3 Dec subah: S4 475/475 (run 47006372451) aur S5 329/329 (run 47017424645) live. S0–S5: 1,792 items live, 0 fail.** Har import ne
+  shuru me bache inline tests storage me bheje (S4 14, S5 25 practice rows). Ab ek read-only jaanch workflow (`wf_d66b6ba6-053`): course
+  ki ginti repo se, har stage ke pages, judge ka storage path, DB aur bucket ki sehat. Agla (owner ke kehne par): UI, features, naya content.
+- **3 Dec ~03:30 UTC, read-only jaanch (`wf_d66b6ba6-053`):** S0–S3 course me poore; modules ka kram sahi; 120 lessons 200; 30 page-loads 0
+  error. **Kami 1:** `practice-store.ts` `problems()` `LIMIT 2000` (org me 2,839 problems): course me 839 S4/S5 items gayab (569 sawaal, 55
+  hands-on) aur 33 lessons ke quiz khaali (215 sawaal); sab slug se khulte. **Kami 2:** 26 S5 hands-on ke tests (>64 KiB) `practice_problems`
+  me inline (hands-on publish storage nahi use karta). Bucket `learn-tests` private, 1,377 objects 2.2 GiB, 0 gayab/0 mismatch; DB 158 MB.
+  Judge ka storage se padhna sign-in submit ke bina jaancha nahi gaya. Fix workflow `wf_221b7830-5c7` → branch `claude/course-cap-handson`,
+  phir PR, CI, merge, deploy, S5 import (move baaki 26 bhejega), dobara jaanch.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
+- **3 Dec ~05:25 UTC (session 8 `session_01MiRzQ6mXbHBH24zVNPXfop` "Parikshaa4"; session 7 ka context bhara, naya container):** [#130](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/130) merge (`db446313`) + Deploy API hara.
+  Script ka S5 import (run 47037357573) `machine-free` par GitHub 502 se ruka, import chala hi nahi (seekh: script ne nateeja nahi jaancha; run ka
+  `conclusion` khud dekho). Dobara: run 47042041718 hara: **26 practice problems ke tests storage me (6.3 MB)**, S5 329 skip, 329 live, 0 fail.
+  Staging `dsa-cp` ab **1,990 items** deta (120 lessons + 1,870 problems; pehle 1,366). API sirf `https://staging.parikshaa.org/api/...` se
+  (seedha `api.staging...` 403). Read-only jaanch workflow `wf_6d9a879b-081` (course bananam repo, 120 lessons ke quiz, DB/storage, pages).
+  `main` (#130) `claude/learn-v2` me mila (tracker 142l ka takraav: dono ki baat rakhi). PreCompact hook (plugin session-handoff) repo ki
+  jad me `HANDOFF*.md` maangta: wahan `HANDOFF.session8.md` local hai, `.git/info/exclude` me (commit nahi hota); ruke to /handoff chalao.
+- **3 Dec ~06:20 UTC: read-only jaanch `wf_6d9a879b-081` (4 checker + har kami par skeptic): sab PASS.** Course: `dsa-cp` 24 modules,
+  1,990 items = 1,792 launch items + 198 hands-on (112 lessons se); repo se 0 missing/extra/duplicate, kram aur module sahi; DB me bhi 1,990.
+  Quiz: 120 lessons, 841/841 sawaal (pehle khaali 33 lessons ke 215 bhi), 0 khaali. Storage: 2,839 problems published; 0 row bina tests;
+  64 KiB se bade inline tests 0; bucket `learn-tests` 1,403 objects (2.37 GB), 0 gayab, 0 anath; DB 158 MB. Pages: 23 item + 5 course pages
+  200, 0 console error; S6–S12 "Jald aa raha". Judge ka sign-in submit abhi bhi jaancha nahi (sign-in mana tha).
+  **Pakki chhoti kamiyan:** (1) S5 `monotonic-stack` quiz Q5 me do options "the right answer" (EN + HG; key sahi): fix branch
+  `claude/s5-quiz-wording` (`01ca6a92`, lesson v2), PR → merge → S5 import. (2) `content_items.item` (lesson ka source) me 198 hands-on
+  ke tests ab bhi inline (~26 MB, 84 > 64 KiB); learner/judge storage se padhte. Owner faisla: source hubahu rakhna hai ya publish par
+  storage pointer (tab tak koi khatra nahi, DB 158 MB / 8 GB). (3) `prep.ts` `#items` padh na sakne wala item chupchaap chhodta hai
+  (isi se 2000 wali kami chhupi thi): warning ya ginti ka test, UI/features ke kaam ke saath. (4) `dsa-cp` description ICPC tak kehta,
+  live sirf S0–S5 (copy, owner ke review par).
+- **3 Dec 06:40 UTC:** [#131](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/131) (S5 `monotonic-stack` v2, quiz Q5 wording) ka poora CI hara, mergeable; **merge (aur draft se ready) Claude Code ke auto mode ne roka.** Owner: #131 merge karein (ya session ko saaf "merge karo" kahein). Merge ke baad: Content import (VM) `S5` concurrency 2 (sirf ye lesson v2, baaki 328 SKIP), staging par Q5 ke naye options dekho, phir `claude/learn-v2` → `main` docs PR.
+- **3 Dec 06:48 UTC: owner ne #131 merge kiya** (`ea2e129f`). Deploy API run 47052813052 hara; **S5 import run 47053016890: `monotonic-stack` v2 PASS, live; 328 skip, 0 fail.** Staging Q5 ab "12, the true sum of the minimums" / "10, one for each subarray it counts" deta. `main` (#131) `claude/learn-v2` me mila. Agla: docs PR `claude/learn-v2` → `main` (owner merge kare); phir owner ka review (UI, features, naya content; S6–S12 lanes band). Khuli chhoti baatein upar ke 06:20 wale bullet me (2)–(4).
 
 **AGLA SESSION YAHAN SE SHURU KARE (1 Dec 2026, 15:30 UTC; `session_01MiRzQ8bF1sYH2WKdfvLHWh` ka context bhar gaya):**
 
@@ -1032,7 +1074,8 @@ par ja sakta hai.
 | 2 | 23 Oct 2026 | Muse (Meta Muse, GitHub deepakvish001) | Naya session: canonical branch claude/learn-v2 verify kiya, HANDOFF aur LEARN-HANDOFF §5/§1 padha, saari branches list karke autosave jaanch poori ki: sirf ek Learn snapshot autosave/claude/learn-v2--4a0a2180 (780992b1, 23 Oct 07:44 UTC, parent = canonical tip 4273c4538a) mila, uske .claude/live/state.md me Uncommitted changes (none) aur U0-U6 completed hai, isliye koi adhoora kaam restore nahi kiya (v4.3 ka kaam saaf push hai), CLAUDE.md, DESIGN-SYSTEM v4.3, CODE-READINESS F1-F7 aur FEATURE-IDEAS padhe | Owner ki raay ka intezaar: Aaj/Profile ka roop chunna, F1-F7 faisle; mock v4.3 is session me dobara build (tsc OK, vite build OK, artifact.html 1891 KB) karke Muse link par publish kiya (neeche §5); baaki owner ki raay baaki |
 | 5 | 29 Nov 2026 | `session_01CxKYSJpaMfGb259ZWTqTDB`, P00 agent (coordinator ke workflow me, seedha `claude/learn-v2` par, worktree nahi) | Row 142 ka slice P00: tracker (plan 142a–142i, 11 Faisle, Ruka hua kaam O28 + O33 pehle, Build log), PLAN §4b me budget aur CI ka naap, P00 ki file ke naam theek (`docs/learn/launch/`), §3 T9–T15, §5, [HANDOFF.md](HANDOFF.md). Sirf local commit, push coordinator karega | P00 poora. Agla: P00b, P01, P02a (§5 "Row 142") |
 | 6 | 1 Dec 2026 | `session_01MiRzQ8bF1sYH2WKdfvLHWh` (coordinator, ultracode; environment `Parikshaa-AI-Upgrade`) | #100, #111, #109 merge; staging runner fix aur imports; P06, P16, P02b; P02c, P03, runner-RE, courses (142k), slug fix: sab build → review → fix, branches par; #115 khula | 15:30: context bhara; agla §5 "Row 142" ka 15:30 wala block (#115, #117, #119 merge; #120, #118 khule) |
-| 7 | 1 Dec 2026 (15:40 UTC se) | `session_01MiRzQ6zqnZHks1BLDNVNCC` (coordinator, ultracode) | Chal raha: §5 "Row 142" ka 15:30 wala block (import atakna, #120 e2e-browsers, P02c/P03/runner-RE integrate, #118 ke baad checks). Autosave `autosave/claude/learn-v2--8d07b5b6` me sirf `.claude/live/state.md` (uncommitted: none), restore ki zaroorat nahi | Chal raha |
+| 7 | 1 Dec 2026 (15:40 UTC se) | `session_01MiRzQ6zqnZHks1BLDNVNCC` (coordinator, ultracode) | Chal raha: §5 "Row 142" ka 15:30 wala block (import atakna, #120 e2e-browsers, P02c/P03/runner-RE integrate, #118 ke baad checks). Autosave `autosave/claude/learn-v2--8d07b5b6` me sirf `.claude/live/state.md` (uncommitted: none), restore ki zaroorat nahi | 3 Dec ~05:00 UTC: context bhara. S0–S5 live (1,792), #129/#130 merge; #130 ke baad ka S5 import GitHub 502 se ruka tha. Session 8 ne aage liya |
+| 8 | 3 Dec 2026 (05:20 UTC se) | `session_01MiRzQ6mXbHBH24zVNPXfop` ("Parikshaa4", coordinator, ultracode) | S5 import dobara (26 hands-on tests storage me), `main` (#130) `claude/learn-v2` me, read-only staging jaanch `wf_6d9a879b-081` (sab PASS), S5 `monotonic-stack` quiz Q5 fix PR #131 (CI hara) | #131 owner ne merge kiya, S5 import (v2) live. Agla: docs PR `main` me (owner merge kare), phir owner ka review |
 
 ## 7. Log (naya upar)
 
