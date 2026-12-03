@@ -63,8 +63,11 @@ Agar Vercel client ka apna `X-Forwarded-For` aage bhej de, to har nakli pata nay
 
 - **Theek:** client hamesha do hop peeche hai (Caddy, phir Vercel), chahe Vercel header badle ya jode: `TRUST_PROXY_HOPS=2`.
   `docker-compose.yml` use API tak deta; `main.ts` (lane 1B, `trustProxyFromEnv`) use padhta: `TRUST_PROXY_HOPS` ho to
-  utne hop, warna `TRUST_PROXY === "true"`. Caddy ko sirf Vercel tak seemit karna nahi chalta: Vercel apne edge ke IP
-  nahi chhaapta.
+  utne hop, warna `TRUST_PROXY === "true"`. Ginti Fastify ko seedhi number ban kar **nahi** jaati (Fastify 5.12 me
+  `trustProxy: 2` jaisa saada number kisi hop ko nahi maanta, kyunki socket apna proxy hai ye wo nahi jaanta): `server.ts`
+  use apne trust function `trustHops(2)` me badalta. Client = socket se 2 hop peeche wala pata, aur header tabhi maana
+  jaata jab socket hamare apne network (localhost, private range) se ho; seedha API tak aaya client apne pate se gina jaata.
+  Caddy ko sirf Vercel tak seemit karna nahi chalta: Vercel apne edge ke IP nahi chhaapta.
 - **`setup-server.sh` ise khud nahi lagata** (khaali rehta), kyunki galat ginti ka koi bahari nishaan nahi. Ek baar, haath se:
   1. VM par ek asli request ka `X-Forwarded-For` dekho (Caddy ka access log, ya API ka `request.ips` log): Vercel ke docs
      kehte wo header khud likhta hai (client ka ek pata), to API tak `client, <Vercel ka pata>` pahunchta.

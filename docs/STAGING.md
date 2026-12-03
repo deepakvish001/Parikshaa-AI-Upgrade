@@ -260,15 +260,35 @@ database ko phir bhar dega). 142o ke baad (lesson ke `content_items.item` me han
 142o se peeche bhi mat le jaaiye: purani API aise lesson draft ko publish karte waqt ruk jaati hai. Gadbad ho to aage ka fix
 deploy kijiye (roll forward).
 
-**Live text dobara project karna (142p, 3 Dec 2026):** 142p se dry run (frames@1) numbered captions ki list ban kar aur
-solution tabs bina `// viz:` / `# viz:` ke publish hote hain. Pehle se live rows (wahi version + hash, re-import `SKIP` karta)
-`reproject` se badalte hain: sirf `practice_problems.editorial` aur `prep_lessons.body`, aur sirf wo row jo abhi bhi bilkul
-purane (142p se pehle) publish jaisi hai; staff ka console edit "edited" gina jaata aur chhoda jaata (naam log me). Content
-import ise har run me move ke baad, stages se pehle chalata (kabhi `--force` nahi), aur chalti API me `stripVizMarkers` maangta.
-Haath se: `docker compose … exec api npm run reproject -w @parikshaa/api` (dry run: ~1,672 editorials + 112 lesson body
-"would be written again"), phir `-- --write`. `--force` sirf naam wale rows dekh kar: wo staff edit mita deta hai. Deploy ke
-baad aur reproject se pehle console se aaya lesson purane body se milaya jaata hai: S0–S5 par nuksaan nahi (112 me sabse
-kam milaan 0.9717, niyam 0.8).
+**Live text dobara project karna (142p, 142r, H3; 3 Dec 2026):** publish ab dry run (frames@1) numbered captions ki list
+(loop ki state pehle, inline code me: 142r), solution tabs bina `// viz:` / `# viz:`, 14 table visuals asli GFM table, lesson
+ke summary/misconception/interview sections `> [!SUMMARY]` / `> [!WARNING]` / `> [!INTERVIEW]` callout me, aur har row ka
+Hinglish (`translations`) ek hi write me likhta hai (lane 1A). Pehle se live rows (wahi version + hash, re-import `SKIP` karta)
+`reproject` se badalte hain: `practice_problems.editorial` + `translations`, `prep_lessons.body` + `translations`, har lesson ke
+quiz aur hands-on problems ke `translations`, aur manifest wale tracks/modules ke `translations`; sirf wo row jo abhi bhi
+bilkul kisi purane publish jaisi hai (142p se pehle, 142p wala, ya ab ka). Staff ka console edit "edited" gina jaata aur chhoda
+jaata (naam log me); jis row ka question ab uske overlays nahi leta (console me MCQ ke options ya test badle) wo "unfit"
+gina jaata aur chhoda jaata, run nahi rukta. Content import ise har run me move ke baad, stages se pehle chalata (kabhi
+`--force` nahi), aur chalti API me `stripVizMarkers` + `overlaysOf` (H3) maangta.
+
+**Kaise chalayein (Actions → Content import (VM), input `reproject`):**
+
+1. **Deploy pehle:** `main` par is code ka Deploy API (VM) hara ho (0081 migration bhi wahi lagata).
+2. `reproject = dry-run` (`stages` me kuch bhi, jaise `S0`: workflow maangta hai, par import nahi hota): VM par naye image
+   me sirf `content-reproject-cli.js` bina `--write`. Kuch nahi badalta (migration bhi nahi chalti, chalti API ka version
+   nahi poochha jaata). Log me ginti padhiye. S0–S5 par ummeed:
+   **2,711 problem rows** (1,672 DSA + 841 quiz + 198 hands-on), **120 lessons**, dsa-cp track (6 stage manifests) aur
+   **24 modules**; "edited" / "unfit" wale naam log me.
+3. Ginti sahi ho to `reproject = only`: wahi `--write` ke saath, koi stage import nahi. Summary "Wrote N of N rows' text
+   again"; "changed meanwhile" aaye to dobara chalaiye (likhi row chhod di jaati hai).
+4. Phir dobara `reproject = dry-run`: ab 0 "would be written again" aana chahiye (sirf edited/unfit bache).
+5. `reproject = import` (default) aage ke har import ke liye: stages se pehle yahi re-projection, phir import. Agle lesson
+   import se **pehle** reproject zaroori: language rule live `prep_lessons.body` se milata hai.
+
+Haath se (VM par): `docker compose … run --rm --no-deps -T api node packages/api/dist/content-reproject-cli.js --org parikshaa`
+(dry run), phir wahi `--write`. `--force` sirf naam wale rows dekh kar: wo staff edit mita deta hai. Deploy ke baad aur
+reproject se pehle console se aaya lesson purane body se milaya jaata hai: S0–S5 par nuksaan nahi (112 me sabse kam milaan
+0.9717, niyam 0.8).
 
 **Migration 0079 (142q H2, 3 Dec 2026):** chaar learner tables (`practice_problems`, `prep_lessons`, `prep_tracks`,
 `prep_modules`) par ek saath ACCESS EXCLUSIVE lock, `lock_timeout = 5s`; table rewrite nahi, sirf chhote CHECK scans. Deploy ka
