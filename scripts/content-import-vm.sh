@@ -3,7 +3,13 @@
 # run by scripts/content-import.sh over SSH once ~/parikshaa is at the commit:
 #
 #   sudo ./scripts/content-import-vm.sh --sha <commit> --org parikshaa --site demo \
-#        [--gates produce|full] [--concurrency 1-4] [--publish] S0 S1 S2
+#        [--gates produce|full] [--concurrency 1-4] [--publish] [--reproject import|dry-run|only] S0 S1 S2
+#
+# --reproject dry-run runs only packages/api/dist/content-reproject-cli.js, a
+# dry run: it counts the live rows whose text or Hinglish this commit would
+# write again (plan 142p, 142r, lane 1A, H3) and changes nothing, the running
+# API's version not asked. --reproject only writes them (--write) and imports
+# no stage. Both ignore the stages named. import (the default) is the import.
 #
 # It checks the checkout is at that commit, builds the API's image at it
 # (Docker's cache makes that quick when only content changed: the image has
@@ -31,7 +37,7 @@ ENV_FILE="${ENV_FILE:-/etc/parikshaa.env}"
 
 die() { printf '%s\n' "$*" >&2; exit 2; }
 
-sha="" org="" site="" gates="full" concurrency="" publish=() stages=()
+sha="" org="" site="" gates="full" concurrency="" reproject="import" publish=() stages=()
 while (($# > 0)); do
   case "$1" in
     --sha) sha="${2:-}"; shift 2 ;;
@@ -40,7 +46,8 @@ while (($# > 0)); do
     --gates) gates="${2:-}"; shift 2 ;;
     --concurrency) [[ "${2:-}" =~ ^[1-4]$ ]] || die "--concurrency is 1 to 4, not '${2:-}'"; concurrency="$2"; shift 2 ;;
     --publish) publish=(--publish); shift ;;
-    -h | --help) sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --reproject) reproject="${2:-}"; shift 2 ;;
+    -h | --help) sed -n '2,33p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     --*) die "unknown option: $1" ;;
     *) stages+=("$1"); shift ;;
   esac
@@ -50,7 +57,8 @@ done
 [[ "$org" =~ ^[a-z0-9][a-z0-9-]{1,62}$ ]] || die "--org must be a slug"
 [[ "$site" =~ ^[a-z0-9][a-z0-9-]{1,62}$ ]] || die "--site must be a slug"
 [[ "$gates" == produce || "$gates" == full ]] || die "--gates is produce or full"
-((${#stages[@]} > 0)) || die "name at least one stage, e.g. S0 S1 S2"
+[[ "$reproject" == import || "$reproject" == dry-run || "$reproject" == only ]] || die "--reproject is import, dry-run or only"
+[[ "$reproject" != import ]] || ((${#stages[@]} > 0)) || die "name at least one stage, e.g. S0 S1 S2"
 folders=()
 for s in "${stages[@]}"; do
   [[ "$s" =~ ^S[0-9]{1,2}$ ]] || die "a stage is S0, S1, …, not $s"
@@ -80,14 +88,33 @@ fi
 #   dry run as a numbered list, solution code without `// viz:` markers. An API from before writes the earlier text
 #   at its next publish, and its language rule compares a lesson's new version, in the earlier text, with a body
 #   written here. The function that strips the markers, stripVizMarkers, is in content-publish.js from then on.
-reads='const fs = require("node:fs"); fs.accessSync("packages/api/dist/test-sets.js"); const publish = fs.readFileSync("packages/api/dist/content-publish.js", "utf8"); if (!publish.includes("storeHandsOn") || !publish.includes("stripVizMarkers")) process.exit(1);'
-api="$("${compose[@]}" ps -q --status running api)"
-[[ -n "$api" ]] || die "Not imported: the API is not running on this machine. Deploy it (Actions → Deploy API (VM)), then import."
-"${compose[@]}" exec -T api node -e "$reads" >/dev/null 2>&1 ||
-  die "Not imported: the running API is older than this import and cannot read what it writes: tests kept in storage (packages/api/dist/test-sets.js), or a lesson whose hands-on tests are kept there (plan 142o, storeHandsOn in packages/api/dist/content-publish.js), or it publishes text other than the import's (plan 142p, stripVizMarkers in packages/api/dist/content-publish.js). Deploy this commit first (Actions → Deploy API (VM)), then import: nothing was changed."
+# - the loop's state in a dry run, a table visual as a table, a lesson's callouts, and every row's texts in other
+#   languages (plan 142r, lane 1A, plan H3, written by the import after the move): an API from before writes the
+#   earlier text and no Hinglish (`translations = {}`) at its next publish. The function that makes the texts in other
+#   languages, overlaysOf, is in content-publish.js from then on.
+# A dry run of the re-projection (--reproject dry-run) changes nothing, so it does not ask.
+if [[ "$reproject" != dry-run ]]; then
+  reads='const fs = require("node:fs"); fs.accessSync("packages/api/dist/test-sets.js"); const publish = fs.readFileSync("packages/api/dist/content-publish.js", "utf8"); if (!publish.includes("storeHandsOn") || !publish.includes("stripVizMarkers") || !publish.includes("overlaysOf")) process.exit(1);'
+  api="$("${compose[@]}" ps -q --status running api)"
+  [[ -n "$api" ]] || die "Not imported: the API is not running on this machine. Deploy it (Actions → Deploy API (VM)), then import."
+  "${compose[@]}" exec -T api node -e "$reads" >/dev/null 2>&1 ||
+    die "Not imported: the running API is older than this import and cannot read what it writes: tests kept in storage (packages/api/dist/test-sets.js), or a lesson whose hands-on tests are kept there (plan 142o, storeHandsOn in packages/api/dist/content-publish.js), or it publishes text other than the import's (plan 142p, stripVizMarkers; plan H3, overlaysOf in packages/api/dist/content-publish.js). Deploy this commit first (Actions → Deploy API (VM)), then import: nothing was changed."
+fi
 
 echo "Building the API's image at ${sha:0:12}"
 "${compose[@]}" build --quiet api
+
+# Only the live rows' text and Hinglish (content-reproject-cli.js): a dry run, or the write, and no stage.
+if [[ "$reproject" != import ]]; then
+  write=()
+  [[ "$reproject" == dry-run ]] || write=(--write)
+  echo "Re-projecting the live rows of $org (${reproject}; the stages named are not imported)"
+  set +e
+  "${compose[@]}" run --rm --no-deps -T api node packages/api/dist/content-reproject-cli.js --org "$org" "${write[@]}"
+  code=$?
+  set -e
+  exit "$code"
+fi
 
 # This run's own items at once, over the settings file's (importRunner in content-import.ts).
 chosen=()
