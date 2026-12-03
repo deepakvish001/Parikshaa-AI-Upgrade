@@ -24,6 +24,8 @@ let app: FastifyInstance;
 let owner: string;
 let viewer: string;
 const problems: Record<string, { id: string; slug: string }> = {};
+/** The server's log at warn and above, this test's only. */
+let warnings: string[] = [];
 
 function call(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", token: string | null, url: string, payload?: object) {
   const headers = token === null ? {} : bearer(token);
@@ -40,7 +42,12 @@ beforeEach(async () => {
   clock = Date.parse("2026-10-05T04:00:00Z");
   db = await freshDatabase();
   let identity;
-  ({ app, identity } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, now: () => clock }));
+  warnings = [];
+  ({ app, identity } = await wire(pgliteExecutor(db), {
+    client: {} as unknown as Anthropic,
+    now: () => clock,
+    server: { log: { level: "warn", stream: { write: (line: string) => void warnings.push(line) } } },
+  }));
   const org = await addOrganisation(identity, "org-a", "NIT Trichy");
   await addStaff(identity, org, "owner@nit.test", "owner", "Ravi Kumar");
   await addStaff(identity, org, "viewer@nit.test", "viewer");
@@ -542,6 +549,36 @@ describe("a site past 2000 problems (staging, 3 Dec 2026: 2,839 problems)", () =
     // The note gave it a card for tomorrow; the quiz's wrong answer one for today.
     clock += DAY;
     expect((await ok("GET", asha, `${S}/revise`)).due.map((d: { slug: string }) => d.slug).sort()).toEqual([late.slug, problems.arrays!.slug].sort());
+  });
+});
+
+describe("a track item a learner cannot be shown (staging, 3 Dec 2026: dsa-cp served 1,366 of 1,990)", () => {
+  const dropped = () => warnings.map((l) => JSON.parse(l) as { msg: string }).filter((l) => l.msg.startsWith("Track "));
+
+  it("is left out of the track, and the log is told once per count", async () => {
+    await buildTrack();
+    expect((await ok("GET", null, `${S}/tracks`)).tracks).toEqual([expect.objectContaining({ slug: "dsa-basics", items: 4 })]);
+    expect(dropped()).toEqual([]);
+
+    // A problem the track names is taken down: the page shows the rest.
+    await db.exec(`RESET ROLE`);
+    await db.query(`UPDATE practice_problems SET published = false WHERE id = $1`, [problems.graphs!.id]);
+    await db.exec(`SET ROLE parikshaa_app`);
+    const track = await ok("GET", null, `${S}/tracks/dsa-basics`);
+    expect(track.modules.flatMap((m: { items: { slug: string }[] }) => m.items.map((i) => i.slug))).toEqual(["what-an-array-is", problems.arrays!.slug, problems.search!.slug]);
+    expect((await ok("GET", null, `${S}/tracks`)).tracks).toEqual([expect.objectContaining({ items: 3 })]);
+    const asha = await signUp();
+    await ok("GET", asha, `${S}/tracks/dsa-basics`);
+    expect(dropped().map((l) => l.msg)).toEqual([expect.stringMatching(new RegExp(`^Track dsa-basics \\(.+\\) shows 3 of its 4 items: 1 name .*\\(problem ${problems.graphs!.id}\\)$`))]);
+
+    // A second one: told again, with the new count.
+    await db.exec(`RESET ROLE`);
+    await db.query(`UPDATE practice_problems SET published = false WHERE id = $1`, [problems.search!.id]);
+    await db.exec(`SET ROLE parikshaa_app`);
+    await ok("GET", null, `${S}/tracks/dsa-basics`);
+    await ok("GET", null, `${S}/tracks/dsa-basics`);
+    expect(dropped()).toHaveLength(2);
+    expect(dropped()[1]!.msg).toContain("shows 2 of its 4 items: 2 name");
   });
 });
 

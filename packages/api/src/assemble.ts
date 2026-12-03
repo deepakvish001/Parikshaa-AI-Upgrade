@@ -315,7 +315,7 @@ export function assemble(o: AssembleOptions): {
   const people = (orgId: Parameters<PrepCommunity["people"]>[0], ids: readonly string[]) => prepCommunity.people(orgId, ids);
   practice.usePeople(people);
   practice.useCompanies((site, learner) => prepCommunity.problemCompanies(site, learner));
-  const prepService = new PrepService({ practice: practiceStore, store: prepStore, plus: prepPlus, companyProblems: (site, learner) => prepCommunity.targetProblems(site, learner), planLate: (site, learner, plan) => prepEngage.queueLate(site, learner, plan) });
+  const prepService = new PrepService({ practice: practiceStore, store: prepStore, plus: prepPlus, companyProblems: (site, learner) => prepCommunity.targetProblems(site, learner), planLate: (site, learner, plan) => prepEngage.queueLate(site, learner, plan), warn: (line) => app.log.warn(line) });
   prepService.usePeople(people);
   const prepEngage = new PrepEngage({
     store: new PrepEngageStore(o.sql),
