@@ -9,6 +9,8 @@ Each slice is one PR with its tests. Before building one: add its row to PREP-TR
 
 ## Order
 
+**First, before H3 (found 3 Dec 2026 on staging, read-only):** the brand Markdown renderer has no table block, so 133 of 156 live lessons, 659 editorials and 5 statements show their Markdown tables as lines of pipes. Tracker row 142s: a GFM table block in `packages/brand`'s Markdown (P14's table part), within the bundle budget.
+
 Status (3 Dec 2026): L1 = 142p built (#133). H1 built (`localizeItem`, `projectIn`, `textOf`; workflow `wf_783ce69e-0ba`). Note for H3: `projectIn` throws for a DSA problem whose `built` lacks the visible tests its sample explanations go on, so the H3 overlay write (re-project of live rows) must read the gates' `content_items.built` (tests or `storedTests.samples`), not `{ values }` alone.
 H2 built (migration 0079, workflow `wf_b6b9b5f1-48d`). Notes for H3: (a) `setEditorial` then `setTranslations` with the same `seen` fails the second (both bump `updated_at`): write text and translations together or re-read `seen`; (b) `TrackTextOverlay` requires a description but a manifest track translation may omit title/description: fill from base; (c) no by-id read of quiz problems' overlays yet (H4's lesson quiz view needs one); (d) `content_items.languages` is filled by a DB trigger, but an upload item whose report is ready at intake keeps `{}`; (e) the publisher now writes `textLanguage` from the item and `translations: {}`, H3 replaces `{}` with `textOf`'s overlay.
 
