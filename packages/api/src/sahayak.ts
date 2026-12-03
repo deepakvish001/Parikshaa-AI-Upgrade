@@ -1,8 +1,9 @@
 import type Anthropic from "@anthropic-ai/sdk";
-import { sampleTests, type Question } from "@parikshaa/core";
+import { sampleTests, type Question, type TextLanguage } from "@parikshaa/core";
 import { practiceLearner, practiceStaff, type Learner, type PracticeProblem, type PracticeSite, type PracticeStore, type PrepStore, type TutorEntry } from "@parikshaa/store";
 import { measure } from "@parikshaa/viva";
 import { z } from "zod";
+import { localizeProblem } from "./content-view.js";
 import { PracticeError } from "./practice.js";
 import type { PrepPlus } from "./prep-plus.js";
 
@@ -247,8 +248,8 @@ export class Sahayak {
     return this.#client;
   }
 
-  async #problem(site: PracticeSite, learner: Learner, slug: string): Promise<PracticeProblem> {
-    const problem = await this.#practice.problemBySlug(practiceLearner(site.orgId, learner.id), slug);
+  async #problem(site: PracticeSite, learner: Learner, slug: string, withTranslations = false): Promise<PracticeProblem> {
+    const problem = await this.#practice.problemBySlug(practiceLearner(site.orgId, learner.id), slug, { withTranslations });
     if (problem === null) throw new PracticeError("not_found", "No such problem");
     // While a contest that includes it runs, the tutor is closed for it: help would be an unfair start.
     const now = this.#now();
@@ -356,18 +357,30 @@ export class Sahayak {
     ].join("\n");
   }
 
-  /** The next rung of the hint ladder for a problem. */
-  async hint(site: PracticeSite, learner: Learner, slug: string, input: { code?: string | undefined; language?: string | undefined; replyIn: "en" | "hi" }): Promise<TutorAnswer> {
-    const problem = await this.#problem(site, learner, slug);
+  /**
+   * The next rung of the hint ladder for a problem. The author's own first hint is given in the reading language
+   * asked for (`textLang`) where the problem has it, else as written; it is kept as given, so the history says what
+   * the learner read.
+   */
+  async hint(
+    site: PracticeSite,
+    learner: Learner,
+    slug: string,
+    input: { code?: string | undefined; language?: string | undefined; replyIn: "en" | "hi"; textLang?: TextLanguage | undefined },
+  ): Promise<TutorAnswer> {
+    const problem = await this.#problem(site, learner, slug, input.textLang !== undefined);
     const { nextHint } = await this.history(site, learner, slug);
     // The author's own first hint is given while the AI is coming soon; any other rung needs the model.
     if (nextHint?.soon === true) this.#notSoon();
     if (nextHint === null) throw new PracticeError("invalid", "Every hint for this problem has been given; the last one has the solution");
     if (!nextHint.available) throw new PracticeError("invalid", `The worked solution opens after ${SOLUTION_AFTER_FAILURES} wrong submissions. Try once more with the hints so far.`);
     if (nextHint.level === 1 && authored(problem)) {
-      // The author's own first hint: given as written, without the model or credits.
+      // The author's own first hint: given as written (in the reading language asked for, where it has one), without
+      // the model or credits.
       if (!(await this.#plus.settings(site.orgId)).tutorEnabled) throw new PracticeError("unavailable", "The tutor is not available on this site");
-      const entry = { mode: "hint" as const, problemId: problem.id, lessonId: null, hintLevel: 1, question: "", answer: problem.hint.trim(), credits: 0, model: AUTHORED };
+      const own = problem.hint.trim();
+      const read = input.textLang === undefined ? own : localizeProblem(problem, input.textLang).value.hint.trim();
+      const entry = { mode: "hint" as const, problemId: problem.id, lessonId: null, hintLevel: 1, question: "", answer: read === "" ? own : read, credits: 0, model: AUTHORED };
       const saved = await this.#plus.store.addTutor(site.orgId, learner.id, entry, new Date(this.#now()));
       return { id: saved.id, mode: saved.mode, hintLevel: saved.hintLevel, answer: saved.answer, credits: saved.credits, createdAt: saved.createdAt, data: null };
     }

@@ -2,6 +2,7 @@ import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, 
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { Learner, PracticeSite } from "@parikshaa/store";
+import { textLang } from "./content-view.js";
 import { SAHAYAK_EVAL_METRICS, SAHAYAK_EVAL_SCORES, type EvalScores } from "./content/sahayak-eval-scores.js";
 import { PracticeError, type PracticeService } from "./practice.js";
 import type { PrepPlus } from "./prep-plus.js";
@@ -396,10 +397,10 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
         tags: PREP,
         summary: "The next rung of the hint ladder",
         description:
-          "Rung 1: an observation. 2: the approach. 3: pseudo-code. 4: the worked solution, only after three wrong submissions. Costs credits, given back if the tutor fails. Closed while a contest that includes the problem runs. While the AI is coming soon in the paid plan, only the author's own first hint is given (free); any other rung is 403 coming_soon, nothing spent.",
+          "Rung 1: an observation. 2: the approach. 3: pseudo-code. 4: the worked solution, only after three wrong submissions. Costs credits, given back if the tutor fails. Closed while a contest that includes the problem runs. While the AI is coming soon in the paid plan, only the author's own first hint is given (free); any other rung is 403 coming_soon, nothing spent. The author's hint comes in the reading language asked for (`textLang`) where the problem has it.",
         security: LEARNER,
         params: problemParams,
-        body: z.object({ code: z.string().max(20_000).optional(), language: z.string().max(20).optional(), replyIn }),
+        body: z.object({ code: z.string().max(20_000).optional(), language: z.string().max(20).optional(), replyIn, textLang: textLang.optional() }),
         response: { 200: tutorAnswer, ...refusals },
       },
     },

@@ -647,8 +647,13 @@ export class PracticeClient {
     return this.#request(`/lessons/${encodeURIComponent(slug)}/tutor`);
   }
 
-  hint(slug: string, replyIn: "en" | "hi", code?: { readonly language: string; readonly source: string }): Promise<TutorAnswer> {
-    return this.#post(`/problems/${encodeURIComponent(slug)}/tutor/hint`, { replyIn, ...(code === undefined ? {} : { code: code.source, language: code.language }) });
+  /** The next rung of the hint ladder. With `textLang`, the author's own first hint comes in that reading language where the problem has it. */
+  hint(slug: string, replyIn: "en" | "hi", code?: { readonly language: string; readonly source: string }, options: ReadingOptions = {}): Promise<TutorAnswer> {
+    return this.#post(`/problems/${encodeURIComponent(slug)}/tutor/hint`, {
+      replyIn,
+      ...(code === undefined ? {} : { code: code.source, language: code.language }),
+      ...(options.textLang === undefined ? {} : { textLang: options.textLang }),
+    });
   }
 
   followups(slug: string, replyIn: "en" | "hi"): Promise<TutorAnswer> {

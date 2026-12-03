@@ -412,7 +412,8 @@ describe("the learner routes in a reading language", () => {
     const { textLanguage: _served, textLanguages: _has, ...plain } = english;
     expect(await json(`${L}/problems/sum-of-numbers`)).toEqual(plain);
     const raw = (await get(`${L}/problems/sum-of-numbers?textLang=hi-Latn`)).payload;
-    for (const secret of ["CHHUPA-HUA-JAWAB", "40 2", "42"]) expect(raw).not.toContain(secret);
+    // The hidden test's explanation, input and output, as they would stand in the JSON (a bare "42" can be in an id).
+    for (const secret of ["CHHUPA-HUA-JAWAB", "40 2", String.raw`"42\n"`]) expect(raw).not.toContain(secret);
   });
 
   it("falls back to English, saying so, where a problem has no Hinglish", async () => {
@@ -513,10 +514,40 @@ describe("the learner routes in a reading language", () => {
     expect(((await json(`${L}/problems?textLang=hi-Latn`, null)).problems as { title: string }[])[0]!.title).toBe("Sab numbers ka jod");
   });
 
+  it("gives the author's first hint in the reading language, free while the AI is coming soon, and keeps it as given", async () => {
+    await translateAll();
+    // A server as every server is: the AI coming soon, the author's own first hint the tutor's one answer.
+    await app.close();
+    ({ app } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, tutorSoon: true }));
+    const hint = async (slug: string, body: object, token = learner) => {
+      const res = await app.inject({ method: "POST", url: `${L}/problems/${slug}/tutor/hint`, headers: bearer(token), payload: { replyIn: "en", ...body } });
+      expect(res.statusCode, res.payload).toBe(200);
+      return res.json() as { hintLevel: number; answer: string; credits: number };
+    };
+    const balance = async () => (await json(`${L}/credits`)).balance as number;
+    const before = await balance();
+    expect(await hint("sum-of-numbers", { textLang: "hi-Latn" })).toMatchObject({ hintLevel: 1, answer: "Total rakho.", credits: 0 });
+    // What the learner read is what the history keeps.
+    expect((await json(`${L}/problems/sum-of-numbers/tutor`)).entries).toMatchObject([{ mode: "hint", hintLevel: 1, answer: "Total rakho.", credits: 0 }]);
+    // The next one needs the AI, in any language.
+    const second = await app.inject({ method: "POST", url: `${L}/problems/sum-of-numbers/tutor/hint`, headers: bearer(learner), payload: { replyIn: "en", textLang: "hi-Latn" } });
+    expect([second.statusCode, second.json().error]).toEqual([403, "coming_soon"]);
+    // English when asked for; the English where the Hinglish has no hint, or the problem has no Hinglish.
+    expect(await hint("english-only", { textLang: "en" })).toMatchObject({ hintLevel: 1, answer: "Keep a total.", credits: 0 });
+    expect(await hint("which-is-fifo", { textLang: "hi-Latn" })).toMatchObject({ hintLevel: 1, answer: "Keep a total.", credits: 0 });
+    expect(await balance()).toBe(before);
+    // Without textLang, as before: the author's hint as written, though the problem has a Hinglish one.
+    const other = await app.inject({ method: "POST", url: `${L}/signup`, payload: { name: "Ravi", email: "ravi@example.com", password: "a long enough password" } });
+    expect(other.statusCode, other.payload).toBe(201);
+    expect(await hint("sum-of-numbers", {}, other.json().token)).toMatchObject({ hintLevel: 1, answer: "Keep a total.", credits: 0 });
+  });
+
   it("refuses a reading language Learn has not got with 400", async () => {
     for (const url of [`${L}/problems?textLang=hi`, `${L}/problems/sum-of-numbers?textLang=fr`, `${L}/lessons/queues?textLang=HI-LATN`, `${L}/tracks?textLang=`, `${L}/tracks/dsa?textLang=hinglish`]) {
       expect((await get(url)).statusCode, url).toBe(400);
     }
     expect((await quiz({ answers: {}, textLang: "hi" })).statusCode).toBe(400);
+    const hint = await app.inject({ method: "POST", url: `${L}/problems/sum-of-numbers/tutor/hint`, headers: bearer(learner), payload: { replyIn: "en", textLang: "hi" } });
+    expect(hint.statusCode).toBe(400);
   });
 });
