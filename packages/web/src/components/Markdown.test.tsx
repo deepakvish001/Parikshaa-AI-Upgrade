@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Markdown } from "@parikshaa/brand/markdown";
 
@@ -261,5 +262,60 @@ describe("statement Markdown tables", () => {
     // The step numbers are a column of numbers: right, in tabular figures (base.css td.num).
     expect(out.querySelector("tbody td")!.className).toBe("num");
     expect(out.querySelectorAll("p")).toHaveLength(2);
+  });
+});
+
+// A line that starts like a block but opens none ("```a``` text", "````", an indented "## x") once left the
+// paragraph empty and the index where it was, so the page looped on it forever. Such a line is text now.
+describe("statement Markdown that only looks like a block", () => {
+  it("reads a line that starts with ``` but is no fence as text: inline code, not a hang", () => {
+    expect(html("```a``` text")).toBe('<div class="markdown"><p><code>a</code> text</p></div>');
+    // The lines after it go on its paragraph, as they would after any other line of text.
+    expect(html("```a``` text\nand more\n\nNext.")).toBe('<div class="markdown"><p><code>a</code> text and more</p><p>Next.</p></div>');
+    expect(html("Before\n```a``` b")).toBe('<div class="markdown"><p>Before</p><p><code>a</code> b</p></div>');
+  });
+
+  it("closes a fence left open at the end of the text, a lone ``` too", () => {
+    expect(html("Text\n```")).toBe('<div class="markdown"><p>Text</p><pre class="md-code"><code></code></pre></div>');
+    expect(html("```")).toBe('<div class="markdown"><pre class="md-code"><code></code></pre></div>');
+    expect(html("```js\nlet x = 1;")).toBe('<div class="markdown"><pre class="md-code" data-language="js"><code>let x = 1;</code></pre></div>');
+  });
+
+  it("reads four backticks or tildes, a fence with more after its language, or an indented heading as text", () => {
+    expect(html("````")).toBe('<div class="markdown"><p>````</p></div>');
+    expect(html("~~~~")).toBe('<div class="markdown"><p>~~~~</p></div>');
+    expect(html("ok\n```python3.11\nx = 1\n```")).toBe('<div class="markdown"><p>ok</p><p>```python3.11 x = 1</p><pre class="md-code"><code></code></pre></div>');
+    expect(html("text\n  ## an indented heading")).toBe('<div class="markdown"><p>text</p><p>## an indented heading</p></div>');
+    // A heading with a line separator in it: `.` stops at U+2028, so it was no heading, and yet it opened one.
+    expect(html("# a b")).toBe('<div class="markdown"><p># a b</p></div>');
+  });
+
+  it("reads triple backticks in the middle of a line as inline code, or as text when they do not close", () => {
+    expect(html("Use ```x``` here")).toBe('<div class="markdown"><p>Use <code>x</code> here</p></div>');
+    expect(html("Write ``` here, then:\n\n```\ncode\n```")).toBe('<div class="markdown"><p>Write ``` here, then:</p><pre class="md-code"><code>code</code></pre></div>');
+  });
+
+  it("finishes every text, however it is made: random lines of the characters that start blocks", () => {
+    const tokens = ["`", "```", "~~~", "|", "|---|", ">", "-", "*", "#", "## ", "1", ".", "[", "]", "!", "\n", "\n", "\r\n", " ", "  ", "\t", " ", "a", "b", "x y"];
+    let seed = 20261203;
+    const next = () => {
+      seed ^= seed << 13;
+      seed ^= seed >>> 17;
+      seed ^= seed << 5;
+      return (seed >>> 0) / 2 ** 32;
+    };
+    const template = document.createElement("template");
+    for (let n = 0; n < 3000; n++) {
+      let source = "";
+      for (let k = Math.floor(next() * 30); k > 0; k--) source += tokens[Math.floor(next() * tokens.length)];
+      // A hang never returns: this call is the test.
+      template.innerHTML = renderToStaticMarkup(<Markdown source={source} />);
+      const root = template.content.firstElementChild!;
+      expect(root.className, JSON.stringify(source)).toBe("markdown");
+      // Every line with something on it is read into a block, and no block is made of nothing.
+      const filled = source.replace(/\r\n?/g, "\n").split("\n").filter((l) => l.trim() !== "").length;
+      expect(root.childElementCount > 0, JSON.stringify(source)).toBe(filled > 0);
+      expect(root.childElementCount, JSON.stringify(source)).toBeLessThanOrEqual(filled);
+    }
   });
 });
