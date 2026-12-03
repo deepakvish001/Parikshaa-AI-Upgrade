@@ -66,6 +66,9 @@ jobs:
       SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       # Both deploys of a commit start together; the API's takes longer. Test once both are done.
+      # Both have one paths filter (docs only: neither runs); if one still has no run for the
+      # commit, staging's pages and API are two commits, and T0 would hold the API to one it
+      # never got: not tested, with a notice. GitHub not answering is asked again, never "done".
       - name: Wait for both deploys of this commit
         if: github.event_name == 'workflow_run'
         env:
@@ -76,9 +79,10 @@ jobs:
           for _ in $(seq 1 60); do
             pending=0
             for wf in deploy-api.yml deploy-web.yml; do
-              state="$(gh api "repos/$REPO/actions/workflows/$wf/runs?head_sha=$SHA&per_page=1" --jq '.workflow_runs[0] | "\(.status) \(.conclusion)"' 2>/dev/null || echo "none")"
+              state="$(gh api "repos/$REPO/actions/workflows/$wf/runs?head_sha=$SHA&per_page=1" --jq '.workflow_runs[0] | if . == null then "none" else "\(.status) \(.conclusion)" end' 2>/dev/null || true)"
               case "$state" in
-                "completed success" | "none" | "null null" | "") ;;
+                "completed success") ;;
+                none) echo "::notice::$wf has no run for $SHA (its paths filter left it out): staging is not one commit, not testing it."; echo "skip=true" >>"$GITHUB_ENV"; exit 0 ;;
                 completed*) echo "::notice::$wf for $SHA ended '$state': not testing staging."; echo "skip=true" >>"$GITHUB_ENV"; exit 0 ;;
                 *) pending=1 ;;
               esac

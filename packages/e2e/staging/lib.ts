@@ -7,7 +7,9 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test";
  *
  * The suite only reads, except where a spec says otherwise: T0's sign-in probe
  * (failed sign-ins for an address that cannot exist) and T3 (a new learner and
- * judged submissions), which run only when asked (STAGING_XFF_PROBE=1, STAGING_T3=1).
+ * judged submissions), which run only when asked (STAGING_XFF_PROBE=1, STAGING_T3=1),
+ * and T4's signed-in AI check, which signs the given learner in and out again
+ * (a session) only when STAGING_LEARNER_EMAIL and _PASSWORD are set.
  *
  * Requests go from a page on the site itself (`fetch` in the browser), not from
  * Node: Vercel may put a browser check in front of the site, and a real browser
@@ -38,6 +40,8 @@ export interface Fetched {
   readonly ms: number;
   readonly text: string;
   readonly contentType: string;
+  /** The Retry-After header, when the answer has one (a 503 from a busy judge). */
+  readonly retryAfter: string | null;
 }
 
 /**
@@ -71,9 +75,9 @@ export async function fetchIn(page: Page, path: string, init: { method?: string;
       try {
         const r = await fetch(url, { cache: "no-store", ...options });
         const text = await r.text();
-        return { status: r.status, ms: performance.now() - start, text, contentType: r.headers.get("content-type") ?? "" };
+        return { status: r.status, ms: performance.now() - start, text, contentType: r.headers.get("content-type") ?? "", retryAfter: r.headers.get("retry-after") };
       } catch (error) {
-        return { status: 0, ms: performance.now() - start, text: String(error), contentType: "" };
+        return { status: 0, ms: performance.now() - start, text: String(error), contentType: "", retryAfter: null };
       }
     },
     [path, init] as const,
@@ -147,11 +151,13 @@ export const COMMIT = /^[0-9a-f]{7,40}$/;
  * words, its chrome: the UI is English only (owner, 3 Dec, decision 5), while a
  * lesson or problem may be read in Hinglish. Text inside `[data-content]` (the
  * content, lane 1C marks it), code and hidden elements is not counted. Chosen
- * so that no English UI word is among them ("band", "tab", "mere" are left out).
+ * so that no English UI word or Indian place name is among them ("band", "tab",
+ * "mere" are left out, and so is "bina": Bina Junction is a station, in an
+ * English problem's title).
  */
 export const HINGLISH_WORDS: readonly string[] = [
   "aaj", "aap", "aapka", "aapki", "aapke", "abhi", "adhoora", "agla", "agle", "agli", "apna", "apne", "apni", "aur", "baad", "baaki",
-  "badlo", "bhasha", "bhi", "bina", "chahiye", "chalao", "chalo", "chhota", "chhupao", "dekho", "dobara", "galat", "gaya", "gayi",
+  "badlo", "bhasha", "bhi", "chahiye", "chalao", "chalo", "chhota", "chhupao", "dekho", "dobara", "galat", "gaya", "gayi",
   "hai", "hain", "hatao", "hua", "hui", "jaari", "jawab", "jodo", "kaam", "kaise", "karein", "karo", "khojo", "kholo", "khula",
   "kijiye", "kitna", "kitne", "koi", "kuch", "kya", "kyun", "lekin", "likho", "liye", "mera", "meri", "milega", "mushkil",
   "nahi", "nahin", "nateeja", "naya", "nayi", "padho", "pehle", "phir", "pichhla", "poochho", "poora", "puchho", "raha",
@@ -159,22 +165,34 @@ export const HINGLISH_WORDS: readonly string[] = [
   "wapas", "yahan", "zyada",
 ];
 
+const hinglishWord = (): RegExp => new RegExp(`(?<![\\p{L}\\p{N}])(${HINGLISH_WORDS.join("|")})(?![\\p{L}\\p{N}])`, "iu");
+
 /**
  * The Hinglish words in a page's chrome: its visible text and its labels
  * (aria-label, title, placeholder) outside `[data-content]`, code, the code
- * editor and anything hidden. Each word with how often, most first.
+ * editor and anything hidden, and with the course's own titles taken out
+ * (`titles`, sample.ts readRepo: a lesson's Hinglish title in the side bar or
+ * the next-lesson link is content, wherever it sits). Each word with how
+ * often, most first.
  */
-export async function chromeHinglish(page: Page): Promise<{ word: string; count: number; sample: string }[]> {
-  return page.evaluate((words) => {
+export async function chromeHinglish(page: Page, titles: readonly string[] = []): Promise<{ word: string; count: number; sample: string }[]> {
+  // Only a title with a listed word in it can be mistaken for the UI's: the rest need not go to the page.
+  const word = hinglishWord();
+  const content = titles.filter((t) => word.test(t)).sort((a, b) => b.length - a.length);
+  return page.evaluate(([words, content]) => {
     const re = new RegExp(`(?<![\\p{L}\\p{N}])(${words.join("|")})(?![\\p{L}\\p{N}])`, "giu");
     // Content, code (the editor's starter code is the author's, comments and all) and anything not shown.
     const skip = "[data-content], code, pre, .cm-editor, [contenteditable='true'], textarea, script, style, noscript, [hidden], [aria-hidden='true']";
     const found = new Map<string, { count: number; sample: string }>();
-    const count = (text: string) => {
+    const count = (raw: string) => {
+      re.lastIndex = 0;
+      if (!re.test(raw)) return;
+      let text = raw;
+      for (const t of content) if (text.includes(t)) text = text.split(t).join(" ");
       for (const m of text.matchAll(re)) {
         const word = m[0].toLowerCase();
         const seen = found.get(word);
-        if (seen === undefined) found.set(word, { count: 1, sample: text.trim().slice(0, 80) });
+        if (seen === undefined) found.set(word, { count: 1, sample: raw.trim().slice(0, 80) });
         else seen.count += 1;
       }
     };
@@ -191,5 +209,5 @@ export async function chromeHinglish(page: Page): Promise<{ word: string; count:
       for (const name of ["aria-label", "title", "placeholder"]) count(el.getAttribute(name) ?? "");
     }
     return [...found].map(([word, v]) => ({ word, ...v })).sort((a, b) => b.count - a.count);
-  }, HINGLISH_WORDS);
+  }, [HINGLISH_WORDS, content] as const);
 }

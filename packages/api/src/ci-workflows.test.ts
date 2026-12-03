@@ -356,6 +356,50 @@ describe("staging-acceptance.yml (docs/learn/launch/STAGING-ACCEPTANCE.md)", () 
     expect(run.steps[0]?.run).toContain("deploy-api.yml deploy-web.yml");
   });
 
+  it("deploys pages and API on the same commits of main: a docs-only commit moves neither", () => {
+    const pushOf = (name: string) => workflow(name).on["push"];
+    expect(pushOf("deploy-web.yml")).toEqual({ branches: ["main"], "paths-ignore": ["docs/**", "**/*.md"] });
+    expect(pushOf("deploy-web.yml")).toEqual(pushOf("deploy-api.yml"));
+  });
+
+  describe("waiting for the deploys: tested only when both ran for the commit and succeeded", () => {
+    const wait = run.steps[0]?.run ?? "";
+    /** The step with `gh` answering each workflow's state (`fail`: GitHub did not answer) and `sleep` a no-op. */
+    const waitWith = (api: string, web: string) => {
+      const dir = mkdtempSync(join(tmpdir(), "acceptance-wait-"));
+      writeFileSync(
+        join(dir, "gh"),
+        `#!/bin/sh\ncase "$*" in *deploy-api.yml*) s="${api}" ;; *) s="${web}" ;; esac\n[ "$s" = fail ] && exit 1\necho "$s"\n`,
+        { mode: 0o755 },
+      );
+      writeFileSync(join(dir, "sleep"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+      const githubEnv = join(dir, "github-env");
+      writeFileSync(githubEnv, "");
+      const r = spawnSync("bash", ["-e", "-c", wait], {
+        encoding: "utf8",
+        env: { PATH: `${dir}:${process.env["PATH"] ?? ""}`, SHA: "0123abcd", REPO: "o/r", GH_TOKEN: "x", GITHUB_ENV: githubEnv },
+      });
+      return { status: r.status, skip: readFileSync(githubEnv, "utf8").includes("skip=true"), out: r.stdout };
+    };
+
+    it("both succeeded: tested", () => {
+      expect(waitWith("completed success", "completed success")).toMatchObject({ status: 0, skip: false });
+    });
+    it("one has no run for the commit (its paths filter left it out): staging is two commits, skipped with a notice", () => {
+      const got = waitWith("none", "completed success");
+      expect(got).toMatchObject({ status: 0, skip: true });
+      expect(got.out).toContain("::notice::deploy-api.yml has no run for 0123abcd");
+    });
+    it("one failed: skipped (that deploy's own red)", () => {
+      expect(waitWith("completed success", "completed failure")).toMatchObject({ status: 0, skip: true });
+    });
+    it("GitHub never answers: asked again, never taken as done", () => {
+      const got = waitWith("fail", "completed success");
+      expect(got).toMatchObject({ status: 1, skip: false });
+      expect(got.out).toContain("did not finish");
+    });
+  });
+
   it("tests the deployed commit's own suite, held to that commit, and writes to staging (T3) only when asked", () => {
     const checkout = run.steps.find((s) => s.uses === "actions/checkout@v7");
     expect(checkout?.with?.["ref"]).toBe("${{ env.SHA }}");

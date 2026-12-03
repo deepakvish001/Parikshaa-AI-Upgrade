@@ -181,9 +181,13 @@ RUNNER_CPUS="$(nproc 2>/dev/null || echo 4)"
 PARIKSHAA_EDGE_SECRET="$(existing PARIKSHAA_EDGE_SECRET)"
 [[ -n "$PARIKSHAA_EDGE_SECRET" || -z "$APP_DOMAIN" ]] || PARIKSHAA_EDGE_SECRET="$(openssl rand -hex 32)"
 PUBLIC_HOST="${APP_DOMAIN:-$DOMAIN}"
-# Through Vercel and then Caddy, the client is two hops back; on one machine Caddy's address is the client's.
-TRUST_PROXY_HOPS=""
-[[ -z "$APP_DOMAIN" ]] || TRUST_PROXY_HOPS=2
+# How many proxies stand in front of the API (Vercel, then Caddy: 2), so it takes the client's address that
+# many hops back and not the first X-Forwarded-For entry, which a client can write itself. Never guessed:
+# set it once, after looking at what reaches the API (docs/learn/launch/STAGING-ACCEPTANCE.md §3), with
+# `sudo TRUST_PROXY_HOPS=2 ./scripts/setup-server.sh`; kept on every run after. A count too high makes every
+# learner one address (one throttle for all), and nothing from outside can tell.
+TRUST_PROXY_HOPS="$(value TRUST_PROXY_HOPS)"
+[[ "$TRUST_PROXY_HOPS" =~ ^[1-9]?$ ]] || die "TRUST_PROXY_HOPS should be how many proxies are in front of the API (1 to 9), or empty; not $TRUST_PROXY_HOPS."
 # The commit this machine runs, for /api/health (docs/learn/launch/STAGING-ACCEPTANCE.md, T0):
 # what the deploy says (GIT_SHA), else the checkout's own. Worked out on every run, never kept.
 GIT_SHA="${GIT_SHA:-$(git -c safe.directory="$REPO" -C "$REPO" rev-parse HEAD 2>/dev/null || true)}"
@@ -236,8 +240,8 @@ umask 077
   echo "# Behind Caddy on this machine: the API listens on localhost only, and trusts Caddy's forwarded address"
   echo "API_ADDRESS='127.0.0.1:3000'"
   echo "TRUST_PROXY='true'"
-  echo "# Behind Vercel too: the client is the address Vercel forwarded, two hops back (Caddy, then Vercel),"
-  echo "# never the first one in X-Forwarded-For, which a client can write itself (STAGING-ACCEPTANCE.md, T0)"
+  echo "# How many proxies are in front of the API (Vercel, then Caddy: 2), set by hand once what reaches it was"
+  echo "# looked at (STAGING-ACCEPTANCE.md §3); empty: TRUST_PROXY alone, the first X-Forwarded-For address"
   echo "TRUST_PROXY_HOPS='$TRUST_PROXY_HOPS'"
   echo
   echo "# Setup's own: the domain and your address, for re-runs; BACKUP_UPLOAD copies each backup off the machine ({} is the file)"

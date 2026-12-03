@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { BASE, LOAD_BUDGET_MS, SEED, SITE, chromeHinglish, finding, metric, sample } from "./lib.js";
-import { renderPages, renderShare, type RenderPage } from "./sample.js";
+import { BASE, LOAD_BUDGET_MS, SEED, SITE, api, chromeHinglish, finding, metric, sample } from "./lib.js";
+import { readRepo, renderPages, renderShare, type RenderPage } from "./sample.js";
 
 /**
  * T2, pages in the browser (STAGING-FINISH §9): a seeded sample of lessons,
@@ -10,10 +10,17 @@ import { renderPages, renderShare, type RenderPage } from "./sample.js";
  * and one lesson a stage on paper with Hinglish asked for. On each:
  *
  *   200, no console or page error, no 4xx/5xx; no raw `|…|` table line, every
- *   table a <table>; every picture loaded; axe finds nothing serious or
- *   critical; nothing wider than the screen; the heading within 4 s; the
- *   chrome in English (Hinglish only inside [data-content]); every Sahayak
- *   button says "Coming soon in paid plan" and nothing asks the AI.
+ *   table a <table>; every picture loaded (lazy ones too); a player wherever
+ *   the lesson has a dry run; axe finds nothing serious or critical; nothing
+ *   wider than the screen; the heading within 4 s; the chrome in English
+ *   (Hinglish only inside [data-content] and the course's own titles); every
+ *   Sahayak button says "Coming soon in paid plan" and nothing asks the AI.
+ *
+ * The player waits on its lanes (3A serves a lesson's dry runs, 1E/3C draw
+ * them): until the API serves the lesson's `visuals`, a page without one is
+ * counted as waiting (`page.playerWaiting`), not failed; STAGING_EXPECT_VISUALS=1
+ * makes it required. A problem's player is in its editorial, locked to a
+ * signed-out reader: T3 checks those.
  *
  * STAGING_SEED picks the pages (default: today, IST); STAGING_T2_PER_STAGE=1
  * takes one of each a stage for a quick run. A screenshot of the first screen
@@ -39,7 +46,13 @@ const PAPER_HG: Variant = { name: "1440-light-hg", width: 1440, height: 900, the
 /** The AI's endpoints (packages/web/src/practice/client.ts): while AI is "coming soon", no page calls them. */
 const AI_CALL = /\/api\/practice\/[^/]+\/(?:.*\/)?(?:tutor|credits)(?:[/?]|$)/;
 const COMING_SOON = /Coming soon in paid plan/i;
+/** The dry-run player's root (lane 1E, packages/brand/src/dryrun.tsx: `<figure class="dry …">`); its fallback says the dry run could not be shown. */
+const PLAYER = "figure.dry:not(.dry-fallback), [data-visual]";
+const PLAYER_FALLBACK = "figure.dry-fallback";
+const EXPECT_VISUALS = process.env["STAGING_EXPECT_VISUALS"] === "1";
 
+const repo = readRepo();
+const lessonOf = new Map(repo.lessons.map((l) => [l.slug, l]));
 const pages = renderPages(SITE, SEED, renderShare());
 const paperFor = new Set(pages.filter((p, i, all) => p.kind === "lesson" && all.findIndex((q) => q.kind === "lesson" && q.stage === p.stage) === i).map((p) => p.slug));
 
@@ -118,19 +131,41 @@ function check(target: RenderPage, variant: Variant): void {
     await expect(page.locator("h1").first()).toBeAttached({ timeout: 20_000 });
     const loadMs = Date.now() - start;
     await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
+    // A picture below the fold (loading="lazy", as Paper.tsx draws them) loads only when scrolled to: asked for now, so
+    // "did not load" means it failed, not that nobody scrolled.
+    await page.evaluate(() => {
+      for (const img of document.images) if (img.loading === "lazy") img.loading = "eager";
+    });
     await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 10_000 }).catch(() => undefined);
 
-    const seen = await page.evaluate(() => {
-      const text = (e: Element) => (e.textContent ?? "").trim();
-      return {
-        rawPipes: [...document.querySelectorAll("p, li")].map(text).filter((t) => /^\|.*\|$/.test(t)).slice(0, 5),
-        tables: document.querySelectorAll("table").length,
-        images: document.images.length,
-        brokenImages: [...document.images].filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.currentSrc || i.src),
-        players: document.querySelectorAll("[data-visual], .dryrun, [data-dryrun]").length,
-        content: document.querySelectorAll("[data-content]").length,
-      };
-    });
+    const seen = await page.evaluate(
+      ([player, fallback]) => {
+        const text = (e: Element) => (e.textContent ?? "").trim();
+        return {
+          rawPipes: [...document.querySelectorAll("p, li")].map(text).filter((t) => /^\|.*\|$/.test(t)).slice(0, 5),
+          tables: document.querySelectorAll("table").length,
+          images: document.images.length,
+          brokenImages: [...document.images].filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.currentSrc || i.src),
+          players: document.querySelectorAll(player).length,
+          fallbacks: [...document.querySelectorAll(fallback)].map((f) => (f.getAttribute("aria-label") ?? text(f)).slice(0, 80)),
+          content: document.querySelectorAll("[data-content]").length,
+        };
+      },
+      [PLAYER, PLAYER_FALLBACK] as const,
+    );
+    // Where the lesson has a dry run (repo), a player: once the API serves the lesson's dry runs (3A), or when asked.
+    const dryRuns = target.kind === "lesson" ? (lessonOf.get(target.slug)?.visuals.dryRun ?? 0) : 0;
+    let playerFaults: string[] = [];
+    if (dryRuns > 0) {
+      const served = await page.evaluate(async (path) => {
+        const r = await fetch(path, { cache: "no-store" }).catch(() => null);
+        const body = (await r?.json().catch(() => null)) as { visuals?: unknown } | null;
+        return Array.isArray(body?.visuals) ? body.visuals.length : 0;
+      }, api(`/lessons/${encodeURIComponent(target.slug)}`));
+      metric("page.dryRunsServed", served, info);
+      if (served === 0 && !EXPECT_VISUALS) metric("page.playerWaiting", 1, info);
+      else if (seen.players === 0) playerFaults = [`the lesson has ${dryRuns} dry run(s), the API serves ${served} visual(s), the page shows no player (${PLAYER})`];
+    }
     const overflow = await wider(page);
     metric("page.loadMs", loadMs, info);
     metric("page.tables", seen.tables, info);
@@ -143,7 +178,7 @@ function check(target: RenderPage, variant: Variant): void {
     await info.attach(`${target.slug}-${variant.name}.jpg`, { body: shot, contentType: "image/jpeg" });
 
     const axe = await seriousOrCritical(page);
-    const hinglish = await chromeHinglish(page);
+    const hinglish = await chromeHinglish(page, repo.titles);
 
     // Every Sahayak button opens "Coming soon in paid plan" (lane 1C), and asks the AI nothing.
     const sahayak = page.getByRole("button", { name: /sahayak/i });
@@ -174,10 +209,12 @@ function check(target: RenderPage, variant: Variant): void {
       "4xx/5xx responses": bad,
       "raw table lines (|…|) instead of a <table>": seen.rawPipes,
       "pictures that did not load": seen.brokenImages,
+      "a dry run without its player": playerFaults,
+      "a player that could not show its dry run": seen.fallbacks,
       "axe: serious or critical": axe,
       [`wider than the screen by ${overflow.by} px`]: overflow.culprits,
       [`heading after ${loadMs} ms (budget ${LOAD_BUDGET_MS})`]: loadMs > LOAD_BUDGET_MS ? ["slow"] : [],
-      "Hinglish in the UI's own words (outside [data-content])": hinglish.map((h) => `${h.word} ×${h.count}: "${h.sample}"`),
+      "Hinglish in the UI's own words (outside [data-content] and the course's titles)": hinglish.map((h) => `${h.word} ×${h.count}: "${h.sample}"`),
       'a Sahayak button that does not say "Coming soon in paid plan"': soon ? [] : [`${buttons} Sahayak button(s); none opened the coming-soon card`],
       "requests to the AI": ai,
     };

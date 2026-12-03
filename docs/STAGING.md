@@ -417,8 +417,10 @@ submissions) sirf haath se, raat IST me. Report artifact `staging-acceptance` (1
 2. `https://api.staging.<domain>/api/health` seedha kholiye → **403** aana chahiye.
 3. Ek proctored exam do: photos Supabase → Storage → `proctor-media` me `org/attempt/photo` naam se dikhen, file kholne par kuch padha na jaaye (sealed).
 4. Galat password 10 baar → sirf aapka email/IP ruke, baaki log nahi. Nakli `X-Forwarded-For` bhej kar bhi 11va try 429
-   (T0 ka probe). Vercel ke baad Caddy, isliye asli client do hop peeche: `setup-server.sh` `TRUST_PROXY_HOPS=2` likhta
-   hai (API ka `main.ts` ise padhe, warna X-Forwarded-For ka pehla pata maana jaata jo client khud likh sakta hai).
+   (T0 ka probe). Probe fail ho to hop count: Vercel ke baad Caddy, isliye asli client do hop peeche. `setup-server.sh`
+   ise khud nahi lagata: pehle VM par ek request ka `X-Forwarded-For` dekho, phir ek baar
+   `sudo TRUST_PROXY_HOPS=2 ./scripts/setup-server.sh` (uske baad har deploy wahi rakhta). Poora tareeka:
+   [STAGING-ACCEPTANCE.md](learn/launch/STAGING-ACCEPTANCE.md) §3.
 
 ## 4. Abhi kya baaki hai (G0)
 

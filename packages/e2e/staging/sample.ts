@@ -34,9 +34,13 @@ export interface RepoProblem {
   readonly languages: readonly string[];
   readonly dir: string;
   readonly solutions: readonly RepoSolution[];
-  /** Words in the English and Hinglish editorials, as written (code blocks included). */
+  /** Words in the English and Hinglish editorials, counted as the content gate counts them (fenced code left out). */
   readonly editorialWords: { readonly en: number; readonly hg: number };
   readonly editorialForm: string;
+  /** The item's own `editorial_length.target_words` (0 when it has none). */
+  readonly editorialTarget: number;
+  /** Its dry-run documents (`visuals[]`): the editorial's player, served only with the editorial. */
+  readonly visuals: number;
 }
 
 export interface RepoLesson {
@@ -46,6 +50,8 @@ export interface RepoLesson {
   readonly quiz: number;
   /** Section kinds, in order (why, concept, misconception, interview, summary, …). */
   readonly kinds: readonly string[];
+  /** Its sections' visuals by kind: `dry-run` (a player on the page) and `table`. */
+  readonly visuals: { readonly dryRun: number; readonly table: number };
 }
 
 export interface RepoHandsOn {
@@ -61,13 +67,36 @@ export interface Repo {
   readonly lessons: readonly RepoLesson[];
   readonly problems: readonly RepoProblem[];
   readonly handsOn: readonly RepoHandsOn[];
+  /** Every title the course shows, in English and Hinglish: items, hands-on tasks, the course and its modules. Content, not the UI's own words. */
+  readonly titles: readonly string[];
 }
 
 const json = (path: string): Record<string, unknown> => JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
-const words = (path: string): number => (existsSync(path) ? readFileSync(path, "utf8").split(/\s+/).filter((w) => w !== "").length : 0);
+/** The content gate's count (packages/api/src/content-rules.ts, countWords): fenced code out, a word has a letter or digit. */
+export const countWords = (md: string): number =>
+  md
+    .replace(/```[\s\S]*?```/g, " ")
+    .split(/\s+/)
+    .filter((w) => /[A-Za-z0-9]/.test(w)).length;
+const words = (path: string): number => (existsSync(path) ? countWords(readFileSync(path, "utf8")) : 0);
 const isDir = (path: string): boolean => existsSync(path) && statSync(path).isDirectory();
 const list = (value: unknown): readonly Record<string, unknown>[] => (Array.isArray(value) ? (value as Record<string, unknown>[]) : []);
 const str = (value: unknown): string => (typeof value === "string" ? value : "");
+const record = (value: unknown): Record<string, unknown> => (value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {});
+const array = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : []);
+const hinglish = (item: Record<string, unknown>): Record<string, unknown> => record(record(item["translations"])["hi-Latn"]);
+
+/**
+ * A `long` DSA editorial's word target by level (owner decision 11, 3 Dec 2026; the content gate's
+ * LONG_EDITORIAL_WORDS, lane 1G), and the share of it under which the gate refuses one: 85%.
+ */
+export const LONG_EDITORIAL_WORDS: Readonly<Record<string, number>> = { L0: 3000, L1: 5500, L2: 9500, L3: 11000, L4: 11000 };
+export const EDITORIAL_FLOOR_SHARE = 0.85;
+
+/** The fewest words a `long` editorial may have in each language: 85% of its level's target or of its own, whichever is higher. */
+export function longEditorialFloor(problem: Pick<RepoProblem, "level" | "editorialTarget">): number {
+  return Math.ceil(EDITORIAL_FLOOR_SHARE * Math.max(LONG_EDITORIAL_WORDS[problem.level] ?? 0, problem.editorialTarget));
+}
 
 let cached: Repo | null = null;
 
@@ -77,9 +106,21 @@ export function readRepo(root = ROOT): Repo {
   const lessons: RepoLesson[] = [];
   const problems: RepoProblem[] = [];
   const handsOn: RepoHandsOn[] = [];
+  const titles = new Set<string>();
+  const title = (...values: unknown[]) => {
+    for (const v of values) if (typeof v === "string" && v.trim() !== "") titles.add(v.trim());
+  };
   for (const stage of STAGES) {
     const base = join(root, "content/launch", stage);
     if (!isDir(base)) continue;
+    const manifest = join(base, "manifest.json");
+    if (existsSync(manifest)) {
+      for (const track of list(record(json(manifest)["manifest"])["tracks"])) {
+        const hg = hinglish(track);
+        title(track["title"], hg["title"]);
+        for (const m of [...array(track["modules"]), ...array(hg["modules"])]) title(typeof m === "string" ? m : record(m)["title"]);
+      }
+    }
     for (const chapter of readdirSync(base).sort()) {
       const dir = join(base, chapter);
       if (!isDir(dir)) continue;
@@ -87,7 +128,11 @@ export function readRepo(root = ROOT): Repo {
       if (existsSync(lessonFile)) {
         const item = json(lessonFile);
         const slug = str(item["slug"]);
-        lessons.push({ stage, chapter, slug, quiz: list(item["quiz"]).length, kinds: list(item["sections"]).map((s) => str(s["kind"])) });
+        const sections = list(item["sections"]);
+        const visualOf = (kind: string) => sections.filter((s) => str(record(s["visual"])["kind"]) === kind).length;
+        lessons.push({ stage, chapter, slug, quiz: list(item["quiz"]).length, kinds: sections.map((s) => str(s["kind"])), visuals: { dryRun: visualOf("dry-run"), table: visualOf("table") } });
+        title(item["title"], hinglish(item)["title"]);
+        for (const h of [...list(item["hands_on"]), ...list(hinglish(item)["hands_on"])]) title(h["title"]);
         for (const h of list(item["hands_on"])) {
           handsOn.push({ stage, slug: `${slug}-${str(h["id"])}`, lesson: slug, lang: str(h["lang"]), solution: str(h["solution"]) });
         }
@@ -117,31 +162,42 @@ export function readRepo(root = ROOT): Repo {
           })),
           editorialWords: { en: words(join(pdir, "editorial.md")), hg: words(join(pdir, "editorial.hg.md")) },
           editorialForm: str(length?.["form"]) || "standard",
+          editorialTarget: typeof length?.["target_words"] === "number" ? length["target_words"] : 0,
+          visuals: array(item["visuals"]).length,
         });
+        title(item["title"], hinglish(item)["title"]);
       }
     }
   }
-  const repo = { lessons, problems, handsOn };
+  const repo = { lessons, problems, handsOn, titles: [...titles] };
   if (root === ROOT) cached = repo;
   return repo;
 }
 
 /**
- * The hidden tests' inputs of a problem, as written in its item.json (the
- * generated groups are made on the server, so only written ones are here):
- * none of them may ever reach a learner.
+ * A problem's written test inputs (the generated groups are made on the
+ * server, so only written ones are here): the hidden ones, which may never
+ * reach a learner, and the open ones (the samples), which every learner reads.
+ * A hidden input that is also an open one is not a secret: it is counted in
+ * `alsoOpen` (a note on the content), not in `hidden`.
  */
-export function hiddenInputs(problem: RepoProblem): string[] {
+export function testInputs(problem: RepoProblem): { hidden: string[]; open: string[]; alsoOpen: string[] } {
   const item = json(join(problem.dir, "item.json"));
-  const out: string[] = [];
+  const hidden: string[] = [];
+  const open: string[] = [];
   for (const group of list(item["test_plan"])) {
-    if (group["hidden"] !== true) continue;
     for (const t of list(group["tests"])) {
       // A test kept in a file of its own ({ $file }) is large; the written ones are enough to look for.
-      if (typeof t["input"] === "string") out.push(t["input"]);
+      if (typeof t["input"] === "string") (group["hidden"] === true ? hidden : open).push(t["input"]);
     }
   }
-  return out;
+  const visible = new Set(open);
+  return { hidden: hidden.filter((input) => !visible.has(input)), open, alsoOpen: hidden.filter((input) => visible.has(input)) };
+}
+
+/** The hidden tests' inputs of a problem that are not also among its samples: none of them may ever reach a learner. */
+export function hiddenInputs(problem: RepoProblem): string[] {
+  return testInputs(problem).hidden;
 }
 
 /** Chapters the curriculum plans after S5 (S6–S12): not live yet, so their lessons must not open. */

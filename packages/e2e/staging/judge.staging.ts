@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
-import { SEED, asked, finding, metric, onSite } from "./lib.js";
-import { learner, post } from "./learner.js";
+import { expect, test, type Page } from "@playwright/test";
+import { SEED, asked, finding, metric, onSite, type Fetched } from "./lib.js";
+import { as, learner, post } from "./learner.js";
 import { pick, readRepo, seeded, STAGES, type RepoProblem } from "./sample.js";
 
 /**
@@ -21,8 +21,11 @@ import { pick, readRepo, seeded, STAGES, type RepoProblem } from "./sample.js";
  *   - a problem whose tests are in storage (canteen-queue-rotation) Accepted.
  *
  * Every verdict also keeps its hidden tests hidden: no input, expected output
- * or program output of a hidden case comes back. ~70 submissions on the one
- * runner, one at a time: STAGING_T3=1 only, at night IST.
+ * or program output of a hidden case comes back. Once a stage's problem is
+ * solved its editorial opens, with as many dry runs as the repository's (3A).
+ * ~70 submissions on the one runner, one at a time, from one learner kept for
+ * the run: one the submit limit or a busy judge turns away is sent again after
+ * the wait it asks for (`judged`). STAGING_T3=1 only, at night IST.
  */
 
 test.describe.configure({ mode: "default", retries: 0 });
@@ -90,6 +93,26 @@ interface Verdict {
 }
 
 const all = submissions();
+const visualsOf = new Map(readRepo().problems.map((p) => [p.slug, p.visuals]));
+
+/**
+ * A submission, sent again while staging asks to wait: the learner's submit limit (429 `too_many_runs`: 10 at once,
+ * then one every 5 s) and a busy judge (503 `judge_busy`, Retry-After 30). Both refuse before anything is judged or
+ * recorded, so sending again is safe. How long it waited goes into the report.
+ */
+async function judged(page: Page, token: string, s: Submission): Promise<{ got: Fetched; waitedMs: number }> {
+  let waitedMs = 0;
+  for (let attempt = 1; ; attempt += 1) {
+    const got = await post(page, `/problems/${s.problem}/submit`, token, { answer: s.source, language: s.language });
+    const error = /"error"\s*:\s*"([a-z_]+)"/.exec(got.text)?.[1];
+    const wait = (got.status === 429 && error === "too_many_runs") || (got.status === 503 && error === "judge_busy");
+    if (!wait || attempt === 8) return { got, waitedMs };
+    const asked = Number.parseInt(got.retryAfter ?? "", 10);
+    const ms = Number.isFinite(asked) && asked > 0 ? Math.min(asked, 60) * 1_000 : 6_000;
+    await page.waitForTimeout(ms);
+    waitedMs += ms;
+  }
+}
 
 test("the judge's plan: one problem a stage, the 14 custom checkers, the 3 anti-hash problems, tests in storage", () => {
   metric("submissions", all.length);
@@ -103,8 +126,9 @@ for (const s of all) {
   test(`${s.group}: ${s.problem}, ${s.what} → ${s.expect}`, async ({ page }) => {
     test.setTimeout(240_000);
     await onSite(page);
-    const me = await learner(page);
-    const got = await post(page, `/problems/${s.problem}/submit`, me.token, { answer: s.source, language: s.language });
+    const me = await learner(page, "judge");
+    const { got, waitedMs } = await judged(page, me.token, s);
+    if (waitedMs > 0) metric("judge.waitedMs", waitedMs);
     expect(got.status, got.text.slice(0, 300)).toBe(200);
     const verdict = JSON.parse(got.text) as Verdict;
     metric(`verdict.${s.problem}.${s.what}`, `${verdict.status} ${verdict.passed}/${verdict.total}`);
@@ -115,6 +139,17 @@ for (const s of all) {
       finding(`${s.problem}: the plain unordered_map passed; the runner's libstdc++ may not use g++ 13.3's bucket primes (content/launch/S4/LOG.md, hashing-pitfalls)`);
     }
     expect(verdict.status).toBe(s.expect);
+
+    // Solved: the editorial opens, with its dry runs (§9: a player in every editorial; 3A serves them, 3C draws them).
+    if (s.group.endsWith("basics") && s.what === "reference (cpp)") {
+      const view = await as(page, me.token, "GET", `/problems/${s.problem}`);
+      expect(view.status).toBe(200);
+      const body = JSON.parse(view.text) as { editorial: string | null; editorialLocked: boolean; visuals?: readonly unknown[] };
+      expect(body.editorialLocked === false && typeof body.editorial === "string" && body.editorial !== "", "the editorial opens once solved").toBe(true);
+      const want = visualsOf.get(s.problem) ?? 0;
+      if (Array.isArray(body.visuals)) expect(body.visuals.length, "the editorial's dry runs, as many as the repository's").toBe(want);
+      else metric("editorialVisualsWaiting", 1);
+    }
   });
 }
 

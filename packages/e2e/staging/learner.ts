@@ -1,3 +1,6 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, type Page } from "@playwright/test";
 import { SITE, api, fetchIn, type Fetched } from "./lib.js";
 
@@ -8,6 +11,11 @@ import { SITE, api, fetchIn, type Fetched } from "./lib.js";
  * T3 (STAGING_T3=1) uses it. STAGING_LEARNER_EMAIL and STAGING_LEARNER_PASSWORD
  * name an existing learner instead, for a site that asks for a verified
  * address before a submission (sign-in-options' requireVerified).
+ *
+ * Each spec names its own learner (`learner(page, "judge")`), so one signing
+ * out never ends another's session. A made learner is kept for the whole run,
+ * not only the worker: a failed test makes Playwright start a new worker, and
+ * the judge's ~70 tests would else sign up a new account after each failure.
  */
 
 export interface Learner {
@@ -17,30 +25,57 @@ export interface Learner {
   readonly made: boolean;
 }
 
-let mine: Learner | null = null;
+const mine = new Map<string, Learner>();
 
-/** The worker's learner: made (or signed in) once, then reused. */
-export async function learner(page: Page): Promise<Learner> {
-  if (mine !== null) return mine;
+/**
+ * Where a made learner is kept for the run: the machine's temporary folder, not the report's (which is uploaded, and
+ * this holds a password), named for the test runner's process (`process.ppid`, one a run).
+ */
+const keptAt = (name: string): string => join(tmpdir(), `parikshaa-staging-${process.ppid}-${name}.json`);
+
+function kept(name: string): Learner | null {
+  try {
+    return JSON.parse(readFileSync(keptAt(name), "utf8")) as Learner;
+  } catch {
+    return null;
+  }
+}
+
+function keep(name: string, who: Learner): void {
+  mine.set(name, who);
+  if (who.made) writeFileSync(keptAt(name), JSON.stringify(who), { mode: 0o600 });
+}
+
+/** The spec's learner: made (or signed in) once a run, then reused. */
+export async function learner(page: Page, name: string): Promise<Learner> {
+  const held = mine.get(name) ?? kept(name);
+  if (held !== null) {
+    mine.set(name, held);
+    return held;
+  }
   const email = process.env["STAGING_LEARNER_EMAIL"] ?? "";
   const password = process.env["STAGING_LEARNER_PASSWORD"] ?? "";
   if (email !== "" && password !== "") {
+    // Signed in again in a new worker: that writes a session, nothing more.
     const got = await post(page, "/signin", null, { email, password });
     expect(got.status, `sign in as ${email}`).toBe(200);
-    mine = { email, password, token: (JSON.parse(got.text) as { token: string }).token, made: false };
-    return mine;
+    const who = { email, password, token: (JSON.parse(got.text) as { token: string }).token, made: false };
+    keep(name, who);
+    return who;
   }
   const made = `staging-t3-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.invalid`;
   const secret = `t3-${Math.random().toString(36).slice(2)}-${Date.now().toString(36)}`;
   const got = await post(page, "/signup", null, { name: "Staging T3", email: made, password: secret });
   expect(got.status, `sign up ${made}: ${got.text.slice(0, 200)}`).toBe(201);
-  mine = { email: made, password: secret, token: (JSON.parse(got.text) as { token: string }).token, made: true };
-  return mine;
+  const who = { email: made, password: secret, token: (JSON.parse(got.text) as { token: string }).token, made: true };
+  keep(name, who);
+  return who;
 }
 
-/** After signing in again: the learner's new session, for the specs that follow in this worker. */
-export function renewed(token: string): void {
-  if (mine !== null) mine = { ...mine, token };
+/** After signing in again: the learner's new session, for the tests that follow. */
+export function renewed(name: string, token: string): void {
+  const who = mine.get(name) ?? kept(name);
+  if (who !== null) keep(name, { ...who, token });
 }
 
 /** A request as the signed-in learner (or no one, with `token` null). */

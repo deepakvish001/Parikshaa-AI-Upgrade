@@ -33,7 +33,7 @@ const problem = pick(
 
 test("a new learner signs up and lands on Aaj, without an error", async ({ page }) => {
   await onSite(page);
-  const me = await learner(page);
+  const me = await learner(page, "day");
   metric("learner", me.made ? "new" : "given");
   const who = await as(page, me.token, "GET", "/me");
   expect(who.status).toBe(200);
@@ -53,7 +53,7 @@ test("a new learner signs up and lands on Aaj, without an error", async ({ page 
 
 test("a lesson marked done stays done after a reload", async ({ page }) => {
   await onSite(page);
-  const me = await learner(page);
+  const me = await learner(page, "day");
   const done = await post(page, `/lessons/${lesson.slug}/done`, me.token, {});
   expect(done.status, done.text.slice(0, 200)).toBe(200);
   await signInPage(page, me.token);
@@ -68,7 +68,7 @@ test("a lesson marked done stays done after a reload", async ({ page }) => {
 
 test("the reading language is remembered across a reload", async ({ page }) => {
   await onSite(page);
-  const me = await learner(page);
+  const me = await learner(page, "day");
   await signInPage(page, me.token);
   await page.goto(`${BASE}/practice/${SITE}/lessons/${lesson.slug}`);
   await expect(page.locator("h1").first()).toBeVisible({ timeout: 20_000 });
@@ -84,7 +84,7 @@ test("the reading language is remembered across a reload", async ({ page }) => {
 
 test('every AI endpoint answers 403 "coming_soon", the first hint stays free, and no credit moves', async ({ page }) => {
   await onSite(page);
-  const me = await learner(page);
+  const me = await learner(page, "day");
   const credits = async () => (await as(page, me.token, "GET", "/credits")).text;
   const before = await credits();
 
@@ -112,12 +112,12 @@ test('every AI endpoint answers 403 "coming_soon", the first hint stays free, an
 
 test("sign out, and in again", async ({ page }) => {
   await onSite(page);
-  const me = await learner(page);
+  const me = await learner(page, "day");
   expect((await post(page, "/signout", me.token, {})).status).toBe(200);
   expect((await as(page, me.token, "GET", "/me")).status, "the old session is gone").toBe(401);
   const back = await post(page, "/signin", null, { email: me.email, password: me.password });
   expect(back.status).toBe(200);
   const token = (JSON.parse(back.text) as { token: string }).token;
-  renewed(token);
+  renewed("day", token);
   expect((await as(page, token, "GET", "/me")).status).toBe(200);
 });

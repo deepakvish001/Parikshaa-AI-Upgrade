@@ -42,7 +42,7 @@ check "split: an edge secret is made, 32 bytes of hex" '[[ "$edge" =~ ^[0-9a-f]{
 check "split: Caddy answers only requests carrying it, and strips it" \
   'grep -q "@edge header X-Parikshaa-Edge \"$edge\"" "$work/split.Caddyfile" && grep -q "request_header -X-Parikshaa-Edge" "$work/split.Caddyfile" && grep -q " 403$" "$work/split.Caddyfile"'
 check "split: the forwarded address is kept" 'grep -q "trusted_proxies static 0.0.0.0/0 ::/0" "$work/split.Caddyfile"'
-check "split: the client is two hops back (Vercel, then Caddy), not a header it wrote" '[[ "$(get split TRUST_PROXY_HOPS)" == 2 ]]'
+check "split: no hop count until someone has looked at what reaches the API (STAGING-ACCEPTANCE.md §3)" '[[ -z "$(get split TRUST_PROXY_HOPS)" ]]'
 check "one machine: Caddy alone in front, no hop count" '[[ -z "$(get one TRUST_PROXY_HOPS)" ]]'
 check "split: the Caddyfile is not world-readable" '[[ "$(stat -c %a "$work/split.Caddyfile")" == 640 ]]'
 check "split: the settings file is the owner's alone" '[[ "$(stat -c %a "$work/split.env")" == 600 ]]'
@@ -52,6 +52,15 @@ key="$(get split PARIKSHAA_DATA_KEY)"
 setup split DOMAIN=api.staging.example.in
 check "re-run: the edge secret and the data key stay" '[[ "$(get split PARIKSHAA_EDGE_SECRET)" == "$edge" && "$(get split PARIKSHAA_DATA_KEY)" == "$key" ]]'
 check "re-run: Supabase and Vercel are remembered" '[[ "$(get split DATABASE_URL)" == "$db" && "$(get split APP_DOMAIN)" == staging.example.in ]]'
+
+# --- the hop count: set by hand once, kept after --------------------------------
+setup split DOMAIN=api.staging.example.in TRUST_PROXY_HOPS=2
+check "hops: set by hand, the client is two hops back (Vercel, then Caddy)" '[[ "$(get split TRUST_PROXY_HOPS)" == 2 ]]'
+setup split DOMAIN=api.staging.example.in
+check "hops: kept on the next run (a deploy)" '[[ "$(get split TRUST_PROXY_HOPS)" == 2 ]]'
+if setup badhops DOMAIN=exam.college.in TRUST_PROXY_HOPS='2; rm -rf /'; then fail "a hop count that is not 1 to 9 is refused"; else
+  check "a hop count that is not 1 to 9 is refused" 'grep -q "TRUST_PROXY_HOPS should be how many proxies" "$work/badhops.log"'
+fi
 
 # --- the commit: what the deploy says, else the checkout's; never kept -------
 sha=0123456789abcdef0123456789abcdef01234567

@@ -3,7 +3,9 @@ name: Deploy pages (Vercel)
 # The candidate's app and the console on Vercel (docs/STAGING.md), laid out by
 # `npm run vercel-output` with /api passed on to the API's machine:
 #
-#   push to main      → the staging site
+#   push to main      → the staging site (not for commits that only change docs:
+#                       the same commits deploy-api.yml deploys, so staging's pages
+#                       and API stay one commit)
 #   a pull request    → a preview of it, on the staging project, using staging's API
 #                       (not for pull requests that only change content/ or docs)
 #   run by hand       → staging or production (production asks for approval
@@ -25,8 +27,11 @@ name: Deploy pages (Vercel)
 # compares with main and with the API's /api/health (docs/learn/launch/STAGING-ACCEPTANCE.md).
 
 on:
+  # deploy-api.yml's own filter: a docs-only commit would else move the pages and not
+  # the API, and staging's acceptance run would find two commits.
   push:
     branches: [main]
+    paths-ignore: ["docs/**", "**/*.md"]
   # Content and docs do not change the pages, and every preview counts against
   # the Vercel plan's daily deployment limit (content lanes push often).
   pull_request:

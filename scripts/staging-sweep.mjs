@@ -54,14 +54,19 @@ export function expectedFromRepo(root, track = "dsa-cp") {
       const lessonFile = join(base, chapter, "lesson/item.json");
       if (existsSync(lessonFile)) {
         const item = JSON.parse(readFileSync(lessonFile, "utf8"));
-        lessons.push({ stage, slug: item.slug, quiz: (item.quiz ?? []).length });
+        // A section's visual (a dry run or a table) is a document the lesson serves in its `visuals` (lane 3A).
+        const visuals = (item.sections ?? []).filter((s) => s?.visual !== undefined && s.visual !== null).length;
+        lessons.push({ stage, slug: item.slug, quiz: (item.quiz ?? []).length, visuals });
         for (const h of item.hands_on ?? []) handsOn.push({ stage, slug: `${item.slug}-${h.id}` });
       }
       const dir = join(base, chapter, "problems");
       if (!isDir(dir)) continue;
       for (const name of readdirSync(dir).sort()) {
         const file = join(dir, name, "item.json");
-        if (existsSync(file)) problems.push({ stage, slug: JSON.parse(readFileSync(file, "utf8")).slug });
+        if (!existsSync(file)) continue;
+        const item = JSON.parse(readFileSync(file, "utf8"));
+        // Its dry runs come with the editorial, which a signed-out reader never gets (T4 checks they stay away).
+        problems.push({ stage, slug: item.slug, visuals: Array.isArray(item.visuals) ? item.visuals.length : 0 });
       }
     }
   }
@@ -91,7 +96,13 @@ const cap = (list, n = 25) => (list.length <= n ? list : [...list.slice(0, n), `
  * returns its status, time and parsed JSON body. Returns the report: every
  * check with its state, numbers and (capped) failures.
  *
- * @param {{ get: Get, site?: string, track?: string, concurrency?: number, root: string, expectHinglish?: boolean, log?: (line: string) => void }} options
+ * A check whose lane is not on staging yet is "waiting": Hinglish until the API
+ * answers ?textLang= (1A + 1B), visuals until a lesson serves them (3A),
+ * pictures until any are served (2H + 3B). `expectHinglish` and
+ * `expectVisuals` (STAGING_EXPECT_HINGLISH=1, STAGING_EXPECT_VISUALS=1) make
+ * them required.
+ *
+ * @param {{ get: Get, site?: string, track?: string, concurrency?: number, root: string, expectHinglish?: boolean, expectVisuals?: boolean, log?: (line: string) => void }} options
  */
 export async function sweep(options) {
   const { get, root } = options;
@@ -199,36 +210,72 @@ export async function sweep(options) {
   for (const { item, got } of problems) if (VIZ.test(JSON.stringify(got.body.question ?? {}).replaceAll("\\n", "\n"))) viz.push(`problem ${item.slug}`);
   check("viz", viz.length === 0 ? "pass" : "fail", `${viz.length} items still show a // viz: or # viz: line (lesson bodies and problem statements; editorials are locked here)`, viz, { viz: viz.length });
 
-  // --- both reading languages (1A writes them, 1B serves them) ----------------------------
-  const advertised = fetched.filter((f) => Array.isArray(f.got.body?.textLanguages));
-  if (advertised.length === 0 && options.expectHinglish !== true) {
-    check("hinglish", "waiting", "The API names no reading languages yet (textLanguages): Hinglish is served once lanes 1A and 1B are on staging", [], { hinglish: 0 });
+  // --- both reading languages (1A writes them, 1B serves them on ?textLang=) ----------------
+  // The API names an item's languages only when a reading language is asked for (lane 1B: `textLanguage` and
+  // `textLanguages` with ?textLang= alone; without it the answer stays as it was), so every item is asked in
+  // Hinglish. An answer without `textLanguage` is an API from before 1B: the check waits, after a few items.
+  const text = (f, body) => JSON.stringify(f.item.kind === "lesson" ? (body?.body ?? null) : (body?.question?.stem ?? null));
+  const readable = fetched.filter((f) => f.got.status === 200 && f.got.body !== null);
+  const probe = await pool(readable.slice(0, 5), concurrency, async (f) => ({ f, hg: await get(`${f.path}?textLang=${HINGLISH}`) }));
+  const knowsTextLang = probe.some(({ hg }) => typeof hg.body?.textLanguage === "string");
+  if (!knowsTextLang && options.expectHinglish !== true) {
+    check("hinglish", "waiting", `The API does not serve ?textLang= yet (no textLanguage in its answer): Hinglish is served once lanes 1A and 1B are on staging`, [], { hinglish: 0 });
   } else {
-    const withHg = fetched.filter((f) => (f.got.body?.textLanguages ?? []).includes(HINGLISH));
-    const hgFaults = fetched.filter((f) => f.got.body !== null && !(f.got.body.textLanguages ?? []).includes(HINGLISH)).map((f) => `no Hinglish: ${f.item.kind} ${f.item.slug}`);
-    const served = await pool(withHg, concurrency, async (f) => ({ f, hg: await get(`${f.path}?textLang=${HINGLISH}`) }));
-    for (const { f, hg } of served) {
+    const rest = await pool(readable.slice(probe.length), concurrency, async (f) => ({ f, hg: await get(`${f.path}?textLang=${HINGLISH}`) }));
+    const hgFaults = [];
+    let served = 0;
+    for (const { f, hg } of [...probe, ...rest]) {
       if (hg.status !== 200 || hg.body === null) hgFaults.push(`${hg.status} ${f.path}?textLang=${HINGLISH}`);
-      else if (hg.body.textLanguage !== HINGLISH) hgFaults.push(`${f.item.slug}: asked for Hinglish, served ${hg.body.textLanguage ?? "nothing named"}`);
-      else if (JSON.stringify(f.item.kind === "lesson" ? hg.body.body : hg.body.question) === JSON.stringify(f.item.kind === "lesson" ? f.got.body.body : f.got.body.question)) {
-        hgFaults.push(`${f.item.slug}: the Hinglish text is the English one`);
-      }
+      else if (typeof hg.body.textLanguage !== "string") hgFaults.push(`${f.item.slug}: ?textLang=${HINGLISH} answered without textLanguage (the API predates lane 1B)`);
+      else if (!(hg.body.textLanguages ?? []).includes(HINGLISH)) hgFaults.push(`no Hinglish: ${f.item.kind} ${f.item.slug} (has ${(hg.body.textLanguages ?? []).join(", ") || "nothing named"})`);
+      else if (hg.body.textLanguage !== HINGLISH) hgFaults.push(`${f.item.slug}: asked for Hinglish, served ${hg.body.textLanguage}`);
+      else if (text(f, hg.body) === text(f, f.got.body)) hgFaults.push(`${f.item.slug}: the Hinglish text is the English one`);
+      else served += 1;
     }
-    check("hinglish", hgFaults.length === 0 ? "pass" : "fail", `${served.length}/${fetched.length} items served in Hinglish on ?textLang=${HINGLISH}`, hgFaults, { hinglish: served.length });
+    // English asked for is the plain answer's text (every launch item is written in English), on one item in 20.
+    const enSample = readable.filter((_, i) => i % 20 === 0);
+    for (const { f, en } of await pool(enSample, concurrency, async (f) => ({ f, en: await get(`${f.path}?textLang=en`) }))) {
+      if (en.status !== 200 || en.body === null) hgFaults.push(`${en.status} ${f.path}?textLang=en`);
+      else if (en.body.textLanguage !== "en" || text(f, en.body) !== text(f, f.got.body)) hgFaults.push(`${f.item.slug}: ?textLang=en is not the English text (served ${en.body.textLanguage ?? "nothing named"})`);
+    }
+    check("hinglish", hgFaults.length === 0 && served === readable.length ? "pass" : "fail", `${served}/${fetched.length} items served in Hinglish on ?textLang=${HINGLISH}; ?textLang=en the English text on ${enSample.length} of them`, hgFaults, {
+      hinglish: served,
+      englishChecked: enSample.length,
+    });
   }
 
-  // --- pictures (2H/3B) and dry-run documents (3A): every reference answers ----------------
+  // --- dry-run and table documents (3A): every lesson serves its sections' visuals ------------
+  // §9 T1: 1,798 visual docs = each lesson section's (112 dry runs + 14 tables) + each problem's (1,672 dry runs). A
+  // problem's come with its editorial, locked here (T4 holds them back, T3 sees them once solved): counted from the repo.
+  const visualsOf = new Map(expected.lessons.map((l) => [l.slug, l.visuals]));
+  const repoLessonVisuals = expected.lessons.reduce((sum, l) => sum + l.visuals, 0);
+  const repoProblemVisuals = expected.problems.reduce((sum, p) => sum + p.visuals, 0);
+  const servesVisuals = lessons.some(({ got }) => Array.isArray(got.body.visuals));
+  let lessonVisuals = 0;
+  for (const { got } of lessons) lessonVisuals += Array.isArray(got.body.visuals) ? got.body.visuals.length : 0;
+  const visualNumbers = { lessonVisuals, repoLessonVisuals, repoProblemVisuals, repoVisuals: repoLessonVisuals + repoProblemVisuals };
+  if (!servesVisuals && options.expectVisuals !== true) {
+    check("visuals", "waiting", `No lesson serves its visuals yet (visuals[]): ${repoLessonVisuals} lesson and ${repoProblemVisuals} editorial documents in the repository come with lane 3A`, [], visualNumbers);
+  } else {
+    const visualFaults = [];
+    for (const { item, got } of lessons) {
+      const want = visualsOf.get(item.slug) ?? 0;
+      const have = Array.isArray(got.body.visuals) ? got.body.visuals.length : 0;
+      if (have !== want) visualFaults.push(`${item.slug}: ${have} visuals served, the repository has ${want}`);
+    }
+    check("visuals", visualFaults.length === 0 ? "pass" : "fail", `${lessonVisuals}/${repoLessonVisuals} lesson visuals served (of the repository's ${repoLessonVisuals + repoProblemVisuals}, with ${repoProblemVisuals} in editorials)`, visualFaults, visualNumbers);
+  }
+
+  // --- pictures (2H/3B): every reference answers ----------------------------------------------
   const media = [];
-  let visuals = 0;
   for (const { item, got } of fetched) {
     for (const m of Array.isArray(got.body?.media) ? got.body.media : []) if (typeof m?.url === "string") media.push({ item: item.slug, url: m.url });
-    if (Array.isArray(got.body?.visuals)) visuals += got.body.visuals.length;
   }
   if (media.length === 0) {
-    check("media", "waiting", "No pictures are served yet (media[]): they come with lanes 2H and 3B", [], { media: 0, visuals });
+    check("media", "waiting", "No pictures are served yet (media[]): they come with lanes 2H and 3B", [], { media: 0 });
   } else {
     const broken = (await pool(media, concurrency, async (m) => ({ m, got: await get(m.url) }))).filter(({ got }) => got.status !== 200).map(({ m, got }) => `${got.status} ${m.url} (${m.item})`);
-    check("media", broken.length === 0 ? "pass" : "fail", `${media.length - broken.length}/${media.length} pictures answer 200; ${visuals} dry-run documents served`, broken, { media: media.length, visuals });
+    check("media", broken.length === 0 ? "pass" : "fail", `${media.length - broken.length}/${media.length} pictures answer 200`, broken, { media: media.length });
   }
 
   return { base: options.base ?? null, site, track, startedAt, durationMs: Date.now() - started, checks };
@@ -300,7 +347,7 @@ async function main(argv) {
       }, path);
   }
   try {
-    const report = await sweep({ get, base, site: args.site, track: args.track, concurrency: Number(args.concurrency), root, expectHinglish: process.env.STAGING_EXPECT_HINGLISH === "1", log: (l) => process.stderr.write(`${l}\n`) });
+    const report = await sweep({ get, base, site: args.site, track: args.track, concurrency: Number(args.concurrency), root, expectHinglish: process.env.STAGING_EXPECT_HINGLISH === "1", expectVisuals: process.env.STAGING_EXPECT_VISUALS === "1", log: (l) => process.stderr.write(`${l}\n`) });
     if (args.out !== "") writeFileSync(args.out, `${JSON.stringify(report, null, 2)}\n`);
     for (const c of report.checks) {
       const mark = c.state === "pass" ? "✓" : c.state === "waiting" ? "…" : "✗";
