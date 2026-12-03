@@ -250,6 +250,10 @@ Mock me `#problem`, `#editorial`, `#lesson`, `#apt-set`, `#checkpoint`, `#adm-co
 - **Markdown table** (`MdTable`; product `@parikshaa/brand/markdown`, P14): GFM pipe table elements se (HTML kabhi
   nahi), `role="region"` + naam + `tabIndex=0` wala overflow dabba (phone par andar hi side scroll, page nahi), sir
   `--panel-2`, pehla column `--ink` 560, baaki `--ink-2`, number daayein.
+  **Bana (142s, 3 Dec 2026):** `.md-table` (`brand/src/base.css`), dabba `--surface` par, sir `--surface-2`, pehla column
+  `--text` medium, baaki `--text-secondary`; `:-:` → `md-c`, `--:` aur sirf-number column → `num` (daayein). Naam column
+  headings se (hamara koi shabd nahi; ek text me 2+ tables ho to aage number). Khaali corner ho to har row ka pehla cell
+  `th scope="row"`.
 - **`Figure`** (product `@parikshaa/brand/figure`, P14): picture **paper mat** par (`--figure-mat`, `--card-line` dhaar,
   radius 12, 8 px padding); poori picture ek button "Picture bada karo: <alt>" jo `Modal.full` me khulti (Esc, focus
   wapas); hover/focus par kone me zoom ka nishaan (touch par hamesha). Caption `--ink-3` 12.5/1.45, 68 akshar tak.

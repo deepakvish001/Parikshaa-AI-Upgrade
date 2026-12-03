@@ -1,4 +1,4 @@
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useId, useState, type ReactNode } from "react";
 
 /**
  * Markdown for problem statements, as React elements.
@@ -7,8 +7,8 @@ import { Fragment, useState, type ReactNode } from "react";
  * never becomes HTML: each piece is built as an element, and anything that is
  * not recognised stays text. What is recognised is what problem statements
  * use: paragraphs, headings, lists, code (inline and fenced), bold, italic,
- * links to http(s) addresses, and powers — `10^5` and `10^-9` — which every
- * constraint has.
+ * links to http(s) addresses, powers — `10^5` and `10^-9` — which every
+ * constraint has, and GFM pipe tables, which lessons and editorials have.
  */
 
 type Block =
@@ -17,7 +17,46 @@ type Block =
   | { kind: "list"; ordered: boolean; items: string[] }
   | { kind: "quote"; text: string }
   | { kind: "rule" }
+  | { kind: "table"; head: string[]; cls: string[]; rows: string[][] }
   | { kind: "paragraph"; text: string };
+
+/**
+ * A table row's cells. A pipe splits only outside a code span, so `a | b` stays
+ * one cell (looser than GFM, which wants `a \| b`); `\|` is a pipe, in code too.
+ * Where that gives a row other than `n` cells wide (a lone backtick) and
+ * splitting at every pipe, as GFM does, gives `n`, every pipe splits.
+ */
+function cells(line: string, n = 0, plain = false): string[] {
+  const s = line.trim();
+  const out: string[] = [];
+  let last = 0;
+  for (const m of s.matchAll(plain ? /\\\||\|/g : /(`+)(?:.*?[^`])?\1(?!`)|\\\||\|/g)) {
+    if (m[0] !== "|") continue;
+    out.push(s.slice(last, m.index));
+    last = m.index + 1;
+  }
+  if (last < s.length || out.length === 0) out.push(s.slice(last));
+  if (s.startsWith("|")) out.shift();
+  if (!plain && n && out.length !== n) {
+    const all = cells(line, n, true);
+    if (all.length === n) return all;
+  }
+  return out.map((c) => c.trim().replace(/\\\|/g, "|"));
+}
+
+/**
+ * A table starts at a line with a pipe followed by a delimiter row (`---`,
+ * `:--`, `:-:`, `--:`) with as many cells; null where none does. Each column's
+ * class: centred, or right for `--:` and for a column of only numbers.
+ */
+function tableAt(lines: string[], i: number): { head: string[]; aligns: string[] } | null {
+  const line = lines[i]!;
+  const delimiter = lines[i + 1];
+  if (!line.includes("|") || delimiter === undefined || !/^[\s|:-]*$/.test(delimiter) || !delimiter.includes("-") || !delimiter.includes("|")) return null;
+  const aligns = cells(delimiter);
+  const head = cells(line, aligns.length);
+  return aligns.length === head.length && aligns.every((a) => /^:?-+:?$/.test(a)) ? { head, aligns } : null;
+}
 
 function blocks(source: string): Block[] {
   const lines = source.replace(/\r\n?/g, "\n").split("\n");
@@ -50,6 +89,8 @@ function blocks(source: string): Block[] {
       continue;
     }
     const bullet = /^\s*([-*+]|\d+[.)])\s+/;
+    // A line that starts another block: it ends a paragraph or a table.
+    const opens = (l: string) => bullet.test(l) || /^\s*(```|~~~|#{1,4}\s|>)/.test(l);
     if (bullet.test(line)) {
       const ordered = /^\s*\d/.test(line);
       const items: string[] = [];
@@ -69,8 +110,22 @@ function blocks(source: string): Block[] {
       out.push({ kind: "quote", text: quoted.join(" ") });
       continue;
     }
+    const table = tableAt(lines, i);
+    if (table) {
+      const rows: string[][] = [];
+      for (i += 2; i < lines.length && lines[i]!.includes("|") && !opens(lines[i]!); i++) {
+        const row = cells(lines[i]!, table.head.length);
+        rows.push(table.head.map((_, k) => row[k] ?? ""));
+      }
+      const cls = table.aligns.map((a, k) =>
+        /^:-+:$/.test(a) ? "md-c" : /-:$/.test(a) || (a[0] !== ":" && rows.some((r) => /\d/.test(r[k]!)) && rows.every((r) => /^([-−]?\d[\d,.]*%?|[-–—]|)$/.test(r[k]!))) ? "num" : "",
+      );
+      out.push({ kind: "table", head: table.head, cls, rows });
+      continue;
+    }
     const paragraph: string[] = [];
-    while (i < lines.length && lines[i]!.trim() !== "" && !/^\s*(```|~~~|#{1,4}\s|>)/.test(lines[i]!) && !bullet.test(lines[i]!)) {
+    // A table may follow a paragraph's last line with no blank line between (GFM), as written answers do.
+    while (i < lines.length && lines[i]!.trim() !== "" && !opens(lines[i]!) && (paragraph.length === 0 || !tableAt(lines, i))) {
       paragraph.push(lines[i++]!.trim());
     }
     out.push({ kind: "paragraph", text: paragraph.join(" ") });
@@ -161,6 +216,56 @@ function CopyableCode({ text, language, copy }: { readonly text: string; readonl
   );
 }
 
+/**
+ * A table in a box of its own that scrolls sideways on a narrow screen, so the
+ * page does not; a keyboard reaches the box to scroll it, and it is named by its
+ * column headings, in the text's own words, after its number (`n`) where the text
+ * has more than one, so two boxes do not share a name. An empty heading is no
+ * heading (`td`); where the corner is empty, each row's first cell heads its row.
+ */
+function Table({ block, k, n }: { readonly block: Extract<Block, { kind: "table" }>; readonly k: string; readonly n: number }) {
+  const id = useId();
+  const cell = (j: number) => block.cls[j] || undefined;
+  const corner = block.head[0] === "";
+  return (
+    <div className="md-table" role="region" aria-labelledby={n ? `${id}n ${id}` : id} tabIndex={0}>
+      {n ? (
+        <span id={`${id}n`} hidden>
+          {n}
+        </span>
+      ) : null}
+      <table>
+        <thead id={id}>
+          <tr>
+            {block.head.map((c, j) => {
+              const Cell = c ? "th" : "td";
+              return (
+                <Cell key={j} scope={c ? "col" : undefined} className={cell(j)}>
+                  {inline(c, `${k}-h${j}`)}
+                </Cell>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {block.rows.map((row, r) => (
+            <tr key={r}>
+              {row.map((c, j) => {
+                const Cell = corner && !j ? "th" : "td";
+                return (
+                  <Cell key={j} scope={corner && !j ? "row" : undefined} className={cell(j)}>
+                    {inline(c, `${k}-${r}-${j}`)}
+                  </Cell>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /** The words on a code block's copy button; without them, code blocks have none. */
 export interface Copy {
   readonly label: string;
@@ -168,9 +273,11 @@ export interface Copy {
 }
 
 export function Markdown({ source, className, copy }: { readonly source: string; readonly className?: string; readonly copy?: Copy }) {
+  const all = blocks(source);
+  const tables = all.filter((b) => b.kind === "table");
   return (
     <div className={className === undefined ? "markdown" : `markdown ${className}`}>
-      {blocks(source).map((block, i) => {
+      {all.map((block, i) => {
         const key = `b${i}`;
         switch (block.kind) {
           case "heading": {
@@ -193,6 +300,8 @@ export function Markdown({ source, className, copy }: { readonly source: string;
             return <blockquote key={key}>{inline(block.text, key)}</blockquote>;
           case "rule":
             return <hr key={key} />;
+          case "table":
+            return <Table key={key} block={block} k={key} n={tables.length > 1 ? tables.indexOf(block) + 1 : 0} />;
           case "paragraph":
             return <p key={key}>{inline(block.text, key)}</p>;
         }
