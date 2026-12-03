@@ -1122,6 +1122,7 @@ Naya sabse upar.
 
 | Tareekh | PR | Kya bana |
 |---|---|---|
+| 3 Dec 2026 | [#130](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/130) | **Course aur quiz problem id se** (`problemsByIds`, `problemBriefs`; `problems()` ki 2000 ki seema hati) aur 64 KiB se bade hands-on tests storage me: staging par `dsa-cp` 1,366 → **1,990 items** (120 lessons + 1,870 problems); S5 dobara import ne 26 hands-on ke tests storage me bheje (6.3 MB), 329/329 live |
 | 3 Dec 2026 | [#129](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/129) | **S3 ke 15 lessons v2** (1 Dec ko `course` badla tha live v1 ke baad); S3 staging par 313/313 live |
 | 2 Dec 2026 | [#128](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/128) | **Tests move ki sasti queries** (`pg_column_size` filter, keyset pages, 60 s `statement_timeout`): staging par move ka timeout gaya |
 | 2 Dec 2026 | [#127](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/127) | **S4 chapter 20–29**: launch ke saare 120 chapter, 1,672 sawaal `main` me |
