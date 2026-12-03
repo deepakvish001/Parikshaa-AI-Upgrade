@@ -140,10 +140,51 @@ describe("what Learn shows", () => {
     expect(renderedMarkdown("| a |\n|---|\n| [x](javascript:void) |").links).toEqual([{ label: "x", href: "javascript:void", drawn: false }]);
   });
 
-  it("names the lines the renderer never gets past", () => {
-    expect(renderedMarkdown("ok\n```python3.11\nx = 1\n```").stuck).toEqual([2]);
-    expect(renderedMarkdown("text\n  ## an indented heading").stuck).toEqual([2]);
-    expect(renderedMarkdown("~~~~").stuck).toEqual([1]);
-    expect(renderedMarkdown("```js\nx\n```\n\n## Heading\n\n> quote").stuck).toEqual([]);
+  it("names the lines that look like a code block's or a heading's start but show as text", () => {
+    expect(renderedMarkdown("ok\n```python3.11\nx = 1\n```").stray).toEqual([2]);
+    expect(renderedMarkdown("text\n  ## an indented heading").stray).toEqual([2]);
+    expect(renderedMarkdown("~~~~").stray).toEqual([1]);
+    expect(renderedMarkdown("```js\nx\n```\n\n## Heading\n\n> quote").stray).toEqual([]);
+  });
+});
+
+// Such a line once left the renderer's paragraph empty and its index where it was, so the page looped on it
+// forever (the gate named it instead). The renderer reads it as text now; the gate reads it the same way.
+describe("a line that only looks like a block's start", () => {
+  const read = (md: string) => {
+    const shown = renderedMarkdown(md);
+    return { hrefs: shown.links.map((l) => l.href), stray: shown.stray };
+  };
+
+  it("is read as text, its links too, and the lines after it go on its paragraph", () => {
+    expect(read("```a``` text")).toEqual({ hrefs: [], stray: [1] });
+    expect(read("```a``` [x](https://example.org/a)\nand [y](https://example.org/b)")).toEqual({ hrefs: ["https://example.org/a", "https://example.org/b"], stray: [1] });
+    expect(read("````")).toEqual({ hrefs: [], stray: [1] });
+    expect(read("````\n[in](https://example.org/c)\n````")).toEqual({ hrefs: ["https://example.org/c"], stray: [1, 3] });
+    // A heading with a line separator in it: `.` stops at U+2028, so it was no heading, and yet it opened one.
+    expect(read("# a\u2028[b](https://example.org/d)")).toEqual({ hrefs: ["https://example.org/d"], stray: [1] });
+  });
+
+  it("is not a fence left open at the end, nor triple backticks inside a line", () => {
+    expect(read("Text\n```")).toEqual({ hrefs: [], stray: [] });
+    expect(read("```\n[in code](https://example.org/no)")).toEqual({ hrefs: [], stray: [] });
+    expect(read("Use ```x``` here, [then](https://example.org/e)")).toEqual({ hrefs: ["https://example.org/e"], stray: [] });
+  });
+
+  it("never holds the reading up: random lines of the characters that start blocks all finish", () => {
+    const tokens = ["`", "```", "~~~", "|", "|---|", ">", "-", "*", "#", "## ", "1", ".", "[", "]", "!", "\n", "\n", "\r\n", "\r", " ", "  ", "\t", "\u2028", "a", "x y", "[a](https://example.org/f)"];
+    const next = random(20261203);
+    for (let n = 0; n < 20_000; n++) {
+      let md = "";
+      for (let k = Math.floor(next() * 30); k > 0; k--) md += tokens[Math.floor(next() * tokens.length)];
+      // A hang never returns: this call is the test.
+      const lines = md.replace(/\r\n?/g, "\n").split("\n");
+      for (const line of renderedMarkdown(md).stray) {
+        const text = lines[line - 1];
+        // Only a line that starts like a fence or a heading and is neither.
+        expect(text, JSON.stringify(md)).toMatch(/^\s*(```|~~~|#{1,4}\s)/);
+        expect(text, JSON.stringify(md)).not.toMatch(/^\s*(```|~~~)\s*([\w+-]*)\s*$|^(#{1,4})\s+(.*)$/);
+      }
+    }
   });
 });
