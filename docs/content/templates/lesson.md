@@ -42,7 +42,10 @@ Write here. **The one line to remember goes in bold.**
 
 ## [example] Worked examples
 
-<!-- Each example: the problem in 1-2 lines, the thinking, the program in C++ then Java, its input and output. -->
+<!-- Each example under its own ### heading: the problem in 1-2 lines, the thinking, the program in C++ then Java, its
+input and output. At most 3 programs (6 code blocks) in a section: a 4th example goes in another [example] section.
+Learn shows a section's programs after all its text, each named by the ### heading above it, so write "the program
+for Example 1", not "the program below". -->
 
 ### Example 1: a short name for it
 
@@ -105,7 +108,9 @@ class In {
 7
 ```
 
-<!-- Slides: when the brief asks for a dry run. The sentence says what the whole walk shows. 5-12 steps. -->
+<!-- Slides: when the brief asks for a dry run. The sentence says what the whole walk shows. 5-12 steps. One slides
+table in a section, last in it: Learn shows it at the end of the section. Variables as name = value, separated by
+"; ". Array as [5, *3*, 5]. Output lines separated by <br>. WRITER-GUIDE §6 has the rest. -->
 
 > [!STEPS]
 > Dry run of Example 1 on 3 4: both numbers are read, added, and 7 is printed.
@@ -113,8 +118,8 @@ class In {
 > | Step | What happens | Variables | Output |
 > |---|---|---|---|
 > | 1 | Read `a = 3`. | a = 3 | |
-> | 2 | Read `b = 4`. | a = 3, b = 4 | |
-> | 3 | Print `a + b = 7`. | a = 3, b = 4 | 7 |
+> | 2 | Read `b = 4`. | a = 3; b = 4 | |
+> | 3 | Print `a + b = 7`. | a = 3; b = 4 | 7 |
 
 ## [note] C++ and Java: what is different
 

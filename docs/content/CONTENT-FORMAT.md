@@ -123,13 +123,17 @@ and code tabs once the renderer slice (142v) is live; until then a callout shows
 | The old Note | `> **Note:**` text, as before (the editorial gate counts these, §4) | a Note callout |
 | Code pair | fenced blocks one after the other, each another language (` ```cpp `, then ` ```java `) | one code box with a tab per language, line numbers and colours |
 | Table | a GitHub table | a table |
-| Dry run, slider | `[[visual:<id>]]` (the doc in the item's `visuals`) | the player: back, play, next, a slider, a table view |
+| Dry run, slider | `[[visual:<id>]]` (the doc in the item's `visuals`); in a lesson, the section's `visual`, no marker | the player: back, play, next, a slider, a table view; in a lesson, at the end of its section |
 | Picture | `[[img:<key>]]` (the item's `media`, alt in each language) | a figure: mat, caption, a loading and a failed state |
 | Heading | in a lesson section, `##` for the section and `###` inside it | on a lesson, `##` is a large bold heading |
 
 The marker line of a callout (`> [!NOTE]`) is alone on its line. Inside a callout: paragraphs, lists, tables and
-inline code, never a fenced code block. An alert name not in the table is a plain quote (the gate warns). A DSA or SQL
-editorial keeps its Notes as `> **Note:**`: the gate counts those (§4), and the Hinglish has as many (L4).
+inline code, never a fenced code block. An alert name not in the table is a plain quote: gate 2 warns, in any field
+and language ("[!HINT] is not a callout Learn draws ... it shows as a plain quote"; `CALLOUT_NAMES` in
+`content-rules.ts`: NOTE, TIP, WARNING, SUMMARY, STEPS, INTERVIEW, in any case). A DSA or SQL editorial keeps its
+Notes as `> **Note:**`: the gate counts those (§4), and the Hinglish has as many (L4). A lesson has no
+`[[visual:…]]` in its text: each section has one `visual`, which Learn draws at the end of the section, after its
+text and its code; gate 2 refuses the marker in a lesson section's body ("is not drawn in a lesson").
 
 **Links.** Never to another problem or course site: gate 2 fails an item that has the address of one anywhere, in
 any field and language ("links to another problem site"; the list is `PROBLEM_SITES` in `content-rules.ts`:
@@ -558,8 +562,8 @@ the Hinglish (`translations["hi-Latn"]`) and `seo`. The folder and what each par
 | `## [kind] Heading` | a section: `kind`, `heading`; the text up to the next such line is its `body` (`###` inside it stays) |
 | `**Q:**` / `**A:**` paragraphs in the `[interview]` section | that section's `qa` (2 or more) |
 | `**Card front:**` / `**Card back:**` at the end of `[summary]` | `revision_card` (`front`, `back`), out of the body |
-| ` ```cpp run `, ` ```java run `, then ` ```input ` and ` ```output ` | a runnable code entry (`runnable: true`, `stdin`, `expected_output`), checked by gate 8; the fence on the page is ` ```cpp ` / ` ```java ` (a pair becomes code tabs) |
-| `> [!STEPS]`, a sentence, then a table `Step \| What happens \| Variables \| Array \| Stack \| Output` | a `dry-run` visual (`frames@1`): the sentence is its `alt`, each row a frame (`caption`; `vars` from `name = value` pairs, `array` and `stack` from `[a, *b*, c]` with the starred cell active, `output` lines split at ` / `), and `[[visual:<id>]]` in its place |
+| ` ```cpp run `, ` ```java run `, then ` ```input ` and ` ```output ` | an entry of the section's `code`, in the order written (`runnable: true`, `stdin`, `expected_output`; `caption`: the `###` heading above it and the language, "Example 2: the courier charge, C++"), checked by gate 8; taken out of the body, so it is not shown twice. At most 6 a section (3 programs in C++ and Java, schema); the converter refuses a 7th |
+| `> [!STEPS]`, a sentence, then a slides table (the rules below) | the section's `visual`: a `dry-run` (`frames@1`); the sentence is its `alt`, each row a frame. Taken out of the body with no marker: Learn draws it at the end of the section, after the text and the code (`lessonBody`). One a section (the schema has one `visual`); the converter refuses a second |
 | `> [!STEPS]` with a numbered list `**Title**: text` | step cards, as they are (§2d) |
 | `![alt](images/x.webp "caption")` alone in a paragraph | a `media` entry (`key` from the file name, `file`, `alt`, `caption`) and `[[img:<key>]]` in its place (§2i) |
 | `images/*.webp`, `*.png` | the bundle's picture files: WebP or PNG, at least 1600 px wide, at most 2 MB, never SVG |
@@ -568,6 +572,36 @@ the Hinglish (`translations["hi-Latn"]`) and `seo`. The folder and what each par
 
 ` ```cpp run ` is the writer's mark only: in an item's text a fence with more than a language name after it is a
 stray line (§2d, L15).
+
+**Where code and slides show on a lesson's page (now).** The publish (`lessonBody` in `content-publish.ts`) writes a
+section as its heading, its body, then each `code` entry in order (the fence, its caption, "Output:" and what it
+prints), then its `visual`, then its questions. So on the page a section's programs come after all its text, and a
+C++ and Java pair is two boxes one after the other, not code tabs (the renderer makes tabs only of fences next to each
+other). The caption is what ties a program to its example; the writer kit says so (WRITER-GUIDE §7). Programs in
+place, and a pair as tabs, need `lessonBody` to change (a pair's two fences together, then one "Output:"; or a marker
+in the body): a coordinator need for the publish lane (1A/3A), not yet done.
+
+**The slides table** (WRITER-GUIDE §6; `parseSlidesTable` in `scripts/content-briefs.mjs` is the reader the converter
+follows; every dry run of the S0–S5 lessons, 112, goes through `slidesTable` and back with its values unchanged, a
+test):
+
+- Columns: `Step`, `What happens`, then any of `Variables`, `Array`, `Stack`, `Queue`, `Grid`, `Output`, one per
+  layer. A kind used twice is named: `Array: seen`, `Array: count` (the name becomes the layer's `label`). Any other
+  column is an error.
+- `Step` becomes the frame's `step`; `What happens` its `caption`. An empty cell: the frame does not show that layer.
+- `Variables`: `name = value` pairs separated by `; ` (`weight = 1100; extra = 600`); the name is what comes before
+  the first ` = `, so a value may hold `=` and commas (`move = hi = 4`, `a = (1, 2)`).
+- `Array`, `Stack`, `Queue`: a list in square brackets, `[5, *3*, 5]`. Cells are separated by the commas outside
+  brackets, parentheses and quotes, so `[main, sumSq(3, 4)]` has 2 cells; the cells in stars are the ones looked at
+  (`active`, one or more); a stack is bottom to top, a queue front first.
+- `Grid`: one list per row, rows separated by `<br>`: `[1, 4, 2]<br>[3, *0*, 5]`; the cell in stars is `active`, the
+  cells in `_` are on the `path` (`[_1_, _2_, *_3_*]`); the path comes back in reading order.
+- `Output`: everything printed so far, lines separated by `<br>`.
+- A value the separators would change (a cell that is a comma, a bracket, a space or empty; a line or value with
+  spaces at its ends; a value holding `; `) is written in backticks: `` [`,`, ` `, x] ``, `` `  *` ``. A `|` in a cell
+  is `\|`.
+- What a table cannot show (cells marked done, pale cells, compared cells, named pointers) is not in the writer's
+  format: the brief says when the walk on the page has them, and the step's sentence says it.
 
 ## 8. Project (`project@1`)
 
@@ -655,12 +689,17 @@ gate, variant sets after the first (DSA, SQL), and the runner gates of projects 
 
 **Depth check (before a long editorial goes in; not an upload gate).** `node scripts/content-editorial-depth.mjs
 <item or stage folder>` reads every DSA editorial in each language (tracker 142w; EDITORIAL-STYLE §6). An error: a
-paragraph of 12 words or more twice. Notes: 8-word phrases repeated over 3% of the text (or one 6 times); a `long`
-editorial's Understand, Coming Up or Testing step under a third of its share of the level's target; fewer worked
-examples, wrong turns or solved variants than the level asks; no proof from L1; no "Related problems"; a `related`
-slug no item under `content/` has. `--strict` makes the notes errors (the editorial pilot and Claude's drafts);
-`--all` reads `standard` editorials in full too; `--json` for a machine. On the 1,672 launch editorials (all
-`standard`) it finds 1 repeated paragraph and 1 phrase note.
+paragraph of 12 words or more twice. Notes: a `long` editorial under 85% of its level's target (the gate fails it
+too); 8-word phrases repeated over 3% of the text (or one 6 times); a `long` editorial's Understand, Coming Up or
+Testing step under a third of its share of the level's target; fewer worked examples, wrong turns or solved variants
+than the level asks; no proof from L1; no "Related problems"; a `related` slug no item under `content/` has. A
+warning: a `long` editorial from 85% of its target up to it, as at the gate. `--strict` makes the notes errors, never
+the warning, so it fails nothing the gate passes for length (the editorial pilot, Claude's drafts and intake use it);
+`--all` reads `standard` editorials in full too; `--json` for a machine. It counts the markers EDITORIAL-STYLE §6
+names, in English and Hinglish: `**Variant 1:**` or `**Variant A:**` (a heading or bold), `### Solved variants` /
+`### Hal kiye hue variants`, a wrong turn's `### Wrong approach` / `### Galat approach` heading or its "But this
+gives the wrong answer!". On the 1,672 launch editorials (all `standard`) it finds 1 repeated paragraph
+(`lcm-one-to-n`) and 1 phrase note.
 
 **Upload flow:** file (JSON or ZIP) → gates 1–2 and the version rule for every item, while the request waits (fast;
 the report lists every problem) → gates 3–11 on the runner, outside the request, in the judge's own **content lane**
@@ -747,7 +786,7 @@ and P20a.
 | Source | ≤ 256 KB | runner |
 | Time limit | ≤ 10,000 ms | runner |
 | Memory | 32–1,024 MB | runner |
-| Lesson | 5–20 sections, ≤ 6 code blocks a section, 3–10 quiz questions, ≤ 3 hands-on tasks with ≥ 3 tests each (≥ 8 by group, §7: a warning until P07) | lesson schema, `prep_lesson_quiz` |
+| Lesson | 5–20 sections, ≤ 6 code blocks a section (3 programs in C++ and Java), 1 visual a section (drawn at its end), 3–10 quiz questions, ≤ 3 hands-on tasks with ≥ 3 tests each (≥ 8 by group, §7: a warning until P07) | lesson schema, `prep_lesson_quiz` |
 | DSA editorial length | `long`: L0 3,000 · L1 5,500 · L2 9,500 · L3/L4 11,000 words, failing below 85% in each language; `standard` L0: 800; `target_words` 200–12,000 | gate 2 (`LONG_EDITORIAL_WORDS`), schema |
 | Search fields (`seo`) | title 10–60 characters, description 120–155, 4–8 keywords, English plain text | common schema, gate 2 (§2j) |
 | Pictures | ≤ 20 `media` an item, ≤ 4 MCQ `images`; alt 15–300 characters, caption 2–300, brief ≤ 1,000. From P05: ≤ 5 MB a picture, ≤ 300 pictures and ≤ 18 MiB of pictures a bundle | schemas; F3 §3.3 |

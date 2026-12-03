@@ -160,24 +160,32 @@ next) and can also show it as a table. Write it as `[!STEPS]` with a sentence an
 > |---|---|---|---|
 > | 1 | Read `weight = 1100` grams. | weight = 1100 | |
 > | 2 | Is 1100 <= 500? No, so take the else. | weight = 1100 | |
-> | 3 | `extra = 1100 - 500 = 600` grams above the base. | weight = 1100, extra = 600 | |
-> | 4 | Started blocks: `(600 + 249) / 250 = 3`. | weight = 1100, extra = 600, blocks = 3 | |
-> | 5 | `cost = 40 + 3 × 15 = 85`, and it is printed. | weight = 1100, extra = 600, blocks = 3, cost = 85 | 85 |
+> | 3 | `extra = 1100 - 500 = 600` grams above the base. | weight = 1100; extra = 600 | |
+> | 4 | Started blocks: `(600 + 249) / 250 = 3`. | weight = 1100; extra = 600; blocks = 3 | |
+> | 5 | `cost = 40 + 3 × 15 = 85`, and it is printed. | weight = 1100; extra = 600; blocks = 3; cost = 85 | 85 |
 ```
 
+- **One slides table in a section.** Learn shows it at the end of its section, after the text and the programs, so
+  put it last in the section and let the text lead to it. A second walk goes in another section.
 - The sentence before the table says what the whole walk shows. Someone who cannot see the slides hears it.
 - `Step`: 1, 2, 3 ... (5 to 12 steps). `What happens`: one short sentence for that step.
-- `Variables`: every variable's value **after** the step, as `name = value`, separated by commas.
-- `Array` (when there is one): the values in square brackets, the box being looked at in stars: `[5, *3*, 5, 0]`.
-- `Stack` (for function calls): bottom to top, `[main, sum(3)]`.
-- `Output`: everything printed so far; lines separated by ` / `.
+- `Variables`: every variable's value **after** the step, as `name = value`, the pairs separated by `; ` (a
+  semicolon): `i = 2; total = 7`. A value may have commas: `p = (1, 2); q = (3, 4)`.
+- `Array` (when there is one): the values in square brackets, separated by commas, the box being looked at in stars:
+  `[5, *3*, 5, 0]`. Two arrays? Two columns, each named: `Array: marks`, `Array: seen`.
+- `Stack` (for function calls): bottom to top, `[main, sum(3, 4)]`. `Queue`: front first, `[ready, 16]`.
+- `Grid` (a 2D array): one row in square brackets per line, rows separated by `<br>`, the box being looked at in
+  stars, boxes already visited in underscores: `[_1_, _2_, 3]<br>[4, *5*, 6]`.
+- `Output`: everything printed so far; lines separated by `<br>`: `5 3<br>size 2`.
+- When a value is itself a comma, a bracket, a space or nothing, or has spaces at its start or end (a line of a star
+  pattern), put it in backticks: ``[`,`, ` `, x]``, `` `  *` ``. A `|` is written `\|`.
 - Leave a cell empty when nothing is there yet.
 
 ## 7. Code that runs
 
-Every program is **whole**: it compiles and runs as it is, with `main`, the includes and the input reading. Show C++
-first and then the **same** program in Java, one block right after the other: Learn shows the two as tabs. Mark each
-block `run`, and give what it reads and what it prints:
+Every program is **whole**: it compiles and runs as it is, with `main`, the includes and the input reading. Put it
+right after the example it solves, under that example's `###` heading: C++ first, then the **same** program in Java.
+Mark each block `run`, and give what it reads and what it prints:
 
 ````markdown
 ```cpp run
@@ -244,7 +252,12 @@ class In {
 - The `input` block is what the program reads; leave it out when it reads nothing. The `output` block is exactly what
   it prints. We run every program, in both languages, and it must print exactly that.
 - A short piece that is not a whole program (one line to point at) has no `run`: ` ```cpp `.
-- Keep programs short: the idea, not a framework. At most 6 programs in a section.
+- Keep programs short: the idea, not a framework. **At most 3 programs in a section** (6 code blocks: each in C++ and
+  Java). A fourth worked example goes in another `[example]` section; the brief says how many.
+- **Where they show.** For now Learn shows a section's programs after all of its text, in the order you wrote them,
+  each with what it prints, and each named by the `###` heading above it ("Example 2: the courier charge, C++"). So
+  give every worked example its own `###` heading, and do not write "the program below": write "the program for
+  Example 2". C++ and Java show one after the other (tabs come later).
 
 ## 8. Pictures
 
@@ -311,8 +324,9 @@ The number of questions is in the brief (3 to 5). Each has 4 options, exactly on
 - [ ] Every section of the brief, in order, each starting `## [kind] Heading`; `why` first and `summary` last.
 - [ ] About the brief's number of words. Short sentences, everyday words, numbers as digits.
 - [ ] The interview section has 2 or more `**Q:**` / `**A:**` pairs; the summary ends with the card front and back.
-- [ ] Slides as a `[!STEPS]` table when the brief asks.
+- [ ] Slides as a `[!STEPS]` table when the brief asks: at most 1 in a section, last in it.
 - [ ] Every program is whole, in C++ and in Java, marked `run`, with its `input` and `output`, and you ran it.
+- [ ] At most 3 programs (6 code blocks) in a section; every worked example under its own `###` heading.
 - [ ] At least 1 picture: WebP or PNG, 1600 px wide or more, alt text and a caption, no words inside, no SVG.
 - [ ] `quiz.md` has the brief's number of questions, 4 options each, one `[x]`, and a "why".
 - [ ] No links to other problem or course sites; nothing copied; no story about yourself.
