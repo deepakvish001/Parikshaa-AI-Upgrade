@@ -1,7 +1,8 @@
-import { questionId, validateQuestion, type CodeQuestion, type CodeTest, type Question } from "@parikshaa/core";
+import { questionId, validateQuestion, type CodeQuestion, type CodeTest, type Question, type TextLanguage } from "@parikshaa/core";
 import type { ContentType, GateProblem } from "@parikshaa/store";
 import { defaultSet, type Built, type BuiltTest } from "./content-gates.js";
-import type { ContentChecker, DsaItem, HandsOn, KeptHandsOn, LessonItem, McqItem, SqlItem, Tags, Visual } from "./content/types.js";
+import { localizeItem } from "./content-text.js";
+import type { ContentChecker, DsaItem, HandsOn, KeptHandsOn, LessonItem, LessonTextOverlay, McqItem, ProblemTextOverlay, SqlItem, Tags, Visual } from "./content/types.js";
 import type { KeptTests } from "./test-sets.js";
 
 /**
@@ -61,6 +62,23 @@ const fenced = (lang: string, src: string) => {
 };
 
 const FRAMES_SCHEMA = "parikshaa.visual/frames@1";
+
+/** The sentences publishing writes itself: a numeric MCQ's unit line, an SQL problem's output format. */
+interface Said {
+  readonly unit: (unit: string) => string;
+  readonly sqlOutput: string;
+}
+
+/**
+ * Publishing's sentences in each language. An item's own language always gets the English ones, whatever it is: they
+ * are what every projection said before P19, what the live rows hold, and what the language rule compares a new
+ * version with (`shownText`, F1-A2; review of H1, 3 Dec 2026). Only a translation's projection (`projectIn`) says
+ * them in its language, among its words.
+ */
+const SAID: Readonly<Record<TextLanguage, Said>> = {
+  en: { unit: (unit) => `Give the answer in ${unit}.`, sqlOutput: "One row to a line, columns separated by a tab, `NULL` for a null." },
+  "hi-Latn": { unit: (unit) => `Jawab ${unit} me do.`, sqlOutput: "Har row ek line me, columns ke beech ek tab, null ke liye `NULL`." },
+};
 
 /**
  * How a published text is written: `now`, or `before-142p`, as the server before plan 142p (3 Dec 2026) wrote it (an
@@ -181,7 +199,7 @@ function dsa(original: DsaItem, built: Built, format: TextFormat): ProblemProjec
   };
 }
 
-function sql(original: SqlItem, built: Built, format: TextFormat): ProblemProjection {
+function sql(original: SqlItem, built: Built, format: TextFormat, said: Said): ProblemProjection {
   const item = defaultSet(original);
   const question: CodeQuestion = {
     id: questionId(item.slug),
@@ -192,7 +210,7 @@ function sql(original: SqlItem, built: Built, format: TextFormat): ProblemProjec
     language: "sql",
     languages: ["sql"],
     starter: item.starter,
-    outputFormat: "One row to a line, columns separated by a tab, `NULL` for a null.",
+    outputFormat: said.sqlOutput,
     ...testsOf(built),
     ...(item.order_matters ? {} : { checker: { kind: "unordered" as const } }),
   };
@@ -200,11 +218,11 @@ function sql(original: SqlItem, built: Built, format: TextFormat): ProblemProjec
   return { slug: item.slug, title: item.title, question, difficulty: item.difficulty, tags: tagsOf(item.tags), editorial: editorialText(item.editorial, code, [], format), hint: item.hints[0] ?? "" };
 }
 
-function mcq(original: McqItem, built: Built): ProblemProjection {
+function mcq(original: McqItem, built: Built, said: Said): ProblemProjection {
   const item = defaultSet(original);
   const values = built.values ?? {};
   const fill = (s: string) => s.replace(/\{\{([a-z][a-z0-9_]{0,30})\}\}/g, (m, n: string) => (n in values ? String(values[n]) : m));
-  const stem = fill(item.stem) + (item.kind === "numeric" && item.unit !== undefined ? `\n\nGive the answer in ${item.unit}.` : "");
+  const stem = fill(item.stem) + (item.kind === "numeric" && item.unit !== undefined ? `\n\n${said.unit(item.unit)}` : "");
   const passage = item.passage === undefined ? {} : { passage: { id: item.passage.id, text: fill(item.passage.text), ...(item.passage.title === undefined ? {} : { title: item.passage.title }) } };
   const question: Question =
     item.kind === "numeric"
@@ -349,7 +367,7 @@ export function shownText(type: ContentType, original: unknown): string {
   }
   if (type === "sql-problem" || type === "mcq") {
     const item = defaultSet(original as SqlItem | McqItem);
-    const unit = type === "mcq" && (item as McqItem).kind === "numeric" && (item as McqItem).unit !== undefined ? `\n\nGive the answer in ${(item as McqItem).unit}.` : "";
+    const unit = type === "mcq" && (item as McqItem).kind === "numeric" && (item as McqItem).unit !== undefined ? `\n\n${SAID.en.unit((item as McqItem).unit!)}` : "";
     return `${item.title}\n${item.stem}${unit}`;
   }
   if (type === "lesson") {
@@ -361,11 +379,99 @@ export function shownText(type: ContentType, original: unknown): string {
 
 /** What an item is published as; with `before-142p`, the text as the server before plan 142p wrote it (`TextFormat`). */
 export function project(type: ContentType, item: unknown, built: Built, format: TextFormat = "now"): Projection {
+  return projectSaying(type, item, built, format, SAID.en);
+}
+
+/** `project()`, with publishing's own sentences in `said`'s language. */
+function projectSaying(type: ContentType, item: unknown, built: Built, format: TextFormat, said: Said): Projection {
   if (type === "dsa-problem") return { kind: "problem", problem: dsa(item as DsaItem, built, format) };
-  if (type === "sql-problem") return { kind: "problem", problem: sql(item as SqlItem, built, format) };
-  if (type === "mcq") return { kind: "problem", problem: mcq(item as McqItem, built) };
+  if (type === "sql-problem") return { kind: "problem", problem: sql(item as SqlItem, built, format, said) };
+  if (type === "mcq") return { kind: "problem", problem: mcq(item as McqItem, built, said) };
   if (type === "lesson") return lesson(item as LessonItem, format);
   return { kind: "none", reason: NOT_ON_LEARN[type] ?? "Learn cannot show this yet." };
+}
+
+/**
+ * The gates' tests with each literal test's explanation in the item's language (F1 §3.5): the gates built them from
+ * the base item's text, and name them `<group>-<n>`, a group's literal tests first (content-gates.ts), so `samples-2`
+ * is the second literal sample. A set in storage keeps its samples in the projection: theirs too (its hash still names
+ * the base set: a localized projection's question is read for its text, `textOf`, never stored).
+ *
+ * A visible test's explanation with no visible test of its id in `built` is refused, in every language: a built
+ * without the gates' tests (a re-projection's `{ values }`, content-reproject.ts) or with other ids would give a
+ * language's text without the explanations, or with the base's, and nothing would say so (review of H1, 3 Dec 2026).
+ */
+function explained(item: DsaItem, built: Built): Built {
+  const plan = defaultSet(item).test_plan;
+  const id = (group: string, i: number) => `${group}-${i + 1}`;
+  const shown = new Set([...(built.tests ?? []), ...(built.storedTests?.samples ?? [])].flatMap((t) => (t.hidden ? [] : [t.id])));
+  const lost = plan.flatMap((g) => (g.hidden ? [] : (g.tests ?? []).flatMap((t, i) => (t.explanation === undefined || shown.has(id(g.group, i)) ? [] : [id(g.group, i)]))));
+  if (lost.length > 0) {
+    throw new Error(`${item.slug}: the explanations of ${lost.join(", ")} go on the gates' tests of those ids, and the built given has no such visible test (it needs the gates' tests or their stored samples)`);
+  }
+  const byId = new Map<string, string>(plan.flatMap((g) => (g.tests ?? []).flatMap((t, i) => (t.explanation === undefined ? [] : [[id(g.group, i), t.explanation] as const]))));
+  const explain = <T extends { readonly id: string; readonly explanation?: string }>(t: T): T => (byId.has(t.id) ? { ...t, explanation: byId.get(t.id) } : t);
+  return {
+    ...built,
+    ...(built.tests === undefined ? {} : { tests: built.tests.map(explain) }),
+    ...(built.storedTests === undefined ? {} : { storedTests: { ...built.storedTests, samples: built.storedTests.samples.map(explain) } }),
+  };
+}
+
+/**
+ * What an item is published as in `lang` (F1 §3.5, plan P19): `project()` on the item as a learner reads it in that
+ * language (`localizeItem`). So the code tabs, a dry run's numbered captions (plan 142p) and an MCQ's solver values
+ * are made by the same code from the same item, in the translation's words; a DSA problem's sample explanations are
+ * the translation's (`explained`), and publishing's own sentences are in that language (`SAID`). In the item's own
+ * language it is `project()`'s projection, byte for byte. Null when the item has no text in `lang`. Throws for a DSA
+ * problem whose `built` lacks the tests its sample explanations go on (`explained`).
+ */
+export function projectIn(type: ContentType, item: unknown, built: Built, lang: string): Projection | null {
+  const localized = localizeItem(type, item, lang);
+  if (localized === null) return null;
+  // Checked in the item's own language too: its text there has the same explanations to lose.
+  const builtIn = type === "dsa-problem" ? explained(localized as DsaItem, built) : built;
+  if (localized === item) return project(type, item, built);
+  return projectSaying(type, localized, builtIn, "now", SAID[lang as TextLanguage]);
+}
+
+/** A projection's texts in one language (`textOf`): what that language's overlay holds, as the projection is shaped. */
+export type ProjectionText =
+  | { readonly kind: "problem"; readonly problem: ProblemTextOverlay }
+  | { readonly kind: "lesson"; readonly lesson: LessonTextOverlay; readonly quiz: readonly ProblemTextOverlay[]; readonly handsOn: readonly ProblemTextOverlay[] };
+
+/** A problem's texts: by an allow-list, so a key, a tolerance, a test's input or output never reaches an overlay. */
+function problemText(p: ProblemProjection): ProblemTextOverlay {
+  const q = p.question;
+  const code = q.kind === "code" ? q : undefined;
+  // A visible test's explanation is a worked example under it; a hidden test is never shown, nor anything of it.
+  const tests = Object.fromEntries((code?.tests ?? code?.storedTests?.samples ?? []).flatMap((t) => (t.hidden || t.explanation === undefined ? [] : [[t.id, t.explanation]])));
+  return {
+    title: p.title,
+    stem: q.stem,
+    ...(code?.inputFormat === undefined ? {} : { inputFormat: code.inputFormat }),
+    ...(code?.outputFormat === undefined ? {} : { outputFormat: code.outputFormat }),
+    ...(code?.constraints === undefined ? {} : { constraints: code.constraints }),
+    ...(q.kind === "mcq" ? { options: [...q.options] } : {}),
+    ...(q.passage === undefined ? {} : { passage: { ...(q.passage.title === undefined ? {} : { title: q.passage.title }), text: q.passage.text } }),
+    editorial: p.editorial,
+    hint: p.hint,
+    ...(Object.keys(tests).length === 0 ? {} : { tests }),
+  };
+}
+
+/**
+ * The texts a learner reads in a projection (F1 §3.4, §3.5 step 3; plan P19): what one language's overlay holds, so
+ * publishing can keep each language's next to the row, and the duplicate and language checks can read each. A lesson's
+ * quiz and hands-on problems have their own. A hands-on problem's editorial is its solution, as the item's language
+ * shows it after solving: the same code in every language. Null for an item Learn has no page for.
+ */
+export function textOf(projection: Projection): ProjectionText | null {
+  if (projection.kind === "problem") return { kind: "problem", problem: problemText(projection.problem) };
+  if (projection.kind === "lesson") {
+    return { kind: "lesson", lesson: { title: projection.lesson.title, body: projection.lesson.body }, quiz: projection.quiz.map(problemText), handsOn: projection.handsOn.map(problemText) };
+  }
+  return null;
 }
 
 /** What the site would refuse in a projection: checked with the gates, so a passed item can always be published. */

@@ -1,0 +1,539 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { CodeQuestion, CodeTest } from "@parikshaa/core";
+import { describe, expect, it } from "vitest";
+import { contentTypeOf } from "./content-bundle.js";
+import { runGates, type Built } from "./content-gates.js";
+import { readFolder } from "./content-import.js";
+import { project, projectIn, projectionProblems, shownText, textOf, type Projection, type ProjectionText } from "./content-publish.js";
+import { keptInBase, localizeItem } from "./content-text.js";
+import type { DsaItem, LessonItem, McqItem, ProblemTextOverlay } from "./content/types.js";
+import { bilingualDsa, bilingualLesson, bilingualMcq, bilingualSql, withHinglish } from "./testing/bilingual-fixtures.js";
+import { dsaItem, fakeRunner, HELLO, mcqItem, sqlItem } from "./testing/content-fixtures.js";
+
+/**
+ * An item in each of its languages (plan P19's pure half, slice H1 of
+ * docs/learn/launch/NEXT-UI.md; F1-bilingual.md §3.5): `localizeItem` puts the
+ * translation's text in place of the item's by the gate's own walk, `projectIn`
+ * projects that, and `textOf` takes out what a learner reads. The base language
+ * is `project()`'s, byte for byte; a translation gives text and nothing else.
+ */
+
+const LAUNCH = fileURLToPath(new URL("../../../content/launch", import.meta.url));
+const FRAMES = "parikshaa.visual/frames@1";
+/** What an overlay may hold (F1 §3.4): text, never a key, a tolerance, an expected output or a test. */
+const OVERLAY_KEYS = new Set(["title", "stem", "inputFormat", "outputFormat", "constraints", "options", "passage", "editorial", "hint", "tests"]);
+/** The MCQ fixture's solver values for its default set (12 and 30). */
+const VALUES = { values: { s: 42, s1: 43, s2: 41, s3: 360 } };
+/** What publishing said in English before H1 (17e15d9f): the base language's projection keeps saying it. */
+const SQL_OUTPUT_EN = "One row to a line, columns separated by a tab, `NULL` for a null.";
+
+/**
+ * What the gates build for an item, without running anything: a DSA problem's tests by the ids the gates give them
+ * (content-gates.ts: `<group>-<n>`, literal tests first, then each generator call), each literal one's explanation.
+ * The samples test below checks the ids against the gates' own (`runGates`), and `projectIn` refuses a built without them.
+ */
+function builtOf(type: string, item: unknown): Built {
+  if (type !== "dsa-problem") return {};
+  const tests = (item as DsaItem).test_plan.flatMap((g) => {
+    const literal = g.tests ?? [];
+    return [
+      ...literal.map((t, i) => ({ id: `${g.group}-${i + 1}`, group: g.group, hidden: g.hidden, input: t.input, expected: t.expected ?? `out ${i}\n`, ...(t.explanation === undefined ? {} : { explanation: t.explanation }) })),
+      ...(g.args ?? []).map((a, i) => ({ id: `${g.group}-${literal.length + i + 1}`, group: g.group, hidden: g.hidden, input: `${a.join(" ")}\n`, expected: "made\n" })),
+    ];
+  });
+  return { tests };
+}
+
+const fences = (md: string) => (md.match(/```[\s\S]*?```/g) ?? []).sort();
+const problemOf = (p: Projection | null) => {
+  if (p?.kind !== "problem") throw new Error("expected a problem");
+  return p.problem;
+};
+const lessonOf = (p: Projection | null) => {
+  if (p?.kind !== "lesson") throw new Error("expected a lesson");
+  return p;
+};
+const problemText = (t: ProjectionText | null) => {
+  if (t?.kind !== "problem") throw new Error("expected a problem's text");
+  return t.problem;
+};
+/** A code question's tests, wherever they are, without what a language may change (an explanation). */
+const testsOf = (q: CodeQuestion) => (q.tests ?? q.storedTests?.samples ?? []).map(({ explanation: _, ...t }) => t);
+/** Every overlay of a projection's text: the problem's, or the lesson's quiz and hands-on problems'. */
+const overlaysOf = (t: ProjectionText): readonly ProblemTextOverlay[] => (t.kind === "problem" ? [t.problem] : [...t.quiz, ...t.handsOn]);
+/** A string as it sits inside JSON: what to look for in a JSON text. */
+const inJson = (s: string) => JSON.stringify(s).slice(1, -1);
+
+/**
+ * A lesson whose concept section has a code caption and an authored dry run (frames@1), in Hinglish too. `layers`: the
+ * translation's (by default the second has no label, so the item's shows).
+ */
+function framesLesson(layers: readonly Record<string, string>[] = [{ id: "mem", label: "yaad (memory)" }, { id: "out" }]) {
+  const item = bilingualLesson();
+  const visual = {
+    id: "two-runs",
+    kind: "dry-run",
+    alt: "Two runs of one program, each with its own memory.",
+    data: {
+      schema: FRAMES,
+      layers: [
+        { id: "mem", layer: "vars", label: "memory" },
+        { id: "out", layer: "output", label: "output" },
+      ],
+      frames: [
+        { step: "start", caption: "The shell starts the program: one process.", state: { mem: { vars: [{ name: "x", v: 1 }] } } },
+        { step: "again", caption: "A second run starts: a second process, its own x.", state: { mem: { vars: [{ name: "x", v: 2 }] } } },
+      ],
+    },
+  };
+  const hi = item.translations["hi-Latn"];
+  return {
+    ...item,
+    sections: item.sections.map((s, i) => (i === 1 ? { ...s, code: [{ lang: "python", src: HELLO, runnable: true, expected_output: "hello, parikshaa\n", caption: "Run the program." }], visual } : s)),
+    translations: {
+      "hi-Latn": {
+        ...hi,
+        sections: hi.sections.map((s, i) =>
+          i === 1
+            ? {
+                ...s,
+                code: [{ caption: "Program chalao." }],
+                visual: {
+                  alt: "Ek program ke do run, har ek ki apni memory.",
+                  data: { layers, frames: [{ caption: "Shell program shuru karta hai: ek process." }, { caption: "Doosra run shuru: doosra process, apna x." }] },
+                },
+              }
+            : s,
+        ),
+      },
+    },
+  };
+}
+
+/** A lesson with two hands-on tasks, which its Hinglish lists the other way round: matched by id, never by position. */
+function twoTasksLesson() {
+  const item = bilingualLesson();
+  const first = item.hands_on[0]!;
+  const double = { ...first, id: "double", title: "Double a number", task: "Read one integer and print twice its value.", solution: "print(2 * int(input()))\n", tests: [{ id: "t1", input: "4\n", expected: "8\n", hidden: false }] };
+  const hi = item.translations["hi-Latn"];
+  return { ...item, hands_on: [first, double], translations: { "hi-Latn": { ...hi, hands_on: [{ id: "double", title: "Number ko dugna karo", task: "Ek integer padho aur uska dugna chhapo." }, ...hi.hands_on] } } };
+}
+
+describe("localizeItem: the item as a learner reads it in a language", () => {
+  it("gives the item itself in its own language, and null in a language it has no text in", () => {
+    const item = bilingualDsa();
+    expect(localizeItem("dsa-problem", item, "en")).toBe(item);
+    const { translations: _, ...english } = item;
+    expect(localizeItem("dsa-problem", english, "hi-Latn")).toBeNull();
+    // A translation in a language Learn does not read: none.
+    expect(localizeItem("dsa-problem", { ...item, translations: { ...item.translations, fr: { title: "Le total d'une liste" } } }, "fr")).toBeNull();
+    // A type with no page on Learn has no text schema: null (F1-A1).
+    expect(localizeItem("project", { ...item, schema: "parikshaa.content/project@1" }, "hi-Latn")).toBeNull();
+  });
+
+  it("puts each translated text in place of the item's, lists by their x-match key or by position, and leaves the rest the item's", () => {
+    const item = bilingualDsa();
+    const hi = item.translations["hi-Latn"];
+    const out = localizeItem("dsa-problem", item, "hi-Latn")!;
+    expect(out).toMatchObject({ title: hi.title, statement: hi.statement, input_format: hi.input_format, output_format: hi.output_format, hints: hi.hints, editorial: hi.editorial, text_language: "hi-Latn" });
+    expect(out.statement_rules).toEqual({ output_when_empty: "Hamesha kam se kam ek value hoti hai." });
+    expect(out.approaches).toEqual(item.approaches.map((a, i) => ({ ...a, summary: hi.approaches[i]!.summary })));
+    // The test plan by group, its tests by position: the explanation translated, the input and the group's flags the item's.
+    expect(out.test_plan[0]!.tests).toEqual(item.test_plan[0]!.tests!.map((t, i) => ({ ...t, explanation: hi.test_plan[0]!.tests[i]!.explanation })));
+    expect(out.test_plan.slice(1)).toEqual(item.test_plan.slice(1));
+    // A legacy dry run: its alt and notes; its steps and variables are data.
+    expect(out.visuals).toEqual([{ ...item.visuals[0], alt: hi.visuals[0]!.alt, data: { frames: [{ step: 1, note: "1 jodo", vars: { total: 1 } }, { step: 2, note: "2 jodo", vars: { total: 3 } }] } }]);
+    // Code and everything else: the item's own values.
+    for (const key of ["slug", "solutions", "starters", "generators", "validator", "limits", "tags", "languages", "constraints_structured", "related"]) {
+      expect((out as unknown as Record<string, unknown>)[key], key).toBe((item as Record<string, unknown>)[key]);
+    }
+    expect(out).not.toHaveProperty("translations");
+  });
+
+  it("translates a traced dry run's step and end captions and its view labels, and nothing else of it", () => {
+    const trace = {
+      id: "walk",
+      kind: "dry-run",
+      alt: "The running total after each value of 1 2 3.",
+      data: {
+        schema: "parikshaa.visual/trace@1",
+        input: { test: "samples-1" },
+        watch: ["total"],
+        steps: { add: { caption: "Add {x}: the total is {total}.", focus: { layer: "vars", at: "'total'" } } },
+        end: { caption: "Printed {join($out)}." },
+        view: [
+          { id: "vars", layer: "vars", names: ["total"], label: "running total" },
+          { id: "out", layer: "output", label: "output" },
+        ],
+        frames: { min: 3, max: 4 },
+      },
+    };
+    const item = withHinglish(bilingualDsa({ visuals: [trace] }), {
+      visuals: [{ id: "walk", alt: "1 2 3 ki har value ke baad chalta total.", data: { steps: { add: { caption: "{x} jodo: total {total} hai." } }, end: { caption: "Chhapa {join($out)}." }, view: [{ id: "vars", label: "chalta total" }] } }],
+    });
+    const out = localizeItem("dsa-problem", item, "hi-Latn") as DsaItem;
+    expect(out.visuals).toEqual([
+      {
+        ...trace,
+        alt: "1 2 3 ki har value ke baad chalta total.",
+        data: {
+          ...trace.data,
+          steps: { add: { caption: "{x} jodo: total {total} hai.", focus: { layer: "vars", at: "'total'" } } },
+          end: { caption: "Chhapa {join($out)}." },
+          view: [{ ...trace.data.view[0], label: "chalta total" }, trace.data.view[1]],
+        },
+      },
+    ]);
+  });
+
+  it("keeps the item's text where the translation keeps it (keep_base), and an optional label it leaves out", () => {
+    const { statement: _, ...rest } = bilingualDsa().translations["hi-Latn"];
+    const item = { ...bilingualDsa(), translations: { "hi-Latn": { ...rest, input_format: dsaItem().input_format, keep_base: ["statement", "input_format", "statement_rules.output_when_empty"] } } };
+    const out = localizeItem("dsa-problem", item, "hi-Latn")!;
+    expect(out.statement).toBe(item.statement);
+    expect(out.input_format).toBe(item.input_format);
+    // Kept, though the translation has text there (the gate refuses that): the item's.
+    expect(out.statement_rules).toEqual(item.statement_rules);
+    expect(out.output_format).toBe(rest.output_format);
+    expect(out).not.toHaveProperty("keep_base");
+    // An empty text gives none (the gate refuses it): the item's shows, never a blank.
+    expect(localizeItem("dsa-problem", withHinglish(bilingualDsa(), { title: " " }), "hi-Latn")!.title).toBe("Total of a list");
+    // A dry run's layer label: the translation's where it gives one, else the item's, whether the layer's entry is there
+    // without a label or not there at all.
+    const layers = [
+      { id: "mem", layer: "vars", label: "yaad (memory)" },
+      { id: "out", layer: "output", label: "output" },
+    ];
+    const lesson = localizeItem("lesson", framesLesson(), "hi-Latn") as LessonItem;
+    expect(lesson.sections[1]!.visual!.data.layers).toEqual(layers);
+    expect((localizeItem("lesson", framesLesson([{ id: "mem", label: "yaad (memory)" }]), "hi-Latn") as LessonItem).sections[1]!.visual!.data.layers).toEqual(layers);
+    expect(lesson.sections[1]!.code![0]).toMatchObject({ caption: "Program chalao.", src: HELLO, expected_output: "hello, parikshaa\n" });
+  });
+
+  it("takes nothing but text from a translation: code, tests, keys, ids and numbers stay the item's", () => {
+    const lesson = bilingualLesson();
+    const hi = lesson.translations["hi-Latn"];
+    const table = { id: "ops", kind: "table", alt: "Two operators.", data: { headers: ["Operator", "Result"], rows: [["+", 9], ["-", "5"]] } };
+    const item = {
+      ...lesson,
+      sections: lesson.sections.map((s, i) => (i === 0 ? { ...s, visual: table } : s)),
+      translations: {
+        "hi-Latn": {
+          ...hi,
+          // None of these is text the schema names: a gate refuses them, and they never reach the item.
+          slug: "leaked",
+          est_minutes: 1,
+          sections: hi.sections.map((s, i) => (i === 0 ? { ...s, kind: "summary", visual: { alt: "Do operator.", data: { headers: ["Operator", "Nateeja"], rows: [["+", "nau"], ["-", "5"]] } } } : s)),
+          quiz: hi.quiz.map((q) => ({ ...q, correct: 0 })),
+          hands_on: [{ id: "add-two", title: "Do numbers jodo", task: "Do integers padho.", solution: "print('leak')", tests: [], starter: "x" }],
+        },
+      },
+    };
+    const out = localizeItem("lesson", item, "hi-Latn") as LessonItem;
+    expect(out).toMatchObject({ slug: lesson.slug, est_minutes: lesson.est_minutes, course: lesson.course });
+    expect(out.sections[0]).toMatchObject({ kind: "why", visual: { id: "ops", kind: "table", alt: "Do operator.", data: { headers: ["Operator", "Nateeja"], rows: [["+", 9], ["-", "5"]] } } });
+    expect(out.quiz.map((q) => q.correct)).toEqual(lesson.quiz.map((q) => q.correct));
+    expect(out.quiz.map((q) => q.stem)).toEqual(hi.quiz.map((q) => q.stem));
+    expect(out.hands_on).toEqual([{ ...lesson.hands_on[0], title: "Do numbers jodo", task: "Do integers padho." }]);
+    // A list matched by a key: an entry whose key the item lacks is never taken; the item's text stays.
+    const dsa = withHinglish(bilingualDsa(), { approaches: [{ name: "fastest", summary: "Sabse tez." }, { name: "optimal", summary: "Ek hi pass." }] });
+    expect((localizeItem("dsa-problem", dsa, "hi-Latn") as DsaItem).approaches.map((a) => a.summary)).toEqual([dsa.approaches[0]!.summary, "Ek hi pass."]);
+  });
+
+  it("takes a text only with the item's code blocks, markers and placeholders: never code or a solver's value of the translation's", () => {
+    const hiStem = bilingualMcq().translations["hi-Latn"].stem;
+    // The solver's answer ({{s}}) in a stem shown before answering: gate 2 refuses it (L4); here the item's stem shows.
+    const mcq = withHinglish(bilingualMcq(), { stem: `${hiStem} (Jawab: {{s}})` });
+    expect(localizeItem("mcq", mcq, "hi-Latn")!.stem).toBe(mcq.stem);
+    expect(problemOf(projectIn("mcq", mcq, VALUES, "hi-Latn")).question.stem).toBe(problemOf(project("mcq", mcq, VALUES)).question.stem);
+    const hi = bilingualDsa().translations["hi-Latn"];
+    // Another code block than the item's, or the code tabs' marker gone: the item's text, with its code.
+    const dsa = withHinglish(bilingualDsa(), { statement: `${hi.statement}\n\n\`\`\`python\nprint(sum(a))\n\`\`\``, editorial: hi.editorial.replace("[[code-tabs]]", "") });
+    const out = localizeItem("dsa-problem", dsa, "hi-Latn") as DsaItem;
+    expect([out.statement, out.editorial]).toEqual([dsa.statement, dsa.editorial]);
+    // The rest of the translation still holds.
+    expect(out.title).toBe("List ka total");
+  });
+
+  it("matches a lesson's hands-on tasks by id, whatever order the translation lists them in", () => {
+    const item = twoTasksLesson();
+    const out = localizeItem("lesson", item, "hi-Latn") as LessonItem;
+    expect((out.hands_on ?? []).map((h) => [h.id, h.title, h.task, h.solution])).toEqual([
+      ["add-two", "Do numbers jodo", "Ek line par do integers padho aur unka jod chhapo.", item.hands_on[0]!.solution],
+      ["double", "Number ko dugna karo", "Ek integer padho aur uska dugna chhapo.", item.hands_on[1]!.solution],
+    ]);
+    const en = lessonOf(projectIn("lesson", item, {}, "en"));
+    const hi = lessonOf(projectIn("lesson", item, {}, "hi-Latn"));
+    expect(hi.handsOn.map((h) => [h.slug, h.title, h.question.stem, h.editorial])).toEqual([
+      [en.handsOn[0]!.slug, "Do numbers jodo", "Ek line par do integers padho aur unka jod chhapo.", en.handsOn[0]!.editorial],
+      [en.handsOn[1]!.slug, "Number ko dugna karo", "Ek integer padho aur uska dugna chhapo.", en.handsOn[1]!.editorial],
+    ]);
+    expect(en.handsOn.map((h) => h.slug)).toEqual(["os-what-a-process-is-add-two", "os-what-a-process-is-double"]);
+  });
+});
+
+describe("projectIn and textOf: what a learner reads in each language", () => {
+  it("is project()'s own projection in the item's language, byte for byte, saying what it said before (17e15d9f)", () => {
+    for (const [type, item] of [["dsa-problem", bilingualDsa()], ["sql-problem", bilingualSql()], ["mcq", bilingualMcq()], ["lesson", framesLesson()]] as const) {
+      const built = type === "mcq" ? VALUES : builtOf(type, item);
+      expect(JSON.stringify(projectIn(type, item, built, "en")), type).toBe(JSON.stringify(project(type, item, built)));
+    }
+    // project() itself, as before H1: the sentences publishing writes, in English.
+    expect((problemOf(project("sql-problem", bilingualSql(), {})).question as CodeQuestion).outputFormat).toBe(SQL_OUTPUT_EN);
+    const numeric = mcqItem({ kind: "numeric", options: undefined, correct: undefined, answer: 42, unit: "mangoes" });
+    expect(problemOf(project("mcq", numeric, VALUES)).question.stem).toBe("A stall has 12 mangoes in one pile and 30 in another. How many mangoes are there in all?\n\nGive the answer in mangoes.");
+  });
+
+  it("says publishing's own sentences in English in an item's own language, whatever it is: only a translation's are in its language", () => {
+    // A Hinglish-base item: its projection and the text the language rule compares with the live row's (F1-A2) as before.
+    const numeric = mcqItem({ kind: "numeric", options: undefined, correct: undefined, answer: 42, unit: "saal", text_language: "hi-Latn" });
+    expect(problemOf(project("mcq", numeric, VALUES)).question.stem).toMatch(/\n\nGive the answer in saal\.$/);
+    expect(shownText("mcq", numeric)).toMatch(/\n\nGive the answer in saal\.$/);
+    expect(JSON.stringify(projectIn("mcq", numeric, VALUES, "hi-Latn"))).toBe(JSON.stringify(project("mcq", numeric, VALUES)));
+    const sql = sqlItem({ text_language: "hi-Latn" });
+    expect((problemOf(project("sql-problem", sql, {})).question as CodeQuestion).outputFormat).toBe(SQL_OUTPUT_EN);
+    // An English item's Hinglish: in Hinglish.
+    expect((problemOf(projectIn("sql-problem", bilingualSql(), {}, "hi-Latn")).question as CodeQuestion).outputFormat).toBe("Har row ek line me, columns ke beech ek tab, null ke liye `NULL`.");
+  });
+
+  it("shows the same code tabs in both languages, and the translation's text around them", () => {
+    const item = bilingualDsa();
+    const built = builtOf("dsa-problem", item);
+    const en = problemOf(projectIn("dsa-problem", item, built, "en"));
+    const hi = problemOf(projectIn("dsa-problem", item, built, "hi-Latn"));
+    expect(fences(hi.editorial)).toEqual(fences(en.editorial));
+    expect(fences(hi.editorial).length).toBeGreaterThanOrEqual(5);
+    expect(hi.editorial).toContain("## Samasya");
+    expect(hi.editorial).not.toContain("viz:");
+    expect(hi).toMatchObject({ slug: en.slug, title: "List ka total", hint: "List par ek baar chalo.", difficulty: en.difficulty, tags: en.tags });
+    const q = hi.question as CodeQuestion;
+    expect(q).toMatchObject({ inputFormat: "Pehli line me n. Doosri me n integers.", outputFormat: "Ek integer: total.", starters: (en.question as CodeQuestion).starters, limits: (en.question as CodeQuestion).limits });
+    expect(testsOf(q)).toEqual(testsOf(en.question as CodeQuestion));
+  });
+
+  it("translates a lesson's dry-run captions and alt, numbered as in English, with the same code", () => {
+    const item = framesLesson();
+    const en = lessonOf(projectIn("lesson", item, {}, "en"));
+    const hi = lessonOf(projectIn("lesson", item, {}, "hi-Latn"));
+    expect(en.lesson.body).toContain("*Two runs of one program, each with its own memory.*\n\n1. The shell starts the program: one process.\n2. A second run starts: a second process, its own x.");
+    expect(hi.lesson.body).toContain("*Ek program ke do run, har ek ki apni memory.*\n\n1. Shell program shuru karta hai: ek process.\n2. Doosra run shuru: doosra process, apna x.");
+    expect(hi.lesson.body).toContain("*Program chalao.*");
+    expect(fences(hi.lesson.body)).toEqual(fences(en.lesson.body));
+    expect(hi.lesson).toMatchObject({ slug: en.lesson.slug, title: "Process kya hai", estMinutes: en.lesson.estMinutes, videoUrl: en.lesson.videoUrl });
+    expect(hi.lesson.body).toContain(item.translations["hi-Latn"].sections[0]!.body);
+    // The quiz by position: the same slugs and keys; the hands-on task by id: the same code and tests.
+    expect(hi.quiz.map((q) => [q.slug, q.question.kind === "mcq" ? q.question.correctIndex : -1])).toEqual(en.quiz.map((q) => [q.slug, q.question.kind === "mcq" ? q.question.correctIndex : -1]));
+    expect(hi.quiz[0]!.question.stem).toBe(item.translations["hi-Latn"].quiz[0]!.stem);
+    expect(hi.handsOn[0]).toMatchObject({ slug: en.handsOn[0]!.slug, title: "Do numbers jodo", editorial: en.handsOn[0]!.editorial, question: { stem: "Ek line par do integers padho aur unka jod chhapo." } });
+    expect(testsOf(hi.handsOn[0]!.question as CodeQuestion)).toEqual(testsOf(en.handsOn[0]!.question as CodeQuestion));
+  });
+
+  it("fills an MCQ's solver values in both languages, its options in the same order", () => {
+    const item = bilingualMcq();
+    const en = problemOf(projectIn("mcq", item, VALUES, "en"));
+    const hi = problemOf(projectIn("mcq", item, VALUES, "hi-Latn"));
+    expect(hi.question).toMatchObject({ kind: "mcq", stem: "Ek thele par ek dher me 12 aam hain aur doosre me 30. Kul kitne aam hain?", options: ["42", "43", "41", "360"], correctIndex: 0 });
+    if (en.question.kind !== "mcq") throw new Error("expected an MCQ");
+    expect(hi.question).toMatchObject({ options: en.question.options, correctIndex: en.question.correctIndex });
+    expect(hi.editorial).toContain("12 + 30 = 42.");
+    const text = problemText(textOf(projectIn("mcq", item, VALUES, "hi-Latn")!));
+    expect(text).toEqual({ title: "Aam ke do dher", stem: hi.question.stem, options: ["42", "43", "41", "360"], editorial: hi.editorial, hint: "" });
+    // A numeric one: its unit, and the sentence publishing adds, in the language.
+    const numeric = { ...mcqItem({ kind: "numeric", options: undefined, correct: undefined, answer: 42, unit: "mangoes" }), translations: { "hi-Latn": { ...item.translations["hi-Latn"], options: undefined, distractors: undefined, unit: "aam" } } };
+    const n = problemText(textOf(projectIn("mcq", numeric, VALUES, "hi-Latn")!));
+    expect(n.stem).toBe("Ek thele par ek dher me 12 aam hain aur doosre me 30. Kul kitne aam hain?\n\nJawab aam me do.");
+    expect(n).not.toHaveProperty("options");
+    expect(problemOf(projectIn("mcq", numeric, VALUES, "en")).question.stem).toMatch(/\n\nGive the answer in mangoes\.$/);
+  });
+
+  it("gives an MCQ's passage in the language: the same id, its title and text translated, its values filled", () => {
+    const item = withHinglish(bilingualMcq({ passage: { id: "stall", title: "The fruit stall", text: "A stall sells mangoes: {{a}} in one pile." } }), {
+      passage: { id: "stall", title: "Phal ka thela", text: "Ek thela aam bechta hai: ek dher me {{a}}." },
+    });
+    expect((localizeItem("mcq", item, "hi-Latn") as McqItem).passage).toEqual({ id: "stall", title: "Phal ka thela", text: "Ek thela aam bechta hai: ek dher me {{a}}." });
+    const hi = projectIn("mcq", item, VALUES, "hi-Latn")!;
+    expect(problemOf(hi).question.passage).toEqual({ id: "stall", text: "Ek thela aam bechta hai: ek dher me 12.", title: "Phal ka thela" });
+    expect(problemText(textOf(hi)).passage).toEqual({ title: "Phal ka thela", text: "Ek thela aam bechta hai: ek dher me 12." });
+    expect(problemText(textOf(projectIn("mcq", item, VALUES, "en")!)).passage).toEqual({ title: "The fruit stall", text: "A stall sells mangoes: 12 in one pile." });
+  });
+
+  it("maps sample explanations to the gates' ids (samples-<n>), in each language, and never a hidden test's", async () => {
+    // The translation explains a hidden test too: the overlay drops it, as it drops the item's.
+    const item = withHinglish(bilingualDsa({ test_plan: bilingualDsa().test_plan.map((g) => (g.group === "minimal" ? { ...g, tests: [{ input: "1\n7\n", explanation: "Only 7." }, { input: "1\n-7\n" }] } : g)) }), {
+      test_plan: [...bilingualDsa().translations["hi-Latn"].test_plan, { group: "minimal", tests: [{ explanation: "Sirf 7." }, {}] }],
+    });
+    // The gates' own tests, by the ids they give them.
+    const gated = await runGates("dsa-problem", item, fakeRunner().run);
+    expect(gated.problems).toEqual([]);
+    const built = gated.built;
+    expect(problemText(textOf(projectIn("dsa-problem", item, built, "en")!)).tests).toEqual({ "samples-1": "1 + 2 + 3 = 6.", "samples-2": "The two cancel out." });
+    expect(problemText(textOf(projectIn("dsa-problem", item, built, "hi-Latn")!)).tests).toEqual({ "samples-1": "1 + 2 + 3 = 6.", "samples-2": "Dono ek doosre ko kaat dete hain." });
+    // Tests kept in storage (over 64 KiB): their samples hold the explanations.
+    const tests = built.tests!;
+    const samples: CodeTest[] = tests.filter((t) => !t.hidden).map((t) => ({ id: t.id, input: t.input, expected: t.expected, hidden: false, weight: 1, ...(t.explanation === undefined ? {} : { explanation: t.explanation }) }));
+    const stored = { storedTests: { sha256: "a".repeat(64), count: tests.length, hidden: tests.length - samples.length, bytes: 70_000, samples } };
+    const hi = problemOf(projectIn("dsa-problem", item, stored, "hi-Latn"));
+    expect((hi.question as CodeQuestion).storedTests).toMatchObject({ sha256: "a".repeat(64), count: tests.length });
+    expect(problemText(textOf(projectIn("dsa-problem", item, stored, "hi-Latn")!)).tests).toEqual({ "samples-1": "1 + 2 + 3 = 6.", "samples-2": "Dono ek doosre ko kaat dete hain." });
+  });
+
+  it("refuses a DSA problem's built without the samples its explanations are on: a re-projection's { values } would lose them unseen", () => {
+    const item = bilingualDsa();
+    for (const lang of ["en", "hi-Latn"]) {
+      // The shape a re-projection of the live rows builds (content-reproject.ts): no tests at all.
+      expect(() => projectIn("dsa-problem", item, {}, lang), lang).toThrow(/samples-1, samples-2/);
+      expect(() => projectIn("dsa-problem", item, { values: {} }, lang), lang).toThrow(/samples-1, samples-2/);
+    }
+    // Tests by other ids than the gates give: the Hinglish overlay would hold the English explanations.
+    const renamed = builtOf("dsa-problem", item).tests!.map((t) => ({ ...t, id: t.id.replace("samples-", "sample-") }));
+    expect(() => projectIn("dsa-problem", item, { tests: renamed }, "hi-Latn")).toThrow(/samples-1, samples-2/);
+    // With no explanation to lose, any built projects.
+    const plain = withHinglish(bilingualDsa({ test_plan: item.test_plan.map((g) => ({ ...g, ...(g.tests === undefined ? {} : { tests: (g.tests as readonly { readonly input: string; readonly expected?: string; readonly explanation?: string }[]).map(({ explanation: _, ...t }) => t) }) })) }), { test_plan: undefined });
+    expect(problemText(textOf(projectIn("dsa-problem", plain, {}, "hi-Latn")!))).not.toHaveProperty("tests");
+  });
+
+  it("shows the item's text for a field kept in its language (keep_base)", () => {
+    const { statement: _, ...rest } = bilingualDsa().translations["hi-Latn"];
+    const constraints = "Seemayein: 1 ≤ n ≤ 10^5, -1000 ≤ a_i ≤ 1000";
+    const item = { ...bilingualDsa(), translations: { "hi-Latn": { ...rest, constraints, keep_base: ["statement"] } } };
+    const hi = problemOf(projectIn("dsa-problem", item, builtOf("dsa-problem", item), "hi-Latn"));
+    expect(problemText(textOf(projectIn("dsa-problem", item, builtOf("dsa-problem", item), "hi-Latn")!))).toEqual({
+      title: "List ka total",
+      stem: item.statement,
+      inputFormat: rest.input_format,
+      outputFormat: rest.output_format,
+      constraints,
+      editorial: hi.editorial,
+      hint: rest.hints[0],
+      tests: { "samples-1": "1 + 2 + 3 = 6.", "samples-2": "Dono ek doosre ko kaat dete hain." },
+    });
+  });
+
+  it("holds text only: no answer key, tolerance, expected output, hidden test or solution the base does not show", () => {
+    const sql = bilingualSql();
+    const sqlBuilt = { tests: [{ id: "sample", group: "samples", hidden: false, input: "INSERT 1", expected: "asha\t17\n" }, { id: "empty", group: "empty", hidden: true, input: "", expected: "" }] };
+    const texts = [
+      textOf(projectIn("dsa-problem", bilingualDsa(), builtOf("dsa-problem", bilingualDsa()), "hi-Latn")!),
+      textOf(projectIn("sql-problem", sql, sqlBuilt, "hi-Latn")!),
+      textOf(projectIn("mcq", bilingualMcq(), VALUES, "hi-Latn")!),
+      textOf(projectIn("lesson", framesLesson(), {}, "hi-Latn")!),
+    ];
+    for (const t of texts) {
+      for (const o of overlaysOf(t!)) for (const k of Object.keys(o)) expect(OVERLAY_KEYS.has(k), k).toBe(true);
+      expect(JSON.stringify(t)).not.toMatch(/"(correctIndex|expected|tolerance|hidden|storedTests|weight|solution)":/);
+    }
+    // The SQL problem's output format line, in Hinglish; its tests have no explanation, so no tests.
+    expect(problemText(texts[1]!).outputFormat).toBe("Har row ek line me, columns ke beech ek tab, null ke liye `NULL`.");
+    expect(problemText(texts[1]!)).not.toHaveProperty("tests");
+    // A lesson: its own text, and each quiz and hands-on problem's.
+    const lesson = texts[3]!;
+    if (lesson.kind !== "lesson") throw new Error("expected a lesson's text");
+    expect(lesson.lesson.title).toBe("Process kya hai");
+    expect(lesson.quiz).toHaveLength(3);
+    expect(lesson.quiz[1]).toEqual({ title: "Process kya hai: question 2", stem: framesLesson().translations["hi-Latn"].quiz[1]!.stem, options: ["Yes", "No"], editorial: framesLesson().translations["hi-Latn"].quiz[1]!.explanation, hint: "" });
+    // The hands-on task's editorial is its solution, shown after solving in every language: the same code.
+    expect(lesson.handsOn.map((h) => h.editorial)).toEqual([lessonOf(project("lesson", framesLesson(), {})).handsOn[0]!.editorial]);
+    expect(textOf({ kind: "none", reason: "no page" })).toBeNull();
+  });
+});
+
+/**
+ * What a learner of an item never reads before it is theirs to read, as strings: a DSA problem's hidden tests' inputs
+ * and given outputs, a lesson's hidden hands-on tests' inputs and expected outputs.
+ */
+function secretsOf(type: string, item: unknown, built: Built): string[] {
+  if (type === "dsa-problem") {
+    const given = (item as DsaItem).test_plan.flatMap((g) => (g.hidden ? (g.tests ?? []).flatMap((t) => (t.expected === undefined ? [] : [t.expected])) : []));
+    return [...(built.tests ?? []).filter((t) => t.hidden).map((t) => t.input), ...given];
+  }
+  if (type === "lesson") return ((item as LessonItem).hands_on ?? []).flatMap((h) => h.tests.filter((t) => t.hidden).flatMap((t) => [t.input, t.expected]));
+  return [];
+}
+
+describe("the repository's content in both languages", () => {
+  // content/launch S0-S5 (3 Dec 2026): 1,672 DSA problems and 120 lessons, each in English with its Hinglish.
+  it("projects every content/launch item in English and Hinglish: the same code, tests and keys, the texts translated", () => {
+    const stages = readdirSync(LAUNCH).filter((s) => /^S\d+$/.test(s)).sort();
+    const counts = { items: 0, problems: 0, lessons: 0, quiz: 0, handsOn: 0, captions: 0, samples: 0, secrets: 0 };
+    for (const stage of stages) {
+      for (const b of readFolder(join(LAUNCH, stage)).bundle.items) {
+        const type = contentTypeOf(b.item)!;
+        const where = `${stage}/${b.file}`;
+        const built = builtOf(type, b.item);
+        const base = project(type, b.item, built);
+        const en = projectIn(type, b.item, built, "en");
+        const hi = projectIn(type, b.item, built, "hi-Latn");
+        expect(JSON.stringify(en), where).toBe(JSON.stringify(base));
+        if (hi === null || en === null) throw new Error(`${where}: no Hinglish`);
+        expect([projectionProblems(en), projectionProblems(hi)], where).toEqual([[], []]);
+        const enText = textOf(en)!;
+        const hiText = textOf(hi)!;
+        const [enOverlays, hiOverlays] = [overlaysOf(enText), overlaysOf(hiText)];
+        expect(hiOverlays.length, where).toBe(enOverlays.length);
+        for (const [i, o] of hiOverlays.entries()) {
+          for (const k of Object.keys(o)) expect(OVERLAY_KEYS.has(k), `${where}: ${k}`).toBe(true);
+          expect(Object.keys(o.tests ?? {}).sort(), where).toEqual(Object.keys(enOverlays[i]!.tests ?? {}).sort());
+          expect(o.options?.length, where).toBe(enOverlays[i]!.options?.length);
+        }
+        // A hidden test's input or output (more than a number) reaches the Hinglish only where the English shows it too.
+        const [enJson, hiJson] = [JSON.stringify(enText), JSON.stringify(hiText)];
+        for (const s of secretsOf(type, b.item, built)) {
+          if (s.trim().length <= 6 || enJson.includes(inJson(s))) continue;
+          expect(hiJson.includes(inJson(s)), `${where}: ${s.slice(0, 40)}`).toBe(false);
+          counts.secrets++;
+        }
+        if (en.kind === "problem" && hi.kind === "problem") {
+          counts.problems++;
+          const [e, h] = [en.problem, hi.problem];
+          expect(fences(h.editorial), where).toEqual(fences(e.editorial));
+          expect(h.editorial, where).not.toBe(e.editorial);
+          // The statement is in Hinglish, unless the translation keeps it in English on purpose (keep_base, DSA-CP §5d).
+          const kept = keptInBase(type, b.item).some((k) => k.lang === "hi-Latn" && k.fields.includes("statement"));
+          if (kept) expect(h.question.stem, where).toBe(e.question.stem);
+          else expect(h.question.stem, where).not.toBe(e.question.stem);
+          const [eq, hq] = [e.question as CodeQuestion, h.question as CodeQuestion];
+          expect(testsOf(hq), where).toEqual(testsOf(eq));
+          expect([hq.starters, hq.limits, hq.languages, hq.checker, h.slug, h.tags, h.difficulty], where).toEqual([eq.starters, eq.limits, eq.languages, eq.checker, e.slug, e.tags, e.difficulty]);
+          const tests = problemText(hiText).tests ?? {};
+          counts.samples += Object.keys(tests).length;
+          for (const id of Object.keys(tests)) expect(id, where).toMatch(/^samples-\d+$/);
+        }
+        if (en.kind === "lesson" && hi.kind === "lesson") {
+          counts.lessons++;
+          expect(fences(hi.lesson.body), where).toEqual(fences(en.lesson.body));
+          expect(hi.lesson.body, where).not.toBe(en.lesson.body);
+          expect([hi.lesson.slug, hi.lesson.estMinutes], where).toEqual([en.lesson.slug, en.lesson.estMinutes]);
+          // Each authored dry run's Hinglish captions, numbered, in the body.
+          const item = b.item as LessonItem;
+          const hiSections = (item.translations?.["hi-Latn"] as { sections: { visual?: { data?: { frames?: { caption?: string }[] } } }[] }).sections;
+          for (const [s, section] of item.sections.entries()) {
+            if (section.visual?.data.schema !== FRAMES) continue;
+            for (const [n, f] of (hiSections[s]!.visual?.data?.frames ?? []).entries()) {
+              expect(hi.lesson.body, where).toContain(`${n + 1}. ${f.caption!.trim().replace(/\s*\n\s*/g, " ")}`);
+              counts.captions++;
+            }
+          }
+          // The quiz by position, the hands-on tasks by id: the same problems, keys, code and tests.
+          expect(hi.quiz.map((q) => [q.slug, q.question.kind === "mcq" ? [q.question.options.length, q.question.correctIndex] : null]), where).toEqual(
+            en.quiz.map((q) => [q.slug, q.question.kind === "mcq" ? [q.question.options.length, q.question.correctIndex] : null]),
+          );
+          expect(hi.handsOn.map((h) => [h.slug, h.editorial, testsOf(h.question as CodeQuestion), (h.question as CodeQuestion).starter]), where).toEqual(
+            en.handsOn.map((h) => [h.slug, h.editorial, testsOf(h.question as CodeQuestion), (h.question as CodeQuestion).starter]),
+          );
+          counts.quiz += hi.quiz.length;
+          counts.handsOn += hi.handsOn.length;
+        }
+        counts.items++;
+      }
+    }
+    // 3 Dec 2026: 1,792 items; 841 quiz questions and 198 hands-on tasks in the lessons; 112 authored dry runs.
+    expect(counts).toMatchObject({ problems: 1672, lessons: 120, quiz: 841, handsOn: 198 });
+    expect(counts.items).toBe(1792);
+    expect(counts.captions).toBeGreaterThan(112);
+    expect(counts.samples).toBeGreaterThanOrEqual(1672);
+    // The hidden data the walk looked for: a lesson's hands-on tests and a problem's literal hidden tests, thousands.
+    expect(counts.secrets).toBeGreaterThan(1000);
+  }, 120_000);
+});

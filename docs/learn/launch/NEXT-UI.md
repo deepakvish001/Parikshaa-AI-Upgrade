@@ -9,6 +9,8 @@ Each slice is one PR with its tests. Before building one: add its row to PREP-TR
 
 ## Order
 
+Status (3 Dec 2026): L1 = 142p built (#133). H1 built (`localizeItem`, `projectIn`, `textOf`; workflow `wf_783ce69e-0ba`). Note for H3: `projectIn` throws for a DSA problem whose `built` lacks the visible tests its sample explanations go on, so the H3 overlay write (re-project of live rows) must read the gates' `content_items.built` (tests or `storedTests.samples`), not `{ values }` alone.
+
 ### 1. L1 (quick win from P20a, plus re-projecting live items): Readable dry runs and clean solution code on the live S0-S5 content (M)
 
 - **Learner/admin sees:** In the 112 lessons that have a dry run, each dry run reads as its one-line description followed by numbered steps with their captions (for example '1. main calls fib(3). Its frame goes on the stack...'). Today the same spot shows a line of pipes with an empty Note column, because the brand Markdown has no table block and visualText reads only vars/note while frames@1 keeps its text in `caption`. In the 1,672 DSA editorials (after solving), the C++, Java and Python solution tabs stop showing `// viz: leaf` and `# viz: combine` comments. The 14 table visuals and the trace@1 editorial dry runs keep their alt sentence, as today. Admins see no change.

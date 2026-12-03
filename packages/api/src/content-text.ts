@@ -348,6 +348,70 @@ export function keptNote(item: unknown, kept: { readonly lang: string; readonly 
   return `translations.${kept.lang} keeps ${kept.fields.join(", ")} in ${languageName(base)} on purpose (keep_base): L8 (not translated) does not hold ${them}, and Learn shows the item's ${languageName(base)} text for ${them}`;
 }
 
+// --- an item in one language --------------------------------------------------------------------------
+
+/**
+ * A value as a learner reads it in a translation's language, under a node of the text schema: the translation's text
+ * where it gives one, matched as the gate matches it (`walk`), else the item's. Only text comes from a translation,
+ * and only where the item has text: a key, an id, a number (a table's number cell), code and a visual's data outside
+ * its text keys are the item's whatever the translation holds there (the gate refuses such a translation; this never
+ * reads it). `path`: from the translation's root through objects only, as `keep_base` names a field; null below a
+ * list or inside a visual.
+ */
+function localized(node: TextNode, base: unknown, text: unknown, path: string | null, kept: ReadonlySet<string>): unknown {
+  if (node.kind === "text") {
+    if (typeof base !== "string" || typeof text !== "string" || (path !== null && kept.has(path))) return base;
+    // An empty one gives none, and so does one whose code blocks, markers or {{placeholders}} are not the item's (the
+    // gate refuses both, L3 and L4): the item's shows, never a blank, code of the translation's, or a solver's value
+    // (an MCQ's answer, {{s}}) where the item's text has none. So this holds without the gate (review of H1).
+    const same = sorted(fenced(text)) === sorted(fenced(base)) && sorted(markers(text)) === sorted(markers(base));
+    return text.trim() !== "" && same ? text : base;
+  }
+  if (node.kind === "object") {
+    if (!isObject(base) || !isObject(text)) return base;
+    const below = (k: string) => (path === null || node.visual === true || node.open === true ? null : path === "" ? k : `${path}.${k}`);
+    // The item's keys only: a key the item lacks is never added.
+    return Object.fromEntries(Object.entries(base).map(([k, v]) => [k, localized(propNode(node, k, base), v, text[k], below(k), kept)]));
+  }
+  if (node.kind === "map") {
+    if (!isObject(base) || !isObject(text)) return base;
+    return Object.fromEntries(Object.entries(base).map(([k, v]) => [k, localized(node.items, v, text[k], null, kept)]));
+  }
+  if (node.kind === "array") {
+    if (!Array.isArray(base) || !Array.isArray(text)) return base;
+    const by = node.match;
+    if (by === null) return base.map((b, i) => localized(node.items, b, text[i], null, kept));
+    // By the matching key: the first of `by` the item's entry has (an MCQ's images by file or media).
+    return base.map((b) => {
+      const k = isObject(b) ? by.find((x) => b[x] !== undefined) : undefined;
+      const match = k === undefined ? undefined : text.find((t) => isObject(t) && t[k] === (b as Record<string, unknown>)[k]);
+      return localized(node.items, b, match, null, kept);
+    });
+  }
+  return base;
+}
+
+/**
+ * An item as a learner reads it in `lang` (F1 §3.5, plan P19): the item itself in its own language; in a language it
+ * has a translation in, a copy with the translation's text in place of the item's, by the gate's walk of the type's
+ * `$defs/text` (lists by the key `x-match` names, else by position: a lesson's quiz by position, its hands-on tasks by
+ * id, a visual's captions and alt where the translation has them). A field the translation keeps in the item's
+ * language (`keep_base`) and an optional label it leaves out show the item's text, as does a text with other code
+ * blocks, markers or placeholders than the item's. Code, tests, keys, ids and numbers outside the text are always the
+ * item's. The copy is in `lang` (`text_language`) with no `translations`: it is that language's item,
+ * which `project()` publishes as it publishes any. Null when the item has no text in `lang`.
+ */
+export function localizeItem<T>(type: ContentType, item: T, lang: string): T | null {
+  if (!isObject(item)) return null;
+  const base = isTextLanguage(item.text_language) ? item.text_language : "en";
+  if (lang === base) return item;
+  const text = isObject(item.translations) ? item.translations[lang] : undefined;
+  const tree = textTree(type);
+  if (!LEARN_TYPES.includes(type) || !isTextLanguage(lang) || !isObject(text) || tree === null) return null;
+  const { translations: _, ...own } = localized(tree, item, text, "", keptPaths(type, item, text, `translations.${lang}`)) as Record<string, unknown>;
+  return { ...own, text_language: lang } as T;
+}
+
 /** Whether a translation must have text under a node at `path` (relative to it): not a field it keeps in the item's language. */
 function wanted(node: TextNode, value: unknown, path: string, kept: ReadonlySet<string>): boolean {
   if (kept.has(path)) return false;
