@@ -60,11 +60,11 @@ const overview = z.object({
   tutor: z.boolean(),
   checkout: z.boolean().describe("Payments are set up on this server."),
   invoices: z.boolean().describe("Paid orders get a GST tax invoice: the server knows its supplier."),
-  products: z.array(learnerProduct).readonly(),
+  products: z.array(learnerProduct).readonly().describe("What the site sells. No credits pack while the AI is coming soon (ai: soon): nothing would spend the credits."),
   ai: z
     .enum(["on", "soon", "off"])
     .describe(
-      "Sahayak's AI. soon: a paid-plan feature not open yet, so every ask of it is refused with 403 coming_soon and nothing is spent (the author's own first hint is still given); on: open; off: this site has turned the tutor off.",
+      "Sahayak's AI. soon: a paid-plan feature not open yet, so every ask of it is refused with 403 coming_soon and nothing is spent (the author's own first hint is still given), and no credits pack is sold; on: open; off: this site has turned the tutor off.",
     ),
 });
 const tutorAnswer = z.object({
@@ -224,7 +224,8 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
       schema: {
         tags: PREP,
         summary: "Start buying a plan: a Razorpay order at its price",
-        description: "Open Razorpay Checkout with the key and order returned, then confirm with what Checkout hands back.",
+        description:
+          "Open Razorpay Checkout with the key and order returned, then confirm with what Checkout hands back. A credits pack while Sahayak's AI is coming soon: 403 coming_soon, and no order is made.",
         security: LEARNER,
         params: siteParams,
         body: z.object({
@@ -274,7 +275,8 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
       schema: {
         tags: PREP,
         summary: "A plan's price with a coupon, before buying",
-        description: "Checks the coupon as checkout will: active, not past its date, for this plan, with uses left, and not used by this learner before.",
+        description:
+          "Checks the coupon as checkout will: active, not past its date, for this plan, with uses left, and not used by this learner before. A credits pack while Sahayak's AI is coming soon: 403 coming_soon.",
         security: OPEN,
         params: siteParams,
         body: z.object({ productId: z.string().min(1).max(80), coupon: couponCode }),

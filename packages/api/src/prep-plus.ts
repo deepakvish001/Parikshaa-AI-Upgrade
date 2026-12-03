@@ -19,6 +19,7 @@ import {
 import { STATES, creditNote, inclusiveInvoice, validGstin, type Supplier } from "./gst.js";
 import { PracticeError, istDay } from "./practice.js";
 import { GatewayUnavailable, type PaymentGateway } from "./razorpay.js";
+import { COMING_SOON_MESSAGE, TUTOR_COMING_SOON } from "./sahayak.js";
 
 /**
  * Plus (ROADMAP §16): what a practice site sells its learners, and the credits
@@ -39,6 +40,11 @@ import { GatewayUnavailable, type PaymentGateway } from "./razorpay.js";
  * the order is made. Every paid order gets a tax invoice, issued in the same
  * transaction that pays it, with Parikshaa's operator as the supplier — when
  * the server knows who that is (`PARIKSHAA_SUPPLIER_*`).
+ *
+ * While Sahayak's AI is coming soon (sahayak.ts TUTOR_COMING_SOON), credits
+ * buy nothing: no endpoint spends them. A credits pack is then left out of
+ * what the site lists, and quoting or buying one is refused with 403
+ * `coming_soon`, as asking the AI is.
  */
 
 /** The share of a price that is GST, when the price includes it at 18%. */
@@ -79,8 +85,19 @@ export class PrepPlus {
   readonly #gateway: PaymentGateway | null;
   readonly #supplier: Supplier | null;
   readonly #now: () => number;
+  /** Sahayak's AI is coming soon: credits packs are not sold. The same value as the tutor's own `soon`. */
+  readonly aiSoon: boolean;
 
-  constructor(options: { store: PrepPlusStore; practice: PracticeStore; gateway?: PaymentGateway | null; supplier?: Supplier | null; now?: () => number }) {
+  constructor(options: {
+    store: PrepPlusStore;
+    practice: PracticeStore;
+    gateway?: PaymentGateway | null;
+    supplier?: Supplier | null;
+    now?: () => number;
+    /** Sahayak's AI is coming soon; TUTOR_COMING_SOON when absent. Give it the value Sahayak is given. */
+    aiSoon?: boolean;
+  }) {
+    this.aiSoon = options.aiSoon ?? TUTOR_COMING_SOON;
     this.#store = options.store;
     this.#practice = options.practice;
     this.#gateway = options.gateway ?? null;
@@ -193,18 +210,25 @@ export class PrepPlus {
       tutor: settings.tutorEnabled,
       checkout: this.#gateway !== null,
       invoices: this.#supplier !== null,
-      products: products.map((p) => ({ id: p.id, title: p.title, kind: p.kind, days: p.days, credits: p.credits, pricePaise: p.pricePaise, taxPaise: taxIn(p.pricePaise) })),
+      // Credits buy nothing while the AI is coming soon: a pack is not offered.
+      products: products
+        .filter((p) => !(this.aiSoon && p.kind === "credits"))
+        .map((p) => ({ id: p.id, title: p.title, kind: p.kind, days: p.days, credits: p.credits, pricePaise: p.pricePaise, taxPaise: taxIn(p.pricePaise) })),
     };
   }
 
   /**
    * A plan's price with a coupon, checked as checkout checks it: there, at
-   * the plan, for this learner, with uses left and not past its date.
+   * the plan, for this learner, with uses left and not past its date. A
+   * credits pack while the AI is coming soon is refused (403 coming_soon):
+   * nothing would spend what it buys. Checkout quotes first, so it is
+   * refused there too, before an order is made.
    */
   async quote(site: PracticeSite, learner: Learner | null, productId: string, code: string | undefined): Promise<Quote> {
     const settings = await this.#store.settings(practiceLearner(site.orgId, null));
     const product = (await this.#store.products(practiceLearner(site.orgId, null))).find((p) => p.id === productId);
     if (product === undefined || (product.kind !== "credits" && !settings.plusEnabled)) throw new PracticeError("not_found", "No such plan");
+    if (product.kind === "credits" && this.aiSoon) throw new PracticeError("coming_soon", COMING_SOON_MESSAGE);
     const listPaise = product.pricePaise;
     const plain = { productId: product.id, title: product.title, listPaise, discountPaise: 0, pricePaise: listPaise, taxPaise: taxIn(listPaise), coupon: null };
     if (code === undefined || code.trim() === "") return plain;

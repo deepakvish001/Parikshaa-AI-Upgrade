@@ -783,7 +783,7 @@ describe("Sahayak's AI, coming soon in the paid plan", () => {
   describe("on a server as every server is", () => {
     beforeEach(async () => {
       await app.close();
-      ({ app } = await wire(sql, { client, runner, now: () => clock, tutorSoon: true }));
+      ({ app, razorpay } = await wire(sql, { client, runner, now: () => clock, tutorSoon: true }));
     });
 
     it("says soon in the overview, signed in or not, and in the next hint", async () => {
@@ -839,6 +839,30 @@ describe("Sahayak's AI, coming soon in the paid plan", () => {
       // What it said stays the learner's to read and to delete.
       expect((await ok("GET", asha, url)).entries.map((e: { hintLevel: number }) => e.hintLevel)).toEqual([1]);
       expect(await ok("DELETE", asha, `${S}/tutor?problem=${problems.mcq!.slug}`, undefined, 200)).toEqual({ deleted: 1 });
+    });
+
+    it("sells no credits pack: none listed, and quoting or buying one is refused with 403 coming_soon before an order is made", async () => {
+      await ok("PUT", owner, "/practice-admin/plus", { plusEnabled: true }, 200);
+      const plan = await ok("POST", owner, "/practice-admin/plus/products", { title: "Plus, 3 months", kind: "plus", days: 90, credits: 0, pricePaise: 99_900 });
+      const pack = await ok("POST", owner, "/practice-admin/plus/products", { title: "2,000 credits", kind: "credits", credits: 2000, pricePaise: 24_900 });
+      // Staff still see and keep the pack: it is sold again once the AI opens.
+      expect((await ok("GET", owner, "/practice-admin/plus")).products.map((p: { id: string }) => p.id)).toEqual([plan.id, pack.id]);
+      const asha = await signUp();
+      for (const token of [null, asha]) {
+        const overview = await ok("GET", token, `${S}/plus`);
+        expect(overview.ai).toBe("soon");
+        expect(overview.products.map((p: { id: string }) => p.id)).toEqual([plan.id]);
+      }
+      for (const url of [`${S}/plus/quote`, `${S}/plus/checkout`]) {
+        const res = await call("POST", asha, url, { productId: pack.id });
+        expect(res.statusCode, url).toBe(403);
+        expect(res.json(), url).toEqual({ error: "coming_soon", message: COMING_SOON_MESSAGE });
+      }
+      expect(razorpay.orders).toHaveLength(0);
+      expect((await ok("GET", asha, `${S}/orders`)).orders).toEqual([]);
+      // A plan is still sold: only what the AI would spend waits.
+      expect((await ok("POST", asha, `${S}/plus/quote`, { productId: plan.id }, 200)).pricePaise).toBe(99_900);
+      expect((await ok("POST", asha, `${S}/plus/checkout`, { productId: plan.id })).amountPaise).toBe(99_900);
     });
   });
 });
