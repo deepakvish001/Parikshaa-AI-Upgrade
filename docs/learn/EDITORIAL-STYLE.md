@@ -114,8 +114,10 @@ itne seedhe hain ki brute → better → optimal ka safar natak lagta hai. L0 ed
 - Kadam 2 me **ek hi approach**, optimal wala, heading `### Direct approach` (English base) ya `### Seedha tareeka`
   (Hinglish) ke neeche, heading inhi shabdon se shuru ho; `### Brute force`, `### Better`, `### Optimal` nahi.
   Examples, "Kyun ye example?", index 0 se chalna aur pseudocode wahi.
-- **Lambai 800 shabd:** gate L0 editorial ko 800 aur `target_words` me jo chhota ho, uske 85% se neeche fail karta
-  hai, har bhasha me. `editorial_length: {"form": "standard", "target_words": 800}` likho.
+- **Lambai:** naya ya dobara likha L0 editorial `form: "long"`, `target_words: 3000` (owner ka faisla 11, 3 Dec 2026;
+  §3): gate 2,550 se neeche fail karta hai, har bhasha me. Chhota roop lambai nahi ghatata: extra shabd examples,
+  galat raaston aur variants se aate hain. Purane launch editorials `form: "standard"` hain: unhe gate 800 aur
+  `target_words` me jo chhota ho, uske 85% se neeche fail karta hai (800 ki chhoot sirf `standard` par).
 - Dry-run visual rehta hai (kadam 4 me `[[visual:<id>]]`), `[[code-tabs]]` aur kam se kam ek `> **Note:**` bhi.
 - `approaches`: L0 par rules sirf `optimal` maangte hain, par schema abhi kam se kam 2 entries maangta hai
   (`minItems: 2`), isliye ek chhota `brute` summary bhi rakho.
@@ -133,7 +135,11 @@ Launch content me ye roop lagane se pehle owner ki haan chahiye (DSA-CP §15 kad
   content me wo rahega. **AI se bane content me koi niji kissa nahi banega**; tip seedhi likhenge.
 - **Bahar ke problem links nahi:** source me ~120 LeetCode links hain; hamare editorial sirf **apne bank** ke problems
   se judte hain.
-- **Lambai:** Easy ~1,800–2,500 shabd, Medium ~2,500–3,500, Hard ~3,500–5,000 (source: 2,000–3,450). L0: §2a.
+- **Lambai level se** (owner ka faisla 11, 3 Dec 2026; tracker 142w): har naya ya dobara likha DSA editorial
+  `form: "long"`, `target_words` L0 3,000 · L1 5,500 · L2 9,500 · L3/L4 11,000 (dono bhasha, code blocks ginti se
+  bahar). Gate 85% se neeche fail karta hai (2,550 · 4,675 · 8,075 · 9,350; `LONG_EDITORIAL_WORDS`,
+  `content-rules.ts`). Lambai gehrai se aati hai, bharti se nahi: §6 ki depth list. Purane 1,672 launch editorials
+  `standard` hain (source jaise 2,000–3,450) aur naya roop aane tak live rehte hain. L0 ka chhota roop: §2a.
 - **Do bhasha** ([CONTENT-FORMAT.md](../content/CONTENT-FORMAT.md) §2h): item pehle simple English me (chhote vaakya,
   roz ke shabd, ek vaakya me ek baat), phir uska Hinglish translation (Roman script, technical shabd English me).
   Dono me wahi code, wahi markers, aur numbers digits me ("3 log", "teen log" nahi).
@@ -170,6 +176,42 @@ Har editorial me kam se kam: 1 example visual + 1 dry-run slider (5–12 frames)
 
 ## 6. Machine checks (factory ka style critic)
 
+**Lamba editorial: shabd kahan jaate hain** (STAGING-FINISH §6.1 ka 9,500 ka bantwara, level ke hisaab se):
+
+| Kadam | L0 (3,000) | L1 (5,500) | L2 (9,500) | L3/L4 (11,000) | Isme kya |
+|---|---|---|---|---|---|
+| Problem | ~130 | ~230 | ~400 | ~460 | statement bold me, ek example aur kyun |
+| Understand The Problem | ~570 | ~1,040 | ~1,800 | ~2,080 | input/output ke sawaal-jawab, signature, C++ aur Java me input padhna |
+| Coming Up With The Solution | ~1,360 | ~2,490 | ~4,300 | ~4,980 | examples, index 0 se chalna, brute → better → optimal, galat raaste, proof sketch, recap, pseudocode |
+| Writing The Solution | ~280 | ~520 | ~900 | ~1,040 | sanity checks, `[[code-tabs]]`, C++ aur Java reference line-by-line |
+| Testing / Reflection | ~660 | ~1,220 | ~2,100 | ~2,430 | dry run, time/space, observations, hal kiye variants, aam galtiyan aur unka verdict, related, interview follow-ups |
+
+**Gehrai ki ginti** (§6.1 ke niyam, level ke hisaab se; `scripts/content-editorial-depth.mjs` ka `DEPTH`):
+
+| Level | Poore hal kiye examples | Galat raaste (galat output ke saath) | Hal kiye variants | Proof sketch |
+|---|---|---|---|---|
+| L0 | 3 | 1 | 1 | nahi (ek line "ye sahi kyun hai" kaafi) |
+| L1 | 4 | 2 | 1 | haan |
+| L2 | 4 | 2 | 2 | haan |
+| L3, L4 | 5 | 3 | 2 | haan |
+
+Sab level par: ≥ 3 `> **Note:**` aur ≥ 3 "Why this example?" (gate), brute → better → optimal (L0: `### Direct
+approach`), `### Related problems` apne bank ke slugs ke saath.
+
+**Markers jo script ginti hai** (inhi shabdon me likho, taaki ginti sahi ho; Hinglish bracket me):
+
+- example: `**Example 1:** ...`, uske neeche `**Why this example?**` (`**Kyun ye example?**`);
+- galat raasta: uska galat output, phir `**But this gives the wrong answer!**` (`**Par ye galat jawab deta hai!**`);
+- `### Proof sketch` (`### Proof ka khaka`): optimal sahi kyun hai;
+- `### Solved variants` (`### Hal kiye hue variants`), har variant `#### Variant 1: ...`;
+- `### Related problems` (`### Jude hue problems`), slugs backticks me.
+
+**Depth script** (intake par, upload ka gate nahi: STAGING-FINISH §7 ka faisla 7): `node
+scripts/content-editorial-depth.mjs <item ya stage folder>`. Error sirf ek: 12 ya zyada shabd ka paragraph do baar.
+Baaki note: 8 shabd ke dohraaye phrase text ke 3% se upar (ya ek phrase 6 baar), Understand/Coming Up/Testing apne
+hisse ke ek-tihaai se kam, upar ki ginti se kam, proof ya Related problems nahi, `related` ka slug kisi item me nahi.
+`--strict` par note bhi error (pilot aur Claude ke drafts isi se jaate hain).
+
 Ek editorial tab hi review me jaata hai jab:
 
 - 4 headings sahi kram me; kadam 1 me input/output ke Q&A; kadam 2 me ≥ 3 examples, har ek par "Kyun"; ek chuna
@@ -177,7 +219,7 @@ Ek editorial tab hi review me jaata hai jab:
   kadam 4 me time + space + ≥ 3 observations + ≥ 2 related (apne bank se).
 - Har code 4 bhasha me runner par sab test pass; har dry-run frame code chala kar bana.
 - Mana shabd nahi (AI ke ghise-pite shabd, banaye hue niji kisse), bahar ke problem sites ke link nahi.
-- Lambai mushkil ke hisaab se.
+- Lambai level ke hisaab se (§3): gate 85% par fail; depth script ki ginti poori (upar).
 - Duplicate jaanch: hamare bank se bahut milta-julta nahi.
 
 ## 7. Sample-first

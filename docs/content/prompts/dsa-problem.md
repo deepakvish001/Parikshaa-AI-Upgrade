@@ -80,15 +80,26 @@ JavaScript) of its limit on its slowest test gets a warning: give it room.
   frames), time and space complexity with how they come, 3–5 interesting observations, common mistakes, related
   problems (our slugs from the request), interview follow-ups, revision card. Last line in bold.
 - `> **Note:**` callouts: at least three for `form: long`, at least one for `standard` (and as many "**Why this
-  example?**"). Length: `editorial_length` from the request (form `long`: about 7,000–8,000 words; `standard`: as the
-  request says). Long means deeper, not padded: more examples worked in full, more wrong turns explained, a proof
-  sketch of why the optimal is right, follow-up variants solved.
+  example?**"). Other callouts may be `> [!TIP]` or `> [!WARNING]` (CONTENT-FORMAT §2d); the Notes stay
+  `> **Note:**`, which the gate counts.
+- **Length by level** (owner decision 11, 3 Dec 2026; CONTENT-FORMAT §4): every editorial is `form: "long"` with
+  `target_words` L0 3,000 · L1 5,500 · L2 9,500 · L3 and L4 11,000, in English and in Hinglish alike, words counted
+  outside code blocks. The validator fails it below 85% (2,550 · 4,675 · 8,075 · 9,350). About where the words go
+  (EDITORIAL-STYLE §6): Problem 4%, Understand 19% (the input and output questions, the signature, reading the input
+  in C++ and Java), Coming Up 45%, Writing 10% (the C++ and Java references line by line), Testing 22% (the dry run,
+  solved variants, common mistakes with their verdicts, interview follow-ups, related problems).
+- **Long means deeper, never padded.** At least, by level (L0 · L1 · L2 · L3/L4): examples worked in full 3 · 4 · 4 · 5,
+  each labelled `**Example 1:**` and followed by "**Why this example?**"; wrong turns 1 · 2 · 2 · 3, each with the
+  wrong output it gives and the line "**But this gives the wrong answer!**"; a `### Proof sketch` of why the optimal
+  is right (from L1); `### Solved variants` with 1 · 1 · 2 · 2 `#### Variant 1: ...`; `### Related problems`. No
+  paragraph twice, no phrase repeated to fill space: `scripts/content-editorial-depth.mjs --strict` reads each
+  editorial for these before it goes in.
 - **Level L0** (EDITORIAL-STYLE §2a, CONTENT-FORMAT §4): step 2 may have one approach, the optimal one, under
-  `### Direct approach` (in the Hinglish: `### Seedha tareeka`) instead of `### Brute force` → `### Optimal`, and
-  800 words are enough (`editorial_length.target_words` from the request; the validator holds an L0 editorial to
-  the lower of that and 800). Keep the 5 `##` headings, the examples with "**Why this example?**", one wrong turn,
-  `[[code-tabs]]` and the dry run. `approaches` still has 2 entries (the schema's minimum): a short `brute` and the
-  `optimal`. The full brute → optimal shape is still taken at L0 when the request asks for it.
+  `### Direct approach` (in the Hinglish: `### Seedha tareeka`) instead of `### Brute force` → `### Optimal`. It is
+  still a long editorial of 3,000 words: the words go into more examples, wrong turns, both languages' code walk and
+  a variant. Keep the 5 `##` headings, `[[code-tabs]]` and the dry run. `approaches` still has 2 entries (the
+  schema's minimum): a short `brute` and the `optimal`. (The 800-word L0 rule is only for the old `standard`
+  editorials.)
 
 **Also**: `approaches` (brute/better/optimal with time, space, a two-line summary), `visuals` (at least one
 `dry-run`: `data.frames` = list of `{step, note, vars}`; the traced format `parikshaa.visual/trace@1` comes with slice
@@ -104,7 +115,9 @@ the text inside `data`, such as frame notes, matched by `id`), `revision_card`, 
 as many as in English; it meets the same `target_words` (85% at least). Code blocks, `[[code-tabs]]`,
 `[[visual:<id>]]`, every inline `` `code` `` span (never translated, as many times: `` `1 ≤ n ≤ 10^5` `` stays as it
 is) and every number exactly as in the English, in the statement, formats, constraints and hints most of all: a
-difference there is an error. The words around the code in `input_format`, `output_format` and `constraints` are
+difference there is an error. The Hinglish editorial uses the same depth markers in Hinglish: "**Kyun ye example?**",
+"**Par ye galat jawab deta hai!**", `### Proof ka khaka`, `### Hal kiye hue variants` with `#### Variant 1: ...`,
+`### Jude hue problems`. The words around the code in `input_format`, `output_format` and `constraints` are
 translated too ("Har string me `1` se `10^5` letters hain"). In a folder bundle the Hinglish editorial is its own
 file: `{"$file": "editorial.hg.md"}` next to `editorial.md`. **English on purpose:** only when the request says the
 statement stays in English (the launch content has none: owner, 1 Dec 2026), leave `statement`,
@@ -118,7 +131,7 @@ slug: <slug>            version: 1          tier: public  (premium problems wait
 difficulty: <easy|medium|hard>   level: <L0|L1|L2|L3|L4>   rating: <800-2400>
 pattern: <e.g. sliding-window, monotonic-deque>
 topics: <labels>        related slugs: <2-4 of ours>
-editorial_length: {"form": "long", "target_words": 7000}
+editorial_length: {"form": "long", "target_words": <L0 3000 | L1 5500 | L2 9500 | L3, L4 11000>}
 text_language: en       translations: hi-Latn       author: <name>
 placement: {"track": "<slug>", "module": "<title>", "position": <n>}
 glossary (optional): yes, for <who>       expected_from (L3/L4 only): python | cpp
