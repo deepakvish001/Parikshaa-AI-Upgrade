@@ -2,6 +2,7 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { CodeQuestion, CodeTest } from "@parikshaa/core";
+import { lessonTextOverlay, problemTextOverlay } from "@parikshaa/store";
 import { describe, expect, it } from "vitest";
 import { contentTypeOf } from "./content-bundle.js";
 import { runGates, type Built } from "./content-gates.js";
@@ -472,6 +473,9 @@ describe("the repository's content in both languages", () => {
         const hiText = textOf(hi)!;
         const [enOverlays, hiOverlays] = [overlaysOf(enText), overlaysOf(hiText)];
         expect(hiOverlays.length, where).toBe(enOverlays.length);
+        // What the store keeps (plan P09): its strict overlays take every one as it is.
+        for (const o of [...enOverlays, ...hiOverlays]) expect(problemTextOverlay.safeParse(o).error, where).toBeUndefined();
+        for (const t of [enText, hiText]) if (t.kind === "lesson") expect(lessonTextOverlay.safeParse(t.lesson).error, where).toBeUndefined();
         for (const [i, o] of hiOverlays.entries()) {
           for (const k of Object.keys(o)) expect(OVERLAY_KEYS.has(k), `${where}: ${k}`).toBe(true);
           expect(Object.keys(o.tests ?? {}).sort(), where).toEqual(Object.keys(enOverlays[i]!.tests ?? {}).sort());
