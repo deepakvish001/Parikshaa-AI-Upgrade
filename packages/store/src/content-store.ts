@@ -1260,6 +1260,100 @@ export class ContentStore {
       return { items, next: rows.length < limit || last === undefined ? null : last.slug };
     }, move(orgId));
   }
+
+  // --- the live rows' text again (content-reproject.ts) ---------------------------------------------
+
+  /**
+   * The published items, `limit` at a time by namespace and slug after
+   * `after`, for writing their live rows' text again as publishing writes it
+   * now (plan 142p): a re-import skips an unchanged version, so the rows keep
+   * the text the server that published them wrote. Where the item kept is the
+   * published version (its version and hash), the item, an MCQ's solver
+   * values (`built.values`, which its text is filled from) and the live row's
+   * text and `updated_at` as read; where a newer version is kept as a draft
+   * over it, the published version's item is gone, and only the versions.
+   *
+   * Paged as `inlineTests` is (inline-tests.ts): the WHERE holds no jsonb
+   * operator, and the item (and an MCQ's values) are read on the page's rows
+   * alone; never the built's tests.
+   */
+  async liveTexts(orgId: OrgId, options: { readonly after: { readonly namespace: ContentNamespace; readonly slug: string } | null; readonly limit: number }): Promise<LiveTextsPage> {
+    const limit = Math.max(1, Math.floor(options.limit));
+    return this.#sql.transaction(async (tx) => {
+      // The key after ('', ''), on the first page: every namespace sorts after the empty string. `k` is the page.
+      const rows = await tx.query<{
+        namespace: ContentNamespace;
+        slug: string;
+        type: ContentType;
+        version: number;
+        published_version: number;
+        kept: boolean;
+        item: unknown;
+        values: unknown;
+        row_id: string | null;
+        text: string | null;
+        seen: string | null;
+      }>(
+        `SELECT k.namespace, k.slug, k.type, k.version, k.published_version, k.kept,
+                CASE WHEN k.kept THEN k.item END AS item,
+                CASE WHEN k.kept AND k.type = 'mcq' THEN k.built->'values' END AS values,
+                coalesce(p.id, l.id) AS row_id,
+                CASE WHEN k.kept THEN coalesce(p.editorial, l.body) END AS text,
+                coalesce(p.updated_at, l.updated_at)::text AS seen
+           FROM (SELECT namespace, slug, type, version, published_version, problem_id, lesson_id, item, built,
+                        version = published_version AND hash = published_hash AS kept
+                   FROM content_items
+                  WHERE org_id = $1 AND published_version IS NOT NULL AND (namespace, slug) > ($2::text, $3::text)
+                  ORDER BY namespace, slug
+                  LIMIT $4) k
+           LEFT JOIN practice_problems p ON k.namespace = 'problem' AND p.org_id = $1 AND p.id = k.problem_id
+           LEFT JOIN prep_lessons l ON k.namespace = 'lesson' AND l.org_id = $1 AND l.id = k.lesson_id
+          ORDER BY k.namespace, k.slug`,
+        [orgId, options.after?.namespace ?? "", options.after?.slug ?? "", limit],
+      );
+      const items = rows.map(
+        (r): LiveTextItem => ({
+          namespace: r.namespace,
+          slug: r.slug,
+          type: r.type,
+          version: Number(r.version),
+          publishedVersion: Number(r.published_version),
+          item: r.kept ? r.item : null,
+          values: r.kept && isObject(r.values) ? (r.values as Readonly<Record<string, unknown>>) : null,
+          row: r.row_id === null || r.seen === null ? null : { id: r.row_id, text: r.text ?? "", seen: r.seen },
+        }),
+      );
+      const last = rows.at(-1);
+      return { items, next: rows.length < limit || last === undefined ? null : { namespace: last.namespace, slug: last.slug } };
+    }, move(orgId));
+  }
+}
+
+/** A page of `ContentStore.liveTexts`. */
+export interface LiveTextsPage {
+  /** The published items read, by namespace and slug. */
+  readonly items: readonly LiveTextItem[];
+  /** Where the next page starts: the last item read. Null when this page read the last. */
+  readonly next: { readonly namespace: ContentNamespace; readonly slug: string } | null;
+}
+
+/** A published item and its live row's text (`ContentStore.liveTexts`). */
+export interface LiveTextItem {
+  readonly namespace: ContentNamespace;
+  readonly slug: string;
+  readonly type: ContentType;
+  /** The version kept: a newer draft's, when it is over `publishedVersion`. */
+  readonly version: number;
+  readonly publishedVersion: number;
+  /** The published version's item, when it is the one kept; null when a newer version is kept as a draft over it. */
+  readonly item: unknown;
+  /** An MCQ's solver values for its default set, kept with its built; null for any other item. */
+  readonly values: Readonly<Record<string, unknown>> | null;
+  /**
+   * The practice problem (DSA, SQL, MCQ) or lesson it was written to: its id, its editorial or body (empty when the
+   * item is not the one kept), and its `updated_at` as read, for a guarded write. Null when the row is gone.
+   */
+  readonly row: { readonly id: string; readonly text: string; readonly seen: string } | null;
 }
 
 /** A JSON object, as `jsonb_typeof` names one: not null, not an array. */

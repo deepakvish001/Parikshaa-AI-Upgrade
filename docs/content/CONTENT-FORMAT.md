@@ -612,7 +612,7 @@ and P20a.
 | Brute, wrong solutions, generators, validator, test plan, structured constraints | DSA | Kept for the gates; tests materialised into `question.tests` |
 | Large tests in object storage | DSA `random_large`, `anti` | Inline in `question.tests`, each input and expected output ≤ 1 MiB until P37 (tests over 64 KB by hash from a private bucket, the runner up to 16 MiB; plan D25) |
 | Expected outputs from C++ | `expected_from: cpp` | Accepted and kept; the Python reference makes them until P35g |
-| Code tabs and visuals renderer | `[[code-tabs]]`, `[[visual:id]]` | Replace `[[code-tabs]]` with one fenced block per reference; replace a visual with its alt text (dry-run: a table of frames) |
+| Code tabs and visuals renderer | `[[code-tabs]]`, `[[visual:id]]` | Replace `[[code-tabs]]` with one fenced block per reference; replace a visual with its alt text; an authored dry run (`frames@1`) as its alt in italics and a numbered list of its step captions, a traced one (`trace@1`) as its alt only (plan 142p, 3 Dec 2026; before: a table of frames); `// viz:` and `# viz:` markers stripped from the code tabs, line numbers kept |
 | Pictures from a bundle, pictures on Learn | `media`, `[[img:key]]`, MCQ `images` | MCQ `images` fail gate 2 until P18; an item with pictures is refused at publish until P20b; picture checks at intake in P05 |
 | Glossary toggle | `glossary` | Kept with the item; the statement's "Shabdkosh" toggle comes with P46 |
 | Java starter fold | `// fold:start In` … `// fold:end` in a Java starter | Plain comments; the editor folds them from P46 |

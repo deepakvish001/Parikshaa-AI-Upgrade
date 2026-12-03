@@ -1,6 +1,7 @@
 import type { OrgId } from "@parikshaa/core";
+import { moveTimeout } from "./inline-tests.js";
 import { practiceStaff, type PracticeScope } from "./practice-store.js";
-import type { SqlExecutor } from "./sql.js";
+import type { SqlExecutor, TransactionSettings } from "./sql.js";
 
 /**
  * Prep (ROADMAP §16, migration 0019): tracks of lessons and problems, the study
@@ -13,12 +14,13 @@ import type { SqlExecutor } from "./sql.js";
  * one), and a reward's key makes paying it twice a no-op.
  */
 
-function scoped<T>(sql: SqlExecutor, scope: PracticeScope, fn: (tx: SqlExecutor) => Promise<T>): Promise<T> {
+function scoped<T>(sql: SqlExecutor, scope: PracticeScope, fn: (tx: SqlExecutor) => Promise<T>, extra: TransactionSettings = {}): Promise<T> {
   return sql.transaction(fn, {
     "parikshaa.org_id": scope.orgId,
     "parikshaa.actor": scope.actor,
     "parikshaa.attempt_id": "",
     "parikshaa.learner_id": scope.actor === "learner" ? (scope.learnerId ?? "") : "",
+    ...extra,
   });
 }
 
@@ -278,6 +280,27 @@ export class PrepStore {
         throw error;
       }
     });
+  }
+
+  /**
+   * Put a lesson's body in place of its own, only if the row is as it was read
+   * (`seen`, its `updated_at`): the live rows' text written again as
+   * publishing writes it now (content-reproject.ts). Nothing else of the row
+   * changes. False when it changed since.
+   */
+  async setLessonBody(orgId: OrgId, id: string, seen: string, body: string): Promise<boolean> {
+    return scoped(
+      this.#sql,
+      practiceStaff(orgId),
+      async (tx) => {
+        const rows = await tx.query<{ id: string }>(
+          `UPDATE prep_lessons SET body = $4, updated_at = now() WHERE org_id = $1 AND id = $2 AND updated_at = $3::timestamptz RETURNING id`,
+          [orgId, id, seen, body],
+        );
+        return rows.length > 0;
+      },
+      moveTimeout,
+    );
   }
 
   // --- tracks --------------------------------------------------------------------------

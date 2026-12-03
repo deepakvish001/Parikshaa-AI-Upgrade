@@ -781,6 +781,27 @@ export class PracticeStore {
     );
   }
 
+  /**
+   * Put a problem's editorial in place of its own, only if the row is as it
+   * was read (`seen`, its `updated_at`): the live rows' text written again as
+   * publishing writes it now (content-reproject.ts). Nothing else of the row
+   * changes. False when it changed since.
+   */
+  async setEditorial(orgId: OrgId, id: string, seen: string, editorial: string): Promise<boolean> {
+    return scoped(
+      this.#sql,
+      practiceStaff(orgId),
+      async (tx) => {
+        const rows = await tx.query<{ id: string }>(
+          `UPDATE practice_problems SET editorial = $4, updated_at = now() WHERE org_id = $1 AND id = $2 AND updated_at = $3::timestamptz RETURNING id`,
+          [orgId, id, seen, editorial],
+        );
+        return rows.length > 0;
+      },
+      moveTimeout,
+    );
+  }
+
   // --- contests ---------------------------------------------------------------------
 
   async contests(scope: PracticeScope): Promise<readonly Contest[]> {

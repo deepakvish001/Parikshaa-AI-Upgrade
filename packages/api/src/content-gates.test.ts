@@ -1,7 +1,12 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { RunnerUnavailable, type TestStatus } from "@parikshaa/runner";
+import { filesBundle } from "./content-bundle.js";
 import { NOT_CHECKED, overRunnerLimit, runGates } from "./content-gates.js";
-import { project, projectionProblems, visualText } from "./content-publish.js";
+import { project, projectionProblems, stripVizMarkers, visualText } from "./content-publish.js";
+import type { DsaItem } from "./content/types.js";
 import { ADD, dsaItem, FAKE_PROGRAMS, fakeRunner, HELLO, lessonItem, mcqItem, ORDERS, SOLVER, sqlItem, SUM } from "./testing/content-fixtures.js";
 
 /** Gates 3–11 of a content upload, on a fake runner that knows what the fixtures' programs print (row 141 part B). */
@@ -298,5 +303,191 @@ describe("the projection", () => {
   it("shows a visual it cannot draw as what it shows", () => {
     expect(visualText({ id: "g", kind: "graph", alt: "Three towns joined in a ring.", data: {} })).toBe("*Three towns joined in a ring.*");
     expect(SOLVER).toContain("json.dumps");
+  });
+
+  // Plan 142p (3 Dec 2026): the 112 authored lesson dry runs went live as a row of pipes with an empty Note column.
+  // frames@1 keeps a step's text in `caption`, the table read only vars and note, and the brand Markdown has no table.
+  const FIB = {
+    id: "fib-stack",
+    kind: "dry-run",
+    alt: "The call stack while fib(2) runs.",
+    data: {
+      schema: "parikshaa.visual/frames@1",
+      layers: [{ id: "stack", layer: "array", label: "call stack (bottom to top)" }],
+      frames: [
+        { step: "call", caption: "main calls fib(2). Its frame goes on the stack.", state: { stack: { cells: ["fib(2)"], active: 0 } } },
+        { step: "base", caption: "fib(1) is a base case:\n  it returns 1 at once.", state: { stack: { cells: ["fib(2)", "fib(1)"], active: 1 } } },
+        { step: "return", caption: "fib(2) has both answers and returns 1 + 0 = 1.", state: { stack: { cells: ["fib(2)"], active: 0 } } },
+      ],
+    },
+  };
+
+  it("shows an authored dry run (frames@1) as its description, then every step's caption as a numbered list", () => {
+    const text = visualText(FIB);
+    expect(text).toBe(
+      [
+        "*The call stack while fib(2) runs.*",
+        "",
+        "1. main calls fib(2). Its frame goes on the stack.",
+        "2. fib(1) is a base case: it returns 1 at once.",
+        "3. fib(2) has both answers and returns 1 + 0 = 1.",
+      ].join("\n"),
+    );
+    expect(text).not.toContain("| Step |");
+    expect(text).not.toMatch(/\|\s*\|/);
+    // In a lesson's body, under its section.
+    const projected = project("lesson", lessonItem({ sections: [{ ...lessonItem().sections[0]!, visual: FIB }, ...lessonItem().sections.slice(1)] }), {});
+    if (projected.kind !== "lesson") throw new Error("expected a lesson");
+    for (const f of FIB.data.frames) expect(projected.lesson.body).toContain(f.caption.replace(/\s*\n\s*/g, " "));
+    expect(projected.lesson.body).not.toContain("|");
+  });
+
+  it("writes the dry run as the server before plan 142p did, when re-projecting asks (content-reproject.ts): the table, the Note column empty", () => {
+    expect(visualText(FIB, "before-142p")).toBe(["*The call stack while fib(2) runs.*", "", "| Step | Note |", "| --- | --- |", "| call |  |", "| base |  |", "| return |  |"].join("\n"));
+    const item = lessonItem({ sections: [{ ...lessonItem().sections[0]!, visual: FIB }, ...lessonItem().sections.slice(1)] });
+    const [now, before] = [project("lesson", item, {}), project("lesson", item, {}, "before-142p")];
+    if (now.kind !== "lesson" || before.kind !== "lesson") throw new Error("expected a lesson");
+    expect(before.lesson.body).toBe(now.lesson.body.replace(visualText(FIB), visualText(FIB, "before-142p")));
+    expect([before.quiz, before.handsOn]).toEqual([now.quiz, now.handsOn]);
+  });
+
+  // Plan 142p review: the brand Markdown has no escapes, and `*a * a + b * b = 13*` went live as "a " in italics, the
+  // rest upright, a stray `*` at its end (S1 nested-loops, S4 number-theory-basics, 13 DSA editorials' trace alts).
+  it("puts a description holding a `*` in `_` italics, or upright when it holds a `_` too; the earlier text kept it in `*`", () => {
+    const alt = "Dry run of the search for a * a + b * b = 13.";
+    const graph = (a: string) => ({ id: "g", kind: "graph", alt: a, data: {} });
+    expect(visualText(graph(alt))).toBe(`_${alt}_`);
+    expect(visualText({ ...FIB, alt }).split("\n").slice(0, 3)).toEqual([`_${alt}_`, "", "1. main calls fib(2). Its frame goes on the stack."]);
+    expect(visualText(graph("dp_table * 2 is read once."))).toBe("dp_table * 2 is read once.");
+    expect(visualText(graph(alt), "before-142p")).toBe(`*${alt}*`);
+    // A code example's caption, the same way.
+    const caption = "C++ Node** against a Java dummy";
+    const item = lessonItem({ sections: [{ ...lessonItem().sections[0]!, code: [{ lang: "cpp", src: "int main() {}", caption }] }, ...lessonItem().sections.slice(1)] });
+    const [now, before] = [project("lesson", item, {}), project("lesson", item, {}, "before-142p")];
+    if (now.kind !== "lesson" || before.kind !== "lesson") throw new Error("expected a lesson");
+    expect(now.lesson.body).toContain(`\n_${caption}_\n`);
+    expect(before.lesson.body).toContain(`\n*${caption}*\n`);
+  });
+
+  it("shows a traced dry run (trace@1) as its description alone: its frames are a range, not steps", () => {
+    const trace = { id: "t", kind: "dry-run", alt: "The first sample, call by call.", data: { schema: "parikshaa.visual/trace@1", frames: { min: 5, max: 12, sample: "spread" }, steps: { leaf: { caption: "{row}" } } } };
+    expect(visualText(trace)).toBe("*The first sample, call by call.*");
+  });
+
+  it("keeps a dry run of vars and notes (the samples) as the table it was", () => {
+    const walk = (dsaItem().visuals as { id: string; kind: string; alt: string; data: Record<string, unknown> }[])[0]!;
+    expect(visualText(walk)).toBe(
+      ["*The running total after each value of 1 2 3.*", "", "| Step | total | Note |", "| --- | --- | --- |", "| 1 | 1 | add 1 |", "| 2 | 3 | add 2 |"].join("\n"),
+    );
+  });
+});
+
+describe("the solution code an editorial shows (plan 142p)", () => {
+  // A line that held only a marker stays, empty: the player highlights a step's line by its number in the text
+  // [[code-tabs]] shows (F2-dryrun.md §3.2.3, "line numbers unchanged"). S0-S5 have none.
+  it("drops a trailing `// viz: <id>` or `# viz: <id>` marker, and keeps every line where it was", () => {
+    const src = [
+      "#include <bits/stdc++.h>",
+      "int main() {",
+      "    long long total = 0;  // viz: start",
+      "    for (int x : v) total += x; // viz: add_one",
+      "    // viz: combine-left",
+      "",
+      "    return 0;\t// viz: end-2 \t",
+      "}",
+    ].join("\n");
+    expect(stripVizMarkers(src)).toBe(["#include <bits/stdc++.h>", "int main() {", "    long long total = 0;", "    for (int x : v) total += x;", "", "", "    return 0;", "}"].join("\n"));
+    expect(stripVizMarkers("def f(n):\n    return 1  # viz: leaf\n    # viz: combine\n")).toBe("def f(n):\n    return 1\n\n");
+  });
+
+  // A ZIP made on Windows keeps its line endings ($file sources are read as they are).
+  it("drops the marker from a line ending \\r\\n too, the line ending kept", () => {
+    expect(stripVizMarkers("x = 1  # viz: leaf\r\ny = 2 // viz: add-one \r\n#include <map>\r\n")).toBe("x = 1\r\ny = 2\r\n#include <map>\r\n");
+  });
+
+  it("keeps #include, // vizier, a marker inside a string, an ordinary # comment and anything that is not exactly a marker", () => {
+    const kept = [
+      "#include <vector>",
+      "#define N 100 // viz: is the macro's",
+      "int vizier = 0; // vizier counts calls",
+      'cout << "// viz: leaf" << endl;',
+      'print("# viz: leaf")',
+      "x = 1  # the total so far",
+      "y = 2  # viz:leaf",
+      "z = 3  # viz: Leaf",
+      "w = 4  # viz: leaf and more",
+      "## viz heading",
+      "",
+    ];
+    expect(stripVizMarkers(kept.join("\n"))).toBe(kept.join("\n"));
+  });
+
+  it("shows the real S5 problem's C++, Java and Python with no marker, every other line as written", () => {
+    const LAUNCH = fileURLToPath(new URL("../../../content/launch", import.meta.url));
+    const folder = join(LAUNCH, "S5", "recursion-tree-and-leap-of-faith", "problems", "triangle-path-target");
+    const files = new Map<string, Uint8Array>([["manifest.json", readFileSync(join(LAUNCH, "S5", "manifest.json"))]]);
+    const walk = (dir: string): void => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        if (e.isDirectory()) walk(join(dir, e.name));
+        else files.set(relative(LAUNCH, join(dir, e.name)).split("\\").join("/").replace(/^S5\//, ""), readFileSync(join(dir, e.name)));
+      }
+    };
+    walk(folder);
+    const bundle = filesBundle(files);
+    expect(bundle.items).toHaveLength(1);
+    const item = bundle.items[0]!.item as DsaItem;
+    const projected = project("dsa-problem", item, {});
+    if (projected.kind !== "problem") throw new Error("expected a problem");
+    const editorial = projected.problem.editorial;
+    expect(editorial).not.toContain("viz:");
+    // As the server before plan 142p wrote it (re-projecting matches a live row against it): the markers in.
+    const before = project("dsa-problem", item, {}, "before-142p");
+    if (before.kind !== "problem") throw new Error("expected a problem");
+    expect(before.problem.editorial).toContain("// viz: ");
+    expect(stripVizMarkers(before.problem.editorial)).toBe(editorial);
+    let markers = 0;
+    for (const lang of ["cpp", "java", "python"]) {
+      const src = item.solutions.find((s) => s.role === "reference" && s.lang === lang)!.src.replace(/\n+$/, "");
+      const before = src.split("\n");
+      markers += before.filter((l) => / viz: /.test(l)).length;
+      // The [[code-tabs]] block: the editorial's longest in that language (its prose shows short snippets too).
+      const blocks = [...editorial.matchAll(new RegExp("```" + lang + "\\n([\\s\\S]*?)\\n```", "g"))].map((m) => m[1]!.split("\n"));
+      const shown = blocks.reduce((a, b) => (b.length > a.length ? b : a), []);
+      // Line by line: the same, or the same with its trailing marker gone. No line added, dropped or otherwise changed.
+      expect(shown).toHaveLength(before.length);
+      before.forEach((line, i) => {
+        if (shown[i] !== line) expect([line.startsWith(shown[i]!), line.slice(shown[i]!.length)]).toEqual([true, expect.stringMatching(/^[ \t]+(\/\/|#) viz: [a-z0-9_-]+$/)]);
+      });
+    }
+    expect(markers).toBeGreaterThan(5);
+  });
+
+  it("strips every marker in content/launch's reference solutions and changes no other line", () => {
+    const LAUNCH = fileURLToPath(new URL("../../../content/launch", import.meta.url));
+    const counts = { files: 0, lines: 0, slash: 0, hash: 0, changed: 0, dropped: 0, left: 0 };
+    const walk = (dir: string): void => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const full = join(dir, e.name);
+        if (e.isDirectory()) walk(full);
+        else if (/^reference\.\w+$/.test(e.name) && dir.endsWith("solutions")) {
+          counts.files++;
+          const src = readFileSync(full, "utf8");
+          const before = src.split("\n");
+          const after = stripVizMarkers(src).split("\n");
+          counts.lines += before.length;
+          counts.slash += before.filter((l) => l.includes("// viz: ")).length;
+          counts.hash += before.filter((l) => l.includes("# viz: ")).length;
+          counts.left += after.filter((l) => l.includes("viz:")).length;
+          counts.dropped += before.length - after.length;
+          counts.changed += before.filter((l, i) => after[i] !== l).length;
+        }
+      }
+    };
+    walk(LAUNCH);
+    // 3 Dec 2026: 1,672 problems' C++, Java and Python references, 9,261 `//` and 4,629 `#` markers, each trailing code.
+    expect(counts.files).toBeGreaterThanOrEqual(1672 * 5);
+    expect(counts.slash).toBeGreaterThanOrEqual(9261);
+    expect(counts.hash).toBeGreaterThanOrEqual(4629);
+    expect(counts).toMatchObject({ left: 0, dropped: 0, changed: counts.slash + counts.hash });
   });
 });

@@ -19,9 +19,11 @@
 # a hands-on task's stored set in place of its tests (plan 142o, storeHandsOn
 # in content-publish.ts; an API from before fails publishing it). The import
 # keeps sets over 64 KiB there and first moves there what earlier runs kept
-# inline. It stops before anything changes when the API is not running or
-# cannot read them: deploy first. The CLI prints the report; its exit code is
-# this script's: 1 when any item failed.
+# inline, then writes the live rows' text again as publishing writes it now
+# (plan 142p, content-reproject.ts), so the API must write the same text. It
+# stops before anything changes when the API is not running or is older than
+# that: deploy first. The CLI prints the report; its exit code is this
+# script's: 1 when any item failed.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -38,7 +40,7 @@ while (($# > 0)); do
     --gates) gates="${2:-}"; shift 2 ;;
     --concurrency) [[ "${2:-}" =~ ^[1-4]$ ]] || die "--concurrency is 1 to 4, not '${2:-}'"; concurrency="$2"; shift 2 ;;
     --publish) publish=(--publish); shift ;;
-    -h | --help) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h | --help) sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     --*) die "unknown option: $1" ;;
     *) stages+=("$1"); shift ;;
   esac
@@ -74,11 +76,15 @@ fi
 #   check and by the move, the import's first step): an API from before reads every task's tests and fails
 #   publishing it from the console (a 500, the items before it in that publish live with no place in their track).
 #   The function that writes them, storeHandsOn, is in content-publish.js from then on (tsc keeps the name).
-reads='const fs = require("node:fs"); fs.accessSync("packages/api/dist/test-sets.js"); if (!fs.readFileSync("packages/api/dist/content-publish.js", "utf8").includes("storeHandsOn")) process.exit(1);'
+# - the live rows' text as publishing writes it now (plan 142p, written by the import after the move): a lesson's
+#   dry run as a numbered list, solution code without `// viz:` markers. An API from before writes the earlier text
+#   at its next publish, and its language rule compares a lesson's new version, in the earlier text, with a body
+#   written here. The function that strips the markers, stripVizMarkers, is in content-publish.js from then on.
+reads='const fs = require("node:fs"); fs.accessSync("packages/api/dist/test-sets.js"); const publish = fs.readFileSync("packages/api/dist/content-publish.js", "utf8"); if (!publish.includes("storeHandsOn") || !publish.includes("stripVizMarkers")) process.exit(1);'
 api="$("${compose[@]}" ps -q --status running api)"
 [[ -n "$api" ]] || die "Not imported: the API is not running on this machine. Deploy it (Actions → Deploy API (VM)), then import."
 "${compose[@]}" exec -T api node -e "$reads" >/dev/null 2>&1 ||
-  die "Not imported: the running API is older than this import and cannot read what it writes: tests kept in storage (packages/api/dist/test-sets.js), or a lesson whose hands-on tests are kept there (plan 142o, storeHandsOn in packages/api/dist/content-publish.js). Deploy this commit first (Actions → Deploy API (VM)), then import: nothing was changed."
+  die "Not imported: the running API is older than this import and cannot read what it writes: tests kept in storage (packages/api/dist/test-sets.js), or a lesson whose hands-on tests are kept there (plan 142o, storeHandsOn in packages/api/dist/content-publish.js), or it publishes text other than the import's (plan 142p, stripVizMarkers in packages/api/dist/content-publish.js). Deploy this commit first (Actions → Deploy API (VM)), then import: nothing was changed."
 
 echo "Building the API's image at ${sha:0:12}"
 "${compose[@]}" build --quiet api

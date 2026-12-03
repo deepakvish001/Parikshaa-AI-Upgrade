@@ -646,8 +646,10 @@ describe("a draft's tests, out of the row (staging, 2 Dec 2026: built held 1.27 
     await watched.testlessPublished(A, { after: null, limit: 4 });
     await watched.inlineHandsOn(A, { after: null, limit: 4, minBytes: 64 * 1024, withItem: false });
     await watched.slimItem(A, { namespace: "lesson", slug: "l-big", version: 1, hash: HASH(1) }, { slug: "l-big" });
+    // Plan 142p: the live rows' text, read for re-projecting (content-reproject.ts).
+    await watched.liveTexts(A, { after: null, limit: 4 });
     await watched.item(A, "problem", "a-big");
-    expect(seen).toEqual(["1min", "1min", "1min", "1min", "1min", "0"]);
+    expect(seen).toEqual(["1min", "1min", "1min", "1min", "1min", "1min", "0"]);
   });
 
   it("finds a published problem an older server left without its tests: its built names stored tests, its practice row has none", async () => {

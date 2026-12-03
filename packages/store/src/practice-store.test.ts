@@ -490,4 +490,32 @@ describe("a problem's inline tests, moved to storage", () => {
     await watched.problemBySlug(practiceStaff(A), "big");
     expect(seen).toEqual(["1min", "1min", "0"]);
   });
+
+  // Plan 142p (content-reproject.ts): a live editorial written again as publishing writes it now.
+  it("puts an editorial in place only while the row is as it was read, moves its updated_at, and runs under the move's statement timeout", async () => {
+    const big = await store.addProblem(A, draft("big", { question: code([t(0, 10), t(1, 70_000)]), editorial: "As published." }));
+    const timeouts: string[] = [];
+    const spy: SqlExecutor = {
+      query: <Row>(text: string, params?: readonly unknown[]) => sql.query<Row>(text, params),
+      exec: (text: string) => sql.exec(text),
+      transaction: <T>(fn: (tx: SqlExecutor) => Promise<T>, settings?: TransactionSettings) =>
+        sql.transaction(async (tx) => {
+          timeouts.push((await tx.query<{ statement_timeout: string }>(`SHOW statement_timeout`))[0]!.statement_timeout);
+          return fn(tx);
+        }, settings),
+    };
+    const watched = new PracticeStore(spy);
+    const [row] = (await store.inlineTestProblems(A, { after: null, limit: 4, minBytes: 64 * 1024, withQuestion: false })).items;
+    const before = (await store.problemBySlug(practiceStaff(A), "big"))!;
+    expect(await watched.setEditorial(A, big.id, "2001-01-01 00:00:00+00", "Stale.")).toBe(false);
+    expect(await watched.setEditorial(B, big.id, row!.seen, "Another organisation's.")).toBe(false);
+    expect(await store.problemBySlug(practiceStaff(A), "big")).toEqual(before);
+    expect(await watched.setEditorial(A, big.id, row!.seen, "Written again.")).toBe(true);
+    // Read once, written once: its updated_at moved, so a second write on the same reading is refused.
+    expect(await watched.setEditorial(A, big.id, row!.seen, "Twice.")).toBe(false);
+    const after = (await store.problemBySlug(practiceStaff(A), "big"))!;
+    expect(after.editorial).toBe("Written again.");
+    expect(after.question).toEqual(before.question);
+    expect(timeouts).toEqual(["1min", "1min", "1min", "1min"]);
+  });
 });

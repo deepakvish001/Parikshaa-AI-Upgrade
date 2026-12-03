@@ -60,32 +60,83 @@ const fenced = (lang: string, src: string) => {
   return `${ticks}${FENCE[lang] ?? lang}\n${src.replace(/\n+$/, "")}\n${ticks}`;
 };
 
-/** A visual as text, until Learn draws them: a dry run as a table of its frames, anything else as what it shows. */
-export function visualText(visual: Visual): string {
+const FRAMES_SCHEMA = "parikshaa.visual/frames@1";
+
+/**
+ * How a published text is written: `now`, or `before-142p`, as the server before plan 142p (3 Dec 2026) wrote it (an
+ * authored dry run as a table, `viz:` markers in the code, a description in `*` whatever it holds). Only re-projecting
+ * the live rows asks for the second (content-reproject.ts): a row holding it was written by a publish, and is written
+ * again; a row holding neither was edited on the site, and is left.
+ */
+export type TextFormat = "now" | "before-142p";
+
+/**
+ * A line of text in italics. The brand Markdown has no escapes, and its `*` emphasis ends at the next `*`: a
+ * description with one in it (`a * a + b * b = 13`, 15 dry runs' and 4 code captions' in S0-S5, 3 Dec 2026) went live
+ * half italic, with a stray `*` at its end. Such a line is put in `_` (none of them holds one), else left upright.
+ * Inside, the renderer still reads a `*` pair that touches words (`2+3*4 ... dal*2`) as italics: 6 S4-S5 trace alts
+ * lose those stars until it has an escape or the text says `×`.
+ */
+function emphasised(text: string, format: TextFormat): string {
+  if (format === "before-142p" || !text.includes("*")) return `*${text}*`;
+  return text.includes("_") ? text : `_${text}_`;
+}
+
+/**
+ * A visual as text, until Learn draws them (P15, P20a): anything as what it shows, its `alt`. An authored dry run
+ * (frames@1) then lists its steps' captions, numbered (plan 142p, 3 Dec 2026: the 112 S0-S5 lesson dry runs went live
+ * as the table below, a line of pipes with an empty Note column: frames@1 keeps a step's text in `caption`, and the
+ * brand Markdown has no table). A dry run of `vars` and `note` (content/samples) stays a table of its frames. A traced
+ * one (trace@1, the DSA editorials) is its alt alone: its `frames` is a range, and its steps come from running it (P04).
+ */
+export function visualText(visual: Visual, format: TextFormat = "now"): string {
   const frames = visual.data.frames;
+  const alt = emphasised(visual.alt, format);
+  if (format === "now" && visual.data.schema === FRAMES_SCHEMA && Array.isArray(frames)) {
+    const captions = frames.flatMap((f) => (typeof f === "object" && f !== null && typeof f.caption === "string" && f.caption.trim() !== "" ? [f.caption.trim().replace(/\s*\n\s*/g, " ")] : []));
+    return [alt, ...(captions.length === 0 ? [] : ["", ...captions.map((c, i) => `${i + 1}. ${c}`)])].join("\n");
+  }
   if (visual.kind === "dry-run" && Array.isArray(frames) && frames.length > 0) {
     const rows = frames.filter((f): f is Record<string, unknown> => typeof f === "object" && f !== null);
     const vars = [...new Set(rows.flatMap((f) => (typeof f.vars === "object" && f.vars !== null ? Object.keys(f.vars) : [])))];
     const cell = (v: unknown) => String(typeof v === "object" && v !== null ? JSON.stringify(v) : (v ?? "")).replace(/\|/g, "\\|").replace(/\n/g, " ");
     const head = ["Step", ...vars, "Note"];
     return [
-      `*${visual.alt}*`,
+      alt,
       "",
       `| ${head.join(" | ")} |`,
       `| ${head.map(() => "---").join(" | ")} |`,
       ...rows.map((f) => `| ${[cell(f.step), ...vars.map((v) => cell((f.vars as Record<string, unknown> | undefined)?.[v])), cell(f.note)].join(" | ")} |`),
     ].join("\n");
   }
-  return `*${visual.alt}*`;
+  return alt;
 }
 
-/** The editorial with its markers replaced: the references' code for `[[code-tabs]]`, each visual as text. */
-function editorialText(md: string, code: readonly { readonly lang: string; readonly src: string }[], visuals: readonly Visual[]): string {
+/**
+ * A line's trailing dry-run marker: `// viz: leaf`, `# viz: combine-left`, nothing after it. Line by line (`m`), and a
+ * line ending `\r\n` is a line too: a ZIP made on Windows keeps its line endings, and `$` stops before the `\r`.
+ */
+const VIZ_MARKER = /[ \t]*(?:\/\/|#) viz: [a-z0-9_-]+[ \t]*$/gm;
+
+/**
+ * Solution code as a learner reads it: each line's trailing `// viz: <id>` or `# viz: <id>` gone. The marker names a
+ * step of the traced dry run (trace@1) for the runner harness (P04); on Learn it was noise (plan 142p, 3 Dec 2026:
+ * 9,261 `//` and 4,629 `#` markers in the 1,672 S0-S5 editorials' C++, Java and Python, every one a whole trailing
+ * comment). Exactly that form only: `#include`, `// vizier`, a string holding the words and any other comment stay.
+ * A line that held only a marker stays, empty (none in S0-S5): the player highlights a step's line by its number in
+ * the tab the learner reads, the same text (F2-dryrun.md §3.2.3, "line numbers unchanged").
+ */
+export function stripVizMarkers(src: string): string {
+  return src.replace(VIZ_MARKER, "");
+}
+
+/** The editorial with its markers replaced: the references' code for `[[code-tabs]]` (without dry-run markers), each visual as text. */
+function editorialText(md: string, code: readonly { readonly lang: string; readonly src: string }[], visuals: readonly Visual[], format: TextFormat): string {
   return md
-    .replace(/\[\[code-tabs\]\]/g, () => code.map((c) => fenced(c.lang, c.src)).join("\n\n"))
+    .replace(/\[\[code-tabs\]\]/g, () => code.map((c) => fenced(c.lang, format === "now" ? stripVizMarkers(c.src) : c.src)).join("\n\n"))
     .replace(/\[\[visual:([a-z0-9-]+)\]\]/g, (m, id: string) => {
       const v = visuals.find((x) => x.id === id);
-      return v === undefined ? m : visualText(v);
+      return v === undefined ? m : visualText(v, format);
     });
 }
 
@@ -99,7 +150,7 @@ export const codeTests = (tests: readonly BuiltTest[]): CodeTest[] =>
 const testsOf = (built: Built): Pick<CodeQuestion, "tests" | "storedTests"> =>
   built.storedTests !== undefined ? { storedTests: built.storedTests } : { tests: codeTests(built.tests ?? []) };
 
-function dsa(original: DsaItem, built: Built): ProblemProjection {
+function dsa(original: DsaItem, built: Built, format: TextFormat): ProblemProjection {
   const item = defaultSet(original);
   const references = item.languages.flatMap((lang) => item.solutions.filter((s) => s.role === "reference" && s.lang === lang).slice(0, 1));
   const checker = checkerOf(item.checker);
@@ -125,12 +176,12 @@ function dsa(original: DsaItem, built: Built): ProblemProjection {
     question,
     difficulty: item.difficulty,
     tags: tagsOf(item.tags),
-    editorial: editorialText(item.editorial, references, item.visuals ?? []),
+    editorial: editorialText(item.editorial, references, item.visuals ?? [], format),
     hint: item.hints[0] ?? "",
   };
 }
 
-function sql(original: SqlItem, built: Built): ProblemProjection {
+function sql(original: SqlItem, built: Built, format: TextFormat): ProblemProjection {
   const item = defaultSet(original);
   const question: CodeQuestion = {
     id: questionId(item.slug),
@@ -146,7 +197,7 @@ function sql(original: SqlItem, built: Built): ProblemProjection {
     ...(item.order_matters ? {} : { checker: { kind: "unordered" as const } }),
   };
   const code = [item.reference, ...(item.alternatives ?? [])].map((src) => ({ lang: "sql", src }));
-  return { slug: item.slug, title: item.title, question, difficulty: item.difficulty, tags: tagsOf(item.tags), editorial: editorialText(item.editorial, code, []), hint: item.hints[0] ?? "" };
+  return { slug: item.slug, title: item.title, question, difficulty: item.difficulty, tags: tagsOf(item.tags), editorial: editorialText(item.editorial, code, [], format), hint: item.hints[0] ?? "" };
 }
 
 function mcq(original: McqItem, built: Built): ProblemProjection {
@@ -221,22 +272,22 @@ export function childSlug(lesson: string, suffix: string): string {
 }
 
 /** A lesson's sections as Markdown: a heading each, its text, its code, its picture as text, its questions and answers. */
-export function lessonBody(item: LessonItem): string {
+export function lessonBody(item: LessonItem, format: TextFormat = "now"): string {
   const parts: string[] = [];
   for (const s of item.sections) {
     parts.push(`## ${s.heading}`, s.body.trim());
     for (const c of s.code ?? []) {
       parts.push(fenced(c.lang, c.src));
-      if (c.caption !== undefined) parts.push(`*${c.caption}*`);
+      if (c.caption !== undefined) parts.push(emphasised(c.caption, format));
       if (c.expected_output !== undefined) parts.push(`Output:\n\n${fenced("text", c.expected_output)}`);
     }
-    if (s.visual !== undefined) parts.push(visualText(s.visual));
+    if (s.visual !== undefined) parts.push(visualText(s.visual, format));
     for (const qa of s.qa ?? []) parts.push(`**Q:** ${qa.q}\n\n**A:** ${qa.a}`);
   }
   return `${parts.join("\n\n")}\n`;
 }
 
-function lesson(original: LessonItem): Extract<Projection, { kind: "lesson" }> {
+function lesson(original: LessonItem, format: TextFormat): Extract<Projection, { kind: "lesson" }> {
   const item = defaultSet(original);
   const tags = tagsOf(item.tags, [item.course]);
   const quiz = item.quiz.map((q, i): ProblemProjection => {
@@ -278,7 +329,7 @@ function lesson(original: LessonItem): Extract<Projection, { kind: "lesson" }> {
   });
   return {
     kind: "lesson",
-    lesson: { slug: item.slug, title: item.title, body: lessonBody(item), estMinutes: Math.min(600, Math.max(1, item.est_minutes)), videoUrl: item.video_url ?? "" },
+    lesson: { slug: item.slug, title: item.title, body: lessonBody(item, format), estMinutes: Math.min(600, Math.max(1, item.est_minutes)), videoUrl: item.video_url ?? "" },
     quiz,
     handsOn,
   };
@@ -308,12 +359,12 @@ export function shownText(type: ContentType, original: unknown): string {
   return "";
 }
 
-/** What an item is published as. */
-export function project(type: ContentType, item: unknown, built: Built): Projection {
-  if (type === "dsa-problem") return { kind: "problem", problem: dsa(item as DsaItem, built) };
-  if (type === "sql-problem") return { kind: "problem", problem: sql(item as SqlItem, built) };
+/** What an item is published as; with `before-142p`, the text as the server before plan 142p wrote it (`TextFormat`). */
+export function project(type: ContentType, item: unknown, built: Built, format: TextFormat = "now"): Projection {
+  if (type === "dsa-problem") return { kind: "problem", problem: dsa(item as DsaItem, built, format) };
+  if (type === "sql-problem") return { kind: "problem", problem: sql(item as SqlItem, built, format) };
   if (type === "mcq") return { kind: "problem", problem: mcq(item as McqItem, built) };
-  if (type === "lesson") return lesson(item as LessonItem);
+  if (type === "lesson") return lesson(item as LessonItem, format);
   return { kind: "none", reason: NOT_ON_LEARN[type] ?? "Learn cannot show this yet." };
 }
 

@@ -259,6 +259,16 @@ database ko phir bhar dega). 142o ke baad (lesson ke `content_items.item` me han
 142o se peeche bhi mat le jaaiye: purani API aise lesson draft ko publish karte waqt ruk jaati hai. Gadbad ho to aage ka fix
 deploy kijiye (roll forward).
 
+**Live text dobara project karna (142p, 3 Dec 2026):** 142p se dry run (frames@1) numbered captions ki list ban kar aur
+solution tabs bina `// viz:` / `# viz:` ke publish hote hain. Pehle se live rows (wahi version + hash, re-import `SKIP` karta)
+`reproject` se badalte hain: sirf `practice_problems.editorial` aur `prep_lessons.body`, aur sirf wo row jo abhi bhi bilkul
+purane (142p se pehle) publish jaisi hai; staff ka console edit "edited" gina jaata aur chhoda jaata (naam log me). Content
+import ise har run me move ke baad, stages se pehle chalata (kabhi `--force` nahi), aur chalti API me `stripVizMarkers` maangta.
+Haath se: `docker compose … exec api npm run reproject -w @parikshaa/api` (dry run: ~1,672 editorials + 112 lesson body
+"would be written again"), phir `-- --write`. `--force` sirf naam wale rows dekh kar: wo staff edit mita deta hai. Deploy ke
+baad aur reproject se pehle console se aaya lesson purane body se milaya jaata hai: S0–S5 par nuksaan nahi (112 me sabse
+kam milaan 0.9717, niyam 0.8).
+
 **Purane rows ek baar (operator, VM par), deploy ke baad:**
 
 1. Dry run, kuch nahi badalta, storage nahi chahiye; rows 4-4 karke, har page ke tests Postgres hi naapta hai aur sirf

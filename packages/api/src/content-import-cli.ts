@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { CONTENT_RUNNER_TIMEOUT_MS, HttpCodeRunner } from "@parikshaa/runner";
 import { connect, ContentStore, LedgerStore, PracticeStore, PrepStore } from "@parikshaa/store";
 import { formatReport, type ImportArgs, IMPORT_USAGE, importCommit, importExitCode, importRunner, type ImportRunner, ImportSetupError, importSetup, importStages, parseImportArgs } from "./content-import.js";
+import { formatReproject, reprojectLive } from "./content-reproject.js";
 import { formatMove, moveInlineTests } from "./content-tests-move.js";
 import { ContentUploads } from "./content-uploads.js";
 import { testsStorageFromEnv } from "./storage.js";
@@ -32,6 +33,10 @@ import { TestSets } from "./test-sets.js";
  * (content-tests-move.ts): a re-import alone would skip those items, unchanged. The API that serves the site must read
  * stored tests (an older one answers such a problem "no tests"), and a lesson draft whose hands-on tests are a stored
  * set's reference (plan 142o: an older one fails publishing it): scripts/content-import-vm.sh checks both first.
+ * Then it writes the live rows' text again as publishing writes it now (content-reproject.ts, plan 142p), where a row
+ * still holds what a publish wrote (one edited on the site is left and named; never --force here): a re-import skips an
+ * unchanged version, and the language rule compares a lesson's new version with the live body, which an earlier server
+ * wrote (each dry run a table): the stages below then compare like with like.
  * Publishing checks each stored set is in storage as its reference says (one fetch each; no cache here).
  * IMPORT_COMMIT (optional) names the commit the folders come from, in the upload's author and the audit entries.
  * The runner and how many items at once are the API's content lane's settings (CONTENT_RUNNER_URL, else RUNNER_URL;
@@ -95,12 +100,16 @@ try {
     const moved = await moveInlineTests({ content, practice, tests, orgId: actor.orgId, dryRun: false, log: (line) => process.stderr.write(`${line}\n`) });
     process.stderr.write(`${formatMove(actor.orgId, moved)}\n`);
   } else process.stderr.write("No test storage (SUPABASE_URL, SUPABASE_SECRET_KEY), outside production: test sets over 64 KiB stay in the database\n");
+  const prep = new PrepStore(sql);
+  // The live rows' text as this code publishes it, before the stages' language rule reads a lesson's live body.
+  const reprojected = await reprojectLive({ content, practice, prep, orgId: actor.orgId, dryRun: false, log: (line) => process.stderr.write(`${line}\n`) });
+  process.stderr.write(`${formatReproject(actor.orgId, reprojected)}\n`);
   const runner = new HttpCodeRunner(gateRunner.url, gateRunner.token, { timeoutMs: CONTENT_RUNNER_TIMEOUT_MS });
   process.stderr.write(`Runner gates on ${gateRunner.own ? "content's own runner (CONTENT_RUNNER_URL)" : "the learners' runner (RUNNER_URL)"}, ${gateRunner.inFlight} items at once\n`);
   const uploads = new ContentUploads({
     store: content,
     practice,
-    prep: new PrepStore(sql),
+    prep,
     run: (request) => runner.run(request),
     tests,
     inFlight: gateRunner.inFlight,

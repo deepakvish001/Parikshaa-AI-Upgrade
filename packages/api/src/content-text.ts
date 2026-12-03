@@ -173,7 +173,8 @@ const list = (items: TextNode, match: readonly string[] | null = null): TextNode
  * translation's `data` holds, at the same paths, and what is read as text in
  * every language (L3, L9–L11, L15). The rest of `data` is the same in every
  * language; its strings are still read for links (L15), as Learn shows them
- * (a dry run's steps and variables become a table in the published editorial).
+ * (a legacy dry run's steps and variables become a table in the published
+ * editorial, a `frames@1` one's captions a numbered list: visualText).
  * A dry run's text: a legacy frame's `note`, `frames@1`'s frame `caption` and
  * layer `label` (layers by id), `trace@1`'s step and end `caption` and view
  * `label` (views by id). A caption or a note is in every translation; a label

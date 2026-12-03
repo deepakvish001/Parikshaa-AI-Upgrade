@@ -54,12 +54,16 @@ EOF
 chmod +x "$fake"/*
 
 # The running API's files, as its image has them (packages/api/dist). This commit's: tsc keeps the names, so the
-# sources stand for the built files. One from after PR #130 and before plan 142o: it reads tests kept in storage, and
-# a lesson's hands-on tests only inline (its lesson() reads h.tests). One from before PR #130: neither.
-api_now="$work/api-now" api_130="$work/api-130" api_old="$work/api-old"
-for dir in "$api_now" "$api_130" "$api_old"; do mkdir -p "$dir/packages/api/dist"; done
+# sources stand for the built files. One from plan 142o, before 142p: it reads a lesson's stored hands-on tests, and
+# publishes a dry run as a table and code with its `// viz:` markers. One from after PR #130 and before plan 142o:
+# it reads tests kept in storage, and a lesson's hands-on tests only inline (its lesson() reads h.tests). One from
+# before PR #130: neither.
+api_now="$work/api-now" api_142o="$work/api-142o" api_130="$work/api-130" api_old="$work/api-old"
+for dir in "$api_now" "$api_142o" "$api_130" "$api_old"; do mkdir -p "$dir/packages/api/dist"; done
 cp "$REPO/packages/api/src/test-sets.ts" "$api_now/packages/api/dist/test-sets.js"
 cp "$REPO/packages/api/src/content-publish.ts" "$api_now/packages/api/dist/content-publish.js"
+cp "$REPO/packages/api/src/test-sets.ts" "$api_142o/packages/api/dist/test-sets.js"
+grep -v stripVizMarkers "$REPO/packages/api/src/content-publish.ts" >"$api_142o/packages/api/dist/content-publish.js"
 cp "$REPO/packages/api/src/test-sets.ts" "$api_130/packages/api/dist/test-sets.js"
 before_142o='tests: h.tests.map((t) => ({ id: t.id, input: t.input, expected: t.expected, hidden: t.hidden, weight: t.weight ?? 1 })),'
 printf '%s\n' "$before_142o" >"$api_130/packages/api/dist/content-publish.js"
@@ -92,9 +96,9 @@ run_line="$(grep " run " "$work/docker.log" || true)"
 check "the CLI runs in a one-off API container, the content read-only" '[[ "$run_line" == *"run --rm --no-deps -T -v $VM/content/launch:/content:ro -e IMPORT_COMMIT=$SHA api node packages/api/dist/content-import-cli.js"* ]]'
 check "with the inputs, each stage a folder of content/launch" '[[ "$run_line" == *"--org parikshaa --site demo --gates produce --publish /content/S0 /content/S1" ]]'
 check "the build comes before the run" '[[ "$(grep -n " build " "$work/docker.log" | cut -d: -f1)" -lt "$(grep -n " run " "$work/docker.log" | cut -d: -f1)" ]]'
-check "before both, the running API is asked whether it reads stored tests, and a lesson's stored hands-on tests" \
+check "before both, the running API is asked whether it reads stored tests, a lesson's stored hands-on tests, and writes the import's text" \
   'grep -q " ps -q --status running api$" "$work/docker.log" &&
-   grep -q " exec -T api node -e .*packages/api/dist/test-sets.js.*packages/api/dist/content-publish.js.*storeHandsOn" "$work/docker.log" &&
+   grep -q " exec -T api node -e .*packages/api/dist/test-sets.js.*packages/api/dist/content-publish.js.*storeHandsOn.*stripVizMarkers" "$work/docker.log" &&
    [[ "$(grep -n " exec " "$work/docker.log" | cut -d: -f1)" -lt "$(grep -n " build " "$work/docker.log" | cut -d: -f1)" ]]'
 check "without a concurrency, the machine's own: no --concurrency, no IMPORT_CONCURRENCY" \
   '! grep -q -- --concurrency "$work/ssh.args" && [[ "$run_line" != *IMPORT_CONCURRENCY* ]]'
@@ -177,6 +181,13 @@ fi
 if import FAKE_API="$api_130"; then fail "an API that reads stored tests but not a lesson's stored hands-on tests stops the import"; else
   check "an API that reads stored tests but not a lesson's stored hands-on tests stops the import" \
     'grep -q "the running API is older than this import" "$work/out.log" && grep -q "storeHandsOn" "$work/out.log" &&
+     grep -q "Deploy this commit first" "$work/out.log" && ! grep -qs " build \| run " "$work/docker.log"'
+fi
+# Plan 142p: the import writes the live rows' text again as publishing writes it now. An API from before writes the
+# earlier text at its next publish, and its language rule compares a lesson's new version with a body written here.
+if import FAKE_API="$api_142o"; then fail "an API that publishes the earlier text (before plan 142p) stops the import"; else
+  check "an API that publishes the earlier text (before plan 142p) stops the import" \
+    'grep -q "the running API is older than this import" "$work/out.log" && grep -q "stripVizMarkers" "$work/out.log" &&
      grep -q "Deploy this commit first" "$work/out.log" && ! grep -qs " build \| run " "$work/docker.log"'
 fi
 if import FAKE_API_DOWN=1; then fail "an API that is not running stops the import"; else
