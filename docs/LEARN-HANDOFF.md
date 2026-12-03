@@ -425,6 +425,9 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   baad. Staging ke published hash se poora milaan (`scratchpad/vb/livediff.mjs`): 980 same, sirf yahi 15 alag (S4/S5 saaf). Branch
   `claude/s3-lessons-v2`: 15 lessons v2 → PR → CI → merge → deploy → S3 dobara (script `s3v2-run.sh`). Uske baad: DB size, `VACUUM (FULL,
   ANALYZE)`, S4, S5.
+- **3 Dec ~00:30 UTC:** #129 (15 S3 lessons v2) CI hara, khud merge (owner ki permission), deploy hara; **S3 313/313 live** (run 47002979338).
+  `VACUUM (FULL, ANALYZE)` `content_items` aur `practice_problems` par (Supabase SQL, koi import/deploy nahi chal raha tha): **DB 2,125 MB →
+  78 MB**. Ab S4 import (phir S5), har ek ke baad staging Playwright jaanch.
   Coordinator ka faisla: S3 `reading-cp-statements` ka Hinglish bhi banega (owner: har chapter English + Hinglish); contest ke
   namoona statements English me hi quote rahenge.
 
