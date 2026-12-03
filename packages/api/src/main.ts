@@ -11,7 +11,7 @@ import { judgeSettingsFromEnv } from "./judge-queue.js";
 import { webPushSender } from "./push.js";
 import { androidAppFromEnv } from "./android-app.js";
 import { RazorpayGateway } from "./razorpay.js";
-import { shaFromEnv } from "./server.js";
+import { shaFromEnv, trustProxyFromEnv } from "./server.js";
 import { storageFromEnv, testsStorageFromEnv } from "./storage.js";
 
 /** Read a required environment variable, or fail at boot rather than at 10:00am. */
@@ -191,7 +191,8 @@ async function main(): Promise<void> {
     // Lever's sandbox, for a pilot: https://api.sandbox.lever.co. Lever's own API otherwise.
     ...(process.env["LEVER_API_URL"] ? { atsBases: { lever: process.env["LEVER_API_URL"] } } : {}),
     server: {
-      trustProxy: process.env["TRUST_PROXY"] === "true",
+      // TRUST_PROXY_HOPS (the proxies you run in front of the API: 2 behind Vercel and Caddy), else TRUST_PROXY=true.
+      trustProxy: trustProxyFromEnv(process.env),
       // JSON lines on stdout, one per request; LOG_LEVEL=silent turns them off.
       log: { level: process.env["LOG_LEVEL"] ?? "info" },
       ...(clients === undefined ? {} : { clients }),

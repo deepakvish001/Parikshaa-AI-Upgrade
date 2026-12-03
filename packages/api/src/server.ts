@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { BlockList, isIPv4, isIPv6 } from "node:net";
 import { z } from "zod";
 import fastifyCompress from "@fastify/compress";
 import fastifyStatic from "@fastify/static";
@@ -120,6 +121,42 @@ export function shaFromEnv(env: Readonly<Record<string, string | undefined>>): s
   return /^[0-9a-f]{7,64}$/.test(sha) ? sha : null;
 }
 
+/**
+ * Whom to take the client's address from, from a server's environment. `TRUST_PROXY_HOPS`, the number of proxies in
+ * front of the API that you run (behind Vercel and then Caddy: 2), takes the address that many hops back from the
+ * socket, so a forged X-Forwarded-For the client sent itself is passed over; `TRUST_PROXY=true` alone takes the first
+ * address in the header, which the client can write. Empty is unset; anything but a whole number from 1 to 9 refuses
+ * to start, rather than fall back to a guess at a security setting.
+ */
+export function trustProxyFromEnv(env: Readonly<Record<string, string | undefined>>): boolean | number {
+  const hops = (env["TRUST_PROXY_HOPS"] ?? "").trim();
+  if (hops === "") return env["TRUST_PROXY"] === "true";
+  if (!/^[1-9]$/.test(hops)) throw new Error(`TRUST_PROXY_HOPS must be the number of proxies in front of the API, 1 to 9; it is ${JSON.stringify(hops)}`);
+  return Number(hops);
+}
+
+/** Where a proxy we run reaches the API from: this machine, or a private network (a container's, the VM's). */
+const OUR_NETWORK = (() => {
+  const list = new BlockList();
+  for (const [net, prefix] of [["127.0.0.0", 8], ["10.0.0.0", 8], ["172.16.0.0", 12], ["192.168.0.0", 16]] as const) list.addSubnet(net, prefix, "ipv4");
+  list.addAddress("::1", "ipv6");
+  list.addSubnet("fc00::", 7, "ipv6");
+  list.addSubnet("fe80::", 10, "ipv6");
+  return list;
+})();
+const ours = (address: string): boolean => (isIPv4(address) ? OUR_NETWORK.check(address, "ipv4") : isIPv6(address) && OUR_NETWORK.check(address, "ipv6"));
+
+/**
+ * Fastify's `trustProxy` for `hops` proxies we run in front of the API: the client is the address that many hops back
+ * from the socket (hop 0, the last proxy; 1, the one before it, as the last wrote it into X-Forwarded-For; ...), so
+ * whatever the client put in the header itself is passed over. Fastify takes a bare number as trusting nothing, since it
+ * cannot tell the socket is one of ours; this trusts the header only when the socket is on our own network, so a client
+ * that reaches the API directly is taken at its own address.
+ */
+export function trustHops(hops: number): (address: string, hop: number) => boolean {
+  return (address, hop) => hop < hops && (hop > 0 || ours(address));
+}
+
 export interface ServerOptions {
   readonly service: ExamService;
   readonly tokens: AttemptTokens;
@@ -219,8 +256,11 @@ export interface ServerOptions {
    * host. On when the deployment is served over HTTPS (`PUBLIC_URL`).
    */
   readonly hsts?: boolean;
-  /** Take the client address from X-Forwarded-For. Set only behind a proxy you control. */
-  readonly trustProxy?: boolean;
+  /**
+   * Take the client address from X-Forwarded-For. Set only behind a proxy you control. True: the header's first
+   * address, which the client can write; a number: the address that many proxies back (`trustHops`).
+   */
+  readonly trustProxy?: boolean | number;
   /** Lifetime of an issued attempt token. Defaults to three hours. */
   readonly attemptTtlSeconds?: number;
   /**
@@ -319,7 +359,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     // Behind a load balancer every request arrives from the balancer's address.
     // The login throttle keys on the client address, so without this it would
     // key every client together — and anyone could lock any account out.
-    trustProxy: options.trustProxy ?? false,
+    trustProxy: typeof options.trustProxy === "number" ? trustHops(options.trustProxy) : (options.trustProxy ?? false),
   }).withTypeProvider<ZodTypeProvider>();
   const { service, tokens, auth } = options;
   const ttl = options.attemptTtlSeconds ?? 3 * 60 * 60;
