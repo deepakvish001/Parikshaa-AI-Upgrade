@@ -24,7 +24,7 @@ async function violations(container: Element): Promise<string[]> {
   return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
-const hg = (tri: readonly [string, string, string]) => tri[1];
+const en = (tri: readonly [string, string, string]) => tri[0];
 const at = (path: string) => window.history.replaceState(null, "", `/practice/${SITE}${path}`);
 const day = (d: string, slug: string, title: string, solved: boolean, solvedThatDay: boolean) => ({ day: d, slug, title, difficulty: "medium" as const, solved, solvedThatDay });
 
@@ -71,40 +71,40 @@ describe("the problem of the day", () => {
     const { container } = renderLearn();
     expect(await screen.findByRole("heading", { level: 1, name: "Koko eating bananas" })).toBeInTheDocument();
     expect(months[0]).toBe("2026-10");
-    expect(screen.getByRole("link", { name: /Abhi solve karo/ })).toHaveAttribute("href", `/practice/${SITE}/problems/koko`);
-    expect(await screen.findByText("12 din")).toBeInTheDocument();
-    expect(screen.getByText("Is mahine 1 chhutti baaki")).toBeInTheDocument();
-    expect(screen.getByText("4 me se 1 usi din solve")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Solve now/ })).toHaveAttribute("href", `/practice/${SITE}/problems/koko`);
+    expect(await screen.findByText("12 days")).toBeInTheDocument();
+    expect(screen.getByText("1 days off left this month")).toBeInTheDocument();
+    expect(screen.getByText("1 of 4 solved on their day")).toBeInTheDocument();
     const grid = screen.getByRole("table");
-    expect(within(grid).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Som", "Mangal", "Budh", "Guru", "Shukra", "Shani", "Ravi"]);
+    expect(within(grid).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
     // 1 October 2026 is a Thursday: three empty cells first.
     expect(within(grid).getAllByRole("cell")[3]).toHaveTextContent(/^1/);
-    expect(within(grid).getByRole("link", { name: /^26Pair with target sum, usi din solve$/ })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
-    expect(within(grid).getByRole("link", { name: /Valid brackets, baad me solve/ })).toBeInTheDocument();
-    expect(within(grid).getByRole("link", { name: /Shortest paths, chhoot gaya/ })).toBeInTheDocument();
-    expect(within(grid).getByText("chhutti").closest("td")).toHaveTextContent("23");
-    expect(within(grid).getByRole("link", { name: /Koko eating bananas, aaj/ }).closest("td")).toHaveAttribute("aria-current", "date");
-    expect(within(grid).getAllByText("abhi aana hai")).toHaveLength(4);
-    expect(screen.getByRole("button", { name: hg(PD.nextMonth) })).toBeDisabled();
+    expect(within(grid).getByRole("link", { name: /^26Pair with target sum, solved on the day$/ })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
+    expect(within(grid).getByRole("link", { name: /Valid brackets, solved later/ })).toBeInTheDocument();
+    expect(within(grid).getByRole("link", { name: /Shortest paths, missed/ })).toBeInTheDocument();
+    expect(within(grid).getByText("day off").closest("td")).toHaveTextContent("23");
+    expect(within(grid).getByRole("link", { name: /Koko eating bananas, today/ }).closest("td")).toHaveAttribute("aria-current", "date");
+    expect(within(grid).getAllByText("still to come")).toHaveLength(4);
+    expect(screen.getByRole("button", { name: en(PD.nextMonth) })).toBeDisabled();
     expect(await violations(container)).toEqual([]);
 
-    await userEvent.click(screen.getByRole("button", { name: hg(PD.prevMonth) }));
-    expect(await within(screen.getByRole("table")).findByRole("link", { name: /Min stack, usi din solve/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(PD.prevMonth) }));
+    expect(await within(screen.getByRole("table")).findByRole("link", { name: /Min stack, solved on the day/ })).toBeInTheDocument();
     expect(months).toContain("2026-09");
-    expect(screen.getByRole("button", { name: hg(PD.nextMonth) })).toBeEnabled();
+    expect(screen.getByRole("button", { name: en(PD.nextMonth) })).toBeEnabled();
   });
 
   it("solved today, none today, signed out, failed and offline", async () => {
     api.routes["GET /practice/demo/potd"] = () => ({ body: { ...OCTOBER, today: { ...OCTOBER.today!, solved: true, solvedThatDay: true } } });
     at("/potd");
     const first = renderLearn();
-    expect(await screen.findByText(hg(PD.solvedToday))).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Phir kholo/ })).toBeInTheDocument();
+    expect(await screen.findByText(en(PD.solvedToday))).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Open it again/ })).toBeInTheDocument();
     first.unmount();
 
     api.routes["GET /practice/demo/potd"] = () => ({ body: { ...OCTOBER, today: null } });
     const second = renderLearn();
-    expect(await screen.findByRole("heading", { level: 2, name: hg(PD.noneToday) })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: en(PD.noneToday) })).toBeInTheDocument();
     expect(await violations(second.container)).toEqual([]);
     second.unmount();
 
@@ -112,20 +112,20 @@ describe("the problem of the day", () => {
     api.calls.length = 0;
     api.routes["GET /practice/demo/potd"] = () => ({ body: { ...OCTOBER, daysOff: [] } });
     const third = renderLearn();
-    expect(await screen.findByText(hg(PD.signedOut))).toBeInTheDocument();
-    expect(screen.queryByText(hg(PD.streak))).not.toBeInTheDocument();
+    expect(await screen.findByText(en(PD.signedOut))).toBeInTheDocument();
+    expect(screen.queryByText(en(PD.streak))).not.toBeInTheDocument();
     expect(api.calls.every((c) => c.auth === null)).toBe(true);
     expect(await violations(third.container)).toEqual([]);
     third.unmount();
 
     api.routes["GET /practice/demo/potd"] = () => ({ status: 500, body: { error: "internal", message: "boom" } });
     const fourth = renderLearn();
-    expect(await screen.findByRole("button", { name: /Phir koshish/ })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Try again/ })).toBeInTheDocument();
     fourth.unmount();
 
     act(() => onlineManager.setOnline(false));
     renderLearn();
-    await waitFor(() => expect(screen.getByText("Net aate hi ye dikhega.")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("This shows once the network is back.")).toBeInTheDocument());
   });
 
   it("draws a month from Monday and names each day", () => {

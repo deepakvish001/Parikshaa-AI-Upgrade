@@ -5,10 +5,10 @@ import { Markdown } from "@parikshaa/brand/markdown";
 import { ApiError } from "../api.ts";
 import type { LessonTutorHistory, Problem, TutorAnswer, TutorCosts, TutorHistory } from "../practice/client.ts";
 import { ScreenLink, useLearn, type SahayakAbout } from "./context.tsx";
-import { Failed, Loading, Offline, SignedOut, useCredits, useLearnData, useLearnQuery, useLessonTutor, useOnline, usePlus, useSubmissions, useTutor } from "./data.tsx";
+import { Failed, Loading, Offline, SignedOut, useAiSoon, useCredits, useLearnData, useLearnQuery, useLessonTutor, useOnline, usePlus, useSubmissions, useTutor } from "./data.tsx";
 import { BookOpen, CodeXml, Lightbulb, Lock, MessagesSquare, ScanSearch, Sparkles } from "./icons.tsx";
 import type { Tri } from "./screens.ts";
-import { A, fill } from "./text.ts";
+import { A, AI, fill } from "./text.ts";
 import "./learn-sahayak.css";
 
 /**
@@ -27,6 +27,13 @@ import "./learn-sahayak.css";
  * - the learner's credits (`GET /credits`), each ask's cost on its button,
  *   and the refusals the API makes: credits short, Plus, a contest running,
  *   too many questions in one sitting, Sahayak off on the site or out of reach.
+ *
+ * While AI comes with the paid plan (owner, 3 Dec 2026; tracker row 142t;
+ * `useAiSoon`), the panel is one card, signed in or out: "Coming soon in paid
+ * plan", what Sahayak will do, and that every course, lesson, problem and
+ * editorial is free now. It reads nothing and asks nothing of the tutor, and
+ * shows no credits and no way to buy them. All below is for when the API says
+ * AI is on.
  *
  * The API answers in one piece (no streaming), in English or Hindi. Every
  * answer is drawn by the brand's Markdown renderer as elements (never HTML;
@@ -192,6 +199,15 @@ export function SahayakPanel({ about, code }: { readonly about: SahayakAbout | n
   const { t } = useLearn();
   const { signedIn } = useLearnData();
   const plus = usePlus();
+  const soon = useAiSoon();
+  if (soon === null) {
+    return (
+      <div className="ls ls-state">
+        <Loading shape="list" />
+      </div>
+    );
+  }
+  if (soon) return <Soon />;
   if (!signedIn) {
     return (
       <div className="ls ls-state">
@@ -199,9 +215,26 @@ export function SahayakPanel({ about, code }: { readonly about: SahayakAbout | n
       </div>
     );
   }
-  if (plus.data?.tutor === false) return <Locked title={t(LS.offTitle)} body={t(LS.offBody)} />;
+  if (plus.data?.tutor === false || plus.data?.ai === "off") return <Locked title={t(LS.offTitle)} body={t(LS.offBody)} />;
   if (about === null) return <General />;
   return <Talk key={`${about.kind}:${about.slug}`} about={about} {...(code === undefined ? {} : { code })} />;
+}
+
+/** While AI comes with the paid plan: what Sahayak will do, and that the rest is free. */
+function Soon() {
+  const { t } = useLearn();
+  return (
+    <div className="ls ls-state">
+      <div className="ls-locked ls-soon">
+        <span className="ls-mark ls-mark-ai" aria-hidden="true">
+          <Sparkles />
+        </span>
+        <h3 className="ln-h3">{t(AI.title)}</h3>
+        <p className="ln-faint">{t(AI.what)}</p>
+        <p className="ls-free">{t(AI.free)}</p>
+      </div>
+    </div>
+  );
 }
 
 function Locked({ title, body, action }: { readonly title: string; readonly body: string; readonly action?: ReactNode }) {
@@ -598,7 +631,7 @@ function Said({
       {entry.question === "" ? null : (
         <p className="ls-me">
           <span className="ln-sr">{t(LS.you)}: </span>
-          {entry.question}
+          <span data-content>{entry.question}</span>
         </p>
       )}
       <article className="ls-msg" aria-label={fill(t(kind.tri), { n: entry.hintLevel ?? 0 })}>
@@ -608,7 +641,7 @@ function Said({
           <span className="ln-faint">{entry.credits === 0 ? t(LS.free) : fill(t(LS.cost), { n: entry.credits })}</span>
         </p>
         {questions === null ? (
-          <div className="ln-md">
+          <div className="ln-md" data-content>
             <Markdown source={entry.answer} />
           </div>
         ) : (
@@ -644,7 +677,7 @@ function FollowUp({ entry, question, index, disabled, cost, onReply }: { readonl
         if (answer.trim().length >= 3) onReply({ kind: "reply", id: entry.id, index, answer: answer.trim() });
       }}
     >
-      <div className="ln-md">
+      <div className="ln-md" data-content>
         <Markdown source={question} />
       </div>
       <label className="ln-sr" htmlFor={id}>

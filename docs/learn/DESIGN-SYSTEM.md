@@ -345,6 +345,17 @@ Mock me `#problem`, `#editorial`, `#lesson`, `#apt-set`, `#checkpoint`, `#adm-co
 - **Share links:** ek company ka link expiry ke saath; HR kya dekhe learner tay kare; har view ka log; phone default
   chhupa.
 - **Bhasha:** har text `t(en, hinglish, hindi)`; Hinglish default; code code hi rehta hai.
+- **Bhasha, 3 Dec 2026 se (owner ka faisla 5; tracker 142u, lane 1C), upar wali line ki jagah:** Learn ka UI sirf
+  English (`useLearnLang` hamesha `en`; ⋯ menu aur onboarding me bhasha nahi; app ki Hindi Learn tak nahi pahunchti).
+  `t()`/`Tri` rehte, Hinglish/Hindi strings ka codemod saari waves ke baad. Content ki bhasha alag (padhne ki bhasha,
+  `TextLangSwitch`); jo learner padhta hai (lesson, statement, editorial, quiz, hint, note, Sahayak ka jawab) uske
+  wrapper par `data-content`, taaki UI ki jaanch (STAGING-FINISH §9 T2) content ko chhod sake.
+- **AI "Soon" (owner ka faisla 4; tracker 142t, lane 1C):** jab tak API `ai: "soon"` kahe (ya `ai` na bheje), Sahayak
+  ke har raaste (side bar, top bar, phone tab, workspace pane, "Ask why it fails", lesson ka "Ask Sahayak") par chhota
+  `.ln-soon` tag "Soon" (`--ai-line` border, `--panel` par `--ai-text`; button hover/on par `currentcolor`); pane/sheet
+  me ek card: Sparkles mark (`--ai-soft`), "Coming soon in paid plan", Sahayak kya karega, aur hare dabbe me "Every
+  course, lesson, problem and editorial is free now". Credits, "Get credits" link aur likhne ka dabba nahi; tutor se
+  koi jawab nahi maanga jaata. Author ka hint 1 free khulta; hint 2+ "Hint n · Coming soon in paid plan" (button nahi).
 - **Keyboard:** `Ctrl+K`, `Ctrl+J`, `Ctrl+\`, `?`, `G` phir akshar; Studio me `Ctrl+Shift+P`, `Ctrl+B`, ``Ctrl+` ``, `Ctrl+.`, `Ctrl+I`.
 - **Khaas pal (Moments), sirf 6:** pehla AC kisi pattern par, streak bachi (freeze), Pramaan pass, plan halka hua, HR ne
   profile kholi, contest me naya best; aur din ka kaam poora. Kahin aur Moment nahi, warna khaas nahi rehta. Confetti nahi.

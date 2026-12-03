@@ -8,12 +8,12 @@ import { argumentsOf, LANGUAGE_NAMES, memory, readCodeAnswer, starterIn } from "
 import { approachesOf, type Problem, type Submission, type TutorAnswer, type Verdict } from "../practice/client.ts";
 import { ChoiceField, statementBody } from "./choice.tsx";
 import { ScreenLink, useLearn, type SahayakAbout } from "./context.tsx";
-import { Failed, Loading, Offline, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
+import { Failed, Loading, Offline, SoonTag, useAiSoon, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
 import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2 } from "./icons.tsx";
 import { forLanguage, type CodeLang } from "./code-language.ts";
 import { courseFromAddress, langOfCourse } from "./launch.ts";
 import { PROBLEM_SCREEN, type Tri } from "./screens.ts";
-import { fill, T } from "./text.ts";
+import { AI, fill, T } from "./text.ts";
 import "./learn-workspace.css";
 
 /**
@@ -189,8 +189,8 @@ export const LW = {
   correct: ["Correct", "Sahi", "सही"],
   incorrect: ["Not correct", "Sahi nahi", "सही नहीं"],
   notFoundTitle: ["No problem at this address", "Is pate par koi problem nahi", "इस पते पर कोई प्रश्न नहीं"],
-  notFoundBody: ["It may have been moved or taken down. Abhyas has every problem.", "Shayad hata ya badal diya gaya. Abhyas me har problem hai.", "शायद हटा या बदल दिया गया। अभ्यास में हर प्रश्न है।"],
-  toProblems: ["Open Abhyas", "Abhyas kholo", "अभ्यास खोलें"],
+  notFoundBody: ["It may have been moved or taken down. Practice has every problem.", "Shayad hata ya badal diya gaya. Abhyas me har problem hai.", "शायद हटा या बदल दिया गया। अभ्यास में हर प्रश्न है।"],
+  toProblems: ["Open Practice", "Abhyas kholo", "अभ्यास खोलें"],
   // SQL (K2-7)
   query: ["Query", "Query", "क्वेरी"],
   queryEditor: ["Your query", "Aapki query", "आपकी क्वेरी"],
@@ -430,6 +430,7 @@ function Loaded({
         <button key={id} type="button" className={`ln-btn ln-btn-sm${id === "ai" ? " ln-btn-ai" : ""}${open[id] ? " ln-on" : ""}`} aria-pressed={open[id]} onClick={() => toggle(id)} {...(id === "ai" ? { "aria-keyshortcuts": "Control+J" } : {})}>
           {icons[id]}
           {labels[id]}
+          {id === "ai" ? <SoonTag /> : null}
         </button>
       ))}
     </div>
@@ -574,7 +575,7 @@ function Statement({ problem }: { readonly problem: Problem }) {
           {percent === null ? null : ` · ${fill(t(LW.acceptance), { p: percent })}`}
         </span>
       </div>
-      <div className="ln-md">
+      <div className="ln-md" data-content>
         <Markdown source={statementBody(q.stem, problem.title)} copy={copy} />
       </div>
       {q.kind === "code" ? <CodeSections question={q} /> : null}
@@ -597,7 +598,7 @@ function CodeSections({ question }: { readonly question: CandidateCodeQuestion }
         text === null || text.trim() === "" ? null : (
           <section key={label[0]} className="lw-part">
             <h3 className="lw-part-h">{t(label)}</h3>
-            <div className="ln-md">
+            <div className="ln-md" data-content>
               <Markdown source={text} />
             </div>
           </section>
@@ -633,7 +634,7 @@ function CodeSections({ question }: { readonly question: CandidateCodeQuestion }
             {sample.explanation === null || sample.explanation.trim() === "" ? null : (
               <>
                 <dt>{t(LW.why)}</dt>
-                <dd className="ln-md">
+                <dd className="ln-md" data-content>
                   <Markdown source={sample.explanation} />
                 </dd>
               </>
@@ -675,6 +676,7 @@ function Hints({ problem }: { readonly problem: Problem }) {
   const queryClient = useQueryClient();
   const id = useId();
   const tutor = useTutor(problem.slug, signedIn && problem.contest === null);
+  const soon = useAiSoon();
   const preferred = useCourseLang();
   const hint = useMutation({
     mutationFn: (): Promise<TutorAnswer> => {
@@ -710,6 +712,9 @@ function Hints({ problem }: { readonly problem: Problem }) {
   }
   const opened = tutor.data.entries.filter((e) => e.mode === "hint");
   const next = tutor.data.nextHint;
+  // While AI comes with the paid plan, only the author's own first hint opens (free, written, no model): the API says
+  // which (`soon`); an API from before that field is read by the hint's cost (the author's hint 1 costs nothing).
+  const nextSoon = next !== null && (next.soon ?? (soon !== false && !(next.level === 1 && next.credits === 0)));
   const why = hint.isError ? refusal(hint.error) : null;
   return (
     <section className="lw-hints" aria-labelledby={`${id}-h`}>
@@ -719,7 +724,7 @@ function Hints({ problem }: { readonly problem: Problem }) {
         {opened.map((entry) => (
           <li key={entry.id} className="lw-hint lw-open">
             <b className="lw-hint-h">{fill(t(LW.hintN), { n: entry.hintLevel ?? 0 })}</b>
-            <div className="ln-md">
+            <div className="ln-md" data-content>
               <Markdown source={entry.answer} />
             </div>
           </li>
@@ -727,6 +732,11 @@ function Hints({ problem }: { readonly problem: Problem }) {
       </ol>
       {next === null ? (
         <p className="ln-faint lw-small">{t(LW.hintsDone)}</p>
+      ) : nextSoon ? (
+        <p className="lw-hint-soon">
+          <Lock aria-hidden="true" />
+          {fill(t(LW.hintN), { n: next.level })} · {t(AI.title)}
+        </p>
       ) : !next.available ? (
         <p className="ln-faint lw-small">
           <Lock aria-hidden="true" /> {fill(t(LW.hintLater), { n: 3 })}
@@ -743,7 +753,7 @@ function Hints({ problem }: { readonly problem: Problem }) {
       ) : (
         <p className="ln-notice ln-notice-error" role="alert">
           <span className="ln-grow">{t(why)}</span>
-          {why === LW.noCredits ? (
+          {why === LW.noCredits && soon === false ? (
             <a className="ln-btn ln-btn-sm" href={`/practice/${encodeURIComponent(site)}/plus?learn_v2=0`}>
               {t(LW.getCredits)}
             </a>
@@ -777,7 +787,7 @@ function Editorial({ problem, failures }: { readonly problem: Problem; readonly 
   }
   if (split === null) {
     return (
-      <div className="ln-md lw-ed">
+      <div className="ln-md lw-ed" data-content>
         <Markdown source={editorial} copy={copy} />
       </div>
     );
@@ -787,7 +797,7 @@ function Editorial({ problem, failures }: { readonly problem: Problem; readonly 
   return (
     <div className="lw-ed">
       {split.intro === "" ? null : (
-        <div className="ln-md">
+        <div className="ln-md" data-content>
           <Markdown source={split.intro} copy={copy} />
         </div>
       )}
@@ -798,7 +808,7 @@ function Editorial({ problem, failures }: { readonly problem: Problem; readonly 
           </button>
         ))}
       </div>
-      <section className="ln-md" aria-label={approach.title}>
+      <section className="ln-md" data-content aria-label={approach.title}>
         <Markdown source={approach.body} copy={copy} />
       </section>
     </div>
@@ -941,7 +951,7 @@ function ProblemNote({ slug }: { readonly slug: string }) {
           {saved === "" ? (
             <p className="ln-faint">{t(LW.noteNone)}</p>
           ) : (
-            <div className="ln-md">
+            <div className="ln-md" data-content>
               <Markdown source={saved} />
             </div>
           )}
@@ -1331,6 +1341,7 @@ function VerdictView({ question, verdict, onAskWhy, onEditorial }: { readonly qu
           <button type="button" className="ln-btn ln-btn-sm ln-btn-ai" onClick={onAskWhy}>
             <Sparkles aria-hidden="true" />
             {t(LW.askWhy)}
+            <SoonTag />
           </button>
         )}
         <button type="button" className="ln-btn ln-btn-sm" onClick={onEditorial}>
@@ -1397,6 +1408,7 @@ function AnswerPane({
                   <button type="button" className="ln-btn ln-btn-sm ln-btn-ai" onClick={onAskWhy}>
                     <Sparkles aria-hidden="true" />
                     {t(LW.askWhy)}
+                    <SoonTag />
                   </button>
                 )}
                 <button type="button" className="ln-btn ln-btn-sm" onClick={onEditorial}>

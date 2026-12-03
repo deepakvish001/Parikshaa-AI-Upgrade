@@ -10,7 +10,7 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, SignedOut, useCompanies, useHome, useLearnData, useLearnQuery, useMe, useOnline, usePlan, useTargets, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Building2, CodeXml, Target } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
-import { fill, LEARN_LANGS, type LearnLang } from "./text.ts";
+import { fill, type LearnLang } from "./text.ts";
 import "./learn-plan.css";
 
 /**
@@ -94,7 +94,6 @@ export const P = {
   checkMark: ["Check my answers", "Jawab jaancho", "जवाब जाँचें"],
   checkScore: ["{score} of {of} right: we suggest “{level}”, chosen below.", "{of} me se {score} sahi: sujhaav “{level}”, neeche chun liya.", "{of} में से {score} सही: सुझाव “{level}”।"],
   checkClose: ["Back to the levels", "Level par wapas", "स्तर पर वापस"],
-  learnIn: ["Learn in", "Padhai ki bhasha", "पढ़ाई की भाषा"],
   planFor: ["Plan for {name}", "{name} ka plan", "{name} की योजना"],
   sTrack: ["Track", "Track", "ट्रैक"],
   sRole: ["Job", "Job", "नौकरी"],
@@ -361,7 +360,7 @@ function PlacementCheck({ onLevel, onClose }: { readonly onLevel: (level: Level)
 }
 
 export function Onboarding() {
-  const { t, lang, setLang } = useLearn();
+  const { t } = useLearn();
   const { signedIn } = useLearnData();
   if (!signedIn) {
     return (
@@ -370,11 +369,11 @@ export function Onboarding() {
       </div>
     );
   }
-  return <Questions key={lang === "hi" ? "hi" : "latin"} lang={lang} setLang={setLang} />;
+  return <Questions />;
 }
 
-function Questions({ lang, setLang }: { readonly lang: LearnLang; readonly setLang: (lang: LearnLang) => void }) {
-  const { t, site } = useLearn();
+function Questions() {
+  const { t, lang, site } = useLearn();
   const { client } = useLearnData();
   const queryClient = useQueryClient();
   const me = useMe();
@@ -673,9 +672,6 @@ function Questions({ lang, setLang }: { readonly lang: LearnLang; readonly setLa
                 <Gauge aria-hidden="true" />
                 {t(P.takeCheck)}
               </button>
-              <span className="ln-grow" />
-              <span className="ln-faint">{t(P.learnIn)}</span>
-              <Seg label={t(P.learnIn)} value={lang} onChange={setLang} items={LEARN_LANGS.map((l) => ({ id: l.id, label: <span lang={l.lang}>{l.name}</span> }))} />
             </div>
           </>
         )}

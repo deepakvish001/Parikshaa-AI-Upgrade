@@ -38,15 +38,15 @@ test("the sheet and a lesson on a laptop: standing from the API, done, quiz and 
   // The sheet: the plan's track, its first unfinished module open, the learner's standing in words.
   await page.goto(`/practice/${site}/sheet?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: day.track.title })).toBeVisible();
-  await expect(page.getByRole("progressbar", { name: "Sheet ki pragati" })).toHaveAttribute("aria-valuetext", "5 me se 2 ho gaye");
+  await expect(page.getByRole("progressbar", { name: "Sheet progress" })).toHaveAttribute("aria-valuetext", "2 of 5 done");
   await expect(page.getByRole("button", { name: /Sorting/ })).toHaveAttribute("aria-expanded", "true");
   const tried = page.getByRole("listitem").filter({ has: page.getByRole("link", { name: day.now.title, exact: true }) }).filter({ hasText: "Problem" });
-  await expect(tried).toContainText("Koshish ki, abhi solve nahi");
-  await expect(page.getByRole("listitem").filter({ has: page.getByRole("link", { name: sorting!.title, exact: true }) }).filter({ hasText: "Lesson" })).toContainText("Ho gaya");
-  const next = page.getByRole("region", { name: "Agla kaam" });
+  await expect(tried).toContainText("Tried, not solved yet");
+  await expect(page.getByRole("listitem").filter({ has: page.getByRole("link", { name: sorting!.title, exact: true }) }).filter({ hasText: "Lesson" })).toContainText("Done");
+  const next = page.getByRole("region", { name: "Up next" });
   await expect(next).toContainText(day.now.title);
   expect(await seriousOrCritical(page)).toEqual([]);
-  await page.getByRole("searchbox", { name: "Is sheet me khojo" }).fill("search");
+  await page.getByRole("searchbox", { name: "Search this sheet" }).fill("search");
   await expect(page.getByRole("link", { name: searching!.title })).toBeVisible();
   await expect(page.getByRole("link", { name: "Shortest paths" })).toHaveCount(0);
 
@@ -56,36 +56,36 @@ test("the sheet and a lesson on a laptop: standing from the API, done, quiz and 
   await expect(page.getByRole("heading", { level: 1, name: searching!.title })).toBeVisible();
   await expect(page.getByRole("heading", { name: "The loop" })).toBeVisible();
   await expect(page.locator(".ll-body pre code")).toContainText("int mid = lo + (hi - lo) / 2;");
-  await expect(page.getByText("Module 2 · 2 me se 1")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Agla: Binary search/ })).toHaveAttribute("href", /\/problems\//);
+  await expect(page.getByText("Module 2 · item 1 of 2")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Next: Binary search/ })).toHaveAttribute("href", /\/problems\//);
   expect(await seriousOrCritical(page)).toEqual([]);
 
   // Done, with the lesson's coins.
   const done = page.waitForResponse((r) => r.url().endsWith(`/lessons/${searching!.slug}/done`) && r.request().method() === "POST");
-  await page.getByRole("button", { name: "Ho gaya, mark karo" }).click();
+  await page.getByRole("button", { name: "Mark as done" }).click();
   expect((await done).status()).toBe(200);
-  await expect(page.getByText(/^Lesson ho gaya\./)).toBeVisible();
+  await expect(page.getByText(/^Lesson done\./)).toBeVisible();
 
   // The quiz: both right this time.
-  const quiz = page.getByRole("region", { name: "Khud jaancho" });
+  const quiz = page.getByRole("region", { name: "Check yourself" });
   await quiz.getByRole("radio", { name: "Merge sort" }).check();
   await quiz.getByRole("radio", { name: "11" }).check();
-  await quiz.getByRole("button", { name: "Mere jawab jaancho" }).click();
-  await expect(quiz.getByRole("status")).toContainText("2 me se 2 sahi");
+  await quiz.getByRole("button", { name: "Check my answers" }).click();
+  await expect(quiz.getByRole("status")).toContainText("2 of 2 right");
   expect(await seriousOrCritical(page)).toEqual([]);
 
   // A note on the lesson, saved and shown as Markdown.
-  const note = page.getByRole("region", { name: "Mera note" });
-  await note.getByRole("button", { name: "Note likho" }).click();
+  const note = page.getByRole("region", { name: "My note" });
+  await note.getByRole("button", { name: "Write a note" }).click();
   await note.getByRole("textbox").fill("Halve, and keep **lo** and **hi** honest.");
   const saved = page.waitForResponse((r) => r.url().endsWith(`/notes/lesson/${searching!.slug}`) && r.request().method() === "PUT");
-  await note.getByRole("button", { name: "Save karo" }).click();
+  await note.getByRole("button", { name: "Save" }).click();
   expect((await saved).status()).toBe(200);
   await expect(note.locator("strong", { hasText: "lo" })).toBeVisible();
 
   // Back on the sheet, the lesson is done.
   await page.getByRole("link", { name: day.track.title }).first().click();
-  await expect(page.getByRole("progressbar", { name: "Sheet ki pragati" })).toHaveAttribute("aria-valuetext", "5 me se 3 ho gaye");
+  await expect(page.getByRole("progressbar", { name: "Sheet progress" })).toHaveAttribute("aria-valuetext", "3 of 5 done");
 });
 
 test("on a phone, on paper: the sheet and a lesson fit and pass axe; signed out the lesson still reads", async ({ page, request }) => {
@@ -96,7 +96,7 @@ test("on a phone, on paper: the sheet and a lesson fit and pass axe; signed out 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await seriousOrCritical(page)).toEqual([]);
   await page.goto(`/practice/${site}/lessons/${day.lessons[1]!.slug}?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("region", { name: "Khud jaancho" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Check yourself" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await seriousOrCritical(page)).toEqual([]);
 
@@ -104,6 +104,6 @@ test("on a phone, on paper: the sheet and a lesson fit and pass axe; signed out 
   await page.addInitScript((key) => localStorage.removeItem(key), `parikshaa.practice.${site}.session`);
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: day.lessons[1]!.title })).toBeVisible();
-  await expect(page.getByText("Quiz, note aur pragati ke liye sign in karo")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Khud jaancho" })).toHaveCount(0);
+  await expect(page.getByText("Sign in for the quiz, a note and your progress")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Check yourself" })).toHaveCount(0);
 });

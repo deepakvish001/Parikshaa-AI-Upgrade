@@ -23,7 +23,7 @@ async function violations(container: Element): Promise<string[]> {
   return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
-const hg = (tri: readonly [string, string, string]) => tri[1];
+const en = (tri: readonly [string, string, string]) => tri[0];
 const at = (path: string) => window.history.replaceState(null, "", `/practice/${SITE}${path}`);
 const sent = (method: string, path: string) =>
   vi
@@ -63,30 +63,30 @@ describe("what the pages work out", () => {
   });
 });
 
-describe("Meri lists", () => {
+describe("My lists", () => {
   it("shows each list with how much is solved, and a list's problems; a problem taken out is taken out on the API", async () => {
     api.routes["DELETE /practice/demo/lists/Before Infosys OA/valid-brackets"] = () => ({ body: { ok: true } });
     at("/lists");
     const { container } = renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: hg(M.listsTitle) })).toBeInTheDocument();
-    const lists = screen.getByRole("list", { name: hg(M.yourLists) });
+    expect(await screen.findByRole("heading", { level: 1, name: en(M.listsTitle) })).toBeInTheDocument();
+    const lists = screen.getByRole("list", { name: en(M.yourLists) });
     const [bookmarks, own] = within(lists).getAllByRole("button");
     expect(bookmarks).toHaveAttribute("aria-pressed", "true");
-    expect(bookmarks).toHaveTextContent("Bookmarks2 problems2 me se 1 solve1/2");
+    expect(bookmarks).toHaveTextContent("Bookmarks2 problems1 of 2 solved1/2");
     expect(own).toHaveTextContent("Before Infosys OA1 problem");
     const shown = screen.getByRole("region", { name: "Bookmarks" });
     expect(within(shown).getByRole("link", { name: "Koko eating bananas" })).toHaveAttribute("href", `/practice/${SITE}/problems/koko`);
-    expect(within(shown).getByText(hg(M.solved))).toBeInTheDocument();
-    expect(within(shown).getByText(hg(M.notSolved))).toBeInTheDocument();
+    expect(within(shown).getByText(en(M.solved))).toBeInTheDocument();
+    expect(within(shown).getByText(en(M.notSolved))).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
 
     await userEvent.click(own!);
     expect(own).toHaveAttribute("aria-pressed", "true");
     const list = screen.getByRole("region", { name: "Before Infosys OA" });
-    expect(within(list).getByText("Aasaan")).toBeInTheDocument();
-    await userEvent.click(within(list).getByRole("button", { name: "Valid brackets ko Before Infosys OA se hatao" }));
+    expect(within(list).getByText("Easy")).toBeInTheDocument();
+    await userEvent.click(within(list).getByRole("button", { name: "Take Valid brackets out of Before Infosys OA" }));
     await waitFor(() => expect(api.calls.filter((c) => c.method === "DELETE").map((c) => c.path)).toEqual(["/practice/demo/lists/Before Infosys OA/valid-brackets"]));
-    expect(await screen.findByText("Valid brackets Before Infosys OA se hat gaya.")).toBeInTheDocument();
+    expect(await screen.findByText("Valid brackets is out of Before Infosys OA.")).toBeInTheDocument();
   });
 
   it("makes a new list from saved problems, and says when a name is taken", async () => {
@@ -94,18 +94,18 @@ describe("Meri lists", () => {
     api.routes["PUT /practice/demo/lists/Sunday revision/valid-brackets"] = () => ({ body: { ok: true } });
     at("/lists");
     const { container } = renderLearn();
-    await userEvent.click(await screen.findByRole("button", { name: hg(M.newList) }));
-    const dialog = screen.getByRole("dialog", { name: hg(M.newList) });
-    const name = within(dialog).getByLabelText(hg(M.name));
-    const make = within(dialog).getByRole("button", { name: hg(M.create) });
+    await userEvent.click(await screen.findByRole("button", { name: en(M.newList) }));
+    const dialog = screen.getByRole("dialog", { name: en(M.newList) });
+    const name = within(dialog).getByLabelText(en(M.name));
+    const make = within(dialog).getByRole("button", { name: en(M.create) });
     await userEvent.type(name, "bookmarks");
-    expect(within(dialog).getByText(hg(M.taken))).toBeInTheDocument();
+    expect(within(dialog).getByText(en(M.taken))).toBeInTheDocument();
     expect(name).toHaveAttribute("aria-invalid", "true");
     await userEvent.clear(name);
     await userEvent.type(name, "Sunday revision");
     // A list starts with a problem: until one is picked, nothing is made.
     expect(make).toBeDisabled();
-    const picks = within(dialog).getByRole("group", { name: hg(M.pick) });
+    const picks = within(dialog).getByRole("group", { name: en(M.pick) });
     expect(within(picks).getAllByRole("checkbox")).toHaveLength(3);
     expect(await violations(container)).toEqual([]);
     await userEvent.click(within(picks).getByRole("checkbox", { name: "Koko eating bananas" }));
@@ -114,7 +114,7 @@ describe("Meri lists", () => {
     await waitFor(() =>
       expect(api.calls.filter((c) => c.method === "PUT").map((c) => c.path)).toEqual(["/practice/demo/lists/Sunday revision/koko", "/practice/demo/lists/Sunday revision/valid-brackets"]),
     );
-    expect(await screen.findByText("List ban gayi: Sunday revision.")).toBeInTheDocument();
+    expect(await screen.findByText("List made: Sunday revision.")).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -123,26 +123,26 @@ describe("Meri lists", () => {
     api.routes["GET /practice/demo/lists"] = () => answer();
     at("/lists");
     const { container, unmount } = renderLearn();
-    expect(await screen.findByRole("status")).toHaveTextContent("Load ho raha hai");
+    expect(await screen.findByRole("status")).toHaveTextContent("Loading");
     const failed = await screen.findByRole("alert");
     expect(failed).toHaveTextContent("server_error · 500");
     answer = () => ({ body: { lists: [{ name: "Bookmarks", solved: 0, problems: [] }] } });
-    await userEvent.click(within(failed).getByRole("button", { name: "Phir koshish karo" }));
-    expect(await screen.findByRole("heading", { level: 3, name: hg(M.emptyList) })).toBeInTheDocument();
+    await userEvent.click(within(failed).getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { level: 3, name: en(M.emptyList) })).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
-    await userEvent.click(screen.getByRole("button", { name: hg(M.newList) }));
-    expect(within(screen.getByRole("dialog")).getByText(hg(M.noSaved))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(M.newList) }));
+    expect(within(screen.getByRole("dialog")).getByText(en(M.noSaved))).toBeInTheDocument();
     unmount();
 
     act(() => onlineManager.setOnline(false));
     renderLearn();
-    expect(await screen.findByText("Net aate hi ye dikhega.")).toBeInTheDocument();
+    expect(await screen.findByText("This shows once the network is back.")).toBeInTheDocument();
     act(() => onlineManager.setOnline(true));
 
     localStorage.removeItem(SESSION);
     renderLearn();
-    expect(await screen.findByRole("heading", { level: 2, name: hg(M.listsSignIn) })).toBeInTheDocument();
-    expect((await screen.findAllByRole("link", { name: "Sign in karo" })).at(-1)).toHaveAttribute("href", `/practice/${SITE}/signin?next=lists`);
+    expect(await screen.findByRole("heading", { level: 2, name: en(M.listsSignIn) })).toBeInTheDocument();
+    expect((await screen.findAllByRole("link", { name: "Sign in" })).at(-1)).toHaveAttribute("href", `/practice/${SITE}/signin?next=lists`);
   });
 });
 
@@ -150,70 +150,70 @@ describe("Notes", () => {
   it("reads the newest note as Markdown drawn as elements, with where it belongs; finds notes by their words", async () => {
     at("/notes");
     const { container } = renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: hg(M.notesTitle) })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: en(M.notesTitle) })).toBeInTheDocument();
     const note = screen.getByRole("article", { name: "Pair with target sum" });
     expect(note.querySelector("ol > li")).toHaveTextContent("Sort first.");
     expect(within(note).getByText("(long long)a + b").tagName).toBe("CODE");
     // A tag in a note stays text: nothing in a note ever runs.
     expect(note.querySelector("script")).toBeNull();
     expect(note).toHaveTextContent("<script>alert(1)</script>");
-    expect(within(note).getByRole("link", { name: hg(M.openProblem) })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
-    expect(within(note).getByRole("link", { name: hg(M.revisionCard) })).toHaveAttribute("href", `/practice/${SITE}/revision`);
+    expect(within(note).getByRole("link", { name: en(M.openProblem) })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
+    expect(within(note).getByRole("link", { name: en(M.revisionCard) })).toHaveAttribute("href", `/practice/${SITE}/revision`);
     expect(screen.getByRole("button", { name: /^Pair with target sum/ })).toHaveAttribute("aria-current", "true");
     expect(await violations(container)).toEqual([]);
 
     await userEvent.click(screen.getByRole("button", { name: /^Stack: the LIFO idea/ }));
     const lesson = screen.getByRole("article", { name: "Stack: the LIFO idea" });
     expect(within(lesson).getByRole("heading", { level: 2 })).toHaveFocus();
-    expect(within(lesson).getByRole("link", { name: hg(M.openLesson) })).toHaveAttribute("href", `/practice/${SITE}/lessons/stack-lifo`);
+    expect(within(lesson).getByRole("link", { name: en(M.openLesson) })).toHaveAttribute("href", `/practice/${SITE}/lessons/stack-lifo`);
 
-    await userEvent.type(screen.getByRole("searchbox", { name: hg(M.search) }), "2^30");
+    await userEvent.type(screen.getByRole("searchbox", { name: en(M.search) }), "2^30");
     expect(screen.getAllByRole("button", { name: /Overflow checklist|Pair with target sum|Stack/ })).toHaveLength(1);
     expect(screen.getByRole("article", { name: "Overflow checklist" }).querySelector("sup")).toHaveTextContent("30");
-    await userEvent.clear(screen.getByRole("searchbox", { name: hg(M.search) }));
-    await userEvent.type(screen.getByRole("searchbox", { name: hg(M.search) }), "zzz");
-    expect(screen.getByText(hg(M.noMatch))).toBeInTheDocument();
+    await userEvent.clear(screen.getByRole("searchbox", { name: en(M.search) }));
+    await userEvent.type(screen.getByRole("searchbox", { name: en(M.search) }), "zzz");
+    expect(screen.getByText(en(M.noMatch))).toBeInTheDocument();
   });
 
   it("writes a note and saves it on the API, and deletes one when asked twice", async () => {
     api.routes["PUT /practice/demo/notes/problem/pair-sum"] = () => ({ body: { ...NOTES[0], body: "Sort first.", updatedAt: "2026-10-27T06:30:00Z" } });
     at("/notes");
     const { container } = renderLearn();
-    await userEvent.click(await screen.findByRole("button", { name: hg(M.edit) }));
-    const box = screen.getByLabelText(hg(M.body));
+    await userEvent.click(await screen.findByRole("button", { name: en(M.edit) }));
+    const box = screen.getByLabelText(en(M.body));
     expect(box).toHaveFocus();
     await userEvent.clear(box);
-    expect(screen.getByRole("button", { name: hg(M.save) })).toBeDisabled();
+    expect(screen.getByRole("button", { name: en(M.save) })).toBeDisabled();
     await userEvent.type(box, "Sort first.");
     expect(await violations(container)).toEqual([]);
-    await userEvent.click(screen.getByRole("button", { name: hg(M.save) }));
+    await userEvent.click(screen.getByRole("button", { name: en(M.save) }));
     await waitFor(() => expect(sent("PUT", "/practice/demo/notes/problem/pair-sum")).toEqual([{ body: "Sort first." }]));
-    expect(await screen.findByText(hg(M.saved))).toBeInTheDocument();
+    expect(await screen.findByText(en(M.saved))).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: hg(M.del) }));
-    const ask = screen.getByRole("dialog", { name: hg(M.del) });
-    expect(ask).toHaveTextContent("“Pair with target sum” mitayen?");
+    await userEvent.click(screen.getByRole("button", { name: en(M.del) }));
+    const ask = screen.getByRole("dialog", { name: en(M.del) });
+    expect(ask).toHaveTextContent("Delete “Pair with target sum”?");
     expect(await violations(container)).toEqual([]);
-    await userEvent.click(within(ask).getByRole("button", { name: hg(M.del) }));
+    await userEvent.click(within(ask).getByRole("button", { name: en(M.del) }));
     await waitFor(() => expect(sent("PUT", "/practice/demo/notes/problem/pair-sum").at(-1)).toEqual({ body: "" }));
-    expect(await screen.findByText(hg(M.deleted))).toBeInTheDocument();
+    expect(await screen.findByText(en(M.deleted))).toBeInTheDocument();
   });
 
   it("makes a topic note here, under the topic's name", async () => {
     api.routes["PUT /practice/demo/notes/topic/DBMS normal forms"] = () => ({ body: { kind: "topic", ref: "DBMS normal forms", title: "DBMS normal forms", body: "1NF: atomic.", updatedAt: "2026-10-27T06:30:00Z" } });
     at("/notes");
     renderLearn();
-    await userEvent.type(await screen.findByLabelText(hg(M.newNote)), "DBMS normal forms");
-    await userEvent.click(screen.getByRole("button", { name: hg(M.write) }));
+    await userEvent.type(await screen.findByLabelText(en(M.newNote)), "DBMS normal forms");
+    await userEvent.click(screen.getByRole("button", { name: en(M.write) }));
     const draft = screen.getByRole("article", { name: "DBMS normal forms" });
-    await userEvent.type(within(draft).getByLabelText(hg(M.body)), "1NF: atomic.");
-    await userEvent.click(within(draft).getByRole("button", { name: hg(M.save) }));
+    await userEvent.type(within(draft).getByLabelText(en(M.body)), "1NF: atomic.");
+    await userEvent.click(within(draft).getByRole("button", { name: en(M.save) }));
     await waitFor(() => expect(sent("PUT", "/practice/demo/notes/topic/DBMS normal forms")).toEqual([{ body: "1NF: atomic.", title: "DBMS normal forms" }]));
 
     // An existing topic opens for writing instead of starting again.
-    await userEvent.type(screen.getByLabelText(hg(M.newNote)), "overflow checklist");
-    await userEvent.click(screen.getByRole("button", { name: hg(M.write) }));
-    expect(within(screen.getByRole("article", { name: "Overflow checklist" })).getByLabelText(hg(M.body))).toHaveValue("Test with **2^30 + 2^30** before submitting.");
+    await userEvent.type(screen.getByLabelText(en(M.newNote)), "overflow checklist");
+    await userEvent.click(screen.getByRole("button", { name: en(M.write) }));
+    expect(within(screen.getByRole("article", { name: "Overflow checklist" })).getByLabelText(en(M.body))).toHaveValue("Test with **2^30 + 2^30** before submitting.");
   });
 
   it("opens a track's notes on one page, to print", async () => {
@@ -228,17 +228,17 @@ describe("Notes", () => {
     window.print = print;
     at("/notes");
     const { container } = renderLearn();
-    await userEvent.click(await screen.findByRole("button", { name: hg(M.bookGo) }));
+    await userEvent.click(await screen.findByRole("button", { name: en(M.bookGo) }));
     expect(await screen.findByRole("heading", { level: 1, name: "DSA for placements" })).toBeInTheDocument();
     expect(api.calls.some((c) => c.path === "/practice/demo/notes/book")).toBe(true);
     expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).endsWith("/notes/book?track=dsa"))).toBe(true);
     expect(screen.getByRole("region", { name: "Two pointers" })).toHaveTextContent("Pair with target sum");
-    expect(screen.getByRole("region", { name: hg(M.topicNotes) })).toHaveTextContent("Cast first.");
+    expect(screen.getByRole("region", { name: en(M.topicNotes) })).toHaveTextContent("Cast first.");
     expect(await violations(container)).toEqual([]);
-    await userEvent.click(screen.getByRole("button", { name: hg(M.print) }));
+    await userEvent.click(screen.getByRole("button", { name: en(M.print) }));
     expect(print).toHaveBeenCalledTimes(1);
-    await userEvent.click(screen.getByRole("button", { name: hg(M.bookBack) }));
-    expect(screen.getByRole("heading", { level: 1, name: hg(M.notesTitle) })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(M.bookBack) }));
+    expect(screen.getByRole("heading", { level: 1, name: en(M.notesTitle) })).toBeInTheDocument();
   });
 
   it("has the states: loading, error, offline, signed out, and no notes yet", async () => {
@@ -246,31 +246,31 @@ describe("Notes", () => {
     api.routes["GET /practice/demo/notes"] = () => answer();
     at("/notes");
     const { container, unmount } = renderLearn();
-    expect(await screen.findByRole("status")).toHaveTextContent("Load ho raha hai");
+    expect(await screen.findByRole("status")).toHaveTextContent("Loading");
     const failed = await screen.findByRole("alert");
     expect(failed).toHaveTextContent("server_error · 500");
     answer = () => ({ body: { notes: [] } });
-    await userEvent.click(within(failed).getByRole("button", { name: "Phir koshish karo" }));
-    expect(await screen.findByRole("heading", { level: 2, name: hg(M.noNotes) })).toBeInTheDocument();
+    await userEvent.click(within(failed).getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { level: 2, name: en(M.noNotes) })).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
     unmount();
 
     act(() => onlineManager.setOnline(false));
     renderLearn();
-    expect(await screen.findByText("Net aate hi ye dikhega.")).toBeInTheDocument();
+    expect(await screen.findByText("This shows once the network is back.")).toBeInTheDocument();
     act(() => onlineManager.setOnline(true));
 
     localStorage.removeItem(SESSION);
     renderLearn();
-    expect(await screen.findByRole("heading", { level: 2, name: hg(M.notesSignIn) })).toBeInTheDocument();
-    expect((await screen.findAllByRole("link", { name: "Sign in karo" })).at(-1)).toHaveAttribute("href", `/practice/${SITE}/signin?next=notes`);
+    expect(await screen.findByRole("heading", { level: 2, name: en(M.notesSignIn) })).toBeInTheDocument();
+    expect((await screen.findAllByRole("link", { name: "Sign in" })).at(-1)).toHaveAttribute("href", `/practice/${SITE}/signin?next=notes`);
   });
 
-  it("speaks Hindi when the learner chooses it", async () => {
+  it("speaks English even when the app's language is Hindi (tracker row 142u)", async () => {
     localStorage.setItem("parikshaa.language", "hi");
     at("/notes");
     renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: M.notesTitle[2] })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: M.edit[2] })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: en(M.notesTitle) })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en(M.edit) })).toBeInTheDocument();
   });
 });

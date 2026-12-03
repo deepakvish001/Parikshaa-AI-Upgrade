@@ -24,7 +24,7 @@ async function violations(container: Element): Promise<string[]> {
   return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
-const hg = (tri: readonly [string, string, string]) => tri[1];
+const en = (tri: readonly [string, string, string]) => tri[0];
 const at = (path: string) => window.history.replaceState(null, "", `/practice/${SITE}${path}`);
 const problem = (slug: string, title: string, extra: Partial<ProblemSummary> = {}): ProblemSummary => ({
   slug,
@@ -66,47 +66,47 @@ describe("the problems bank", () => {
   it("lists the sheets and the problems with the learner's standing in words, 50 at a time", async () => {
     at("/practice");
     const { container } = renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: hg(PB.title) })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: en(PB.title) })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /DSA for placements/ })).toHaveAttribute("href", `/practice/${SITE}/sheet/dsa`);
-    expect(screen.getByRole("progressbar", { name: "DSA for placements: 5 me se 2" })).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "DSA for placements: 2 of 5 done" })).toBeInTheDocument();
     const row = screen.getByRole("link", { name: "Pair with target sum" }).closest("tr")!;
-    expect(row).toHaveTextContent(hg(PB.tried));
-    expect(row).toHaveTextContent("Infosys me poocha gaya");
+    expect(row).toHaveTextContent(en(PB.tried));
+    expect(row).toHaveTextContent("Asked at Infosys");
     expect(row).toHaveTextContent("42%");
     expect(screen.getByRole("link", { name: "Pair with target sum" })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
     expect(screen.getByRole("link", { name: "Shortest paths" }).closest("tr")).toHaveTextContent("—");
-    expect(screen.getByRole("status")).toHaveTextContent("63 me se 63 problems");
+    expect(screen.getByRole("status")).toHaveTextContent("63 of 63 problems");
     expect(screen.getAllByRole("row")).toHaveLength(51);
     expect(await violations(container)).toEqual([]);
-    await userEvent.click(screen.getByRole("button", { name: /13 aur dikhao/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Show 13 more/ }));
     expect(screen.getAllByRole("row")).toHaveLength(64);
-    expect(screen.queryByRole("button", { name: /aur dikhao/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /more/ })).not.toBeInTheDocument();
   });
 
   it("searches and filters by topic, level, standing, pattern and company; clears them", async () => {
     at("/practice");
     renderLearn();
-    await userEvent.type(await screen.findByRole("searchbox", { name: hg(PB.search) }), "pair");
-    expect(screen.getByRole("status")).toHaveTextContent("63 me se 1 problems");
-    await userEvent.click(screen.getByRole("button", { name: hg(PB.clear) }));
+    await userEvent.type(await screen.findByRole("searchbox", { name: en(PB.search) }), "pair");
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 63 problems");
+    await userEvent.click(screen.getByRole("button", { name: en(PB.clear) }));
     await userEvent.click(screen.getByRole("button", { name: /^stack/ }));
     expect(screen.getByRole("button", { name: /^stack/ })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("link", { name: "Valid brackets" })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("63 me se 1 problems");
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 63 problems");
     await userEvent.click(screen.getByRole("button", { name: /^stack/ }));
-    await userEvent.click(screen.getByRole("radio", { name: "Mushkil" }));
-    expect(screen.getByRole("status")).toHaveTextContent("63 me se 1 problems");
-    await userEvent.click(screen.getByRole("radio", { name: "Sab" }));
-    await userEvent.selectOptions(screen.getByRole("combobox", { name: hg(PB.status) }), "solved");
+    await userEvent.click(screen.getByRole("radio", { name: "Hard" }));
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 63 problems");
+    await userEvent.click(screen.getByRole("radio", { name: "All" }));
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: en(PB.status) }), "solved");
     expect(screen.getByRole("link", { name: "Valid brackets" })).toBeInTheDocument();
-    await userEvent.selectOptions(screen.getByRole("combobox", { name: hg(PB.status) }), "all");
-    await userEvent.selectOptions(screen.getByRole("combobox", { name: hg(PB.company) }), "infosys");
-    expect(screen.getByRole("status")).toHaveTextContent("63 me se 1 problems");
-    await userEvent.selectOptions(screen.getByRole("combobox", { name: hg(PB.pattern) }), "Two pointers");
-    await userEvent.type(screen.getByRole("searchbox", { name: hg(PB.search) }), "zzz");
-    expect(screen.getByText(hg(PB.noMatch))).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: hg(PB.clear) }));
-    expect(screen.getByRole("status")).toHaveTextContent("63 me se 63 problems");
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: en(PB.status) }), "all");
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: en(PB.company) }), "infosys");
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 63 problems");
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: en(PB.pattern) }), "Two pointers");
+    await userEvent.type(screen.getByRole("searchbox", { name: en(PB.search) }), "zzz");
+    expect(screen.getByText(en(PB.noMatch))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(PB.clear) }));
+    expect(screen.getByRole("status")).toHaveTextContent("63 of 63 problems");
   });
 
   it("filters in the site's order", () => {
@@ -119,8 +119,8 @@ describe("the problems bank", () => {
     localStorage.removeItem(SESSION);
     at("/practice");
     const first = renderLearn();
-    expect(await screen.findByText(hg(PB.signedOut))).toBeInTheDocument();
-    expect(screen.queryByRole("combobox", { name: hg(PB.status) })).not.toBeInTheDocument();
+    expect(await screen.findByText(en(PB.signedOut))).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: en(PB.status) })).not.toBeInTheDocument();
     expect(api.calls.every((c) => c.auth === null)).toBe(true);
     expect(await violations(first.container)).toEqual([]);
     first.unmount();
@@ -128,18 +128,18 @@ describe("the problems bank", () => {
     localStorage.setItem(SESSION, "pl_good");
     api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [] } });
     const second = renderLearn();
-    expect(await screen.findByRole("heading", { level: 2, name: hg(PB.noneTitle) })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: en(PB.noneTitle) })).toBeInTheDocument();
     second.unmount();
 
     api.routes["GET /practice/demo/problems"] = () => ({ status: 500, body: { error: "internal", message: "boom" } });
     const third = renderLearn();
-    expect(await screen.findByRole("button", { name: /Phir koshish/ })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Try again/ })).toBeInTheDocument();
     expect(await violations(third.container)).toEqual([]);
     third.unmount();
 
     act(() => onlineManager.setOnline(false));
     renderLearn();
-    await waitFor(() => expect(screen.getByText("Net aate hi ye dikhega.")).toBeInTheDocument());
-    expect(within(screen.getByRole("main")).getByRole("heading", { level: 1 })).toHaveTextContent("Abhyas");
+    await waitFor(() => expect(screen.getByText("This shows once the network is back.")).toBeInTheDocument());
+    expect(within(screen.getByRole("main")).getByRole("heading", { level: 1 })).toHaveTextContent("Practice");
   });
 });

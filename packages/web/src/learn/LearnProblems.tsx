@@ -85,11 +85,11 @@ export const PB = {
   ],
   sqlNoneTitle: ["No SQL problems here yet", "Yahan abhi SQL ka koi problem nahi", "यहाँ अभी SQL का कोई प्रश्न नहीं"],
   sqlNoneBody: [
-    "When the site's team adds SQL problems (the SQL starter pack, for one), they show here. Abhyas has every other problem.",
+    "When the site's team adds SQL problems (the SQL starter pack, for one), they show here. Practice has every other problem.",
     "Site ki team SQL problems jodegi (jaise SQL starter pack) to yahan dikhenge. Baaki saare problems Abhyas me hain.",
     "साइट की टीम SQL प्रश्न जोड़ेगी (जैसे SQL स्टार्टर पैक) तो यहाँ दिखेंगे। बाक़ी सारे प्रश्न अभ्यास में हैं।",
   ],
-  toPractice: ["Open Abhyas", "Abhyas kholo", "अभ्यास खोलें"],
+  toPractice: ["Open Practice", "Abhyas kholo", "अभ्यास खोलें"],
 } as const satisfies Record<string, Tri>;
 
 const LEVEL_WORD: Record<Difficulty, Tri> = { easy: A.easy, medium: A.medium, hard: A.hard };

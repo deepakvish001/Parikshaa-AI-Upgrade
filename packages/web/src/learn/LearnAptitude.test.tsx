@@ -24,7 +24,7 @@ async function violations(container: Element): Promise<string[]> {
   return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
-const hg = (tri: readonly [string, string, string]) => tri[1];
+const en = (tri: readonly [string, string, string]) => tri[0];
 const at = (path: string) => window.history.replaceState(null, "", `/practice/${SITE}${path}`);
 const summary = (slug: string, title: string, tags: string[], extra: Partial<ProblemSummary> = {}): ProblemSummary => ({
   slug,
@@ -115,16 +115,16 @@ describe("the aptitude hub", () => {
   it("shows each section's topics with how many are right, the totals, and the misses", async () => {
     at("/aptitude");
     const { container } = renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: hg(AP.title) })).toBeInTheDocument();
-    expect(screen.getByText("5 me se 1 sahi · 1 abhi galat")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: en(AP.title) })).toBeInTheDocument();
+    expect(screen.getByText("1 of 5 right · 1 still wrong")).toBeInTheDocument();
     const quant = screen.getByRole("region", { name: "Quantitative aptitude" });
     expect(within(quant).getByRole("link", { name: /Percentages/ })).toHaveAttribute("href", `/practice/${SITE}/aptitude/aptitude-quant-percentages`);
-    expect(within(quant).getByRole("progressbar", { name: "Percentages: 2 me se 1 sahi" })).toBeInTheDocument();
+    expect(within(quant).getByRole("progressbar", { name: "Percentages: 1 of 2 right" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Verbal ability" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Operating Systems" })).toBeInTheDocument();
     // A code problem is not aptitude.
     expect(screen.queryByText("Pair with target sum")).toBeNull();
-    expect(screen.getByRole("link", { name: "Galtiyan dobara karo (1)" })).toHaveAttribute("href", `/practice/${SITE}/aptitude/misses`);
+    expect(screen.getByRole("link", { name: "Retry your misses (1)" })).toHaveAttribute("href", `/practice/${SITE}/aptitude/misses`);
     expect(await violations(container)).toEqual([]);
   });
 
@@ -132,17 +132,17 @@ describe("the aptitude hub", () => {
     localStorage.removeItem(SESSION);
     at("/aptitude");
     renderLearn();
-    expect(await screen.findByText(hg(AP.signedOut))).toBeInTheDocument();
-    expect(screen.queryByText(/abhi galat/)).toBeNull();
-    expect(screen.getByRole("link", { name: hg(AP.signIn) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=aptitude`);
+    expect(await screen.findByText(en(AP.signedOut))).toBeInTheDocument();
+    expect(screen.queryByText(/still wrong/)).toBeNull();
+    expect(screen.getByRole("link", { name: en(AP.signIn) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=aptitude`);
   });
 
   it("with no choice questions: says so, and points to Abhyas", async () => {
     api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [PROBLEMS[5]] } });
     at("/aptitude");
     renderLearn();
-    expect(await screen.findByRole("heading", { name: hg(AP.noneTitle) })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: hg(AP.toPractice) })).toHaveAttribute("href", `/practice/${SITE}/practice`);
+    expect(await screen.findByRole("heading", { name: en(AP.noneTitle) })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: en(AP.toPractice) })).toHaveAttribute("href", `/practice/${SITE}/practice`);
   });
 
   it("loading, failed with a retry, and offline", async () => {
@@ -150,15 +150,15 @@ describe("the aptitude hub", () => {
     api.routes["GET /practice/demo/problems"] = () => (fail ? { status: 500, body: { error: "internal" } } : { body: { problems: PROBLEMS } });
     at("/aptitude");
     const first = renderLearn();
-    expect(screen.getAllByText(/load ho raha hai/i).length).toBeGreaterThan(0);
-    const retry = await screen.findByRole("button", { name: /Phir koshish/i });
+    expect(screen.getAllByText(/loading/i).length).toBeGreaterThan(0);
+    const retry = await screen.findByRole("button", { name: /Try again/i });
     fail = false;
     await userEvent.click(retry);
-    expect(await screen.findByRole("heading", { level: 1, name: hg(AP.title) })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: en(AP.title) })).toBeInTheDocument();
     first.unmount();
     act(() => onlineManager.setOnline(false));
     renderLearn();
-    await waitFor(() => expect(screen.getByText("Net aate hi ye dikhega.")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("This shows once the network is back.")).toBeInTheDocument());
     expect(within(screen.getByRole("main")).getByRole("heading", { level: 1 })).toHaveTextContent("Aptitude");
   });
 });
@@ -172,29 +172,29 @@ describe("a topic's set", () => {
     at("/aptitude/aptitude-quant-percentages");
     const { container } = renderLearn();
     expect(await screen.findByRole("heading", { level: 1, name: "Percentages" })).toBeInTheDocument();
-    const palette = screen.getByRole("navigation", { name: hg(AP.palette) });
-    expect(within(palette).getByRole("button", { name: "Sawaal 1: try kiya, abhi sahi nahi, abhi yahi" })).toHaveAttribute("aria-current", "step");
-    expect(within(palette).getByRole("button", { name: "Sawaal 2: sahi" })).toBeInTheDocument();
+    const palette = screen.getByRole("navigation", { name: en(AP.palette) });
+    expect(within(palette).getByRole("button", { name: "Question 1: tried, not right yet, on show" })).toHaveAttribute("aria-current", "step");
+    expect(within(palette).getByRole("button", { name: "Question 2: right" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { level: 2, name: "A price that rises, then falls" })).toBeInTheDocument();
     expect(screen.getByText("20%")).toBeInTheDocument();
-    expect(await screen.findByText("Samjhaav sahi karne par khulta hai, ya 3 galat koshish ke baad (1/3).")).toBeInTheDocument();
+    expect(await screen.findByText("The explanation opens once you get it right, or after 3 wrong tries (1/3).")).toBeInTheDocument();
     // The earlier answer, by its letter.
-    const earlier = screen.getByRole("region", { name: hg(AP.earlier) });
+    const earlier = screen.getByRole("region", { name: en(AP.earlier) });
     expect(earlier).toHaveTextContent("B");
-    expect(earlier).toHaveTextContent(hg(AP.wrong));
+    expect(earlier).toHaveTextContent(en(AP.wrong));
 
-    const check = screen.getByRole("button", { name: hg(AP.check) });
+    const check = screen.getByRole("button", { name: en(AP.check) });
     expect(check).toBeDisabled();
     await userEvent.click(screen.getByRole("radio", { name: "4% increase" }));
     await userEvent.click(check);
-    await waitFor(() => expect(container.querySelector(".la-v-title")).toHaveTextContent(hg(AP.wrong)));
+    await waitFor(() => expect(container.querySelector(".la-v-title")).toHaveTextContent(en(AP.wrong)));
     expect(api.calls.find((c) => c.path.endsWith("/submit"))?.body).toEqual({ answer: "2" });
-    expect(screen.getByRole("radio", { name: "4% increase" })).toHaveAccessibleDescription(hg(CHOICE.wrong));
+    expect(screen.getByRole("radio", { name: "4% increase" })).toHaveAccessibleDescription(en(CHOICE.wrong));
     // The right option is not marked.
-    expect(screen.getByRole("radio", { name: "4% decrease" })).not.toHaveAccessibleDescription(hg(CHOICE.right));
+    expect(screen.getByRole("radio", { name: "4% decrease" })).not.toHaveAccessibleDescription(en(CHOICE.right));
     expect(container.querySelectorAll(".ln-right")).toHaveLength(0);
-    expect(await screen.findByText("Samjhaav sahi karne par khulta hai, ya 3 galat koshish ke baad (2/3).")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: hg(AP.askWhy) })).toBeInTheDocument();
+    expect(await screen.findByText("The explanation opens once you get it right, or after 3 wrong tries (2/3).")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en(AP.askWhy) })).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
 
@@ -206,11 +206,11 @@ describe("a topic's set", () => {
     at("/aptitude/aptitude-quant-percentages");
     const { container } = renderLearn();
     await userEvent.click(await screen.findByRole("radio", { name: "4% decrease" }));
-    await userEvent.click(screen.getByRole("button", { name: hg(AP.check) }));
+    await userEvent.click(screen.getByRole("button", { name: en(AP.check) }));
     await waitFor(() => expect(api.calls.some((c) => c.path.endsWith("/submit"))).toBe(true));
     expect(await screen.findByText("+5 coins")).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: "4% decrease" })).toHaveAccessibleDescription(hg(CHOICE.right));
-    const explanation = await screen.findByRole("region", { name: hg(AP.explanation) });
+    expect(screen.getByRole("radio", { name: "4% decrease" })).toHaveAccessibleDescription(en(CHOICE.right));
+    const explanation = await screen.findByRole("region", { name: en(AP.explanation) });
     expect(explanation).toHaveTextContent("The second change is on the new price.");
     expect(explanation).toHaveTextContent("Shortcut: 20 − 20 − 4 = −4.");
     expect(await violations(container)).toEqual([]);
@@ -220,20 +220,20 @@ describe("a topic's set", () => {
     problem = chai({ contest: { slug: "weekly", title: "Weekly round", endsAt: "2026-11-18T20:00:00Z" } });
     at("/aptitude/aptitude-quant-percentages");
     renderLearn();
-    expect(await screen.findByText(hg(AP.lockedContest))).toBeInTheDocument();
-    expect(screen.queryByText(/3 galat koshish/)).toBeNull();
+    expect(await screen.findByText(en(AP.lockedContest))).toBeInTheDocument();
+    expect(screen.queryByText(/3 wrong tries/)).toBeNull();
   });
 
   it("moves through the palette and with Next, the question's heading taking the focus", async () => {
     at("/aptitude/aptitude-quant-percentages");
     renderLearn();
     await screen.findByRole("heading", { level: 2, name: "A price that rises, then falls" });
-    await userEvent.click(screen.getByRole("button", { name: hg(AP.next) }));
+    await userEvent.click(screen.getByRole("button", { name: en(AP.next) }));
     const second = await screen.findByRole("heading", { level: 2, name: "Two discounts" });
     await waitFor(() => expect(second).toHaveFocus());
-    expect(await screen.findByRole("region", { name: hg(AP.explanation) })).toHaveTextContent("The second change");
-    expect(screen.getByRole("link", { name: hg(AP.done) })).toHaveAttribute("href", `/practice/${SITE}/aptitude`);
-    await userEvent.click(screen.getByRole("button", { name: /^Sawaal 1:/ }));
+    expect(await screen.findByRole("region", { name: en(AP.explanation) })).toHaveTextContent("The second change");
+    expect(screen.getByRole("link", { name: en(AP.done) })).toHaveAttribute("href", `/practice/${SITE}/aptitude`);
+    await userEvent.click(screen.getByRole("button", { name: /^Question 1:/ }));
     expect(await screen.findByRole("heading", { level: 2, name: "A price that rises, then falls" })).toBeInTheDocument();
   });
 
@@ -242,15 +242,15 @@ describe("a topic's set", () => {
     at("/aptitude/aptitude-quant-percentages");
     renderLearn();
     expect(await screen.findByRole("heading", { level: 2, name: "A price that rises, then falls" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: hg(AP.signInToCheck) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=${encodeURIComponent("aptitude/aptitude-quant-percentages")}`);
-    expect(screen.queryByRole("button", { name: hg(AP.check) })).toBeNull();
+    expect(screen.getByRole("link", { name: en(AP.signInToCheck) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=${encodeURIComponent("aptitude/aptitude-quant-percentages")}`);
+    expect(screen.queryByRole("button", { name: en(AP.check) })).toBeNull();
   });
 
   it("a topic that is not there says so", async () => {
     at("/aptitude/aptitude-quant-geometry");
     renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: hg(AP.missingTitle) })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: hg(AP.done) })).toHaveAttribute("href", `/practice/${SITE}/aptitude`);
+    expect(await screen.findByRole("heading", { level: 1, name: en(AP.missingTitle) })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: en(AP.done) })).toHaveAttribute("href", `/practice/${SITE}/aptitude`);
   });
 });
 
@@ -258,8 +258,8 @@ describe("the misses", () => {
   it("are every question tried and not right yet", async () => {
     at("/aptitude/misses");
     const { container } = renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: hg(AP.missesTitle) })).toBeInTheDocument();
-    expect(within(screen.getByRole("navigation", { name: hg(AP.palette) })).getAllByRole("button")).toHaveLength(1);
+    expect(await screen.findByRole("heading", { level: 1, name: en(AP.missesTitle) })).toBeInTheDocument();
+    expect(within(screen.getByRole("navigation", { name: en(AP.palette) })).getAllByRole("button")).toHaveLength(1);
     expect(await screen.findByRole("heading", { level: 2, name: "A price that rises, then falls" })).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
@@ -268,6 +268,6 @@ describe("the misses", () => {
     api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: PROBLEMS.map((p) => ({ ...p, status: p.status === "attempted" ? "solved" : p.status })) } });
     at("/aptitude/misses");
     renderLearn();
-    expect(await screen.findByRole("heading", { name: hg(AP.missesNone) })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: en(AP.missesNone) })).toBeInTheDocument();
   });
 });

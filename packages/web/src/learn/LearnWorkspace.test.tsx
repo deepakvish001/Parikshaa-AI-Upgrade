@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Problem, Verdict } from "../practice/client.ts";
-import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
+import { fakeApi, PLUS_SOON, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { LW, statementBody, verdictWord } from "./LearnWorkspace.tsx";
 import { T } from "./text.ts";
 
@@ -17,7 +17,9 @@ import { T } from "./text.ts";
  * hints (opened, the next with its cost, refused), the editorial locked,
  * closed for a contest and open with its approaches, a choice problem, the
  * panes and Sahayak's; loading, failed, missing, offline and signed out;
- * axe finding nothing.
+ * axe finding nothing. And the launch (tracker row 142t): while AI is
+ * "Coming soon in paid plan", only the author's own first hint opens (free),
+ * the rest say so without asking the API, and every way into Sahayak says "Soon".
  */
 
 async function violations(container: Element): Promise<string[]> {
@@ -29,7 +31,7 @@ async function violations(container: Element): Promise<string[]> {
   return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
-const hg = (tri: readonly [string, string, string]) => tri[1];
+const en = (tri: readonly [string, string, string]) => tri[0];
 const at = (path: string) => window.history.replaceState(null, "", `/practice/${SITE}${path}`);
 const DRAFT = `parikshaa.practice.${SITE}.draft.pair-sum`;
 
@@ -144,7 +146,7 @@ const workspace = async () => {
   renderLearn();
   return screen.findByRole("heading", { level: 1, name: PAIR.title });
 };
-const result = () => screen.getByRole("tabpanel", { name: hg(LW.result) });
+const result = () => screen.getByRole("tabpanel", { name: en(LW.result) });
 
 describe("helpers", () => {
   it("drops the statement's first paragraph only when it is the title, and names every verdict", () => {
@@ -159,43 +161,43 @@ describe("helpers", () => {
 describe("the problem workspace", () => {
   it("opens a problem from its address: the focus bar, the statement as elements, and passes axe", async () => {
     const { container } = renderLearn();
-    expect(screen.getByText(/Load ho raha hai/)).toBeInTheDocument();
+    expect(screen.getByText(/Loading/)).toBeInTheDocument();
     expect(await screen.findByRole("heading", { level: 1, name: PAIR.title })).toBeInTheDocument();
     // A focus screen: no side bar, a way back.
-    expect(screen.queryByRole("navigation", { name: hg(T.nav) })).toBeNull();
-    expect(screen.getByRole("link", { name: hg(LW.back) })).toHaveAttribute("href", `/practice/${SITE}/practice`);
-    const statement = screen.getByRole("tabpanel", { name: hg(LW.tabStatement) });
+    expect(screen.queryByRole("navigation", { name: en(T.nav) })).toBeNull();
+    expect(screen.getByRole("link", { name: en(LW.back) })).toHaveAttribute("href", `/practice/${SITE}/practice`);
+    const statement = screen.getByRole("tabpanel", { name: en(LW.tabStatement) });
     expect(within(statement).getByText("target").tagName).toBe("STRONG");
     expect(container.querySelector("img")).toBeNull();
-    expect(within(statement).getByRole("heading", { name: hg(LW.constraints) })).toBeInTheDocument();
+    expect(within(statement).getByRole("heading", { name: en(LW.constraints) })).toBeInTheDocument();
     expect(within(statement).getByRole("heading", { name: "Example 1" })).toBeInTheDocument();
     expect(within(statement).getByText("4 + 6 = 10")).toBeInTheDocument();
-    expect(within(statement).getByText("42 ne solve kiya · 61% submissions accepted")).toBeInTheDocument();
+    expect(within(statement).getByText("Solved by 42 · 61% of submissions accepted")).toBeInTheDocument();
     // The hint already opened, and the next with its cost.
     expect((await within(statement).findByText("sorted")).tagName).toBe("STRONG");
-    expect(within(statement).getByRole("button", { name: /Hint 2 kholo · 5 credits/ })).toBeEnabled();
+    expect(within(statement).getByRole("button", { name: /Open hint 2 · 5 credits/ })).toBeEnabled();
     // The draft from the old site's key is in the editor.
-    await waitFor(() => expect(screen.getByRole("textbox", { name: hg(LW.editor) })).toHaveTextContent("print(-1)"));
-    expect(screen.getByRole("separator", { name: "Problem aur Code ka size badlo" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("textbox", { name: en(LW.editor) })).toHaveTextContent("print(-1)"));
+    expect(screen.getByRole("separator", { name: "Resize Problem and Code" })).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
 
   it("runs the code on an example and on the learner's own input, through the API only", async () => {
     await workspace();
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.run) }));
-    expect(await within(result()).findByText(hg(LW.wrong_answer))).toBeInTheDocument();
-    expect(within(result()).getByText("2 me se 1 examples pass", { exact: false })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(LW.run) }));
+    expect(await within(result()).findByText(en(LW.wrong_answer))).toBeInTheDocument();
+    expect(within(result()).getByText("1 of 2 examples pass", { exact: false })).toBeInTheDocument();
     const run = api.calls.find((c) => c.method === "POST" && c.path.endsWith("/run"));
     expect(run?.body).toEqual({ language: "python", source: "print(-1)\n" });
     await userEvent.click(within(result()).getByRole("button", { name: /Case 2/ }));
-    expect(within(result()).getByRole("generic", { name: hg(LW.yours) })).toHaveTextContent("0 1");
+    expect(within(result()).getByRole("generic", { name: en(LW.yours) })).toHaveTextContent("0 1");
 
-    await userEvent.click(screen.getByRole("tab", { name: hg(LW.testcase) }));
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.custom) }));
-    const box = screen.getByRole("textbox", { name: hg(LW.customStdin) });
+    await userEvent.click(screen.getByRole("tab", { name: en(LW.testcase) }));
+    await userEvent.click(screen.getByRole("button", { name: en(LW.custom) }));
+    const box = screen.getByRole("textbox", { name: en(LW.customStdin) });
     await userEvent.clear(box);
     await userEvent.type(box, "2{enter}1 1{enter}2");
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.run) }));
+    await userEvent.click(screen.getByRole("button", { name: en(LW.run) }));
     await waitFor(() => expect(api.calls.filter((c) => c.path.endsWith("/run"))).toHaveLength(2));
     expect(api.calls.filter((c) => c.path.endsWith("/run"))[1]?.body).toEqual({ language: "python", source: "print(-1)\n", input: "2\n1 1\n2" });
   });
@@ -203,28 +205,28 @@ describe("the problem workspace", () => {
   it("says a compile error on Run, with the compiler's words", async () => {
     api.routes["POST /practice/demo/problems/pair-sum/run"] = () => ({ body: { compiled: false, compileOutput: "line 1: expected ';'" } });
     await workspace();
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.run) }));
-    expect(await within(result()).findByText(hg(LW.compile_error))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(LW.run) }));
+    expect(await within(result()).findByText(en(LW.compile_error))).toBeInTheDocument();
     expect(within(result()).getByText("line 1: expected ';'")).toBeInTheDocument();
   });
 
   it("submits to the judge: wrong answer with the first failing visible test, the bar of tests, and Fail kyun opens Sahayak", async () => {
     const { container } = await workspace().then(() => ({ container: document.body }));
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.submit) }));
-    expect(await within(result()).findByText(hg(LW.wrong_answer))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(LW.submit) }));
+    expect(await within(result()).findByText(en(LW.wrong_answer))).toBeInTheDocument();
     expect(api.calls.find((c) => c.path.endsWith("/submit"))?.body).toEqual({ answer: "print(-1)\n", language: "python" });
-    expect(within(result()).getByText("3 me se 2 test pass")).toBeInTheDocument();
-    expect(within(result()).getByRole("list", { name: "3 me se 2 test pass" }).querySelectorAll("li")).toHaveLength(3);
-    const failing = within(result()).getByRole("region", { name: "Pehla fail test: test 2" });
-    expect(within(failing).getByRole("generic", { name: hg(LW.expected) })).toHaveTextContent("0 1");
-    expect(within(failing).getByRole("generic", { name: hg(LW.yours) })).toHaveTextContent("-1");
+    expect(within(result()).getByText("2 of 3 tests pass")).toBeInTheDocument();
+    expect(within(result()).getByRole("list", { name: "2 of 3 tests pass" }).querySelectorAll("li")).toHaveLength(3);
+    const failing = within(result()).getByRole("region", { name: "The first failing test: test 2" });
+    expect(within(failing).getByRole("generic", { name: en(LW.expected) })).toHaveTextContent("0 1");
+    expect(within(failing).getByRole("generic", { name: en(LW.yours) })).toHaveTextContent("-1");
     expect(await violations(container)).toEqual([]);
     // The submission changes the learner's standing: the problem and the list are read again.
     await waitFor(() => expect(api.calls.filter((c) => c.path === "/practice/demo/problems/pair-sum").length).toBeGreaterThan(1));
-    await userEvent.click(within(result()).getByRole("button", { name: hg(LW.askWhy) }));
-    expect(await screen.findByRole("heading", { name: hg(T.sahayak) })).toBeInTheDocument();
+    await userEvent.click(within(result()).getByRole("button", { name: en(LW.askWhy) }));
+    expect(await screen.findByRole("heading", { name: en(T.sahayak) })).toBeInTheDocument();
     // Sahayak opens on the last verdict (its panel: LearnSahayak.test.tsx).
-    expect(await screen.findByRole("heading", { name: "Fail kyun hua?" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Why did it fail?" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Sahayak/, pressed: true })).toBeInTheDocument();
   });
 
@@ -235,29 +237,29 @@ describe("the problem workspace", () => {
   ] as const)("names %s, and keeps a hidden test's input to itself", async (status, word) => {
     submitted = verdict(status, [testCase(1, "passed", true), testCase(2, status, false)]);
     await workspace();
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.submit) }));
-    expect(await within(result()).findByText(hg(word))).toBeInTheDocument();
-    expect(within(result()).getByText(hg(LW.hiddenNote))).toBeInTheDocument();
-    expect(within(result()).queryByRole("generic", { name: hg(LW.expected) })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: en(LW.submit) }));
+    expect(await within(result()).findByText(en(word))).toBeInTheDocument();
+    expect(within(result()).getByText(en(LW.hiddenNote))).toBeInTheDocument();
+    expect(within(result()).queryByRole("generic", { name: en(LW.expected) })).toBeNull();
   });
 
   it("says a compile error on Submit, and an accepted one with its coins and the editorial", async () => {
     submitted = { ...verdict("compile_error", []), compileOutput: "SyntaxError: invalid syntax" };
     await workspace();
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.submit) }));
+    await userEvent.click(screen.getByRole("button", { name: en(LW.submit) }));
     expect(await within(result()).findByText("SyntaxError: invalid syntax")).toBeInTheDocument();
 
     submitted = verdict("passed", [testCase(1, "passed", true), testCase(2, "passed", false)], { firstSolve: true, reward: { coins: 10, reasons: ["solve"] } });
     api.routes["GET /practice/demo/problems/pair-sum"] = () => ({
       body: { ...PAIR, status: "solved", editorialLocked: false, editorial: "Sort first.\n\n## Brute force\n\nTry every pair.\n\n## Optimal\n\nTwo **pointers**." },
     });
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.submit) }));
-    expect(await within(result()).findByText(hg(LW.passed))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(LW.submit) }));
+    expect(await within(result()).findByText(en(LW.passed))).toBeInTheDocument();
     expect(within(result()).getByText("+10 coins")).toBeInTheDocument();
-    expect(within(result()).getByText(hg(LW.firstSolve))).toBeInTheDocument();
-    expect(within(result()).queryByRole("button", { name: hg(LW.askWhy) })).toBeNull();
-    await userEvent.click(within(result()).getByRole("button", { name: hg(LW.readEditorial) }));
-    const editorial = await screen.findByRole("tabpanel", { name: hg(LW.tabEditorial) });
+    expect(within(result()).getByText(en(LW.firstSolve))).toBeInTheDocument();
+    expect(within(result()).queryByRole("button", { name: en(LW.askWhy) })).toBeNull();
+    await userEvent.click(within(result()).getByRole("button", { name: en(LW.readEditorial) }));
+    const editorial = await screen.findByRole("tabpanel", { name: en(LW.tabEditorial) });
     expect(await within(editorial).findByText("Try every pair.")).toBeInTheDocument();
     await userEvent.click(within(editorial).getByRole("button", { name: "Optimal" }));
     expect(within(editorial).getByText("pointers").tagName).toBe("STRONG");
@@ -266,23 +268,23 @@ describe("the problem workspace", () => {
   it("says the judge is busy when it is, and that the code is safe", async () => {
     api.routes["POST /practice/demo/problems/pair-sum/submit"] = () => ({ status: 503, body: { error: "judge_busy", message: "Busy" } });
     await workspace();
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.submit) }));
-    expect(await within(result()).findByText(hg(LW.busy))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(LW.submit) }));
+    expect(await within(result()).findByText(en(LW.busy))).toBeInTheDocument();
   });
 
   it("keeps the editorial locked until solved or three wrong tries, and shut during a contest", async () => {
     await workspace();
-    await userEvent.click(screen.getByRole("tab", { name: hg(LW.tabEditorial) }));
-    expect(screen.getByText(/Editorial solve karne par khulta hai, ya 3 galat submit ke baad/)).toBeInTheDocument();
-    expect(await screen.findByText("Abhi tak galat submit: 3 me se 2.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab", { name: en(LW.tabEditorial) }));
+    expect(screen.getByText(/The editorial opens once you solve this problem, or after 3 wrong submissions/)).toBeInTheDocument();
+    expect(await screen.findByText("Wrong submissions so far: 2 of 3.")).toBeInTheDocument();
   });
 
   it("during a contest: the editorial and the hints stay shut", async () => {
     api.routes["GET /practice/demo/problems/pair-sum"] = () => ({ body: { ...PAIR, contest: { slug: "weekly-13", title: "Weekly Round 13", endsAt: "2026-11-01T16:00:00Z" } } });
     await workspace();
-    expect(screen.queryByRole("heading", { name: hg(LW.hints) })).toBeNull();
-    await userEvent.click(screen.getByRole("tab", { name: hg(LW.tabEditorial) }));
-    expect(screen.getByText(hg(LW.editorialContest))).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: en(LW.hints) })).toBeNull();
+    await userEvent.click(screen.getByRole("tab", { name: en(LW.tabEditorial) }));
+    expect(screen.getByText(en(LW.editorialContest))).toBeInTheDocument();
     expect(api.calls.some((c) => c.path.endsWith("/tutor"))).toBe(false);
   });
 
@@ -293,13 +295,13 @@ describe("the problem workspace", () => {
     expect(await within(tab).findByText("2")).toBeInTheDocument();
     await userEvent.click(tab);
     const list = screen.getByRole("tabpanel", { name: /Submissions/ });
-    expect(within(list).getByText(/Submission 2 · 23\/24 test · Python 3 · 46 ms · 4.0 MB/)).toBeInTheDocument();
-    expect(within(list).getByText(hg(LW.compile_error))).toBeInTheDocument();
-    await userEvent.click(within(list).getByRole("button", { name: /Galat jawab/ }));
-    await userEvent.click(within(list).getByRole("button", { name: hg(LW.loadCode) }));
+    expect(within(list).getByText(/Submission 2 · 23\/24 tests · Python 3 · 46 ms · 4.0 MB/)).toBeInTheDocument();
+    expect(within(list).getByText(en(LW.compile_error))).toBeInTheDocument();
+    await userEvent.click(within(list).getByRole("button", { name: /Wrong answer/ }));
+    await userEvent.click(within(list).getByRole("button", { name: en(LW.loadCode) }));
     expect(JSON.parse(localStorage.getItem(DRAFT)!)).toEqual({ language: "python", source: "print(2, 3)" });
-    expect(screen.getByText(hg(LW.loaded))).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByRole("textbox", { name: hg(LW.editor) })).toHaveTextContent("print(2, 3)"));
+    expect(screen.getByText(en(LW.loaded))).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("textbox", { name: en(LW.editor) })).toHaveTextContent("print(2, 3)"));
   });
 
   it("keeps the learner's own note on the problem, in Markdown, drawn as elements", async () => {
@@ -310,25 +312,25 @@ describe("the problem workspace", () => {
       return { body: { kind: "problem", ref: "pair-sum", title: PAIR.title, body: saved, updatedAt: "2026-10-27T10:00:00Z" } };
     };
     const { container } = await workspace().then(() => ({ container: document.body }));
-    await userEvent.click(screen.getByRole("tab", { name: hg(LW.tabNote) }));
-    expect(await screen.findByText(hg(LW.noteNone))).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.noteWrite) }));
-    await userEvent.type(screen.getByRole("textbox", { name: hg(LW.noteText) }), "Cast **before** adding.");
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.noteSave) }));
+    await userEvent.click(screen.getByRole("tab", { name: en(LW.tabNote) }));
+    expect(await screen.findByText(en(LW.noteNone))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(LW.noteWrite) }));
+    await userEvent.type(screen.getByRole("textbox", { name: en(LW.noteText) }), "Cast **before** adding.");
+    await userEvent.click(screen.getByRole("button", { name: en(LW.noteSave) }));
     expect(await screen.findByText("before")).toHaveProperty("tagName", "STRONG");
     expect(api.calls.find((c) => c.method === "PUT")?.body).toEqual({ body: "Cast **before** adding." });
-    expect(screen.getByText(hg(LW.noteSaved))).toBeInTheDocument();
+    expect(screen.getByText(en(LW.noteSaved))).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
 
   it("switches the language: untouched starter code follows it, the learner's own stays", async () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     await workspace();
-    await userEvent.selectOptions(screen.getByRole("combobox", { name: hg(LW.language) }), "cpp");
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: en(LW.language) }), "cpp");
     expect(JSON.parse(localStorage.getItem(DRAFT)!)).toEqual({ language: "cpp", source: "print(-1)\n" });
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.reset) }));
+    await userEvent.click(screen.getByRole("button", { name: en(LW.reset) }));
     expect(JSON.parse(localStorage.getItem(DRAFT)!)).toEqual({ language: "cpp", source: "int main() {}\n" });
-    await userEvent.selectOptions(screen.getByRole("combobox", { name: hg(LW.language) }), "python");
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: en(LW.language) }), "python");
     expect(JSON.parse(localStorage.getItem(DRAFT)!)).toEqual({ language: "python", source: "# read n, then a, then target\n" });
   });
 
@@ -339,9 +341,9 @@ describe("the problem workspace", () => {
       return { status: 402, body: { error: "no_credits", message: "Not enough credits" } };
     };
     await workspace();
-    await userEvent.click(await screen.findByRole("button", { name: /Hint 2 kholo/ }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(hg(LW.noCredits));
-    expect(screen.getByRole("link", { name: hg(LW.getCredits) })).toHaveAttribute("href", `/practice/${SITE}/plus?learn_v2=0`);
+    await userEvent.click(await screen.findByRole("button", { name: /Open hint 2/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(en(LW.noCredits));
+    expect(screen.getByRole("link", { name: en(LW.getCredits) })).toHaveAttribute("href", `/practice/${SITE}/plus?learn_v2=0`);
     expect(asked).toBe(1);
     expect(api.calls.find((c) => c.path.endsWith("/tutor/hint"))?.body).toEqual({ replyIn: "en", code: "print(-1)\n", language: "python" });
   });
@@ -349,12 +351,12 @@ describe("the problem workspace", () => {
   it("closes and reopens panes, and opens Sahayak with Ctrl+J", async () => {
     await workspace();
     await userEvent.click(screen.getByRole("button", { name: "Problem", pressed: true }));
-    expect(screen.getByRole("button", { name: "Problem dikhao" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Problem dikhao" }));
+    expect(screen.getByRole("button", { name: "Show Problem" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Show Problem" }));
     expect(screen.getByRole("button", { name: "Problem", pressed: true })).toBeInTheDocument();
     await userEvent.keyboard("{Control>}j{/Control}");
-    expect(await screen.findByRole("button", { name: hg(T.close) })).toHaveFocus();
-    await userEvent.click(screen.getByRole("button", { name: hg(T.close) }));
+    expect(await screen.findByRole("button", { name: en(T.close) })).toHaveFocus();
+    await userEvent.click(screen.getByRole("button", { name: en(T.close) }));
     expect(screen.getByRole("button", { name: /^Sahayak/, pressed: false })).toBeInTheDocument();
   });
 
@@ -362,7 +364,7 @@ describe("the problem workspace", () => {
     window.matchMedia = vi.fn((query: string) => ({ matches: query.includes("860") || query.includes("1180"), media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
     const { container } = renderLearn();
     await screen.findByRole("heading", { level: 1, name: PAIR.title });
-    const tabs = screen.getByRole("tablist", { name: hg(LW.panesTabs) });
+    const tabs = screen.getByRole("tablist", { name: en(LW.panesTabs) });
     expect(within(tabs).getByRole("tab", { name: "Code" })).toHaveAttribute("aria-selected", "true");
     await userEvent.click(within(tabs).getByRole("tab", { name: "Problem" }));
     expect(within(tabs).getByRole("tab", { name: "Problem" })).toHaveAttribute("aria-selected", "true");
@@ -377,9 +379,9 @@ describe("the problem workspace", () => {
     renderLearn();
     await userEvent.click(await screen.findByRole("link", { name: PAIR.title }));
     expect(await screen.findByRole("heading", { level: 1, name: PAIR.title })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: hg(LW.back) })).toHaveAttribute("href", `/practice/${SITE}/practice`);
-    await userEvent.click(screen.getByRole("link", { name: hg(LW.back) }));
-    expect(await screen.findByRole("navigation", { name: hg(T.nav) })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: en(LW.back) })).toHaveAttribute("href", `/practice/${SITE}/practice`);
+    await userEvent.click(screen.getByRole("link", { name: en(LW.back) }));
+    expect(await screen.findByRole("navigation", { name: en(T.nav) })).toBeInTheDocument();
   });
 
   it("answers a choice problem in the same panes", async () => {
@@ -390,14 +392,14 @@ describe("the problem workspace", () => {
     submitted = verdict("passed", [], { reward: { coins: 5, reasons: ["solve"] } });
     const { container } = renderLearn();
     await screen.findByRole("heading", { level: 1, name: PAIR.title });
-    expect(screen.getByRole("button", { name: hg(LW.submit) })).toBeDisabled();
+    expect(screen.getByRole("button", { name: en(LW.submit) })).toBeDisabled();
     await userEvent.click(screen.getByRole("radio", { name: "Left" }));
     expect(localStorage.getItem(DRAFT)).toBe("0");
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.submit) }));
-    expect(await screen.findByText(hg(LW.correct))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(LW.submit) }));
+    expect(await screen.findByText(en(LW.correct))).toBeInTheDocument();
     expect(api.calls.find((c) => c.path.endsWith("/submit"))?.body).toEqual({ answer: "0" });
-    await userEvent.click(screen.getByRole("tab", { name: hg(LW.tabEditorial) }));
-    expect(screen.getByText(hg(LW.noEditorial))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab", { name: en(LW.tabEditorial) }));
+    expect(screen.getByText(en(LW.noEditorial))).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
 
@@ -405,11 +407,11 @@ describe("the problem workspace", () => {
     localStorage.removeItem(SESSION);
     const { container } = await workspace().then(() => ({ container: document.body }));
     const next = `/practice/${SITE}/signin?next=${encodeURIComponent("problems/pair-sum")}`;
-    expect(screen.getByRole("link", { name: hg(LW.signInToRun) })).toHaveAttribute("href", next);
-    expect(screen.getByRole("link", { name: hg(LW.hintSignIn) })).toHaveAttribute("href", next);
-    expect(screen.queryByRole("button", { name: hg(LW.submit) })).toBeNull();
-    await userEvent.click(screen.getByRole("tab", { name: hg(LW.tabSubmissions) }));
-    expect(screen.getByRole("link", { name: hg(LW.subsSignIn) })).toHaveAttribute("href", next);
+    expect(screen.getByRole("link", { name: en(LW.signInToRun) })).toHaveAttribute("href", next);
+    expect(screen.getByRole("link", { name: en(LW.hintSignIn) })).toHaveAttribute("href", next);
+    expect(screen.queryByRole("button", { name: en(LW.submit) })).toBeNull();
+    await userEvent.click(screen.getByRole("tab", { name: en(LW.tabSubmissions) }));
+    expect(screen.getByRole("link", { name: en(LW.subsSignIn) })).toHaveAttribute("href", next);
     expect(api.calls.some((c) => c.path.includes("/tutor") || c.path.endsWith("/submissions"))).toBe(false);
     expect(await violations(container)).toEqual([]);
   });
@@ -417,13 +419,13 @@ describe("the problem workspace", () => {
   it("says when there is no problem at the address, and when it failed to load", async () => {
     api.routes["GET /practice/demo/problems/pair-sum"] = () => ({ status: 404, body: { error: "not_found" } });
     const first = renderLearn();
-    expect(await screen.findByText(hg(LW.notFoundTitle))).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: hg(LW.toProblems) })).toHaveAttribute("href", `/practice/${SITE}/practice`);
+    expect(await screen.findByText(en(LW.notFoundTitle))).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: en(LW.toProblems) })).toHaveAttribute("href", `/practice/${SITE}/practice`);
     first.unmount();
     api.routes["GET /practice/demo/problems/pair-sum"] = () => ({ status: 500, body: { error: "internal" } });
     renderLearn();
     expect(await screen.findByText("internal · 500", { exact: false })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: hg(LW.back) })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: en(LW.back) })).toBeInTheDocument();
   });
 
   it("offline: waits for the problem, and keeps Run and Submit for when the network is back", async () => {
@@ -437,9 +439,9 @@ describe("the problem workspace", () => {
     act(() => {
       window.dispatchEvent(new Event("offline"));
     });
-    expect(await screen.findByText(hg(LW.offline))).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: hg(LW.submit) })).toBeDisabled();
-    expect(screen.getByRole("button", { name: hg(LW.run) })).toBeDisabled();
+    expect(await screen.findByText(en(LW.offline))).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en(LW.submit) })).toBeDisabled();
+    expect(screen.getByRole("button", { name: en(LW.run) })).toBeDisabled();
     Object.defineProperty(navigator, "onLine", { configurable: true, get: () => true });
   });
 
@@ -449,8 +451,8 @@ describe("the problem workspace", () => {
       question: { ...PAIR.question, languages: ["c", "cpp", "java", "javascript", "python"], starters: { python: "# read n\n", cpp: "int main() {}\n", java: "class Main {}\n", c: "", javascript: "" } } as unknown as Problem["question"],
     };
     api.routes["GET /practice/demo/problems/pair-sum"] = () => ({ body: FIVE });
-    const language = () => screen.getByRole("combobox", { name: hg(LW.language) });
-    const editor = () => screen.getByRole("textbox", { name: hg(LW.editor) });
+    const language = () => screen.getByRole("combobox", { name: en(LW.language) });
+    const editor = () => screen.getByRole("textbox", { name: en(LW.editor) });
     const open = async () => {
       const view = renderLearn();
       await screen.findByRole("heading", { level: 1, name: PAIR.title });
@@ -501,8 +503,8 @@ describe("the problem workspace", () => {
     api.routes["GET /practice/demo/problems/pair-sum"] = () => ({ body: { ...PAIR, status: "solved", editorialLocked: false, editorial } });
     const read = async () => {
       await workspace();
-      await userEvent.click(screen.getByRole("tab", { name: hg(LW.tabEditorial) }));
-      return (await screen.findByRole("tabpanel", { name: hg(LW.tabEditorial) })).textContent ?? "";
+      await userEvent.click(screen.getByRole("tab", { name: en(LW.tabEditorial) }));
+      return (await screen.findByRole("tabpanel", { name: en(LW.tabEditorial) })).textContent ?? "";
     };
     at("/problems/pair-sum?course=cpp");
     let shown = await read();
@@ -532,21 +534,71 @@ describe("the problem workspace", () => {
     localStorage.removeItem(SESSION);
     at("/problems/pair-sum?course=java");
     await workspace();
-    expect(screen.getByRole("link", { name: hg(LW.back) })).toHaveAttribute("href", `/practice/${SITE}/course/java`);
-    expect(screen.getByRole("link", { name: hg(LW.signInToRun) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=${encodeURIComponent("problems/pair-sum?course=java")}`);
+    expect(screen.getByRole("link", { name: en(LW.back) })).toHaveAttribute("href", `/practice/${SITE}/course/java`);
+    expect(screen.getByRole("link", { name: en(LW.signInToRun) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=${encodeURIComponent("problems/pair-sum?course=java")}`);
     cleanup();
 
     // No course, or one Learn does not have: back as before.
     at("/problems/pair-sum?course=nope-java");
     await workspace();
-    expect(screen.getByRole("link", { name: hg(LW.back) })).toHaveAttribute("href", `/practice/${SITE}/practice`);
+    expect(screen.getByRole("link", { name: en(LW.back) })).toHaveAttribute("href", `/practice/${SITE}/practice`);
   });
 
-  it("speaks Hindi when asked", async () => {
+  it("speaks English even when the app's language is Hindi (tracker row 142u)", async () => {
     localStorage.setItem("parikshaa.language", "hi");
     renderLearn();
     expect(await screen.findByRole("heading", { level: 1, name: PAIR.title })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: LW.submit[2] })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: LW.tabEditorial[2] })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en(LW.submit) })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: en(LW.tabEditorial) })).toBeInTheDocument();
+  });
+});
+
+describe("while AI is coming in the paid plan (tracker row 142t)", () => {
+  const tutor = (nextHint: Record<string, unknown> | null, entries: unknown[] = []) => () => ({ body: { entries, nextHint, failures: 1, costs: { hint1: 0, hint: 5, review: 10, doubt: 5 } } });
+  const hints = () => screen.getByRole("region", { name: en(LW.hints) });
+  const aiPosts = () => api.calls.filter((c) => c.method === "POST" && c.path.includes("/tutor"));
+  beforeEach(() => {
+    api.routes["GET /practice/demo/plus"] = () => ({ body: PLUS_SOON });
+  });
+
+  it("opens the author's hint 1 for free, as the API gives it", async () => {
+    api.routes["GET /practice/demo/problems/pair-sum/tutor"] = tutor({ level: 1, credits: 0, available: true, soon: false });
+    api.routes["POST /practice/demo/problems/pair-sum/tutor/hint"] = () => ({ body: { id: "h1", mode: "hint", hintLevel: 1, answer: "Sort first.", credits: 0, createdAt: "2026-10-27T10:00:00Z", data: null } });
+    await workspace();
+    await userEvent.click(await within(hints()).findByRole("button", { name: "Open hint 1 · free" }));
+    await waitFor(() => expect(aiPosts().map((c) => c.path)).toEqual(["/practice/demo/problems/pair-sum/tutor/hint"]));
+  });
+
+  it("hint 2 says \"Coming soon in paid plan\": no button, no request, no credits", async () => {
+    api.routes["GET /practice/demo/problems/pair-sum/tutor"] = tutor({ level: 2, credits: 5, available: true, soon: true }, [
+      { id: "h1", mode: "hint", hintLevel: 1, answer: "The array is **sorted**.", credits: 0, createdAt: "2026-10-27T10:00:00Z", question: "" },
+    ]);
+    const { container } = await workspace().then(() => ({ container: document.body }));
+    expect(await within(hints()).findByText(/Hint 2 · Coming soon in paid plan/)).toBeInTheDocument();
+    expect(within(hints()).getByText("sorted").tagName).toBe("STRONG");
+    expect(within(hints()).queryByRole("button")).toBeNull();
+    expect(within(hints()).queryByText(/credits/)).toBeNull();
+    expect(aiPosts()).toEqual([]);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("an API from before `soon`: an AI hint (hint 1 not the author's, hint 2) is still \"Coming soon\"", async () => {
+    api.routes["GET /practice/demo/problems/pair-sum/tutor"] = tutor({ level: 1, credits: 10, available: true });
+    await workspace();
+    expect(await within(hints()).findByText(/Hint 1 · Coming soon in paid plan/)).toBeInTheDocument();
+    expect(within(hints()).queryByRole("button")).toBeNull();
+  });
+
+  it("the Sahayak pane's toggle and \"Ask why it fails\" say Soon and open the card; nothing asks the tutor", async () => {
+    await workspace();
+    const toggle = await screen.findByRole("button", { name: "Sahayak Soon", pressed: false });
+    await userEvent.click(screen.getByRole("button", { name: en(LW.submit) }));
+    await userEvent.click(await within(result()).findByRole("button", { name: "Why does it fail? Ask Soon" }));
+    expect(await screen.findByRole("heading", { name: "Coming soon in paid plan" })).toBeInTheDocument();
+    expect(screen.getByText("Every course, lesson, problem and editorial is free now.")).toBeInTheDocument();
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(document.querySelector('a[href*="/plus"]')).toBeNull();
+    expect(aiPosts()).toEqual([]);
+    expect(api.calls.some((c) => c.path.endsWith("/credits"))).toBe(false);
   });
 });
