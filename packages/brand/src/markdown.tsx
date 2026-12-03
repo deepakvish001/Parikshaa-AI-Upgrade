@@ -1,5 +1,6 @@
-import { Fragment, useId, useState, type KeyboardEvent, type ReactNode } from "react";
-import { family, highlight, languageName } from "./highlight.ts";
+import { Fragment, useEffect, useId, useState, type ReactNode } from "react";
+import { family, languageName } from "./code-languages.ts";
+import type { KnownCode } from "./code-view.tsx";
 
 /**
  * Markdown for problem statements, lessons and editorials, as React elements.
@@ -12,9 +13,10 @@ import { family, highlight, languageName } from "./highlight.ts";
  * rich blocks of the content format (STAGING-FINISH §3): callouts
  * (`> [!NOTE]`, `[!TIP]`, `[!INTERVIEW]`, `[!WARNING]`, `[!SUMMARY]`, and an
  * old `> **Note:**`), `> [!STEPS]` cards, adjacent fenced blocks in different
- * languages as one set of code tabs (numbered and toned; a lone block too
- * where the page asks, `codeLines`), and the `[[visual:id]]` and `[[img:key]]`
- * markers, which the page draws through `embeds` (without them, they stay text).
+ * languages as code tabs (numbered and toned; a lone block too where the page
+ * asks, `codeLines`; drawn by the code view, a chunk of its own: `loadCodeView`),
+ * and the `[[visual:id]]` and `[[img:key]]` markers, which the page draws
+ * through `embeds` (without them, they stay text).
  *
  * Every reader here takes time in proportion to its text: no pattern that can
  * backtrack over a long line (a run of 8,000 backticks once took over a minute).
@@ -466,36 +468,87 @@ function CopyButton({ text, copy }: { readonly text: string; readonly copy: Copy
   );
 }
 
+type CodeView = typeof import("./code-view.tsx");
+let codeView: CodeView | undefined;
+let codeLoading: Promise<CodeView> | undefined;
+
 /**
- * Code as it is; or, with `lines`, in a language the highlighter knows:
- * numbered lines (the numbers are the page's, not the text's: a learner
- * copies the code alone), toned, in a box a keyboard can reach to scroll it
- * sideways.
+ * Loads the code view: code tabs and numbered, toned code, with the
+ * highlighter, in a chunk of their own, so a page whose texts have no such code
+ * (a statement, an exam, the console's lists) does not carry it in its entry
+ * (PLAN D10, D13). Markdown loads it where it first draws such code, and draws
+ * that code plain until it is here; a page that will draw it (a lesson, an
+ * editorial) can call this early. A load that fails is tried again on the next
+ * call; meanwhile the code stays plain, every language of it readable.
  */
-function CodeBlock({ text, language, lines }: { readonly text: string; readonly language: string; readonly lines: boolean }) {
-  if (!lines || family(language) === null) {
-    return (
-      <pre className="md-code" data-language={language || undefined}>
-        <code>{text}</code>
-      </pre>
+export function loadCodeView(): Promise<void> {
+  codeLoading ??= import("./code-view.tsx").then(
+    (view) => (codeView = view),
+    (error: unknown) => {
+      codeLoading = undefined;
+      throw error;
+    },
+  );
+  return codeLoading.then(() => undefined);
+}
+
+/** The code view where it is here; else undefined, and the component is drawn again when it comes. */
+function useCodeView(): CodeView | undefined {
+  const [, setHere] = useState(codeView !== undefined);
+  useEffect(() => {
+    if (codeView !== undefined) {
+      setHere(true);
+      return;
+    }
+    let live = true;
+    loadCodeView().then(
+      () => live && setHere(true),
+      () => undefined,
     );
-  }
+    return () => {
+      live = false;
+    };
+  }, []);
+  return codeView;
+}
+
+type Code = Extract<Block, { kind: "code" }>;
+
+/** A fenced block: its language as written, and its code. */
+interface CodeText {
+  readonly language: string;
+  readonly text: string;
+}
+
+/** What the code view takes: a block whose language the highlighter knows, with that language's family and name; else null. */
+function known({ language, text }: CodeText): KnownCode | null {
+  const kind = family(language);
+  return kind === null ? null : { language, family: kind, name: languageName(language), text };
+}
+
+/** Code as it is. */
+function PlainCode({ text, language }: CodeText) {
   return (
-    <pre className="md-code md-lines" data-language={language} tabIndex={0}>
-      <code>
-        {highlight(text, language).map((line, i) => (
-          <Fragment key={i}>
-            {i > 0 ? "\n" : null}
-            <span className="md-ln">{line.map((piece, j) => (typeof piece === "string" ? piece : <span key={j} className={`md-${piece[0]}`}>{piece[1]}</span>))}</span>
-          </Fragment>
-        ))}
-      </code>
+    <pre className="md-code" data-language={language || undefined}>
+      <code>{text}</code>
     </pre>
   );
 }
 
+/** Numbered and toned code (the code view's), plain until the code view is here. */
+function NumberedCode({ code }: { readonly code: KnownCode }) {
+  const view = useCodeView();
+  return view === undefined ? <PlainCode text={code.text} language={code.language} /> : <view.NumberedCode code={code} />;
+}
+
+/** Code; with `lines`, in a language the highlighter knows, numbered and toned. */
+function CodeBlock({ text, language, lines }: CodeText & { readonly lines: boolean }) {
+  const code = lines ? known({ text, language }) : null;
+  return code === null ? <PlainCode text={text} language={language} /> : <NumberedCode code={code} />;
+}
+
 /** A code block with a button that copies it, for reading a solution rather than sitting a test. */
-function CopyableCode({ text, language, lines, copy }: { readonly text: string; readonly language: string; readonly lines: boolean; readonly copy: Copy }) {
+function CopyableCode({ text, language, lines, copy }: CodeText & { readonly lines: boolean; readonly copy: Copy }) {
   return (
     <div className="md-code-wrap">
       <CodeBlock text={text} language={language} lines={lines} />
@@ -504,54 +557,53 @@ function CopyableCode({ text, language, lines, copy }: { readonly text: string; 
   );
 }
 
-type Code = Extract<Block, { kind: "code" }>;
+/** The same code in several languages as tabs (the code view's); until the code view is here, each block as a block. */
+function CodeTabs({ code, copy, label }: { readonly code: readonly KnownCode[]; readonly copy?: Copy | undefined; readonly label: string }) {
+  const view = useCodeView();
+  if (view === undefined) {
+    return code.map((c, i) => (copy === undefined ? <PlainCode key={i} text={c.text} language={c.language} /> : <CopyableCode key={i} text={c.text} language={c.language} lines={false} copy={copy} />));
+  }
+  return <view.CodeTabs code={code} label={label} copyButton={copy === undefined ? undefined : (text) => <CopyButton text={text} copy={copy} />} />;
+}
 
 /**
- * The same code in several languages, one tab each: the arrow keys move
- * between the tabs (Home and End to the ends) and only the chosen one is in
- * the Tab order, as in the WAI-ARIA tabs pattern. The copy button copies the
- * chosen language's code.
+ * How a run of fenced blocks one after another, each in a language the
+ * highlighter knows, is drawn: in sets of code tabs, the languages of a set all
+ * different (a set of one is a block alone). The run's largest such set is
+ * kept whole (the first, where two are as large), and the blocks around it make
+ * sets that grow away from it: so a writer's own block just before or after a
+ * full set (an editorial's Java, then the reference code in five languages)
+ * stands alone, rather than taking one of the set's tabs. Linear in the run.
  */
-function CodeTabs({ code, copy, label }: { readonly code: readonly Code[]; readonly copy?: Copy | undefined; readonly label: string }) {
-  const id = useId();
-  const [on, setOn] = useState(0);
-  const move = (event: KeyboardEvent<HTMLButtonElement>, i: number) => {
-    const to = { ArrowRight: (i + 1) % code.length, ArrowLeft: (i - 1 + code.length) % code.length, Home: 0, End: code.length - 1 }[event.key];
-    if (to === undefined) return;
-    event.preventDefault();
-    setOn(to);
-    (event.currentTarget.parentElement?.children[to] as HTMLElement | undefined)?.focus();
-  };
-  return (
-    <div className="md-tabs">
-      <div className="md-tabs-bar">
-        <div className="md-tablist" role="tablist" aria-label={label}>
-          {code.map((c, i) => (
-            <button
-              key={i}
-              type="button"
-              role="tab"
-              id={`${id}t${i}`}
-              aria-selected={i === on}
-              aria-controls={`${id}p${i}`}
-              tabIndex={i === on ? 0 : -1}
-              className="md-tab quiet"
-              onClick={() => setOn(i)}
-              onKeyDown={(event) => move(event, i)}
-            >
-              {languageName(c.language)}
-            </button>
-          ))}
-        </div>
-        {copy === undefined ? null : <CopyButton text={code[on]!.text} copy={copy} />}
-      </div>
-      {code.map((c, i) => (
-        <div key={i} role="tabpanel" id={`${id}p${i}`} aria-labelledby={`${id}t${i}`} hidden={i !== on}>
-          <CodeBlock text={c.text} language={c.language} lines />
-        </div>
-      ))}
-    </div>
-  );
+function codeSets<T extends CodeText>(run: readonly T[]): T[][] {
+  const lang = (k: number) => run[k]!.language.toLowerCase();
+  // The largest window of different languages, by two pointers; `last` holds each language's last place.
+  let from = 0;
+  let to = 1;
+  const last = new Map<string, number>();
+  for (let lo = 0, hi = 0; hi < run.length; hi++) {
+    const seen = last.get(lang(hi));
+    if (seen !== undefined && seen >= lo) lo = seen + 1;
+    last.set(lang(hi), hi);
+    if (hi + 1 - lo > to - from) [from, to] = [lo, hi + 1];
+  }
+  const before: T[][] = [];
+  for (let end = from; end > 0; ) {
+    let start = end - 1;
+    const names = new Set([lang(start)]);
+    while (start > 0 && !names.has(lang(start - 1))) names.add(lang(--start));
+    before.push(run.slice(start, end));
+    end = start;
+  }
+  const sets = [...before.reverse(), run.slice(from, to)];
+  for (let start = to; start < run.length; ) {
+    let end = start + 1;
+    const names = new Set([lang(start)]);
+    while (end < run.length && !names.has(lang(end))) names.add(lang(end++));
+    sets.push(run.slice(start, end));
+    start = end;
+  }
+  return sets;
 }
 
 /**
@@ -650,18 +702,29 @@ function draw(list: readonly Block[], r: Reading, depth: number, prefix: string,
         break;
       }
       case "code": {
-        // Code that follows code with only blank lines between, each in another language the highlighter knows: one set of tabs.
-        const set = [block];
-        while (family(block.language) !== null && list[i + set.length]?.kind === "code") {
-          const next = list[i + set.length] as Code;
-          if (family(next.language) === null || set.some((c) => c.language.toLowerCase() === next.language.toLowerCase())) break;
-          set.push(next);
+        // Code that follows code with only blank lines between, each block in a language the highlighter knows: sets of tabs.
+        const run: KnownCode[] = [];
+        for (let k = i; list[k]?.kind === "code"; k++) {
+          const code = known(list[k] as Code);
+          if (code === null) break;
+          run.push(code);
         }
-        if (set.length > 1) {
-          out.push(<CodeTabs key={key} code={set} copy={r.copy} label={r.words.code} />);
-          i += set.length - 1;
-        } else if (r.copy !== undefined) out.push(<CopyableCode key={key} text={block.text} language={block.language} lines={r.codeLines} copy={r.copy} />);
-        else out.push(<CodeBlock key={key} text={block.text} language={block.language} lines={r.codeLines} />);
+        if (run.length < 2) {
+          if (r.copy !== undefined) out.push(<CopyableCode key={key} text={block.text} language={block.language} lines={r.codeLines} copy={r.copy} />);
+          else out.push(<CodeBlock key={key} text={block.text} language={block.language} lines={r.codeLines} />);
+          break;
+        }
+        let at = i;
+        for (const set of codeSets(run)) {
+          // A set's key is its first block's place, as a block's is.
+          const k = `${prefix}${at}`;
+          const first = set[0]!;
+          if (set.length > 1) out.push(<CodeTabs key={k} code={set} copy={r.copy} label={r.words.code} />);
+          else if (r.copy !== undefined) out.push(<CopyableCode key={k} text={first.text} language={first.language} lines={r.codeLines} copy={r.copy} />);
+          else out.push(<CodeBlock key={k} text={first.text} language={first.language} lines={r.codeLines} />);
+          at += set.length;
+        }
+        i += run.length - 1;
         break;
       }
       case "list": {

@@ -1,10 +1,15 @@
+import type { Family } from "./code-languages.ts";
+
 /**
  * A small highlighter for the code in learner Markdown: keywords, strings,
  * comments and numbers, in the languages Learn's content uses (C and C++,
  * Java, Python, JavaScript, SQL). Not CodeMirror (the editor's chunk is
  * 240 KB): one pass over the text, no regular expression that can backtrack,
  * so a long or broken file costs its length. A language it does not know is
- * not highlighted at all (`family` gives null), rather than guessed at.
+ * not highlighted at all (its family is null), rather than guessed at.
+ *
+ * It takes the language's family, not its name, so that it needs nothing from
+ * the entry's modules: it is in the code view's chunk alone.
  */
 
 /** What a piece of code is: a keyword, a string, a comment or a number. */
@@ -12,29 +17,6 @@ export type Tone = "kw" | "str" | "com" | "num";
 
 /** A line of code: plain text, and the pieces with a tone. */
 export type Line = (string | readonly [Tone, string])[];
-
-type Family = "c" | "java" | "js" | "py" | "sql";
-
-const FAMILY: Readonly<Record<string, Family>> = {
-  c: "c",
-  cpp: "c",
-  "c++": "c",
-  cc: "c",
-  h: "c",
-  hpp: "c",
-  java: "java",
-  javascript: "js",
-  js: "js",
-  ts: "js",
-  typescript: "js",
-  python: "py",
-  py: "py",
-  python3: "py",
-  sql: "sql",
-  mysql: "sql",
-  postgresql: "sql",
-  sqlite: "sql",
-};
 
 const words = (list: string) => new Set(list.split(" "));
 // SQL's are matched in any case; the rest as written.
@@ -56,19 +38,6 @@ const KEYWORDS: Readonly<Record<Family, ReadonlySet<string>>> = {
   ),
 };
 
-/** The language's name to show on a code tab: `cpp` is C++. */
-const NAMES: Readonly<Record<string, string>> = { c: "C", cpp: "C++", "c++": "C++", java: "Java", javascript: "JavaScript", js: "JavaScript", ts: "TypeScript", typescript: "TypeScript", python: "Python", py: "Python", sql: "SQL" };
-
-/** The family a fenced block's language belongs to, or null where this highlighter does not know it. */
-export function family(language: string): Family | null {
-  return FAMILY[language.toLowerCase()] ?? null;
-}
-
-/** A language's name for people: `C++` for `cpp`; one it does not know, as written. */
-export function languageName(language: string): string {
-  return NAMES[language.toLowerCase()] ?? language;
-}
-
 const isWordStart = (c: string | undefined) => c !== undefined && (c === "_" || c === "$" || (c >= "a" && c <= "z") || (c >= "A" && c <= "Z"));
 const isWord = (c: string | undefined) => isWordStart(c) || (c !== undefined && c >= "0" && c <= "9");
 
@@ -77,8 +46,7 @@ const isWord = (c: string | undefined) => isWordStart(c) || (c !== undefined && 
  * the line, so the text a learner copies is the code; a comment or string
  * that runs over lines is cut at each line's end.
  */
-export function highlight(code: string, language: string): Line[] {
-  const kind = family(language);
+export function highlight(code: string, kind: Family | null): Line[] {
   const lines: Line[] = [[]];
   const put = (tone: Tone | null, text: string) => {
     text.split("\n").forEach((part, k) => {

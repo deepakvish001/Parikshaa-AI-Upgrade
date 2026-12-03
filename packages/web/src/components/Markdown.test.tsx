@@ -4,9 +4,14 @@ import axe from "axe-core";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
-import { Markdown, type Embeds } from "@parikshaa/brand/markdown";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { Markdown, loadCodeView, type Embeds } from "@parikshaa/brand/markdown";
+import { family } from "../../../brand/src/code-languages.ts";
 import { highlight } from "../../../brand/src/highlight.ts";
+
+// The code view (tabs, numbered code) is a chunk of its own; here it is loaded before any test draws, as a lesson page
+// does. One test below draws without it.
+beforeAll(() => loadCodeView());
 
 const html = (source: string) => render(<Markdown source={source} />).container.innerHTML;
 
@@ -486,6 +491,71 @@ describe("code tabs", () => {
     expect([...out.querySelector(".markdown")!.children].map((e) => e.className)).toEqual(["md-code", "md-tabs"]);
   });
 
+  it("keeps a full set of languages whole where a writer's own block sits just before or after it (8 S4 editorials)", () => {
+    // S4 best-bid-under-budget and 7 more: the editorial's own Java, then `[[code-tabs]]` published as C, C++, Java, Python
+    // and JavaScript. Read greedily, that was two sets, "Java C C++" and "Java Python JavaScript".
+    const fences = (...languages: string[]) => languages.map((l) => `\`\`\`${l}\n// ${l}\n\`\`\``).join("\n\n");
+    const drawn = (source: string) =>
+      [...dom(source).querySelector(".markdown")!.children].map((e) => (e.matches(".md-tabs") ? within(e as HTMLElement).getAllByRole("tab").map((t) => t.textContent).join(" ") : e.querySelector("code")!.textContent));
+    const five = ["c", "cpp", "java", "python", "javascript"];
+    expect(drawn(fences("java", ...five))).toEqual(["// java", "C C++ Java Python JavaScript"]);
+    expect(drawn(fences(...five, "java"))).toEqual(["C C++ Java Python JavaScript", "// java"]);
+    expect(drawn(fences("python", "java", ...five, "cpp"))).toEqual(["Python Java", "C C++ Java Python JavaScript", "// cpp"]);
+    // Where two sets are as large, the first is kept whole, and the rest follow it.
+    expect(drawn(fences("cpp", "java", "cpp", "java", "cpp"))).toEqual(["C++ Java", "C++ Java", "// cpp"]);
+    expect(dom(fences(...Array.from({ length: 40 }, (_, k) => ["cpp", "java"][k % 2]!))).querySelectorAll("[role=tablist]")).toHaveLength(20);
+  });
+
+  it("keeps the chosen language when the same page draws other code, and the first tab where that code lacks it", async () => {
+    // Switching an editorial's approach draws another text in the same place: one approach may have Python, the next not.
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    const copy = { label: "Copy", done: "Copied" };
+    const view = render(<Markdown source={`### Code\n\n${three}`} copy={copy} />);
+    await user.click(screen.getByRole("tab", { name: "Python" }));
+    const two = `### Code\n\n\`\`\`cpp\n${CPP}\n\`\`\`\n\`\`\`java\n${JAVA}\n\`\`\``;
+    view.rerender(<Markdown source={two} copy={copy} />);
+    const state = () => screen.getAllByRole("tab").map((t) => [t.textContent, t.getAttribute("aria-selected"), t.tabIndex]);
+    expect(state()).toEqual([
+      ["C++", "true", 0],
+      ["Java", "false", -1],
+    ]);
+    expect(screen.getAllByRole("tabpanel")).toHaveLength(1);
+    expect(screen.getByRole("tabpanel")).toHaveTextContent(CPP.replace(/\s+/g, " "));
+    await user.click(screen.getByRole("button", { name: "Copy" }));
+    expect(writeText).toHaveBeenLastCalledWith(CPP);
+    // Java chosen, then a text with Java in another place: Java stays chosen.
+    await user.click(screen.getByRole("tab", { name: "Java" }));
+    view.rerender(<Markdown source={`### Code\n\n\`\`\`python\n${PY}\n\`\`\`\n\`\`\`java\n${JAVA}\n\`\`\``} copy={copy} />);
+    expect(state()).toEqual([
+      ["Python", "false", -1],
+      ["Java", "true", 0],
+    ]);
+    expect(screen.getByRole("tabpanel")).toHaveTextContent(JAVA);
+  });
+
+  it("draws every block plain until the code view's chunk is here, then the tabs", async () => {
+    // A fresh copy of the module, whose code view is not loaded yet: what a page shows for the moment the chunk takes.
+    vi.resetModules();
+    const fresh = await import("@parikshaa/brand/markdown");
+    const source = `${three}\n\n\`\`\`cpp\nint lone;\n\`\`\``;
+    const out = render(<fresh.Markdown source={source} codeLines copy={{ label: "Copy", done: "Copied" }} />).container;
+    expect(out.querySelector("[role=tablist]")).toBeNull();
+    expect([...out.querySelectorAll("pre")].map((p) => [p.className, p.textContent])).toEqual([
+      ["md-code", CPP],
+      ["md-code", JAVA],
+      ["md-code", PY],
+      ["md-code", "int lone;"],
+    ]);
+    // Each still has its copy button, as a solution to read had before tabs.
+    expect(screen.getAllByRole("button", { name: "Copy" })).toHaveLength(4);
+    await act(() => fresh.loadCodeView());
+    expect(within(out).getAllByRole("tab").map((t) => t.textContent)).toEqual(["C++", "Java", "Python"]);
+    expect([...out.querySelectorAll("pre")].map((p) => p.className)).toEqual(["md-code md-lines", "md-code md-lines", "md-code md-lines", "md-code md-lines"]);
+    expect(screen.getAllByRole("button", { name: "Copy" })).toHaveLength(2);
+  });
+
   it("numbers and tones a lone block too, where the page asks (a lesson, an editorial), in a box a keyboard can reach", () => {
     const source = "```cpp\n#include <vector>\nint x = 42; // the answer\nauto s = \"a\\\"b\";\n```";
     // Without codeLines (a statement, a chat answer) a lone block is drawn as it was.
@@ -517,15 +587,31 @@ describe("code tabs", () => {
     expect(dom("```text\n1 2 3\n```", { codeLines: true }).innerHTML).toBe('<div class="markdown"><pre class="md-code" data-language="text"><code>1 2 3</code></pre></div>');
   });
 
-  it("lets a phone scroll code sideways inside its box, the tab list too, never the page (320 px)", () => {
+  it("lets a phone scroll code sideways inside its box, the tab list too, never the page (320 px), whatever the page's own rules", () => {
     // jsdom has no layout: the rules that keep a 320 px page from scrolling are in the brand's base.css, checked here.
     const css = readFileSync(join(__dirname, "../../../brand/src/base.css"), "utf8").replace(/\s+/g, " ");
-    const rule = (selector: string) => new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{[^}]*\\}`).exec(css)?.[0] ?? "";
+    const rule = (selector: string) => new RegExp(`(?:^|[}/]) ?${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{[^}]*\\}`).exec(css)?.[0] ?? "";
     expect(rule(".markdown .md-tabs")).toMatch(/min-width: 0;/);
     expect(rule(".markdown .md-tabs")).toMatch(/max-width: 100%;/);
     expect(rule(".markdown .md-tablist")).toMatch(/overflow-x: auto;/);
-    expect(rule(".markdown pre.md-code.md-lines")).toMatch(/overflow-x: auto;/);
     expect(rule(".markdown .md-tablist")).toMatch(/min-width: 0;/);
+    // Numbered code never wraps, Learn's `.ln-md pre { white-space: pre-wrap }` (0,1,1) notwithstanding: this rule is
+    // (0,3,1). Wrapped, a long line's rest would sit under the numbers, with none of its own.
+    const lines = rule(".markdown pre.md-code.md-lines");
+    expect(lines).toMatch(/overflow-x: auto;/);
+    expect(lines).toMatch(/white-space: pre;/);
+    expect(lines).toMatch(/overflow-wrap: normal;/);
+    // A tab keeps its own room and colour where the web app's `button.quiet` (0,1,1; its hover 0,3,1) takes a quiet
+    // button's sides away and makes it a link: these are (0,2,1) and (0,4,1). Its name never breaks: the list scrolls.
+    const tab = rule(".markdown button.md-tab");
+    expect(tab).toMatch(/padding: 0 var\(--space-3\);/);
+    expect(tab).toMatch(/min-width: 2.75rem;/);
+    expect(tab).toMatch(/flex: none;/);
+    expect(tab).toMatch(/white-space: nowrap;/);
+    expect(tab).toMatch(/color: var\(--text-muted\);/);
+    expect(rule(".markdown button.md-tab:hover:not(:disabled)")).toMatch(/text-decoration: none;/);
+    // The tab list scrolls, so it clips what is drawn outside a tab: the focus ring is drawn inside.
+    expect(rule(".markdown button.md-tab:focus-visible")).toMatch(/outline-offset: -2px;/);
   });
 });
 
@@ -649,7 +735,7 @@ describe("the highlighter", () => {
     for (const code of ['"'.repeat(200_000), "/*".repeat(100_000), "'\\".repeat(100_000), `${"a".repeat(200_000)} 1${".1".repeat(100_000)}`, '"""'.repeat(60_000), "#".repeat(200_000), "-".repeat(200_000)]) {
       for (const language of ["cpp", "python", "sql", "js"]) {
         const started = performance.now();
-        const lines = highlight(code, language);
+        const lines = highlight(code, family(language));
         expect(performance.now() - started, `${language} ${code.slice(0, 6)}`).toBeLessThan(1000);
         expect(lines.flat().map((p) => (typeof p === "string" ? p : p[1])).join(""), language).toBe(code);
       }
