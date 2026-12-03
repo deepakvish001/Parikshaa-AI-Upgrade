@@ -1,7 +1,7 @@
 import type { OrgId, TextLanguage } from "@parikshaa/core";
 import { z } from "zod";
 import { moveTimeout } from "./inline-tests.js";
-import { practiceStaff, type PracticeScope } from "./practice-store.js";
+import { practiceStaff, readTextTitles, readTitleStamp, type PracticeScope, type TextTitles } from "./practice-store.js";
 import type { SqlExecutor, TransactionSettings } from "./sql.js";
 import { readTranslations, storedTranslations, translationsOf, type Translations } from "./translations.js";
 
@@ -313,6 +313,20 @@ export class PrepStore {
       if (r === undefined) return null;
       return texts ? { ...toLesson(r), textLanguage: r.text_language!, translations: readTranslations(lessonTextOverlay, r.translations) } : toLesson(r);
     });
+  }
+
+  /**
+   * The titles (TextTitles) of every lesson the scope may read (a learner's: the published ones), by id: a track's
+   * lesson titles in another language (plan P21). Reads every row's `translations` whole, bodies and all, so a caller
+   * keeps them while `lessonTitleStamp` stays the same (packages/api content-view.ts `TitleCache`).
+   */
+  async lessonTitles(scope: PracticeScope): Promise<ReadonlyMap<string, TextTitles>> {
+    return scoped(this.#sql, scope, (tx) => readTextTitles(tx, "prep_lessons", scope.orgId));
+  }
+
+  /** Where the lessons the scope may read stand (lessonTitles): it moves when any of their titles could have. */
+  async lessonTitleStamp(scope: PracticeScope): Promise<string> {
+    return scoped(this.#sql, scope, (tx) => readTitleStamp(tx, "prep_lessons", scope.orgId));
   }
 
   async saveLesson(orgId: OrgId, id: string | null, draft: LessonDraft): Promise<Lesson | null> {

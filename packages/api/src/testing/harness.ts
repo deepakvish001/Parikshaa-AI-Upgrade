@@ -227,6 +227,11 @@ export async function wire(
     readonly operators?: readonly string[];
     /** Hire's grievance officer (S8); null: Hire takes no applications. A test officer when absent. */
     readonly hireGrievance?: HireContact | null;
+    /**
+     * Sahayak's AI coming soon, as every server has it (sahayak.ts TUTOR_COMING_SOON). Off unless asked, so the
+     * tutor's own tests reach the model; a test of the "coming soon" refusals asks for it.
+     */
+    readonly tutorSoon?: boolean;
   },
 ): Promise<Wiring> {
   const store = new LedgerStore(sql, { keys: new DataKeys(DATA_KEY), ...(options.now === undefined ? {} : { clock: options.now }) });
@@ -571,6 +576,7 @@ export async function wire(
         plus: prepPlus,
         lessonOpen: async (site, learner, slug) => !(await prepService.lesson(site, slug, learner)).locked,
         ...(options.now === undefined ? {} : { now: options.now }),
+        soon: options.tutorSoon ?? false,
       }),
     },
     ...options.server,

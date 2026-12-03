@@ -87,6 +87,12 @@ export interface AssembleOptions {
   readonly gateway?: PaymentGateway | null;
   /** The practice tutor's model; Claude Opus 5.5 unless set. */
   readonly tutorModel?: string;
+  /**
+   * Sahayak's AI is coming soon (sahayak.ts TUTOR_COMING_SOON): every ask that would call the model is refused with
+   * 403 coming_soon. Absent: the constant. False only for a server that opens the AI on purpose (`SAHAYAK=on`), and
+   * for the browser suite's stack, which answers with a scripted model.
+   */
+  readonly tutorSoon?: boolean;
   /** Who Parikshaa's tax invoices are issued by. */
   readonly supplier?: Supplier | null;
   /** Where bank transfers against a quotation go. */
@@ -119,7 +125,7 @@ export interface AssembleOptions {
   readonly operators?: readonly string[];
   /** Parikshaa's grievance officer, named in Hire's notice (S8). Absent or null: Hire takes no applications. */
   readonly hireGrievance?: HireContact | null;
-  readonly server?: Pick<ServerOptions, "clients" | "log" | "trustProxy" | "rateLimits" | "loginThrottle" | "attemptTtlSeconds" | "signupLimit" | "openerPolicy" | "androidApp">;
+  readonly server?: Pick<ServerOptions, "clients" | "log" | "trustProxy" | "rateLimits" | "loginThrottle" | "attemptTtlSeconds" | "signupLimit" | "openerPolicy" | "androidApp" | "sha">;
 }
 
 export function assemble(o: AssembleOptions): {
@@ -405,7 +411,7 @@ export function assemble(o: AssembleOptions): {
     prepCommunity,
     prepEngage,
     prepCampus,
-    prepPlus: { plus: prepPlus, tutor: new Sahayak({ client: o.client, ...(o.tutorModel === undefined ? {} : { model: o.tutorModel }), practice: practiceStore, prep: prepStore, plus: prepPlus, lessonOpen: async (site, learner, slug) => !(await prepService.lesson(site, slug, learner)).locked }) },
+    prepPlus: { plus: prepPlus, tutor: new Sahayak({ client: o.client, ...(o.tutorModel === undefined ? {} : { model: o.tutorModel }), ...(o.tutorSoon === undefined ? {} : { soon: o.tutorSoon }), practice: practiceStore, prep: prepStore, plus: prepPlus, lessonOpen: async (site, learner, slug) => !(await prepService.lesson(site, slug, learner)).locked }) },
     ...o.server,
   });
 
