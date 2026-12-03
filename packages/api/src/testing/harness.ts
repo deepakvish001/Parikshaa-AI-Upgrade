@@ -227,6 +227,11 @@ export async function wire(
     readonly operators?: readonly string[];
     /** Hire's grievance officer (S8); null: Hire takes no applications. A test officer when absent. */
     readonly hireGrievance?: HireContact | null;
+    /**
+     * Sahayak's AI coming soon, as every server has it (sahayak.ts TUTOR_COMING_SOON), and with it no credits pack
+     * sold. Off unless asked, so the tutor's own tests reach the model; a test of the "coming soon" refusals asks for it.
+     */
+    readonly tutorSoon?: boolean;
   },
 ): Promise<Wiring> {
   const store = new LedgerStore(sql, { keys: new DataKeys(DATA_KEY), ...(options.now === undefined ? {} : { clock: options.now }) });
@@ -367,7 +372,15 @@ export async function wire(
     ...(options.judge === undefined ? {} : { judge: options.judge }),
     ...(options.now === undefined ? {} : { now: options.now }),
   });
-  const prepPlus = new PrepPlus({ store: new PrepPlusStore(sql), practice: new PracticeStore(sql), gateway: razorpay, supplier: SUPPLIER, ...(options.now === undefined ? {} : { now: options.now }) });
+  const prepPlus = new PrepPlus({
+    store: new PrepPlusStore(sql),
+    practice: new PracticeStore(sql),
+    gateway: razorpay,
+    supplier: SUPPLIER,
+    // As the tutor below: credits are sold only while it can spend them.
+    aiSoon: options.tutorSoon ?? false,
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
   const prepCommunity = new PrepCommunity({ practice: new PracticeStore(sql), prep: new PrepStore(sql), store: new PrepCommunityStore(sql), plus: prepPlus, publicUrl: PUBLIC_URL, ...(options.now === undefined ? {} : { now: options.now }) });
   practice.usePeople((orgId, ids) => prepCommunity.people(orgId, ids));
   practice.useCompanies((site, learner) => prepCommunity.problemCompanies(site, learner));
@@ -571,6 +584,7 @@ export async function wire(
         plus: prepPlus,
         lessonOpen: async (site, learner, slug) => !(await prepService.lesson(site, slug, learner)).locked,
         ...(options.now === undefined ? {} : { now: options.now }),
+        soon: options.tutorSoon ?? false,
       }),
     },
     ...options.server,

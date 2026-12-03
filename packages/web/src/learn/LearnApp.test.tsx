@@ -2,14 +2,15 @@ import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fakeApi, renderLearn, SESSION } from "./fake-api.tsx";
+import { fakeApi, PLUS_SOON, renderLearn, SESSION } from "./fake-api.tsx";
 import { findScreens, routeOf } from "./LearnApp.tsx";
 import { LEARN_GROUPS, LEARN_SCREENS } from "./screens.ts";
-import { D, T, learnLangOf, pick } from "./text.ts";
+import { D, T, pick } from "./text.ts";
 
 /**
- * Learn v2's shell (K1-3) does what DESIGN-SYSTEM §7 and §9 ask, in the three
- * languages, and axe finds nothing in it.
+ * Learn v2's shell (K1-3) does what DESIGN-SYSTEM §7 and §9 ask, in English
+ * only (tracker row 142u: no language in its menu, the app's language does not
+ * reach it), and axe finds nothing in it.
  *
  * axe runs the WCAG 2.0–2.2 A and AA rules. Two need a laid-out page, which
  * jsdom does not have, so they are off here and left to the browser check
@@ -52,7 +53,7 @@ const phone = (query: string) => query === "(max-width: 860px)" || query === "(m
 
 const SITE = "demo";
 const at = (path: string) => window.history.replaceState(null, "", path);
-const hg = (tri: readonly [string, string, string]) => tri[1];
+const en = (tri: readonly [string, string, string]) => tri[0];
 
 beforeEach(() => {
   localStorage.clear();
@@ -74,7 +75,7 @@ afterEach(() => {
   document.documentElement.lang = "";
 });
 
-const sideNav = () => screen.getByRole("navigation", { name: hg(T.nav) });
+const sideNav = () => screen.getByRole("navigation", { name: en(T.nav) });
 const menuItems = () => [...screen.getByRole("menu").querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemradio"]')];
 
 describe("addresses", () => {
@@ -100,12 +101,8 @@ describe("the words", () => {
     expect(T.search[2]).toMatch(/[ऀ-ॿ]/);
   });
 
-  it("follows the app's language, with Hinglish as Learn's own choice", () => {
-    expect(learnLangOf("hi", null)).toBe("hi");
-    expect(learnLangOf("en", null)).toBe("hg");
-    expect(learnLangOf("en", "1")).toBe("hg");
-    expect(learnLangOf("en", "0")).toBe("en");
-    expect(learnLangOf("ta", null)).toBe("en");
+  it("picks a Tri's text by language; Learn's own is English (tracker row 142u)", () => {
+    expect(pick("en", T.more)).toBe("More");
     expect(pick("hi", T.more)).toBe("और");
   });
 });
@@ -116,35 +113,35 @@ describe("Learn v2's shell", () => {
     expect(sideNav()).toBeInTheDocument();
     expect(screen.getByRole("banner")).toBeInTheDocument();
     const main = screen.getByRole("main");
-    expect(screen.getByRole("complementary", { name: hg(T.rail) })).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: hg(T.breadcrumb) })).toHaveTextContent("Aaj");
+    expect(screen.getByRole("complementary", { name: en(T.rail) })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: en(T.breadcrumb) })).toHaveTextContent("Today");
 
-    const skip = screen.getByRole("link", { name: hg(T.skip) });
+    const skip = screen.getByRole("link", { name: en(T.skip) });
     expect(skip).toHaveAttribute("href", "#ln-main");
     await userEvent.click(skip);
     expect(main).toHaveFocus();
 
     await screen.findByRole("region", { name: "Pair with target sum" });
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Shubh sandhya, Aarav.");
-    expect(screen.getByRole("progressbar", { name: "Aaj ke kaam" })).toHaveAttribute("aria-valuetext", "5 me se 1 ho gaye");
-    expect(await screen.findByRole("progressbar", { name: "Infosys ki taiyari" })).toHaveAttribute("aria-valuenow", "62");
-    expect(document.title).toBe("Aaj · Parikshaa Learn");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Good evening, Aarav.");
+    expect(screen.getByRole("progressbar", { name: "Today's tasks" })).toHaveAttribute("aria-valuetext", "1 of 5 done");
+    expect(await screen.findByRole("progressbar", { name: "Ready for Infosys" })).toHaveAttribute("aria-valuenow", "62");
+    expect(document.title).toBe("Today · Parikshaa Learn");
   });
 
   it("lists every screen in its group, each a link to its own address, Aaj current", () => {
     renderLearn();
     const nav = sideNav();
     for (const group of LEARN_GROUPS) {
-      const list = within(nav).getByRole("list", { name: hg(group.name) });
+      const list = within(nav).getByRole("list", { name: en(group.name) });
       const names = within(list)
         .getAllByRole("link")
         .map((link) => link.textContent);
-      expect(names).toEqual(LEARN_SCREENS.filter((s) => s.group === group.id).map((s) => hg(s.title)));
+      expect(names).toEqual(LEARN_SCREENS.filter((s) => s.group === group.id).map((s) => en(s.title)));
     }
     for (const s of LEARN_SCREENS) {
-      expect(within(nav).getByRole("link", { name: hg(s.title) })).toHaveAttribute("href", `/practice/${SITE}/${s.id}`);
+      expect(within(nav).getByRole("link", { name: en(s.title) })).toHaveAttribute("href", `/practice/${SITE}/${s.id}`);
     }
-    expect(within(nav).getByRole("link", { name: "Aaj" })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: "Today" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getAllByRole("link", { current: "page" })).toHaveLength(1);
   });
 
@@ -153,26 +150,26 @@ describe("Learn v2's shell", () => {
     await userEvent.click(within(sideNav()).getByRole("link", { name: "Roadmaps" }));
     expect(window.location.pathname).toBe(`/practice/${SITE}/roadmap`);
     expect(screen.getByRole("heading", { level: 1, name: "Roadmaps" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Role ka roadmap" })).toBeInTheDocument();
-    expect(screen.getByText("Kadam 2 me asli data se judega.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Role roadmap you can follow" })).toBeInTheDocument();
+    expect(screen.getByText("Step 2 connects this to real data.")).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveFocus();
     expect(within(sideNav()).getByRole("link", { name: "Roadmaps" })).toHaveAttribute("aria-current", "page");
-    expect(screen.queryByRole("complementary", { name: hg(T.rail) })).not.toBeInTheDocument();
+    expect(screen.queryByRole("complementary", { name: en(T.rail) })).not.toBeInTheDocument();
     expect(document.title).toBe("Roadmaps · Parikshaa Learn");
 
     window.history.pushState(null, "", `/practice/${SITE}/ai-track`);
     act(() => window.dispatchEvent(new PopStateEvent("popstate")));
-    expect(screen.getByRole("heading", { level: 1, name: "AI ke saath kaam" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Working with AI" })).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("link", { name: hg(T.toToday) }));
-    expect(await screen.findByRole("heading", { level: 1, name: /Shubh sandhya/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("link", { name: en(T.toToday) }));
+    expect(await screen.findByRole("heading", { level: 1, name: /Good evening/ })).toBeInTheDocument();
   });
 
   it("says when an address is not in Learn yet, and links to it on the current site", () => {
     at(`/practice/${SITE}/contests/weekly-12`);
     renderLearn();
-    expect(screen.getByRole("heading", { level: 1, name: hg(T.notHereTitle) })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: hg(T.openOld) })).toHaveAttribute("href", `/practice/${SITE}/contests/weekly-12?learn_v2=0`);
+    expect(screen.getByRole("heading", { level: 1, name: en(T.notHereTitle) })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: en(T.openOld) })).toHaveAttribute("href", `/practice/${SITE}/contests/weekly-12?learn_v2=0`);
   });
 
   it("narrows the side bar at 1180 px and below; every link keeps its name, shown as a tooltip", () => {
@@ -183,23 +180,31 @@ describe("Learn v2's shell", () => {
     const nav = sideNav();
     expect(nav).toHaveClass("ln-mini");
     for (const s of LEARN_SCREENS) {
-      const link = within(nav).getByRole("link", { name: hg(s.title) });
-      expect(link).toHaveAttribute("title", hg(s.title));
+      const link = within(nav).getByRole("link", { name: en(s.title) });
+      expect(link).toHaveAttribute("title", en(s.title));
     }
-    for (const group of LEARN_GROUPS) expect(within(nav).getByRole("list", { name: hg(group.name) })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: hg(T.search) })).toBeInTheDocument();
-    expect(within(nav).getByRole("button", { name: hg(T.askSahayak) })).toBeInTheDocument();
+    for (const group of LEARN_GROUPS) expect(within(nav).getByRole("list", { name: en(group.name) })).toBeInTheDocument();
+    expect(within(nav).getByRole("button", { name: en(T.search) })).toBeInTheDocument();
+    expect(within(nav).getByRole("button", { name: en(T.askSahayak) })).toBeInTheDocument();
     // The width decides here, so there is no button to widen it.
-    expect(within(nav).queryByRole("button", { name: hg(T.expand) })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole("button", { name: en(T.expand) })).not.toBeInTheDocument();
     media.set(wide);
     expect(sideNav()).not.toHaveClass("ln-mini");
   });
 
+  it("narrow, while AI is coming in the paid plan (142t): Sahayak's tooltip says Soon, as its name does", async () => {
+    mockMedia(narrow);
+    fakeApi().routes["GET /practice/demo/plus"] = () => ({ body: PLUS_SOON });
+    renderLearn();
+    const button = await within(sideNav()).findByRole("button", { name: "Ask Sahayak Soon" });
+    expect(button).toHaveAttribute("title", "Ask Sahayak · Soon");
+  });
+
   it("narrows and widens the side bar by its button and by Ctrl+\\ on a wide screen", async () => {
     renderLearn();
-    await userEvent.click(screen.getByRole("button", { name: hg(T.collapse) }));
+    await userEvent.click(screen.getByRole("button", { name: en(T.collapse) }));
     expect(sideNav()).toHaveClass("ln-mini");
-    await userEvent.click(screen.getByRole("button", { name: hg(T.expand) }));
+    await userEvent.click(screen.getByRole("button", { name: en(T.expand) }));
     expect(sideNav()).not.toHaveClass("ln-mini");
     fireEvent.keyDown(window, { key: "\\", ctrlKey: true });
     expect(sideNav()).toHaveClass("ln-mini");
@@ -210,41 +215,41 @@ describe("Learn v2's shell", () => {
   it("on a phone, has five tabs at the bottom instead of the side bar, and Aur lists every screen", async () => {
     mockMedia(phone);
     renderLearn();
-    expect(screen.queryByRole("navigation", { name: hg(T.nav) })).not.toBeInTheDocument();
-    const tabs = screen.getByRole("navigation", { name: hg(T.phoneNav) });
+    expect(screen.queryByRole("navigation", { name: en(T.nav) })).not.toBeInTheDocument();
+    const tabs = screen.getByRole("navigation", { name: en(T.phoneNav) });
     const controls = within(tabs).getAllByRole("link").concat(within(tabs).getAllByRole("button"));
-    expect(controls.map((c) => c.textContent)).toEqual(["Aaj", "Seekho", "Abhyas", "Sahayak", "Aur"]);
-    expect(within(tabs).getByRole("link", { name: "Aaj" })).toHaveAttribute("aria-current", "page");
+    expect(controls.map((c) => c.textContent)).toEqual(["Today", "Learn", "Practice", "Sahayak", "More"]);
+    expect(within(tabs).getByRole("link", { name: "Today" })).toHaveAttribute("aria-current", "page");
 
-    await userEvent.click(within(tabs).getByRole("button", { name: "Aur" }));
-    const sheet = screen.getByRole("dialog", { name: "Aur" });
-    for (const s of LEARN_SCREENS) expect(within(sheet).getByRole("link", { name: hg(s.title) })).toBeInTheDocument();
+    await userEvent.click(within(tabs).getByRole("button", { name: "More" }));
+    const sheet = screen.getByRole("dialog", { name: "More" });
+    for (const s of LEARN_SCREENS) expect(within(sheet).getByRole("link", { name: en(s.title) })).toBeInTheDocument();
     await userEvent.click(within(sheet).getByRole("link", { name: "Revision" }));
-    expect(screen.queryByRole("dialog", { name: "Aur" })).not.toBeInTheDocument();
-    expect(await screen.findByRole("heading", { level: 1, name: "Bhoolne se pehle 2 cards." })).toBeInTheDocument();
-    expect(within(tabs).getByRole("link", { name: "Aaj" })).not.toHaveAttribute("aria-current");
+    expect(screen.queryByRole("dialog", { name: "More" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "2 cards before you forget." })).toBeInTheDocument();
+    expect(within(tabs).getByRole("link", { name: "Today" })).not.toHaveAttribute("aria-current");
 
     // Seekho stands for its whole group: it opens the Courses page.
-    await userEvent.click(within(tabs).getByRole("link", { name: "Seekho" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Jo bhi poocha jaayega, seekho." })).toBeInTheDocument();
-    expect(within(tabs).getByRole("link", { name: "Seekho" })).toHaveClass("ln-on");
+    await userEvent.click(within(tabs).getByRole("link", { name: "Learn" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Learn anything you'll be asked." })).toBeInTheDocument();
+    expect(within(tabs).getByRole("link", { name: "Learn" })).toHaveClass("ln-on");
 
     await userEvent.click(within(tabs).getByRole("button", { name: "Sahayak" }));
     const pane = screen.getByRole("dialog", { name: "Sahayak" });
-    expect(within(pane).getByRole("button", { name: hg(T.close) })).toHaveFocus();
-    await userEvent.click(within(pane).getByRole("button", { name: hg(T.close) }));
+    expect(within(pane).getByRole("button", { name: en(T.close) })).toHaveFocus();
+    await userEvent.click(within(pane).getByRole("button", { name: en(T.close) }));
     expect(screen.queryByRole("dialog", { name: "Sahayak" })).not.toBeInTheDocument();
 
     // The top bar's menu button opens the same sheet.
-    await userEvent.click(screen.getByRole("button", { name: hg(T.menu) }));
-    expect(screen.getByRole("dialog", { name: "Aur" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(T.menu) }));
+    expect(screen.getByRole("dialog", { name: "More" })).toBeInTheDocument();
   });
 
   it("searches with Ctrl+K: the list filters as you type, arrows choose, Enter goes, Escape closes", async () => {
     renderLearn();
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
-    const dialog = screen.getByRole("dialog", { name: hg(T.searchDialog) });
-    const box = within(dialog).getByRole("combobox", { name: hg(T.searchField) });
+    const dialog = screen.getByRole("dialog", { name: en(T.searchDialog) });
+    const box = within(dialog).getByRole("combobox", { name: en(T.searchField) });
     expect(box).toHaveFocus();
     expect(within(dialog).getAllByRole("option")).toHaveLength(LEARN_SCREENS.length);
 
@@ -253,7 +258,7 @@ describe("Learn v2's shell", () => {
     await userEvent.clear(box);
     await userEvent.type(box, "zzz");
     expect(within(dialog).queryByRole("listbox")).not.toBeInTheDocument();
-    expect(within(dialog).getAllByText("Kuch nahi mila").length).toBeGreaterThan(0);
+    expect(within(dialog).getAllByText("Nothing found").length).toBeGreaterThan(0);
 
     // Any of the three languages finds a screen.
     await userEvent.clear(box);
@@ -272,12 +277,12 @@ describe("Learn v2's shell", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(window.location.pathname).toBe(`/practice/${SITE}/revision`);
     // Revision is a screen of its own now (K2-3), in a chunk of its own.
-    expect(await screen.findByRole("heading", { level: 1, name: "Bhoolne se pehle 2 cards." })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "2 cards before you forget." })).toBeInTheDocument();
 
     // The side bar's button opens it too; Escape closes it and gives the focus back.
-    const opener = within(sideNav()).getByRole("button", { name: hg(T.search) });
+    const opener = within(sideNav()).getByRole("button", { name: en(T.search) });
     await userEvent.click(opener);
-    expect(screen.getByRole("dialog", { name: hg(T.searchDialog) })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: en(T.searchDialog) })).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(opener).toHaveFocus();
@@ -296,43 +301,30 @@ describe("Learn v2's shell", () => {
     expect(findScreens("प्रमाण", t).map((s) => s.id)).toEqual(["pramaan"]);
   });
 
-  it("changes the language from the ⋯ menu, through the app's own setting, and every label follows", async () => {
-    renderLearn();
+  it("speaks English only: no language in the ⋯ menu, and the app's language does not reach Learn (tracker row 142u)", async () => {
+    // An earlier Learn kept Hinglish and the app's Hindi as choices.
+    localStorage.setItem("parikshaa.language", "hi");
+    localStorage.setItem("parikshaa.learn.hinglish", "1");
+    const { container } = renderLearn();
     await screen.findByRole("region", { name: "Pair with target sum" });
-    const more = () => screen.getByRole("button", { name: /^(Aur vikalp|More options|और विकल्प)$/ });
-    await userEvent.click(more());
-    const menu = screen.getByRole("menu");
-    expect(within(menu).getByRole("menuitemradio", { name: "Hinglish" })).toHaveAttribute("aria-checked", "true");
-    await userEvent.click(within(menu).getByRole("menuitemradio", { name: "English" }));
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
-    expect(more()).toHaveFocus();
-    expect(within(screen.getByRole("navigation", { name: T.nav[0] })).getByRole("link", { name: "Today" })).toBeInTheDocument();
+    expect(within(sideNav()).getByRole("link", { name: "Today" })).toBeInTheDocument();
+    expect(within(sideNav()).getByRole("list", { name: "Learn" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Good evening, Aarav.");
-    expect(localStorage.getItem("parikshaa.language")).toBe("en");
-    expect(localStorage.getItem("parikshaa.learn.hinglish")).toBe("0");
-
-    await userEvent.click(more());
-    await userEvent.click(screen.getByRole("menuitemradio", { name: "हिंदी" }));
-    const nav = screen.getByRole("navigation", { name: T.nav[2] });
-    expect(within(nav).getByRole("link", { name: "आज" })).toBeInTheDocument();
-    expect(within(nav).getByRole("list", { name: "सीखो" })).toBeInTheDocument();
-    expect(localStorage.getItem("parikshaa.language")).toBe("hi");
-    await waitFor(() => expect(document.documentElement.lang).toBe("hi"));
-
-    await userEvent.click(more());
-    await userEvent.click(screen.getByRole("menuitemradio", { name: "Hinglish" }));
-    expect(within(sideNav()).getByRole("link", { name: "Aaj" })).toBeInTheDocument();
-    expect(localStorage.getItem("parikshaa.language")).toBe("en");
-    expect(localStorage.getItem("parikshaa.learn.hinglish")).toBe("1");
+    expect(container.querySelector(".ln-app")).toHaveAttribute("lang", "en");
+    await userEvent.click(screen.getByRole("button", { name: "More options" }));
+    const menu = screen.getByRole("menu");
+    expect(within(menu).queryByRole("menuitemradio")).toBeNull();
+    expect(within(menu).queryByRole("group", { name: "Language" })).toBeNull();
+    expect(within(menu).queryByText(/Hinglish|हिंदी/)).toBeNull();
   });
 
   it("moves through the ⋯ menu by keyboard, and Escape gives the focus back", async () => {
     renderLearn();
-    const button = screen.getByRole("button", { name: "Aur vikalp" });
+    const button = screen.getByRole("button", { name: "More options" });
     button.focus();
     await userEvent.keyboard("{ArrowDown}");
     const items = menuItems();
-    expect(items.map((i) => i.textContent)).toEqual(["English", "Hinglish", "हिंदी", hg(T.toLight), hg(T.oldSite), hg(D.signOut)]);
+    expect(items.map((i) => i.textContent)).toEqual([en(T.toLight), en(T.oldSite), en(D.signOut)]);
     expect(items[0]).toHaveFocus();
     await userEvent.keyboard("{ArrowUp}");
     expect(items.at(-1)).toHaveFocus();
@@ -351,12 +343,12 @@ describe("Learn v2's shell", () => {
   it("is dark unless the learner chooses paper, on <html data-theme>, kept on the device", async () => {
     const { unmount } = renderLearn();
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
-    await userEvent.click(screen.getByRole("button", { name: "Aur vikalp" }));
-    await userEvent.click(screen.getByRole("menuitem", { name: hg(T.toLight) }));
+    await userEvent.click(screen.getByRole("button", { name: "More options" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: en(T.toLight) }));
     expect(document.documentElement).toHaveAttribute("data-theme", "light");
     expect(localStorage.getItem("parikshaa.learn.theme")).toBe("light");
-    await userEvent.click(screen.getByRole("button", { name: "Aur vikalp" }));
-    expect(screen.getByRole("menuitem", { name: hg(T.toDark) })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "More options" }));
+    expect(screen.getByRole("menuitem", { name: en(T.toDark) })).toBeInTheDocument();
     unmount();
     expect(document.documentElement).not.toHaveAttribute("data-theme");
 
@@ -371,12 +363,12 @@ describe("Learn v2's shell", () => {
     await userEvent.click(button);
     const pane = screen.getByRole("complementary", { name: "Sahayak" });
     expect(button).toHaveAttribute("aria-pressed", "true");
-    expect(within(sideNav()).getByRole("button", { name: hg(T.askSahayak) })).toHaveAttribute("aria-pressed", "true");
+    expect(within(sideNav()).getByRole("button", { name: en(T.askSahayak) })).toHaveAttribute("aria-pressed", "true");
     // Opened on Aaj itself it is about nothing in particular: the panel (its own chunk) says what it answers on.
-    expect(await within(pane).findByRole("heading", { name: "Sahayak kisi problem ya lesson par jawab deta hai" })).toBeInTheDocument();
-    expect(within(pane).getByText("85 credits baaki")).toBeInTheDocument();
-    expect(within(pane).getByRole("button", { name: hg(T.close) })).toHaveFocus();
-    await userEvent.click(within(pane).getByRole("button", { name: hg(T.close) }));
+    expect(await within(pane).findByRole("heading", { name: "Sahayak answers on a problem or a lesson" })).toBeInTheDocument();
+    expect(within(pane).getByText("85 credits left")).toBeInTheDocument();
+    expect(within(pane).getByRole("button", { name: en(T.close) })).toHaveFocus();
+    await userEvent.click(within(pane).getByRole("button", { name: en(T.close) }));
     expect(screen.queryByRole("complementary", { name: "Sahayak" })).not.toBeInTheDocument();
 
     fireEvent.keyDown(window, { key: "j", ctrlKey: true });
@@ -385,7 +377,7 @@ describe("Learn v2's shell", () => {
     expect(screen.queryByRole("complementary", { name: "Sahayak" })).not.toBeInTheDocument();
 
     // Aaj's "why it fails" asks Sahayak too.
-    await userEvent.click(screen.getByRole("button", { name: "Fail kyun? Poochho" }));
+    await userEvent.click(screen.getByRole("button", { name: "Ask why it fails" }));
     expect(screen.getByRole("complementary", { name: "Sahayak" })).toBeInTheDocument();
   });
 });
@@ -404,18 +396,16 @@ describe("axe", () => {
     expect(await violations(container)).toEqual([]);
   });
 
-  it("finds nothing with search, the ⋯ menu, in Hindi and on paper", async () => {
+  it("finds nothing with search, the ⋯ menu, and on paper", async () => {
     const { container } = renderLearn();
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     expect(await violations(container)).toEqual([]);
     await userEvent.type(screen.getByRole("combobox"), "zzz");
     expect(await violations(container)).toEqual([]);
     await userEvent.keyboard("{Escape}");
-    await userEvent.click(screen.getByRole("button", { name: "Aur vikalp" }));
+    await userEvent.click(screen.getByRole("button", { name: "More options" }));
     expect(await violations(container)).toEqual([]);
-    await userEvent.click(screen.getByRole("menuitemradio", { name: "हिंदी" }));
-    await userEvent.click(screen.getByRole("button", { name: "और विकल्प" }));
-    await userEvent.click(screen.getByRole("menuitem", { name: T.toLight[2] }));
+    await userEvent.click(screen.getByRole("menuitem", { name: en(T.toLight) }));
     expect(await violations(container)).toEqual([]);
   });
 
@@ -423,7 +413,7 @@ describe("axe", () => {
     mockMedia(phone);
     const { container } = renderLearn();
     expect(await violations(container)).toEqual([]);
-    await userEvent.click(screen.getByRole("button", { name: "Aur" }));
+    await userEvent.click(screen.getByRole("button", { name: "More" }));
     expect(await violations(container)).toEqual([]);
     await userEvent.keyboard("{Escape}");
     await userEvent.click(screen.getByRole("button", { name: "Sahayak" }));

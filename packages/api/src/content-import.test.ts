@@ -181,15 +181,17 @@ describe("importing content/launch/S0", () => {
     const edited = join(tmp, "edited");
     cpSync(S0, edited, { recursive: true });
     const file = join(edited, "hello-world-in-studio", "problems", "token-number-call", "item.json");
-    const item = JSON.parse(readFileSync(file, "utf8")) as { title: string };
+    const item = JSON.parse(readFileSync(file, "utf8")) as { title: string; version: number };
     writeFileSync(file, JSON.stringify({ ...item, title: `${item.title} (new)` }));
     const fourth = await run([edited], true);
     expect(fourth.ok).toBe(false);
     const changed = fourth.stages[0]!.items.find((i) => i.slug === "token-number-call")!;
-    // The content kept live is the earlier one; this one is not.
+    // The content kept live is the earlier one; this one is not. (The item's version is the repository's: 2 since the
+    // DSA editorial pilot, 65dba217.)
+    const v = item.version;
     expect(changed).toMatchObject({ status: "failed", live: false });
-    expect(changed.problems[0]!.message).toMatch(/Raise the version to 2/);
-    expect(formatReport(fourth)).toMatch(/FAIL dsa-problem token-number-call v1\n {2}version: Version 1 is published/);
+    expect(changed.problems[0]!.message).toMatch(new RegExp(`Raise the version to ${v + 1}`));
+    expect(formatReport(fourth)).toMatch(new RegExp(`FAIL dsa-problem token-number-call v${v}\\n {2}version: Version ${v} is published`));
   });
 });
 

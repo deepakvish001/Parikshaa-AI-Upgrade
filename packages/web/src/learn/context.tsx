@@ -2,11 +2,11 @@ import { createContext, useContext, type MouseEvent, type ReactNode } from "reac
 import type { Tri } from "./screens.ts";
 import type { LearnLang } from "./text.ts";
 
-/** What every part of Learn's shell shares: the language, the theme, and the site's own router. */
+/** What every part of Learn's shell shares: the words (English, text.ts), the theme, and the site's own router. */
 export interface LearnState {
   readonly site: string;
+  /** The chrome's language: English, always (text.ts). */
   readonly lang: LearnLang;
-  readonly setLang: (lang: LearnLang) => void;
   readonly t: (tri: Tri) => string;
   readonly theme: "dark" | "light";
   readonly setTheme: (theme: "dark" | "light") => void;

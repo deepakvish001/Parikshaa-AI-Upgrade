@@ -36,36 +36,36 @@ test("the problems bank and the problem of the day on a laptop: the API's proble
   await page.setViewportSize({ width: 1440, height: 900 });
 
   await page.goto(`/practice/${site}/practice?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: "Har problem, ek jagah." })).toBeVisible();
-  await expect(page.getByRole("status")).toHaveText("3 me se 3 problems");
-  await expect(page.getByRole("row").filter({ hasText: "Shortest paths" })).toContainText("Solve kiya");
-  await expect(page.getByRole("row").filter({ hasText: day.now.title })).toContainText("Koshish ki, solve nahi");
-  await expect(page.getByRole("row").filter({ hasText: "Shortest paths" })).toContainText("Infosys me poocha gaya");
+  await expect(page.getByRole("heading", { level: 1, name: "Every problem, one place." })).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText("3 of 3 problems");
+  await expect(page.getByRole("row").filter({ hasText: "Shortest paths" })).toContainText("Solved");
+  await expect(page.getByRole("row").filter({ hasText: day.now.title })).toContainText("Tried, not solved");
+  await expect(page.getByRole("row").filter({ hasText: "Shortest paths" })).toContainText("Asked at Infosys");
   expect(await seriousOrCritical(page)).toEqual([]);
   await page.getByRole("radio", { name: "Medium" }).click();
-  await expect(page.getByRole("status")).toHaveText("3 me se 1 problems");
+  await expect(page.getByRole("status")).toHaveText("1 of 3 problems");
   await expect(page.getByRole("link", { name: day.potd.title })).toBeVisible();
   await page.getByRole("button", { name: /^graphs/ }).click();
-  await expect(page.getByText("In filters se koi problem nahi mila.")).toBeVisible();
-  await page.getByRole("button", { name: "Filters hatao" }).click();
-  await page.getByRole("combobox", { name: "Aapki haalat" }).selectOption("solved");
-  await expect(page.getByRole("status")).toHaveText("3 me se 1 problems");
+  await expect(page.getByText("No problem matches these filters.")).toBeVisible();
+  await page.getByRole("button", { name: "Clear the filters" }).click();
+  await page.getByRole("combobox", { name: "Your standing" }).selectOption("solved");
+  await expect(page.getByRole("status")).toHaveText("1 of 3 problems");
 
   // The problem of the day: today's, the streak, and the month.
-  await page.getByRole("link", { name: "Aaj ka problem" }).first().click();
+  await page.getByRole("link", { name: "Problem of the day" }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: day.potd.title })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Abhi solve karo/ })).toHaveAttribute("href", new RegExp(`/problems/${day.potd.slug}$`));
+  await expect(page.getByRole("link", { name: /Solve now/ })).toHaveAttribute("href", new RegExp(`/problems/${day.potd.slug}$`));
   const grid = page.getByRole("table");
   await expect(grid.locator('[aria-current="date"]')).toContainText(day.potd.title);
   // Yesterday and the day before, when this month holds them.
   if (istDay(-2).slice(0, 7) === istDay().slice(0, 7)) {
-    await expect(grid.getByRole("link", { name: /Shortest paths, baad me solve/ })).toBeVisible();
-    await expect(grid.getByRole("link", { name: new RegExp(`${day.now.title}, chhoot gaya`) })).toBeVisible();
+    await expect(grid.getByRole("link", { name: /Shortest paths, solved later/ })).toBeVisible();
+    await expect(grid.getByRole("link", { name: new RegExp(`${day.now.title}, missed`) })).toBeVisible();
   }
-  await expect(page.getByText("Abhi ki streak")).toBeVisible();
+  await expect(page.getByText("Current streak")).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
-  await page.getByRole("button", { name: "Pichhla mahina" }).click();
-  await expect(page.getByRole("button", { name: "Agla mahina" })).toBeEnabled();
+  await page.getByRole("button", { name: "Previous month" }).click();
+  await expect(page.getByRole("button", { name: "Next month" })).toBeEnabled();
 });
 
 test("on a phone, on paper: the bank and the calendar fit and pass axe", async ({ page, request }) => {

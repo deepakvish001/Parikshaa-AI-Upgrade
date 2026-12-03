@@ -1,6 +1,9 @@
-import type { OrgId } from "@parikshaa/core";
+import type { OrgId, TextLanguage } from "@parikshaa/core";
 import { moveTimeout, storedFloor } from "./inline-tests.js";
+import { problemTextOverlay, type ProblemTextOverlay } from "./practice-store.js";
+import { lessonTextOverlay, moduleTextOverlay, trackTextOverlay, type LessonTextOverlay, type ModuleTextOverlay, type TrackTextOverlay } from "./prep-store.js";
 import type { SqlExecutor, TransactionSettings } from "./sql.js";
+import { storedTranslations, translationsOf, type Translations } from "./translations.js";
 
 /**
  * Bulk content uploads (migration 0075; docs/content/CONTENT-FORMAT.md, tracker
@@ -62,6 +65,12 @@ export interface UploadItemDraft {
   readonly status: "pending" | "failed" | "skipped";
   readonly problems: readonly GateProblem[];
   readonly warnings: readonly string[];
+  /**
+   * Its languages, its own first, then those it has a translation in (plan H3). The database works them out from the
+   * item it keeps (migration 0079's trigger), so this is what an item whose report is final at intake (failed,
+   * skipped: no item kept) has; absent, none.
+   */
+  readonly languages?: readonly string[];
 }
 
 export interface UploadDraft {
@@ -145,6 +154,8 @@ export interface UploadItemReport {
   readonly problems: readonly GateProblem[];
   readonly warnings: readonly string[];
   readonly checkedAt: string | null;
+  /** The item's languages, its own first, then those it has a translation in (plan H3); none when it could not be read. */
+  readonly languages: readonly string[];
   /**
    * The slug's draft or published item as it stands now, if it has one: which
    * version is current and which is live. Null when nothing is kept under it.
@@ -475,8 +486,8 @@ export class ContentStore {
       for (const [position, item] of draft.items.entries()) {
         const final = item.status !== "pending";
         await tx.query(
-          `INSERT INTO content_upload_items (org_id, upload_id, position, namespace, slug, type, version, hash, title, item, status, problems, warnings, checked_at)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
+          `INSERT INTO content_upload_items (org_id, upload_id, position, namespace, slug, type, version, hash, title, item, status, problems, warnings, checked_at, languages)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
           [
             orgId,
             id,
@@ -492,6 +503,7 @@ export class ContentStore {
             json(item.problems),
             json(item.warnings),
             final ? at : null,
+            [...(item.languages ?? [])],
           ],
         );
       }
@@ -528,6 +540,7 @@ export class ContentStore {
         problems: GateProblem[];
         warnings: string[];
         checked_at: string | Date | null;
+        languages: string[] | null;
         c_version: number | null;
         c_hash: string | null;
         c_state: "draft" | "published" | null;
@@ -535,7 +548,7 @@ export class ContentStore {
         c_published_hash: string | null;
         c_upload_id: string | null;
       }>(
-        `SELECT i.position, i.namespace, i.slug, i.type, i.version, i.hash, i.title, i.status, i.problems, i.warnings, i.checked_at,
+        `SELECT i.position, i.namespace, i.slug, i.type, i.version, i.hash, i.title, i.status, i.problems, i.warnings, i.checked_at, i.languages,
                 c.version AS c_version, c.hash AS c_hash, c.state AS c_state, c.published_version AS c_published_version,
                 c.published_hash AS c_published_hash, c.upload_id AS c_upload_id
            FROM content_upload_items i
@@ -560,6 +573,7 @@ export class ContentStore {
           problems: i.problems,
           warnings: i.warnings,
           checkedAt: isoOrNull(i.checked_at),
+          languages: i.languages ?? [],
           current:
             i.c_version === null
               ? null
@@ -1266,16 +1280,22 @@ export class ContentStore {
   /**
    * The published items, `limit` at a time by namespace and slug after
    * `after`, for writing their live rows' text again as publishing writes it
-   * now (plan 142p): a re-import skips an unchanged version, so the rows keep
-   * the text the server that published them wrote. Where the item kept is the
-   * published version (its version and hash), the item, an MCQ's solver
-   * values (`built.values`, which its text is filled from) and the live row's
-   * text and `updated_at` as read; where a newer version is kept as a draft
-   * over it, the published version's item is gone, and only the versions.
+   * now (plan 142p), with their texts in other languages (plan H3): a
+   * re-import skips an unchanged version, so the rows keep the text the server
+   * that published them wrote. Where the item kept is the published version
+   * (its version and hash): the item; what of its built its text needs (an
+   * MCQ's solver values, which its text is filled from; a DSA or SQL
+   * problem's visible tests without their input and output, or its stored
+   * set's reference with the samples, which its examples' explanations go
+   * on); the live row's text, language, translations and `updated_at` as
+   * read; and a lesson's quiz and hands-on problems' rows (`children`). Where
+   * a newer version is kept as a draft over it, the published version's item
+   * is gone, and only the versions.
    *
    * Paged as `inlineTests` is (inline-tests.ts): the WHERE holds no jsonb
-   * operator, and the item (and an MCQ's values) are read on the page's rows
-   * alone; never the built's tests.
+   * operator, and the item (and what of the built is read) are read on the
+   * page's rows alone; never a hidden test, nor a visible test's input or
+   * output.
    */
   async liveTexts(orgId: OrgId, options: { readonly after: { readonly namespace: ContentNamespace; readonly slug: string } | null; readonly limit: number }): Promise<LiveTextsPage> {
     const limit = Math.max(1, Math.floor(options.limit));
@@ -1290,17 +1310,32 @@ export class ContentStore {
         kept: boolean;
         item: unknown;
         values: unknown;
+        shown: unknown;
+        stored: unknown;
+        children: Record<string, string> | null;
         row_id: string | null;
         text: string | null;
+        text_language: string | null;
+        translations: unknown;
+        fit: LiveFit | null;
         seen: string | null;
       }>(
         `SELECT k.namespace, k.slug, k.type, k.version, k.published_version, k.kept,
                 CASE WHEN k.kept THEN k.item END AS item,
                 CASE WHEN k.kept AND k.type = 'mcq' THEN k.built->'values' END AS values,
+                CASE WHEN k.kept AND k.type IN ('dsa-problem', 'sql-problem') AND jsonb_typeof(k.built->'tests') = 'array'
+                     THEN (SELECT coalesce(jsonb_agg(t - 'input' - 'expected' ORDER BY n), '[]'::jsonb)
+                             FROM jsonb_array_elements(k.built->'tests') WITH ORDINALITY AS x(t, n)
+                            WHERE t->'hidden' = 'false'::jsonb) END AS shown,
+                CASE WHEN k.kept AND k.type IN ('dsa-problem', 'sql-problem') AND jsonb_typeof(k.built->'storedTests') = 'object' THEN k.built->'storedTests' END AS stored,
+                CASE WHEN k.kept THEN k.children END AS children,
                 coalesce(p.id, l.id) AS row_id,
                 CASE WHEN k.kept THEN coalesce(p.editorial, l.body) END AS text,
+                coalesce(p.text_language, l.text_language) AS text_language,
+                CASE WHEN k.kept THEN coalesce(p.translations, l.translations) END AS translations,
+                CASE WHEN k.kept AND p.id IS NOT NULL THEN ${fitOf("p.question")} END AS fit,
                 coalesce(p.updated_at, l.updated_at)::text AS seen
-           FROM (SELECT namespace, slug, type, version, published_version, problem_id, lesson_id, item, built,
+           FROM (SELECT namespace, slug, type, version, published_version, problem_id, lesson_id, item, built, children,
                         version = published_version AND hash = published_hash AS kept
                    FROM content_items
                   WHERE org_id = $1 AND published_version IS NOT NULL AND (namespace, slug) > ($2::text, $3::text)
@@ -1311,22 +1346,225 @@ export class ContentStore {
           ORDER BY k.namespace, k.slug`,
         [orgId, options.after?.namespace ?? "", options.after?.slug ?? "", limit],
       );
-      const items = rows.map(
-        (r): LiveTextItem => ({
+      // A lesson's quiz and hands-on problems, by the ids the publish wrote them to: their text as Learn shows it.
+      const childIds = rows.flatMap((r) => (r.kept && r.namespace === "lesson" && isObject(r.children) ? Object.values(r.children ?? {}).filter((id) => typeof id === "string") : []));
+      const kids =
+        childIds.length === 0
+          ? []
+          : await tx.query<{ id: string; title: string; stem: string | null; editorial: string; text_language: string; translations: unknown; fit: LiveFit; seen: string }>(
+              `SELECT id, title, question->>'stem' AS stem, editorial, text_language, translations, ${fitOf("question")} AS fit, updated_at::text AS seen
+                 FROM practice_problems WHERE org_id = $1 AND id = ANY($2)`,
+              [orgId, childIds],
+            );
+      const kid = new Map(kids.map((k) => [k.id, k]));
+      const items = rows.map((r): LiveTextItem => {
+        const built: Record<string, unknown> = {};
+        if (isObject(r.values)) built.values = r.values;
+        if (Array.isArray(r.shown)) built.tests = r.shown;
+        if (isObject(r.stored)) built.storedTests = r.stored;
+        return {
           namespace: r.namespace,
           slug: r.slug,
           type: r.type,
           version: Number(r.version),
           publishedVersion: Number(r.published_version),
           item: r.kept ? r.item : null,
+          built: r.kept ? built : null,
           values: r.kept && isObject(r.values) ? (r.values as Readonly<Record<string, unknown>>) : null,
-          row: r.row_id === null || r.seen === null ? null : { id: r.row_id, text: r.text ?? "", seen: r.seen },
-        }),
-      );
+          row:
+            r.row_id === null || r.seen === null
+              ? null
+              : { id: r.row_id, text: r.text ?? "", seen: r.seen, textLanguage: (r.text_language ?? "en") as TextLanguage, translations: r.translations ?? {}, fit: r.fit ?? null },
+          children:
+            r.kept && r.namespace === "lesson" && isObject(r.children)
+              ? Object.entries(r.children ?? {}).flatMap(([slug, id]): LiveChild[] => {
+                  const k = kid.get(id);
+                  return k === undefined
+                    ? []
+                    : [{ slug, id, title: k.title, stem: k.stem ?? "", editorial: k.editorial, textLanguage: k.text_language as TextLanguage, translations: k.translations ?? {}, fit: k.fit, seen: k.seen }];
+                })
+              : [],
+        };
+      });
       const last = rows.at(-1);
       return { items, next: rows.length < limit || last === undefined ? null : { namespace: last.namespace, slug: last.slug } };
     }, move(orgId));
   }
+
+  /**
+   * Write a live problem's or lesson's text again (`text`, its editorial or
+   * body; absent, as it is) and its texts in other languages, in one write,
+   * only if the row is as it was read (`seen`, its `updated_at`): re-projecting
+   * a live row (plan 142p, plan H3). One write, so a second guarded write never
+   * finds the row changed by the first (NEXT-UI, H2 note a). The translations
+   * are checked as every write of them is (practice-store.ts, prep-store.ts):
+   * the strict overlays, never the row's own language, and a problem's against
+   * its question (its options one for each, its explanations on tests the
+   * learner is shown): one that does not fit throws, and nothing is written
+   * (`liveTextRefusal`, with the question read as `liveTexts` reads it, so a
+   * dry run names what this refuses). Nothing else of the row changes. False
+   * when it changed since.
+   */
+  async setLiveText(
+    orgId: OrgId,
+    write: { readonly namespace: ContentNamespace; readonly id: string; readonly seen: string; readonly text?: string; readonly translations: Translations<ProblemTextOverlay> | Translations<LessonTextOverlay> },
+  ): Promise<boolean> {
+    const lesson = write.namespace === "lesson";
+    const stored = lesson
+      ? storedTranslations(LESSON_TRANSLATIONS, write.translations as Translations<LessonTextOverlay>)
+      : storedTranslations(PROBLEM_TRANSLATIONS, write.translations as Translations<ProblemTextOverlay>);
+    const table = lesson ? "prep_lessons" : "practice_problems";
+    const column = lesson ? "body" : "editorial";
+    return this.#sql.transaction(async (tx) => {
+      const [row] = await tx.query<{ fit: LiveFit | null; text_language: string }>(
+        `SELECT ${lesson ? "NULL::jsonb" : fitOf("question")} AS fit, text_language FROM ${table} WHERE org_id = $1 AND id = $2 AND updated_at = $3::timestamptz FOR UPDATE`,
+        [orgId, write.id, write.seen],
+      );
+      if (row === undefined) return false;
+      const refused = liveTextRefusal({ namespace: write.namespace, textLanguage: row.text_language, fit: row.fit }, write.translations);
+      if (refused !== null) throw new Error(`${table} ${write.id}: ${refused}`);
+      await tx.query(`UPDATE ${table} SET ${column} = COALESCE($3, ${column}), translations = $4::jsonb, updated_at = now() WHERE org_id = $1 AND id = $2`, [
+        orgId,
+        write.id,
+        write.text ?? null,
+        stored,
+      ]);
+      return true;
+    }, move(orgId));
+  }
+
+  /**
+   * Every track, with its language, its texts in other languages and its
+   * modules' (plan H3), and its `updated_at` as read: for writing their texts
+   * in other languages again from the manifests (content-reproject.ts).
+   */
+  async liveTracks(orgId: OrgId): Promise<readonly LiveTrack[]> {
+    return this.#sql.transaction(async (tx) => {
+      const tracks = await tx.query<{ id: string; slug: string; title: string; description: string; text_language: string; translations: unknown; seen: string }>(
+        `SELECT id, slug, title, description, text_language, translations, updated_at::text AS seen FROM prep_tracks WHERE org_id = $1 ORDER BY position, slug`,
+        [orgId],
+      );
+      const modules = await tx.query<{ id: string; track_id: string; title: string; translations: unknown }>(
+        `SELECT id, track_id, title, translations FROM prep_modules WHERE org_id = $1 ORDER BY track_id, position`,
+        [orgId],
+      );
+      return tracks.map((t) => ({
+        id: t.id,
+        slug: t.slug,
+        title: t.title,
+        description: t.description,
+        textLanguage: t.text_language as TextLanguage,
+        translations: t.translations ?? {},
+        seen: t.seen,
+        modules: modules.filter((m) => m.track_id === t.id).map((m) => ({ id: m.id, title: m.title, translations: m.translations ?? {} })),
+      }));
+    }, move(orgId));
+  }
+
+  /**
+   * Put a track's texts in other languages (absent: as they are), and its
+   * modules' (by the module's id; a module not named keeps its own), only if the track is as it was read
+   * (`seen`): publishing saves a track whole and gives its modules new ids, and
+   * moves its `updated_at`. Checked as prep-store.ts checks them: the strict
+   * overlays, never the track's own language. Nothing else changes. False when
+   * it changed since.
+   */
+  async setTrackTexts(
+    orgId: OrgId,
+    write: { readonly id: string; readonly seen: string; readonly translations?: Translations<TrackTextOverlay>; readonly modules: readonly { readonly id: string; readonly translations: Translations<ModuleTextOverlay> }[] },
+  ): Promise<boolean> {
+    // Absent: the track's own stay as they are.
+    const track = storedTranslations(TRACK_TRANSLATIONS, write.translations);
+    const modules = write.modules.map((m) => ({ id: m.id, json: storedTranslations(MODULE_TRANSLATIONS, m.translations) }));
+    return this.#sql.transaction(async (tx) => {
+      const [row] = await tx.query<{ text_language: string }>(`SELECT text_language FROM prep_tracks WHERE org_id = $1 AND id = $2 AND updated_at = $3::timestamptz FOR UPDATE`, [
+        orgId,
+        write.id,
+        write.seen,
+      ]);
+      if (row === undefined) return false;
+      const own = row.text_language;
+      if (Object.hasOwn(write.translations ?? {}, own) || write.modules.some((m) => Object.hasOwn(m.translations, own))) throw new Error(`prep_tracks ${write.id}: a text in the track's own language (${own})`);
+      for (const m of modules) await tx.query(`UPDATE prep_modules SET translations = $4::jsonb WHERE org_id = $1 AND track_id = $2 AND id = $3`, [orgId, write.id, m.id, m.json]);
+      await tx.query(`UPDATE prep_tracks SET translations = COALESCE($3::jsonb, translations), updated_at = now() WHERE org_id = $1 AND id = $2`, [orgId, write.id, track]);
+      return true;
+    }, move(orgId));
+  }
+
+  /**
+   * The manifests the organisation's uploads brought, the latest of each
+   * bundle and only one the bundle's checks took (no bundle problem), newest
+   * first: where a track's and its modules' texts in other languages come from
+   * when the live rows are written again (content-reproject.ts, plan H3).
+   */
+  async latestManifests(orgId: OrgId): Promise<readonly unknown[]> {
+    return this.#sql.transaction(async (tx) => {
+      const rows = await tx.query<{ manifest: unknown }>(
+        `SELECT manifest FROM (
+           SELECT DISTINCT ON (bundle_id) bundle_id, manifest, created_at FROM content_uploads
+            WHERE org_id = $1 AND problems = '[]'::jsonb
+            ORDER BY bundle_id, created_at DESC) latest
+          ORDER BY created_at DESC, bundle_id`,
+        [orgId],
+      );
+      return rows.map((r) => r.manifest);
+    }, move(orgId));
+  }
+}
+
+/** The strict schemas every write of a row's texts in other languages is checked with (practice-store.ts, prep-store.ts). */
+const PROBLEM_TRANSLATIONS = translationsOf(problemTextOverlay);
+const LESSON_TRANSLATIONS = translationsOf(lessonTextOverlay);
+const TRACK_TRANSLATIONS = translationsOf(trackTextOverlay);
+const MODULE_TRANSLATIONS = translationsOf(moduleTextOverlay);
+
+/**
+ * What of a live problem's question its texts in other languages must fit (practice-store.ts `checkFit`): the ids of
+ * the tests the learner is shown, and an MCQ's number of options (0 for any other question).
+ */
+export interface LiveFit {
+  readonly shown: readonly string[];
+  readonly options: number;
+}
+
+/**
+ * SQL for the `LiveFit` of a problem's question (`q`, a jsonb expression), read as `checkFit` reads the question: a
+ * code question's `tests`, else its stored tests' `samples`, each one not hidden; an MCQ's `options`. Only ids and a
+ * count leave the database, never a test. One definition for the read (`liveTexts`, so a dry run names what a write
+ * would refuse) and the write (`setLiveText`).
+ */
+const fitOf = (q: string) => `jsonb_build_object(
+  'shown', CASE WHEN ${q}->>'kind' = 'code'
+           THEN (SELECT coalesce(jsonb_agg(t->'id' ORDER BY n), '[]'::jsonb)
+                   FROM jsonb_array_elements(CASE WHEN jsonb_typeof(${q}->'tests') = 'array' THEN ${q}->'tests'
+                                                  WHEN jsonb_typeof(${q}->'storedTests'->'samples') = 'array' THEN ${q}->'storedTests'->'samples'
+                                                  ELSE '[]'::jsonb END) WITH ORDINALITY AS x(t, n)
+                  WHERE t->'hidden' IS DISTINCT FROM 'true'::jsonb)
+           ELSE '[]'::jsonb END,
+  'options', CASE WHEN ${q}->>'kind' = 'mcq' AND jsonb_typeof(${q}->'options') = 'array' THEN jsonb_array_length(${q}->'options') ELSE 0 END)`;
+
+/**
+ * Why `ContentStore.setLiveText` refuses a live row these texts in other languages, as every write of them is checked
+ * (practice-store.ts, prep-store.ts): the strict overlays; never the row's own language; and a problem's (`fit`, as
+ * `liveTexts` reads it; null for a lesson) against its question: an explanation only on a test the learner is shown,
+ * an MCQ's options one for each. Null when it takes them. For a dry run to name the rows a write would refuse
+ * (content-reproject.ts): a staff edit to a question in the console (P10 does not lock it yet).
+ */
+export function liveTextRefusal(
+  row: { readonly namespace: ContentNamespace; readonly textLanguage: string; readonly fit: LiveFit | null },
+  translations: Translations<ProblemTextOverlay> | Translations<LessonTextOverlay>,
+): string | null {
+  const parsed = (row.namespace === "lesson" ? LESSON_TRANSLATIONS : PROBLEM_TRANSLATIONS).safeParse(translations);
+  if (!parsed.success) return `translations: ${parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`;
+  if (Object.hasOwn(translations, row.textLanguage)) return `a text in its own language (${row.textLanguage})`;
+  if (row.fit === null) return null;
+  const shown = new Set(row.fit.shown);
+  for (const [lang, text] of Object.entries(translations as Translations<ProblemTextOverlay>)) {
+    if (text === undefined) continue;
+    for (const test of Object.keys(text.tests ?? {})) if (!shown.has(test)) return `translations.${lang}.tests.${test}: not a test the learner is shown`;
+    if (text.options !== undefined && text.options.length !== row.fit.options) return `translations.${lang}.options: ${text.options.length} of them, the question has ${row.fit.options}`;
+  }
+  return null;
 }
 
 /** A page of `ContentStore.liveTexts`. */
@@ -1347,13 +1585,51 @@ export interface LiveTextItem {
   readonly publishedVersion: number;
   /** The published version's item, when it is the one kept; null when a newer version is kept as a draft over it. */
   readonly item: unknown;
+  /**
+   * What of the published version's built its text needs, when its item is the one kept (else null): an MCQ's
+   * `values`; a DSA or SQL problem's visible `tests` without their input and output, or its `storedTests` (the
+   * reference, with the samples). Never a hidden test.
+   */
+  readonly built: Readonly<Record<string, unknown>> | null;
   /** An MCQ's solver values for its default set, kept with its built; null for any other item. */
   readonly values: Readonly<Record<string, unknown>> | null;
   /**
    * The practice problem (DSA, SQL, MCQ) or lesson it was written to: its id, its editorial or body (empty when the
-   * item is not the one kept), and its `updated_at` as read, for a guarded write. Null when the row is gone.
+   * item is not the one kept), its language and texts in other languages, what of its question they must fit (a
+   * problem's, when its item is the one kept; else null), and its `updated_at` as read, for a guarded write. Null when
+   * the row is gone.
    */
-  readonly row: { readonly id: string; readonly text: string; readonly seen: string } | null;
+  readonly row: { readonly id: string; readonly text: string; readonly seen: string; readonly textLanguage: TextLanguage; readonly translations: unknown; readonly fit: LiveFit | null } | null;
+  /** A lesson's quiz and hands-on problems whose rows are there, when its item is the one kept; none for the rest. */
+  readonly children: readonly LiveChild[];
+}
+
+/** A lesson's quiz or hands-on problem as Learn shows it (`LiveTextItem.children`): its own text, and the rest as read. */
+export interface LiveChild {
+  /** Its slug, as the lesson's item's `children` names it. */
+  readonly slug: string;
+  readonly id: string;
+  readonly title: string;
+  /** Its question's stem. */
+  readonly stem: string;
+  readonly editorial: string;
+  readonly textLanguage: TextLanguage;
+  readonly translations: unknown;
+  /** What of its question its texts in other languages must fit. */
+  readonly fit: LiveFit;
+  readonly seen: string;
+}
+
+/** A track and its modules, their texts in other languages as read (`ContentStore.liveTracks`). */
+export interface LiveTrack {
+  readonly id: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly description: string;
+  readonly textLanguage: TextLanguage;
+  readonly translations: unknown;
+  readonly seen: string;
+  readonly modules: readonly { readonly id: string; readonly title: string; readonly translations: unknown }[];
 }
 
 /** A JSON object, as `jsonb_typeof` names one: not null, not an array. */

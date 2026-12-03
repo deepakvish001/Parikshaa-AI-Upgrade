@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { contentTypeOf } from "./content-bundle.js";
 import { runGates, type Built } from "./content-gates.js";
 import { readFolder } from "./content-import.js";
-import { project, projectIn, projectionProblems, shownText, textOf, type Projection, type ProjectionText } from "./content-publish.js";
+import { overlayProblems, overlaysOf as rowTexts, project, projectIn, projectionProblems, SECTION_CALLOUTS, shownText, textOf, trackSpecs, trackTexts, type Projection, type ProjectionText } from "./content-publish.js";
 import { keptInBase, localizeItem } from "./content-text.js";
 import type { DsaItem, LessonItem, McqItem, ProblemTextOverlay } from "./content/types.js";
 import { bilingualDsa, bilingualLesson, bilingualMcq, bilingualSql, withHinglish } from "./testing/bilingual-fixtures.js";
@@ -433,7 +433,7 @@ describe("projectIn and textOf: what a learner reads in each language", () => {
     if (lesson.kind !== "lesson") throw new Error("expected a lesson's text");
     expect(lesson.lesson.title).toBe("Process kya hai");
     expect(lesson.quiz).toHaveLength(3);
-    expect(lesson.quiz[1]).toEqual({ title: "Process kya hai: question 2", stem: framesLesson().translations["hi-Latn"].quiz[1]!.stem, options: ["Yes", "No"], editorial: framesLesson().translations["hi-Latn"].quiz[1]!.explanation, hint: "" });
+    expect(lesson.quiz[1]).toEqual({ title: "Process kya hai: sawaal 2", stem: framesLesson().translations["hi-Latn"].quiz[1]!.stem, options: ["Yes", "No"], editorial: framesLesson().translations["hi-Latn"].quiz[1]!.explanation, hint: "" });
     // The hands-on task's editorial is its solution, shown after solving in every language: the same code.
     expect(lesson.handsOn.map((h) => h.editorial)).toEqual([lessonOf(project("lesson", framesLesson(), {})).handsOn[0]!.editorial]);
     expect(textOf({ kind: "none", reason: "no page" })).toBeNull();
@@ -453,11 +453,82 @@ function secretsOf(type: string, item: unknown, built: Built): string[] {
   return [];
 }
 
+describe("the rows' texts in other languages (plan H3)", () => {
+  it("gives a problem's, a lesson's and each of its children's, by slug; none for an item in one language, nothing for one Learn has no page for", () => {
+    const lesson = rowTexts("lesson", bilingualLesson(), {})!;
+    expect(lesson.own).toBe("en");
+    const hi = textOf(projectIn("lesson", bilingualLesson(), {}, "hi-Latn")!);
+    if (hi?.kind !== "lesson") throw new Error("expected a lesson's text");
+    expect(lesson.main).toEqual({ "hi-Latn": hi.lesson });
+    expect(lesson.children["os-what-a-process-is-q2"]).toEqual({ "hi-Latn": hi.quiz[1] });
+    expect(Object.keys(lesson.children)).toEqual(["os-what-a-process-is-q1", "os-what-a-process-is-q2", "os-what-a-process-is-q3", "os-what-a-process-is-add-two"]);
+    expect(lesson.children["os-what-a-process-is-q1"]!["hi-Latn"]!.title).toBe("Process kya hai: sawaal 1");
+    const { translations: _, ...english } = bilingualDsa();
+    expect(rowTexts("dsa-problem", english, builtOf("dsa-problem", english))).toEqual({ own: "en", main: {}, children: {} });
+    // A Hinglish item: its English is the other language.
+    expect(Object.keys(rowTexts("mcq", { ...bilingualMcq(), text_language: "hi-Latn", translations: { en: bilingualMcq().translations["hi-Latn"] } }, VALUES)!.main)).toEqual(["en"]);
+    expect(rowTexts("project", { slug: "p" }, {})).toBeNull();
+  });
+
+  it("names what the site's strict overlays would refuse, so the gates refuse it and a passed item always publishes", () => {
+    expect(overlayProblems("lesson", bilingualLesson(), {})).toEqual([]);
+    const long = withHinglish(bilingualLesson(), { title: "Process ".repeat(25).trim() });
+    expect(overlayProblems("lesson", long, {})).toEqual([{ gate: "store", message: expect.stringMatching(/^lesson in hi-Latn: title: /) }]);
+    // A DSA problem's built without the samples its explanations go on: said, not thrown.
+    expect(overlayProblems("dsa-problem", bilingualDsa(), { values: {} })).toEqual([{ gate: "store", message: expect.stringContaining("the texts in other languages:") }]);
+  });
+
+  const SPEC = {
+    slug: "dsa-cp",
+    title: "DSA + CP",
+    description: "From the first program.",
+    modules: ["Loops", "Arrays"],
+    translations: { "hi-Latn": { title: "DSA + CP", description: "Pehle program se.", modules: ["Loops (baar-baar)", "Arrays (dabbe)"] } },
+  };
+  const ROW = { slug: "dsa-cp", title: "DSA + CP", description: "From the first program.", textLanguage: "en" as const, modules: ["Loops", "Arrays", "Graphs"] };
+
+  it("gives a track's and its modules' from the manifests that declare it, a text only where the manifest's own is the site's", () => {
+    const texts = trackTexts(ROW, [SPEC]);
+    expect(texts.translations).toEqual({ "hi-Latn": { title: "DSA + CP", description: "Pehle program se." } });
+    expect([...texts.modules]).toEqual([
+      ["Loops", { "hi-Latn": { title: "Loops (baar-baar)" } }],
+      ["Arrays", { "hi-Latn": { title: "Arrays (dabbe)" } }],
+    ]);
+    // Another stage's manifest describes the track otherwise (S0-S5: three descriptions): its description is not the site's.
+    const other = { ...SPEC, description: "Contest level.", modules: ["Graphs"], translations: { "hi-Latn": { title: "DSA + CP", description: "Contest tak.", modules: ["Graphs (jaal)"] } } };
+    expect(trackTexts(ROW, [other])).toEqual({ translations: { "hi-Latn": { title: "DSA + CP", description: "From the first program." } }, modules: new Map([["Graphs", { "hi-Latn": { title: "Graphs (jaal)" } }]]) });
+    // What the track has in the language now stands for what the manifests do not give (review of lane 1A): never the
+    // English description in place of the Hinglish one a publish or a re-projection wrote before; the title likewise.
+    const now = { "hi-Latn": { title: "DSA aur CP", description: "Pehle program se." } };
+    expect(trackTexts({ ...ROW, translations: now }, [other]).translations).toEqual({ "hi-Latn": { title: "DSA + CP", description: "Pehle program se." } });
+    const retitled = { ...SPEC, title: "DSA and CP", translations: { "hi-Latn": { title: "DSA and CP", description: "Pehle program se, naya." } } };
+    expect(trackTexts({ ...ROW, translations: now }, [retitled]).translations).toEqual({ "hi-Latn": { title: "DSA aur CP", description: "Pehle program se, naya." } });
+    // None, or one with no text in its place: the track's own.
+    for (const translations of [undefined, {}, { "hi-Latn": { title: "", description: 3 } }, { "hi-Latn": "Pehle." }, []]) {
+      expect(trackTexts({ ...ROW, translations }, [other]).translations).toEqual({ "hi-Latn": { title: "DSA + CP", description: "From the first program." } });
+    }
+    // The first that gives one wins; a module title it lacks, an empty one, a language not Learn's or the track's own: none.
+    const first = { ...SPEC, translations: { "hi-Latn": { title: "Pehla", description: "Pehla.", modules: ["", "Arrays (pehla)"] }, fr: { title: "DSA" }, en: { title: "Own" } } };
+    const texts2 = trackTexts(ROW, [first, SPEC]);
+    expect(texts2.translations).toEqual({ "hi-Latn": { title: "Pehla", description: "Pehla." } });
+    expect(texts2.modules.get("Loops")).toEqual({ "hi-Latn": { title: "Loops (baar-baar)" } });
+    expect(texts2.modules.get("Arrays")).toEqual({ "hi-Latn": { title: "Arrays (pehla)" } });
+    // Another track's declaration: nothing.
+    expect(trackTexts({ ...ROW, slug: "sql" }, [SPEC])).toEqual({ translations: {}, modules: new Map() });
+  });
+
+  it("reads a manifest's tracks as far as each has a slug, a title and modules", () => {
+    expect(trackSpecs({ tracks: [SPEC, { slug: "x" }, null, { slug: "y", title: "Y", modules: ["A", 3] }] })).toEqual([SPEC, { slug: "y", title: "Y", description: "", modules: ["A"] }]);
+    expect(trackSpecs(null)).toEqual([]);
+    expect(trackSpecs({ tracks: "no" })).toEqual([]);
+  });
+});
+
 describe("the repository's content in both languages", () => {
   // content/launch S0-S5 (3 Dec 2026): 1,672 DSA problems and 120 lessons, each in English with its Hinglish.
   it("projects every content/launch item in English and Hinglish: the same code, tests and keys, the texts translated", () => {
     const stages = readdirSync(LAUNCH).filter((s) => /^S\d+$/.test(s)).sort();
-    const counts = { items: 0, problems: 0, lessons: 0, quiz: 0, handsOn: 0, captions: 0, samples: 0, secrets: 0 };
+    const counts = { items: 0, problems: 0, lessons: 0, quiz: 0, handsOn: 0, captions: 0, states: 0, tables: 0, callouts: 0, samples: 0, secrets: 0, overlays: 0 };
     for (const stage of stages) {
       for (const b of readFolder(join(LAUNCH, stage)).bundle.items) {
         const type = contentTypeOf(b.item)!;
@@ -473,6 +544,21 @@ describe("the repository's content in both languages", () => {
         const hiText = textOf(hi)!;
         const [enOverlays, hiOverlays] = [overlaysOf(enText), overlaysOf(hiText)];
         expect(hiOverlays.length, where).toBe(enOverlays.length);
+        // What publishing and re-projecting write to the rows (plan H3): the Hinglish of the item and of each child,
+        // every one as the store's overlays and the question take it.
+        const rows = rowTexts(type, b.item, built)!;
+        expect([rows.own, Object.keys(rows.main)], where).toEqual(["en", ["hi-Latn"]]);
+        expect(overlayProblems(type, b.item, built), where).toEqual([]);
+        if (hi.kind === "lesson") {
+          expect(Object.keys(rows.children).sort(), where).toEqual([...hi.quiz, ...hi.handsOn].map((p) => p.slug).sort());
+          expect(rows.main["hi-Latn"], where).toEqual(hiText.kind === "lesson" ? hiText.lesson : null);
+          for (const p of [...hi.quiz, ...hi.handsOn]) expect(Object.keys(rows.children[p.slug]!), where).toEqual(["hi-Latn"]);
+          counts.overlays += 1 + hi.quiz.length + hi.handsOn.length;
+        } else {
+          expect(rows.main["hi-Latn"], where).toEqual(hiText.kind === "problem" ? hiText.problem : null);
+          expect(rows.children, where).toEqual({});
+          counts.overlays++;
+        }
         // What the store keeps (plan P09): its strict overlays take every one as it is.
         for (const o of [...enOverlays, ...hiOverlays]) expect(problemTextOverlay.safeParse(o).error, where).toBeUndefined();
         for (const t of [enText, hiText]) if (t.kind === "lesson") expect(lessonTextOverlay.safeParse(t.lesson).error, where).toBeUndefined();
@@ -509,15 +595,34 @@ describe("the repository's content in both languages", () => {
           expect(fences(hi.lesson.body), where).toEqual(fences(en.lesson.body));
           expect(hi.lesson.body, where).not.toBe(en.lesson.body);
           expect([hi.lesson.slug, hi.lesson.estMinutes], where).toEqual([en.lesson.slug, en.lesson.estMinutes]);
-          // Each authored dry run's Hinglish captions, numbered, in the body.
+          // Each authored dry run's Hinglish captions, numbered, in the body; a step that holds the loop's state (plan
+          // 142r) first gives it, as the item has it, in both languages.
           const item = b.item as LessonItem;
-          const hiSections = (item.translations?.["hi-Latn"] as { sections: { visual?: { data?: { frames?: { caption?: string }[] } } }[] }).sections;
+          const hiSections = (item.translations?.["hi-Latn"] as { sections: { visual?: { data?: { frames?: { caption?: string }[]; headers?: string[] } } }[] }).sections;
           for (const [s, section] of item.sections.entries()) {
-            if (section.visual?.data.schema !== FRAMES) continue;
-            for (const [n, f] of (hiSections[s]!.visual?.data?.frames ?? []).entries()) {
-              expect(hi.lesson.body, where).toContain(`${n + 1}. ${f.caption!.trim().replace(/\s*\n\s*/g, " ")}`);
-              counts.captions++;
+            if (section.visual?.kind === "table") {
+              // A table visual is a GFM table, its head in each language (plan 1A), a pipe in a cell escaped (`A || B`).
+              const head = (h: readonly string[]) => `| ${h.map((c) => c.replace(/\|/g, "\\|")).join(" | ")} |\n| ${h.map(() => "---").join(" | ")} |`;
+              expect(en.lesson.body, where).toContain(head(section.visual.data.headers as string[]));
+              expect(hi.lesson.body, where).toContain(head(hiSections[s]!.visual!.data!.headers!));
+              counts.tables++;
             }
+            if (section.visual?.data.schema !== FRAMES) continue;
+            const steps = section.visual.data.frames as { step?: string }[];
+            for (const [n, f] of (hiSections[s]!.visual?.data?.frames ?? []).entries()) {
+              const step = steps[n]!.step ?? "";
+              const state = step.includes("=") ? `\`${step}\`: ` : "";
+              expect(hi.lesson.body, where).toContain(`${n + 1}. ${state}${f.caption!.trim().replace(/\s*\n\s*/g, " ")}`);
+              if (state !== "") expect(en.lesson.body, where).toContain(`${n + 1}. ${state}`);
+              counts.captions++;
+              if (state !== "") counts.states++;
+            }
+          }
+          // Its cheat sheet, mistakes and interview angle as callouts, in both languages (§3).
+          for (const kind of Object.values(SECTION_CALLOUTS)) {
+            const n = (md: string) => md.split("\n").filter((l) => l === `> [!${kind}]`).length;
+            expect(n(hi.lesson.body), where).toBe(n(en.lesson.body));
+            counts.callouts += n(en.lesson.body);
           }
           // The quiz by position, the hands-on tasks by id: the same problems, keys, code and tests.
           expect(hi.quiz.map((q) => [q.slug, q.question.kind === "mcq" ? [q.question.options.length, q.question.correctIndex] : null]), where).toEqual(
@@ -535,7 +640,11 @@ describe("the repository's content in both languages", () => {
     // 3 Dec 2026: 1,792 items; 841 quiz questions and 198 hands-on tasks in the lessons; 112 authored dry runs.
     expect(counts).toMatchObject({ problems: 1672, lessons: 120, quiz: 841, handsOn: 198 });
     expect(counts.items).toBe(1792);
-    expect(counts.captions).toBeGreaterThan(112);
+    expect(counts.captions).toBe(909);
+    // Plan 142r: the loop's state in 144 steps; plan 1A: 14 tables, and the 120 lessons' 360 callout sections.
+    expect([counts.states, counts.tables, counts.callouts]).toEqual([144, 14, 360]);
+    // What the rows get (plan H3): 1,672 problems, 120 lessons, 841 + 198 children: 2,711 problems in all.
+    expect(counts.overlays).toBe(1672 + 120 + 841 + 198);
     expect(counts.samples).toBeGreaterThanOrEqual(1672);
     // The hidden data the walk looked for: a lesson's hands-on tests and a problem's literal hidden tests, thousands.
     expect(counts.secrets).toBeGreaterThan(1000);

@@ -17,9 +17,14 @@ name: Content import (VM)
 # storage me"). Before the stages, the import moves to storage the tests
 # earlier runs kept inline, and writes the live rows' editorials and lesson
 # bodies again as publishing writes them now (content-reproject.ts, plan
-# 142p: a re-import skips an unchanged version). It prints the report and
-# fails when any item failed; the items that passed are kept (and published)
-# all the same. A second run imports only what is new or changed.
+# 142p: a re-import skips an unchanged version), with their texts in other
+# languages (plan H3). It prints the report and fails when any item failed;
+# the items that passed are kept (and published) all the same. A second run
+# imports only what is new or changed.
+#
+# The input reproject runs that re-projection alone, the stages not imported:
+# dry-run counts what it would write and changes nothing (no migration
+# either); only writes it. Read a dry run's counts before the first write.
 #
 # Uses only what the environment already holds (no new secret):
 #   secret   MIGRATE_DATABASE_URL, VM_SSH_KEY
@@ -54,6 +59,11 @@ on:
         type: choice
         options: ["settings", "1", "2", "3", "4"]
         default: settings
+      reproject:
+        description: "import: the import (the live rows' text and Hinglish written again first). dry-run: only count what re-projecting the live rows would write: nothing changed, no stage imported. only: re-project the live rows, import no stage"
+        type: choice
+        options: [import, dry-run, only]
+        default: import
       target:
         description: Where to import
         type: choice
@@ -123,8 +133,9 @@ jobs:
           node-version: 22
           cache: npm
 
-      # As deploy-api.yml does before new code: every migration only adds.
+      # As deploy-api.yml does before new code: every migration only adds. Not for a dry run, which changes nothing.
       - name: Migrate
+        if: inputs.reproject != 'dry-run'
         env:
           DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
         run: |
@@ -144,6 +155,7 @@ jobs:
           PUBLISH: ${{ inputs.publish }}
           GATES: ${{ inputs.gates }}
           CONCURRENCY: ${{ inputs.concurrency }}
+          REPROJECT: ${{ inputs.reproject }}
           ORG: ${{ inputs.org }}
           SITE: ${{ inputs.site }}
         run: scripts/content-import.sh

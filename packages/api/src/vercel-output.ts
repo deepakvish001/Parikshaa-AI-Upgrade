@@ -47,13 +47,26 @@ const edge: readonly VercelTransform[] = [
 /** The API's answers are never kept by the CDN. */
 const uncached = { "x-vercel-enable-rewrite-caching": "0" };
 
+/**
+ * Kept out of search engines: a staging site (or a preview) is a copy of the
+ * real one, and a copy in the index would compete with it, or outlive it. The
+ * header covers every response, pages and the API's alike; production leaves it
+ * off and is indexed.
+ */
+export const NOINDEX_HEADERS: Readonly<Record<string, string>> = { "x-robots-tag": "noindex, nofollow" };
+
+export interface VercelConfigOptions {
+  /** Keep the whole site out of search engines (staging and previews, never production). */
+  readonly noindex?: boolean;
+}
+
 export interface VercelConfig {
   readonly version: 3;
   readonly routes: readonly VercelRoute[];
 }
 
 /** The routing: the API proxied, the headers set, then files, then each client's shell. */
-export function vercelConfig(apiOrigin: string): VercelConfig {
+export function vercelConfig(apiOrigin: string, options: VercelConfigOptions = {}): VercelConfig {
   const api = new URL(apiOrigin);
   if (api.protocol !== "https:" && api.hostname !== "localhost" && api.hostname !== "127.0.0.1") {
     throw new Error(`The API must be reached over HTTPS: ${apiOrigin}`);
@@ -65,6 +78,7 @@ export function vercelConfig(apiOrigin: string): VercelConfig {
     routes: [
       // Every response gets the headers the API itself sends (page-headers.ts).
       { src: "^/(.*)$", headers: baseHeaders({ hsts: true }), continue: true },
+      ...(options.noindex === true ? [{ src: "^/(.*)$", headers: NOINDEX_HEADERS, continue: true }] : []),
       { src: "^/console(?:/.*)?$", headers: { "content-security-policy": pagePolicy("/console/") }, continue: true },
       { src: "^/practice/.*$", headers: { "content-security-policy": pagePolicy("/practice/") }, continue: true },
       { src: "^/(?!console(?:/|$)|practice/|api(?:/|$)).*$", headers: { "content-security-policy": pagePolicy("/") }, continue: true },
@@ -85,11 +99,13 @@ export function vercelConfig(apiOrigin: string): VercelConfig {
 const isDirectory = async (path: string) => (await stat(path).catch(() => null))?.isDirectory() === true;
 
 /** Lay out `out` (a `.vercel/output`) from the two built clients. */
-export async function writeVercelOutput(options: { readonly web: string; readonly console: string; readonly out: string; readonly apiOrigin: string }): Promise<void> {
+export async function writeVercelOutput(
+  options: { readonly web: string; readonly console: string; readonly out: string; readonly apiOrigin: string } & VercelConfigOptions,
+): Promise<void> {
   for (const [name, dir] of [["web", options.web], ["console", options.console]] as const) {
     if (!(await isDirectory(dir))) throw new Error(`No ${name} build at ${dir}: run npm run build:clients first`);
   }
-  const config = vercelConfig(options.apiOrigin);
+  const config = vercelConfig(options.apiOrigin, options.noindex === undefined ? {} : { noindex: options.noindex });
   await rm(options.out, { recursive: true, force: true });
   const files = join(options.out, "static");
   await mkdir(files, { recursive: true });

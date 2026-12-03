@@ -194,6 +194,25 @@ describe("content in another language", () => {
     expect(await store.lessonBySlug(staff, "intro", { withTranslations: true })).toEqual({ ...lesson, updatedAt: expect.any(String), textLanguage: "en", translations: { "hi-Latn": hinglish } });
   });
 
+  // Plan P21 (slice H4): a track's lesson titles in the reading language.
+  it("gives every published lesson's titles by id, and a stamp that moves when one is written", async () => {
+    const lesson = (await store.saveLesson(A, null, { ...lessonDraft("intro"), translations: { "hi-Latn": hinglish } }))!;
+    const plain = (await store.saveLesson(A, null, lessonDraft("plain")))!;
+    await store.saveLesson(A, null, { ...lessonDraft("draft", false), translations: { "hi-Latn": { title: "Kachcha", body: "" } } });
+    await store.saveLesson(B, null, { ...lessonDraft("theirs"), translations: { "hi-Latn": { title: "Unka", body: "" } } });
+    expect(await store.lessonTitles(visitor)).toEqual(
+      new Map([
+        [lesson.id, { textLanguage: "en", titles: { "hi-Latn": "Parichay" } }],
+        [plain.id, { textLanguage: "en", titles: {} }],
+      ]),
+    );
+    const stamp = await store.lessonTitleStamp(visitor);
+    expect(await store.lessonTitleStamp(visitor)).toBe(stamp);
+    expect(await store.setLessonTranslations(A, plain.id, await seenOf(plain.id), { "hi-Latn": { title: "Saada", body: "# Saada" } })).toBe(true);
+    expect(await store.lessonTitleStamp(visitor)).not.toBe(stamp);
+    expect((await store.lessonTitles(visitor)).get(plain.id)).toEqual({ textLanguage: "en", titles: { "hi-Latn": "Saada" } });
+  });
+
   it("reads a lesson's, a track's or a module's text the strict overlay refuses as missing", async () => {
     const lesson = (await store.saveLesson(A, null, { ...lessonDraft("intro"), translations: { "hi-Latn": hinglish } }))!;
     const id = (await store.saveTrack(A, null, {

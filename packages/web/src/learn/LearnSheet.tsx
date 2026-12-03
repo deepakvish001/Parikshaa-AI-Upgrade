@@ -227,7 +227,7 @@ function SheetPage({ view, others }: { readonly view: TrackView; readonly others
           <h1 className="ln-page-h1">{view.title}</h1>
           <p className="ls-sub">{fill(t(SH.sub), { items: view.items, modules: view.modules.length })}</p>
           {view.description.trim() === "" ? null : (
-            <div className="ln-md ls-desc">
+            <div className="ln-md ls-desc" data-content>
               <Markdown source={view.description} />
             </div>
           )}

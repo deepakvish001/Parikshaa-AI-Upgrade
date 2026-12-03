@@ -101,7 +101,7 @@ export function ChoiceField({
               <span className="ln-choice-letter" aria-hidden="true">
                 {letterOf(i)}
               </span>
-              <span className="ln-choice-text">{option}</span>
+              <span className="ln-choice-text" data-content>{option}</span>
               {flag === null ? null : (
                 <>
                   {flag === "ln-right" ? <CircleCheck aria-hidden="true" className="ln-choice-mark" /> : <CircleX aria-hidden="true" className="ln-choice-mark" />}

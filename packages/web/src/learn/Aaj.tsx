@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Meter, Ring } from "@parikshaa/brand/kit";
 import type { ContestSummary, Difficulty, Home, PlanTask, Submission } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, Loading, Offline, SignedOut, useContests, useHome, useLearnData, useOnline, useSubmissions, useTargets, waitingForNetwork } from "./data.tsx";
+import { Failed, Loading, Offline, SignedOut, SoonTag, useContests, useHome, useLearnData, useOnline, useSubmissions, useTargets, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, CodeXml, Flame, Sparkles, Timer } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
 import { A, fill, type LearnLang } from "./text.ts";
@@ -242,6 +242,7 @@ function Now({ task, at, tasks }: { readonly task: PlanTask; readonly at: number
             <button type="button" className="ln-btn ln-btn-ai" onClick={() => openSahayak(task.link?.kind === "problem" ? { kind: "problem", slug: task.link.slug, title: task.title, why: true } : undefined)}>
               <Sparkles aria-hidden="true" />
               {t(A.askWhy)}
+              <SoonTag />
             </button>
           )}
         </div>

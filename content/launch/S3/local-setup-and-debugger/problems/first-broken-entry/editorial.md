@@ -640,7 +640,7 @@ The listing above is the reference without its comment lines, so the line number
 
 ### The Java program, line by line
 
-The listing above is the reference without its comment lines, so the line numbers below refer to that listing, not to the file in the tab.
+Here too the line numbers count the Java listing above without its comment lines, not the file in the Java tab.
 
 - **Line 5** is the same map, with `Long` values because of the 10^14 bound. A `HashMap` has no order, so we sort at the end.
 - **Lines 7 to 12** are `allowed`, with the same 4 rules as C++. `containsKey` reads without inserting. Line 10: `bal.get(x) >= v` unboxes a `Long` into a `long`. It is safe only because `containsKey(x)` came first and is `true`: if the key were missing, `get` would return `null` and the unboxing would throw a `NullPointerException`.

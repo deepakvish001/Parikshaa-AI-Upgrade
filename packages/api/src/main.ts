@@ -11,6 +11,7 @@ import { judgeSettingsFromEnv } from "./judge-queue.js";
 import { webPushSender } from "./push.js";
 import { androidAppFromEnv } from "./android-app.js";
 import { RazorpayGateway } from "./razorpay.js";
+import { shaFromEnv, trustProxyFromEnv } from "./server.js";
 import { storageFromEnv, testsStorageFromEnv } from "./storage.js";
 
 /** Read a required environment variable, or fail at boot rather than at 10:00am. */
@@ -166,6 +167,9 @@ async function main(): Promise<void> {
     gateway,
     // The practice tutor's model (ROADMAP §16); Claude Opus 5.5 when unset.
     ...(process.env["TUTOR_MODEL"] === undefined || process.env["TUTOR_MODEL"] === "" ? {} : { tutorModel: process.env["TUTOR_MODEL"] }),
+    // Sahayak's AI is "coming soon in the paid plan" (sahayak.ts TUTOR_COMING_SOON) on every server alike, staging
+    // and production. SAHAYAK=on opens it, only on purpose: once the paid plan is.
+    ...(process.env["SAHAYAK"] === "on" ? { tutorSoon: false } : {}),
     supplier: supplierFromEnv(process.env),
     bank: bankFromEnv(process.env),
     mailer: smtpUrl === undefined || smtpUrl === "" ? null : new SmtpMailer(smtpUrl, required("EMAIL_FROM")),
@@ -187,11 +191,14 @@ async function main(): Promise<void> {
     // Lever's sandbox, for a pilot: https://api.sandbox.lever.co. Lever's own API otherwise.
     ...(process.env["LEVER_API_URL"] ? { atsBases: { lever: process.env["LEVER_API_URL"] } } : {}),
     server: {
-      trustProxy: process.env["TRUST_PROXY"] === "true",
+      // TRUST_PROXY_HOPS (the proxies you run in front of the API: 2 behind Vercel and Caddy), else TRUST_PROXY=true.
+      trustProxy: trustProxyFromEnv(process.env),
       // JSON lines on stdout, one per request; LOG_LEVEL=silent turns them off.
       log: { level: process.env["LOG_LEVEL"] ?? "info" },
       ...(clients === undefined ? {} : { clients }),
       androidApp: androidAppFromEnv(process.env),
+      // The commit this server was built from, for /health (GIT_SHA, set by the deploy): a hex sha, or none.
+      sha: shaFromEnv(process.env),
     },
   });
 

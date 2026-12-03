@@ -29,7 +29,7 @@ async function violations(container: Element): Promise<string[]> {
   return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
-const hg = (tri: readonly [string, string, string]) => tri[1];
+const en = (tri: readonly [string, string, string]) => tri[0];
 const at = (path: string) => window.history.replaceState(null, "", `/practice/${SITE}${path}`);
 const DRAFT = `parikshaa.practice.${SITE}.draft.big-countries`;
 const SETUP =
@@ -141,7 +141,7 @@ const workspace = async () => {
   await screen.findByRole("heading", { level: 1, name: BIG.title });
   return view;
 };
-const result = () => screen.getByRole("tabpanel", { name: hg(LW.result) });
+const result = () => screen.getByRole("tabpanel", { name: en(LW.result) });
 
 describe("compareRows", () => {
   it("marks rows missing and extra as sets that count repeats, and sees when only the order differs", () => {
@@ -160,36 +160,36 @@ describe("compareRows", () => {
 describe("an SQL problem in the workspace", () => {
   it("shows its tables, each column's type, the example's rows and result, and the query editor; passes axe", async () => {
     const { container } = await workspace();
-    const statement = screen.getByRole("tabpanel", { name: hg(LW.tabStatement) });
-    expect(within(statement).getByRole("heading", { name: hg(LW.tables) })).toBeInTheDocument();
-    const columns = await within(statement).findByRole("region", { name: "World ke columns" });
+    const statement = screen.getByRole("tabpanel", { name: en(LW.tabStatement) });
+    expect(within(statement).getByRole("heading", { name: en(LW.tables) })).toBeInTheDocument();
+    const columns = await within(statement).findByRole("region", { name: "Columns of World" });
     expect(within(columns).getByText("population")).toBeInTheDocument();
     expect(within(columns).getAllByText("INTEGER")).toHaveLength(2);
     // The example: the table with its rows, and the result as rows.
     const example = within(statement).getByRole("region", { name: "World · 3 rows" });
     expect(within(example).getByRole("columnheader", { name: "continent" })).toBeInTheDocument();
     expect(within(example).getByRole("cell", { name: "Nepal" })).toBeInTheDocument();
-    expect(within(statement).getByRole("region", { name: `Example 1: ${hg(LW.rowsOut)}` })).toHaveTextContent("Canada");
-    expect(within(statement).getByText(hg(LQ.setupSql))).toBeInTheDocument();
+    expect(within(statement).getByRole("region", { name: `Example 1: ${en(LW.rowsOut)}` })).toHaveTextContent("Canada");
+    expect(within(statement).getByText(en(LQ.setupSql))).toBeInTheDocument();
     // The query pane and its editor.
-    expect(screen.getByRole("button", { name: hg(LW.query), pressed: true })).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByRole("textbox", { name: hg(LW.queryEditor) })).toHaveTextContent("FROM World"));
+    expect(screen.getByRole("button", { name: en(LW.query), pressed: true })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("textbox", { name: en(LW.queryEditor) })).toHaveTextContent("FROM World"));
     expect(screen.getByText("SQL (SQLite)")).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
 
   it("runs the query on the example: the learner's result beside the expected, the missing row said in words", async () => {
     const { container } = await workspace();
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.run) }));
-    expect(await within(result()).findByText(hg(LW.wrong_answer))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(LW.run) }));
+    expect(await within(result()).findByText(en(LW.wrong_answer))).toBeInTheDocument();
     expect(api.calls.find((c) => c.path.endsWith("/run"))?.body).toEqual({ language: "sql", source: QUERY });
-    const yours = await within(result()).findByRole("group", { name: hg(LQ.yours) });
+    const yours = await within(result()).findByRole("group", { name: en(LQ.yours) });
     expect(within(yours).getAllByRole("row")).toHaveLength(2);
-    const expected = within(result()).getByRole("group", { name: hg(LQ.expected) });
+    const expected = within(result()).getByRole("group", { name: en(LQ.expected) });
     const missing = within(expected).getAllByRole("row").find((row) => row.textContent?.includes("Nepal"));
     expect(missing).toHaveClass("lq-missing");
-    expect(missing).toHaveTextContent(`(${hg(LQ.missing)})`);
-    expect(within(result()).getByText("1 rows kam, 0 rows zyada")).toBeInTheDocument();
+    expect(missing).toHaveTextContent(`(${en(LQ.missing)})`);
+    expect(within(result()).getByText("1 rows missing, 0 rows extra")).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
 
@@ -198,32 +198,32 @@ describe("an SQL problem in the workspace", () => {
       body: { compiled: true, results: [{ input: SETUP, expectedOutput: EXPECTED, status: "runtime_error", stdout: "", stderr: "Error: no such column: nme\n", timeMs: 5, memoryKb: 800 }] },
     });
     await workspace();
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.run) }));
-    expect(await within(result()).findByText(hg(LW.queryError), { selector: "p" })).toBeInTheDocument();
-    expect(within(result()).getByRole("generic", { name: hg(LW.queryError) })).toHaveTextContent("Error: no such column: nme");
-    expect(within(result()).queryByRole("group", { name: hg(LQ.expected) })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: en(LW.run) }));
+    expect(await within(result()).findByText(en(LW.queryError), { selector: "p" })).toBeInTheDocument();
+    expect(within(result()).getByRole("generic", { name: en(LW.queryError) })).toHaveTextContent("Error: no such column: nme");
+    expect(within(result()).queryByRole("group", { name: en(LQ.expected) })).toBeNull();
   });
 
   it("submits: a wrong answer on a visible test shows both results; a hidden one only its verdict", async () => {
     const { container } = await workspace();
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.submit) }));
-    expect(await within(result()).findByText(hg(LW.wrong_answer))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(LW.submit) }));
+    expect(await within(result()).findByText(en(LW.wrong_answer))).toBeInTheDocument();
     expect(api.calls.find((c) => c.path.endsWith("/submit"))?.body).toEqual({ answer: QUERY, language: "sql" });
-    const failing = within(result()).getByRole("region", { name: "Pehla fail test: test 1" });
-    expect(await within(failing).findByRole("group", { name: hg(LQ.yours) })).toBeInTheDocument();
+    const failing = within(result()).getByRole("region", { name: "The first failing test: test 1" });
+    expect(await within(failing).findByRole("group", { name: en(LQ.yours) })).toBeInTheDocument();
     expect(within(failing).getByRole("region", { name: "World · 3 rows" })).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
 
     submitted = verdict("runtime_error", [sqlCase(1, "passed", true), sqlCase(2, "runtime_error", false)]);
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.submit) }));
-    expect(await within(result()).findByText(hg(LW.queryError))).toBeInTheDocument();
-    expect(within(result()).getByText(hg(LW.hiddenNote))).toBeInTheDocument();
-    expect(within(result()).queryByRole("group", { name: hg(LQ.expected) })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: en(LW.submit) }));
+    expect(await within(result()).findByText(en(LW.queryError))).toBeInTheDocument();
+    expect(within(result()).getByText(en(LW.hiddenNote))).toBeInTheDocument();
+    expect(within(result()).queryByRole("group", { name: en(LQ.expected) })).toBeNull();
 
     submitted = verdict("passed", [sqlCase(1, "passed", true), sqlCase(2, "passed", false)]);
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.submit) }));
-    expect(await within(result()).findByText(hg(LW.passed))).toBeInTheDocument();
-    expect(within(result()).getByText("2 me se 2 test pass")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(LW.submit) }));
+    expect(await within(result()).findByText(en(LW.passed))).toBeInTheDocument();
+    expect(within(result()).getByText("2 of 2 tests pass")).toBeInTheDocument();
   });
 
   it("keeps a result's values as text, at most a set of rows and columns, and says the rest", async () => {
@@ -233,14 +233,14 @@ describe("an SQL problem in the workspace", () => {
       body: { compiled: true, results: [{ input: SETUP, expectedOutput: null, status: "ran", stdout: `${rows}\n`, stderr: "", timeMs: 5, memoryKb: 800 }] },
     });
     const { container } = await workspace();
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.run) }));
-    const yours = await within(result()).findByRole("group", { name: hg(LQ.yours) });
+    await userEvent.click(screen.getByRole("button", { name: en(LW.run) }));
+    const yours = await within(result()).findByRole("group", { name: en(LQ.yours) });
     expect(container.querySelector("img")).toBeNull();
     expect(within(yours).getByText("<img src=x onerror=alert(1)>")).toBeInTheDocument();
     expect(within(yours).getByText(`${"x".repeat(120)}…`)).toBeInTheDocument();
     expect(within(yours).getAllByRole("row")).toHaveLength(ROWS);
-    expect(within(yours).getByText("…aur 19 rows")).toBeInTheDocument();
-    expect(within(yours).getByText("4 aur columns nahi dikhaye")).toBeInTheDocument();
+    expect(within(yours).getByText("…and 19 more rows")).toBeInTheDocument();
+    expect(within(yours).getByText("4 more columns not shown")).toBeInTheDocument();
   });
 
   it("says when the rows are right but their order is not", async () => {
@@ -248,20 +248,20 @@ describe("an SQL problem in the workspace", () => {
       body: { compiled: true, results: [{ input: SETUP, expectedOutput: EXPECTED, status: "wrong_answer", stdout: EXPECTED.split("\n").reverse().join("\n").trim() + "\n", stderr: "", timeMs: 5, memoryKb: 800 }] },
     });
     await workspace();
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.run) }));
-    expect(await within(result()).findByText(hg(LQ.order))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: en(LW.run) }));
+    expect(await within(result()).findByText(en(LQ.order))).toBeInTheDocument();
   });
 
   it("runs on the learner's own tables, and a hint reads the query alone (no result goes to Sahayak)", async () => {
     await workspace();
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.customTables) }));
-    const box = screen.getByRole("textbox", { name: hg(LW.customSql) });
+    await userEvent.click(screen.getByRole("button", { name: en(LW.customTables) }));
+    const box = screen.getByRole("textbox", { name: en(LW.customSql) });
     await userEvent.clear(box);
     await userEvent.type(box, "CREATE TABLE World (name TEXT);");
-    await userEvent.click(screen.getByRole("button", { name: hg(LW.run) }));
+    await userEvent.click(screen.getByRole("button", { name: en(LW.run) }));
     await waitFor(() => expect(api.calls.find((c) => c.path.endsWith("/run"))?.body).toEqual({ language: "sql", source: QUERY, input: "CREATE TABLE World (name TEXT);" }));
     api.routes["POST /practice/demo/problems/big-countries/tutor/hint"] = () => ({ body: { id: "h1", mode: "hint", hintLevel: 1, answer: "Think about **OR**.", credits: 5, createdAt: "2026-11-09T10:00:00Z", data: null } });
-    await userEvent.click(await screen.findByRole("button", { name: /Hint 1 kholo/ }));
+    await userEvent.click(await screen.findByRole("button", { name: /Open hint 1/ }));
     await waitFor(() => expect(api.calls.find((c) => c.path.endsWith("/tutor/hint"))?.body).toEqual({ replyIn: "en", code: QUERY, language: "sql" }));
   });
 
@@ -274,25 +274,25 @@ describe("an SQL problem in the workspace", () => {
     act(() => {
       window.dispatchEvent(new Event("offline"));
     });
-    expect(await screen.findByText(hg(LW.offline))).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: hg(LW.run) })).toBeDisabled();
-    expect(screen.getByRole("region", { name: "World ke columns" })).toBeInTheDocument();
+    expect(await screen.findByText(en(LW.offline))).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en(LW.run) })).toBeDisabled();
+    expect(screen.getByRole("region", { name: "Columns of World" })).toBeInTheDocument();
     Object.defineProperty(navigator, "onLine", { configurable: true, get: () => true });
   });
 
   it("signed out: the tables to read, and a way to sign in to run", async () => {
     localStorage.removeItem(SESSION);
     const { container } = await workspace();
-    expect(await screen.findByRole("region", { name: "World ke columns" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: hg(LW.signInToRun) })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "Columns of World" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: en(LW.signInToRun) })).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
 
-  it("speaks Hindi", async () => {
+  it("speaks English even when the app's language is Hindi (tracker row 142u)", async () => {
     localStorage.setItem("parikshaa.language", "hi");
     renderLearn();
-    expect(await screen.findByRole("heading", { level: 3, name: LW.tables[2] })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: LW.query[2], pressed: true })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 3, name: en(LW.tables) })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en(LW.query), pressed: true })).toBeInTheDocument();
   });
 });
 
@@ -307,14 +307,14 @@ describe("the SQL screen", () => {
       body: { problems: [summary("big-countries", "Big countries", ["sql"]), summary("pair-sum", "Pair with target sum", ["python"]), summary("stable", "Stable sorting", []), summary("old", "From an older server", undefined)] },
     });
     const { container } = renderLearn();
-    expect(await screen.findByRole("heading", { level: 1, name: hg(PB.sqlTitle) })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("1 me se 1 problems");
+    expect(await screen.findByRole("heading", { level: 1, name: en(PB.sqlTitle) })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 1 problems");
     expect(screen.queryByRole("link", { name: "Pair with target sum" })).toBeNull();
-    expect(within(screen.getByRole("main")).queryByRole("link", { name: hg(PB.potd) })).toBeNull();
+    expect(within(screen.getByRole("main")).queryByRole("link", { name: en(PB.potd) })).toBeNull();
     expect(await violations(container)).toEqual([]);
     await userEvent.click(screen.getByRole("link", { name: "Big countries" }));
     expect(await screen.findByRole("heading", { level: 1, name: BIG.title })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: hg(LW.back) })).toHaveAttribute("href", `/practice/${SITE}/sql`);
+    expect(screen.getByRole("link", { name: en(LW.back) })).toHaveAttribute("href", `/practice/${SITE}/sql`);
   });
 
   it("opened with the staff flags in the address, the way back leaves them behind (the device keeps them)", async () => {
@@ -323,14 +323,14 @@ describe("the SQL screen", () => {
     renderLearn();
     await userEvent.click(await screen.findByRole("link", { name: "Big countries" }));
     expect(await screen.findByRole("heading", { level: 1, name: BIG.title })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: hg(LW.back) })).toHaveAttribute("href", `/practice/${SITE}/sql`);
+    expect(screen.getByRole("link", { name: en(LW.back) })).toHaveAttribute("href", `/practice/${SITE}/sql`);
   });
 
   it("says when the site has no SQL problems, and when the list failed to load", async () => {
     api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [summary("pair-sum", "Pair with target sum", ["python"])] } });
     const first = renderLearn();
-    expect(await screen.findByText(hg(PB.sqlNoneTitle))).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: hg(PB.toPractice) })).toHaveAttribute("href", `/practice/${SITE}/practice`);
+    expect(await screen.findByText(en(PB.sqlNoneTitle))).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: en(PB.toPractice) })).toHaveAttribute("href", `/practice/${SITE}/practice`);
     expect(await violations(first.container)).toEqual([]);
     first.unmount();
     api.routes["GET /practice/demo/problems"] = () => ({ status: 500, body: { error: "internal" } });
@@ -343,8 +343,8 @@ describe("the SQL screen", () => {
     localStorage.removeItem(SESSION);
     api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [summary("big-countries", "Big countries", ["sql"])] } });
     renderLearn();
-    expect(screen.getByText(/Load ho raha hai/)).toBeInTheDocument();
+    expect(screen.getByText(/Loading/)).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: "Big countries" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: hg(PB.signIn) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=sql`);
+    expect(screen.getByRole("link", { name: en(PB.signIn) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=sql`);
   });
 });

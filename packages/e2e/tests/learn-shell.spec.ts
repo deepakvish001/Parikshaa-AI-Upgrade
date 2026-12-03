@@ -6,7 +6,8 @@ import { expect, test, type Page } from "@playwright/test";
  * practice site is today's; on (`?learn_v2=1`, with `learn_full=1` for the
  * full app rather than launch mode, learn-launch.spec.ts), the shell loads at a laptop's
  * width and a phone's, and axe finds nothing serious or critical in it, dark
- * or on paper, in Hinglish or in Hindi. Signed out (no session on this
+ * or on paper; its words are English only, with no language in the ⋯ menu
+ * (tracker row 142u). Signed out (no session on this
  * device) the shell reads nothing of the learner's, so any site's address
  * shows it, with Aaj asking to sign in and no rail beside it; Aaj on a
  * learner's own day is learn-aaj.spec.ts. Its images are learn.visual.ts.
@@ -38,12 +39,12 @@ for (const [name, viewport] of [
     const phone = viewport.width <= 860;
     await page.setViewportSize(viewport);
     await page.goto(`/practice/${SITE}?learn_v2=1&learn_full=1`);
-    await expect(page.getByRole("heading", { level: 1, name: "Aaj" })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: "Apna din dekhne ke liye sign in karo" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Sign in to see your day" })).toBeVisible();
     const theme = () => page.evaluate(() => document.documentElement.dataset["theme"]);
     await expect.poll(theme).toBe("dark");
     if (phone) {
-      const tabs = page.getByRole("navigation", { name: "Mukhya tabs" });
+      const tabs = page.getByRole("navigation", { name: "Main tabs" });
       await expect(tabs).toBeVisible();
       await expect(page.getByRole("navigation", { name: "Learn menu" })).toHaveCount(0);
       // Every tab is a 40 px target or more (DESIGN-SYSTEM §9).
@@ -55,33 +56,30 @@ for (const [name, viewport] of [
     } else {
       await expect(page.getByRole("navigation", { name: "Learn menu" })).toBeVisible();
       // Signed out, the side bar offers the way to sign in, and Aaj has no rail (it is the learner's own week).
-      await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: /Sign in karo/ })).toHaveAttribute("href", `/practice/${SITE}/signin`);
-      await expect(page.getByRole("complementary", { name: "Page ke saath" })).toHaveCount(0);
+      await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: /Sign in/ })).toHaveAttribute("href", `/practice/${SITE}/signin`);
+      await expect(page.getByRole("complementary", { name: "Beside the page" })).toHaveCount(0);
     }
     expect(await seriousOrCritical(page)).toEqual([]);
 
     // The Courses page, reached as a learner would: this address has no practice site behind it, and the page says so.
-    if (phone) await page.getByRole("navigation", { name: "Mukhya tabs" }).getByRole("link", { name: "Seekho" }).click();
+    if (phone) await page.getByRole("navigation", { name: "Main tabs" }).getByRole("link", { name: "Learn" }).click();
     else await page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: "Courses" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Courses" })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: "Ye practice site band hai ya maujood nahi" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "This practice site is closed or does not exist" })).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`/practice/${SITE}/courses$`));
     expect(await seriousOrCritical(page)).toEqual([]);
 
-    // On paper, then in Hindi, from the ⋯ menu.
-    await page.getByRole("button", { name: "Aur vikalp" }).click();
-    await page.getByRole("menuitem", { name: "Kaagaz (light)" }).click();
+    // On paper, from the ⋯ menu, which has no language in it: Learn's words are English only.
+    await page.getByRole("button", { name: "More options" }).click();
+    await expect(page.getByRole("menu").getByRole("menuitemradio")).toHaveCount(0);
+    await page.getByRole("menuitem", { name: "Paper (light)" }).click();
     await expect.poll(theme).toBe("light");
-    expect(await seriousOrCritical(page)).toEqual([]);
-    await page.getByRole("button", { name: "Aur vikalp" }).click();
-    await page.getByRole("menuitemradio", { name: "हिंदी" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "कोर्स" })).toBeVisible();
-    await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe("hi");
+    await expect(page.locator(".ln-app")).toHaveAttribute("lang", "en");
     expect(await seriousOrCritical(page)).toEqual([]);
 
     // The search, from its button.
-    await page.getByRole("button", { name: "खोजें" }).first().click();
-    const search = page.getByRole("dialog", { name: "खोजें और जाएँ" });
+    await page.getByRole("button", { name: "Search" }).first().click();
+    const search = page.getByRole("dialog", { name: "Search and go" });
     await expect(search).toBeVisible();
     await search.getByRole("combobox").fill("SQL");
     await expect(search.getByRole("option")).toHaveCount(1);
@@ -95,9 +93,9 @@ test("the flag stays on through a reload, and the ⋯ menu turns it off", async 
   await page.goto(`/practice/${SITE}/sql?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1, name: "SQL" })).toBeVisible();
   await page.goto(`/practice/${SITE}/potd`);
-  await expect(page.getByRole("heading", { level: 1, name: "Aaj ka problem" })).toBeVisible();
-  await page.getByRole("button", { name: "Aur vikalp" }).click();
-  await page.getByRole("menuitem", { name: "Abhi wali practice site" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Problem of the day" })).toBeVisible();
+  await page.getByRole("button", { name: "More options" }).click();
+  await page.getByRole("menuitem", { name: "Current practice site" }).click();
   await expect(page).toHaveURL(new RegExp(`/practice/${SITE}\\?learn_v2=0$`));
   await expect(page.locator("#root")).not.toBeEmpty();
   await expect(page.locator(".ln-app")).toHaveCount(0);

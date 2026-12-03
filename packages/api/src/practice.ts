@@ -15,6 +15,7 @@ import {
   type CodeQuestion,
   type OrgId,
   type Question,
+  type TextLanguage,
 } from "@parikshaa/core";
 import { RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult } from "@parikshaa/runner";
 import {
@@ -31,6 +32,7 @@ import {
   type QuestionBank,
   type Submission,
 } from "@parikshaa/store";
+import { localizeProblem, TitleCache, titleIn, titleLanguages } from "./content-view.js";
 import { CONTENT_LANE_DEFAULTS, JudgeQueue, type JudgeLane, type JudgeOptions } from "./judge-queue.js";
 import { editorialPrograms } from "./editorial-code.js";
 import { patternsOf } from "./patterns.js";
@@ -84,7 +86,9 @@ export class PracticeError extends Error {
       | "too_new"
       | "coupon_invalid"
       | "too_large"
-      | "busy",
+      | "busy"
+      /** A paid-plan feature not open yet (Sahayak's AI while `TUTOR_COMING_SOON`): 403, and nothing is spent. */
+      | "coming_soon",
     message: string,
   ) {
     super(message);
@@ -134,6 +138,13 @@ export interface ProblemListItem {
   readonly solvedBy: number;
   /** The signed-in learner's standing on it. */
   readonly status: "solved" | "attempted" | null;
+  /** Asked with a reading language (`textLang`) only: the languages it has; its title is in the one asked for when it has it. */
+  readonly textLanguages?: readonly TextLanguage[];
+}
+
+/** How a learner asks to read a problem, a lesson or a list (plan P21): `textLang`, or unset for each row's own language. */
+export interface ReadingOptions {
+  readonly textLang?: TextLanguage | undefined;
 }
 
 export interface ProblemView {
@@ -150,6 +161,10 @@ export interface ProblemView {
   readonly status: "solved" | "attempted" | null;
   /** The contest this was opened from, while it runs: submissions count on its scoreboard. */
   readonly contest: { readonly slug: string; readonly title: string; readonly endsAt: string } | null;
+  /** Asked with a reading language (`textLang`) only: the one served (the problem's own when it lacks the one asked for). */
+  readonly textLanguage?: TextLanguage;
+  /** Asked with a reading language only: the languages the problem has. */
+  readonly textLanguages?: readonly TextLanguage[];
 }
 
 export interface Verdict {
@@ -295,9 +310,15 @@ export class PracticeService {
   readonly #runs = new RateLimiter({ perSecond: 0.5, burst: 20 });
   readonly #submits = new RateLimiter({ perSecond: 0.2, burst: 10 });
   readonly #comments = new RateLimiter({ perSecond: 0.05, burst: 5 });
+  /** The published problems' titles in every language, for the list in a reading language (content-view.ts). */
+  readonly #titles: TitleCache;
 
   constructor(options: { store: PracticeStore; bank: QuestionBank; runner?: CodeRunner | null; judge?: JudgeOptions; now?: () => number; tests?: TestSets }) {
     this.#store = options.store;
+    this.#titles = new TitleCache({
+      stamp: (orgId) => this.#store.problemTitleStamp(practiceLearner(orgId, null)),
+      titles: (orgId) => this.#store.problemTitles(practiceLearner(orgId, null)),
+    });
     this.#bank = options.bank;
     // Absent: no storage, so a problem whose tests are stored cannot be judged here (503), and every other one is as before.
     this.#tests = options.tests ?? new TestSets({ blobs: null });
@@ -381,7 +402,11 @@ export class PracticeService {
 
   // --- problems -----------------------------------------------------------------------------
 
-  async problems(site: PracticeSite, learner: Learner | null): Promise<readonly ProblemListItem[]> {
+  /**
+   * The problem set. With a reading language (`textLang`, plan P21), each title in it where the problem has one, and
+   * each problem's languages; without, every item exactly as before.
+   */
+  async problems(site: PracticeSite, learner: Learner | null, reading: ReadingOptions = {}): Promise<readonly ProblemListItem[]> {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
     // As briefs: the whole catalogue, with no question, tests or editorial (whole, 3,600 problems were some 75 MB).
     const [problems, stats, progress, companies] = await Promise.all([
@@ -390,14 +415,18 @@ export class PracticeService {
       this.#store.progress(scope),
       this.#companies(site, learner),
     ]);
+    // Read after the briefs, so the titles cover every problem they name (one taken down in between keeps its own title).
+    const want = reading.textLang;
+    const titles = want === undefined ? null : await this.#titles.of(site.orgId);
     const statsOf = new Map(stats.map((s) => [s.problemId, s]));
     const solved = new Set(progress.solved.map((s) => s.problemId));
     const attempted = new Set(progress.attempted);
     return problems.map((p) => {
       const s = statsOf.get(p.id);
+      const texts = titles?.get(p.id);
       return {
         slug: p.slug,
-        title: p.title,
+        title: want === undefined ? p.title : titleIn(texts, p.title, want),
         difficulty: p.difficulty,
         tags: p.tags,
         patterns: patternsOf(p.tags),
@@ -407,6 +436,7 @@ export class PracticeService {
         acceptance: s === undefined || s.submissions === 0 ? null : s.accepted / s.submissions,
         solvedBy: s?.solvedBy ?? 0,
         status: solved.has(p.id) ? "solved" : attempted.has(p.id) ? "attempted" : null,
+        ...(want === undefined ? {} : { textLanguages: titleLanguages(texts) }),
       };
     });
   }
@@ -415,8 +445,8 @@ export class PracticeService {
    * A problem as a learner may see it: published, or in a contest that has
    * started — and opened from that contest.
    */
-  async #find(site: PracticeSite, slug: string, contestSlug: string | undefined): Promise<{ problem: PracticeProblem; contest: Contest | null }> {
-    const open = await this.#store.problemBySlug(practiceLearner(site.orgId, null), slug);
+  async #find(site: PracticeSite, slug: string, contestSlug: string | undefined, withTranslations = false): Promise<{ problem: PracticeProblem; contest: Contest | null }> {
+    const open = await this.#store.problemBySlug(practiceLearner(site.orgId, null), slug, { withTranslations });
     let contest: Contest | null = null;
     if (contestSlug !== undefined) {
       contest = await this.#store.contestBySlug(practiceLearner(site.orgId, null), contestSlug);
@@ -429,13 +459,22 @@ export class PracticeService {
     // Unpublished, so only through a contest that includes it. Read in the staff
     // scope because row-level security keeps unpublished problems from learners.
     if (contest === null) throw new PracticeError("not_found", "No such problem");
-    const hidden = await this.#store.problemBySlug(practiceStaff(site.orgId), slug);
+    const hidden = await this.#store.problemBySlug(practiceStaff(site.orgId), slug, { withTranslations });
     if (hidden === null || !contest.problemIds.includes(hidden.id)) throw new PracticeError("not_found", "No such problem");
     return { problem: hidden, contest };
   }
 
-  async problem(site: PracticeSite, slug: string, learner: Learner | null, contestSlug?: string): Promise<ProblemView> {
-    const { problem, contest } = await this.#find(site, slug, contestSlug);
+  /**
+   * A problem as a learner may see it. With a reading language (`textLang`, plan P21), its texts in that language
+   * when it has them, and which was served: put through content-view.ts first, so the editorial's lock below and
+   * candidateQuestion's are the same code in every language. Without, exactly as before.
+   */
+  async problem(site: PracticeSite, slug: string, learner: Learner | null, contestSlug?: string, reading: ReadingOptions = {}): Promise<ProblemView> {
+    const want = reading.textLang;
+    const found = await this.#find(site, slug, contestSlug, want !== undefined);
+    const localized = want === undefined ? null : localizeProblem(found.problem, want);
+    const problem = localized?.value ?? found.problem;
+    const contest = found.contest;
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
     const [stats, mine] = await Promise.all([this.#store.problemStats(site.orgId), this.#store.submissions(scope, { problemId: problem.id, limit: 500 })]);
     const s = stats.find((x) => x.problemId === problem.id);
@@ -456,6 +495,7 @@ export class PracticeService {
       solvedBy: s?.solvedBy ?? 0,
       status: solved ? "solved" : mine.length > 0 ? "attempted" : null,
       contest: running ? { slug: contest.slug, title: contest.title, endsAt: contest.endsAt } : null,
+      ...(localized === null ? {} : { textLanguage: localized.served, textLanguages: localized.available }),
     };
   }
 

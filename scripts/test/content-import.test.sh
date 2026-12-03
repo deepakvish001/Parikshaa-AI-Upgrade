@@ -58,10 +58,13 @@ chmod +x "$fake"/*
 # publishes a dry run as a table and code with its `// viz:` markers. One from after PR #130 and before plan 142o:
 # it reads tests kept in storage, and a lesson's hands-on tests only inline (its lesson() reads h.tests). One from
 # before PR #130: neither.
-api_now="$work/api-now" api_142o="$work/api-142o" api_130="$work/api-130" api_old="$work/api-old"
-for dir in "$api_now" "$api_142o" "$api_130" "$api_old"; do mkdir -p "$dir/packages/api/dist"; done
+api_now="$work/api-now" api_142p="$work/api-142p" api_142o="$work/api-142o" api_130="$work/api-130" api_old="$work/api-old"
+for dir in "$api_now" "$api_142p" "$api_142o" "$api_130" "$api_old"; do mkdir -p "$dir/packages/api/dist"; done
 cp "$REPO/packages/api/src/test-sets.ts" "$api_now/packages/api/dist/test-sets.js"
 cp "$REPO/packages/api/src/content-publish.ts" "$api_now/packages/api/dist/content-publish.js"
+# One from plan 142p, before plan H3: it publishes no texts in another language (no overlaysOf).
+cp "$REPO/packages/api/src/test-sets.ts" "$api_142p/packages/api/dist/test-sets.js"
+grep -v overlaysOf "$REPO/packages/api/src/content-publish.ts" >"$api_142p/packages/api/dist/content-publish.js"
 cp "$REPO/packages/api/src/test-sets.ts" "$api_142o/packages/api/dist/test-sets.js"
 grep -v stripVizMarkers "$REPO/packages/api/src/content-publish.ts" >"$api_142o/packages/api/dist/content-publish.js"
 cp "$REPO/packages/api/src/test-sets.ts" "$api_130/packages/api/dist/test-sets.js"
@@ -95,6 +98,7 @@ check "the image is built at the commit, with Supabase's compose file" \
 run_line="$(grep " run " "$work/docker.log" || true)"
 check "the CLI runs in a one-off API container, the content read-only" '[[ "$run_line" == *"run --rm --no-deps -T -v $VM/content/launch:/content:ro -e IMPORT_COMMIT=$SHA api node packages/api/dist/content-import-cli.js"* ]]'
 check "with the inputs, each stage a folder of content/launch" '[[ "$run_line" == *"--org parikshaa --site demo --gates produce --publish /content/S0 /content/S1" ]]'
+check "the machine is asked for the import itself" 'grep -q -- "--publish --reproject .import. S0 S1 " "$work/ssh.args"'
 check "the build comes before the run" '[[ "$(grep -n " build " "$work/docker.log" | cut -d: -f1)" -lt "$(grep -n " run " "$work/docker.log" | cut -d: -f1)" ]]'
 check "before both, the running API is asked whether it reads stored tests, a lesson's stored hands-on tests, and writes the import's text" \
   'grep -q " ps -q --status running api$" "$work/docker.log" &&
@@ -159,6 +163,8 @@ refused "a concurrency of 0" CONCURRENCY=0
 refused "a concurrency that is not a number" CONCURRENCY=two
 refused "a concurrency with shell in it" CONCURRENCY='2 --publish; reboot'
 check "and says what it takes" 'grep -q "concurrency must be settings or 1 to 4" "$work/out.log"'
+refused "a reproject other than import, dry-run or only" REPROJECT='only; reboot'
+check "and says what it takes" 'grep -q "reproject must be import, dry-run or only" "$work/out.log"'
 refused "a short commit" SHA=0123abc
 refused "a missing secret" VM_SSH_KEY=
 check "and says which" 'grep -q "Not imported: set VM_SSH_KEY" "$work/out.log"'
@@ -190,6 +196,34 @@ if import FAKE_API="$api_142o"; then fail "an API that publishes the earlier tex
     'grep -q "the running API is older than this import" "$work/out.log" && grep -q "stripVizMarkers" "$work/out.log" &&
      grep -q "Deploy this commit first" "$work/out.log" && ! grep -qs " build \| run " "$work/docker.log"'
 fi
+# Plan 142r, lane 1A, H3: the import writes the loop's state, tables, callouts and every row's Hinglish. An API from
+# before writes the earlier text and no Hinglish at its next publish.
+if import FAKE_API="$api_142p"; then fail "an API that publishes no Hinglish (before plan H3) stops the import"; else
+  check "an API that publishes no Hinglish (before plan H3) stops the import" \
+    'grep -q "the running API is older than this import" "$work/out.log" && grep -q "overlaysOf" "$work/out.log" && ! grep -qs " build \| run " "$work/docker.log"'
+fi
+
+# --- re-projecting the live rows alone: a dry run, or the write -------------------
+import REPROJECT=dry-run FAKE_API="$api_old"
+check "a re-projection's dry run succeeds when the CLI does, whatever API runs" '[[ $? == 0 ]]'
+run_line="$(grep " run " "$work/docker.log" || true)"
+check "it reaches the machine as --reproject dry-run" 'grep -q -- "--reproject .dry-run. S0 S1 " "$work/ssh.args"'
+check "the running API is not asked: a dry run changes nothing" '! grep -q " exec \| ps " "$work/docker.log"'
+check "the image is built, then only the re-projection runs, without --write and without the content" \
+  '[[ "$run_line" == *"run --rm --no-deps -T api node packages/api/dist/content-reproject-cli.js --org parikshaa" ]] && ! grep -q content-import-cli "$work/docker.log" && grep -q " build --quiet api$" "$work/docker.log"'
+check "the log says no stage is imported" 'grep -q "no stage imported" "$work/out.log"'
+import REPROJECT=only
+run_line="$(grep " run " "$work/docker.log" || true)"
+check "only: the re-projection's write, no stage" '[[ "$run_line" == *"api node packages/api/dist/content-reproject-cli.js --org parikshaa --write" ]] && ! grep -q content-import-cli "$work/docker.log"'
+check "after the running API is asked, as for an import" 'grep -q " exec -T api node -e .*overlaysOf" "$work/docker.log"'
+if import REPROJECT=only FAKE_API="$api_142p"; then fail "only: an API from before plan H3 stops it"; else
+  check "only: an API from before plan H3 stops it" 'grep -q "the running API is older than this import" "$work/out.log" && ! grep -qs " run " "$work/docker.log"'
+fi
+if import REPROJECT=dry-run FAKE_RUN_EXIT=1; then fail "a re-projection that fails fails the job"; else pass "a re-projection that fails fails the job"; fi
+if vm --reproject bogus; then fail "the machine's script refuses --reproject bogus"; else
+  check "the machine's script refuses --reproject bogus" 'grep -q -- "--reproject is import, dry-run or only" "$work/out.log" && [[ ! -e "$work/docker.log" ]]'
+fi
+
 if import FAKE_API_DOWN=1; then fail "an API that is not running stops the import"; else
   check "an API that is not running stops the import" 'grep -q "the API is not running on this machine" "$work/out.log" && ! grep -qs " exec \| build \| run " "$work/docker.log"'
 fi

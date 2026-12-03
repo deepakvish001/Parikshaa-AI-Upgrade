@@ -15,6 +15,8 @@
 #   PUBLISH         true: publish every item that passed. false: check and keep drafts only
 #   GATES           produce (repository content its lane validated) or full
 #   CONCURRENCY     items checked at once: 1 to 4, or settings (or unset) for the machine's own
+#   REPROJECT       import (or unset): the import. dry-run: only count what re-projecting the live rows would write.
+#                   only: re-project the live rows and import no stage (scripts/content-import-vm.sh --reproject)
 #   ORG, SITE       the organisation and its practice site (parikshaa, demo)
 #   VM_SSH_KEY, VM_HOST, VM_USER, VM_KNOWN_HOSTS   as for deploy-api.yml
 #
@@ -50,6 +52,8 @@ case "${CONCURRENCY:-settings}" in
   [1-4]) concurrency=(--concurrency "$CONCURRENCY") ;;
   *) die "concurrency must be settings or 1 to 4, not '${CONCURRENCY:-}'." ;;
 esac
+REPROJECT="${REPROJECT:-import}"
+[[ "$REPROJECT" == import || "$REPROJECT" == dry-run || "$REPROJECT" == only ]] || die "reproject must be import, dry-run or only, not '$REPROJECT'."
 read -r -a stages <<<"${STAGES:-}"
 ((${#stages[@]} > 0)) || die "Name at least one stage, e.g. S0 S1 S2."
 for s in "${stages[@]}"; do
@@ -71,8 +75,12 @@ GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader \
   git fetch --quiet origin '$SHA'
 unset token
 git checkout --quiet --detach '$SHA'
-sudo ./scripts/content-import-vm.sh --sha '$SHA' --org '$ORG' --site '$SITE' --gates '$GATES' ${concurrency[*]:-} ${publish[*]:-} ${stages[*]} </dev/null"
+sudo ./scripts/content-import-vm.sh --sha '$SHA' --org '$ORG' --site '$SITE' --gates '$GATES' ${concurrency[*]:-} ${publish[*]:-} --reproject '$REPROJECT' ${stages[*]} </dev/null"
 
-echo "Importing ${stages[*]} into $ORG/$SITE at ${SHA:0:12} (gates $GATES, publish ${PUBLISH:-false}, concurrency ${CONCURRENCY:-settings})"
+if [[ "$REPROJECT" == import ]]; then
+  echo "Importing ${stages[*]} into $ORG/$SITE at ${SHA:0:12} (gates $GATES, publish ${PUBLISH:-false}, concurrency ${CONCURRENCY:-settings})"
+else
+  echo "Re-projecting the live rows of $ORG at ${SHA:0:12} (${REPROJECT}; no stage imported)"
+fi
 # An import takes hours (S2 alone, over 3 one at a time): keep the quiet connection alive.
 printf '%s\n' "$FETCH_TOKEN" | ssh -i ~/.ssh/id_deploy -o BatchMode=yes -o ServerAliveInterval=60 "$VM_USER@$VM_HOST" "$remote"

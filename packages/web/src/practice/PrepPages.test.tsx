@@ -747,6 +747,67 @@ describe("Sahayak on a problem", () => {
   });
 });
 
+/**
+ * The launch is free: the API refuses every ask of the AI with 403 coming_soon and says `ai: "soon"` in its overview
+ * (tracker row 142t). The practice site then offers no AI ask, price, balance or way to buy credits.
+ */
+describe("Sahayak while the AI is coming soon in the paid plan", () => {
+  const soonPlus = () => ({
+    body: { enabled: false, active: true, until: null, dsaUntil: null, trialDays: 0, freeModules: 0, monthlyCredits: 100, tutor: true, checkout: true, invoices: true, products: [], ai: "soon" },
+  });
+
+  it("on a problem: says so, gives only the author's free first hint, and shows no price, balance or way to buy", async () => {
+    routes["GET /practice/nit-practice/plus"] = soonPlus;
+    routes["GET /practice/nit-practice/problems/stable-sort"] = () => ({
+      body: { slug: "stable-sort", title: "Stable sort", difficulty: "easy", tags: [], question: { id: "p1", kind: "mcq", stem: "Which sort is stable?", maxScore: 1, options: ["quick", "merge"] }, editorial: null, editorialLocked: false, acceptance: null, solvedBy: 0, status: null, contest: null },
+    });
+    routes["GET /practice/nit-practice/problems/stable-sort/comments"] = () => ({ body: { comments: [] } });
+    routes["GET /practice/nit-practice/lists"] = () => ({ body: { lists: [{ name: "Bookmarks", solved: 0, problems: [] }] } });
+    let entries: object[] = [];
+    routes["GET /practice/nit-practice/problems/stable-sort/tutor"] = () => ({
+      body: {
+        entries,
+        nextHint: entries.length === 0 ? { level: 1, credits: 0, available: true, soon: false } : { level: 2, credits: 20, available: true, soon: true },
+        failures: 0,
+        costs: { hint1: 10, hint: 20, review: 40, doubt: 15, followup: 15, followupReply: 10 },
+      },
+    });
+    routes["GET /practice/nit-practice/credits"] = () => ({ body: { balance: 100, history: [] } });
+    routes["POST /practice/nit-practice/problems/stable-sort/tutor/hint"] = () => {
+      const answer = { id: "a1", mode: "hint", hintLevel: 1, answer: "Think about **equal keys**.", credits: 0, createdAt: "2026-10-05T04:00:00Z", question: "" };
+      entries = [answer];
+      return { body: answer };
+    };
+    const user = userEvent.setup();
+    open("/practice/nit-practice/problems/stable-sort");
+    await user.click(await screen.findByRole("tab", { name: "Sahayak" }));
+    expect(await screen.findByText("Coming soon in paid plan")).toBeTruthy();
+    await user.click(await screen.findByRole("button", { name: "Hint 1 · free" }));
+    expect(await screen.findByText("equal keys")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Hint 2/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /credits/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Review my latest submission/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Interview follow-ups/ })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Ask a doubt" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Get credits" })).toBeNull();
+    // What it said stays the learner's to delete; the balance is never read.
+    expect(screen.getByRole("button", { name: "Delete this conversation" })).toBeTruthy();
+    expect(calls.some((c) => c.path.endsWith("/credits"))).toBe(false);
+  });
+
+  it("under a lesson: says so, with no doubt box and no draft of a note", async () => {
+    routes["GET /practice/nit-practice/plus"] = soonPlus;
+    routes["GET /practice/nit-practice/lessons/heaps"] = () => ({ body: { slug: "heaps", title: "Heaps", body: "A heap.", videoUrl: null, estMinutes: 20, done: false, locked: false, quiz: [] } });
+    routes["GET /practice/nit-practice/notes/lesson/heaps"] = () => ({ body: { kind: "lesson", ref: "heaps", title: "Heaps", body: "", updatedAt: "2026-10-01T00:00:00Z" } });
+    open("/practice/nit-practice/lessons/heaps");
+    expect(await screen.findByText("Coming soon in paid plan")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Save note" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Draft with Sahayak/ })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Ask a doubt" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /credits/ })).toBeNull();
+  });
+});
+
 describe("Plus", () => {
   it("buys a plan through Checkout and confirms what Checkout hands back", async () => {
     routes["GET /practice/nit-practice/plus"] = () => ({
