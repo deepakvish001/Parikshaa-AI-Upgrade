@@ -91,9 +91,10 @@ JavaScript) of its limit on its slowest test gets a warning: give it room.
 - **Long means deeper, never padded.** At least, by level (L0 · L1 · L2 · L3/L4): examples worked in full 3 · 4 · 4 · 5,
   each labelled `**Example 1:**` and followed by "**Why this example?**"; wrong turns 1 · 2 · 2 · 3, each with the
   wrong output it gives and the line "**But this gives the wrong answer!**"; a `### Proof sketch` of why the optimal
-  is right (from L1); `### Solved variants` with 1 · 1 · 2 · 2 `#### Variant 1: ...`; `### Related problems`. No
-  paragraph twice, no phrase repeated to fill space: `scripts/content-editorial-depth.mjs --strict` reads each
-  editorial for these before it goes in.
+  is right (from L1); `### Solved variants` with 1 · 1 · 2 · 2 `#### Variant 1: ...` (or `**Variant A: ...**`);
+  `### Related problems`. No paragraph twice, no phrase repeated to fill space: `scripts/content-editorial-depth.mjs
+  --strict` reads each editorial for these before it goes in (length below 85% of the target fails it, as at the
+  gate; from 85% it is a warning).
 - **Level L0** (EDITORIAL-STYLE §2a, CONTENT-FORMAT §4): step 2 may have one approach, the optimal one, under
   `### Direct approach` (in the Hinglish: `### Seedha tareeka`) instead of `### Brute force` → `### Optimal`. It is
   still a long editorial of 3,000 words: the words go into more examples, wrong turns, both languages' code walk and

@@ -72,7 +72,8 @@ Track: slug `dsa-cp`, one module per curriculum module (title from `dsa-cp.json`
   §4): every new or rewritten editorial is `form: "long"` with `target_words` L0 3,000 · L1 5,500 · L2 9,500 · L3
   11,000, in English and in Hinglish, words outside code blocks; the gate fails below 85%. Depth, not filler: the
   examples, wrong turns, proof and solved variants EDITORIAL-STYLE §6 asks for at each level, checked with
-  `node scripts/content-editorial-depth.mjs --strict` before an item goes in. (The 1,672 editorials the lanes wrote
+  `node scripts/content-editorial-depth.mjs --strict` before an item goes in (its length line is the gate's: an error
+  below 85% of the target, a warning from 85% up to it). (The 1,672 editorials the lanes wrote
   before 3 Dec are `standard`: L0 1,000, L1 2,500, L2 3,500, L3 5,000; they stay live until rewritten.) An L0
   editorial may take the short shape the gate takes since P03 (EDITORIAL-STYLE §2a, CONTENT-FORMAT §4): the 5 steps,
   with one approach in step 2 under `### Direct approach` (Hinglish `### Seedha tareeka`) instead of

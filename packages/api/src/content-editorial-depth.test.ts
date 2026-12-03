@@ -11,11 +11,14 @@ import { countWords as gateWords, LONG_EDITORIAL_WORDS } from "./content-rules.j
  * notes, errors with --strict. Its word count and level targets are the gate's own.
  */
 
-type Report = { words: number; errors: string[]; notes: string[]; counts: { examples: number; wrong: number; variants: number; proof: boolean; related: boolean } };
+type Report = { words: number; errors: string[]; notes: string[]; warnings: string[]; counts: { examples: number; wrong: number; variants: number; proof: boolean; related: boolean } };
 type Depth = {
   LONG_TARGETS: Readonly<Record<string, number>>;
+  LONG_FLOOR: number;
   DEPTH: Readonly<Record<string, { examples: number; wrong: number; variants: number; proof: boolean }>>;
   countWords(md: string): number;
+  countVariants(md: string): number;
+  countWrongTurns(md: string): number;
   depthReport(md: string, options?: { level?: string; form?: string; related?: readonly string[]; known?: ReadonlySet<string> | null; full?: boolean }): Report;
   main(argv: readonly string[], out?: (s: string) => void, err?: (s: string) => void): number;
 };
@@ -72,6 +75,31 @@ const editorial = (drop: { examples?: boolean; wrong?: boolean; variants?: boole
     prose(600, 600),
   ].join("\n\n");
 
+/** A long L3 editorial with all an L3 one needs (5 examples, 3 wrong turns, a proof, 2 lettered variants), of about `total` words. */
+const deep = (total: number) =>
+  [
+    "## Problem",
+    prose(1, 0.04 * total),
+    "## Understand The Problem",
+    "> **Note:** Ask about the input before you solve.",
+    prose(1000, 0.19 * total),
+    "## Coming Up With The Solution",
+    ...[1, 2, 3, 4, 5].flatMap((k) => [`**Example ${k}:** \`${k * 7}\` gives \`Token ${k * 7}\`.`, `**Why this example?** It shows case ${k}.`]),
+    ...[1, 2, 3].flatMap((k) => [`**Wrong turn ${k}: print part ${k} first.**`, "**But this gives the wrong answer!**"]),
+    "### Proof sketch",
+    prose(2000, 0.45 * total),
+    "## Writing The Solution",
+    "[[code-tabs]]",
+    prose(3000, 0.09 * total),
+    "## Testing / Reflection",
+    "### Solved variants",
+    "**Variant A: two tokens.** One more line.",
+    "**Variant B: no token.** Print nothing.",
+    "### Related problems",
+    "- `namaste-board`",
+    prose(4000, 0.22 * total),
+  ].join("\n\n");
+
 describe("the editorial depth check", () => {
   it("counts words as the gate does, and holds a long editorial to the gate's level targets", () => {
     const md = editorial();
@@ -93,7 +121,7 @@ describe("the editorial depth check", () => {
     const r = depth.depthReport(editorial({ examples: true, wrong: true, variants: true, related: true, proof: true }), { level: "L2", form: "long", related: ["namaste-board", "no-such-slug"], known: new Set(["namaste-board"]) });
     expect(r.errors).toEqual([]);
     expect(r.notes).toEqual([
-      expect.stringMatching(/^\d+ words, under the L2 long target 9500 \(the gate fails it below 85%\)$/),
+      expect.stringMatching(/^\d+ words, under 85% of the L2 long target 9500 \(8075\): the gate fails it$/),
       expect.stringMatching(/^step 3 "Coming Up With The Solution": \d+ words, under a third of its share of 4300$/),
       expect.stringMatching(/^step 5 "Testing \/ Reflection": \d+ words, under a third of its share of 2100$/),
       '1 worked examples, L2 needs 4 ("**Example 1:**" ... with "**Why this example?**")',
@@ -103,6 +131,45 @@ describe("the editorial depth check", () => {
       'no "### Related problems" in step 5',
       "related: no-such-slug is no problem under the content folders",
     ]);
+  });
+
+  it("holds length to the gate's line: under 85% of the target a note, from 85% only a warning", () => {
+    expect(depth.LONG_FLOOR).toBe(0.85);
+    // An L3 editorial at about 9,400 words: over the gate's 9,350, under the 11,000 target.
+    const near = depth.depthReport(deep(9400), { level: "L3", form: "long" });
+    expect(near.words).toBeGreaterThanOrEqual(9350);
+    expect(near.words).toBeLessThan(11000);
+    expect(near.counts).toMatchObject({ examples: 5, wrong: 3, variants: 2, proof: true, related: true });
+    expect(near.errors).toEqual([]);
+    expect(near.notes).toEqual([]);
+    expect(near.warnings).toEqual([`${near.words} words, under the L3 long target 11000 (the gate warns; at least 9350 passes)`]);
+    const short = depth.depthReport(deep(9000), { level: "L3", form: "long" });
+    expect(short.words).toBeLessThan(9350);
+    expect(short.notes).toEqual([`${short.words} words, under 85% of the L3 long target 11000 (9350): the gate fails it`]);
+    expect(short.warnings).toEqual([]);
+    expect(depth.depthReport(deep(11200), { level: "L3", form: "long" })).toMatchObject({ errors: [], notes: [], warnings: [] });
+  });
+
+  it("counts variants and wrong turns in the forms EDITORIAL-STYLE §6 names, in English and Hinglish", () => {
+    // Lettered and numbered labels, as headings or bold, each label once; a label-less "Variant:" each time.
+    expect(depth.countVariants("### Solved variants\n\n**Variant A: min.** x\n\n**Variant B: O(n).** y\n\n**Variant C: print.** z")).toBe(3);
+    expect(depth.countVariants("### Hal kiye hue variants\n\n**Variant A: sabse bhaari.** x\n\n**Variant B: counts.** y")).toBe(2);
+    expect(depth.countVariants("### Solved variants\n\n#### Variant 1: the circular case\n\n#### Variant 2: no limit")).toBe(2);
+    expect(depth.countVariants("### Solved variants\n\n#### Variant: the circular case\n\n#### Variant: no ring")).toBe(2);
+    expect(depth.countVariants("**Variant 1: x.** a\n\n**Variant 1: x.** again")).toBe(1);
+    // The heading alone counts as 1; a number in it counts as that many.
+    for (const h of ["### Solved variants", "### Hal kiye hue variants", "### Hal kiya hua variant", "### Variants, solved", "### Variants, hal ke saath", "### Solved variants (badle hue rules)"]) expect(depth.countVariants(`${h}\n\nText.`), h).toBe(1);
+    expect(depth.countVariants("### Teen variants, hal ke saath")).toBe(3);
+    expect(depth.countVariants("### Do variants, solve kiye hue")).toBe(2);
+    // Not a variant: prose that starts with the word, a heading about variants in general.
+    expect(depth.countVariants("**Variant of the idea.** text\n\n### Variants of this problem")).toBe(0);
+    // The equal-weight-cart-pairs shape (pilot): 3 lettered variants in both languages.
+    const cart = (heading: string) => `## Testing / Reflection\n\n${heading}\n\n**Variant A: minimise the heaviest cart.** x\n\n**Variant B: do it in O(n) with counts.** y\n\n1. Compute.\n\n**Variant C: print the pairs.** z\n\n### Interesting observations`;
+    expect([depth.countVariants(cart("### Solved variants")), depth.countVariants(cart("### Hal kiye hue variants"))]).toEqual([3, 3]);
+    // The token-number-call shape (pilot): a wrong approach and other wrong turns, named the same in both languages.
+    expect(depth.countWrongTurns("### A wrong approach: let print add the spaces\n\ntext\n\n### Other wrong turns, and what they print")).toBe(2);
+    expect(depth.countWrongTurns("### Galat approach: print ko spaces lagane do\n\ntext\n\n### Aur galat mod, aur wo kya chhapte hain")).toBe(2);
+    expect(depth.countWrongTurns("**Galat tareeke 2: pehle number.** x")).toBe(1);
   });
 
   it("errs on a paragraph written twice, and notes phrases repeated to fill space", () => {
@@ -153,6 +220,8 @@ describe("the command", () => {
     writeFileSync(join(dir, "token-line", "editorial.md"), editorial());
     writeFileSync(join(dir, "token-line", "editorial.hg.md"), editorial().replace("**Why this example?**", "**Kyun ye example?**"));
     item("namaste-board", { editorial: editorial({ variants: true }), related: ["token-line", "gone-slug"] });
+    // An L3 long editorial at about 9,400 words: the gate passes it with a warning, so --strict does too.
+    item("window-letters", { level: "L3", editorial: deep(9400), related: ["namaste-board"] });
   });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -174,18 +243,24 @@ describe("the command", () => {
     expect(r.out).toMatch(/^NOTE .*namaste-board\/item\.json/m);
     expect(r.out).toContain('note: en: 0 solved variants, L0 needs 1 ("#### Variant 1: ..." under "### Solved variants")');
     expect(r.out).toContain("note: en: related: gone-slug is no problem under the content folders");
-    expect(r.out).toContain("2 editorials: 1 pass, 1 with notes, 0 fail\n");
+    expect(r.out).toMatch(/^NOTE .*window-letters\/item\.json \(L3 long; en \d+ words\)\n  warning: en: \d+ words, under the L3 long target 11000 \(the gate warns; at least 9350 passes\)$/m);
+    expect(r.out).toContain("3 editorials: 1 pass, 2 with notes, 0 fail\n");
   });
 
   it("fails a note with --strict, gives JSON, and refuses a bad call", () => {
     const strict = run(dir, "--strict");
     expect(strict.code).toBe(1);
     expect(strict.out).toContain("error: en: 0 solved variants");
-    expect(strict.out).toContain("2 editorials: 1 pass, 0 with notes, 1 fail (strict)\n");
+    // A length from 85% of the target stays a warning: the item is not failed.
+    expect(strict.out).toMatch(/^NOTE .*window-letters\/item\.json/m);
+    expect(strict.out).not.toMatch(/error: en: \d+ words/);
+    expect(strict.out).toContain("3 editorials: 1 pass, 1 with notes, 1 fail (strict)\n");
+    expect(run(join(dir, "window-letters"), "--strict").code).toBe(0);
     const json = JSON.parse(run(dir, "--json").out) as { reports: { slug: string; verdict: string; languages: { lang: string }[] }[] };
     expect(json.reports.map((r) => [r.slug, r.verdict, r.languages.map((l) => l.lang)])).toEqual([
       ["namaste-board", "NOTE", ["en"]],
       ["token-line", "PASS", ["en", "hi-Latn"]],
+      ["window-letters", "NOTE", ["en"]],
     ]);
     expect(run("--level", "L9", dir)).toMatchObject({ code: 2, err: expect.stringMatching(/^--level takes L0, L1, L2, L3 or L4\nusage: /) });
     expect(run(join(dir, "missing"))).toMatchObject({ code: 2, err: expect.stringContaining("missing: not found") });

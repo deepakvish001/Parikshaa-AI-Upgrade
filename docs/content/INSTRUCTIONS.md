@@ -138,7 +138,8 @@ chhoot sirf purane `standard` editorials par hai (S0–S5 ke 1,672 launch editor
 2,500, L2 3,500, L3 5,000; naya roop aane tak live). **Lamba matlab gehra, bhara hua nahi:** har example poora hal,
 galat raaste aur unka galat output, sahi hone ka proof sketch, follow-up variants hal ke saath, aam galtiyan
 (EDITORIAL-STYLE §6 ki ginti, level ke hisaab se). Har lamba editorial `node scripts/content-editorial-depth.mjs
-<folder>` se bhi jaata hai: dohraaya paragraph error, baaki kami note (`--strict` par error). DSA + CP curriculum ke
+<folder>` se bhi jaata hai: dohraaya paragraph error, baaki kami note (`--strict` par error; target ke 85% se upar
+ki kami sirf warning, gate jaisi). DSA + CP curriculum ke
 L0 ke liye [curriculum/FACTORY.md](curriculum/FACTORY.md) §3 aur EDITORIAL-STYLE §2a.
 
 **DSA**

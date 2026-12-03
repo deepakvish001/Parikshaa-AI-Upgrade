@@ -201,16 +201,20 @@ approach`), `### Related problems` apne bank ke slugs ke saath.
 **Markers jo script ginti hai** (inhi shabdon me likho, taaki ginti sahi ho; Hinglish bracket me):
 
 - example: `**Example 1:** ...`, uske neeche `**Why this example?**` (`**Kyun ye example?**`);
-- galat raasta: uska galat output, phir `**But this gives the wrong answer!**` (`**Par ye galat jawab deta hai!**`);
+- galat raasta: uska galat output, phir `**But this gives the wrong answer!**` (`**Par ye galat jawab deta hai!**`),
+  ya heading `### A wrong approach: ...` (`### Galat approach: ...`, `### Galat mod: ...`);
 - `### Proof sketch` (`### Proof ka khaka`): optimal sahi kyun hai;
-- `### Solved variants` (`### Hal kiye hue variants`), har variant `#### Variant 1: ...`;
+- `### Solved variants` (`### Hal kiye hue variants`), har variant `#### Variant 1: ...` ya `**Variant A: ...**`
+  (number ya capital letter; ek label ek hi baar ginta hai);
 - `### Related problems` (`### Jude hue problems`), slugs backticks me.
 
 **Depth script** (intake par, upload ka gate nahi: STAGING-FINISH §7 ka faisla 7): `node
 scripts/content-editorial-depth.mjs <item ya stage folder>`. Error sirf ek: 12 ya zyada shabd ka paragraph do baar.
-Baaki note: 8 shabd ke dohraaye phrase text ke 3% se upar (ya ek phrase 6 baar), Understand/Coming Up/Testing apne
-hisse ke ek-tihaai se kam, upar ki ginti se kam, proof ya Related problems nahi, `related` ka slug kisi item me nahi.
-`--strict` par note bhi error (pilot aur Claude ke drafts isi se jaate hain).
+Baaki note: level ke target ke 85% se kam shabd (gate bhi fail karta hai), 8 shabd ke dohraaye phrase text ke 3% se
+upar (ya ek phrase 6 baar), Understand/Coming Up/Testing apne hisse ke ek-tihaai se kam, upar ki ginti se kam, proof
+ya Related problems nahi, `related` ka slug kisi item me nahi. Warning: 85% se target tak (gate jaisa). `--strict`
+par note bhi error, warning nahi (pilot, Claude ke drafts aur intake isi se jaate hain): jo editorial lambai par gate
+paas karta hai, use `--strict` bhi paas karta hai.
 
 Ek editorial tab hi review me jaata hai jab:
 

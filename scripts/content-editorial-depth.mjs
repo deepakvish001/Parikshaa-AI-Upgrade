@@ -8,7 +8,8 @@
  *
  *   node scripts/content-editorial-depth.mjs <item folder | item.json | editorial .md | stage folder>... [options]
  *
- *   --strict      a depth miss is an error too (for the editorial pilot and Claude's own drafts)
+ *   --strict      a depth miss is an error too (for the editorial pilot, Claude's own drafts and intake); length
+ *                 from 85% of the target up to it stays a warning, as at the gate
  *   --level L2    the level of an editorial .md given on its own (an item's own level otherwise)
  *   --all         read standard editorials in full as well (by default a standard one gets only the repeat checks)
  *   --json        print the report as JSON
@@ -17,6 +18,8 @@
  * either inline or by `$file`), and each language on its own:
  *
  * - error: a paragraph of 12 words or more twice (code blocks, tables and headings left out);
+ * - warning (never an error, as at the gate): from 85% of the level's target up to it;
+ * - under 85% of the level's target (the gate fails it);
  * - repeated 8-word phrases over 3% of the text, or one phrase 6 times or more;
  * - a step missing, or Understand, Coming Up or Testing under a third of its share of the level's target (19%, 45%
  *   and 22%: the 1,800 · 4,300 · 2,100 of 9,500 words in STAGING-FINISH §6.1; Problem and Writing are short by
@@ -26,9 +29,10 @@
  *
  * The markers it counts are the ones EDITORIAL-STYLE §6 asks writers to use: "**Example 1:**" (or a heading
  * "### Example 1"), "**Why this example?**", "**But this gives the wrong answer!**" (Hinglish "**Par ye galat jawab
- * deta hai!**"), a "### Proof sketch" heading, "#### Variant 1: ..." under "### Solved variants", "### Related
- * problems"; and the near forms a draft may use ("**Wrong turn 2:**", "**A solved variant.**", "### Why is this
- * right? A proof"). Exit code 0 when nothing is an error, 1 when something is, 2 on a usage error.
+ * deta hai!**"), a "### Proof sketch" heading, "#### Variant 1: ..." or "**Variant A: ...**" under "### Solved
+ * variants" (Hinglish "### Hal kiye hue variants"), "### Related problems"; and the near forms a draft may use
+ * ("**Wrong turn 2:**", "### Galat approach: ...", "**A solved variant.**", "### Why is this right? A proof"). Exit
+ * code 0 when nothing is an error, 1 when something is, 2 on a usage error.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
@@ -62,6 +66,8 @@ export const SECTION_SHARES = Object.freeze([
   { step: "Writing The Solution", share: 900 / 9500, floor: false },
   { step: "Testing / Reflection", share: 2100 / 9500, floor: true },
 ]);
+/** Under this part of its level's target a long editorial fails the gate (content-rules.ts checkEditorial). */
+export const LONG_FLOOR = 0.85;
 /** A step with a floor under this part of its share is short. */
 export const SECTION_FLOOR = 1 / 3;
 /** Repeated 8-word phrases: over this part of the text's 8-word runs, or one phrase this many times. */
@@ -70,7 +76,7 @@ export const PHRASE_TIMES = 6;
 /** A paragraph this long or longer may not appear twice. */
 export const PARAGRAPH_WORDS = 12;
 
-const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, do: 2, teen: 3, chaar: 4, paanch: 5 };
+const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, ek: 1, do: 2, teen: 3, chaar: 4, paanch: 5, chhe: 6 };
 
 /** Words as the gate counts them (content-rules.ts countWords): outside ``` blocks, any run with a letter or digit. */
 export function countWords(md) {
@@ -149,23 +155,38 @@ export function countExamples(md) {
 export function countWrongTurns(md) {
   const lines = proseLines(md).filter((l) => !l.code).map((l) => l.text);
   const said = (lines.join("\n").match(/wrong answer\s*!|galat jawab[^.!?\n]{0,12}!/gi) ?? []).length;
-  const turn = /\bwrong (?:turns?|ways?|ideas?|approach(?:es)?|paths?)\b|\bgalat (?:mod|raasta|raaste|tareeka|idea)\b/i;
+  const turn = /\bwrong (?:turns?|ways?|ideas?|approach(?:es)?|paths?)\b|\bgalat (?:mod|modh|raasta|raaste|tareeka|tareeke|ideas?|approach(?:es)?)\b/i;
   const labelled = lines.filter((t) => /^(?:#{3,5} |\*\*)/.test(t) && turn.test(t.slice(0, 60))).length;
   return Math.max(said, labelled);
 }
 
-/** Solved variants: "Variant N" headings or bold labels, or the number in a heading such as "Two variants, solved". */
+/** A variant's label: "**Variant 2:**", "#### Variant B: ..." (a number or a capital letter), or none ("#### Variant: ..."). */
+const VARIANT_LABEL = /^(?:#{3,5} |\*\*)[Vv]ariant(?: (\d+|[A-Z])\b|\s*[:.\u2014\u2013-])/;
+/** A heading that says its section holds solved variants: "Solved variants", "Variants, solved", "Hal kiye hue variants". */
+const SOLVED_HEADING = /\b(?:solved variants?|variants?,? (?:solved|hal ke saath|solve kiye hue|hal kiye hue)|hal kiy[ae](?: hu[ae])? variants?)\b/i;
+
+/**
+ * Solved variants: "Variant N" or "Variant A" headings or bold labels (each label once), the ones with no label each
+ * time, the number in a heading such as "Two variants, solved", and at least 1 under a "Solved variants" heading.
+ */
 export function countVariants(md) {
   const prose = proseLines(md).filter((l) => !l.code).map((l) => l.text);
-  const labels = new Set(prose.map((t) => /^(?:#{3,5} |\*\*)Variant (\d+)\b/i.exec(t)?.[1]).filter((x) => x !== undefined));
+  const labels = new Set();
+  let unlabelled = 0;
+  for (const t of prose) {
+    const m = VARIANT_LABEL.exec(t);
+    if (m === null) continue;
+    if (m[1] === undefined) unlabelled++;
+    else labels.add(m[1]);
+  }
   const single = prose.filter((t) => /^\*\*(?:A|One|Ek) (?:solved |hal kiya(?: hua)? )?variant\b/i.test(t)).length;
   let named = single;
   for (const h of headingLines(md, 3, 4)) {
-    const m = /\b(\d+|one|two|three|four|five|six|do|teen|chaar|paanch) (?:solved |hal kiye(?: hue)? )?variants?\b/i.exec(h);
+    const m = /\b(\d+|one|two|three|four|five|six|ek|do|teen|chaar|paanch|chhe) (?:solved |hal kiye(?: hue)? )?variants?\b/i.exec(h);
     if (m !== null) named = Math.max(named, Number(m[1]) || NUMBER_WORDS[m[1].toLowerCase()] || 0);
-    else if (/\b(?:solved variant|variant,? solved|hal kiya(?: hua)? variant)\b/i.test(h)) named = Math.max(named, 1);
+    else if (SOLVED_HEADING.test(h)) named = Math.max(named, 1);
   }
-  return Math.max(labels.size, named);
+  return Math.max(labels.size + unlabelled, named);
 }
 
 /** A heading that proves the method right: "Proof sketch", "Why is this right? A proof", "Proof ka khaka", ... */
@@ -225,13 +246,15 @@ export function repeatedPhrases(md) {
  * @param {string} md the editorial's Markdown
  * @param {{ level?: string, form?: string, related?: readonly string[], known?: ReadonlySet<string> | null, full?: boolean }} options
  *   `full`: read the depth rules (a long editorial, or --all); `known`: every problem slug there is (null: do not check)
- * @returns {{ words: number, errors: string[], notes: string[], counts: Record<string, number | boolean> }}
+ * @returns {{ words: number, errors: string[], notes: string[], warnings: string[], counts: Record<string, number | boolean> }}
+ *   `errors` always fail; `notes` fail with --strict; `warnings` (an editorial from 85% of its target up to it) never do
  */
 export function depthReport(md, options = {}) {
   const level = options.level ?? "L2";
   const full = options.full ?? options.form === "long";
   const errors = [];
   const notes = [];
+  const warnings = [];
   const total = countWords(md);
   for (const r of repeatedParagraphs(md)) errors.push(`paragraph on line ${r.line} repeats the one on line ${r.first}: "${r.text}"`);
   const phrases = repeatedPhrases(md);
@@ -240,10 +263,13 @@ export function depthReport(md, options = {}) {
     notes.push(`repeated 8-word phrases: ${(phrases.ratio * 100).toFixed(1)}% of the text (at most ${PHRASE_LIMIT * 100}%, no phrase ${PHRASE_TIMES} times); most: ${phrases.top.map((t) => `"${t.phrase}" ×${t.times}`).join(", ")}`);
   }
   const counts = { words: total, examples: countExamples(md), wrong: countWrongTurns(md), variants: countVariants(md), proof: hasProof(md), related: hasRelated(md) };
-  if (!full) return { words: total, errors, notes, counts };
+  if (!full) return { words: total, errors, notes, warnings, counts };
   const target = LONG_TARGETS[level] ?? LONG_TARGETS.L2;
   const need = DEPTH[level] ?? DEPTH.L2;
-  if (total < target) notes.push(`${total} words, under the ${level} long target ${target}${total < 0.85 * target ? " (the gate fails it below 85%)" : ""}`);
+  // Length is the gate's: below 85% of the target it fails the upload (a note, so --strict fails it too); from 85% it
+  // is the gate's warning, which --strict does not make an error (owner decision 11).
+  if (total < LONG_FLOOR * target) notes.push(`${total} words, under 85% of the ${level} long target ${target} (${Math.ceil(LONG_FLOOR * target)}): the gate fails it`);
+  else if (total < target) warnings.push(`${total} words, under the ${level} long target ${target} (the gate warns; at least ${Math.ceil(LONG_FLOOR * target)} passes)`);
   const found = steps(md);
   SECTION_SHARES.forEach((s, i) => {
     const step = found[i];
@@ -260,7 +286,7 @@ export function depthReport(md, options = {}) {
     const missing = (options.related ?? []).filter((s) => !options.known.has(s));
     if (missing.length > 0) notes.push(`related: ${missing.join(", ")} ${missing.length === 1 ? "is" : "are"} no problem under the content folders`);
   }
-  return { words: total, errors, notes, counts };
+  return { words: total, errors, notes, warnings, counts };
 }
 
 // --- items ---------------------------------------------------------------------------------------
@@ -375,13 +401,16 @@ export function main(argv, out = (s) => process.stdout.write(s), err = (s) => pr
   for (const r of reports) {
     const errors = [...r.errors, ...r.languages.flatMap((l) => [...l.errors, ...(options.strict ? l.notes : [])].map((e) => `${l.lang}: ${e}`))];
     const notes = options.strict ? [] : r.languages.flatMap((l) => l.notes.map((n) => `${l.lang}: ${n}`));
-    r.verdict = errors.length > 0 ? "FAIL" : notes.length > 0 ? "NOTE" : "PASS";
+    // A warning stays one with --strict: the gate passes such an editorial, so intake does too.
+    const warnings = r.languages.flatMap((l) => l.warnings.map((w) => `${l.lang}: ${w}`));
+    r.verdict = errors.length > 0 ? "FAIL" : notes.length + warnings.length > 0 ? "NOTE" : "PASS";
     if (errors.length > 0) failed++;
-    else if (notes.length > 0) noted++;
+    else if (notes.length + warnings.length > 0) noted++;
     const where = relative(process.cwd(), r.file) || r.file;
     lines.push(`${r.verdict} ${where} (${r.level} ${r.form}; ${r.languages.map((l) => `${l.lang} ${l.words} words`).join(", ")})`);
     for (const e of errors) lines.push(`  error: ${e}`);
     for (const n of notes) lines.push(`  note: ${n}`);
+    for (const w of warnings) lines.push(`  warning: ${w}`);
   }
   lines.push(`${reports.length} editorials: ${reports.length - failed - noted} pass, ${noted} with notes, ${failed} fail${options.strict ? " (strict)" : ""}`);
   out(options.json ? `${JSON.stringify({ strict: options.strict, reports }, null, 2)}\n` : `${lines.join("\n")}\n`);
