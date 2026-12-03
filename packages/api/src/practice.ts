@@ -26,6 +26,7 @@ import {
   type PracticeProblem,
   type PracticeSite,
   type PracticeStore,
+  type ProblemBrief,
   type ProblemDraft,
   type QuestionBank,
   type Submission,
@@ -382,8 +383,9 @@ export class PracticeService {
 
   async problems(site: PracticeSite, learner: Learner | null): Promise<readonly ProblemListItem[]> {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
+    // As briefs: the whole catalogue, with no question, tests or editorial (whole, 3,600 problems were some 75 MB).
     const [problems, stats, progress, companies] = await Promise.all([
-      this.#store.problems(scope),
+      this.#store.problemBriefs(scope),
       this.#store.problemStats(site.orgId),
       this.#store.progress(scope),
       this.#companies(site, learner),
@@ -400,8 +402,8 @@ export class PracticeService {
         tags: p.tags,
         patterns: patternsOf(p.tags),
         companies: companies.get(p.id) ?? [],
-        kind: p.question.kind,
-        languages: p.question.kind === "code" ? languagesOf(p.question) : [],
+        kind: p.kind,
+        languages: p.languages,
         acceptance: s === undefined || s.submissions === 0 ? null : s.accepted / s.submissions,
         solvedBy: s?.solvedBy ?? 0,
         status: solved.has(p.id) ? "solved" : attempted.has(p.id) ? "attempted" : null,
@@ -651,15 +653,15 @@ export class PracticeService {
 
   async progress(site: PracticeSite, learner: Learner): Promise<ProgressView> {
     const scope = practiceLearner(site.orgId, learner.id);
-    const [problems, progress, board] = await Promise.all([this.#store.problems(scope), this.#store.progress(scope), this.#store.leaderboard(site.orgId, 5000)]);
+    const [problems, progress, board] = await Promise.all([this.#store.problemBriefs(scope), this.#store.progress(scope), this.#store.leaderboard(site.orgId, 5000)]);
     const bySlug = new Map(problems.map((p) => [p.id, p]));
-    const count = (list: readonly PracticeProblem[]) => ({
+    const count = (list: readonly ProblemBrief[]) => ({
       easy: list.filter((p) => p.difficulty === "easy").length,
       medium: list.filter((p) => p.difficulty === "medium").length,
       hard: list.filter((p) => p.difficulty === "hard").length,
       total: list.length,
     });
-    const solvedProblems = progress.solved.map((s) => bySlug.get(s.problemId)).filter((p): p is PracticeProblem => p !== undefined);
+    const solvedProblems = progress.solved.map((s) => bySlug.get(s.problemId)).filter((p): p is ProblemBrief => p !== undefined);
     const { current, longest } = streaks(progress.days, istDay(this.#now()));
     const rank = board.findIndex((r) => r.learnerId === learner.id);
     return {

@@ -1,6 +1,6 @@
 import { fitsRole, ROLE_SLUGS, type PrepRole } from "./prep-roles.js";
 import { randomBytes } from "node:crypto";
-import { candidateQuestion, languagesOf, scoreDeterministic, type OrgId } from "@parikshaa/core";
+import { candidateQuestion, scoreDeterministic, type OrgId } from "@parikshaa/core";
 import {
   practiceLearner,
   practiceStaff,
@@ -14,6 +14,7 @@ import {
   type PracticeSite,
   type PracticeStore,
   type PrepStore,
+  type ProblemBrief,
   type Task,
   type TaskDraft,
   type Track,
@@ -87,8 +88,8 @@ export interface Reward {
 const NONE: Reward = { coins: 0, reasons: [] };
 
 interface State {
-  /** The problems the tracks name, read by their ids: for a learner, the published ones. */
-  readonly problems: ReadonlyMap<string, PracticeProblem>;
+  /** The problems the tracks name, read by their ids as briefs: for a learner, the published ones. */
+  readonly problems: ReadonlyMap<string, ProblemBrief>;
   readonly lessons: ReadonlyMap<string, Lesson>;
   readonly tracks: readonly Track[];
   readonly solved: ReadonlySet<string>;
@@ -188,7 +189,9 @@ export class PrepService {
     ]);
     // By their ids, wherever they stand: a list of the site's problems once stopped at 2,000 and dropped
     // the rest from every track without a word (staging, 3 Dec 2026: dsa-cp showed 1,366 of its 1,990 items).
-    const problems = await this.#practice.problemsByIds(
+    // As briefs: a track may name nearly the whole catalogue, and every track page, home page, reminder
+    // and first solve reads this; no question, tests or editorial is needed for it.
+    const problems = await this.#practice.problemBriefsByIds(
       scope,
       tracks.flatMap((t) => t.modules.flatMap((m) => m.items.flatMap((i) => (i.problemId === null ? [] : [i.problemId])))),
     );
@@ -222,7 +225,7 @@ export class PrepService {
               estMinutes: { easy: 20, medium: 40, hard: 60 }[p.difficulty],
               status: state.solved.has(p.id) ? "done" : state.attempted.has(p.id) ? "attempted" : null,
               locked: false,
-              languages: p.question.kind === "code" ? languagesOf(p.question) : [],
+              languages: p.languages,
             },
           ];
         }
@@ -650,8 +653,8 @@ export class PrepService {
   async #withRole(site: PracticeSite, learner: Learner, state: State, role: string | null, tasks: readonly TaskDraft[]): Promise<readonly TaskDraft[]> {
     if (role === null || tasks.length === 0) return tasks;
     const order = { easy: 0, medium: 1, hard: 2 } as const;
-    // Any of the site's problems may be one: every one the learner may read, whole (problems() has no cap).
-    const extras = (await this.#practice.problems(practiceLearner(site.orgId, learner.id)))
+    // Any of the site's problems may be one: every one the learner may read, as a brief (no cap).
+    const extras = (await this.#practice.problemBriefs(practiceLearner(site.orgId, learner.id)))
       .filter((p) => !tasks.some((t) => t.itemId === p.id) && !state.solved.has(p.id) && fitsRole(role, p))
       .sort((a, b) => order[a.difficulty] - order[b.difficulty] || a.title.localeCompare(b.title))
       .slice(0, ROLE_EXTRAS);

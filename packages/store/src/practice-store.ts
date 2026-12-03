@@ -108,6 +108,25 @@ export interface PracticeProblem {
 /** A problem's address, id and place, without its question (problemKeys). */
 export type ProblemKey = Pick<PracticeProblem, "id" | "slug" | "position">;
 
+/**
+ * A problem as a list, a track or a plan shows it, without its question's
+ * body, tests, editorial or hint (problemBriefs, problemBriefsByIds).
+ */
+export interface ProblemBrief {
+  readonly id: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly difficulty: Difficulty;
+  readonly tags: readonly string[];
+  readonly position: number;
+  readonly published: boolean;
+  readonly kind: Question["kind"];
+  /** A code question's default language; null for any other kind. */
+  readonly language: string | null;
+  /** The languages a code question may be answered in, as `languagesOf` gives them; none for any other kind. */
+  readonly languages: readonly string[];
+}
+
 /** A problem's address, title and stem, without the rest of its question (problemTexts). */
 export interface ProblemText {
   readonly slug: string;
@@ -254,6 +273,44 @@ const toProblem = (r: ProblemRow): PracticeProblem => ({
   updatedAt: iso(r.updated_at),
 });
 const PROBLEM_COLUMNS = "id, slug, title, question, difficulty, tags, editorial, hint, from_bank, position, published, updated_at";
+
+interface BriefRow {
+  id: string;
+  slug: string;
+  title: string;
+  difficulty: Difficulty;
+  tags: string[];
+  position: number;
+  published: boolean;
+  kind: Question["kind"];
+  language: string | null;
+  languages: unknown;
+}
+const toBrief = (r: BriefRow): ProblemBrief => {
+  const language = r.kind === "code" ? r.language : null;
+  const listed = Array.isArray(r.languages) ? (r.languages as string[]) : [];
+  return {
+    id: r.id,
+    slug: r.slug,
+    title: r.title,
+    difficulty: r.difficulty,
+    tags: r.tags,
+    position: Number(r.position),
+    published: r.published,
+    kind: r.kind,
+    language,
+    // As languagesOf: the listed ones, or else the default alone.
+    languages: r.kind !== "code" ? [] : listed.length > 0 ? listed : language === null ? [] : [language],
+  };
+};
+/**
+ * A brief's columns. The three fields of the question come out of one
+ * jsonb_to_record, so each row's question is read from its TOAST once, not
+ * once a field (3,600 problems, 109 MB of questions, local Postgres 16:
+ * 36 ms, against 86 ms for three `->>`); nothing else of it leaves Postgres.
+ */
+const BRIEF_FROM = `SELECT p.id, p.slug, p.title, p.difficulty, p.tags, p.position, p.published, q.kind, q.language, q.languages
+  FROM practice_problems p CROSS JOIN LATERAL jsonb_to_record(p.question) AS q(kind text, language text, languages jsonb)`;
 
 interface ContestRow {
   id: string;
@@ -535,8 +592,9 @@ export class PracticeStore {
    * 2,839 problems on 3 Dec 2026, and the 2,000 this once stopped at dropped
    * the highest places from every list, track and quiz without a word. A
    * caller that knows which problems it wants reads them by id
-   * (`problemsByIds`); one that wants addresses or texts alone, `problemKeys`
-   * or `problemTexts`.
+   * (`problemsByIds`); one that shows them in a list or a track,
+   * `problemBriefs` or `problemBriefsByIds`; one that wants addresses or
+   * texts alone, `problemKeys` or `problemTexts`.
    */
   async problems(scope: PracticeScope): Promise<readonly PracticeProblem[]> {
     return scoped(this.#sql, scope, async (tx) =>
@@ -560,6 +618,27 @@ export class PracticeStore {
           wanted,
         ])
       ).map(toProblem),
+    );
+  }
+
+  /**
+   * Every problem the scope may read, in problems()' order, as a brief: what
+   * the /problems list, progress and a plan's role extras show. problems()
+   * reads each whole, question, tests and editorial (some 75 MB for 3,600
+   * problems, measured 3 Dec 2026); a brief is a few hundred bytes. No cap.
+   */
+  async problemBriefs(scope: PracticeScope): Promise<readonly ProblemBrief[]> {
+    return scoped(this.#sql, scope, async (tx) =>
+      (await tx.query<BriefRow>(`${BRIEF_FROM} WHERE p.org_id = $1 ORDER BY p.position, p.created_at`, [scope.orgId])).map(toBrief),
+    );
+  }
+
+  /** problemsByIds as briefs: the problems with these ids the scope may read, each once, in problems()' order (a track's items). */
+  async problemBriefsByIds(scope: PracticeScope, ids: readonly string[]): Promise<readonly ProblemBrief[]> {
+    const wanted = [...new Set(ids)];
+    if (wanted.length === 0) return [];
+    return scoped(this.#sql, scope, async (tx) =>
+      (await tx.query<BriefRow>(`${BRIEF_FROM} WHERE p.org_id = $1 AND p.id = ANY($2::text[]) ORDER BY p.position, p.created_at`, [scope.orgId, wanted])).map(toBrief),
     );
   }
 

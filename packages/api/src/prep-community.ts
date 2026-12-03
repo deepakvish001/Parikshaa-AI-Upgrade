@@ -187,7 +187,8 @@ export class PrepCommunity {
   async problemCompanies(site: PracticeSite, learner: Learner | null): Promise<ReadonlyMap<string, readonly { readonly slug: string; readonly name: string }[]>> {
     const scope = practiceLearner(site.orgId, null);
     const [companies, reports, plus] = await Promise.all([this.#store.companies(scope), this.#store.reports(scope), this.#holdsPlus(site, learner)]);
-    const problems = await this.#practice.problemsByIds(scope, reports.map((r) => r.problemId));
+    // Only which reported problems are shown: their briefs by id (the learner's scope reads the published ones alone).
+    const problems = await this.#practice.problemBriefsByIds(scope, reports.map((r) => r.problemId));
     const published = new Set(problems.filter((p) => p.published).map((p) => p.id));
     const since = addDays(this.#today(), -180);
     const out = new Map<string, { slug: string; name: string }[]>();
