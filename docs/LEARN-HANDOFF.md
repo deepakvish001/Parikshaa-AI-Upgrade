@@ -478,7 +478,7 @@ hi kaam ki list hai; ye session usi kram me chal raha. Pakki jad (logs se):
   6. **Editorial lambe:** 8–10k shabd ya usse bhi zyada, pehle diye format (EDITORIAL-STYLE) me, sab ek jaise.
   7. **Pictures poori aayein, lesson ka design mock UI jaisa render ho.**
   8. **Kaam parallel chalao** (kai workflows ek saath).
-  Plan workflow `wf_…` (neeche) `docs/learn/launch/STAGING-FINISH.md` likhega: lanes, file ownership, kram, editorial ka naap aur kharch.
+  Plan workflow `wf_ef6be4bf-485` (read-only, 5 readers → plan) `docs/learn/launch/STAGING-FINISH.md` likhega; session ruke to wahi workflow dobara: lanes, file ownership, kram, editorial ka naap aur kharch.
 
 **AGLA SESSION YAHAN SE SHURU KARE (1 Dec 2026, 15:30 UTC; `session_01MiRzQ8bF1sYH2WKdfvLHWh` ka context bhar gaya):**
 
