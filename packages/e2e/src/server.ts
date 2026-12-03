@@ -62,6 +62,9 @@ const sql = connect(appUrl, { max: Number.parseInt(process.env["DATABASE_POOL_MA
 const { app } = assemble({
   sql,
   client: fakeModel({ latencyMs: Number.parseInt(process.env["E2E_MODEL_LATENCY_MS"] ?? "300", 10) }).client,
+  // Sahayak's AI as every server has it: coming soon in the paid plan (sahayak.ts TUTOR_COMING_SOON), unless the
+  // run opens it as a server would on purpose (SAHAYAK=on), to drive the scripted model.
+  ...(process.env["SAHAYAK"] === "on" ? { tutorSoon: false } : {}),
   secret: SECRET,
   dataKey: DATA_KEY,
   // Razorpay without Razorpay: the browser suite's Checkout signs with the fake's key secret.

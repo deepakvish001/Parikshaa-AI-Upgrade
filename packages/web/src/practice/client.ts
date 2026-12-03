@@ -50,6 +50,8 @@ export interface ProblemSummary {
   readonly acceptance: number | null;
   readonly solvedBy: number;
   readonly status: Standing;
+  /** Asked with a reading language only: the reading languages this problem has (its title is in the one asked for when it has it). */
+  readonly textLanguages?: readonly TextLanguage[];
 }
 
 export interface Problem {
@@ -324,8 +326,8 @@ export class PracticeClient {
     await this.#request("/me", { method: "DELETE" });
   }
 
-  async problems(): Promise<readonly ProblemSummary[]> {
-    return (await this.#request<{ problems: ProblemSummary[] }>("/problems")).problems;
+  async problems(options: ReadingOptions = {}): Promise<readonly ProblemSummary[]> {
+    return (await this.#request<{ problems: ProblemSummary[] }>(`/problems${query({ textLang: options.textLang })}`)).problems;
   }
 
   problem(slug: string, contest?: string, options: ReadingOptions = {}): Promise<Problem> {
@@ -410,12 +412,12 @@ export class PracticeClient {
     return this.#request("/home");
   }
 
-  async tracks(): Promise<readonly TrackSummary[]> {
-    return (await this.#request<{ tracks: TrackSummary[] }>("/tracks")).tracks;
+  async tracks(options: ReadingOptions = {}): Promise<readonly TrackSummary[]> {
+    return (await this.#request<{ tracks: TrackSummary[] }>(`/tracks${query({ textLang: options.textLang })}`)).tracks;
   }
 
-  track(slug: string): Promise<TrackView> {
-    return this.#request(`/tracks/${encodeURIComponent(slug)}`);
+  track(slug: string, options: ReadingOptions = {}): Promise<TrackView> {
+    return this.#request(`/tracks/${encodeURIComponent(slug)}${query({ textLang: options.textLang })}`);
   }
 
   lesson(slug: string, options: ReadingOptions = {}): Promise<Lesson> {
@@ -426,9 +428,17 @@ export class PracticeClient {
     return this.#post(`/lessons/${encodeURIComponent(slug)}/done`);
   }
 
-  /** Hand in a lesson's quiz; `questions`, when given, are the ones asked (a Learn course in one language asks only its own), and only they are checked. */
-  lessonQuiz(slug: string, answers: Readonly<Record<string, string>>, questions?: readonly string[]): Promise<QuizResult> {
-    return this.#post(`/lessons/${encodeURIComponent(slug)}/quiz`, questions === undefined ? { answers } : { answers, questions });
+  /**
+   * Hand in a lesson's quiz; `questions`, when given, are the ones asked (a Learn course in one language asks only its
+   * own), and only they are checked. With `textLang`, the right answers and explanations come back in that reading
+   * language where they have it.
+   */
+  lessonQuiz(slug: string, answers: Readonly<Record<string, string>>, questions?: readonly string[], options: ReadingOptions = {}): Promise<QuizResult> {
+    return this.#post(`/lessons/${encodeURIComponent(slug)}/quiz`, {
+      answers,
+      ...(questions === undefined ? {} : { questions }),
+      ...(options.textLang === undefined ? {} : { textLang: options.textLang }),
+    });
   }
 
   shareCode(slug: string, language: string, source: string): Promise<{ readonly id: string; readonly path: string }> {
@@ -781,6 +791,10 @@ export interface TrackSummary {
   readonly modules: number;
   readonly items: number;
   readonly done: number;
+  /** Asked with a reading language only: the one the track's title and description were served in. */
+  readonly textLanguage?: TextLanguage;
+  /** Asked with a reading language only: the reading languages the track has. */
+  readonly textLanguages?: readonly TextLanguage[];
 }
 
 export interface TrackItem {
@@ -803,6 +817,10 @@ export interface TrackView {
   readonly items: number;
   readonly done: number;
   readonly modules: readonly { readonly title: string; readonly done: number; readonly items: readonly TrackItem[] }[];
+  /** Asked with a reading language only: the one the track's title and description were served in (module and item titles each in it where they have one). */
+  readonly textLanguage?: TextLanguage;
+  /** Asked with a reading language only: the reading languages the track has. */
+  readonly textLanguages?: readonly TextLanguage[];
 }
 
 export interface Lesson {

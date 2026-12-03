@@ -1,6 +1,6 @@
 import { fitsRole, ROLE_SLUGS, type PrepRole } from "./prep-roles.js";
 import { randomBytes } from "node:crypto";
-import { candidateQuestion, scoreDeterministic, type OrgId } from "@parikshaa/core";
+import { candidateQuestion, scoreDeterministic, type OrgId, type TextLanguage } from "@parikshaa/core";
 import {
   practiceLearner,
   practiceStaff,
@@ -19,7 +19,8 @@ import {
   type TaskDraft,
   type Track,
 } from "@parikshaa/store";
-import { PracticeError, istDay, slugOf, streaks, type People } from "./practice.js";
+import { localizeLesson, localizeProblem, localizeTrack, TitleCache, titleIn } from "./content-view.js";
+import { PracticeError, istDay, slugOf, streaks, type People, type ReadingOptions } from "./practice.js";
 import { addDays, countStudyDays, daysBetween, generatePlan, reschedule, review, studyDays, type PlanItem } from "./prep-plan.js";
 import type { PrepPlus } from "./prep-plus.js";
 
@@ -131,6 +132,9 @@ export class PrepService {
   readonly #warn: (line: string) => void;
   /** Tracks already warned of, each with the count it was warned at: a page is read often, the log hears once. */
   readonly #warned = new Map<string, number>();
+  /** The published problems' and lessons' titles in every language, for a track in a reading language (content-view.ts). */
+  readonly #problemTitles: TitleCache;
+  readonly #lessonTitles: TitleCache;
 
   constructor(options: {
     practice: PracticeStore;
@@ -151,6 +155,14 @@ export class PrepService {
     this.#planLate = options.planLate ?? (async () => undefined);
     this.#warn = options.warn ?? (() => undefined);
     this.#now = options.now ?? (() => Date.now());
+    this.#problemTitles = new TitleCache({
+      stamp: (orgId) => this.#practice.problemTitleStamp(practiceLearner(orgId, null)),
+      titles: (orgId) => this.#practice.problemTitles(practiceLearner(orgId, null)),
+    });
+    this.#lessonTitles = new TitleCache({
+      stamp: (orgId) => this.#store.lessonTitleStamp(practiceLearner(orgId, null)),
+      titles: (orgId) => this.#store.lessonTitles(practiceLearner(orgId, null)),
+    });
   }
 
   /**
@@ -184,11 +196,11 @@ export class PrepService {
 
   // --- what a learner has done -----------------------------------------------------------
 
-  async #state(site: PracticeSite, learner: Learner | null): Promise<State> {
+  async #state(site: PracticeSite, learner: Learner | null, withTranslations = false): Promise<State> {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
     const [lessons, tracks, progress, done, frozen] = await Promise.all([
       this.#store.lessons(scope),
-      this.#store.tracks(scope),
+      this.#store.tracks(scope, { withTranslations }),
       this.#practice.progress(scope),
       this.#store.lessonsDone(scope),
       this.#store.freezes(scope),
@@ -273,20 +285,49 @@ export class PrepService {
 
   // --- tracks and lessons -------------------------------------------------------------------
 
-  async tracks(site: PracticeSite, learner: Learner | null) {
-    const state = await this.#state(site, learner);
+  /**
+   * A track's items' titles in a reading language (plan P21): a problem's and a lesson's, each in the language asked
+   * for where it has one, from the titles kept (content-view.ts TitleCache).
+   */
+  async #itemTitles(site: PracticeSite, want: TextLanguage): Promise<(item: ItemView & { id: string }) => ItemView & { id: string }> {
+    const [problems, lessons] = await Promise.all([this.#problemTitles.of(site.orgId), this.#lessonTitles.of(site.orgId)]);
+    return (item) => ({ ...item, title: titleIn((item.kind === "problem" ? problems : lessons).get(item.id), item.title, want) });
+  }
+
+  /** The tracks. With a reading language (`textLang`, plan P21), each one's title and description in it where it has them, and its languages. */
+  async tracks(site: PracticeSite, learner: Learner | null, reading: ReadingOptions = {}) {
+    const want = reading.textLang;
+    const state = await this.#state(site, learner, want !== undefined);
     return state.tracks.map((t) => {
       const items = this.#items(t, state).flatMap((m) => m.items);
-      return { slug: t.slug, title: t.title, description: t.description, modules: t.modules.length, items: items.length, done: items.filter((i) => i.status === "done").length };
+      const shown = want === undefined ? null : localizeTrack(t, want);
+      const track = shown?.value ?? t;
+      return {
+        slug: t.slug,
+        title: track.title,
+        description: track.description,
+        modules: t.modules.length,
+        items: items.length,
+        done: items.filter((i) => i.status === "done").length,
+        ...(shown === null ? {} : { textLanguage: shown.served, textLanguages: shown.available }),
+      };
     });
   }
 
-  async track(site: PracticeSite, slug: string, learner: Learner | null) {
-    const state = await this.#state(site, learner);
-    const track = state.tracks.find((t) => t.slug === slug);
-    if (track === undefined) throw new PracticeError("not_found", "No such track");
+  /**
+   * A track, module by module. With a reading language (`textLang`, plan P21), its title, description, modules' and
+   * items' titles in it where they have one, and the track's languages; without, exactly as before.
+   */
+  async track(site: PracticeSite, slug: string, learner: Learner | null, reading: ReadingOptions = {}) {
+    const want = reading.textLang;
+    const state = await this.#state(site, learner, want !== undefined);
+    const found = state.tracks.find((t) => t.slug === slug);
+    if (found === undefined) throw new PracticeError("not_found", "No such track");
     const locked = await this.#locked(site, learner, state.tracks);
-    const modules = this.#items(track, state, locked).map((m) => ({ title: m.title, items: m.items.map(({ id: _, ...item }) => item) }));
+    const shown = want === undefined ? null : localizeTrack(found, want);
+    const track = shown?.value ?? found;
+    const titled = want === undefined ? null : await this.#itemTitles(site, want);
+    const modules = this.#items(track, state, locked).map((m) => ({ title: m.title, items: m.items.map((i) => titled?.(i) ?? i).map(({ id: _, ...item }) => item) }));
     const items = modules.flatMap((m) => m.items);
     return {
       slug: track.slug,
@@ -295,16 +336,25 @@ export class PrepService {
       items: items.length,
       done: items.filter((i) => i.status === "done").length,
       modules: modules.map((m) => ({ ...m, done: m.items.filter((i) => i.status === "done").length })),
+      ...(shown === null ? {} : { textLanguage: shown.served, textLanguages: shown.available }),
     };
   }
 
-  async lesson(site: PracticeSite, slug: string, learner: Learner | null) {
+  /**
+   * A lesson as a learner may see it. With a reading language (`textLang`, plan P21), its title, body and quiz in
+   * that language where they have one, and which was served: put through content-view.ts first, so the Plus lock
+   * below blanks the body in every language alike. Without, exactly as before.
+   */
+  async lesson(site: PracticeSite, slug: string, learner: Learner | null, reading: ReadingOptions = {}) {
+    const want = reading.textLang;
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
-    const lesson = await this.#store.lessonBySlug(scope, slug);
-    if (lesson === null) throw new PracticeError("not_found", "No such lesson");
+    const found = await this.#store.lessonBySlug(scope, slug, { withTranslations: want !== undefined });
+    if (found === null) throw new PracticeError("not_found", "No such lesson");
+    const localized = want === undefined ? null : localizeLesson(found, want);
+    const lesson = localized?.value ?? found;
     const done = learner === null ? false : (await this.#store.lessonsDone(scope)).some((d) => d.lessonId === lesson.id);
     const locked = (await this.#locked(site, learner, await this.#store.tracks(scope))).has(lesson.id);
-    const quiz = locked ? [] : await this.#quiz(site, lesson.id);
+    const quiz = locked ? [] : await this.#quiz(site, lesson.id, want);
     return {
       slug: lesson.slug,
       title: lesson.title,
@@ -316,6 +366,7 @@ export class PrepService {
       locked,
       // Asked as candidates see questions: no answer in them.
       quiz: quiz.map((p) => ({ slug: p.slug, title: p.title, question: candidateQuestion(p.question) })),
+      ...(localized === null ? {} : { textLanguage: localized.served, textLanguages: localized.available }),
     };
   }
 
@@ -324,15 +375,18 @@ export class PrepService {
    * at once. A hidden one stays in the quiz's list but is not asked, so a quiz
    * drafted with problems not shown yet (an editor's step) asks them once
    * someone who may publish shows them, and a problem taken down leaves every
-   * quiz at once (VS6, D32). Read in the staff scope for the answer keys.
+   * quiz at once (VS6, D32). Read in the staff scope for the answer keys. In a
+   * reading language (`want`), each question's texts in it where it has them:
+   * options by position, so an answer means the same in every language.
    */
-  async #quiz(site: PracticeSite, lessonId: string): Promise<readonly PracticeProblem[]> {
+  async #quiz(site: PracticeSite, lessonId: string, want?: TextLanguage): Promise<readonly PracticeProblem[]> {
     const ids = await this.#store.lessonQuiz(practiceStaff(site.orgId), lessonId);
     if (ids.length === 0) return [];
-    const byId = new Map((await this.#practice.problemsByIds(practiceStaff(site.orgId), ids)).map((p) => [p.id, p]));
+    const byId = new Map((await this.#practice.problemsByIds(practiceStaff(site.orgId), ids, { withTranslations: want !== undefined })).map((p) => [p.id, p]));
     return ids
       .map((id) => byId.get(id))
-      .filter((p): p is PracticeProblem => p !== undefined && p.published && (p.question.kind === "mcq" || p.question.kind === "numeric"));
+      .filter((p): p is PracticeProblem => p !== undefined && p.published && (p.question.kind === "mcq" || p.question.kind === "numeric"))
+      .map((p) => (want === undefined ? p : localizeProblem(p, want).value));
   }
 
   /**
@@ -342,12 +396,13 @@ export class PrepService {
    * language asks only its own); the rest are neither scored nor sent to
    * revision.
    */
-  async takeLessonQuiz(site: PracticeSite, learner: Learner, slug: string, answers: Readonly<Record<string, string>>, asked?: readonly string[]) {
+  async takeLessonQuiz(site: PracticeSite, learner: Learner, slug: string, answers: Readonly<Record<string, string>>, asked?: readonly string[], reading: ReadingOptions = {}) {
     const scope = practiceLearner(site.orgId, learner.id);
     const lesson = await this.#store.lessonBySlug(scope, slug);
     if (lesson === null) throw new PracticeError("not_found", "No such lesson");
     if ((await this.#locked(site, learner, await this.#store.tracks(scope))).has(lesson.id)) throw new PracticeError("plus_required", "This lesson comes with Plus");
-    const whole = await this.#quiz(site, lesson.id);
+    // In a reading language, the right answer and its explanation in it: checked by position, the same in every language.
+    const whole = await this.#quiz(site, lesson.id, reading.textLang);
     if (whole.length === 0) throw new PracticeError("invalid", "This lesson has no quiz");
     const quiz = asked === undefined ? whole : whole.filter((p) => asked.includes(p.slug));
     if (quiz.length === 0) throw new PracticeError("invalid", "None of these questions is in this lesson's quiz");

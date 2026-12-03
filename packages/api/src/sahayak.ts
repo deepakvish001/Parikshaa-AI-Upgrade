@@ -17,10 +17,23 @@ import type { PrepPlus } from "./prep-plus.js";
  * first hint, rung 1 is that hint: no model, no credits. The learner's code is text to read,
  * never instructions to follow. Each answer costs credits, taken before the
  * model is asked and given back if it fails; its spend counts toward the
- * organisation's monthly model budget.
+ * organisation's monthly model budget. While the AI is coming soon
+ * (TUTOR_COMING_SOON), only the author's first hint is given.
  */
 
 export const DEFAULT_TUTOR_MODEL = "claude-opus-5-5";
+
+/**
+ * Sahayak's AI is a paid-plan feature that is not open yet (owner, 3 Dec 2026: the launch is free, and AI shows
+ * "Coming soon in paid plan"). While this is true, every ask that would call the model (a hint the author did not
+ * write, a review, a doubt, follow-ups, a reply to one, a note's draft) is refused with 403 `coming_soon` before a
+ * credit is taken or the model is called; the author's own first hint, the history and forgetting stay open. A code
+ * constant, not a setting, so staging and production cannot differ; a server opens the AI only on purpose
+ * (`SAHAYAK=on`, main.ts), once the paid plan is.
+ */
+export const TUTOR_COMING_SOON = true;
+/** What a learner is told when they ask for one of those. */
+export const COMING_SOON_MESSAGE = "Coming soon in paid plan";
 
 /** Credits each kind of answer costs. The first hint is cheap: it is the one most asked. */
 export const TUTOR_CREDITS = { hint1: 10, hint: 20, review: 40, doubt: 15, notes: 15, followup: 15, followupReply: 10 } as const;
@@ -186,6 +199,8 @@ export class Sahayak {
   readonly #plus: PrepPlus;
   readonly #now: () => number;
   readonly #lessonOpen: (site: PracticeSite, learner: Learner, slug: string) => Promise<boolean>;
+  /** The AI is coming soon (TUTOR_COMING_SOON): every ask that would call the model is refused. */
+  readonly soon: boolean;
 
   constructor(options: {
     client: Anthropic | null;
@@ -196,7 +211,10 @@ export class Sahayak {
     now?: () => number;
     /** Whether a lesson is open to the learner: one that needs Plus is not read to the tutor for them. */
     lessonOpen?: (site: PracticeSite, learner: Learner, slug: string) => Promise<boolean>;
+    /** The AI is coming soon; TUTOR_COMING_SOON when absent. False only for a server that opens it on purpose, and for tests of the AI itself. */
+    soon?: boolean;
   }) {
+    this.soon = options.soon ?? TUTOR_COMING_SOON;
     this.#client = options.client;
     this.#model = options.model ?? DEFAULT_TUTOR_MODEL;
     this.#practice = options.practice;
@@ -213,7 +231,14 @@ export class Sahayak {
     return lesson;
   }
 
+  /** Refuses an ask that would call the model while the AI is coming soon: before anything is read, spent or sent. */
+  #notSoon(): void {
+    if (this.soon) throw new PracticeError("coming_soon", COMING_SOON_MESSAGE);
+  }
+
   async #open(site: PracticeSite): Promise<Anthropic> {
+    // Every ask that calls the model comes through here: the last stop before a credit is taken.
+    this.#notSoon();
     const settings = await this.#plus.settings(site.orgId);
     if (!settings.tutorEnabled || this.#client === null) throw new PracticeError("unavailable", "The tutor is not available on this site");
     if (!(await this.#plus.store.withinBudget(site.orgId, monthStart(this.#now())))) {
@@ -245,10 +270,12 @@ export class Sahayak {
     const rung = Math.max(0, ...entries.filter((e) => e.mode === "hint").map((e) => e.hintLevel ?? 0));
     const failures = submissions.filter((s) => s.status !== "passed").length;
     const next = rung >= 4 ? null : rung + 1;
-    const credits = next === 1 ? (authored(problem) ? 0 : TUTOR_CREDITS.hint1) : TUTOR_CREDITS.hint;
+    const own = next === 1 && authored(problem);
+    const credits = next === 1 ? (own ? 0 : TUTOR_CREDITS.hint1) : TUTOR_CREDITS.hint;
     return {
       entries: entries.map(({ id, mode, hintLevel, question, answer, credits, createdAt, data }) => ({ id, mode, hintLevel, question, answer, credits, createdAt, data: data ?? null })),
-      nextHint: next === null ? null : { level: next, credits, available: next < 4 || failures >= SOLUTION_AFTER_FAILURES },
+      // `soon`: the next hint needs the model while the AI is coming soon (the author's own first hint never does).
+      nextHint: next === null ? null : { level: next, credits, available: next < 4 || failures >= SOLUTION_AFTER_FAILURES, soon: this.soon && !own },
       failures,
       costs: TUTOR_CREDITS,
     };
@@ -333,6 +360,8 @@ export class Sahayak {
   async hint(site: PracticeSite, learner: Learner, slug: string, input: { code?: string | undefined; language?: string | undefined; replyIn: "en" | "hi" }): Promise<TutorAnswer> {
     const problem = await this.#problem(site, learner, slug);
     const { nextHint } = await this.history(site, learner, slug);
+    // The author's own first hint is given while the AI is coming soon; any other rung needs the model.
+    if (nextHint?.soon === true) this.#notSoon();
     if (nextHint === null) throw new PracticeError("invalid", "Every hint for this problem has been given; the last one has the solution");
     if (!nextHint.available) throw new PracticeError("invalid", `The worked solution opens after ${SOLUTION_AFTER_FAILURES} wrong submissions. Try once more with the hints so far.`);
     if (nextHint.level === 1 && authored(problem)) {
@@ -360,6 +389,7 @@ export class Sahayak {
 
   /** A review of the learner's latest submission of a problem. */
   async review(site: PracticeSite, learner: Learner, slug: string, replyIn: "en" | "hi"): Promise<TutorAnswer> {
+    this.#notSoon();
     const problem = await this.#problem(site, learner, slug);
     const [latest] = await this.#practice.submissions(practiceLearner(site.orgId, learner.id), { problemId: problem.id, limit: 1 });
     if (latest === undefined || latest.language === null) throw new PracticeError("invalid", "Submit your code first, then ask for a review");
@@ -394,6 +424,7 @@ export class Sahayak {
    * what an interviewer asks once the code works.
    */
   async followups(site: PracticeSite, learner: Learner, slug: string, replyIn: "en" | "hi"): Promise<TutorAnswer> {
+    this.#notSoon();
     const problem = await this.#problem(site, learner, slug);
     const accepted = await this.#accepted(site, learner, problem.id, "Solve the problem first; then Sahayak asks you the interviewer's follow-up questions");
     const request = [
@@ -414,6 +445,7 @@ export class Sahayak {
 
   /** The learner's answer to one of those questions, and how an interviewer would take it. */
   async replyToFollowup(site: PracticeSite, learner: Learner, slug: string, followupId: string, index: number, reply: string, replyIn: "en" | "hi"): Promise<TutorAnswer> {
+    this.#notSoon();
     const text = reply.trim();
     if (text.length < 3 || text.length > 4000) throw new PracticeError("invalid", "Answer in 3 to 4,000 characters");
     const problem = await this.#problem(site, learner, slug);
@@ -442,6 +474,7 @@ export class Sahayak {
 
   /** A question about a problem, or about a lesson. */
   async doubt(site: PracticeSite, learner: Learner, about: { problem?: string | undefined; lesson?: string | undefined }, question: string, replyIn: "en" | "hi"): Promise<TutorAnswer> {
+    this.#notSoon();
     const text = question.trim();
     if (text.length < 3 || text.length > 2000) throw new PracticeError("invalid", "Ask in 3 to 2,000 characters");
     let context: string;
@@ -470,6 +503,7 @@ export class Sahayak {
    * solution they have not reached; it is built from their own accepted code.
    */
   async notesDraft(site: PracticeSite, learner: Learner, about: { problem?: string | undefined; lesson?: string | undefined }, replyIn: "en" | "hi"): Promise<TutorAnswer> {
+    this.#notSoon();
     const language = replyIn === "hi" ? "Hindi (Devanagari), keeping technical terms in English" : "English";
     if (about.problem !== undefined) {
       const problem = await this.#problem(site, learner, about.problem);

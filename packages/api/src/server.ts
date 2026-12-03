@@ -114,6 +114,12 @@ import * as S from "./schemas.js";
 import { AttemptError, ExamInvalidError, ExamService, Forbidden, SpendCapReached } from "./service.js";
 import { LoginThrottle, WeakPassword, refusalOf, type Actor, type Permission, type StaffAuth } from "./staff-auth.js";
 
+/** The commit a server was built from, from its environment (`GIT_SHA`): 7 to 64 hex digits, lower case; null for none or anything else. */
+export function shaFromEnv(env: Readonly<Record<string, string | undefined>>): string | null {
+  const sha = (env["GIT_SHA"] ?? "").trim().toLowerCase();
+  return /^[0-9a-f]{7,64}$/.test(sha) ? sha : null;
+}
+
 export interface ServerOptions {
   readonly service: ExamService;
   readonly tokens: AttemptTokens;
@@ -232,6 +238,11 @@ export interface ServerOptions {
    * opens the site in the app with no browser bar. Absent: none.
    */
   readonly androidApp?: { readonly packageName: string; readonly fingerprints: readonly string[] } | null;
+  /**
+   * The commit this server was built from (`GIT_SHA`, main.ts), given by /health so a check after a deploy can tell
+   * which code answers (STAGING-FINISH §9 T0). Absent: /health says only that it is up, as before.
+   */
+  readonly sha?: string | null;
   /**
    * Structured request logs. Off unless given. Each line names the route
    * pattern, status, duration and organisation — never a body, a query string,
@@ -539,6 +550,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         coupon_invalid: 422,
         too_large: 413,
         busy: 429,
+        // A paid-plan feature not open yet (Sahayak's AI): refused before anything is spent.
+        coming_soon: 403,
       }[error.code];
       if (error.code === "busy") reply.header("retry-after", "600");
       return reply.code(status).send({ error: error.code, message: error.message });
@@ -1383,10 +1396,18 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       },
     );
 
+    const sha = options.sha ?? null;
     routes.get(
       "/health",
-      { schema: { tags: INSTITUTION, summary: "Liveness", response: { 200: S.okResponse } } },
-      async (_request, reply) => reply.send({ ok: true }),
+      {
+        schema: {
+          tags: INSTITUTION,
+          summary: "Liveness",
+          description: "With `sha` when the server knows the commit it was built from.",
+          response: { 200: S.okResponse.extend({ sha: z.string().optional().describe("The commit this server was built from.") }) },
+        },
+      },
+      async (_request, reply) => reply.send(sha === null ? { ok: true } : { ok: true, sha }),
     );
 
     registerBankRoutes(routes, { service, bank: options.bank, media: options.media, staff });

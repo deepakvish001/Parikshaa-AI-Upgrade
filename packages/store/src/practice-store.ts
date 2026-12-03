@@ -1,4 +1,4 @@
-import type { OrgId, Question, TextLanguage } from "@parikshaa/core";
+import { TEXT_LANGUAGES, type OrgId, type Question, type TextLanguage } from "@parikshaa/core";
 import { z } from "zod";
 import type { Difficulty } from "./question-bank.js";
 import { moveTimeout, storedFloor } from "./inline-tests.js";
@@ -341,6 +341,59 @@ const toProblem = (r: ProblemRow): PracticeProblem => ({
   updatedAt: iso(r.updated_at),
 });
 const PROBLEM_COLUMNS = "id, slug, title, question, difficulty, tags, editorial, hint, from_bank, position, published, updated_at";
+/** A problem row as read with its language and its texts in other languages (problemBySlug's and problemsByIds' `withTranslations`). */
+type TextRow = ProblemRow & { text_language?: TextLanguage; translations?: unknown };
+const withTexts = (r: TextRow): PracticeProblem => ({ ...toProblem(r), textLanguage: r.text_language!, translations: readTranslations(problemTextOverlay, r.translations) });
+
+/**
+ * A row's title in each language it has one in: its own (`textLanguage`, the title column) and each of its
+ * `translations`. What a list or a track needs of a row's texts in other languages (plan P21; packages/api
+ * content-view.ts `TitleCache`), without the rest of them.
+ */
+export interface TextTitles {
+  readonly textLanguage: TextLanguage;
+  /** Its title in each language other than its own that it has a text in. */
+  readonly titles: Readonly<Partial<Record<TextLanguage, string>>>;
+}
+
+/** The tables whose rows have titles in other languages (migration 0079). */
+type TitledTable = "practice_problems" | "prep_lessons";
+
+/**
+ * Every row's titles (TextTitles) of a table the scope may read, by id. Reads each row's `translations` whole
+ * (Postgres cannot read one key of a stored jsonb without it): a caller keeps what it reads while `readTitleStamp` stays the same.
+ * A title the strict overlay would refuse (empty, or longer than a title may be) reads as missing.
+ */
+export async function readTextTitles(tx: SqlExecutor, table: TitledTable, orgId: OrgId): Promise<ReadonlyMap<string, TextTitles>> {
+  const columns = TEXT_LANGUAGES.map((_, i) => `translations->$${i + 2}->>'title' AS t${i}`).join(", ");
+  const rows = await tx.query<Record<string, string | null> & { id: string; text_language: TextLanguage }>(`SELECT id, text_language, ${columns} FROM ${table} WHERE org_id = $1`, [
+    orgId,
+    ...TEXT_LANGUAGES,
+  ]);
+  return new Map(
+    rows.map((r) => {
+      const titles: Partial<Record<TextLanguage, string>> = {};
+      TEXT_LANGUAGES.forEach((lang, i) => {
+        const title = r[`t${i}`];
+        if (lang !== r.text_language && typeof title === "string" && title.trim() !== "" && title.length <= 160) titles[lang] = title;
+      });
+      return [r.id, { textLanguage: r.text_language, titles }];
+    }),
+  );
+}
+
+/**
+ * Where a table's rows the scope may read stand, without reading their texts: how many, and the sum of their
+ * `updated_at` (exact, in microseconds). Every write of a row moves its `updated_at`, so the stamp moves when any title
+ * could have, also for a write committed after a later one (which a latest-change alone would miss).
+ */
+export async function readTitleStamp(tx: SqlExecutor, table: TitledTable, orgId: OrgId): Promise<string> {
+  const [row] = await tx.query<{ n: number | string; s: string | number | null }>(
+    `SELECT count(*) AS n, sum(extract(epoch FROM updated_at)::numeric) AS s FROM ${table} WHERE org_id = $1`,
+    [orgId],
+  );
+  return `${Number(row?.n ?? 0)}:${row?.s ?? ""}`;
+}
 
 interface BriefRow {
   id: string;
@@ -674,18 +727,21 @@ export class PracticeStore {
    * The problems with these ids that the scope may read (a learner's: the
    * published ones, by row-level security), each once, in problems()' order.
    * An id that is not one of them is left out. What a track, a lesson's quiz,
-   * a plan or a list names, read by its ids wherever the problems stand.
+   * a plan or a list names, read by its ids wherever the problems stand. With
+   * `withTranslations`, each with its language and its texts in other languages
+   * (plan P21: a lesson's quiz in the reading language).
    */
-  async problemsByIds(scope: PracticeScope, ids: readonly string[]): Promise<readonly PracticeProblem[]> {
+  async problemsByIds(scope: PracticeScope, ids: readonly string[], options: { readonly withTranslations?: boolean } = {}): Promise<readonly PracticeProblem[]> {
     const wanted = [...new Set(ids)];
     if (wanted.length === 0) return [];
+    const texts = options.withTranslations === true;
     return scoped(this.#sql, scope, async (tx) =>
       (
-        await tx.query<ProblemRow>(`SELECT ${PROBLEM_COLUMNS} FROM practice_problems WHERE org_id = $1 AND id = ANY($2::text[]) ORDER BY position, created_at`, [
-          scope.orgId,
-          wanted,
-        ])
-      ).map(toProblem),
+        await tx.query<TextRow>(
+          `SELECT ${PROBLEM_COLUMNS}${texts ? ", text_language, translations" : ""} FROM practice_problems WHERE org_id = $1 AND id = ANY($2::text[]) ORDER BY position, created_at`,
+          [scope.orgId, wanted],
+        )
+      ).map(texts ? withTexts : toProblem),
     );
   }
 
@@ -738,14 +794,28 @@ export class PracticeStore {
   async problemBySlug(scope: PracticeScope, slug: string, options: { readonly withTranslations?: boolean } = {}): Promise<PracticeProblem | null> {
     const texts = options.withTranslations === true;
     return scoped(this.#sql, scope, async (tx) => {
-      const rows = await tx.query<ProblemRow & { text_language?: TextLanguage; translations?: unknown }>(
-        `SELECT ${PROBLEM_COLUMNS}${texts ? ", text_language, translations" : ""} FROM practice_problems WHERE org_id = $1 AND slug = $2`,
-        [scope.orgId, slug],
-      );
+      const rows = await tx.query<TextRow>(`SELECT ${PROBLEM_COLUMNS}${texts ? ", text_language, translations" : ""} FROM practice_problems WHERE org_id = $1 AND slug = $2`, [
+        scope.orgId,
+        slug,
+      ]);
       const r = rows[0];
       if (r === undefined) return null;
-      return texts ? { ...toProblem(r), textLanguage: r.text_language!, translations: readTranslations(problemTextOverlay, r.translations) } : toProblem(r);
+      return texts ? withTexts(r) : toProblem(r);
     });
+  }
+
+  /**
+   * The titles (TextTitles) of every problem the scope may read (a learner's: the published ones), by id: a list's or
+   * a track's titles in another language (plan P21). Reads every row's `translations` whole, so a caller keeps them
+   * while `problemTitleStamp` stays the same (packages/api content-view.ts `TitleCache`).
+   */
+  async problemTitles(scope: PracticeScope): Promise<ReadonlyMap<string, TextTitles>> {
+    return scoped(this.#sql, scope, (tx) => readTextTitles(tx, "practice_problems", scope.orgId));
+  }
+
+  /** Where the problems the scope may read stand (problemTitles): it moves when any of their titles could have. */
+  async problemTitleStamp(scope: PracticeScope): Promise<string> {
+    return scoped(this.#sql, scope, (tx) => readTitleStamp(tx, "practice_problems", scope.orgId));
   }
 
   async addProblem(orgId: OrgId, draft: ProblemDraft): Promise<PracticeProblem> {
