@@ -26,6 +26,7 @@ import {
   type PracticeProblem,
   type PracticeSite,
   type PracticeStore,
+  type ProblemBrief,
   type ProblemDraft,
   type QuestionBank,
   type Submission,
@@ -382,8 +383,9 @@ export class PracticeService {
 
   async problems(site: PracticeSite, learner: Learner | null): Promise<readonly ProblemListItem[]> {
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
+    // As briefs: the whole catalogue, with no question, tests or editorial (whole, 3,600 problems were some 75 MB).
     const [problems, stats, progress, companies] = await Promise.all([
-      this.#store.problems(scope),
+      this.#store.problemBriefs(scope),
       this.#store.problemStats(site.orgId),
       this.#store.progress(scope),
       this.#companies(site, learner),
@@ -400,8 +402,8 @@ export class PracticeService {
         tags: p.tags,
         patterns: patternsOf(p.tags),
         companies: companies.get(p.id) ?? [],
-        kind: p.question.kind,
-        languages: p.question.kind === "code" ? languagesOf(p.question) : [],
+        kind: p.kind,
+        languages: p.languages,
         acceptance: s === undefined || s.submissions === 0 ? null : s.accepted / s.submissions,
         solvedBy: s?.solvedBy ?? 0,
         status: solved.has(p.id) ? "solved" : attempted.has(p.id) ? "attempted" : null,
@@ -651,15 +653,15 @@ export class PracticeService {
 
   async progress(site: PracticeSite, learner: Learner): Promise<ProgressView> {
     const scope = practiceLearner(site.orgId, learner.id);
-    const [problems, progress, board] = await Promise.all([this.#store.problems(scope), this.#store.progress(scope), this.#store.leaderboard(site.orgId, 5000)]);
+    const [problems, progress, board] = await Promise.all([this.#store.problemBriefs(scope), this.#store.progress(scope), this.#store.leaderboard(site.orgId, 5000)]);
     const bySlug = new Map(problems.map((p) => [p.id, p]));
-    const count = (list: readonly PracticeProblem[]) => ({
+    const count = (list: readonly ProblemBrief[]) => ({
       easy: list.filter((p) => p.difficulty === "easy").length,
       medium: list.filter((p) => p.difficulty === "medium").length,
       hard: list.filter((p) => p.difficulty === "hard").length,
       total: list.length,
     });
-    const solvedProblems = progress.solved.map((s) => bySlug.get(s.problemId)).filter((p): p is PracticeProblem => p !== undefined);
+    const solvedProblems = progress.solved.map((s) => bySlug.get(s.problemId)).filter((p): p is ProblemBrief => p !== undefined);
     const { current, longest } = streaks(progress.days, istDay(this.#now()));
     const rank = board.findIndex((r) => r.learnerId === learner.id);
     return {
@@ -722,7 +724,7 @@ export class PracticeService {
     if (contest === null) throw new PracticeError("not_found", "No such contest");
     const state = stateOf(contest, this.#now());
     // Before the start, a contest's problems are not named: that would be a head start.
-    const all = state === "upcoming" ? [] : await this.#store.problems(practiceStaff(site.orgId));
+    const all = state === "upcoming" ? [] : await this.#store.problemsByIds(practiceStaff(site.orgId), contest.problemIds);
     const byId = new Map(all.map((p) => [p.id, p]));
     const board = state === "upcoming" ? [] : await this.#board(site, contest);
     const mine = learner === null ? undefined : board.find((r) => r.learnerId === learner.id);
@@ -790,7 +792,7 @@ export class PracticeService {
    */
   async similarity(orgId: OrgId, problemId: string) {
     const scope = practiceStaff(orgId);
-    const problem = (await this.#store.problems(scope)).find((p) => p.id === problemId);
+    const [problem] = await this.#store.problemsByIds(scope, [problemId]);
     if (problem === undefined) throw new PracticeError("not_found", "No such problem");
     if (problem.question.kind !== "code") throw new PracticeError("not_practicable", "Only code is compared");
     const [submissions, learners] = await Promise.all([
@@ -851,7 +853,7 @@ export class PracticeService {
 
   /** Whether a problem is shown to learners now; null when there is none. A route asks before it lets a write show or hide one (VS6). */
   async problemShown(orgId: OrgId, id: string): Promise<boolean | null> {
-    return (await this.#store.problems(practiceStaff(orgId))).find((p) => p.id === id)?.published ?? null;
+    return (await this.#store.problemsByIds(practiceStaff(orgId), [id]))[0]?.published ?? null;
   }
 
   /** Can a question be practised: checked by machine, and a code question by tests. */
@@ -891,7 +893,8 @@ export class PracticeService {
     if (unfit !== null) throw new PracticeError("not_practicable", unfit);
     if (input.editorial !== undefined) await this.#checkEditorial(orgId, entry.question, input.editorial);
     const title = (input.title ?? entry.question.stem.split("\n")[0]!.replace(/[`*_#]/g, "").slice(0, 80)).trim() || "Problem";
-    const existing = await this.#store.problems(practiceStaff(orgId));
+    // Addresses and places alone: every problem's, none of their questions.
+    const existing = await this.#store.problemKeys(practiceStaff(orgId));
     let slug = input.slug ?? slugOf(title);
     if (input.slug === undefined) for (let n = 2; existing.some((p) => p.slug === slug); n++) slug = `${slugOf(title).slice(0, 74)}-${n}`;
     if (!SLUG.test(slug)) throw new PracticeError("invalid", "An address is lowercase letters, digits and dashes");
@@ -920,7 +923,7 @@ export class PracticeService {
     id: string,
     patch: { title?: string; slug?: string; difficulty?: Difficulty; tags?: readonly string[]; editorial?: string; hint?: string; published?: boolean; position?: number },
   ): Promise<PracticeProblem> {
-    const current = (await this.#store.problems(practiceStaff(orgId))).find((p) => p.id === id);
+    const [current] = await this.#store.problemsByIds(practiceStaff(orgId), [id]);
     if (current === undefined) throw new PracticeError("not_found", "No such problem");
     const next: ProblemDraft = {
       slug: patch.slug ?? current.slug,
@@ -956,9 +959,9 @@ export class PracticeService {
     id: string | null,
     input: { title: string; slug?: string; description: string; startsAt: string; endsAt: string; problemIds: readonly string[] },
   ): Promise<Contest> {
-    const problems = await this.#store.problems(practiceStaff(orgId));
     if (input.problemIds.length < 1 || input.problemIds.length > 26) throw new PracticeError("invalid", "A contest has 1 to 26 problems");
-    if (input.problemIds.some((pid) => !problems.some((p) => p.id === pid))) throw new PracticeError("invalid", "Every problem must be one of the site's");
+    const known = new Set((await this.#store.problemsByIds(practiceStaff(orgId), input.problemIds)).map((p) => p.id));
+    if (input.problemIds.some((pid) => !known.has(pid))) throw new PracticeError("invalid", "Every problem must be one of the site's");
     if (!(Date.parse(input.endsAt) > Date.parse(input.startsAt))) throw new PracticeError("invalid", "A contest ends after it starts");
     const slug = input.slug ?? slugOf(input.title);
     if (!SLUG.test(slug)) throw new PracticeError("invalid", "An address is lowercase letters, digits and dashes");
@@ -992,8 +995,8 @@ export class PracticeService {
   }
 
   async staffComments(orgId: OrgId) {
-    const [comments, problems] = await Promise.all([this.#store.comments(practiceStaff(orgId), null), this.#store.problems(practiceStaff(orgId))]);
-    const titles = new Map(problems.map((p) => [p.id, p]));
+    const comments = await this.#store.comments(practiceStaff(orgId), null);
+    const titles = new Map((await this.#store.problemsByIds(practiceStaff(orgId), comments.map((c) => c.problemId))).map((p) => [p.id, p]));
     return comments.map((c) => ({ ...c, problemTitle: titles.get(c.problemId)?.title ?? "", problemSlug: titles.get(c.problemId)?.slug ?? "" }));
   }
 

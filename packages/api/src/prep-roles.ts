@@ -1,4 +1,4 @@
-import type { Question } from "@parikshaa/core";
+import type { ProblemBrief } from "@parikshaa/store";
 import { patternsOf } from "./patterns.js";
 
 /**
@@ -19,10 +19,10 @@ export const PREP_ROLES: readonly { readonly slug: PrepRole; readonly name: stri
 export const ROLE_SLUGS: readonly string[] = PREP_ROLES.map((r) => r.slug);
 
 /** Whether a problem is on one of the role's topics: a pattern of its tags, or SQL for a role that writes it. */
-export function fitsRole(role: string | null, problem: { readonly tags: readonly string[]; readonly question: Question }): boolean {
+export function fitsRole(role: string | null, problem: Pick<ProblemBrief, "tags" | "kind" | "language">): boolean {
   const r = PREP_ROLES.find((x) => x.slug === role);
   if (r === undefined) return false;
-  if (r.sql && problem.question.kind === "code" && problem.question.language === "sql") return true;
+  if (r.sql && problem.kind === "code" && problem.language === "sql") return true;
   const patterns = patternsOf(problem.tags);
   return r.patterns.some((p) => patterns.includes(p));
 }
