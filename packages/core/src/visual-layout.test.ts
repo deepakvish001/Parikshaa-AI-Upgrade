@@ -2,8 +2,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { buildAuthored, cellAt, cellText, drawsOnStage, labelLines, layoutLayers, layoutVisual, VISUAL_GEOMETRY as G, wrapChars, type VisualLayerInput } from "./visual-layout.js";
-import { describeFrame, guardVisualDoc, VISUAL_FRAMES, type VisualBox, type VisualDoc, type VisualFrame, type VisualWords } from "./visual.js";
+import { buildAuthored, cellAt, cellChars, cellText, drawsOnStage, labelLines, layoutLayers, layoutVisual, pointerMarks, VISUAL_GEOMETRY as G, wrapChars, type VisualLayerInput, type VisualPointerMark } from "./visual-layout.js";
+import { describeFrame, guardVisualDoc, valueText, VISUAL_FRAMES, type VisualBox, type VisualDoc, type VisualFrame, type VisualLayerState, type VisualVal, type VisualWords } from "./visual.js";
 
 const WORDS: VisualWords = {
   stepOf: (k, n) => `Step ${k} of ${n}`,
@@ -39,12 +39,19 @@ describe("wrapChars and cellText", () => {
     expect(wrapChars("", 10)).toEqual([]);
   });
 
-  it("draws at most 14 characters of a value", () => {
+  it("draws at most 14 characters of a value, or as many as the cell says", () => {
     expect(cellText(12)).toBe("12");
     expect(cellText(null)).toBe("—");
     expect(cellText("abcdefghijklmnopq")).toBe("abcdefghijklm…");
+    expect(cellText("digitalRoot(9875)", 17)).toBe("digitalRoot(9875)");
+    expect(cellText("digitalRoot(9875)", 12)).toBe("digitalRoot…");
+    // A cell made for n characters gives n back.
+    for (const n of [2, 5, 14, 30]) expect(cellChars(n * G.valueChar + G.cellPad)).toBe(n);
+    expect(cellChars(n2(17) + 8, G.stackPad)).toBe(17);
   });
 });
+
+const n2 = (chars: number) => chars * G.valueChar + G.cellPad;
 
 describe("layoutLayers", () => {
   const frames = (cells: number): VisualFrame[] => [
@@ -115,12 +122,95 @@ describe("layoutLayers", () => {
     for (const line of [...labelLines(label, "en", box), ...labelLines(label, "hi-Latn", box)]) expect(line.length * G.labelChar).toBeLessThanOrEqual(box.w + 0.01);
   });
 
+  it("keeps a value whole when a phone's stage has room for it, and gives every layout the same cells", () => {
+    const calls = ["digitalRoot(9875)", "digitalRoot(29)", "digitalRoot(2)"];
+    const st: VisualFrame[] = [{ step: "s", caption: { en: "c" }, state: { s: { t: "stack", items: calls.map((v) => ({ v })) }, a: { t: "array", cells: ["null ← 10 → null", "null ← 30 → null"].map((v) => ({ v })) } } }];
+    const l: VisualLayerInput[] = [
+      { id: "s", layer: "stack", label: { en: "calls" } },
+      { id: "a", layer: "array", label: { en: "list" } },
+    ];
+    for (const width of [G.wide, G.narrow]) {
+      const { size, boxes } = layoutLayers(l, st, width);
+      expect(cellText(calls[0]!, cellChars(boxes.s!.cell!, G.stackPad))).toBe("digitalRoot(9875)");
+      expect(cellText("null ← 10 → null", cellChars(boxes.a!.cell!))).toBe("null ← 10 → null");
+      expect(size.w).toBe(width);
+      expectTidy(size, boxes, l);
+    }
+    // A value too long for any phone is still cut, after more than 14 characters.
+    const long: VisualFrame[] = [{ step: "s", caption: { en: "c" }, state: { a: { t: "array", cells: [{ v: "x".repeat(60) }] } } }];
+    const { size, boxes } = layoutLayers([{ id: "a", layer: "array" }], long, G.narrow);
+    const shown = cellText("x".repeat(60), cellChars(boxes.a!.cell!));
+    expect(shown.length).toBeGreaterThan(G.valueChars);
+    expect(shown.endsWith("…")).toBe(true);
+    expect(size.w).toBe(G.narrow);
+  });
+
   it("shrinks a wide grid's cells to fit, down to a floor", () => {
     const grid: VisualFrame[] = [{ step: "s", caption: { en: "c" }, state: { g: { t: "grid", rows: [Array.from({ length: 12 }, (_, k) => ({ v: k * 100 }))] } } }];
     const { size, boxes } = layoutLayers([{ id: "g", layer: "grid", label: { en: "dp" } }], grid, G.narrow);
     expect(boxes.g!.cell).toBeLessThan(G.gridMin + 30);
     expect(boxes.g!.cell).toBeGreaterThanOrEqual(G.gridFloor);
     expect(size.w).toBe(G.narrow);
+  });
+});
+
+describe("pointers", () => {
+  const row = (n: number, pointers: { name: string; at: number }[]): VisualFrame[] => [
+    { step: "s", caption: { en: "c" }, state: { a: { t: "array", cells: Array.from({ length: n }, (_, k) => ({ v: k })), pointers: pointers.map((p) => ({ ...p, tone: "pen" as const })) } } },
+  ];
+  const marks = (frames: VisualFrame[], width: number = G.wide, label = "a") => {
+    const { size, boxes } = layoutLayers([{ id: "a", layer: "array", label: { en: label } }], frames, width);
+    return { size, box: boxes.a!, marks: pointerMarks(boxes.a!, frames[0]!.state.a!) };
+  };
+  const inside = (m: VisualPointerMark, box: VisualBox) => m.x - (m.name.length * G.pointerChar) / 2 >= box.x - 0.01 && m.x + (m.name.length * G.pointerChar) / 2 <= box.x + box.w + 0.01;
+
+  it("puts a pointer one past the end beside the last cell, on its row, inside the box", () => {
+    const { size, box, marks: [m] } = marks(row(6, [{ name: "i", at: 6 }]));
+    const last = cellAt(box, 5);
+    expect(m!.at).toBe(6);
+    expect(m!.x).toBe(last.x + box.cell! + box.cell! / 2);
+    expect(m!.y).toBe(last.y + G.cellH + 4);
+    expect(inside(m!, box)).toBe(true);
+    expect(m!.y + 40).toBeLessThanOrEqual(box.y + box.h);
+    expect(box.y + box.h).toBeLessThanOrEqual(size.h);
+  });
+
+  it("puts a pointer just before the start beside the first cell, inside the box, with no label set left over it", () => {
+    for (const label of ["a", "a long label above"]) {
+      const { box, marks: [m] } = marks(row(6, [{ name: "j", at: -1 }]), G.wide, label);
+      const first = cellAt(box, 0);
+      expect(m!.x).toBe(first.x - box.cell! / 2);
+      expect(m!.y).toBe(first.y + G.cellH + 4);
+      expect(m!.x - box.cell! / 2).toBeGreaterThanOrEqual(box.x - 0.01);
+    }
+  });
+
+  it("keeps the end pointer on the last row of a wrapped array too", () => {
+    const { box, marks: [m] } = marks(row(26, [{ name: "i", at: 26 }]), G.narrow);
+    const last = cellAt(box, 25);
+    expect(m!.y).toBe(last.y + G.cellH + 4);
+    expect(inside(m!, box)).toBe(true);
+  });
+
+  it("stacks the names of pointers on one cell, and makes the band tall enough for them", () => {
+    const one = marks(row(8, [{ name: "lo", at: 7 }]));
+    const three = marks(row(8, [{ name: "lo", at: 7 }, { name: "hi", at: 7 }, { name: "mid", at: 7 }]));
+    expect(three.marks.map((m) => m.line)).toEqual([0, 1, 2]);
+    expect(new Set(three.marks.map((m) => m.x)).size).toBe(1);
+    expect(three.marks.map((m) => m.dx)).toEqual([-G.pointerSpread, 0, G.pointerSpread]);
+    expect(three.box.row! - one.box.row!).toBe(2 * G.pointerLine);
+    // Pointers on cells side by side with short names share a line.
+    expect(marks(row(8, [{ name: "lo", at: 2 }, { name: "hi", at: 3 }])).marks.map((m) => m.line)).toEqual([0, 0]);
+    // Long names on cells side by side do not.
+    expect(marks(row(8, [{ name: "left", at: 2 }, { name: "right", at: 3 }])).marks.map((m) => m.line)).toEqual([0, 1]);
+  });
+
+  it("leaves a gap between one row's pointer names and the next row's index numbers", () => {
+    const { box } = marks(row(26, [{ name: "lo", at: 3 }]), G.narrow);
+    expect(box.per!).toBeLessThan(26);
+    const nameBase = cellAt(box, 0).y + G.cellH + 4 + 40;
+    const nextIndexBase = cellAt(box, box.per!).y - 5;
+    expect(nextIndexBase - nameBase).toBeGreaterThanOrEqual(20);
   });
 });
 
@@ -138,16 +228,20 @@ describe("layoutVisual", () => {
     expect(guardVisualDoc(doc).ok).toBe(true);
   });
 
-  it("gives a doc with only variables and output an empty stage and no narrow layout", () => {
-    const doc = layoutVisual({
-      gen: "authored",
-      alt: { en: "A" },
-      layers: [{ id: "v", layer: "vars" }, { id: "out", layer: "output" }],
-      frames: [{ step: "s", caption: { en: "c" }, state: { v: { t: "vars", vars: [{ name: "x", v: 1 }] }, out: { t: "output", lines: [] } } }],
-    });
-    expect(doc.size).toEqual({ w: G.wide, h: 0 });
-    expect(doc.narrow).toBeUndefined();
-    expect(guardVisualDoc(doc).ok).toBe(true);
+  it("gives a doc with only variables and output the height of its variable boxes, and no narrow layout", () => {
+    const vars = (n: number): VisualFrame => ({ step: "s", caption: { en: "c" }, state: { v: { t: "vars", vars: Array.from({ length: n }, (_, k) => ({ name: `x${k}`, v: k })) }, out: { t: "output", lines: [] } } });
+    const doc = (n: number) => layoutVisual({ gen: "authored", alt: { en: "A" }, layers: [{ id: "v", layer: "vars" }, { id: "out", layer: "output" }], frames: [vars(1), vars(n)] });
+    const two = doc(2);
+    // 16 + label 32 + one row of boxes 66 + 16
+    expect(two.size).toEqual({ w: G.wide, h: 130 });
+    expect(two.narrow).toBeUndefined();
+    expect(guardVisualDoc(two).ok).toBe(true);
+    // Twelve boxes take two rows at 520.
+    expect(doc(12).size.h).toBe(130 + 66 + 10);
+    // Only output: the paper's padding, never 0.
+    const out = layoutVisual({ gen: "authored", alt: { en: "A" }, layers: [{ id: "out", layer: "output" }], frames: [{ step: "s", caption: { en: "c" }, state: { out: { t: "output", lines: ["1"] } } }] });
+    expect(out.size.h).toBe(32);
+    expect(guardVisualDoc(out).ok).toBe(true);
   });
 });
 
@@ -323,6 +417,68 @@ describe("the S0–S5 lesson dry runs", () => {
       // A 320 px phone gives the player about 270 px: the narrow stage is drawn at 0.85 or more, never sideways.
       expect(270 / doc.narrow.size.w, where).toBeGreaterThanOrEqual(0.85);
     }
+  });
+
+  it("draw every value whole: no S0–S5 cell, item or entry is cut, in either layout", () => {
+    const cut: string[] = [];
+    const check = (where: string, v: VisualVal, max: number) => cellText(v, max) !== valueText(v) && cut.push(`${where}: ${valueText(v)} → ${cellText(v, max)}`);
+    for (const { where, doc } of built) {
+      if (doc === null) continue;
+      for (const layout of ["wide", "narrow"] as const) {
+        const boxes: Record<string, VisualBox> = layout === "wide" ? Object.fromEntries(doc.layers.map((l) => [l.id, l.box])) : (doc.narrow?.boxes ?? {});
+        for (const l of doc.layers) {
+          const box = boxes[l.id];
+          if (box === undefined || !drawsOnStage(l.layer)) continue;
+          for (const f of doc.frames) {
+            const st: VisualLayerState | undefined = f.state[l.id];
+            if (st === undefined) continue;
+            const at = `${where} ${layout} ${l.id}`;
+            if (st.t === "array") st.cells.forEach((c) => check(at, c.v, cellChars(box.cell!)));
+            else if (st.t === "queue") st.items.forEach((c) => check(at, c.v, cellChars(box.cell!)));
+            else if (st.t === "stack") st.items.forEach((c) => check(at, c.v, cellChars(box.cell!, G.stackPad)));
+            else if (st.t === "map")
+              st.entries.forEach((e) => {
+                check(at, e.k, cellChars(box.cell!));
+                check(at, e.v, cellChars(Math.max(40, box.w - box.cell! - G.mapArrow)));
+              });
+            else if (st.t === "grid") st.rows.forEach((r) => r.forEach((c) => check(at, c.v, G.valueChars)));
+          }
+        }
+      }
+    }
+    expect(cut).toEqual([]);
+  });
+
+  it("draw pointer names apart and inside their layer: none closer than their widths, in any frame or layout", () => {
+    const close: string[] = [];
+    for (const { where, doc } of built) {
+      if (doc === null) continue;
+      for (const layout of ["wide", "narrow"] as const) {
+        for (const l of doc.layers) {
+          const box = layout === "wide" ? l.box : doc.narrow?.boxes[l.id];
+          if (box === undefined) continue;
+          doc.frames.forEach((f, k) => {
+            const st = f.state[l.id];
+            if (st === undefined) return;
+            const ms = pointerMarks(box, st);
+            for (const m of ms) {
+              const half = (m.name.length * G.pointerChar) / 2;
+              if (m.x - half < box.x - 0.01 || m.x + half > box.x + box.w + 0.01) close.push(`${where} ${layout} frame ${k + 1}: ${m.name} outside ${l.id}`);
+              // The name's baseline stays inside the row (the band below the cell).
+              const rowTop = m.y - 4 - G.cellH - G.idx;
+              if (m.y + 40 + m.line * G.pointerLine > rowTop + box.row!) close.push(`${where} ${layout} frame ${k + 1}: ${m.name} below its row`);
+            }
+            for (let a = 0; a < ms.length; a++)
+              for (let b = a + 1; b < ms.length; b++) {
+                const [p, q] = [ms[a]!, ms[b]!];
+                const apart = Math.abs(p.x - q.x) >= ((p.name.length + q.name.length) * G.pointerChar) / 2;
+                if (p.y === q.y && p.line === q.line && !apart) close.push(`${where} ${layout} frame ${k + 1}: ${p.name} and ${q.name}`);
+              }
+          });
+        }
+      }
+    }
+    expect(close).toEqual([]);
   });
 
   it("give every frame a full sentence for a screen reader, in both languages", () => {

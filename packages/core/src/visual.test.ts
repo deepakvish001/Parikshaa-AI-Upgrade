@@ -3,6 +3,7 @@ import { layoutVisual } from "./visual-layout.js";
 import {
   countFrameElements,
   describeFrame,
+  printedAt,
   guardVisualDoc,
   hasHinglish,
   lintVisualDoc,
@@ -89,6 +90,30 @@ describe("guardVisualDoc", () => {
     expect(guardVisualDoc(JSON.parse(JSON.stringify(pairDoc()))).ok).toBe(true);
   });
 
+  it("accepts what the S0–S5 trace specs hold: ids named as in the code, matched tags, an alt of 718 characters", () => {
+    // Layer ids from the traced references (`P`, `is_prime`, `crate_a`), and the tag-matching lesson's alt.
+    const named = tampered((d) => {
+      d.layers[0].id = "is_prime";
+      d.layers[1].id = "P";
+      for (const f of d.frames) {
+        f.state.is_prime = f.state.a;
+        f.state.P = f.state.v;
+        delete f.state.a;
+        delete f.state.v;
+      }
+      d.narrow.boxes.is_prime = d.narrow.boxes.a;
+      d.narrow.boxes.P = d.narrow.boxes.v;
+      delete d.narrow.boxes.a;
+      delete d.narrow.boxes.v;
+      d.alt.en =
+        "The first sample. <sec> and <poem> are pushed, depth 2. </poem> matches the top and pops it. <ad> is pushed and </ad> pops it. </sec> pops the section, and the page is OK 2. On the second page <a> and <b> are pushed, and </a> meets b on top: BAD 3.";
+      d.alt["hi-Latn"] = "x".repeat(718);
+    });
+    const result = guardVisualDoc(named);
+    expect(result.ok ? "" : result.error).toBe("");
+    if (result.ok) expect(markedText(result.doc, result.doc.frames[0]!, WORDS)).toBe("is_prime[0] = 1");
+  });
+
   const refusals: [string, (doc: Record<string, any>) => void, RegExp][] = [
     ["an unknown top-level key", (d) => (d.html = "<b>x</b>"), /unknown key "html"/],
     ["an unknown key in a cell", (d) => (d.frames[0].state.a.cells[0].onclick = "x"), /unknown key "onclick"/],
@@ -100,20 +125,28 @@ describe("guardVisualDoc", () => {
     ["an unknown kind", (d) => (d.kind = "movie"), /doc.kind/],
     ["a wrong schema", (d) => (d.schema = "parikshaa.visual/trace@1"), /doc.schema/],
     ["a generator that is not authored or a trace", (d) => (d.gen = "hand"), /doc.gen/],
-    ["a layer id with capitals", (d) => (d.layers[0].id = "Root"), /is not an id/],
+    ["a layer id with a dot", (d) => (d.layers[0].id = "a.b"), /is not an id/],
+    ["a layer id longer than 40", (d) => (d.layers[0].id = "a".repeat(41)), /is not an id/],
     ["the layer id constructor", (d) => (d.layers[0].id = "constructor"), /is not an id/],
+    ["a layer id Object.prototype answers for (toString)", (d) => (d.layers[0].id = "toString"), /is not an id/],
+    ["a list node id hasOwnProperty", (d) => ((d.layers[0].layer = "list"), d.frames.forEach((f: Record<string, any>) => (f.state.a = { t: "list", nodes: [{ id: "hasOwnProperty", v: 1 }] }))), /is not an id/],
     ["a doubled layer id", (d) => (d.layers[1].id = "a"), /used twice/],
     ["a javascript: link in a caption", (d) => (d.frames[0].caption.en = "javascript:alert(1)"), /link, a marker/],
     ["a URL in a label", (d) => (d.layers[0].label.en = "see https://evil.example"), /link, a marker/],
     ["a Markdown link in the alt", (d) => (d.alt.en = "see [here](x)"), /link, a marker/],
     ["a marker in the Hinglish alt", (d) => (d.alt["hi-Latn"] = "[[visual:x]]"), /link, a marker/],
-    ["a script tag in a caption", (d) => (d.frames[1].caption.en = "<script>alert(1)</script>"), /link, a marker/],
+    ["a script tag in a caption", (d) => (d.frames[1].caption.en = "<script>alert(1)</script>"), /link, a marker, an active tag/],
+    ["an img tag in the alt", (d) => (d.alt.en = 'the cells <img src=x onerror="alert(1)">'), /an active tag/],
+    ["an iframe tag in a label", (d) => (d.layers[0].label.en = "<IFRAME src=x>"), /an active tag/],
+    ["an alt longer than 2,000 characters", (d) => (d.alt.en = "x".repeat(VISUAL_LIMITS.alt + 1)), /longer than 2000/],
     ["a code span in a caption", (d) => (d.frames[1].caption.en = "run `rm`"), /link, a marker/],
     ["a newline in a value", (d) => (d.frames[0].state.v.vars[0].v = "a\nb"), /control character/],
     ["a caption too long", (d) => (d.frames[0].caption.en = "x ".repeat(VISUAL_LIMITS.caption)), /longer than/],
     ["a value too long", (d) => (d.frames[0].state.a.cells[0].v = "x".repeat(VISUAL_LIMITS.value + 1)), /longer than/],
     ["a box outside the stage", (d) => (d.layers[0].box.x = 99_999), /outside 0 to 4000/],
     ["a negative size", (d) => (d.size.w = -5), /outside/],
+    ["a stage of no height (the store keeps none)", (d) => (d.size.h = 0), /doc.size.h: is outside 1 to 4000/],
+    ["a narrow stage of no height", (d) => (d.narrow.size.h = 0), /doc.narrow.size.h: is outside 1/],
     ["a pointer at a fraction", (d) => (d.frames[0].state.a.pointers[0].at = 1.5), /whole number/],
     ["a step called __proto__", (d) => (d.frames[0].step = "__proto__"), /cannot be a name/],
     ["a code line for a step called constructor", (d) => (d.code.cpp.lines.constructor = 2), /cannot be a name/],
@@ -242,6 +275,26 @@ describe("describeFrame", () => {
     const enOnly = guardVisualDoc(tampered((d) => delete d.frames[0].caption["hi-Latn"]));
     if (!enOnly.ok) throw new Error(enOnly.error);
     expect(describeFrame(enOnly.doc, 0, { lang: "hi-Latn", words: WORDS })).toContain("less than 10: L moves right.");
+  });
+
+  it("says every line a step printed, nothing on a step that printed none, and all of a new run's output", () => {
+    const out = (lines: string[]): VisualFrame => ({ step: "s", caption: { en: `${lines.length} lines` }, state: { out: { t: "output", lines } } });
+    const doc = layoutVisual({
+      gen: "authored",
+      alt: { en: "Printing" },
+      layers: [{ id: "out", layer: "output" }],
+      frames: [out(["a 3"]), out(["a 3", "b 1", "", "n 2"]), out(["a 3", "b 1", "", "n 2"]), out(["fresh"]), out(Array.from({ length: 30 }, (_, k) => `row ${k}`))],
+    });
+    expect(printedAt(doc, 1)).toEqual(["b 1", "", "n 2"]);
+    expect(printedAt(doc, 2)).toEqual([]);
+    expect(printedAt(doc, 3)).toEqual(["fresh"]);
+    const said = (k: number) => describeFrame(doc, k, { lang: "en", words: WORDS });
+    expect(said(0)).toBe("Step 1 of 5. 1 lines. Printed: a 3.");
+    expect(said(1)).toBe("Step 2 of 5. 4 lines. Printed: b 1; n 2.");
+    expect(said(2)).toBe("Step 3 of 5. 4 lines.");
+    expect(said(3)).toBe("Step 4 of 5. 1 lines. Printed: fresh.");
+    expect(said(4)).toBe("Step 5 of 5. 30 lines. Printed: 30 values; row 24; row 25; row 26; row 27; row 28; row 29.");
+    expect(describeFrame(doc, 0, { lang: "en", words: WORDS, step: false })).toBe("1 lines. Printed: a 3.");
   });
 
   it("clamps the frame index and says a long layer by its count and its marked cells", () => {

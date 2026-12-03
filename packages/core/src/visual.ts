@@ -138,7 +138,10 @@ export interface VisualDoc {
   readonly gen: string;
   readonly title?: VisualText;
   readonly alt: VisualText;
-  /** The stage in units, so a placeholder can keep its place before the doc loads. */
+  /**
+   * The stage in units, so a placeholder can keep its place before the doc loads: never 0 on either side. A doc
+   * with nothing to draw (only variables and output) has the height of the variable boxes the player shows instead.
+   */
   readonly size: { readonly w: number; readonly h: number };
   /** The same layers for a narrow box (≤ 310 wide), so a 320 px phone shows the whole drawing. */
   readonly narrow?: { readonly size: { readonly w: number; readonly h: number }; readonly boxes: Readonly<Record<string, VisualBox>> };
@@ -167,7 +170,8 @@ export const VISUAL_LIMITS = {
   elements: 400,
   bytes: 262_144,
   caption: 400,
-  alt: 600,
+  /** The same cap as the visual store's (migration 0081): the content's longest alt is 718 characters. */
+  alt: 2_000,
   label: 160,
   step: 40,
   value: 200,
@@ -180,13 +184,17 @@ export const VISUAL_LIMITS = {
   stage: 4_000,
 } as const;
 
-const ID = /^[a-z0-9-]{1,40}$/;
-const RESERVED = ["__proto__", "constructor", "prototype"];
+// Ids name layers and nodes as the code does (`a`, `is_prime`, `P`): letters, digits, `_` and `-`. A name that
+// Object.prototype holds (`__proto__`, `constructor`, `toString`, …) is never one: ids become keys of plain objects.
+const ID = /^[A-Za-z0-9_-]{1,40}$/;
+const RESERVED: ReadonlySet<string> = new Set([...Object.getOwnPropertyNames(Object.prototype), "prototype"]);
 const GEN = /^(authored|trace:[a-z0-9-]{1,40}@[0-9]{1,4})$/;
-// A visual's words are prose: no Markdown links or markers, no URLs or code spans, no tags, no control characters
-// (F2-A13). Values, steps and output lines are data: only control characters are refused there (a tab is kept).
+// A visual's words are prose: no Markdown links or markers, no URLs or code spans, no control characters (F2 §4.7,
+// the F2-A13 row). They are only ever drawn as text, so a tag in them is shown, not run (a lesson on matching tags
+// says `<a>` and `</b>`); only the tags that load or run something are refused, in case a page ever puts the words in
+// HTML. Values, steps and output lines are data: only control characters are refused there (a tab is kept).
 const PROSE_BAD =
-  /\[\[|\]\(|`|[a-z][a-z0-9+.-]*:\/\/|\bwww\.|\b(?:javascript|vbscript):|\bdata:[a-z]+\/|<\/?(?:a|b|i|p|br|div|span|img|svg|script|style|iframe|object|embed|link|meta|html|body|form|input)\b[^<>]*>|[\u0000-\u001f\u007f]/i;
+  /\[\[|\]\(|`|[a-z][a-z0-9+.-]*:\/\/|\bwww\.|\b(?:javascript|vbscript):|\bdata:[a-z]+\/|<\/?(?:script|style|iframe|frame|object|embed|img|svg|math|link|meta|base|form|input|button|textarea)\b[^<>]*>|[\u0000-\u001f\u007f]/i;
 const DATA_BAD = /[\u0000-\u0008\u000a-\u001f\u007f]/;
 
 /* ---------------- the guard ---------------- */
@@ -228,7 +236,7 @@ function num(value: unknown, path: string, lo: number, hi: number, int = false):
 function prose(value: unknown, path: string, max: number): string {
   if (typeof value !== "string") return refuse(path, "is not text");
   if (value.length > max) refuse(path, `is longer than ${max} characters`);
-  if (PROSE_BAD.test(value)) refuse(path, "holds a link, a marker, a tag or a control character");
+  if (PROSE_BAD.test(value)) refuse(path, "holds a link, a marker, an active tag or a control character");
   return value;
 }
 
@@ -240,13 +248,13 @@ function data(value: unknown, path: string, max: number): string {
 }
 
 function id(value: unknown, path: string): string {
-  if (typeof value !== "string" || !ID.test(value) || RESERVED.includes(value)) return refuse(path, "is not an id (a-z, 0-9 and -, up to 40)");
+  if (typeof value !== "string" || !ID.test(value) || RESERVED.has(value)) return refuse(path, "is not an id (letters, digits, _ and -, up to 40)");
   return value;
 }
 
 /** A key of a record built from doc data (a step name): plain text, never one that reaches Object.prototype. */
 function key(value: string, path: string): string {
-  if (RESERVED.includes(value)) refuse(path, `${JSON.stringify(value)} cannot be a name`);
+  if (RESERVED.has(value)) refuse(path, `${JSON.stringify(value)} cannot be a name`);
   return data(value, path, VISUAL_LIMITS.step);
 }
 
@@ -297,10 +305,14 @@ function box(value: unknown, path: string): VisualBox {
   return { x: num(r.x, `${path}.x`, 0, S), y: num(r.y, `${path}.y`, 0, S), w: num(r.w, `${path}.w`, 0, S), h: num(r.h, `${path}.h`, 0, S), ...extra };
 }
 
+/** A stage's size: never 0 on either side, so a page can keep the doc's place (and the store's row takes it). */
 function size(value: unknown, path: string): { w: number; h: number } {
   const r = record(value, path, ["w", "h"], ["w", "h"]);
-  return { w: num(r.w, `${path}.w`, 1, VISUAL_LIMITS.stage), h: num(r.h, `${path}.h`, 0, VISUAL_LIMITS.stage) };
+  return { w: num(r.w, `${path}.w`, 1, VISUAL_LIMITS.stage), h: num(r.h, `${path}.h`, 1, VISUAL_LIMITS.stage) };
 }
+
+/** A key's value only when the object holds it itself (never one Object.prototype answers for). */
+const own = (r: Record<string, unknown>, k: string): unknown => (Object.hasOwn(r, k) ? r[k] : undefined);
 
 type Of<T extends VisualLayerType> = Extract<VisualLayerState, { t: T }>;
 
@@ -468,7 +480,7 @@ function guarded(value: unknown): VisualDoc {
     const f = record(x, p, ["step", "caption", "done", "state"], ["step", "caption", "state"]);
     const st = record(f.state, `${p}.state`, [...types.keys()]);
     const state: Record<string, VisualLayerState> = {};
-    for (const [lid, type] of types) if (st[lid] !== undefined) state[lid] = layerState(st[lid], `${p}.state.${lid}`, type);
+    for (const [lid, type] of types) if (own(st, lid) !== undefined) state[lid] = layerState(st[lid], `${p}.state.${lid}`, type);
     const base = { step: key(typeof f.step === "string" ? f.step : refuse(`${p}.step`, "is not text"), `${p}.step`), caption: text(f.caption, `${p}.caption`, L.caption), state };
     if (f.done === undefined) return base;
     if (typeof f.done !== "boolean") return refuse(`${p}.done`, "is not true or false");
@@ -486,14 +498,14 @@ function guarded(value: unknown): VisualDoc {
     const n = record(r.narrow, "doc.narrow", ["size", "boxes"], ["size", "boxes"]);
     const b = record(n.boxes, "doc.narrow.boxes", [...types.keys()]);
     const boxes: Record<string, VisualBox> = {};
-    for (const lid of types.keys()) if (b[lid] !== undefined) boxes[lid] = box(b[lid], `doc.narrow.boxes.${lid}`);
+    for (const lid of types.keys()) if (own(b, lid) !== undefined) boxes[lid] = box(b[lid], `doc.narrow.boxes.${lid}`);
     doc = { ...doc, narrow: { size: size(n.size, "doc.narrow.size"), boxes } };
   }
   if (r.code !== undefined) {
     const c = record(r.code, "doc.code", VISUAL_CODE_LANGS);
     const code: Partial<Record<VisualCodeLang, VisualCode>> = {};
     for (const lang of VISUAL_CODE_LANGS) {
-      if (c[lang] === undefined) continue;
+      if (own(c, lang) === undefined) continue;
       const p = `doc.code.${lang}`;
       const x = record(c[lang], p, ["src", "lines"], ["src", "lines"]);
       const src = typeof x.src === "string" && x.src.length <= L.code ? x.src : refuse(`${p}.src`, `is not text of at most ${L.code} characters`);
@@ -618,22 +630,45 @@ function itemsText(items: readonly { v: VisualVal; s?: VisualCellState }[], word
 }
 
 /**
+ * The lines frame `index` printed, across every output layer: what it added to
+ * the output of the frame before (all of its lines when they do not start with
+ * that output, as when a run starts over). None when the step printed nothing.
+ */
+export function printedAt(doc: VisualDoc, index: number): string[] {
+  const f = doc.frames[index];
+  if (f === undefined) return [];
+  const before = doc.frames[index - 1];
+  const out: string[] = [];
+  for (const l of doc.layers) {
+    const st = f.state[l.id];
+    if (st?.t !== "output") continue;
+    const was = before?.state[l.id];
+    const prev = was?.t === "output" ? was.lines : [];
+    const kept = prev.length <= st.lines.length && prev.every((line, k) => st.lines[k] === line);
+    out.push(...(kept ? st.lines.slice(prev.length) : st.lines));
+  }
+  return out;
+}
+
+/**
  * The sentence a screen reader hears for frame `index` (F2 §3.7.1): "Step 4 of
  * 11. Day 3: prefix[3] = 200. prefix: 0, 120, 200 (now). i at 2. i = 2, x = 0.
- * Line 8 in C++." Labels and captions in `lang`, falling back to English;
- * the rest from `words`. Long layers say only how many and the marked ones.
+ * Printed: 200. Line 8 in C++." Labels and captions in `lang`, falling back to
+ * English; the rest from `words`. Long layers say only how many and the marked
+ * ones. "Printed" names every line this step printed (none, none said), since
+ * the output panel is drawn for the eye only. `step: false` leaves out "Step 4
+ * of 11" (a still picture of one frame).
  */
-export function describeFrame(doc: VisualDoc, index: number, opts: { readonly lang: VisualLang; readonly codeLang?: VisualCodeLang | undefined; readonly words: VisualWords }): string {
+export function describeFrame(doc: VisualDoc, index: number, opts: { readonly lang: VisualLang; readonly codeLang?: VisualCodeLang | undefined; readonly words: VisualWords; readonly step?: boolean }): string {
   const { lang, words } = opts;
   const f = doc.frames[Math.max(0, Math.min(doc.frames.length - 1, index))];
   if (f === undefined) return "";
   const k = doc.frames.indexOf(f);
   const end = (s: string) => (/[.!?:]$/.test(s) ? s : `${s}.`);
-  const parts = [end(words.stepOf(k + 1, doc.frames.length))];
+  const parts = opts.step === false ? [] : [end(words.stepOf(k + 1, doc.frames.length))];
   const caption = pickText(f.caption, lang).text.trim();
   if (caption !== "") parts.push(end(caption));
   const vars: string[] = [];
-  let printed: string | undefined;
   for (const l of doc.layers) {
     const st = f.state[l.id];
     if (st === undefined) continue;
@@ -657,16 +692,16 @@ export function describeFrame(doc: VisualDoc, index: number, opts: { readonly la
       parts.push(end(`${name}: ${itemsText(st.nodes, words)}`));
     } else if (st.t === "vars") {
       for (const v of st.vars) vars.push(`${v.name} = ${valueText(v.v)}`);
-    } else if (st.t === "output") {
-      const last = st.lines[st.lines.length - 1];
-      if (last !== undefined) printed = last;
     } else if (st.t === "text") {
       const said = pickText(st.text, lang).text.trim();
       if (said !== "") parts.push(end(said));
     }
   }
   if (vars.length > 0) parts.push(end(vars.join(", ")));
-  if (printed !== undefined) parts.push(end(`${words.printed}: ${printed}`));
+  // Blank lines are not said; a step that prints a whole table says how many lines and the last few.
+  const printed = printedAt(doc, k).filter((line) => line.trim() !== "");
+  const lines = printed.length > MANY ? [words.count(printed.length), ...printed.slice(-6)] : printed;
+  if (lines.length > 0) parts.push(end(`${words.printed}: ${lines.join("; ")}`));
   const code = opts.codeLang === undefined ? undefined : doc.code?.[opts.codeLang];
   const line = code !== undefined && Object.hasOwn(code.lines, f.step) ? code.lines[f.step] : undefined;
   if (line !== undefined && opts.codeLang !== undefined) parts.push(end(words.lineIn(line, VISUAL_CODE_NAMES[opts.codeLang])));

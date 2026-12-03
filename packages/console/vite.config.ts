@@ -12,6 +12,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@parikshaa/core/browser": fileURLToPath(new URL("../core/src/browser.ts", import.meta.url)),
+      "@parikshaa/core/visual": fileURLToPath(new URL("../core/src/visuals.ts", import.meta.url)),
     },
   },
   test: {

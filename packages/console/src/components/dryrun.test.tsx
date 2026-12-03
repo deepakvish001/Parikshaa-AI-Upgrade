@@ -2,16 +2,16 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { layoutVisual, type VisualDoc } from "@parikshaa/core/browser";
-import { DRY_RUN_WORDS, DryRun, type DryRunWords } from "@parikshaa/brand/dryrun";
+import { cellAt, layoutVisual, lintVisualDoc, VISUAL_GEOMETRY as G, type VisualDoc } from "@parikshaa/core/visual";
+import { DRY_RUN_WORDS, DryRun, DryStage, fitFor, type DryRunWords } from "@parikshaa/brand/dryrun";
 import { DRY_RUN_BAD, DRY_RUN_FIXTURES as F, type DryRunFixture } from "@parikshaa/brand/dryrun-fixtures";
 
 /**
  * The dry-run player (packages/brand/src/dryrun.tsx; F2 §3.7.1, §5 "Player",
  * PLAN P15) on the fixtures of every layer: steps, keys, autoplay, the live
  * region, reduced motion and the motion budget, both caption languages, the
- * table and code views, the narrow and sideways fits, the guard's fallback,
- * and axe in both themes. Tested here, as the rest of the brand's UI is
+ * table and code views, the narrow and sideways fits, a doc of one frame as a
+ * still picture, the guard's fallback, and axe in both themes. Tested here, as the rest of the brand's UI is
  * (kit.test.tsx), with the console's jsdom set-up.
  */
 
@@ -38,21 +38,33 @@ function mockMedia(matches: (query: string) => boolean) {
   })) as unknown as typeof window.matchMedia;
 }
 
-/** jsdom lays nothing out: the stage reports this width, and a ResizeObserver says so at once. */
+/** jsdom lays nothing out: the stage reports this width, and a ResizeObserver says so at once (and again on `resized`). */
+const observers = new Set<() => void>();
 function mockWidth(width: number) {
   Object.defineProperty(HTMLElement.prototype, "clientWidth", { configurable: true, get: () => width });
   globalThis.ResizeObserver = class {
-    constructor(private readonly cb: ResizeObserverCallback) {}
+    private readonly fire: () => void;
+    constructor(cb: ResizeObserverCallback) {
+      this.fire = () => cb([], this as unknown as ResizeObserver);
+    }
     observe() {
-      this.cb([], this as unknown as ResizeObserver);
+      observers.add(this.fire);
+      this.fire();
     }
     unobserve() {}
-    disconnect() {}
+    disconnect() {
+      observers.delete(this.fire);
+    }
   } as unknown as typeof ResizeObserver;
 }
+const resized = () => act(() => [...observers].forEach((fire) => fire()));
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
+  observers.clear();
+  // @ts-expect-error jsdom has none; a test that needs it sets its own.
+  delete HTMLElement.prototype.scrollTo;
   // @ts-expect-error jsdom has none; each test that needs one sets its own.
   delete window.matchMedia;
   // @ts-expect-error as above
@@ -112,6 +124,33 @@ describe("drawing a frame", () => {
     rerender(<DryRun doc={F.story} start={0} />);
     expect(pill(container)).toHaveTextContent("Step 1 / 3");
     expect(caption(container)).toHaveTextContent("At hour 6 the tank holds 60 litres.");
+  });
+
+  it("draws a pointer one past the end beside the last cell, and stacks the names of pointers on one cell", () => {
+    const { container } = render(<DryRun doc={F.search} />);
+    const ptr = (name: string) => [...container.querySelectorAll<SVGGElement>(".dry-ptr")].find((p) => p.textContent === name)!;
+    const box = F.search.layers[0]!.box;
+    const last = cellAt(box, 5);
+    // hi = 6 = a.length: beside a[5] on the same row, not under a[0] on a row that is not there.
+    expect(ptr("hi").style.transform).toBe(`translate(${last.x + box.cell! * 1.5}px, ${last.y + G.cellH + 4}px)`);
+    fireEvent.click(screen.getByRole("button", { name: "Last step" }));
+    // lo = hi = mid = 4: three arrows a little apart, three names one under another.
+    const texts = ["lo", "hi", "mid"].map((n) => ptr(n).querySelector("text")!);
+    expect(texts.map((t) => t.getAttribute("y"))).toEqual(["40", String(40 + G.pointerLine), String(40 + 2 * G.pointerLine)]);
+    expect(new Set(["lo", "hi", "mid"].map((n) => ptr(n).style.transform)).size).toBe(3);
+    expect(screen.getByRole("img", { name: /lo at 4, hi at 4, mid at 4/ })).toBeInTheDocument();
+  });
+
+  it("draws a value whole when its cell has room: 17 characters in a stack", () => {
+    const calls = ["digitalRoot(9875)", "digitalRoot(29)", "digitalRoot(11)"];
+    const doc = layoutVisual({
+      gen: "authored",
+      alt: { en: "A call stack." },
+      layers: [{ id: "s", layer: "stack", label: { en: "calls" } }],
+      frames: [1, 2, 3].map((k) => ({ step: `s${k}`, caption: { en: `Frame ${k}` }, state: { s: { t: "stack" as const, items: calls.slice(0, k).map((v) => ({ v })) } } })),
+    });
+    const { container } = render(<DryRun doc={doc} start={2} />);
+    expect([...container.querySelectorAll(".dry-val")].map((t) => t.textContent)).toEqual(calls);
   });
 
   it("keeps a box's wobble the same from frame to frame, so nothing shakes", () => {
@@ -338,6 +377,7 @@ describe("table and code", () => {
     expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Step", "What happens", "Variables", "Marked", "Printed"]);
     const rows = within(table).getAllByRole("row").slice(1);
     expect(rows).toHaveLength(5);
+    expect((rows[1] as HTMLTableRowElement).cells[4]).toHaveTextContent(/^$/);
     expect(rows[1]).toHaveAttribute("aria-current", "step");
     expect(rows[1]).toHaveTextContent("▶ 2");
     expect(rows[0]).toHaveTextContent("a[5] = 11");
@@ -345,6 +385,16 @@ describe("table and code", () => {
     expect(container.querySelector(".dry-svg")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Next step" }));
     expect(within(table).getAllByRole("row")[3]).toHaveAttribute("aria-current", "step");
+  });
+
+  it("gives each step's row the lines that step printed, all of them and only them", () => {
+    render(<DryRun doc={F.story} />);
+    fireEvent.click(screen.getByRole("button", { name: "Table" }));
+    const printed = within(screen.getByRole("table"))
+      .getAllByRole("row")
+      .slice(1)
+      .map((r) => [...(r as HTMLTableRowElement).cells].at(-1)!.textContent);
+    expect(printed).toEqual(["6: 60", "9: 90", "12: 120"]);
   });
 
   it("lists a tree's nodes and links in the table (decision 24)", () => {
@@ -391,6 +441,53 @@ describe("fit and expand", () => {
     expect(container.querySelector(".dry-svg")).toHaveAttribute("viewBox", `0 0 ${F.pair.narrow!.size.w} ${F.pair.narrow!.size.h}`);
   });
 
+  it("keeps its fit at every width: a second measure agrees with the first, whatever padding the fit's CSS gives", () => {
+    // The stage's padding once changed with the fit, and the fit was read from inside that padding: a 376–387 px
+    // box flipped wide ↔ narrow on every frame. Here the stylesheet is made to do that again; the fit must not care.
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) => {
+      const style = real(el, pseudo);
+      const pad = el.closest(".fit-narrow") !== null ? "6px" : "12px";
+      return new Proxy(style, {
+        get: (t, k) => {
+          if (k === "paddingLeft" || k === "paddingRight") return pad;
+          const v: unknown = Reflect.get(t, k, t);
+          return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(t) : v;
+        },
+      });
+    });
+    for (const width of [370, 376, 380, 384, 387, 388, 392, 430, 600]) {
+      mockWidth(width);
+      const { unmount } = render(<DryRun doc={F.pair} />);
+      const first = figure().className;
+      for (let again = 0; again < 3; again++) {
+        resized();
+        expect(figure().className, `${width} px, measure ${again + 2}`).toBe(first);
+      }
+      expect(first, `${width} px`).toContain(`fit-${fitFor(F.pair, width)}`);
+      unmount();
+    }
+    // The rule itself: 0.7 of the wide stage inside the padding a box of that width has.
+    expect(fitFor(F.pair, 375)).toBe("narrow");
+    expect(fitFor(F.pair, 376)).toBe("wide");
+    expect(fitFor(F.pair, 120)).toBe("scroll");
+  });
+
+  it("keeps the step in view with a jump under reduced motion, and a glide otherwise", () => {
+    const scrollTo = vi.fn();
+    HTMLElement.prototype.scrollTo = scrollTo as unknown as typeof HTMLElement.prototype.scrollTo;
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({ left: 10, right: 50, width: 40, top: 0, bottom: 40, height: 40, x: 10, y: 0, toJSON: () => ({}) } as DOMRect);
+    mockWidth(120);
+    const glide = render(<DryRun doc={F.pair} />);
+    fireEvent.click(screen.getByRole("button", { name: "Next step" }));
+    expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: "smooth" }));
+    glide.unmount();
+    mockMedia((q) => q === "(prefers-reduced-motion: reduce)");
+    render(<DryRun doc={F.pair} />);
+    fireEvent.click(screen.getByRole("button", { name: "Next step" }));
+    expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: "instant" }));
+  });
+
   it("scrolls sideways at 0.75 when even that is too small, and a swipe there does not step", () => {
     mockWidth(120);
     const { container } = render(<DryRun doc={F.pair} />);
@@ -415,6 +512,46 @@ describe("fit and expand", () => {
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(expand).toHaveFocus();
+  });
+});
+
+describe("a picture of one frame", () => {
+  it("shows a doc of one frame as a still picture: the drawing, its caption, words for a screen reader, no controls", () => {
+    const { container } = render(<DryRun doc={F.example} />);
+    const fig = figure(/A prefix sum/);
+    expect(container.querySelectorAll("button, input, [tabindex]")).toHaveLength(0);
+    expect(pill(container)).toBeNull();
+    expect(fig).toHaveClass("dry-still");
+    expect(caption(container)).toHaveTextContent("prefix[3] = prefix[2] + a[3] = 8 + 1 = 9.");
+    expect(fig).toHaveAccessibleDescription(/^prefix\[i\] is the sum of a\[0\] to a\[i\]/);
+    expect(screen.getByRole("img")).toHaveAccessibleName("prefix[3] = prefix[2] + a[3] = 8 + 1 = 9. a: 3, 1, 4, 1 (compared), 5. prefix: 3 (done), 4 (done), 8 (compared), 9 (now), 14.");
+    expect(container.querySelectorAll(".dry-box")).toHaveLength(10);
+    // An editorial's example is an `array` (or `grid`) visual: one frame is no fault there, as it is in a dry run.
+    expect(lintVisualDoc(F.example).filter((p) => p.level === "error")).toEqual([]);
+  });
+
+  it("shows any doc's frame still when asked, in the reading language", () => {
+    const { container } = render(<DryRun doc={F.pair} still start={4} textLang="hi-Latn" />);
+    expect(container.querySelectorAll("button, input")).toHaveLength(0);
+    expect(caption(container)).toHaveTextContent("Mil gaya: 2 3 print karo.");
+    expect(caption(container)).toHaveAttribute("lang", "en-IN");
+    expect(moving(container)).toBe(0);
+  });
+
+  it("draws one frame alone as DryStage, hidden from a screen reader unless something names it", () => {
+    const { container, rerender } = render(<DryStage doc={F.pair} frame={4} />);
+    const svg = container.querySelector("svg.dry-svg")!;
+    expect(svg).toHaveAttribute("aria-hidden", "true");
+    expect(container.querySelectorAll(".dry-box.done")).toHaveLength(2);
+    rerender(
+      <>
+        <p id="sheet-5">Frame 5</p>
+        <DryStage doc={F.search} frame={99} narrow labelledBy="sheet-5" />
+      </>,
+    );
+    expect(screen.getByRole("img", { name: "Frame 5" })).toHaveAttribute("viewBox", `0 0 ${F.search.narrow!.size.w} ${F.search.narrow!.size.h}`);
+    rerender(<DryStage doc={DRY_RUN_BAD.proto} />);
+    expect(container).toBeEmptyDOMElement();
   });
 });
 
@@ -452,8 +589,12 @@ describe("axe", () => {
         expect(await violations(container), `${name} stage`).toEqual([]);
         const code = screen.queryByRole("button", { name: /^Code/ });
         if (code !== null) fireEvent.click(code);
-        fireEvent.click(screen.getByRole("button", { name: "Table" }));
-        expect(await violations(container), `${name} table`).toEqual([]);
+        // A picture of one frame has no table to open.
+        const table = screen.queryByRole("button", { name: "Table" });
+        if (table !== null) {
+          fireEvent.click(table);
+          expect(await violations(container), `${name} table`).toEqual([]);
+        } else expect(name).toBe("example");
         unmount();
       }
     });

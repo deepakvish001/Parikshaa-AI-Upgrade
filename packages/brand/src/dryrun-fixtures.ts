@@ -1,4 +1,4 @@
-import { buildAuthored, layoutVisual, type VisualCellState, type VisualDoc, type VisualFrame, type VisualLayerState, type VisualText, type VisualVal } from "@parikshaa/core/browser";
+import { buildAuthored, layoutVisual, type VisualCellState, type VisualDoc, type VisualFrame, type VisualLayerState, type VisualText, type VisualVal } from "@parikshaa/core/visual";
 
 /**
  * Dry-run docs for the player's tests, the console preview and the Learn
@@ -379,6 +379,102 @@ function story(): VisualDoc {
   return doc;
 }
 
+/* ---------------- pointers that meet, and one past the end: lower bound ---------------- */
+
+/**
+ * The first index whose value is at least 8, with `hi` one past the end at the start (a half-open range), and lo,
+ * hi and mid on one cell at the end: the pointer cases a binary search draws.
+ */
+function search(): VisualDoc {
+  const a = [2, 4, 4, 7, 9, 11];
+  const x = 8;
+  const frames: VisualFrame[] = [];
+  let lo = 0;
+  let hi = a.length;
+  let prev: Vars | undefined;
+  for (;;) {
+    const done = lo === hi;
+    const mid = done ? lo : Math.floor((lo + hi) / 2);
+    const cells = a.map((v, k) => {
+      const s: VisualCellState | undefined = done && k === lo ? "done" : !done && k === mid ? "active" : k < lo || k >= hi ? "muted" : undefined;
+      return s === undefined ? { v } : { v, s };
+    });
+    const small = !done && a[mid]! < x;
+    const caption = done
+      ? bi(`lo = hi = ${lo}: a[${lo}] = ${a[lo]} is the first value at least ${x}.`, `lo = hi = ${lo}: a[${lo}] = ${a[lo]} pehli value jo ${x} ya zyada hai.`)
+      : small
+        ? bi(`a[${mid}] = ${a[mid]} is less than ${x}, so the answer is right of ${mid}: lo = ${mid + 1}.`, `a[${mid}] = ${a[mid]}, ${x} se kam, to jawab ${mid} ke daayein: lo = ${mid + 1}.`)
+        : bi(`a[${mid}] = ${a[mid]} is at least ${x}, so the answer is ${mid} or left of it: hi = ${mid}.`, `a[${mid}] = ${a[mid]}, ${x} ya zyada, to jawab ${mid} ya uske baayein: hi = ${mid}.`);
+    const v = vars(prev, [
+      { name: "lo", v: lo },
+      { name: "hi", v: hi },
+      { name: "mid", v: mid },
+    ]);
+    prev = v.vars;
+    frames.push({
+      step: done ? "done" : small ? "right" : "left",
+      caption,
+      ...(done ? { done: true } : {}),
+      state: {
+        a: { t: "array", cells, pointers: [{ name: "lo", at: lo, tone: "pen" }, { name: "hi", at: hi, tone: "red" }, { name: "mid", at: mid, tone: "ai" }] },
+        v,
+      },
+    });
+    if (done) break;
+    if (small) lo = mid + 1;
+    else hi = mid;
+  }
+  return layoutVisual({
+    gen: "authored",
+    title: bi(`Lower bound of ${x} in a = [${a.join(", ")}]`, `a = [${a.join(", ")}] me ${x} ka lower bound`),
+    alt: bi(
+      `Binary search for the first value at least ${x}: lo starts at 0 and hi one past the end, mid halves the range until lo and hi meet at index 4, value 9.`,
+      `${x} ya zyada wali pehli value ka binary search: lo 0 se, hi aakhri ke baad se; mid range aadhi karta hai jab tak lo aur hi index 4 (value 9) par na milein.`,
+    ),
+    layers: [
+      { id: "a", layer: "array", label: bi("a") },
+      { id: "v", layer: "vars" },
+    ],
+    frames,
+  });
+}
+
+/* ---------------- one frame: an editorial's example picture ---------------- */
+
+/**
+ * One frame, shown still (STAGING-FINISH §6.1: every editorial has one `frames@1` example). Its kind is `array`,
+ * not `dry-run`: the lint wants 3 frames or more only of a dry run.
+ */
+function example(): VisualDoc {
+  const a = [3, 1, 4, 1, 5];
+  const prefix = a.map((_, k) => a.slice(0, k + 1).reduce((s, x) => s + x, 0));
+  const k = 3;
+  return layoutVisual({
+    kind: "array",
+    gen: "authored",
+    title: bi("A prefix sum"),
+    alt: bi(
+      `prefix[i] is the sum of a[0] to a[i]: a = [${a.join(", ")}] gives prefix = [${prefix.join(", ")}]. prefix[${k}] = prefix[${k - 1}] + a[${k}] = ${prefix[k - 1]} + ${a[k]} = ${prefix[k]}.`,
+      `prefix[i] matlab a[0] se a[i] tak ka jod: a = [${a.join(", ")}] se prefix = [${prefix.join(", ")}]. prefix[${k}] = prefix[${k - 1}] + a[${k}] = ${prefix[k - 1]} + ${a[k]} = ${prefix[k]}.`,
+    ),
+    layers: [
+      { id: "a", layer: "array", label: bi("a") },
+      { id: "prefix", layer: "array", label: bi("prefix") },
+    ],
+    frames: [
+      {
+        step: "example",
+        caption: bi(`prefix[${k}] = prefix[${k - 1}] + a[${k}] = ${prefix[k - 1]} + ${a[k]} = ${prefix[k]}.`, `prefix[${k}] = pichhla jod ${prefix[k - 1]} + a[${k}] ${a[k]} = ${prefix[k]}.`),
+        done: true,
+        state: {
+          a: { t: "array", cells: a.map((v, j) => (j === k ? { v, s: "compare" as const } : { v })) },
+          prefix: { t: "array", cells: prefix.map((v, j) => (j === k ? { v, s: "active" as const } : j === k - 1 ? { v, s: "compare" as const } : j < k ? { v, s: "done" as const } : { v })) },
+        },
+      },
+    ],
+  });
+}
+
 /* ---------------- the motion budget: 400 drawn elements ---------------- */
 
 /** 380 cells, two pointers, a window and a few variables: the doc the player's motion budget is held on (F2-A6). */
@@ -410,6 +506,8 @@ export const DRY_RUN_FIXTURES = {
   heap: heap(),
   story: story(),
   big: big(),
+  search: search(),
+  example: example(),
 } as const;
 
 export type DryRunFixture = keyof typeof DRY_RUN_FIXTURES;

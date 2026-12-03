@@ -55,14 +55,30 @@ export const VISUAL_GEOMETRY = {
   leftChar: 8.6,
   /** The longest label set on the left of an array, in characters (both languages). */
   leftMax: 8,
-  /** Cells: height, smallest width, a mono character at 15 units, the most characters drawn (then "…"). */
+  /**
+   * Cells: height, smallest width, a mono character at 15 units, the room beside a value in a cell (a stack's
+   * item), and the characters every value may have: a longer one is drawn whole when a phone's stage has room for
+   * it, else cut with "…" (`cellChars`).
+   */
   cellH: 40,
   cellMin: 40,
   valueChar: 9,
+  cellPad: 16,
+  stackPad: 24,
   valueChars: 14,
-  /** Bands of an array row: index numbers above, pointers (arrow + name) below, or a small gap. */
+  /**
+   * Bands of an array row: index numbers above, pointers below, or a small gap. The pointer band holds an arrow and
+   * one name (16 units, bold Kalam, about `pointerChar` a character); names that would touch (pointers on one cell,
+   * long names on cells side by side) go a line lower, and a row with a next row below it keeps a gap above that
+   * row's index numbers. Arrows on one cell sit `pointerSpread` apart.
+   */
   idx: 16,
   pointer: 46,
+  pointerLine: 18,
+  pointerGap: 10,
+  pointerChar: 9,
+  pointerSpace: 6,
+  pointerSpread: 6,
   under: 10,
   /** The most rows an array wraps into. */
   rowsMax: 8,
@@ -86,11 +102,19 @@ const G = VISUAL_GEOMETRY;
 /** The layers drawn on the stage; `vars` and `output` are text below it. */
 export const drawsOnStage = (type: VisualLayerType): boolean => type !== "vars" && type !== "output";
 
-/** A value as a cell draws it: at most `valueChars` characters, then "…". */
-export function cellText(v: VisualVal): string {
+/** A value as a cell draws it: at most `max` characters (`valueChars` unless the cell says), then "…". */
+export function cellText(v: VisualVal, max: number = G.valueChars): string {
   const s = valueText(v);
-  return s.length > G.valueChars ? `${s.slice(0, G.valueChars - 1)}…` : s;
+  const most = Math.max(2, Math.floor(max));
+  return s.length > most ? `${s.slice(0, most - 1)}…` : s;
 }
+
+/**
+ * How many characters of a value a cell `width` units wide draws, with `pad` units beside the text: the layout
+ * makes a cell as wide as its longest value needs (up to what a phone's stage holds), so the player reads the
+ * number back from the cell and never cuts a value the layout made room for.
+ */
+export const cellChars = (width: number, pad: number = G.cellPad): number => Math.max(2, Math.floor((width - pad + 0.01) / G.valueChar));
 
 /** Words broken into lines of at most `maxChars` characters (a longer word is cut). */
 export function wrapChars(text: string, maxChars: number): string[] {
@@ -135,6 +159,47 @@ export function cellAt(box: VisualBox, k: number): { readonly x: number; readonl
   const r = Math.floor(Math.max(0, k) / per);
   const c = k < 0 ? -1 : k % per;
   return { x: box.x + (box.left ?? 0) + c * cell, y: box.y + (box.top ?? 0) + r * row + G.idx };
+}
+
+/** A pointer as the player draws it (`pointerMarks`). */
+export interface VisualPointerMark {
+  readonly name: string;
+  readonly tone: VisualTone;
+  /** Where it points, 0-based, from -1 (just before the first cell) to the count (just after the last). */
+  readonly at: number;
+  /** The middle of the slot it points at, and the top of the band below that cell's row, in stage units. */
+  readonly x: number;
+  readonly y: number;
+  /** The arrow's offset from `x`, when pointers share a cell (their names stay in the middle). */
+  readonly dx: number;
+  /** The name's line under the arrow: 0 is the first; a name that would touch another goes lower. */
+  readonly line: number;
+}
+
+/**
+ * Where an array's or a list's pointers are drawn in `box`: under the cell they point at, a pointer just past the
+ * end beside the last cell (on its row, never on a row below), one just before the start beside the first cell.
+ * Names never touch: pointers on one cell stack their names, one per line, as do long names on cells side by side.
+ */
+export function pointerMarks(box: VisualBox, st: VisualLayerState): VisualPointerMark[] {
+  const n = itemsOf(st).length;
+  const raw: readonly { readonly name: string; readonly at: number; readonly tone: VisualTone }[] =
+    st.t === "array" ? (st.pointers ?? []) : st.t === "list" ? (st.pointers ?? []).map((p) => ({ name: p.name, at: st.nodes.findIndex((x) => x.id === p.at), tone: p.tone })) : [];
+  const cell = box.cell ?? G.cellMin;
+  const slots = raw.map((p) => {
+    const at = Math.max(-1, Math.min(n, p.at));
+    const c = at < 0 ? { x: cellAt(box, 0).x - cell, y: cellAt(box, 0).y } : at >= n && n > 0 ? { x: cellAt(box, n - 1).x + cell, y: cellAt(box, n - 1).y } : cellAt(box, at);
+    return { p, at, x: c.x + cell / 2, y: c.y + G.cellH + 4, w: p.name.length * G.pointerChar };
+  });
+  const placed: { x: number; y: number; w: number; line: number }[] = [];
+  return slots.map((s) => {
+    const same = slots.filter((o) => o.x === s.x && o.y === s.y);
+    const dx = (same.indexOf(s) - (same.length - 1) / 2) * G.pointerSpread;
+    let line = 0;
+    while (placed.some((o) => o.y === s.y && o.line === line && Math.abs(o.x - s.x) < (o.w + s.w) / 2 + G.pointerSpace)) line++;
+    placed.push({ x: s.x, y: s.y, w: s.w, line });
+    return { name: s.p.name, tone: s.p.tone, at: s.at, x: s.x, y: s.y, dx, line };
+  });
 }
 
 /* ---------------- measuring one layer ---------------- */
@@ -184,11 +249,15 @@ function measure(type: VisualLayerType, label: VisualText | undefined, states: r
     const lines = Math.max(1, ...wrapped.map((l) => l.length));
     return { w: Math.ceil(Math.max(1, longest(wrapped.flat())) * G.labelChar), h: lines * G.labelLine, top: 0 };
   }
+  // What a phone's stage holds beside a layer's other parts: the most characters a value may keep (never fewer than
+  // `valueChars`), the same in both layouts, so a value reads the same on every screen.
+  const phone = G.narrow - 2 * G.pad;
   if (type === "stack") {
     const all = states.flatMap(itemsOf);
     const most = Math.max(1, ...states.map((s) => itemsOf(s).length));
     const shown = Math.min(most, G.stackShow);
-    const cell = Math.max(G.stackMin, Math.ceil(longest(all.map((x) => cellText(x.v))) * G.valueChar + 24));
+    const cap = Math.max(G.valueChars, cellChars(phone - 14 - G.stackTag, G.stackPad));
+    const cell = Math.max(G.stackMin, Math.ceil(longest(all.map((x) => cellText(x.v, cap))) * G.valueChar + G.stackPad));
     const content = cell + 14 + G.stackTag;
     const lab = topLabel(label, content, inner);
     return { w: Math.max(content, lab.w), h: lab.top + shown * G.stackItem + 14 + (most > G.stackShow ? G.more : 0), top: lab.top, cell, row: G.stackItem, per: 1 };
@@ -196,8 +265,9 @@ function measure(type: VisualLayerType, label: VisualText | undefined, states: r
   if (type === "map") {
     const entries = states.flatMap((s) => (s.t === "map" ? s.entries : []));
     const most = Math.max(1, ...states.map((s) => (s.t === "map" ? s.entries.length : 0)));
-    const keyW = Math.max(36, Math.ceil(longest(entries.map((e) => cellText(e.k))) * G.valueChar + 16));
-    const valW = Math.max(40, Math.ceil(longest(entries.map((e) => cellText(e.v))) * G.valueChar + 16));
+    const room = phone - G.mapArrow;
+    const keyW = Math.max(36, Math.ceil(longest(entries.map((e) => cellText(e.k, Math.max(G.valueChars, cellChars(room - 40))))) * G.valueChar + G.cellPad));
+    const valW = Math.max(40, Math.ceil(longest(entries.map((e) => cellText(e.v, Math.max(G.valueChars, cellChars(room - keyW))))) * G.valueChar + G.cellPad));
     const content = keyW + G.mapArrow + valW;
     const lab = topLabel(label, content, inner);
     const shown = Math.min(most, G.mapShow);
@@ -219,17 +289,28 @@ function measure(type: VisualLayerType, label: VisualText | undefined, states: r
   // array, queue, tree, graph, list: cells in rows
   const all = states.flatMap(itemsOf);
   const n = Math.max(1, ...states.map((s) => itemsOf(s).length));
-  const cell = Math.max(G.cellMin, Math.ceil(longest(all.map((x) => cellText(x.v))) * G.valueChar + 16));
   const texts = textsOf(label);
-  const left = type !== "tree" && type !== "graph" && texts.length > 0 && longest(texts) <= G.leftMax ? Math.ceil(longest(texts) * G.leftChar + 16) : 0;
+  const leftLabel = type !== "tree" && type !== "graph" && texts.length > 0 && longest(texts) <= G.leftMax ? Math.ceil(longest(texts) * G.leftChar + 16) : 0;
+  // A pointer just before the first cell or just past the last needs one more cell of room on that side.
+  const ends = states.flatMap((s) => pointerMarks({ x: 0, y: 0, w: 0, h: 0 }, s).map((p) => (p.at < 0 ? -1 : p.at >= itemsOf(s).length ? 1 : 0)));
+  const before = ends.includes(-1);
+  const after = ends.includes(1);
+  // Values keep as many characters as a phone's rows hold (at most `rowsMax` rows), never fewer than `valueChars`.
+  const slots = Math.ceil(n / G.rowsMax) + (before ? 1 : 0) + (after ? 1 : 0);
+  const cap = Math.max(G.valueChars, cellChars((phone - leftLabel) / slots));
+  const cell = Math.max(G.cellMin, Math.ceil(longest(all.map((x) => cellText(x.v, cap))) * G.valueChar + G.cellPad));
+  const left = leftLabel + (before ? Math.max(0, cell - leftLabel) : 0);
+  const tail = after ? cell : 0;
   // Rows of what fits, but at most `rowsMax` of them: a longer layer grows wide and the player scrolls it sideways.
-  const per = Math.max(1, Math.min(n, Math.max(Math.floor((inner - left) / cell), Math.ceil(n / G.rowsMax))));
+  const per = Math.max(1, Math.min(n, Math.max(Math.floor((inner - left - tail) / cell), Math.ceil(n / G.rowsMax))));
   const rows = Math.ceil(n / per);
-  const pointers = states.some((s) => (s.t === "array" || s.t === "list") && (s.pointers?.length ?? 0) > 0);
-  const under = pointers ? G.pointer : type === "queue" ? G.tag : G.under;
+  // The pointer band: one name line, and one more for each name that would touch another (in any frame).
+  const probe: VisualBox = { x: 0, y: 0, w: 0, h: 0, left, cell, per, row: G.idx + G.cellH + G.pointer };
+  const pointerLines = Math.max(0, ...states.flatMap((s) => pointerMarks(probe, s).map((p) => p.line + 1)));
+  const under = pointerLines > 0 ? G.pointer + (pointerLines - 1) * G.pointerLine + (rows > 1 ? G.pointerGap : 0) : type === "queue" ? G.tag : G.under;
   const row = G.idx + G.cellH + under;
-  const content = left + per * cell;
-  const lab = left > 0 ? { top: 0, w: 0 } : topLabel(label, content, inner);
+  const content = left + per * cell + tail;
+  const lab = leftLabel > 0 ? { top: 0, w: 0 } : topLabel(label, content, inner);
   return { w: Math.max(content, lab.w), h: lab.top + rows * row, top: lab.top, left, cell, per, row };
 }
 
@@ -301,7 +382,39 @@ export interface VisualDocInput {
   readonly report?: VisualDoc["report"];
 }
 
-/** A doc with its stage laid out twice: `size` and boxes for the wide stage, `narrow` for a phone. */
+/**
+ * The big variable boxes a doc with nothing to draw shows on its paper instead (dryrun.css `.dry-stage-vars`, CSS
+ * pixels at the wide stage's width): padding, one box's height, its name and value at their sizes, the gaps, and a
+ * group's label line.
+ */
+const VARS = { pad: 16, box: 66, minW: 64, side: 27, nameChar: 6.5, valueChar: 9.6, gapX: 12, gapY: 10, label: 32, group: 12 } as const;
+
+/** How tall the paper of a doc with only variables and output is, so a page can keep its place (never 0). */
+function varsStageHeight(layers: readonly VisualLayerInput[], frames: readonly VisualFrame[], width: number): number {
+  let h = 2 * VARS.pad;
+  let groups = 0;
+  for (const l of layers) {
+    if (l.layer !== "vars") continue;
+    const sets = frames.flatMap((f) => {
+      const st = f.state[l.id];
+      return st?.t === "vars" ? [st.vars] : [];
+    });
+    const most = Math.max(0, ...sets.map((v) => v.length));
+    if (most === 0) continue;
+    const vars = sets.flat();
+    const boxW = Math.max(VARS.minW, Math.max(longest(vars.map((v) => v.name)) * VARS.nameChar, longest(vars.map((v) => valueText(v.v))) * VARS.valueChar) + VARS.side);
+    const per = Math.max(1, Math.floor((width - 2 * VARS.pad + VARS.gapX) / (boxW + VARS.gapX)));
+    const rows = Math.ceil(most / per);
+    h += (groups > 0 ? VARS.group : 0) + VARS.label + rows * VARS.box + (rows - 1) * VARS.gapY;
+    groups++;
+  }
+  return Math.ceil(h);
+}
+
+/**
+ * A doc with its stage laid out twice: `size` and boxes for the wide stage, `narrow` for a phone. A doc with only
+ * variables and output draws nothing on the stage: its size is that of the variable boxes the player shows there.
+ */
 export function layoutVisual(input: VisualDocInput): VisualDoc {
   const wide = layoutLayers(input.layers, input.frames, G.wide);
   const drawn = input.layers.some((l) => drawsOnStage(l.layer));
@@ -311,7 +424,7 @@ export function layoutVisual(input: VisualDocInput): VisualDoc {
     kind: input.kind ?? "dry-run",
     gen: input.gen,
     alt: input.alt,
-    size: { w: wide.size.w, h: wide.size.h },
+    size: { w: wide.size.w, h: drawn ? Math.max(1, wide.size.h) : varsStageHeight(input.layers, input.frames, G.wide) },
     layers: input.layers.map((l) => ({ ...l, box: wide.boxes[l.id] ?? { x: 0, y: 0, w: 0, h: 0 } })),
     frames: input.frames,
   };

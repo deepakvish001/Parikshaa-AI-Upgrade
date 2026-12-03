@@ -16,7 +16,9 @@ import {
   VISUAL_CODE_LANGS,
   VISUAL_CODE_NAMES,
   VISUAL_GEOMETRY as G,
+  VISUAL_LIMITS,
   cellAt,
+  cellChars,
   cellText,
   countFrameElements,
   describeFrame,
@@ -27,6 +29,8 @@ import {
   labelLines,
   markedText,
   pickText,
+  pointerMarks,
+  printedAt,
   valueText,
   varsText,
   wrapChars,
@@ -41,7 +45,7 @@ import {
   type VisualLayerState,
   type VisualTone,
   type VisualWords,
-} from "@parikshaa/core/browser";
+} from "@parikshaa/core/visual";
 import { Seg, useMedia } from "./kit";
 import { Dialog } from "./ui";
 
@@ -60,6 +64,11 @@ import { Dialog } from "./ui";
  * the kit does); captions, labels and the alt come in the doc in English and
  * Hinglish. Styles are in `dryrun.css`, which needs `tokens.css`, `learn.css`
  * and `kit.css` first. No language inside, no router, no fetch.
+ *
+ * A doc of one frame, or `still`, is a picture, not a player (an editorial's
+ * example, STAGING-FINISH §6.1): the drawing, its caption and its words for a
+ * screen reader, and no controls. `DryStage` is one frame's drawing alone (the
+ * reviewer's contact sheet).
  *
  * Motion: only the elements a step changed move, at most 24 of them; the rest
  * snap. Above 150 drawn elements, on a small device, or when the reader asked
@@ -167,6 +176,8 @@ export interface DryRunProps {
   readonly words?: DryRunWords;
   /** The frame to open on. */
   readonly start?: number;
+  /** Show that frame as a picture: no controls, no steps. A doc of one frame is always shown so. */
+  readonly still?: boolean;
   readonly className?: string;
 }
 
@@ -262,7 +273,7 @@ function wobble(x: number, y: number, w: number, h: number, seed: number): strin
 
 /** Wobble paths, computed once per doc and box (F2-A6). */
 type Wobbles = (x: number, y: number, w: number, h: number, seed: number) => string;
-function useWobbles(doc: VisualDoc): Wobbles {
+function useWobbles(doc: unknown): Wobbles {
   return useMemo(() => {
     const cache = new Map<string, string>();
     return (x, y, w, h, seed) => {
@@ -396,9 +407,8 @@ function Cells({ layer, box, st, ink }: { layer: VisualLayer; box: VisualBox; st
   const per = box.per ?? Math.max(1, items.length);
   const base = st.t === "array" ? (st.base ?? 0) : 0;
   const busy = items.length > MOTION_ELEMENTS;
-  const pointers: { name: string; at: number; tone: VisualTone }[] =
-    st.t === "array" ? [...(st.pointers ?? [])] : st.t === "list" ? (st.pointers ?? []).map((p) => ({ name: p.name, at: st.nodes.findIndex((n) => n.id === p.at), tone: p.tone })) : [];
-  const shared = new Map<number, number>();
+  // The characters the layout made room for (`cellChars`), so no value is cut that the cell can hold.
+  const chars = cellChars(cell);
   return (
     <g>
       <Label layer={layer} box={box} lang={ink.lang} />
@@ -424,7 +434,7 @@ function Cells({ layer, box, st, ink }: { layer: VisualLayer; box: VisualBox; st
                 {k + base}
               </text>
             )}
-            <Cell x={p.x} y={p.y} w={cell} h={G.cellH} text={cellText(c.v)} s={c.s} d={ink.wob(p.x + 3, p.y + 3, cell - 6, G.cellH - 6, k + 1)} hatch={ink.hatch} grey={ink.grey} still={ink.still} moved={moved} />
+            <Cell x={p.x} y={p.y} w={cell} h={G.cellH} text={cellText(c.v, chars)} s={c.s} d={ink.wob(p.x + 3, p.y + 3, cell - 6, G.cellH - 6, k + 1)} hatch={ink.hatch} grey={ink.grey} still={ink.still} moved={moved} />
           </Fragment>
         );
       })}
@@ -438,19 +448,14 @@ function Cells({ layer, box, st, ink }: { layer: VisualLayer; box: VisualBox; st
           {ink.words.drawing[ink.lang].front}
         </text>
       )}
-      {pointers.map((ptr) => {
-        const at = Math.max(-1, Math.min(items.length, ptr.at));
-        const j = shared.get(at) ?? 0;
-        shared.set(at, j + 1);
-        const p = at < 0 ? { x: cellAt(box, 0).x - cell, y: cellAt(box, 0).y } : cellAt(box, at);
-        const px = p.x + cell / 2 + j * 14;
-        const top = p.y + G.cellH + 4;
-        const moved = ink.moved.has(`${layer.id}^${ptr.name}`);
+      {/* Each pointer under its cell (one past the end beside the last cell); names that would touch stack below. */}
+      {pointerMarks(box, st).map((m) => {
+        const moved = ink.moved.has(`${layer.id}^${m.name}`);
         return (
-          <g key={ptr.name} className={cx("dry-ptr", moved && !ink.still && "dry-move")} style={{ transform: `translate(${px}px, ${top}px)` }} data-keep="">
-            <path d="M0 24L0 2M-5 8L0 1L5 8" stroke={TONE[ptr.tone]} strokeWidth={2.2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            <text x={0} y={40} textAnchor="middle" className="dry-hand" fill={TONE_TEXT[ptr.tone]} fontSize={16} fontWeight={700}>
-              {ptr.name}
+          <g key={m.name} className={cx("dry-ptr", moved && !ink.still && "dry-move")} style={{ transform: `translate(${m.x + m.dx}px, ${m.y}px)` }} data-keep="">
+            <path d="M0 24L0 2M-5 8L0 1L5 8" stroke={TONE[m.tone]} strokeWidth={2.2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <text x={-m.dx} y={40 + m.line * G.pointerLine} textAnchor="middle" className="dry-hand" fill={TONE_TEXT[m.tone]} fontSize={16} fontWeight={700}>
+              {m.name}
             </text>
           </g>
         );
@@ -470,6 +475,7 @@ function Stack({ layer, box, st, ink }: { layer: VisualLayer; box: VisualBox; st
   const x = box.x;
   const w = cell + 12;
   const words = ink.words.drawing[ink.lang];
+  const chars = cellChars(cell, G.stackPad);
   return (
     <g>
       <Label layer={layer} box={box} lang={ink.lang} />
@@ -480,7 +486,7 @@ function Stack({ layer, box, st, ink }: { layer: VisualLayer; box: VisualBox; st
         const moved = ink.moved.has(`${layer.id}:${index}`);
         return (
           <g key={index} className={cx(moved && !ink.still && "dry-drop")}>
-            <Cell x={x + 6} y={y + 2} w={cell} h={G.stackItem - 4} text={cellText(it.v)} s={it.s} d={ink.wob(x + 7, y + 3, cell - 2, G.stackItem - 6, index + 40)} hatch={ink.hatch} grey={ink.grey} still={ink.still} moved={moved} />
+            <Cell x={x + 6} y={y + 2} w={cell} h={G.stackItem - 4} text={cellText(it.v, chars)} s={it.s} d={ink.wob(x + 7, y + 3, cell - 2, G.stackItem - 6, index + 40)} hatch={ink.hatch} grey={ink.grey} still={ink.still} moved={moved} />
             {k === shown.length - 1 && (
               <text x={x + w + 6} y={y + G.stackItem / 2 + 4} className="dry-idx" fontSize={11} data-keep="">
                 {words.top}
@@ -508,6 +514,8 @@ function MapLayer({ layer, box, st, ink }: { layer: VisualLayer; box: VisualBox;
   const keyW = box.cell ?? 36;
   const valW = Math.max(40, box.w - keyW - G.mapArrow);
   const shown = st.entries.slice(0, G.mapShow);
+  const keyChars = cellChars(keyW);
+  const valChars = cellChars(valW);
   return (
     <g>
       <Label layer={layer} box={box} lang={ink.lang} />
@@ -517,11 +525,11 @@ function MapLayer({ layer, box, st, ink }: { layer: VisualLayer; box: VisualBox;
         const h = G.mapRow - 4;
         return (
           <g key={k}>
-            <Cell x={box.x} y={y} w={keyW} h={h} text={cellText(e.k)} s={e.s} d={ink.wob(box.x + 1, y + 1, keyW - 2, h - 2, k + 70)} hatch={ink.hatch} grey={ink.grey} still={ink.still} moved={moved} size={14} />
+            <Cell x={box.x} y={y} w={keyW} h={h} text={cellText(e.k, keyChars)} s={e.s} d={ink.wob(box.x + 1, y + 1, keyW - 2, h - 2, k + 70)} hatch={ink.hatch} grey={ink.grey} still={ink.still} moved={moved} size={14} />
             <text x={box.x + keyW + G.mapArrow / 2} y={y + h / 2 + 5} textAnchor="middle" className="dry-idx" fontSize={13}>
               →
             </text>
-            <Cell x={box.x + keyW + G.mapArrow} y={y} w={valW} h={h} text={cellText(e.v)} s={e.s === "active" ? undefined : e.s} d={ink.wob(box.x + keyW + G.mapArrow + 1, y + 1, valW - 2, h - 2, k + 90)} hatch={ink.hatch} grey={ink.grey} still={ink.still} moved={moved} size={14} />
+            <Cell x={box.x + keyW + G.mapArrow} y={y} w={valW} h={h} text={cellText(e.v, valChars)} s={e.s === "active" ? undefined : e.s} d={ink.wob(box.x + keyW + G.mapArrow + 1, y + 1, valW - 2, h - 2, k + 90)} hatch={ink.hatch} grey={ink.grey} still={ink.still} moved={moved} size={14} />
           </g>
         );
       })}
@@ -570,12 +578,21 @@ function Grid({ layer, box, st, ink }: { layer: VisualLayer; box: VisualBox; st:
   );
 }
 
-/** One frame as a still SVG. */
-function Stage({ doc, frame, boxes, size, labelledBy, ink }: { doc: VisualDoc; frame: VisualFrame; boxes: Readonly<Record<string, VisualBox>> | undefined; size: { w: number; h: number }; labelledBy: string; ink: Omit<Ink, "hatch" | "grey"> }) {
+/** One frame as an SVG; named by `labelledBy`, or hidden from a screen reader when the page names it otherwise. */
+function Stage({ doc, frame, boxes, size, labelledBy, ink }: { doc: VisualDoc; frame: VisualFrame; boxes: Readonly<Record<string, VisualBox>> | undefined; size: { w: number; h: number }; labelledBy: string | undefined; ink: Omit<Ink, "hatch" | "grey"> }) {
   const uid = useId().replace(/[^a-zA-Z0-9-]/g, "");
   const full: Ink = { ...ink, hatch: `dh${uid}`, grey: `dg${uid}` };
   return (
-    <svg viewBox={`0 0 ${size.w} ${size.h}`} width={size.w} height={size.h} className="dry-svg" role="img" aria-labelledby={labelledBy}>
+    <svg
+      viewBox={`0 0 ${size.w} ${size.h}`}
+      width={size.w}
+      height={size.h}
+      className="dry-svg"
+      role={labelledBy === undefined ? undefined : "img"}
+      aria-labelledby={labelledBy}
+      aria-hidden={labelledBy === undefined ? true : undefined}
+      focusable="false"
+    >
       <defs>
         <pattern id={full.hatch} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="7" height="7" fill="var(--marker-soft)" />
@@ -688,8 +705,29 @@ type Speed = "0.5" | "1" | "2";
 type Fit = "wide" | "narrow" | "scroll";
 
 /**
+ * The stage's padding on each side, as dryrun.css sets it: 12 px, and 6 px when the player's own box is 480 px or
+ * less (its container query). The fit reads the drawing's room from the stage's outer box with these, never from
+ * the stage's computed padding: that would depend on the fit and could flip it back and forth.
+ */
+const STAGE_PAD = 12;
+const STAGE_PAD_SMALL = 6;
+const SMALL_BOX = 480;
+
+/** The drawing's fit to a stage box `box` px wide (F2 §3.7.1; P01: a 320 px phone shows the narrow layout whole). */
+export function fitFor(doc: VisualDoc, box: number): Fit {
+  const w = box - 2 * (box <= SMALL_BOX ? STAGE_PAD_SMALL : STAGE_PAD);
+  if (w / doc.size.w >= 0.7) return "wide";
+  if (doc.narrow !== undefined && w / doc.narrow.size.w >= 0.6) return "narrow";
+  return "scroll";
+}
+
+const NOTHING_MOVED: ReadonlySet<string> = new Set();
+
+/**
  * The dry-run player. Give it any value as `doc`: it is guarded first, and a
  * doc that fails shows its alt text (or `words.unavailable`) and nothing else.
+ * A doc of one frame, or `still`, shows as a picture with its caption and no
+ * controls.
  */
 export function DryRun(props: DryRunProps) {
   const words = props.words ?? DRY_RUN_WORDS;
@@ -704,7 +742,7 @@ export function DryRun(props: DryRunProps) {
 function Fallback({ doc, lang, words, className }: { doc: unknown; lang: VisualLang; words: DryRunWords; className: string | undefined }) {
   // Only the alt, and only when it is plain short text: nothing else of a refused doc reaches the page.
   const alt = typeof doc === "object" && doc !== null && "alt" in doc && typeof doc.alt === "object" && doc.alt !== null ? (doc.alt as Record<string, unknown>) : undefined;
-  const pick = (v: unknown) => (typeof v === "string" && v.length > 0 && v.length <= 600 ? v : undefined);
+  const pick = (v: unknown) => (typeof v === "string" && v.length > 0 && v.length <= VISUAL_LIMITS.alt ? v : undefined);
   const hg = lang === "hi-Latn" ? pick(alt?.["hi-Latn"]) : undefined;
   const text = hg ?? pick(alt?.en);
   return (
@@ -714,8 +752,47 @@ function Fallback({ doc, lang, words, className }: { doc: unknown; lang: VisualL
   );
 }
 
-function Player({ doc, words, textLang, onTextLang, langSwitch, codeLang, start = 0, className, inDialog = false }: Omit<DryRunProps, "doc" | "words"> & { doc: VisualDoc; words: DryRunWords; inDialog?: boolean }) {
+/** Props of `DryStage`. */
+export interface DryStageProps {
+  /** A frames@1 doc; it is guarded, and one that fails draws nothing. */
+  readonly doc: unknown;
+  /** The frame to draw (clamped to the doc's frames). */
+  readonly frame?: number;
+  /** The language of the words inside the drawing (labels; "top", "empty"). */
+  readonly lang?: VisualLang;
+  /** The id of the text that names the drawing; without one the drawing is hidden from a screen reader. */
+  readonly labelledBy?: string;
+  /** Draw the doc's narrow layout (≤ 310 wide), as on a phone. */
+  readonly narrow?: boolean;
+  readonly words?: DryRunWords;
+}
+
+/**
+ * One frame of a doc as a still drawing, with no player around it: the
+ * reviewer's contact sheet (the mock's `DryStage`). Nothing moves. A doc with
+ * nothing to draw shows its variables as the player does.
+ */
+export function DryStage({ doc, frame = 0, lang = "en", labelledBy, narrow = false, words = DRY_RUN_WORDS }: DryStageProps) {
+  const checked = useMemo(() => guardVisualDoc(doc), [doc]);
+  const wob = useWobbles(doc);
+  if (!checked.ok) return null;
+  const d = checked.doc;
+  const f = d.frames[Math.max(0, Math.min(d.frames.length - 1, Math.floor(frame)))]!;
+  const ink = { still: true, moved: NOTHING_MOVED, wob, lang, words };
+  if (!d.layers.some((l) => drawsOnStage(l.layer)))
+    return (
+      <div className="dry-stage dry-stage-vars" role={labelledBy === undefined ? undefined : "img"} aria-labelledby={labelledBy} aria-hidden={labelledBy === undefined ? true : undefined}>
+        <Vars doc={d} frame={f} lang={lang} words={words} big pulse={false} />
+      </div>
+    );
+  const lay = narrow && d.narrow !== undefined ? d.narrow : { size: d.size, boxes: undefined };
+  return <Stage doc={d} frame={f} boxes={lay.boxes} size={lay.size} labelledBy={labelledBy} ink={ink} />;
+}
+
+function Player({ doc, words, textLang, onTextLang, langSwitch, codeLang, start = 0, still = false, className, inDialog = false }: Omit<DryRunProps, "doc" | "words"> & { doc: VisualDoc; words: DryRunWords; inDialog?: boolean }) {
   const n = doc.frames.length;
+  // A picture, not a player: one frame (an editorial's example), or a frame the page asked to show still.
+  const lone = still || n === 1;
   const [i, setI] = useState(() => Math.max(0, Math.min(n - 1, start)));
   const [play, setPlay] = useState(false);
   const [speed, setSpeed] = useState<Speed>("1");
@@ -734,6 +811,7 @@ function Player({ doc, words, textLang, onTextLang, langSwitch, codeLang, start 
   const [fit, setFit] = useState<Fit>("wide");
   const [edges, setEdges] = useState({ l: false, r: false });
   const root = useRef<HTMLElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const tableBox = useRef<HTMLDivElement>(null);
   const uid = useId().replace(/[^a-zA-Z0-9-]/g, "");
@@ -741,17 +819,18 @@ function Player({ doc, words, textLang, onTextLang, langSwitch, codeLang, start 
 
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   const heavy = useMemo(() => Math.max(...doc.frames.map(countFrameElements)) > MOTION_ELEMENTS, [doc]);
-  const still = reduced || heavy || lowEnd();
+  // Nothing moves: the reader asked, the doc is busy, the device is small, or it is a picture.
+  const calm = reduced || heavy || lowEnd() || lone;
   const wob = useWobbles(doc);
 
   const frame = doc.frames[i]!;
   const last = i === n - 1;
-  const drawn = doc.size.h > 0 && doc.layers.some((l) => drawsOnStage(l.layer));
+  const drawn = doc.layers.some((l) => drawsOnStage(l.layer));
   const langs = VISUAL_CODE_LANGS.filter((l) => doc.code?.[l] !== undefined);
   const lang: VisualCodeLang | undefined = codeLang !== undefined && doc.code?.[codeLang] !== undefined ? codeLang : langs[0];
   const code = lang === undefined ? undefined : doc.code?.[lang];
   const line = code !== undefined && Object.hasOwn(code.lines, frame.step) ? code.lines[frame.step] : undefined;
-  const sentence = useMemo(() => describeFrame(doc, i, { lang: cap, codeLang: lang, words }), [doc, i, cap, lang, words]);
+  const sentence = useMemo(() => describeFrame(doc, i, { lang: cap, codeLang: lone ? undefined : lang, words, step: !lone }), [doc, i, cap, lang, words, lone]);
   const said = useMemo(() => (sayAt === null ? "" : sayAt === i ? sentence : describeFrame(doc, sayAt, { lang: cap, codeLang: lang, words })), [sayAt, i, sentence, doc, cap, lang, words]);
   const title = pickText(doc.title, cap).text || words.title;
   const caption = pickText(frame.caption, cap);
@@ -759,9 +838,9 @@ function Player({ doc, words, textLang, onTextLang, langSwitch, codeLang, start 
   // What moved since the frame drawn before: only those elements transition.
   const shown = useRef(i);
   const prevFrame = doc.frames[shown.current];
-  const moved = useMemo(() => (still ? new Set<string>() : movedKeys(doc, prevFrame, frame)), [doc, prevFrame, frame, still]);
+  const moved = useMemo(() => (calm ? NOTHING_MOVED : movedKeys(doc, prevFrame, frame)), [doc, prevFrame, frame, calm]);
   // A changed variable pulses once, on the step that changed it (not when the player first draws).
-  const stepped = !still && prevFrame !== undefined && prevFrame !== frame;
+  const stepped = !calm && prevFrame !== undefined && prevFrame !== frame;
   useEffect(() => {
     shown.current = i;
   }, [i]);
@@ -801,16 +880,11 @@ function Player({ doc, words, textLang, onTextLang, langSwitch, codeLang, start 
   }, [play]);
 
   // The drawing's fit to its box: the wide layout at 0.7 or more, else the narrow one at 0.6 or more, else 0.75
-  // of it in a box that scrolls sideways (F2 §3.7.1; P01: a 320 px phone shows the narrow layout whole).
+  // of it in a box that scrolls sideways. Measured on the stage's outer box, whose width no fit changes (`fitFor`).
   useLayoutEffect(() => {
-    const el = stage.current;
+    const el = wrap.current;
     if (el === null || typeof ResizeObserver === "undefined") return;
-    const measure = () => {
-      const style = getComputedStyle(el);
-      const w = el.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
-      const next: Fit = w / doc.size.w >= 0.7 ? "wide" : doc.narrow !== undefined && w / doc.narrow.size.w >= 0.6 ? "narrow" : "scroll";
-      setFit(next);
-    };
+    const measure = () => setFit(fitFor(doc, el.clientWidth));
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -829,16 +903,29 @@ function Player({ doc, words, textLang, onTextLang, langSwitch, codeLang, start 
   useEffect(() => {
     const el = stage.current;
     if (!scroll || el === null) return;
-    const keep = [...el.querySelectorAll(".dry-box.active, .dry-box.compare, .dry-box.done, [data-keep]")].map((x) => x.getBoundingClientRect()).filter((r) => r.width > 0);
+    // A pointer that moved is still on its way when this runs: read where it is going (its transform), not where it is.
+    const svg = el.querySelector<SVGSVGElement>("svg.dry-svg");
+    const sheet = svg?.getBoundingClientRect();
+    const unit = svg !== null && sheet !== undefined && svg.viewBox.baseVal.width > 0 ? sheet.width / svg.viewBox.baseVal.width : 0;
+    const keep = [...el.querySelectorAll<SVGElement>(".dry-box.active, .dry-box.compare, .dry-box.done, [data-keep]")]
+      .map((x) => {
+        const r = x.getBoundingClientRect();
+        const to = x.classList.contains("dry-ptr") ? /translate\((-?[\d.]+)px/.exec(x.style.transform) : null;
+        if (to === null || sheet === undefined || unit === 0) return { left: r.left, right: r.right, width: r.width };
+        const mid = sheet.left + Number(to[1]) * unit;
+        return { left: mid - r.width / 2, right: mid + r.width / 2, width: r.width };
+      })
+      .filter((r) => r.width > 0);
     if (keep.length > 0 && typeof el.scrollTo === "function") {
       const box = el.getBoundingClientRect();
       const lo = Math.min(...keep.map((r) => r.left));
       const hi = Math.max(...keep.map((r) => r.right));
       const left = hi - lo <= box.width - 16 ? el.scrollLeft + lo - box.left - (box.width - (hi - lo)) / 2 : el.scrollLeft + lo - box.left - 8;
-      el.scrollTo({ left, behavior: still ? "auto" : "smooth" });
+      // "instant", not "auto": auto would take the stage's CSS scroll-behavior, which is smooth.
+      el.scrollTo({ left, behavior: calm ? "instant" : "smooth" });
     }
     edgesOf();
-  }, [i, scroll, edgesOf, still]);
+  }, [i, scroll, edgesOf, calm]);
 
   // Table: the current row is scrolled into the table's own box, never the page.
   useEffect(() => {
@@ -877,16 +964,78 @@ function Player({ doc, words, textLang, onTextLang, langSwitch, codeLang, start 
     if (Math.abs(dx) >= 40) go(dx < 0 ? i + 1 : i - 1);
   };
 
-  const ink = { still, moved, wob, lang: cap, words };
+  const ink = { still: calm, moved, wob, lang: cap, words };
   const outputs = doc.layers.some((l) => l.layer === "output");
   const nodeLayers = doc.layers.filter((l) => l.layer === "tree" || l.layer === "graph" || l.layer === "list");
   const playWord = play ? words.pause : last ? words.again : words.play;
   const switchLang = langSwitch !== false && hasHinglish(doc);
+  const altText = pickText(doc.alt, cap);
+
+  const drawing = drawn ? (
+    <div ref={wrap} className={cx("dry-stage-wrap", scroll && edges.l && "fade-l", scroll && edges.r && "fade-r")}>
+      <div
+        className={cx("dry-stage", scroll && "scroll")}
+        ref={stage}
+        onScroll={scroll ? edgesOf : undefined}
+        tabIndex={scroll ? 0 : undefined}
+        role={scroll ? "region" : undefined}
+        aria-label={scroll ? words.drawingScrolls : undefined}
+      >
+        <div className="dry-canvas" style={{ width: scroll ? lay.size.w * 0.75 : undefined, maxWidth: scroll || inDialog ? undefined : lay.size.w * 1.15, aspectRatio: `${lay.size.w} / ${lay.size.h}` }}>
+          <Stage doc={doc} frame={frame} boxes={lay.boxes} size={lay.size} labelledBy={ids.desc} ink={ink} />
+        </div>
+      </div>
+      {scroll && (
+        <p className="dry-scroll-hint" aria-hidden="true">
+          ↔ {words.scrollHint}
+        </p>
+      )}
+    </div>
+  ) : (
+    <div className="dry-stage dry-stage-vars" role="img" aria-labelledby={ids.desc}>
+      <Vars doc={doc} frame={frame} lang={cap} words={words} big pulse={stepped} />
+    </div>
+  );
+  const below = (
+    <>
+      {drawn && (
+        <div className="dry-varbar" aria-hidden="true">
+          <Vars doc={doc} frame={frame} lang={cap} words={words} big={false} pulse={stepped} />
+        </div>
+      )}
+      <div className="dry-outbar" aria-hidden="true">
+        <Output doc={doc} frame={frame} prev={lone ? undefined : prevFrame} lang={cap} words={words} />
+      </div>
+    </>
+  );
+
+  if (lone)
+    return (
+      <figure ref={root} className={cx("dry", "dry-lone", `fit-${fit}`, "dry-still", className)} role="group" aria-roledescription={words.roledescription} aria-label={title} aria-describedby={ids.alt}>
+        <div className="dry-body">
+          <p id={ids.alt} className="dry-sr" lang={langAttr(altText.lang)}>
+            {altText.text}
+          </p>
+          <p id={ids.desc} className="dry-sr">
+            {sentence}
+          </p>
+          {drawing}
+          {below}
+          {caption.text.trim() !== "" && (
+            <div className="dry-cap">
+              <span className="dry-capt" lang={langAttr(caption.lang)}>
+                {caption.text}
+              </span>
+            </div>
+          )}
+        </div>
+      </figure>
+    );
 
   return (
     <figure
       ref={root}
-      className={cx("dry", `fit-${fit}`, still && "dry-still", inDialog && "in-dialog", className)}
+      className={cx("dry", `fit-${fit}`, calm && "dry-still", inDialog && "in-dialog", className)}
       role="group"
       aria-roledescription={words.roledescription}
       aria-label={title}
@@ -895,8 +1044,8 @@ function Player({ doc, words, textLang, onTextLang, langSwitch, codeLang, start 
       onKeyDown={onKey}
     >
       <div className="dry-body">
-        <p id={ids.alt} className="dry-sr" lang={langAttr(pickText(doc.alt, cap).lang)}>
-          {pickText(doc.alt, cap).text}
+        <p id={ids.alt} className="dry-sr" lang={langAttr(altText.lang)}>
+          {altText.text}
         </p>
         <p id={ids.desc} className="dry-sr">
           {sentence}
@@ -925,10 +1074,8 @@ function Player({ doc, words, textLang, onTextLang, langSwitch, codeLang, start 
               <tbody>
                 {doc.frames.map((f, k) => {
                   const said = pickText(f.caption, cap);
-                  const printed = doc.layers.flatMap((l) => {
-                    const st = f.state[l.id];
-                    return st?.t === "output" ? st.lines.slice(-1) : [];
-                  });
+                  // What this step printed, every line of it; nothing when it printed nothing.
+                  const printed = printedAt(doc, k);
                   return (
                     <tr key={k} aria-current={k === i ? "step" : undefined} className={k === i ? "on" : undefined}>
                       <td className="dry-tstep">
@@ -949,48 +1096,25 @@ function Player({ doc, words, textLang, onTextLang, langSwitch, codeLang, start 
                           </td>
                         );
                       })}
-                      {outputs && <td className="dry-mono">{printed.join(" ")}</td>}
+                      {outputs && (
+                        <td className="dry-mono">
+                          {printed.map((line, j) => (
+                            <span key={j} className="dry-tline">
+                              {line === "" ? " " : line}
+                            </span>
+                          ))}
+                        </td>
+                      )}
                     </tr>
                   );
                 })}
               </tbody>
             </table>
           </div>
-        ) : drawn ? (
-          <div className={cx("dry-stage-wrap", scroll && edges.l && "fade-l", scroll && edges.r && "fade-r")}>
-            <div
-              className={cx("dry-stage", scroll && "scroll")}
-              ref={stage}
-              onScroll={scroll ? edgesOf : undefined}
-              tabIndex={scroll ? 0 : undefined}
-              role={scroll ? "region" : undefined}
-              aria-label={scroll ? words.drawingScrolls : undefined}
-            >
-              <div className="dry-canvas" style={{ width: scroll ? lay.size.w * 0.75 : undefined, maxWidth: scroll || inDialog ? undefined : lay.size.w * 1.15, aspectRatio: `${lay.size.w} / ${lay.size.h}` }}>
-                <Stage doc={doc} frame={frame} boxes={lay.boxes} size={lay.size} labelledBy={ids.desc} ink={ink} />
-              </div>
-            </div>
-            {scroll && (
-              <p className="dry-scroll-hint" aria-hidden="true">
-                ↔ {words.scrollHint}
-              </p>
-            )}
-          </div>
         ) : (
-          <div className="dry-stage dry-stage-vars" role="img" aria-labelledby={ids.desc}>
-            <Vars doc={doc} frame={frame} lang={cap} words={words} big pulse={stepped} />
-          </div>
+          drawing
         )}
-        {!table && drawn && (
-          <div className="dry-varbar" aria-hidden="true">
-            <Vars doc={doc} frame={frame} lang={cap} words={words} big={false} pulse={stepped} />
-          </div>
-        )}
-        {!table && (
-          <div className="dry-outbar" aria-hidden="true">
-            <Output doc={doc} frame={frame} prev={prevFrame} lang={cap} words={words} />
-          </div>
-        )}
+        {!table && below}
         <div className="dry-cap" onPointerDown={down} onPointerUp={up} onPointerCancel={() => (swipeFrom.current = null)}>
           <span className={cx("dry-step", frame.done === true && "ok")}>
             {words.step} {i + 1} / {n}
