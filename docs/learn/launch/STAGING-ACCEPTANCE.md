@@ -1,0 +1,102 @@
+# Staging acceptance: owner ke test se pehle Claude ki jaanch
+
+[STAGING-FINISH.md](STAGING-FINISH.md) §9 ka suite (lane 1H, tracker row 142x). Deploy hua staging bahar se, ek learner ke
+browser ki tarah, 5 tiers me jaancha jaata hai. Har wave ke deploy ke baad T0–T2 (+T4); wave 1 ke baad aur aakhir me T0–T4
+poora. Pass hone par owner ko ek line + neeche ka "Owner test path".
+
+## 1. Kab aur kaise chalta hai
+
+- **Apne aap:** `main` par push → *Deploy API (VM)* + *Deploy pages (Vercel)* → dono hare hon tab
+  `.github/workflows/staging-acceptance.yml` T0, T1, T2, T4 chalata (us commit ka suite, us commit ke sha se milaan).
+  Deploy fail ho to jaanch nahi chalti (wo deploy ka laal hai).
+- **Haath se:** Actions → *Staging acceptance* → Run: `tiers` (jaise `t0 t1`), `t3` (box, sirf raat IST me), `seed`,
+  `expect_sha`, `t2_per_stage`.
+- **Report:** artifact `staging-acceptance` (14 din): `staging-summary.md` (Record ki row, numbers, har fail aur finding),
+  `staging-summary.json`, HTML report, T2 ke har page ka pehla screen (JPEG). Run ki summary me bhi wahi. Screenshots repo me nahi.
+- **Laptop/sandbox se** (`packages/e2e` me):
+
+  ```bash
+  STAGING_CHROME=/opt/pw-browsers/chromium npx playwright test -c playwright.staging.config.ts --project t0 --project t1
+  STAGING_T2_PER_STAGE=1 npx playwright test -c playwright.staging.config.ts --project t2 -g "S0 |S3 "   # thode pages
+  node ../../scripts/staging-sweep.mjs --chrome /opt/pw-browsers/chromium --out sweep.json             # sirf T1, bina test runner
+  ```
+
+  Chromium Playwright ka (`npx playwright install chromium`) ya `STAGING_CHROME` wala. Requests browser ke page se jaati
+  hain (`fetch`), Node se nahi: Vercel ka "Security Checkpoint" bare HTTP client ko rok sakta hai, browser ko nahi.
+
+| Setting | Matlab | Default |
+|---|---|---|
+| `STAGING_URL` | site | `https://staging.parikshaa.org` (workflow: env `staging` ka `APP_URL`) |
+| `STAGING_API_ORIGIN` | API ki VM (seedhe 403) | `https://api.<site ka host>` (workflow: `API_ORIGIN`) |
+| `STAGING_SITE`, `STAGING_TRACK` | practice site, course | `demo`, `dsa-cp` |
+| `STAGING_EXPECT_SHA` | staging par kaunsa commit hona chahiye | khaali: sirf pages = API; deploy ke baad: us run ka `head_sha` |
+| `STAGING_SEED` | T2 ke pages, T3 ke problems, T4 ke sample | aaj ki tareekh (IST); wahi seed = wahi pages |
+| `STAGING_T2_PER_STAGE` | T2 me har stage se kitne | 5 lessons + 5 problems + 1 hands-on (66 pages) |
+| `STAGING_CONCURRENCY`, `STAGING_WORKERS` | API par ek saath requests, browser workers | 6, 2 (staging ek chhoti VM hai) |
+| `STAGING_XFF_PROBE=1` | T0 ka sign-in probe chalao | band (workflow me on) |
+| `STAGING_T3=1` | T3 chalao (likhta hai) | band |
+| `STAGING_LEARNER_EMAIL` / `_PASSWORD` | T3 ke liye pehle se bana (verified) learner | khaali: naya learner banta |
+| `STAGING_EXPECT_HINGLISH=1` | T1 me Hinglish zaroori, chahe API bhashayein na bataye | band (API `textLanguages` bataye to apne aap zaroori) |
+| `STAGING_CHROME` | machine ka Chromium | Playwright ka |
+
+## 2. Tiers
+
+| Tier | File | Kya jaanchta | Likhta? | Pass |
+|---|---|---|---|---|
+| **T0** infra | `staging/infra.staging.ts` | `/api/health` 200 + `sha` (commit; `STAGING_EXPECT_SHA` ho to wahi); pages ka `<meta name="parikshaa-build">` = API ka sha; VM seedha (aur galat edge header ke saath) 403; 4 pages par security headers (CSP, HSTS ≥ 1 saal, nosniff, DENY, no-referrer, COOP, permissions) aur `X-Robots-Tag: noindex`; API ke jawab par bhi noindex; XFF probe | probe: 11 galat sign-in (`xff-probe-<ts>@example.invalid`, har baar alag `X-Forwarded-For`), fail ho to 11 aur (ek hi pata) | 100% |
+| **T1** catalogue | `staging/catalogue.staging.ts` → `scripts/staging-sweep.mjs` | course ke 24 modules, 1,990 items, 0 locked; repo (`content/launch/S0–S5`) se item-dar-item milaan; har item 200; har lesson ka body + quiz (841); har problem ka question + signed-out par editorial band; 0 `// viz:`; Hinglish (`?textLang=hi-Latn`, 1A + 1B ke baad); har picture 200 (2H/3B ke baad). Repo ke editorials ke shabd level-war (report) | nahi | 100% (jo lane abhi aayi nahi wo "waiting", fail nahi) |
+| **T2** render | `staging/render.staging.ts` | seed se 66 pages (har stage 5 lessons, 5 problems, 1 hands-on) × 1440 dark, 390 dark, 320 dark + har stage ka ek lesson 1440 light Hinglish = 204 page-loads. Har page: 200; 0 console/page error; 0 4xx/5xx; 0 raw `\|…\|` line; har `<img>` load; axe 0 serious/critical; screen se chauda nahi (kaun sa element, wo bhi); heading < 4 s; UI ke apne shabd English (`[data-content]`, code aur editor ke bahar Hinglish shabd-suchi ke 0 hit); Sahayak button "Coming soon in paid plan" kholta; AI endpoints (`/tutor`, `/credits`) ko 0 request | nahi | 100% |
+| **T3** signed in | `staging/signed-in.staging.ts`, `staging/judge.staging.ts` | naya learner: signup → Aaj → lesson done → reload par done → padhne ki bhasha reload par yaad (2D ke baad) → AI har endpoint 403 `coming_soon`, hint 1 (author ka) free, credits wahi (1B) → sign out/in. Judge: har stage ka 1 problem × reference C++/Java/Python AC + repo ka galat WA + endless loop TLE + syntax CE; 14 custom checker × (AC + near miss WA); 3 anti-hash × (AC + unordered_map TLE); `canteen-queue-rotation` (tests storage me) AC; har verdict me chhupe test ka input/output nahi. 77 submissions | **haan**: `STAGING_T3=1` hi, raat IST | 100% sahi verdict |
+| **T4** negative | `staging/negative.staging.ts` | seed ke 60 problems: repo ke chhupe test ka input view me nahi; S6–S12 ke 164 lessons 404; locked item nahi khulta (abhi 0 locked: launch free); editorial band dono bhasha me + band editorial ke saath dry runs nahi; `/plus` `ai: "soon"` (1B); AI endpoints signed-out ko kabhi jawab nahi | nahi | 100% |
+
+"Waiting" (skip) tab, jab check jis lane par tika hai wo staging par nahi: Hinglish (1A + 1B), pictures (2H + 3B), padhne ki
+bhasha ka switch (2D), lesson code run (3D). Wo lane aate hi wahi test apne aap sakht ho jaata hai.
+
+## 3. T0 ka XFF probe: fail ho to
+
+Throttle (`LoginThrottle`) (IP, email) par ginta hai. Vercel → Caddy → API: Caddy (`trusted_proxies 0.0.0.0/0`) Vercel ka
+bheja `X-Forwarded-For` aage badhata aur Vercel ka pata jodta; API (`TRUST_PROXY=true`, Fastify) **pehla** pata client maanta.
+Agar Vercel client ka apna `X-Forwarded-For` aage bhej de, to har nakli pata naya client, aur throttle kabhi nahi lagta.
+
+- **Theek:** client hamesha do hop peeche hai (Caddy, phir Vercel), chahe Vercel header badle ya jode. `setup-server.sh`
+  ab `TRUST_PROXY_HOPS=2` likhta hai (Vercel wale setup me) aur `docker-compose.yml` use API tak deta; `main.ts`
+  (lane 1B) use Fastify `trustProxy: 2` banaye: `TRUST_PROXY_HOPS` ho to wahi number, warna `TRUST_PROXY === "true"`.
+  Caddy ko sirf Vercel tak seemit karna nahi chalta: Vercel apne edge ke IP nahi chhaapta. **2 lagane se pehle** VM par
+  ek request ka `X-Forwarded-For` dekho (API ka `request.ips` log ya Caddy ka access log): Vercel ke docs kehte wo header
+  khud likhta hai (client ka ek pata); agar Vercel apne andar ke pate bhi jode to hop count unke hisaab se, warna sab
+  learners ek pata ban jaate (ek ke 10 galat try sabko us email par rok dete).
+- **Probe khud batata hai** kaunsa haal: 11 alag nakli pate sab 401 → 11 aur, sab ek hi nakli pata. Wo 429 = API client ka
+  header maanta hai (upar wala theek chahiye). Wo bhi 401 = har request naye pate se pahunchi (kuch sandboxes ka proxy har
+  request par pata badalta) ya throttle band: workflow ke runner (ek pata) se dobara chalao.
+
+## 4. Abhi ka haal (3 Dec 2026, ~18:00 UTC, wave 1 se pehle; sandbox se)
+
+| Tier | Nateeja | Kyun |
+|---|---|---|
+| T0 | 1/8 pass, probe fail | `sha` aur build meta nahi (ye lane + 1B deploy nahi hue); noindex nahi (deploy-web ka `ROBOTS=noindex` deploy nahi hua); VM seedha 403 ✓. Headers baaki sab sahi. Probe: 11/11 → 401 (control ke bina, sandbox ka pata shayad badalta: workflow ke runner se dobara) |
+| T1 | 7/7 pass, 2 waiting | 24 modules, 1,990 items (120 lessons, 1,870 problems = 1,672 DSA + 198 hands-on), repo se 0 kami, 0 locked, 1,990/1,990 → 200 (p50 340 ms, p95 436 ms, max 1.3 s), 841 quiz, lesson bodies me 369 tables, 0 `viz:`, editorial sab band. Waiting: Hinglish (API `textLanguages` nahi deta: 1A + 1B), pictures (0) |
+| T2 | 0/20 pass (6 pages: S0 + S3, `STAGING_T2_PER_STAGE=1`) | Har page: UI ke Hinglish shabd ("Sign in karo", "Aur vikalp", "Khojo", "Nateeja", …: lane 1C); Sahayak "Coming soon" nahi (1C). 0 console error, 0 4xx/5xx, 0 axe serious, 0 raw pipe, heading median 1.1 s (max 2.9 s). **Naya bug:** `first-virtual-contest` 320 px par 35 px chauda: "agla/pichhla" link ka `lucide-arrow-right` 363 px tak (lesson nav, 1C/2E) |
+| T4 | 3/4 pass, 1 waiting | 46 problems ke chhupe test view me nahi ✓; S6–S12 ke 164 lessons 404 ✓; 60 problems × 2 bhasha editorial band ✓; locked: 0 (waiting). Fail: `/plus` me `ai` field nahi (1B) |
+| T3 | nahi chala | likhta hai: raat IST me, wave 1 ke deploy ke baad |
+
+## 5. Record
+
+Har run ki ek row (`staging-summary.md` ki pehli table wahi deti). Fail = nayi 142* row ya "Ruka hua kaam" (tracker).
+
+| Date | Web | API | T0 | T1 | T2 | T3 | T4 | Run |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-03 18:00 UTC | missing | missing | FAIL 1/8 (probe FAIL) | pass 7/7 (+2 waiting) | FAIL 0/20 (6 pages) | not run | FAIL 3/4 (+1 waiting) | local (sandbox, lane 1H) |
+
+## 6. Owner test path (~20 min)
+
+T0–T4 hare hon tab owner ko ek line + ye raasta (laptop, phir phone par wahi):
+
+1. `https://staging.parikshaa.org/practice/demo` kholo → Courses → "DSA + competitive programming".
+2. Ek lesson padho (jaise S2 "Arrays: one name, many boxes"): headings, tables, callouts, code tabs, dry-run player,
+   pictures. Padhne ki bhasha Hinglish karo, reload karo: Hinglish hi rahe. UI (menu, buttons) English hi rahe.
+3. Lesson ke neeche quick-check sawaal; "done" karo.
+4. Us module ka ek problem kholo → Code me apna hal → Run → Submit. Galat bhi ek baar bhejo: verdict, pehla fail test.
+5. Editorial page: solve ke baad (ya 3 galat ke baad) khulta; approaches, code tabs, player.
+6. Har Sahayak button: "Coming soon in paid plan", koi credit/khareed link nahi.
+7. Phone par wahi 1–6 (390 px): kuch side me scroll na ho, sab padhne layak.
+8. Jo achha na lage: screen ka naam + kya chahiye, ek list me. Har list ek feedback PR (wave 4).
