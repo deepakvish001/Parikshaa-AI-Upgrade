@@ -269,6 +269,12 @@ Haath se: `docker compose … exec api npm run reproject -w @parikshaa/api` (dry
 baad aur reproject se pehle console se aaya lesson purane body se milaya jaata hai: S0–S5 par nuksaan nahi (112 me sabse
 kam milaan 0.9717, niyam 0.8).
 
+**Migration 0079 (142q H2, 3 Dec 2026):** chaar learner tables (`practice_problems`, `prep_lessons`, `prep_tracks`,
+`prep_modules`) par ek saath ACCESS EXCLUSIVE lock, `lock_timeout = 5s`; table rewrite nahi, sirf chhote CHECK scans. Deploy ka
+Migrate kadam "canceling statement due to lock timeout" se ruke to poori file rollback hoti: thodi der baad deploy dobara.
+Rollback: `content_items.languages` trigger se hamesha sahi; par H3 ke baad API ko H2 se peeche le jaane par naye publish ke
+overlays purane reh jaate, re-project tak.
+
 **Purane rows ek baar (operator, VM par), deploy ke baad:**
 
 1. Dry run, kuch nahi badalta, storage nahi chahiye; rows 4-4 karke, har page ke tests Postgres hi naapta hai aur sirf

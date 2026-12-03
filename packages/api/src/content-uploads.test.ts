@@ -5,7 +5,7 @@ import type { FastifyInstance } from "fastify";
 import { strToU8, zipSync, type Zippable } from "fflate";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { OrgId } from "@parikshaa/core";
-import { ContentStore, pgliteExecutor, type IdentityStore } from "@parikshaa/store";
+import { ContentStore, pgliteExecutor, practiceStaff, PracticeStore, type IdentityStore } from "@parikshaa/store";
 import { checkpointSlugs } from "./content-bundle.js";
 import { INTAKE_LIMITS, type ContentUploads } from "./content-uploads.js";
 import { TWO_FACTOR_MESSAGE } from "./staff-auth.js";
@@ -142,6 +142,37 @@ describe("a bulk upload", () => {
     expect(now.slug).toBe(live.slug);
     // One problem, updated in place.
     expect((await call("GET", owner, "/practice-admin/problems")).json().problems.filter((p: { slug: string }) => p.slug === "apt-quant-two-numbers")).toHaveLength(1);
+  });
+
+  // Plan P09: the row says the language of the version that is live, and holds no texts in another language that a
+  // version before had (slice H3 publishes the version's own).
+  it("publishes each version in its own language, and drops the texts in another that the version before had", async () => {
+    const practice = new PracticeStore(pgliteExecutor(db));
+    const language = async () => {
+      const p = (await practice.problemBySlug(practiceStaff(org), "apt-quant-two-numbers", { withTranslations: true }))!;
+      return [p.title, p.textLanguage, p.translations];
+    };
+    const hinglish = mcqItem({
+      text_language: "hi-Latn",
+      title: "Aam ke do dher",
+      stem: "Ek thele par ek dher me {{a}} aam hain aur doosre me {{b}}. Kul kitne aam hain?",
+      explanation: "### Samjho\n\nDo dher, ek total.\n\n### Plan\n\nDono dher jodo.\n\n### Hal\n\n{{a}} + {{b}} = {{s}}.\n\n### Jaancho\n\n{{s1}} aur {{s2}} ek aam se chhoote hain; {{s3}} guna karta hai.",
+    });
+    const first = await upload([hinglish]);
+    expect(statuses(first), JSON.stringify(first.items[0].problems)).toEqual([["apt-quant-two-numbers", "passed"]]);
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: first.id })).json().published).toHaveLength(1);
+    expect(await language()).toEqual(["Aam ke do dher", "hi-Latn", {}]);
+
+    // Its English, as slice H3 will write it; then version 2, in English with its Hinglish, is published over it.
+    await db.exec(`RESET ROLE`);
+    await db.query(`UPDATE practice_problems SET translations = $1 WHERE slug = 'apt-quant-two-numbers'`, [JSON.stringify({ en: { title: "Two piles of mangoes", stem: "Old.", editorial: "", hint: "" } })]);
+    await db.exec(`SET ROLE parikshaa_app`);
+    const { title, stem, options, explanation } = hinglish;
+    const distractors = [{ option: 1, mistake: "ek aam do baar ginta hai" }, { option: 2, mistake: "ek aam chhod deta hai" }, { option: 3, mistake: "dono dher guna karta hai" }];
+    const second = await upload([mcqItem({ version: 2, title: "Two piles of ripe mangoes", translations: { "hi-Latn": { title, stem, options, explanation, distractors } } })]);
+    expect(statuses(second), JSON.stringify(second.items[0].problems)).toEqual([["apt-quant-two-numbers", "passed"]]);
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: second.id })).json().published).toHaveLength(1);
+    expect(await language()).toEqual(["Two piles of ripe mangoes", "en", {}]);
   });
 
   it("takes a slug the site never had at version 2 as its first version, and publishes it as version 2", async () => {

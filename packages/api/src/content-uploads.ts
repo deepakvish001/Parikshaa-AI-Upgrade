@@ -1,4 +1,4 @@
-import type { OrgId } from "@parikshaa/core";
+import { isTextLanguage, type OrgId, type TextLanguage } from "@parikshaa/core";
 import { RunnerTimedOut, RunnerUnavailable, type RunRequest } from "@parikshaa/runner";
 import {
   IntakeFull,
@@ -1054,11 +1054,28 @@ class SiteWriter {
     return this.#problems;
   }
 
-  /** Write one problem: over the one it was published as before, or as a new one. */
-  async #problem(p: ProblemProjection, id: string | null): Promise<string> {
+  /**
+   * Write one problem: over the one it was published as before, or as a new one. In the item's language, with no
+   * texts in another (plan P09): those of the version before do not fit this one's text, and publishing them is
+   * slice H3's.
+   */
+  async #problem(p: ProblemProjection, id: string | null, textLanguage: TextLanguage): Promise<string> {
     const bySlug = await this.#problemsBySlug();
     const current = id === null ? undefined : [...bySlug.values()].find((x) => x.id === id);
-    const draft: ProblemDraft = { slug: p.slug, title: p.title, question: p.question, difficulty: p.difficulty, tags: p.tags, editorial: p.editorial, hint: p.hint, fromBank: null, position: current?.position ?? this.#next, published: true };
+    const draft: ProblemDraft = {
+      slug: p.slug,
+      title: p.title,
+      question: p.question,
+      difficulty: p.difficulty,
+      tags: p.tags,
+      editorial: p.editorial,
+      hint: p.hint,
+      fromBank: null,
+      position: current?.position ?? this.#next,
+      published: true,
+      textLanguage,
+      translations: {},
+    };
     try {
       if (current !== undefined && id !== null) {
         const saved = await this.#practice.updateProblem(this.#orgId, id, draft);
@@ -1076,22 +1093,26 @@ class SiteWriter {
 
   async write(projection: Exclude<Projection, { kind: "none" }>, kept: { readonly problemId: string | null; readonly lessonId: string | null; readonly children: Readonly<Record<string, string>>; readonly item: unknown; readonly uploadId: string }, manifest: unknown) {
     const placement = ((kept.item as { placement?: Placement[] }).placement ?? []) as Placement[];
+    // The item's own language: its lesson's quiz and hands-on problems are in it too.
+    const own = (kept.item as { text_language?: unknown }).text_language;
+    const textLanguage: TextLanguage = isTextLanguage(own) ? own : "en";
     if (projection.kind === "problem") {
-      const problemId = await this.#problem(projection.problem, kept.problemId);
+      const problemId = await this.#problem(projection.problem, kept.problemId, textLanguage);
       await this.#place(placement, manifest, [{ problemId }]);
       return { problemId };
     }
     const l = projection.lesson;
     let lesson;
     try {
-      lesson = await this.#prep.saveLesson(this.#orgId, kept.lessonId, { slug: l.slug, title: l.title, body: l.body, videoUrl: l.videoUrl, estMinutes: l.estMinutes, published: true });
-      if (lesson === null) lesson = await this.#prep.saveLesson(this.#orgId, null, { slug: l.slug, title: l.title, body: l.body, videoUrl: l.videoUrl, estMinutes: l.estMinutes, published: true });
+      const draft = { slug: l.slug, title: l.title, body: l.body, videoUrl: l.videoUrl, estMinutes: l.estMinutes, published: true, textLanguage, translations: {} };
+      lesson = await this.#prep.saveLesson(this.#orgId, kept.lessonId, draft);
+      if (lesson === null) lesson = await this.#prep.saveLesson(this.#orgId, null, draft);
     } catch (error) {
       if ((error as Error).name === "PrepSlugTaken") throw new PracticeError("slug_taken", `The lesson address ${l.slug} is used by another lesson on the site`);
       throw error;
     }
     const children: Record<string, string> = {};
-    for (const p of [...projection.quiz, ...projection.handsOn]) children[p.slug] = await this.#problem(p, kept.children[p.slug] ?? null);
+    for (const p of [...projection.quiz, ...projection.handsOn]) children[p.slug] = await this.#problem(p, kept.children[p.slug] ?? null, textLanguage);
     await this.#prep.setLessonQuiz(this.#orgId, lesson!.id, projection.quiz.map((q) => children[q.slug]!));
     await this.#place(placement, manifest, [{ lessonId: lesson!.id }, ...projection.handsOn.map((h) => ({ problemId: children[h.slug]! }))]);
     return { lessonId: lesson!.id, children };

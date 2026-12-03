@@ -125,6 +125,168 @@ describe("a lesson's body written again", () => {
   });
 });
 
+// Plan P09 (slice H2 of docs/learn/launch/NEXT-UI.md; F1-bilingual.md §3.4): a lesson's, a track's and a module's
+// text in their other language.
+describe("content in another language", () => {
+  const hinglish = { title: "Parichay", body: "# Namaste" };
+  const staff = practiceStaff(A);
+  const visitor = practiceLearner(A, null);
+  const seenOf = async (id: string) => {
+    await db.exec(`RESET ROLE`);
+    const [row] = (await db.query<{ seen: string }>(`SELECT updated_at::text AS seen FROM prep_lessons WHERE id = $1`, [id])).rows;
+    await db.exec(`SET ROLE parikshaa_app`);
+    return row!.seen;
+  };
+  const languageOf = async (slug: string) => {
+    const l = (await store.lessonBySlug(staff, slug, { withTranslations: true }))!;
+    return { textLanguage: l.textLanguage, translations: l.translations };
+  };
+  /** As the database is asked: every query's text. */
+  const watch = (inner: SqlExecutor, asked: string[]): SqlExecutor => ({
+    query: <Row>(text: string, params?: readonly unknown[]) => (asked.push(text), inner.query<Row>(text, params)),
+    exec: (text: string) => (asked.push(text), inner.exec(text)),
+    transaction: <T>(fn: (tx: SqlExecutor) => Promise<T>, settings?: TransactionSettings) => inner.transaction((tx) => fn(watch(tx, asked)), settings),
+  });
+
+  it("keeps a lesson's with it, read only when asked, by the lesson's own read, and through a save without it", async () => {
+    const lesson = (await store.saveLesson(A, null, { ...lessonDraft("intro"), translations: { "hi-Latn": hinglish } }))!;
+    await store.saveLesson(A, null, { ...lessonDraft("draft", false), translations: { "hi-Latn": hinglish } });
+    expect(lesson).not.toHaveProperty("translations");
+    expect(await store.lessonBySlug(visitor, "intro", { withTranslations: true })).toEqual({ ...lesson, textLanguage: "en", translations: { "hi-Latn": hinglish } });
+    expect(await store.lessonBySlug(visitor, "intro")).toEqual(lesson);
+    expect(await store.lessonBySlug(visitor, "draft", { withTranslations: true })).toBeNull();
+    // A list, and the lesson's own read without asking, neither return them nor ask the database for them.
+    const asked: string[] = [];
+    const watched = new PrepStore(watch(sql, asked));
+    expect(JSON.stringify([await watched.lessons(staff), await watched.lessonBySlug(staff, "intro")])).not.toMatch(/translations|textLanguage|Namaste/);
+    expect(asked.some((q) => /prep_lessons/.test(q))).toBe(true);
+    for (const q of asked) expect(q).not.toMatch(/translations|text_language/);
+    // The console saves a lesson without its texts in other languages: they stay.
+    await store.saveLesson(A, lesson.id, { ...lessonDraft("intro"), body: "# Hello" });
+    expect((await store.lessonBySlug(staff, "intro"))!.body).toBe("# Hello");
+    expect(await languageOf("intro")).toEqual({ textLanguage: "en", translations: { "hi-Latn": hinglish } });
+    await store.saveLesson(A, lesson.id, { ...lessonDraft("intro"), textLanguage: "hi-Latn", translations: { en: { title: "Intro", body: "# Hello" } } });
+    expect(await languageOf("intro")).toEqual({ textLanguage: "hi-Latn", translations: { en: { title: "Intro", body: "# Hello" } } });
+    // Saved again without either: still in Hinglish, with its English.
+    await store.saveLesson(A, lesson.id, { ...lessonDraft("intro"), body: "# Phir se" });
+    expect(await languageOf("intro")).toEqual({ textLanguage: "hi-Latn", translations: { en: { title: "Intro", body: "# Hello" } } });
+  });
+
+  it("refuses a lesson's with a key no overlay has, longer than a lesson's, or in the lesson's own language, and puts one in place only while the row is as it was read", async () => {
+    await expect(store.saveLesson(A, null, { ...lessonDraft("intro"), translations: { "hi-Latn": { ...hinglish, videoUrl: "https://x.test" } as never } })).rejects.toThrow(/videoUrl/);
+    await expect(store.saveLesson(A, null, { ...lessonDraft("intro"), translations: { en: hinglish } })).rejects.toThrow(/prep_lessons_translations_ok/);
+    // As a lesson's own title (1 to 160 characters) and body (at most 200,000).
+    for (const text of [{ title: "", body: "" }, { title: "t".repeat(161), body: "" }, { title: "Parichay", body: "b".repeat(200_001) }]) {
+      await expect(store.saveLesson(A, null, { ...lessonDraft("intro"), translations: { "hi-Latn": text } }), JSON.stringify(text).slice(0, 40)).rejects.toThrow(/title|body/);
+    }
+    expect(await store.lessons(staff)).toEqual([]);
+    const lesson = (await store.saveLesson(A, null, lessonDraft("intro")))!;
+    const seen = await seenOf(lesson.id);
+    expect(await store.setLessonTranslations(A, lesson.id, "2001-01-01 00:00:00+00", { "hi-Latn": hinglish })).toBe(false);
+    expect(await store.setLessonTranslations(B, lesson.id, seen, { "hi-Latn": hinglish })).toBe(false);
+    await expect(store.setLessonTranslations(A, lesson.id, seen, { "hi-Latn": { ...hinglish, quiz: [] } as never })).rejects.toThrow(/quiz/);
+    await expect(store.setLessonTranslations(A, lesson.id, seen, { "hi-Latn": { title: "", body: "" } })).rejects.toThrow(/title/);
+    await expect(store.setLessonTranslations(A, lesson.id, seen, { "hi-Latn": { title: "Parichay", body: "b".repeat(200_001) } })).rejects.toThrow(/body/);
+    expect(await seenOf(lesson.id)).toBe(seen);
+    expect(await store.setLessonTranslations(A, lesson.id, seen, { "hi-Latn": hinglish })).toBe(true);
+    expect(await seenOf(lesson.id)).not.toBe(seen);
+    expect(await store.setLessonTranslations(A, lesson.id, seen, {})).toBe(false);
+    expect(await store.lessonBySlug(staff, "intro", { withTranslations: true })).toEqual({ ...lesson, updatedAt: expect.any(String), textLanguage: "en", translations: { "hi-Latn": hinglish } });
+  });
+
+  it("reads a lesson's, a track's or a module's text the strict overlay refuses as missing", async () => {
+    const lesson = (await store.saveLesson(A, null, { ...lessonDraft("intro"), translations: { "hi-Latn": hinglish } }))!;
+    const id = (await store.saveTrack(A, null, {
+      slug: "dsa",
+      title: "DSA",
+      description: "",
+      position: 0,
+      published: true,
+      translations: { "hi-Latn": { title: "DSA", description: "" } },
+      modules: [{ title: "Basics", translations: { "hi-Latn": { title: "Shuruaat" } }, items: [] }],
+    }))!;
+    await db.exec(`RESET ROLE`);
+    await db.query(`UPDATE prep_lessons SET translations = $2 WHERE id = $1`, [lesson.id, JSON.stringify({ "hi-Latn": { ...hinglish, quiz: ["0"] } })]);
+    await db.query(`UPDATE prep_tracks SET translations = $2 WHERE id = $1`, [id, JSON.stringify({ "hi-Latn": { title: "DSA", description: "", published: false } })]);
+    await db.query(`UPDATE prep_modules SET translations = $2 WHERE track_id = $1`, [id, JSON.stringify({ "hi-Latn": { title: "" } })]);
+    await db.exec(`SET ROLE parikshaa_app`);
+    expect(await store.lessonBySlug(visitor, "intro", { withTranslations: true })).toEqual({ ...lesson, textLanguage: "en", translations: {} });
+    const [track] = await store.tracks(visitor, { withTranslations: true });
+    expect([track!.textLanguage, track!.translations, track!.modules.map((m) => m.translations)]).toEqual(["en", {}, [{}]]);
+  });
+
+  it("keeps a track's, and each module's by its title, through a save that leaves them out, as publishing's reorder does", async () => {
+    const p = await problem();
+    const id = (await store.saveTrack(A, null, {
+      slug: "dsa",
+      title: "DSA",
+      description: "Data structures.",
+      position: 0,
+      published: true,
+      translations: { "hi-Latn": { title: "DSA", description: "Data structures, Hinglish me." } },
+      modules: [
+        { title: "Basics", translations: { "hi-Latn": { title: "Shuruaat" } }, items: [{ problemId: p.id }] },
+        { title: "Graphs", translations: { "hi-Latn": { title: "Graph" } }, items: [] },
+      ],
+    }))!;
+    // The tracks without asking: neither returned nor asked of the database.
+    const asked: string[] = [];
+    expect(JSON.stringify(await new PrepStore(watch(sql, asked)).tracks(staff))).not.toMatch(/translations|textLanguage|Shuruaat/);
+    expect(asked.some((q) => /prep_tracks/.test(q)) && asked.some((q) => /prep_modules/.test(q))).toBe(true);
+    for (const q of asked) expect(q).not.toMatch(/translations|text_language/);
+    const [track] = await store.tracks(visitor, { withTranslations: true });
+    expect(track).toMatchObject({ textLanguage: "en", translations: { "hi-Latn": { title: "DSA", description: "Data structures, Hinglish me." } } });
+    expect(track!.modules.map((m) => [m.title, m.translations])).toEqual([
+      ["Basics", { "hi-Latn": { title: "Shuruaat" } }],
+      ["Graphs", { "hi-Latn": { title: "Graph" } }],
+    ]);
+
+    // Saved whole without them, its modules in another order, one renamed, one new: as the console and publishing do.
+    await store.saveTrack(A, id, {
+      slug: "dsa",
+      title: "DSA",
+      description: "Data structures.",
+      position: 0,
+      published: true,
+      modules: [
+        { title: "Graphs", items: [] },
+        { title: "Basics", items: [{ problemId: p.id }] },
+        { title: "Trees", items: [] },
+      ],
+    });
+    const [again] = await store.tracks(staff, { withTranslations: true });
+    expect([again!.textLanguage, again!.translations]).toEqual(["en", { "hi-Latn": { title: "DSA", description: "Data structures, Hinglish me." } }]);
+    expect(again!.modules.map((m) => [m.title, m.translations])).toEqual([
+      ["Graphs", { "hi-Latn": { title: "Graph" } }],
+      ["Basics", { "hi-Latn": { title: "Shuruaat" } }],
+      ["Trees", {}],
+    ]);
+
+    // The track now in Hinglish: a module's Hinglish is its title now, so what it had in Hinglish goes.
+    const inHinglish = { slug: "dsa", title: "DSA", description: "Data structures, Hinglish me.", position: 0, published: true };
+    await store.saveTrack(A, id, { ...inHinglish, textLanguage: "hi-Latn", translations: { en: { title: "DSA", description: "Data structures." } }, modules: [{ title: "Graphs", items: [] }] });
+    const [hinglishTrack] = await store.tracks(staff, { withTranslations: true });
+    expect([hinglishTrack!.textLanguage, hinglishTrack!.translations, hinglishTrack!.modules.map((m) => [m.title, m.translations])]).toEqual([
+      "hi-Latn",
+      { en: { title: "DSA", description: "Data structures." } },
+      [["Graphs", {}]],
+    ]);
+    // Saved again without either, as the console and publishing do: still in Hinglish, with its English.
+    await store.saveTrack(A, id, { ...inHinglish, modules: [{ title: "Graphs", items: [] }] });
+    const [still] = await store.tracks(staff, { withTranslations: true });
+    expect([still!.textLanguage, still!.translations]).toEqual(["hi-Latn", { en: { title: "DSA", description: "Data structures." } }]);
+  });
+
+  it("refuses a track's or a module's text with a key no overlay has, and a module's in its track's own language", async () => {
+    const track = { slug: "dsa", title: "DSA", description: "", position: 0, published: true, modules: [] };
+    await expect(store.saveTrack(A, null, { ...track, translations: { "hi-Latn": { title: "DSA", description: "", modules: ["x"] } as never } })).rejects.toThrow(/modules/);
+    await expect(store.saveTrack(A, null, { ...track, translations: { en: { title: "DSA", description: "" } } })).rejects.toThrow(/prep_tracks_translations_ok/);
+    await expect(store.saveTrack(A, null, { ...track, modules: [{ title: "Basics", translations: { "hi-Latn": { title: "Shuruaat", position: 1 } as never }, items: [] }] })).rejects.toThrow(/position/);
+    await expect(store.saveTrack(A, null, { ...track, modules: [{ title: "Basics", translations: { en: { title: "Basics" } }, items: [] }] })).rejects.toThrow(/own language/);
+    expect(await store.tracks(staff)).toEqual([]);
+  });
+});
+
 describe("a learner's own rows", () => {
   it("are theirs alone: another learner reads none of them", async () => {
     const p = await problem();

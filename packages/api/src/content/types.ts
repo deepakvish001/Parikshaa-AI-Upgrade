@@ -259,31 +259,13 @@ export interface LessonItem extends Common {
 // --- what a learner reads of a published item, in one language (F1 §3.4, plan P19) --------------
 
 /**
- * A problem's texts in one language, from its projection (content-publish.ts `textOf`): what a language's overlay
- * holds (F1 §3.4; the store's strict overlays come with P09; practice-store.ts `ProblemText` is the duplicate index's,
- * another thing). Text only: never an answer key, a tolerance, an expected output, a hidden test or anything a learner
- * does not read.
+ * A problem's and a lesson's texts in one language, from its projection (content-publish.ts `textOf`): what a
+ * language's overlay holds (F1 §3.4). The store's types (plan P09: practice-store.ts, prep-store.ts), whose strict
+ * schemas check every overlay written and read, so what publishing makes is what a row keeps. Text only: never an
+ * answer key, a tolerance, an expected output, a hidden test or anything a learner does not read. A lesson's quiz and
+ * hands-on problems have their own (`ProblemTextOverlay`).
  */
-export interface ProblemTextOverlay {
-  readonly title: string;
-  readonly stem: string;
-  readonly inputFormat?: string;
-  readonly outputFormat?: string;
-  readonly constraints?: string;
-  /** An MCQ's, in the question's order: its key holds in every language. */
-  readonly options?: readonly string[];
-  readonly passage?: { readonly title?: string; readonly text: string };
-  readonly editorial: string;
-  readonly hint: string;
-  /** The visible tests' explanations, by the gates' test id (`samples-1`): never a hidden test's. */
-  readonly tests?: Readonly<Record<string, string>>;
-}
-
-/** A lesson's texts in one language; its quiz and hands-on problems have their own (`ProblemTextOverlay`). */
-export interface LessonTextOverlay {
-  readonly title: string;
-  readonly body: string;
-}
+export type { LessonTextOverlay, ProblemTextOverlay } from "@parikshaa/store";
 
 export interface ContentFile {
   readonly path: string;
