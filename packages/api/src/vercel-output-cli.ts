@@ -5,10 +5,12 @@ import { writeVercelOutput } from "./vercel-output.js";
  * Lay out the built clients for Vercel (docs/STAGING.md):
  *
  *   npm run build:clients && npm run build
- *   API_ORIGIN=https://api.staging.example.in npm run vercel-output -w @parikshaa/api
+ *   API_ORIGIN=https://api.staging.example.in ROBOTS=noindex npm run vercel-output -w @parikshaa/api
  *   npx vercel deploy --prebuilt
  *
  * Writes `.vercel/output` at the repository's root, where the Vercel CLI looks.
+ * ROBOTS=noindex keeps the whole site out of search engines (staging and its
+ * previews); production leaves it unset.
  */
 
 const apiOrigin = process.env["API_ORIGIN"];
@@ -17,11 +19,17 @@ if (apiOrigin === undefined || apiOrigin === "") {
   process.exit(2);
 }
 
+const robots = process.env["ROBOTS"] ?? "";
+if (robots !== "" && robots !== "noindex") {
+  process.stderr.write(`ROBOTS is noindex or unset, not ${robots}\n`);
+  process.exit(2);
+}
+
 const root = (path: string) => fileURLToPath(new URL(`../../../${path}`, import.meta.url));
 try {
   const out = root(".vercel/output");
-  await writeVercelOutput({ web: root("packages/web/dist"), console: root("packages/console/dist"), out, apiOrigin });
-  process.stdout.write(`Written ${out}, with /api going to ${new URL(apiOrigin).origin}\n`);
+  await writeVercelOutput({ web: root("packages/web/dist"), console: root("packages/console/dist"), out, apiOrigin, noindex: robots === "noindex" });
+  process.stdout.write(`Written ${out}, with /api going to ${new URL(apiOrigin).origin}${robots === "noindex" ? ", kept out of search engines" : ""}\n`);
 } catch (error) {
   process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 1;

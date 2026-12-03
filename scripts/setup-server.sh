@@ -181,6 +181,13 @@ RUNNER_CPUS="$(nproc 2>/dev/null || echo 4)"
 PARIKSHAA_EDGE_SECRET="$(existing PARIKSHAA_EDGE_SECRET)"
 [[ -n "$PARIKSHAA_EDGE_SECRET" || -z "$APP_DOMAIN" ]] || PARIKSHAA_EDGE_SECRET="$(openssl rand -hex 32)"
 PUBLIC_HOST="${APP_DOMAIN:-$DOMAIN}"
+# Through Vercel and then Caddy, the client is two hops back; on one machine Caddy's address is the client's.
+TRUST_PROXY_HOPS=""
+[[ -z "$APP_DOMAIN" ]] || TRUST_PROXY_HOPS=2
+# The commit this machine runs, for /api/health (docs/learn/launch/STAGING-ACCEPTANCE.md, T0):
+# what the deploy says (GIT_SHA), else the checkout's own. Worked out on every run, never kept.
+GIT_SHA="${GIT_SHA:-$(git -c safe.directory="$REPO" -C "$REPO" rev-parse HEAD 2>/dev/null || true)}"
+[[ -z "$GIT_SHA" || "$GIT_SHA" =~ ^[0-9a-f]{7,40}$ ]] || die "GIT_SHA should be a commit id (hex), not $GIT_SHA."
 
 say "Writing $ENV_FILE"
 fresh=true
@@ -223,9 +230,15 @@ umask 077
   fi
   echo "SIGNUP_NOTIFY_EMAIL='$ADMIN_EMAIL'"
   echo
+  echo "# The commit running here (worked out on every run): /api/health reports it"
+  echo "GIT_SHA='$GIT_SHA'"
+  echo
   echo "# Behind Caddy on this machine: the API listens on localhost only, and trusts Caddy's forwarded address"
   echo "API_ADDRESS='127.0.0.1:3000'"
   echo "TRUST_PROXY='true'"
+  echo "# Behind Vercel too: the client is the address Vercel forwarded, two hops back (Caddy, then Vercel),"
+  echo "# never the first one in X-Forwarded-For, which a client can write itself (STAGING-ACCEPTANCE.md, T0)"
+  echo "TRUST_PROXY_HOPS='$TRUST_PROXY_HOPS'"
   echo
   echo "# Setup's own: the domain and your address, for re-runs; BACKUP_UPLOAD copies each backup off the machine ({} is the file)"
   echo "DOMAIN='$DOMAIN'"

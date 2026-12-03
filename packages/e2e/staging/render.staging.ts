@@ -1,0 +1,196 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { BASE, LOAD_BUDGET_MS, SEED, SITE, chromeHinglish, finding, metric, sample } from "./lib.js";
+import { renderPages, renderShare, type RenderPage } from "./sample.js";
+
+/**
+ * T2, pages in the browser (STAGING-FINISH §9): a seeded sample of lessons,
+ * DSA problems (their page, where the editorial is) and hands-on exercises
+ * from every stage, signed out, at 1440 px dark, 390 px dark and 320 px dark,
+ * and one lesson a stage on paper with Hinglish asked for. On each:
+ *
+ *   200, no console or page error, no 4xx/5xx; no raw `|…|` table line, every
+ *   table a <table>; every picture loaded; axe finds nothing serious or
+ *   critical; nothing wider than the screen; the heading within 4 s; the
+ *   chrome in English (Hinglish only inside [data-content]); every Sahayak
+ *   button says "Coming soon in paid plan" and nothing asks the AI.
+ *
+ * STAGING_SEED picks the pages (default: today, IST); STAGING_T2_PER_STAGE=1
+ * takes one of each a stage for a quick run. A screenshot of the first screen
+ * of every page goes into the report (never into the repository).
+ */
+
+interface Variant {
+  readonly name: string;
+  readonly width: number;
+  readonly height: number;
+  readonly theme: "dark" | "light";
+  /** Ask for the Hinglish reading of the text (the switch of lane 2D; until then ignored). */
+  readonly hinglish: boolean;
+}
+
+const SCREENS: readonly Variant[] = [
+  { name: "1440-dark", width: 1440, height: 900, theme: "dark", hinglish: false },
+  { name: "390-dark", width: 390, height: 844, theme: "dark", hinglish: false },
+  { name: "320-dark", width: 320, height: 640, theme: "dark", hinglish: false },
+];
+const PAPER_HG: Variant = { name: "1440-light-hg", width: 1440, height: 900, theme: "light", hinglish: true };
+
+/** The AI's endpoints (packages/web/src/practice/client.ts): while AI is "coming soon", no page calls them. */
+const AI_CALL = /\/api\/practice\/[^/]+\/(?:.*\/)?(?:tutor|credits)(?:[/?]|$)/;
+const COMING_SOON = /Coming soon in paid plan/i;
+
+const pages = renderPages(SITE, SEED, renderShare());
+const paperFor = new Set(pages.filter((p, i, all) => p.kind === "lesson" && all.findIndex((q) => q.kind === "lesson" && q.stage === p.stage) === i).map((p) => p.slug));
+
+async function seriousOrCritical(page: Page): Promise<string[]> {
+  await page.addStyleTag({ content: "*, *::before, *::after { animation: none !important; transition: none !important; }" });
+  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]).analyze();
+  return result.violations
+    .filter((v) => v.impact === "serious" || v.impact === "critical")
+    .map((v) => `${v.id} (${v.impact}): ${v.help} — ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(", ")}`);
+}
+
+/**
+ * How far the page is wider than the screen, measured again a second later
+ * (fonts and late styles settle), and the outermost elements that stick out
+ * without a scrolling box of their own around them.
+ */
+async function wider(page: Page): Promise<{ by: number; culprits: string[] }> {
+  const measure = () =>
+    page.evaluate(() => {
+      const width = document.documentElement.clientWidth;
+      const by = document.documentElement.scrollWidth - width;
+      if (by <= 1) return { by, culprits: [] as string[] };
+      const culprits: string[] = [];
+      for (const el of document.querySelectorAll("body *")) {
+        if (el.getBoundingClientRect().right <= width + 1) continue;
+        let boxed = false;
+        for (let a = el.parentElement; a !== null && a !== document.body; a = a.parentElement) {
+          if (getComputedStyle(a).overflowX !== "visible") {
+            boxed = true;
+            break;
+          }
+        }
+        if (boxed || (el.parentElement !== null && el.parentElement.getBoundingClientRect().right > width + 1 && el.parentElement !== document.body)) continue;
+        culprits.push(`<${el.tagName.toLowerCase()} class="${el.getAttribute("class") ?? ""}"> to ${Math.round(el.getBoundingClientRect().right)} px`);
+      }
+      return { by, culprits: culprits.length > 0 ? culprits.slice(0, 5) : ["(no single element: a box inside a scrolling area grew)"] };
+    });
+  const first = await measure();
+  if (first.by <= 1) return first;
+  await page.waitForTimeout(1_000);
+  return measure();
+}
+
+function check(target: RenderPage, variant: Variant): void {
+  test(`${target.stage} ${target.kind} ${target.slug} @ ${variant.name}`, async ({ page }, info) => {
+    await page.setViewportSize({ width: variant.width, height: variant.height });
+    await page.addInitScript(
+      ([theme, hinglish]) => {
+        try {
+          localStorage.setItem("parikshaa.learn.theme", theme);
+          if (hinglish) localStorage.setItem("parikshaa.learn.text", "hi-Latn");
+        } catch {
+          // Storage refused: the page's own default then.
+        }
+      },
+      [variant.theme, variant.hinglish] as const,
+    );
+    const errors: string[] = [];
+    const bad: string[] = [];
+    const ai: string[] = [];
+    page.on("pageerror", (e) => errors.push(`page: ${e.message}`));
+    page.on("console", (m) => {
+      if (m.type() === "error") errors.push(`console: ${m.text()}`);
+    });
+    page.on("response", (r) => {
+      if (r.status() >= 400) bad.push(`${r.status()} ${r.request().method()} ${r.url().replace(BASE, "")}`);
+    });
+    page.on("request", (r) => {
+      if (AI_CALL.test(r.url())) ai.push(`${r.method()} ${r.url().replace(BASE, "")}`);
+    });
+
+    const start = Date.now();
+    const response = await page.goto(`${BASE}${target.path}`, { waitUntil: "domcontentloaded" });
+    expect(response?.status(), "the page answers 200").toBe(200);
+    // The heading is there (on a phone a problem opens on its Code tab, so it may be off screen).
+    await expect(page.locator("h1").first()).toBeAttached({ timeout: 20_000 });
+    const loadMs = Date.now() - start;
+    await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
+    await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 10_000 }).catch(() => undefined);
+
+    const seen = await page.evaluate(() => {
+      const text = (e: Element) => (e.textContent ?? "").trim();
+      return {
+        rawPipes: [...document.querySelectorAll("p, li")].map(text).filter((t) => /^\|.*\|$/.test(t)).slice(0, 5),
+        tables: document.querySelectorAll("table").length,
+        images: document.images.length,
+        brokenImages: [...document.images].filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.currentSrc || i.src),
+        players: document.querySelectorAll("[data-visual], .dryrun, [data-dryrun]").length,
+        content: document.querySelectorAll("[data-content]").length,
+      };
+    });
+    const overflow = await wider(page);
+    metric("page.loadMs", loadMs, info);
+    metric("page.tables", seen.tables, info);
+    metric("page.images", seen.images, info);
+    metric("page.players", seen.players, info);
+    // How many pages mark their content (lane 1C): the English-UI check counts only words outside it.
+    metric("page.contentMarked", seen.content > 0 ? 1 : 0, info);
+
+    const shot = await page.screenshot({ type: "jpeg", quality: 60 });
+    await info.attach(`${target.slug}-${variant.name}.jpg`, { body: shot, contentType: "image/jpeg" });
+
+    const axe = await seriousOrCritical(page);
+    const hinglish = await chromeHinglish(page);
+
+    // Every Sahayak button opens "Coming soon in paid plan" (lane 1C), and asks the AI nothing.
+    const sahayak = page.getByRole("button", { name: /sahayak/i });
+    const buttons = await sahayak.count();
+    let soon = true;
+    if (buttons > 0) {
+      // The first one on screen: each screen size and page shows a different one (side bar, focus bar, "ask about this lesson").
+      let first = sahayak.first();
+      for (const b of await sahayak.all()) {
+        if (await b.isVisible()) {
+          first = b;
+          break;
+        }
+      }
+      await first.click({ timeout: 5_000 }).catch(() => undefined);
+      soon = await page
+        .getByText(COMING_SOON)
+        .first()
+        .waitFor({ state: "visible", timeout: 5_000 })
+        .then(
+          () => true,
+          () => false,
+        );
+    }
+
+    const faults: Record<string, readonly string[]> = {
+      "console or page errors": errors,
+      "4xx/5xx responses": bad,
+      "raw table lines (|…|) instead of a <table>": seen.rawPipes,
+      "pictures that did not load": seen.brokenImages,
+      "axe: serious or critical": axe,
+      [`wider than the screen by ${overflow.by} px`]: overflow.culprits,
+      [`heading after ${loadMs} ms (budget ${LOAD_BUDGET_MS})`]: loadMs > LOAD_BUDGET_MS ? ["slow"] : [],
+      "Hinglish in the UI's own words (outside [data-content])": hinglish.map((h) => `${h.word} ×${h.count}: "${h.sample}"`),
+      'a Sahayak button that does not say "Coming soon in paid plan"': soon ? [] : [`${buttons} Sahayak button(s); none opened the coming-soon card`],
+      "requests to the AI": ai,
+    };
+    for (const [what, list] of Object.entries(faults)) {
+      if (list.length > 0) finding(`${what}:\n${sample([...list], 8)}`, info);
+      expect.soft(list, what).toEqual([]);
+    }
+  });
+}
+
+test.describe(`T2 pages (seed ${SEED})`, () => {
+  for (const target of pages) {
+    for (const variant of SCREENS) check(target, variant);
+    if (paperFor.has(target.slug)) check(target, PAPER_HG);
+  }
+});

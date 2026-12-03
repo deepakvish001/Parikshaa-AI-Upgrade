@@ -18,6 +18,11 @@ name: Deploy pages (Vercel)
 # setup-server.sh wrote on that machine). Until they are set this does nothing
 # and says so. Production may also hold the variable VITE_LEARN_V2 ("on" opens
 # Learn v2 there too; staging and previews always build with it on).
+#
+# Staging and previews are kept out of search engines (X-Robots-Tag: noindex on
+# every response); production is not. Every build names its commit in
+# index.html (<meta name="parikshaa-build">), which staging's acceptance suite
+# compares with main and with the API's /api/health (docs/learn/launch/STAGING-ACCEPTANCE.md).
 
 on:
   push:
@@ -84,6 +89,10 @@ jobs:
           # preview of the DSA + CP course (learn/launch.ts). Production keeps today's practice site unless its
           # environment sets the variable VITE_LEARN_V2 to "on". ?learn_v2=0 on an address opts out either way.
           VITE_LEARN_V2: ${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'on' || vars.VITE_LEARN_V2 }}
+          # The commit, into index.html: a pull request's own head, not the merge GitHub tests it as.
+          GIT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          # Only production is for search engines.
+          ROBOTS: ${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'noindex' || '' }}
         run: |
           npm ci
           npm run build
@@ -108,7 +117,12 @@ jobs:
         if: steps.settings.outputs.ready == 'true' && github.event_name != 'pull_request'
         env:
           URL: ${{ steps.deploy.outputs.url }}
+          STAGING: ${{ github.event_name != 'workflow_dispatch' || inputs.target != 'production' }}
         run: |
           curl -fsS "$URL/" -o /dev/null
+          if [ "$STAGING" = "true" ]; then
+            headers="$(curl -fsSI "$URL/")"
+            grep -qi '^x-robots-tag: noindex' <<<"$headers" || { echo "::error::$URL/ is missing X-Robots-Tag: noindex"; exit 1; }
+          fi
           # Through Vercel to the API: the edge secret and the proxy both work.
           curl -fsS "$URL/api/health" || { echo "::warning::$URL/api/health did not answer: is the API's machine up, and PARIKSHAA_EDGE_SECRET the same on both sides?"; exit 1; }

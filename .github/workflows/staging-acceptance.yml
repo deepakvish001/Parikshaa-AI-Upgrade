@@ -1,0 +1,146 @@
+name: Staging acceptance
+
+# Claude's check of staging before the owner tests it (docs/learn/launch/STAGING-ACCEPTANCE.md,
+# STAGING-FINISH §9): the deployed site, from outside, as a learner's browser
+# sees it. packages/e2e/playwright.staging.config.ts, one project per tier:
+#
+#   t0 infra · t1 catalogue · t2 render · t3 signed-in + judge · t4 negative
+#
+#   after a deploy of main  → t0 t1 t2 t4, once both deploys of that commit are done,
+#                             with /api/health's sha and the pages' build meta held to it
+#   run by hand             → the tiers asked for; T3 (writes: a new learner and ~70 judged
+#                             submissions) only when its box is ticked, at night IST
+#
+# Reads the GitHub environment "staging": variable APP_URL (the site; default
+# https://staging.parikshaa.org), API_ORIGIN (the API's machine), and, for T3 on a
+# site that asks for a verified address, secrets STAGING_LEARNER_EMAIL and
+# STAGING_LEARNER_PASSWORD. The report (summary, HTML, screenshots of every page
+# T2 opened) is the artifact "staging-acceptance", kept 14 days; its summary is
+# also this run's summary. Add its row to STAGING-ACCEPTANCE.md, "Record".
+
+on:
+  workflow_run:
+    workflows: ["Deploy API (VM)", "Deploy pages (Vercel)"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tiers:
+        description: Tiers to run (t0 t1 t2 t3 t4), separated by spaces
+        required: false
+        default: "t0 t1 t2 t4"
+      t3:
+        description: "Allow T3: signs up a learner and submits ~70 programs (at night IST)"
+        type: boolean
+        default: false
+      seed:
+        description: Picks T2's pages and T3's problems (empty = today's date, IST)
+        required: false
+        default: ""
+      expect_sha:
+        description: The commit staging should run (empty = the pages and the API agree)
+        required: false
+        default: ""
+      t2_per_stage:
+        description: "T2: pages of each kind per stage (empty = 5 lessons, 5 problems, 1 hands-on)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+# One run per deployed commit: the second deploy to finish cancels the run the first one started.
+concurrency:
+  group: staging-acceptance-${{ github.event.workflow_run.head_sha || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  acceptance:
+    # After a deploy: only a successful one (a failed deploy is that workflow's red, not this one's).
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: staging
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      # Both deploys of a commit start together; the API's takes longer. Test once both are done.
+      - name: Wait for both deploys of this commit
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 60); do
+            pending=0
+            for wf in deploy-api.yml deploy-web.yml; do
+              state="$(gh api "repos/$REPO/actions/workflows/$wf/runs?head_sha=$SHA&per_page=1" --jq '.workflow_runs[0] | "\(.status) \(.conclusion)"' 2>/dev/null || echo "none")"
+              case "$state" in
+                "completed success" | "none" | "null null" | "") ;;
+                completed*) echo "::notice::$wf for $SHA ended '$state': not testing staging."; echo "skip=true" >>"$GITHUB_ENV"; exit 0 ;;
+                *) pending=1 ;;
+              esac
+            done
+            [ "$pending" = 0 ] && exit 0
+            sleep 30
+          done
+          echo "::error::The deploys of $SHA did not finish in 30 minutes."
+          exit 1
+
+      # The suite of the deployed commit, so its answer key (content/launch) is what was deployed.
+      - uses: actions/checkout@v7
+        if: env.skip != 'true'
+        with:
+          ref: ${{ env.SHA }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        if: env.skip != 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Dependencies and Chromium
+        if: env.skip != 'true'
+        run: |
+          npm ci
+          cd packages/e2e && npx playwright install --with-deps chromium
+
+      - name: Run the tiers
+        if: env.skip != 'true'
+        working-directory: packages/e2e
+        env:
+          STAGING_URL: ${{ vars.APP_URL || 'https://staging.parikshaa.org' }}
+          STAGING_API_ORIGIN: ${{ vars.API_ORIGIN }}
+          STAGING_EXPECT_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.expect_sha }}
+          STAGING_SEED: ${{ inputs.seed }}
+          STAGING_T2_PER_STAGE: ${{ inputs.t2_per_stage }}
+          STAGING_T3: ${{ inputs.t3 && '1' || '0' }}
+          STAGING_XFF_PROBE: "1"
+          STAGING_LEARNER_EMAIL: ${{ secrets.STAGING_LEARNER_EMAIL }}
+          STAGING_LEARNER_PASSWORD: ${{ secrets.STAGING_LEARNER_PASSWORD }}
+          TIERS: ${{ inputs.tiers || 't0 t1 t2 t4' }}
+        run: |
+          set -euo pipefail
+          args=()
+          for tier in $TIERS; do
+            case "$tier" in
+              t0 | t1 | t2 | t3 | t4) args+=(--project "$tier") ;;
+              *) echo "::error::Unknown tier '$tier' (t0 t1 t2 t3 t4)"; exit 2 ;;
+            esac
+          done
+          npx playwright test -c playwright.staging.config.ts "${args[@]}"
+
+      - uses: actions/upload-artifact@v7
+        if: always() && env.skip != 'true'
+        with:
+          name: staging-acceptance
+          path: |
+            packages/e2e/test-results/staging-summary.md
+            packages/e2e/test-results/staging-summary.json
+            packages/e2e/test-results/staging
+            packages/e2e/playwright-report/staging
+          if-no-files-found: warn
+          retention-days: 14

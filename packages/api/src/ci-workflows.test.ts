@@ -312,8 +312,67 @@ describe("deploy-web.yml: Learn v2 on staging (the launch preview)", () => {
   const build = deploy.steps.find((s) => s.name === "Build");
 
   it("builds staging and its previews with Learn v2 on, production only when its environment says so", () => {
-    expect(build?.env).toEqual({ VITE_LEARN_V2: "${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'on' || vars.VITE_LEARN_V2 }}" });
+    expect(build?.env?.["VITE_LEARN_V2"]).toBe("${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'on' || vars.VITE_LEARN_V2 }}");
     expect(build?.run ?? "").not.toContain("${{");
+  });
+
+  it("keeps staging and its previews out of search engines, names the commit in the pages, and checks the noindex once deployed", () => {
+    expect(build?.env).toEqual({
+      VITE_LEARN_V2: "${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'on' || vars.VITE_LEARN_V2 }}",
+      GIT_SHA: "${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}",
+      ROBOTS: "${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'noindex' || '' }}",
+    });
+    expect(build?.run).toContain("npm run vercel-output -w @parikshaa/api");
+    const answers = deploy.steps.find((s) => s.name === "It answers");
+    expect(answers?.env?.["STAGING"]).toBe("${{ github.event_name != 'workflow_dispatch' || inputs.target != 'production' }}");
+    expect(answers?.run).toContain("x-robots-tag: noindex");
+    expect(answers?.run ?? "").not.toContain("${{");
+  });
+});
+
+describe("deploy-api.yml: the machine is told its commit", () => {
+  const update = job(workflow("deploy-api.yml"), "deploy").steps.find((s) => s.name === "Update the machine");
+
+  it("passes the deployed commit to setup-server.sh, which /api/health then reports", () => {
+    expect(update?.env?.["SHA"]).toBe("${{ github.sha }}");
+    expect(update?.run).toContain("sudo GIT_SHA='$SHA' ./scripts/setup-server.sh </dev/null");
+  });
+});
+
+describe("staging-acceptance.yml (docs/learn/launch/STAGING-ACCEPTANCE.md)", () => {
+  const acceptance = workflow("staging-acceptance.yml");
+  const run = job(acceptance, "acceptance") as Job & { environment?: string };
+  const tiers = run.steps.find((s) => s.name === "Run the tiers");
+
+  it("runs after a deploy of main succeeds, once per deployed commit, and by hand", () => {
+    expect(acceptance.on["workflow_run"]).toEqual({ workflows: ["Deploy API (VM)", "Deploy pages (Vercel)"], types: ["completed"], branches: ["main"] });
+    expect(acceptance.on["workflow_dispatch"]).toBeDefined();
+    expect(run.if).toBe("github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'");
+    expect(acceptance.concurrency).toEqual({ group: "staging-acceptance-${{ github.event.workflow_run.head_sha || github.run_id }}", "cancel-in-progress": true });
+    expect(acceptance.permissions).toEqual({ contents: "read", actions: "read" });
+    expect(run.environment).toBe("staging");
+    // Both deploys of the commit first: the API's takes longer than the pages'.
+    expect(run.steps[0]?.name).toBe("Wait for both deploys of this commit");
+    expect(run.steps[0]?.run).toContain("deploy-api.yml deploy-web.yml");
+  });
+
+  it("tests the deployed commit's own suite, held to that commit, and writes to staging (T3) only when asked", () => {
+    const checkout = run.steps.find((s) => s.uses === "actions/checkout@v7");
+    expect(checkout?.with?.["ref"]).toBe("${{ env.SHA }}");
+    expect(checkout?.with?.["persist-credentials"]).toBe(false);
+    expect(tiers?.env?.["STAGING_EXPECT_SHA"]).toBe("${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.expect_sha }}");
+    expect(tiers?.env?.["STAGING_T3"]).toBe("${{ inputs.t3 && '1' || '0' }}");
+    expect(tiers?.env?.["TIERS"]).toBe("${{ inputs.tiers || 't0 t1 t2 t4' }}");
+    expect(tiers?.run).toContain("npx playwright test -c playwright.staging.config.ts");
+    // Inputs reach the shell only as environment variables, never as code.
+    for (const step of run.steps) expect(step.run ?? "").not.toContain("${{");
+  });
+
+  it("keeps the report 14 days", () => {
+    const upload = run.steps.find((s) => s.uses === "actions/upload-artifact@v7");
+    expect(upload?.if).toBe("always() && env.skip != 'true'");
+    expect(upload?.with?.["name"]).toBe("staging-acceptance");
+    expect(upload?.with?.["retention-days"]).toBe(14);
   });
 });
 
