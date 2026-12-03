@@ -64,6 +64,18 @@ export interface Problem {
   readonly solvedBy: number;
   readonly status: Standing;
   readonly contest: { readonly slug: string; readonly title: string; readonly endsAt: string } | null;
+  /** The reading language this problem was served in. */
+  readonly textLanguage?: TextLanguage;
+  /** The reading languages this problem has. */
+  readonly textLanguages?: readonly TextLanguage[];
+}
+
+/** A reading language for a problem's or lesson's text: English, or Hindi in Latin letters (Hinglish). */
+export type TextLanguage = "en" | "hi-Latn";
+
+/** How to read a problem or lesson: `textLang` asks for that reading language; unset, the server picks. */
+export interface ReadingOptions {
+  readonly textLang?: TextLanguage;
 }
 
 export interface Verdict {
@@ -316,8 +328,8 @@ export class PracticeClient {
     return (await this.#request<{ problems: ProblemSummary[] }>("/problems")).problems;
   }
 
-  problem(slug: string, contest?: string): Promise<Problem> {
-    return this.#request(`/problems/${encodeURIComponent(slug)}${contestQuery(contest)}`);
+  problem(slug: string, contest?: string, options: ReadingOptions = {}): Promise<Problem> {
+    return this.#request(`/problems/${encodeURIComponent(slug)}${query({ contest, textLang: options.textLang })}`);
   }
 
   run(slug: string, language: string, source: string, input?: string, contest?: string): Promise<RunOutcome> {
@@ -406,8 +418,8 @@ export class PracticeClient {
     return this.#request(`/tracks/${encodeURIComponent(slug)}`);
   }
 
-  lesson(slug: string): Promise<Lesson> {
-    return this.#request(`/lessons/${encodeURIComponent(slug)}`);
+  lesson(slug: string, options: ReadingOptions = {}): Promise<Lesson> {
+    return this.#request(`/lessons/${encodeURIComponent(slug)}${query({ textLang: options.textLang })}`);
   }
 
   lessonDone(slug: string): Promise<Reward> {
@@ -743,6 +755,11 @@ export class PracticeClient {
 }
 
 const contestQuery = (contest: string | undefined) => (contest === undefined ? "" : `?contest=${encodeURIComponent(contest)}`);
+/** `?a=1&b=2` from the values that are set, in the order given; "" when none is. */
+const query = (params: Readonly<Record<string, string | undefined>>): string => {
+  const parts = Object.entries(params).flatMap(([key, value]) => (value === undefined ? [] : [`${key}=${encodeURIComponent(value)}`]));
+  return parts.length === 0 ? "" : `?${parts.join("&")}`;
+};
 
 /** A practice verdict as the coding workspace shows a submission. */
 export function asSubmitOutcome(verdict: Verdict): SubmitOutcome {
@@ -798,6 +815,10 @@ export interface Lesson {
   readonly locked: boolean;
   /** Questions checked at once, asked without their answers. */
   readonly quiz: readonly { readonly slug: string; readonly title: string; readonly question: CandidateQuestion }[];
+  /** The reading language this lesson was served in. */
+  readonly textLanguage?: TextLanguage;
+  /** The reading languages this lesson has. */
+  readonly textLanguages?: readonly TextLanguage[];
 }
 
 export interface QuizResult {
@@ -1095,6 +1116,8 @@ export interface PlusOverview {
   /** Paid orders get a GST tax invoice. */
   readonly invoices: boolean;
   readonly products: readonly PlusProduct[];
+  /** The AI features: the API sends "soon" while AI is a paid-plan feature not yet open. */
+  readonly ai?: "on" | "soon" | "off";
 }
 
 export interface CheckoutOrder {
@@ -1141,7 +1164,7 @@ export interface TutorAnswer {
 
 export interface TutorHistory {
   readonly entries: readonly (TutorAnswer & { readonly question: string })[];
-  readonly nextHint: { readonly level: number; readonly credits: number; readonly available: boolean } | null;
+  readonly nextHint: { readonly level: number; readonly credits: number; readonly available: boolean; readonly soon?: boolean } | null;
   readonly failures: number;
   readonly costs: TutorCosts;
 }

@@ -7,9 +7,11 @@
  *
  * - `blocks()` is the renderer's (with its table readers, `cells()` and
  *   `tableAt()`, plan 142s), character for character, but for the lines
- *   marked "gate only" (the test compares the two). Those lines stop on a line
- *   that starts with ``` or ~~~ but is not a fence: the renderer loops on it
- *   forever, so the page never draws; the gate names it instead.
+ *   marked "gate only" (the test compares the two). Those name a line that
+ *   starts like a block but opens none (``` or ~~~ with more than a language
+ *   name after it, an indented # heading): the renderer draws it as text
+ *   (it once looped on it forever, so the page never drew), and the author
+ *   almost always meant a code block or a heading.
  * - `RENDER_INLINE` is the renderer's inline pattern (the test compares the
  *   literals). `inlineLinks()` finds the links that pattern finds, read the way
  *   `inline()` reads them (code first, then bold, italic, links and powers, in
@@ -20,7 +22,7 @@
  */
 
 type Block =
-  | { kind: "stuck"; line: number } // gate only
+  | { kind: "stray"; line: number } // gate only
   | { kind: "heading"; level: number; text: string }
   | { kind: "code"; language: string; text: string }
   | { kind: "list"; ordered: boolean; items: string[] }
@@ -132,16 +134,14 @@ function blocks(source: string): Block[] {
       out.push({ kind: "table", head: table.head, cls, rows });
       continue;
     }
-    const paragraph: string[] = [];
+    if (opens(line)) out.push({ kind: "stray", line: i + 1 }); // gate only
+    // Text. Its first line is taken whatever it starts with: a line that looks like a block's start but opens
+    // none (```a``` text, ````, an indented ## heading) is text too, so every turn of this loop moves on a line.
+    const paragraph = [lines[i++]!.trim()];
     // A table may follow a paragraph's last line with no blank line between (GFM), as written answers do.
-    while (i < lines.length && lines[i]!.trim() !== "" && !opens(lines[i]!) && (paragraph.length === 0 || !tableAt(lines, i))) {
+    while (i < lines.length && lines[i]!.trim() !== "" && !opens(lines[i]!) && !tableAt(lines, i)) {
       paragraph.push(lines[i++]!.trim());
     }
-    if (paragraph.length === 0) { // gate only
-      out.push({ kind: "stuck", line: i + 1 }); // gate only
-      i++; // gate only
-      continue; // gate only
-    } // gate only
     out.push({ kind: "paragraph", text: paragraph.join(" ") });
   }
   return out;
@@ -334,15 +334,15 @@ export function inlineLinks(text: string, out: RenderedLink[] = [], depth = 0): 
   return out;
 }
 
-/** What Learn's renderer makes of a learner text: its links, and the lines it cannot draw at all. */
-export function renderedMarkdown(md: string): { readonly links: readonly RenderedLink[]; readonly stuck: readonly number[] } {
+/** What Learn's renderer makes of a learner text: its links, and the lines that look like a block's start but show as text. */
+export function renderedMarkdown(md: string): { readonly links: readonly RenderedLink[]; readonly stray: readonly number[] } {
   const links: RenderedLink[] = [];
-  const stuck: number[] = [];
+  const stray: number[] = [];
   for (const block of blocks(md)) {
     if (block.kind === "heading" || block.kind === "quote" || block.kind === "paragraph") inlineLinks(block.text, links);
     else if (block.kind === "list") for (const item of block.items) inlineLinks(item, links);
     else if (block.kind === "table") for (const cell of [...block.head, ...block.rows.flat()]) inlineLinks(cell, links);
-    else if (block.kind === "stuck") stuck.push(block.line);
+    else if (block.kind === "stray") stray.push(block.line);
   }
-  return { links, stuck };
+  return { links, stray };
 }

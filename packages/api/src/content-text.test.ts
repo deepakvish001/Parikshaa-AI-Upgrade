@@ -218,9 +218,9 @@ describe("the text schema walk, for the four Learn types", () => {
     expect(links("Padho [ye](https://me@en.cppreference.com/w/).")[0]).toMatch(/^editorial: link to en\.cppreference\.com has a name or password before its host/);
   });
 
-  it("names a line Learn's page cannot get past", () => {
-    const line = (md: string) => errors(withHi({ editorial: hi(bilingualDsa()).editorial.replace("[[code-tabs]]", `[[code-tabs]]\n\n${md}`) })).filter((e) => e.includes("stops Learn's page"));
-    expect(line("Ye dekho:\n  ### andar khiski heading")).toEqual([expect.stringMatching(/^translations\.hi-Latn\.editorial: line \d+ stops Learn's page: ``` or ~~~ opens a code block only with a language name alone after it, and a # heading starts at the beginning of its line$/)]);
+  it("names a line that looks like a heading's start but shows as text on Learn's page", () => {
+    const line = (md: string) => errors(withHi({ editorial: hi(bilingualDsa()).editorial.replace("[[code-tabs]]", `[[code-tabs]]\n\n${md}`) })).filter((e) => e.includes("shows as plain text on Learn's page"));
+    expect(line("Ye dekho:\n  ### andar khiski heading")).toEqual([expect.stringMatching(/^translations\.hi-Latn\.editorial: line \d+ shows as plain text on Learn's page: ``` or ~~~ opens a code block only with a language name alone after it, and a # heading starts at the beginning of its line$/)]);
   });
 
   it("reads a visual's data by its kind: captions and notes in each translation, links in it, its script", () => {
