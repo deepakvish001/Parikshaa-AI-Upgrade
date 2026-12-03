@@ -2364,7 +2364,8 @@ describe("the exam page (HackerRank for Work's test page)", () => {
 
     const dialog = screen.getByRole("dialog", { name: "Try test" });
     expect(within(dialog).getByText("Nothing you do here is saved")).toBeInTheDocument();
-    expect(within(dialog).getByRole("timer")).toHaveTextContent("00:45:00");
+    // The timer counts down from 45 minutes in real time; a slow runner can show one second gone.
+    expect(within(dialog).getByRole("timer")).toHaveTextContent(/^(00:45:00|00:44:5\d)$/);
     await userEvent.click(within(dialog).getByRole("radio", { name: /Merge sort/ }));
     await userEvent.click(within(dialog).getByRole("button", { name: /Save & next/ }));
     await userEvent.type(within(dialog).getByLabelText("Your answer"), "41");

@@ -106,7 +106,7 @@ describe("the renderer's reading, kept in step", () => {
   });
 
   it("takes linear time where the pattern backtracks", () => {
-    for (const s of ["[".repeat(200_000), "[a](".repeat(50_000), "a".repeat(200_000), "`".repeat(1000) + " a".repeat(50_000), "**a ".repeat(50_000), "_a ".repeat(60_000), "^(".repeat(60_000)]) {
+    for (const s of ["[".repeat(200_000), "[a](".repeat(50_000), "a".repeat(200_000), "`".repeat(1000) + " a".repeat(50_000), "**a ".repeat(50_000), "_a ".repeat(60_000), "^(".repeat(60_000), `| a |\n${"-".repeat(100_000)}x`]) {
       const started = performance.now();
       renderedMarkdown(s);
       expect(performance.now() - started, s.slice(0, 8)).toBeLessThan(1000);
@@ -130,6 +130,14 @@ describe("what Learn shows", () => {
   it("opens a code block only on a line of its own", () => {
     expect(hrefs("Write ``` here, then:\n\n```\ncode\n```\n\n[read](https://example.org/after)")).toEqual(["https://example.org/after"]);
     expect(hrefs("```\n[in code](https://example.org/no)\n```")).toEqual([]);
+  });
+
+  // Plan 142s: the renderer draws GFM tables, each cell as inline Markdown, so a link in a cell is a link on the page.
+  it("reads the links in a table's cells, a header's too", () => {
+    expect(hrefs("| site | note |\n|---|---|\n| [docs](https://example.org/t) | `a | b` |")).toEqual(["https://example.org/t"]);
+    expect(hrefs("Before:\n| [head](https://example.org/h) |\n|:-:|")).toEqual(["https://example.org/h"]);
+    // A cell's unsafe link is read as the page shows it: its label, not a link.
+    expect(renderedMarkdown("| a |\n|---|\n| [x](javascript:void) |").links).toEqual([{ label: "x", href: "javascript:void", drawn: false }]);
   });
 
   it("names the lines the renderer never gets past", () => {

@@ -5,7 +5,8 @@
  * cannot import (it is React, and the brand package is not built). So its two
  * readers are here as well, and `content-markdown.test.ts` holds them to it:
  *
- * - `blocks()` is the renderer's, character for character, but for the lines
+ * - `blocks()` is the renderer's (with its table readers, `cells()` and
+ *   `tableAt()`, plan 142s), character for character, but for the lines
  *   marked "gate only" (the test compares the two). Those lines stop on a line
  *   that starts with ``` or ~~~ but is not a fence: the renderer loops on it
  *   forever, so the page never draws; the gate names it instead.
@@ -25,7 +26,46 @@ type Block =
   | { kind: "list"; ordered: boolean; items: string[] }
   | { kind: "quote"; text: string }
   | { kind: "rule" }
+  | { kind: "table"; head: string[]; cls: string[]; rows: string[][] }
   | { kind: "paragraph"; text: string };
+
+/**
+ * A table row's cells. A pipe splits only outside a code span, so `a | b` stays
+ * one cell (looser than GFM, which wants `a \| b`); `\|` is a pipe, in code too.
+ * Where that gives a row other than `n` cells wide (a lone backtick) and
+ * splitting at every pipe, as GFM does, gives `n`, every pipe splits.
+ */
+function cells(line: string, n = 0, plain = false): string[] {
+  const s = line.trim();
+  const out: string[] = [];
+  let last = 0;
+  for (const m of s.matchAll(plain ? /\\\||\|/g : /(`+)(?:.*?[^`])?\1(?!`)|\\\||\|/g)) {
+    if (m[0] !== "|") continue;
+    out.push(s.slice(last, m.index));
+    last = m.index + 1;
+  }
+  if (last < s.length || out.length === 0) out.push(s.slice(last));
+  if (s.startsWith("|")) out.shift();
+  if (!plain && n && out.length !== n) {
+    const all = cells(line, n, true);
+    if (all.length === n) return all;
+  }
+  return out.map((c) => c.trim().replace(/\\\|/g, "|"));
+}
+
+/**
+ * A table starts at a line with a pipe followed by a delimiter row (`---`,
+ * `:--`, `:-:`, `--:`) with as many cells; null where none does. Each column's
+ * class: centred, or right for `--:` and for a column of only numbers.
+ */
+function tableAt(lines: string[], i: number): { head: string[]; aligns: string[] } | null {
+  const line = lines[i]!;
+  const delimiter = lines[i + 1];
+  if (!line.includes("|") || delimiter === undefined || !/^[\s|:-]*$/.test(delimiter) || !delimiter.includes("-") || !delimiter.includes("|")) return null;
+  const aligns = cells(delimiter);
+  const head = cells(line, aligns.length);
+  return aligns.length === head.length && aligns.every((a) => /^:?-+:?$/.test(a)) ? { head, aligns } : null;
+}
 
 function blocks(source: string): Block[] {
   const lines = source.replace(/\r\n?/g, "\n").split("\n");
@@ -58,6 +98,8 @@ function blocks(source: string): Block[] {
       continue;
     }
     const bullet = /^\s*([-*+]|\d+[.)])\s+/;
+    // A line that starts another block: it ends a paragraph or a table.
+    const opens = (l: string) => bullet.test(l) || /^\s*(```|~~~|#{1,4}\s|>)/.test(l);
     if (bullet.test(line)) {
       const ordered = /^\s*\d/.test(line);
       const items: string[] = [];
@@ -77,8 +119,22 @@ function blocks(source: string): Block[] {
       out.push({ kind: "quote", text: quoted.join(" ") });
       continue;
     }
+    const table = tableAt(lines, i);
+    if (table) {
+      const rows: string[][] = [];
+      for (i += 2; i < lines.length && lines[i]!.includes("|") && !opens(lines[i]!); i++) {
+        const row = cells(lines[i]!, table.head.length);
+        rows.push(table.head.map((_, k) => row[k] ?? ""));
+      }
+      const cls = table.aligns.map((a, k) =>
+        /^:-+:$/.test(a) ? "md-c" : /-:$/.test(a) || (a[0] !== ":" && rows.some((r) => /\d/.test(r[k]!)) && rows.every((r) => /^([-−]?\d[\d,.]*%?|[-–—]|)$/.test(r[k]!))) ? "num" : "",
+      );
+      out.push({ kind: "table", head: table.head, cls, rows });
+      continue;
+    }
     const paragraph: string[] = [];
-    while (i < lines.length && lines[i]!.trim() !== "" && !/^\s*(```|~~~|#{1,4}\s|>)/.test(lines[i]!) && !bullet.test(lines[i]!)) {
+    // A table may follow a paragraph's last line with no blank line between (GFM), as written answers do.
+    while (i < lines.length && lines[i]!.trim() !== "" && !opens(lines[i]!) && (paragraph.length === 0 || !tableAt(lines, i))) {
       paragraph.push(lines[i++]!.trim());
     }
     if (paragraph.length === 0) { // gate only
@@ -285,6 +341,7 @@ export function renderedMarkdown(md: string): { readonly links: readonly Rendere
   for (const block of blocks(md)) {
     if (block.kind === "heading" || block.kind === "quote" || block.kind === "paragraph") inlineLinks(block.text, links);
     else if (block.kind === "list") for (const item of block.items) inlineLinks(item, links);
+    else if (block.kind === "table") for (const cell of [...block.head, ...block.rows.flat()]) inlineLinks(cell, links);
     else if (block.kind === "stuck") stuck.push(block.line);
   }
   return { links, stuck };
