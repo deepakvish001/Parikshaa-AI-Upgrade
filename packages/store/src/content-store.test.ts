@@ -5,6 +5,7 @@ import { ContentStore, IntakeFull, versionDecision, type ContentDraft, type Inta
 import { storedFloor } from "./inline-tests.js";
 import { migrate } from "./migrate.js";
 import { PracticeStore } from "./practice-store.js";
+import { PrepStore } from "./prep-store.js";
 import { pgliteExecutor, type SqlExecutor, type TransactionSettings } from "./sql.js";
 import { jsonTextBytes } from "./testing/json-text.js";
 
@@ -740,5 +741,156 @@ describe("a draft's tests, out of the row (staging, 2 Dec 2026: built held 1.27 
     expect(sent).toHaveLength(3);
     expect(sent.map((r) => (r as { question: unknown }).question === null)).toEqual([true, false, true]);
     expect(JSON.stringify(sent).length).toBeLessThan(2_000);
+  });
+});
+
+describe("the live rows' texts in other languages (plan H3)", () => {
+  const code = (over: Record<string, unknown>) => ({ id: "q", kind: "code", stem: "Add them.", maxScore: 10, rubric: [], language: "python", ...over }) as never;
+  const mcq = { id: "q", kind: "mcq", stem: "Which?", maxScore: 1, rubric: [], options: ["a", "b"], correctIndex: 1 } as never;
+  const visible = [
+    { id: "samples-1", group: "samples", hidden: false, input: "1 2\n", expected: "3\n", explanation: "1 + 2 = 3." },
+    { id: "edge-1", group: "edge", hidden: true, input: "SECRET-IN\n", expected: "SECRET-OUT\n" },
+    { id: "samples-2", group: "samples", hidden: false, input: "5 5\n", expected: "10\n" },
+  ];
+  const HI = { title: "Do numbers", stem: "Inhe jodo.", editorial: "Hal.", hint: "" };
+  const problem = (slug: string, question: unknown) => {
+    const practice = new PracticeStore(sql);
+    return practice.addProblem(A, { slug, title: slug, question: question as never, difficulty: "easy", tags: [], editorial: `Editorial of ${slug}.`, fromBank: null, position: 0, published: true });
+  };
+  /** Kept as a draft, then its row made (a row of the slug made first is another's: the version rule refuses it), then published to it. */
+  async function published(slug: string, over: Partial<ContentDraft>, row: () => Promise<{ problemId?: string; lessonId?: string; children?: Record<string, string> }>) {
+    await store.createUpload(A, upload([item(slug, { type: over.type ?? "dsa-problem", namespace: over.namespace ?? "problem" })]), at());
+    expect(await pass(A, { type: "dsa-problem", ...over })).toBe("passed");
+    expect(await store.markPublished(A, { namespace: over.namespace ?? "problem", slug, version: 1, hash: HASH(1) }, await row(), ME, at())).toBe(true);
+  }
+  const all = async (org = A) => {
+    const found = [];
+    for (let after: { namespace: "problem" | "lesson"; slug: string } | null = null; ; ) {
+      const page = await store.liveTexts(org, { after, limit: 1 });
+      found.push(...page.items);
+      if (page.next === null) break;
+      after = page.next;
+    }
+    return found;
+  };
+
+  it("keeps each upload item's languages, a report final at intake too, and gives them with the report", async () => {
+    const id = await store.createUpload(
+      A,
+      upload([
+        item("apt-one", { item: { schema: "parikshaa.content/mcq@1", slug: "apt-one", text_language: "en", translations: { "hi-Latn": {} } } }),
+        item("apt-two", { status: "failed", item: null, problems: [{ gate: "schema", message: "x" }], languages: ["en", "hi-Latn"] }),
+        item("apt-three", { status: "skipped", item: null }),
+      ]),
+      at(),
+    );
+    // A pending item's from the item it keeps (migration 0079's trigger); a final one's as given, none when not given.
+    expect((await store.upload(A, id))!.items.map((i) => [i.slug, i.languages])).toEqual([
+      ["apt-one", ["en", "hi-Latn"]],
+      ["apt-two", ["en", "hi-Latn"]],
+      ["apt-three", []],
+    ]);
+  });
+
+  it("reads what a problem's text needs of its built, never a hidden test nor a visible one's input or output, and a lesson's children's rows", async () => {
+    let dsa: { id: string } = { id: "" };
+    await published("p-dsa", { built: { tests: visible } }, async () => ({ problemId: (dsa = await problem("p-dsa", code({ tests: visible.map((t) => ({ ...t, weight: 1 })) }))).id }));
+    const ref = { sha256: "b".repeat(64), count: 3, hidden: 2, bytes: 90_000, samples: [{ id: "samples-1", input: "1\n", expected: "1\n", hidden: false, weight: 1 }] };
+    await published("p-stored", { built: { storedTests: ref } }, async () => ({ problemId: (await problem("p-stored", code({ storedTests: ref }))).id }));
+    await published("p-mcq", { type: "mcq", built: { values: { s: 42 } } }, async () => ({ problemId: (await problem("p-mcq", mcq)).id }));
+    let q1: { id: string } = { id: "" };
+    const prep = new PrepStore(sql);
+    await published("l-one", { namespace: "lesson", type: "lesson", item: { slug: "l-one" } }, async () => {
+      q1 = await problem("l-one-q1", mcq);
+      const lesson = (await prep.saveLesson(A, null, { slug: "l-one", title: "One", body: "Body.", videoUrl: "", estMinutes: 5, published: true }))!;
+      return { lessonId: lesson.id, children: { "l-one-q1": q1.id, "l-one-gone": "no-such-row" } };
+    });
+
+    const items = await all();
+    expect(items.map((i) => [i.namespace, i.slug])).toEqual([
+      ["lesson", "l-one"],
+      ["problem", "p-dsa"],
+      ["problem", "p-mcq"],
+      ["problem", "p-stored"],
+    ]);
+    const [l, d, m, s] = items;
+    expect(d!.built).toEqual({ tests: visible.filter((t) => !t.hidden).map(({ input: _, expected: __, ...t }) => t) });
+    expect(JSON.stringify(items)).not.toContain("SECRET");
+    expect(s!.built).toEqual({ storedTests: ref });
+    expect([m!.built, m!.values]).toEqual([{ values: { s: 42 } }, { s: 42 }]);
+    expect(d!.row).toMatchObject({ id: dsa.id, text: "Editorial of p-dsa.", textLanguage: "en", translations: {} });
+    // A child whose row is gone is not listed.
+    expect(l!.children).toEqual([{ slug: "l-one-q1", id: q1.id, title: "l-one-q1", stem: "Which?", editorial: "Editorial of l-one-q1.", translations: {}, seen: expect.any(String) }]);
+    expect([d, m, s].map((x) => x!.children)).toEqual([[], [], []]);
+    expect(await all(B)).toEqual([]);
+  });
+
+  it("writes a row's text and texts in other languages in one write, only as it was read, and only what fits", async () => {
+    let dsa: { id: string } = { id: "" };
+    await published("p-dsa", { built: { tests: visible } }, async () => ({ problemId: (dsa = await problem("p-dsa", code({ tests: visible.map((t) => ({ ...t, weight: 1 })) }))).id }));
+    const read = async () => (await all())[0]!.row!;
+    const first = await read();
+    const write = (over: Record<string, unknown>) => store.setLiveText(A, { namespace: "problem", id: dsa.id, seen: first.seen, translations: { "hi-Latn": HI }, ...over });
+    // What does not fit is refused before anything is written: a hidden test's explanation, a key no overlay has, the row's own language.
+    await expect(write({ translations: { "hi-Latn": { ...HI, tests: { "edge-1": "Chhupa." } } } })).rejects.toThrow(/edge-1: not a test the learner is shown/);
+    await expect(write({ translations: { "hi-Latn": { ...HI, expected: "3\n" } } })).rejects.toThrow();
+    await expect(write({ translations: { en: HI } })).rejects.toThrow(/its own language/);
+    await expect(write({ translations: { "hi-Latn": { ...HI, options: ["a"] } } })).rejects.toThrow(/options: 1 of them, the question has 0/);
+    expect(await read()).toEqual(first);
+
+    expect(await write({ text: "New editorial.", translations: { "hi-Latn": { ...HI, tests: { "samples-1": "1 + 2 = 3." } } } })).toBe(true);
+    const second = await read();
+    expect(second).toMatchObject({ text: "New editorial.", translations: { "hi-Latn": { ...HI, tests: { "samples-1": "1 + 2 = 3." } } } });
+    expect(second.seen).not.toBe(first.seen);
+    // Read before that write: left, nothing changed.
+    expect(await write({ text: "Stale." })).toBe(false);
+    // Without a text, the text stays.
+    expect(await store.setLiveText(A, { namespace: "problem", id: dsa.id, seen: second.seen, translations: {} })).toBe(true);
+    expect(await read()).toMatchObject({ text: "New editorial.", translations: {} });
+    // Another organisation's row: not found.
+    expect(await store.setLiveText(B, { namespace: "problem", id: dsa.id, seen: (await read()).seen, translations: {} })).toBe(false);
+
+    // A lesson: its body and its overlay, as strict.
+    const prep = new PrepStore(sql);
+    let lesson: { id: string } = { id: "" };
+    await published("l-one", { namespace: "lesson", type: "lesson", item: { slug: "l-one" } }, async () => {
+      lesson = (await prep.saveLesson(A, null, { slug: "l-one", title: "One", body: "Body.", videoUrl: "", estMinutes: 5, published: true }))!;
+      return { lessonId: lesson.id };
+    });
+    const row = (await all())[0]!.row!;
+    await expect(store.setLiveText(A, { namespace: "lesson", id: lesson.id, seen: row.seen, translations: { "hi-Latn": { title: "Ek", body: "B", stem: "x" } as never } })).rejects.toThrow();
+    expect(await store.setLiveText(A, { namespace: "lesson", id: lesson.id, seen: row.seen, text: "New body.", translations: { "hi-Latn": { title: "Ek", body: "Naya body." } } })).toBe(true);
+    expect(await prep.lessonBySlug({ orgId: A, actor: "staff" }, "l-one", { withTranslations: true })).toMatchObject({ body: "New body.", translations: { "hi-Latn": { title: "Ek", body: "Naya body." } } });
+  });
+
+  it("reads every track with its texts, writes a track's and its modules' only as it was read, and gives each bundle's latest manifest", async () => {
+    const prep = new PrepStore(sql);
+    const one = await problem("p-one", mcq);
+    const trackId = (await prep.saveTrack(A, null, { slug: "dsa-cp", title: "DSA", description: "From the start.", position: 0, published: true, modules: [{ title: "Loops", items: [{ problemId: one.id }] }, { title: "Arrays", items: [] }] }))!;
+    const [track] = await store.liveTracks(A);
+    expect(track).toMatchObject({ id: trackId, slug: "dsa-cp", title: "DSA", textLanguage: "en", translations: {}, modules: [{ title: "Loops", translations: {} }, { title: "Arrays", translations: {} }] });
+    const loops = track!.modules[0]!.id;
+    const write = (over: Record<string, unknown>) => store.setTrackTexts(A, { id: trackId, seen: track!.seen, modules: [{ id: loops, translations: { "hi-Latn": { title: "Loops (baar-baar)" } } }], ...over });
+    await expect(write({ translations: { en: { title: "DSA", description: "x" } } })).rejects.toThrow(/own language/);
+    await expect(write({ translations: { "hi-Latn": { title: "DSA" } } })).rejects.toThrow();
+    expect(await write({ translations: { "hi-Latn": { title: "DSA", description: "Shuru se." } } })).toBe(true);
+    const [after] = await store.liveTracks(A);
+    expect(after).toMatchObject({ translations: { "hi-Latn": { title: "DSA", description: "Shuru se." } }, modules: [{ title: "Loops", translations: { "hi-Latn": { title: "Loops (baar-baar)" } } }, { title: "Arrays", translations: {} }] });
+    // Read before: left. Without the track's own, they stay.
+    expect(await write({})).toBe(false);
+    expect(await store.setTrackTexts(A, { id: trackId, seen: after!.seen, modules: [] })).toBe(true);
+    expect((await store.liveTracks(A))[0]!.translations).toEqual({ "hi-Latn": { title: "DSA", description: "Shuru se." } });
+    expect(await store.liveTracks(B)).toEqual([]);
+
+    // Manifests: each bundle's latest the checks took, newest first.
+    await store.createUpload(A, upload([], { bundleId: "s0", manifest: { bundle_id: "s0", v: 1 } }), at());
+    await store.createUpload(A, upload([], { bundleId: "s1", manifest: { bundle_id: "s1", v: 1 } }), at());
+    await store.createUpload(A, upload([], { bundleId: "s0", manifest: { bundle_id: "s0", v: 2 } }), at());
+    await store.createUpload(A, upload([], { bundleId: "s1", manifest: { bundle_id: "s1", v: 3 }, problems: [{ gate: "manifest", message: "x" }] }), at());
+    expect(await store.latestManifests(A)).toEqual([
+      { bundle_id: "s0", v: 2 },
+      { bundle_id: "s1", v: 1 },
+    ]);
+    expect(await store.latestManifests(B)).toEqual([]);
   });
 });

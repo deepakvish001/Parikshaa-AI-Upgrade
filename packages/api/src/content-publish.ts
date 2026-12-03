@@ -1,8 +1,18 @@
-import { questionId, validateQuestion, type CodeQuestion, type CodeTest, type Question, type TextLanguage } from "@parikshaa/core";
-import type { ContentType, GateProblem } from "@parikshaa/store";
+import { isTextLanguage, questionId, validateQuestion, type CodeQuestion, type CodeTest, type Question, type TextLanguage } from "@parikshaa/core";
+import {
+  lessonTextOverlay,
+  moduleTextOverlay,
+  problemTextOverlay,
+  trackTextOverlay,
+  type ContentType,
+  type GateProblem,
+  type ModuleTextOverlay,
+  type TrackTextOverlay,
+  type Translations,
+} from "@parikshaa/store";
 import { defaultSet, type Built, type BuiltTest } from "./content-gates.js";
 import { localizeItem } from "./content-text.js";
-import type { ContentChecker, DsaItem, HandsOn, KeptHandsOn, LessonItem, LessonTextOverlay, McqItem, ProblemTextOverlay, SqlItem, Tags, Visual } from "./content/types.js";
+import type { ContentChecker, DsaItem, HandsOn, KeptHandsOn, LessonItem, LessonSection, LessonTextOverlay, McqItem, ProblemTextOverlay, SqlItem, Tags, Visual } from "./content/types.js";
 import type { KeptTests } from "./test-sets.js";
 
 /**
@@ -63,10 +73,12 @@ const fenced = (lang: string, src: string) => {
 
 const FRAMES_SCHEMA = "parikshaa.visual/frames@1";
 
-/** The sentences publishing writes itself: a numeric MCQ's unit line, an SQL problem's output format. */
+/** The sentences publishing writes itself: a numeric MCQ's unit line, an SQL problem's output format, a lesson's quiz question's title. */
 interface Said {
   readonly unit: (unit: string) => string;
   readonly sqlOutput: string;
+  /** A lesson's quiz question's problem title: the lesson's, cut to 140 characters, and its number (`n`, from 1). */
+  readonly quizTitle: (lesson: string, n: number) => string;
 }
 
 /**
@@ -76,17 +88,31 @@ interface Said {
  * them in its language, among its words.
  */
 const SAID: Readonly<Record<TextLanguage, Said>> = {
-  en: { unit: (unit) => `Give the answer in ${unit}.`, sqlOutput: "One row to a line, columns separated by a tab, `NULL` for a null." },
-  "hi-Latn": { unit: (unit) => `Jawab ${unit} me do.`, sqlOutput: "Har row ek line me, columns ke beech ek tab, null ke liye `NULL`." },
+  en: {
+    unit: (unit) => `Give the answer in ${unit}.`,
+    sqlOutput: "One row to a line, columns separated by a tab, `NULL` for a null.",
+    quizTitle: (lesson, n) => `${lesson.slice(0, 140)}: question ${n}`,
+  },
+  // Faisle "Hinglish projection ke apne shabd" (3 Dec 2026): a quiz question's title says "sawaal n" (slice H3).
+  "hi-Latn": {
+    unit: (unit) => `Jawab ${unit} me do.`,
+    sqlOutput: "Har row ek line me, columns ke beech ek tab, null ke liye `NULL`.",
+    quizTitle: (lesson, n) => `${lesson.slice(0, 140)}: sawaal ${n}`,
+  },
 };
 
 /**
- * How a published text is written: `now`, or `before-142p`, as the server before plan 142p (3 Dec 2026) wrote it (an
- * authored dry run as a table, `viz:` markers in the code, a description in `*` whatever it holds). Only re-projecting
- * the live rows asks for the second (content-reproject.ts): a row holding it was written by a publish, and is written
- * again; a row holding neither was edited on the site, and is left.
+ * How a published text is written: `now`; `142p`, as the server from plan 142p (3 Dec 2026) until lane 1A wrote it (a
+ * dry run's steps without their loop state, a table visual as its description alone, a lesson's sections without
+ * their callouts); or `before-142p`, as the server before plan 142p wrote it (an authored dry run as a table, `viz:`
+ * markers in the code, a description in `*` whatever it holds). Only re-projecting the live rows asks for the earlier
+ * two (content-reproject.ts): a row holding one of them was written by a publish, and is written again; a row holding
+ * none was edited on the site, and is left.
  */
-export type TextFormat = "now" | "before-142p";
+export type TextFormat = "now" | "142p" | "before-142p";
+
+/** The formats a publish has written, newest first: what re-projecting takes for a row a publish wrote. */
+export const TEXT_FORMATS: readonly TextFormat[] = ["now", "142p", "before-142p"];
 
 /**
  * A line of text in italics. The brand Markdown has no escapes, and its `*` emphasis ends at the next `*`: a
@@ -100,19 +126,56 @@ function emphasised(text: string, format: TextFormat): string {
   return text.includes("_") ? text : `_${text}_`;
 }
 
+/** Text as inline code: in backticks, more of them than any run it holds (CommonMark), spaced from them when it holds one. */
+function inlineCode(text: string): string {
+  const longest = Math.max(0, ...(text.match(/`+/g) ?? []).map((run) => run.length));
+  const ticks = "`".repeat(longest + 1);
+  return longest === 0 ? `${ticks}${text}${ticks}` : `${ticks} ${text} ${ticks}`;
+}
+
+/** A table cell as GFM writes one: on one line, its pipes escaped (the brand Markdown reads `\|` as a pipe). */
+const tableCell = (value: unknown) =>
+  String(typeof value === "object" && value !== null ? JSON.stringify(value) : (value ?? ""))
+    .replace(/\s*\n\s*/g, " ")
+    .replace(/\|/g, "\\|")
+    .trim();
+
+/**
+ * A table visual's `data` (`headers`, `rows` of cells) as a GFM table (plan 1A, STAGING-FINISH §3: the 14 S0-S5 lesson
+ * tables went live as their description alone, 3 Dec 2026). A row as wide as the head: a short one gets empty cells,
+ * a long one loses what is past it. Null when there is no head to draw.
+ */
+function tableMarkdown(data: Readonly<Record<string, unknown>>): string | null {
+  const headers = Array.isArray(data.headers) ? data.headers : [];
+  if (headers.length === 0) return null;
+  const rows = (Array.isArray(data.rows) ? data.rows : []).filter((r): r is unknown[] => Array.isArray(r));
+  const line = (cells: readonly unknown[]) => `| ${headers.map((_, i) => tableCell(cells[i])).join(" | ")} |`;
+  return [line(headers), `| ${headers.map(() => "---").join(" | ")} |`, ...rows.map(line)].join("\n");
+}
+
 /**
  * A visual as text, until Learn draws them (P15, P20a): anything as what it shows, its `alt`. An authored dry run
  * (frames@1) then lists its steps' captions, numbered (plan 142p, 3 Dec 2026: the 112 S0-S5 lesson dry runs went live
  * as the table below, a line of pipes with an empty Note column: frames@1 keeps a step's text in `caption`, and the
- * brand Markdown has no table). A dry run of `vars` and `note` (content/samples) stays a table of its frames. A traced
+ * brand Markdown has no table); a step whose label holds the loop's state (an `=`: `i = 1`, `a = 1, b = 2`; 144 of the
+ * 909 in S0-S5) gives it first, as code (plan 142r, owner 3 Dec 2026: "haa"). The label is the item's in every
+ * language (a translation has captions, not labels). A table (`kind: table`) then gives its cells as a GFM table, in
+ * the language's words (plan 1A). A dry run of `vars` and `note` (content/samples) stays a table of its frames. A traced
  * one (trace@1, the DSA editorials) is its alt alone: its `frames` is a range, and its steps come from running it (P04).
  */
 export function visualText(visual: Visual, format: TextFormat = "now"): string {
   const frames = visual.data.frames;
   const alt = emphasised(visual.alt, format);
-  if (format === "now" && visual.data.schema === FRAMES_SCHEMA && Array.isArray(frames)) {
-    const captions = frames.flatMap((f) => (typeof f === "object" && f !== null && typeof f.caption === "string" && f.caption.trim() !== "" ? [f.caption.trim().replace(/\s*\n\s*/g, " ")] : []));
-    return [alt, ...(captions.length === 0 ? [] : ["", ...captions.map((c, i) => `${i + 1}. ${c}`)])].join("\n");
+  if (format !== "before-142p" && visual.data.schema === FRAMES_SCHEMA && Array.isArray(frames)) {
+    const state = (f: Record<string, unknown>) => (format === "now" && typeof f.step === "string" && f.step.includes("=") ? `${inlineCode(f.step.trim())}: ` : "");
+    const steps = frames.flatMap((f) =>
+      typeof f === "object" && f !== null && typeof f.caption === "string" && f.caption.trim() !== "" ? [`${state(f as Record<string, unknown>)}${f.caption.trim().replace(/\s*\n\s*/g, " ")}`] : [],
+    );
+    return [alt, ...(steps.length === 0 ? [] : ["", ...steps.map((c, i) => `${i + 1}. ${c}`)])].join("\n");
+  }
+  if (format === "now" && visual.kind === "table") {
+    const table = tableMarkdown(visual.data);
+    if (table !== null) return `${alt}\n\n${table}`;
   }
   if (visual.kind === "dry-run" && Array.isArray(frames) && frames.length > 0) {
     const rows = frames.filter((f): f is Record<string, unknown> => typeof f === "object" && f !== null);
@@ -151,7 +214,7 @@ export function stripVizMarkers(src: string): string {
 /** The editorial with its markers replaced: the references' code for `[[code-tabs]]` (without dry-run markers), each visual as text. */
 function editorialText(md: string, code: readonly { readonly lang: string; readonly src: string }[], visuals: readonly Visual[], format: TextFormat): string {
   return md
-    .replace(/\[\[code-tabs\]\]/g, () => code.map((c) => fenced(c.lang, format === "now" ? stripVizMarkers(c.src) : c.src)).join("\n\n"))
+    .replace(/\[\[code-tabs\]\]/g, () => code.map((c) => fenced(c.lang, format === "before-142p" ? c.src : stripVizMarkers(c.src))).join("\n\n"))
     .replace(/\[\[visual:([a-z0-9-]+)\]\]/g, (m, id: string) => {
       const v = visuals.find((x) => x.id === id);
       return v === undefined ? m : visualText(v, format);
@@ -289,30 +352,66 @@ export function childSlug(lesson: string, suffix: string): string {
   return `${lesson.slice(0, 80 - tail.length).replace(/-+$/, "")}${tail}`;
 }
 
-/** A lesson's sections as Markdown: a heading each, its text, its code, its picture as text, its questions and answers. */
+/**
+ * The callout a lesson section of a kind is written in (STAGING-FINISH §3, rich format v1; plan 1A): a cheat sheet, the
+ * mistakes people make, the interview angle, each a GitHub alert (`> [!SUMMARY]`). The rest stay as they were: `why`,
+ * `concept` and `example` are the lesson's own text, and `note` (146 in S0-S5, "C++ and Java: what is different")
+ * holds code and pictures a callout cannot.
+ */
+export const SECTION_CALLOUTS: Readonly<Partial<Record<LessonSection["kind"], string>>> = { summary: "SUMMARY", misconception: "WARNING", interview: "INTERVIEW" };
+
+/**
+ * A line that opens what a callout cannot hold (§3: paragraphs, lists, tables and inline code only): fenced code, a
+ * heading, or a callout of the author's own (`> [!NOTE]`), which stays as it was written.
+ */
+const OUTSIDE_CALLOUT = /^\s*(?:```|~~~|#{1,6}\s|>\s*\[!)/m;
+
+/**
+ * Text as a callout of `kind` (`> [!SUMMARY]` then the text, every line quoted), or null when it holds what a callout
+ * cannot (`OUTSIDE_CALLOUT`). A quote in the text (`> **Note:** ...`, 6 of the 120 S0-S5 interview sections) becomes
+ * the callout's own paragraph: §3 has no quote in a callout, and a quote's words read the same in it.
+ */
+function callout(kind: string, text: string): string | null {
+  if (OUTSIDE_CALLOUT.test(text)) return null;
+  const lines = text.split("\n").map((l) => l.replace(/^\s{0,3}>\s?/, "").trimEnd());
+  return [`> [!${kind}]`, ...lines.map((l) => (l === "" ? ">" : `> ${l}`))].join("\n");
+}
+
+/**
+ * A lesson's sections as Markdown: a heading each, its text, its code, its picture as text, its questions and answers.
+ * A section of a kind with a callout (`SECTION_CALLOUTS`; `now` only) has its text and, when no code or picture stands
+ * between them, its questions and answers in the callout, under its heading; a text a callout cannot hold stays as it was.
+ */
 export function lessonBody(item: LessonItem, format: TextFormat = "now"): string {
   const parts: string[] = [];
   for (const s of item.sections) {
-    parts.push(`## ${s.heading}`, s.body.trim());
+    parts.push(`## ${s.heading}`);
+    const qa = (s.qa ?? []).map((x) => `**Q:** ${x.q}\n\n**A:** ${x.a}`);
+    const kind = format === "now" ? SECTION_CALLOUTS[s.kind] : undefined;
+    // The questions go in the callout only when nothing comes between them and the text, so the order stays.
+    const together = (s.code ?? []).length === 0 && s.visual === undefined;
+    const inside = [s.body.trim(), ...(together ? qa : [])].filter((t) => t !== "");
+    const boxed = kind === undefined || inside.length === 0 ? null : callout(kind, inside.join("\n\n"));
+    parts.push(boxed ?? s.body.trim());
     for (const c of s.code ?? []) {
       parts.push(fenced(c.lang, c.src));
       if (c.caption !== undefined) parts.push(emphasised(c.caption, format));
       if (c.expected_output !== undefined) parts.push(`Output:\n\n${fenced("text", c.expected_output)}`);
     }
     if (s.visual !== undefined) parts.push(visualText(s.visual, format));
-    for (const qa of s.qa ?? []) parts.push(`**Q:** ${qa.q}\n\n**A:** ${qa.a}`);
+    if (boxed === null || !together) parts.push(...qa);
   }
   return `${parts.join("\n\n")}\n`;
 }
 
-function lesson(original: LessonItem, format: TextFormat): Extract<Projection, { kind: "lesson" }> {
+function lesson(original: LessonItem, format: TextFormat, said: Said): Extract<Projection, { kind: "lesson" }> {
   const item = defaultSet(original);
   const tags = tagsOf(item.tags, [item.course]);
   const quiz = item.quiz.map((q, i): ProblemProjection => {
     const slug = childSlug(item.slug, `q${i + 1}`);
     return {
       slug,
-      title: `${item.title.slice(0, 140)}: question ${i + 1}`,
+      title: said.quizTitle(item.title, i + 1),
       question: { id: questionId(slug), kind: "mcq", stem: q.stem, maxScore: 1, rubric: [], options: [...q.options], correctIndex: q.correct },
       difficulty: item.difficulty,
       tags,
@@ -387,7 +486,7 @@ function projectSaying(type: ContentType, item: unknown, built: Built, format: T
   if (type === "dsa-problem") return { kind: "problem", problem: dsa(item as DsaItem, built, format) };
   if (type === "sql-problem") return { kind: "problem", problem: sql(item as SqlItem, built, format, said) };
   if (type === "mcq") return { kind: "problem", problem: mcq(item as McqItem, built, said) };
-  if (type === "lesson") return lesson(item as LessonItem, format);
+  if (type === "lesson") return lesson(item as LessonItem, format, said);
   return { kind: "none", reason: NOT_ON_LEARN[type] ?? "Learn cannot show this yet." };
 }
 
@@ -472,6 +571,162 @@ export function textOf(projection: Projection): ProjectionText | null {
     return { kind: "lesson", lesson: { title: projection.lesson.title, body: projection.lesson.body }, quiz: projection.quiz.map(problemText), handsOn: projection.handsOn.map(problemText) };
   }
   return null;
+}
+
+/**
+ * A published item's texts in the languages other than its own, as its rows keep them (F1 §3.4, §3.5; plan H3): the
+ * problem's or the lesson's `translations`, and each of a lesson's quiz and hands-on problems', by slug. Each language
+ * is `textOf` its projection in that language (`projectIn`), so it is what publishing would write in it: the code, the
+ * keys and the tests are the item's, and only the text is the language's. Null for an item Learn has no page for.
+ * Throws as `projectIn` does, for a DSA problem whose `built` lacks the tests its sample explanations go on.
+ */
+export interface RowTexts {
+  /** The item's own language: its rows' `text_language`. */
+  readonly own: TextLanguage;
+  /** The problem's, or the lesson's. */
+  readonly main: Translations<ProblemTextOverlay> | Translations<LessonTextOverlay>;
+  /** A lesson's quiz and hands-on problems', by slug; none for a problem. */
+  readonly children: Readonly<Record<string, Translations<ProblemTextOverlay>>>;
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** The item's own language (`text_language`, English when it names none), and the other languages it has a translation in, in order. */
+export function itemLanguages(item: unknown): { readonly own: TextLanguage; readonly others: readonly TextLanguage[] } {
+  const own: TextLanguage = isRecord(item) && isTextLanguage(item.text_language) ? item.text_language : "en";
+  const others = isRecord(item) && isRecord(item.translations) ? Object.keys(item.translations).filter((l): l is TextLanguage => isTextLanguage(l) && l !== own) : [];
+  return { own, others: [...others].sort() };
+}
+
+export function overlaysOf(type: ContentType, item: unknown, built: Built): RowTexts | null {
+  const { own, others } = itemLanguages(item);
+  const main: Partial<Record<TextLanguage, ProblemTextOverlay | LessonTextOverlay>> = {};
+  const children: Record<string, Partial<Record<TextLanguage, ProblemTextOverlay>>> = {};
+  let shown = false;
+  for (const lang of others) {
+    const projected = projectIn(type, item, built, lang);
+    const text = projected === null ? null : textOf(projected);
+    if (projected === null || text === null) continue;
+    shown = true;
+    if (text.kind === "problem") {
+      main[lang] = text.problem;
+      continue;
+    }
+    if (projected.kind !== "lesson") continue;
+    main[lang] = text.lesson;
+    const kids = [...projected.quiz.map((p, i) => [p.slug, text.quiz[i]!] as const), ...projected.handsOn.map((p, i) => [p.slug, text.handsOn[i]!] as const)];
+    for (const [slug, overlay] of kids) children[slug] = { ...children[slug], [lang]: overlay };
+  }
+  if (!shown && project(type, item, {}).kind === "none") return null;
+  return { own, main: main as RowTexts["main"], children };
+}
+
+/**
+ * What the site's strict overlays would refuse of an item's texts in other languages (`overlaysOf`): checked with the
+ * gates, as `projectionProblems` is, so a passed item's every language can be published. Each overlay as the store
+ * checks it (practice-store.ts ProblemTextOverlay, prep-store.ts LessonTextOverlay: a title over 160 characters, a body
+ * over 200,000), and a problem's against its question (practice-store.ts checkFit): its options one for each, its
+ * explanations on tests the learner is shown.
+ */
+export function overlayProblems(type: ContentType, item: unknown, built: Built): GateProblem[] {
+  let texts: RowTexts | null;
+  try {
+    texts = overlaysOf(type, item, built);
+  } catch (error) {
+    return [{ gate: "store", message: `the texts in other languages: ${(error as Error).message}` }];
+  }
+  const base = project(type, item, built);
+  if (texts === null || base.kind === "none") return [];
+  const out: GateProblem[] = [];
+  const check = (what: string, question: Question | null, translations: Translations<ProblemTextOverlay> | Translations<LessonTextOverlay>) => {
+    for (const [lang, overlay] of Object.entries(translations)) {
+      const parsed = (question === null ? lessonTextOverlay : problemTextOverlay).safeParse(overlay);
+      if (!parsed.success) {
+        for (const issue of parsed.error.issues) out.push({ gate: "store", message: `${what} in ${lang}: ${issue.path.join(".") || "text"}: ${issue.message}` });
+        continue;
+      }
+      if (question === null) continue;
+      const o = overlay as ProblemTextOverlay;
+      const shown = new Set(question.kind === "code" ? (question.tests ?? question.storedTests?.samples ?? []).filter((t) => !t.hidden).map((t) => t.id) : []);
+      for (const id of Object.keys(o.tests ?? {})) if (!shown.has(id)) out.push({ gate: "store", message: `${what} in ${lang}: the explanation of ${id} is on a test the learner is not shown` });
+      const options = question.kind === "mcq" ? question.options.length : 0;
+      if (o.options !== undefined && o.options.length !== options) out.push({ gate: "store", message: `${what} in ${lang}: ${o.options.length} options, the question has ${options}` });
+    }
+  };
+  if (base.kind === "problem") check("problem", base.problem.question, texts.main);
+  else {
+    check("lesson", null, texts.main);
+    for (const p of [...base.quiz, ...base.handsOn]) check(p.slug, p.question, texts.children[p.slug] ?? {});
+  }
+  return out;
+}
+
+/** A track as a manifest's `tracks[]` declares it (CONTENT-FORMAT §10): its title, description and module titles, and theirs in other languages. */
+export interface TrackSpec {
+  readonly slug: string;
+  readonly title: string;
+  readonly description: string;
+  readonly modules: readonly string[];
+  readonly translations?: Readonly<Record<string, { readonly title?: string; readonly description?: string; readonly modules?: readonly (string | null | undefined)[] }>>;
+}
+
+/** The tracks a manifest declares, as far as each has a slug, a title and modules; none for anything else. */
+export function trackSpecs(manifest: unknown): TrackSpec[] {
+  const tracks = isRecord(manifest) && Array.isArray(manifest.tracks) ? manifest.tracks : [];
+  return tracks.flatMap((t): TrackSpec[] =>
+    isRecord(t) && typeof t.slug === "string" && typeof t.title === "string" && Array.isArray(t.modules)
+      ? [
+          {
+            slug: t.slug,
+            title: t.title,
+            description: typeof t.description === "string" ? t.description : "",
+            modules: t.modules.filter((m): m is string => typeof m === "string"),
+            ...(isRecord(t.translations) ? { translations: t.translations as NonNullable<TrackSpec["translations"]> } : {}),
+          },
+        ]
+      : [],
+  );
+}
+
+/** A track's texts in other languages than its own, and its modules', by the module's title (`trackTexts`). */
+export interface TrackTexts {
+  readonly translations: Translations<TrackTextOverlay>;
+  readonly modules: ReadonlyMap<string, Translations<ModuleTextOverlay>>;
+}
+
+/**
+ * A track's and its modules' texts in the languages other than the track's own, from the manifests that declare it
+ * (`specs`, the one to prefer first; plan H3). A title or description in a language is a manifest's only where that
+ * manifest's own one is the track's on the site (the S0-S5 manifests give dsa-cp three descriptions, 3 Dec 2026: the
+ * site keeps the first a publish wrote); a language with one of the two gets the track's own other one (NEXT-UI, H2
+ * note b: the overlay wants both). A module's title in a language is the first manifest's that lists the module by its
+ * title. Only what the store's strict overlays take (a title of 1 to 160 characters).
+ */
+export function trackTexts(track: { readonly slug: string; readonly title: string; readonly description: string; readonly textLanguage: TextLanguage; readonly modules: readonly string[] }, specs: readonly TrackSpec[]): TrackTexts {
+  const titles = new Map<TextLanguage, string>();
+  const descriptions = new Map<TextLanguage, string>();
+  const modules = new Map<string, Partial<Record<TextLanguage, ModuleTextOverlay>>>();
+  const said = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
+  for (const spec of specs) {
+    if (spec.slug !== track.slug) continue;
+    for (const [lang, text] of Object.entries(spec.translations ?? {})) {
+      if (!isTextLanguage(lang) || lang === track.textLanguage || !isRecord(text)) continue;
+      if (spec.title === track.title && said(text.title) && !titles.has(lang)) titles.set(lang, text.title);
+      if (spec.description === track.description && said(text.description) && !descriptions.has(lang)) descriptions.set(lang, text.description);
+      spec.modules.forEach((title, i) => {
+        const own = Array.isArray(text.modules) ? text.modules[i] : undefined;
+        const overlay = { title: own };
+        if (!track.modules.includes(title) || !said(own) || modules.get(title)?.[lang] !== undefined || !moduleTextOverlay.safeParse(overlay).success) return;
+        modules.set(title, { ...modules.get(title), [lang]: { title: own } });
+      });
+    }
+  }
+  const translations: Partial<Record<TextLanguage, TrackTextOverlay>> = {};
+  for (const lang of new Set([...titles.keys(), ...descriptions.keys()])) {
+    const overlay = { title: titles.get(lang) ?? track.title, description: descriptions.get(lang) ?? track.description };
+    if (trackTextOverlay.safeParse(overlay).success) translations[lang] = overlay;
+  }
+  return { translations, modules };
 }
 
 /** What the site would refuse in a projection: checked with the gates, so a passed item can always be published. */

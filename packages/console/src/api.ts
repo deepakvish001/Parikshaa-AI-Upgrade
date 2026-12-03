@@ -2861,6 +2861,11 @@ export interface ContentUploadItem extends ContentKey {
   /** For the reviewer: what to look at, and what was not checked yet. */
   readonly warnings: readonly string[];
   readonly checkedAt: string | null;
+  /**
+   * The item's languages: its own first, then those it has a translation in (`["en", "hi-Latn"]`); empty when it could
+   * not be read. The API always gives it (plan H3); optional for a report read before it did.
+   */
+  readonly languages?: readonly string[];
   /** What is kept under this slug now, whichever upload brought it. */
   readonly current: {
     readonly version: number;

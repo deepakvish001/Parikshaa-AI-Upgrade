@@ -13,9 +13,14 @@ import {
   type GateMode,
   type GateProblem,
   type IntakeCaps,
+  type LessonTextOverlay,
+  type ModuleTextOverlay,
   type PracticeStore,
   type PrepStore,
   type ProblemDraft,
+  type ProblemTextOverlay,
+  type TrackTextOverlay,
+  type Translations,
   type UploadDetail,
   type UploadItemDraft,
   type UploadSource,
@@ -24,7 +29,23 @@ import {
 import { BundleRefused, checkpointSlugs, contentHash, type Bundle, contentTypeOf, manifestLanguages, readBundle, schemaProblems, unknownCheckpointSlug } from "./content-bundle.js";
 import { runGates, type Built, type Run } from "./content-gates.js";
 import { ContentLaneBusy, JudgeBusy } from "./judge-queue.js";
-import { childSlug, codeTests, project, projectionProblems, shownText, storeHandsOn, type ProblemProjection, type Projection } from "./content-publish.js";
+import {
+  childSlug,
+  codeTests,
+  itemLanguages,
+  overlayProblems,
+  overlaysOf,
+  project,
+  projectionProblems,
+  shownText,
+  storeHandsOn,
+  trackSpecs,
+  trackTexts,
+  type ProblemProjection,
+  type Projection,
+  type RowTexts,
+  type TrackSpec,
+} from "./content-publish.js";
 import { publishRefusal, type PublishRefusalCode } from "./content-publish-rules.js";
 import { CURRICULA } from "./content/curricula.js";
 import { ruleGates, shingles, TextIndex } from "./content-rules.js";
@@ -404,6 +425,8 @@ export class ContentUploads {
         hash: contentHash(b.item, { assets: bundle.assets, file: b.file }),
         title: typeof it.title === "string" ? it.title.slice(0, 200) : "",
         item: null,
+        // As the database works them out from an item it keeps (migration 0079): an item whose report is final now keeps none.
+        languages: isObject(b.item) ? (({ own, others }) => [own, ...others])(itemLanguages(b.item)) : [],
       };
       const errors: GateProblem[] = [...b.problems];
       const warnings: string[] = [];
@@ -795,6 +818,8 @@ export class ContentUploads {
       // Checked on every test, as the gates made them.
       projection = project(type, claim.item, result.built);
       result.problems.push(...projectionProblems(projection));
+      // And in every other language it has, as its rows would keep it (plan H3).
+      if (result.problems.length === 0) result.problems.push(...overlayProblems(type, claim.item, result.built));
       if (projection.kind === "none") result.warnings.push(`not published to Learn: ${projection.reason}`);
     }
     if (result.problems.length === 0) {
@@ -970,8 +995,16 @@ export class ContentUploads {
           continue;
         }
       }
+      // Its texts in its other languages, from the same item and tests (plan H3). The gates check them as the site's
+      // overlays do; a draft an earlier server checked did not, so they are checked again before any row is written.
+      const unfit = overlayProblems(kept.type, kept.item, built);
+      if (unfit.length > 0) {
+        refuse(`Its texts in other languages do not fit the site (${unfit.map((p) => p.message).join("; ")}); upload a new version`);
+        continue;
+      }
+      const texts: RowTexts | null = overlaysOf(kept.type, kept.item, built);
       try {
-        const where = await site.write(projection, kept, upload.manifest);
+        const where = await site.write(projection, kept, upload.manifest, texts);
         const key = { namespace: kept.namespace, slug: kept.slug, version: kept.version, hash: kept.hash };
         // The published version's built is its tests' reference from now on: the bytes stay in storage alone.
         if (await this.#store.markPublished(actor.orgId, key, where, { id: actor.id, name: actor.name }, this.#at(), built === draft ? undefined : built)) {
@@ -1030,7 +1063,23 @@ class SiteWriter {
   readonly #content: ContentStore;
   #problems: Map<string, { id: string; position: number }> | null = null;
   #next = 0;
-  #tracks: Map<string, { id: string | null; slug: string; title: string; description: string; position: number; published: boolean; modules: { title: string; items: Entry[] }[] }> | null = null;
+  #tracks: Map<
+    string,
+    {
+      id: string | null;
+      slug: string;
+      title: string;
+      description: string;
+      position: number;
+      published: boolean;
+      /** Its language, and its texts in other languages as the site has them (a new track: the manifest's language, none). */
+      textLanguage: TextLanguage;
+      translations: Translations<TrackTextOverlay>;
+      modules: { title: string; items: Entry[]; translations?: Translations<ModuleTextOverlay> }[];
+      /** This publish's manifests' declarations of it, the last first: where its and its modules' texts in other languages come from (plan H3). */
+      specs: TrackSpec[];
+    }
+  > | null = null;
   readonly #touched = new Set<string>();
   /** Per curriculum track: a module's title in a manifest, to its place in the curriculum. */
   readonly #ranks = new Map<string, Map<string, number>>();
@@ -1055,11 +1104,11 @@ class SiteWriter {
   }
 
   /**
-   * Write one problem: over the one it was published as before, or as a new one. In the item's language, with no
-   * texts in another (plan P09): those of the version before do not fit this one's text, and publishing them is
-   * slice H3's.
+   * Write one problem: over the one it was published as before, or as a new one. In the item's language, with its
+   * texts in the others it has (plan H3; none: `{}`): those of the version before never stay, as they do not fit this
+   * one's text.
    */
-  async #problem(p: ProblemProjection, id: string | null, textLanguage: TextLanguage): Promise<string> {
+  async #problem(p: ProblemProjection, id: string | null, textLanguage: TextLanguage, translations: Translations<ProblemTextOverlay>): Promise<string> {
     const bySlug = await this.#problemsBySlug();
     const current = id === null ? undefined : [...bySlug.values()].find((x) => x.id === id);
     const draft: ProblemDraft = {
@@ -1074,7 +1123,7 @@ class SiteWriter {
       position: current?.position ?? this.#next,
       published: true,
       textLanguage,
-      translations: {},
+      translations,
     };
     try {
       if (current !== undefined && id !== null) {
@@ -1091,20 +1140,29 @@ class SiteWriter {
     }
   }
 
-  async write(projection: Exclude<Projection, { kind: "none" }>, kept: { readonly problemId: string | null; readonly lessonId: string | null; readonly children: Readonly<Record<string, string>>; readonly item: unknown; readonly uploadId: string }, manifest: unknown) {
+  /**
+   * Write an item's projection to the site, with its texts in its other languages (`texts`, plan H3: its own language
+   * first, then each translation's, as `overlaysOf` makes them; null, none).
+   */
+  async write(
+    projection: Exclude<Projection, { kind: "none" }>,
+    kept: { readonly problemId: string | null; readonly lessonId: string | null; readonly children: Readonly<Record<string, string>>; readonly item: unknown; readonly uploadId: string },
+    manifest: unknown,
+    texts: RowTexts | null = null,
+  ) {
     const placement = ((kept.item as { placement?: Placement[] }).placement ?? []) as Placement[];
     // The item's own language: its lesson's quiz and hands-on problems are in it too.
     const own = (kept.item as { text_language?: unknown }).text_language;
     const textLanguage: TextLanguage = isTextLanguage(own) ? own : "en";
     if (projection.kind === "problem") {
-      const problemId = await this.#problem(projection.problem, kept.problemId, textLanguage);
+      const problemId = await this.#problem(projection.problem, kept.problemId, textLanguage, (texts?.main ?? {}) as Translations<ProblemTextOverlay>);
       await this.#place(placement, manifest, [{ problemId }]);
       return { problemId };
     }
     const l = projection.lesson;
     let lesson;
     try {
-      const draft = { slug: l.slug, title: l.title, body: l.body, videoUrl: l.videoUrl, estMinutes: l.estMinutes, published: true, textLanguage, translations: {} };
+      const draft = { slug: l.slug, title: l.title, body: l.body, videoUrl: l.videoUrl, estMinutes: l.estMinutes, published: true, textLanguage, translations: (texts?.main ?? {}) as Translations<LessonTextOverlay> };
       lesson = await this.#prep.saveLesson(this.#orgId, kept.lessonId, draft);
       if (lesson === null) lesson = await this.#prep.saveLesson(this.#orgId, null, draft);
     } catch (error) {
@@ -1112,7 +1170,7 @@ class SiteWriter {
       throw error;
     }
     const children: Record<string, string> = {};
-    for (const p of [...projection.quiz, ...projection.handsOn]) children[p.slug] = await this.#problem(p, kept.children[p.slug] ?? null, textLanguage);
+    for (const p of [...projection.quiz, ...projection.handsOn]) children[p.slug] = await this.#problem(p, kept.children[p.slug] ?? null, textLanguage, texts?.children[p.slug] ?? {});
     await this.#prep.setLessonQuiz(this.#orgId, lesson!.id, projection.quiz.map((q) => children[q.slug]!));
     await this.#place(placement, manifest, [{ lessonId: lesson!.id }, ...projection.handsOn.map((h) => ({ problemId: children[h.slug]! }))]);
     return { lessonId: lesson!.id, children };
@@ -1122,7 +1180,7 @@ class SiteWriter {
   async #place(placement: readonly Placement[], manifest: unknown, entries: readonly ({ problemId: string } | { lessonId: string })[]) {
     if (placement.length === 0) return;
     if (this.#tracks === null) {
-      const tracks = await this.#prep.tracks(practiceStaff(this.#orgId));
+      const tracks = await this.#prep.tracks(practiceStaff(this.#orgId), { withTranslations: true });
       this.#tracks = new Map(
         tracks.map((t) => [
           t.slug,
@@ -1133,7 +1191,10 @@ class SiteWriter {
             description: t.description,
             position: t.position,
             published: t.published,
-            modules: t.modules.map((m) => ({ title: m.title, items: m.items.map((i) => (i.problemId !== null ? { problemId: i.problemId } : { lessonId: i.lessonId! })) })),
+            textLanguage: t.textLanguage ?? "en",
+            translations: t.translations ?? {},
+            modules: t.modules.map((m) => ({ title: m.title, items: m.items.map((i) => (i.problemId !== null ? { problemId: i.problemId } : { lessonId: i.lessonId! })), translations: m.translations ?? {} })),
+            specs: [],
           },
         ]),
       );
@@ -1147,9 +1208,25 @@ class SiteWriter {
       let track = this.#tracks.get(p.track);
       if (track === undefined) {
         if (spec === undefined) continue;
-        track = { id: null, slug: spec.slug, title: spec.title, description: spec.description, position: this.#tracks.size, published: NEW_TRACK_PUBLISHED, modules: [] };
+        const language = isObject(manifest) ? manifest.text_language : undefined;
+        track = {
+          id: null,
+          slug: spec.slug,
+          title: spec.title,
+          description: spec.description,
+          position: this.#tracks.size,
+          published: NEW_TRACK_PUBLISHED,
+          textLanguage: isTextLanguage(language) ? language : "en",
+          translations: {},
+          modules: [],
+          specs: [],
+        };
         this.#tracks.set(p.track, track);
       }
+      // Each manifest's declaration once, the latest first.
+      const declaration = trackSpecs(manifest).find((t) => t.slug === p.track);
+      const sameSpec = (x: TrackSpec, y: TrackSpec) => x.title === y.title && x.description === y.description && x.modules.join("\u0000") === y.modules.join("\u0000");
+      if (declaration !== undefined && !track.specs.some((x) => sameSpec(x, declaration))) track.specs.unshift(declaration);
       // The manifest's modules, in its order, before any it does not name (a curriculum track is ordered again at the end).
       for (const [i, title] of (spec?.modules ?? []).entries()) {
         if (!track.modules.some((m) => m.title === title)) track.modules.splice(Math.min(i, track.modules.length), 0, { title, items: [] });
@@ -1238,12 +1315,30 @@ class SiteWriter {
     if (this.#touched.size > 0) await this.#order();
     for (const slug of this.#touched) {
       const t = this.#tracks!.get(slug)!;
+      // Its and its modules' texts in other languages from this publish's manifests, over what the site has (plan H3):
+      // a language or a module they say nothing of keeps its own.
+      const texts = trackTexts({ slug: t.slug, title: t.title, description: t.description, textLanguage: t.textLanguage, modules: t.modules.map((m) => m.title) }, t.specs);
+      const translations = Object.keys(texts.translations).length === 0 ? undefined : { ...t.translations, ...texts.translations };
+      const modules = t.modules.map((m) => {
+        const own = texts.modules.get(m.title);
+        return own === undefined ? { title: m.title, items: m.items } : { title: m.title, items: m.items, translations: { ...m.translations, ...own } };
+      });
       try {
-        await this.#prep.saveTrack(this.#orgId, t.id, { slug: t.slug, title: t.title, description: t.description, position: t.position, published: t.published, modules: t.modules });
+        await this.#prep.saveTrack(this.#orgId, t.id, {
+          slug: t.slug,
+          title: t.title,
+          description: t.description,
+          position: t.position,
+          published: t.published,
+          modules,
+          ...(t.id === null ? { textLanguage: t.textLanguage } : {}),
+          ...(translations === undefined ? {} : { translations }),
+        });
       } catch (error) {
         if ((error as Error).name === "PrepSlugTaken") throw new PracticeError("slug_taken", `The track address ${t.slug} is taken`);
         throw error;
       }
     }
   }
+
 }
