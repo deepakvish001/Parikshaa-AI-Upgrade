@@ -1,5 +1,22 @@
 import { TEXT_LANGUAGES, type CodeTest, type OrgId, type Question, type TextLanguage } from "@parikshaa/core";
-import type { Lesson, PracticeProblem, ProblemTextOverlay, TextTitles, Track, Translations } from "@parikshaa/store";
+import {
+  STORED_VISUAL_KINDS,
+  type Lesson,
+  type PageSeo,
+  type PracticeProblem,
+  type ProblemTextOverlay,
+  type StoredVisualKind,
+  type TextTitles,
+  type Track,
+  type Translations,
+  type VisualAlt,
+  type VisualOwner,
+  type VisualSize,
+  type VisualSource,
+  type VisualStore,
+  type VisualSummary,
+} from "@parikshaa/store";
+import type { FastifyReply } from "fastify";
 import { z } from "zod";
 
 /**
@@ -162,5 +179,197 @@ export class TitleCache {
       if (this.#kept.get(orgId)?.titles === titles) this.#kept.delete(orgId);
     });
     return titles;
+  }
+}
+
+// --- a page's search fields (lane 2C; tracker 142w) -------------------------------------------------------------------
+
+/** A problem's or a lesson's search fields, as its page is served them: null for none. */
+export const pageSeo = z
+  .object({
+    title: z.string().describe("The page title a search result shows."),
+    description: z.string().describe("The snippet under it."),
+    keywords: z.array(z.string()).readonly(),
+  })
+  .nullable()
+  .describe("The page's search fields, in English; null when it has none.");
+
+/** A row's search fields for its page: null when it has none, or was read without them. */
+export const seoOf = (row: { readonly seo?: PageSeo | null }): PageSeo | null => row.seo ?? null;
+
+// --- dry runs and other visuals (plan P22; F2 §3.6 with F2-A1 and F2-A5) ----------------------------------------------
+
+/**
+ * A visual as a page lists it: what it is, its alt text and the room to keep for it, without its doc. A page lists its
+ * visuals only while their lock is open (a problem's editorial, a lesson the learner may read), so the doc route
+ * answers each one listed, unless staff took it down since (`takenDown`: show the alt text, and do not ask for the doc).
+ */
+export interface VisualView {
+  readonly key: string;
+  readonly kind: StoredVisualKind;
+  readonly source: VisualSource;
+  readonly alt: VisualAlt;
+  readonly size: VisualSize;
+  readonly frames: number;
+  /** The doc's hash: its ETag, and the client's cache key for it. */
+  readonly hash: string;
+  readonly takenDown: boolean;
+}
+
+/** A visual's doc, as its route serves it. */
+export interface VisualDocView {
+  readonly key: string;
+  readonly kind: StoredVisualKind;
+  readonly source: VisualSource;
+  readonly hash: string;
+  /** `parikshaa.visual/frames@1`, checked at the upload's gate: the player's guard checks it again. */
+  readonly doc: unknown;
+}
+
+export const visualViewOf = (v: VisualSummary): VisualView => ({
+  key: v.key,
+  kind: v.kind,
+  source: v.source,
+  alt: v.alt,
+  size: v.size,
+  frames: v.frames,
+  hash: v.hash,
+  takenDown: v.hidden !== null,
+});
+
+const visualKind = z.enum(STORED_VISUAL_KINDS as [StoredVisualKind, ...StoredVisualKind[]]);
+const visualSource = z.enum(["trace", "authored"]).describe("trace: from the reference solution's run. authored: written by hand.");
+
+export const visualSummarySchema = z.object({
+  key: z.string().describe("Its id in the Markdown: [[visual:<key>]]."),
+  kind: visualKind,
+  source: visualSource,
+  alt: z.object({ en: z.string().optional(), "hi-Latn": z.string().optional() }).describe("The alt text in each language it has: shown in its place until the doc comes, and wherever it cannot be drawn."),
+  size: z.object({ w: z.number(), h: z.number() }).describe("The stage's size, in its own units: the room to keep for it."),
+  frames: z.number(),
+  hash: z.string().describe("The doc's SHA-256: its ETag. A new hash is a new doc."),
+  takenDown: z.boolean().describe("Staff took it down: show the alt text only; its doc route answers 404."),
+});
+
+export const visualListSchema = z
+  .array(visualSummarySchema)
+  .readonly()
+  .describe("Its dry runs and other visuals, each behind the same lock as the text it is in: empty while that is locked.");
+
+export const visualDocSchema = z.object({
+  key: z.string(),
+  kind: visualKind,
+  source: visualSource,
+  hash: z.string(),
+  doc: z.unknown().describe("The player's doc: parikshaa.visual/frames@1."),
+});
+
+/** What a doc route answers. `locked`: a problem's editorial is shut to this learner (403 `editorial_locked`). */
+export type VisualAnswer =
+  | { readonly kind: "locked" }
+  | { readonly kind: "unchanged"; readonly hash: string }
+  | { readonly kind: "doc"; readonly visual: VisualDocView };
+
+/** Each doc route's rate, per address (F2-A5): 120 a minute. A player asks for a doc once; the browser keeps it 5 minutes. */
+export const VISUAL_DOC_LIMIT = { perSecond: 2, burst: 120 } as const;
+
+/** A doc's ETag: its hash. */
+export const etagOf = (hash: string): string => `"${hash}"`;
+
+/** Whether an If-None-Match header names this hash (strong or weak), or any (`*`). */
+export function etagMatches(header: string | undefined, hash: string): boolean {
+  if (header === undefined) return false;
+  return header.split(",").some((tag) => {
+    const t = tag.trim();
+    return t === "*" || (t.startsWith("W/") ? t.slice(2) : t) === etagOf(hash);
+  });
+}
+
+/**
+ * A doc route's reply: the doc, or 304 when the learner's copy is this one, each kept privately for 5 minutes under
+ * its hash; or 403 `editorial_locked`. Never cached for anyone else: the lock is the learner's.
+ */
+export function sendVisual(reply: FastifyReply, answer: VisualAnswer): FastifyReply {
+  if (answer.kind === "locked") {
+    return reply.code(403).send({ error: "editorial_locked", message: "The dry run opens with the editorial: once you solve the problem, or after 3 tries (not while its contest runs)." });
+  }
+  const hash = answer.kind === "unchanged" ? answer.hash : answer.visual.hash;
+  reply.header("etag", etagOf(hash)).header("cache-control", "private, max-age=300").header("vary", "Cookie, Authorization");
+  return answer.kind === "unchanged" ? reply.code(304).send() : reply.send(answer.visual);
+}
+
+/** Docs kept at once, in bytes of their canonical JSON (a doc is at most 256 KB, 0081). */
+const KEPT_DOC_BYTES = 16 * 1024 * 1024;
+
+/**
+ * The live visuals a learner may be shown, read after the caller has checked the lock: a page's list, and one doc,
+ * with the docs kept by (organisation, owner, key, hash) so a doc many learners open is read from the database once
+ * per version (F2-A5). A hidden visual is never served (404); a new version has a new hash, so it is read afresh.
+ */
+export class VisualDocs {
+  readonly #store: VisualStore;
+  readonly #maxBytes: number;
+  readonly #kept = new Map<string, { readonly visual: VisualDocView; readonly bytes: number }>();
+  #bytes = 0;
+
+  constructor(store: VisualStore, options: { readonly maxBytes?: number } = {}) {
+    this.#store = store;
+    this.#maxBytes = options.maxBytes ?? KEPT_DOC_BYTES;
+  }
+
+  /** The owner's visuals as its page lists them, hidden ones too (marked), by key. */
+  async list(orgId: OrgId, owner: VisualOwner): Promise<readonly VisualView[]> {
+    return (await this.#store.listFor(orgId, owner)).map(visualViewOf);
+  }
+
+  /**
+   * One visual's doc, or `unchanged` when `ifNoneMatch` names its hash; null when the owner has no such visual or
+   * staff hid it.
+   */
+  async answer(orgId: OrgId, owner: VisualOwner, key: string, ifNoneMatch?: string): Promise<VisualAnswer | null> {
+    const summary = (await this.#store.listFor(orgId, owner)).find((v) => v.key === key);
+    if (summary === undefined || summary.hidden !== null) return null;
+    if (etagMatches(ifNoneMatch, summary.hash)) return { kind: "unchanged", hash: summary.hash };
+    const kept = this.#take(this.#keyOf(orgId, owner, key, summary.hash));
+    if (kept !== undefined) return { kind: "doc", visual: kept };
+    const read = await this.#store.one(orgId, owner, key);
+    if (read === null) return null;
+    const visual: VisualDocView = { key: read.key, kind: read.kind, source: read.source, hash: read.hash, doc: read.doc };
+    this.#keep(this.#keyOf(orgId, owner, key, read.hash), visual, read.bytes);
+    return { kind: "doc", visual };
+  }
+
+  #keyOf(orgId: OrgId, owner: VisualOwner, key: string, hash: string): string {
+    return [orgId, owner.kind, owner.id, key, hash].join("\n");
+  }
+
+  #take(id: string): VisualDocView | undefined {
+    const entry = this.#kept.get(id);
+    if (entry === undefined) return undefined;
+    // Most recently used last: the first in the map goes first.
+    this.#kept.delete(id);
+    this.#kept.set(id, entry);
+    return entry.visual;
+  }
+
+  #keep(id: string, visual: VisualDocView, bytes: number): void {
+    if (bytes > this.#maxBytes) return;
+    const before = this.#kept.get(id);
+    if (before !== undefined) {
+      this.#kept.delete(id);
+      this.#bytes -= before.bytes;
+    }
+    this.#kept.set(id, { visual, bytes });
+    this.#bytes += bytes;
+    for (const [oldest, entry] of this.#kept) {
+      if (this.#bytes <= this.#maxBytes) break;
+      this.#kept.delete(oldest);
+      this.#bytes -= entry.bytes;
+    }
+  }
+
+  /** Docs kept now, and their bytes: for tests. */
+  get kept(): { readonly docs: number; readonly bytes: number } {
+    return { docs: this.#kept.size, bytes: this.#bytes };
   }
 }

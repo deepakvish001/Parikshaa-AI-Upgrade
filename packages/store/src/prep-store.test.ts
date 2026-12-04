@@ -429,3 +429,26 @@ describe("the plan", () => {
     expect(await store.focusByDay(scope, "2026-09-01")).toEqual([{ day: "2026-10-01", seconds: 1800 }]);
   });
 });
+
+describe("a lesson's search fields (seo, migration 0090)", () => {
+  const SEO = { title: "Loops in C++ and Java", description: "Counting with for, and when to use while instead.", keywords: ["for loop", "while loop", "loops in c++", "loops in java"] };
+
+  it("reads none before 0090 and only when asked; after it, a published lesson's as its learners may read the lesson", async () => {
+    await store.saveLesson(A, null, lessonDraft("loops"));
+    await store.saveLesson(A, null, lessonDraft("draft", false));
+    const visitor = practiceLearner(A, null);
+    const plain = (await store.lessonBySlug(visitor, "loops"))!;
+    expect(plain).not.toHaveProperty("seo");
+    expect(await store.lessonBySlug(visitor, "loops", { withSeo: true })).toEqual({ ...plain, seo: null });
+    // 0090 as lane 2A writes it (IF NOT EXISTS: the same once 0090 is in this branch); a new store (a new process) reads it.
+    await db.exec(`RESET ROLE`);
+    await db.exec(`ALTER TABLE prep_lessons ADD COLUMN IF NOT EXISTS seo jsonb`);
+    await sql.query(`UPDATE prep_lessons SET seo = $1::jsonb`, [JSON.stringify(SEO)]);
+    await db.exec(`SET ROLE parikshaa_app`);
+    const fresh = new PrepStore(sql);
+    expect(await fresh.lessonBySlug(visitor, "loops", { withSeo: true })).toEqual({ ...plain, seo: SEO });
+    expect((await fresh.lessonBySlug(visitor, "loops", { withSeo: true, withTranslations: true }))!).toMatchObject({ seo: SEO, textLanguage: "en" });
+    expect(await fresh.lessonBySlug(visitor, "draft", { withSeo: true })).toBeNull();
+    expect(await fresh.lessonBySlug(practiceLearner(B, null), "loops", { withSeo: true })).toBeNull();
+  });
+});
