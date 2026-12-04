@@ -1,6 +1,7 @@
 import type { OrgId, TextLanguage } from "@parikshaa/core";
+import { z } from "zod";
 import { moveTimeout, storedFloor } from "./inline-tests.js";
-import { problemTextOverlay, type ProblemTextOverlay } from "./practice-store.js";
+import { problemTextOverlay, type PracticeScope, type ProblemTextOverlay } from "./practice-store.js";
 import { lessonTextOverlay, moduleTextOverlay, trackTextOverlay, type LessonTextOverlay, type ModuleTextOverlay, type TrackTextOverlay } from "./prep-store.js";
 import type { SqlExecutor, TransactionSettings } from "./sql.js";
 import { storedTranslations, translationsOf, type Translations } from "./translations.js";
@@ -262,6 +263,42 @@ export interface ContentDraft {
   readonly built: unknown;
   readonly uploadId: string;
   readonly warnings: readonly string[];
+}
+
+/**
+ * A published page's search fields (migration 0090; docs/content/CONTENT-FORMAT.md §2j, tracker 142w): what a search
+ * result shows for the problem's or lesson's page, in English. As `common.schema.json#/$defs/seo` has them: a title of
+ * 10-60 characters, a description of 120-155, 4-8 keywords of 2-60 characters each, one phrase (no comma, no line
+ * break), none twice in any case. Strict: nothing else is kept, and 0090's CHECK holds the same keys.
+ */
+export const contentSeo = z
+  .object({
+    title: z.string().min(10).max(60),
+    description: z.string().min(120).max(155),
+    keywords: z
+      .array(
+        z
+          .string()
+          .min(2)
+          .max(60)
+          .regex(/^[^,\n\r]+$/),
+      )
+      .min(4)
+      .max(8)
+      .refine((k) => new Set(k.map((x) => x.toLowerCase())).size === k.length, "a keyword twice"),
+  })
+  .strict();
+
+export interface ContentSeo {
+  readonly title: string;
+  readonly description: string;
+  readonly keywords: readonly string[];
+}
+
+/** A row's `seo` as the store keeps it, or null: none, or a value that is not `contentSeo`'s shape (never written so). */
+export function seoOf(value: unknown): ContentSeo | null {
+  const parsed = contentSeo.safeParse(value);
+  return parsed.success ? parsed.data : null;
 }
 
 /** What the version rule makes of an incoming item, against what is kept under its slug. */
@@ -1489,6 +1526,51 @@ export class ContentStore {
       await tx.query(`UPDATE prep_tracks SET translations = COALESCE($3::jsonb, translations), updated_at = now() WHERE org_id = $1 AND id = $2`, [orgId, write.id, track]);
       return true;
     }, move(orgId));
+  }
+
+  // --- a page's search fields (migration 0090) ------------------------------------------------------
+
+  /**
+   * Put a published row's search fields (`seo`, or null for none), as publishing writes the item it published there
+   * (content-uploads.ts SiteWriter) and re-projecting writes them again: a problem's `practice_problems.seo`, a
+   * lesson's `prep_lessons.seo`. Checked as `contentSeo` (throws, nothing written, when it does not fit). Written only
+   * where it differs, and nothing else of the row changes, its `updated_at` neither: the row's own write (the publish)
+   * moved it just before. False when the organisation has no such row.
+   */
+  async setSeo(orgId: OrgId, write: { readonly namespace: ContentNamespace; readonly id: string; readonly seo: ContentSeo | null }): Promise<boolean> {
+    const seo = write.seo === null ? null : JSON.stringify(contentSeo.parse(write.seo));
+    const table = write.namespace === "lesson" ? "prep_lessons" : "practice_problems";
+    return this.#sql.transaction(async (tx) => {
+      const found = await tx.query<{ id: string }>(`SELECT id FROM ${table} WHERE org_id = $1 AND id = $2 FOR UPDATE`, [orgId, write.id]);
+      if (found.length === 0) return false;
+      await tx.query(`UPDATE ${table} SET seo = $3::jsonb WHERE org_id = $1 AND id = $2 AND seo IS DISTINCT FROM $3::jsonb`, [orgId, write.id, seo]);
+      return true;
+    }, staff(orgId));
+  }
+
+  /**
+   * The search fields of the problems or lessons of these slugs that the scope may read (a learner's: the published
+   * ones, by row-level security), by slug: for the learner API to serve with each page (lane 2C). A slug with none, or
+   * none the scope may read, is not in the map.
+   */
+  async pageSeo(scope: PracticeScope, namespace: ContentNamespace, slugs: readonly string[]): Promise<ReadonlyMap<string, ContentSeo>> {
+    const out = new Map<string, ContentSeo>();
+    if (slugs.length === 0) return out;
+    const table = namespace === "lesson" ? "prep_lessons" : "practice_problems";
+    const settings: TransactionSettings = {
+      "parikshaa.org_id": scope.orgId,
+      "parikshaa.actor": scope.actor,
+      "parikshaa.attempt_id": "",
+      "parikshaa.learner_id": scope.actor === "learner" ? (scope.learnerId ?? "") : "",
+    };
+    return this.#sql.transaction(async (tx) => {
+      const rows = await tx.query<{ slug: string; seo: unknown }>(`SELECT slug, seo FROM ${table} WHERE org_id = $1 AND slug = ANY($2) AND seo IS NOT NULL`, [scope.orgId, [...new Set(slugs)]]);
+      for (const r of rows) {
+        const seo = seoOf(r.seo);
+        if (seo !== null) out.set(r.slug, seo);
+      }
+      return out;
+    }, settings);
   }
 
   /**

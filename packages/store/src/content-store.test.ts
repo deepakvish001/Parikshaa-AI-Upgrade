@@ -1,7 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId } from "@parikshaa/core";
-import { ContentStore, IntakeFull, liveTextRefusal, versionDecision, type ContentDraft, type IntakeCaps, type TestlessProblem, type UploadDraft, type UploadItemDraft } from "./content-store.js";
+import { ContentStore, contentSeo, IntakeFull, liveTextRefusal, seoOf, versionDecision, type ContentDraft, type IntakeCaps, type TestlessProblem, type UploadDraft, type UploadItemDraft } from "./content-store.js";
 import { storedFloor } from "./inline-tests.js";
 import { migrate } from "./migrate.js";
 import { PracticeStore } from "./practice-store.js";
@@ -905,5 +905,59 @@ describe("the live rows' texts in other languages (plan H3)", () => {
       { bundle_id: "s1", v: 1 },
     ]);
     expect(await store.latestManifests(B)).toEqual([]);
+  });
+});
+
+describe("a page's search fields (migration 0090)", () => {
+  const SEO = {
+    title: "Two pointers: walk a sorted array from both ends",
+    description: "Learn the two pointers pattern on a sorted array: move the left or the right end by what the sum says, and solve pair problems in one pass in C++ and Java.",
+    keywords: ["two pointers", "sorted array", "pair sum", "c++ two pointers"],
+  };
+  const mcq = { id: "q", kind: "mcq", stem: "Which?", maxScore: 1, rubric: [], options: ["a", "b"], correctIndex: 1 } as never;
+  const problem = (slug: string, published = true) =>
+    new PracticeStore(sql).addProblem(A, { slug, title: slug, question: mcq, difficulty: "easy", tags: [], editorial: "", fromBank: null, position: 0, published });
+
+  it("checks the fields as the item's schema has them, and reads a row's back only in that shape", () => {
+    expect(seoOf(SEO)).toEqual(SEO);
+    expect(seoOf(null)).toBeNull();
+    expect(seoOf({ ...SEO, canonical: "x" })).toBeNull();
+    expect(seoOf({ ...SEO, title: "Short" })).toBeNull();
+    expect(seoOf({ ...SEO, description: "Too short." })).toBeNull();
+    expect(seoOf({ ...SEO, keywords: ["one", "two", "three"] })).toBeNull();
+    expect(seoOf({ ...SEO, keywords: [...SEO.keywords, "Two Pointers"] })).toBeNull();
+    expect(seoOf({ ...SEO, keywords: [...SEO.keywords.slice(1), "two, pointers"] })).toBeNull();
+    expect(contentSeo.safeParse({ ...SEO, keywords: Array.from({ length: 9 }, (_, i) => `keyword ${i}`) }).success).toBe(false);
+  });
+
+  it("writes a row's seo, only what fits, leaves its updated_at, and serves a scope only the pages it may read", async () => {
+    const p = await problem("two-pointers");
+    const hidden = await problem("not-yet", false);
+    const lesson = (await new PrepStore(sql).saveLesson(A, null, { slug: "call-stack", title: "The call stack", body: "Body.", videoUrl: "", estMinutes: 5, published: true }))!;
+    const stamp = async () => (await new PracticeStore(sql).problemBySlug({ orgId: A, actor: "staff" }, "two-pointers"))!.updatedAt;
+    const before = await stamp();
+
+    expect(await store.setSeo(A, { namespace: "problem", id: p.id, seo: SEO })).toBe(true);
+    expect(await store.setSeo(A, { namespace: "problem", id: hidden.id, seo: SEO })).toBe(true);
+    expect(await store.setSeo(A, { namespace: "lesson", id: lesson.id, seo: { ...SEO, title: "The call stack, frame by frame" } })).toBe(true);
+    await expect(store.setSeo(A, { namespace: "problem", id: p.id, seo: { ...SEO, title: "x" } })).rejects.toThrow();
+    expect(await stamp()).toBe(before);
+    // Another organisation's row, or none: false, nothing written.
+    expect(await store.setSeo(B, { namespace: "problem", id: p.id, seo: null })).toBe(false);
+    expect(await store.setSeo(A, { namespace: "lesson", id: p.id, seo: null })).toBe(false);
+
+    const staff = { orgId: A, actor: "staff" as const };
+    expect(await store.pageSeo(staff, "problem", ["two-pointers", "not-yet", "no-such"])).toEqual(new Map([["two-pointers", SEO], ["not-yet", SEO]]));
+    // A learner, signed in or not: the published ones alone.
+    for (const learnerId of [null, "learner-1"]) {
+      expect(await store.pageSeo({ orgId: A, actor: "learner", learnerId }, "problem", ["two-pointers", "not-yet"])).toEqual(new Map([["two-pointers", SEO]]));
+      expect(await store.pageSeo({ orgId: A, actor: "learner", learnerId }, "lesson", ["call-stack", "two-pointers"])).toEqual(new Map([["call-stack", { ...SEO, title: "The call stack, frame by frame" }]]));
+    }
+    expect(await store.pageSeo({ orgId: B, actor: "learner", learnerId: null }, "problem", ["two-pointers"])).toEqual(new Map());
+    expect(await store.pageSeo(staff, "problem", [])).toEqual(new Map());
+
+    // Cleared with null.
+    expect(await store.setSeo(A, { namespace: "problem", id: p.id, seo: null })).toBe(true);
+    expect(await store.pageSeo(staff, "problem", ["two-pointers"])).toEqual(new Map());
   });
 });
