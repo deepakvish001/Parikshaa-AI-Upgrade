@@ -273,6 +273,23 @@ describe("Panes", () => {
     expect(sahayak).toHaveFocus();
   });
 
+  it("show a pane's own tab on a phone when it has one (its label with a tag), named by what it shows", () => {
+    mockMedia(phone);
+    render(
+      <Panes
+        panes={[
+          { id: "a", label: "Problem", weight: 1, content: "A" },
+          { id: "b", label: "Sahayak", tab: <span>Sahayak <b className="tag">Soon</b></span>, tone: "ai", weight: 1, content: "B" },
+        ]}
+        open={{ a: true, b: false }}
+        toggle={() => undefined}
+      />,
+    );
+    const tab = screen.getByRole("tab", { name: "Sahayak Soon" });
+    expect(tab.querySelector(".tag")).toHaveTextContent("Soon");
+    expect(screen.getByRole("tab", { name: "Problem" })).toBeInTheDocument();
+  });
+
   it("keep what was typed when the screen turns from wide to phone and back", async () => {
     const media = mockMedia(wide);
     render(<Workspace />);

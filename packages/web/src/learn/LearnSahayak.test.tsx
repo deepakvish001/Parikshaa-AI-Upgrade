@@ -378,6 +378,9 @@ describe("coming soon in paid plan (the launch, tracker row 142t)", () => {
     const { container } = renderLearn();
     const side = await screen.findByRole("button", { name: "Ask Sahayak Soon" });
     expect(side).toHaveAttribute("aria-keyshortcuts", "Control+J");
+    // The side bar has room for the tag or the key cap, not both: the tag takes the cap's place.
+    expect(side.querySelector(".ln-soon")).toHaveTextContent("Soon");
+    expect(side.querySelector("kbd")).toBeNull();
     expect(screen.getByRole("button", { name: "Sahayak Soon" })).toBeInTheDocument();
     const why = await screen.findByRole("button", { name: "Ask why it fails Soon" });
 
@@ -399,7 +402,7 @@ describe("coming soon in paid plan (the launch, tracker row 142t)", () => {
   it("with AI on (a paid plan), no \"Soon\" anywhere", async () => {
     renderLearn();
     expect(await screen.findByRole("button", { name: "Ask why it fails" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Ask Sahayak" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ask Sahayak" }).querySelector("kbd")).toHaveTextContent("Ctrl J");
     expect(screen.queryByText(en(AI.soon))).toBeNull();
   });
 });

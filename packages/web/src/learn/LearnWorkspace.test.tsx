@@ -621,11 +621,12 @@ describe("while AI is coming in the paid plan (tracker row 142t)", () => {
     expect(api.calls.some((c) => c.path.endsWith("/credits"))).toBe(false);
   });
 
-  it("on a phone, the Sahayak tab says Soon in its name and opens the card; closing it goes back to the code", async () => {
+  it("on a phone, the Sahayak tab says Soon in its name, with the tag every way in has, and opens the card; closing it goes back to the code", async () => {
     window.matchMedia = vi.fn((query: string) => ({ matches: query.includes("860") || query.includes("1180"), media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
     await workspace();
     const tabs = screen.getByRole("tablist", { name: en(LW.panesTabs) });
     const tab = await within(tabs).findByRole("tab", { name: "Sahayak Soon" });
+    expect(tab.querySelector(".ln-soon-pair > .ln-soon")).toHaveTextContent("Soon");
     await userEvent.click(tab);
     expect(tab).toHaveAttribute("aria-selected", "true");
     const panel = screen.getByRole("tabpanel", { name: "Sahayak Soon" });

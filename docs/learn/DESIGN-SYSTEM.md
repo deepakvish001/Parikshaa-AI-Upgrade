@@ -353,13 +353,20 @@ Mock me `#problem`, `#editorial`, `#lesson`, `#apt-set`, `#checkpoint`, `#adm-co
   taaki UI ki jaanch (STAGING-FINISH §9 T2) content ko chhod sake.
 - **AI "Soon" (owner ka faisla 4; tracker 142t, lane 1C):** jab tak API `ai: "soon"` kahe (ya `ai` na bheje), Sahayak
   ke har raaste (side bar, top bar, phone tab, workspace pane, "Ask why it fails", lesson ka "Ask Sahayak") par chhota
-  `.ln-soon` tag "Soon" (`--ai-line` border, `--panel` par `--ai-text`; button hover/on par `currentcolor`). Workspace
-  ka phone tab "Sahayak Soon" saade shabd me kehta (kit `Panes` ka label string hai; 360 px se kam par tabs paas-paas),
-  patli side bar ka tooltip "Ask Sahayak · Soon". Pane/sheet me ek card: Sparkles mark (`--ai-soft`), "Coming soon in
-  paid plan", Sahayak kya karega, aur hare dabbe me "Every course, lesson, problem and editorial is free now". Credits,
-  "Get credits" link aur likhne ka dabba nahi; tutor se koi jawab nahi maanga jaata. Author ka hint 1 free khulta;
-  hint 2+ "Hint n · Coming soon in paid plan" (button nahi). Faisla overview ka `ai` karta: tutor history ka
-  `nextHint.soon` "soon" jod sakta, hata nahi sakta.
+  `.ln-soon` tag "Soon" (`--ai-line` border, `--panel` par `--ai-text`; button hover/on aur chune hue AI pane tab par
+  `currentcolor`), naam ke theek baad `--space-2` ki doori par: button ka apna gap, aur jahan control khud ek row nahi
+  (phone ka neeche wala tab, workspace ka phone pane tab) wahan `.ln-soon-pair`. Tag apne control se bahar kabhi nahi
+  jaata: Aaj ke "Resume" aur "Ask why it fails" phone par ek line me tabhi jab dono poore aayen, warna har ek apni line
+  me, aur phone par tag wala button jagah kam ho to apne shabd agli line me le jaata; neeche ke tabs barabar, bas
+  "Sahayak Soon" wala tab apne naam se patla nahi hota (`minmax(min-content, 1fr)`, tabs ke beech `--space-1`; 300 px
+  se kam par paanch tabs me tag naam ke neeche); side bar me tag ke rehte "Ctrl J" ka key cap nahi (dono ki jagah
+  nahi, shortcut `aria-keyshortcuts` me rehta). Workspace ka phone pane tab bhi yahi tag dikhata (kit `PaneDef.tab`;
+  naam "Sahayak Soon"; 360 px se kam par tabs paas-paas), patli side bar ka tooltip "Ask Sahayak · Soon". Pane/sheet me
+  ek card:
+  Sparkles mark (`--ai-soft`), "Coming soon in paid plan", Sahayak kya karega, aur hare dabbe me "Every course, lesson,
+  problem and editorial is free now". Credits, "Get credits" link aur likhne ka dabba nahi; tutor se koi jawab nahi
+  maanga jaata. Author ka hint 1 free khulta; hint 2+ "Hint n · Coming soon in paid plan" (button nahi). Faisla
+  overview ka `ai` karta: tutor history ka `nextHint.soon` "soon" jod sakta, hata nahi sakta.
 - **Keyboard:** `Ctrl+K`, `Ctrl+J`, `Ctrl+\`, `?`, `G` phir akshar; Studio me `Ctrl+Shift+P`, `Ctrl+B`, ``Ctrl+` ``, `Ctrl+.`, `Ctrl+I`.
 - **Khaas pal (Moments), sirf 6:** pehla AC kisi pattern par, streak bachi (freeze), Pramaan pass, plan halka hua, HR ne
   profile kholi, contest me naya best; aur din ka kaam poora. Kahin aur Moment nahi, warna khaas nahi rehta. Confetti nahi.
