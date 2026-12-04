@@ -240,6 +240,11 @@ export interface KeptGates {
   readonly built: unknown;
   /** The runner gates its upload ran. */
   readonly gates: GateMode;
+  /**
+   * Its warnings as kept: its intake's (the language rules, a near duplicate, the editorial's length), the runner's
+   * gates' and the projection's. The text-only path passes the runner's on (content-uploads.ts `gateWarning`).
+   */
+  readonly warnings: readonly string[];
 }
 
 /** A slug's published version as the language rules see it (`ContentStore.publishedTexts`). */
@@ -966,19 +971,21 @@ export class ContentStore {
 
   /**
    * What the version kept under a slug was checked with, for the text-only path (content-uploads.ts `gateInputs`):
-   * its type, version, hash, item and built, and the runner gates its upload ran (`full` or `produce`). Null when nothing is kept under the slug.
+   * its type, version, hash, item, built and warnings, and the runner gates its upload ran (`full` or `produce`). Null when nothing is kept under the slug.
    */
   async keptGates(orgId: OrgId, namespace: ContentNamespace, slug: string): Promise<KeptGates | null> {
     return this.#sql.transaction(async (tx) => {
-      const rows = await tx.query<{ type: ContentType; version: number; hash: string; item: unknown; built: unknown; gates: GateMode }>(
-        `SELECT c.type, c.version, c.hash, c.item, c.built, u.gates
+      const rows = await tx.query<{ type: ContentType; version: number; hash: string; item: unknown; built: unknown; warnings: unknown; gates: GateMode }>(
+        `SELECT c.type, c.version, c.hash, c.item, c.built, c.warnings, u.gates
            FROM content_items c
            JOIN content_uploads u ON u.org_id = c.org_id AND u.id = c.upload_id
           WHERE c.org_id = $1 AND c.namespace = $2 AND c.slug = $3`,
         [orgId, namespace, slug],
       );
       const r = rows[0];
-      return r === undefined ? null : { type: r.type, version: Number(r.version), hash: r.hash, item: r.item, built: r.built, gates: r.gates };
+      if (r === undefined) return null;
+      const warnings = Array.isArray(r.warnings) ? r.warnings.filter((w): w is string => typeof w === "string") : [];
+      return { type: r.type, version: Number(r.version), hash: r.hash, item: r.item, built: r.built, warnings, gates: r.gates };
     }, staff(orgId));
   }
 

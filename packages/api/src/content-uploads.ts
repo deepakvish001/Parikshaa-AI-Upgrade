@@ -298,6 +298,24 @@ const isObject = (value: unknown): value is Record<string, unknown> => typeof va
  */
 export const GATES_REUSED = "gates reused:";
 
+/** The warnings of content-gates.ts `runGates` that are not one of `NOT_CHECKED`'s strings, by their shape. */
+const GATE_WARNING_SHAPES: readonly RegExp[] = [
+  /^no validator: the test inputs were not checked against the constraints$/,
+  /^the reference \([\w+#-]+\) takes \d+ ms on its slowest test, over [\d.]+% of its time limit$/,
+  /^dataset .+ \(empty\) gives rows$/,
+  /^only \d+ different expected outputs across the datasets$/,
+  /^not checked yet: variant sets 2 to \d+; only the first set \(the default\) went through the gates$/,
+];
+const NOT_CHECKED_TEXTS: ReadonlySet<unknown> = new Set(Object.values(NOT_CHECKED).filter((v) => typeof v === "string"));
+
+/**
+ * Whether a warning is one the runner's gates give (content-gates.ts `runGates`): what the text-only path passes on
+ * from the kept version (`#reused`), whose kept warnings also hold its intake's (the language rules, a near
+ * duplicate, the editorial's length: they read its text, and this version's intake gives its own) and the
+ * projection's (checked again for this version), which it does not.
+ */
+export const gateWarning = (warning: string): boolean => NOT_CHECKED_TEXTS.has(warning) || GATE_WARNING_SHAPES.some((shape) => shape.test(warning));
+
 /** SHA-256 of a hands-on task's tests as its problem keeps them, the name a set in storage has (`storeHandsOn`); null for a task without tests. */
 function handsOnTestsSha(task: Record<string, unknown>): string | null {
   if (isObject(task.storedTests) && typeof task.storedTests.sha256 === "string") return task.storedTests.sha256;
@@ -927,7 +945,8 @@ export class ContentUploads {
    * do not stand for a console upload's every gate), what it keeps of them is whole (a problem's tests, inline or in
    * storage this server reads), and the runner's gates read the same of both (`gateInputs`: references, generators,
    * tests, starters, limits; not the editorial, a lesson's text, the statement or the translations). The item gets
-   * the kept built as its own, and goes on as one the runner checked: the projection, its texts in other languages
+   * the kept built as its own, and the warnings its gates gave (`gateWarning`: not its intake's, which read its text,
+   * nor the projection's), and goes on as one the runner checked: the projection, its texts in other languages
    * and storage are checked as before, and the version rule decides again as it is kept. The runner gets nothing,
    * so a writer's new editorial goes live in minutes, not after the gates of every item it is in run again. Null:
    * run them.
@@ -940,14 +959,11 @@ export class ContentUploads {
     if (built === null || (built.storedTests !== undefined && !this.#tests.stored)) return null;
     if (gateInputsHash(type, kept.item) !== gateInputsHash(type, claim.item)) return null;
     const mode = kept.gates === "produce" ? "produce only" : "every gate";
-    return {
-      problems: [],
-      warnings: [
-        `${GATES_REUSED} the runner ran nothing: version ${kept.version} passed the runner's gates (${mode}) with the same references, generators, tests, starters and limits, and its tests and outputs stand for this version`,
-        ...(kept.gates === "produce" ? [NOT_CHECKED.produce] : []),
-      ],
-      built,
-    };
+    // What its gates warned of stands for this version too (the same programs, tests and limits), as gated afresh;
+    // a kept version that passed on its own kept version's gates keeps theirs, so they carry on down the versions.
+    const reuse = `${GATES_REUSED} the runner ran nothing: version ${kept.version} passed the runner's gates (${mode}) with the same references, generators, tests, starters and limits, and its tests and outputs stand for this version`;
+    const warnings = new Set([reuse, ...(kept.gates === "produce" ? [NOT_CHECKED.produce] : []), ...kept.warnings.filter(gateWarning)]);
+    return { problems: [], warnings: [...warnings], built };
   }
 
   /**

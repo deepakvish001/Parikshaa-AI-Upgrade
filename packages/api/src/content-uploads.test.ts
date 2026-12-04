@@ -8,7 +8,8 @@ import type { OrgId } from "@parikshaa/core";
 import { ContentStore, pgliteExecutor, practiceStaff, PracticeStore, type IdentityStore } from "@parikshaa/store";
 import { checkpointSlugs, readBundle } from "./content-bundle.js";
 import { NOT_CHECKED } from "./content-gates.js";
-import { GATES_REUSED, INTAKE_LIMITS, type ContentUploads } from "./content-uploads.js";
+import { countWords } from "./content-rules.js";
+import { GATES_REUSED, gateWarning, INTAKE_LIMITS, type ContentUploads } from "./content-uploads.js";
 import { TWO_FACTOR_MESSAGE } from "./staff-auth.js";
 import { bundleJson, dsaItem, fakeRunner, lessonItem, MANIFEST, mcqItem, sqlItem } from "./testing/content-fixtures.js";
 import { BILINGUAL_MANIFEST, bilingualDsa, bilingualItems, bilingualLesson } from "./testing/bilingual-fixtures.js";
@@ -369,6 +370,54 @@ describe("the text-only path (lane 2A): a new version whose programs and tests a
     await call("POST", owner, "/practice-admin/content/publish", { upload: third.id });
     expect(await seoOf("problem", "list-total")).toBeNull();
     expect(fake.requests.length).toBe(asked);
+  });
+
+  it("passes on what the kept version's gates warned of, and not its intake's or its projection's", async () => {
+    // Version 1 has no validator (a runner warning) and an editorial under its target (an intake warning, of its text).
+    const words = countWords(dsaItem().editorial);
+    const first = await upload([dsaItem({ validator: undefined, editorial_length: { form: "standard", target_words: words + 1 } })]);
+    expect(statuses(first)).toEqual([["list-total", "passed"]]);
+    const v1 = first.items[0]!.warnings as readonly string[];
+    const gated = v1.filter(gateWarning);
+    expect(gated).toEqual(expect.arrayContaining(["no validator: the test inputs were not checked against the constraints", NOT_CHECKED.mutation, NOT_CHECKED.timeLimit]));
+    expect(v1).toContain(`editorial: ${words} words, under the target ${words + 1}`);
+
+    const asked = fake.requests.length;
+    const second = await upload([dsaItem({ version: 2, validator: undefined, hints: hints("once") })]);
+    const v2 = second.items[0]!.warnings as readonly string[];
+    expect(reused(second.items[0])).toBe(true);
+    expect(fake.requests.length).toBe(asked);
+    // The same runner warnings as gated afresh, each once; not the old editorial's length.
+    expect(v2.filter(gateWarning)).toEqual(gated);
+    expect(v2.some((w) => w.startsWith("editorial:"))).toBe(false);
+    // And on down the versions: version 3 passes on version 2's (version 1's), and one line that its gates were reused.
+    const third = await upload([dsaItem({ version: 3, validator: undefined, hints: hints("one time") })]);
+    const v3 = third.items[0]!.warnings as readonly string[];
+    expect(v3.filter(gateWarning)).toEqual(gated);
+    expect(v3.filter((w) => w.startsWith(GATES_REUSED))).toEqual([expect.stringContaining("version 2 passed")]);
+    expect(fake.requests.length).toBe(asked);
+  });
+
+  it("tells the runner gates' warnings from the intake's and the projection's", () => {
+    const gates = [
+      ...(Object.values(NOT_CHECKED) as unknown[]).filter((w): w is string => typeof w === "string"),
+      NOT_CHECKED.variants(3),
+      "no validator: the test inputs were not checked against the constraints",
+      "the reference (java) takes 1200 ms on its slowest test, over 50% of its time limit",
+      "the reference (cpp) takes 300 ms on its slowest test, over 25% of its time limit",
+      "dataset d3 (empty) gives rows",
+      "only 2 different expected outputs across the datasets",
+    ];
+    for (const w of gates) expect(gateWarning(w), w).toBe(true);
+    for (const w of [
+      `${GATES_REUSED} the runner ran nothing: version 1 passed the runner's gates (every gate)`,
+      "not published to Learn: no track places it",
+      "editorial: 200 words, under the target 300",
+      "only English: Learn shows English to every learner",
+      "languages: en 66 words, hi-Latn 74 words",
+      "test_plan: group edge is visible",
+    ])
+      expect(gateWarning(w), w).toBe(false);
   });
 
   it("runs every gate again when a test or a time limit changed, or a hands-on task's tests", async () => {
