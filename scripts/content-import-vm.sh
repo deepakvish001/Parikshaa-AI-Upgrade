@@ -3,13 +3,23 @@
 # run by scripts/content-import.sh over SSH once ~/parikshaa is at the commit:
 #
 #   sudo ./scripts/content-import-vm.sh --sha <commit> --org parikshaa --site demo \
-#        [--gates produce|full] [--concurrency 1-4] [--publish] [--reproject import|dry-run|only] S0 S1 S2
+#        [--gates produce|full] [--concurrency 1-4] [--publish] [--reproject import|dry-run|only]
+#        [--visuals dry-run|write [--visuals-limit N]] S0 S1 S2
 #
 # --reproject dry-run runs only packages/api/dist/content-reproject-cli.js, a
 # dry run: it counts the live rows whose text or Hinglish this commit would
 # write again (plan 142p, 142r, lane 1A, H3) and changes nothing, the running
 # API's version not asked. --reproject only writes them (--write) and imports
 # no stage. Both ignore the stages named. import (the default) is the import.
+#
+# --visuals dry-run runs only packages/api/dist/content-visuals-cli.js (plan
+# P04, lane 2B): each kept DSA problem's traced dry run built on the content
+# gates' runner and checked, nothing stored. --visuals write stores them in
+# each item's built (only where the item is still the version read).
+# --visuals-limit N builds at most N items this run; --concurrency N sets the
+# items at once, as for the import. Neither imports a stage nor asks the
+# running API's version: nothing the API reads changes until publishing (lane
+# 3A) writes the learners' rows.
 #
 # It checks the checkout is at that commit, builds the API's image at it
 # (Docker's cache makes that quick when only content changed: the image has
@@ -37,7 +47,7 @@ ENV_FILE="${ENV_FILE:-/etc/parikshaa.env}"
 
 die() { printf '%s\n' "$*" >&2; exit 2; }
 
-sha="" org="" site="" gates="full" concurrency="" reproject="import" publish=() stages=()
+sha="" org="" site="" gates="full" concurrency="" reproject="import" visuals="" visuals_limit="" publish=() stages=()
 while (($# > 0)); do
   case "$1" in
     --sha) sha="${2:-}"; shift 2 ;;
@@ -47,7 +57,9 @@ while (($# > 0)); do
     --concurrency) [[ "${2:-}" =~ ^[1-4]$ ]] || die "--concurrency is 1 to 4, not '${2:-}'"; concurrency="$2"; shift 2 ;;
     --publish) publish=(--publish); shift ;;
     --reproject) reproject="${2:-}"; shift 2 ;;
-    -h | --help) sed -n '2,33p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --visuals) visuals="${2:-}"; shift 2 ;;
+    --visuals-limit) [[ "${2:-}" =~ ^[1-9][0-9]{0,4}$ ]] || die "--visuals-limit is a whole number from 1 to 99999, not '${2:-}'"; visuals_limit="$2"; shift 2 ;;
+    -h | --help) sed -n '2,42p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     --*) die "unknown option: $1" ;;
     *) stages+=("$1"); shift ;;
   esac
@@ -58,7 +70,10 @@ done
 [[ "$site" =~ ^[a-z0-9][a-z0-9-]{1,62}$ ]] || die "--site must be a slug"
 [[ "$gates" == produce || "$gates" == full ]] || die "--gates is produce or full"
 [[ "$reproject" == import || "$reproject" == dry-run || "$reproject" == only ]] || die "--reproject is import, dry-run or only"
-[[ "$reproject" != import ]] || ((${#stages[@]} > 0)) || die "name at least one stage, e.g. S0 S1 S2"
+[[ -z "$visuals" || "$visuals" == dry-run || "$visuals" == write ]] || die "--visuals is dry-run or write"
+[[ -z "$visuals" || "$reproject" == import ]] || die "--visuals and --reproject dry-run|only are separate runs"
+[[ -z "$visuals_limit" || -n "$visuals" ]] || die "--visuals-limit goes with --visuals"
+[[ "$reproject" != import || -n "$visuals" ]] || ((${#stages[@]} > 0)) || die "name at least one stage, e.g. S0 S1 S2"
 folders=()
 for s in "${stages[@]}"; do
   [[ "$s" =~ ^S[0-9]{1,2}$ ]] || die "a stage is S0, S1, …, not $s"
@@ -92,8 +107,9 @@ fi
 #   languages (plan 142r, lane 1A, plan H3, written by the import after the move): an API from before writes the
 #   earlier text and no Hinglish (`translations = {}`) at its next publish. The function that makes the texts in other
 #   languages, overlaysOf, is in content-publish.js from then on.
-# A dry run of the re-projection (--reproject dry-run) changes nothing, so it does not ask.
-if [[ "$reproject" != dry-run ]]; then
+# A dry run of the re-projection (--reproject dry-run) changes nothing, so it does not ask; nor do the traced dry
+# runs (--visuals), which write only the items' built, read by publishing alone.
+if [[ "$reproject" != dry-run && -z "$visuals" ]]; then
   reads='const fs = require("node:fs"); fs.accessSync("packages/api/dist/test-sets.js"); const publish = fs.readFileSync("packages/api/dist/content-publish.js", "utf8"); if (!publish.includes("storeHandsOn") || !publish.includes("stripVizMarkers") || !publish.includes("overlaysOf")) process.exit(1);'
   api="$("${compose[@]}" ps -q --status running api)"
   [[ -n "$api" ]] || die "Not imported: the API is not running on this machine. Deploy it (Actions → Deploy API (VM)), then import."
@@ -103,6 +119,23 @@ fi
 
 echo "Building the API's image at ${sha:0:12}"
 "${compose[@]}" build --quiet api
+
+# This run's own items at once, over the settings file's (importRunner in content-import.ts).
+chosen=()
+[[ -z "$concurrency" ]] || chosen=(-e IMPORT_CONCURRENCY="$concurrency")
+
+# Only the DSA editorials' traced dry runs (content-visuals-cli.js): a dry run, or the write, and no stage.
+if [[ -n "$visuals" ]]; then
+  flags=()
+  [[ "$visuals" == dry-run ]] || flags+=(--write)
+  [[ -z "$visuals_limit" ]] || flags+=(--limit "$visuals_limit")
+  echo "Building the traced dry runs of $org (${visuals}${visuals_limit:+, at most $visuals_limit items}${concurrency:+, $concurrency at once}; the stages named are not imported)"
+  set +e
+  "${compose[@]}" run --rm --no-deps -T "${chosen[@]}" api node packages/api/dist/content-visuals-cli.js --org "$org" "${flags[@]}"
+  code=$?
+  set -e
+  exit "$code"
+fi
 
 # Only the live rows' text and Hinglish (content-reproject-cli.js): a dry run, or the write, and no stage.
 if [[ "$reproject" != import ]]; then
@@ -115,10 +148,6 @@ if [[ "$reproject" != import ]]; then
   set -e
   exit "$code"
 fi
-
-# This run's own items at once, over the settings file's (importRunner in content-import.ts).
-chosen=()
-[[ -z "$concurrency" ]] || chosen=(-e IMPORT_CONCURRENCY="$concurrency")
 
 echo "Importing ${stages[*]} into $org/$site (gates $gates${concurrency:+, $concurrency at once}${publish[*]:+, publish})"
 set +e
