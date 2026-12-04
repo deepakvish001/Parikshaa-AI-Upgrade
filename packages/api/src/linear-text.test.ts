@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { isEmailAddress, withoutTrailingSlashes } from "./linear-text.js";
+import { importCandidates } from "./candidate-import.js";
+import { isBareEmailAddress, isEmailAddress, newlinesAsSpaces, withoutTrailing, withoutTrailingSlashes } from "./linear-text.js";
 import { slugOf } from "./practice.js";
+import { cohortEmails } from "./prep-campus.js";
+import { importStudents } from "./student-import.js";
 
 /**
  * CodeQL js/polynomial-redos (PR #137): `/\/+$/` on a configured address, the sign-up address pattern and the slug's
  * `-+$` each took about a second on 50,000 characters made to backtrack. Their replacements take one pass, and give
- * what the patterns gave: the old patterns are the reference here, on short random text.
+ * what the patterns gave: the old patterns are the reference here, on short random text. The same held for the address
+ * pattern on a staff CSV's cells (candidates, students, a cohort's addresses, staff), `_+$` on a student sheet's head
+ * and the global `\s*\n\s*` on an upload's table cells and step captions, which CodeQL did not follow there (review of PR #137).
  */
 
 /** A small seeded generator, so a failure can be run again. */
@@ -61,6 +66,38 @@ describe("text checks in one pass", () => {
     expect(timed(() => expect(isEmailAddress(attack)).toBe(false))).toBeLessThan(250);
   });
 
+  it("drop any trailing character as /<char>+$/ did: a student sheet's `_` too", () => {
+    for (const s of randomTexts(["_", "__", "a", "roll_no", " ", "-", "."], 20_000, 20261207)) {
+      expect(withoutTrailing(s, "_"), JSON.stringify(s)).toBe(s.replace(/_+$/, ""));
+    }
+    const underscores = "_".repeat(50_000);
+    expect(timed(() => expect(withoutTrailing(`a${underscores}x`, "_")).toBe(`a${underscores}x`))).toBeLessThan(250);
+  });
+
+  it("tell a bare address as /^[^\s@,;\"<>]+@[^\s@,;\"<>]+\.[^\s@,;\"<>]+$/ did, in time linear in the text", () => {
+    const BARE = /^[^\s@,;"<>]+@[^\s@,;"<>]+\.[^\s@,;"<>]+$/;
+    // Whole addresses among the pieces, so that some texts are one: 696 of these 50,000.
+    for (const s of randomTexts(["a", "b", "@", ".", "..", "x.y", "a@b.c", ",", ";", '"', "<", ">", " ", "\t", "\u00a0", "!", "@@"], 50_000, 20261208)) {
+      expect(isBareEmailAddress(s), JSON.stringify(s)).toBe(BARE.test(s));
+    }
+    for (const yes of ["a@b.co", "ananya.iyer@college.test", "a+b@sub.domain.in"]) expect(isBareEmailAddress(yes), yes).toBe(true);
+    for (const no of ["a@b.co,c@d.co", "a@b.co;", '"a"@b.co', "Ana <a@b.co>", "a@b", " a@b.co"]) expect(isBareEmailAddress(no), no).toBe(false);
+    const attack = `!@${"!.".repeat(25_000)} `;
+    expect(timed(() => expect(isBareEmailAddress(attack)).toBe(false))).toBeLessThan(250);
+  });
+
+  it("put text on one line as .replace(/\\s*\\n\\s*/g, \" \") did, in time linear in the text", () => {
+    const parts = [" ", "  ", "\t", "\n", "\r\n", "\r", "\u00a0", "\u2028", "\u3000", "\v", "a", "b c", "|", "x\ny"];
+    for (const s of randomTexts(parts, 50_000, 20261209)) {
+      expect(newlinesAsSpaces(s), JSON.stringify(s)).toBe(s.replace(/\s*\n\s*/g, " "));
+    }
+    expect(newlinesAsSpaces("two\n  lines")).toBe("two lines");
+    expect(newlinesAsSpaces("a \t b")).toBe("a \t b");
+    const spaces = " ".repeat(50_000);
+    expect(timed(() => expect(newlinesAsSpaces(`a${spaces}b`)).toBe(`a${spaces}b`))).toBeLessThan(250);
+    expect(timed(() => expect(newlinesAsSpaces(`a${spaces}\n${spaces}b`)).toBe("a b"))).toBeLessThan(250);
+  });
+
   it("make a problem's slug as before, in time linear in its title", () => {
     const before = (title: string) =>
       title
@@ -77,5 +114,40 @@ describe("text checks in one pass", () => {
     expect(slugOf("Two Sum (easy)")).toBe("two-sum-easy");
     const dashes = "-".repeat(50_000);
     expect(timed(() => expect(slugOf(`${dashes}x${dashes}`)).toBe("x"))).toBeLessThan(250);
+  });
+});
+
+// The sheets that run these checks, one cell made to backtrack each: a staff upload's CSV can be megabytes. A cell is
+// trimmed, so it ends in a second `@` rather than a space (the old pattern took 0.8 s on this one).
+describe("a CSV of addresses, read in time linear in its cells", () => {
+  const attack = `!@${"!.".repeat(25_000)}@`;
+
+  it("candidates: refuses a long address before its shape, and an address made to backtrack at once", () => {
+    const exam = { opensAt: "2026-12-10T04:30:00.000Z", closesAt: "2026-12-10T07:30:00.000Z", hardClose: true };
+    const sheet = (email: string) => `ref,email\nC1,${email}`;
+    expect(importCandidates(sheet("ana@college.test"), exam, new Set()).drafts.map((d) => d.email)).toEqual(["ana@college.test"]);
+    expect(importCandidates(sheet("not-an-email"), exam, new Set()).problems[0]!.message).toBe('"not-an-email" is not an email address.');
+    const long = `${"a".repeat(250)}@b.co`;
+    expect(importCandidates(sheet(long), exam, new Set()).problems[0]!.message).toBe(`"${"a".repeat(40)}…" is too long for an email address.`);
+    expect(timed(() => expect(importCandidates(sheet(attack), exam, new Set()).problems).toHaveLength(1))).toBeLessThan(250);
+  });
+
+  it("students: the same, and a header cell ending in a long run of underscores", () => {
+    const sheet = (email: string) => `roll_number,email\nA1,${email}`;
+    expect(importStudents(sheet("ana@college.test")).students.map((s) => s.email)).toEqual(["ana@college.test"]);
+    expect(importStudents(sheet("not-an-email")).problems[0]!.message).toBe('"not-an-email" is not an email address.');
+    expect(importStudents(sheet(`${"a".repeat(250)}@b.co`)).problems[0]!.message).toBe(`"${"a".repeat(40)}…" is too long for an email address.`);
+    expect(timed(() => expect(importStudents(sheet(attack)).problems).toHaveLength(1))).toBeLessThan(250);
+    // `Roll No.` is `roll_no` once its dots and spaces are `_` and its trailing `_` gone; `Email ID ` is `email_id`.
+    expect(importStudents("Roll No.,Email ID \nA1,ana@college.test").students).toMatchObject([{ ref: "A1", email: "ana@college.test" }]);
+    expect(importStudents("Roll_Number__,Email\nA1,").students.map((s) => s.ref)).toEqual(["A1"]);
+    const head = `roll_number,email,x${"_".repeat(50_000)}y\nA1,ana@college.test,`;
+    expect(timed(() => expect(importStudents(head).students).toHaveLength(1))).toBeLessThan(250);
+  });
+
+  it("a cohort's addresses: a cell made to backtrack is invalid at once, in the head or a row", () => {
+    expect(cohortEmails("email\nana@college.test\nAna <b@college.test>")).toMatchObject({ emails: ["ana@college.test"], invalid: [{ line: 3 }] });
+    const csv = `${attack}\n${attack}\nana@college.test`;
+    expect(timed(() => expect(cohortEmails(csv)).toMatchObject({ emails: ["ana@college.test"], invalid: [{ line: 2 }] }))).toBeLessThan(250);
   });
 });

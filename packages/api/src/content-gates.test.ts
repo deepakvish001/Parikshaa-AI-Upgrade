@@ -443,6 +443,19 @@ describe("the projection", () => {
     expect(table.filter((_, i) => i !== 1).map((line) => cells(line, 2))).toEqual([data.headers, ...data.rows]);
   });
 
+  // Review of PR #137: `/\s*\n\s*/g` took a second on a cell or caption of 50,000 spaces with no line break in it (a
+  // staff upload, content-uploads.ts → project()). newlinesAsSpaces (linear-text.ts) takes each run once.
+  it("puts a table cell and a step's caption on one line in time linear in them", () => {
+    const spaces = " ".repeat(50_000);
+    const table = { ...GROWTH, data: { headers: ["a", "b"], rows: [[`x${spaces}y`, `${spaces}\n${spaces}z`]] } };
+    const caption = { ...FIB, data: { ...FIB.data, frames: [{ step: "s", caption: `a${spaces}b`, state: {} }, { step: "t", caption: `c${spaces}\n${spaces}d`, state: {} }] } };
+    const start = performance.now();
+    const [shownTable, shownCaption] = [visualText(table), visualText(caption)];
+    expect(performance.now() - start).toBeLessThan(250);
+    expect(shownTable.split("\n").at(-1)).toBe(`| x${spaces}y | z |`);
+    expect(shownCaption.split("\n").slice(2)).toEqual([`1. a${spaces}b`, "2. c d"]);
+  });
+
   it("puts a lesson's cheat sheet, mistakes and interview angle in callouts under their headings (§3), the rest as before", () => {
     const item = lessonItem() as unknown as LessonItem;
     const body = lessonBody(item);
@@ -588,6 +601,31 @@ describe("the solution code an editorial shows (plan 142p)", () => {
       });
     }
     expect(markers).toBeGreaterThan(5);
+  });
+
+  // Review of PR #137: the marker pattern opened with `[ \t]*`, tried from each character of a long run of tabs (1 s on
+  // 50,000 of them, in an upload's reference code: a run of tabs before a `#` comment is valid Python). As core's
+  // stripVizMarkers, the spaces before the marker are now walked back by hand.
+  it("takes time in proportion to the code: 50,000 tabs or spaces, with and without a marker after them", () => {
+    const tabs = "\t".repeat(50_000);
+    const lines = [`${tabs}x`, `a${tabs}`, `${" \t".repeat(25_000)}# viz`, `x${tabs}// viz: end${tabs}`, `y = 1${tabs}# viz: leaf\r\nz = 2`];
+    const start = performance.now();
+    const out = lines.map((line) => stripVizMarkers(line));
+    expect(performance.now() - start).toBeLessThan(250);
+    expect(out).toEqual([lines[0], lines[1], lines[2], "x", "y = 1\r\nz = 2"]);
+  });
+
+  it("strips what the old pattern stripped, on random code of the characters that matter, every line end included", () => {
+    const OLD = /[ \t]*(?:\/\/|#) viz: [a-z0-9_-]+[ \t]*$/gm;
+    // Whole markers among the pieces: about one text in five holds one (5,839 of these 30,000), 582 two or more.
+    const parts = [" ", "\t", "//", "#", " viz: ", "viz:", "a", "b-1", "_", "/", "x = 1", "A", "# viz: leaf", "// viz: add_1", "\n", "\r", "\r\n", "\u2028", "\u2029", "\u00a0"];
+    let seed = 20261210;
+    const next = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
+    for (let n = 0; n < 30_000; n++) {
+      let src = "";
+      for (let k = Math.floor(next() * 14); k > 0; k--) src += parts[Math.floor(next() * parts.length)];
+      expect(stripVizMarkers(src), JSON.stringify(src)).toBe(src.replace(OLD, ""));
+    }
   });
 
   it("strips every marker in content/launch's reference solutions and changes no other line", () => {
