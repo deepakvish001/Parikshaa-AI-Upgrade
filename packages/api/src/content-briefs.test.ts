@@ -103,7 +103,9 @@ describe("lesson briefs", () => {
   // CodeQL js/redos (PR #137): the pattern a cut title lost its dangling end to nested a run of spaces in a repeat, and
   // backtracked exponentially on tabs (1.5 s on 26 of them). Now the end is read back by hand, as the pattern read it.
   it("cuts a dangling end in time linear in the title, as the old pattern cut it", () => {
-    const OLD = /(?:[\s:,;\-–—]+|\s+(?:and|or|the|a|an|to|from|of|with|in|for|by|on|at|vs|versus))+$/i;
+    // The old pattern was (?:[\s:,;\-–—]+|\s+(?:and|…))+$. The same language without a quantifier inside the
+    // repeat: a run of spaces before a word is spaces (first branch) and then one space and the word.
+    const OLD = /(?:[\s:,;\-–—]|\s(?:and|or|the|a|an|to|from|of|with|in|for|by|on|at|vs|versus))+$/i;
     const parts = [" ", "\t", "\u00a0", ":", ",", ";", "-", "–", "—", ".", "(", "and", "AND", "or", "the", "a", "an", "at", "vs", "versus", "x", "band", "Sort", "2"];
     let seed = 20261204;
     const next = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
