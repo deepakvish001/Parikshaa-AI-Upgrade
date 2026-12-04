@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { candidateQuestion, orgId, questionId, type CodeQuestion, type McqQuestion } from "@parikshaa/core";
-import type { Lesson, PracticeProblem, ProblemTextOverlay, TextTitles, Track } from "@parikshaa/store";
-import { languagesOf, localizeLesson, localizeProblem, localizeTrack, TitleCache, titleIn, titleLanguages } from "./content-view.js";
+import type { Lesson, PracticeProblem, ProblemTextOverlay, TextTitles, Track, VisualStore } from "@parikshaa/store";
+import { etagMatches, etagOf, languagesOf, localizeLesson, localizeProblem, localizeTrack, TitleCache, titleIn, titleLanguages, VisualDocs } from "./content-view.js";
 
 /**
  * The reading-language seam (plan P21; F1 §3.7, F1-A8), pure: what a learner reads of a row in the language asked
@@ -207,5 +207,110 @@ describe("the titles kept for the lists", () => {
     failing(false);
     expect((await cache.of(A)).size).toBe(1);
     expect(calls.reads).toBe(2);
+  });
+});
+
+/**
+ * The visuals' seam (plan P22; F2-A5), pure: which If-None-Match names a doc, and the docs kept by (organisation,
+ * owner, key, hash): read once per version, never a hidden one, the least recently used let go past the bytes kept.
+ */
+describe("the visual docs kept for the learner routes", () => {
+  const A = orgId("org-a");
+  const B = orgId("org-b");
+  const H1 = "1".repeat(64);
+  const H2 = "2".repeat(64);
+  const OWNER = { kind: "problem" as const, id: "p-1" };
+
+  it("matches an If-None-Match that names the hash, strong, weak, in a list, or any", () => {
+    expect(etagOf(H1)).toBe(`"${H1}"`);
+    for (const header of [`"${H1}"`, `W/"${H1}"`, `"${H2}", "${H1}"`, ` "${H2}",W/"${H1}" `, "*"]) expect(etagMatches(header, H1), header).toBe(true);
+    for (const header of [undefined, "", `"${H2}"`, H1, `"${H1}`, `W/${H1}`]) expect(etagMatches(header, H1), String(header)).toBe(false);
+  });
+
+  function store(rows: { key: string; hash: string; bytes: number; hidden?: boolean; owner?: string }[]) {
+    const calls = { list: 0, one: 0 };
+    const summary = (r: (typeof rows)[number]) => ({
+      id: `v-${r.key}`,
+      owner: { kind: "problem" as const, id: r.owner ?? "p-1" },
+      key: r.key,
+      kind: "dry-run" as const,
+      source: "trace" as const,
+      lockedWith: "editorial" as const,
+      alt: { en: `${r.key} alt` },
+      size: { w: 10, h: 5 },
+      hash: r.hash,
+      bytes: r.bytes,
+      frames: 3,
+      item: { slug: "item", version: 1 },
+      hidden: r.hidden === true ? { at: "2026-12-04T00:00:00.000Z", by: { id: "s", name: "Staff" }, reason: null } : null,
+      updatedAt: "2026-12-04T00:00:00.000Z",
+    });
+    const fake = {
+      listFor: async (_org: string, owner: { id: string }) => {
+        calls.list++;
+        return rows.filter((r) => (r.owner ?? "p-1") === owner.id).map(summary);
+      },
+      one: async (_org: string, owner: { id: string }, key: string) => {
+        calls.one++;
+        const r = rows.find((x) => x.key === key && (x.owner ?? "p-1") === owner.id && x.hidden !== true);
+        return r === undefined ? null : { ...summary(r), doc: { drawn: `${r.key}@${r.hash.slice(0, 1)}` } };
+      },
+    };
+    return { visuals: fake as unknown as VisualStore, calls, rows };
+  }
+
+  it("lists each visual without its doc, a hidden one marked", async () => {
+    const { visuals } = store([{ key: "walk", hash: H1, bytes: 100 }, { key: "gone", hash: H2, bytes: 100, hidden: true }]);
+    expect(await new VisualDocs(visuals).list(A, OWNER)).toEqual([
+      { key: "walk", kind: "dry-run", source: "trace", alt: { en: "walk alt" }, size: { w: 10, h: 5 }, frames: 3, hash: H1, takenDown: false },
+      { key: "gone", kind: "dry-run", source: "trace", alt: { en: "gone alt" }, size: { w: 10, h: 5 }, frames: 3, hash: H2, takenDown: true },
+    ]);
+  });
+
+  it("reads a doc once per version, answers unchanged without reading it, and never serves a hidden one", async () => {
+    const { visuals, calls, rows } = store([{ key: "walk", hash: H1, bytes: 100 }, { key: "gone", hash: H2, bytes: 100, hidden: true }]);
+    const docs = new VisualDocs(visuals);
+    const first = await docs.answer(A, OWNER, "walk");
+    expect(first).toEqual({ kind: "doc", visual: { key: "walk", kind: "dry-run", source: "trace", hash: H1, doc: { drawn: "walk@1" } } });
+    expect(await docs.answer(A, OWNER, "walk")).toEqual(first);
+    expect(calls.one).toBe(1);
+    expect(await docs.answer(A, OWNER, "walk", `"${H1}"`)).toEqual({ kind: "unchanged", hash: H1 });
+    expect(calls.one).toBe(1);
+    expect(await docs.answer(A, OWNER, "gone")).toBeNull();
+    expect(await docs.answer(A, OWNER, "gone", `"${H2}"`)).toBeNull();
+    expect(await docs.answer(A, OWNER, "nothing")).toBeNull();
+    // Another owner's visual of the same key and hash is its own.
+    expect(await docs.answer(A, { kind: "lesson", id: "p-1" }, "walk")).toMatchObject({ kind: "doc" });
+    expect(await docs.answer(B, OWNER, "walk")).toMatchObject({ kind: "doc" });
+    expect(calls.one).toBe(3);
+    // A new version: a new hash, read afresh.
+    rows[0] = { key: "walk", hash: H2, bytes: 100 };
+    expect(await docs.answer(A, OWNER, "walk", `"${H1}"`)).toEqual({ kind: "doc", visual: expect.objectContaining({ hash: H2, doc: { drawn: "walk@2" } }) });
+    expect(calls.one).toBe(4);
+  });
+
+  it("lets the least recently used go past the bytes it keeps, and keeps none larger than that", async () => {
+    const { visuals, calls } = store([
+      { key: "a", hash: H1, bytes: 40 },
+      { key: "b", hash: H1, bytes: 40 },
+      { key: "c", hash: H1, bytes: 40 },
+      { key: "huge", hash: H1, bytes: 200 },
+    ]);
+    const docs = new VisualDocs(visuals, { maxBytes: 100 });
+    await docs.answer(A, OWNER, "a");
+    await docs.answer(A, OWNER, "b");
+    await docs.answer(A, OWNER, "a"); // a is now the most recent
+    expect(docs.kept).toEqual({ docs: 2, bytes: 80 });
+    await docs.answer(A, OWNER, "c"); // b goes
+    expect(docs.kept).toEqual({ docs: 2, bytes: 80 });
+    expect(calls.one).toBe(3);
+    await docs.answer(A, OWNER, "a");
+    expect(calls.one).toBe(3);
+    await docs.answer(A, OWNER, "b");
+    expect(calls.one).toBe(4);
+    await docs.answer(A, OWNER, "huge");
+    await docs.answer(A, OWNER, "huge");
+    expect(calls.one).toBe(6);
+    expect(docs.kept.bytes).toBeLessThanOrEqual(100);
   });
 });

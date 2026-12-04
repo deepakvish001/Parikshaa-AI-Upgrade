@@ -62,6 +62,10 @@ export interface Problem {
   readonly question: CandidateQuestion;
   readonly editorial: string | null;
   readonly editorialLocked: boolean;
+  /** The editorial's dry runs and other visuals: only while the editorial is open. Absent from a server that predates them. */
+  readonly visuals?: readonly VisualSummary[];
+  /** The page's search fields; null when it has none. Absent from a server that predates them. */
+  readonly seo?: PageSeo | null;
   readonly acceptance: number | null;
   readonly solvedBy: number;
   readonly status: Standing;
@@ -74,6 +78,44 @@ export interface Problem {
 
 /** A reading language for a problem's or lesson's text: English, or Hindi in Latin letters (Hinglish). */
 export type TextLanguage = "en" | "hi-Latn";
+
+/** A problem's or lesson's page's search fields, in English. */
+export interface PageSeo {
+  readonly title: string;
+  readonly description: string;
+  readonly keywords: readonly string[];
+}
+
+/** What a visual was made as: `table` is a one-frame doc made from a table's data, drawn as a grid. */
+export type VisualKind = "dry-run" | "array" | "grid" | "tree" | "graph" | "table";
+
+/**
+ * A dry run or other visual as its page lists it (`[[visual:<key>]]` in the Markdown), without its doc: fetch that
+ * with `problemVisual` or `lessonVisual`, keyed by `hash` (a new hash is a new doc).
+ */
+export interface VisualSummary {
+  readonly key: string;
+  readonly kind: VisualKind;
+  /** trace: from the reference solution's run. authored: written by hand. */
+  readonly source: "trace" | "authored";
+  /** Shown in its place until the doc comes, and wherever it cannot be drawn. */
+  readonly alt: { readonly en?: string; readonly "hi-Latn"?: string };
+  /** The stage's size, in its own units: the room to keep for it. */
+  readonly size: { readonly w: number; readonly h: number };
+  readonly frames: number;
+  readonly hash: string;
+  /** Staff took it down: show the alt text only (its doc is not served). */
+  readonly takenDown: boolean;
+}
+
+/** A visual's doc: `parikshaa.visual/frames@1`, for the player (whose guard checks it). */
+export interface VisualDoc {
+  readonly key: string;
+  readonly kind: VisualKind;
+  readonly source: "trace" | "authored";
+  readonly hash: string;
+  readonly doc: unknown;
+}
 
 /** How to read a problem or lesson: `textLang` asks for that reading language; unset, the server picks. */
 export interface ReadingOptions {
@@ -343,6 +385,14 @@ export class PracticeClient {
     });
   }
 
+  /**
+   * One of a problem's editorial's dry runs: its doc. Refused (403 `editorial_locked`) while the editorial is shut, as
+   * a problem lists none then. The browser keeps it for 5 minutes under its hash (ETag).
+   */
+  problemVisual(slug: string, key: string, contest?: string): Promise<VisualDoc> {
+    return this.#request(`/problems/${encodeURIComponent(slug)}/visuals/${encodeURIComponent(key)}${query({ contest })}`);
+  }
+
   async submit(slug: string, answer: string, language?: string, contest?: string): Promise<Verdict> {
     try {
       return await this.#post(`/problems/${encodeURIComponent(slug)}/submit`, {
@@ -426,6 +476,19 @@ export class PracticeClient {
 
   lessonDone(slug: string): Promise<Reward> {
     return this.#post(`/lessons/${encodeURIComponent(slug)}/done`);
+  }
+
+  /** One of a lesson's dry runs or other visuals: its doc (402 `plus_required` while the lesson needs Plus). */
+  lessonVisual(slug: string, key: string): Promise<VisualDoc> {
+    return this.#request(`/lessons/${encodeURIComponent(slug)}/visuals/${encodeURIComponent(key)}`);
+  }
+
+  /**
+   * Run a lesson's code as the learner has it, on their own input (signed in): in a language the lesson's code is in,
+   * 2 s and 256 MB, at a problem's Run's rate. Nothing is recorded.
+   */
+  runLesson(slug: string, language: string, source: string, input?: string): Promise<RunOutcome> {
+    return this.#post(`/lessons/${encodeURIComponent(slug)}/run`, { language, source, ...(input === undefined ? {} : { input }) });
   }
 
   /**
@@ -813,6 +876,8 @@ export interface TrackItem {
   readonly locked: boolean;
   /** A code problem's languages (`sql` for an SQL one); empty for a lesson and any other problem. Absent from a server that predates them. */
   readonly languages?: readonly string[];
+  /** Asked with a reading language only: the reading languages the item has (its title is in the one asked for where it has it). */
+  readonly textLanguages?: readonly TextLanguage[];
 }
 
 export interface TrackView {
@@ -838,6 +903,10 @@ export interface Lesson {
   readonly locked: boolean;
   /** Questions checked at once, asked without their answers. */
   readonly quiz: readonly { readonly slug: string; readonly title: string; readonly question: CandidateQuestion }[];
+  /** Its dry runs and other visuals: none while locked. Absent from a server that predates them. */
+  readonly visuals?: readonly VisualSummary[];
+  /** The page's search fields; null when it has none. Absent from a server that predates them. */
+  readonly seo?: PageSeo | null;
   /** The reading language this lesson was served in. */
   readonly textLanguage?: TextLanguage;
   /** The reading languages this lesson has. */

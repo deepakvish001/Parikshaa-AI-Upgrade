@@ -2,7 +2,7 @@ import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, 
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { Learner, PracticeSite } from "@parikshaa/store";
-import { servedText, textLang } from "./content-view.js";
+import { pageSeo, sendVisual, servedText, textLang, VISUAL_DOC_LIMIT, visualDocSchema, visualListSchema } from "./content-view.js";
 import type { PracticeService } from "./practice.js";
 import type { PracticeIdentity } from "./practice-identity.js";
 import type { PrepService } from "./prep.js";
@@ -74,6 +74,8 @@ const problemView = z.object({
   question: S.candidateQuestion.describe("The question as a candidate sees it: no answer key, no hidden test."),
   editorial: z.string().nullable().describe("Markdown; null until solved, or tried enough times, and never during a contest."),
   editorialLocked: z.boolean(),
+  visuals: visualListSchema.describe("The editorial's dry runs and other visuals ([[visual:<key>]] in it), each a doc at …/visuals/<key>: listed only while the editorial is open, as it is."),
+  seo: pageSeo,
   acceptance: z.number().nullable(),
   solvedBy: z.number(),
   status,
@@ -256,6 +258,8 @@ const staffComment = z.object({
 export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps): void {
   const { practice, service, staff, bearer, throttle, identity, prep } = deps;
   const signups = new RateLimiter(SIGNUPS);
+  /** The editorials' dry-run docs, per address (F2-A5). */
+  const visualDocs = new RateLimiter(VISUAL_DOC_LIMIT);
   const tooMany = (reply: FastifyReply) => reply.code(429).send({ error: "too_many_attempts", message: "Try again in a few minutes" });
 
   const siteOf = async (request: FastifyRequest): Promise<PracticeSite> => {
@@ -394,6 +398,32 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
     async (request, reply) => {
       const site = await siteOf(request);
       return reply.send(await practice.problem(site, request.params.problem, await maybeLearner(site, request), request.query.contest, { textLang: request.query.textLang }));
+    },
+  );
+
+  routes.get(
+    "/practice/:site/problems/:problem/visuals/:visual",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "A dry run of the problem's editorial: the player's doc",
+        description:
+          "Behind the editorial's lock: 403 `editorial_locked` until the learner has solved the problem or tried it 3 times, and while a contest it was opened from (`contest`) runs. 404 for a visual staff took down. `ETag` is the doc's hash (`If-None-Match` → 304); kept privately for 5 minutes. 120 a minute from one address.",
+        security: OPEN,
+        params: problemParams.extend({ visual: z.string().regex(/^[a-z0-9-]{1,40}$/) }),
+        querystring: contestQuery,
+        response: { 200: visualDocSchema, 304: z.null().describe("Not modified: the copy whose ETag was sent is this one."), ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const allowed = visualDocs.take(request.ip);
+      if (!allowed.ok) return reply.code(429).header("retry-after", String(allowed.retryAfterSeconds)).send({ error: "rate_limited", message: `Too many requests; try again in ${allowed.retryAfterSeconds}s` });
+      const site = await siteOf(request);
+      const answer = await practice.visual(site, request.params.problem, request.params.visual, await maybeLearner(site, request), {
+        ...(request.query.contest === undefined ? {} : { contest: request.query.contest }),
+        ...(request.headers["if-none-match"] === undefined ? {} : { ifNoneMatch: request.headers["if-none-match"] }),
+      });
+      return sendVisual(reply, answer);
     },
   );
 

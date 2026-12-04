@@ -19,7 +19,8 @@ import {
   type TaskDraft,
   type Track,
 } from "@parikshaa/store";
-import { localizeLesson, localizeProblem, localizeTrack, TitleCache, titleIn } from "./content-view.js";
+import { localizeLesson, localizeProblem, localizeTrack, seoOf, TitleCache, titleIn, titleLanguages, VisualDocs, type VisualAnswer } from "./content-view.js";
+import { editorialPrograms } from "./editorial-code.js";
 import { PracticeError, istDay, slugOf, streaks, type People, type ReadingOptions } from "./practice.js";
 import { addDays, countStudyDays, daysBetween, generatePlan, reschedule, review, studyDays, type PlanItem } from "./prep-plan.js";
 import type { PrepPlus } from "./prep-plus.js";
@@ -67,6 +68,14 @@ export const SHARES_PER_DAY = 20;
 /** Cards shown for revision in a day, oldest first; the rest wait. */
 export const REVISE_PER_DAY = 15;
 const LIST_NAME = /^[\p{L}\p{N} _\-'&()]{1,60}$/u;
+/**
+ * The languages a lesson's code may be run in (lane 2C): the runner's, but SQL, whose lesson code has no tables to run
+ * on. A lesson offers those of them its fenced code blocks are in.
+ */
+export const LESSON_RUN_LANGUAGES: readonly string[] = ["python", "javascript", "c", "cpp", "java"];
+
+/** The languages of a lesson's runnable code: each language one of its fenced blocks is in (not one marked `no-check`), in order. */
+export const lessonCodeLanguages = (body: string): readonly string[] => [...new Set(editorialPrograms(body, LESSON_RUN_LANGUAGES).map((p) => p.language))];
 
 export interface ItemView {
   readonly kind: "problem" | "lesson";
@@ -79,6 +88,8 @@ export interface ItemView {
   readonly locked: boolean;
   /** A code problem's languages (`sql` for an SQL one); empty for a lesson and any other problem. */
   readonly languages: readonly string[];
+  /** Asked with a reading language (`textLang`) only: the reading languages the item has (its title is in the one asked for where it has it). */
+  readonly textLanguages?: readonly TextLanguage[];
 }
 
 export interface Reward {
@@ -135,6 +146,8 @@ export class PrepService {
   /** The published problems' and lessons' titles in every language, for a track in a reading language (content-view.ts). */
   readonly #problemTitles: TitleCache;
   readonly #lessonTitles: TitleCache;
+  /** The lessons' dry runs and other visuals, read once the lesson is open to the learner (content-view.ts). */
+  readonly #visuals: VisualDocs;
 
   constructor(options: {
     practice: PracticeStore;
@@ -163,6 +176,7 @@ export class PrepService {
       stamp: (orgId) => this.#store.lessonTitleStamp(practiceLearner(orgId, null)),
       titles: (orgId) => this.#store.lessonTitles(practiceLearner(orgId, null)),
     });
+    this.#visuals = new VisualDocs(options.practice.visuals);
   }
 
   /**
@@ -291,7 +305,10 @@ export class PrepService {
    */
   async #itemTitles(site: PracticeSite, want: TextLanguage): Promise<(item: ItemView & { id: string }) => ItemView & { id: string }> {
     const [problems, lessons] = await Promise.all([this.#problemTitles.of(site.orgId), this.#lessonTitles.of(site.orgId)]);
-    return (item) => ({ ...item, title: titleIn((item.kind === "problem" ? problems : lessons).get(item.id), item.title, want) });
+    return (item) => {
+      const titles = (item.kind === "problem" ? problems : lessons).get(item.id);
+      return { ...item, title: titleIn(titles, item.title, want), textLanguages: titleLanguages(titles) };
+    };
   }
 
   /** The tracks. With a reading language (`textLang`, plan P21), each one's title and description in it where it has them, and its languages. */
@@ -348,13 +365,13 @@ export class PrepService {
   async lesson(site: PracticeSite, slug: string, learner: Learner | null, reading: ReadingOptions = {}) {
     const want = reading.textLang;
     const scope = practiceLearner(site.orgId, learner?.id ?? null);
-    const found = await this.#store.lessonBySlug(scope, slug, { withTranslations: want !== undefined });
+    const found = await this.#store.lessonBySlug(scope, slug, { withTranslations: want !== undefined, withSeo: true });
     if (found === null) throw new PracticeError("not_found", "No such lesson");
     const localized = want === undefined ? null : localizeLesson(found, want);
     const lesson = localized?.value ?? found;
     const done = learner === null ? false : (await this.#store.lessonsDone(scope)).some((d) => d.lessonId === lesson.id);
     const locked = (await this.#locked(site, learner, await this.#store.tracks(scope))).has(lesson.id);
-    const quiz = locked ? [] : await this.#quiz(site, lesson.id, want);
+    const [quiz, visuals] = locked ? [[], []] : await Promise.all([this.#quiz(site, lesson.id, want), this.#visuals.list(site.orgId, { kind: "lesson", id: lesson.id })]);
     return {
       slug: lesson.slug,
       title: lesson.title,
@@ -366,8 +383,45 @@ export class PrepService {
       locked,
       // Asked as candidates see questions: no answer in them.
       quiz: quiz.map((p) => ({ slug: p.slug, title: p.title, question: candidateQuestion(p.question) })),
+      // Its dry runs open with the lesson (plan P22): none while it needs Plus.
+      visuals,
+      seo: seoOf(found),
       ...(localized === null ? {} : { textLanguage: localized.served, textLanguages: localized.available }),
     };
+  }
+
+  /**
+   * A lesson the learner may read, or a refusal: not found (not published), or `plus_required` while it needs Plus
+   * this learner does not hold. The lock of everything a lesson serves beside its body: its visuals and its code's runs.
+   */
+  async #open(site: PracticeSite, learner: Learner | null, slug: string): Promise<Lesson> {
+    const scope = practiceLearner(site.orgId, learner?.id ?? null);
+    const lesson = await this.#store.lessonBySlug(scope, slug);
+    if (lesson === null) throw new PracticeError("not_found", "No such lesson");
+    if ((await this.#locked(site, learner, await this.#store.tracks(scope))).has(lesson.id)) throw new PracticeError("plus_required", "This lesson comes with Plus");
+    return lesson;
+  }
+
+  /**
+   * One of a lesson's visuals: its doc (plan P22), behind the lesson's own lock (`plus_required` while it needs Plus);
+   * `unchanged` when `ifNoneMatch` names its hash. Not found: no such lesson, visual, or one staff hid.
+   */
+  async visual(site: PracticeSite, slug: string, key: string, learner: Learner | null, options: { readonly ifNoneMatch?: string } = {}): Promise<VisualAnswer> {
+    const lesson = await this.#open(site, learner, slug);
+    const answer = await this.#visuals.answer(site.orgId, { kind: "lesson", id: lesson.id }, key, options.ifNoneMatch);
+    if (answer === null) throw new PracticeError("not_found", "No such visual");
+    return answer;
+  }
+
+  /**
+   * The languages a learner may run a lesson's code in (`POST …/lessons/:lesson/run`, lane 2C): those its code is in,
+   * behind the lesson's lock. A lesson with no code to run is refused (`not_practicable`).
+   */
+  async lessonRunLanguages(site: PracticeSite, learner: Learner, slug: string): Promise<readonly string[]> {
+    const lesson = await this.#open(site, learner, slug);
+    const languages = lessonCodeLanguages(lesson.body);
+    if (languages.length === 0) throw new PracticeError("not_practicable", "This lesson has no code to run");
+    return languages;
   }
 
   /**
