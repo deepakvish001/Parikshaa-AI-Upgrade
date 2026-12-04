@@ -6,8 +6,9 @@ import { strToU8, zipSync, type Zippable } from "fflate";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { OrgId } from "@parikshaa/core";
 import { ContentStore, pgliteExecutor, practiceStaff, PracticeStore, type IdentityStore } from "@parikshaa/store";
-import { checkpointSlugs } from "./content-bundle.js";
-import { INTAKE_LIMITS, type ContentUploads } from "./content-uploads.js";
+import { checkpointSlugs, readBundle } from "./content-bundle.js";
+import { NOT_CHECKED } from "./content-gates.js";
+import { GATES_REUSED, INTAKE_LIMITS, type ContentUploads } from "./content-uploads.js";
 import { TWO_FACTOR_MESSAGE } from "./staff-auth.js";
 import { bundleJson, dsaItem, fakeRunner, lessonItem, MANIFEST, mcqItem, sqlItem } from "./testing/content-fixtures.js";
 import { BILINGUAL_MANIFEST, bilingualDsa, bilingualItems, bilingualLesson } from "./testing/bilingual-fixtures.js";
@@ -28,6 +29,8 @@ let owner: string;
 let viewer: string;
 let identity: IdentityStore;
 let org: OrgId;
+/** The runner's fake, with every request it was sent. */
+let fake: ReturnType<typeof fakeRunner>;
 
 const call = (method: "GET" | "POST" | "PUT", token: string | null, url: string, payload?: object) =>
   app.inject({ method, url, headers: token === null ? {} : bearer(token), ...(payload === undefined ? {} : { payload }) });
@@ -44,7 +47,8 @@ const statuses = (u: { items: { slug: string; status: string }[] }) => u.items.m
 
 beforeEach(async () => {
   db = await freshDatabase();
-  ({ app, identity, contentUploads: uploads } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, runner: { run: fakeRunner().run } }));
+  fake = fakeRunner();
+  ({ app, identity, contentUploads: uploads } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, runner: { run: fake.run } }));
   org = await addOrganisation(identity, "org-a", "Parikshaa");
   await addStaff(identity, org, "owner@parikshaa.test", "owner", "Asha Rao");
   await addStaff(identity, org, "viewer@parikshaa.test", "viewer");
@@ -304,6 +308,124 @@ describe("a bulk upload", () => {
     const u = await upload([mcqItem()]);
     expect(u).toMatchObject({ source: "console", gates: "full" });
     expect((await call("GET", owner, "/practice-admin/content/uploads")).json().uploads[0]).toMatchObject({ source: "console", gates: "full" });
+  });
+});
+
+describe("the text-only path (lane 2A): a new version whose programs and tests are the kept one's", () => {
+  const SEO = {
+    title: "Total of a list: one pass in C++ and Java",
+    description: "Add up a list of gains and losses in one pass: read n values, keep a running total in a 64-bit integer, and print it in C++, Java and Python.",
+    keywords: ["running total", "sum of array", "one pass", "c++ array sum"],
+  };
+  const staff = { orgId: "org-a" as OrgId, id: "content-import", name: "Content import" };
+  /** Three hints, as the rules ask, a word of each changed: text only. */
+  const hints = (word: string) => [`Walk the list ${word}.`, "Keep a running total as you go.", "Add each value to the total, then print it."];
+  const reused = (item: { readonly warnings: readonly string[] }) => item.warnings.some((w) => w.startsWith(GATES_REUSED));
+  const live = async (slug: string) => (await new PracticeStore(pgliteExecutor(db)).problemBySlug(practiceStaff(org), slug))!;
+  const seoOf = async (namespace: "problem" | "lesson", slug: string) => (await new ContentStore(pgliteExecutor(db)).pageSeo({ orgId: org, actor: "staff" }, namespace, [slug])).get(slug) ?? null;
+  const lessonText = (over: Record<string, unknown> = {}) => lessonItem({ sections: lessonItem().sections.map((s) => ({ ...s, body: `${s.body} A sentence a writer added.` })), ...over });
+
+  it("passes on the kept version's gates, the runner given nothing, and goes live with its new text and search fields", async () => {
+    const first = await upload([dsaItem(), sqlItem(), mcqItem(), lessonItem()]);
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: first.id })).json()).toMatchObject({ refused: [] });
+    const before = await live("list-total");
+    const asked = fake.requests.length;
+    expect(asked).toBeGreaterThan(0);
+
+    const editorial = `${dsaItem().editorial}\n\nA paragraph a writer added to the editorial.`;
+    const second = await upload([
+      dsaItem({ version: 2, editorial, seo: SEO, editorial_length: { form: "standard", target_words: 200 } }),
+      sqlItem({ version: 2, editorial: `${sqlItem().editorial}\n\nOne more line.` }),
+      mcqItem({ version: 2, title: "Two heaps of mangoes" }),
+      lessonText({ version: 2, seo: SEO }),
+    ]);
+    expect(statuses(second)).toEqual([
+      ["list-total", "passed"],
+      ["sql-customer-totals", "passed"],
+      ["apt-quant-two-numbers", "passed"],
+      ["os-what-a-process-is", "passed"],
+    ]);
+    // Not one request: every item passed on version 1's gates, and says so.
+    expect(fake.requests.length).toBe(asked);
+    for (const item of second.items) {
+      expect(reused(item), item.slug).toBe(true);
+      expect(item.warnings.find((w: string) => w.startsWith(GATES_REUSED))).toContain("version 1 passed the runner's gates (every gate)");
+      expect(item.current).toMatchObject({ version: 2, state: "draft", publishedVersion: 1 });
+    }
+
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: second.id })).json()).toMatchObject({ published: expect.arrayContaining([{ namespace: "problem", slug: "list-total", version: 2 }]), refused: [] });
+    const after = await live("list-total");
+    expect(after.editorial).toContain("A paragraph a writer added to the editorial.");
+    // The same tests, expected outputs and limits as version 1's: only the text is new.
+    expect(after.question).toEqual(before.question);
+    expect((await call("GET", null, "/practice/learn/lessons/os-what-a-process-is")).json().body).toContain("A sentence a writer added.");
+    expect(await seoOf("problem", "list-total")).toEqual(SEO);
+    expect(await seoOf("lesson", "os-what-a-process-is")).toEqual(SEO);
+    expect(await seoOf("problem", "sql-customer-totals")).toBeNull();
+
+    // Version 3 without seo: the page has none again.
+    const third = await upload([dsaItem({ version: 3, editorial })]);
+    expect(reused(third.items[0])).toBe(true);
+    await call("POST", owner, "/practice-admin/content/publish", { upload: third.id });
+    expect(await seoOf("problem", "list-total")).toBeNull();
+    expect(fake.requests.length).toBe(asked);
+  });
+
+  it("runs every gate again when a test or a time limit changed, or a hands-on task's tests", async () => {
+    const first = await upload([dsaItem(), lessonItem()]);
+    await call("POST", owner, "/practice-admin/content/publish", { upload: first.id });
+    const base = dsaItem();
+    const plan = base.test_plan.map((g) => (g.group === "samples" ? { ...g, tests: g.tests!.map((t, i) => (i === 1 ? { ...t, explanation: "-5 and 5 make 0." } : t)) } : g));
+    let version = 1;
+    for (const over of [{ limits: { ...base.limits, time_ms: { ...base.limits.time_ms, python: 4000 } } }, { test_plan: plan }]) {
+      const asked = fake.requests.length;
+      const next = await upload([dsaItem({ version: ++version, ...over })]);
+      expect(statuses(next), JSON.stringify(over)).toEqual([["list-total", "passed"]]);
+      expect(reused(next.items[0]), JSON.stringify(over)).toBe(false);
+      expect(fake.requests.length, JSON.stringify(over)).toBeGreaterThan(asked);
+    }
+    // The last of them is kept: a text-only version after it passes on its gates.
+    const asked = fake.requests.length;
+    const text = await upload([dsaItem({ version: ++version, test_plan: plan, hints: hints("once") })]);
+    expect(reused(text.items[0])).toBe(true);
+    expect(fake.requests.length).toBe(asked);
+
+    const task = lessonItem().hands_on[0]!;
+    const tests = await upload([lessonItem({ version: 2, hands_on: [{ ...task, tests: [...task.tests, { id: "t4", input: "7 8\n", expected: "15\n", hidden: true }] }] })]);
+    expect(statuses(tests)).toEqual([["os-what-a-process-is", "passed"]]);
+    expect(reused(tests.items[0])).toBe(false);
+    expect(fake.requests.length).toBeGreaterThan(asked);
+  });
+
+  it("does not take produce-only gates for a console upload's every gate, and takes every gate for an import's produce-only", async () => {
+    // Imported from the repository with produce-only gates: a console upload of a text-only version runs every gate.
+    const imported = await uploads.importBundle(staff, readBundle(new TextEncoder().encode(bundleJson([dsaItem()]))), { name: "S0", bytes: 1 }, { gates: "produce" });
+    await uploads.idle(org);
+    expect((await uploads.detail(org, imported.id)).items[0]).toMatchObject({ status: "passed" });
+    let asked = fake.requests.length;
+    const console1 = await upload([dsaItem({ version: 2, hints: hints("once") })]);
+    expect(statuses(console1), JSON.stringify(console1.items[0])).toEqual([["list-total", "passed"]]);
+    expect(reused(console1.items[0])).toBe(false);
+    expect(console1.items[0].warnings).not.toContain(NOT_CHECKED.produce);
+    expect(fake.requests.some((r, i) => i >= asked && r.language === "java")).toBe(true);
+
+    // Now version 2 passed every gate: an import's text-only version 3 passes on them, produce-only as it asks.
+    asked = fake.requests.length;
+    const later = await uploads.importBundle(staff, readBundle(new TextEncoder().encode(bundleJson([dsaItem({ version: 3, hints: hints("one time") })]))), { name: "S0", bytes: 1 }, { gates: "produce" });
+    await uploads.idle(org);
+    const done = (await uploads.detail(org, later.id)).items[0]!;
+    expect(done).toMatchObject({ status: "passed" });
+    expect(reused(done)).toBe(true);
+    expect(fake.requests.length).toBe(asked);
+
+    // And an import's text-only version over the produce-only one it made itself passes on those, said so.
+    const v4 = await uploads.importBundle(staff, readBundle(new TextEncoder().encode(bundleJson([dsaItem({ version: 4, hints: hints("one pass") })]))), { name: "S0", bytes: 1 }, { gates: "produce" });
+    await uploads.idle(org);
+    const four = (await uploads.detail(org, v4.id)).items[0]!;
+    expect(reused(four)).toBe(true);
+    expect(four.warnings.find((w) => w.startsWith(GATES_REUSED))).toContain("version 3 passed the runner's gates (produce only)");
+    expect(four.warnings).toContain(NOT_CHECKED.produce);
+    expect(fake.requests.length).toBe(asked);
   });
 });
 

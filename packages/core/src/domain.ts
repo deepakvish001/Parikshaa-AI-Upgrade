@@ -197,6 +197,19 @@ export type CodeChecker =
   /** A Python 3 program, run as `checker.py input expected output`: exit 0 accepts, 1 rejects. For problems with many right answers. */
   | { readonly kind: "custom"; readonly source: string };
 
+/** How long and how much memory a program may take on each test. */
+export interface CodeLimits {
+  /** Per test; the judge's for every language (the largest of `timeMsByLanguage`, for a published content item). */
+  readonly timeMs?: number;
+  readonly memoryMb?: number;
+  /**
+   * Each language's own time limit per test (plan P35g: a content item's `limits.time_ms`, one for each language it
+   * offers), what Learn shows for the language a learner chose (P35u). Only languages the question offers. `timeMs`
+   * stays the largest, which the judge uses until it reads these.
+   */
+  readonly timeMsByLanguage?: Readonly<Record<string, number>>;
+}
+
 export interface CodeQuestion extends QuestionBase {
   readonly kind: "code";
   /** The default language, and the only one unless `languages` says otherwise. */
@@ -227,7 +240,7 @@ export interface CodeQuestion extends QuestionBase {
    * of `tests`, never beside it. Server-side only: no route schema carries it.
    */
   readonly storedTests?: StoredTests;
-  readonly limits?: { readonly timeMs?: number; readonly memoryMb?: number };
+  readonly limits?: CodeLimits;
   /**
    * An AI-fluency question (plan row 87): the candidate may ask an AI
    * assistant while answering, as they would at work. Every prompt and reply

@@ -1,4 +1,4 @@
-import type { OrgId, TextLanguage } from "@parikshaa/core";
+import { codeLimitsProblems, type CodeLimits, type OrgId, type TextLanguage } from "@parikshaa/core";
 import { z } from "zod";
 import { moveTimeout, storedFloor } from "./inline-tests.js";
 import { problemTextOverlay, type PracticeScope, type ProblemTextOverlay } from "./practice-store.js";
@@ -229,6 +229,17 @@ export interface PlacedItem {
   readonly placement: readonly { readonly track: string; readonly module: string; readonly position: number }[];
   /** A lesson's hands-on task ids, in order. */
   readonly handsOn: readonly string[];
+}
+
+/** The version kept under a slug, as the text-only path reads it (`ContentStore.keptGates`). */
+export interface KeptGates {
+  readonly type: ContentType;
+  readonly version: number;
+  readonly hash: string;
+  readonly item: unknown;
+  readonly built: unknown;
+  /** The runner gates its upload ran. */
+  readonly gates: GateMode;
 }
 
 /** A slug's published version as the language rules see it (`ContentStore.publishedTexts`). */
@@ -954,6 +965,24 @@ export class ContentStore {
   }
 
   /**
+   * What the version kept under a slug was checked with, for the text-only path (content-uploads.ts `gateInputs`):
+   * its type, version, hash, item and built, and the runner gates its upload ran (`full` or `produce`). Null when nothing is kept under the slug.
+   */
+  async keptGates(orgId: OrgId, namespace: ContentNamespace, slug: string): Promise<KeptGates | null> {
+    return this.#sql.transaction(async (tx) => {
+      const rows = await tx.query<{ type: ContentType; version: number; hash: string; item: unknown; built: unknown; gates: GateMode }>(
+        `SELECT c.type, c.version, c.hash, c.item, c.built, u.gates
+           FROM content_items c
+           JOIN content_uploads u ON u.org_id = c.org_id AND u.id = c.upload_id
+          WHERE c.org_id = $1 AND c.namespace = $2 AND c.slug = $3`,
+        [orgId, namespace, slug],
+      );
+      const r = rows[0];
+      return r === undefined ? null : { type: r.type, version: Number(r.version), hash: r.hash, item: r.item, built: r.built, gates: r.gates };
+    }, staff(orgId));
+  }
+
+  /**
    * Each of these slugs that has a published version: which version, its
    * languages, and its base text as Learn shows it (the live row's title and
    * stem, or a lesson's title and body), for the language rule on a later
@@ -1355,6 +1384,8 @@ export class ContentStore {
         text_language: string | null;
         translations: unknown;
         fit: LiveFit | null;
+        limits: unknown;
+        seo: unknown;
         seen: string | null;
       }>(
         `SELECT k.namespace, k.slug, k.type, k.version, k.published_version, k.kept,
@@ -1371,6 +1402,8 @@ export class ContentStore {
                 coalesce(p.text_language, l.text_language) AS text_language,
                 CASE WHEN k.kept THEN coalesce(p.translations, l.translations) END AS translations,
                 CASE WHEN k.kept AND p.id IS NOT NULL THEN ${fitOf("p.question")} END AS fit,
+                CASE WHEN k.kept THEN p.question->'limits' END AS limits,
+                CASE WHEN k.kept THEN coalesce(p.seo, l.seo) END AS seo,
                 coalesce(p.updated_at, l.updated_at)::text AS seen
            FROM (SELECT namespace, slug, type, version, published_version, problem_id, lesson_id, item, built, children,
                         version = published_version AND hash = published_hash AS kept
@@ -1411,7 +1444,16 @@ export class ContentStore {
           row:
             r.row_id === null || r.seen === null
               ? null
-              : { id: r.row_id, text: r.text ?? "", seen: r.seen, textLanguage: (r.text_language ?? "en") as TextLanguage, translations: r.translations ?? {}, fit: r.fit ?? null },
+              : {
+                  id: r.row_id,
+                  text: r.text ?? "",
+                  seen: r.seen,
+                  textLanguage: (r.text_language ?? "en") as TextLanguage,
+                  translations: r.translations ?? {},
+                  fit: r.fit ?? null,
+                  limits: r.limits ?? null,
+                  seo: r.seo ?? null,
+                },
           children:
             r.kept && r.namespace === "lesson" && isObject(r.children)
               ? Object.entries(r.children ?? {}).flatMap(([slug, id]): LiveChild[] => {
@@ -1430,7 +1472,9 @@ export class ContentStore {
 
   /**
    * Write a live problem's or lesson's text again (`text`, its editorial or
-   * body; absent, as it is) and its texts in other languages, in one write,
+   * body; absent, as it is) and its texts in other languages (with a code
+   * problem's question's `limits` and the row's search fields, when given;
+   * absent, as they are), in one write,
    * only if the row is as it was read (`seen`, its `updated_at`): re-projecting
    * a live row (plan 142p, plan H3). One write, so a second guarded write never
    * finds the row changed by the first (NEXT-UI, H2 note a). The translations
@@ -1444,7 +1488,17 @@ export class ContentStore {
    */
   async setLiveText(
     orgId: OrgId,
-    write: { readonly namespace: ContentNamespace; readonly id: string; readonly seen: string; readonly text?: string; readonly translations: Translations<ProblemTextOverlay> | Translations<LessonTextOverlay> },
+    write: {
+      readonly namespace: ContentNamespace;
+      readonly id: string;
+      readonly seen: string;
+      readonly text?: string;
+      readonly translations: Translations<ProblemTextOverlay> | Translations<LessonTextOverlay>;
+      /** A code problem's question's `limits` in place of its own (plan P35g: each language's time limit); absent, as they are. Nothing else of the question. */
+      readonly limits?: CodeLimits;
+      /** The row's search fields (migration 0090; null, none); absent, as they are. */
+      readonly seo?: ContentSeo | null;
+    },
   ): Promise<boolean> {
     const lesson = write.namespace === "lesson";
     const stored = lesson
@@ -1452,20 +1506,31 @@ export class ContentStore {
       : storedTranslations(PROBLEM_TRANSLATIONS, write.translations as Translations<ProblemTextOverlay>);
     const table = lesson ? "prep_lessons" : "practice_problems";
     const column = lesson ? "body" : "editorial";
+    if (lesson && write.limits !== undefined) throw new Error(`prep_lessons ${write.id}: a lesson has no question to hold limits`);
+    const seo = write.seo === undefined || write.seo === null ? null : JSON.stringify(contentSeo.parse(write.seo));
+    const question = lesson ? "NULL::text AS kind, NULL::jsonb AS languages, NULL::text AS language" : "question->>'kind' AS kind, question->'languages' AS languages, question->>'language' AS language";
     return this.#sql.transaction(async (tx) => {
-      const [row] = await tx.query<{ fit: LiveFit | null; text_language: string }>(
-        `SELECT ${lesson ? "NULL::jsonb" : fitOf("question")} AS fit, text_language FROM ${table} WHERE org_id = $1 AND id = $2 AND updated_at = $3::timestamptz FOR UPDATE`,
+      const [row] = await tx.query<{ fit: LiveFit | null; text_language: string; kind: string | null; languages: unknown; language: string | null }>(
+        `SELECT ${lesson ? "NULL::jsonb" : fitOf("question")} AS fit, text_language, ${question}
+           FROM ${table} WHERE org_id = $1 AND id = $2 AND updated_at = $3::timestamptz FOR UPDATE`,
         [orgId, write.id, write.seen],
       );
       if (row === undefined) return false;
       const refused = liveTextRefusal({ namespace: write.namespace, textLanguage: row.text_language, fit: row.fit }, write.translations);
       if (refused !== null) throw new Error(`${table} ${write.id}: ${refused}`);
-      await tx.query(`UPDATE ${table} SET ${column} = COALESCE($3, ${column}), translations = $4::jsonb, updated_at = now() WHERE org_id = $1 AND id = $2`, [
-        orgId,
-        write.id,
-        write.text ?? null,
-        stored,
-      ]);
+      if (write.limits !== undefined) {
+        // Checked as a question's are (core validate.ts), against the languages its question offers.
+        if (row.kind !== "code") throw new Error(`${table} ${write.id}: limits on a question that is not code (${row.kind ?? "none"})`);
+        const languages = Array.isArray(row.languages) ? row.languages.filter((l): l is string => typeof l === "string") : row.language === null ? [] : [row.language];
+        const wrong = codeLimitsProblems(write.limits, languages, "limits");
+        if (wrong.length > 0) throw new Error(`${table} ${write.id}: ${wrong.map((p) => `${p.path}: ${p.message}`).join("; ")}`);
+      }
+      const setLimits = write.limits === undefined ? "" : ", question = jsonb_set(question, '{limits}', $7::jsonb)";
+      await tx.query(
+        `UPDATE ${table} SET ${column} = COALESCE($3, ${column}), translations = $4::jsonb, seo = CASE WHEN $5::boolean THEN $6::jsonb ELSE seo END${setLimits}, updated_at = now()
+          WHERE org_id = $1 AND id = $2`,
+        [orgId, write.id, write.text ?? null, stored, write.seo !== undefined, seo, ...(write.limits === undefined ? [] : [JSON.stringify(write.limits)])],
+      );
       return true;
     }, move(orgId));
   }
@@ -1678,10 +1743,21 @@ export interface LiveTextItem {
   /**
    * The practice problem (DSA, SQL, MCQ) or lesson it was written to: its id, its editorial or body (empty when the
    * item is not the one kept), its language and texts in other languages, what of its question they must fit (a
-   * problem's, when its item is the one kept; else null), and its `updated_at` as read, for a guarded write. Null when
-   * the row is gone.
+   * problem's, when its item is the one kept; else null), a problem's question's limits and the row's search fields,
+   * and its `updated_at` as read, for a guarded write. Null when the row is gone.
    */
-  readonly row: { readonly id: string; readonly text: string; readonly seen: string; readonly textLanguage: TextLanguage; readonly translations: unknown; readonly fit: LiveFit | null } | null;
+  readonly row: {
+    readonly id: string;
+    readonly text: string;
+    readonly seen: string;
+    readonly textLanguage: TextLanguage;
+    readonly translations: unknown;
+    readonly fit: LiveFit | null;
+    /** A problem's question's `limits` as read (null for a lesson, or a question without them), when its item is the one kept. */
+    readonly limits: unknown;
+    /** Its search fields as read (migration 0090), when its item is the one kept; null for none. */
+    readonly seo: unknown;
+  } | null;
   /** A lesson's quiz and hands-on problems whose rows are there, when its item is the one kept; none for the rest. */
   readonly children: readonly LiveChild[];
 }

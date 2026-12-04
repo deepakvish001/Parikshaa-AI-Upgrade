@@ -1,8 +1,9 @@
-import { isTextLanguage, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { isTextLanguage, type CodeLimits, type OrgId, type TextLanguage } from "@parikshaa/core";
 import {
   liveTextRefusal,
   moduleTextOverlay,
   trackTextOverlay,
+  type ContentSeo,
   type ContentStore,
   type LiveChild,
   type LiveTextItem,
@@ -12,7 +13,7 @@ import {
 } from "@parikshaa/store";
 import type { z } from "zod";
 import type { Built } from "./content-gates.js";
-import { overlaysOf, project, TEXT_FORMATS, trackSpecs, trackTexts, type ProblemProjection, type RowTexts, type TextFormat } from "./content-publish.js";
+import { overlaysOf, pageSeo, project, TEXT_FORMATS, trackSpecs, trackTexts, type ProblemProjection, type RowTexts, type TextFormat } from "./content-publish.js";
 
 /**
  * Write the live rows' text again as publishing writes it now (plan 142p,
@@ -32,12 +33,17 @@ import { overlaysOf, project, TEXT_FORMATS, trackSpecs, trackTexts, type Problem
  *   `prep_lessons.body`;
  * - their `translations`: each other language the item has, as publishing
  *   writes it (content-publish.ts `overlaysOf`);
+ * - a DSA problem's `question.limits`, with each language's time limit
+ *   (`timeMsByLanguage`, plan P35g; lane 2A): the S0-S5 rows have only the
+ *   largest. Nothing else of the question;
+ * - the row's search fields (`seo`, migration 0090), as the item gives them;
  * - a lesson's quiz and hands-on problems' `translations` (their editorials
  *   are the quiz's explanation and the task's solution as written, which
  *   this changes in no language: their own text is never written).
  * Then each track a stored manifest declares (`ContentStore.latestManifests`):
  * its and its modules' texts in other languages (`trackTexts`). Nothing else:
- * never a question, its tests or stored tests, a built, a title.
+ * never a question's tests or stored tests or anything but its limits, a
+ * built, a title.
  *
  * Only a row that still holds what a publish wrote is written: its text as
  * publishing writes it now, or as it wrote it before (`TEXT_FORMATS`: from plan
@@ -86,6 +92,10 @@ export interface ReprojectCounts {
   readonly text: number;
   /** Of `differ`, not `edited`: the texts in other languages differ (a row live before plan H3 has none). */
   readonly translations: number;
+  /** Of `differ`, not `edited`: a DSA problem's question's limits differ (a row live before lane 2A has no `timeMsByLanguage`). */
+  readonly limits: number;
+  /** Of `differ`, not `edited`: the search fields differ (`seo`, migration 0090). */
+  readonly seo: number;
   /** Written again. */
   readonly rewritten: number;
   /** Left: the row changed between the read and the write (a publish, a staff edit). The next run takes it again. */
@@ -136,7 +146,7 @@ export interface ReprojectReport {
 }
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
-const counts = (): Mutable<ReprojectCounts> => ({ rows: 0, differ: 0, text: 0, translations: 0, rewritten: 0, changed: 0, edited: 0, unfit: 0 });
+const counts = (): Mutable<ReprojectCounts> => ({ rows: 0, differ: 0, text: 0, translations: 0, limits: 0, seo: 0, rewritten: 0, changed: 0, edited: 0, unfit: 0 });
 
 /** JSON with every object's keys in order: two values with the same content give the same text, as jsonb keeps them in its own order. */
 function canonical(value: unknown): string {
@@ -167,6 +177,10 @@ interface Wanted {
   readonly published: readonly string[];
   readonly texts: RowTexts;
   readonly children: readonly ProblemProjection[];
+  /** A code problem's question's limits as publishing writes them now; undefined for a question without them (an SQL problem, an MCQ, a lesson). */
+  readonly limits: CodeLimits | undefined;
+  /** Its search fields as publishing writes them now (null: none). */
+  readonly seo: ContentSeo | null;
 }
 
 function wanted(live: LiveTextItem): Wanted | null {
@@ -176,11 +190,14 @@ function wanted(live: LiveTextItem): Wanted | null {
   const texts = text === null ? null : overlaysOf(live.type, live.item, built);
   if (text === null || texts === null) return null;
   const projected = project(live.type, live.item, built);
+  const question = projected.kind === "problem" ? projected.problem.question : null;
   return {
     text,
     published: TEXT_FORMATS.map((f) => (f === "now" ? text : (textIn(live, built, f) ?? ""))),
     texts,
     children: projected.kind === "lesson" ? [...projected.quiz, ...projected.handsOn] : [],
+    limits: question?.kind === "code" ? question.limits : undefined,
+    seo: pageSeo(live.type, live.item),
   };
 }
 
@@ -254,8 +271,10 @@ export async function reprojectLive(options: {
       const field = live.namespace === "lesson" ? "body" : "editorial";
       const textDiffers = want.text !== row.text;
       const translationsDiffer = canonical(row.translations) !== canonical(want.texts.main);
+      const limitsDiffer = want.limits !== undefined && canonical(row.limits) !== canonical(want.limits);
+      const seoDiffers = canonical(row.seo) !== canonical(want.seo);
       const published = want.published.includes(row.text);
-      if (!textDiffers && !translationsDiffer) {
+      if (!textDiffers && !translationsDiffer && !limitsDiffer && !seoDiffers) {
         // As publishing writes it: its quiz and hands-on problems below may still want theirs.
       } else if (!published && !force) {
         c.differ++;
@@ -270,11 +289,27 @@ export async function reprojectLive(options: {
         } else {
           if (textDiffers) c.text++;
           if (translationsDiffer) c.translations++;
+          if (limitsDiffer) c.limits++;
+          if (seoDiffers) c.seo++;
           if (!dryRun) {
-            const wrote = await guarded(() => content.setLiveText(orgId, { namespace: live.namespace, id: row.id, seen: row.seen, ...(textDiffers ? { text: want.text } : {}), translations: want.texts.main }), `${what} v${live.version}`);
+            const write = {
+              namespace: live.namespace,
+              id: row.id,
+              seen: row.seen,
+              ...(textDiffers ? { text: want.text } : {}),
+              translations: want.texts.main,
+              ...(limitsDiffer && want.limits !== undefined ? { limits: want.limits } : {}),
+              ...(seoDiffers ? { seo: want.seo } : {}),
+            };
+            const wrote = await guarded(() => content.setLiveText(orgId, write), `${what} v${live.version}`);
             if (wrote === true) {
               c.rewritten++;
-              const parts = [...(textDiffers ? [`${field} (${row.text.length} to ${want.text.length} characters)`] : []), ...(translationsDiffer ? [`texts in ${Object.keys(want.texts.main).join(", ") || "no other language"}`] : [])];
+              const parts = [
+                ...(textDiffers ? [`${field} (${row.text.length} to ${want.text.length} characters)`] : []),
+                ...(translationsDiffer ? [`texts in ${Object.keys(want.texts.main).join(", ") || "no other language"}`] : []),
+                ...(limitsDiffer ? ["time limits"] : []),
+                ...(seoDiffers ? ["search fields"] : []),
+              ];
               log(`${orgId}: ${what} v${live.version}: ${parts.join(" and ")} written again${published ? "" : ", over text a publish did not write (--force)"}`);
             } else if (wrote === false) {
               c.changed++;
@@ -374,7 +409,7 @@ export function formatReproject(orgId: OrgId, r: ReprojectReport): string {
   const edited = (c: ReprojectCounts) =>
     (c.edited > 0 ? `; ${c.edited} not as a publish wrote them, left (listed above)` : "") +
     (c.unfit > 0 ? `; ${c.unfit} whose row would refuse their texts in other languages (a question edited on the site), left (listed above)` : "");
-  const parts = (c: ReprojectCounts) => `${c.text} text, ${c.translations} texts in other languages`;
+  const parts = (c: ReprojectCounts) => `${c.text} text, ${c.translations} texts in other languages, ${c.limits} time limits, ${c.seo} search fields`;
   const line = (what: string, c: ReprojectCounts) =>
     r.dryRun
       ? `  ${what}: ${c.differ - c.edited - c.unfit} of ${c.rows} would be written again (${parts(c)})${edited(c)}`
