@@ -103,18 +103,17 @@ test("on a phone, on paper: the sheet and a lesson fit and pass axe; signed out 
   // Previous and Next carry the other item's title: a long one wraps inside its button on a 320 px phone
   // (staging T2, 4 Dec 2026: "Next: <title>" pushed lesson pages up to 97 px wider than the screen).
   const long = ", with a title long enough that it cannot sit on one line of a small phone";
-  const trackView = new RegExp(`/practice/${site}/tracks/[^/?]+(\\?.*)?$`);
-  await page.route(trackView, async (route) => {
-    const response = await route.fetch();
-    const view = (await response.json()) as { modules: { items: { title: string }[] }[] };
-    for (const part of view.modules) for (const item of part.items) item.title += long;
-    await route.fulfill({ response, json: view });
-  });
   await page.setViewportSize({ width: 320, height: 700 });
-  await page.reload();
-  await expect(page.locator(".ll-foot a.ln-btn").first()).toContainText(long.slice(2));
+  const before = page.locator(".ll-foot a.ln-btn").first();
+  await expect(before).toBeVisible();
+  // The title is lengthened in place: the track comes through the service worker, which page.route does not see.
+  await before.evaluate((link, more) => {
+    const label = [...link.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim() !== "");
+    if (label === undefined) throw new Error("the Previous button has no text");
+    label.textContent = `${label.textContent ?? ""}${more}`;
+  }, long);
+  await expect(before).toContainText(long.slice(2));
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
-  await page.unroute(trackView);
   await page.setViewportSize({ width: 390, height: 844 });
 
   await page.evaluate((key) => localStorage.removeItem(key), `parikshaa.practice.${site}.session`);
