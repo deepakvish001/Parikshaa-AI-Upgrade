@@ -201,6 +201,8 @@ export function FocusBar({ back, home, title, sub, titleAs = "h1", center, right
 export interface PaneDef<Id extends string = string> {
   readonly id: Id;
   readonly label: string;
+  /** What its tab shows after the icon on a phone, in place of `label` (the label with a tag, say). It names the tab and its pane there, so it must read as the label does. */
+  readonly tab?: ReactNode;
   readonly icon?: ReactNode;
   readonly content: ReactNode;
   /** Its share of the width when open, against the other open panes (Problem 0.31, Code 0.42, Sahayak 0.3). */
@@ -377,7 +379,7 @@ export function Panes<Id extends string>({
               onKeyDown={(event) => onTabKey(event, index)}
             >
               {pane.icon}
-              {pane.label}
+              {pane.tab ?? pane.label}
             </button>
           ))}
         </div>

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { cells, inlineLinks, inlinePieces, renderedMarkdown, SAFE_LINK, type InlinePiece, type RenderedLink } from "./content-markdown.js";
+import { cells, inlineLinks, inlinePieces, linkHref, renderedMarkdown, SAFE_LINK, type InlinePiece, type RenderedLink } from "./content-markdown.js";
 
 /**
  * The gate's reading of learner Markdown is Learn's renderer's
@@ -69,8 +69,9 @@ function regexLinks(s: string, out: RenderedLink[] = []): RenderedLink[] {
   for (const p of regexPieces(s)) {
     if (p.kind === "strong" || p.kind === "em") regexLinks(p.inner, out);
     else if (p.kind === "link") {
-      out.push({ label: p.label, href: p.href, drawn: SAFE_LINK.test(p.href) });
-      if (SAFE_LINK.test(p.href)) regexLinks(p.label, out);
+      const drawn = linkHref(p.href) !== null;
+      out.push({ label: p.label, href: p.href, drawn });
+      if (drawn) regexLinks(p.label, out);
     }
   }
   return out;
@@ -103,9 +104,12 @@ describe("the renderer's reading, kept in step", () => {
 
   it("uses the renderer's rule for which links it draws, and its inline() reads the pieces as inlineLinks() does", () => {
     expect(RENDERER).toContain(`const SAFE_LINK = ${SAFE_LINK.toString()};`);
+    expect(sourceOf(MINE, "export function linkHref(", "\n}\n"), "linkHref() in packages/brand/src/markdown.tsx changed: copy it into content-markdown.ts").toBe(
+      sourceOf(RENDERER, "export function linkHref(", "\n}\n"),
+    );
     // inline() itself: what it reads again inside a piece. If it changes, inlineLinks() must change with it.
     const inline = sourceOf(RENDERER, "export function inline(", "\n}\n");
-    expect(createHash("sha256").update(inline).digest("hex"), "inline() in packages/brand/src/markdown.tsx changed: make inlineLinks() read the same, then update this hash").toBe("ffadec405d628360db97fa1d63b259e69a7800b37d4e0b42803299dbd1fd5746");
+    expect(createHash("sha256").update(inline).digest("hex"), "inline() in packages/brand/src/markdown.tsx changed: make inlineLinks() read the same, then update this hash").toBe("478b9980e2ebc9a93258a22e49bd14e975821aca6d908a806dcc5e07b433dfc6");
   });
 
   it("finds the pieces the pattern finds, on random text made of the characters that matter", () => {

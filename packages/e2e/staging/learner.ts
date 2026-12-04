@@ -1,3 +1,4 @@
+import { randomBytes, randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -63,8 +64,10 @@ export async function learner(page: Page, name: string): Promise<Learner> {
     keep(name, who);
     return who;
   }
-  const made = `staging-t3-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.invalid`;
-  const secret = `t3-${Math.random().toString(36).slice(2)}-${Date.now().toString(36)}`;
+  // A real account on staging, so its password comes from the system's secure generator (CodeQL js/insecure-randomness,
+  // PR #137: Math.random's next values can be worked out from a few it gave): 144 bits, and an address no other run has.
+  const made = `staging-t3-${Date.now()}-${randomUUID()}@example.invalid`;
+  const secret = `t3-${randomBytes(18).toString("base64url")}`;
   const got = await post(page, "/signup", null, { name: "Staging T3", email: made, password: secret });
   expect(got.status, `sign up ${made}: ${got.text.slice(0, 200)}`).toBe(201);
   const who = { email: made, password: secret, token: (JSON.parse(got.text) as { token: string }).token, made: true };

@@ -1,6 +1,7 @@
 import type { Student } from "@parikshaa/store";
 import { parseCsv } from "./bank-import.js";
 import { indianMobile } from "./candidate-import.js";
+import { isEmailAddress, withoutTrailing } from "./linear-text.js";
 
 /**
  * A college's students from a spreadsheet (docs/PREP-TRACKER.md, V2-12 CL8),
@@ -36,14 +37,15 @@ const ALIASES: Readonly<Record<string, readonly string[]>> = {
   backlogs: ["backlogs", "active_backlogs", "backlog", "arrears", "kt"],
 };
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** An address longer than this is refused before its shape is looked at (RFC 5321: a path of 256, its brackets included). */
+const MAX_EMAIL = 254;
 
 export function importStudents(csv: string): { readonly students: readonly Student[]; readonly problems: readonly StudentProblem[] } {
   const [header, ...body] = parseCsv(csv).filter((cells) => cells.some((c) => c.trim() !== ""));
   if (header === undefined) return { students: [], problems: [{ row: 1, message: "The file is empty." }] };
   if (body.length > MAX_STUDENTS) return { students: [], problems: [{ row: 1, message: `At most ${MAX_STUDENTS} students per import.` }] };
 
-  const columns = header.map((h) => h.trim().toLowerCase().replace(/[.\s-]+/g, "_").replace(/_+$/, ""));
+  const columns = header.map((h) => withoutTrailing(h.trim().toLowerCase().replace(/[.\s-]+/g, "_"), "_"));
   const index = (field: string) => columns.findIndex((c) => ALIASES[field]!.includes(c));
   const at = Object.fromEntries(Object.keys(ALIASES).map((f) => [f, index(f)])) as Record<keyof typeof ALIASES, number>;
   if (at.ref === -1) return { students: [], problems: [{ row: 1, message: "The header row needs a roll number column: roll_number, ref or enrollment_no." }] };
@@ -64,7 +66,8 @@ export function importStudents(csv: string): { readonly students: readonly Stude
     seen.set(ref, row);
 
     const email = cell("email");
-    if (email !== "" && !EMAIL.test(email)) return fail(`"${email}" is not an email address.`);
+    if (email.length > MAX_EMAIL) return fail(`"${email.slice(0, 40)}…" is too long for an email address.`);
+    if (email !== "" && !isEmailAddress(email)) return fail(`"${email}" is not an email address.`);
     const phoneRaw = cell("phone");
     const phone = phoneRaw === "" ? null : indianMobile(phoneRaw);
     if (phoneRaw !== "" && phone === null) return fail(`"${phoneRaw}" is not an Indian mobile number.`);

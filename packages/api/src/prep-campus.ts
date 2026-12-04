@@ -1,5 +1,6 @@
 import type { OrgId } from "@parikshaa/core";
 import { CohortNameTaken, practiceStaff, type Cohort, type PrepCampusStore, type PrepPlusStore } from "@parikshaa/store";
+import { isBareEmailAddress } from "./linear-text.js";
 import { PracticeError } from "./practice.js";
 
 /**
@@ -13,7 +14,6 @@ import { PracticeError } from "./practice.js";
 
 /** Addresses in one import, at most. */
 export const MAX_COHORT_ROWS = 5000;
-const EMAIL = /^[^\s@,;"<>]+@[^\s@,;"<>]+\.[^\s@,;"<>]+$/;
 const DAY_MS = 86_400_000;
 
 export interface CohortImport {
@@ -40,7 +40,7 @@ export function cohortEmails(csv: string): { emails: string[]; invalid: { line: 
   let column = 0;
   let start = 0;
   const head = cells(lines[0] ?? "").map((c) => c.toLowerCase());
-  if (!head.some((c) => EMAIL.test(c))) {
+  if (!head.some((c) => isBareEmailAddress(c))) {
     const at = head.findIndex((c) => c === "email" || c === "e-mail" || c === "email address");
     if (at >= 0) column = at;
     start = 1;
@@ -54,7 +54,7 @@ export function cohortEmails(csv: string): { emails: string[]; invalid: { line: 
     if (lines[i]!.trim() === "") continue;
     rows++;
     const value = (cells(lines[i]!)[column] ?? "").toLowerCase();
-    if (!EMAIL.test(value) || value.length > 254) {
+    if (value.length > 254 || !isBareEmailAddress(value)) {
       invalid.push({ line: i + 1, value: value.slice(0, 80) });
     } else if (seen.has(value)) {
       duplicates++;

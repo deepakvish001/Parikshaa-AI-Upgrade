@@ -35,6 +35,7 @@ import {
 import { localizeProblem, TitleCache, titleIn, titleLanguages } from "./content-view.js";
 import { CONTENT_LANE_DEFAULTS, JudgeQueue, type JudgeLane, type JudgeOptions } from "./judge-queue.js";
 import { editorialPrograms } from "./editorial-code.js";
+import { isEmailAddress } from "./linear-text.js";
 import { patternsOf } from "./patterns.js";
 import { RateLimiter } from "./rate-limit.js";
 import { digest, hashPassword } from "./staff-auth.js";
@@ -102,18 +103,27 @@ const NO_RUNNER: CodeRunner = { run: () => Promise.reject(new RunnerUnavailable(
 let decoy: Promise<string> | null = null;
 const decoyHash = () => (decoy ??= argon2Hash(randomBytes(24).toString("base64url")));
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,78}[a-z0-9]$/;
+
+/** `text` without the dashes at its two ends, by hand: `/^-+|-+$/` is quadratic on a long run of them (CodeQL, PR #137). */
+function withoutEdgeDashes(text: string): string {
+  let start = 0;
+  let end = text.length;
+  while (start < end && text[start] === "-") start++;
+  while (end > start && text[end - 1] === "-") end--;
+  return text.slice(start, end);
+}
 
 /** A title as an address: "Two Sum (easy)" → "two-sum-easy". */
 export const slugOf = (title: string): string =>
-  title
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80)
-    .replace(/-+$/, "") || "problem";
+  withoutEdgeDashes(
+    withoutEdgeDashes(
+      title
+        .toLowerCase()
+        .normalize("NFKD")
+        .replace(/[^a-z0-9]+/g, "-"),
+    ).slice(0, 80),
+  ) || "problem";
 
 export interface LearnerSession {
   readonly token: string;
@@ -346,7 +356,7 @@ export class PracticeService {
     const name = input.name.trim();
     const email = input.email.trim();
     if (name.length < 1 || name.length > 80) throw new PracticeError("invalid", "A name is 1 to 80 characters");
-    if (!EMAIL.test(email) || email.length > 200) throw new PracticeError("invalid", "That is not an email address");
+    if (email.length > 200 || !isEmailAddress(email)) throw new PracticeError("invalid", "That is not an email address");
     const passwordHash = await hashPassword(input.password).catch(() => {
       throw new PracticeError("invalid", "A password is at least 12 characters");
     });

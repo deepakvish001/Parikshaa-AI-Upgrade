@@ -4,6 +4,7 @@ import { attemptId as toAttemptId, orgId as toOrgId, resultOf, type OrgId } from
 import { staffScope, type IntegrationStore, type InvitationStore, type LedgerStore, type LtiPlatform, type LtiStore, type OutboxItem } from "@parikshaa/store";
 import { PermanentFailure, type ItemHandler } from "./delivery.js";
 import type { InvitationService } from "./invitation-service.js";
+import { withoutTrailingSlashes } from "./linear-text.js";
 import { checkUrl, safeRequest, UnsafeUrl, type SafeHttpOptions } from "./safe-http.js";
 import { AttemptError, Forbidden, type ExamService } from "./service.js";
 import { can, type Actor } from "./staff-auth.js";
@@ -36,13 +37,6 @@ const CLAIM = "https://purl.imsglobal.org/spec/lti/claim";
 const AGS = "https://purl.imsglobal.org/spec/lti-ags/claim/endpoint";
 const SCORE_SCOPE = "https://purl.imsglobal.org/spec/lti-ags/scope/score";
 const STATE_TTL_MS = 10 * 60 * 1000;
-
-/** `text` without its trailing slashes. A loop, not `/\/+$/`: that regex is quadratic on a long run of slashes. */
-function withoutTrailingSlashes(text: string): string {
-  let end = text.length;
-  while (end > 0 && text[end - 1] === "/") end--;
-  return text.slice(0, end);
-}
 
 export class LtiError extends Error {
   constructor(

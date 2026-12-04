@@ -9,6 +9,7 @@ import {
   type OutboxItem,
   type OutboxStore,
 } from "@parikshaa/store";
+import { withoutTrailingSlashes } from "./linear-text.js";
 
 /**
  * Sending what the outbox holds (ROADMAP §5).
@@ -171,7 +172,7 @@ export class CloudWhatsApp implements WhatsAppSender {
 
   constructor(token: string, phoneNumberId: string, options: { readonly language?: string; readonly baseUrl?: string } = {}) {
     this.#token = token;
-    this.#url = `${(options.baseUrl ?? "https://graph.facebook.com/v21.0").replace(/\/+$/, "")}/${encodeURIComponent(phoneNumberId)}/messages`;
+    this.#url = `${withoutTrailingSlashes(options.baseUrl ?? "https://graph.facebook.com/v21.0")}/${encodeURIComponent(phoneNumberId)}/messages`;
     this.#language = options.language ?? "en";
   }
 

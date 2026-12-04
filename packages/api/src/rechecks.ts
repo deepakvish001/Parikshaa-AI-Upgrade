@@ -12,6 +12,7 @@ import {
   type OrgId,
 } from "@parikshaa/core";
 import { staffScope, type IdentityStore, type InvitationStore, type LedgerStore, type Recheck, type RecheckStore } from "@parikshaa/store";
+import { withoutTrailingSlashes } from "./linear-text.js";
 import { A4, fit, Page, pdf, textWidth, type Rgb } from "./pdf.js";
 import { AttemptError, Forbidden, type ExamService } from "./service.js";
 import { can, type Actor } from "./staff-auth.js";
@@ -161,7 +162,7 @@ export class RecheckService {
     this.#identity = options.identity;
     this.#exams = options.exams;
     this.#codes = new ScorecardCodes(options.secret);
-    this.#publicUrl = options.publicUrl.replace(/\/+$/, "");
+    this.#publicUrl = withoutTrailingSlashes(options.publicUrl);
     this.#now = options.now ?? (() => Date.now());
   }
 

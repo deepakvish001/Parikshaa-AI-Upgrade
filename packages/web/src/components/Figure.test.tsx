@@ -63,7 +63,7 @@ describe("Figure", () => {
     render(<Figure {...PIC} lang="en-IN" />);
     // Named from its content: the page's verb, then the alt in its own language (the img's `lang`). A browser keeps the
     // space after the colon; jsdom's name reading trims it.
-    const button = screen.getByRole("button", { name: new RegExp(`^Enlarge picture: ?${PIC.alt.replace(/\./g, "\\.")}$`) });
+    const button = screen.getByRole("button", { name: (name) => [`Enlarge picture: ${PIC.alt}`, `Enlarge picture:${PIC.alt}`].includes(name) });
     await user.click(button);
     const dialog = screen.getByRole("dialog", { name: "Picture" });
     expect(dialog.querySelector("img")).toHaveAttribute("sizes", "100vw");

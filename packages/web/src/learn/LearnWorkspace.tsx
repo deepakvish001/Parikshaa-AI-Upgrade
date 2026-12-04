@@ -431,9 +431,15 @@ function Loaded({
   const code = problem.question.kind === "code";
   const sql = isSql(problem.question);
   const labels: Record<Pane, string> = { stmt: t(LW.problem), code: t(sql ? LW.query : code ? LW.code : LW.answer), ai: t(T.sahayak) };
-  // Sahayak's pane as a phone's tab (kit Panes takes a plain string) says "Soon" in words while AI is coming in the
-  // paid plan; the toggles below draw it as the tag, and a divider keeps the short names.
+  // While AI is coming in the paid plan Sahayak's pane is named "Sahayak Soon", and its phone tab and toggle draw the
+  // "Soon" tag after the name, as every way in does; a divider keeps the short names.
   const aiPane = useAiSoon() === true ? `${labels.ai} ${t(AI.soon)}` : labels.ai;
+  const aiTab = (
+    <span className="ln-soon-pair">
+      {labels.ai}
+      <SoonTag />
+    </span>
+  );
   const icons: Record<Pane, ReactNode> = { stmt: <FileText />, code: sql ? <Database /> : <CodeXml />, ai: <Sparkles /> };
   const sub = [t(LW[problem.difficulty]), ...problem.tags.slice(0, 2)].join(" · ");
   const toggles = (
@@ -480,7 +486,7 @@ function Loaded({
               <AnswerPane problem={problem} value={value} onChange={change} onClose={() => panes.toggle("code")} onAskWhy={openAi} onEditorial={() => setSide("editorial")} />
             ),
           },
-          { id: "ai", label: aiPane, icon: icons.ai, tone: "ai", weight: 0.3, min: 320, rail: false, content: <SahayakPane open={ai} onClose={closeAi} about={{ kind: "problem", slug: problem.slug, title: problem.title, why }} code={draftCode} /> },
+          { id: "ai", label: aiPane, tab: aiTab, icon: icons.ai, tone: "ai", weight: 0.3, min: 320, rail: false, content: <SahayakPane open={ai} onClose={closeAi} about={{ kind: "problem", slug: problem.slug, title: problem.title, why }} code={draftCode} /> },
         ]}
       />
     </div>

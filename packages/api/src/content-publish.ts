@@ -12,6 +12,7 @@ import {
 } from "@parikshaa/store";
 import { defaultSet, type Built, type BuiltTest } from "./content-gates.js";
 import { localizeItem } from "./content-text.js";
+import { newlinesAsSpaces } from "./linear-text.js";
 import type { ContentChecker, DsaItem, HandsOn, KeptHandsOn, LessonItem, LessonSection, LessonTextOverlay, McqItem, ProblemTextOverlay, SqlItem, Tags, Visual } from "./content/types.js";
 import type { KeptTests } from "./test-sets.js";
 
@@ -133,12 +134,20 @@ function inlineCode(text: string): string {
   return longest === 0 ? `${ticks}${text}${ticks}` : `${ticks} ${text} ${ticks}`;
 }
 
+/**
+ * Markdown source as one cell of a GFM table: each `|` written `\|`, as GFM asks ("including inside other inline
+ * spans"), and nothing else touched. A backslash stays as it is, on purpose: a cell is Markdown, not plain text (code's
+ * `\\` is two backslashes, an author's `\*` an escape), and both readers take `\|` as a pipe wherever it stands, a
+ * backslash before it included (the brand Markdown's cells(); cmark-gfm's unescape_pipes), so a cell's `a\|b` reads
+ * back as `a\|b`. Doubling the backslash too, as CodeQL's js/incomplete-sanitization asks, would show learners two.
+ */
+export function pipesEscaped(markdown: string): string {
+  return markdown.split("|").join("\\|");
+}
+
 /** A table cell as GFM writes one: on one line, its pipes escaped (the brand Markdown reads `\|` as a pipe). */
 const tableCell = (value: unknown) =>
-  String(typeof value === "object" && value !== null ? JSON.stringify(value) : (value ?? ""))
-    .replace(/\s*\n\s*/g, " ")
-    .replace(/\|/g, "\\|")
-    .trim();
+  pipesEscaped(newlinesAsSpaces(String(typeof value === "object" && value !== null ? JSON.stringify(value) : (value ?? "")))).trim();
 
 /**
  * A table visual's `data` (`headers`, `rows` of cells) as a GFM table (plan 1A, STAGING-FINISH §3: the 14 S0-S5 lesson
@@ -169,7 +178,7 @@ export function visualText(visual: Visual, format: TextFormat = "now"): string {
   if (format !== "before-142p" && visual.data.schema === FRAMES_SCHEMA && Array.isArray(frames)) {
     const state = (f: Record<string, unknown>) => (format === "now" && typeof f.step === "string" && f.step.includes("=") ? `${inlineCode(f.step.trim())}: ` : "");
     const steps = frames.flatMap((f) =>
-      typeof f === "object" && f !== null && typeof f.caption === "string" && f.caption.trim() !== "" ? [`${state(f as Record<string, unknown>)}${f.caption.trim().replace(/\s*\n\s*/g, " ")}`] : [],
+      typeof f === "object" && f !== null && typeof f.caption === "string" && f.caption.trim() !== "" ? [`${state(f as Record<string, unknown>)}${newlinesAsSpaces(f.caption.trim())}`] : [],
     );
     return [alt, ...(steps.length === 0 ? [] : ["", ...steps.map((c, i) => `${i + 1}. ${c}`)])].join("\n");
   }
@@ -180,7 +189,7 @@ export function visualText(visual: Visual, format: TextFormat = "now"): string {
   if (visual.kind === "dry-run" && Array.isArray(frames) && frames.length > 0) {
     const rows = frames.filter((f): f is Record<string, unknown> => typeof f === "object" && f !== null);
     const vars = [...new Set(rows.flatMap((f) => (typeof f.vars === "object" && f.vars !== null ? Object.keys(f.vars) : [])))];
-    const cell = (v: unknown) => String(typeof v === "object" && v !== null ? JSON.stringify(v) : (v ?? "")).replace(/\|/g, "\\|").replace(/\n/g, " ");
+    const cell = (v: unknown) => pipesEscaped(String(typeof v === "object" && v !== null ? JSON.stringify(v) : (v ?? ""))).replace(/\n/g, " ");
     const head = ["Step", ...vars, "Note"];
     return [
       alt,
@@ -194,10 +203,27 @@ export function visualText(visual: Visual, format: TextFormat = "now"): string {
 }
 
 /**
- * A line's trailing dry-run marker: `// viz: leaf`, `# viz: combine-left`, nothing after it. Line by line (`m`), and a
- * line ending `\r\n` is a line too: a ZIP made on Windows keeps its line endings, and `$` stops before the `\r`.
+ * A line's trailing dry-run marker from its `//` or `#` on: `// viz: leaf`, `# viz: combine-left`, nothing after it.
+ * The spaces and tabs before it are walked back by hand (withoutVizMarker): the pattern was `[ \t]*(?:\/\/|#) viz: …$`
+ * with `gm`, tried from each character of a long run of tabs, quadratic (1 s on 50,000 tabs), as core's was (PR #137).
  */
-const VIZ_MARKER = /[ \t]*(?:\/\/|#) viz: [a-z0-9_-]+[ \t]*$/gm;
+const VIZ_MARKER = /(?:\/\/|#) viz: [a-z0-9_-]+[ \t]*$/;
+
+/**
+ * Where a line ends, for the marker: each of the four characters `$` stops before with `m` (a line feed, a carriage
+ * return, U+2028, U+2029). A line ending `\r\n` is a line too: a ZIP made on Windows keeps its line endings, and the
+ * marker ends before the `\r`.
+ */
+const LINE_END = /([\n\r\u2028\u2029])/;
+
+/** `line` (no line end in it) without a trailing marker and the spaces and tabs before it, in time linear in the line. */
+function withoutVizMarker(line: string): string {
+  const marker = VIZ_MARKER.exec(line);
+  if (marker === null) return line;
+  let start = marker.index;
+  while (start > 0 && (line[start - 1] === " " || line[start - 1] === "\t")) start--;
+  return line.slice(0, start);
+}
 
 /**
  * Solution code as a learner reads it: each line's trailing `// viz: <id>` or `# viz: <id>` gone. The marker names a
@@ -208,7 +234,11 @@ const VIZ_MARKER = /[ \t]*(?:\/\/|#) viz: [a-z0-9_-]+[ \t]*$/gm;
  * the tab the learner reads, the same text (F2-dryrun.md §3.2.3, "line numbers unchanged").
  */
 export function stripVizMarkers(src: string): string {
-  return src.replace(VIZ_MARKER, "");
+  // Split on a captured line end: lines at even places, their ends between them, kept as they were.
+  return src
+    .split(LINE_END)
+    .map((part, i) => (i % 2 === 0 ? withoutVizMarker(part) : part))
+    .join("");
 }
 
 /** The editorial with its markers replaced: the references' code for `[[code-tabs]]` (without dry-run markers), each visual as text. */

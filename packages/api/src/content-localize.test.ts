@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { contentTypeOf } from "./content-bundle.js";
 import { runGates, type Built } from "./content-gates.js";
 import { readFolder } from "./content-import.js";
-import { overlayProblems, overlaysOf as rowTexts, project, projectIn, projectionProblems, SECTION_CALLOUTS, shownText, textOf, trackSpecs, trackTexts, type Projection, type ProjectionText } from "./content-publish.js";
+import { overlayProblems, overlaysOf as rowTexts, pipesEscaped, project, projectIn, projectionProblems, SECTION_CALLOUTS, shownText, textOf, trackSpecs, trackTexts, type Projection, type ProjectionText } from "./content-publish.js";
 import { keptInBase, localizeItem } from "./content-text.js";
 import type { DsaItem, LessonItem, McqItem, ProblemTextOverlay } from "./content/types.js";
 import { bilingualDsa, bilingualLesson, bilingualMcq, bilingualSql, withHinglish } from "./testing/bilingual-fixtures.js";
@@ -602,7 +602,7 @@ describe("the repository's content in both languages", () => {
           for (const [s, section] of item.sections.entries()) {
             if (section.visual?.kind === "table") {
               // A table visual is a GFM table, its head in each language (plan 1A), a pipe in a cell escaped (`A || B`).
-              const head = (h: readonly string[]) => `| ${h.map((c) => c.replace(/\|/g, "\\|")).join(" | ")} |\n| ${h.map(() => "---").join(" | ")} |`;
+              const head = (h: readonly string[]) => `| ${h.map(pipesEscaped).join(" | ")} |\n| ${h.map(() => "---").join(" | ")} |`;
               expect(en.lesson.body, where).toContain(head(section.visual.data.headers as string[]));
               expect(hi.lesson.body, where).toContain(head(hiSections[s]!.visual!.data!.headers!));
               counts.tables++;

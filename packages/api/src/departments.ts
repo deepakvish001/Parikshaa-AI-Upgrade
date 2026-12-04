@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { DepartmentStore, IdentityStore, StaffRole } from "@parikshaa/store";
 import { parseCsv } from "./bank-import.js";
+import { isEmailAddress } from "./linear-text.js";
 import { AttemptError, Forbidden, type ExamService } from "./service.js";
 import { can, hashPassword, type Actor } from "./staff-auth.js";
 
@@ -14,7 +15,6 @@ import { can, hashPassword, type Actor } from "./staff-auth.js";
  */
 
 const IMPORTABLE: readonly StaffRole[] = ["author", "invigilator", "reviewer", "viewer"];
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const clean = (d: string) => d.trim().replace(/\s+/g, " ").slice(0, 100);
 
 export interface StaffRowDraft {
@@ -102,7 +102,7 @@ export class DepartmentService {
       const name = (r[ni] ?? "").trim().slice(0, 200);
       const roleText = ri < 0 ? "author" : (r[ri] ?? "").trim().toLowerCase() || "author";
       const department = di < 0 ? null : clean(r[di] ?? "") || null;
-      if (!EMAIL.test(email)) return problems.push({ row, message: `"${email}" is not an email address` });
+      if (!isEmailAddress(email)) return problems.push({ row, message: `"${email}" is not an email address` });
       if (name === "") return problems.push({ row, message: "No name" });
       if (!IMPORTABLE.includes(roleText as StaffRole)) return problems.push({ row, message: `Role "${roleText}": use author, invigilator, reviewer or viewer` });
       if (seen.has(email)) return problems.push({ row, message: `${email} is in the sheet twice` });

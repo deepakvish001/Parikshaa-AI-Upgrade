@@ -461,9 +461,12 @@ function SideNav({
       <div className="ln-side-foot">
         <button type="button" className={`ln-side-ai${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai} aria-keyshortcuts="Control+J" {...(mini ? { title: soon ? `${t(T.askSahayak)} · ${t(AI.soon)}` : t(T.askSahayak) } : {})}>
           <Sparkles aria-hidden="true" />
-          {name(t(T.askSahayak))}
+          {/* Its name keeps its width, so "Soon" follows it at the button's gap. */}
+          <span className={mini ? "ln-sr" : undefined}>{t(T.askSahayak)}</span>
           <SoonTag quiet={mini} />
-          {mini ? null : (
+          {/* The bar has no room for both the tag and the key cap: while AI is coming soon (Ctrl+J opens only that card) the
+              tag takes the cap's place, and the shortcut stays in aria-keyshortcuts. */}
+          {mini || soon ? null : (
             <kbd className="ln-kbd" aria-hidden="true">
               Ctrl J
             </kbd>
@@ -864,8 +867,10 @@ function BottomTabs({
   const sahayak = (
     <button type="button" className={`ln-tab${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai}>
       <Sparkles aria-hidden="true" />
-      <span>{t(T.sahayak)}</span>
-      <SoonTag />
+      <span className="ln-soon-pair">
+        {t(T.sahayak)}
+        <SoonTag />
+      </span>
     </button>
   );
   // Launch mode: Aaj, Courses and Sahayak; the top bar's menu still opens the "Aur" sheet.

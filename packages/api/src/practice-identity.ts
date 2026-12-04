@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import type { OrgId } from "@parikshaa/core";
 import type { Learner, OutboxItem, PracticeSite, PracticeStore } from "@parikshaa/store";
 import type { ItemHandler, Mailer } from "./delivery.js";
+import { withoutTrailingSlashes } from "./linear-text.js";
 import { OidcClient, OidcError, randomToken } from "./oidc.js";
 import { PracticeError, type LearnerSession, type PracticeService } from "./practice.js";
 import { RateLimiter } from "./rate-limit.js";
@@ -60,7 +61,7 @@ export class PracticeIdentity {
     this.#store = options.store;
     this.#practice = options.practice;
     this.#secrets = options.secrets;
-    this.#publicUrl = options.publicUrl.replace(/\/+$/, "");
+    this.#publicUrl = withoutTrailingSlashes(options.publicUrl);
     this.#mailer = options.mailer ?? null;
     this.#issuer = options.issuer ?? GOOGLE_ISSUER;
     this.#now = options.now ?? (() => Date.now());
