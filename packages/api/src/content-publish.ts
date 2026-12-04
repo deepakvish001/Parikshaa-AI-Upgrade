@@ -133,12 +133,20 @@ function inlineCode(text: string): string {
   return longest === 0 ? `${ticks}${text}${ticks}` : `${ticks} ${text} ${ticks}`;
 }
 
+/**
+ * Markdown source as one cell of a GFM table: each `|` written `\|`, as GFM asks ("including inside other inline
+ * spans"), and nothing else touched. A backslash stays as it is, on purpose: a cell is Markdown, not plain text (code's
+ * `\\` is two backslashes, an author's `\*` an escape), and both readers take `\|` as a pipe wherever it stands, a
+ * backslash before it included (the brand Markdown's cells(); cmark-gfm's unescape_pipes), so a cell's `a\|b` reads
+ * back as `a\|b`. Doubling the backslash too, as CodeQL's js/incomplete-sanitization asks, would show learners two.
+ */
+export function pipesEscaped(markdown: string): string {
+  return markdown.split("|").join("\\|");
+}
+
 /** A table cell as GFM writes one: on one line, its pipes escaped (the brand Markdown reads `\|` as a pipe). */
 const tableCell = (value: unknown) =>
-  String(typeof value === "object" && value !== null ? JSON.stringify(value) : (value ?? ""))
-    .replace(/\s*\n\s*/g, " ")
-    .replace(/\|/g, "\\|")
-    .trim();
+  pipesEscaped(String(typeof value === "object" && value !== null ? JSON.stringify(value) : (value ?? "")).replace(/\s*\n\s*/g, " ")).trim();
 
 /**
  * A table visual's `data` (`headers`, `rows` of cells) as a GFM table (plan 1A, STAGING-FINISH §3: the 14 S0-S5 lesson
@@ -180,7 +188,7 @@ export function visualText(visual: Visual, format: TextFormat = "now"): string {
   if (visual.kind === "dry-run" && Array.isArray(frames) && frames.length > 0) {
     const rows = frames.filter((f): f is Record<string, unknown> => typeof f === "object" && f !== null);
     const vars = [...new Set(rows.flatMap((f) => (typeof f.vars === "object" && f.vars !== null ? Object.keys(f.vars) : [])))];
-    const cell = (v: unknown) => String(typeof v === "object" && v !== null ? JSON.stringify(v) : (v ?? "")).replace(/\|/g, "\\|").replace(/\n/g, " ");
+    const cell = (v: unknown) => pipesEscaped(String(typeof v === "object" && v !== null ? JSON.stringify(v) : (v ?? ""))).replace(/\n/g, " ");
     const head = ["Step", ...vars, "Note"];
     return [
       alt,

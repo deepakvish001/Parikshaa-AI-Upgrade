@@ -24,6 +24,9 @@ type Briefs = {
   PROGRAMS_PER_SECTION: number;
   parseSlidesTable(md: string): Frames;
   cutTitle(name: string, max?: number): string;
+  withoutDangling(title: string): string;
+  pipesEscaped(markdown: string): string;
+  readIfThere(path: string): string | null;
   outcomeVerb(outcome: string): string;
   chapters(): Entry[];
   launchContent(stage: string, slug: string): { lesson: Lesson | null; problems: { slug: string; level: string }[] };
@@ -95,6 +98,48 @@ describe("lesson briefs", () => {
     expect(briefs.cutTitle("How to solve a problem: Pólya's 4 steps (interviews and contests)")).toBe("How to solve a problem: Pólya's 4 steps");
     expect(briefs.cutTitle("A very long title without any separators at all that keeps on going past sixty")).toBe("A very long title without any separators at all that keeps");
     expect(["can make a table", "knows when to stop", "resets every count", "identifies the case", "passes the samples", "does it in place"].map(briefs.outcomeVerb)).toEqual(["make a table", "know when to stop", "reset every count", "identify the case", "pass the samples", "do it in place"]);
+  });
+
+  // CodeQL js/redos (PR #137): the pattern a cut title lost its dangling end to nested a run of spaces in a repeat, and
+  // backtracked exponentially on tabs (1.5 s on 26 of them). Now the end is read back by hand, as the pattern read it.
+  it("cuts a dangling end in time linear in the title, as the old pattern cut it", () => {
+    const OLD = /(?:[\s:,;\-–—]+|\s+(?:and|or|the|a|an|to|from|of|with|in|for|by|on|at|vs|versus))+$/i;
+    const parts = [" ", "\t", "\u00a0", ":", ",", ";", "-", "–", "—", ".", "(", "and", "AND", "or", "the", "a", "an", "at", "vs", "versus", "x", "band", "Sort", "2"];
+    let seed = 20261204;
+    const next = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
+    for (let n = 0; n < 20_000; n++) {
+      let title = "";
+      for (let k = Math.floor(next() * 9); k > 0; k--) title += parts[Math.floor(next() * parts.length)];
+      expect(briefs.withoutDangling(title), JSON.stringify(title)).toBe(title.replace(OLD, ""));
+    }
+    expect(briefs.withoutDangling("Sorting: the basics and")).toBe("Sorting: the basics");
+    expect(briefs.withoutDangling("Graphs, trees, and the")).toBe("Graphs, trees");
+    const start = performance.now();
+    const tabs = "\t".repeat(50_000);
+    expect(briefs.withoutDangling(`x${tabs}y`)).toBe(`x${tabs}y`);
+    expect(briefs.withoutDangling(`x${" and".repeat(25_000)}`)).toBe("x");
+    expect(briefs.cutTitle(`A title with a long run${tabs}of tabs, and then more words to go past sixty`)).toBe("A title with a long");
+    expect(performance.now() - start).toBeLessThan(250);
+  });
+
+  it("writes a table cell's pipes as \\| and leaves its backslashes, as GFM reads a cell", () => {
+    expect(briefs.pipesEscaped("a | b")).toBe("a \\| b");
+    expect(briefs.pipesEscaped("`\\n` or `a\\|b`")).toBe("`\\n` or `a\\\\|b`");
+    expect(briefs.pipesEscaped("C:\\path")).toBe("C:\\path");
+  });
+
+  it("reads a file that is there and says null for one that is not, without a check before the read", () => {
+    const dir = mkdtempSync(join(tmpdir(), "briefs-read-"));
+    try {
+      writeFileSync(join(dir, "a.md"), "hello");
+      expect(briefs.readIfThere(join(dir, "a.md"))).toBe("hello");
+      expect(briefs.readIfThere(join(dir, "missing.md"))).toBeNull();
+      // A stray file where a problem's folder would be (problems/README.md/item.json) is no problem, as before.
+      expect(briefs.readIfThere(join(dir, "a.md", "item.json"))).toBeNull();
+      expect(() => briefs.readIfThere(dir)).toThrow(/EISDIR/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("asks for an example section per 3 programs, as the schema holds 6 code blocks in a section", () => {

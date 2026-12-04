@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { createLocalJWKSet, jwtVerify, type JSONWebKeySet } from "jose";
+import { withoutTrailingSlashes } from "./linear-text.js";
 import { safeRequest, type SafeHttpOptions } from "./safe-http.js";
 
 /**
@@ -33,8 +34,6 @@ export const codeChallenge = (verifier: string): string => createHash("sha256").
 
 export const randomToken = (): string => randomBytes(32).toString("base64url");
 
-const trimSlash = (url: string) => url.replace(/\/+$/, "");
-
 export class OidcClient {
   readonly #http: SafeHttpOptions;
   readonly #now: () => number;
@@ -59,11 +58,11 @@ export class OidcClient {
   async discover(issuer: string): Promise<Discovery> {
     const cached = this.#discovery.get(issuer);
     if (cached !== undefined && this.#now() - cached.at < 3_600_000) return cached.value;
-    const doc = (await this.#getJson(`${trimSlash(issuer)}/.well-known/openid-configuration`)) as Partial<Discovery>;
+    const doc = (await this.#getJson(`${withoutTrailingSlashes(issuer)}/.well-known/openid-configuration`)) as Partial<Discovery>;
     for (const key of ["issuer", "authorization_endpoint", "token_endpoint", "jwks_uri"] as const) {
       if (typeof doc[key] !== "string") throw new OidcError("discovery_failed", `The discovery document has no ${key}`);
     }
-    if (trimSlash(doc.issuer!) !== trimSlash(issuer)) {
+    if (withoutTrailingSlashes(doc.issuer!) !== withoutTrailingSlashes(issuer)) {
       throw new OidcError("discovery_failed", `The provider calls itself ${doc.issuer}, not ${issuer}`);
     }
     const value = doc as Discovery;

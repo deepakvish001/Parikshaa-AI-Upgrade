@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import { RunnerUnavailable, type TestStatus } from "@parikshaa/runner";
 import { filesBundle } from "./content-bundle.js";
 import { NOT_CHECKED, overRunnerLimit, runGates } from "./content-gates.js";
-import { lessonBody, project, projectionProblems, stripVizMarkers, TEXT_FORMATS, visualText } from "./content-publish.js";
+import { cells } from "./content-markdown.js";
+import { lessonBody, pipesEscaped, project, projectionProblems, stripVizMarkers, TEXT_FORMATS, visualText } from "./content-publish.js";
 import type { DsaItem, LessonItem } from "./content/types.js";
 import { ADD, dsaItem, FAKE_PROGRAMS, fakeRunner, HELLO, lessonItem, mcqItem, ORDERS, SOLVER, sqlItem, SUM } from "./testing/content-fixtures.js";
 
@@ -423,6 +424,23 @@ describe("the projection", () => {
     expect(visualText(GROWTH, "before-142p")).toBe("*How fast each function grows.*");
     // No head, nothing to draw: the description.
     expect(visualText({ ...GROWTH, data: { rows: [["a"]] } })).toBe("*How fast each function grows.*");
+  });
+
+  // CodeQL js/incomplete-sanitization (PR #137) asks for the backslash to be doubled before a pipe is escaped. A cell is
+  // Markdown source, and both readers take `\|` as a pipe with any backslash before it left alone, so doubling would
+  // show learners two backslashes (in code too, where `\\` stays two). Here each value reads back as written.
+  it("escapes a cell's pipes so the renderer reads every cell back as written, backslashes included", () => {
+    const values = ["a|b", "x || y", "a\\|b", "a\\\\|b", "\\|", "C:\\path\\", "`\\\\` and `\\`", "`a|b` | c", "\\*not em\\*", "|", "||", "\\"];
+    for (const value of values) {
+      const row = `| ${pipesEscaped(value)} | z |`;
+      expect(cells(row, 2), row).toEqual([value, "z"]);
+      expect(pipesEscaped(value).replace(/\\\|/g, "|"), value).toBe(value);
+    }
+    expect(pipesEscaped("C:\\path")).toBe("C:\\path");
+    // The table a visual's cells make reads back cell for cell, in the renderer's reading.
+    const data = { headers: ["regex", "means"], rows: [["`a\\|b`", "a pipe after a backslash"], ["x | y", "\\d+ digits"]] };
+    const table = visualText({ ...GROWTH, data }).split("\n").slice(2);
+    expect(table.filter((_, i) => i !== 1).map((line) => cells(line, 2))).toEqual([data.headers, ...data.rows]);
   });
 
   it("puts a lesson's cheat sheet, mistakes and interview angle in callouts under their headings (§3), the rest as before", () => {

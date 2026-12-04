@@ -365,6 +365,26 @@ export function inlinePieces(s: string): InlinePiece[] {
 const SAFE_LINK = /^https?:\/\//i;
 
 /**
+ * Where a link written `[label](href)` goes, or null when it is drawn as its
+ * label alone. Only an absolute http(s) address (`SAFE_LINK`), and the href
+ * given to the page is the address as the browser's URL parser reads it back
+ * (`URL.href`), its scheme checked on what was parsed: never the author's text
+ * itself, so a text can not make a `javascript:`, `data:` or other link, nor
+ * put a raw `"`, `<`, `>` or space in the attribute (the parser percent-encodes
+ * them). An address the parser refuses (`https://`, `https://[x`) is no link.
+ */
+export function linkHref(href: string): string | null {
+  if (!SAFE_LINK.test(href)) return null;
+  let url: URL;
+  try {
+    url = new URL(href);
+  } catch {
+    return null;
+  }
+  return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+}
+
+/**
  * Inside code, only a number to a numeric power is read — `10^4`, `2^31`,
  * `10^-9` — because that is how every constraint is written, and nothing else
  * in a code span is touched.
@@ -409,13 +429,14 @@ export function inline(text: string, key = "i", embeds?: Embeds | undefined): Re
       const Tag = piece.kind;
       nodes.push(<Tag key={k}>{inline(piece.inner, k, embeds)}</Tag>);
     } else if (piece.kind === "link") {
+      const href = linkHref(piece.href);
       nodes.push(
-        SAFE_LINK.test(piece.href) ? (
-          <a key={k} href={piece.href} target="_blank" rel="noopener noreferrer">
+        href === null ? (
+          piece.label
+        ) : (
+          <a key={k} href={href} target="_blank" rel="noopener noreferrer">
             {inline(piece.label, k, embeds)}
           </a>
-        ) : (
-          piece.label
         ),
       );
     } else if (piece.kind === "power") {

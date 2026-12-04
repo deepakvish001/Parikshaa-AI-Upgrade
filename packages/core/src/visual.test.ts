@@ -366,4 +366,28 @@ describe("stripVizMarkers", () => {
     const src = ['print("# viz: x")', "// vizier: not a marker", "y = 1  # viz:", "z = 2  # viz: A", "a = 1 // viz: b\r", "b = 2\r"].join("\n");
     expect(stripVizMarkers(src)).toBe(['print("# viz: x")', "// vizier: not a marker", "y = 1  # viz:", "z = 2  # viz: A", "a = 1\r", "b = 2\r"].join("\n"));
   });
+
+  // CodeQL js/polynomial-redos (PR #137): the marker pattern opened with `[ \t]*`, tried from every character of a run
+  // of tabs (2 s on 50,000 of them). Now its spaces are walked back by hand.
+  it("takes time in proportion to the line: 50,000 tabs or spaces, with and without a marker after them", () => {
+    const lines = ["\t".repeat(50_000) + "x", "a" + "\t".repeat(50_000), " \t".repeat(25_000) + "# viz", "x" + "\t".repeat(50_000) + "// viz: end" + "\t".repeat(50_000)];
+    const start = performance.now();
+    const out = lines.map((line) => stripVizMarkers(line));
+    expect(performance.now() - start).toBeLessThan(250);
+    expect(out).toEqual([lines[0], lines[1], lines[2], "x"]);
+  });
+
+  it("strips what the old pattern stripped, on random lines of the characters that matter", () => {
+    const OLD = /[ \t]*(?:\/\/|#) viz: [a-z0-9_-]+[ \t]*$/;
+    const parts = [" ", "\t", "//", "#", " viz: ", "viz:", "a", "b-1", "_", "/", "x = 1", "\r", "A"];
+    let seed = 20261204;
+    const next = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
+    for (let n = 0; n < 20_000; n++) {
+      let line = "";
+      for (let k = Math.floor(next() * 10); k > 0; k--) line += parts[Math.floor(next() * parts.length)];
+      const body = line.endsWith("\r") ? line.slice(0, -1) : line;
+      const want = body.replace(OLD, "") + (line.endsWith("\r") ? "\r" : "");
+      expect(stripVizMarkers(line), JSON.stringify(line)).toBe(want);
+    }
+  });
 });

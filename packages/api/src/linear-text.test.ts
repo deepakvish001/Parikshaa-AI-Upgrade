@@ -1,0 +1,81 @@
+import { describe, expect, it } from "vitest";
+import { isEmailAddress, withoutTrailingSlashes } from "./linear-text.js";
+import { slugOf } from "./practice.js";
+
+/**
+ * CodeQL js/polynomial-redos (PR #137): `/\/+$/` on a configured address, the sign-up address pattern and the slug's
+ * `-+$` each took about a second on 50,000 characters made to backtrack. Their replacements take one pass, and give
+ * what the patterns gave: the old patterns are the reference here, on short random text.
+ */
+
+/** A small seeded generator, so a failure can be run again. */
+function random(seed: number): () => number {
+  let x = seed >>> 0;
+  return () => {
+    x ^= x << 13;
+    x >>>= 0;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    x >>>= 0;
+    return x / 2 ** 32;
+  };
+}
+
+function randomTexts(parts: readonly string[], count: number, seed: number): string[] {
+  const next = random(seed);
+  const out: string[] = [];
+  for (let n = 0; n < count; n++) {
+    let s = "";
+    for (let k = Math.floor(next() * 12); k > 0; k--) s += parts[Math.floor(next() * parts.length)];
+    out.push(s);
+  }
+  return out;
+}
+
+/** Milliseconds `work` takes. */
+function timed(work: () => void): number {
+  const start = performance.now();
+  work();
+  return performance.now() - start;
+}
+
+describe("text checks in one pass", () => {
+  it("drop trailing slashes as /\\/+$/ did, in time linear in the text", () => {
+    for (const s of randomTexts(["/", "//", "a", "https://x.io", " ", "\\", "?"], 20_000, 20261204)) {
+      expect(withoutTrailingSlashes(s), JSON.stringify(s)).toBe(s.replace(/\/+$/, ""));
+    }
+    const slashes = "/".repeat(50_000);
+    expect(timed(() => expect(withoutTrailingSlashes(`${slashes}x`)).toBe(`${slashes}x`))).toBeLessThan(250);
+    expect(withoutTrailingSlashes(`https://idp.example${slashes}`)).toBe("https://idp.example");
+  });
+
+  it("tell an email address as /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/ did, in time linear in the text", () => {
+    const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    for (const s of randomTexts(["a", "b", "@", ".", "..", "!", " ", "\t", " ", "\n", "x.y", "@@"], 50_000, 20261205)) {
+      expect(isEmailAddress(s), JSON.stringify(s)).toBe(EMAIL.test(s));
+    }
+    for (const yes of ["a@b.co", "ananya.iyer@college.test", "x@y..z", "a+b@sub.domain.in"]) expect(isEmailAddress(yes), yes).toBe(true);
+    for (const no of ["", "a@b", "@b.co", "a@.co", "a@b.", "a b@c.d", "a@b@c.d", "a@b.c\n"]) expect(isEmailAddress(no), no).toBe(false);
+    // The text CodeQL named: '!@!.' then many '!.', ending where the address cannot.
+    const attack = `!@${"!.".repeat(25_000)} `;
+    expect(timed(() => expect(isEmailAddress(attack)).toBe(false))).toBeLessThan(250);
+  });
+
+  it("make a problem's slug as before, in time linear in its title", () => {
+    const before = (title: string) =>
+      title
+        .toLowerCase()
+        .normalize("NFKD")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 80)
+        .replace(/-+$/, "") || "problem";
+    const long = "Two Sum ".repeat(12);
+    for (const s of [...randomTexts(["Two", " ", "Sum", "-", "(easy)", "É", "ß", "__", "9", "!"], 20_000, 20261206), long, `${long}-`, "---", ""]) {
+      expect(slugOf(s), JSON.stringify(s)).toBe(before(s));
+    }
+    expect(slugOf("Two Sum (easy)")).toBe("two-sum-easy");
+    const dashes = "-".repeat(50_000);
+    expect(timed(() => expect(slugOf(`${dashes}x${dashes}`)).toBe("x"))).toBeLessThan(250);
+  });
+});

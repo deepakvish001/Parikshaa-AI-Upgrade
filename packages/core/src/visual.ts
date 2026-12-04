@@ -738,7 +738,20 @@ export function varsText(frame: VisualFrame): string[] {
 
 /* ---------------- code ---------------- */
 
-const MARKER = /[ \t]*(?:\/\/|#) viz: [a-z0-9_-]+[ \t]*$/;
+/**
+ * A line's trailing marker from its `//` or `#` on. The spaces and tabs before it are walked back by hand: a pattern
+ * that opens with `[ \t]*` is tried from each character of a long run of them, quadratic on a line of 50,000 tabs.
+ */
+const MARKER = /(?:\/\/|#) viz: [a-z0-9_-]+[ \t]*$/;
+
+/** `line` without a trailing marker and the spaces and tabs before it, in time linear in the line. */
+function withoutMarker(line: string): string {
+  const marker = MARKER.exec(line);
+  if (marker === null) return line;
+  let start = marker.index;
+  while (start > 0 && (line[start - 1] === " " || line[start - 1] === "\t")) start--;
+  return line.slice(0, start);
+}
 
 /**
  * The reference as a learner reads it: each line's trailing `// viz: <id>` or
@@ -751,7 +764,7 @@ export function stripVizMarkers(src: string): string {
     .map((line) => {
       const cr = line.endsWith("\r");
       const body = cr ? line.slice(0, -1) : line;
-      const stripped = body.replace(MARKER, "");
+      const stripped = withoutMarker(body);
       return cr ? `${stripped}\r` : stripped;
     })
     .join("\n");

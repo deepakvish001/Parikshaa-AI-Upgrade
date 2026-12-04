@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { Markdown, loadCodeView, type Embeds } from "@parikshaa/brand/markdown";
+import { Markdown, linkHref, loadCodeView, type Embeds } from "@parikshaa/brand/markdown";
 import { family } from "../../../brand/src/code-languages.ts";
 import { highlight } from "../../../brand/src/highlight.ts";
 
@@ -94,6 +94,59 @@ describe("statement Markdown", () => {
       '<a href="https://example.com/a" target="_blank" rel="noopener noreferrer">the docs</a>',
     );
   });
+
+  // CodeQL js/xss-through-dom (PR #137): text an author or learner typed reaches a link's href. It never becomes HTML:
+  // every piece is an element, the href is only ever the URL parser's reading of an http(s) address (linkHref), and
+  // whatever else is written stays text. Rendered both ways a page draws (the DOM and the server's markup).
+  it("keeps every attack an author or learner can type inert: no element, handler, script or non-web link", () => {
+    const attacks = [
+      '<img src=x onerror="alert(1)">',
+      "<script>alert(2)</script>",
+      '<svg onload=alert(3)></svg> <iframe src="javascript:alert(4)"></iframe>',
+      "[a](javascript:alert(5))",
+      "[b](JaVaScRiPt:alert(6))",
+      "[c](data:text/html;base64,PHNjcmlwdD5hbGVydCg3KTwvc2NyaXB0Pg==)",
+      "[d](vbscript:msgbox(8))",
+      "[e](//evil.example/x)",
+      "[f](https:evil.example)",
+      "[g](https://)",
+      "[h](https://[oops)",
+      '[i](https://example.org/"onmouseover="alert(9))',
+      "[j](https://example.org/'onfocus='alert(10)')",
+      "[k](https://example.org/<script>alert(11)</script>)",
+      '**[l](javascript:alert(12))** and _[m](https://example.org/a"b)_ and `<b onclick="x">`',
+      '| x |\n|---|\n| [n](javascript:alert(13)) <img src=y onerror=alert(14)> "q" \'r\' |',
+      "> [!NOTE]\n> [o](javascript:alert(15)) <script>alert(16)</script>",
+    ];
+    for (const source of attacks) {
+      const { container, unmount } = render(<Markdown source={source} />);
+      const markup = renderToStaticMarkup(<Markdown source={source} />);
+      for (const out of [container.innerHTML, markup]) {
+        // Inside a tag (text is escaped, so a raw `<` opens only the renderer's own elements).
+        expect(out, source).not.toMatch(/<(?:script|img|svg|iframe|object|embed|style)\b/i);
+        expect(out, source).not.toMatch(/<[^>]*\son[a-z]+=/i);
+        expect(out, source).not.toMatch(/<[^>]*(?:javascript|vbscript|data):/i);
+      }
+      for (const element of container.querySelectorAll("*")) {
+        for (const { name } of element.attributes) expect(name, source).not.toMatch(/^on/i);
+        const href = element.getAttribute("href");
+        if (href !== null) {
+          expect(element.tagName, source).toBe("A");
+          expect(new URL(href).protocol, source).toMatch(/^https?:$/);
+          expect(href, source).not.toMatch(/["<>\s]/);
+        }
+      }
+      unmount();
+    }
+    // A quote in an address is the parser's %22, inside the one attribute; the address stays one link.
+    expect(html('[q](https://example.org/a"b)')).toContain('<a href="https://example.org/a%22b" target="_blank" rel="noopener noreferrer">q</a>');
+    // What is not a web address shows its label as text, not a link.
+    expect(html("[a](javascript:void) [e](//evil.example/x) [f](https:evil.example) [g](https://) [h](https://[oops)")).toBe('<div class="markdown"><p>a e f g h</p></div>');
+    // The page's address is the parser's reading of the author's: host in lower case, the path's slash.
+    expect(linkHref("HTTPS://Example.ORG")).toBe("https://example.org/");
+    expect(linkHref("https://example.org/a b")).toBe("https://example.org/a%20b");
+    expect(linkHref("ftp://example.org/")).toBeNull();
+  });
 });
 
 // Plan 142s: GFM pipe tables. Before, 133 of 156 live lessons, 659 editorials and 5 statements showed theirs as lines of pipes.
@@ -136,7 +189,7 @@ describe("statement Markdown tables", () => {
   it("reads cells as inline Markdown: code, bold, italic, links and powers", () => {
     const td = dom("| what |\n|---|\n| `n <= 10^5`, **k**, _x_, 2^31, [doc](https://example.com) |").querySelector("tbody td")!;
     expect(td.innerHTML).toBe(
-      '<code>n &lt;= 10<sup>5</sup></code>, <strong>k</strong>, <em>x</em>, 2<sup>31</sup>, <a href="https://example.com" target="_blank" rel="noopener noreferrer">doc</a>',
+      '<code>n &lt;= 10<sup>5</sup></code>, <strong>k</strong>, <em>x</em>, 2<sup>31</sup>, <a href="https://example.com/" target="_blank" rel="noopener noreferrer">doc</a>',
     );
   });
 

@@ -22,7 +22,7 @@
  *
  * Exit code 0 on success, 1 when --check finds a difference, 2 on a usage error.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -59,12 +59,27 @@ const KIND_WHAT = {
 };
 
 const read = (path) => JSON.parse(readFileSync(path, "utf8"));
+/** Whether a file system error says the file is not there: no such file, or a file where its folder would be. */
+const absent = (error) => error !== null && typeof error === "object" && (error.code === "ENOENT" || error.code === "ENOTDIR");
+/**
+ * A file's text, or null when there is no such file: read once, so nothing can change it between a check and the read
+ * (no `existsSync` first; CodeQL js/file-system-race, PR #137).
+ */
+export function readIfThere(path) {
+  try {
+    return readFileSync(path, "utf8");
+  } catch (error) {
+    if (absent(error)) return null;
+    throw error;
+  }
+}
+const readJsonIfThere = (path) => {
+  const json = readIfThere(path);
+  return json === null ? null : JSON.parse(json);
+};
 const text = (value, dir) => {
   if (typeof value === "string") return value;
-  if (value !== null && typeof value === "object" && typeof value.$file === "string") {
-    const path = resolve(dir, value.$file);
-    return existsSync(path) ? readFileSync(path, "utf8") : "";
-  }
+  if (value !== null && typeof value === "object" && typeof value.$file === "string") return readIfThere(resolve(dir, value.$file)) ?? "";
   return "";
 };
 const countWords = (md) =>
@@ -72,11 +87,14 @@ const countWords = (md) =>
     .replace(/```[\s\S]*?```/g, " ")
     .split(/\s+/)
     .filter((w) => /[A-Za-z0-9]/.test(w)).length;
-const cell = (s) =>
-  String(s ?? "")
-    .replace(/\|/g, "\\|")
-    .replace(/\s*\n\s*/g, " ")
-    .trim();
+/**
+ * Markdown source as one cell of a GFM table: each `|` written `\|` (GFM: "including inside other inline spans") and
+ * nothing else touched. A backslash stays as it is: a cell is Markdown, not plain text (code's `\\` is two backslashes),
+ * and cmark-gfm takes `\|` as a pipe with any backslash before it left alone, so doubling it, as CodeQL's
+ * js/incomplete-sanitization asks, would change what the cell says (packages/api/src/content-publish.ts pipesEscaped).
+ */
+export const pipesEscaped = (markdown) => markdown.split("|").join("\\|");
+const cell = (s) => pipesEscaped(String(s ?? "")).replace(/\s*\n\s*/g, " ").trim();
 const thousands = (n) => n.toLocaleString("en-US");
 
 /** Every chapter of the curriculum with its stage and module, in order. */
@@ -94,17 +112,20 @@ export function chapters(curriculum = read(CURRICULUM)) {
 export function launchContent(stage, slug, root = LAUNCH) {
   const dir = join(root, stage, slug);
   const lessonFile = join(dir, "lesson", "item.json");
-  const lesson = existsSync(lessonFile) ? read(lessonFile) : null;
+  const lesson = readJsonIfThere(lessonFile);
   const lessonDir = dirname(lessonFile);
   const problems = [];
   const problemsDir = join(dir, "problems");
-  if (existsSync(problemsDir)) {
-    for (const name of readdirSync(problemsDir).sort()) {
-      const file = join(problemsDir, name, "item.json");
-      if (!existsSync(file)) continue;
-      const item = read(file);
-      problems.push({ slug: item.slug, title: item.title, level: item.level, position: item.placement?.[0]?.position ?? 0 });
-    }
+  let names = [];
+  try {
+    names = readdirSync(problemsDir).sort();
+  } catch (error) {
+    if (!absent(error)) throw error;
+  }
+  for (const name of names) {
+    const item = readJsonIfThere(join(problemsDir, name, "item.json"));
+    if (item === null) continue;
+    problems.push({ slug: item.slug, title: item.title, level: item.level, position: item.placement?.[0]?.position ?? 0 });
   }
   problems.sort((a, b) => a.position - b.position || a.slug.localeCompare(b.slug));
   return { lesson, lessonDir, problems };
@@ -342,7 +363,28 @@ const plain = (x) =>
     .replace(/\s+/g, " ")
     .trim();
 /** Words a cut title may not end on. */
-const DANGLING = /(?:[\s:,;\-–—]+|\s+(?:and|or|the|a|an|to|from|of|with|in|for|by|on|at|vs|versus))+$/i;
+const DANGLING_WORDS = new Set(["and", "or", "the", "a", "an", "to", "from", "of", "with", "in", "for", "by", "on", "at", "vs", "versus"]);
+const SPACE = /\s/;
+const isDanglingMark = (c) => SPACE.test(c) || ":,;-–—".includes(c);
+const isLetter = (c) => (c >= "a" && c <= "z") || (c >= "A" && c <= "Z");
+
+/**
+ * `t` without what a cut title may not end on: spaces and `:`, `,`, `;`, dashes, and a word of DANGLING_WORDS after a
+ * space (any case), as many as it ends with. Read back from the end, in time linear in `t`: the pattern this was,
+ * /(?:[\s:,;\-–—]+|\s+(?:and|...))+$/i, nests a run of spaces in a repeat and backtracks exponentially on a run of tabs
+ * (CodeQL js/redos, PR #137).
+ */
+export function withoutDangling(t) {
+  let end = t.length;
+  for (;;) {
+    let marks = end;
+    while (marks > 0 && isDanglingMark(t[marks - 1])) marks--;
+    let word = marks;
+    while (word > 0 && isLetter(t[word - 1])) word--;
+    if (word === marks || word === 0 || !SPACE.test(t[word - 1]) || !DANGLING_WORDS.has(t.slice(word, marks).toLowerCase())) return t.slice(0, marks);
+    end = word;
+  }
+}
 
 /**
  * A title cut to `max` characters at a clean place: the longest part that ends before a ", ", ": ", " - " or " ("
@@ -351,7 +393,7 @@ const DANGLING = /(?:[\s:,;\-–—]+|\s+(?:and|or|the|a|an|to|from|of|with|in|f
  */
 export function cutTitle(name, max = 60) {
   if (name.length <= max) return name;
-  const clean = (t) => t.replace(DANGLING, "").trim();
+  const clean = (t) => withoutDangling(t).trim();
   const depth = (i) => [...name.slice(0, i)].reduce((d, c) => d + (c === "(" || c === "[" ? 1 : c === ")" || c === "]" ? -1 : 0), 0);
   const cuts = [...name.matchAll(/, |: | - | – | \(/g)].map((m) => m.index).filter((i) => i <= max && depth(i) === 0);
   const part = cuts.length > 0 ? clean(name.slice(0, Math.max(...cuts))) : "";
@@ -576,9 +618,9 @@ export const briefPath = (stage, slug, dir = BRIEFS) => join(dir, stage, `${slug
 export function index(entries, dir = BRIEFS) {
   const rows = [];
   for (const e of entries) {
-    const path = briefPath(e.stage, e.chapter.slug, dir);
-    if (!existsSync(path)) continue;
-    const angle = angleOf(readFileSync(path, "utf8"));
+    const md = readIfThere(briefPath(e.stage, e.chapter.slug, dir));
+    if (md === null) continue;
+    const angle = angleOf(md);
     rows.push(`| ${e.stage} | [\`${e.chapter.slug}\`](${e.stage}/${e.chapter.slug}.md) | ${angle === null ? "draft (no angle)" : "ready"} |`);
   }
   return [
@@ -634,19 +676,20 @@ export function main(argv, options = {}) {
     const differ = [];
     for (const e of all) {
       const path = briefPath(e.stage, e.chapter.slug, dir);
-      if (!existsSync(path)) continue;
-      const now = readFileSync(path, "utf8");
+      const now = readIfThere(path);
+      if (now === null) continue;
       if (brief(e, { angle: angleOf(now), seo: seoOf(now), root }) !== now) differ.push(relative(ROOT, path));
     }
     const indexPath = join(dir, "README.md");
-    if (existsSync(indexPath) && readFileSync(indexPath, "utf8") !== index(all, dir)) differ.push(relative(ROOT, indexPath));
+    const indexNow = readIfThere(indexPath);
+    if (indexNow !== null && indexNow !== index(all, dir)) differ.push(relative(ROOT, indexPath));
     out(differ.length === 0 ? "every brief matches the curriculum and the content\n" : `out of date (run the generator for these): ${differ.join(", ")}\n`);
     return differ.length === 0 ? 0 : 1;
   }
   if (pick === null) return usage("say which briefs: --chapter <slug>, --stage <S0-S5> or --all");
   for (const e of pick) {
     const path = briefPath(e.stage, e.chapter.slug, dir);
-    const before = existsSync(path) ? readFileSync(path, "utf8") : "";
+    const before = readIfThere(path) ?? "";
     const md = brief(e, { angle: angleOf(before), seo: seoOf(before), root });
     if (stdout) out(md);
     else {

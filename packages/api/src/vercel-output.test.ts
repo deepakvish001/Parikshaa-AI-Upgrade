@@ -48,7 +48,7 @@ describe("the Vercel routes", () => {
 
   it("mark what they pass on with the edge secret, from Vercel's environment and never the build, and keep none of it cached", () => {
     for (const path of ["/api/", "/.well-known/assetlinks.json"]) {
-      const proxy = routes.find((r) => r.dest?.startsWith(API) === true && new RegExp(r.src!).test(path))!;
+      const proxy = routes.find((r) => r.dest?.startsWith(`${API}/`) === true && new RegExp(r.src!).test(path))!;
       expect(proxy.transforms).toEqual([{ type: "request.headers", op: "set", target: { key: EDGE_HEADER }, args: `$${EDGE_SECRET_ENV}`, env: [EDGE_SECRET_ENV] }]);
       expect(proxy.headers).toEqual({ "x-vercel-enable-rewrite-caching": "0" });
     }

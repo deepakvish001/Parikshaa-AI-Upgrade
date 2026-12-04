@@ -367,6 +367,21 @@ export function inlinePieces(s: string): InlinePiece[] {
 /** The renderer's `SAFE_LINK`: only an http(s) target is drawn as a link; any other shows its label as text. */
 export const SAFE_LINK = /^https?:\/\//i;
 
+/**
+ * The renderer's `linkHref()`, character for character (content-markdown.test.ts compares them): where a drawn link
+ * goes, the address as the URL parser reads it back, or null when the page shows the label alone.
+ */
+export function linkHref(href: string): string | null {
+  if (!SAFE_LINK.test(href)) return null;
+  let url: URL;
+  try {
+    url = new URL(href);
+  } catch {
+    return null;
+  }
+  return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+}
+
 /** For the tests: the cells of a table row, as the renderer reads them. */
 export { cells };
 
@@ -374,7 +389,7 @@ export { cells };
 export interface RenderedLink {
   readonly label: string;
   readonly href: string;
-  /** Whether the renderer makes it a link (`SAFE_LINK`); if not, the page shows the label alone. */
+  /** Whether the renderer makes it a link (`linkHref()`); if not, the page shows the label alone. */
   readonly drawn: boolean;
 }
 
@@ -385,7 +400,7 @@ export function inlineLinks(text: string, out: RenderedLink[] = [], depth = 0): 
   for (const piece of inlinePieces(text)) {
     if (piece.kind === "strong" || piece.kind === "em") inlineLinks(piece.inner, out, depth + 1);
     else if (piece.kind === "link") {
-      const drawn = SAFE_LINK.test(piece.href);
+      const drawn = linkHref(piece.href) !== null;
       out.push({ label: piece.label, href: piece.href, drawn });
       // A link that is not drawn shows its label as it is.
       if (drawn) inlineLinks(piece.label, out, depth + 1);

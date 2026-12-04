@@ -2,6 +2,7 @@ import { verify as argon2Verify } from "@node-rs/argon2";
 import type { OrgId } from "@parikshaa/core";
 import type { IdentityStore, OutboxItem, StaffUser } from "@parikshaa/store";
 import type { ItemHandler, Mailer } from "./delivery.js";
+import { withoutTrailingSlashes } from "./linear-text.js";
 import { OidcClient, OidcError, randomToken } from "./oidc.js";
 import { checkUrl, type SafeHttpOptions } from "./safe-http.js";
 import { digest, hashPassword, type Actor, type LoginResult, type StaffAuth } from "./staff-auth.js";
@@ -262,7 +263,7 @@ export class StaffSecurity {
     const existing = await this.#identity.ssoConfig(orgId);
     const secret = input.clientSecret ?? (existing === null ? null : this.#secrets.open("sso-client", orgId, existing.clientSecret));
     if (secret === null || secret === "") throw new SecurityError("invalid_sso", "The client secret is required");
-    const issuer = checkUrl(input.issuer.trim(), this.#http).toString().replace(/\/+$/, "");
+    const issuer = withoutTrailingSlashes(checkUrl(input.issuer.trim(), this.#http).toString());
     try {
       await this.#oidc.discover(issuer);
     } catch (error) {
@@ -368,10 +369,3 @@ const asActor = (user: StaffUser): User => ({
 
 const escape = (text: string) =>
   text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-
-/** The address without its trailing slashes, in one pass (no regular expression to backtrack on a long run of them). */
-function withoutTrailingSlashes(url: string): string {
-  let end = url.length;
-  while (end > 0 && url.charCodeAt(end - 1) === 47) end--;
-  return url.slice(0, end);
-}

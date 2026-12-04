@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
@@ -68,15 +68,28 @@ interface Kept {
 
 let report: Report | null = null;
 
+/**
+ * The report a worker before this one kept, or null when there is none yet: read once, with no `existsSync` first, so
+ * the file can not change between a check and the read (CodeQL js/file-system-race, PR #137).
+ */
+function keptReport(path: string): Kept | null {
+  let json: string;
+  try {
+    json = readFileSync(path, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
+  return JSON.parse(json) as Kept;
+}
+
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(30 * 60_000);
   const kept = join(test.info().project.outputDir, "t1-sweep.json");
-  if (existsSync(kept)) {
-    const held = JSON.parse(readFileSync(kept, "utf8")) as Kept;
-    if (held.runner === process.ppid) {
-      report = held.report;
-      return;
-    }
+  const held = keptReport(kept);
+  if (held !== null && held.runner === process.ppid) {
+    report = held.report;
+    return;
   }
   const page: Page = await browser.newPage();
   try {
