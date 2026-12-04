@@ -6,6 +6,7 @@ import { Failed, Loading, Offline, useLearnData, useOnline, useProblems, useTrac
 import { ArrowRight, icon, ListChecks, Search, Target } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
 import { A, fill } from "./text.ts";
+import { langOf, servedIn, shownIn, useTextLang, type TextLang } from "./text-lang.ts";
 import "./learn-problems.css";
 
 /**
@@ -21,6 +22,9 @@ import "./learn-problems.css";
  * company; the API gives the whole set at once, so the page shows 50 at a
  * time with "show more". A problem still opens on the current site until the
  * workspace comes (K2-5); "a random one" picks among those not solved.
+ *
+ * Titles come in the learner's reading language (tracker row 142q; data.tsx):
+ * the search finds them in it, and each title says which language it is in.
  *
  * The SQL screen (`sql`, K2-7) is the same list with only the SQL problems
  * (the API names a code problem's languages): no sheets or problem of the
@@ -152,6 +156,7 @@ function Frame({ children, sql = false }: { readonly children: ReactNode; readon
 export const isSqlProblem = (p: ProblemSummary): boolean => p.languages?.includes("sql") === true;
 
 export function Problems({ sql = false }: { readonly sql?: boolean }) {
+  const { textLang } = useTextLang();
   const problems = useProblems();
   const tracks = useTracks();
   if (waitingForNetwork(problems)) {
@@ -175,7 +180,9 @@ export function Problems({ sql = false }: { readonly sql?: boolean }) {
       </Frame>
     );
   }
-  return sql ? <Bank all={problems.data.filter(isSqlProblem)} tracks={[]} sql /> : <Bank all={problems.data} tracks={tracks.data ?? []} />;
+  // The language the list on show was read in: while a switch waits for the other, still the one it came in.
+  const listIn = shownIn(textLang, problems.isPlaceholderData);
+  return sql ? <Bank all={problems.data.filter(isSqlProblem)} listIn={listIn} tracks={[]} sql /> : <Bank all={problems.data} listIn={listIn} tracks={tracks.data ?? []} />;
 }
 
 /** The problems a filter keeps, in the site's order. */
@@ -197,11 +204,13 @@ export function filterProblems(
 
 function Bank({
   all,
+  listIn,
   tracks,
   sql = false,
 }: {
   readonly all: readonly ProblemSummary[];
-  readonly tracks: readonly { readonly slug: string; readonly title: string; readonly items: number; readonly done: number }[];
+  readonly listIn: TextLang;
+  readonly tracks: readonly { readonly slug: string; readonly title: string; readonly items: number; readonly done: number; readonly textLanguage?: TextLang }[];
   readonly sql?: boolean;
 }) {
   const { t, go } = useLearn();
@@ -276,7 +285,7 @@ function Bank({
                   <span className="lp-sheet-ic" aria-hidden="true">
                     <ListChecks />
                   </span>
-                  <b>{x.title}</b>
+                  <b lang={langOf(x.textLanguage)}>{x.title}</b>
                   <span className="lp-num ln-faint">
                     {x.done} / {x.items}
                   </span>
@@ -420,7 +429,7 @@ function Bank({
                       </td>
                       <td className="lp-c-title">
                         <ScreenLink to={problemPath(p.slug)} className="lp-link">
-                          {p.title}
+                          <span lang={langOf(servedIn(listIn, p.textLanguages))}>{p.title}</span>
                         </ScreenLink>
                         {p.tags.length === 0 && p.companies.length === 0 ? null : (
                           <span className="lp-meta ln-faint">

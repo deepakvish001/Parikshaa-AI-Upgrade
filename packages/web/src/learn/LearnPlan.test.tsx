@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Plan } from "../practice/client.ts";
 import { fakeApi, HOME, renderLearn, SESSION, SITE, task, TODAY, type FakeApi } from "./fake-api.tsx";
 import { addDays, deadlineOf, P, planInputOf, sevenDays } from "./LearnPlan.tsx";
+import { chooseTextLang, TEXT_KEY } from "./text-lang.ts";
+import { TL } from "./TextLang.tsx";
 
 /**
  * Onboarding and Mera plan (tracker row 140, K2-2) against a fake of the
@@ -183,6 +185,44 @@ describe("onboarding", () => {
     expect(bodyOf("POST", "/practice/demo/placement")).toEqual([{ answers: [{ id: "q1", choice: 0 }] }]);
     await userEvent.click(screen.getByRole("button", { name: en(P.checkClose) }));
     expect(screen.getByRole("button", { name: /^Strong/ })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("asks once, with the level, the language content is read in, and keeps the answer on the device, not in the plan", async () => {
+    api.routes["GET /practice/demo/companies"] = () => ({ body: { companies: [] } });
+    api.routes["GET /practice/demo/tracks"] = (url) => ({
+      body: {
+        tracks: [
+          url.searchParams.get("textLang") === "hi-Latn"
+            ? { slug: "dsa", title: "Placement ke liye DSA", description: "", modules: 6, items: 60, done: 0, textLanguage: "hi-Latn", textLanguages: ["en", "hi-Latn"] }
+            : { slug: "dsa", title: "DSA for placements", description: "", modules: 6, items: 60, done: 0, textLanguage: "en", textLanguages: ["en", "hi-Latn"] },
+        ],
+      },
+    });
+    at("/onboarding");
+    const { container } = renderLearn();
+    await screen.findByRole("heading", { level: 1, name: en(P.qTrack) });
+    // Not asked before the level, the last question.
+    expect(screen.queryByRole("radiogroup", { name: en(TL.label) })).not.toBeInTheDocument();
+    await next();
+    await userEvent.click(screen.getByRole("button", { name: en(P.roleNone) + en(P.roleNoneSub) }));
+    await next();
+    await userEvent.click(screen.getByRole("button", { name: en(P.in60) }));
+    await next();
+    await userEvent.click(screen.getByRole("button", { name: en(P.h1) }));
+    await next();
+    const reading = screen.getByRole("radiogroup", { name: en(TL.label) });
+    expect(within(reading).getByRole("radio", { name: "English" })).toBeChecked();
+    expect(screen.getByText(en(P.readHelp))).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+    await userEvent.click(within(reading).getByRole("radio", { name: "Hinglish" }));
+    expect(localStorage.getItem(TEXT_KEY)).toBe("hi-Latn");
+    // The track (one, so chosen already) now reads in Hinglish on the paper beside the questions.
+    await waitFor(() => expect(screen.getByRole("complementary", { name: "Plan for Aarav" })).toHaveTextContent("Placement ke liye DSA"));
+    await userEvent.click(screen.getByRole("button", { name: /^Comfortable with the basics/ }));
+    await userEvent.click(screen.getByRole("button", { name: en(P.write) }));
+    await screen.findByRole("heading", { level: 1, name: /Ready by/ });
+    expect(bodyOf("POST", "/practice/demo/plan/preview")).toEqual([{ track: "dsa", level: "intermediate", deadline: "2026-12-26", dailyMinutes: 60, weekendMinutes: null, offDays: [], role: null }]);
+    act(() => chooseTextLang("en"));
   });
 
   it("offers the three ways when the plan runs past the deadline, and says when Plus is needed", async () => {

@@ -23,6 +23,8 @@ const DAY = `parikshaa-day-${VERSION}`;
  */
 const KEPT =
   /^\/api\/practice\/[a-z0-9][a-z0-9-]*(?:\/(?:me|home|plan|focus|revise|tracks(?:\/[a-z0-9-]+)?|lessons\/[a-z0-9-]+|problems(?:\/[a-z0-9-]+)?))?$/;
+/** Learn asks for content in a reading language (tracker row 142q): each language is kept as its own copy. */
+const READING = /^\?textLang=(?:en|hi-Latn)$/;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -98,7 +100,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (request.mode === "navigate") event.respondWith(page(request));
   else if (url.pathname.startsWith("/assets/")) event.respondWith(asset(request));
-  else if (KEPT.test(url.pathname) && url.search === "") event.respondWith(dayFirstFromNetwork(request));
+  else if (KEPT.test(url.pathname) && (url.search === "" || READING.test(url.search))) event.respondWith(dayFirstFromNetwork(request));
 });
 
 self.addEventListener("push", (event) => {

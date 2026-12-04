@@ -5,12 +5,13 @@ import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TrackItem, TrackView } from "../practice/client.ts";
 import { chaptersOf, courseKey, courseOf } from "./courses.ts";
-import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
+import { bilingual, fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { LEARN_FULL_KEY } from "./launch.ts";
 import { LAUNCH_STAGES } from "./launch-course.ts";
 import { C, CS } from "./LearnCourse.tsx";
 import { LW } from "./LearnWorkspace.tsx";
 import { LEARN_SCREENS } from "./screens.ts";
+import { chooseTextLang, TEXT_KEY } from "./text-lang.ts";
 import { A, D, T } from "./text.ts";
 
 /**
@@ -437,6 +438,36 @@ describe("a course's page", () => {
     renderLearn(SITE, { launch: true });
     expect(await screen.findByText(en(C.signedOut))).toBeInTheDocument();
     expect(screen.getByRole("link", { name: en(C.signIn) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=course%2Fcpp`);
+  });
+});
+
+describe("a course in the reading language (tracker row 142q, H6)", () => {
+  afterEach(() => chooseTextLang("en"));
+
+  it("shows module and chapter titles in the learner's language, the stages' names in Learn's, and keeps what is open across a switch", async () => {
+    const hinglish: Partial<TrackView> = {
+      title: "DSA + competitive programming (Hinglish)",
+      modules: TRACK.modules.map((m) =>
+        m.title === "First program and first mistakes"
+          ? { ...m, title: "Pehla program aur pehli galtiyan", items: m.items.map((x) => (x.slug === "errors-are-friends" ? { ...x, title: "Errors dost hain" } : x)) }
+          : m,
+      ),
+    };
+    api.routes["GET /practice/demo/tracks/dsa-cp"] = bilingual(TRACK, hinglish);
+    at("/course/track-cpp");
+    const { container } = renderLearn(SITE, { launch: true });
+    await screen.findByRole("region", { name: en(C.stages) });
+    const errors = screen.getByRole("button", { name: /Problems 0\/1, Errors are friends/ });
+    await userEvent.click(errors);
+    expect(screen.getByRole("link", { name: "The line that was left" })).toBeInTheDocument();
+    act(() => chooseTextLang("hi-Latn"));
+    expect(await screen.findByRole("heading", { level: 3, name: "Pehla program aur pehli galtiyan" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^S0 Getting started/ })).toBeInTheDocument();
+    // The chapter opened before the switch is open still.
+    expect(screen.getByRole("button", { name: /Problems 0\/1, Errors dost hain/ })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("link", { name: "The line that was left" })).toBeInTheDocument();
+    expect(localStorage.getItem(TEXT_KEY)).toBe("hi-Latn");
+    expect(await violations(container)).toEqual([]);
   });
 });
 

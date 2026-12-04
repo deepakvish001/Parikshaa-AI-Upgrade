@@ -7,6 +7,7 @@ import { Failed, Loading, Offline, useLearnData, useOnline, usePlan, useTrack, u
 import { ArrowRight, BookOpen, CodeXml, icon, ListChecks, Search } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
 import { A, fill } from "./text.ts";
+import { langOf, type TextLang } from "./text-lang.ts";
 import "./learn-sheet.css";
 
 /**
@@ -23,6 +24,10 @@ import "./learn-sheet.css";
  * Lessons open in Learn's reader; a problem still opens on the current site
  * until the workspace comes (K2-5). Open to anyone: signed out, the sheet
  * shows without the learner's standing, and says how to keep it.
+ *
+ * Titles and the description come in the learner's reading language (tracker
+ * row 142q; data.tsx), with no switch of its own here: a lesson or a problem
+ * has it, and the sheet follows.
  *
  * Not shown (no backend yet, Kadam 3/4): the mock's "your pace" forecast,
  * today's picks beside the sheet (Aaj has them), how many companies asked a
@@ -191,7 +196,7 @@ export function Sheet({ track }: { readonly track: string | null }) {
   return <SheetPage view={view.data} others={tracks.data} />;
 }
 
-function SheetPage({ view, others }: { readonly view: TrackView; readonly others: readonly { readonly slug: string; readonly title: string }[] }) {
+function SheetPage({ view, others }: { readonly view: TrackView; readonly others: readonly { readonly slug: string; readonly title: string; readonly textLanguage?: TextLang }[] }) {
   const { t } = useLearn();
   const { signedIn } = useLearnData();
   const online = useOnline();
@@ -224,10 +229,12 @@ function SheetPage({ view, others }: { readonly view: TrackView; readonly others
       <header className="ls-head">
         <div className="ls-head-text">
           <p className="ln-eyebrow">{t(SH.eyebrow)}</p>
-          <h1 className="ln-page-h1">{view.title}</h1>
+          <h1 className="ln-page-h1" lang={langOf(view.textLanguage)}>
+            {view.title}
+          </h1>
           <p className="ls-sub">{fill(t(SH.sub), { items: view.items, modules: view.modules.length })}</p>
           {view.description.trim() === "" ? null : (
-            <div className="ln-md ls-desc" data-content>
+            <div className="ln-md ls-desc" data-content lang={langOf(view.textLanguage)}>
               <Markdown source={view.description} />
             </div>
           )}
@@ -244,7 +251,7 @@ function SheetPage({ view, others }: { readonly view: TrackView; readonly others
         <nav className="ls-tracks" aria-label={t(SH.sheets)}>
           {others.map((x) => (
             <ScreenLink key={x.slug} to={`sheet/${encodeURIComponent(x.slug)}`} className="ls-track" current={x.slug === view.slug}>
-              {x.title}
+              <span lang={langOf(x.textLanguage)}>{x.title}</span>
             </ScreenLink>
           ))}
         </nav>
