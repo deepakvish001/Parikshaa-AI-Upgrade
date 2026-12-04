@@ -88,7 +88,7 @@ describe("the reading-language switch", () => {
     const { container, unmount } = inLearn(<TextLangSwitch languages={BOTH} />);
     const en = screen.getByRole("radio", { name: "English (EN)" });
     expect(screen.getByRole("radio", { name: "Hinglish (HG)" })).toBeInTheDocument();
-    expect(en).toHaveTextContent("EN");
+    expect(en.querySelector("[aria-hidden='true']")).toHaveTextContent(/^EN$/);
     expect(container.querySelector(".tl-l")).toBeNull();
     expect(screen.getByRole("radiogroup", { name: TL.label[0] })).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);

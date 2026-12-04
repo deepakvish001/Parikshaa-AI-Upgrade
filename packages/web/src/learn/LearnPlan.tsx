@@ -11,6 +11,8 @@ import { Failed, Loading, Offline, SignedOut, useCompanies, useHome, useLearnDat
 import { ArrowRight, Building2, CodeXml, Target } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
 import { fill, type LearnLang } from "./text.ts";
+import type { TextLang } from "./text-lang.ts";
+import { TextLangSwitch } from "./TextLang.tsx";
 import "./learn-plan.css";
 
 /**
@@ -22,7 +24,9 @@ import "./learn-plan.css";
  *   deadline, minutes a day and weekends, the level, with the 8-question
  *   check), previews the plan (`POST /plan/preview`: its sprints, and whether
  *   it finishes in time, with the three ways when it does not) and starts it
- *   (`POST /plan`);
+ *   (`POST /plan`); with the level it asks, once, the language the learner
+ *   reads content in (English or Hinglish, text-lang.ts; tracker row 142q),
+ *   kept on the device, not in the plan;
  * - Mera plan shows the running plan (`GET /plan`): sprints, the next seven
  *   days, tasks to tick, the learner's own tasks, the target companies, and
  *   changes what the API allows: settings (`PATCH /plan`), a day off
@@ -94,6 +98,11 @@ export const P = {
   checkMark: ["Check my answers", "Jawab jaancho", "जवाब जाँचें"],
   checkScore: ["{score} of {of} right: we suggest “{level}”, chosen below.", "{of} me se {score} sahi: sujhaav “{level}”, neeche chun liya.", "{of} में से {score} सही: सुझाव “{level}”।"],
   checkClose: ["Back to the levels", "Level par wapas", "स्तर पर वापस"],
+  readHelp: [
+    "Lessons, problems and editorials come in simple English and in Hinglish. You can switch on any lesson or problem.",
+    "Lessons, problems aur editorials simple English aur Hinglish dono me hain. Kisi bhi lesson ya problem par badal sakte ho.",
+    "पाठ, प्रश्न और हल सरल अंग्रेज़ी और हिंग्लिश दोनों में हैं। किसी भी पाठ या प्रश्न पर बदल सकते हैं।",
+  ],
   planFor: ["Plan for {name}", "{name} ka plan", "{name} की योजना"],
   sTrack: ["Track", "Track", "ट्रैक"],
   sRole: ["Job", "Job", "नौकरी"],
@@ -358,6 +367,9 @@ function PlacementCheck({ onLevel, onClose }: { readonly onLevel: (level: Level)
     </form>
   );
 }
+
+/** Both reading languages: onboarding asks whichever the content has. */
+const READING: readonly TextLang[] = ["en", "hi-Latn"];
 
 export function Onboarding() {
   const { t } = useLearn();
@@ -672,6 +684,10 @@ function Questions() {
                 <Gauge aria-hidden="true" />
                 {t(P.takeCheck)}
               </button>
+            </div>
+            <div className="lp-read">
+              <TextLangSwitch languages={READING} compact={false} />
+              <p className="lp-help">{t(P.readHelp)}</p>
             </div>
           </>
         )}

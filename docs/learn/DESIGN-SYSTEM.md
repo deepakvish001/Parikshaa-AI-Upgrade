@@ -243,6 +243,11 @@ Mock me `#problem`, `#editorial`, `#lesson`, `#apt-set`, `#checkpoint`, `#adm-co
   line sirf tab jab learner ne khud Hinglish chuna; warna session me ek baar band hone wala note. **`intended`**: jo
   item jaan-boojh kar English me hai (S3 checkpoint) us par sirf pill, "abhi" kabhi nahi (anuvaad aane ka vaada nahi);
   checkpoint me saath ki line: "Checkpoint ke statement English me hote hain: matlab ke liye Shabdkosh chalu karo".
+  **Bana (STAGING-FINISH 2D, 4 Dec 2026):** `packages/web/src/learn/text-lang.ts` (`useTextLang`, `langOf`) +
+  `TextLang.tsx` (`TextLangSwitch`, `OneLangNote`, apna chunk). UI ab sirf English hai (faisla 5), isliye default
+  hamesha English; Hinglish sirf learner ke chunne se (switch ya onboarding ka level wala sawaal), aur "session me ek
+  baar" wala note isliye kabhi nahi banta. Phone = kit ka `PHONE_QUERY` (≤ 860 px): wahan `EN | HG` (naam
+  "English (EN)"); `compact` pane ke sir ke liye. Ek bhasha wale item par `.ln-badge` pill `--sunk` par.
 - **Shabdkosh** (`GlossaryToggle`, `GlossaryList`, `Term`; product P46): statement ke upar `Toggle` "Shabdkosh"
   (English UI me "Glossary"); chalu par statement ke shabd par dotted `--pen` underline aur ek `--panel-2` dabba
   (baayein 3 px `--marker`) jisme `dt` mono shabd, `dd` matlab **padhne ki bhasha me**. Checkpoint ke English statements

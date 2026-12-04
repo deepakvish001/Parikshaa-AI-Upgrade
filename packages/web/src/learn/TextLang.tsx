@@ -66,11 +66,11 @@ export function TextLangSwitch({
         items={BOTH.map((id) => ({
           id,
           label: short ? (
-            // Named "English (EN)": the visible EN stays in the name (WCAG 2.5.3, label in name).
+            // Named "English (EN)", the visible EN in the name (WCAG 2.5.3, label in name). One hidden span holds the
+            // whole name: split around the letters, a browser reads the hidden parts as blocks, "English ( EN )".
             <>
-              <span className="ln-sr">{t(NAME[id])} (</span>
-              {SHORT[id]}
-              <span className="ln-sr">)</span>
+              <span className="ln-sr">{`${t(NAME[id])} (${SHORT[id]})`}</span>
+              <span aria-hidden="true">{SHORT[id]}</span>
             </>
           ) : (
             t(NAME[id])

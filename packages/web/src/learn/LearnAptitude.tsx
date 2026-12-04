@@ -11,6 +11,8 @@ import { Failed, Loading, Offline, SignedOut, SoonTag, useLearnData, useOnline, 
 import { ArrowRight, BookOpen, icon, ListChecks, Lock, Sparkles, Target, type LearnIcon } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
 import { A, fill } from "./text.ts";
+import { langOf, servedIn, useTextLang } from "./text-lang.ts";
+import { TextLangSwitch } from "./TextLang.tsx";
 import "./learn-aptitude.css";
 
 /**
@@ -34,6 +36,11 @@ import "./learn-aptitude.css";
  * three wrong ones, and stays shut while a contest with the question runs. A
  * wrong answer never shows which option is right. Earlier answers come from
  * `GET …/submissions`; Sahayak answers on the question on show.
+ *
+ * Questions come in the learner's reading language (tracker row 142q, H5/H6):
+ * the card's head has the switch (`EN | HG`, TextLang.tsx) when the question
+ * has both, and a switch keeps the option chosen (by its index) and the last
+ * check while the other language comes.
  *
  * Not here (no backend yet, Kadam 3/4): timed sets and mocks in an exam's
  * pattern, seconds per question against a target, analysis by topic, and
@@ -547,6 +554,7 @@ function Question({
   readonly here: string;
 }) {
   const { t, setHere } = useLearn();
+  const { textLang } = useTextLang();
   const problem = useProblem(summary.slug);
   // Sahayak, opened from the top bar, answers on the question on show.
   useEffect(() => {
@@ -556,11 +564,14 @@ function Question({
   const head = (
     <div className="la-q-head">
       <span className="ln-eyebrow">{fill(t(AP.questionOf), { n: position, total })}</span>
-      <span className={`ln-badge la-lvl la-lvl-${summary.difficulty}`}>{t(A[summary.difficulty])}</span>
+      <span className="la-q-tools">
+        <TextLangSwitch languages={problem.data?.textLanguages ?? summary.textLanguages} served={problem.data?.textLanguage} compact />
+        <span className={`ln-badge la-lvl la-lvl-${summary.difficulty}`}>{t(A[summary.difficulty])}</span>
+      </span>
     </div>
   );
   const title = (
-    <h2 className="la-q-title" id={headingId} ref={heading} tabIndex={-1}>
+    <h2 className="la-q-title" id={headingId} ref={heading} tabIndex={-1} lang={langOf(servedIn(textLang, summary.textLanguages))}>
       {summary.title}
     </h2>
   );
@@ -623,19 +634,26 @@ function Answering({ problem, here }: { readonly problem: Problem; readonly here
   const right = verdict?.status === "passed";
   const why = check.isError ? trouble(check.error) : null;
   const wrongs = (submissions.data ?? []).filter((s) => s.status !== "passed").length;
+  const lang = langOf(problem.textLanguage);
   return (
     <>
       {q.passage === null ? null : (
         <section className="la-passage" aria-labelledby={`${id}-passage`}>
-          <h3 className="ln-eyebrow" id={`${id}-passage`}>
-            {q.passage.title ?? t(AP.passage)}
-          </h3>
-          <div className="ln-md" data-content>
+          {q.passage.title === undefined ? (
+            <h3 className="ln-eyebrow" id={`${id}-passage`}>
+              {t(AP.passage)}
+            </h3>
+          ) : (
+            <h3 className="ln-eyebrow" id={`${id}-passage`} lang={lang}>
+              {q.passage.title}
+            </h3>
+          )}
+          <div className="ln-md" data-content lang={lang}>
             <Markdown source={q.passage.text} copy={copy} />
           </div>
         </section>
       )}
-      <div className="ln-md la-stem" data-content>
+      <div className="ln-md la-stem" data-content lang={lang}>
         <Markdown source={statementBody(q.stem, problem.title)} copy={copy} />
       </div>
       <ChoiceField question={q} value={value} onChange={setValue} label={t(AP.answer)} checked={verdict === undefined ? null : { answer: check.variables ?? "", right }} disabled={check.isPending} />
@@ -696,7 +714,7 @@ function Explanation({ problem, wrongs }: { readonly problem: Problem; readonly 
           <BookOpen aria-hidden="true" />
           {t(AP.explanation)}
         </h3>
-        <div className="ln-md" data-content>
+        <div className="ln-md" data-content lang={langOf(problem.textLanguage)}>
           <Markdown source={problem.editorial} copy={copy} />
         </div>
       </section>

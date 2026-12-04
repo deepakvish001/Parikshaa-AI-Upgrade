@@ -6,6 +6,7 @@ import { Failed, Loading, Offline, useLearnData, useOnline, useProblems, useTrac
 import { ArrowRight, icon, ListChecks, Search, Target } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
 import { A, fill } from "./text.ts";
+import { langOf, servedIn, useTextLang, type TextLang } from "./text-lang.ts";
 import "./learn-problems.css";
 
 /**
@@ -21,6 +22,9 @@ import "./learn-problems.css";
  * company; the API gives the whole set at once, so the page shows 50 at a
  * time with "show more". A problem still opens on the current site until the
  * workspace comes (K2-5); "a random one" picks among those not solved.
+ *
+ * Titles come in the learner's reading language (tracker row 142q; data.tsx):
+ * the search finds them in it, and each title says which language it is in.
  *
  * The SQL screen (`sql`, K2-7) is the same list with only the SQL problems
  * (the API names a code problem's languages): no sheets or problem of the
@@ -201,10 +205,11 @@ function Bank({
   sql = false,
 }: {
   readonly all: readonly ProblemSummary[];
-  readonly tracks: readonly { readonly slug: string; readonly title: string; readonly items: number; readonly done: number }[];
+  readonly tracks: readonly { readonly slug: string; readonly title: string; readonly items: number; readonly done: number; readonly textLanguage?: TextLang }[];
   readonly sql?: boolean;
 }) {
   const { t, go } = useLearn();
+  const { textLang } = useTextLang();
   const { signedIn } = useLearnData();
   const online = useOnline();
   const id = useId();
@@ -276,7 +281,7 @@ function Bank({
                   <span className="lp-sheet-ic" aria-hidden="true">
                     <ListChecks />
                   </span>
-                  <b>{x.title}</b>
+                  <b lang={langOf(x.textLanguage)}>{x.title}</b>
                   <span className="lp-num ln-faint">
                     {x.done} / {x.items}
                   </span>
@@ -420,7 +425,7 @@ function Bank({
                       </td>
                       <td className="lp-c-title">
                         <ScreenLink to={problemPath(p.slug)} className="lp-link">
-                          {p.title}
+                          <span lang={langOf(servedIn(textLang, p.textLanguages))}>{p.title}</span>
                         </ScreenLink>
                         {p.tags.length === 0 && p.companies.length === 0 ? null : (
                           <span className="lp-meta ln-faint">

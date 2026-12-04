@@ -5,8 +5,10 @@ import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Problem, ProblemSummary, Submission } from "../practice/client.ts";
 import { CHOICE } from "./choice.tsx";
-import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
+import { fakeApi, inTextLang, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { aptitudeOf, AP, tagWords } from "./LearnAptitude.tsx";
+import { chooseTextLang, TEXT_KEY } from "./text-lang.ts";
+import { TL } from "./TextLang.tsx";
 
 /**
  * Aptitude in Learn (tracker row 140, K2-8) against a fake of the practice
@@ -269,5 +271,70 @@ describe("the misses", () => {
     at("/aptitude/misses");
     renderLearn();
     expect(await screen.findByRole("heading", { name: en(AP.missesNone) })).toBeInTheDocument();
+  });
+});
+
+describe("a question in the reading language (tracker row 142q, H5/H6)", () => {
+  const HG = {
+    title: "Daam jo badhta hai, phir girta hai",
+    question: {
+      ...chai().question,
+      stem: "Ek chai ki tapri chai ka daam **20%** badhati hai, phir 20% ghatati hai. Badlav kitna?",
+      options: ["4% kam", "Koi badlav nahi", "4% zyada", "5% kam"],
+    },
+    editorial: "### Samjho\nDoosra badlav naye daam par hai.",
+  } as Partial<Problem>;
+  beforeEach(() => {
+    api.routes["GET /practice/demo/problems"] = (url) => ({
+      body: {
+        problems: PROBLEMS.map((p) =>
+          url.searchParams.get("textLang") === null ? p
+          : p.slug !== "chai-price" ? { ...p, textLanguages: ["en"] }
+          : url.searchParams.get("textLang") === "hi-Latn" ? { ...p, title: HG.title!, textLanguages: ["en", "hi-Latn"] }
+          : { ...p, textLanguages: ["en", "hi-Latn"] },
+        ),
+      },
+    });
+    api.routes["GET /practice/demo/problems/chai-price"] = (url) => ({ body: inTextLang(url, problem, HG) });
+    api.routes["GET /practice/demo/problems/discount"] = (url) => ({ body: inTextLang(url, chai({ slug: "discount", title: "Two discounts", status: "solved", editorial: EXPLAINED, editorialLocked: false })) });
+  });
+  afterEach(() => chooseTextLang("en"));
+
+  it("has the switch in the card's head, EN | HG, and turns the question to Hinglish keeping the chosen option", async () => {
+    at("/aptitude/aptitude-quant-percentages");
+    const { container } = renderLearn();
+    const reading = await screen.findByRole("radiogroup", { name: en(TL.label) });
+    expect(container.querySelector(".la-q-head")).toContainElement(reading);
+    expect(within(reading).getByRole("radio", { name: "English (EN)" })).toBeChecked();
+    expect(container.querySelector(".la-stem")).toHaveAttribute("lang", "en");
+    await userEvent.click(screen.getByRole("radio", { name: "4% increase" }));
+    await userEvent.click(within(reading).getByRole("radio", { name: "Hinglish (HG)" }));
+    expect(await screen.findByRole("heading", { level: 2, name: HG.title! })).toHaveAttribute("lang", "en-IN");
+    await waitFor(() => expect(container.querySelector(".la-stem")).toHaveTextContent("Ek chai ki tapri"));
+    expect(container.querySelector(".la-stem")).toHaveAttribute("lang", "en-IN");
+    // The same option, by its place, now in Hinglish; the switch keeps the focus.
+    expect(screen.getByRole("radio", { name: "4% zyada" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Hinglish (HG)" })).toHaveFocus();
+    expect(localStorage.getItem(TEXT_KEY)).toBe("hi-Latn");
+    expect(api.calls.filter((c) => c.path === "/practice/demo/problems/chai-price")).toHaveLength(2);
+    expect(await violations(container)).toEqual([]);
+    // What is checked is the option's place, whatever the language.
+    api.routes["POST /practice/demo/problems/chai-price/submit"] = () => ({ body: { status: "wrong_answer", passed: 0, total: 1, compileOutput: null, timeMs: null, memoryKb: null, cases: [], submissionId: "s2", firstSolve: false } });
+    await userEvent.click(screen.getByRole("button", { name: en(AP.check) }));
+    await waitFor(() => expect(api.calls.find((c) => c.path.endsWith("/submit"))?.body).toEqual({ answer: "2" }));
+  });
+
+  it("opens in Hinglish after a reload, and an English-only question says so", async () => {
+    localStorage.setItem(TEXT_KEY, "hi-Latn");
+    at("/aptitude/aptitude-quant-percentages");
+    const { container } = renderLearn();
+    expect(await screen.findByRole("heading", { level: 2, name: HG.title! })).toBeInTheDocument();
+    expect(await screen.findByRole("radio", { name: "Koi badlav nahi" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Question 2: right" }));
+    expect(await screen.findByRole("heading", { level: 2, name: "Two discounts" })).toHaveAttribute("lang", "en");
+    expect(await screen.findByText(en(TL.onlyEn))).toBeInTheDocument();
+    expect(screen.queryByRole("radiogroup", { name: en(TL.label) })).not.toBeInTheDocument();
+    expect(container.querySelector(".la-q-head .tl-only")).toHaveTextContent("English");
+    expect(await violations(container)).toEqual([]);
   });
 });

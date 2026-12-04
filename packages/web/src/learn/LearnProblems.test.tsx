@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ProblemSummary } from "../practice/client.ts";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { filterProblems, PB } from "./LearnProblems.tsx";
+import { chooseTextLang, TEXT_KEY } from "./text-lang.ts";
 
 /**
  * Abhyas, Learn's problems bank (tracker row 140, K2-4), against a fake of the
@@ -141,5 +142,43 @@ describe("the problems bank", () => {
     renderLearn();
     await waitFor(() => expect(screen.getByText("This shows once the network is back.")).toBeInTheDocument());
     expect(within(screen.getByRole("main")).getByRole("heading", { level: 1 })).toHaveTextContent("Practice");
+  });
+});
+
+describe("titles in the reading language (tracker row 142q, H6)", () => {
+  afterEach(() => chooseTextLang("en"));
+
+  it("follow the learner's choice: Hinglish where a problem has it, marked en-IN, the rest English; the search finds them", async () => {
+    localStorage.setItem(TEXT_KEY, "hi-Latn");
+    api.routes["GET /practice/demo/problems"] = (url) => ({
+      body: {
+        problems: [
+          problem("pair-sum", url.searchParams.get("textLang") === "hi-Latn" ? "Target sum wali jodi" : "Pair with target sum", { textLanguages: ["en", "hi-Latn"] }),
+          problem("valid-brackets", "Valid brackets", { textLanguages: ["en"] }),
+        ],
+      },
+    });
+    api.routes["GET /practice/demo/tracks"] = (url) => ({
+      body: {
+        tracks: [
+          url.searchParams.get("textLang") === "hi-Latn"
+            ? { slug: "dsa", title: "Placement ke liye DSA", description: "", modules: 3, items: 5, done: 2, textLanguage: "hi-Latn", textLanguages: ["en", "hi-Latn"] }
+            : { slug: "dsa", title: "DSA for placements", description: "", modules: 3, items: 5, done: 2 },
+        ],
+      },
+    });
+    at("/practice");
+    const { container } = renderLearn();
+    const hinglish = await screen.findByRole("link", { name: "Target sum wali jodi" });
+    expect(hinglish.querySelector("[lang]")).toHaveAttribute("lang", "en-IN");
+    expect(screen.getByRole("link", { name: "Valid brackets" }).querySelector("[lang]")).toHaveAttribute("lang", "en");
+    expect(await screen.findByText("Placement ke liye DSA")).toHaveAttribute("lang", "en-IN");
+    expect(api.calls.filter((c) => c.path === "/practice/demo/problems")).toHaveLength(1);
+    await userEvent.type(screen.getByRole("searchbox", { name: en(PB.search) }), "jodi");
+    expect(screen.getByText("1 of 2 problems")).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+    // Back to English, from another page's switch: the list follows.
+    act(() => chooseTextLang("en"));
+    expect(await screen.findByText("DSA for placements")).toBeInTheDocument();
   });
 });
