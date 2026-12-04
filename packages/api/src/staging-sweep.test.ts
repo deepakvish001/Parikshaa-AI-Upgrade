@@ -131,6 +131,13 @@ describe("staging sweep: visual documents (1,798 in the launch course)", () => {
     expect((await checkOf({ textLang: false }, { expectVisuals: true }))("visuals").state).toBe("fail");
   });
 
+  it("waits too while every lesson serves an empty visuals[] (lane 2C's views before 3A fills them), and fails then when required", async () => {
+    expect((await checkOf({ textLang: false, lessonVisuals: 0 }))("visuals")).toMatchObject({ state: "waiting", failures: [] });
+    const required = (await checkOf({ textLang: false, lessonVisuals: 0 }, { expectVisuals: true }))("visuals");
+    expect(required.state).toBe("fail");
+    expect(required.failures).toEqual(["hello: 0 visuals served, the repository has 2"]);
+  });
+
   it("passes a lesson serving as many as its sections have, and fails one serving fewer", async () => {
     expect((await checkOf({ textLang: false, lessonVisuals: 2 }))("visuals").state).toBe("pass");
     const short = (await checkOf({ textLang: false, lessonVisuals: 1 }))("visuals");

@@ -38,7 +38,7 @@ poora. Pass hone par owner ko ek line + neeche ka "Owner test path".
 | `STAGING_T3=1` | T3 chalao (likhta hai) | band |
 | `STAGING_LEARNER_EMAIL` / `_PASSWORD` | pehle se bana (verified) learner: T3 usi se; T4 use sign in/out karke AI ke 403 `coming_soon` jaanchta | khaali: T3 naya learner banata, T4 ka wo check "waiting" |
 | `STAGING_EXPECT_HINGLISH=1` | T1 me Hinglish zaroori, chahe API `?textLang=` na samjhe | band: har item `?textLang=hi-Latn` se maanga jaata; jawab me `textLanguage` ho (1B) to apne aap zaroori, na ho to "waiting" |
-| `STAGING_EXPECT_VISUALS=1` | T1 me lesson visuals aur T2 me player zaroori, chahe API abhi visuals na de | band: koi lesson `visuals` de (3A) to apne aap zaroori |
+| `STAGING_EXPECT_VISUALS=1` | T1 me lesson visuals, T2 me player aur T3 me editorial ke dry runs zaroori, chahe API abhi visuals na de | band: koi lesson `visuals` me kuch de (3A) to apne aap zaroori; khaali `visuals: []` (2C ke baad, 3A se pehle) "waiting" |
 | `STAGING_CHROME` | machine ka Chromium | Playwright ka |
 
 ## 2. Tiers
