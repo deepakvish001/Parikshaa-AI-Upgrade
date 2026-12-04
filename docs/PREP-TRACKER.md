@@ -1154,6 +1154,7 @@ Naya sabse upar.
 
 | Tareekh | PR | Kya bana |
 |---|---|---|
+| 4 Dec 2026 | [#138](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/138) | **Staging T2 fix (142x):** lesson ke Previous/Next button phone par lamba title wrap karte (pehle `nowrap` se 12 lesson pages 320/390 px par 7–97 px chaude); `learn-lesson.css`, e2e `learn-study.spec.ts` me 320 px lamba title. T0 (sign-in throttle Vercel ke peeche) "Ruka hua kaam" me VM logs ke liye |
 | 4 Dec 2026 | [#137](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/137) | **Learn wave 1** (STAGING-FINISH): publish me Hinglish rows, 14 table visuals, lesson callouts, loop state (142q H3, 142r); learner API `textLang` + AI "Coming soon in paid plan" (142t); Learn UI English (142u); rich Markdown, dry-run player, visuals storage 0081 (142v); lambe editorial ke gates, writer kit, SEO field (142w); staging acceptance suite (142x); DSA editorial pilot 10; CodeQL ke 17 fixes. Staging: reproject 2,711 rows, acceptance 209/226 (13 fail baaki) |
 | 3 Dec 2026 | [#136](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/136) | Wave 0: renderer ka loop bug, 7 Dependabot bumps, client.ts seam |
 | 3 Dec 2026 | [#135](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/pull/135) | **142s** Markdown tables; staging `ladder-800` me 3 tables |
