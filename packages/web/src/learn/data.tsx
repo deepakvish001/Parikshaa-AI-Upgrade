@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useQuery, useQueryClient, type QueryObserverPlaceholderResult, type UseQueryResult } from "@tanstack/react-query";
 import { ErrorState, OfflineBanner, Skeleton, Empty, type SkeletonShape } from "@parikshaa/brand/kit";
 import { ApiError } from "../api.ts";
 import {
@@ -34,7 +34,7 @@ import {
 } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { screenById } from "./screens.ts";
-import { useTextLang } from "./text-lang.ts";
+import { chooseTextLang, TEXT_MISSED, textChoice, useTextLang, type TextLang } from "./text-lang.ts";
 import { AI, D } from "./text.ts";
 
 /**
@@ -188,7 +188,7 @@ export function useLearnData(): LearnData {
 /** A query's key: the practice pages' own shape, so both apps name the same data the same way. */
 export const learnKey = (site: string, ...parts: readonly unknown[]) => ["practice", site, ...parts] as const;
 
-/** Two keys alike but at one position. */
+/** Two keys alike but at one position (-1: alike at every one). */
 const sameBut = (a: readonly unknown[], b: readonly unknown[], at: number): boolean => a.length === b.length && a.every((part, i) => i === at || Object.is(part, b[i]));
 
 /**
@@ -202,7 +202,7 @@ const sameBut = (a: readonly unknown[], b: readonly unknown[], at: number): bool
 export function useLearnQuery<T>(
   parts: readonly unknown[],
   read: (client: PracticeClient) => Promise<T>,
-  { session = true, enabled = true, keepAt }: { readonly session?: boolean; readonly enabled?: boolean; readonly keepAt?: number } = {},
+  { session = true, enabled = true, keepAt, staleTime = 0 }: { readonly session?: boolean; readonly enabled?: boolean; readonly keepAt?: number; readonly staleTime?: number } = {},
 ): UseQueryResult<T> {
   const { site, client, token, forget } = useLearnData();
   const queryKey = learnKey(site, ...parts, token);
@@ -210,6 +210,7 @@ export function useLearnQuery<T>(
     queryKey,
     queryFn: () => read(client),
     enabled: enabled && (!session || token !== null),
+    staleTime,
     // learnKey puts "practice" and the site before the parts.
     placeholderData: (previous, previousQuery) => (keepAt !== undefined && previousQuery !== undefined && sameBut(previousQuery.queryKey, queryKey, keepAt + 2) ? previous : undefined),
   });
@@ -257,14 +258,66 @@ export const useSignInOptions = (enabled = true): UseQueryResult<SignInOptions> 
 export const usePlan = (): UseQueryResult<Plan | null> => useLearnQuery(["plan"], (client) => client.plan());
 
 /**
+ * How long a copy read in one language stays fresh: a switch back to a language read a moment ago shows its copy
+ * without reading it again (a list of every problem is over a megabyte). The learner's own changes still show at once:
+ * each of Learn's writes invalidates the site's queries, and an invalidated query reads again whatever its age.
+ */
+const READING_FRESH = 5 * 60_000;
+
+/** The last copy of an item on show (not a placeholder): its key without the language, the language, the data. */
+interface Shown<T> {
+  readonly at: readonly unknown[];
+  readonly lang: TextLang;
+  readonly data: T;
+}
+
+/**
  * Content, in the learner's reading language (text-lang.ts; tracker row 142q, H5): the language is asked for
  * (`?textLang=`) and is part of the key, so each language is its own copy, and a switch keeps the page on show until
  * the other language comes. Always asked, English too: the answer then says which languages the item has
  * (`textLanguages`), which the switch needs.
+ *
+ * A switch whose read fails (a timeout, a 5xx, a network that says it is up) does not fail the page: the copy on
+ * show stays (marked a placeholder, so `shownIn` names its language), the choice goes back to that language, whose
+ * copy is still kept, and a line above the page says so. Without it the page would lose what it showed, and what
+ * the learner had picked on it, to a Failed screen with no switch on it. A first read that fails fails as before.
  */
 function useReading<T>(parts: readonly unknown[], read: (client: PracticeClient, reading: ReadingOptions) => Promise<T>, options: { readonly session?: boolean; readonly enabled?: boolean }): UseQueryResult<T> {
+  const { t, notify } = useLearn();
+  const { token } = useLearnData();
   const { textLang } = useTextLang();
-  return useLearnQuery([...parts, textLang], (client) => read(client, { textLang }), { ...options, keepAt: parts.length });
+  const query = useLearnQuery([...parts, textLang], (client) => read(client, { textLang }), { ...options, keepAt: parts.length, staleTime: READING_FRESH });
+  const at = [...parts, token];
+  const shown = useRef<Shown<T> | null>(null);
+  useEffect(() => {
+    if (query.isSuccess && !query.isPlaceholderData) shown.current = { at, lang: textLang, data: query.data };
+  });
+  const last = shown.current;
+  // A 401 is the session's end, which useLearnQuery handles; the read then goes again signed out.
+  const ended = token !== null && query.error instanceof ApiError && query.error.status === 401;
+  const kept = query.isError && !ended && last !== null && last.lang !== textLang && sameBut(last.at, at, -1) ? last : null;
+  const back = kept?.lang ?? null;
+  useEffect(() => {
+    // Only while the learner's choice is still the language that failed (not a pick made since).
+    if (back === null || (textChoice() ?? "en") !== textLang) return;
+    chooseTextLang(back);
+    notify({ tone: "error", text: t(TEXT_MISSED[textLang]) });
+  }, [back, textLang, notify, t]);
+  if (kept === null) return query;
+  const keeping: QueryObserverPlaceholderResult<T, Error> = {
+    ...query,
+    data: kept.data,
+    error: null,
+    isError: false,
+    isLoadingError: false,
+    isRefetchError: false,
+    isPending: false,
+    isLoading: false,
+    isSuccess: true,
+    isPlaceholderData: true,
+    status: "success",
+  };
+  return keeping;
 }
 
 /** The site's tracks, with the learner's progress in each, in the reading language. Open to anyone (no progress signed out). */

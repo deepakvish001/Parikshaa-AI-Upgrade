@@ -1,5 +1,6 @@
 import { useMemo, useSyncExternalStore } from "react";
 import type { TextLanguage } from "../practice/client.ts";
+import type { Tri } from "./screens.ts";
 
 /**
  * The reading language (tracker row 142q, H5 + H6; docs/learn/launch/F1-bilingual.md §3.8, STAGING-FINISH 2D):
@@ -90,3 +91,23 @@ export const langOf = (served: TextLang | null | undefined): "en" | "en-IN" => (
  * asked), else its base, English.
  */
 export const servedIn = (want: TextLang, languages: readonly TextLang[] | undefined): TextLang => (languages?.includes(want) === true ? want : "en");
+
+/**
+ * The language content on show was read in: the one asked for, or, while a switch waits for the other language (the
+ * query's placeholder data, data.tsx), the one it came from. There are two reading languages, so that is the other.
+ */
+export const shownIn = (want: TextLang, placeholder: boolean): TextLang => (placeholder ? (want === "en" ? "hi-Latn" : "en") : want);
+
+/** Said above the page when a switch's language did not load and the page went back to the one it had (data.tsx). */
+export const TEXT_MISSED: Readonly<Record<TextLang, Tri>> = {
+  "hi-Latn": [
+    "Hinglish did not load, so this stays in English. Try again in a moment.",
+    "Hinglish load nahi hui, isliye ye English me hi hai. Thodi der me phir koshish karo.",
+    "हिंग्लिश लोड नहीं हुई, इसलिए यह अंग्रेज़ी में ही है। थोड़ी देर में फिर कोशिश करें।",
+  ],
+  en: [
+    "English did not load, so this stays in Hinglish. Try again in a moment.",
+    "English load nahi hui, isliye ye Hinglish me hi hai. Thodi der me phir koshish karo.",
+    "अंग्रेज़ी लोड नहीं हुई, इसलिए यह हिंग्लिश में ही है। थोड़ी देर में फिर कोशिश करें।",
+  ],
+};

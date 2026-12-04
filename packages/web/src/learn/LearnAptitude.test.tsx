@@ -7,8 +7,9 @@ import type { Problem, ProblemSummary, Submission } from "../practice/client.ts"
 import { CHOICE } from "./choice.tsx";
 import { fakeApi, inTextLang, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { aptitudeOf, AP, tagWords } from "./LearnAptitude.tsx";
-import { chooseTextLang, TEXT_KEY } from "./text-lang.ts";
+import { chooseTextLang, TEXT_KEY, TEXT_MISSED } from "./text-lang.ts";
 import { TL } from "./TextLang.tsx";
+import { D } from "./text.ts";
 
 /**
  * Aptitude in Learn (tracker row 140, K2-8) against a fake of the practice
@@ -322,6 +323,49 @@ describe("a question in the reading language (tracker row 142q, H5/H6)", () => {
     api.routes["POST /practice/demo/problems/chai-price/submit"] = () => ({ body: { status: "wrong_answer", passed: 0, total: 1, compileOutput: null, timeMs: null, memoryKb: null, cases: [], submissionId: "s2", firstSolve: false } });
     await userEvent.click(screen.getByRole("button", { name: en(AP.check) }));
     await waitFor(() => expect(api.calls.find((c) => c.path.endsWith("/submit"))?.body).toEqual({ answer: "2" }));
+  });
+
+  it("turns the heading with the stem, from the question's own read, its lang the language on show", async () => {
+    at("/aptitude/aptitude-quant-percentages");
+    const { container } = renderLearn();
+    const reading = await screen.findByRole("radiogroup", { name: en(TL.label) });
+    await screen.findByRole("radio", { name: "4% increase" });
+    // The question and the list in Hinglish held back; then the question comes and the list (over a megabyte) does not.
+    const list = api.routes["GET /practice/demo/problems"]!;
+    const question = api.routes["GET /practice/demo/problems/chai-price"]!;
+    let release: (() => void) | null = null;
+    api.routes["GET /practice/demo/problems"] = (url) => (url.searchParams.get("textLang") === "hi-Latn" ? new Promise(() => undefined) : list(url));
+    api.routes["GET /practice/demo/problems/chai-price"] = (url) => (url.searchParams.get("textLang") === "hi-Latn" ? new Promise((resolve) => (release = () => resolve(question(url)))) : question(url));
+    await userEvent.click(within(reading).getByRole("radio", { name: "Hinglish (HG)" }));
+    await waitFor(() => expect(release).not.toBeNull());
+    // While both wait, the English on show is marked English.
+    expect(screen.getByRole("heading", { level: 2, name: "A price that rises, then falls" })).toHaveAttribute("lang", "en");
+    expect(container.querySelector(".la-stem")).toHaveAttribute("lang", "en");
+    await act(async () => release?.());
+    expect(await screen.findByRole("heading", { level: 2, name: HG.title! })).toHaveAttribute("lang", "en-IN");
+    expect(container.querySelector(".la-stem")).toHaveTextContent("Ek chai ki tapri");
+  });
+
+  it("keeps the question, the option picked and the switch when the Hinglish read fails, back in English, and says so", async () => {
+    at("/aptitude/aptitude-quant-percentages");
+    const { container } = renderLearn();
+    const reading = await screen.findByRole("radiogroup", { name: en(TL.label) });
+    await userEvent.click(await screen.findByRole("radio", { name: "4% increase" }));
+    // The network fails while the browser says it is online (a timeout, lie-fi).
+    const list = api.routes["GET /practice/demo/problems"]!;
+    const question = api.routes["GET /practice/demo/problems/chai-price"]!;
+    const down = () => Promise.reject(new TypeError("Failed to fetch"));
+    api.routes["GET /practice/demo/problems"] = (url) => (url.searchParams.get("textLang") === "hi-Latn" ? down() : list(url));
+    api.routes["GET /practice/demo/problems/chai-price"] = (url) => (url.searchParams.get("textLang") === "hi-Latn" ? down() : question(url));
+    await userEvent.click(within(reading).getByRole("radio", { name: "Hinglish (HG)" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(en(TEXT_MISSED["hi-Latn"]));
+    expect(within(reading).getByRole("radio", { name: "English (EN)" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "4% increase" })).toBeChecked();
+    expect(screen.getByRole("heading", { level: 2, name: "A price that rises, then falls" })).toHaveAttribute("lang", "en");
+    expect(container.querySelector(".la-stem")).toHaveAttribute("lang", "en");
+    expect(screen.queryByRole("heading", { name: en(D.failedTitle) })).not.toBeInTheDocument();
+    expect(localStorage.getItem(TEXT_KEY)).toBe("en");
+    expect(await violations(container)).toEqual([]);
   });
 
   it("opens in Hinglish after a reload, and an English-only question says so", async () => {

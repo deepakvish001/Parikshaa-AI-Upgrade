@@ -247,7 +247,10 @@ Mock me `#problem`, `#editorial`, `#lesson`, `#apt-set`, `#checkpoint`, `#adm-co
   `TextLang.tsx` (`TextLangSwitch`, `OneLangNote`, apna chunk). UI ab sirf English hai (faisla 5), isliye default
   hamesha English; Hinglish sirf learner ke chunne se (switch ya onboarding ka level wala sawaal), aur "session me ek
   baar" wala note isliye kabhi nahi banta. Phone = kit ka `PHONE_QUERY` (≤ 860 px): wahan `EN | HG` (naam
-  "English (EN)"); `compact` pane ke sir ke liye. Ek bhasha wale item par `.ln-badge` pill `--sunk` par.
+  "English (EN)"); `compact` pane ke sir ke liye. Ek bhasha wale item par `.ln-badge` pill `--sunk` par. Switch ki
+  nayi bhasha load na ho (timeout, 5xx; `data.tsx` `useReading`): jo dikh raha tha wahi rehta (chuna option bhi),
+  choice pichhli bhasha par laut-ti, aur page ke upar error line "Hinglish did not load, so this stays in English.
+  Try again in a moment.". Ek bhasha ki copy 5 min taaza (`staleTime`), to wapas switch par dobara nahi padhte.
 - **Shabdkosh** (`GlossaryToggle`, `GlossaryList`, `Term`; product P46): statement ke upar `Toggle` "Shabdkosh"
   (English UI me "Glossary"); chalu par statement ke shabd par dotted `--pen` underline aur ek `--panel-2` dabba
   (baayein 3 px `--marker`) jisme `dt` mono shabd, `dd` matlab **padhne ki bhasha me**. Checkpoint ke English statements

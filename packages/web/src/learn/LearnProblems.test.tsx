@@ -181,4 +181,20 @@ describe("titles in the reading language (tracker row 142q, H6)", () => {
     act(() => chooseTextLang("en"));
     expect(await screen.findByText("DSA for placements")).toBeInTheDocument();
   });
+
+  it("mark each title in the language it is on show in, while a switch waits for the other", async () => {
+    let release: (() => void) | null = null;
+    const list = (url: URL) => ({
+      body: { problems: [problem("pair-sum", url.searchParams.get("textLang") === "hi-Latn" ? "Target sum wali jodi" : "Pair with target sum", { textLanguages: ["en", "hi-Latn"] })] },
+    });
+    api.routes["GET /practice/demo/problems"] = (url) => (url.searchParams.get("textLang") === "hi-Latn" ? new Promise((resolve) => (release = () => resolve(list(url)))) : list(url));
+    at("/practice");
+    renderLearn();
+    const english = await screen.findByRole("link", { name: "Pair with target sum" });
+    act(() => chooseTextLang("hi-Latn"));
+    await waitFor(() => expect(release).not.toBeNull());
+    expect(english.querySelector("[lang]")).toHaveAttribute("lang", "en");
+    await act(async () => release?.());
+    expect((await screen.findByRole("link", { name: "Target sum wali jodi" })).querySelector("[lang]")).toHaveAttribute("lang", "en-IN");
+  });
 });

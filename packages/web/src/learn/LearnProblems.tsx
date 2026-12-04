@@ -6,7 +6,7 @@ import { Failed, Loading, Offline, useLearnData, useOnline, useProblems, useTrac
 import { ArrowRight, icon, ListChecks, Search, Target } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
 import { A, fill } from "./text.ts";
-import { langOf, servedIn, useTextLang, type TextLang } from "./text-lang.ts";
+import { langOf, servedIn, shownIn, useTextLang, type TextLang } from "./text-lang.ts";
 import "./learn-problems.css";
 
 /**
@@ -156,6 +156,7 @@ function Frame({ children, sql = false }: { readonly children: ReactNode; readon
 export const isSqlProblem = (p: ProblemSummary): boolean => p.languages?.includes("sql") === true;
 
 export function Problems({ sql = false }: { readonly sql?: boolean }) {
+  const { textLang } = useTextLang();
   const problems = useProblems();
   const tracks = useTracks();
   if (waitingForNetwork(problems)) {
@@ -179,7 +180,9 @@ export function Problems({ sql = false }: { readonly sql?: boolean }) {
       </Frame>
     );
   }
-  return sql ? <Bank all={problems.data.filter(isSqlProblem)} tracks={[]} sql /> : <Bank all={problems.data} tracks={tracks.data ?? []} />;
+  // The language the list on show was read in: while a switch waits for the other, still the one it came in.
+  const listIn = shownIn(textLang, problems.isPlaceholderData);
+  return sql ? <Bank all={problems.data.filter(isSqlProblem)} listIn={listIn} tracks={[]} sql /> : <Bank all={problems.data} listIn={listIn} tracks={tracks.data ?? []} />;
 }
 
 /** The problems a filter keeps, in the site's order. */
@@ -201,15 +204,16 @@ export function filterProblems(
 
 function Bank({
   all,
+  listIn,
   tracks,
   sql = false,
 }: {
   readonly all: readonly ProblemSummary[];
+  readonly listIn: TextLang;
   readonly tracks: readonly { readonly slug: string; readonly title: string; readonly items: number; readonly done: number; readonly textLanguage?: TextLang }[];
   readonly sql?: boolean;
 }) {
   const { t, go } = useLearn();
-  const { textLang } = useTextLang();
   const { signedIn } = useLearnData();
   const online = useOnline();
   const id = useId();
@@ -425,7 +429,7 @@ function Bank({
                       </td>
                       <td className="lp-c-title">
                         <ScreenLink to={problemPath(p.slug)} className="lp-link">
-                          <span lang={langOf(servedIn(textLang, p.textLanguages))}>{p.title}</span>
+                          <span lang={langOf(servedIn(listIn, p.textLanguages))}>{p.title}</span>
                         </ScreenLink>
                         {p.tags.length === 0 && p.companies.length === 0 ? null : (
                           <span className="lp-meta ln-faint">

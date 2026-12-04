@@ -8,8 +8,8 @@ import { seedLearnAptitude, seedLearnDay } from "./learn-day.js";
  * Reading content in English or Hinglish (tracker row 142q, H5 + H6; STAGING-FINISH 2D) on the real API, flag
  * `learn_v2` on: an aptitude question with a Hinglish text, its card's switch (`EN | HG`), the option chosen kept by
  * its place across a switch, the choice kept over a reload, the problems bank's titles following it; a lesson, its
- * sheet and track in Hinglish from the kept choice; on a phone (390 and 320 px) the switch with nothing spilling
- * sideways. Axe finds nothing serious or critical.
+ * sheet and track in Hinglish from the kept choice; a switch whose read fails keeping the page, back in English; on a
+ * phone (390 and 320 px) the switch with nothing spilling sideways. Axe finds nothing serious or critical.
  *
  * The Hinglish is written straight into the rows, as publishing writes it (content-publish.ts `textOf`; the
  * import's re-project on staging): the legacy staff routes that seed these sites take English only.
@@ -95,6 +95,30 @@ test("an aptitude question in Hinglish: the card's switch, the same option kept,
   await page.goto(`/practice/${site}/practice?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("link", { name: PRICE.title })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
+});
+
+test.describe("a failing read", () => {
+  // The page's own requests go to the network, where the route below can fail them (a service worker's would not).
+  test.use({ serviceWorkers: "block" });
+
+  test("a switch whose Hinglish read fails keeps the question, the option picked and the switch, back in English", async ({ page, request }) => {
+    const { site, apt } = await aptitude(page, request);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/practice/${site}/aptitude/${apt.miss.topic}?learn_v2=1&learn_full=1`);
+    await expect(page.getByRole("heading", { level: 2, name: apt.miss.title })).toBeVisible();
+    await page.getByRole("radio", { name: apt.miss.options[2]! }).check();
+    // The network fails while the browser still says it is online (a timeout, lie-fi): every read in Hinglish.
+    await page.route(/[?&]textLang=hi-Latn/, (route) => route.abort("internetdisconnected"));
+    const reading = page.locator(".la-q-head").getByRole("radiogroup", { name: "Reading language" });
+    await reading.getByRole("radio", { name: "Hinglish (HG)" }).click();
+    await expect(page.getByText("Hinglish did not load, so this stays in English.", { exact: false })).toBeVisible();
+    await expect(reading.getByRole("radio", { name: "English (EN)" })).toBeChecked();
+    await expect(page.getByRole("radio", { name: apt.miss.options[2]! })).toBeChecked();
+    await expect(page.getByRole("heading", { level: 2, name: apt.miss.title })).toHaveAttribute("lang", "en");
+    await expect(page.locator(".la-stem")).toHaveAttribute("lang", "en");
+    expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe("en");
+    expect(await seriousOrCritical(page)).toEqual([]);
+  });
 });
 
 for (const width of [390, 320]) {

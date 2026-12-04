@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { chooseTextLang, langOf, servedIn, TEXT_KEY, textChoice, useTextLang } from "./text-lang.ts";
+import { chooseTextLang, langOf, servedIn, shownIn, TEXT_KEY, textChoice, useTextLang } from "./text-lang.ts";
 
 /**
  * The reading language (tracker row 142q, H5 + H6; F1 §3.8): English until the learner picks, the pick kept on the
@@ -72,5 +72,12 @@ describe("the reading language", () => {
     expect(servedIn("hi-Latn", ["en"])).toBe("en");
     expect(servedIn("hi-Latn", undefined)).toBe("en");
     expect(servedIn("en", ["en", "hi-Latn"])).toBe("en");
+  });
+
+  it("names the language a copy on show was read in: the one asked for, or the one a waiting switch came from", () => {
+    expect(shownIn("hi-Latn", false)).toBe("hi-Latn");
+    expect(shownIn("hi-Latn", true)).toBe("en");
+    expect(shownIn("en", false)).toBe("en");
+    expect(shownIn("en", true)).toBe("hi-Latn");
   });
 });
