@@ -102,6 +102,7 @@ Har run ki ek row (`staging-summary.md` ki pehli table wahi deti). Fail = nayi 1
 | 2026-12-03 21:05 UTC | missing | missing | FAIL 1/8 (+1 waiting: probe nahi dobara) | pass 8/8 (+3 waiting) | FAIL 0/16 (S0 ke 5 lessons; 1C ke UI shabd + Sahayak, 3 par 320 px chaudai) | not run | FAIL 3/4 (+2 waiting; seed 2026-12-06) | local (sandbox, lane 1H, review fixes) |
 | 2026-12-04 07:31 UTC | b6882003 | b6882003 | FAIL 8/9 (probe: dono daur 401) | pass 9/9 (+2 waiting) | FAIL 192/204 (12 lesson pages 320/390: Previous/Next ka lamba title) | not run | pass 4/4 (+2 waiting) | [47289770332](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/47289770332) |
 | 2026-12-04 13:44 UTC | a475d8cb | a475d8cb | FAIL 8/9 (probe: tracker "Ruka hua kaam", VM logs) | pass 9/9 (+2 waiting) | pass 204/204 (#138) | not run (raat IST) | pass 4/4 (+2 waiting) | [47346643276](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/47346643276) |
+| 2026-12-04 17:02 UTC | a475d8cb | a475d8cb | not run | not run | not run | pass 76/76 (+2 waiting; pehli baar, raat IST) | not run | [47382273361](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/47382273361) |
 
 ## 6. Owner test path (~20 min)
 
