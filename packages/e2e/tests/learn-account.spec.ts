@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { seedLearnDay } from "./learn-day.js";
 
 /**
- * Learn's own sign-in, onboarding and Mera plan on the real API (tracker row
+ * Learn's own sign-in, onboarding and My plan on the real API (tracker row
  * 140, K2-2), flag `learn_v2` on: a learner signs up in Learn, answers the
  * questions, starts a plan the API lays out, changes it, signs out and in
  * again; Google's way back (`#session=`) lands on Aaj with the session out of
@@ -22,8 +22,8 @@ async function seriousOrCritical(page: Page): Promise<string[]> {
 }
 
 async function paper(page: Page) {
-  await page.getByRole("button", { name: "Aur vikalp" }).click();
-  await page.getByRole("menuitem", { name: "Kaagaz (light)" }).click();
+  await page.getByRole("button", { name: "More options" }).click();
+  await page.getByRole("menuitem", { name: "Paper (light)" }).click();
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset["theme"])).toBe("light");
 }
 
@@ -33,19 +33,19 @@ test("a learner signs up in Learn, makes a plan on the API, changes it, and sign
   const email = `asha.${unique()}@learners.e2e.test`;
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/practice/${site}/signup?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: "Apna account banao." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Make your account." })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
-  await page.getByLabel("Aapka naam").fill("Asha Verma");
+  await page.getByLabel("Your name").fill("Asha Verma");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("practice every single day");
-  await page.getByRole("button", { name: "Account banao" }).click();
+  await page.getByRole("button", { name: "Make my account" }).click();
 
   // Onboarding, each answer from the site's own tracks and companies.
   await expect(page).toHaveURL(new RegExp(`/practice/${site}/onboarding$`));
-  await expect(page.getByText(`${email} par link bheja hai`)).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1, name: "Kya taiyari karni hai?" })).toBeVisible();
+  await expect(page.getByText(`We sent a link to ${email}`)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "What are you preparing?" })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
-  const next = () => page.getByRole("button", { name: "Aage", exact: true }).click();
+  const next = () => page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByRole("button", { name: /^DSA for placements/ }).click();
   await next();
   await page.getByRole("button", { name: "Software engineer (SDE)" }).click();
@@ -54,48 +54,48 @@ test("a learner signs up in Learn, makes a plan on the API, changes it, and sign
   await page.getByRole("button", { name: /^Infosys/ }).click();
   await target;
   await next();
-  await page.getByRole("button", { name: "Lagbhag 3 mahine me" }).click();
+  await page.getByRole("button", { name: "In about 3 months" }).click();
   await next();
-  await page.getByRole("button", { name: "Lagbhag 1 ghanta" }).click();
+  await page.getByRole("button", { name: "About 1 hour" }).click();
   await next();
-  await page.getByRole("button", { name: /^Basics aate hain/ }).click();
-  await expect(page.getByRole("complementary", { name: "Asha ka plan" })).toContainText("Infosys");
-  await page.getByRole("button", { name: "Mera plan likho" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: /Taiyaar/ })).toBeVisible();
+  await page.getByRole("button", { name: /^Comfortable with the basics/ }).click();
+  await expect(page.getByRole("complementary", { name: "Plan for Asha" })).toContainText("Infosys");
+  await page.getByRole("button", { name: "Write my plan" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /^Ready by/ })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
   const started = page.waitForResponse((r) => r.url().endsWith(`/api/practice/${site}/plan`) && r.request().method() === "POST");
-  await page.getByRole("button", { name: "Plan shuru karo" }).click();
+  await page.getByRole("button", { name: "Start my plan" }).click();
   expect((await started).status()).toBe(201);
-  await page.getByRole("link", { name: "Poora plan dekho" }).click();
+  await page.getByRole("link", { name: "See the whole plan" }).click();
 
-  // Mera plan, as the API laid it out.
+  // My plan, as the API laid it out.
   await expect(page).toHaveURL(new RegExp(`/practice/${site}/plan$`));
-  await expect(page.getByRole("heading", { level: 1, name: /DSA for placements, taiyaar/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /DSA for placements, ready by/ })).toBeVisible();
   await expect(page.getByRole("region", { name: "Target companies" })).toContainText("Infosys");
-  await expect(page.getByRole("region", { name: /Saat din/ }).getByRole("link", { name: "Stable sorting" }).first()).toBeVisible();
+  await expect(page.getByRole("region", { name: /Seven days/ }).getByRole("link", { name: "Stable sorting" }).first()).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
   await page.getByRole("button", { name: "Plan settings" }).click();
   const dialog = page.getByRole("dialog", { name: "Plan settings" });
-  await dialog.getByLabel("Weekday par minute").fill("90");
+  await dialog.getByLabel("Minutes on a weekday").fill("90");
   const changed = page.waitForResponse((r) => r.url().endsWith(`/api/practice/${site}/plan`) && r.request().method() === "PATCH");
-  await dialog.getByRole("button", { name: "Save karo" }).click();
+  await dialog.getByRole("button", { name: "Save" }).click();
   expect((await changed).status()).toBe(200);
-  await expect(page.getByText(/Save ho gaya. Plan ab .* ko khatam./)).toBeVisible();
+  await expect(page.getByText(/Saved. The plan now finishes .*\./)).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("DSA for placements");
   await paper(page);
   expect(await seriousOrCritical(page)).toEqual([]);
 
   // Out, and in again with the password: back on Aaj, the plan's first day.
-  await page.getByRole("button", { name: "Aur vikalp" }).click();
-  await page.getByRole("menuitem", { name: "Sign out karo" }).click();
+  await page.getByRole("button", { name: "More options" }).click();
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL(new RegExp(`/practice/${site}/signin$`));
   expect(await page.evaluate((key) => localStorage.getItem(key), `parikshaa.practice.${site}.session`)).toBeNull();
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("practice every single day");
-  await page.getByRole("button", { name: "Sign in karo" }).click();
+  await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(new RegExp(`/practice/${site}/aaj$`));
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Asha.");
-  await expect(page.locator(".ln-eyebrow").first()).toContainText("din 1/");
+  await expect(page.locator(".ln-eyebrow").first()).toContainText("day 1 of");
 });
 
 test("on a phone, signing in and the seeded learner's plan read well, dark and on paper", async ({ page, request }) => {
@@ -103,7 +103,7 @@ test("on a phone, signing in and the seeded learner's plan read well, dark and o
   const day = await seedLearnDay(request, { org: `e2e-learn-${unique()}`, site, learner: { name: "Asha Verma", email: `asha.${unique()}@learners.e2e.test` } });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/practice/${site}/signin?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: "Aapka plan intezaar me hai." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Your plan is waiting." })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
   await paper(page);
   expect(await seriousOrCritical(page)).toEqual([]);
@@ -113,10 +113,10 @@ test("on a phone, signing in and the seeded learner's plan read well, dark and o
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Asha.");
   expect(new URL(page.url()).hash).toBe("");
   await page.goto(`/practice/${site}/plan`);
-  await expect(page.getByRole("heading", { level: 1, name: /DSA for placements, taiyaar/ })).toBeVisible();
-  await expect(page.getByRole("region", { name: /Saat din/ })).toContainText(day.now.title);
+  await expect(page.getByRole("heading", { level: 1, name: /DSA for placements, ready by/ })).toBeVisible();
+  await expect(page.getByRole("region", { name: /Seven days/ })).toContainText(day.now.title);
   expect(await seriousOrCritical(page)).toEqual([]);
-  await page.getByRole("button", { name: "Aaj halka karo" }).click();
-  await expect(page.getByRole("dialog", { name: "Aaj halka karo" })).toContainText("Is mahine 2 chhutti baaki");
+  await page.getByRole("button", { name: "Make today lighter" }).click();
+  await expect(page.getByRole("dialog", { name: "Make today lighter" })).toContainText("2 days off left this month");
   expect(await seriousOrCritical(page)).toEqual([]);
 });

@@ -660,4 +660,42 @@ describe("a problem's text in another language", () => {
     await db.exec(`SET ROLE parikshaa_app`);
     expect(await store.problemBySlug(practiceLearner(A, null), "stable-sort", { withTranslations: true })).toEqual({ ...p, textLanguage: "en", translations: {} });
   });
+
+  // Plan P21 (slice H4): a lesson's quiz in the reading language, and the lists' titles in it.
+  it("is read with the problems by their ids only when asked", async () => {
+    const p = await store.addProblem(A, draft("stable-sort", { translations: { "hi-Latn": hinglish } }));
+    const q = await store.addProblem(A, draft("plain", { position: 1 }));
+    expect(await store.problemsByIds(staff, [q.id, p.id])).toEqual([p, q]);
+    expect(await store.problemsByIds(staff, [q.id, p.id], { withTranslations: true })).toEqual([
+      { ...p, textLanguage: "en", translations: { "hi-Latn": hinglish } },
+      { ...q, textLanguage: "en", translations: {} },
+    ]);
+  });
+
+  it("gives every published problem's titles by id, and a stamp that moves with any change", async () => {
+    const p = await store.addProblem(A, draft("stable-sort", { translations: { "hi-Latn": hinglish } }));
+    const q = await store.addProblem(A, draft("plain", { position: 1 }));
+    await store.addProblem(A, draft("hidden", { position: 2, published: false, translations: { "hi-Latn": { ...hinglish, title: "Chhupa" } } }));
+    await store.addProblem(B, draft("theirs", { translations: { "hi-Latn": { ...hinglish, title: "Unka" } } }));
+    const learner = practiceLearner(A, null);
+    expect(await store.problemTitles(learner)).toEqual(
+      new Map([
+        [p.id, { textLanguage: "en", titles: { "hi-Latn": "Kaunsa sort stable hai" } }],
+        [q.id, { textLanguage: "en", titles: {} }],
+      ]),
+    );
+    // Staff read every one of their own, the hidden one too.
+    expect((await store.problemTitles(staff)).size).toBe(3);
+    // The stamp moves when a row is written, whatever its updated_at (also one written earlier than the latest).
+    const stamp = await store.problemTitleStamp(learner);
+    expect(await store.problemTitleStamp(learner)).toBe(stamp);
+    expect(await store.setTranslations(A, q.id, await seenOf(q.id), { "hi-Latn": { ...hinglish, title: "Saada" } })).toBe(true);
+    const moved = await store.problemTitleStamp(learner);
+    expect(moved).not.toBe(stamp);
+    await db.exec(`RESET ROLE`);
+    await sql.query(`UPDATE practice_problems SET updated_at = updated_at - interval '1 day' WHERE id = $1`, [p.id]);
+    await db.exec(`SET ROLE parikshaa_app`);
+    expect(await store.problemTitleStamp(learner)).not.toBe(moved);
+    expect((await store.problemTitles(learner)).get(q.id)).toEqual({ textLanguage: "en", titles: { "hi-Latn": "Saada" } });
+  });
 });

@@ -33,7 +33,7 @@ import {
 } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { screenById } from "./screens.ts";
-import { D } from "./text.ts";
+import { AI, D } from "./text.ts";
 
 /**
  * Learn v2's data (tracker row 140, K2-0): the practice site's own API client
@@ -262,6 +262,32 @@ export const useTutor = (slug: string, enabled = true): UseQueryResult<TutorHist
 /** Sahayak (K2-6): the learner's credits, what the site has on (the tutor, Plus), and what Sahayak said about a lesson. */
 export const useCredits = (enabled = true): UseQueryResult<Credits> => useLearnQuery(["prep", "credits"], (client) => client.credits(), { enabled });
 export const usePlus = (): UseQueryResult<PlusOverview> => useLearnQuery(["plus"], (client) => client.plus(), { session: false });
+
+/**
+ * Whether Sahayak and the other AI parts are "Coming soon in paid plan"
+ * (owner, 3 Dec 2026: the launch is free; tracker row 142t), as the API says
+ * in `GET /plus` (`ai`). Only "on" opens them, and "off" is a site that turned
+ * the tutor off; "soon", an API from before the field, a failed read and no
+ * network all say soon, so nothing sells or spends credits by mistake. null
+ * while it is read.
+ */
+export function useAiSoon(): boolean | null {
+  const plus = usePlus();
+  if (plus.data !== undefined) return plus.data.ai !== "on" && plus.data.ai !== "off";
+  return plus.isPending && plus.fetchStatus !== "paused" ? null : true;
+}
+
+/** "Soon" on a way into Sahayak while AI is coming in the paid plan; `quiet` keeps it for a screen reader only (a narrow side bar). */
+export function SoonTag({ quiet = false }: { readonly quiet?: boolean }) {
+  const { t } = useLearn();
+  // The space keeps it a word of its own in the control's name ("Ask Sahayak Soon"); a flex box draws none.
+  return useAiSoon() === true ? (
+    <>
+      {" "}
+      <span className={quiet ? "ln-sr" : "ln-soon"}>{t(AI.soon)}</span>
+    </>
+  ) : null;
+}
 export const useLessonTutor = (slug: string, enabled = true): UseQueryResult<LessonTutorHistory> => useLearnQuery(["prep", "lesson-tutor", slug], (client) => client.lessonTutor(slug), { enabled });
 
 export const usePotd = (month: string | null): UseQueryResult<PotdView> => useLearnQuery(["potd", month], (client) => client.potd(month ?? undefined), { session: false });

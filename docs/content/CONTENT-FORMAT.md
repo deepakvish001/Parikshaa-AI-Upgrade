@@ -1,4 +1,4 @@
-# Content format v1.1: what a bulk upload contains (17 Nov 2026; v1.1 on 1 Dec 2026)
+# Content format v1.1: what a bulk upload contains (17 Nov 2026; v1.1 on 1 Dec 2026; rich blocks, `seo` and long editorials by level on 3 Dec 2026)
 
 Tracker plan row 141, part A; v1.1 is plan row 142, slices P02b (the format and its checks) and P02c (these docs). The
 owner's team writes the Learn launch content with another AI, from the prompts in [prompts/](prompts/) and the steps
@@ -108,6 +108,33 @@ replaces:
 An `[[img:…]]` inside a code span or a fenced block is literal text, not a picture. Numbers are written as digits
 ("3 students", not "three students") in every language, so the two languages can be compared (§2h).
 
+**Rich blocks (format v1, 3 Dec 2026).** All of it is GitHub Markdown, so a page that does not know a block still
+reads well. This is the contract between the publisher, Learn's renderer, the writer kit and the screens
+([STAGING-FINISH.md](../learn/launch/STAGING-FINISH.md) §3; tracker 142v, 142w). Learn draws the callouts, step cards
+and code tabs once the renderer slice (142v) is live; until then a callout shows as a plain quote.
+
+| Block | How it is written | On Learn |
+|---|---|---|
+| Note | `> [!NOTE]`, then the text on the lines after it, each starting `> ` | an info callout |
+| Tip, interview angle | `> [!TIP]`; a lesson section of kind `interview` becomes `> [!INTERVIEW]` | a callout; on a lesson, the "Interview angle" card |
+| Mistake | `> [!WARNING]`; a lesson section of kind `misconception` becomes `> [!WARNING]` | the red "where people slip" card |
+| Cheat sheet | `> [!SUMMARY]`; a lesson section of kind `summary` becomes `> [!SUMMARY]` | the yellow "Cheat sheet" callout |
+| Step cards | `> [!STEPS]`, then a numbered list, each item `**Title**: text` | a grid of numbered cards |
+| The old Note | `> **Note:**` text, as before (the editorial gate counts these, §4) | a Note callout |
+| Code pair | fenced blocks one after the other, each another language (` ```cpp `, then ` ```java `) | one code box with a tab per language, line numbers and colours |
+| Table | a GitHub table | a table |
+| Dry run, slider | `[[visual:<id>]]` (the doc in the item's `visuals`); in a lesson, the section's `visual`, no marker | the player: back, play, next, a slider, a table view; in a lesson, at the end of its section |
+| Picture | `[[img:<key>]]` (the item's `media`, alt in each language) | a figure: mat, caption, a loading and a failed state |
+| Heading | in a lesson section, `##` for the section and `###` inside it | on a lesson, `##` is a large bold heading |
+
+The marker line of a callout (`> [!NOTE]`) is alone on its line. Inside a callout: paragraphs, lists, tables and
+inline code, never a fenced code block. An alert name not in the table is a plain quote: gate 2 warns, in any field
+and language ("[!HINT] is not a callout Learn draws ... it shows as a plain quote"; `CALLOUT_NAMES` in
+`content-rules.ts`: NOTE, TIP, WARNING, SUMMARY, STEPS, INTERVIEW, in any case). A DSA or SQL editorial keeps its
+Notes as `> **Note:**`: the gate counts those (§4), and the Hinglish has as many (L4). A lesson has no
+`[[visual:…]]` in its text: each section has one `visual`, which Learn draws at the end of the section, after its
+text and its code; gate 2 refuses the marker in a lesson section's body ("is not drawn in a lesson").
+
 **Links.** Never to another problem or course site: gate 2 fails an item that has the address of one anywhere, in
 any field and language ("links to another problem site"; the list is `PROBLEM_SITES` in `content-rules.ts`:
 leetcode.com, geeksforgeeks.org, interviewbit.com, hackerrank.com, codeforces.com, codechef.com, hackerearth.com,
@@ -118,8 +145,9 @@ every language (a visual's data and a track's description included), points to a
 `developer.mozilla.org`, `www.postgresql.org`, `cp-algorithms.com`; the owner may add hosts); a link to any other
 host is an error. The gate reads links the way Learn's renderer does (`content-markdown.ts`): the host is the one a
 browser goes to, so a name or password before it (`https://en.cppreference.com:x@example.org/`) is refused. A line
-the renderer cannot get past (` ``` ` with more than a language name after it, a `#` heading that does not start its
-line) is an error too.
+that looks like the start of a code block or a heading but opens none (` ``` ` or `~~~` with more than a language
+name after it, a `#` heading that does not start its line) is an error too: Learn's renderer shows it as plain text,
+so the code block or heading the author meant is not there ("line 12 shows as plain text on Learn's page").
 
 ### 2e. `$file` (folder and ZIP bundles only)
 
@@ -225,7 +253,7 @@ same code, `content-text.ts`):
 | L4 | Fenced code blocks not the item's, byte for byte; other `[[…]]` markers or `{{placeholders}}`; another number of `##` or `###` headings, `> **Note:**` callouts or tables. A DSA or SQL editorial in a translation is checked as an editorial in that language: its own `##` headings, Notes, "Why this example?" (Hinglish: "Kyun ye example?"), `[[code-tabs]]`, visual markers, time complexity ("samay" in Hinglish), step 2's `###` headings (§4); an aptitude explanation its own `###` headings (§6) | error |
 | L5 | Other numbers, other inline `code` spans (code is never translated, inside backticks too) or other web addresses | error in `statement`, `input_format`, `output_format`, `constraints`, `statement_rules`, `hints`, `stem`, `options` and `quiz`; a warning elsewhere |
 | L6 | A field of 8 words or more with under half the item's words: "it looks cut short"; a field of 20 words or more outside 75%–160% of them | cut short an error; outside the range a warning |
-| L7 | Each language's length targets: an editorial below 85% of `editorial_length.target_words` (an L0 editorial: of 800, §4); a lesson under 800 words in a language | error (under the target a warning) |
+| L7 | Each language's length targets: an editorial below 85% of `editorial_length.target_words` (a `standard` L0 editorial: of 800; a `long` DSA editorial: of at least its level's target, §4); a lesson under 800 words in a language | error (under the target a warning) |
 | L8 | Prose (the words outside code, 12 word 3-grams or more) at 85% or more the same as the item's: "not translated", in every field, formats and constraints too; not a field `keep_base` names | error |
 | L9 | Devanagari letters in `hi-Latn` text, a translation's or a Hinglish item's own, a visual's captions too: "Hinglish is written in Latin script" | error |
 | L10 | Hinglish prose (40 words or more, formats and constraints left out) with under 8% common Hindi words (hai, ka, ki, ke, ko, se, aur…) | warning |
@@ -233,7 +261,7 @@ same code, `content-text.ts`):
 | L12 | Banned phrases and other problem sites, in every language (§2d) | error (gate `rules`) |
 | L13 | A `$file` named for the other language (§2e) | warning |
 | L14 | The duplicate check (gate 11) in each language: each language's title and statement, stem or lesson body against the bundle and the site's items in every language, never the item's own | 0.85 and over an error, 0.6 and over a warning (gate `duplicate`) |
-| L15 | A Markdown link to a host not on `LINK_HOSTS`, in any language, a visual's data and a track's description included; a line Learn's renderer cannot get past (§2d) | error |
+| L15 | A Markdown link to a host not on `LINK_HOSTS`, in any language, a visual's data and a track's description included; a line that shows as plain text on Learn's page where a code block or heading was meant (§2d) | error |
 | — | A glossary term twice in one item (case ignored) | error |
 | — | A track translation in the tracks' own language; a track translation with another number of module or stage titles, or a checkpoint the track has not | error (gate `manifest`) |
 
@@ -284,6 +312,30 @@ or GIF by its bytes (not SVG, HTML or PDF); at most **5 MB** a picture, **300** 
 bytes a bundle (more go through the console's media library); each side 16–8000 px, at most 24 megapixels, not longer
 than 6:1; not animated; alt in every required language, not the file name, without `[[`, `](`, URLs or backticks; a
 `media` entry no marker uses is a warning; a library reference that the library does not have is an error.
+
+### 2j. Search fields, `seo` (3 Dec 2026)
+
+Tracker 142w (owner decision 10: every topic "SEO optimised"). Schema: `common.schema.json#/$defs/seo`, on the four
+Learn types (DSA, SQL, MCQ, lesson). Checks: gate 1 (the schema) and gate 2 (`checkSeo` in `content-rules.ts`).
+
+```json
+"seo": {
+  "title": "If-else practice: decision tables in C++ and Java",
+  "description": "Revise if-else with a decision table: check 0, equal values and every boundary, then solve 15 mixed problems in C++ and Java.",
+  "keywords": ["if else practice", "decision table", "boundary testing", "c++ conditions", "java if else"]
+}
+```
+
+- **English only**, plain text: the page is found in English. Never in `translations` (a schema error there). Gate 2
+  refuses Devanagari, Markdown (`**`, backticks, `](`), `[[markers]]`, HTML and links ("plain text only"); a field
+  with 2 or more common Hindi words is a warning ("reads as Hinglish").
+- `title` 10–60 characters: what a search result shows. `description` 120–155 characters: one or two plain sentences
+  saying what the learner gets. `keywords` 4–8 phrases, one phrase each (no commas), none twice in any case.
+- The `slug` is the page's address. It never changes, so a better title goes in `seo.title`, never in a new slug.
+- **Optional now**, required from P43 (the launch rules). Kept with the item until the store and the page take it
+  (migration 0090 and the learner API, tracker 142w); a change to `seo` is new content, so it needs a version + 1
+  (§2a).
+- Staging pages are not indexed (`noindex`); prerendering and the sitemap come with production.
 
 ## 3. Bundle
 
@@ -391,13 +443,33 @@ output-limit verdict, so the lanes keep each test under 900 KB.
 In Hinglish (`hi-Latn`, as the base or in `translations`) the headings are `## Samasya`, `## Samasya samjho`,
 `## Hal tak pahuncho`, `## Code likho`, `## Jaancho aur seekho`, and "Why this example?" is "Kyun ye example?". Notes:
 at least three `> **Note:**` callouts in a `long` editorial, at least one in a `standard` one (and as many "Why this
-example?"). Length: `editorial_length.form` is `long` or `standard` and `target_words` the owner's target for that
-tier and difficulty ([INSTRUCTIONS.md](INSTRUCTIONS.md) §4); the gate fails below 85% of it, in each language.
+example?"). Length: `editorial_length.form` is `long` or `standard` and `target_words` the owner's target
+([INSTRUCTIONS.md](INSTRUCTIONS.md) §4); the gate fails below 85% of it, in each language, words counted outside code
+blocks (`editorialTarget` in `content-rules.ts`).
+
+**Long editorials by level** (owner decision 11, 3 Dec 2026; tracker 142w). Every new or rewritten DSA editorial is
+`form: "long"`, with `target_words` set to its level's target:
+
+| Level | `target_words` | The gate fails below (85%) |
+|---|---|---|
+| L0 | 3,000 | 2,550 |
+| L1 | 5,500 | 4,675 |
+| L2 | 9,500 | 8,075 |
+| L3, L4 | 11,000 | 9,350 |
+
+The gate holds a long DSA editorial to the higher of its own `target_words` and its level's
+(`LONG_EDITORIAL_WORDS`), in English and in Hinglish alike; a `target_words` under the level's is a warning ("write
+9500"). The length comes from depth, never filler (EDITORIAL-STYLE §6): more examples worked in full, wrong turns with
+the wrong output they give, a proof sketch, solved variants. `scripts/content-editorial-depth.mjs` reads every long
+editorial for these before it goes in (§11). The 1,672 launch editorials are `standard` (L0 1,000, L1 2,500, L2 3,500,
+L3 5,000 words) and stay live until their long version replaces them; their gate is unchanged.
+
 **L0** (P03, DSA-CP §5d, §16 #15; `L0_EDITORIAL_HEADING` and `L0_EDITORIAL_WORDS` in `content-rules.ts`): an L0
 editorial may take a shorter shape (EDITORIAL-STYLE §2a): step 2 has one approach, the optimal one, under
 `### Direct approach` in English and `### Seedha tareeka` in Hinglish (a heading that starts with these words), in
-place of `### Brute force` → `### Optimal`; and 800 words are enough (the gate holds it to 85% of the lower of 800 and
-`target_words`). The full shape above is still taken at L0. The rules then ask only for an `optimal` entry in
+place of `### Brute force` → `### Optimal`. A `standard` L0 editorial needs only 800 words (the gate holds it to 85% of
+the lower of 800 and `target_words`); a `long` one is held to the L0 long target, 3,000. The full shape above is still
+taken at L0. The rules then ask only for an `optimal` entry in
 `approaches`, but the schema still wants at least 2 entries (`minItems: 2`), so an L0 item keeps a short `brute`
 summary there too.
 
@@ -456,7 +528,7 @@ questions → quiz → revision card).
 | Field | Rule |
 |---|---|
 | `course` | `cn, os, dbms, lld, ood, lang-c, lang-cpp, lang-python, lang-java, lang-javascript, sql, hld`, and (v1.1) `dsa`: the DSA + CP curriculum ([curriculum/DSA-CP.md](curriculum/DSA-CP.md)), whose lessons may teach without runnable code or a hands-on task (S0's first chapters) |
-| `est_minutes`, `outcomes`, `prerequisites`, `next` | 8–15 minutes, 1,200–2,500 words of body (below 800 fails, below 1,200 is a warning) |
+| `est_minutes`, `outcomes`, `prerequisites`, `next` | 8–15 minutes, 1,200–2,500 words of body (below 800 fails, below 1,200 is a warning); a `dsa` lesson of S0–S5 about 2,500 (§7a) |
 | `sections` | In order, `kind` one of `why, concept, example, misconception, interview, summary, note`; must include `why` (first), `concept`, `misconception`, `interview` (with 2+ `qa`), `summary`; 5–20 sections |
 | `sections[].code` | `{lang, src, runnable, stdin?, expected_output?}`, at most 6 a section; every block with `expected_output` is run on the runner and must print exactly that. Language lessons (`lang-*`): at least one runnable example, every example runs |
 | `sections[].visual` | Diagrams (`mermaid`, `table`, `timeline`, ...) and dry runs, with `alt` (15+ characters) |
@@ -474,6 +546,62 @@ publish until P40 (§2b).
 visual alt text, Q&A as `**Q:**`/`**A:**`), quiz items as `practice_problems` (kind `mcq`, slug
 `<lesson>-q<n>`) linked through `prep_lesson_quiz`, and hands-on tasks as `practice_problems` (kind `code`, slug
 `<lesson>-<id>`) placed after the lesson in its module.
+
+### 7a. A lesson from a writer: the writer kit (3 Dec 2026)
+
+Owner decision 11 (tracker 142w): the DSA + CP curriculum's lessons are written by the owner's writers, in English,
+in Markdown: [WRITER-GUIDE.md](WRITER-GUIDE.md) for the writer, [templates/](templates/) to copy, one brief per chapter
+in [briefs/](briefs/) (`node scripts/content-briefs.mjs --chapter <slug>`; `--check` says when the data moved on). A
+converter (`scripts/content-from-docs.mjs`, tracker 142w, wave 2) makes the `lesson@1` item from the folder; Claude adds
+the Hinglish (`translations["hi-Latn"]`) and `seo`. The folder and what each part becomes:
+
+| In the writer's folder | In the item |
+|---|---|
+| `<chapter>/lesson.md` front matter `slug`, `title`, `stage`, `chapter` | `slug` (= the chapter's slug), `title`; `stage` and `chapter` name the place: `placement`, `course: dsa`, `prerequisites`, `next`, `tags`, `difficulty` come from the curriculum and the lesson there now |
+| front matter `outcomes` (each finishes "the learner can ...") | `outcomes`, each as "can ..." |
+| `## [kind] Heading` | a section: `kind`, `heading`; the text up to the next such line is its `body` (`###` inside it stays) |
+| `**Q:**` / `**A:**` paragraphs in the `[interview]` section | that section's `qa` (2 or more) |
+| `**Card front:**` / `**Card back:**` at the end of `[summary]` | `revision_card` (`front`, `back`), out of the body |
+| ` ```cpp run `, ` ```java run `, then ` ```input ` and ` ```output ` | an entry of the section's `code`, in the order written (`runnable: true`, `stdin`, `expected_output`; `caption`: the `###` heading above it and the language, "Example 2: the courier charge, C++"), checked by gate 8; taken out of the body, so it is not shown twice. At most 6 a section (3 programs in C++ and Java, schema); the converter refuses a 7th |
+| `> [!STEPS]`, a sentence, then a slides table (the rules below) | the section's `visual`: a `dry-run` (`frames@1`); the sentence is its `alt`, each row a frame. Taken out of the body with no marker: Learn draws it at the end of the section, after the text and the code (`lessonBody`). One a section (the schema has one `visual`); the converter refuses a second |
+| `> [!STEPS]` with a numbered list `**Title**: text` | step cards, as they are (§2d) |
+| `![alt](images/x.webp "caption")` alone in a paragraph | a `media` entry (`key` from the file name, `file`, `alt`, `caption`) and `[[img:<key>]]` in its place (§2i) |
+| `images/*.webp`, `*.png` | the bundle's picture files: WebP or PNG, at least 1600 px wide, at most 2 MB, never SVG |
+| `quiz.md`: `## 1. stem`, 4 options as `- [ ]` / `- [x]`, then `**Why:** ...` | `quiz` (`stem`, `options`, `correct` from the `[x]`, `explanation`) |
+| `<!-- ... -->` | removed |
+
+` ```cpp run ` is the writer's mark only: in an item's text a fence with more than a language name after it is a
+stray line (§2d, L15).
+
+**Where code and slides show on a lesson's page (now).** The publish (`lessonBody` in `content-publish.ts`) writes a
+section as its heading, its body, then each `code` entry in order (the fence, its caption, "Output:" and what it
+prints), then its `visual`, then its questions. So on the page a section's programs come after all its text, and a
+C++ and Java pair is two boxes one after the other, not code tabs (the renderer makes tabs only of fences next to each
+other). The caption is what ties a program to its example; the writer kit says so (WRITER-GUIDE §7). Programs in
+place, and a pair as tabs, need `lessonBody` to change (a pair's two fences together, then one "Output:"; or a marker
+in the body): a coordinator need for the publish lane (1A/3A), not yet done.
+
+**The slides table** (WRITER-GUIDE §6; `parseSlidesTable` in `scripts/content-briefs.mjs` is the reader the converter
+follows; every dry run of the S0–S5 lessons, 112, goes through `slidesTable` and back with its values unchanged, a
+test):
+
+- Columns: `Step`, `What happens`, then any of `Variables`, `Array`, `Stack`, `Queue`, `Grid`, `Output`, one per
+  layer. A kind used twice is named: `Array: seen`, `Array: count` (the name becomes the layer's `label`). Any other
+  column is an error.
+- `Step` becomes the frame's `step`; `What happens` its `caption`. An empty cell: the frame does not show that layer.
+- `Variables`: `name = value` pairs separated by `; ` (`weight = 1100; extra = 600`); the name is what comes before
+  the first ` = `, so a value may hold `=` and commas (`move = hi = 4`, `a = (1, 2)`).
+- `Array`, `Stack`, `Queue`: a list in square brackets, `[5, *3*, 5]`. Cells are separated by the commas outside
+  brackets, parentheses and quotes, so `[main, sumSq(3, 4)]` has 2 cells; the cells in stars are the ones looked at
+  (`active`, one or more); a stack is bottom to top, a queue front first.
+- `Grid`: one list per row, rows separated by `<br>`: `[1, 4, 2]<br>[3, *0*, 5]`; the cell in stars is `active`, the
+  cells in `_` are on the `path` (`[_1_, _2_, *_3_*]`); the path comes back in reading order.
+- `Output`: everything printed so far, lines separated by `<br>`.
+- A value the separators would change (a cell that is a comma, a bracket, a space or empty; a line or value with
+  spaces at its ends; a value holding `; `) is written in backticks: `` [`,`, ` `, x] ``, `` `  *` ``. A `|` in a cell
+  is `\|`.
+- What a table cannot show (cells marked done, pale cells, compared cells, named pointers) is not in the writer's
+  format: the brief says when the walk on the page has them, and the step's sentence says it.
 
 ## 8. Project (`project@1`)
 
@@ -539,8 +667,8 @@ uses (plan D16).
 |---|---|---|---|
 | — | Reading the bundle: the ZIP, `$file`, the manifest's schema and its stages, checkpoints and track translations | `file`, `manifest` | all |
 | 1 | Schema (the files in [schema/](schema/)) | `schema` | all |
-| 2 | Semantics: slug unique in the bundle, difficulty matches level, required test groups and totals, references in every language, editorial headings, word count ≥ 85% of target, the Notes, `[[code-tabs]]` and every `[[visual:id]]` present, no links to other problem sites, rubric weights sum to 100, MCQ options distinct and the key in range, the track declared and each position free; P03: an L0 editorial's one `### Direct approach` (Hinglish `### Seedha tareeka`) and 800 words (§4), a hands-on task's test groups (§7, a warning until P07); v1.1: every `[[img:key]]` named in `media` (§2i), each glossary term once | `rules`, `duplicate` (a slug or title twice in the bundle) | all |
-| 2 | Language (P03): the rules L1–L15 of §2h on every translation and every item written in Hinglish. Errors: L1 a language the item needs, L2, L3 (keys, lists, `keep_base`), L4 (code blocks, markers, headings; a translated editorial as an editorial in its language), L5 numbers, inline code and web addresses in the statement, formats, constraints, statement rules, hints, stem, options and quiz, L6 cut short, L7 length, L8 not translated, L9 Devanagari, L15 links and lines Learn's renderer cannot read. Warnings: L1's one-language note and F1-A2's small change (the upload only), L5 elsewhere, L6 out of range, L7 under the target (85% of it or more), L10, L11, L13. L12 is reported under `rules`, L14 under `duplicate` (gate 11) | `language` | Learn types (project, system-design: L1 a warning) |
+| 2 | Semantics: slug unique in the bundle, difficulty matches level, required test groups and totals, references in every language, editorial headings, word count ≥ 85% of target (a `long` DSA editorial: of its level's target, §4), the Notes, `[[code-tabs]]` and every `[[visual:id]]` present, no links to other problem sites, rubric weights sum to 100, MCQ options distinct and the key in range, the track declared and each position free; P03: an L0 editorial's one `### Direct approach` (Hinglish `### Seedha tareeka`) and 800 words for a `standard` one (§4), a hands-on task's test groups (§7, a warning until P07); v1.1: every `[[img:key]]` named in `media` (§2i), each glossary term once; 142w: `seo` in plain English, each keyword once (§2j) | `rules`, `duplicate` (a slug or title twice in the bundle) | all |
+| 2 | Language (P03): the rules L1–L15 of §2h on every translation and every item written in Hinglish. Errors: L1 a language the item needs, L2, L3 (keys, lists, `keep_base`), L4 (code blocks, markers, headings; a translated editorial as an editorial in its language), L5 numbers, inline code and web addresses in the statement, formats, constraints, statement rules, hints, stem, options and quiz, L6 cut short, L7 length, L8 not translated, L9 Devanagari, L15 links and lines that show as plain text where a code block or heading was meant. Warnings: L1's one-language note and F1-A2's small change (the upload only), L5 elsewhere, L6 out of range, L7 under the target (85% of it or more), L10, L11, L13. L12 is reported under `rules`, L14 under `duplicate` (gate 11) | `language` | Learn types (project, system-design: L1 a warning) |
 | — | Version rule (§2a) | `version` | all |
 | 3 | Constraints: every test input passes the item's `validator` | `constraints` (`generator` when a generator fails or makes a test over 1 MiB) | DSA |
 | 4 | References agree: the Python reference makes the expected outputs; every reference in every language passes every test on the runner | `reference` | DSA, SQL |
@@ -558,6 +686,20 @@ uses (plan D16).
 
 What the upload's runner gates do not check yet is said in every report it applies to: mutation, the time-limit
 gate, variant sets after the first (DSA, SQL), and the runner gates of projects and LLD katas.
+
+**Depth check (before a long editorial goes in; not an upload gate).** `node scripts/content-editorial-depth.mjs
+<item or stage folder>` reads every DSA editorial in each language (tracker 142w; EDITORIAL-STYLE §6). An error: a
+paragraph of 12 words or more twice. Notes: a `long` editorial under 85% of its level's target (the gate fails it
+too); 8-word phrases repeated over 3% of the text (or one 6 times); a `long` editorial's Understand, Coming Up or
+Testing step under a third of its share of the level's target; fewer worked examples, wrong turns or solved variants
+than the level asks; no proof from L1; no "Related problems"; a `related` slug no item under `content/` has. A
+warning: a `long` editorial from 85% of its target up to it, as at the gate. `--strict` makes the notes errors, never
+the warning, so it fails nothing the gate passes for length (the editorial pilot, Claude's drafts and intake use it);
+`--all` reads `standard` editorials in full too; `--json` for a machine. It counts the markers EDITORIAL-STYLE §6
+names, in English and Hinglish: `**Variant 1:**` or `**Variant A:**` (a heading or bold), `### Solved variants` /
+`### Hal kiye hue variants`, a wrong turn's `### Wrong approach` / `### Galat approach` heading or its "But this
+gives the wrong answer!". On the 1,672 launch editorials (all `standard`) it finds 1 repeated paragraph
+(`lcm-one-to-n`) and 1 phrase note.
 
 **Upload flow:** file (JSON or ZIP) → gates 1–2 and the version rule for every item, while the request waits (fast;
 the report lists every problem) → gates 3–11 on the runner, outside the request, in the judge's own **content lane**
@@ -644,7 +786,9 @@ and P20a.
 | Source | ≤ 256 KB | runner |
 | Time limit | ≤ 10,000 ms | runner |
 | Memory | 32–1,024 MB | runner |
-| Lesson | 5–20 sections, ≤ 6 code blocks a section, 3–10 quiz questions, ≤ 3 hands-on tasks with ≥ 3 tests each (≥ 8 by group, §7: a warning until P07) | lesson schema, `prep_lesson_quiz` |
+| Lesson | 5–20 sections, ≤ 6 code blocks a section (3 programs in C++ and Java), 1 visual a section (drawn at its end), 3–10 quiz questions, ≤ 3 hands-on tasks with ≥ 3 tests each (≥ 8 by group, §7: a warning until P07) | lesson schema, `prep_lesson_quiz` |
+| DSA editorial length | `long`: L0 3,000 · L1 5,500 · L2 9,500 · L3/L4 11,000 words, failing below 85% in each language; `standard` L0: 800; `target_words` 200–12,000 | gate 2 (`LONG_EDITORIAL_WORDS`), schema |
+| Search fields (`seo`) | title 10–60 characters, description 120–155, 4–8 keywords, English plain text | common schema, gate 2 (§2j) |
 | Pictures | ≤ 20 `media` an item, ≤ 4 MCQ `images`; alt 15–300 characters, caption 2–300, brief ≤ 1,000. From P05: ≤ 5 MB a picture, ≤ 300 pictures and ≤ 18 MiB of pictures a bundle | schemas; F3 §3.3 |
 | Glossary | ≤ 30 terms an item; term 1–60 characters, meaning 3–400 | common schema |
 | Tracks | ≤ 20 a manifest; `free_modules` 0–60 | bundle schema |

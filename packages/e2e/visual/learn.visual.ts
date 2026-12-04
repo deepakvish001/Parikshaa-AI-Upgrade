@@ -4,15 +4,16 @@ import { BIG_COUNTRIES, istDay, seedLearnAptitude, seedLearnDay, seedLearnLaunch
 /**
  * Learn v2 with the flag `learn_v2` on, held to its committed images (K1-4;
  * Aaj on real data since K2-1, tracker row 140): Aaj on a seeded learner's
- * day, one placeholder screen, the ⋯ menu open, and on a phone the "Aur"
+ * day, one placeholder screen, the ⋯ menu open, and on a phone the "More"
  * sheet; since K2-4 the DSA sheet (the first learner's plan track), a
  * lesson with its quiz (the second learner's), Abhyas (the problems) and the
  * problem of the day, whose calendar is moved onto one fixed day; since K2-2 also Learn's sign-in (signed out), onboarding's first
  * question and Mera plan; since K2-3 revision (a card's front), Meri lists and
  * Notes, on a second learner seeded with them; since K2-5 a code problem's workspace (the second
  * learner's site), at rest and, last of all, after a wrong submission (its time and memory set to one text, then masked);
- * since K2-6 Sahayak's panel: the workspace's pane on that verdict (a doubt seeded through the e2e stack's fake model) and,
- * on a phone, the sheet Aaj's "Fail kyun? Poochho" opens; since K2-7 SQL on a third site that took in the SQL
+ * since K2-6 Sahayak's panel: the workspace's pane on that verdict and, on a phone, the sheet Aaj's "Ask why it fails"
+ * opens, both as the launch has them (tracker row 142t: "Coming soon in paid plan", every way in marked "Soon"; the
+ * site's overview is answered with `ai: "soon"` on every page, whatever the stack's default); since K2-7 SQL on a third site that took in the SQL
  * starter pack: the SQL screen, an SQL problem's workspace (on a phone its Problem tab, the tables) and, last,
  * a wrong query's result beside the expected; since K2-8 aptitude on a fourth site holding the aptitude starter pack's
  * questions (one right, one wrong): the hub and a topic's set (its explanation shut at 1/3);
@@ -25,7 +26,8 @@ import { BIG_COUNTRIES, istDay, seedLearnAptitude, seedLearnDay, seedLearnLaunch
  * All of these open the full app (`learn_full=1`), except the launch preview's
  * (launch.ts; courses.ts, 1 Dec 2026): Aaj on the default course, the Courses
  * page and C++, DSA and CP at 1440 dark and light and at 390 dark, and C++
- * from zero at 1440 dark, on a site of their own.
+ * from zero at 1440 dark, on a site of their own. Learn's words are English
+ * only (tracker row 142u).
  */
 
 const SITE = "visual-learn";
@@ -62,13 +64,15 @@ test.beforeAll(async ({ request }) => {
   mineToken = mine.token;
   lesson = mine.lessons[1]!.slug;
   code = mine.code!.slug;
-  // One doubt on the code problem, answered by the e2e stack's fake model, so Sahayak's panel has a conversation (K2-6).
-  const asked = await request.post(`/api/practice/${MINE}/tutor/doubt`, {
-    headers: { authorization: `Bearer ${mineToken}` },
-    data: { problem: code, question: "Why does my loop print -1?", replyIn: "en" },
-  });
-  expect(asked.status(), await asked.text()).toBe(200);
 });
+
+/** The launch (tracker row 142t): the site's overview says AI is "soon", so Sahayak is "Coming soon in paid plan". */
+async function aiSoon(page: Page) {
+  await page.route(/\/api\/practice\/[^/]+\/plus$/, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...((await response.json()) as Record<string, unknown>), ai: "soon" } });
+  });
+}
 
 const DATED = ".ln-dated";
 // The problem of the day's calendar is drawn on one fixed day, so its month does not change the image (K2-4).
@@ -97,43 +101,47 @@ const masks = (page: Page) => [page.locator(DATED)];
 async function open(page: Page, path: string, theme: "light" | "dark", signedIn = true, site = SITE) {
   await page.clock.setFixedTime(new Date(`${path === "/potd" ? POTD_DAY : istDay()}T13:30:00Z`));
   if (path === "/potd") await onFixedDay(page, site);
+  await aiSoon(page);
   await page.addInitScript(([key, value, t]) => {
     if (value !== "") localStorage.setItem(key!, value!);
     localStorage.setItem("parikshaa.learn.theme", t!);
   }, [`parikshaa.practice.${site}.session`, signedIn ? (site === MINE ? mineToken : site === SQL ? sqlToken : site === APT ? aptToken : token) : "", theme]);
   await page.goto(`/practice/${site}${path}?learn_v2=1&learn_full=1`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  if (path === "/revision") await expect(page.getByRole("article", { name: "Card 1 / 2" })).toBeVisible();
+  if (path === "/revision") await expect(page.getByRole("article", { name: "Card 1 of 2" })).toBeVisible();
   if (path === "/lists") await expect(page.getByRole("region", { name: "Bookmarks" })).toContainText("Binary search");
   if (path === "/notes") await expect(page.getByRole("article", { name: "Binary search" }).locator("pre")).toBeVisible();
   if (path === "") {
     // The day, the verdict on the task at hand, and the rail's reads, all in.
-    await expect(page.getByText("Galat jawab")).toBeVisible();
-    await expect(page.getByRole("progressbar", { name: "Infosys ki taiyari" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Aage" })).toContainText("Weekly Round 13");
+    await expect(page.getByText("Wrong answer")).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Ready for Infosys" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Coming up" })).toContainText("Weekly Round 13");
+    await expect(page.getByRole("button", { name: "Ask why it fails Soon" })).toBeVisible();
   }
-  if (path === "/practice") await expect(page.getByRole("status")).toHaveText("3 me se 3 problems");
-  if (path === "/sql") await expect(page.getByRole("status")).toHaveText("8 me se 8 problems");
-  if (path === "/aptitude") await expect(page.getByText("10 me se 1 sahi · 1 abhi galat")).toBeVisible();
+  if (path === "/practice") await expect(page.getByRole("status")).toHaveText("3 of 3 problems");
+  if (path === "/sql") await expect(page.getByRole("status")).toHaveText("8 of 8 problems");
+  if (path === "/aptitude") await expect(page.getByText("1 of 10 right · 1 still wrong")).toBeVisible();
   if (path === APT_SET) {
-    await expect(page.getByText("ya 3 galat koshish ke baad (1/3)", { exact: false })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Aapke pichhle jawab" })).toBeVisible();
+    await expect(page.getByText("or after 3 wrong tries (1/3)", { exact: false })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Your earlier answers" })).toBeVisible();
   }
   if (path === "/potd") {
     await expect(page.getByRole("table").locator('[aria-current="date"]')).toBeVisible();
-    await expect(page.getByText("Abhi ki streak")).toBeVisible();
+    await expect(page.getByText("Current streak")).toBeVisible();
   }
-  if (path === "/sheet") await expect(page.getByRole("region", { name: "Agla kaam" })).toBeVisible();
+  if (path === "/sheet") await expect(page.getByRole("region", { name: "Up next" })).toBeVisible();
   if (path.startsWith("/lessons/")) {
-    await expect(page.getByText("Module 2 · 2 me se 1").first()).toBeVisible();
-    await expect(page.getByRole("region", { name: "Mera note" }).getByText("Is lesson par abhi note nahi", { exact: false })).toBeVisible();
+    await expect(page.getByText("Module 2 · item 1 of 2").first()).toBeVisible();
+    await expect(page.getByRole("region", { name: "My note" }).getByText("No note on this lesson yet", { exact: false })).toBeVisible();
   }
   if (path === "/plan") await expect(page.getByRole("region", { name: "Target companies" })).toContainText("Infosys");
   if (path === "/onboarding") await expect(page.getByRole("button", { name: /^DSA for placements/ })).toBeVisible();
   if (path.startsWith("/problems/")) {
     // The editor's own chunk, and the hint (in the problem pane, a hidden tab on a phone).
     await expect(page.locator(".cm-content")).toContainText(site === SQL ? "SELECT" : "n = int(input())");
-    await expect(page.locator(".lw-hint-next")).toHaveCount(1);
+    // Hint 1 is a button when its author wrote it (free); otherwise, while Sahayak's AI is coming soon (142t),
+    // the ladder shows "Hint 1 · Coming soon in paid plan" as text.
+    await expect(page.locator(".lw-hint-next, .lw-hint-soon")).toHaveCount(1);
   }
   await page.waitForLoadState("networkidle");
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset["theme"])).toBe(theme);
@@ -145,7 +153,7 @@ async function open(page: Page, path: string, theme: "light" | "dark", signedIn 
 }
 
 async function openMenu(page: Page) {
-  await page.getByRole("button", { name: "Aur vikalp" }).click();
+  await page.getByRole("button", { name: "More options" }).click();
   await expect(page.getByRole("menu")).toBeVisible();
   await page.mouse.move(0, 0);
 }
@@ -212,7 +220,7 @@ for (const theme of ["dark", "light"] as const) {
       await open(page, "/sql", theme, true, SQL);
       await expect(page).toHaveScreenshot(`learn-sql-1440-${theme}.png`, { fullPage: true, mask: masks(page) });
       await open(page, "/problems/big-countries", theme, true, SQL);
-      await expect(page.getByRole("region", { name: "World ke columns" })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Columns of World" })).toBeVisible();
       await expect(page).toHaveScreenshot(`learn-sql-workspace-1440-${theme}.png`, { mask: masks(page) });
     });
 
@@ -242,13 +250,12 @@ for (const theme of ["dark", "light"] as const) {
       await expect(page).toHaveScreenshot(`learn-roadmap-390-${theme}.png`);
     });
 
-    test("Sahayak's sheet from Aaj's Fail kyun (K2-6)", async ({ page }) => {
+    test("Sahayak's sheet from Aaj's \"Ask why it fails\": coming soon in paid plan (K2-6, 142t)", async ({ page }) => {
       await open(page, "", theme);
-      await page.getByRole("button", { name: "Fail kyun? Poochho" }).click();
+      await page.getByRole("button", { name: "Ask why it fails Soon" }).click();
       const sheet = page.getByRole("dialog", { name: "Sahayak" });
-      await expect(sheet.getByRole("heading", { name: "Fail kyun hua?" })).toBeVisible();
-      await expect(sheet.getByText("100 credits baaki")).toBeVisible();
-      await expect(sheet.getByText(/^Aapka aakhri submit:/)).toBeVisible();
+      await expect(sheet.getByRole("heading", { name: "Coming soon in paid plan" })).toBeVisible();
+      await expect(sheet.getByText("Every course, lesson, problem and editorial is free now.")).toBeVisible();
       await page.waitForLoadState("networkidle");
       await page.mouse.move(0, 0);
       // The sheet covers Aaj, so nothing dated shows: no mask (one would paint over the sheet).
@@ -257,8 +264,8 @@ for (const theme of ["dark", "light"] as const) {
 
     test("the Aur sheet", async ({ page }) => {
       await open(page, "", theme);
-      await page.getByRole("navigation", { name: "Mukhya tabs" }).getByRole("button", { name: "Aur" }).click();
-      await expect(page.getByRole("dialog", { name: "Aur" })).toBeVisible();
+      await page.getByRole("navigation", { name: "Main tabs" }).getByRole("button", { name: "More" }).click();
+      await expect(page.getByRole("dialog", { name: "More" })).toBeVisible();
       await page.mouse.move(0, 0);
       await expect(page).toHaveScreenshot(`learn-sheet-390-${theme}.png`, { mask: masks(page) });
     });
@@ -311,8 +318,8 @@ for (const theme of ["dark", "light"] as const) {
       await open(page, "/sql", theme, true, SQL);
       await expect(page).toHaveScreenshot(`learn-sql-390-${theme}.png`, { fullPage: true, mask: masks(page) });
       await open(page, "/problems/big-countries", theme, true, SQL);
-      await page.getByRole("tablist", { name: "Workspace ke pane" }).getByRole("tab", { name: "Problem" }).click();
-      await expect(page.getByRole("region", { name: "World ke columns" })).toBeVisible();
+      await page.getByRole("tablist", { name: "Workspace panes" }).getByRole("tab", { name: "Problem" }).click();
+      await expect(page.getByRole("region", { name: "Columns of World" })).toBeVisible();
       await page.mouse.move(0, 0);
       await expect(page).toHaveScreenshot(`learn-sql-workspace-390-${theme}.png`, { mask: masks(page) });
     });
@@ -334,6 +341,7 @@ for (const theme of ["dark", "light"] as const) {
 /** Learn in launch mode (no `learn_full`), signed in as the launch site's learner, its page loaded (`ready` showing). */
 async function openLaunch(page: Page, path: string, theme: "light" | "dark", ready = "S0 · First program and first mistakes") {
   await page.clock.setFixedTime(new Date(`${istDay()}T13:30:00Z`));
+  await aiSoon(page);
   await page.addInitScript(([key, value, t]) => {
     localStorage.setItem(key!, value!);
     localStorage.setItem("parikshaa.learn.theme", t!);
@@ -360,7 +368,7 @@ for (const theme of ["dark", "light"] as const) {
     });
 
     test("the Courses page", async ({ page }) => {
-      await openLaunch(page, "/courses", theme, "C++ shuru se");
+      await openLaunch(page, "/courses", theme, "C++ from zero");
       await expect(page).toHaveScreenshot(`learn-launch-courses-1440-${theme}.png`, { fullPage: true, mask: masks(page) });
     });
 
@@ -375,7 +383,7 @@ test.describe("learn · launch · 390 · dark", () => {
   test.use({ viewport: { width: 390, height: 844 }, colorScheme: "dark" });
 
   test("the Courses page", async ({ page }) => {
-    await openLaunch(page, "/courses", "dark", "C++ shuru se");
+    await openLaunch(page, "/courses", "dark", "C++ from zero");
     await expect(page).toHaveScreenshot("learn-launch-courses-390-dark.png", { fullPage: true, mask: masks(page) });
   });
 
@@ -411,9 +419,9 @@ for (const theme of ["dark", "light"] as const) {
 
     test("a wrong answer (K2-5)", async ({ page }) => {
       await open(page, `/problems/${code}`, theme, true, MINE);
-      await page.getByRole("textbox", { name: "Aapka code" }).fill("print(-1)");
+      await page.getByRole("textbox", { name: "Your code" }).fill("print(-1)");
       await page.getByRole("button", { name: "Submit", exact: true }).click();
-      await expect(page.getByRole("region", { name: "Pehla fail test: test 1" })).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByRole("region", { name: "The first failing test: test 1" })).toBeVisible({ timeout: 30_000 });
       await page.waitForLoadState("networkidle");
       // The judge's time and memory change run to run: one fixed text (so the mask is one size), then masked.
       await page.evaluate(() => {
@@ -422,11 +430,10 @@ for (const theme of ["dark", "light"] as const) {
       await page.mouse.move(0, 0);
       await expect(page).toHaveScreenshot(`learn-workspace-wa-1440-${theme}.png`, { mask: [...masks(page), page.locator(".lw-time")] });
 
-      // "Fail kyun? Poochho": Sahayak's pane on the last verdict, with the doubt seeded above (K2-6).
-      await page.getByRole("tabpanel", { name: "Nateeja" }).getByRole("button", { name: "Fail kyun? Poochho" }).click();
-      await expect(page.getByRole("heading", { name: "Fail kyun hua?" })).toBeVisible();
-      await expect(page.getByRole("log", { name: "Sahayak se baatcheet" })).toContainText("Why does my loop print -1?");
-      await expect(page.getByText("85 credits baaki")).toBeVisible();
+      // "Why does it fail? Ask": Sahayak's pane on the last verdict, coming soon in paid plan (K2-6, 142t).
+      await page.getByRole("tabpanel", { name: "Result" }).getByRole("button", { name: "Why does it fail? Ask Soon" }).click();
+      await expect(page.getByRole("heading", { name: "Coming soon in paid plan" })).toBeVisible();
+      await expect(page.getByText("Every course, lesson, problem and editorial is free now.")).toBeVisible();
       await page.waitForLoadState("networkidle");
       await page.evaluate(() => {
         for (const el of document.querySelectorAll(".lw-time")) el.textContent = " · 10 ms · 9.9 MB";
@@ -437,9 +444,9 @@ for (const theme of ["dark", "light"] as const) {
 
     test("a wrong SQL query: its rows beside the expected (K2-7)", async ({ page }) => {
       await open(page, "/problems/big-countries", theme, true, SQL);
-      await page.getByRole("textbox", { name: "Aapki query" }).fill(BIG_COUNTRIES.wrong);
+      await page.getByRole("textbox", { name: "Your query" }).fill(BIG_COUNTRIES.wrong);
       await page.getByRole("button", { name: "Submit", exact: true }).click();
-      await expect(page.getByRole("region", { name: "Pehla fail test: test 1" }).getByRole("group", { name: "Sahi nateeja" })).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByRole("region", { name: "The first failing test: test 1" }).getByRole("group", { name: "Expected" })).toBeVisible({ timeout: 30_000 });
       await page.waitForLoadState("networkidle");
       await page.evaluate(() => {
         for (const el of document.querySelectorAll(".lw-time")) el.textContent = " · 10 ms · 9.9 MB";

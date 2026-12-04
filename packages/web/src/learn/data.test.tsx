@@ -52,9 +52,8 @@ afterEach(() => {
 
 const learn: LearnState = {
   site: SITE,
-  lang: "hg",
-  setLang: () => undefined,
-  t: (tri) => tri[1],
+  lang: "en",
+  t: (tri) => tri[0],
   theme: "dark",
   setTheme: () => undefined,
   href: (id) => `/practice/${SITE}/${id}`,
@@ -233,25 +232,25 @@ describe("the states", () => {
       </main>,
       { wrapper: wrapper() },
     );
-    expect(screen.getAllByRole("status")[0]).toHaveTextContent(D.loading[1]);
+    expect(screen.getAllByRole("status")[0]).toHaveTextContent(D.loading[0]);
     const failed = screen.getByRole("alert");
-    expect(failed).toHaveTextContent(D.failedTitle[1]);
+    expect(failed).toHaveTextContent(D.failedTitle[0]);
     expect(failed).toHaveTextContent("server_error · 500");
-    await userEvent.click(screen.getByRole("button", { name: D.retry[1] }));
+    await userEvent.click(screen.getByRole("button", { name: D.retry[0] }));
     expect(retry).toHaveBeenCalledOnce();
-    expect(screen.getByText(D.offlineBody[1])).toBeInTheDocument();
-    expect(screen.getByText(D.offlineWait[1])).toBeInTheDocument();
+    expect(screen.getByText(D.offlineBody[0])).toBeInTheDocument();
+    expect(screen.getByText(D.offlineWait[0])).toBeInTheDocument();
     // Learn's own sign-in, which comes back to this screen.
-    expect(screen.getByRole("link", { name: D.signIn[1] })).toHaveAttribute("href", "/practice/demo/signin");
+    expect(screen.getByRole("link", { name: D.signIn[0] })).toHaveAttribute("href", "/practice/demo/signin");
     expect(await violations(container)).toEqual([]);
   });
 
   it("say a closed or missing site plainly, without a retry, and keep the usual failure for one missing thing (owner, staging)", async () => {
     // The site's own address is not found: closed, or never there.
     const missing = render(<Failed error={new ApiError(404, "not_found")} onRetry={vi.fn()} />, { wrapper: wrapper() });
-    expect(await screen.findByRole("heading", { name: D.siteMissingTitle[1] })).toBeInTheDocument();
-    expect(screen.getByText(D.siteMissingBody[1])).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: D.retry[1] })).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: D.siteMissingTitle[0] })).toBeInTheDocument();
+    expect(screen.getByText(D.siteMissingBody[0])).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: D.retry[0] })).not.toBeInTheDocument();
     expect(screen.queryByText(/not_found · 404/)).not.toBeInTheDocument();
     expect(await violations(missing.container)).toEqual([]);
     missing.unmount();
@@ -260,7 +259,7 @@ describe("the states", () => {
     render(<Failed error={new ApiError(404, "not_found")} onRetry={vi.fn()} />, { wrapper: wrapper() });
     await waitFor(() => expect(calls.filter((c) => c.path === "/practice/demo")).toHaveLength(2));
     expect(await screen.findByText("Reference: not_found · 404")).toBeInTheDocument();
-    expect(screen.queryByText(D.siteMissingTitle[1])).not.toBeInTheDocument();
+    expect(screen.queryByText(D.siteMissingTitle[0])).not.toBeInTheDocument();
     // Any other failure never asks.
     calls.length = 0;
     render(<Failed error={new ApiError(500, "server_error")} onRetry={vi.fn()} />, { wrapper: wrapper() });

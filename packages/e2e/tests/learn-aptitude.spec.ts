@@ -37,35 +37,35 @@ test("aptitude on a laptop: the hub, a wrong answer that names only the choice, 
   await page.setViewportSize({ width: 1440, height: 900 });
 
   await page.goto(`/practice/${site}/aptitude?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: "Tez, aur pehli baar me sahi." })).toBeVisible();
-  await expect(page.getByText("10 me se 1 sahi · 1 abhi galat")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Fast, and right the first time." })).toBeVisible();
+  await expect(page.getByText("1 of 10 right · 1 still wrong")).toBeVisible();
   for (const section of ["Quantitative aptitude", "Logical reasoning", "Verbal ability"]) await expect(page.getByRole("region", { name: section })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Galtiyan dobara karo (1)" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Retry your misses (1)" })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
 
   await page.getByRole("region", { name: "Quantitative aptitude" }).getByRole("link", { name: /Percentages/ }).click();
   await expect(page).toHaveURL(new RegExp(`/practice/${site}/aptitude/${apt.miss.topic}$`));
   await expect(page.getByRole("heading", { level: 2, name: apt.miss.title })).toBeVisible();
-  await expect(page.getByText("Samjhaav sahi karne par khulta hai, ya 3 galat koshish ke baad (1/3).")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Aapke pichhle jawab" })).toContainText("B");
+  await expect(page.getByText("The explanation opens once you get it right, or after 3 wrong tries (1/3).")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Your earlier answers" })).toContainText("B");
 
   // Wrong: only the chosen option is marked; the right one is not; the explanation stays shut, at 2/3.
   await page.getByRole("radio", { name: apt.miss.options[2]! }).check();
-  await page.getByRole("button", { name: "Check karo" }).click();
-  await expect(page.locator(".la-v-title")).toHaveText(/Sahi nahi/);
-  await expect(page.getByRole("radio", { name: apt.miss.options[2]! })).toHaveAccessibleDescription("Aapka chuna jawab: sahi nahi");
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.locator(".la-v-title")).toHaveText(/Not right/);
+  await expect(page.getByRole("radio", { name: apt.miss.options[2]! })).toHaveAccessibleDescription("Your choice: not right");
   await expect(page.locator(".ln-choice-opt.ln-right")).toHaveCount(0);
-  await expect(page.getByText("Samjhaav sahi karne par khulta hai, ya 3 galat koshish ke baad (2/3).")).toBeVisible();
+  await expect(page.getByText("The explanation opens once you get it right, or after 3 wrong tries (2/3).")).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
 
   // Right: marked right, and the explanation opens with its steps and shortcut.
   await page.getByRole("radio", { name: apt.miss.options[0]! }).check();
-  await page.getByRole("button", { name: "Check karo" }).click();
-  await expect(page.locator(".la-v-title")).toHaveText(/^Sahi/);
-  const explanation = page.getByRole("region", { name: "Samjhaav" });
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.locator(".la-v-title")).toHaveText(/^Right/);
+  const explanation = page.getByRole("region", { name: "Explanation" });
   await expect(explanation.getByRole("heading", { name: "Understand" })).toBeVisible();
   await expect(explanation).toContainText("Shortcut:");
-  await expect(page.getByRole("navigation", { name: "Sawaal" }).getByRole("button", { name: /^Sawaal 1: sahi/ })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Questions" }).getByRole("button", { name: /^Question 1: right/ })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
 });
 
@@ -74,8 +74,8 @@ test("aptitude on a phone, on paper: the misses, a reading question's passage, n
   await page.setViewportSize({ width: 390, height: 844 });
 
   await page.goto(`/practice/${site}/aptitude/misses?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("heading", { level: 1, name: "Aapki galtiyan" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Sawaal" }).getByRole("button")).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1, name: "Your misses" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Questions" }).getByRole("button")).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 2, name: apt.miss.title })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await seriousOrCritical(page)).toEqual([]);

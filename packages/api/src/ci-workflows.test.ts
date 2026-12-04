@@ -312,8 +312,111 @@ describe("deploy-web.yml: Learn v2 on staging (the launch preview)", () => {
   const build = deploy.steps.find((s) => s.name === "Build");
 
   it("builds staging and its previews with Learn v2 on, production only when its environment says so", () => {
-    expect(build?.env).toEqual({ VITE_LEARN_V2: "${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'on' || vars.VITE_LEARN_V2 }}" });
+    expect(build?.env?.["VITE_LEARN_V2"]).toBe("${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'on' || vars.VITE_LEARN_V2 }}");
     expect(build?.run ?? "").not.toContain("${{");
+  });
+
+  it("keeps staging and its previews out of search engines, names the commit in the pages, and checks the noindex once deployed", () => {
+    expect(build?.env).toEqual({
+      VITE_LEARN_V2: "${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'on' || vars.VITE_LEARN_V2 }}",
+      GIT_SHA: "${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}",
+      ROBOTS: "${{ (github.event_name != 'workflow_dispatch' || inputs.target != 'production') && 'noindex' || '' }}",
+    });
+    expect(build?.run).toContain("npm run vercel-output -w @parikshaa/api");
+    const answers = deploy.steps.find((s) => s.name === "It answers");
+    expect(answers?.env?.["STAGING"]).toBe("${{ github.event_name != 'workflow_dispatch' || inputs.target != 'production' }}");
+    expect(answers?.run).toContain("x-robots-tag: noindex");
+    expect(answers?.run ?? "").not.toContain("${{");
+  });
+});
+
+describe("deploy-api.yml: the machine is told its commit", () => {
+  const update = job(workflow("deploy-api.yml"), "deploy").steps.find((s) => s.name === "Update the machine");
+
+  it("passes the deployed commit to setup-server.sh, which /api/health then reports", () => {
+    expect(update?.env?.["SHA"]).toBe("${{ github.sha }}");
+    expect(update?.run).toContain("sudo GIT_SHA='$SHA' ./scripts/setup-server.sh </dev/null");
+  });
+});
+
+describe("staging-acceptance.yml (docs/learn/launch/STAGING-ACCEPTANCE.md)", () => {
+  const acceptance = workflow("staging-acceptance.yml");
+  const run = job(acceptance, "acceptance") as Job & { environment?: string };
+  const tiers = run.steps.find((s) => s.name === "Run the tiers");
+
+  it("runs after a deploy of main succeeds, once per deployed commit, and by hand", () => {
+    expect(acceptance.on["workflow_run"]).toEqual({ workflows: ["Deploy API (VM)", "Deploy pages (Vercel)"], types: ["completed"], branches: ["main"] });
+    expect(acceptance.on["workflow_dispatch"]).toBeDefined();
+    expect(run.if).toBe("github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'");
+    expect(acceptance.concurrency).toEqual({ group: "staging-acceptance-${{ github.event.workflow_run.head_sha || github.run_id }}", "cancel-in-progress": true });
+    expect(acceptance.permissions).toEqual({ contents: "read", actions: "read" });
+    expect(run.environment).toBe("staging");
+    // Both deploys of the commit first: the API's takes longer than the pages'.
+    expect(run.steps[0]?.name).toBe("Wait for both deploys of this commit");
+    expect(run.steps[0]?.run).toContain("deploy-api.yml deploy-web.yml");
+  });
+
+  it("deploys pages and API on the same commits of main: a docs-only commit moves neither", () => {
+    const pushOf = (name: string) => workflow(name).on["push"];
+    expect(pushOf("deploy-web.yml")).toEqual({ branches: ["main"], "paths-ignore": ["docs/**", "**/*.md"] });
+    expect(pushOf("deploy-web.yml")).toEqual(pushOf("deploy-api.yml"));
+  });
+
+  describe("waiting for the deploys: tested only when both ran for the commit and succeeded", () => {
+    const wait = run.steps[0]?.run ?? "";
+    /** The step with `gh` answering each workflow's state (`fail`: GitHub did not answer) and `sleep` a no-op. */
+    const waitWith = (api: string, web: string) => {
+      const dir = mkdtempSync(join(tmpdir(), "acceptance-wait-"));
+      writeFileSync(
+        join(dir, "gh"),
+        `#!/bin/sh\ncase "$*" in *deploy-api.yml*) s="${api}" ;; *) s="${web}" ;; esac\n[ "$s" = fail ] && exit 1\necho "$s"\n`,
+        { mode: 0o755 },
+      );
+      writeFileSync(join(dir, "sleep"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+      const githubEnv = join(dir, "github-env");
+      writeFileSync(githubEnv, "");
+      const r = spawnSync("bash", ["-e", "-c", wait], {
+        encoding: "utf8",
+        env: { PATH: `${dir}:${process.env["PATH"] ?? ""}`, SHA: "0123abcd", REPO: "o/r", GH_TOKEN: "x", GITHUB_ENV: githubEnv },
+      });
+      return { status: r.status, skip: readFileSync(githubEnv, "utf8").includes("skip=true"), out: r.stdout };
+    };
+
+    it("both succeeded: tested", () => {
+      expect(waitWith("completed success", "completed success")).toMatchObject({ status: 0, skip: false });
+    });
+    it("one has no run for the commit (its paths filter left it out): staging is two commits, skipped with a notice", () => {
+      const got = waitWith("none", "completed success");
+      expect(got).toMatchObject({ status: 0, skip: true });
+      expect(got.out).toContain("::notice::deploy-api.yml has no run for 0123abcd");
+    });
+    it("one failed: skipped (that deploy's own red)", () => {
+      expect(waitWith("completed success", "completed failure")).toMatchObject({ status: 0, skip: true });
+    });
+    it("GitHub never answers: asked again, never taken as done", () => {
+      const got = waitWith("fail", "completed success");
+      expect(got).toMatchObject({ status: 1, skip: false });
+      expect(got.out).toContain("did not finish");
+    });
+  });
+
+  it("tests the deployed commit's own suite, held to that commit, and writes to staging (T3) only when asked", () => {
+    const checkout = run.steps.find((s) => s.uses === "actions/checkout@v7");
+    expect(checkout?.with?.["ref"]).toBe("${{ env.SHA }}");
+    expect(checkout?.with?.["persist-credentials"]).toBe(false);
+    expect(tiers?.env?.["STAGING_EXPECT_SHA"]).toBe("${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.expect_sha }}");
+    expect(tiers?.env?.["STAGING_T3"]).toBe("${{ inputs.t3 && '1' || '0' }}");
+    expect(tiers?.env?.["TIERS"]).toBe("${{ inputs.tiers || 't0 t1 t2 t4' }}");
+    expect(tiers?.run).toContain("npx playwright test -c playwright.staging.config.ts");
+    // Inputs reach the shell only as environment variables, never as code.
+    for (const step of run.steps) expect(step.run ?? "").not.toContain("${{");
+  });
+
+  it("keeps the report 14 days", () => {
+    const upload = run.steps.find((s) => s.uses === "actions/upload-artifact@v7");
+    expect(upload?.if).toBe("always() && env.skip != 'true'");
+    expect(upload?.with?.["name"]).toBe("staging-acceptance");
+    expect(upload?.with?.["retention-days"]).toBe(14);
   });
 });
 

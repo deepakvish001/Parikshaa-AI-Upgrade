@@ -5,6 +5,7 @@ import type { OutboxItem } from "@parikshaa/store";
 import { CS_FUNDAMENTALS } from "./content/cs-fundamentals.js";
 import { DSA_STARTER } from "./content/dsa-starter.js";
 import type { ItemHandler, Mailer } from "./delivery.js";
+import { isEmailAddress, withoutTrailingSlashes } from "./linear-text.js";
 import { AttemptError, Forbidden, type ExamService } from "./service.js";
 import { dsaQuestion } from "./starter-packs.js";
 import type { StaffSecrets } from "./staff-secrets.js";
@@ -64,8 +65,6 @@ export class SignupRefused extends Error {
   }
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 const escape = (value: string) => value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** An organisation's address from its name, with a random tail so two colleges of one name do not collide. */
@@ -113,7 +112,7 @@ export class Onboarding {
       signup: options.signup ?? null,
       secrets: options.secrets ?? null,
       mailer: options.mailer ?? null,
-      publicUrl: (options.publicUrl ?? "").replace(/\/+$/, ""),
+      publicUrl: withoutTrailingSlashes(options.publicUrl ?? ""),
       now: options.now ?? (() => Date.now()),
     };
   }
@@ -131,7 +130,7 @@ export class Onboarding {
     const email = request.email.trim();
     if (organisation.length < 2 || organisation.length > 120) throw new SignupRefused("invalid", "Give your institution's name");
     if (name.length < 1 || name.length > 120) throw new SignupRefused("invalid", "Give your name");
-    if (!EMAIL.test(email) || email.length > 320) throw new SignupRefused("invalid", "Give a work email address");
+    if (email.length > 320 || !isEmailAddress(email)) throw new SignupRefused("invalid", "Give a work email address");
     if (request.password.length < MIN_PASSWORD_LENGTH) throw new SignupRefused("invalid", `A password is at least ${MIN_PASSWORD_LENGTH} characters`);
     // Checked before anything is made, so a taken address leaves nothing behind.
     if ((await this.#o.identity.findUserByEmail(email)) !== null) {

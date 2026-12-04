@@ -2,13 +2,13 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { inlineLinks, inlinePieces, RENDER_INLINE, renderedMarkdown, SAFE_LINK, type InlinePiece, type RenderedLink } from "./content-markdown.js";
+import { cells, inlineLinks, inlinePieces, linkHref, renderedMarkdown, SAFE_LINK, type InlinePiece, type RenderedLink } from "./content-markdown.js";
 
 /**
  * The gate's reading of learner Markdown is Learn's renderer's
  * (packages/brand/src/markdown.tsx; plan P03, F1-A3): the same blocks, the
- * same inline pattern, the same pieces from it (in linear time), and so the
- * same links.
+ * same inline pieces (in linear time, as the pattern below finds them), and
+ * so the same links, in callouts too.
  */
 
 const RENDERER = readFileSync(fileURLToPath(new URL("../../brand/src/markdown.tsx", import.meta.url)), "utf8");
@@ -23,17 +23,44 @@ function sourceOf(text: string, from: string, to: string): string {
   return text.slice(start, end + to.length);
 }
 
-/** The pieces `matchAll` gives with the renderer's own pattern: what `inlinePieces` must give. */
+/**
+ * The renderer's inline reading as one pattern (the one in `inlinePieces`'s
+ * comment): code, bold, italic, a picture's marker, a link, a power. It
+ * backtracks, so it is the reference here, not the reader.
+ */
+const INLINE = /(`+)([\s\S]*?[^`])\1(?!`)|\*\*([^*]+)\*\*|__([^_]+)__|\*([^*\s][^*]*)\*|(?<![\w])_([^_\s][^_]*)_(?![\w])|\[\[img:([a-z0-9-]{1,40})\]\]|\[([^\]]+)\]\(([^)\s]+)\)|(\S+?)\^(\(-?[\w.]+\)|-?\w+(?:\.\d+)?)/g;
+
+/** A table row's cells as the renderer read them with patterns (plan 142s), until 0D measured a row of backticks taking minutes. */
+function regexCells(line: string, n = 0, plain = false): string[] {
+  const s = line.trim();
+  const out: string[] = [];
+  let last = 0;
+  for (const m of s.matchAll(plain ? /\\\||\|/g : /(`+)(?:.*?[^`])?\1(?!`)|\\\||\|/g)) {
+    if (m[0] !== "|") continue;
+    out.push(s.slice(last, m.index));
+    last = m.index + 1;
+  }
+  if (last < s.length || out.length === 0) out.push(s.slice(last));
+  if (s.startsWith("|")) out.shift();
+  if (!plain && n && out.length !== n) {
+    const all = regexCells(line, n, true);
+    if (all.length === n) return all;
+  }
+  return out.map((c) => c.trim().replace(/\\\|/g, "|"));
+}
+
+/** The pieces `matchAll` gives with the pattern: what `inlinePieces` must give. */
 function regexPieces(s: string): InlinePiece[] {
-  return [...s.matchAll(RENDER_INLINE)].map((m): InlinePiece => {
+  return [...s.matchAll(INLINE)].map((m): InlinePiece => {
     const start = m.index ?? 0;
     const end = start + m[0].length;
-    const [, , code, strong1, strong2, em1, em2, label, href] = m;
+    const [, , code, strong1, strong2, em1, em2, key, label, href, base] = m;
     if (code !== undefined) return { kind: "code", start, end };
     if (strong1 !== undefined || strong2 !== undefined) return { kind: "strong", start, end, inner: (strong1 ?? strong2)! };
     if (em1 !== undefined || em2 !== undefined) return { kind: "em", start, end, inner: (em1 ?? em2)! };
+    if (key !== undefined) return { kind: "img", start, end, key };
     if (label !== undefined && href !== undefined) return { kind: "link", start, end, label, href };
-    return { kind: "power", start, end };
+    return { kind: "power", start, end, caret: start + base!.length };
   });
 }
 
@@ -42,8 +69,9 @@ function regexLinks(s: string, out: RenderedLink[] = []): RenderedLink[] {
   for (const p of regexPieces(s)) {
     if (p.kind === "strong" || p.kind === "em") regexLinks(p.inner, out);
     else if (p.kind === "link") {
-      out.push({ label: p.label, href: p.href, drawn: SAFE_LINK.test(p.href) });
-      if (SAFE_LINK.test(p.href)) regexLinks(p.label, out);
+      const drawn = linkHref(p.href) !== null;
+      out.push({ label: p.label, href: p.href, drawn });
+      if (drawn) regexLinks(p.label, out);
     }
   }
   return out;
@@ -63,25 +91,29 @@ function random(seed: number) {
 }
 
 describe("the renderer's reading, kept in step", () => {
-  it("splits blocks as the renderer does, line for line, but for the lines that stop it", () => {
-    const theirs = sourceOf(RENDERER, "type Block =", "\n  return out;\n}\n");
-    const ours = sourceOf(MINE, "type Block =", "\n  return out;\n}\n")
+  it("reads as the renderer does, line for line, but for the gate's own lines", () => {
+    const theirs = sourceOf(RENDERER, "type Block =", "// End of the reading.");
+    const ours = sourceOf(MINE, "type Block =", "// End of the reading.")
       .split("\n")
       .filter((line) => !line.includes("// gate only"))
       .join("\n");
-    expect(ours, "blocks() in packages/brand/src/markdown.tsx changed: copy it into content-markdown.ts").toBe(theirs);
+    expect(ours, "the reading in packages/brand/src/markdown.tsx changed: copy it into content-markdown.ts").toBe(theirs);
+    // The pattern the reading follows is the one this test checks it against.
+    expect(theirs).toContain(INLINE.toString().replace(/g$/, ""));
   });
 
-  it("uses the renderer's inline pattern and its rule for which links it draws", () => {
-    expect(RENDERER).toContain(`const pattern = ${RENDER_INLINE.toString()};`);
+  it("uses the renderer's rule for which links it draws, and its inline() reads the pieces as inlineLinks() does", () => {
     expect(RENDERER).toContain(`const SAFE_LINK = ${SAFE_LINK.toString()};`);
+    expect(sourceOf(MINE, "export function linkHref(", "\n}\n"), "linkHref() in packages/brand/src/markdown.tsx changed: copy it into content-markdown.ts").toBe(
+      sourceOf(RENDERER, "export function linkHref(", "\n}\n"),
+    );
     // inline() itself: what it reads again inside a piece. If it changes, inlineLinks() must change with it.
     const inline = sourceOf(RENDERER, "export function inline(", "\n}\n");
-    expect(createHash("sha256").update(inline).digest("hex"), "inline() in packages/brand/src/markdown.tsx changed: make inlineLinks() read the same, then update this hash").toBe("b87f9e1a1c16388bd5aa351532e973fc519d64147a5dfd8da03be8e4597f3497");
+    expect(createHash("sha256").update(inline).digest("hex"), "inline() in packages/brand/src/markdown.tsx changed: make inlineLinks() read the same, then update this hash").toBe("478b9980e2ebc9a93258a22e49bd14e975821aca6d908a806dcc5e07b433dfc6");
   });
 
   it("finds the pieces the pattern finds, on random text made of the characters that matter", () => {
-    const alphabet = ["`", "``", "*", "**", "_", "__", "[", "]", "(", ")", "^", "-", ".", " ", "a", "b", "1", "2", "x_y", "https://h.io/p", "\n", "\t", "(-1.5)"];
+    const alphabet = ["`", "``", "*", "**", "_", "__", "[", "]", "(", ")", "^", "-", ".", " ", "a", "b", "1", "2", "x_y", "https://h.io/p", "\n", "\t", "(-1.5)", "[[img:", "]]", "pic-1", "[[img:a]]", "\u2028"];
     const next = random(20261201);
     for (let n = 0; n < 30_000; n++) {
       const parts = Math.floor(next() * 24);
@@ -99,14 +131,44 @@ describe("the renderer's reading, kept in step", () => {
       "`a[i](j)` is code, [label `with` code](https://example.org/z), ``` `` ``` and a lambda `[](int x)(y)`.",
       "Padho [ye`dekho](https://example.org/x) aur `n` likho.",
       "x^(-1.5) and a[x](https://example.org/p)^2 and [[visual:walk]] and [[code-tabs]]",
+      "A picture [[img:fork-table]] in text, [[img:Bad_Key]] that is none, and [[img:a]](https://example.org/q) then x[[img:b]]^2.",
     ]) {
       expect(inlinePieces(s), s).toEqual(regexPieces(s));
       expect(inlineLinks(s), s).toEqual(regexLinks(s));
     }
   });
 
+  it("splits a table row's cells as the patterns did, on random rows made of the characters that matter", () => {
+    const alphabet = ["`", "``", "```", "|", "\\|", "\\", " ", "a", "b", "\u2028", "\u2029", "x y"];
+    const next = random(20261204);
+    for (let k = 0; k < 30_000; k++) {
+      let row = "";
+      for (let i = Math.floor(next() * 20); i > 0; i--) row += alphabet[Math.floor(next() * alphabet.length)];
+      const n = Math.floor(next() * 4);
+      expect(cells(row, n), JSON.stringify([row, n])).toEqual(regexCells(row, n));
+    }
+  });
+
   it("takes linear time where the pattern backtracks", () => {
-    for (const s of ["[".repeat(200_000), "[a](".repeat(50_000), "a".repeat(200_000), "`".repeat(1000) + " a".repeat(50_000), "**a ".repeat(50_000), "_a ".repeat(60_000), "^(".repeat(60_000), `| a |\n${"-".repeat(100_000)}x`]) {
+    // 0D measured 8,000 backticks before 8,000 letters at 73 s in the renderer's inline pattern: a run that closes nowhere.
+    const ticks = "`".repeat(8000) + "a".repeat(8000);
+    for (const s of [
+      "[".repeat(200_000),
+      "[a](".repeat(50_000),
+      "a".repeat(200_000),
+      "`".repeat(1000) + " a".repeat(50_000),
+      "**a ".repeat(50_000),
+      "_a ".repeat(60_000),
+      "^(".repeat(60_000),
+      `| a |\n${"-".repeat(100_000)}x`,
+      ticks,
+      "`a".repeat(100_000),
+      "``a`".repeat(50_000),
+      `| ${ticks} | b |\n|---|---|\n| ${ticks} | ${"`|".repeat(20_000)} |`,
+      "[[img:".repeat(40_000),
+      `${"> ".repeat(100_000)}[a](https://example.org/deep)`,
+      "> a\n".repeat(100_000),
+    ]) {
       const started = performance.now();
       renderedMarkdown(s);
       expect(performance.now() - started, s.slice(0, 8)).toBeLessThan(1000);
@@ -172,19 +234,67 @@ describe("a line that only looks like a block's start", () => {
   });
 
   it("never holds the reading up: random lines of the characters that start blocks all finish", () => {
-    const tokens = ["`", "```", "~~~", "|", "|---|", ">", "-", "*", "#", "## ", "1", ".", "[", "]", "!", "\n", "\n", "\r\n", "\r", " ", "  ", "\t", "\u2028", "a", "x y", "[a](https://example.org/f)"];
+    const tokens = ["`", "```", "~~~", "|", "|---|", ">", "> ", "[!NOTE]", "[!X]", "-", "*", "#", "## ", "1", ".", "[", "]", "!", "\n", "\n", "\r\n", "\r", " ", "  ", "\t", "\u2028", "a", "x y", "[a](https://example.org/f)"];
     const next = random(20261203);
+    /** A line as the reading that found it saw it: inside its quotes (as deep as they are read), after a callout's marker. */
+    const inner = (line: string) => {
+      let text = line;
+      for (let depth = 0; depth < 3 && /^\s*>/.test(text); depth++) text = text.replace(/^\s*>\s?/, "").replace(/^[ \t]*\*\*Note:\*\*[ \t]*|^[ \t]*\[!(note|tip|interview|warning|summary|steps)\][ \t]*/i, "");
+      return text;
+    };
     for (let n = 0; n < 20_000; n++) {
       let md = "";
       for (let k = Math.floor(next() * 30); k > 0; k--) md += tokens[Math.floor(next() * tokens.length)];
       // A hang never returns: this call is the test.
       const lines = md.replace(/\r\n?/g, "\n").split("\n");
       for (const line of renderedMarkdown(md).stray) {
-        const text = lines[line - 1];
+        const text = inner(lines[line - 1]!);
         // Only a line that starts like a fence or a heading and is neither.
         expect(text, JSON.stringify(md)).toMatch(/^\s*(```|~~~|#{1,4}\s)/);
         expect(text, JSON.stringify(md)).not.toMatch(/^\s*(```|~~~)\s*([\w+-]*)\s*$|^(#{1,4})\s+(.*)$/);
       }
     }
+  });
+});
+
+// STAGING-FINISH §3: a quote's lines are a text of their own (a callout's paragraphs, lists and tables), so the gate
+// reads them as the page draws them.
+describe("callouts and quotes", () => {
+  it("reads the links in a callout's paragraphs, lists, tables and steps", () => {
+    const md = [
+      "> [!NOTE]",
+      "> Read [the docs](https://example.org/a).",
+      ">",
+      "> - an [item](https://example.org/b)",
+      ">",
+      "> | site | why |",
+      "> |---|---|",
+      "> | [c](https://example.org/c) | x |",
+      "",
+      "> [!STEPS]",
+      "> 1. **[Title](https://example.org/d)**: then [e](https://example.org/e)",
+      "",
+      "> **Note:** an old note with [f](https://example.org/f)",
+    ].join("\n");
+    expect(renderedMarkdown(md).links.map((l) => l.href)).toEqual(["a", "b", "c", "d", "e", "f"].map((x) => `https://example.org/${x}`));
+  });
+
+  it("names a line in a callout that shows as text by its line in the whole text", () => {
+    expect(renderedMarkdown("Intro\n\n> [!TIP]\n> ok\n> ```a``` b\n> > nested\n> > ```python3.11").stray).toEqual([5, 7]);
+    // The marker's own line: text after the marker is the callout's first line.
+    expect(renderedMarkdown("> [!WARNING] ```a``` b").stray).toEqual([1]);
+  });
+
+  it("names a quote whose [!NAME] is no callout, which the page shows as a quote", () => {
+    expect(renderedMarkdown("> [!CAUTION]\n> careful\n\ntext\n\n> [!note] ok\n\n> > [!Danger] inner").unknownCallouts).toEqual([
+      { line: 1, name: "CAUTION" },
+      { line: 8, name: "Danger" },
+    ]);
+    expect(renderedMarkdown("> [!NOTE]\n> [!X] not the first line\n\n> plain").unknownCallouts).toEqual([]);
+  });
+
+  it("reads quotes deeper than the page does as one line of text, its links too", () => {
+    const deep = "> > > > [a](https://example.org/deep)\n> > > > ```x``` y";
+    expect(renderedMarkdown(deep)).toEqual({ links: [{ label: "a", href: "https://example.org/deep", drawn: true }], stray: [], unknownCallouts: [] });
   });
 });

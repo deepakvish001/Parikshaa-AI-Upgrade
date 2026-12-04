@@ -1,18 +1,17 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Check, CornerDownLeft, Ellipsis, House, LayoutGrid, Library, LogOut, MailWarning, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Sun, Undo2, UserRound, X } from "lucide-react";
+import { CornerDownLeft, Ellipsis, House, LayoutGrid, Library, LogOut, MailWarning, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Sun, Undo2, UserRound, X } from "lucide-react";
 import { LogoMark } from "@parikshaa/brand/react";
 import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
-import { PreferencesProvider } from "../i18n.tsx";
 import { AajBody, AajRail } from "./Aaj.tsx";
 import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type SahayakAbout } from "./context.tsx";
-import { LearnDataProvider, Loading, useLearnData, useMe, useSignInOptions } from "./data.tsx";
+import { LearnDataProvider, Loading, SoonTag, useAiSoon, useLearnData, useMe, useSignInOptions } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
 import { COURSE_IDS, courseFromAddress, LAUNCH_HOME, launchModeOn, launchRoute, placeQuery } from "./launch.ts";
 import { LEARN_GROUPS, LEARN_SCREENS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen } from "./screens.ts";
-import { A, D, fill, LEARN_LANGS, T, useLearnLang } from "./text.ts";
+import { A, AI, D, fill, T, useLearnLang } from "./text.ts";
 import "./learn.css";
 
 // Screens with more to them than the day come in chunks of their own (K2-2), so Aaj stays light.
@@ -57,8 +56,10 @@ const LAZY: Readonly<Record<string, () => ReactNode>> = {
  *
  * - a side bar in five groups (Aaj, Seekho, Abhyas, Career, Mera), narrow
  *   (icons, each link still named) at 1180 px and below or by Ctrl+\;
- * - a top bar with where you are, the ⋯ menu (language, theme, the current
- *   site) and the Sahayak button; Sahayak opens as a pane that pushes the page;
+ * - a top bar with where you are, the ⋯ menu (theme, the current site) and
+ *   the Sahayak button; Sahayak opens as a pane that pushes the page (while AI
+ *   comes with the paid plan, every way into it says "Soon" and the pane says
+ *   so: LearnSahayak.tsx);
  * - a right rail beside the page for the screens that have one (Aaj);
  * - on a phone (860 px and below) five tabs at the bottom instead of the side bar;
  * - Ctrl+K to search the screens and go to one.
@@ -75,6 +76,10 @@ const LAZY: Readonly<Record<string, () => ReactNode>> = {
  * placeholder until their Kadam 2 slice. Signing in and up and onboarding
  * (K2-2) are pages of their own, without the side bar ("bare", as in the
  * mock). The side bar names the signed-in learner, or offers the way to sign in.
+ *
+ * Learn's words are English only (text.ts; owner, 3 Dec 2026): no language
+ * in the menu, and the app's language (i18n.tsx) does not reach Learn: the
+ * page keeps `lang="en"`.
  *
  * Courses (`courses`) is the Courses page and `course/<course>` a course's
  * page (courses.ts), under Courses in the side bar, the tabs and the crumbs.
@@ -134,11 +139,9 @@ export function routeOf(site: string, pathname: string): string | null {
 export function LearnApp({ site, launch }: { readonly site: string; readonly launch?: boolean }) {
   const [inLaunch] = useState(() => launch ?? launchModeOn(window.location.search, deviceStore()));
   return (
-    <PreferencesProvider>
-      <LearnDataProvider site={site}>
-        <Shell site={site} launch={inLaunch} />
-      </LearnDataProvider>
-    </PreferencesProvider>
+    <LearnDataProvider site={site}>
+      <Shell site={site} launch={inLaunch} />
+    </LearnDataProvider>
   );
 }
 
@@ -153,7 +156,7 @@ function openingPath(site: string, arrived: ReturnType<typeof useLearnData>["arr
 }
 
 function Shell({ site, launch }: { readonly site: string; readonly launch: boolean }) {
-  const { lang, setLang, t } = useLearnLang();
+  const { lang, t } = useLearnLang();
   const [theme, setTheme] = useLearnTheme();
   const { signedIn, arrived, client } = useLearnData();
   const [path, setPath] = useState(() => openingPath(site, arrived, signedIn));
@@ -254,7 +257,7 @@ function Shell({ site, launch }: { readonly site: string; readonly launch: boole
   }, []);
 
   const state = useMemo<LearnState>(
-    () => ({ site, lang, setLang, t, theme, setTheme, launch, href: (id) => `/practice/${site}/${id}`, go,
+    () => ({ site, lang, t, theme, setTheme, launch, href: (id) => `/practice/${site}/${id}`, go,
       openSahayak: (next?: SahayakAbout) => {
         setAbout(next ?? null);
         setAi(true);
@@ -263,7 +266,7 @@ function Shell({ site, launch }: { readonly site: string; readonly launch: boole
       notify: setNotice,
       setTitle,
     }),
-    [site, lang, setLang, t, theme, setTheme, launch, go, setTitle],
+    [site, lang, t, theme, setTheme, launch, go, setTitle],
   );
   // Aaj's rail is the learner's own week; signed out there is none, and in launch mode Aaj is the course's, without one.
   const rail = route === "aaj" && signedIn && !launch ? <AajRail /> : null;
@@ -276,7 +279,7 @@ function Shell({ site, launch }: { readonly site: string; readonly launch: boole
     const back = from ?? (inCourse !== null && COURSE_IDS.includes(inCourse) ? `course/${inCourse}` : launch ? LAUNCH_HOME : "practice");
     return (
       <LearnProvider value={state}>
-        <div className="ln-app ln-focus" lang={LEARN_LANGS.find((l) => l.id === lang)?.lang}>
+        <div className="ln-app ln-focus" lang="en">
           <a
             className="ln-skip"
             href="#ln-main"
@@ -301,7 +304,7 @@ function Shell({ site, launch }: { readonly site: string; readonly launch: boole
   if (isBare(route)) {
     return (
       <LearnProvider value={state}>
-        <div className="ln-app ln-bare" lang={LEARN_LANGS.find((l) => l.id === lang)?.lang}>
+        <div className="ln-app ln-bare" lang="en">
           <a
             className="ln-skip"
             href="#ln-main"
@@ -333,7 +336,7 @@ function Shell({ site, launch }: { readonly site: string; readonly launch: boole
 
   return (
     <LearnProvider value={state}>
-      <div className={`ln-app${mini ? " ln-is-mini" : ""}${phone ? " ln-is-phone" : ""}${ai ? " ln-ai-open" : ""}`} lang={LEARN_LANGS.find((l) => l.id === lang)?.lang}>
+      <div className={`ln-app${mini ? " ln-is-mini" : ""}${phone ? " ln-is-phone" : ""}${ai ? " ln-ai-open" : ""}`} lang="en">
         <a
           className="ln-skip"
           href="#ln-main"
@@ -392,6 +395,7 @@ function SideNav({
 }) {
   const { t } = useLearn();
   const id = useId();
+  const soon = useAiSoon() === true;
   // In the narrow side bar each name is hidden from the eye, not from a screen reader, and shown as a tooltip.
   const name = (text: string) => <span className={mini ? "ln-sr" : "ln-grow"}>{text}</span>;
   return (
@@ -455,10 +459,14 @@ function SideNav({
         })}
       </div>
       <div className="ln-side-foot">
-        <button type="button" className={`ln-side-ai${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai} aria-keyshortcuts="Control+J" {...(mini ? { title: t(T.askSahayak) } : {})}>
+        <button type="button" className={`ln-side-ai${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai} aria-keyshortcuts="Control+J" {...(mini ? { title: soon ? `${t(T.askSahayak)} · ${t(AI.soon)}` : t(T.askSahayak) } : {})}>
           <Sparkles aria-hidden="true" />
-          {name(t(T.askSahayak))}
-          {mini ? null : (
+          {/* Its name keeps its width, so "Soon" follows it at the button's gap. */}
+          <span className={mini ? "ln-sr" : undefined}>{t(T.askSahayak)}</span>
+          <SoonTag quiet={mini} />
+          {/* The bar has no room for both the tag and the key cap: while AI is coming soon (Ctrl+J opens only that card) the
+              tag takes the cap's place, and the shortcut stays in aria-keyshortcuts. */}
+          {mini || soon ? null : (
             <kbd className="ln-kbd" aria-hidden="true">
               Ctrl J
             </kbd>
@@ -573,15 +581,16 @@ function TopBar({
         <button type="button" className={`ln-btn ln-btn-ai${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai} aria-keyshortcuts="Control+J">
           <Sparkles aria-hidden="true" />
           {t(T.sahayak)}
+          <SoonTag />
         </button>
       )}
     </header>
   );
 }
 
-/** One ⋯ menu for what is not needed every minute: the language, the theme, and the way back to the current site. */
+/** One ⋯ menu for what is not needed every minute: the theme, the way back to the current site, and signing out. */
 function MoreMenu() {
-  const { t, lang, setLang, theme, setTheme, site, go } = useLearn();
+  const { t, theme, setTheme, site, go } = useLearn();
   const { signedIn, signOut } = useLearnData();
   const [open, setOpen] = useState(false);
   const id = useId();
@@ -589,7 +598,7 @@ function MoreMenu() {
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const start = useRef<"first" | "last">("first");
-  const entries = () => [...(list.current?.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemradio"]') ?? [])];
+  const entries = () => [...(list.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
 
   const close = useCallback((refocus: boolean) => {
     setOpen(false);
@@ -654,30 +663,6 @@ function MoreMenu() {
       </button>
       {open ? (
         <div ref={list} id={id} role="menu" aria-label={t(T.options)} className="ln-menu-list" onKeyDown={onListKey}>
-          <div role="group" aria-label={t(T.language)}>
-            <div className="ln-menu-label" aria-hidden="true">
-              {t(T.language)}
-            </div>
-            {LEARN_LANGS.map((l) => (
-              <button
-                key={l.id}
-                type="button"
-                role="menuitemradio"
-                aria-checked={lang === l.id}
-                tabIndex={-1}
-                lang={l.lang}
-                className="ln-menu-item"
-                onClick={() => {
-                  setLang(l.id);
-                  close(true);
-                }}
-              >
-                <span className="ln-grow">{l.name}</span>
-                {lang === l.id ? <Check aria-hidden="true" /> : null}
-              </button>
-            ))}
-          </div>
-          <div role="separator" className="ln-menu-sep" />
           <button
             type="button"
             role="menuitem"
@@ -882,7 +867,10 @@ function BottomTabs({
   const sahayak = (
     <button type="button" className={`ln-tab${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai}>
       <Sparkles aria-hidden="true" />
-      <span>{t(T.sahayak)}</span>
+      <span className="ln-soon-pair">
+        {t(T.sahayak)}
+        <SoonTag />
+      </span>
     </button>
   );
   // Launch mode: Aaj, Courses and Sahayak; the top bar's menu still opens the "Aur" sheet.

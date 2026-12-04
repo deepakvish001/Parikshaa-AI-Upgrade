@@ -5,8 +5,9 @@ import { describe, expect, it } from "vitest";
 import { RunnerUnavailable, type TestStatus } from "@parikshaa/runner";
 import { filesBundle } from "./content-bundle.js";
 import { NOT_CHECKED, overRunnerLimit, runGates } from "./content-gates.js";
-import { project, projectionProblems, stripVizMarkers, visualText } from "./content-publish.js";
-import type { DsaItem } from "./content/types.js";
+import { cells } from "./content-markdown.js";
+import { lessonBody, pipesEscaped, project, projectionProblems, stripVizMarkers, TEXT_FORMATS, visualText } from "./content-publish.js";
+import type { DsaItem, LessonItem } from "./content/types.js";
 import { ADD, dsaItem, FAKE_PROGRAMS, fakeRunner, HELLO, lessonItem, mcqItem, ORDERS, SOLVER, sqlItem, SUM } from "./testing/content-fixtures.js";
 
 /** Gates 3–11 of a content upload, on a fake runner that knows what the fixtures' programs print (row 141 part B). */
@@ -345,10 +346,150 @@ describe("the projection", () => {
   it("writes the dry run as the server before plan 142p did, when re-projecting asks (content-reproject.ts): the table, the Note column empty", () => {
     expect(visualText(FIB, "before-142p")).toBe(["*The call stack while fib(2) runs.*", "", "| Step | Note |", "| --- | --- |", "| call |  |", "| base |  |", "| return |  |"].join("\n"));
     const item = lessonItem({ sections: [{ ...lessonItem().sections[0]!, visual: FIB }, ...lessonItem().sections.slice(1)] });
-    const [now, before] = [project("lesson", item, {}), project("lesson", item, {}, "before-142p")];
-    if (now.kind !== "lesson" || before.kind !== "lesson") throw new Error("expected a lesson");
-    expect(before.lesson.body).toBe(now.lesson.body.replace(visualText(FIB), visualText(FIB, "before-142p")));
-    expect([before.quiz, before.handsOn]).toEqual([now.quiz, now.handsOn]);
+    const [p142, before] = [project("lesson", item, {}, "142p"), project("lesson", item, {}, "before-142p")];
+    if (p142.kind !== "lesson" || before.kind !== "lesson") throw new Error("expected a lesson");
+    expect(before.lesson.body).toBe(p142.lesson.body.replace(visualText(FIB, "142p"), visualText(FIB, "before-142p")));
+    expect([before.quiz, before.handsOn]).toEqual([p142.quiz, p142.handsOn]);
+  });
+
+  // Plan 142r (owner, 3 Dec 2026: "haa"): 144 of the 909 S0-S5 steps keep the loop's state in their label (`i = 1`,
+  // `a = 1, b = 2`), which the numbered list of plan 142p did not show.
+  const LOOP = {
+    id: "sum-loop",
+    kind: "dry-run",
+    alt: "The loop adds 1, 2 and 3.",
+    data: {
+      schema: "parikshaa.visual/frames@1",
+      layers: [{ id: "vars", layer: "vars" }],
+      frames: [
+        { step: "start", caption: "total = 0 before the loop.", state: {} },
+        { step: "i = 1", caption: "total = 0 + 1 = 1.", state: {} },
+        { step: "a = 1, b = 2", caption: "Two at once.", state: {} },
+        { step: "x == y", caption: "A comparison is shown too: it holds an =.", state: {} },
+        { step: "i = 4", caption: "  ", state: {} },
+        { step: "end", caption: "The loop ends.", state: {} },
+      ],
+    },
+  };
+
+  it("gives the loop's state first, as code, in a step whose label holds an = (plan 142r); a step without one, as before", () => {
+    expect(visualText(LOOP)).toBe(
+      [
+        "*The loop adds 1, 2 and 3.*",
+        "",
+        "1. total = 0 before the loop.",
+        "2. `i = 1`: total = 0 + 1 = 1.",
+        "3. `a = 1, b = 2`: Two at once.",
+        "4. `x == y`: A comparison is shown too: it holds an =.",
+        // A step with no caption is not listed, its state with it (as plan 142p lists none such).
+        "5. The loop ends.",
+      ].join("\n"),
+    );
+    // As plan 142p wrote it: no state.
+    expect(visualText(LOOP, "142p")).toBe(["*The loop adds 1, 2 and 3.*", "", "1. total = 0 before the loop.", "2. total = 0 + 1 = 1.", "3. Two at once.", "4. A comparison is shown too: it holds an =.", "5. The loop ends."].join("\n"));
+    // A label with a backtick in it stays code: in more backticks.
+    const odd = { ...LOOP, data: { ...LOOP.data, frames: [{ step: "s = `x`", caption: "Quoted.", state: {} }] } };
+    expect(visualText(odd).split("\n")[2]).toBe("1. `` s = `x` ``: Quoted.");
+  });
+
+  // Plan 1A (3 Dec 2026): the 14 S0-S5 table visuals went live as their description alone.
+  const GROWTH = {
+    id: "growth",
+    kind: "table",
+    alt: "How fast each function grows.",
+    data: {
+      headers: ["f(n)", "n = 10", "A || B"],
+      rows: [
+        ["log n", "3", "x | y"],
+        ["n", "10"],
+        ["n²", "100", "two\nlines", "past the head"],
+      ],
+    },
+  };
+
+  it("shows a table visual as its description, then its cells as a GFM table: pipes escaped, one line a cell, as wide as its head", () => {
+    expect(visualText(GROWTH)).toBe(
+      [
+        "*How fast each function grows.*",
+        "",
+        "| f(n) | n = 10 | A \\|\\| B |",
+        "| --- | --- | --- |",
+        "| log n | 3 | x \\| y |",
+        "| n | 10 |  |",
+        "| n² | 100 | two lines |",
+      ].join("\n"),
+    );
+    // As plan 142p and the server before it wrote it: the description alone.
+    expect(visualText(GROWTH, "142p")).toBe("*How fast each function grows.*");
+    expect(visualText(GROWTH, "before-142p")).toBe("*How fast each function grows.*");
+    // No head, nothing to draw: the description.
+    expect(visualText({ ...GROWTH, data: { rows: [["a"]] } })).toBe("*How fast each function grows.*");
+  });
+
+  // CodeQL js/incomplete-sanitization (PR #137) asks for the backslash to be doubled before a pipe is escaped. A cell is
+  // Markdown source, and both readers take `\|` as a pipe with any backslash before it left alone, so doubling would
+  // show learners two backslashes (in code too, where `\\` stays two). Here each value reads back as written.
+  it("escapes a cell's pipes so the renderer reads every cell back as written, backslashes included", () => {
+    const values = ["a|b", "x || y", "a\\|b", "a\\\\|b", "\\|", "C:\\path\\", "`\\\\` and `\\`", "`a|b` | c", "\\*not em\\*", "|", "||", "\\"];
+    for (const value of values) {
+      const row = `| ${pipesEscaped(value)} | z |`;
+      expect(cells(row, 2), row).toEqual([value, "z"]);
+      expect(pipesEscaped(value).replace(/\\\|/g, "|"), value).toBe(value);
+    }
+    expect(pipesEscaped("C:\\path")).toBe("C:\\path");
+    // The table a visual's cells make reads back cell for cell, in the renderer's reading.
+    const data = { headers: ["regex", "means"], rows: [["`a\\|b`", "a pipe after a backslash"], ["x | y", "\\d+ digits"]] };
+    const table = visualText({ ...GROWTH, data }).split("\n").slice(2);
+    expect(table.filter((_, i) => i !== 1).map((line) => cells(line, 2))).toEqual([data.headers, ...data.rows]);
+  });
+
+  // Review of PR #137: `/\s*\n\s*/g` took a second on a cell or caption of 50,000 spaces with no line break in it (a
+  // staff upload, content-uploads.ts → project()). newlinesAsSpaces (linear-text.ts) takes each run once.
+  it("puts a table cell and a step's caption on one line in time linear in them", () => {
+    const spaces = " ".repeat(50_000);
+    const table = { ...GROWTH, data: { headers: ["a", "b"], rows: [[`x${spaces}y`, `${spaces}\n${spaces}z`]] } };
+    const caption = { ...FIB, data: { ...FIB.data, frames: [{ step: "s", caption: `a${spaces}b`, state: {} }, { step: "t", caption: `c${spaces}\n${spaces}d`, state: {} }] } };
+    const start = performance.now();
+    const [shownTable, shownCaption] = [visualText(table), visualText(caption)];
+    expect(performance.now() - start).toBeLessThan(250);
+    expect(shownTable.split("\n").at(-1)).toBe(`| x${spaces}y | z |`);
+    expect(shownCaption.split("\n").slice(2)).toEqual([`1. a${spaces}b`, "2. c d"]);
+  });
+
+  it("puts a lesson's cheat sheet, mistakes and interview angle in callouts under their headings (§3), the rest as before", () => {
+    const item = lessonItem() as unknown as LessonItem;
+    const body = lessonBody(item);
+    const section = (heading: string) => body.slice(body.indexOf(`## ${heading}\n`)).split("\n## ")[0]!;
+    expect(section("A common mistake")).toMatch(/^## A common mistake\n\n> \[!WARNING\]\n> \S/);
+    expect(section("In short")).toMatch(/^## In short\n\n> \[!SUMMARY\]\n> \S/);
+    // The interview angle holds its questions and answers, every line quoted.
+    const interview = section("In an interview");
+    expect(interview).toMatch(/^## In an interview\n\n> \[!INTERVIEW\]\n/);
+    expect(interview).toContain("\n>\n> **Q:** What is a process?\n>\n> **A:** A program while it runs, with its own memory and state.\n>\n> **Q:** Is a program a process?");
+    expect(interview.trimEnd().split("\n").slice(2).every((l) => l === ">" || l.startsWith("> "))).toBe(true);
+    // why, concept and example stay plain, the concept's code outside any callout.
+    for (const heading of ["Why it matters", "The idea", "An example"]) expect(section(heading)).not.toContain("> [!");
+    expect(section("The idea")).toContain("```python\nprint(\"hello, parikshaa\")\n```");
+    // The earlier formats wrote none: only re-projecting asks for them.
+    for (const format of TEXT_FORMATS.slice(1)) expect(lessonBody(item, format)).not.toContain("> [!");
+    expect(lessonBody(item, "142p")).toBe(body.replace(/^> \[![A-Z]+\]\n/gm, "").replace(/^>(?: |$)/gm, ""));
+  });
+
+  it("keeps a section as it was when a callout cannot hold it: fenced code, a heading, an author's own callout", () => {
+    const base = lessonItem().sections as unknown as LessonItem["sections"];
+    const withBody = (kind: "summary" | "misconception" | "note", body: string) => lessonBody({ ...(lessonItem() as unknown as LessonItem), sections: [{ kind, heading: "H", body }] });
+    expect(withBody("summary", "Run it:\n\n```cpp\nint main() {}\n```")).toBe("## H\n\nRun it:\n\n```cpp\nint main() {}\n```\n");
+    expect(withBody("summary", "### A sub-heading\n\nText.")).toBe("## H\n\n### A sub-heading\n\nText.\n");
+    expect(withBody("misconception", "> [!NOTE]\n> The author's own.")).toBe("## H\n\n> [!NOTE]\n> The author's own.\n");
+    // A quote in it becomes the callout's own paragraph; a table stays a table, its lines quoted.
+    expect(withBody("summary", "First.\n\n> **Note:** quoted\n> on two lines.\n\n| a | b |\n| --- | --- |\n| 1 | 2 |")).toBe(
+      "## H\n\n> [!SUMMARY]\n> First.\n>\n> **Note:** quoted\n> on two lines.\n>\n> | a | b |\n> | --- | --- |\n> | 1 | 2 |\n",
+    );
+    // A note is no callout of its own: an author's text, code and pictures (146 in S0-S5).
+    expect(withBody("note", "- C++ uses `cerr`.")).toBe("## H\n\n- C++ uses `cerr`.\n");
+    // Code or a picture between the text and the questions: the questions follow them, outside the callout, as before.
+    const coded = lessonBody({ ...(lessonItem() as unknown as LessonItem), sections: [{ ...base[4]!, code: [{ lang: "python", src: "print(1)\n" }] }] });
+    expect(coded).toMatch(/^## In an interview\n\n> \[!INTERVIEW\]\n> [^\n]+\n\n```python\nprint\(1\)\n```\n\n\*\*Q:\*\* What is a process\?/);
   });
 
   // Plan 142p review: the brand Markdown has no escapes, and `*a * a + b * b = 13*` went live as "a " in italics, the
@@ -460,6 +601,31 @@ describe("the solution code an editorial shows (plan 142p)", () => {
       });
     }
     expect(markers).toBeGreaterThan(5);
+  });
+
+  // Review of PR #137: the marker pattern opened with `[ \t]*`, tried from each character of a long run of tabs (1 s on
+  // 50,000 of them, in an upload's reference code: a run of tabs before a `#` comment is valid Python). As core's
+  // stripVizMarkers, the spaces before the marker are now walked back by hand.
+  it("takes time in proportion to the code: 50,000 tabs or spaces, with and without a marker after them", () => {
+    const tabs = "\t".repeat(50_000);
+    const lines = [`${tabs}x`, `a${tabs}`, `${" \t".repeat(25_000)}# viz`, `x${tabs}// viz: end${tabs}`, `y = 1${tabs}# viz: leaf\r\nz = 2`];
+    const start = performance.now();
+    const out = lines.map((line) => stripVizMarkers(line));
+    expect(performance.now() - start).toBeLessThan(250);
+    expect(out).toEqual([lines[0], lines[1], lines[2], "x", "y = 1\r\nz = 2"]);
+  });
+
+  it("strips what the old pattern stripped, on random code of the characters that matter, every line end included", () => {
+    const OLD = /[ \t]*(?:\/\/|#) viz: [a-z0-9_-]+[ \t]*$/gm;
+    // Whole markers among the pieces: about one text in five holds one (5,839 of these 30,000), 582 two or more.
+    const parts = [" ", "\t", "//", "#", " viz: ", "viz:", "a", "b-1", "_", "/", "x = 1", "A", "# viz: leaf", "// viz: add_1", "\n", "\r", "\r\n", "\u2028", "\u2029", "\u00a0"];
+    let seed = 20261210;
+    const next = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
+    for (let n = 0; n < 30_000; n++) {
+      let src = "";
+      for (let k = Math.floor(next() * 14); k > 0; k--) src += parts[Math.floor(next() * parts.length)];
+      expect(stripVizMarkers(src), JSON.stringify(src)).toBe(src.replace(OLD, ""));
+    }
   });
 
   it("strips every marker in content/launch's reference solutions and changes no other line", () => {

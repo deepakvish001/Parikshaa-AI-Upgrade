@@ -1,0 +1,158 @@
+import { readFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+import { SEED, asked, finding, metric, onSite, type Fetched } from "./lib.js";
+import { as, learner, post } from "./learner.js";
+import { pick, readRepo, seeded, STAGES, type RepoProblem } from "./sample.js";
+
+/**
+ * T3, the judge on staging (STAGING-FINISH §9; GO-LIVE C3): real submissions
+ * from a learner, each judged as a learner's is, against what the repository
+ * says they must get.
+ *
+ *   - one DSA problem a stage (by the seed): the reference in C++, Java and
+ *     Python Accepted; the repository's own wrong solution Wrong answer; an
+ *     endless loop Time limit; a syntax error Compile error;
+ *   - the 14 custom-checker problems (S4 constructive-basics): the reference
+ *     Accepted (another valid answer than the sample's is fine) and a near
+ *     miss Wrong answer;
+ *   - the 3 anti-hash problems (S4 hashing-pitfalls): the splitmix reference
+ *     Accepted, the plain unordered_map Time limit (only while the runner's
+ *     libstdc++ has the bucket primes the tests were made for, g++ 13.3);
+ *   - a problem whose tests are in storage (canteen-queue-rotation) Accepted.
+ *
+ * Every verdict also keeps its hidden tests hidden: no input, expected output
+ * or program output of a hidden case comes back. Once a stage's problem is
+ * solved its editorial opens, with as many dry runs as the repository's (3A).
+ * ~70 submissions on the one runner, one at a time, from one learner kept for
+ * the run: one the submit limit or a busy judge turns away is sent again after
+ * the wait it asks for (`judged`). STAGING_T3=1 only, at night IST.
+ */
+
+test.describe.configure({ mode: "default", retries: 0 });
+test.skip(!asked("STAGING_T3"), "Submits ~70 programs to staging's judge: run with STAGING_T3=1 (at night IST)");
+
+type Status = "passed" | "wrong_answer" | "time_limit" | "compile_error";
+
+interface Submission {
+  readonly group: string;
+  readonly problem: string;
+  readonly language: string;
+  readonly what: string;
+  readonly source: string;
+  readonly expect: Status;
+}
+
+/** Never ends: the volatile keeps the compiler from removing the loop. */
+const ENDLESS = "int main() { volatile unsigned long long x = 0; for (;;) x = x + 1; }\n";
+const BROKEN = "int main( { return 0; }\n";
+
+const read = (file: string): string => readFileSync(file, "utf8");
+const reference = (p: RepoProblem, lang: string) => p.solutions.find((s) => s.role === "reference" && s.lang === lang);
+const wrong = (p: RepoProblem, verdict: string, lang?: string) => p.solutions.find((s) => s.role === "wrong" && s.expect === verdict && (lang === undefined || s.lang === lang));
+
+function submissions(): Submission[] {
+  const repo = readRepo();
+  const random = seeded(`judge:${SEED}`);
+  const out: Submission[] = [];
+  const three = ["cpp", "java", "python"] as const;
+  for (const stage of STAGES) {
+    const candidates = repo.problems.filter(
+      (p) => p.stage === stage && p.checker === "exact" && three.every((l) => p.languages.includes(l) && reference(p, l) !== undefined) && wrong(p, "WA") !== undefined,
+    );
+    const p = pick(candidates, 1, random)[0];
+    if (p === undefined) continue;
+    for (const l of three) out.push({ group: `${stage} basics`, problem: p.slug, language: l, what: `reference (${l})`, source: read(reference(p, l)!.file), expect: "passed" });
+    const w = wrong(p, "WA")!;
+    out.push({ group: `${stage} basics`, problem: p.slug, language: w.lang, what: `wrong (${w.lang})`, source: read(w.file), expect: "wrong_answer" });
+    out.push({ group: `${stage} basics`, problem: p.slug, language: "cpp", what: "endless loop (cpp)", source: ENDLESS, expect: "time_limit" });
+    out.push({ group: `${stage} basics`, problem: p.slug, language: "cpp", what: "syntax error (cpp)", source: BROKEN, expect: "compile_error" });
+  }
+  for (const p of repo.problems.filter((x) => x.chapter === "constructive-basics" && x.checker === "custom")) {
+    const ref = reference(p, "cpp");
+    const near = wrong(p, "WA");
+    if (ref !== undefined) out.push({ group: "custom checker", problem: p.slug, language: "cpp", what: "reference (cpp)", source: read(ref.file), expect: "passed" });
+    if (near !== undefined) out.push({ group: "custom checker", problem: p.slug, language: near.lang, what: `near miss (${near.lang})`, source: read(near.file), expect: "wrong_answer" });
+  }
+  for (const p of repo.problems.filter((x) => x.slug.endsWith("-anti-hash"))) {
+    const ref = reference(p, "cpp");
+    const slow = wrong(p, "TLE", "cpp");
+    if (ref !== undefined) out.push({ group: "anti-hash", problem: p.slug, language: "cpp", what: "splitmix reference (cpp)", source: read(ref.file), expect: "passed" });
+    if (slow !== undefined) out.push({ group: "anti-hash", problem: p.slug, language: "cpp", what: "plain unordered_map (cpp)", source: read(slow.file), expect: "time_limit" });
+  }
+  const stored = repo.problems.find((p) => p.slug === "canteen-queue-rotation");
+  const storedRef = stored === undefined ? undefined : reference(stored, "cpp");
+  if (storedRef !== undefined) out.push({ group: "tests in storage", problem: "canteen-queue-rotation", language: "cpp", what: "reference (cpp)", source: read(storedRef.file), expect: "passed" });
+  return out;
+}
+
+interface Verdict {
+  readonly status: string;
+  readonly passed: number;
+  readonly total: number;
+  readonly cases: readonly { readonly visible: boolean; readonly input: string | null; readonly expectedOutput: string | null; readonly stdout: string | null }[];
+}
+
+const all = submissions();
+const visualsOf = new Map(readRepo().problems.map((p) => [p.slug, p.visuals]));
+
+/**
+ * A submission, sent again while staging asks to wait: the learner's submit limit (429 `too_many_runs`: 10 at once,
+ * then one every 5 s) and a busy judge (503 `judge_busy`, Retry-After 30). Both refuse before anything is judged or
+ * recorded, so sending again is safe. How long it waited goes into the report.
+ */
+async function judged(page: Page, token: string, s: Submission): Promise<{ got: Fetched; waitedMs: number }> {
+  let waitedMs = 0;
+  for (let attempt = 1; ; attempt += 1) {
+    const got = await post(page, `/problems/${s.problem}/submit`, token, { answer: s.source, language: s.language });
+    const error = /"error"\s*:\s*"([a-z_]+)"/.exec(got.text)?.[1];
+    const wait = (got.status === 429 && error === "too_many_runs") || (got.status === 503 && error === "judge_busy");
+    if (!wait || attempt === 8) return { got, waitedMs };
+    const asked = Number.parseInt(got.retryAfter ?? "", 10);
+    const ms = Number.isFinite(asked) && asked > 0 ? Math.min(asked, 60) * 1_000 : 6_000;
+    await page.waitForTimeout(ms);
+    waitedMs += ms;
+  }
+}
+
+test("the judge's plan: one problem a stage, the 14 custom checkers, the 3 anti-hash problems, tests in storage", () => {
+  metric("submissions", all.length);
+  expect(new Set(all.filter((s) => s.group.endsWith("basics")).map((s) => s.group)).size, "a problem in every stage").toBe(STAGES.length);
+  expect(new Set(all.filter((s) => s.group === "custom checker").map((s) => s.problem)).size).toBe(14);
+  expect(new Set(all.filter((s) => s.group === "anti-hash").map((s) => s.problem)).size).toBe(3);
+  expect(all.some((s) => s.group === "tests in storage")).toBe(true);
+});
+
+for (const s of all) {
+  test(`${s.group}: ${s.problem}, ${s.what} → ${s.expect}`, async ({ page }) => {
+    test.setTimeout(240_000);
+    await onSite(page);
+    const me = await learner(page, "judge");
+    const { got, waitedMs } = await judged(page, me.token, s);
+    if (waitedMs > 0) metric("judge.waitedMs", waitedMs);
+    expect(got.status, got.text.slice(0, 300)).toBe(200);
+    const verdict = JSON.parse(got.text) as Verdict;
+    metric(`verdict.${s.problem}.${s.what}`, `${verdict.status} ${verdict.passed}/${verdict.total}`);
+    const leaked = verdict.cases.filter((c) => !c.visible && (c.input !== null || c.expectedOutput !== null || c.stdout !== null));
+    if (leaked.length > 0) finding(`${s.problem}: ${leaked.length} hidden case(s) came back with their content`);
+    expect(leaked.length, "hidden cases come back as a verdict only").toBe(0);
+    if (s.group === "anti-hash" && s.expect === "time_limit" && verdict.status === "passed") {
+      finding(`${s.problem}: the plain unordered_map passed; the runner's libstdc++ may not use g++ 13.3's bucket primes (content/launch/S4/LOG.md, hashing-pitfalls)`);
+    }
+    expect(verdict.status).toBe(s.expect);
+
+    // Solved: the editorial opens, with its dry runs (§9: a player in every editorial; 3A serves them, 3C draws them).
+    if (s.group.endsWith("basics") && s.what === "reference (cpp)") {
+      const view = await as(page, me.token, "GET", `/problems/${s.problem}`);
+      expect(view.status).toBe(200);
+      const body = JSON.parse(view.text) as { editorial: string | null; editorialLocked: boolean; visuals?: readonly unknown[] };
+      expect(body.editorialLocked === false && typeof body.editorial === "string" && body.editorial !== "", "the editorial opens once solved").toBe(true);
+      const want = visualsOf.get(s.problem) ?? 0;
+      if (Array.isArray(body.visuals)) expect(body.visuals.length, "the editorial's dry runs, as many as the repository's").toBe(want);
+      else metric("editorialVisualsWaiting", 1);
+    }
+  });
+}
+
+test("a lesson's code runs (lane 3D)", () => {
+  test.skip(true, "waiting: running a lesson's code block is lane 3D's");
+});

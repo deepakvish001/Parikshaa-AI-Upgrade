@@ -187,7 +187,7 @@ function Grid({ t, label, caption, columns, rows, marks }: { readonly t: Say; re
         <table className="lq-table">
           <caption>{caption ?? label}</caption>
           {columns === undefined ? null : (
-            <thead>
+            <thead data-content>
               <tr>
                 {columns.slice(0, COLS).map((c, i) => (
                   <th key={`${i}-${c}`} scope="col">
@@ -197,7 +197,7 @@ function Grid({ t, label, caption, columns, rows, marks }: { readonly t: Say; re
               </tr>
             </thead>
           )}
-          <tbody>
+          <tbody data-content>
             {shown.map((row, i) => {
               const mark = marks?.[i] ?? "ok";
               return (
@@ -232,7 +232,7 @@ export function SqlSchema({ setup, t, icon }: { readonly setup: string; readonly
   const tables = sqlTables(setup);
   if (tables.length === 0) return null;
   return (
-    <div className="lq-schema">
+    <div className="lq-schema" data-content>
       {tables.map((table) => (
         <section key={table.name} className="lq-sch" aria-label={fill(t(LQ.columns), { table: table.name })}>
           <p className="lq-sch-h">
@@ -256,7 +256,12 @@ export function SqlSchema({ setup, t, icon }: { readonly setup: string; readonly
 /** An example's tables with their rows, and the SQL that makes them; that SQL alone when it cannot be read. */
 export function SqlSetup({ setup, t }: { readonly setup: string; readonly t: Say }) {
   const tables = sqlTables(setup);
-  if (tables.length === 0) return <pre tabIndex={0}>{setup}</pre>;
+  if (tables.length === 0)
+    return (
+      <pre tabIndex={0} data-content>
+        {setup}
+      </pre>
+    );
   return (
     <div className="lq-setup">
       {tables.map((table) => (
@@ -266,7 +271,10 @@ export function SqlSetup({ setup, t }: { readonly setup: string; readonly t: Say
           label={`${table.name} · ${fill(t(LQ.rowCount), { n: table.rows.length })}`}
           caption={
             <>
-              <span className="lq-name">{table.name}</span> <span className="ln-faint">· {fill(t(LQ.rowCount), { n: table.rows.length })}</span>
+              <span className="lq-name" data-content>
+                {table.name}
+              </span>{" "}
+              <span className="ln-faint">· {fill(t(LQ.rowCount), { n: table.rows.length })}</span>
             </>
           }
           columns={table.columns.map((c) => c.name)}
@@ -275,7 +283,9 @@ export function SqlSetup({ setup, t }: { readonly setup: string; readonly t: Say
       ))}
       <details className="lq-sql">
         <summary>{t(LQ.setupSql)}</summary>
-        <pre tabIndex={0}>{setup}</pre>
+        <pre tabIndex={0} data-content>
+          {setup}
+        </pre>
       </details>
     </div>
   );

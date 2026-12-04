@@ -1,69 +1,31 @@
-import { useCallback, useMemo, useState } from "react";
-import { usePreferences, type Language } from "../i18n.tsx";
+import { useCallback, useMemo } from "react";
 import type { Tri } from "./screens.ts";
 
 /**
- * Learn v2's words, in English, Hinglish and Hindi (DESIGN-SYSTEM §9: every
- * text `t(en, hinglish, hindi)`, Hinglish by default).
+ * Learn v2's words. Every text is a `Tri` (English, Hinglish, Hindi;
+ * DESIGN-SYSTEM §9) read through `t`, but Learn's own words are English only
+ * (owner, 3 Dec 2026, decision 5; tracker row 142u): `useLearnLang` always
+ * gives "en", whatever the app's language, and there is no language choice in
+ * Learn's menu or its onboarding. The Hinglish and Hindi in each `Tri` stay
+ * until a codemod takes them out after the S0–S5 waves.
+ *
+ * What a learner reads (a lesson, a problem, an editorial) is content, and has
+ * a reading language of its own (English or Hinglish, tracker row 142q); it is
+ * marked `data-content`, so a check of the chrome can leave it out.
  *
  * They come with Learn's own chunk, as the prep pages' words do
- * (practice/prep-text.ts), so the exam pages never carry them. The language
- * is the app's own (i18n.tsx, `parikshaa.language`): choosing Hindi here
- * chooses it everywhere. The app has no Hinglish, so Learn keeps that one
- * choice itself: with the app in English, Learn shows Hinglish unless the
- * learner picked English in Learn's menu (`parikshaa.learn.hinglish` = "0").
- * The app's other nine languages have no Learn text yet; Learn shows English
- * for them.
+ * (practice/prep-text.ts), so the exam pages never carry them.
  */
 
 export type LearnLang = "en" | "hg" | "hi";
 
-export const LEARN_LANGS: readonly { readonly id: LearnLang; readonly name: string; readonly lang: string }[] = [
-  { id: "en", name: "English", lang: "en" },
-  { id: "hg", name: "Hinglish", lang: "en-IN" },
-  { id: "hi", name: "हिंदी", lang: "hi" },
-];
-
-export const HINGLISH_KEY = "parikshaa.learn.hinglish";
-
-function stored(): string | null {
-  try {
-    return localStorage.getItem(HINGLISH_KEY);
-  } catch {
-    return null;
-  }
-}
-
-/** Learn's language for the app's language and Learn's own Hinglish choice. */
-export function learnLangOf(language: Language, hinglish: string | null): LearnLang {
-  if (language === "hi") return "hi";
-  if (language !== "en") return "en";
-  return hinglish === "0" ? "en" : "hg";
-}
-
 export const pick = (lang: LearnLang, tri: Tri): string => (lang === "en" ? tri[0] : lang === "hg" ? tri[1] : tri[2]);
 
-/** The language Learn shows, how to change it, and `t` for a Tri. */
+/** Learn's chrome language (English, always) and `t` for a Tri. */
 export function useLearnLang() {
-  const { language, setLanguage } = usePreferences();
-  const [hinglish, setHinglish] = useState<string | null>(stored);
-  const lang = learnLangOf(language, hinglish);
-  const setLang = useCallback(
-    (next: LearnLang) => {
-      if (next === "hi") return setLanguage("hi");
-      const value = next === "hg" ? "1" : "0";
-      try {
-        localStorage.setItem(HINGLISH_KEY, value);
-      } catch {
-        // Kept for this page only.
-      }
-      setHinglish(value);
-      setLanguage("en");
-    },
-    [setLanguage],
-  );
+  const lang: LearnLang = "en";
   const t = useCallback((tri: Tri) => pick(lang, tri), [lang]);
-  return useMemo(() => ({ lang, setLang, t }), [lang, setLang, t]);
+  return useMemo(() => ({ lang, t }), [lang, t]);
 }
 
 /** The shell's own words. A screen's title and description are in screens.ts. */
@@ -87,7 +49,6 @@ export const T = {
   more: ["More", "Aur", "और"],
   options: ["More options", "Aur vikalp", "और विकल्प"],
   menu: ["Menu", "Menu", "मेन्यू"],
-  language: ["Language", "Bhasha", "भाषा"],
   toLight: ["Paper (light)", "Kaagaz (light)", "काग़ज़ (लाइट)"],
   toDark: ["Black (dark)", "Kaala (dark)", "काला (डार्क)"],
   oldSite: ["Current practice site", "Abhi wali practice site", "मौजूदा प्रैक्टिस साइट"],
@@ -105,6 +66,21 @@ export const T = {
   signedIn: ["Signed in", "Sign in ho", "साइन इन हैं"],
   phoneNav: ["Main tabs", "Mukhya tabs", "मुख्य टैब"],
   rail: ["Beside the page", "Page ke saath", "पेज के साथ"],
+} as const satisfies Record<string, Tri>;
+
+/**
+ * The AI parts while they come with the paid plan (owner, 3 Dec 2026; tracker
+ * row 142t): Sahayak's buttons carry "Soon", and its pane says what is free.
+ */
+export const AI = {
+  soon: ["Soon", "Jald", "जल्द"],
+  title: ["Coming soon in paid plan", "Paid plan me jald aa raha", "पेड प्लान में जल्द आ रहा"],
+  what: [
+    "Sahayak, the AI tutor, comes with the paid plan: hints that read your code, a review of your submission, and answers to your doubts.",
+    "Sahayak, AI tutor, paid plan ke saath aayega: code padh kar hint, submission ka review, aur doubts ke jawab.",
+    "सहायक, AI शिक्षक, पेड प्लान के साथ आएगा: कोड पढ़कर संकेत, सबमिशन की समीक्षा, और सवालों के जवाब।",
+  ],
+  free: ["Every course, lesson, problem and editorial is free now.", "Har course, lesson, problem aur editorial abhi free hai.", "हर कोर्स, पाठ, प्रश्न और हल अभी मुफ़्त है।"],
 } as const satisfies Record<string, Tri>;
 
 /** Put values into a text's `{name}` places. */

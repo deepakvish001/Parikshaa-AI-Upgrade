@@ -2,6 +2,7 @@ import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, 
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { Learner, PracticeSite } from "@parikshaa/store";
+import { textLang } from "./content-view.js";
 import { SAHAYAK_EVAL_METRICS, SAHAYAK_EVAL_SCORES, type EvalScores } from "./content/sahayak-eval-scores.js";
 import { PracticeError, type PracticeService } from "./practice.js";
 import type { PrepPlus } from "./prep-plus.js";
@@ -59,7 +60,12 @@ const overview = z.object({
   tutor: z.boolean(),
   checkout: z.boolean().describe("Payments are set up on this server."),
   invoices: z.boolean().describe("Paid orders get a GST tax invoice: the server knows its supplier."),
-  products: z.array(learnerProduct).readonly(),
+  products: z.array(learnerProduct).readonly().describe("What the site sells. No credits pack while the AI is coming soon (ai: soon): nothing would spend the credits."),
+  ai: z
+    .enum(["on", "soon", "off"])
+    .describe(
+      "Sahayak's AI. soon: a paid-plan feature not open yet, so every ask of it is refused with 403 coming_soon and nothing is spent (the author's own first hint is still given), and no credits pack is sold; on: open; off: this site has turned the tutor off.",
+    ),
 });
 const tutorAnswer = z.object({
   id: z.string(),
@@ -80,7 +86,14 @@ const tutorCosts = z
   .describe("What each ask costs, in credits. hint1 is the first rung when the author wrote no hint (then it is free).");
 const tutorHistory = z.object({
   entries: z.array(tutorAnswer.omit({}).extend({ question: z.string() })).readonly(),
-  nextHint: z.object({ level: z.number(), credits: z.number(), available: z.boolean().describe("The last rung opens after three wrong submissions.") }).nullable(),
+  nextHint: z
+    .object({
+      level: z.number(),
+      credits: z.number(),
+      available: z.boolean().describe("The last rung opens after three wrong submissions."),
+      soon: z.boolean().describe("It needs the AI, which is coming soon in the paid plan: asking for it is refused with 403 coming_soon. False for the author's own first hint."),
+    })
+    .nullable(),
   failures: z.number(),
   costs: tutorCosts,
 });
@@ -200,7 +213,8 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
     { schema: { tags: PREP, summary: "What this site sells, and whether I hold Plus", security: OPEN, params: siteParams, response: { 200: overview, ...refusals } } },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send(await plus.overview(site, await practice.learner(site, bearer(request) ?? undefined)));
+      const view = await plus.overview(site, await practice.learner(site, bearer(request) ?? undefined));
+      return reply.send({ ...view, ai: tutor.soon ? "soon" : view.tutor ? "on" : "off" });
     },
   );
 
@@ -210,7 +224,8 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
       schema: {
         tags: PREP,
         summary: "Start buying a plan: a Razorpay order at its price",
-        description: "Open Razorpay Checkout with the key and order returned, then confirm with what Checkout hands back.",
+        description:
+          "Open Razorpay Checkout with the key and order returned, then confirm with what Checkout hands back. A credits pack while Sahayak's AI is coming soon: 403 coming_soon, and no order is made.",
         security: LEARNER,
         params: siteParams,
         body: z.object({
@@ -260,7 +275,8 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
       schema: {
         tags: PREP,
         summary: "A plan's price with a coupon, before buying",
-        description: "Checks the coupon as checkout will: active, not past its date, for this plan, with uses left, and not used by this learner before.",
+        description:
+          "Checks the coupon as checkout will: active, not past its date, for this plan, with uses left, and not used by this learner before. A credits pack while Sahayak's AI is coming soon: 403 coming_soon.",
         security: OPEN,
         params: siteParams,
         body: z.object({ productId: z.string().min(1).max(80), coupon: couponCode }),
@@ -383,10 +399,10 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
         tags: PREP,
         summary: "The next rung of the hint ladder",
         description:
-          "Rung 1: an observation. 2: the approach. 3: pseudo-code. 4: the worked solution, only after three wrong submissions. Costs credits, given back if the tutor fails. Closed while a contest that includes the problem runs.",
+          "Rung 1: an observation. 2: the approach. 3: pseudo-code. 4: the worked solution, only after three wrong submissions. Costs credits, given back if the tutor fails. Closed while a contest that includes the problem runs. While the AI is coming soon in the paid plan, only the author's own first hint is given (free); any other rung is 403 coming_soon, nothing spent. The author's hint comes in the reading language asked for (`textLang`) where the problem has it.",
         security: LEARNER,
         params: problemParams,
-        body: z.object({ code: z.string().max(20_000).optional(), language: z.string().max(20).optional(), replyIn }),
+        body: z.object({ code: z.string().max(20_000).optional(), language: z.string().max(20).optional(), replyIn, textLang: textLang.optional() }),
         response: { 200: tutorAnswer, ...refusals },
       },
     },
@@ -404,7 +420,7 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
       schema: {
         tags: PREP,
         summary: "Two interview follow-up questions on a problem I have solved",
-        description: "What an interviewer asks once the code works: a changed constraint, a harder variant, a trade-off. Refused until the problem is solved.",
+        description: "What an interviewer asks once the code works: a changed constraint, a harder variant, a trade-off. Refused until the problem is solved. While the AI is coming soon in the paid plan: 403 coming_soon, nothing spent.",
         security: LEARNER,
         params: problemParams,
         body: z.object({ replyIn }),
@@ -425,6 +441,7 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
       schema: {
         tags: PREP,
         summary: "Answer one of the follow-up questions, and hear how an interviewer would take it",
+        description: "While the AI is coming soon in the paid plan: 403 coming_soon, nothing spent.",
         security: LEARNER,
         params: problemParams.extend({ id: z.string().min(1).max(80) }),
         body: z.object({ question: z.number().int().min(0).max(1).describe("Which of the two: 0 or 1."), answer: z.string().max(4000), replyIn }),
@@ -446,7 +463,7 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
       schema: {
         tags: PREP,
         summary: "A review of my latest submission",
-        description: "Logic, complexity, code quality and edge cases. Which hidden test failed is never said.",
+        description: "Logic, complexity, code quality and edge cases. Which hidden test failed is never said. While the AI is coming soon in the paid plan: 403 coming_soon, nothing spent.",
         security: LEARNER,
         params: problemParams,
         body: z.object({ replyIn }),
@@ -467,6 +484,7 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
       schema: {
         tags: PREP,
         summary: "Ask the tutor a doubt about a problem or a lesson",
+        description: "While the AI is coming soon in the paid plan: 403 coming_soon, nothing spent.",
         security: LEARNER,
         params: siteParams,
         body: z.object({ problem: z.string().max(80).optional(), lesson: z.string().max(80).optional(), question: z.string().max(2000), replyIn }),
@@ -488,7 +506,7 @@ export function registerPrepPlusRoutes(routes: Routes, deps: PrepPlusRouteDeps):
       schema: {
         tags: PREP,
         summary: "Ask the tutor to draft my revision note on a lesson, or on a problem I have solved",
-        description: "The draft is not saved as a note: the learner changes it and saves it themselves.",
+        description: "The draft is not saved as a note: the learner changes it and saves it themselves. While the AI is coming soon in the paid plan: 403 coming_soon, nothing spent.",
         security: LEARNER,
         params: siteParams,
         body: z.object({ problem: z.string().max(80).optional(), lesson: z.string().max(80).optional(), replyIn }),

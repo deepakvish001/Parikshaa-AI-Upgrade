@@ -337,7 +337,13 @@ function FlashCard({
           <p className="ln-eyebrow" id={`lr-a-${card.slug}`}>
             {t(R.answer)}
           </p>
-          {card.note === null || card.note.trim() === "" ? <p className="lr-none">{t(R.noNote)}</p> : <Markdown source={card.note} className="ln-md" />}
+          {card.note === null || card.note.trim() === "" ? (
+            <p className="lr-none">{t(R.noNote)}</p>
+          ) : (
+            <div data-content>
+              <Markdown source={card.note} className="ln-md" />
+            </div>
+          )}
           <ScreenLink to={problem} className="lr-open">
             {t(R.openProblem)}
             <ArrowRight aria-hidden="true" />

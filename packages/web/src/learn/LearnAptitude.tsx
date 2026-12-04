@@ -7,7 +7,7 @@ import { ApiError } from "../api.ts";
 import type { Problem, ProblemSummary, Standing, Submission } from "../practice/client.ts";
 import { answerText, ChoiceField, statementBody } from "./choice.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, Loading, Offline, SignedOut, useLearnData, useOnline, useProblem, useProblems, useSubmissions, waitingForNetwork } from "./data.tsx";
+import { Failed, Loading, Offline, SignedOut, SoonTag, useLearnData, useOnline, useProblem, useProblems, useSubmissions, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, BookOpen, icon, ListChecks, Lock, Sparkles, Target, type LearnIcon } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
 import { A, fill } from "./text.ts";
@@ -64,7 +64,7 @@ export const AP = {
     "Site ki team choice ya number wale sawaal jodegi (starter pack ya bulk upload se), to yahan topic ke hisaab se dikhenge.",
     "साइट की टीम विकल्प या संख्या वाले प्रश्न जोड़ेगी (स्टार्टर पैक या बल्क अपलोड से), तो यहाँ विषय के हिसाब से दिखेंगे।",
   ],
-  toPractice: ["Open Abhyas", "Abhyas kholo", "अभ्यास खोलें"],
+  toPractice: ["Open Practice", "Abhyas kholo", "अभ्यास खोलें"],
   other: ["Other questions", "Baaki sawaal", "बाक़ी प्रश्न"],
   // the set
   back: ["Aptitude", "Aptitude", "एप्टीट्यूड"],
@@ -630,12 +630,12 @@ function Answering({ problem, here }: { readonly problem: Problem; readonly here
           <h3 className="ln-eyebrow" id={`${id}-passage`}>
             {q.passage.title ?? t(AP.passage)}
           </h3>
-          <div className="ln-md">
+          <div className="ln-md" data-content>
             <Markdown source={q.passage.text} copy={copy} />
           </div>
         </section>
       )}
-      <div className="ln-md la-stem">
+      <div className="ln-md la-stem" data-content>
         <Markdown source={statementBody(q.stem, problem.title)} copy={copy} />
       </div>
       <ChoiceField question={q} value={value} onChange={setValue} label={t(AP.answer)} checked={verdict === undefined ? null : { answer: check.variables ?? "", right }} disabled={check.isPending} />
@@ -667,6 +667,7 @@ function Answering({ problem, here }: { readonly problem: Problem; readonly here
             <button type="button" className="ln-btn ln-btn-sm ln-btn-ai" onClick={() => openSahayak({ kind: "problem", slug: problem.slug, title: problem.title, ...(right ? {} : { why: true }) })}>
               <Sparkles aria-hidden="true" />
               {right ? t(AP.ask) : t(AP.askWhy)}
+              <SoonTag />
             </button>
           </div>
         )}
@@ -695,7 +696,7 @@ function Explanation({ problem, wrongs }: { readonly problem: Problem; readonly 
           <BookOpen aria-hidden="true" />
           {t(AP.explanation)}
         </h3>
-        <div className="ln-md">
+        <div className="ln-md" data-content>
           <Markdown source={problem.editorial} copy={copy} />
         </div>
       </section>

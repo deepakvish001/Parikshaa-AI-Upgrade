@@ -152,4 +152,60 @@ describe("rate limits", () => {
 
     expect((await call("GET", outsider, "/exams")).statusCode).toBe(200);
   });
+
+  // CodeQL js/missing-rate-limiting (PR #137) names the 13 candidate routes in server.ts: it knows rate limiting only
+  // from packages (express-rate-limit, @fastify/rate-limit, rate-limiter-flexible, ...), not from rate-limit.ts. Each
+  // is held to its attempt's bucket by requireAttempt (server.ts), as soon as the token names the attempt and before any
+  // work: once the bucket is spent, every one answers 429, and another candidate's sitting goes on.
+  it("hold every candidate route to its attempt's rate, without touching another candidate's", async () => {
+    await app.close();
+    ({ app, identity } = await wire(pgliteExecutor(db), {
+      client: fakeModel().client,
+      server: { rateLimits: { organisation: { perSecond: 1000, burst: 1000 }, attempt: { perSecond: 0.001, burst: 2 } } },
+    }));
+    owner = await signIn(app, "owner@acme.test");
+    await call("POST", owner, "/exams", {
+      id: "drive",
+      title: "Drive",
+      questions: [{ id: "q1", kind: "mcq", stem: "Pick", maxScore: 2, rubric: [], options: ["a", "b"], correctIndex: 0 }],
+      policy: { durationMs: 3_600_000, allowRevision: true, vivaTriggerRatio: 0.1 },
+    });
+    const now = Date.now();
+    await call("PUT", owner, "/exams/drive/window", { opensAt: new Date(now - 60_000).toISOString(), closesAt: new Date(now + 3_600_000).toISOString() });
+    await call("POST", owner, "/exams/drive/invitations/import", { csv: "ref,name,email\nCS001,Asha,asha@college.test\nCS002,Ravi,ravi@college.test", dryRun: false, channels: [] });
+    const invitations = (await call("GET", owner, "/exams/drive/invitations")).json().invitations as { id: string }[];
+    expect(invitations).toHaveLength(2);
+    const tokens: string[] = [];
+    for (const invitation of invitations) {
+      const code = new InviteCodes(TOKEN_SECRET).issue("org-a", invitation.id);
+      tokens.push((await call("POST", null, "/invitations/redeem", { code })).json().token as string);
+    }
+    const [mine, theirs] = tokens as [string, string];
+
+    expect([(await call("GET", mine, "/attempts/me")).statusCode, (await call("GET", mine, "/attempts/me")).statusCode]).toEqual([200, 200]);
+    const routes: [method: "GET" | "POST" | "PUT", url: string, payload?: object][] = [
+      ["GET", "/attempts/me"],
+      ["POST", "/attempts/me/answers", { questionId: "q1", answer: "0" }],
+      ["POST", "/attempts/me/run", { questionId: "q1", language: "python", source: "print(1)" }],
+      ["POST", "/attempts/me/code/submit", { questionId: "q1", language: "python", source: "print(1)" }],
+      ["GET", "/attempts/me/code/q1/submissions"],
+      ["PUT", "/attempts/me/drafts/q1", { answer: "a" }],
+      ["POST", "/attempts/me/heartbeat"],
+      ["POST", "/attempts/me/submit"],
+      ["POST", "/attempts/me/assist", { questionId: "q1", prompt: "Why?" }],
+      ["POST", "/attempts/me/sections/next"],
+      ["GET", "/attempts/me/probe?stream=0"],
+      ["POST", "/attempts/me/probes/p1/reply", { reply: "Because." }],
+      ["GET", "/attempts/me/ledger"],
+    ];
+    for (const [method, url, payload] of routes) {
+      const refused = await call(method, mine, url, payload);
+      expect(refused.statusCode, `${method} ${url}`).toBe(429);
+      expect(refused.json().error, `${method} ${url}`).toBe("rate_limited");
+      expect(Number(refused.headers["retry-after"]), `${method} ${url}`).toBeGreaterThan(0);
+    }
+    // The bucket is the attempt's: the other candidate's sitting is untouched, and the spent one is still refused.
+    expect((await call("GET", theirs, "/attempts/me")).statusCode).toBe(200);
+    expect((await call("POST", mine, "/attempts/me/answers", { questionId: "q1", answer: "0" })).statusCode).toBe(429);
+  });
 });

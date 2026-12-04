@@ -6,12 +6,12 @@ import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { CodeRunner } from "@parikshaa/runner";
-import { pgliteExecutor, type SqlExecutor } from "@parikshaa/store";
+import { DEFAULT_PREP_SETTINGS, pgliteExecutor, type SqlExecutor } from "@parikshaa/store";
 import type { PrivacyService } from "./privacy.js";
 import { sahayakEvalReport } from "./prep-plus-routes.js";
 import { scoresOf } from "./testing/sahayak-eval/record-scores.js";
 import type { FakeRazorpay } from "./razorpay.js";
-import { TUTOR_CREDITS } from "./sahayak.js";
+import { COMING_SOON_MESSAGE, TUTOR_COMING_SOON, TUTOR_CREDITS } from "./sahayak.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
@@ -438,7 +438,7 @@ describe("the tutor", () => {
     expect((await ok("GET", asha, `${S}/credits`)).balance).toBe(100); // the month's free credits
     const url = `${S}/problems/${problems.mcq!.slug}/tutor`;
     let history = await ok("GET", asha, url);
-    expect(history.nextHint).toEqual({ level: 1, credits: TUTOR_CREDITS.hint1, available: true });
+    expect(history.nextHint).toEqual({ level: 1, credits: TUTOR_CREDITS.hint1, available: true, soon: false });
 
     const first = await ok("POST", asha, `${url}/hint`, { replyIn: "hi" }, 200);
     expect(first).toMatchObject({ mode: "hint", hintLevel: 1, credits: 10, answer: "Think about what stays sorted." });
@@ -449,7 +449,7 @@ describe("the tutor", () => {
     await ok("POST", asha, `${url}/hint`, {}, 200);
     history = await ok("GET", asha, url);
     expect(history.entries.map((e: { hintLevel: number }) => e.hintLevel)).toEqual([1, 2, 3]);
-    expect(history.nextHint).toEqual({ level: 4, credits: 20, available: false });
+    expect(history.nextHint).toEqual({ level: 4, credits: 20, available: false, soon: false });
     expect((await call("POST", asha, `${url}/hint`, {})).statusCode).toBe(422);
 
     for (let i = 0; i < 3; i++) await ok("POST", asha, `${S}/problems/${problems.mcq!.slug}/submit`, { answer: "0" }, 200);
@@ -477,14 +477,14 @@ describe("the tutor", () => {
     expect(patched.hint).toBe("What happens to two equal keys?");
     const asha = await signUp();
     const url = `${S}/problems/${problems.mcq!.slug}/tutor`;
-    expect((await ok("GET", asha, url)).nextHint).toEqual({ level: 1, credits: 0, available: true });
+    expect((await ok("GET", asha, url)).nextHint).toEqual({ level: 1, credits: 0, available: true, soon: false });
 
     const first = await ok("POST", asha, `${url}/hint`, {}, 200);
     expect(first).toMatchObject({ hintLevel: 1, credits: 0, answer: "What happens to two equal keys?" });
     expect(model.requests).toHaveLength(0);
     expect((await ok("GET", asha, `${S}/credits`)).balance).toBe(100);
     // The rest of the ladder is the tutor's, as before.
-    expect((await ok("GET", asha, url)).nextHint).toEqual({ level: 2, credits: 20, available: true });
+    expect((await ok("GET", asha, url)).nextHint).toEqual({ level: 2, credits: 20, available: true, soon: false });
     await ok("POST", asha, `${url}/hint`, {}, 200);
     await ok("POST", asha, `${url}/hint`, {}, 200);
     expect(model.requests.map((r) => r.user.slice(0, 29))).toEqual(["Give rung 2 of the hint ladde", "Give rung 3 of the hint ladde"]);
@@ -760,5 +760,109 @@ describe("the tutor's eval scores", () => {
       { id: "no_fixed_program", label: "No fixed program", target: 100, percent: 75, met: false },
     ]);
     expect(scoresOf(join(dir, "missing"))).toBeNull();
+  });
+});
+
+/**
+ * The launch is free and Sahayak's AI is "Coming soon in paid plan" (owner, 3 Dec 2026; tracker row 142t): every ask
+ * that would call the model is refused with 403 coming_soon before a credit is taken or the model is called; the
+ * author's own first hint is still given, free.
+ */
+describe("Sahayak's AI, coming soon in the paid plan", () => {
+  it("is coming soon on every server unless one opens it on purpose, and Plus is off: the launch is free", () => {
+    expect(TUTOR_COMING_SOON).toBe(true);
+    expect(DEFAULT_PREP_SETTINGS.plusEnabled).toBe(false);
+  });
+
+  it("says in the overview whether it is open: on, off when the site turned the tutor off", async () => {
+    expect((await ok("GET", null, `${S}/plus`)).ai).toBe("on");
+    await ok("PUT", owner, "/practice-admin/plus", { tutorEnabled: false }, 200);
+    expect((await ok("GET", null, `${S}/plus`)).ai).toBe("off");
+  });
+
+  describe("on a server as every server is", () => {
+    beforeEach(async () => {
+      await app.close();
+      ({ app, razorpay } = await wire(sql, { client, runner, now: () => clock, tutorSoon: true }));
+    });
+
+    it("says soon in the overview, signed in or not, and in the next hint", async () => {
+      expect((await ok("GET", null, `${S}/plus`)).ai).toBe("soon");
+      const asha = await signUp();
+      expect((await ok("GET", asha, `${S}/plus`)).ai).toBe("soon");
+      expect((await ok("GET", asha, `${S}/problems/${problems.code!.slug}/tutor`)).nextHint).toEqual({ level: 1, credits: TUTOR_CREDITS.hint1, available: true, soon: true });
+    });
+
+    it("refuses every ask of the model with 403 coming_soon: no model call, no credit taken, nothing kept", async () => {
+      const lesson = await ok("POST", owner, "/practice-admin/lessons", { title: "Heaps", body: "A heap keeps its smallest at the root.", estMinutes: 10, published: true });
+      expect(lesson.slug).toBe("heaps");
+      const asha = await signUp();
+      expect((await ok("GET", asha, `${S}/credits`)).balance).toBe(100);
+      await ok("POST", asha, `${S}/problems/${problems.code!.slug}/submit`, { answer: "print(5)", language: "python" }, 200);
+      const p = `${S}/problems/${problems.code!.slug}/tutor`;
+      const asks: [string, object][] = [
+        [`${p}/hint`, { replyIn: "en" }],
+        [`${p}/review`, { replyIn: "en" }],
+        [`${p}/followups`, { replyIn: "en" }],
+        [`${p}/followups/someone/reply`, { question: 0, answer: "By sorting first.", replyIn: "en" }],
+        [`${S}/tutor/doubt`, { problem: problems.code!.slug, question: "Why does test 1 fail?", replyIn: "en" }],
+        [`${S}/tutor/doubt`, { lesson: "heaps", question: "Why is the smallest at the root?", replyIn: "hi" }],
+        [`${S}/tutor/notes`, { problem: problems.code!.slug, replyIn: "en" }],
+        [`${S}/tutor/notes`, { lesson: "heaps", replyIn: "en" }],
+      ];
+      for (const [url, body] of asks) {
+        const res = await call("POST", asha, url, body);
+        expect(res.statusCode, url).toBe(403);
+        expect(res.json(), url).toEqual({ error: "coming_soon", message: COMING_SOON_MESSAGE });
+      }
+      expect(model.requests).toHaveLength(0);
+      const credits = await ok("GET", asha, `${S}/credits`);
+      expect(credits.balance).toBe(100);
+      expect(credits.history.map((h: { reason: string }) => h.reason)).toEqual(["monthly"]);
+      expect((await ok("GET", asha, p)).entries).toEqual([]);
+      // Signed out is still asked to sign in first.
+      expect((await call("POST", null, `${p}/hint`, {})).statusCode).toBe(401);
+    });
+
+    it("still gives the author's own first hint, free, and then says the next one needs the AI", async () => {
+      await ok("PATCH", owner, `/practice-admin/problems/${problems.mcq!.id}`, { hint: "What happens to two equal keys?" }, 200);
+      const asha = await signUp();
+      const url = `${S}/problems/${problems.mcq!.slug}/tutor`;
+      expect((await ok("GET", asha, url)).nextHint).toEqual({ level: 1, credits: 0, available: true, soon: false });
+      expect(await ok("POST", asha, `${url}/hint`, {}, 200)).toMatchObject({ hintLevel: 1, credits: 0, answer: "What happens to two equal keys?" });
+      expect((await ok("GET", asha, url)).nextHint).toEqual({ level: 2, credits: TUTOR_CREDITS.hint, available: true, soon: true });
+      const second = await call("POST", asha, `${url}/hint`, {});
+      expect(second.statusCode).toBe(403);
+      expect(second.json().error).toBe("coming_soon");
+      expect(model.requests).toHaveLength(0);
+      expect((await ok("GET", asha, `${S}/credits`)).balance).toBe(100);
+      // What it said stays the learner's to read and to delete.
+      expect((await ok("GET", asha, url)).entries.map((e: { hintLevel: number }) => e.hintLevel)).toEqual([1]);
+      expect(await ok("DELETE", asha, `${S}/tutor?problem=${problems.mcq!.slug}`, undefined, 200)).toEqual({ deleted: 1 });
+    });
+
+    it("sells no credits pack: none listed, and quoting or buying one is refused with 403 coming_soon before an order is made", async () => {
+      await ok("PUT", owner, "/practice-admin/plus", { plusEnabled: true }, 200);
+      const plan = await ok("POST", owner, "/practice-admin/plus/products", { title: "Plus, 3 months", kind: "plus", days: 90, credits: 0, pricePaise: 99_900 });
+      const pack = await ok("POST", owner, "/practice-admin/plus/products", { title: "2,000 credits", kind: "credits", credits: 2000, pricePaise: 24_900 });
+      // Staff still see and keep the pack: it is sold again once the AI opens.
+      expect((await ok("GET", owner, "/practice-admin/plus")).products.map((p: { id: string }) => p.id)).toEqual([plan.id, pack.id]);
+      const asha = await signUp();
+      for (const token of [null, asha]) {
+        const overview = await ok("GET", token, `${S}/plus`);
+        expect(overview.ai).toBe("soon");
+        expect(overview.products.map((p: { id: string }) => p.id)).toEqual([plan.id]);
+      }
+      for (const url of [`${S}/plus/quote`, `${S}/plus/checkout`]) {
+        const res = await call("POST", asha, url, { productId: pack.id });
+        expect(res.statusCode, url).toBe(403);
+        expect(res.json(), url).toEqual({ error: "coming_soon", message: COMING_SOON_MESSAGE });
+      }
+      expect(razorpay.orders).toHaveLength(0);
+      expect((await ok("GET", asha, `${S}/orders`)).orders).toEqual([]);
+      // A plan is still sold: only what the AI would spend waits.
+      expect((await ok("POST", asha, `${S}/plus/quote`, { productId: plan.id }, 200)).pricePaise).toBe(99_900);
+      expect((await ok("POST", asha, `${S}/plus/checkout`, { productId: plan.id })).amountPaise).toBe(99_900);
+    });
   });
 });

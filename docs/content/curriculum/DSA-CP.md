@@ -293,9 +293,12 @@ ek test jo `int` todta hai; jahan input bada ho wahan ek test jo dheema I/O paka
 `statement_language` field nahi (shape tay); niyam yahi hai.
 
 **Editorial (owner ki haan ke baad; §19):** is track me walkthrough code learner ki chuni bhasha (C++/Java tab) me, Python
-sirf `[[code-tabs]]` ke andar. `target_words`: L0 800 (`form: standard`) · L1 2,500 public / 7,000 premium · L2 3,500 /
-7,500 · L3-L4 5,000 / 8,000. L0 par validator ki chhoot: ek hi approach `optimal`, heading `### Seedha tareeka` (brute/better
-nahi), dry-run visual rehta hai. JSON me `editorial_target_words` field nahi; niyam yahi hai.
+sirf `[[code-tabs]]` ke andar. `target_words` (owner ka faisla 11, 3 Dec 2026; editorial Claude likhta hai): har level
+`form: long`, L0 3,000 · L1 5,500 · L2 9,500 · L3-L4 11,000, public aur premium dono, dono bhasha; gate 85% se neeche
+fail. Lambai gehrai se (EDITORIAL-STYLE §6 ki ginti), bharti se nahi. S0–S5 ke purane editorials `standard` (L0 1,000,
+L1 2,500, L2 3,500, L3 5,000) naya roop aane tak live. L0 par validator ki chhoot: ek hi approach `optimal`, heading
+`### Seedha tareeka` (brute/better nahi), dry-run visual rehta hai; 800 shabd ki chhoot sirf `standard` par. JSON me
+`editorial_target_words` field nahi; niyam yahi hai.
 
 **Rating target (`rating`, 100-point buckets):** S9-S12 ke har chapter me level ke andar sawaal chapter ke `cf_rating`
 range par baraabar baante jaate hain (L2 neeche ke buckets, L3 upar); ladders ke buckets tay hain:

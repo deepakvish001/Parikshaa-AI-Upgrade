@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { baseHeaders, pagePolicy } from "./page-headers.js";
-import { EDGE_HEADER, EDGE_SECRET_ENV, vercelConfig, writeVercelOutput, type VercelRoute } from "./vercel-output.js";
+import { EDGE_HEADER, EDGE_SECRET_ENV, NOINDEX_HEADERS, vercelConfig, writeVercelOutput, type VercelRoute } from "./vercel-output.js";
 
 /**
  * The clients on Vercel (docs/F1-GO-LIVE-PLAN.md §8, G0): Vercel's own route
@@ -48,7 +48,7 @@ describe("the Vercel routes", () => {
 
   it("mark what they pass on with the edge secret, from Vercel's environment and never the build, and keep none of it cached", () => {
     for (const path of ["/api/", "/.well-known/assetlinks.json"]) {
-      const proxy = routes.find((r) => r.dest?.startsWith(API) === true && new RegExp(r.src!).test(path))!;
+      const proxy = routes.find((r) => r.dest?.startsWith(`${API}/`) === true && new RegExp(r.src!).test(path))!;
       expect(proxy.transforms).toEqual([{ type: "request.headers", op: "set", target: { key: EDGE_HEADER }, args: `$${EDGE_SECRET_ENV}`, env: [EDGE_SECRET_ENV] }]);
       expect(proxy.headers).toEqual({ "x-vercel-enable-rewrite-caching": "0" });
     }
@@ -76,6 +76,23 @@ describe("the Vercel routes", () => {
     expect(route(routes, "/index.html", FILES).headers["cache-control"]).toBeUndefined();
   });
 
+  it("keep staging out of search engines on every response, pages, files and the API alike, and leave production indexed", () => {
+    const staging = vercelConfig(API, { noindex: true }).routes;
+    for (const path of ["/", "/practice/demo/lessons/arrays-intro", "/console/", "/assets/app-1a2b.js", "/api/health", "/.well-known/assetlinks.json"]) {
+      expect(route(staging, path, FILES).headers["x-robots-tag"]).toBe("noindex, nofollow");
+      expect(route(routes, path, FILES).headers["x-robots-tag"]).toBeUndefined();
+    }
+    expect(NOINDEX_HEADERS).toEqual({ "x-robots-tag": "noindex, nofollow" });
+    // Nothing else moves: the same destinations, and the same headers besides this one.
+    for (const path of ["/", "/console/billing", "/api/invitations/redeem", "/assets/app-1a2b.js"]) {
+      const { ["x-robots-tag"]: robots, ...rest } = route(staging, path, FILES).headers;
+      expect(robots).toBe("noindex, nofollow");
+      expect(rest).toEqual(route(routes, path, FILES).headers);
+      expect(route(staging, path, FILES).dest).toBe(route(routes, path, FILES).dest);
+    }
+    expect(vercelConfig(API, { noindex: false })).toEqual(vercelConfig(API));
+  });
+
   it("take an HTTPS origin only", () => {
     expect(() => vercelConfig("http://api.example.in")).toThrow(/HTTPS/);
     expect(() => vercelConfig(`${API}/api`)).toThrow(/without a path/);
@@ -95,6 +112,8 @@ describe("the Vercel output", () => {
     expect(await readFile(join(out, "static", "index.html"), "utf8")).toBe("<title>web</title>");
     expect(await readFile(join(out, "static", "console", "index.html"), "utf8")).toBe("<title>console</title>");
     expect(JSON.parse(await readFile(join(out, "config.json"), "utf8"))).toEqual(vercelConfig(API));
+    await writeVercelOutput({ web: join(dir, "web"), console: join(dir, "console"), out, apiOrigin: API, noindex: true });
+    expect(JSON.parse(await readFile(join(out, "config.json"), "utf8"))).toEqual(vercelConfig(API, { noindex: true }));
     await expect(writeVercelOutput({ web: join(dir, "nothing"), console: join(dir, "console"), out, apiOrigin: API })).rejects.toThrow(/build:clients/);
   });
 });

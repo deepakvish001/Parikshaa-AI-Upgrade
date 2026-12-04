@@ -62,6 +62,10 @@ const sql = connect(appUrl, { max: Number.parseInt(process.env["DATABASE_POOL_MA
 const { app } = assemble({
   sql,
   client: fakeModel({ latencyMs: Number.parseInt(process.env["E2E_MODEL_LATENCY_MS"] ?? "300", 10) }).client,
+  // Sahayak's AI open, on the scripted model above, as the API's own harness has it: each Learn spec says through its
+  // site's overview (`ai`) whether it plays the launch (coming soon) or a paid plan, and the API's own tests hold the
+  // 403 coming_soon refusals. SAHAYAK=soon runs the stack as every real server is (sahayak.ts TUTOR_COMING_SOON).
+  tutorSoon: process.env["SAHAYAK"] === "soon",
   secret: SECRET,
   dataKey: DATA_KEY,
   // Razorpay without Razorpay: the browser suite's Checkout signs with the fake's key secret.

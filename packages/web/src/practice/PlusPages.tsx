@@ -227,7 +227,7 @@ export function PlusPage({ client, nav, learner, site, checkout = loadCheckout }
           <section className="card" aria-labelledby="credits-title">
             <h2 id="credits-title">{p("credits.title")}</h2>
             <p className="coin-balance">{p("credits.balance", { n: credits.data?.balance ?? 0 })}</p>
-            {o.monthlyCredits > 0 ? <p className="notice">{p("credits.monthly", { n: o.monthlyCredits })}</p> : null}
+            {o.ai === "soon" ? <p className="notice">{p("credits.soon")}</p> : o.monthlyCredits > 0 ? <p className="notice">{p("credits.monthly", { n: o.monthlyCredits })}</p> : null}
             <ul className="coin-history">
               {(credits.data?.history ?? []).map((h, i) => (
                 <li key={`${h.at}-${i}`}>

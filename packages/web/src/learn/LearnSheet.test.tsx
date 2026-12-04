@@ -24,7 +24,7 @@ async function violations(container: Element): Promise<string[]> {
   return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
-const hg = (tri: readonly [string, string, string]) => tri[1];
+const en = (tri: readonly [string, string, string]) => tri[0];
 const at = (path: string) => window.history.replaceState(null, "", `/practice/${SITE}${path}`);
 
 const SQL: TrackView = { slug: "sql", title: "SQL in 30 days", description: "", items: 1, done: 0, modules: [{ title: "Select", done: 0, items: [{ kind: "problem", slug: "select-all", title: "Select every row", difficulty: "easy", estMinutes: 10, status: null, locked: false }] }] };
@@ -54,50 +54,50 @@ describe("the DSA sheet", () => {
     at("/sheet");
     const { container } = renderLearn();
     expect(await screen.findByRole("heading", { level: 1, name: DSA.title })).toBeInTheDocument();
-    expect(screen.getByRole("progressbar", { name: hg(SH.sheetProgress) })).toHaveAttribute("aria-valuetext", "5 me se 2 ho gaye");
+    expect(screen.getByRole("progressbar", { name: en(SH.sheetProgress) })).toHaveAttribute("aria-valuetext", "2 of 5 done");
     // The description is Markdown, drawn as elements.
     expect(screen.getByText("graphs", { selector: "strong" })).toBeInTheDocument();
-    const levels = screen.getByRole("region", { name: hg(SH.byLevel) });
-    expect(within(levels).getByRole("progressbar", { name: "Aasaan: 1 me se 1" })).toBeInTheDocument();
-    expect(within(levels).getByRole("progressbar", { name: "Mushkil: 1 me se 0" })).toBeInTheDocument();
+    const levels = screen.getByRole("region", { name: en(SH.byLevel) });
+    expect(within(levels).getByRole("progressbar", { name: "Easy: 1 of 1 done" })).toBeInTheDocument();
+    expect(within(levels).getByRole("progressbar", { name: "Hard: 0 of 1 done" })).toBeInTheDocument();
     // Up next: the first item not done and not locked, a lesson, opened in Learn with its sheet.
-    const next = screen.getByRole("region", { name: hg(SH.next) });
+    const next = screen.getByRole("region", { name: en(SH.next) });
     expect(within(next).getByText("Searching a sorted array")).toBeInTheDocument();
-    expect(within(next).getByRole("link", { name: /Lesson padho/ })).toHaveAttribute("href", `/practice/${SITE}/lessons/binary-search?track=dsa`);
+    expect(within(next).getByRole("link", { name: /Read the lesson/ })).toHaveAttribute("href", `/practice/${SITE}/lessons/binary-search?track=dsa`);
     // Module 2 is open (Sorting is done); module 1 folded.
     expect(screen.getByRole("button", { name: /Searching/ })).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("button", { name: /Sorting/ })).toHaveAttribute("aria-expanded", "false");
     const pair = screen.getByRole("link", { name: "Pair with target sum" });
     expect(pair).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
-    expect(pair.closest("li")).toHaveTextContent(hg(SH.stTried));
+    expect(pair.closest("li")).toHaveTextContent(en(SH.stTried));
     // The other tracks, the chosen one marked.
-    const sheets = screen.getByRole("navigation", { name: hg(SH.sheets) });
+    const sheets = screen.getByRole("navigation", { name: en(SH.sheets) });
     expect(within(sheets).getByRole("link", { name: DSA.title })).toHaveAttribute("aria-current", "page");
-    expect(screen.queryByText(hg(SH.signedOut))).not.toBeInTheDocument();
+    expect(screen.queryByText(en(SH.signedOut))).not.toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
 
     await userEvent.click(screen.getByRole("button", { name: /Graphs/ }));
-    expect(screen.getByRole("link", { name: "Shortest paths" }).closest("li")).toHaveTextContent(hg(SH.stLocked));
+    expect(screen.getByRole("link", { name: "Shortest paths" }).closest("li")).toHaveTextContent(en(SH.stLocked));
   });
 
   it("searches and filters every module, and opens another track at its address", async () => {
     at("/sheet");
     renderLearn();
-    const search = await screen.findByRole("searchbox", { name: hg(SH.search) });
+    const search = await screen.findByRole("searchbox", { name: en(SH.search) });
     await userEvent.type(search, "sort");
     // Matches open their modules; the rest go.
     expect(screen.getByRole("link", { name: "Sort colours" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Searching a sorted array" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Pair with target sum" })).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("3 mile");
+    expect(screen.getByRole("status")).toHaveTextContent("3 match");
     await userEvent.clear(search);
-    await userEvent.click(screen.getByRole("radio", { name: /Ho gaye/ }));
+    await userEvent.click(screen.getByRole("radio", { name: /Done/ }));
     expect(screen.getByRole("link", { name: "Stable sorting" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Pair with target sum" })).not.toBeInTheDocument();
     await userEvent.type(search, "zzz");
-    expect(screen.getByText(hg(SH.noMatch))).toBeInTheDocument();
+    expect(screen.getByText(en(SH.noMatch))).toBeInTheDocument();
 
-    await userEvent.click(within(screen.getByRole("navigation", { name: hg(SH.sheets) })).getByRole("link", { name: SQL.title }));
+    await userEvent.click(within(screen.getByRole("navigation", { name: en(SH.sheets) })).getByRole("link", { name: SQL.title }));
     expect(await screen.findByRole("heading", { level: 1, name: SQL.title })).toBeInTheDocument();
     expect(window.location.pathname).toBe(`/practice/${SITE}/sheet/sql`);
     // The side bar still marks the sheet.
@@ -109,8 +109,8 @@ describe("the DSA sheet", () => {
     at("/sheet");
     const { container } = renderLearn();
     expect(await screen.findByRole("heading", { level: 1, name: SQL.title })).toBeInTheDocument();
-    expect(screen.getByText(hg(SH.signedOut))).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: hg(SH.signIn) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=sheet%2Fsql`);
+    expect(screen.getByText(en(SH.signedOut))).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: en(SH.signIn) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=sheet%2Fsql`);
     expect(api.calls.some((c) => c.path.endsWith("/plan"))).toBe(false);
     expect(api.calls.every((c) => c.auth === null)).toBe(true);
     expect(await violations(container)).toEqual([]);
@@ -121,14 +121,14 @@ describe("the DSA sheet", () => {
     api.routes["GET /practice/demo/plan"] = () => ({ body: { plan: null } });
     at("/sheet");
     const first = renderLearn();
-    expect(await screen.findByRole("heading", { level: 2, name: hg(SH.noneTitle) })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: en(SH.noneTitle) })).toBeInTheDocument();
     expect(await violations(first.container)).toEqual([]);
     first.unmount();
 
     api.routes["GET /practice/demo/tracks/dsa"] = () => ({ status: 500, body: { error: "internal", message: "boom" } });
     at("/sheet/dsa");
     const second = renderLearn();
-    expect(await screen.findByRole("button", { name: /Phir koshish/ })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Try again/ })).toBeInTheDocument();
     expect(await violations(second.container)).toEqual([]);
     second.unmount();
 

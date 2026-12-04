@@ -7,7 +7,7 @@ import { ApiError } from "../api.ts";
 import { AnswerInput } from "../components/AnswerInput.tsx";
 import { PREP_ROLES, type Grade, type Lesson, type Level, type Note, type NoteKind, type Plan, type PlanInput, type PlanTask, type PrepRole, type Reward } from "./client.ts";
 import { currentPush, pushSupported, startPush } from "./push.ts";
-import { LessonDoubt } from "./Tutor.tsx";
+import { LessonDoubt, useAiSoon } from "./Tutor.tsx";
 import { DifficultyPill, Link, messageOf, SignInNeeded, useWhen, Who, type Context, type Nav } from "./parts.tsx";
 import { usePrepText, type PrepKey } from "./prep-text.ts";
 import "./prep.css";
@@ -494,7 +494,7 @@ export function LessonPage({ client, nav, learner, site, slug }: Context & { rea
         <>
           {l.quiz.length === 0 ? null : <LessonQuiz client={client} site={site} slug={slug} quiz={l.quiz} />}
           <NoteEditor client={client} site={site} kind="lesson" refId={slug} />
-          <LessonDoubt client={client} lesson={slug} onCredits={() => nav.go("/plus")} />
+          <LessonDoubt client={client} site={site} lesson={slug} onCredits={() => nav.go("/plus")} />
         </>
       )}
     </div>
@@ -678,6 +678,8 @@ export function NoteEditor({ client, site, kind, refId }: { readonly client: Con
   });
   const value = body ?? note.data?.body ?? "";
   const { language } = usePreferences();
+  // Sahayak's draft needs the AI: not offered while it is coming soon in the paid plan.
+  const soon = useAiSoon(client, site);
   // A draft goes into the box, after anything already written; saving stays the learner's.
   const draft = useMutation({
     mutationFn: () => client.notesDraft(kind === "problem" ? { problem: refId } : { lesson: refId }, language === "hi" ? "hi" : "en"),
@@ -710,7 +712,7 @@ export function NoteEditor({ client, site, kind, refId }: { readonly client: Con
         <button type="submit" className="secondary" disabled={save.isPending || note.isPending}>
           {p("notes.save")}
         </button>
-        {kind === "topic" ? null : (
+        {kind === "topic" || soon !== false ? null : (
           <button type="button" className="secondary" disabled={draft.isPending} onClick={() => draft.mutate()}>
             <Sparkles aria-hidden="true" /> {p("notes.draft")}
           </button>

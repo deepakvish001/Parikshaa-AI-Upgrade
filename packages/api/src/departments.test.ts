@@ -54,6 +54,16 @@ describe("staff from a sheet", () => {
     expect(bad.dryRun).toBe(true);
     expect((await call(owner, "GET", "/staff")).json().users).toHaveLength(1);
   });
+
+  // Review of PR #137: the address pattern backtracked on a cell like `!@!.!.…@`, 3 s on 100,000 characters (a sheet may
+  // be 2 MB). isEmailAddress (linear-text.ts) gives the same answer in one pass.
+  it("refuses an address made to backtrack at once", async () => {
+    const csv = `email,name,role\n!@${"!.".repeat(50_000)}@,X,author\nok@acme.test,Y,author`;
+    const start = performance.now();
+    const bad = (await call(owner, "POST", "/staff/import", { csv })).json();
+    expect(performance.now() - start).toBeLessThan(1500);
+    expect(bad.problems).toEqual([{ row: 2, message: expect.stringContaining("is not an email address") }]);
+  });
 });
 
 describe("departments", () => {

@@ -11,9 +11,37 @@ import { usePrepText } from "./prep-text.ts";
  * Sahayak, the tutor (ROADMAP §16), beside a problem or under a lesson: the
  * hint ladder a rung at a time, a review of the latest submission, and doubts.
  * Each answer costs credits, shown on its button before it is asked.
+ *
+ * While the AI is "Coming soon in paid plan" (the API's `GET /plus` says `ai:
+ * "soon"`; tracker row 142t), the API refuses every ask of the model with 403
+ * coming_soon. Then the tutor shows that, with no credit balance, price or
+ * way to buy: what it said before stays to read and delete, and the author's
+ * own first hint, which costs nothing, is still given.
  */
 
 const reply = (language: string): "en" | "hi" => (language === "hi" ? "hi" : "en");
+
+/**
+ * Whether the AI is coming soon on this site: true only when the API says so. An API from before the field, or a
+ * failed read, leaves the tutor as it was (the API's own 403 then says why an ask was refused). null while it is read.
+ */
+export function useAiSoon(client: PracticeClient, site: string): boolean | null {
+  const plus = useQuery({ queryKey: ["practice", site, "prep", "plus", "ai"], queryFn: () => client.plus(), staleTime: 5 * 60_000, retry: false });
+  return plus.isPending ? null : plus.data?.ai === "soon";
+}
+
+/** In place of the AI's buttons while it comes with the paid plan. */
+function Soon() {
+  const p = usePrepText();
+  return (
+    <div className="notice tutor-soon" role="note">
+      <p>
+        <Sparkles aria-hidden="true" /> <strong>{p("tutor.soon")}</strong>
+      </p>
+      <p>{p("tutor.soonBody")}</p>
+    </div>
+  );
+}
 
 function Failure({ error, onCredits }: { readonly error: unknown; readonly onCredits: () => void }) {
   const p = usePrepText();
@@ -97,7 +125,8 @@ export function TutorPanel({
   const queryClient = useQueryClient();
   const key = ["practice", site, "prep", "tutor", slug];
   const history = useQuery({ queryKey: key, queryFn: () => client.tutor(slug) });
-  const credits = useQuery({ queryKey: ["practice", site, "prep", "credits"], queryFn: () => client.credits() });
+  const soon = useAiSoon(client, site);
+  const credits = useQuery({ queryKey: ["practice", site, "prep", "credits"], queryFn: () => client.credits(), enabled: soon === false });
   const [question, setQuestion] = useState("");
   const done = () => {
     void queryClient.invalidateQueries({ queryKey: key });
@@ -124,6 +153,10 @@ export function TutorPanel({
   if (history.isError && history.error instanceof ApiError && history.error.status === 503) return <p className="notice">{p("tutor.off")}</p>;
   const h = history.data;
   const next = h?.nextHint ?? null;
+  // The next hint needs the AI: the API says so, or the AI is coming soon and it is not the author's own (free) hint 1.
+  const hintSoon = next !== null && (next.soon === true || (soon === true && !(next.level === 1 && next.credits === 0)));
+  // Nothing that asks the AI is offered until the site has said whether it is open.
+  const asks = h !== undefined && soon === false;
 
   return (
     <div className="tutor">
@@ -131,14 +164,14 @@ export function TutorPanel({
         <p className="notice">
           <Sparkles aria-hidden="true" /> {p("tutor.intro")}
         </p>
-        {credits.data === undefined ? null : (
+        {soon !== false || credits.data === undefined ? null : (
           <button type="button" className="link-button" onClick={onCredits}>
             {p("credits.balance", { n: credits.data.balance })}
           </button>
         )}
       </div>
       {(h?.entries ?? []).map((entry) => (
-        <Answer key={entry.id} entry={entry} busy={busy} onReply={(index, answer) => answerFollowup.mutate({ id: entry.id, index, answer })} />
+        <Answer key={entry.id} entry={entry} busy={busy} {...(soon === false ? { onReply: (index: number, answer: string) => answerFollowup.mutate({ id: entry.id, index, answer }) } : {})} />
       ))}
       {busy ? (
         <p className="notice" role="status">
@@ -146,40 +179,43 @@ export function TutorPanel({
         </p>
       ) : null}
       {error === null ? null : <Failure error={error} onCredits={onCredits} />}
+      {soon === true ? <Soon /> : null}
       <div className="tutor-actions">
-        {h === undefined ? null : next === null ? (
+        {h === undefined || soon === null ? null : next === null ? (
           <p className="notice">{p("tutor.allHints")}</p>
-        ) : next.available ? (
+        ) : hintSoon ? null : next.available ? (
           <button type="button" className="secondary" disabled={busy} onClick={() => hint.mutate()}>
             <Lightbulb aria-hidden="true" /> {next.level === 4 ? p("tutor.solution", { credits: next.credits }) : next.credits === 0 ? p("tutor.hintFree", { n: next.level }) : p("tutor.hint", { n: next.level, credits: next.credits })}
           </button>
         ) : (
           <p className="notice">{p("tutor.solutionLocked", { n: h.failures })}</p>
         )}
-        {h === undefined ? null : (
+        {!asks ? null : (
           <button type="button" className="secondary" disabled={busy} onClick={() => review.mutate()}>
             <ScanSearch aria-hidden="true" /> {p("tutor.review", { credits: h.costs.review })}
           </button>
         )}
-        {h === undefined || h.costs.followup === undefined ? null : (
+        {!asks || h.costs.followup === undefined ? null : (
           <button type="button" className="secondary" disabled={busy} onClick={() => followups.mutate()}>
             <MessagesSquare aria-hidden="true" /> {p("tutor.followups", { credits: h.costs.followup })}
           </button>
         )}
       </div>
-      <form
-        className="tutor-ask"
-        onSubmit={(e: FormEvent) => {
-          e.preventDefault();
-          if (question.trim().length >= 3) doubt.mutate();
-        }}
-      >
-        <label htmlFor={`doubt-${slug}`}>{p("tutor.ask")}</label>
-        <textarea id={`doubt-${slug}`} rows={3} maxLength={2000} value={question} placeholder={p("tutor.askPlaceholder")} onChange={(e) => setQuestion(e.target.value)} />
-        <button type="submit" disabled={busy || question.trim().length < 3}>
-          {p("tutor.send", { credits: h?.costs.doubt ?? 15 })}
-        </button>
-      </form>
+      {soon !== false ? null : (
+        <form
+          className="tutor-ask"
+          onSubmit={(e: FormEvent) => {
+            e.preventDefault();
+            if (question.trim().length >= 3) doubt.mutate();
+          }}
+        >
+          <label htmlFor={`doubt-${slug}`}>{p("tutor.ask")}</label>
+          <textarea id={`doubt-${slug}`} rows={3} maxLength={2000} value={question} placeholder={p("tutor.askPlaceholder")} onChange={(e) => setQuestion(e.target.value)} />
+          <button type="submit" disabled={busy || question.trim().length < 3}>
+            {p("tutor.send", { credits: h?.costs.doubt ?? 15 })}
+          </button>
+        </form>
+      )}
       {(h?.entries.length ?? 0) === 0 ? null : (
         <>
           <button type="button" className="quiet small" onClick={() => forget.mutate()} disabled={forget.isPending}>
@@ -192,10 +228,11 @@ export function TutorPanel({
   );
 }
 
-/** A doubt about a lesson. */
-export function LessonDoubt({ client, lesson, onCredits }: { readonly client: PracticeClient; readonly lesson: string; readonly onCredits: () => void }) {
+/** A doubt about a lesson; while the AI is coming soon, only that it is. */
+export function LessonDoubt({ client, site, lesson, onCredits }: { readonly client: PracticeClient; readonly site: string; readonly lesson: string; readonly onCredits: () => void }) {
   const p = usePrepText();
   const { language } = usePreferences();
+  const soon = useAiSoon(client, site);
   const [question, setQuestion] = useState("");
   const [answers, setAnswers] = useState<(TutorAnswer & { question: string })[]>([]);
   const ask = useMutation({
@@ -215,21 +252,24 @@ export function LessonDoubt({ client, lesson, onCredits }: { readonly client: Pr
       ))}
       {ask.isPending ? <p className="notice">{p("tutor.thinking")}</p> : null}
       {ask.isError ? <Failure error={ask.error} onCredits={onCredits} /> : null}
-      <form
-        className="tutor-ask"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (question.trim().length >= 3) ask.mutate(question.trim());
-        }}
-      >
-        <label htmlFor={`lesson-q-${lesson}`} className="visually-hidden">
-          {p("tutor.ask")}
-        </label>
-        <textarea id={`lesson-q-${lesson}`} rows={2} maxLength={2000} value={question} placeholder={p("tutor.askPlaceholder")} onChange={(e) => setQuestion(e.target.value)} />
-        <button type="submit" disabled={ask.isPending || question.trim().length < 3}>
-          {p("tutor.send", { credits: 15 })}
-        </button>
-      </form>
+      {soon === true ? <Soon /> : null}
+      {soon !== false ? null : (
+        <form
+          className="tutor-ask"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (question.trim().length >= 3) ask.mutate(question.trim());
+          }}
+        >
+          <label htmlFor={`lesson-q-${lesson}`} className="visually-hidden">
+            {p("tutor.ask")}
+          </label>
+          <textarea id={`lesson-q-${lesson}`} rows={2} maxLength={2000} value={question} placeholder={p("tutor.askPlaceholder")} onChange={(e) => setQuestion(e.target.value)} />
+          <button type="submit" disabled={ask.isPending || question.trim().length < 3}>
+            {p("tutor.send", { credits: 15 })}
+          </button>
+        </form>
+      )}
     </section>
   );
 }

@@ -2,6 +2,7 @@ import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, 
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { Learner, PracticeSite } from "@parikshaa/store";
+import { servedText, textLang } from "./content-view.js";
 import type { PracticeService } from "./practice.js";
 import type { PrepService } from "./prep.js";
 import { drawPlacement, markPlacement } from "./level-quiz.js";
@@ -48,7 +49,7 @@ const itemView = z.object({
     .readonly()
     .describe("A code problem's languages (`sql` for an SQL one); empty for a lesson and any other problem. A course in one language shows the items offered in it."),
 });
-const trackSummary = z.object({ slug: z.string(), title: z.string(), description: z.string(), modules: z.number(), items: z.number(), done: z.number() });
+const trackSummary = z.object({ slug: z.string(), title: z.string(), description: z.string(), modules: z.number(), items: z.number(), done: z.number(), ...servedText });
 const trackView = z.object({
   slug: z.string(),
   title: z.string(),
@@ -56,6 +57,7 @@ const trackView = z.object({
   items: z.number(),
   done: z.number(),
   modules: z.array(z.object({ title: z.string(), done: z.number(), items: z.array(itemView).readonly() })).readonly(),
+  ...servedText,
 });
 const lessonView = z.object({
   slug: z.string(),
@@ -66,7 +68,10 @@ const lessonView = z.object({
   done: z.boolean(),
   locked: z.boolean().describe("Needs Plus, which this learner does not hold."),
   quiz: z.array(z.object({ slug: z.string(), title: z.string(), question: S.candidateQuestion })).readonly().describe("The lesson's quiz, as a candidate sees questions: no answers. Empty while locked."),
+  ...servedText,
 });
+const readingQuery = z.object({ textLang: textLang.optional() });
+const IN_A_LANGUAGE = "With `textLang`, its title, description, and its modules' and items' titles in that language where they have one, and the track's languages.";
 
 const taskView = z.object({
   id: z.string(),
@@ -327,28 +332,58 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
 
   routes.get(
     "/practice/:site/tracks",
-    { schema: { tags: PREP, summary: "Tracks: sheets of lessons and problems", security: OPEN, params: siteParams, response: { 200: z.object({ tracks: z.array(trackSummary).readonly() }), ...refusals } } },
+    {
+      schema: {
+        tags: PREP,
+        summary: "Tracks: sheets of lessons and problems",
+        description: IN_A_LANGUAGE,
+        security: OPEN,
+        params: siteParams,
+        querystring: readingQuery,
+        response: { 200: z.object({ tracks: z.array(trackSummary).readonly() }), ...refusals },
+      },
+    },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send({ tracks: await prep.tracks(site, await maybeLearner(site, request)) });
+      return reply.send({ tracks: await prep.tracks(site, await maybeLearner(site, request), { textLang: request.query.textLang }) });
     },
   );
 
   routes.get(
     "/practice/:site/tracks/:track",
-    { schema: { tags: PREP, summary: "A track, module by module, with my standing on each item", security: OPEN, params: slugParam("track"), response: { 200: trackView, ...refusals } } },
+    {
+      schema: {
+        tags: PREP,
+        summary: "A track, module by module, with my standing on each item",
+        description: IN_A_LANGUAGE,
+        security: OPEN,
+        params: slugParam("track"),
+        querystring: readingQuery,
+        response: { 200: trackView, ...refusals },
+      },
+    },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send(await prep.track(site, (request.params as { track: string }).track, await maybeLearner(site, request)));
+      return reply.send(await prep.track(site, (request.params as { track: string }).track, await maybeLearner(site, request), { textLang: request.query.textLang }));
     },
   );
 
   routes.get(
     "/practice/:site/lessons/:lesson",
-    { schema: { tags: PREP, summary: "A lesson", security: OPEN, params: slugParam("lesson"), response: { 200: lessonView, ...refusals } } },
+    {
+      schema: {
+        tags: PREP,
+        summary: "A lesson",
+        description: "With `textLang`, its title, body and quiz in that language where they have one (an option keeps its position), and which language was served. A lesson that needs Plus is blanked in every language.",
+        security: OPEN,
+        params: slugParam("lesson"),
+        querystring: readingQuery,
+        response: { 200: lessonView, ...refusals },
+      },
+    },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send(await prep.lesson(site, (request.params as { lesson: string }).lesson, await maybeLearner(site, request)));
+      return reply.send(await prep.lesson(site, (request.params as { lesson: string }).lesson, await maybeLearner(site, request), { textLang: request.query.textLang }));
     },
   );
 
@@ -378,6 +413,7 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
             .max(200)
             .optional()
             .describe("The questions asked, by problem address: only they are checked (a Learn course in one language leaves out the other language's). Left out: every question."),
+          textLang: textLang.optional().describe("The reading language the quiz was asked in: the right answers and explanations come back in it where they have it. Answers are positions, the same in every language."),
         }),
         response: {
           200: z.object({
@@ -393,7 +429,9 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
     async (request, reply) => {
       const who = await signedIn(request, reply);
       if (who === null) return;
-      return reply.send(await prep.takeLessonQuiz(who.site, who.learner, (request.params as { lesson: string }).lesson, request.body.answers, request.body.questions));
+      return reply.send(
+        await prep.takeLessonQuiz(who.site, who.learner, (request.params as { lesson: string }).lesson, request.body.answers, request.body.questions, { textLang: request.body.textLang }),
+      );
     },
   );
 

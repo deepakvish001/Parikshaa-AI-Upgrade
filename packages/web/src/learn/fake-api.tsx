@@ -139,8 +139,11 @@ export const DSA: TrackView = {
   ],
 };
 
-/** What the site has on (K2-6): the tutor, no Plus for sale, 100 free credits a month. */
-export const PLUS: PlusOverview = { enabled: false, active: false, until: null, dsaUntil: null, trialDays: 0, freeModules: 1, monthlyCredits: 100, tutor: true, checkout: false, invoices: false, products: [] };
+/** What the site has on (K2-6): the tutor with AI on (a paid plan), no Plus for sale, 100 free credits a month. */
+export const PLUS: PlusOverview = { enabled: false, active: false, until: null, dsaUntil: null, trialDays: 0, freeModules: 1, monthlyCredits: 100, tutor: true, checkout: false, invoices: false, products: [], ai: "on" };
+
+/** The launch (tracker row 142t): AI is "Coming soon in paid plan", everything else free. */
+export const PLUS_SOON: PlusOverview = { ...PLUS, ai: "soon" };
 
 /** A signed-in learner's day, answered by the fake API; each test changes what it needs. */
 export function fakeApi(): FakeApi {

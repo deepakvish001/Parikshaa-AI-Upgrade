@@ -19,7 +19,9 @@ name: Deploy API (VM)
 #                                  the server check (the machine answers only through Vercel)
 # The repository is cloned at ~/parikshaa on the machine, and setup-server.sh
 # was run there once by hand (it asks for what only you know). Until these are
-# set this does nothing and says so.
+# set this does nothing and says so. The machine is told the commit (GIT_SHA),
+# which /api/health then reports: staging's acceptance suite checks it is main's
+# (docs/learn/launch/STAGING-ACCEPTANCE.md), and runs after this deploy.
 
 on:
   push:
@@ -108,7 +110,7 @@ jobs:
               git fetch --quiet origin '$SHA'
             unset token
             git checkout --quiet --detach '$SHA'
-            sudo ./scripts/setup-server.sh </dev/null"
+            sudo GIT_SHA='$SHA' ./scripts/setup-server.sh </dev/null"
 
       - name: The server check
         if: steps.settings.outputs.ready == 'true' && env.APP_URL != ''

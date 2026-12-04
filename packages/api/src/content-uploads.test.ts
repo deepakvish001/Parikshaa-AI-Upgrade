@@ -10,7 +10,8 @@ import { checkpointSlugs } from "./content-bundle.js";
 import { INTAKE_LIMITS, type ContentUploads } from "./content-uploads.js";
 import { TWO_FACTOR_MESSAGE } from "./staff-auth.js";
 import { bundleJson, dsaItem, fakeRunner, lessonItem, MANIFEST, mcqItem, sqlItem } from "./testing/content-fixtures.js";
-import { DSA_CP_TRACK_V11, FIGURE_FILES, MANIFEST_CHECKPOINTS, pictureMcq } from "./testing/content-v11-fixtures.js";
+import { BILINGUAL_MANIFEST, bilingualDsa, bilingualItems, bilingualLesson } from "./testing/bilingual-fixtures.js";
+import { DSA_CP_TRACK, DSA_CP_TRACK_V11, FIGURE_FILES, MANIFEST_CHECKPOINTS, pictureMcq } from "./testing/content-v11-fixtures.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, PASSWORD, signIn, wire } from "./testing/harness.js";
 
 /**
@@ -146,7 +147,7 @@ describe("a bulk upload", () => {
 
   // Plan P09: the row says the language of the version that is live, and holds no texts in another language that a
   // version before had (slice H3 publishes the version's own).
-  it("publishes each version in its own language, and drops the texts in another that the version before had", async () => {
+  it("publishes each version in its own language with its texts in the others (plan H3), in place of those the version before had", async () => {
     const practice = new PracticeStore(pgliteExecutor(db));
     const language = async () => {
       const p = (await practice.problemBySlug(practiceStaff(org), "apt-quant-two-numbers", { withTranslations: true }))!;
@@ -163,7 +164,7 @@ describe("a bulk upload", () => {
     expect((await call("POST", owner, "/practice-admin/content/publish", { upload: first.id })).json().published).toHaveLength(1);
     expect(await language()).toEqual(["Aam ke do dher", "hi-Latn", {}]);
 
-    // Its English, as slice H3 will write it; then version 2, in English with its Hinglish, is published over it.
+    // An English it never had (as a hand might write one); then version 2, in English with its Hinglish, is published over it.
     await db.exec(`RESET ROLE`);
     await db.query(`UPDATE practice_problems SET translations = $1 WHERE slug = 'apt-quant-two-numbers'`, [JSON.stringify({ en: { title: "Two piles of mangoes", stem: "Old.", editorial: "", hint: "" } })]);
     await db.exec(`SET ROLE parikshaa_app`);
@@ -172,7 +173,69 @@ describe("a bulk upload", () => {
     const second = await upload([mcqItem({ version: 2, title: "Two piles of ripe mangoes", translations: { "hi-Latn": { title, stem, options, explanation, distractors } } })]);
     expect(statuses(second), JSON.stringify(second.items[0].problems)).toEqual([["apt-quant-two-numbers", "passed"]]);
     expect((await call("POST", owner, "/practice-admin/content/publish", { upload: second.id })).json().published).toHaveLength(1);
-    expect(await language()).toEqual(["Two piles of ripe mangoes", "en", {}]);
+    // Its Hinglish, the stem filled from the solver's values as the English is, the options in the same order.
+    expect(await language()).toEqual([
+      "Two piles of ripe mangoes",
+      "en",
+      { "hi-Latn": { title, stem: "Ek thele par ek dher me 12 aam hain aur doosre me 30. Kul kitne aam hain?", options: ["42", "43", "41", "360"], editorial: expect.stringContaining("12 + 30 = 42."), hint: "" } },
+    ]);
+  });
+
+  it("publishes a bilingual bundle's Hinglish with every row (plan H3): each problem, the lesson, its quiz and hands-on problems, the track and its modules", async () => {
+    const report = await upload(bilingualItems(), BILINGUAL_MANIFEST);
+    expect(report.items.map((i: { slug: string; status: string; languages: string[] }) => [i.slug, i.status, i.languages])).toEqual(
+      bilingualItems().map((i) => [i.slug, "passed", ["en", "hi-Latn"]]),
+    );
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: report.id })).json()).toMatchObject({ refused: [] });
+    await db.exec(`RESET ROLE`);
+    const problems = (await db.query<{ slug: string; text_language: string; translations: Record<string, Record<string, unknown>> }>(`SELECT slug, text_language, translations FROM practice_problems ORDER BY slug`)).rows;
+    const lessons = (await db.query<{ slug: string; translations: Record<string, { title: string; body: string }> }>(`SELECT slug, translations FROM prep_lessons`)).rows;
+    const tracks = (await db.query<{ slug: string; translations: unknown }>(`SELECT slug, translations FROM prep_tracks ORDER BY slug`)).rows;
+    const modules = (await db.query<{ title: string; translations: unknown }>(`SELECT title, translations FROM prep_modules ORDER BY title`)).rows;
+    await db.exec(`SET ROLE parikshaa_app`);
+    // Every problem, the lesson's quiz and hands-on problems too, in English with its Hinglish.
+    expect(problems.map((p) => [p.slug, p.text_language, Object.keys(p.translations)])).toEqual(problems.map((p) => [p.slug, "en", ["hi-Latn"]]));
+    expect(problems.map((p) => p.slug)).toEqual(expect.arrayContaining(["list-total", "os-what-a-process-is-q1", "os-what-a-process-is-q3", "os-what-a-process-is-add-two"]));
+    const bySlug = (slug: string) => problems.find((p) => p.slug === slug)!.translations["hi-Latn"]!;
+    expect(bySlug("list-total").title).toBe(bilingualDsa().translations["hi-Latn"].title);
+    expect(bySlug("os-what-a-process-is-q2").title).toBe(`${bilingualLesson().translations["hi-Latn"].title}: sawaal 2`);
+    expect(bySlug("os-what-a-process-is-add-two").title).toBe("Do numbers jodo");
+    // Text only: no key, no test's input or output, no hidden test, nothing a learner does not read.
+    expect(JSON.stringify(problems.map((p) => p.translations))).not.toMatch(/"(correctIndex|correct|expected|input|hidden|storedTests|weight|solution|tolerance)":/);
+    expect(lessons).toEqual([{ slug: "os-what-a-process-is", translations: { "hi-Latn": { title: bilingualLesson().translations["hi-Latn"].title, body: expect.stringContaining("> [!SUMMARY]") } } }]);
+    // The track the lesson is placed in, and its modules, from the manifest's Hinglish.
+    expect(tracks).toEqual([{ slug: "dsa-cp", translations: { "hi-Latn": { title: "DSA + competitive programming", description: "Pehle program se contest ke sawaalon tak, C++ aur Java me." } } }]);
+    expect(modules).toEqual([
+      { title: "First program and first mistakes", translations: { "hi-Latn": { title: "Pehla program aur pehli galtiyan" } } },
+      { title: "How to learn", translations: { "hi-Latn": { title: "Seekhna kaise hai" } } },
+    ]);
+  });
+
+  // Review of lane 1A (3 Dec 2026): the S0-S5 manifests describe dsa-cp three ways (S0 and S1 as the site does, S2, S4
+  // and S5 otherwise), so a later stage's publish gives the track's title in Hinglish but not its description.
+  it("keeps a track's Hinglish description when a later bundle's manifest describes the track otherwise", async () => {
+    const report = await upload(bilingualItems(), BILINGUAL_MANIFEST);
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: report.id })).json()).toMatchObject({ refused: [] });
+    const track = async () => {
+      await db.exec(`RESET ROLE`);
+      const rows = (await db.query<{ description: string; translations: unknown }>(`SELECT description, translations FROM prep_tracks WHERE slug = 'dsa-cp'`)).rows;
+      await db.exec(`SET ROLE parikshaa_app`);
+      return rows;
+    };
+    const first = [{ description: DSA_CP_TRACK.description, translations: { "hi-Latn": { title: DSA_CP_TRACK.title, description: DSA_CP_TRACK.translations["hi-Latn"].description } } }];
+    expect(await track()).toEqual(first);
+
+    // A later stage's bundle: the track described otherwise, with its own Hinglish; a new version of the lesson placed in it.
+    const later = {
+      ...DSA_CP_TRACK,
+      description: "From your first program to contest-level problem solving, in C++ and Java.",
+      translations: { "hi-Latn": { ...DSA_CP_TRACK.translations["hi-Latn"], description: "Pehle program se contest-level problem solving tak, C++ aur Java me." } },
+    };
+    const second = await upload([bilingualLesson({ version: 2, est_minutes: 25 })], { ...BILINGUAL_MANIFEST, bundle_id: "content-tests-bilingual-later", tracks: [...MANIFEST.tracks, later] });
+    expect(statuses(second), JSON.stringify(second.items[0].problems)).toEqual([["os-what-a-process-is", "passed"]]);
+    expect((await call("POST", owner, "/practice-admin/content/publish", { upload: second.id })).json()).toMatchObject({ published: [{ slug: "os-what-a-process-is", version: 2 }], refused: [] });
+    // The site keeps the first description, in English and in Hinglish: never the English one in the Hinglish's place.
+    expect(await track()).toEqual(first);
   });
 
   it("takes a slug the site never had at version 2 as its first version, and publishes it as version 2", async () => {

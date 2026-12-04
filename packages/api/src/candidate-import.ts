@@ -1,5 +1,6 @@
 import type { ExamWindow, InvitationDraft } from "@parikshaa/store";
 import { parseCsv } from "./bank-import.js";
+import { isEmailAddress } from "./linear-text.js";
 
 /**
  * Importing a cohort from a spreadsheet (ROADMAP §5).
@@ -31,7 +32,8 @@ export interface CandidateImport {
 export const MAX_CANDIDATES = 20_000;
 
 const REF_COLUMNS = ["ref", "roll_number", "roll no", "candidate_id", "application_id", "id"];
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** An address longer than this is refused before its shape is looked at (RFC 5321: a path of 256, its brackets included). */
+const MAX_EMAIL = 254;
 
 /** An Indian mobile as 91 followed by ten digits, or null if it is not one. */
 export function indianMobile(raw: string): string | null {
@@ -84,7 +86,8 @@ export function importCandidates(csv: string, window: ExamWindow | null, already
     if (alreadyInvited.has(ref)) return fail(`"${ref}" is already invited to this exam.`);
 
     const email = cell("email");
-    if (email !== "" && !EMAIL.test(email)) return fail(`"${email}" is not an email address.`);
+    if (email.length > MAX_EMAIL) return fail(`"${email.slice(0, 40)}…" is too long for an email address.`);
+    if (email !== "" && !isEmailAddress(email)) return fail(`"${email}" is not an email address.`);
     const phoneRaw = cell("phone") || cell("mobile");
     const phone = phoneRaw === "" ? null : indianMobile(phoneRaw);
     if (phoneRaw !== "" && phone === null) return fail(`"${phoneRaw}" is not an Indian mobile number.`);

@@ -2,6 +2,7 @@ import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, 
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { Learner, PracticeSite } from "@parikshaa/store";
+import { servedText, textLang } from "./content-view.js";
 import type { PracticeService } from "./practice.js";
 import type { PracticeIdentity } from "./practice-identity.js";
 import type { PrepService } from "./prep.js";
@@ -43,6 +44,7 @@ const siteParams = z.object({ site: z.string().min(1).max(40) });
 const problemParams = siteParams.extend({ problem: z.string().min(1).max(80) });
 const contestParams = siteParams.extend({ contest: z.string().min(1).max(80) });
 const contestQuery = z.object({ contest: z.string().min(1).max(80).optional() });
+const readingQuery = z.object({ textLang: textLang.optional() });
 
 const learnerView = z.object({ id: z.string(), name: z.string(), email: z.string(), emailVerified: z.boolean() });
 const session = z.object({ token: z.string(), expiresAt: z.string(), learner: learnerView });
@@ -61,6 +63,7 @@ const problemListItem = z.object({
   acceptance: z.number().nullable().describe("Share of submissions accepted, 0 to 1."),
   solvedBy: z.number(),
   status,
+  textLanguages: servedText.textLanguages,
 });
 
 const problemView = z.object({
@@ -75,6 +78,7 @@ const problemView = z.object({
   solvedBy: z.number(),
   status,
   contest: z.object({ slug: z.string(), title: z.string(), endsAt: z.string() }).nullable(),
+  ...servedText,
 });
 
 const runBody = z.object({
@@ -199,7 +203,8 @@ const publishBody = z.object({
   slug: z.string().optional(),
   difficulty: difficulty.optional(),
   tags: z.array(z.string().max(40)).max(20).optional(),
-  editorial: z.string().max(50_000).optional(),
+  // A long editorial: 10,000 words and its code tabs come to some 60,000 to 70,000 characters (STAGING-FINISH §6.2).
+  editorial: z.string().max(200_000).optional(),
   hint: z.string().max(2_000).optional(),
   published: z.boolean().optional(),
 });
@@ -208,7 +213,7 @@ const problemPatch = z.object({
   slug: z.string().optional(),
   difficulty: difficulty.optional(),
   tags: z.array(z.string().max(40)).max(20).optional(),
-  editorial: z.string().max(50_000).optional(),
+  editorial: z.string().max(200_000).optional(),
   hint: z.string().max(2_000).optional(),
   published: z.boolean().optional(),
   position: z.number().int().optional(),
@@ -356,19 +361,39 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
 
   routes.get(
     "/practice/:site/problems",
-    { schema: { tags: PRACTICE, summary: "The problem set", security: OPEN, params: siteParams, response: { 200: z.object({ problems: z.array(problemListItem).readonly() }), ...refusals } } },
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "The problem set",
+        description: "With `textLang`, each title in that language where the problem has one, and each problem's languages.",
+        security: OPEN,
+        params: siteParams,
+        querystring: readingQuery,
+        response: { 200: z.object({ problems: z.array(problemListItem).readonly() }), ...refusals },
+      },
+    },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send({ problems: await practice.problems(site, await maybeLearner(site, request)) });
+      return reply.send({ problems: await practice.problems(site, await maybeLearner(site, request), { textLang: request.query.textLang }) });
     },
   );
 
   routes.get(
     "/practice/:site/problems/:problem",
-    { schema: { tags: PRACTICE, summary: "One problem", security: OPEN, params: problemParams, querystring: contestQuery, response: { 200: problemView, ...refusals } } },
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "One problem",
+        description: "With `textLang`, its texts in that language when it has them (code, tests and answers are the same in every language), and which language was served. Every lock holds in every language.",
+        security: OPEN,
+        params: problemParams,
+        querystring: contestQuery.extend(readingQuery.shape),
+        response: { 200: problemView, ...refusals },
+      },
+    },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send(await practice.problem(site, request.params.problem, await maybeLearner(site, request), request.query.contest));
+      return reply.send(await practice.problem(site, request.params.problem, await maybeLearner(site, request), request.query.contest, { textLang: request.query.textLang }));
     },
   );
 

@@ -8,12 +8,12 @@ import { argumentsOf, LANGUAGE_NAMES, memory, readCodeAnswer, starterIn } from "
 import { approachesOf, type Problem, type Submission, type TutorAnswer, type Verdict } from "../practice/client.ts";
 import { ChoiceField, statementBody } from "./choice.tsx";
 import { ScreenLink, useLearn, type SahayakAbout } from "./context.tsx";
-import { Failed, Loading, Offline, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
+import { Failed, Loading, Offline, SoonTag, useAiSoon, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
 import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2 } from "./icons.tsx";
 import { forLanguage, type CodeLang } from "./code-language.ts";
 import { courseFromAddress, langOfCourse } from "./launch.ts";
 import { PROBLEM_SCREEN, type Tri } from "./screens.ts";
-import { fill, T } from "./text.ts";
+import { AI, fill, T } from "./text.ts";
 import "./learn-workspace.css";
 
 /**
@@ -189,8 +189,8 @@ export const LW = {
   correct: ["Correct", "Sahi", "सही"],
   incorrect: ["Not correct", "Sahi nahi", "सही नहीं"],
   notFoundTitle: ["No problem at this address", "Is pate par koi problem nahi", "इस पते पर कोई प्रश्न नहीं"],
-  notFoundBody: ["It may have been moved or taken down. Abhyas has every problem.", "Shayad hata ya badal diya gaya. Abhyas me har problem hai.", "शायद हटा या बदल दिया गया। अभ्यास में हर प्रश्न है।"],
-  toProblems: ["Open Abhyas", "Abhyas kholo", "अभ्यास खोलें"],
+  notFoundBody: ["It may have been moved or taken down. Practice has every problem.", "Shayad hata ya badal diya gaya. Abhyas me har problem hai.", "शायद हटा या बदल दिया गया। अभ्यास में हर प्रश्न है।"],
+  toProblems: ["Open Practice", "Abhyas kholo", "अभ्यास खोलें"],
   // SQL (K2-7)
   query: ["Query", "Query", "क्वेरी"],
   queryEditor: ["Your query", "Aapki query", "आपकी क्वेरी"],
@@ -413,6 +413,15 @@ function Loaded({
     setAi(true);
     setPhoneTab("ai");
   };
+  // On a phone the panes are tabs, and Sahayak's pane shows only while it is open: its tab opens it, opening it any
+  // other way (Ctrl+J, the shell) shows its tab, and closing it goes back to the code rather than an empty pane.
+  const choosePhoneTab = (id: Pane) => {
+    setPhoneTab(id);
+    if (id === "ai") setAi(true);
+  };
+  useEffect(() => {
+    setPhoneTab((tab) => (ai ? "ai" : tab === "ai" ? "code" : tab));
+  }, [ai]);
   // A hint reads the code as it stands, when there is some.
   const draftCode = () => {
     if (problem.question.kind !== "code") return undefined;
@@ -422,6 +431,15 @@ function Loaded({
   const code = problem.question.kind === "code";
   const sql = isSql(problem.question);
   const labels: Record<Pane, string> = { stmt: t(LW.problem), code: t(sql ? LW.query : code ? LW.code : LW.answer), ai: t(T.sahayak) };
+  // While AI is coming in the paid plan Sahayak's pane is named "Sahayak Soon", and its phone tab and toggle draw the
+  // "Soon" tag after the name, as every way in does; a divider keeps the short names.
+  const aiPane = useAiSoon() === true ? `${labels.ai} ${t(AI.soon)}` : labels.ai;
+  const aiTab = (
+    <span className="ln-soon-pair">
+      {labels.ai}
+      <SoonTag />
+    </span>
+  );
   const icons: Record<Pane, ReactNode> = { stmt: <FileText />, code: sql ? <Database /> : <CodeXml />, ai: <Sparkles /> };
   const sub = [t(LW[problem.difficulty]), ...problem.tags.slice(0, 2)].join(" · ");
   const toggles = (
@@ -430,6 +448,7 @@ function Loaded({
         <button key={id} type="button" className={`ln-btn ln-btn-sm${id === "ai" ? " ln-btn-ai" : ""}${open[id] ? " ln-on" : ""}`} aria-pressed={open[id]} onClick={() => toggle(id)} {...(id === "ai" ? { "aria-keyshortcuts": "Control+J" } : {})}>
           {icons[id]}
           {labels[id]}
+          {id === "ai" ? <SoonTag /> : null}
         </button>
       ))}
     </div>
@@ -442,10 +461,10 @@ function Loaded({
         open={open}
         toggle={toggle}
         phoneTab={phoneTab}
-        onPhoneTab={setPhoneTab}
+        onPhoneTab={choosePhoneTab}
         tabsLabel={t(LW.panesTabs)}
-        railLabel={(pane) => fill(t(LW.show), { pane: pane.label })}
-        resizeLabel={(a, b) => fill(t(LW.resize), { a: a.label, b: b.label })}
+        railLabel={(pane) => fill(t(LW.show), { pane: labels[pane.id] })}
+        resizeLabel={(a, b) => fill(t(LW.resize), { a: labels[a.id], b: labels[b.id] })}
         panes={[
           {
             id: "stmt",
@@ -467,7 +486,7 @@ function Loaded({
               <AnswerPane problem={problem} value={value} onChange={change} onClose={() => panes.toggle("code")} onAskWhy={openAi} onEditorial={() => setSide("editorial")} />
             ),
           },
-          { id: "ai", label: labels.ai, icon: icons.ai, tone: "ai", weight: 0.3, min: 320, rail: false, content: <SahayakPane open={ai} onClose={closeAi} about={{ kind: "problem", slug: problem.slug, title: problem.title, why }} code={draftCode} /> },
+          { id: "ai", label: aiPane, tab: aiTab, icon: icons.ai, tone: "ai", weight: 0.3, min: 320, rail: false, content: <SahayakPane open={ai} onClose={closeAi} about={{ kind: "problem", slug: problem.slug, title: problem.title, why }} code={draftCode} /> },
         ]}
       />
     </div>
@@ -574,7 +593,7 @@ function Statement({ problem }: { readonly problem: Problem }) {
           {percent === null ? null : ` · ${fill(t(LW.acceptance), { p: percent })}`}
         </span>
       </div>
-      <div className="ln-md">
+      <div className="ln-md" data-content>
         <Markdown source={statementBody(q.stem, problem.title)} copy={copy} />
       </div>
       {q.kind === "code" ? <CodeSections question={q} /> : null}
@@ -597,7 +616,7 @@ function CodeSections({ question }: { readonly question: CandidateCodeQuestion }
         text === null || text.trim() === "" ? null : (
           <section key={label[0]} className="lw-part">
             <h3 className="lw-part-h">{t(label)}</h3>
-            <div className="ln-md">
+            <div className="ln-md" data-content>
               <Markdown source={text} />
             </div>
           </section>
@@ -623,17 +642,19 @@ function CodeSections({ question }: { readonly question: CandidateCodeQuestion }
             <dt>{t(sql ? LW.rowsOut : LW.output)}</dt>
             <dd>
               {sql ? (
-                <Suspense fallback={<pre tabIndex={0}>{sample.output}</pre>}>
+                <Suspense fallback={<pre tabIndex={0} data-content>{sample.output}</pre>}>
                   <SqlRows t={t} text={sample.output} label={`${fill(t(LW.example), { n: i + 1 })}: ${t(LW.rowsOut)}`} />
                 </Suspense>
               ) : (
-                <pre tabIndex={0}>{sample.output}</pre>
+                <pre tabIndex={0} data-content>
+                  {sample.output}
+                </pre>
               )}
             </dd>
             {sample.explanation === null || sample.explanation.trim() === "" ? null : (
               <>
                 <dt>{t(LW.why)}</dt>
-                <dd className="ln-md">
+                <dd className="ln-md" data-content>
                   <Markdown source={sample.explanation} />
                 </dd>
               </>
@@ -650,15 +671,20 @@ function Input({ question, input }: { readonly question: CandidateCodeQuestion; 
   const { t } = useLearn();
   if (isSql(question)) {
     return (
-      <Suspense fallback={<pre tabIndex={0}>{input}</pre>}>
+      <Suspense fallback={<pre tabIndex={0} data-content>{input}</pre>}>
         <SqlSetup setup={input} t={t} />
       </Suspense>
     );
   }
-  if (question.function === null) return <pre tabIndex={0}>{input}</pre>;
+  if (question.function === null)
+    return (
+      <pre tabIndex={0} data-content>
+        {input}
+      </pre>
+    );
   const values = argumentsOf(input);
   return (
-    <div className="lw-args">
+    <div className="lw-args" data-content>
       {question.function.params.map((p, i) => (
         <div key={p.name}>
           <span className="lw-arg">{p.name} =</span> <code>{values[i] ?? ""}</code>
@@ -675,6 +701,7 @@ function Hints({ problem }: { readonly problem: Problem }) {
   const queryClient = useQueryClient();
   const id = useId();
   const tutor = useTutor(problem.slug, signedIn && problem.contest === null);
+  const soon = useAiSoon();
   const preferred = useCourseLang();
   const hint = useMutation({
     mutationFn: (): Promise<TutorAnswer> => {
@@ -710,6 +737,10 @@ function Hints({ problem }: { readonly problem: Problem }) {
   }
   const opened = tutor.data.entries.filter((e) => e.mode === "hint");
   const next = tutor.data.nextHint;
+  // While AI comes with the paid plan, only the author's own first hint opens (free, written, no model). The site's
+  // overview (`ai`) is the switch; the API's per-hint `soon` can add to it but never lift it, so with AI coming soon
+  // every hint but the author's hint 1 (the one that costs nothing) is "Coming soon", whatever the history says.
+  const nextSoon = next !== null && (next.soon === true || (soon !== false && !(next.level === 1 && next.credits === 0)));
   const why = hint.isError ? refusal(hint.error) : null;
   return (
     <section className="lw-hints" aria-labelledby={`${id}-h`}>
@@ -719,7 +750,7 @@ function Hints({ problem }: { readonly problem: Problem }) {
         {opened.map((entry) => (
           <li key={entry.id} className="lw-hint lw-open">
             <b className="lw-hint-h">{fill(t(LW.hintN), { n: entry.hintLevel ?? 0 })}</b>
-            <div className="ln-md">
+            <div className="ln-md" data-content>
               <Markdown source={entry.answer} />
             </div>
           </li>
@@ -727,6 +758,11 @@ function Hints({ problem }: { readonly problem: Problem }) {
       </ol>
       {next === null ? (
         <p className="ln-faint lw-small">{t(LW.hintsDone)}</p>
+      ) : nextSoon ? (
+        <p className="lw-hint-soon">
+          <Lock aria-hidden="true" />
+          {fill(t(LW.hintN), { n: next.level })} · {t(AI.title)}
+        </p>
       ) : !next.available ? (
         <p className="ln-faint lw-small">
           <Lock aria-hidden="true" /> {fill(t(LW.hintLater), { n: 3 })}
@@ -743,7 +779,7 @@ function Hints({ problem }: { readonly problem: Problem }) {
       ) : (
         <p className="ln-notice ln-notice-error" role="alert">
           <span className="ln-grow">{t(why)}</span>
-          {why === LW.noCredits ? (
+          {why === LW.noCredits && soon === false ? (
             <a className="ln-btn ln-btn-sm" href={`/practice/${encodeURIComponent(site)}/plus?learn_v2=0`}>
               {t(LW.getCredits)}
             </a>
@@ -777,7 +813,7 @@ function Editorial({ problem, failures }: { readonly problem: Problem; readonly 
   }
   if (split === null) {
     return (
-      <div className="ln-md lw-ed">
+      <div className="ln-md lw-ed" data-content>
         <Markdown source={editorial} copy={copy} />
       </div>
     );
@@ -787,7 +823,7 @@ function Editorial({ problem, failures }: { readonly problem: Problem; readonly 
   return (
     <div className="lw-ed">
       {split.intro === "" ? null : (
-        <div className="ln-md">
+        <div className="ln-md" data-content>
           <Markdown source={split.intro} copy={copy} />
         </div>
       )}
@@ -798,7 +834,7 @@ function Editorial({ problem, failures }: { readonly problem: Problem; readonly 
           </button>
         ))}
       </div>
-      <section className="ln-md" aria-label={approach.title}>
+      <section className="ln-md" data-content aria-label={approach.title}>
         <Markdown source={approach.body} copy={copy} />
       </section>
     </div>
@@ -851,7 +887,7 @@ function Submissions({ problem, onLoad }: { readonly problem: Problem; readonly 
             </button>
             {open === s.id ? (
               <div className="lw-sub-code">
-                <pre tabIndex={0} aria-label={fill(t(LW.subN), { n })}>
+                <pre tabIndex={0} aria-label={fill(t(LW.subN), { n })} data-content>
                   {s.answer}
                 </pre>
                 <button
@@ -921,7 +957,7 @@ function ProblemNote({ slug }: { readonly slug: string }) {
         >
           <label className="ln-field">
             <span>{t(LW.noteText)}</span>
-            <textarea ref={box} className="ln-input" rows={8} maxLength={50_000} value={body} onChange={(event) => setBody(event.target.value)} aria-describedby={`${id}-hint`} />
+            <textarea ref={box} className="ln-input" rows={8} maxLength={50_000} value={body} onChange={(event) => setBody(event.target.value)} aria-describedby={`${id}-hint`} data-content />
           </label>
           <p className="ln-faint lw-small" id={`${id}-hint`}>
             {t(LW.noteHint)}
@@ -941,7 +977,7 @@ function ProblemNote({ slug }: { readonly slug: string }) {
           {saved === "" ? (
             <p className="ln-faint">{t(LW.noteNone)}</p>
           ) : (
-            <div className="ln-md">
+            <div className="ln-md" data-content>
               <Markdown source={saved} />
             </div>
           )}
@@ -1076,7 +1112,7 @@ function CodePane({
           <RotateCcw aria-hidden="true" />
         </button>
       </PaneHead>
-      <div className="lw-editor">
+      <div className="lw-editor" data-content>
         <Suspense fallback={plain}>
           <CodeEditor value={source} language={language} label={t(sql ? LW.queryEditor : LW.editor)} disabled={false} onChange={(next) => write({ language, source: next })} dark={theme === "dark"} completion onRunShortcut={doRun} onSubmitShortcut={doSubmit} />
         </Suspense>
@@ -1105,7 +1141,7 @@ function CodePane({
               {picked === "custom" ? (
                 <label className="ln-field">
                   <span>{t(sql ? LW.customSql : LW.customStdin)}</span>
-                  <textarea className="ln-input lw-mono" rows={4} spellCheck={false} value={custom} onChange={(event) => setCustom(event.target.value)} />
+                  <textarea className="ln-input lw-mono" rows={4} spellCheck={false} value={custom} onChange={(event) => setCustom(event.target.value)} data-content />
                 </label>
               ) : (
                 <Input question={question} input={question.samples[picked]?.input ?? ""} />
@@ -1169,7 +1205,7 @@ function Block({ label, text }: { readonly label: string; readonly text: string 
   return (
     <div className="lw-block">
       <span className="ln-eyebrow">{label}</span>
-      <pre tabIndex={0} aria-label={label}>
+      <pre tabIndex={0} aria-label={label} data-content={text === "" ? undefined : true}>
         {text === "" ? t(LW.noOutput) : text}
       </pre>
     </div>
@@ -1331,6 +1367,7 @@ function VerdictView({ question, verdict, onAskWhy, onEditorial }: { readonly qu
           <button type="button" className="ln-btn ln-btn-sm ln-btn-ai" onClick={onAskWhy}>
             <Sparkles aria-hidden="true" />
             {t(LW.askWhy)}
+            <SoonTag />
           </button>
         )}
         <button type="button" className="ln-btn ln-btn-sm" onClick={onEditorial}>
@@ -1397,6 +1434,7 @@ function AnswerPane({
                   <button type="button" className="ln-btn ln-btn-sm ln-btn-ai" onClick={onAskWhy}>
                     <Sparkles aria-hidden="true" />
                     {t(LW.askWhy)}
+                    <SoonTag />
                   </button>
                 )}
                 <button type="button" className="ln-btn ln-btn-sm" onClick={onEditorial}>
