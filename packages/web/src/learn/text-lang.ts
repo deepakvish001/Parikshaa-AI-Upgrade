@@ -1,0 +1,92 @@
+import { useMemo, useSyncExternalStore } from "react";
+import type { TextLanguage } from "../practice/client.ts";
+
+/**
+ * The reading language (tracker row 142q, H5 + H6; docs/learn/launch/F1-bilingual.md §3.8, STAGING-FINISH 2D):
+ * the language a learner reads content in (a lesson, a problem, an editorial, their titles), English or Hinglish
+ * (`hi-Latn`, Hindi in Latin letters). It is not Learn's own language: the menus and buttons are English only
+ * (owner, 3 Dec 2026, decision 5), so content starts in English and turns Hinglish only when the learner picks it,
+ * with a switch on a content screen (TextLang.tsx) or onboarding's question.
+ *
+ * - The choice is kept in `localStorage["parikshaa.learn.text"]`, each read and write in try/catch; where storage is
+ *   blocked it lasts for the page.
+ * - One choice for the page: every switch and every content read (data.tsx) follows this one store, so a pick on a
+ *   lesson turns the sheet's titles too; another tab follows through the `storage` event.
+ *
+ * Small and free of Learn's other modules: data.tsx reads it, so it rides in the shared data chunk.
+ */
+
+export type TextLang = TextLanguage;
+
+/** Where the choice is kept. */
+export const TEXT_KEY = "parikshaa.learn.text";
+
+const isTextLang = (value: unknown): value is TextLang => value === "en" || value === "hi-Latn";
+
+/** A choice storage would not take (blocked, full): kept for the page. */
+let unsaved: TextLang | null = null;
+const listeners = new Set<() => void>();
+
+function stored(): TextLang | null {
+  try {
+    const value = localStorage.getItem(TEXT_KEY);
+    return isTextLang(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The learner's own choice, or null while they have made none. */
+export function textChoice(): TextLang | null {
+  return unsaved ?? stored();
+}
+
+/** Pick a reading language: kept, and every reader on the page follows. */
+export function chooseTextLang(next: TextLang): void {
+  try {
+    localStorage.setItem(TEXT_KEY, next);
+    unsaved = null;
+  } catch {
+    unsaved = next;
+  }
+  for (const listener of listeners) listener();
+}
+
+function subscribe(onChange: () => void): () => void {
+  listeners.add(onChange);
+  // Another tab's pick (or its storage cleared).
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === TEXT_KEY || event.key === null) onChange();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+export interface TextLangState {
+  /** What content is asked for in: the learner's choice, else English. */
+  readonly textLang: TextLang;
+  /** The learner picked it themselves (a switch, onboarding): only then does an English-only item say so (F1-A5). */
+  readonly chosen: boolean;
+  readonly setTextLang: (next: TextLang) => void;
+}
+
+/** The reading language, following every change on the page. */
+export function useTextLang(): TextLangState {
+  const choice = useSyncExternalStore(subscribe, textChoice, () => null);
+  return useMemo(() => ({ textLang: choice ?? "en", chosen: choice !== null, setTextLang: chooseTextLang }), [choice]);
+}
+
+/**
+ * The `lang` of content read in a language (F1 §3.8, DESIGN-SYSTEM §8a): `en-IN` for Hinglish, so a screen reader
+ * keeps one voice (Hinglish is Latin letters), `en` for English and for a server that did not say.
+ */
+export const langOf = (served: TextLang | null | undefined): "en" | "en-IN" => (served === "hi-Latn" ? "en-IN" : "en");
+
+/**
+ * The language a title in a list came in: the one asked for when the item has it (`textLanguages`, sent only when
+ * asked), else its base, English.
+ */
+export const servedIn = (want: TextLang, languages: readonly TextLang[] | undefined): TextLang => (languages?.includes(want) === true ? want : "en");
