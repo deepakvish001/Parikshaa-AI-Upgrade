@@ -42,7 +42,8 @@ import type { ContentChecker, DsaItem, Visual } from "./content/types.js";
  * stdin), the two runs must give the same doc (randomness, time or set order
  * would differ), and the doc's frame count must be within the visual's
  * `frames: {min, max}`. The doc's code is each reference with its markers
- * stripped (line numbers kept), each step's line by language.
+ * stripped (line numbers kept), each step's line by language: one marker a
+ * step in each reference, since a frame names its step and not its line.
  *
  * What it gives is `built.visuals[]` (F2 §3.4 step 5): `{id, kind, source,
  * gen, inputsHash, hash, bytes, frames, doc, report, warnings}`, which
@@ -267,7 +268,12 @@ function codeOf(item: DsaItem, visual: Visual, problems: string[], warnings: str
         problems.push(`${at}: step ${step} has no \`${comment} viz: ${step}\` in the ${lang} reference`);
         continue;
       }
-      if (found.length > 1) warnings.push(`${at}: step ${step} is marked on ${found.length} lines of the ${lang} reference; the player shows line ${found[0]}`);
+      // F2 §3.3: one marker a step in each language. A frame names only its step, so a step on two lines (a merge
+      // loop and its tail loop) would light the first line for a frame the second one made.
+      if (found.length > 1) {
+        problems.push(`${at}: step ${step} is marked on lines ${found.join(", ")} of the ${lang} reference; a frame shows one line a step: give each line a step of its own`);
+        continue;
+      }
       lines[step] = found[0]!;
     }
     for (const step of marks.keys()) if (!steps.includes(step)) warnings.push(`${at}: the ${lang} reference marks viz: ${step}, which is not a step`);
@@ -325,7 +331,8 @@ export interface HarnessReply {
   readonly stdout: string;
   readonly hits: number;
   readonly kept: number;
-  readonly frames: readonly { readonly step: string; readonly caption: unknown; readonly done?: boolean; readonly state: unknown }[];
+  /** `line`: the Python line the hit ran (absent on the end frame). */
+  readonly frames: readonly { readonly step: string; readonly line?: number; readonly caption: unknown; readonly done?: boolean; readonly state: unknown }[];
   readonly errors: readonly { readonly message: string; readonly step?: string; readonly hit?: number }[];
   readonly warnings: readonly string[];
 }
@@ -352,7 +359,11 @@ export function readReply(stdout: string, nonce: string): HarnessReply | string 
       ? { message: e.message.slice(0, 400), ...(typeof e.step === "string" ? { step: e.step.slice(0, 40) } : {}), ...(typeof e.hit === "number" ? { hit: e.hit } : {}) }
       : { message: "an error the harness could not name" },
   );
-  const frames = (r.frames as unknown[]).map((f) => (isObj(f) && typeof f.step === "string" ? { step: f.step, caption: f.caption, ...(f.done === true ? { done: true } : {}), state: f.state } : null));
+  const frames = (r.frames as unknown[]).map((f) =>
+    isObj(f) && typeof f.step === "string"
+      ? { step: f.step, ...(typeof f.line === "number" ? { line: f.line } : {}), caption: f.caption, ...(f.done === true ? { done: true } : {}), state: f.state }
+      : null,
+  );
   if (frames.some((f) => f === null)) return "the trace harness's reply has a frame not in its shape";
   return {
     ok: r.ok,
@@ -399,6 +410,13 @@ function docOf(visual: Visual, hg: Record<string, unknown> | undefined, reply: H
     const label = typeof l.label === "string" && l.label.trim() !== "" ? bi(l.label, hgLabels.get(l.id)) : undefined;
     layers.push({ id: l.id, layer: l.layer as VisualLayerType, ...(label === undefined ? {} : { label }) });
   }
+  // The line a hit ran is the one the player lights for its step: a frame made on another line is refused, never
+  // shown against code that did not run (codeOf allows one marker a step, so this holds unless the two disagree).
+  const python = code.python;
+  if (python !== undefined)
+    for (const [k, f] of reply.frames.entries())
+      if (f.step !== "end" && f.line !== python.lines[f.step])
+        return `${at}: frame ${k + 1} (step ${f.step}) ran line ${f.line ?? "?"} of the Python reference, and the player would show line ${python.lines[f.step] ?? "?"}`;
   // A text layer's words are its label, in both languages.
   const texts = new Map(layers.filter((l) => l.layer === "text").map((l) => [l.id, l.label ?? { en: "" }]));
   const frames = reply.frames.map((f) => {

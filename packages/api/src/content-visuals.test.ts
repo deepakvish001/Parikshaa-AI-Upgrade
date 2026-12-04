@@ -251,6 +251,45 @@ describe("a traced dry run", () => {
     expect(r.problems).toEqual([]);
     expect(r.visual!.doc.frames[0]!.caption.en).toBe("prefix has 5 slots.");
   });
+
+  it("gives every step that ran a frame of its own when it samples, and says which step it could not show", async () => {
+    // `four` runs once, at hit 6 of 18; even spacing alone keeps hits 1, 4, 7, 9, 12, 15 and 18 and drops it.
+    const py = PY.replace(
+      "        prefix[i + 1] = prefix[i] + a[i]    # viz: fill\n",
+      "        prefix[i + 1] = prefix[i] + a[i]    # viz: fill\n        if a[i] == 4:\n            at = i                          # viz: four\n",
+    );
+    const steps = { ...SPEC.steps, four: { caption: "a[{at}] is 4.", focus: { layer: "a", at: "at" } } };
+    const spec = { ...SPEC, watch: [...SPEC.watch, "at"], steps, input: { stdin: "15\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15\n" }, frames: { min: 3, max: 8, sample: "spread" }, code_sync: ["python"] };
+    const hg = { id: "prefix-dry-run", alt: "x y z", data: {} };
+    const r = await build(dsa({ py, spec, hg }));
+    expect(r.problems).toEqual([]);
+    expect(r.visual!.report).toEqual({ stdin: true, hits: 18, kept: 7 });
+    // The fill frame nearest to it (fill is shown most) gives way; the first and the last stay.
+    expect(r.visual!.doc.frames.map((f) => f.step)).toEqual(["start", "fill", "four", "fill", "fill", "fill", "total", "end"]);
+    expect(r.visual!.doc.frames[2]!.caption.en).toBe("a[3] is 4.");
+    expect(r.warnings.join("\n")).not.toContain("no frame shows it");
+
+    // With room for the first and the last hit only, the steps in between are named.
+    const tight = await build(dsa({ py, spec: { ...spec, frames: { min: 3, max: 3, sample: "spread" } }, hg }));
+    expect(tight.problems).toEqual([]);
+    expect(tight.visual!.doc.frames.map((f) => f.step)).toEqual(["start", "total", "end"]);
+    expect(tight.warnings).toEqual(
+      expect.arrayContaining([
+        "visual prefix-dry-run: step fill ran 15 times and no frame shows it: raise frames.max, or skip other hits with when",
+        "visual prefix-dry-run: step four ran 1 time and no frame shows it: raise frames.max, or skip other hits with when",
+      ]),
+    );
+  });
+
+  it("names the steps whose focus is on a vars layer, which the doc cannot mark", async () => {
+    const spec = { ...SPEC, steps: { ...SPEC.steps, total: { caption: "The total is {prefix[n]}.", focus: { layer: "vars", at: "n" } } } };
+    const r = await build(dsa({ spec }));
+    expect(r.problems).toEqual([]);
+    expect(r.warnings).toContain(
+      "visual prefix-dry-run: step total: the focus on vars (vars layer) is not drawn; a variable is marked only when its value changes: point it at a cell of an array, map, grid or tree, or leave it out",
+    );
+    expect(r.visual!.doc.frames[5]!.state["vars"]).toEqual({ t: "vars", vars: [{ name: "i", v: 3, changed: false }, { name: "n", v: 4, changed: false }] });
+  });
 });
 
 describe("a traced dry run is refused", () => {
@@ -269,6 +308,47 @@ describe("a traced dry run is refused", () => {
 
   it("when a code_sync reference has no marker for a step", async () => {
     expect(await problemsOf(dsa({ java: JAVA.replace("  // viz: fill", "") }))).toBe("visual prefix-dry-run: step fill has no `// viz: fill` in the java reference");
+  });
+
+  it("when a step is marked on two lines of a reference: a frame names its step, and the player shows one line for it", async () => {
+    const java = JAVA.replace("        System.out.println(prefix[n]);", "        prefix[n] += 0;                            // viz: fill\n        System.out.println(prefix[n]);");
+    expect(await problemsOf(dsa({ java }))).toBe(
+      "visual prefix-dry-run: step fill is marked on lines 10, 11 of the java reference; a frame shows one line a step: give each line a step of its own",
+    );
+    const py = PY.replace("    print(prefix[n])                        # viz: total", "    prefix[n] += 0                          # viz: fill\n    print(prefix[n])                        # viz: total");
+    expect(await problemsOf(dsa({ py }))).toBe(
+      "visual prefix-dry-run: step fill is marked on lines 10, 11 of the python reference; a frame shows one line a step: give each line a step of its own",
+    );
+    // The traced Python reference is held to it by the harness too, when Python's code is not shown.
+    expect(await problemsOf(dsa({ py, spec: { ...SPEC, code_sync: ["cpp"] } }))).toBe(
+      "visual prefix-dry-run: step fill is marked on lines 10, 11 of the Python reference; a frame shows one line a step: give each line a step of its own",
+    );
+  });
+
+  it("when a frame ran another line than the one its step shows", async () => {
+    const moved: Run = async (request) => {
+      const r = await local(request);
+      if (!r.compiled) return r;
+      return { ...r, tests: r.tests.map((t) => ({ ...t, stdout: t.stdout.replace('"step":"fill","line":10,"hit":3', '"step":"fill","line":9,"hit":3') })) };
+    };
+    const r = await build(dsa(), { run: moved });
+    expect(r.problems).toEqual(["visual prefix-dry-run: frame 3 (step fill) ran line 9 of the Python reference, and the player would show line 10"]);
+  });
+
+  it("when a caption waits for a variable across a loop back to its marked line, rather than show a later pass", async () => {
+    // best is set only at i = 2: the hits for i = 0 and 1 wait, and the loop comes back to the marked line first.
+    const py = PY.replace(
+      "        prefix[i + 1] = prefix[i] + a[i]    # viz: fill\n",
+      "        prefix[i + 1] = prefix[i] + a[i]    # viz: fill\n        if a[i] > 3:\n            best = a[i]\n",
+    );
+    const spec = { ...SPEC, watch: [...SPEC.watch, "best"], steps: { ...SPEC.steps, fill: { caption: "i = {i}, best so far {best}" } } };
+    const got = await problemsOf(dsa({ py, spec, hg: { id: "prefix-dry-run", alt: "x y z", data: {} } }));
+    expect(got).toBe(
+      [
+        "visual prefix-dry-run step fill (hit 2): the en caption: best has no value here",
+        "visual prefix-dry-run step fill (hit 3): the en caption: best has no value here",
+      ].join("\n"),
+    );
   });
 
   it("when an expression reaches past the allow-list, naming the step and the expression", async () => {
@@ -306,7 +386,7 @@ describe("a traced dry run is refused", () => {
   it("when a marker is on a line with no code, or in a string", async () => {
     const comment = PY.replace("    print(prefix[n])                        # viz: total", "    # viz: total\n    print(prefix[n])");
     expect(await problemsOf(dsa({ py: comment }))).toContain("is on a line with no code");
-    const inString = PY.replace("    print(prefix[n])                        # viz: total", '    print(prefix[n])  # viz: total\n    s = """x\n# viz: fill\n"""');
+    const inString = PY.replace("    print(prefix[n])                        # viz: total", '    print(prefix[n])  # viz: total\n    s = """x\n# viz: shown\n"""');
     expect(await problemsOf(dsa({ py: inString }))).toContain("a viz marker inside a string");
   });
 

@@ -29,15 +29,25 @@ How a run becomes frames (the rules an author writes for):
   frame of its own and never snaps; a line that runs again before its frame
   moves on (an inlined comprehension, a loop written on one line) is one hit.
 - A caption that reads a variable the next lines set waits for them: up to 12
-  lines of the same frame, never past the next marked line or the return.
+  lines of the same frame, never past the next marked line or the return (a
+  loop that comes back to the same marked line is the next marked line: the
+  waiting hit is snapped there, and its caption fails if the value is still
+  missing, rather than merging two passes into one frame).
+- Each step is marked on one line of each reference (F2 section 3.3): a frame
+  names its step, and the player shows that step's one line.
 - A name is read from the marked line's frame, else from the nearest caller in
   the reference that has it, else from the module. A name an expression reads
   but `watch` leaves out is read all the same, with a warning.
 - `when` false skips the hit. At most 500 hits are kept (then tracing stops and
   the program runs to its end); `frames.max` of them are shown, `spread` evenly
-  (the first and the last always) or the `first` ones, plus the `end` frame,
-  which sees the last hit's variables and the module's globals as the program
-  left them, and everything it printed.
+  (the first and the last always, and every step that ran on a frame of its
+  own where there is room) or the `first` ones, plus the `end` frame, which
+  sees the last hit's variables and the module's globals as the program left
+  them, and everything it printed. A step no frame shows is a warning.
+- `focus` marks one cell `active` and `compare` up to 3 cells, in an array,
+  stack, queue, map, grid or tree layer. A vars or text layer has no mark in
+  the doc (a variable is marked when its value changes; a warning names the
+  steps); an output layer needs none (the player shows what a frame printed).
 - Values as a caption shows them: numbers as Python prints them (floats to 6
   significant digits), true/false, — for None, lists as [1, 2], dicts as
   (key: value); `join(x)` joins with ", " (or the separator given). A filled
@@ -729,6 +739,18 @@ class Spec:
             if step["focus"] is not None and step["focus"]["layer"] not in ids:
                 step["focus"] = None
             step["compare"] = [c for c in step["compare"] if c["layer"] in ids]
+        # A frames@1 doc has no highlight for a variable or a text layer: the player marks a variable when its value
+        # changes, and shows the lines a frame printed in an output layer. A focus or compare on a vars or text layer
+        # draws nothing, so the author is told which steps lose it.
+        kinds = {v["id"]: v["layer"] for v in self.view}
+        undrawn = {}
+        for sid, step in self.steps.items():
+            for place in [step["focus"]] + step["compare"]:
+                if place is not None and kinds[place["layer"]] in ("vars", "text") and sid not in undrawn.setdefault(place["layer"], []):
+                    undrawn[place["layer"]].append(sid)
+        for lid, sids in undrawn.items():
+            said = "a variable is marked only when its value changes" if kinds[lid] == "vars" else "a text layer has nothing to mark"
+            self.warnings.append(f"{'step' if len(sids) == 1 else 'steps'} {', '.join(sids)}: the focus on {lid} ({kinds[lid]} layer) is not drawn; {said}: point it at a cell of an array, map, grid or tree, or leave it out")
         frames = spec.get("frames", {})
         if not isinstance(frames, dict) or set(frames) - {"min", "max", "sample"}:
             raise SpecError("frames: {min, max, sample}")
@@ -796,8 +818,11 @@ def find_markers(src, steps):
         if LINE_MARKER.search(text) and number not in comment_lines:
             errors.append(f"line {number}: a viz marker inside a string; markers are comments")
     for sid in steps:
-        if sid not in marks.values():
+        at = sorted(line for line, s in marks.items() if s == sid)
+        if not at:
             errors.append(f"step {sid} has no # viz: {sid} in the Python reference")
+        elif len(at) > 1:
+            errors.append(f"step {sid} is marked on lines {', '.join(map(str, at))} of the Python reference; a frame shows one line a step: give each line a step of its own")
     return marks, errors
 
 
@@ -832,9 +857,11 @@ class Tracer:
             return None
         if event == "line":
             pending = self.pending.get(frame)
-            if pending is not None and pending[1] == frame.f_lineno:
+            if pending is not None and pending[1] == frame.f_lineno and pending[2] == 0:
                 # The marked line runs again before its frame moves on (a comprehension inlined in the frame, or a
-                # loop written on one line): one hit, snapped once the frame leaves the line, on every Python.
+                # loop written on one line): one hit, snapped once the frame leaves the line, on every Python. A hit
+                # whose caption waited on other lines and comes back to its own line is the next marked line: it is
+                # snapped as it stands below, never merged into a later pass.
                 return self.local_trace
             self.pending.pop(frame, None)
             # A comprehension, generator expression or lambda on a marked line runs in a frame of its own, on the
@@ -983,6 +1010,8 @@ def run_reference(src, spec, marks):
 
 
 def kept_indexes(spec, hits, has_end):
+    """The hits shown: all when they fit; else the `first` ones, or `spread` evenly (the first and the last always)
+    with every step that ran on at least one frame where there is room."""
     room = spec.max - (1 if has_end else 0)
     n = len(hits)
     if room <= 0 or n == 0:
@@ -993,7 +1022,40 @@ def kept_indexes(spec, hits, has_end):
         return list(range(room))
     if room == 1:
         return [n - 1]
-    return sorted({round(i * (n - 1) / (room - 1)) for i in range(room)})
+    return cover_steps(hits, sorted({round(i * (n - 1) / (room - 1)) for i in range(room)}))
+
+
+def cover_steps(hits, kept):
+    """Even spacing alone can drop a step that ran once or twice (the one `better` of a run, the pair found among 272
+    candidates): the moment the dry run is for. Each step with no frame takes the place of a kept hit of the step
+    shown most, nearest to one of its own hits; never the first or the last frame, never a step's only frame."""
+    n = len(hits)
+    kept = list(kept)
+    count = {}
+    for k in kept:
+        count[hits[k][0]] = count.get(hits[k][0], 0) + 1
+    where = {}
+    for i, hit in enumerate(hits):
+        where.setdefault(hit[0], []).append(i)
+    for sid, at in where.items():
+        if sid in count:
+            continue
+        best = None
+        for j, k in enumerate(kept):
+            other = hits[k][0]
+            if k == 0 or k == n - 1 or count[other] < 2:
+                continue
+            h = min(at, key=lambda i: (abs(i - k), i))
+            score = (-count[other], abs(h - k), k)
+            if best is None or score < best[0]:
+                best = (score, j, h)
+        if best is None:
+            continue
+        _, j, h = best
+        count[hits[kept[j]][0]] -= 1
+        count[sid] = 1
+        kept[j] = h
+    return sorted(kept)
 
 
 def as_index(value):
@@ -1163,6 +1225,13 @@ def build_frames(spec, tracer, raw, end_env):
     keep = kept_indexes(spec, hits, spec.end is not None)
     if len(hits) > len(keep) and keep:
         warn(f"kept {len(keep)} of {len(hits)} steps")
+        ran = {}
+        for hit in hits:
+            ran[hit[0]] = ran.get(hit[0], 0) + 1
+        shown = {hits[k][0] for k in keep}
+        for sid, times in ran.items():
+            if sid not in shown:
+                warn(f"step {sid} ran {times} time{'' if times == 1 else 's'} and no frame shows it: raise frames.max, or skip other hits with when")
     frames = []
     previous = {}
 
