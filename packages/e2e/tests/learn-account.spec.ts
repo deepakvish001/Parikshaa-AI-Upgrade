@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { seedLearnDay } from "./learn-day.js";
 
 /**
- * Learn's own sign-in, onboarding and Mera plan on the real API (tracker row
+ * Learn's own sign-in, onboarding and My plan on the real API (tracker row
  * 140, K2-2), flag `learn_v2` on: a learner signs up in Learn, answers the
  * questions, starts a plan the API lays out, changes it, signs out and in
  * again; Google's way back (`#session=`) lands on Aaj with the session out of
@@ -42,10 +42,10 @@ test("a learner signs up in Learn, makes a plan on the API, changes it, and sign
 
   // Onboarding, each answer from the site's own tracks and companies.
   await expect(page).toHaveURL(new RegExp(`/practice/${site}/onboarding$`));
-  await expect(page.getByText(`${email} par link bheja hai`)).toBeVisible();
+  await expect(page.getByText(`We sent a link to ${email}`)).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: "What are you preparing?" })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
-  const next = () => page.getByRole("button", { name: "Aage", exact: true }).click();
+  const next = () => page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByRole("button", { name: /^DSA for placements/ }).click();
   await next();
   await page.getByRole("button", { name: "Software engineer (SDE)" }).click();
@@ -58,19 +58,19 @@ test("a learner signs up in Learn, makes a plan on the API, changes it, and sign
   await next();
   await page.getByRole("button", { name: "About 1 hour" }).click();
   await next();
-  await page.getByRole("button", { name: /^Basics aate hain/ }).click();
+  await page.getByRole("button", { name: /^Comfortable with the basics/ }).click();
   await expect(page.getByRole("complementary", { name: "Plan for Asha" })).toContainText("Infosys");
   await page.getByRole("button", { name: "Write my plan" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: /Taiyaar/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /^Ready by/ })).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
   const started = page.waitForResponse((r) => r.url().endsWith(`/api/practice/${site}/plan`) && r.request().method() === "POST");
   await page.getByRole("button", { name: "Start my plan" }).click();
   expect((await started).status()).toBe(201);
   await page.getByRole("link", { name: "See the whole plan" }).click();
 
-  // Mera plan, as the API laid it out.
+  // My plan, as the API laid it out.
   await expect(page).toHaveURL(new RegExp(`/practice/${site}/plan$`));
-  await expect(page.getByRole("heading", { level: 1, name: /DSA for placements, taiyaar/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /DSA for placements, ready by/ })).toBeVisible();
   await expect(page.getByRole("region", { name: "Target companies" })).toContainText("Infosys");
   await expect(page.getByRole("region", { name: /Seven days/ }).getByRole("link", { name: "Stable sorting" }).first()).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
@@ -113,7 +113,7 @@ test("on a phone, signing in and the seeded learner's plan read well, dark and o
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Asha.");
   expect(new URL(page.url()).hash).toBe("");
   await page.goto(`/practice/${site}/plan`);
-  await expect(page.getByRole("heading", { level: 1, name: /DSA for placements, taiyaar/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /DSA for placements, ready by/ })).toBeVisible();
   await expect(page.getByRole("region", { name: /Seven days/ })).toContainText(day.now.title);
   expect(await seriousOrCritical(page)).toEqual([]);
   await page.getByRole("button", { name: "Make today lighter" }).click();

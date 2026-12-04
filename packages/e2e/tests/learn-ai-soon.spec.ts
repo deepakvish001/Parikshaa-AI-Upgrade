@@ -20,6 +20,12 @@ import { seedLearnDay, type LearnDay } from "./learn-day.js";
  * critical. Sahayak with AI on (a paid plan) is learn-sahayak.spec.ts.
  */
 
+// The overview and the tutor history are answered in `seeded` with page.route. The site's service worker
+// (web/public/sw.js, in a production build) takes the page from the first load on, and WebKit's routing does not
+// see a request made from a page a service worker controls: every page after the first would get the stack's own
+// answers (AI open), not the launch's. Playwright's advice for routing: block service workers.
+test.use({ serviceWorkers: "block" });
+
 const unique = () => Math.random().toString(36).slice(2, 8);
 const TITLE = "Coming soon in paid plan";
 const FREE = "Every course, lesson, problem and editorial is free now.";

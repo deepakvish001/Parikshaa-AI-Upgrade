@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { seedLearnDay, type LearnDay, type LearnMine } from "./learn-day.js";
 
 /**
- * Learn's revision, Meri lists and Notes on the real API (tracker row 140,
+ * Learn's revision, My lists and Notes on the real API (tracker row 140,
  * K2-3), flag `learn_v2` on: a seeded learner with two cards due today, a
  * bookmark and a list of their own, and three notes. Each screen does what
  * the API allows (grade, take out, make a list, write, delete), and axe finds
@@ -47,7 +47,7 @@ test("revision, lists and notes on a laptop: the learner's own, changed on the A
   await expect(grades.getByRole("button")).toHaveText(["Again1 dback tomorrow", "Hard1 dback tomorrow", "Good3 dback in 3 days", "Easy7 dback in 7 days"]);
   expect(await seriousOrCritical(page)).toEqual([]);
   const graded = page.waitForResponse((r) => r.url().endsWith(`/revise/${mine.cards[0]!.slug}`) && r.request().method() === "POST");
-  await grades.getByRole("button", { name: /^Theek/ }).click();
+  await grades.getByRole("button", { name: /^Good/ }).click();
   expect((await graded).status()).toBe(200);
   await expect(page.getByRole("status")).toHaveText(`${mine.cards[0]!.title}: back in 3 days.`);
   const second = page.getByRole("article", { name: "Card 2 of 2" });
@@ -68,7 +68,7 @@ test("revision, lists and notes on a laptop: the learner's own, changed on the A
   const own = page.getByRole("region", { name: mine.list.name });
   const out = mine.list.problems[1]!;
   await own.getByRole("button", { name: `Take ${out.title} out of ${mine.list.name}` }).click();
-  await expect(page.getByText(`${out.title} ${mine.list.name} se hat gaya.`)).toBeVisible();
+  await expect(page.getByText(`${out.title} is out of ${mine.list.name}.`)).toBeVisible();
   await expect(own.getByRole("link", { name: out.title })).toHaveCount(0);
   await page.getByRole("button", { name: "New list" }).click();
   const dialog = page.getByRole("dialog", { name: "New list" });
@@ -108,7 +108,7 @@ test("on a phone, on paper: Aaj's revision card leads to revision, and the three
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/practice/${site}?learn_v2=1&learn_full=1`);
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset["theme"])).toBe("light");
-  const ahead = page.getByRole("region", { name: "Aage" });
+  const ahead = page.getByRole("region", { name: "Coming up" });
   await expect(ahead).toContainText("2 revision cards due");
   await ahead.getByRole("link", { name: /Revise/ }).click();
   await expect(page).toHaveURL(new RegExp(`/practice/${site}/revision$`));

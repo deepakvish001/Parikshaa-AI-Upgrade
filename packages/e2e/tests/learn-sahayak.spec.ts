@@ -18,6 +18,10 @@ import { seedLearnDay, type LearnDay } from "./learn-day.js";
  * learn-ai-soon.spec.ts.
  */
 
+// `aiOn` answers the overview with page.route; WebKit's routing does not see a request from a page the site's
+// service worker controls (every page after the first), so service workers are blocked, as Playwright advises.
+test.use({ serviceWorkers: "block" });
+
 const unique = () => Math.random().toString(36).slice(2, 8);
 
 async function seriousOrCritical(page: Page): Promise<string[]> {

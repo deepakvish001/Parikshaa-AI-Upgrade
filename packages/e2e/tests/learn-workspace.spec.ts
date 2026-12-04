@@ -45,9 +45,10 @@ test("a code problem on a laptop: run, a wrong answer, a hint, the right answer,
   const { site, day } = await seeded(page, request, "dark");
   await page.setViewportSize({ width: 1440, height: 900 });
 
-  // Aaj's task at hand opens the workspace, not "not in Learn yet".
+  // Aaj's task at hand opens the workspace, not "not in Learn yet". Exact: the side bar's "Jobs & resume" is there
+  // before Aaj's day loads, and a name otherwise matches any link that holds the word.
   await page.goto(`/practice/${site}?learn_v2=1&learn_full=1`);
-  await page.getByRole("link", { name: "Resume" }).click();
+  await page.getByRole("link", { name: "Resume", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: day.now.title })).toBeVisible();
   await expect(page.getByRole("radio").first()).toBeVisible();
 
