@@ -3,11 +3,14 @@ import { expect, test, type Page } from "@playwright/test";
 import { seedLearnDay, type LearnDay } from "./learn-day.js";
 
 /**
- * Learn's DSA sheet and lesson reader on the real API (tracker row 140, K2-4),
- * flag `learn_v2` on: a seeded learner's plan track, module by module with
- * their standing; a lesson read as Markdown, marked done, its quiz checked and
- * a note written; axe finding nothing serious or critical at a laptop's width
- * (dark) and a phone's (on paper).
+ * Learn's DSA sheet and lesson reader on the real API (tracker rows 140 +
+ * 142v, K2-4 + STAGING-FINISH 2E), flag `learn_v2` on: a seeded learner's plan
+ * track, module by module with their standing; a lesson read as Markdown on
+ * the mock's paper (`##` as h2, the reading-progress bar, the module in the
+ * rail), bookmarked on the device, marked done, its quick check answered one
+ * question at a time and a note written; axe finding nothing serious or
+ * critical at a laptop's width (dark), a phone's (on paper) and 320 px, with no
+ * sideways scroll.
  */
 
 const unique = () => Math.random().toString(36).slice(2, 8);
@@ -54,11 +57,24 @@ test("the sheet and a lesson on a laptop: standing from the API, done, quiz and 
   await page.getByRole("link", { name: searching!.title }).click();
   await expect(page).toHaveURL(new RegExp(`/practice/${site}/lessons/${searching!.slug}\\?track=${day.track.slug}$`));
   await expect(page.getByRole("heading", { level: 1, name: searching!.title })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "The loop" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "The loop" })).toBeVisible();
+  await expect(page.locator(".ll-paper")).toBeVisible();
+  await expect(page.locator(".ll-prog")).toBeAttached();
+  // The paper and the rail side by side at a laptop's width.
+  const paper = await page.locator(".ll-paper").boundingBox();
+  const rail = await page.getByRole("navigation", { name: "In this module" }).boundingBox();
+  expect(rail!.x).toBeGreaterThan(paper!.x + paper!.width);
   await expect(page.locator(".ll-body pre code")).toContainText("int mid = lo + (hi - lo) / 2;");
   await expect(page.getByText("Module 2 · item 1 of 2")).toBeVisible();
   await expect(page.getByRole("link", { name: /Next: Binary search/ })).toHaveAttribute("href", /\/problems\//);
   expect(await seriousOrCritical(page)).toEqual([]);
+
+  // A bookmark, on this device: kept across a reload.
+  const bookmark = page.getByRole("button", { name: "Bookmark this lesson" });
+  await bookmark.click();
+  await expect(bookmark).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Bookmark this lesson" })).toHaveAttribute("aria-pressed", "true");
 
   // Done, with the lesson's coins.
   const done = page.waitForResponse((r) => r.url().endsWith(`/lessons/${searching!.slug}/done`) && r.request().method() === "POST");
@@ -66,11 +82,23 @@ test("the sheet and a lesson on a laptop: standing from the API, done, quiz and 
   expect((await done).status()).toBe(200);
   await expect(page.getByText(/^Lesson done\./)).toBeVisible();
 
-  // The quiz: both right this time.
-  const quiz = page.getByRole("region", { name: "Check yourself" });
+  // The quick check, one question at a time: both right this time.
+  const quiz = page.getByRole("region", { name: "Quick check" });
+  await expect(quiz.getByText("1 / 2")).toBeVisible();
   await quiz.getByRole("radio", { name: "Merge sort" }).check();
+  await quiz.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(quiz.getByText("Right.")).toBeVisible();
+  await quiz.getByRole("button", { name: "Next question" }).click();
+  await expect(quiz.getByText("2 / 2")).toBeVisible();
   await quiz.getByRole("radio", { name: "11" }).check();
-  await quiz.getByRole("button", { name: "Check my answers" }).click();
+  await quiz.getByRole("button", { name: "Check", exact: true }).click();
+  await expect(quiz.getByText("Right.")).toBeVisible();
+  // The route names the right option by its words ("11"), not its place: the checked 11 is marked right, nothing wrong.
+  const eleven = quiz.locator("label.ll-option").filter({ has: page.getByRole("radio", { name: "11", exact: true }) });
+  await expect(eleven).toHaveClass(/\bll-right\b/);
+  await expect(eleven).not.toHaveClass(/\bll-wrong\b/);
+  await expect(quiz.locator("label.ll-option.ll-wrong")).toHaveCount(0);
+  await quiz.getByRole("button", { name: "See my score" }).click();
   await expect(quiz.getByRole("status")).toContainText("2 of 2 right");
   expect(await seriousOrCritical(page)).toEqual([]);
 
@@ -96,24 +124,29 @@ test("on a phone, on paper: the sheet and a lesson fit and pass axe; signed out 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(await seriousOrCritical(page)).toEqual([]);
   await page.goto(`/practice/${site}/lessons/${day.lessons[1]!.slug}?learn_v2=1&learn_full=1`);
-  await expect(page.getByRole("region", { name: "Check yourself" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Quick check" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  // On a phone the rail comes under the paper, and the reading-language line under the title.
+  const paper = await page.locator(".ll-paper").boundingBox();
+  const rail = await page.getByRole("navigation", { name: "In this module" }).boundingBox();
+  expect(rail!.y).toBeGreaterThan(paper!.y + paper!.height - 1);
   expect(await seriousOrCritical(page)).toEqual([]);
 
-  // Previous and Next carry the other item's title: a long one wraps inside its button on a 320 px phone
+  // Next carries the other item's title (Before keeps it in its name): a long one wraps inside its button on a 320 px phone
   // (staging T2, 4 Dec 2026: "Next: <title>" pushed lesson pages up to 97 px wider than the screen).
   const long = ", with a title long enough that it cannot sit on one line of a small phone";
   await page.setViewportSize({ width: 320, height: 700 });
-  const before = page.locator(".ll-foot a.ln-btn").first();
+  const before = page.locator(".ll-foot a.ln-btn-pri").first();
   await expect(before).toBeVisible();
   // The title is lengthened in place: the track comes through the service worker, which page.route does not see.
   await before.evaluate((link, more) => {
     const label = [...link.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim() !== "");
-    if (label === undefined) throw new Error("the Previous button has no text");
+    if (label === undefined) throw new Error("the Next button has no text");
     label.textContent = `${label.textContent ?? ""}${more}`;
   }, long);
   await expect(before).toContainText(long.slice(2));
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  expect(await seriousOrCritical(page)).toEqual([]);
   await page.setViewportSize({ width: 390, height: 844 });
 
   await page.evaluate((key) => localStorage.removeItem(key), `parikshaa.practice.${site}.session`);
@@ -121,5 +154,5 @@ test("on a phone, on paper: the sheet and a lesson fit and pass axe; signed out 
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: day.lessons[1]!.title })).toBeVisible();
   await expect(page.getByText("Sign in for the quiz, a note and your progress")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Check yourself" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Quick check" })).toHaveCount(0);
 });

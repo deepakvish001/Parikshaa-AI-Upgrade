@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
@@ -7,44 +7,42 @@ import type { Lesson, QuizResult, TrackItem, TrackView } from "../practice/clien
 import { ScreenLink, useLearn } from "./context.tsx";
 import { courseById, courseTrack, forLanguage, inLanguageQuiz, type CodeLang } from "./courses.ts";
 import { Failed, Loading, Offline, SoonTag, useLearnData, useLearnQuery, useLesson, useOnline, usePlan, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
-import { ArrowRight, BookOpen, icon, Sparkles } from "./icons.tsx";
+import { ArrowRight, Bookmark, BookOpen, icon, Lightbulb, Lock, Sparkles, Target } from "./icons.tsx";
 import { courseFromAddress, LAUNCH_HOME, LAUNCH_TRACK } from "./launch.ts";
 import { LESSON_SCREEN, screenById, type Tri } from "./screens.ts";
 import { D, fill } from "./text.ts";
+import { langOf, useTextLang } from "./text-lang.ts";
+import { TextLangSwitch } from "./TextLang.tsx";
 import "./learn-lesson.css";
 
 /**
- * The lesson reader (tracker row 140, K2-4; the mock's `LessonBody` and
- * `LessonRail`, docs/learn/mock-v3/app/src/screens/learn.tsx), at the old
- * site's address `lessons/<lesson>`, on what the practice site's API already
- * does:
+ * The lesson reader (tracker rows 140 + 142v, K2-4 + STAGING-FINISH 2E), laid out as the mock's lesson
+ * (docs/learn/mock-v3/app/src/screens/lesson.tsx; shots `lesson-{1440,390,320}-dark`), at the old site's address
+ * `lessons/<lesson>`, on what the practice site's API already does:
  *
- * - `GET /lessons/<lesson>`: the lesson's Markdown, drawn by the brand's
- *   renderer (elements, never HTML), its minutes, a video link (http and
- *   https only, opened outside), and whether it needs Plus;
+ * - `GET /lessons/<lesson>`: the lesson's Markdown in the reading language (`?textLang`, data.tsx), drawn by the
+ *   brand's renderer (elements, never HTML; its `##` sections as h2, callouts, `[!STEPS]` cards, tables, code tabs),
+ *   on a sheet of paper with the red margin rule, under a reading-progress bar; the first paragraph is the lead;
+ * - the reading-language switch in the eyebrow (TextLang.tsx), and the content's `lang` on the content only;
  * - `POST /lessons/<lesson>/done`: marks it done, with the coins it pays;
- * - its quiz (`POST /lessons/<lesson>/quiz`): choice and number questions,
- *   asked without their answers and checked at once; each wrong one is due
- *   for revision today;
+ * - its quiz as the mock's "Quick check": one question at a time (`1 / 3`), radio cards, each checked on its own
+ *   (`POST /lessons/<lesson>/quiz` with that one question); a wrong one is due for revision today;
  * - the learner's note on it (`GET`/`PUT /notes/lesson/<lesson>`, Markdown);
- * - where it sits: the sheet it came from (`?track=`), or the plan's, or the
- *   site's only track (`GET /tracks/<track>`) gives the module's contents
- *   beside it and the items before and after;
- * - read in a course (`?course=`, courses.ts), only that course's language:
- *   the other language's code and sections are left out (`forLanguage`), and
- *   the contents and neighbours are the course's own.
+ * - where it sits: the sheet it came from (`?track=`), or the plan's, or the site's only track, gives the module's
+ *   contents in the rail, the items before and after, and "N problems use this idea" (the problems after it, up to
+ *   the next lesson: its chapter's);
+ * - the rail's "Interview angle": the lead of the lesson's own `[!INTERVIEW]` callout, with a way to it;
+ * - a bookmark, kept on this device (the API's lists hold problems only);
+ * - read in a course (`?course=`, courses.ts), only that course's language: the other language's code and sections
+ *   are left out (`forLanguage`), and the contents and neighbours are the course's own.
  *
- * Open to anyone: signed out the lesson reads in full where it is free, and
- * the quiz, the note and "done" ask to sign in. Asking Sahayak about the
- * lesson opens the Sahayak pane (its answers come with K2-6). Not shown (no
- * backend yet): the mock's language switch per lesson (a course picks the
- * code's language, and the text is one), margin notes, "interview angle" and
- * "problems that use this idea".
+ * Open to anyone: signed out the lesson reads in full where it is free, and the quiz, the note and "done" ask to sign
+ * in. "Ask Sahayak" is "Coming soon in paid plan" (1C). Not drawn: the mock's margin pen notes (no content behind
+ * them, F-21).
  */
 
 export const LL = {
   minutes: ["{n} min read", "{n} min padhai", "{n} मिनट पढ़ाई"],
-  backToSheet: ["Back to the sheet", "Sheet par wapas", "शीट पर वापस"],
   where: ["Module {m} · item {i} of {n}", "Module {m} · {n} me se {i}", "मॉड्यूल {m} · {n} में से {i}"],
   video: ["Watch the video", "Video dekho", "वीडियो देखें"],
   videoNote: ["Opens on another site", "Doosri site par khulega", "दूसरी साइट पर खुलेगा"],
@@ -59,21 +57,13 @@ export const LL = {
     "हर ट्रैक के पहले मॉड्यूल मुफ़्त हैं। प्लस इस ट्रैक का बाकी हिस्सा खोलता है।",
   ],
   seePlus: ["See Plus on the current site", "Plus abhi wali site par dekho", "प्लस अभी की साइट पर देखें"],
-  quiz: ["Check yourself", "Khud jaancho", "ख़ुद जाँचें"],
-  quizHint: [
-    "{n} questions, checked at once. A wrong answer comes back in revision today.",
-    "{n} sawaal, turant jaanche jaate hain. Galat jawab aaj revision me aata hai.",
-    "{n} सवाल, तुरंत जाँचे जाते हैं। ग़लत जवाब आज दोहराई में आता है।",
-  ],
-  quizHintOne: [
-    "One question, checked at once. A wrong answer comes back in revision today.",
-    "Ek sawaal, turant jaancha jaata hai. Galat jawab aaj revision me aata hai.",
-    "एक सवाल, तुरंत जाँचा जाता है। ग़लत जवाब आज दोहराई में आता है।",
-  ],
-  question: ["Question {i}", "Sawaal {i}", "सवाल {i}"],
+  quiz: ["Quick check", "Jhat-pat check", "त्वरित जाँच"],
+  question: ["Question {i} of {n}", "Sawaal {i} / {n}", "सवाल {i} / {n}"],
   yourAnswer: ["Your answer", "Aapka jawab", "आपका जवाब"],
-  check: ["Check my answers", "Mere jawab jaancho", "मेरे जवाब जाँचें"],
-  answerAll: ["Answer every question to check.", "Jaanchne ke liye har sawaal ka jawab do.", "जाँचने के लिए हर सवाल का जवाब दें।"],
+  check: ["Check", "Jaancho", "जाँचें"],
+  answerFirst: ["Pick an answer to check it.", "Jaanchne ke liye jawab chuno.", "जाँचने के लिए जवाब चुनें।"],
+  nextQ: ["Next question", "Agla sawaal", "अगला सवाल"],
+  seeScore: ["See my score", "Score dekho", "स्कोर देखें"],
   right: ["Right.", "Sahi.", "सही।"],
   wrong: ["Not quite. The answer: {answer}", "Sahi nahi. Jawab: {answer}", "सही नहीं। जवाब: {answer}"],
   score: ["{score} of {total} right", "{total} me se {score} sahi", "{total} में से {score} सही"],
@@ -90,7 +80,7 @@ export const LL = {
   saved: ["Note saved.", "Note save ho gaya.", "नोट सहेजा गया।"],
   askSahayak: ["Ask Sahayak about this lesson", "Is lesson par Sahayak se poochho", "इस पाठ पर सहायक से पूछें"],
   signIn: ["Sign in for the quiz, a note and your progress", "Quiz, note aur pragati ke liye sign in karo", "क्विज़, नोट और प्रगति के लिए साइन इन करें"],
-  prev: ["Before: {title}", "Pichhla: {title}", "पिछला: {title}"],
+  prev: ["Before", "Pichhla", "पिछला"],
   next: ["Next: {title}", "Agla: {title}", "अगला: {title}"],
   inModule: ["In this module", "Is module me", "इस मॉड्यूल में"],
   module: ["Module {m}", "Module {m}", "मॉड्यूल {m}"],
@@ -98,6 +88,16 @@ export const LL = {
   stTried: ["tried", "koshish ki", "कोशिश की"],
   stLocked: ["needs Plus", "Plus chahiye", "प्लस चाहिए"],
   here: ["you are here", "aap yahan hain", "आप यहाँ हैं"],
+  bookmark: ["Bookmark this lesson", "Is lesson ko bookmark karo", "इस पाठ को बुकमार्क करें"],
+  bookmarked: ["Bookmarked on this device.", "Is device par bookmark ho gaya.", "इस डिवाइस पर बुकमार्क हुआ।"],
+  unbookmarked: ["Bookmark removed.", "Bookmark hat gaya.", "बुकमार्क हटा।"],
+  interview: ["Interview angle", "Interview angle", "इंटरव्यू का पहलू"],
+  interviewGo: ["Read the questions", "Sawaal padho", "सवाल पढ़ें"],
+  ideaOne: ["1 problem uses this idea", "1 problem me ye idea", "1 प्रश्न में यह विचार"],
+  idea: ["{n} problems use this idea", "{n} problems me ye idea", "{n} प्रश्नों में यह विचार"],
+  practise: ["Practise", "Practice karo", "अभ्यास करें"],
+  copy: ["Copy code", "Code copy karo", "कोड कॉपी करें"],
+  copied: ["Copied", "Copy ho gaya", "कॉपी हुआ"],
   notFoundTitle: ["No lesson at this address", "Is pate par koi lesson nahi", "इस पते पर कोई पाठ नहीं"],
   notFoundBody: ["It may have been moved or taken down. The sheet has every lesson in order.", "Shayad hata ya badal diya gaya. Sheet me har lesson kram se hai.", "शायद हटा या बदल दिया गया। शीट में हर पाठ क्रम से है।"],
   toSheet: ["Open the sheet", "Sheet kholo", "शीट खोलें"],
@@ -112,13 +112,7 @@ const ArrowLeft = icon(
   </>,
 );
 const Check = icon("check", <path d="M20 6 9 17l-5-5" />);
-const Lock = icon(
-  "lock",
-  <>
-    <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-  </>,
-);
+const X = icon("x", <path d="M18 6 6 18M6 6l12 12" />);
 const Play = icon("play", <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />);
 
 /** Only an http(s) address opens: anything else (a script, a data address) is not a link. */
@@ -154,6 +148,80 @@ export function placeOf(view: TrackView, slug: string) {
   const here = all[at]!;
   const mod = view.modules[here.module]!;
   return { module: here.module, title: mod.title, index: here.index, of: mod.items.length, items: mod.items, prev: all[at - 1]?.item ?? null, next: all[at + 1]?.item ?? null };
+}
+
+/** The problems that use a lesson's idea: those after it in its module, up to the next lesson (its chapter's). */
+export function ideaProblems(items: readonly TrackItem[], slug: string): readonly TrackItem[] {
+  const at = items.findIndex((x) => x.kind === "lesson" && x.slug === slug);
+  const out: TrackItem[] = [];
+  if (at < 0) return out;
+  for (const item of items.slice(at + 1)) {
+    if (item.kind === "lesson") break;
+    out.push(item);
+  }
+  return out;
+}
+
+/** The longest lead the rail's "Interview angle" shows; a longer one is cut at a word. */
+const LEAD_MAX = 280;
+
+/**
+ * The rail's "Interview angle": the first paragraph of the lesson's first `> [!INTERVIEW]` callout (STAGING-FINISH
+ * §3), bold marks dropped, cut at a word past 280 characters (never inside inline code). Null without one.
+ */
+export function interviewLead(body: string): string | null {
+  const lines = body.split("\n");
+  const start = lines.findIndex((line) => /^ {0,3}>[ \t]*\[!interview\]/i.test(line));
+  if (start < 0) return null;
+  const words: string[] = [];
+  const first = lines[start]!.replace(/^ {0,3}>[ \t]*\[!interview\][ \t]*/i, "").trim();
+  if (first !== "") words.push(first);
+  for (const line of lines.slice(start + 1)) {
+    const quoted = /^ {0,3}>(.*)$/.exec(line);
+    if (quoted === null) break;
+    const text = quoted[1]!.trim();
+    // Only a paragraph is a lead: a blank line ends it, and a list, a table, code or a heading is not one.
+    const other = text === "" || /^(?:>|[-*+][ \t]|\d+[.)][ \t]|\||```|~~~|#)/.test(text);
+    if (other && words.length > 0) break;
+    if (!other) words.push(text);
+  }
+  if (words.length === 0) return null;
+  const lead = words.join(" ").replace(/\*\*|__/g, "");
+  if (lead.length <= LEAD_MAX) return lead;
+  let cut = lead.slice(0, LEAD_MAX);
+  cut = cut.slice(0, Math.max(cut.lastIndexOf(" "), 1));
+  if ((cut.match(/`/g)?.length ?? 0) % 2 === 1) cut = cut.slice(0, cut.lastIndexOf("`"));
+  return `${cut.trimEnd()}…`;
+}
+
+/** Where this device keeps the lessons a learner bookmarked (the API's lists hold problems only). */
+export const SAVED_LESSONS = "parikshaa.learn.lessons.saved";
+const SAVED_MAX = 200;
+
+export interface SavedLesson {
+  readonly slug: string;
+  readonly title: string;
+}
+
+/** The lessons bookmarked on this device, newest first; none where storage is blocked or holds something else. */
+export function savedLessons(): readonly SavedLesson[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(SAVED_LESSONS) ?? "[]");
+    return Array.isArray(value) ? value.filter((x): x is SavedLesson => typeof x?.slug === "string" && typeof x?.title === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Bookmark a lesson or take it off; false where storage would not take it. */
+export function saveLesson(lesson: SavedLesson, on: boolean): boolean {
+  const rest = savedLessons().filter((x) => x.slug !== lesson.slug);
+  try {
+    localStorage.setItem(SAVED_LESSONS, JSON.stringify((on ? [{ slug: lesson.slug, title: lesson.title }, ...rest] : rest).slice(0, SAVED_MAX)));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function Frame({ children }: { readonly children: ReactNode }) {
@@ -223,6 +291,61 @@ function useTrackOf(): string | null {
   return tracks.data?.length === 1 ? tracks.data[0]!.slug : null;
 }
 
+/** How far down the paper the reader is, as a bar over it (the mock's `.read-prog`). Drawn straight to the bar, not through React. */
+function ReadProgress({ of }: { readonly of: RefObject<HTMLElement | null> }) {
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    let frame = 0;
+    const draw = () => {
+      frame = 0;
+      const page = of.current;
+      if (page === null || bar.current === null) return;
+      const box = page.getBoundingClientRect();
+      const span = box.height - window.innerHeight;
+      const read = span <= 0 ? (box.bottom <= window.innerHeight ? 1 : 0) : Math.min(1, Math.max(0, -box.top / span));
+      bar.current.style.transform = `scaleX(${read})`;
+    };
+    const later = () => {
+      if (frame === 0) frame = requestAnimationFrame(draw);
+    };
+    draw();
+    // Captured, so a scroll in the shell's own box counts as the window's does.
+    document.addEventListener("scroll", later, { capture: true, passive: true });
+    window.addEventListener("resize", later, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("scroll", later, { capture: true });
+      window.removeEventListener("resize", later);
+    };
+  }, [of]);
+  return (
+    <div className="ll-prog" aria-hidden="true">
+      <i ref={bar} />
+    </div>
+  );
+}
+
+function SaveButton({ lesson }: { readonly lesson: Lesson }) {
+  const { t, notify } = useLearn();
+  const [on, setOn] = useState(() => savedLessons().some((x) => x.slug === lesson.slug));
+  return (
+    <button
+      type="button"
+      className={`ln-icon-btn ll-save${on ? " ll-saved" : ""}`}
+      aria-pressed={on}
+      aria-label={t(LL.bookmark)}
+      title={t(LL.bookmark)}
+      onClick={() => {
+        if (!saveLesson(lesson, !on)) return;
+        setOn(!on);
+        notify({ tone: "ok", text: t(on ? LL.unbookmarked : LL.bookmarked) });
+      }}
+    >
+      <Bookmark aria-hidden="true" />
+    </button>
+  );
+}
+
 function Reader({ lesson }: { readonly lesson: Lesson }) {
   const { t, site, openSahayak, setHere, launch = false } = useLearn();
   const { signedIn } = useLearnData();
@@ -233,6 +356,7 @@ function Reader({ lesson }: { readonly lesson: Lesson }) {
     return () => setHere(null);
   }, [lesson.slug, lesson.title, lesson.locked, setHere]);
   const online = useOnline();
+  const paper = useRef<HTMLElement>(null);
   const trackSlug = useTrackOf();
   const track = useTrack(trackSlug);
   // Read in a course: its language only, and its own contents and neighbours.
@@ -240,9 +364,14 @@ function Reader({ lesson }: { readonly lesson: Lesson }) {
   const course = courseById(courseId) ?? null;
   const inCourse = course?.id ?? null;
   const body = useMemo(() => forLanguage(lesson.body, course?.lang ?? null), [lesson.body, course]);
+  const lead = useMemo(() => (lesson.locked ? null : interviewLead(body)), [body, lesson.locked]);
   const held = track.data === undefined ? undefined : course === null ? track.data : courseTrack(track.data, course);
   const place = held === undefined ? null : placeOf(held, lesson.slug);
+  const problems = place === null ? [] : ideaProblems(place.items, lesson.slug);
+  const practise = problems.find((p) => p.status !== "done" && !p.locked) ?? problems[0];
   const video = safeVideo(lesson.videoUrl);
+  // The content's language, on the content only: the menus and buttons around it are Learn's own words.
+  const lang = langOf(lesson.textLanguage);
   // Where signing in comes back to: this lesson, in the sheet and the course it is read in.
   const sheet = trackFromAddress();
   const kept = [sheet === null ? null : `track=${sheet}`, inCourse === null ? null : `course=${inCourse}`].filter((x) => x !== null);
@@ -253,9 +382,16 @@ function Reader({ lesson }: { readonly lesson: Lesson }) {
     : track.data === undefined ? null
     : launch ? { to: LAUNCH_HOME, label: t(screenById(LAUNCH_HOME)!.title) }
     : { to: `sheet/${encodeURIComponent(track.data.slug)}`, label: track.data.title };
+  const toInterview = () => {
+    const box = paper.current?.querySelector<HTMLElement>(".ll-body .md-interview");
+    if (box === null || box === undefined) return;
+    box.tabIndex = -1;
+    box.scrollIntoView?.({ block: "start", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true ? "auto" : "smooth" });
+    box.focus({ preventScroll: true });
+  };
   return (
     <div className="ll-page">
-      <article className="ll-main" aria-labelledby="ll-title">
+      <div className="ll-main">
         {online ? null : <Offline />}
         <div className="ll-top">
           {back === null ? null : (
@@ -265,105 +401,142 @@ function Reader({ lesson }: { readonly lesson: Lesson }) {
             </ScreenLink>
           )}
           {place === null ? null : <span className="ln-faint">{fill(t(LL.where), { m: place.module + 1, i: place.index + 1, n: place.of })}</span>}
+          <span className="ln-grow" />
+          {lesson.locked ? null : <SaveButton lesson={lesson} />}
         </div>
-        <header className="ll-head">
-          <p className="ln-eyebrow">{fill(t(LL.minutes), { n: lesson.estMinutes })}</p>
-          <h1 className="ll-title" id="ll-title">
-            {lesson.title}
-          </h1>
-          <div className="ll-acts">
-            {signedIn && !lesson.locked ? <DoneButton lesson={lesson} offline={!online} /> : null}
-            {video === null || lesson.locked ? null : (
-              <a className="ln-btn" href={video} target="_blank" rel="noopener noreferrer">
+        <ReadProgress of={paper} />
+        <article className="ll-paper" aria-labelledby="ll-title" ref={paper}>
+          <header className="ll-head">
+            <p className="ln-eyebrow ll-eye">{fill(t(LL.minutes), { n: lesson.estMinutes })}</p>
+            {lesson.locked ? null : <TextLangSwitch className="ll-tl" languages={lesson.textLanguages} served={lesson.textLanguage} />}
+            <h1 className="ll-title" id="ll-title" data-content lang={lang}>
+              {lesson.title}
+            </h1>
+          </header>
+          {video === null || lesson.locked ? null : (
+            <div className="ll-acts">
+              <a className="ln-btn ln-btn-sm" href={video} target="_blank" rel="noopener noreferrer">
                 <Play aria-hidden="true" />
                 {t(LL.video)}
                 <span className="ln-sr"> ({t(LL.videoNote)})</span>
               </a>
+            </div>
+          )}
+          {lesson.locked ? (
+            <section className="ln-card ll-locked" aria-labelledby="ll-locked">
+              <Lock aria-hidden="true" />
+              <div className="ln-grow">
+                <h2 className="ln-h3" id="ll-locked">
+                  {t(LL.lockedTitle)}
+                </h2>
+                <p className="ln-faint">{t(LL.lockedBody)}</p>
+              </div>
+              <a className="ln-btn ln-btn-pri" href={`/practice/${encodeURIComponent(site)}/plus?learn_v2=0`}>
+                {t(LL.seePlus)}
+              </a>
+            </section>
+          ) : (
+            <div className="ln-md ll-body" data-content lang={lang}>
+              <Markdown source={body} headingBase={1} codeLines copy={{ label: t(LL.copy), done: t(LL.copied) }} />
+            </div>
+          )}
+          {lesson.locked ? null : !signedIn ? (
+            <p className="ln-notice ln-notice-info ll-signin">
+              <span className="ln-grow">{t(LL.signIn)}</span>
+              <ScreenLink to={`signin?next=${encodeURIComponent(next)}`} className="ln-btn ln-btn-sm ln-btn-pri">
+                {t(D.signIn)}
+              </ScreenLink>
+            </p>
+          ) : lesson.quiz.length === 0 ? null : (
+            <QuickCheck lesson={lesson} lang={course?.lang ?? null} offline={!online} />
+          )}
+          <div className="ll-foot">
+            {lesson.locked ? null : (
+              <button type="button" className="ln-btn ln-btn-ai" onClick={() => openSahayak({ kind: "lesson", slug: lesson.slug, title: lesson.title })}>
+                <Sparkles aria-hidden="true" />
+                {t(LL.askSahayak)}
+                <SoonTag />
+              </button>
+            )}
+            <span className="ln-grow" />
+            {signedIn && !lesson.locked ? <DoneButton lesson={lesson} offline={!online} /> : null}
+            {place === null || track.data === undefined ? null : (
+              <>
+                {place.prev === null ? null : (
+                  <ScreenLink to={itemPath(place.prev, track.data.slug, inCourse)} className="ln-btn ln-btn-ghost">
+                    <ArrowLeft aria-hidden="true" />
+                    {t(LL.prev)}
+                    {/* The title in the name only: the foot keeps to one line beside "Next: <title>"; the rail lists it. */}
+                    <span className="ln-sr" data-content>{`: ${place.prev.title}`}</span>
+                  </ScreenLink>
+                )}
+                {place.next === null ? null : (
+                  <ScreenLink to={itemPath(place.next, track.data.slug, inCourse)} className="ln-btn ln-btn-pri">
+                    {fill(t(LL.next), { title: place.next.title })}
+                    <ArrowRight aria-hidden="true" />
+                  </ScreenLink>
+                )}
+              </>
             )}
           </div>
-        </header>
-        {lesson.locked ? (
-          <section className="ln-card ll-locked" aria-labelledby="ll-locked">
-            <Lock aria-hidden="true" />
-            <div className="ln-grow">
-              <h2 className="ln-h3" id="ll-locked">
-                {t(LL.lockedTitle)}
-              </h2>
-              <p className="ln-faint">{t(LL.lockedBody)}</p>
+        </article>
+        {signedIn && !lesson.locked ? <LessonNote slug={lesson.slug} offline={!online} /> : null}
+      </div>
+      <div className="ll-rail">
+        {place === null || track.data === undefined ? null : (
+          <nav className="ln-card ll-toc" aria-label={t(LL.inModule)}>
+            <p className="ln-eyebrow">{fill(t(LL.module), { m: place.module + 1 })}</p>
+            <b className="ll-toc-title" data-content>
+              {place.title}
+            </b>
+            <ol>
+              {place.items.map((item, i) => {
+                const here = item.kind === "lesson" && item.slug === lesson.slug;
+                const status = item.status === "done" ? LL.stDone : item.locked ? LL.stLocked : item.status === "attempted" ? LL.stTried : null;
+                return (
+                  <li key={`${item.kind}-${item.slug}`} className={here ? "ll-here" : item.status === "done" ? "ll-done" : undefined}>
+                    <ScreenLink to={itemPath(item, track.data!.slug, inCourse)} current={here}>
+                      <span className="ll-toc-n" aria-hidden="true">
+                        {item.status === "done" ? <Check /> : i + 1}
+                      </span>
+                      <span data-content>{item.title}</span>
+                      {status === null ? null : <span className="ln-sr"> ({t(status)})</span>}
+                      {here ? <span className="ln-sr"> ({t(LL.here)})</span> : null}
+                    </ScreenLink>
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+        )}
+        {lead === null ? null : (
+          <section className="ln-card ll-card" aria-labelledby="ll-angle">
+            <h2 className="ll-card-h" id="ll-angle">
+              <Lightbulb aria-hidden="true" />
+              {t(LL.interview)}
+            </h2>
+            <div className="ln-md ll-angle" data-content lang={lang}>
+              <Markdown source={lead} />
             </div>
-            <a className="ln-btn ln-btn-pri" href={`/practice/${encodeURIComponent(site)}/plus?learn_v2=0`}>
-              {t(LL.seePlus)}
-            </a>
+            <button type="button" className="ln-btn ln-btn-sm ln-btn-ghost ll-angle-go" onClick={toInterview}>
+              {t(LL.interviewGo)}
+              <ArrowRight aria-hidden="true" />
+            </button>
           </section>
-        ) : (
-          <div className="ln-md ll-body" data-content>
-            <Markdown source={body} />
+        )}
+        {practise === undefined || track.data === undefined ? null : (
+          <div className="ln-card ll-card ll-idea">
+            <Target aria-hidden="true" />
+            <span className="ln-grow">{problems.length === 1 ? t(LL.ideaOne) : fill(t(LL.idea), { n: problems.length })}</span>
+            <ScreenLink to={itemPath(practise, track.data.slug, inCourse)} className="ln-btn ln-btn-sm">
+              {t(LL.practise)}
+              <span className="ln-sr" data-content>
+                {`: ${practise.title}`}
+              </span>
+            </ScreenLink>
           </div>
         )}
-        {lesson.locked ? null : !signedIn ? (
-          <p className="ln-notice ln-notice-info ll-signin">
-            <span className="ln-grow">{t(LL.signIn)}</span>
-            <ScreenLink to={`signin?next=${encodeURIComponent(next)}`} className="ln-btn ln-btn-sm ln-btn-pri">
-              {t(D.signIn)}
-            </ScreenLink>
-          </p>
-        ) : (
-          <>
-            {lesson.quiz.length === 0 ? null : <Quiz lesson={lesson} lang={course?.lang ?? null} offline={!online} />}
-            <LessonNote slug={lesson.slug} offline={!online} />
-          </>
-        )}
-        <div className="ll-foot">
-          {lesson.locked ? null : (
-            <button type="button" className="ln-btn ln-btn-ai" onClick={() => openSahayak({ kind: "lesson", slug: lesson.slug, title: lesson.title })}>
-              <Sparkles aria-hidden="true" />
-              {t(LL.askSahayak)}
-              <SoonTag />
-            </button>
-          )}
-          <span className="ln-grow" />
-          {place === null || track.data === undefined ? null : (
-            <>
-              {place.prev === null ? null : (
-                <ScreenLink to={itemPath(place.prev, track.data.slug, inCourse)} className="ln-btn">
-                  <ArrowLeft aria-hidden="true" />
-                  {fill(t(LL.prev), { title: place.prev.title })}
-                </ScreenLink>
-              )}
-              {place.next === null ? null : (
-                <ScreenLink to={itemPath(place.next, track.data.slug, inCourse)} className="ln-btn ln-btn-pri">
-                  {fill(t(LL.next), { title: place.next.title })}
-                  <ArrowRight aria-hidden="true" />
-                </ScreenLink>
-              )}
-            </>
-          )}
-        </div>
-      </article>
-      {place === null || track.data === undefined ? null : (
-        <nav className="ln-card ll-toc" aria-label={t(LL.inModule)}>
-          <p className="ln-eyebrow">{fill(t(LL.module), { m: place.module + 1 })}</p>
-          <b className="ll-toc-title">{place.title}</b>
-          <ol>
-            {place.items.map((item, i) => {
-              const here = item.kind === "lesson" && item.slug === lesson.slug;
-              const status = item.status === "done" ? LL.stDone : item.locked ? LL.stLocked : item.status === "attempted" ? LL.stTried : null;
-              return (
-                <li key={`${item.kind}-${item.slug}`} className={here ? "ll-here" : item.status === "done" ? "ll-done" : undefined}>
-                  <span className="ll-toc-n" aria-hidden="true">
-                    {item.status === "done" ? <Check /> : i + 1}
-                  </span>
-                  <ScreenLink to={itemPath(item, track.data!.slug, inCourse)} current={here}>
-                    {item.title}
-                    {status === null ? null : <span className="ln-sr"> ({t(status)})</span>}
-                    {here ? <span className="ln-sr"> ({t(LL.here)})</span> : null}
-                  </ScreenLink>
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
-      )}
+      </div>
     </div>
   );
 }
@@ -381,7 +554,7 @@ function DoneButton({ lesson, offline }: { readonly lesson: Lesson; readonly off
   });
   if (lesson.done || done.isSuccess) {
     return (
-      <span className="ln-badge ln-tone-tick">
+      <span className="ln-badge ln-tone-tick ll-done-badge">
         <Check aria-hidden="true" />
         {t(LL.doneAlready)}
       </span>
@@ -389,7 +562,7 @@ function DoneButton({ lesson, offline }: { readonly lesson: Lesson; readonly off
   }
   return (
     <>
-      <button type="button" className="ln-btn ln-btn-pri" disabled={done.isPending || offline} onClick={() => done.mutate()}>
+      <button type="button" className="ln-btn" disabled={done.isPending || offline} onClick={() => done.mutate()}>
         <Check aria-hidden="true" />
         {t(LL.done)}
       </button>
@@ -398,141 +571,214 @@ function DoneButton({ lesson, offline }: { readonly lesson: Lesson; readonly off
   );
 }
 
-/** What an answer says, in the question's own words: the options it names, or the number. */
-export function answerText(question: Lesson["quiz"][number]["question"], answer: string): string {
-  if (question.kind !== "mcq") return answer;
-  const picked = answer
-    .split(",")
-    .map((x) => Number(x.trim()))
-    .filter((n) => Number.isInteger(n))
-    .map((n) => question.options[n])
-    .filter((x): x is string => x !== undefined);
-  return picked.length === 0 ? answer : picked.join(", ");
+type Question = Lesson["quiz"][number]["question"];
+type Outcome = QuizResult["results"][number];
+
+/**
+ * The options a checked answer names as right. The quiz route says a choice's answer in its options' own words,
+ * joined by ", " (`takeLessonQuiz` in the API's prep.ts), never by their places: an option that reads "3" is that
+ * option, not the fourth one. One option's words first; else the answer read left to right as options joined by
+ * ", " (an option may hold ", " itself). Nothing is marked when the answer names no option.
+ */
+export function rightOptions(question: Question, answer: string): ReadonlySet<number> {
+  if (question.kind !== "mcq" || answer === "") return new Set();
+  const options = question.options;
+  const whole = options.indexOf(answer);
+  if (whole >= 0) return new Set([whole]);
+  const read = (from: number): number[] | null => {
+    for (const [i, option] of options.entries()) {
+      if (option === "" || !answer.startsWith(option, from)) continue;
+      const end = from + option.length;
+      if (end === answer.length) return [i];
+      if (!answer.startsWith(", ", end)) continue;
+      const rest = read(end + 2);
+      if (rest !== null) return [i, ...rest];
+    }
+    return null;
+  };
+  return new Set(read(0) ?? []);
 }
 
 /**
- * A lesson's quiz. Read in a course in one language, the questions about the
- * other language alone are not asked (`inLanguageQuiz`), and only the ones
- * asked are checked; when every question is about the other language, all are.
+ * A lesson's quiz, as the mock's "Quick check": one question at a time (`1 / 3`), radio cards, each checked on its
+ * own (the quiz route with that one question), its answer and explanation shown before the next; then the score.
+ * Read in a course in one language, the questions about the other language alone are not asked (`inLanguageQuiz`);
+ * when every question is about the other language, all are.
  */
-function Quiz({ lesson, lang, offline }: { readonly lesson: Lesson; readonly lang: CodeLang | null; readonly offline: boolean }) {
+function QuickCheck({ lesson, lang, offline }: { readonly lesson: Lesson; readonly lang: CodeLang | null; readonly offline: boolean }) {
   const { t, site } = useLearn();
   const { client } = useLearnData();
+  const { textLang } = useTextLang();
   const queryClient = useQueryClient();
   const id = useId();
-  const [answers, setAnswers] = useState<Readonly<Record<string, string>>>({});
-  const scoreRef = useRef<HTMLParagraphElement>(null);
   const quiz = useMemo(() => {
     const own = lesson.quiz.filter((q) => inLanguageQuiz({ stem: q.question.stem, options: q.question.kind === "mcq" ? q.question.options : [] }, lang));
     return own.length === 0 ? lesson.quiz : own;
   }, [lesson.quiz, lang]);
+  const [at, setAt] = useState(0);
+  const [answers, setAnswers] = useState<Readonly<Record<string, string>>>({});
+  const [outcomes, setOutcomes] = useState<Readonly<Record<string, Outcome>>>({});
+  const [revise, setRevise] = useState(0);
+  const [finished, setFinished] = useState(false);
+  // Where focus goes next: the verdict once checked, the next question's words, the score.
+  const focus = useRef<"verdict" | "stem" | "score" | null>(null);
+  const verdictRef = useRef<HTMLDivElement>(null);
+  const stemRef = useRef<HTMLDivElement>(null);
+  const scoreRef = useRef<HTMLParagraphElement>(null);
   const check = useMutation({
-    mutationFn: (): Promise<QuizResult> => client.lessonQuiz(lesson.slug, answers, quiz.length < lesson.quiz.length ? quiz.map((q) => q.slug) : undefined),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["practice", site] }),
+    mutationFn: (slug: string): Promise<QuizResult> => client.lessonQuiz(lesson.slug, { [slug]: answers[slug] ?? "" }, [slug], { textLang }),
+    onSuccess: async (result, slug) => {
+      const outcome = result.results.find((r) => r.slug === slug) ?? result.results[0];
+      if (outcome !== undefined) setOutcomes((was) => ({ ...was, [slug]: outcome }));
+      focus.current = "verdict";
+      if (result.revise > 0) {
+        setRevise((n) => n + result.revise);
+        // A wrong answer is a revision card due today: Aaj and the revision page count it.
+        await queryClient.invalidateQueries({ queryKey: ["practice", site] });
+      }
+    },
   });
-  const result = check.data;
+  const q = quiz[Math.min(at, quiz.length - 1)]!;
+  const outcome = outcomes[q.slug];
   useEffect(() => {
-    if (result !== undefined) scoreRef.current?.focus();
-  }, [result]);
-  const outcome = new Map((result?.results ?? []).map((r) => [r.slug, r]));
-  const ready = quiz.every((q) => (answers[q.slug] ?? "").trim() !== "");
-  const set = (slug: string, value: string) => setAnswers((was) => ({ ...was, [slug]: value }));
+    const where = focus.current;
+    focus.current = null;
+    if (where === "verdict") verdictRef.current?.focus();
+    else if (where === "stem") stemRef.current?.focus();
+    else if (where === "score") scoreRef.current?.focus();
+  }, [outcome, at, finished]);
+  const value = answers[q.slug] ?? "";
+  const ready = value.trim() !== "";
+  const set = (next: string) => setAnswers((was) => ({ ...was, [q.slug]: next }));
+  const right = outcome === undefined ? null : rightOptions(q.question, outcome.answer);
+  const score = Object.values(outcomes).filter((o) => o.right).length;
+  const restart = () => {
+    check.reset();
+    setAnswers({});
+    setOutcomes({});
+    setRevise(0);
+    setAt(0);
+    setFinished(false);
+    focus.current = "stem";
+  };
   return (
-    <section className="ln-card ll-quiz" aria-labelledby={`${id}-h`}>
-      <h2 className="ln-h3" id={`${id}-h`}>
-        {t(LL.quiz)}
-      </h2>
-      <p className="ln-faint">{quiz.length === 1 ? t(LL.quizHintOne) : fill(t(LL.quizHint), { n: quiz.length })}</p>
-      <ol className="ll-qs">
-        {quiz.map((q, i) => {
-          const r = outcome.get(q.slug);
-          const name = `${id}-${q.slug}`;
-          const value = answers[q.slug] ?? "";
-          const locked = result !== undefined;
-          return (
-            <li key={q.slug} className={r === undefined ? undefined : r.right ? "ll-right" : "ll-wrong"}>
-              <fieldset className="ll-q">
-                <legend className="ln-sr">{fill(t(LL.question), { i: i + 1 })}</legend>
-                <div className="ln-md ll-stem" data-content>
-                  <Markdown source={q.question.stem} />
-                </div>
-                {q.question.kind === "mcq" ? (
-                  <div className="ll-options">
-                    {q.question.options.map((option, oi) => {
-                      const chosen = q.question.kind === "mcq" && q.question.multiple ? value.split(",").includes(String(oi)) : value === String(oi);
-                      const multiple = q.question.kind === "mcq" && q.question.multiple;
-                      return (
-                        <label key={`${oi}-${option}`} className={`ll-option${chosen ? " ll-on" : ""}`}>
-                          <input
-                            type={multiple ? "checkbox" : "radio"}
-                            name={name}
-                            checked={chosen}
-                            disabled={locked}
-                            onChange={() => {
-                              if (!multiple) return set(q.slug, String(oi));
-                              const now = new Set(value === "" ? [] : value.split(","));
-                              if (now.has(String(oi))) now.delete(String(oi));
-                              else now.add(String(oi));
-                              set(q.slug, [...now].map(Number).sort((a, b) => a - b).join(","));
-                            }}
-                          />
-                          <span data-content>{option}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <label className="ln-field ll-num">
-                    <span>{t(LL.yourAnswer)}</span>
-                    <input className="ln-input" inputMode={q.question.kind === "numeric" ? "decimal" : "text"} value={value} disabled={locked} maxLength={200} onChange={(event) => set(q.slug, event.target.value)} />
-                  </label>
-                )}
-              </fieldset>
-              {r === undefined ? null : (
-                <div className={`ll-verdict ${r.right ? "ll-v-right" : "ll-v-wrong"}`}>
-                  <p>
-                    <b>{r.right ? t(LL.right) : fill(t(LL.wrong), { answer: answerText(q.question, r.answer) })}</b>
-                  </p>
-                  {r.explanation.trim() === "" ? null : (
-                    <div className="ln-md" data-content>
-                      <Markdown source={r.explanation} />
-                    </div>
-                  )}
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-      {check.isError ? <Failed error={check.error} onRetry={() => check.mutate()} headingLevel={3} /> : null}
-      {result === undefined ? (
-        <div className="ll-row">
-          <button type="button" className="ln-btn ln-btn-pri" disabled={!ready || check.isPending || offline} onClick={() => check.mutate()} aria-describedby={ready ? undefined : `${id}-why`}>
-            {t(LL.check)}
-          </button>
-          {ready ? null : (
-            <span className="ln-faint" id={`${id}-why`}>
-              {t(LL.answerAll)}
-            </span>
-          )}
-        </div>
-      ) : (
+    <section className="ll-try" aria-labelledby={`${id}-h`}>
+      <div className="ll-try-h">
+        <h2 className="ln-eyebrow" id={`${id}-h`}>
+          {t(LL.quiz)}
+        </h2>
+        {finished ? null : (
+          <span className="ln-faint" aria-hidden="true">
+            {at + 1} / {quiz.length}
+          </span>
+        )}
+      </div>
+      {finished ? (
         <div className="ll-row">
           <p className="ll-score" ref={scoreRef} tabIndex={-1} role="status">
-            <b>{fill(t(LL.score), { score: result.score, total: result.total })}</b>
-            {result.revise === 0 ? null : <span className="ln-badge ln-tone-red">{fill(t(LL.revise), { n: result.revise })}</span>}
+            <b>{fill(t(LL.score), { score, total: quiz.length })}</b>
+            {revise === 0 ? null : <span className="ln-badge ln-tone-red">{fill(t(LL.revise), { n: revise })}</span>}
           </p>
-          <button
-            type="button"
-            className="ln-btn"
-            onClick={() => {
-              check.reset();
-              setAnswers({});
-            }}
-          >
+          <button type="button" className="ln-btn" onClick={restart}>
             {t(LL.again)}
           </button>
         </div>
+      ) : (
+        <>
+          <fieldset className="ll-q" key={q.slug}>
+            <legend className="ln-sr">{fill(t(LL.question), { i: at + 1, n: quiz.length })}</legend>
+            <div className="ln-md ll-stem" data-content ref={stemRef} tabIndex={-1}>
+              <Markdown source={q.question.stem} />
+            </div>
+            {q.question.kind === "mcq" ? (
+              <div className="ll-options">
+                {q.question.options.map((option, oi) => {
+                  const multiple = q.question.kind === "mcq" && q.question.multiple;
+                  const chosen = multiple ? value.split(",").includes(String(oi)) : value === String(oi);
+                  // A choice the route called right is right, even where its answer's words name no option.
+                  const mark = right === null ? "" : right.has(oi) || (chosen && outcome?.right === true) ? " ll-right" : chosen ? " ll-wrong" : "";
+                  return (
+                    <label key={`${oi}-${option}`} className={`ll-option${chosen ? " ll-on" : ""}${mark}`}>
+                      <input
+                        type={multiple ? "checkbox" : "radio"}
+                        name={`${id}-${q.slug}`}
+                        checked={chosen}
+                        disabled={outcome !== undefined}
+                        onChange={() => {
+                          if (!multiple) return set(String(oi));
+                          const now = new Set(value === "" ? [] : value.split(","));
+                          if (now.has(String(oi))) now.delete(String(oi));
+                          else now.add(String(oi));
+                          set([...now].map(Number).sort((a, b) => a - b).join(","));
+                        }}
+                      />
+                      <span className="ln-grow" data-content>
+                        {option}
+                      </span>
+                      {right === null ? null : right.has(oi) ? <Check aria-hidden="true" className="ll-tick" /> : chosen ? <X aria-hidden="true" className="ll-cross" /> : null}
+                    </label>
+                  );
+                })}
+              </div>
+            ) : (
+              <label className="ln-field ll-num">
+                <span>{t(LL.yourAnswer)}</span>
+                <input className="ln-input" inputMode={q.question.kind === "numeric" ? "decimal" : "text"} value={value} disabled={outcome !== undefined} maxLength={200} onChange={(event) => set(event.target.value)} />
+              </label>
+            )}
+          </fieldset>
+          {outcome === undefined ? null : (
+            <div className={`ll-verdict ${outcome.right ? "ll-v-right" : "ll-v-wrong"}`} ref={verdictRef} tabIndex={-1}>
+              <p>
+                <b>{outcome.right ? t(LL.right) : fill(t(LL.wrong), { answer: outcome.answer })}</b>
+              </p>
+              {outcome.explanation.trim() === "" ? null : (
+                <div className="ln-md" data-content>
+                  <Markdown source={outcome.explanation} />
+                </div>
+              )}
+            </div>
+          )}
+          {check.isError ? <Failed error={check.error} onRetry={() => check.mutate(q.slug)} headingLevel={3} /> : null}
+          <div className="ll-row">
+            {outcome === undefined ? (
+              <>
+                <button type="button" className="ln-btn ln-btn-pri" disabled={!ready || check.isPending || offline} onClick={() => check.mutate(q.slug)} aria-describedby={ready ? undefined : `${id}-why`}>
+                  {t(LL.check)}
+                </button>
+                {ready ? null : (
+                  <span className="ln-faint" id={`${id}-why`}>
+                    {t(LL.answerFirst)}
+                  </span>
+                )}
+              </>
+            ) : at + 1 < quiz.length ? (
+              <button
+                type="button"
+                className="ln-btn ln-btn-pri"
+                onClick={() => {
+                  check.reset();
+                  focus.current = "stem";
+                  setAt(at + 1);
+                }}
+              >
+                {t(LL.nextQ)}
+                <ArrowRight aria-hidden="true" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="ln-btn ln-btn-pri"
+                onClick={() => {
+                  focus.current = "score";
+                  setFinished(true);
+                }}
+              >
+                {t(LL.seeScore)}
+              </button>
+            )}
+          </div>
+        </>
       )}
     </section>
   );
