@@ -136,7 +136,7 @@ test("Java from zero is the mirror, with what was done in the other courses done
   await expect(article.locator('pre[data-language="java"]')).toHaveCount(1);
   await expect(article.locator('pre[data-language="cpp"]')).toHaveCount(0);
   await expect(article.getByRole("heading", { name: "The shape of a Java program" })).toBeVisible();
-  await article.getByRole("link", { name: "Java from zero" }).click();
+  await page.locator(".ll-top").getByRole("link", { name: "Java from zero" }).click();
   await page.getByRole("button", { name: /^Problems \d+\/\d+ , Errors are friends$/ }).click();
   await page.getByRole("link", { name: "Say hello to a name" }).click();
   await expect(page.getByRole("combobox", { name: "Language" })).toHaveValue("java");
