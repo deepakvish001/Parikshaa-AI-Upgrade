@@ -1,10 +1,11 @@
-import { lazy, Suspense, useCallback, useId, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useId, useRef, useState, type ComponentProps, type ComponentType, type KeyboardEvent, type LazyExoticComponent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useMutation } from "@tanstack/react-query";
 import { Empty } from "@parikshaa/brand/kit";
 import type { CodeAction, CodeText } from "@parikshaa/brand/markdown";
 import { Drawer } from "@parikshaa/brand/ui";
 import { ApiError, type RunOutcome } from "../api.ts";
+import type { CodeEditor as TheEditor } from "../components/CodeEditor.tsx";
 import { LANGUAGE_NAMES, memory } from "../components/code-meta.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, hereAsNext, useLearnData, useOnline } from "./data.tsx";
@@ -20,21 +21,40 @@ import "./code-run.css";
  * `client.runLesson`): only in a language the lesson's code is in, behind the lesson's lock, 2 s and 256 MB, at a
  * problem's Run's rate; nothing is recorded or judged.
  *
- * The lesson's page draws its Markdown through this, which gives it the brand renderer's `codeAction`. Best as a
- * chunk of its own (about 4.6 KB gzipped, and its CSS), fetched as the lesson's chunk is, with the same text drawn
- * plain (no Run) until it is here, as Markdown draws code until the code view's chunk is:
+ * A Run is offered only for code that runs as it stands (`runnable`): a C or C++ block with a `main`, a Java one with
+ * a `class Main` and its `main` (the runner compiles Main.java as it is), Python and JavaScript as they are. A
+ * fragment in a lesson's text (a loop, a line, a mistake to spot) gets no Run: run, it could only fail to compile.
+ * The input box starts with the input the lesson gives for the code where its text gives it (brand Markdown's
+ * `CodeText.input`: an "Input:" block after the code, as publishing writes one), and says so when the code reads
+ * input and the box is empty.
  *
- *     const CodeRun = lazy(() => import("./CodeRun.tsx").then((m) => ({ default: m.CodeRun })));
+ * The lesson's page draws its Markdown through this, which gives it the brand renderer's `codeAction`. Best as a
+ * chunk of its own (about 5.3 KB gzipped, and its CSS), fetched as the lesson's chunk is, with the same text drawn
+ * plain (no Run) until it is here, as Markdown draws code until the code view's chunk is; and where the chunk does not
+ * come (offline, a deploy since the page loaded), plain for good, rather than a page that breaks (Learn has no error
+ * boundary: a lazy import that fails takes the whole page down):
+ *
+ *     const CodeRun = lazy<ComponentType<CodeRunProps>>(() =>
+ *       import("./CodeRun.tsx").then(
+ *         (m) => ({ default: m.CodeRun }),
+ *         () => ({ default: ({ children }: CodeRunProps) => children(() => null) }),
+ *       ),
+ *     );
  *     const text = (codeAction?: CodeAction) => <Markdown source={body} headingBase={1} codeLines copy={copy} codeAction={codeAction} />;
  *     <Suspense fallback={text()}>
  *       <CodeRun lesson={lesson.slug} next={next}>{text}</CodeRun>
  *     </Suspense>
  *
+ * (`CodeRunProps` imported as a type only, `import type { CodeRunProps } from "./CodeRun.tsx"`, so the import stays
+ * the chunk's.)
+ *
  * The side tab is the kit's drawer, drawn into the page's body (a portal), so it takes neither the lesson's `lang` nor
  * its `data-content` wherever the page puts this; focus goes in when it opens and back to the "Run" that opened it.
  * The editor (CodeEditor's chunk, the problem workspace's) is fetched only when a learner opens it, and never for one
- * signed out: the side tab asks them to sign in instead. Each block keeps what the learner made of it, and its input,
- * while the page is open, the side tab closed or not.
+ * signed out: the side tab asks them to sign in instead. Where its chunk does not come, the side tab has a plain text
+ * box in its place (`lazyEditor`), and the next one opened asks for it again. Escape in the editor is the editor's
+ * (Escape, then Tab, leaves it), not the side tab's: Escape anywhere else closes the side tab. Each block keeps what
+ * the learner made of it, and its input, while the page is open, the side tab closed or not.
  */
 
 /** OWN_CODE_LIMITS (packages/api/src/practice.ts): what a lesson's code may use on the runner. */
@@ -55,6 +75,8 @@ export const CR = {
   resetConfirm: ["Go back to the lesson's code? Your changes to it are lost.", "Lesson ka code wapas laayein? Aapke badlav chale jaayenge.", "पाठ का कोड वापस लाएँ? आपके बदलाव चले जाएँगे।"],
   input: ["Input, as your program reads it", "Input, jaise program padhta hai", "इनपुट, जैसे प्रोग्राम पढ़ता है"],
   inputHint: ["Leave it empty if the program reads nothing.", "Program kuch na padhe to khaali chhodo.", "प्रोग्राम कुछ न पढ़े तो ख़ाली छोड़ें।"],
+  inputLesson: ["The input the lesson gives this code. Change it to try your own.", "Ye input lesson is code ko deta hai. Apna try karne ke liye badlo.", "यह इनपुट पाठ इस कोड को देता है। अपना आज़माने के लिए बदलें।"],
+  inputNeeded: ["This code reads input: type it here, or it gets nothing to read.", "Ye code input padhta hai: yahan likho, warna use padhne ko kuch nahi milega.", "यह कोड इनपुट पढ़ता है: यहाँ लिखें, वरना उसे पढ़ने को कुछ नहीं मिलेगा।"],
   shortcut: ["Ctrl+Enter runs", "Ctrl+Enter chalata", "Ctrl+Enter चलाता"],
   running: ["Running…", "Chal raha hai…", "चल रहा है…"],
   result: ["What it did", "Kya hua", "क्या हुआ"],
@@ -93,10 +115,83 @@ export const runLanguage = (fence: string): string | null => {
   return Object.hasOwn(RUNS, key) ? RUNS[key]! : null;
 };
 
+/**
+ * Whether a block runs as it stands, in the API's name for its language: C and C++ with a `main`, Java with a
+ * `class Main` and a `static void main` (the runner compiles Main.java as it is, wrapping nothing), Python and
+ * JavaScript as they are. A fragment of code in a lesson's text (a loop, a line, a mistake to spot: launch content
+ * has about 50) would only fail to compile, and spend one of the learner's runs saying so.
+ */
+export const runnable = (language: string, text: string): boolean => {
+  switch (language) {
+    case "c":
+    case "cpp":
+      return /\bmain\s*\(/.test(text);
+    case "java":
+      return /\bclass\s+Main\b/.test(text) && /\bstatic\s+void\s+main\s*\(/.test(text);
+    default:
+      return true;
+  }
+};
+
+/** Code that reads what it is given: so an empty input box can say the code wants input. A guess, for a hint only. */
+const READS: Readonly<Record<string, RegExp>> = {
+  c: /\b(scanf|getchar|fgets|getline|fread)\s*\(|\bstdin\b/,
+  cpp: /\bcin\b|\b(scanf|getchar|fgets|getline|fread)\s*\(|\bstdin\b/,
+  java: /\bSystem\.in\b/,
+  python: /\binput\s*\(|\bsys\.stdin\b/,
+  javascript: /\bprocess\.stdin\b|readFileSync\s*\(\s*(0|["']\/dev\/stdin["'])/,
+};
+export const readsInput = (language: string, text: string): boolean => Object.hasOwn(READS, language) && READS[language]!.test(text);
+
 /** Each language's short name, on its "Run" and in the side tab's title. */
 const NAMES: Readonly<Record<string, string>> = { c: "C", cpp: "C++", java: "Java", python: "Python", javascript: "JavaScript" };
 
-const CodeEditor = lazy(() => import("../components/CodeEditor.tsx").then((m) => ({ default: m.CodeEditor })));
+type EditorProps = ComponentProps<typeof TheEditor>;
+type Editor = ComponentType<EditorProps>;
+
+/** The editor's stand-in: a plain text box, while the editor's chunk comes, and where it does not. Ctrl+Enter runs. */
+function PlainEditor({ value, label, onChange, onRunShortcut }: EditorProps) {
+  return (
+    <textarea
+      className="cr-plain"
+      aria-label={label}
+      spellCheck={false}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey)) return;
+        event.preventDefault();
+        onRunShortcut?.();
+      }}
+    />
+  );
+}
+
+/**
+ * The editor as a lazy component, from `load` (CodeEditor's chunk): the plain text box where the chunk does not come
+ * (offline before it was ever fetched, a deploy since the page loaded) rather than a failed import, which with no
+ * error boundary would take the whole page down; and then the next side tab opened asks for the chunk again.
+ */
+export function lazyEditor(load: () => Promise<{ readonly CodeEditor: Editor }>): () => LazyExoticComponent<Editor> {
+  let made: LazyExoticComponent<Editor> | null = null;
+  return () =>
+    (made ??= lazy<Editor>(() =>
+      load().then(
+        (m) => ({ default: m.CodeEditor }),
+        () => {
+          made = null;
+          return { default: PlainEditor };
+        },
+      ),
+    ));
+}
+
+const editorChunk = lazyEditor(() => import("../components/CodeEditor.tsx"));
+
+/** Escape in CodeMirror is the editor's (Escape, then Tab, moves on: CodeEditor's way out by keyboard), not the side tab's close. */
+const escapeStaysInEditor = (event: KeyboardEvent<HTMLDivElement>) => {
+  if (event.key === "Escape" && event.target instanceof Element && event.target.closest(".cm-editor") !== null) event.stopPropagation();
+};
 
 const Play = icon("play", <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />);
 const X = icon(
@@ -107,12 +202,16 @@ const X = icon(
   </>,
 );
 
-/** The block a side tab is open for: the lesson's code as written, in the API's name for its language. */
+/** The block a side tab is open for: the lesson's code as written, in the API's name for its language, and the input the lesson gives it ("" for none). */
 interface Opened {
   readonly lesson: string;
   readonly language: string;
   readonly original: string;
+  readonly input: string;
 }
+
+/** The input a lesson's text gives, as a program reads it: ending with a new line, as the item's `stdin` does. */
+const asInput = (given: string | undefined): string => (given === undefined || given === "" ? "" : given.endsWith("\n") ? given : `${given}\n`);
 
 /** What the learner made of a block, and its input. */
 interface Draft {
@@ -138,10 +237,10 @@ export function CodeRun({ lesson, next, children }: CodeRunProps) {
   const codeAction = useCallback<CodeAction>(
     (code: CodeText) => {
       const language = runLanguage(code.language);
-      if (language === null) return null;
+      if (language === null || !runnable(language, code.text)) return null;
       const name = NAMES[language] ?? language;
       return (
-        <button type="button" className="ln-btn ln-btn-sm cr-run" aria-label={fill(t(CR.runThis), { language: name })} onClick={() => setOpened({ lesson, language, original: code.text })}>
+        <button type="button" className="ln-btn ln-btn-sm cr-run" aria-label={fill(t(CR.runThis), { language: name })} onClick={() => setOpened({ lesson, language, original: code.text, input: asInput(code.input) })}>
           <Play aria-hidden="true" />
           {t(CR.run)}
         </button>
@@ -160,7 +259,7 @@ export function CodeRun({ lesson, next, children }: CodeRunProps) {
               key={draftKey(open)}
               opened={open}
               next={next}
-              draft={drafts.current.get(draftKey(open)) ?? { source: open.original, input: "" }}
+              draft={drafts.current.get(draftKey(open)) ?? { source: open.original, input: open.input }}
               onDraft={(draft) => drafts.current.set(draftKey(open), draft)}
               onClose={() => setOpened(null)}
             />,
@@ -188,6 +287,7 @@ function RunDrawer({ opened, next, draft, onDraft, onClose }: { readonly opened:
   const online = useOnline();
   const closeRef = useRef<HTMLButtonElement>(null);
   const ids = useId();
+  const [CodeEditor] = useState(editorChunk);
   const [source, setSource] = useState(draft.source);
   const [input, setInput] = useState(draft.input);
   const name = NAMES[opened.language] ?? opened.language;
@@ -207,7 +307,8 @@ function RunDrawer({ opened, next, draft, onDraft, onClose }: { readonly opened:
   const back = next ?? hereAsNext(site);
   const signIn = `signin${back === null ? "" : `?next=${encodeURIComponent(back)}`}`;
   const turnedAway = run.isError ? refusal(run.error) : null;
-  const plain = <textarea className="cr-plain" aria-label={t(CR.editor)} spellCheck={false} value={source} onChange={(event) => write({ source: event.target.value, input })} />;
+  const editing: EditorProps = { value: source, language: opened.language, label: t(CR.editor), disabled: false, onChange: (text) => write({ source: text, input }), dark: theme === "dark", onRunShortcut: doRun };
+  const hint = input !== "" && input === opened.input ? CR.inputLesson : input === "" && readsInput(opened.language, source) ? CR.inputNeeded : CR.inputHint;
 
   return (
     <Drawer label={`${t(CR.title)}: ${name}`} onClose={onClose} className="cr-drawer" initialFocus={closeRef}>
@@ -234,9 +335,9 @@ function RunDrawer({ opened, next, draft, onDraft, onClose }: { readonly opened:
       ) : (
         <>
           <p className="ln-faint cr-small">{fill(t(CR.about), LIMITS)}</p>
-          <div className="cr-editor" data-content>
-            <Suspense fallback={plain}>
-              <CodeEditor value={source} language={opened.language} label={t(CR.editor)} disabled={false} onChange={(text) => write({ source: text, input })} dark={theme === "dark"} onRunShortcut={doRun} />
+          <div className="cr-editor" data-content onKeyDown={escapeStaysInEditor}>
+            <Suspense fallback={<PlainEditor {...editing} />}>
+              <CodeEditor {...editing} />
             </Suspense>
           </div>
           {source === opened.original ? null : (
@@ -248,7 +349,7 @@ function RunDrawer({ opened, next, draft, onDraft, onClose }: { readonly opened:
             <label htmlFor={`${ids}i`}>{t(CR.input)}</label>
             <textarea id={`${ids}i`} className="ln-input cr-mono" rows={3} spellCheck={false} value={input} onChange={(event) => write({ source, input: event.target.value })} aria-describedby={`${ids}h`} data-content />
             <span className="ln-faint cr-small" id={`${ids}h`}>
-              {t(CR.inputHint)}
+              {t(hint)}
             </span>
           </div>
           <div className="cr-acts">
