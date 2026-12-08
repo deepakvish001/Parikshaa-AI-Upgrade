@@ -10,8 +10,9 @@ import { ROOT, pick, seeded } from "./sample.js";
  * Java code the repository marks runnable, with the output it prints. Each of the two, as the lesson serves it, is
  * run through the learner's API (`POST /lessons/<lesson>/run`, lane 2C) on the section's own input, and must run to
  * its end and print exactly that output; then the C++ once more as a learner runs it, in the browser: the "Run"
- * beside the block (CodeRun.tsx, which the lesson page draws its text through), the side tab, the input box, "Run",
- * the output.
+ * beside the block (CodeRun.tsx, which the lesson page draws its text through), the side tab, its input box holding
+ * the input the lesson gives the code (the "Input:" block publishing writes after it), "Run" with nothing typed, the
+ * output: what a learner who only presses Run sees must be what the lesson says it prints.
  *
  * A run records nothing, but the learner is an account made on staging (learner.ts), so this runs only with
  * STAGING_T3=1, as the rest of T3. A run that the learner's run limit (429 `too_many_runs`) or a busy runner (503)
@@ -157,7 +158,11 @@ test("a learner runs the lesson's C++ from its page: Run beside the block, the s
   // The editor is CodeMirror, fetched when the side tab opens.
   await expect(tab.locator(".cm-content")).toBeVisible({ timeout: 30_000 });
   await expect(tab.locator(".cm-content")).toContainText(longest);
-  if (cpp.stdin !== "") await tab.getByLabel("Input, as your program reads it").fill(cpp.stdin);
+  // The input is the lesson's, as the side tab opens: the learner types nothing (a program reads it ending in a new line).
+  await expect(
+    tab.getByLabel("Input, as your program reads it"),
+    `the input box holds the lesson's input for this code: the served lesson gives it in an "Input:" block after the code (content-publish.ts lessonBody), which brand Markdown hands to CodeRun`,
+  ).toHaveValue(cpp.stdin === "" ? "" : `${asServed(cpp.stdin)}\n`);
   const started = Date.now();
   await tab.getByRole("button", { name: "Run", exact: true }).click();
   const status = tab.locator(".cr-status");
