@@ -72,7 +72,8 @@ test("on a laptop: Fail kyun in the workspace, a review and a doubt, credits goi
   // "Why does it fail? Ask": Sahayak on the last verdict, with the month's free credits.
   await result.getByRole("button", { name: "Why does it fail? Ask" }).click();
   await expect(page.getByRole("heading", { name: "Why did it fail?" })).toBeVisible();
-  await expect(page.getByText("Your last submission: Wrong answer · 1 of 4 tests")).toBeVisible();
+  // The judge stops at the first failing test (test 1), so none of the 4 count as passed.
+  await expect(page.getByText("Your last submission: Wrong answer · 0 of 4 tests")).toBeVisible();
   await expect(page.getByText(`Problem · ${day.code!.title}`)).toBeVisible();
   await expect(page.getByText("100 credits left")).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
