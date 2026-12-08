@@ -10,8 +10,9 @@ import { seedLearnDay, type LearnDay } from "./learn-day.js";
  * workspace's Editorial tab plays it, its code line in the Code pane's language; the editorial's page draws it in its
  * step at 1440, 390 and 320 px, laid out as the mock's `editorial-player-320-dark` (stage, variables, step pill and
  * caption, the five buttons, the slider, speed, EN | HG, Table, Code with its line, expand), every control a 40 px
- * target, nothing spilling sideways, keyboard to the last frame; a lesson's dry run in its section; axe finding
- * nothing serious or critical.
+ * target, nothing spilling sideways, keyboard to the last frame; at 320 px a long alt whole in its place while the
+ * dry run loads, fails and waits for the network, and the network bringing it back by itself; a lesson's dry run in
+ * its section; axe finding nothing serious or critical.
  *
  * The site's service worker (a production build) takes the page from the first load on, and routing does not see
  * what it fetches: blocked, as learn-workspace.spec.ts does.
@@ -164,6 +165,62 @@ for (const [width, height] of [
     expect(await seriousOrCritical(page)).toEqual([]);
   });
 }
+
+/** Every piece of a dry run's place (its alt, the skeleton, the offline note) lies inside its box: no word cut. */
+async function holdsItsWords(page: Page): Promise<void> {
+  const cut = await page.locator("figure.lv[data-visual]").evaluate((box) => {
+    const outer = box.getBoundingClientRect();
+    return [...box.querySelectorAll(".lv-in > *")]
+      .map((piece) => ({ piece: piece.className, r: piece.getBoundingClientRect() }))
+      .filter(({ r }) => r.top < outer.top - 0.5 || r.bottom > outer.bottom + 0.5 || r.right > outer.right + 0.5)
+      .map(({ piece, r }) => `${piece}: ${Math.round(r.top - outer.top)}..${Math.round(r.bottom - outer.top)} in a box ${Math.round(outer.height)} high`);
+  });
+  expect(cut).toEqual([]);
+}
+
+test("at 320 px a dry run's place holds all of a long alt while it loads, when it fails and offline; then the network brings it", async ({ page, request }) => {
+  const { site, day } = await seeded(page, request, "dark");
+  // Content's alts run to 718 characters (S0-S5); this one is past 300, in a wide, low drawing.
+  const words = "Dry run of two pointers on a = [1, 3, 4, 6, 8, 11] with target 10: L starts at 0 and R at 5. Each step adds a[L] and a[R]; a sum above 10 moves R left, a sum below 10 moves L right, and each move throws one value away for good. The pointers meet the pair a[2] + a[3] = 4 + 6 = 10 on the fourth step, and the answer printed is 2 3.";
+  expect(words.length).toBeGreaterThan(300);
+  const summary = { ...SUMMARY, alt: { en: words, "hi-Latn": words }, size: { w: 520, h: 200 } };
+  let release!: () => void;
+  const held = new Promise<void>((r) => (release = r));
+  let fail = true;
+  await page.route(new RegExp(`/api/practice/${site}/problems/${day.code.slug}(\\?.*)?$`), async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as Record<string, unknown>;
+    await route.fulfill({ response, json: { ...body, status: "solved", editorial: EDITORIAL, editorialLocked: false, visuals: [summary] } });
+  });
+  await page.route(new RegExp(`/api/practice/${site}/problems/${day.code.slug}/visuals/${KEY}$`), async (route) => {
+    await held;
+    if (fail) await route.fulfill({ status: 503, json: { error: "unavailable" } });
+    else await route.fulfill({ json: dryRunDoc() });
+  });
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto(`/practice/${site}/problems/${day.code.slug}/editorial?learn_v2=1&learn_full=1`);
+  const place = page.locator("figure.lv[data-visual]");
+  await place.scrollIntoViewIfNeeded();
+  await expect(place).toHaveAttribute("data-visual-state", "loading");
+  await expect(place).toContainText(words);
+  await holdsItsWords(page);
+  release();
+  await expect(place).toHaveAttribute("data-visual-state", "failed");
+  await expect(page.locator(".lv-wrap").getByRole("alert")).toContainText("The dry run did not load");
+  await holdsItsWords(page);
+  await fits(page);
+  // The network goes: it waits for it, and says so, in place of the error.
+  await page.context().setOffline(true);
+  await expect(place).toHaveAttribute("data-visual-state", "offline");
+  await expect(place).toContainText("The dry run plays once you are back online.");
+  await expect(page.locator(".lv-wrap").getByRole("alert")).toHaveCount(0);
+  await holdsItsWords(page);
+  expect(await seriousOrCritical(page)).toEqual([]);
+  // Back: read again by itself, no "Try again".
+  fail = false;
+  await page.context().setOffline(false);
+  await expect(page.getByRole("article").getByRole("group", { name: /Two pointers on a = / })).toBeVisible();
+});
 
 test("a lesson's dry run in its section, its doc from the lesson, on a phone on paper", async ({ page, request }) => {
   const { site, day } = await seeded(page, request, "light");
