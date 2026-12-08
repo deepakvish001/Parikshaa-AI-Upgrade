@@ -45,6 +45,126 @@ function propertyNames(value: unknown, found = new Set<string>()): Set<string> {
   return found;
 }
 
+/** A subtree with every property named `key` left out, wherever it is. */
+function withoutKey(value: unknown, key: string): unknown {
+  if (Array.isArray(value)) return value.map((item) => withoutKey(item, key));
+  if (typeof value !== "object" || value === null) return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([name, child]) => [
+      name,
+      name === "properties" && typeof child === "object" && child !== null
+        ? Object.fromEntries(Object.entries(child).filter(([property]) => property !== key).map(([property, schema]) => [property, withoutKey(schema, key)]))
+        : withoutKey(child, key),
+    ]),
+  );
+}
+
+/** Every route of a proctored contest, as docs/learn/CONTEST.md §5.2 numbers them, and a guardian's consent (§12.3). */
+const CONTEST_OPERATIONS = [
+  // Staff (#1-#39, #80-#83).
+  "get /contests",
+  "post /contests",
+  "get /contests/{contestId}",
+  "put /contests/{contestId}",
+  "post /contests/{contestId}/problems",
+  "put /contests/{contestId}/problems/{letter}",
+  "delete /contests/{contestId}/problems/{letter}",
+  "post /contests/{contestId}/problems/{letter}/check",
+  "post /contests/{contestId}/problems/{letter}/rejudge",
+  "post /contests/{contestId}/schedule",
+  "post /contests/{contestId}/unschedule",
+  "post /contests/{contestId}/cancel",
+  "get /contests/{contestId}/registrations",
+  "post /contests/{contestId}/registrations/{registrationId}/disqualify",
+  "get /contests/{contestId}/live",
+  "get /contests/{contestId}/board",
+  "get /contests/{contestId}/submissions",
+  "get /contests/{contestId}/submissions/{submissionId}",
+  "get /contests/{contestId}/judge",
+  "post /contests/{contestId}/announcements",
+  "post /contests/{contestId}/attempts/{attemptId}/warnings",
+  "post /contests/{contestId}/pause",
+  "post /contests/{contestId}/resume",
+  "post /contests/{contestId}/attempts/{attemptId}/pause",
+  "post /contests/{contestId}/attempts/{attemptId}/resume",
+  "post /contests/{contestId}/extend",
+  "post /contests/{contestId}/attempts/{attemptId}/extend",
+  "post /contests/{contestId}/end",
+  "post /contests/{contestId}/attempts/{attemptId}/void",
+  "post /contests/{contestId}/submissions/{submissionId}/void",
+  "get /contests/{contestId}/similarity",
+  "post /contests/{contestId}/similarity/run",
+  "put /contests/{contestId}/similarity/{letter}/{a}/{b}",
+  "get /contests/{contestId}/integrity",
+  "post /contests/{contestId}/integrity",
+  "get /contests/{contestId}/integrity/{caseId}",
+  "post /contests/{contestId}/integrity/{caseId}/decision",
+  "post /contests/{contestId}/integrity/{caseId}/countersign",
+  "post /contests/{contestId}/integrity/{caseId}/appeal-decision",
+  "post /contests/{contestId}/results/publish",
+  "get /contests/{contestId}/candidates/{attemptId}",
+  "post /contests/{contestId}/postpone",
+  "post /contests/{contestId}/attempts/{attemptId}/reopen",
+  "get /contests/{contestId}/clarifications",
+  "post /contests/{contestId}/clarifications/{clarificationId}/answer",
+  // Exports (#40-#53, #88).
+  "get /contests/{contestId}/board.csv",
+  "get /contests/{contestId}/board.xlsx",
+  "get /contests/{contestId}/registrations.csv",
+  "get /contests/{contestId}/submissions.csv",
+  "get /contests/{contestId}/similarity.csv",
+  "get /contests/{contestId}/events.csv",
+  "get /contests/{contestId}/audit.csv",
+  "get /contests/{contestId}/integrity.csv",
+  "get /contests/{contestId}/candidates/{attemptId}/report.pdf",
+  "post /contests/{contestId}/exports",
+  "get /contests/{contestId}/exports",
+  "get /contests/{contestId}/exports/{jobId}",
+  "post /contests/{contestId}/exports/{jobId}/link",
+  "get /exports/{token}",
+  "delete /contests/{contestId}/exports/{jobId}",
+  "get /contests/{contestId}/clarifications.csv",
+  "get /contests/{contestId}/announcements.csv",
+  // A learner (#54-#66) and a guardian's consent (§12.2).
+  "get /practice/{site}/proctored-contests",
+  "get /practice/{site}/proctored-contests/{slug}",
+  "post /practice/{site}/proctored-contests/{slug}/registration",
+  "delete /practice/{site}/proctored-contests/{slug}/registration",
+  "post /practice/{site}/proctored-contests/{slug}/check",
+  "post /practice/{site}/proctored-contests/{slug}/check/upload",
+  "post /practice/{site}/proctored-contests/{slug}/enter",
+  "get /practice/{site}/proctored-contests/{slug}/board",
+  "get /practice/{site}/proctored-contests/{slug}/result",
+  "get /practice/{site}/proctored-contests/{slug}/guardian",
+  "post /practice/{site}/proctored-contests/{slug}/guardian",
+  "post /practice/{site}/proctored-contests/{slug}/guardian/resend",
+  "post /practice/{site}/proctored-contests/{slug}/guardian/consent",
+  "post /practice/{site}/proctored-contests/{slug}/guardian/refuse",
+  "get /practice/{site}/integrity",
+  "get /practice/{site}/integrity/{caseId}",
+  "get /practice/{site}/integrity/{caseId}/evidence/{mediaId}",
+  "post /practice/{site}/integrity/{caseId}/appeal",
+  // The attempt (#67-#76, #84-#87).
+  "get /attempts/me/contest",
+  "post /attempts/me/contest/beat",
+  "post /attempts/me/contest/run",
+  "post /attempts/me/contest/submit",
+  "get /attempts/me/contest/submissions",
+  "get /attempts/me/contest/board",
+  "post /attempts/me/contest/warnings/{warningId}/ack",
+  "post /attempts/me/screen-snapshots",
+  "post /attempts/me/eye-link",
+  "get /attempts/me/eye",
+  "post /attempts/me/contest/clarifications",
+  "get /attempts/me/contest/clarifications",
+  "post /attempts/me/eye/confirm",
+  "delete /attempts/me/eye",
+  // The phone (#77-#79).
+  "post /eye/{code}/claim",
+  "post /eye/me/photos",
+  "post /eye/me/events",
+] as const;
+
 const operations = () =>
   Object.entries(spec.paths).flatMap(([path, methods]) =>
     Object.entries(methods).map(([method, operation]) => ({ path, method, operation })),
@@ -76,6 +196,8 @@ describe("the OpenAPI document", () => {
     // hiring manager's shortlist, by the code in theirs. And a Hire candidate asking
     // for a sign-in code, and entering it: the code from their email is the proof.
     // And a company's public job and careers pages, which anyone may read (F7).
+    // And a contest's phone claiming the code its laptop shows, and a contest export's
+    // download link: the code and the link are the proof (CONTEST.md §5.2 #77, #52).
     const open = new Set([
       "get /health",
       "get /openapi.json",
@@ -110,6 +232,8 @@ describe("the OpenAPI document", () => {
       "post /candidate/verify",
       "get /hire/public/jobs/{company}/{code}",
       "get /hire/public/careers/{company}",
+      "post /eye/{code}/claim",
+      "get /exports/{token}",
     ]);
 
     expect(all.length).toBeGreaterThanOrEqual(30);
@@ -149,11 +273,21 @@ describe("the OpenAPI document", () => {
     // The public pages' data, under its own root (F7, F25).
     expect(tagged("Jobs").length).toBe(2);
     expect(tagged("Jobs").every((p) => p.startsWith("/hire/public/"))).toBe(true);
+    // Proctored contests for staff, under their own roots; an export's link is opened by its token (CONTEST.md §5.2).
+    expect(tagged("Contests").length).toBeGreaterThan(60);
+    expect(tagged("Contests").every((p) => p.startsWith("/contests") || p.startsWith("/integrity/") || p === "/exports/{token}")).toBe(true);
+    // A contest's phone reaches only its own routes, by its own token, never a page's path or an attempt's.
+    const phone = operations().filter(({ path }) => path.startsWith("/eye/"));
+    expect(phone.length).toBe(3);
+    expect(phone.every(({ operation }) => operation.tags?.includes("Proctoring") === true)).toBe(true);
+    const eyeTokened = operations().filter(({ operation }) => operation.security?.some((s) => "eyeToken" in s) === true);
+    expect(eyeTokened.map(({ method, path }) => `${method} ${path}`).sort()).toEqual(["post /eye/me/events", "post /eye/me/photos"]);
   });
 
   it("puts no answer key anywhere in a candidate-facing or learner-facing response", () => {
-    // A practice learner is served the same projection of a question a candidate is.
-    const candidate = operations().filter(({ operation }) => operation.tags?.some((t) => t === "Candidate" || t === "Practice" || t === "Prep") === true);
+    // A practice learner is served the same projection of a question a candidate is, and a contest's phone is a
+    // candidate's too.
+    const candidate = operations().filter(({ path, operation }) => path.startsWith("/eye/") || operation.tags?.some((t) => t === "Candidate" || t === "Practice" || t === "Prep") === true);
     expect(candidate.length).toBeGreaterThan(0);
 
     const names = propertyNames(candidate);
@@ -167,6 +301,30 @@ describe("the OpenAPI document", () => {
     for (const leak of ["correctIndex", "expectedPoints", "tolerance", "expected", "rubric", "vivaTriggerRatio", "rationale", "tests", "hidden", "weight"]) {
       expect([...names], `candidate contract declares ${leak}`).not.toContain(leak);
     }
+  });
+
+  it("tells a contest candidate nothing of a hidden test but its verdict's letter (CONTEST.md §5.5)", () => {
+    // A program can be made to spend time or memory by the input it reads, so a hidden test's own time and memory
+    // would tell its input bit by bit; its input, output and printing never leave the server. The samples (visible
+    // tests) are the one place those names may appear.
+    const told = ["/attempts/me/contest/submit", "/attempts/me/contest/submissions", "/attempts/me/contest/board", "/practice/{site}/proctored-contests/{slug}/board", "/practice/{site}/proctored-contests/{slug}/result"];
+    for (const path of told) {
+      const methods = spec.paths[path];
+      expect(methods, path).toBeDefined();
+      const names = propertyNames(withoutKey(methods, "samples"));
+      for (const leak of ["timeMs", "memoryKb", "timesMs", "maxTimeMs", "maxMemoryKb", "input", "output", "expectedOutput", "stdout", "stderr", "cases", "verdicts"]) {
+        expect([...names], `${path} declares ${leak}`).not.toContain(leak);
+      }
+    }
+    // What is said is a letter per test, and the slowest time and most memory in buckets.
+    const submit = JSON.stringify(spec.paths["/attempts/me/contest/submit"]);
+    for (const told of ["statuses", "firstFailed", "maxTimeBucket", "maxMemoryBucket"]) expect(submit).toContain(`"${told}"`);
+  });
+
+  it("describes every proctored-contest route the design names (CONTEST.md §5.2)", () => {
+    const all = new Set(operations().map(({ method, path }) => `${method} ${path}`));
+    const missing = CONTEST_OPERATIONS.filter((operation) => !all.has(operation));
+    expect(missing).toEqual([]);
   });
 
   it("does describe the answer key on the staff-only exam route", () => {

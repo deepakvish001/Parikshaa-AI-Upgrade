@@ -26,7 +26,7 @@ import {
   validatorCompiler,
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
-import { attemptId, candidateId, examId, questionId, vivaId, type CodeQuestion, type Exam } from "@parikshaa/core";
+import { DEVICE_HEADER, attemptId, candidateId, examId, questionId, vivaId, type CodeQuestion, type Exam } from "@parikshaa/core";
 import { RunnerUnavailable } from "@parikshaa/runner";
 import { JudgeBusy } from "./judge-queue.js";
 import { TestsUnavailable } from "./test-sets.js";
@@ -107,6 +107,16 @@ import { registerProctoringRoutes } from "./proctoring-routes.js";
 import { GatewayUnavailable } from "./razorpay.js";
 import { registerPrivacyRoutes } from "./privacy-routes.js";
 import { registerSecurityRoutes, securityStatus } from "./security-routes.js";
+import { CONTEST_ATTEMPT_STATUS, ContestError } from "./contest-errors.js";
+import { registerContestRoutes } from "./contest-routes.js";
+import { registerContestLiveRoutes } from "./contest-live-routes.js";
+import { registerContestReviewRoutes } from "./contest-review-routes.js";
+import { registerContestExportRoutes } from "./contest-export-routes.js";
+import { registerContestExportJobRoutes } from "./contest-export-job-routes.js";
+import { registerContestLearnerRoutes } from "./contest-learner-routes.js";
+import { registerContestAttemptRoutes } from "./contest-attempt-routes.js";
+import { registerContestEyeRoutes } from "./contest-eye-routes.js";
+import { registerIntegrityLearnerRoutes } from "./integrity-learner-routes.js";
 import { AtsError, type AtsService } from "./ats.js";
 import { SecurityError, type StaffSecurity } from "./staff-security.js";
 import { AttemptTokens, type AttemptClaims } from "./auth.js";
@@ -243,6 +253,11 @@ export interface ServerOptions {
   /** A job's pipeline for the company: moving, rejecting, restoring, notes and messages (H2c). Absent: none of its routes. */
   readonly hirePipeline?: HirePipeline;
   /**
+   * A proctored contest's session lock (docs/learn/CONTEST.md §5.9), asked on every attempt request after the lab's
+   * check. Absent: no lock, as for every exam that is not a contest's.
+   */
+  readonly sessionLock?: AttemptSessionLock;
+  /**
    * Send Cross-Origin-Opener-Policy: same-origin, so no other site that
    * opened a page of ours can reach into it. On unless set false, which only
    * the browser suite does: Playwright's Firefox loses a new tab's first
@@ -293,6 +308,24 @@ export interface ServerOptions {
   /** Per-organisation and per-attempt request rates; `false` turns limiting off. */
   readonly rateLimits?: { readonly organisation: RateLimit; readonly attempt: RateLimit } | false;
 }
+
+/**
+ * The hook a proctored contest's session lock fills (docs/learn/CONTEST.md §5.9; lane C1b's `SessionLock`): given an
+ * attempt's claims, the tab's device id (the `x-parikshaa-device` header), the address and the browser, null to go
+ * on, or the refusal to send: 403 disqualified, 409 session_superseded. An attempt that is not a contest's goes on at
+ * once.
+ */
+export interface AttemptSessionLock {
+  check(
+    claims: AttemptClaims,
+    device: string | undefined,
+    ip: string,
+    userAgent: string | undefined,
+  ): Promise<{ readonly status: 403 | 409; readonly error: string; readonly message: string } | null>;
+}
+
+/** One value of a header, however the client sent it. */
+const headerValue = (value: string | readonly string[] | undefined): string | undefined => (typeof value === "string" ? value : value?.[0]);
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -410,6 +443,11 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         { name: "LTI", description: "Moodle and other LMSs through LTI 1.3: registering the LMS, the launch, and grades back to its grade book." },
         { name: "Proctoring", description: "Camera proctoring an exam's author turns on: identity photos, webcam photos, browser events. Observations, never verdicts." },
         {
+          name: "Contests",
+          description:
+            "Proctored coding contests, run from the console: the setup, the live wall, review of similarity and integrity cases, and every download. What proctoring records are observations; a person decides, a second countersigns, and a learner may appeal.",
+        },
+        {
           name: "Greenhouse",
           description: "Greenhouse's Assessment Partner API, called by Greenhouse with the organisation's key as the Basic-auth username.",
         },
@@ -424,6 +462,11 @@ export function buildServer(options: ServerOptions): FastifyInstance {
           attemptToken: { type: "http", scheme: "bearer", description: "A candidate's attempt-scoped token." },
           learnerAuth: { type: "http", scheme: "bearer", description: "A practice learner's session token (`pl_…`), for one site." },
           candidateAuth: { type: "http", scheme: "bearer", description: "A Hire candidate's session token (`pc_…`), from signing in with a mailed code." },
+          eyeToken: {
+            type: "http",
+            scheme: "bearer",
+            description: "A phone's token for one contest attempt's second camera, from claiming the code its laptop shows (`POST /eye/{code}/claim`).",
+          },
           greenhouseKey: {
             type: "http",
             scheme: "basic",
@@ -553,6 +596,13 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         return null;
       }
     }
+    if (options.sessionLock !== undefined) {
+      const refusal = await options.sessionLock.check(claims, headerValue(request.headers[DEVICE_HEADER]), request.ip, headerValue(request.headers["user-agent"]));
+      if (refusal !== null) {
+        await reply.code(refusal.status).send({ error: refusal.error, message: refusal.message });
+        return null;
+      }
+    }
     return claims;
   };
 
@@ -595,6 +645,13 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       }[error.code];
       if (error.code === "busy") reply.header("retry-after", "600");
       return reply.code(status).send({ error: error.code, message: error.message });
+    }
+    // A proctored contest's refusal: its own status and code, with what the page needs beside them (contest-errors.ts).
+    if (error instanceof ContestError) {
+      return reply.code(error.status).send({ ...error.detail, error: error.code, message: error.message });
+    }
+    if (error instanceof AttemptError && CONTEST_ATTEMPT_STATUS[error.code] !== undefined) {
+      return reply.code(CONTEST_ATTEMPT_STATUS[error.code]!).send({ error: error.code, message: error.message });
     }
     if (error instanceof AttemptError) {
       // 410 for an expired attempt: the window is gone, not merely a bad
@@ -1511,6 +1568,18 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     if (options.hireApplications !== undefined && options.candidates !== undefined) {
       registerHireApplyRoutes(routes, { applications: options.hireApplications, candidates: options.candidates, bearer });
     }
+
+    // Proctored contests (docs/learn/CONTEST.md §5.2): the contract in place, each route answering 501 not_built until
+    // its lane builds it.
+    registerContestRoutes(routes, { staff });
+    registerContestLiveRoutes(routes, { staff });
+    registerContestReviewRoutes(routes, { staff });
+    registerContestExportRoutes(routes, { staff });
+    registerContestExportJobRoutes(routes, { staff });
+    registerContestLearnerRoutes(routes, { ...(options.practice === undefined ? {} : { practice: options.practice }), bearer, candidate: requireAttempt });
+    registerContestAttemptRoutes(routes, { candidate: requireAttempt });
+    registerContestEyeRoutes(routes, { candidate: requireAttempt, bearer });
+    if (options.practice !== undefined) registerIntegrityLearnerRoutes(routes, { practice: options.practice, bearer });
   });
 
   if (options.clients !== undefined) {

@@ -1,0 +1,479 @@
+import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from "fastify";
+import type { ZodTypeProvider } from "fastify-type-provider-zod";
+import { z } from "zod";
+import type { Learner, PracticeSite } from "@parikshaa/store";
+import type { AttemptClaims } from "./auth.js";
+import * as C from "./contest-schemas.js";
+import type { PracticeService } from "./practice.js";
+import { RateLimiter, type RateLimit } from "./rate-limit.js";
+import * as S from "./schemas.js";
+
+type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, FastifyBaseLogger, ZodTypeProvider>;
+
+export interface ContestLearnerRouteDeps {
+  /** The practice sites whose learners take contests. Absent: no learner routes (the attempt's still are). */
+  readonly practice?: PracticeService;
+  readonly bearer: (request: FastifyRequest) => string | null;
+  readonly candidate: (request: FastifyRequest, reply: FastifyReply) => Promise<AttemptClaims | null>;
+}
+
+const PRACTICE = ["Practice"];
+const CANDIDATE = ["Candidate"];
+const LEARNER = [{ learnerAuth: [] }];
+/** Session optional: signed in, the page also says where the learner stands. */
+const LEARNER_OPTIONAL = [{ learnerAuth: [] }, {}];
+const ATTEMPT = [{ attemptToken: [] }];
+const refusals = { 400: S.errorResponse, 401: S.errorResponse, 403: S.errorResponse, 404: S.errorResponse, 409: S.errorResponse, 422: S.errorResponse, 429: S.errorResponse } as const;
+
+/** Requests a learner or an attempt may make (docs/learn/CONTEST.md §5.2 "Limit", §5.3). */
+export const CONTEST_LIMITS = {
+  /** The list and the brief, per address: 2 a second. */
+  browse: { perSecond: 2, burst: 4 },
+  /** Registering, withdrawing and entering, per learner: one in 5 s, 5 at once. */
+  register: { perSecond: 0.2, burst: 5 },
+  enter: { perSecond: 0.2, burst: 5 },
+  /** The system check's result, per learner. */
+  check: { perSecond: 0.2, burst: 3 },
+  /** The system check's upload test, per learner: one a minute. */
+  upload: { perSecond: 1 / 60, burst: 1 },
+  /** The board and the result: once a second. */
+  board: { perSecond: 1, burst: 2 },
+  /** Asking a guardian, sending the code again, their "no": one a minute, 3 at once (at most 5 sends a request). */
+  guardianAsk: { perSecond: 1 / 60, burst: 3 },
+  /** A guardian's code: one in 5 s (5 wrong codes lock the request). */
+  guardianCode: { perSecond: 0.2, burst: 5 },
+  /** Run: one in 2 s, 10 at once, per attempt (and at most 100 a problem, kept in the database). */
+  run: { perSecond: 0.5, burst: 10 },
+  /** Submit: one in 5 s, 5 at once, per attempt (and the contest's most a problem, kept in the database). */
+  submit: { perSecond: 0.2, burst: 5 },
+} as const satisfies Record<string, RateLimit>;
+
+/** The system check's upload: bytes, read and thrown away. */
+export const CHECK_UPLOAD_BYTES = 512 * 1024;
+
+/** The route, its contract and its limit are final; what it does is lane C1a's (docs/learn/CONTEST.md §8.2). */
+const notBuilt = (reply: FastifyReply) =>
+  reply.code(501).send({ error: "not_built", message: "Proctored contests are being built: this answers once lane C1a is done (docs/learn/CONTEST.md §8.2)." });
+
+const tooMany = (reply: FastifyReply, retryAfterSeconds: number) =>
+  reply.code(429).header("retry-after", String(retryAfterSeconds)).send({ error: "rate_limited", message: `Too many requests; try again in ${retryAfterSeconds}s` });
+
+/**
+ * A Learn learner's proctored contests (docs/learn/CONTEST.md §2.1, §5.2 #54-#62, §12.2), under
+ * `/practice/{site}/proctored-contests` (a practice site's own contests keep `/practice/{site}/contests`): the list,
+ * a contest's brief, registering, the system check, a guardian's consent for a learner under 18, entering the lobby
+ * (which makes their attempt), the board and their result; and the attempt's contest routes (§5.2 #67, #69-#72): the
+ * problems once it starts, Run, Submit, their submissions and the board.
+ *
+ * Nothing here names a hidden test or an answer key; what a Submit says of the hidden tests is a verdict's letter.
+ */
+export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearnerRouteDeps): void {
+  const { practice, bearer, candidate } = deps;
+  const limiters = Object.fromEntries(Object.entries(CONTEST_LIMITS).map(([name, limit]) => [name, new RateLimiter(limit)])) as Record<keyof typeof CONTEST_LIMITS, RateLimiter>;
+  /** Spend one of `kind` for `key`; false (and a 429 sent) when there is none. */
+  const allow = (reply: FastifyReply, kind: keyof typeof CONTEST_LIMITS, key: string): boolean => {
+    const taken = limiters[kind].take(key);
+    if (taken.ok) return true;
+    void tooMany(reply, taken.retryAfterSeconds);
+    return false;
+  };
+
+  // --- the attempt (tag Candidate) ---------------------------------------------------------------------------------
+
+  routes.get(
+    "/attempts/me/contest",
+    {
+      schema: {
+        tags: CANDIDATE,
+        summary: "The contest as this attempt sees it",
+        description:
+          "Before the start, letters and points only; from it, each problem's statement (and its Hinglish), samples, and groups by name and points, under a random question id. With the deadline, whether it is paused or the board frozen, their standing, warnings, the phone, and the proctoring asked for.",
+        security: ATTEMPT,
+        response: { 200: C.contestAttemptResponse, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      if ((await candidate(request, reply)) === null) return;
+      return notBuilt(reply);
+    },
+  );
+
+  routes.post(
+    "/attempts/me/contest/run",
+    {
+      bodyLimit: 1_400_000,
+      schema: {
+        tags: CANDIDATE,
+        summary: "Run code on a problem's samples, or on one's own input",
+        description: "Never on a hidden test. 423 contest_paused while paused; 403 contest_not_started before the start.",
+        security: ATTEMPT,
+        body: C.contestRunBody,
+        response: { 200: C.candidateRunResponse, ...refusals, 423: S.errorResponse, 503: S.errorResponse },
+      },
+    },
+    async (request, reply) => {
+      const claims = await candidate(request, reply);
+      if (claims === null || !allow(reply, "run", claims.attemptId)) return;
+      return notBuilt(reply);
+    },
+  );
+
+  routes.post(
+    "/attempts/me/contest/submit",
+    {
+      bodyLimit: 400_000,
+      schema: {
+        tags: CANDIDATE,
+        summary: "Submit code for a problem",
+        description:
+          "Judged on every test, stopping at the first failure in ICPC. What it tells of the hidden tests is the contest's feedback: the first failure's number, each test's letter, or nothing; never a hidden test's input, output, time or memory (the largest time and memory come rounded). 409 judging while the previous one is in the judge; 429 judge_budget_spent when the attempt has used its judge time; queued when the judge is busy (timed as now).",
+        security: ATTEMPT,
+        body: C.contestSubmitBody,
+        response: { 200: C.contestVerdictResponse, ...refusals, 423: S.errorResponse, 503: S.errorResponse },
+      },
+    },
+    async (request, reply) => {
+      const claims = await candidate(request, reply);
+      if (claims === null || !allow(reply, "submit", claims.attemptId)) return;
+      return notBuilt(reply);
+    },
+  );
+
+  routes.get(
+    "/attempts/me/contest/submissions",
+    {
+      schema: {
+        tags: CANDIDATE,
+        summary: "Their own submissions, newest first",
+        description: "As each verdict was told: nothing more of a hidden test.",
+        security: ATTEMPT,
+        querystring: C.ownSubmissionsQuery,
+        response: { 200: C.ownSubmissionsResponse, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      if ((await candidate(request, reply)) === null) return;
+      return notBuilt(reply);
+    },
+  );
+
+  routes.get(
+    "/attempts/me/contest/board",
+    {
+      schema: {
+        tags: CANDIDATE,
+        summary: "The board, frozen as the contest says, with their own row live",
+        security: ATTEMPT,
+        querystring: C.boardQuery,
+        response: { 200: C.publicBoardResponse, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const claims = await candidate(request, reply);
+      if (claims === null || !allow(reply, "board", claims.attemptId)) return;
+      return notBuilt(reply);
+    },
+  );
+
+  if (practice === undefined) return;
+
+  // --- the learner (tag Practice) ------------------------------------------------------------------------------------
+
+  const siteOf = async (request: FastifyRequest): Promise<PracticeSite> => {
+    const site = await practice.site((request.params as { site: string }).site);
+    request.orgId = site.orgId;
+    return site;
+  };
+  /** The signed-in learner, or a 401 sent and null. */
+  const learnerOf = async (request: FastifyRequest, reply: FastifyReply): Promise<Learner | null> => {
+    const site = await siteOf(request);
+    const learner = await practice.learner(site, bearer(request) ?? undefined);
+    if (learner === null) await reply.code(401).send({ error: "sign_in_required", message: "Sign in to do that" });
+    return learner;
+  };
+
+  routes.get(
+    "/practice/:site/proctored-contests",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "The site's proctored contests: live and upcoming, then past",
+        description: "Listed ones only; signed in, each says whether they registered.",
+        security: LEARNER_OPTIONAL,
+        params: C.learnerSiteParams,
+        response: { 200: C.learnerContestListResponse, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      await siteOf(request);
+      if (!allow(reply, "browse", request.ip)) return;
+      return notBuilt(reply);
+    },
+  );
+
+  routes.get(
+    "/practice/:site/proctored-contests/:slug",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "A contest's brief: when, its rules, what will be observed, and registering",
+        description:
+          "Problems by letter and points (titles once it starts); the rules and their SHA-256 to register with; each signal its proctoring records; the notice the lobby asks agreement to; whether this learner may take it (never the list or domains); their registration.",
+        security: LEARNER_OPTIONAL,
+        params: C.learnerContestParams,
+        response: { 200: C.learnerContestBriefResponse, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      await siteOf(request);
+      if (!allow(reply, "browse", request.ip)) return;
+      return notBuilt(reply);
+    },
+  );
+
+  routes.post(
+    "/practice/:site/proctored-contests/:slug/registration",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "Register for a contest",
+        description:
+          "Signed in with a verified email, and eligible. The name is shown on the scoreboard (409 name_taken). Under 18: the year of birth, and a guardian's consent before the contest opens (403 adults_only when the contest is for adults only).",
+        security: LEARNER,
+        params: C.learnerContestParams,
+        body: C.registrationBody,
+        response: { 201: C.registrationResponse, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const learner = await learnerOf(request, reply);
+      if (learner === null || !allow(reply, "register", learner.id)) return;
+      return notBuilt(reply);
+    },
+  );
+
+  routes.delete(
+    "/practice/:site/proctored-contests/:slug/registration",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "Withdraw from a contest",
+        description: "Before the lobby opens.",
+        security: LEARNER,
+        params: C.learnerContestParams,
+        response: { 204: z.null(), ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const learner = await learnerOf(request, reply);
+      if (learner === null || !allow(reply, "register", learner.id)) return;
+      return notBuilt(reply);
+    },
+  );
+
+  routes.post(
+    "/practice/:site/proctored-contests/:slug/check",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "Keep the system check's result",
+        description: "The latest one, for staff to see before the contest; the lobby needs one that passed.",
+        security: LEARNER,
+        params: C.learnerContestParams,
+        body: C.systemCheckBody,
+        response: { 204: z.null(), ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const learner = await learnerOf(request, reply);
+      if (learner === null || !allow(reply, "check", learner.id)) return;
+      return notBuilt(reply);
+    },
+  );
+
+  // The upload test sends bytes, not JSON: read as they are, in this route alone, up to 512 KB.
+  void routes.register(async (raw) => {
+    raw.addContentTypeParser("application/octet-stream", { parseAs: "buffer", bodyLimit: CHECK_UPLOAD_BYTES }, (_request, body, done) => done(null, body));
+    raw.withTypeProvider<ZodTypeProvider>().post(
+      "/practice/:site/proctored-contests/:slug/check/upload",
+      {
+        bodyLimit: CHECK_UPLOAD_BYTES,
+        schema: {
+          tags: PRACTICE,
+          summary: "The system check's upload test",
+          description: "Up to 512 KB of bytes (application/octet-stream), read and thrown away: how long they took to arrive. Once a minute.",
+          security: LEARNER,
+          consumes: ["application/octet-stream"],
+          params: C.learnerContestParams,
+          body: C.checkUploadBody,
+          response: { 200: C.checkUploadResponse, ...refusals, 413: S.errorResponse },
+        },
+      },
+      async (request, reply) => {
+        const learner = await learnerOf(request, reply);
+        if (learner === null || !allow(reply, "upload", learner.id)) return;
+        return notBuilt(reply);
+      },
+    );
+  });
+
+  routes.post(
+    "/practice/:site/proctored-contests/:slug/enter",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "Enter the lobby: the attempt is made, or resumed",
+        description:
+          "From the lobby's opening until the late-entry time; the problems still wait for the start. The first entry needs agreement to the contest's notice by version and hash (409 consent_required with the notice). Another device in use answers 409 device_in_use unless taking over. 403 not_registered, lobby_closed, late_entry_closed, disqualified, camera_required, guardian_consent_required or privacy_notice_missing.",
+        security: LEARNER,
+        params: C.learnerContestParams,
+        body: C.enterBody,
+        response: { 200: C.enterResponse, ...refusals, 409: C.enterConflict },
+      },
+    },
+    async (request, reply) => {
+      const learner = await learnerOf(request, reply);
+      if (learner === null || !allow(reply, "enter", learner.id)) return;
+      return notBuilt(reply);
+    },
+  );
+
+  routes.get(
+    "/practice/:site/proctored-contests/:slug/board",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "The contest's board",
+        description: "By the names chosen at registration; frozen as the contest says, with the learner's own row live. Pages of 100.",
+        security: LEARNER_OPTIONAL,
+        params: C.learnerContestParams,
+        querystring: C.boardQuery,
+        response: { 200: C.publicBoardResponse, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      await siteOf(request);
+      if (!allow(reply, "board", request.ip)) return;
+      return notBuilt(reply);
+    },
+  );
+
+  routes.get(
+    "/practice/:site/proctored-contests/:slug/result",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "Their result",
+        description: "Provisional until staff publish the results. Open cases are a count only; confirmed and countersigned ones are listed, to appeal.",
+        security: LEARNER,
+        params: C.learnerContestParams,
+        response: { 200: C.learnerResultResponse, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const learner = await learnerOf(request, reply);
+      if (learner === null || !allow(reply, "board", learner.id)) return;
+      return notBuilt(reply);
+    },
+  );
+
+  // --- a guardian's consent, for a learner under 18 (§12.2) ---------------------------------------------------------------
+
+  routes.get(
+    "/practice/:site/proctored-contests/:slug/guardian",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "Where a guardian's consent stands",
+        description: "With the guardian's notice (English, Hindi and Hinglish) to show them. The contact is masked.",
+        security: LEARNER,
+        params: C.learnerContestParams,
+        response: { 200: C.guardianConsentResponse, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const learner = await learnerOf(request, reply);
+      if (learner === null || !allow(reply, "board", learner.id)) return;
+      return notBuilt(reply);
+    },
+  );
+
+  routes.post(
+    "/practice/:site/proctored-contests/:slug/guardian",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "Ask a guardian's consent",
+        description: "A six-digit code goes to the guardian's email or phone; a request still pending is replaced. 409 not_needed for an adult's registration.",
+        security: LEARNER,
+        params: C.learnerContestParams,
+        body: C.guardianAskBody,
+        response: { 201: C.guardianConsentResponse, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const learner = await learnerOf(request, reply);
+      if (learner === null || !allow(reply, "guardianAsk", learner.id)) return;
+      return notBuilt(reply);
+    },
+  );
+
+  routes.post(
+    "/practice/:site/proctored-contests/:slug/guardian/resend",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "Send the guardian a new code",
+        description: "At most five sends a request; wrong codes count across them.",
+        security: LEARNER,
+        params: C.learnerContestParams,
+        response: { 200: C.guardianConsentResponse, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const learner = await learnerOf(request, reply);
+      if (learner === null || !allow(reply, "guardianAsk", learner.id)) return;
+      return notBuilt(reply);
+    },
+  );
+
+  routes.post(
+    "/practice/:site/proctored-contests/:slug/guardian/consent",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "The guardian agrees, with the code sent to them",
+        description:
+          "After reading their notice, by its version and hash: recorded with the consent, and in the attempt's ledger once the lobby makes it (guardian_consent_given). 422 wrong_code with the tries left; 410 code_expired; 409 locked after five wrong codes.",
+        security: LEARNER,
+        params: C.learnerContestParams,
+        body: C.guardianCodeBody,
+        response: { 200: C.guardianConsentResponse, ...refusals, 410: S.errorResponse },
+      },
+    },
+    async (request, reply) => {
+      const learner = await learnerOf(request, reply);
+      if (learner === null || !allow(reply, "guardianCode", learner.id)) return;
+      return notBuilt(reply);
+    },
+  );
+
+  routes.post(
+    "/practice/:site/proctored-contests/:slug/guardian/refuse",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "The guardian does not agree",
+        description: "The contest does not open for this learner; a new request may be made.",
+        security: LEARNER,
+        params: C.learnerContestParams,
+        response: { 200: C.guardianConsentResponse, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const learner = await learnerOf(request, reply);
+      if (learner === null || !allow(reply, "guardianAsk", learner.id)) return;
+      return notBuilt(reply);
+    },
+  );
+}
