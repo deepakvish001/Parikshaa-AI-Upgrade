@@ -104,6 +104,8 @@ Har run ki ek row (`staging-summary.md` ki pehli table wahi deti). Fail = nayi 1
 | 2026-12-04 13:44 UTC | a475d8cb | a475d8cb | FAIL 8/9 (probe: tracker "Ruka hua kaam", VM logs) | pass 9/9 (+2 waiting) | pass 204/204 (#138) | not run (raat IST) | pass 4/4 (+2 waiting) | [47346643276](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/47346643276) |
 | 2026-12-04 17:02 UTC | a475d8cb | a475d8cb | not run | not run | not run | pass 76/76 (+2 waiting; pehli baar, raat IST) | not run | [47382273361](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/47382273361) |
 | 2026-12-08 06:40 UTC | bb39e27b | bb39e27b | FAIL 8/9 (XFF probe, owner ke VM logs) | pass 9/9 (+2 waiting) | pass 204/204 (wave 2) | not run (raat IST) | pass 4/4 (+2 waiting) | [48004036826](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48004036826) |
+| 2026-12-08 17:02 UTC | bb39e27b | bb39e27b | not run | not run | not run | FAIL 75/76 (S3 `passbook-commands` endless loop cpp: 502) | not run | [48113220890](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48113220890) |
+| 2026-12-08 17:33 UTC | bb39e27b | bb39e27b | not run | not run | not run | FAIL 76/77 (wahi 502, dohraya) | not run | [48118403399](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48118403399) |
 
 ## 6. Owner test path (~20 min)
 
