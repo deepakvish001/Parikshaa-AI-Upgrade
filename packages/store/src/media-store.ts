@@ -283,7 +283,12 @@ const USED = (m: string) =>
     OR EXISTS (SELECT 1 FROM content_items i WHERE i.org_id = ${m}.org_id AND i.media @> ARRAY[${m}.sha256]::char(64)[]))`;
 
 /** Library keyset cursor: `<created_at ISO>|<sha256>`. */
-const cursorOf = (r: ContentMediaRecord) => `${r.createdAt}|${r.sha256}`;
+/**
+ * A library page's cursor: `created_at` to the microsecond, as Postgres keeps it (a JS Date would cut it to the
+ * millisecond and skip rows made later in the same millisecond), then the hash.
+ */
+const CURSOR_AT = `to_char(m.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_at`;
+const CURSOR = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z)\|([0-9a-f]{64})$/;
 
 export class ContentMediaStore {
   readonly #sql: SqlExecutor;
@@ -487,13 +492,13 @@ export class ContentMediaStore {
    */
   async library(orgId: OrgId, options: { readonly query?: string; readonly after?: string; readonly limit?: number } = {}): Promise<{ readonly entries: readonly ContentMediaLibraryEntry[]; readonly next: string | null }> {
     const limit = Math.min(100, Math.max(1, Math.floor(options.limit ?? 50)));
-    const [afterAt, afterSha] = (options.after ?? "").split("|");
-    const after = afterAt !== undefined && afterSha !== undefined && MEDIA_SHA256.test(afterSha) && !Number.isNaN(Date.parse(afterAt)) ? { at: new Date(afterAt), sha: afterSha } : null;
+    const cursor = CURSOR.exec(options.after ?? "");
+    const after = cursor !== null && !Number.isNaN(Date.parse(cursor[1]!)) ? { at: cursor[1]!, sha: cursor[2]! } : null;
     const query = (options.query ?? "").trim().toLowerCase();
     const rows = await this.#sql.transaction(
       (tx) =>
-        tx.query<RecordRow & { uses: number; items: number }>(
-          `SELECT ${RECORD_COLUMNS},
+        tx.query<RecordRow & { uses: number; items: number; cursor_at: string }>(
+          `SELECT ${RECORD_COLUMNS}, ${CURSOR_AT},
                   (SELECT count(*)::int FROM content_media_uses u WHERE u.org_id = m.org_id AND u.sha256 = m.sha256) AS uses,
                   (SELECT count(*)::int FROM content_items i WHERE i.org_id = m.org_id AND i.media @> ARRAY[m.sha256]::char(64)[]) AS items
              FROM content_media m
@@ -506,8 +511,10 @@ export class ContentMediaStore {
         ),
       staff(orgId),
     );
-    const entries = rows.slice(0, limit).map((r) => ({ ...recordOf(r), uses: Number(r.uses), items: Number(r.items) }));
-    return { entries, next: rows.length > limit ? cursorOf(entries[entries.length - 1]!) : null };
+    const page = rows.slice(0, limit);
+    const entries = page.map((r) => ({ ...recordOf(r), uses: Number(r.uses), items: Number(r.items) }));
+    const last = page[page.length - 1];
+    return { entries, next: rows.length > limit && last !== undefined ? `${last.cursor_at}|${last.sha256}` : null };
   }
 
   /** One picture with where it is shown and which current versions name it; null when the library has none. */

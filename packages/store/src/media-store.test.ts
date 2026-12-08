@@ -188,6 +188,31 @@ describe("ContentMediaStore", () => {
     expect(rest.next).toBeNull();
     expect((await store.library(A, { query: "FIGURE-2" })).entries.map((e) => e.sha256)).toEqual([two]);
 
+    // Pages keep the microsecond Postgres keeps: three pictures made in the same millisecond all come back, once each.
+    const three = (await store.add(A, picture(3), null)).record.sha256;
+    const four = (await store.add(A, picture(4), null)).record.sha256;
+    const five = (await store.add(A, picture(5), null)).record.sha256;
+    await sql.exec(`RESET ROLE`);
+    for (const [s, t] of [[three, "10:00:00.123100"], [four, "10:00:00.123200"], [five, "10:00:00.123300"]]) {
+      await sql.query(`UPDATE content_media SET created_at = $2 WHERE org_id = 'org-a' AND sha256 = $1`, [s, `2027-01-01 ${t}+00`]);
+    }
+    await sql.exec(`SET ROLE parikshaa_app`);
+    const seen: string[] = [];
+    let after: string | undefined;
+    for (let pages = 0; pages < 10; pages++) {
+      const p = await store.library(A, { limit: 1, ...(after === undefined ? {} : { after }) });
+      seen.push(...p.entries.map((e) => e.sha256));
+      if (p.next === null) break;
+      after = p.next;
+    }
+    expect(seen).toEqual([five, four, three, two, one]);
+    const firstTwo = await store.library(A, { limit: 2 });
+    expect(firstTwo.next).toMatch(/^2027-01-01T10:00:00\.123200Z\|[0-9a-f]{64}$/);
+    const nextTwo = await store.library(A, { limit: 2, after: firstTwo.next! });
+    expect([...firstTwo.entries, ...nextTwo.entries].map((e) => e.sha256)).toEqual([five, four, three, two]);
+    // A cursor that is not one starts from the top.
+    expect((await store.library(A, { limit: 1, after: "2027-01-01|x" })).entries.map((e) => e.sha256)).toEqual([five]);
+
     await store.rename(A, two, { name: "Grid, five by five", defaultAlt: { en: "A five by five grid." } });
     expect(await store.retire(A, two, true, ME)).toMatchObject({ name: "Grid, five by five", retired: { by: ME } });
     // Unused: removed now, its objects to the trash.
