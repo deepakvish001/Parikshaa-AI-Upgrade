@@ -74,6 +74,8 @@ test("a code problem on a laptop: run, a wrong answer, a hint, the right answer,
   const failing = result.getByRole("region", { name: "The first failing test: test 1" });
   await expect(failing.getByLabel("Expected")).toHaveText("2 3");
   await expect(failing.getByLabel("Yours")).toHaveText("-1");
+  // And it says so (the verdict's `stopped`), so "0 of 4" does not read as four failures.
+  await expect(failing.getByText("The judge stops at the first failing test: the tests after it were not run.")).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
 
   // The editorial is still shut; the author's first hint opens free.

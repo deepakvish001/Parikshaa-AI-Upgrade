@@ -346,7 +346,8 @@ export const mediaHash = (url: string): string | null => MEDIA_HASH.exec(url)?.[
  * A question's figure as its page lists it (content-view.ts `questionFigures`): the use `stem-<n>` (an MCQ's
  * `images[n-1]`) of the same picture, else another figure use of it (a figure published without its picture shifts
  * the numbering). Null when none is listed: staff hid it, its lock is shut, or the server keeps no pictures. A
- * passage's figure (`n` 0) has no key of its own, so only the hash finds it.
+ * passage's figure (`n` 0) has no key of its own: only a figure use of the same hash finds it (content publishes no
+ * passage pictures today, so it is its alt).
  */
 export function figureOf(media: readonly LearnMedia[], image: QuestionImage, n: number): LearnMedia | null {
   const same = (m: LearnMedia) => mediaHash(m.url) === image.media;
