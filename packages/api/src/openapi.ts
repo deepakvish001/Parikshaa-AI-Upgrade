@@ -32,6 +32,7 @@ import { InvitationService } from "./invitation-service.js";
 import { buildIntegrations } from "./integrations.js";
 import { ResultsService } from "./results.js";
 import { PracticeService } from "./practice.js";
+import { LearnMedia } from "./content-view.js";
 import { PrepService } from "./prep.js";
 import { PrepPlus } from "./prep-plus.js";
 import { PrepEngage } from "./prep-engage.js";
@@ -85,7 +86,8 @@ export async function specDocument(): Promise<Record<string, unknown>> {
     publicUrl: "https://example.invalid",
   });
   const secrets = new StaffSecrets("x".repeat(40));
-  const practice = new PracticeService({ store: new PracticeStore(unusable), bank: new QuestionBank(unusable) });
+  // With Learn's pictures, so their two routes (media-routes.ts) are in the contract.
+  const practice = new PracticeService({ store: new PracticeStore(unusable), bank: new QuestionBank(unusable), media: LearnMedia.on(unusable, { serverSecret: "x".repeat(40) }) });
   const auth = new StaffAuth(identity, { secrets });
   const results = new ResultsService({ store, invitations: invitationStore, exams: service });
   const app = buildServer({

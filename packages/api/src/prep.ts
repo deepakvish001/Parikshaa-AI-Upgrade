@@ -8,6 +8,7 @@ import {
   type Grade,
   type Learner,
   type Lesson,
+  type MediaUse,
   type NoteKind,
   type PlanLevel,
   type PracticeProblem,
@@ -19,7 +20,26 @@ import {
   type TaskDraft,
   type Track,
 } from "@parikshaa/store";
-import { localizeLesson, localizeProblem, localizeTrack, seoOf, TitleCache, titleIn, titleLanguages, VisualDocs, type VisualAnswer } from "./content-view.js";
+import {
+  languagesOf,
+  lessonMediaAccess,
+  localizeLesson,
+  localizeProblem,
+  localizeTrack,
+  NO_EMBEDS,
+  questionTexts,
+  seoOf,
+  servedMarkdown,
+  servedQuestion,
+  TitleCache,
+  titleIn,
+  titleLanguages,
+  VisualDocs,
+  type LearnMedia,
+  type MediaAccess,
+  type PageMedia,
+  type VisualAnswer,
+} from "./content-view.js";
 import { editorialPrograms } from "./editorial-code.js";
 import { PracticeError, istDay, slugOf, streaks, type People, type ReadingOptions } from "./practice.js";
 import { addDays, countStudyDays, daysBetween, generatePlan, reschedule, review, studyDays, type PlanItem } from "./prep-plan.js";
@@ -132,6 +152,15 @@ export const ROLE_EXTRAS = 8;
 const levels: readonly PlanLevel[] = ["beginner", "intermediate", "advanced"];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
+/**
+ * The language a problem read for `want` is served in (content-view.ts `localizeProblem`): `want` when it has a text
+ * in it, else its own.
+ */
+const servedIn = (problem: PracticeProblem, want: TextLanguage | undefined): TextLanguage => {
+  const base = problem.textLanguage ?? "en";
+  return want !== undefined && languagesOf(base, problem.translations).includes(want) ? want : base;
+};
+
 export class PrepService {
   readonly #practice: PracticeStore;
   readonly #store: PrepStore;
@@ -148,6 +177,8 @@ export class PrepService {
   readonly #lessonTitles: TitleCache;
   /** The lessons' dry runs and other visuals, read once the lesson is open to the learner (content-view.ts). */
   readonly #visuals: VisualDocs;
+  /** Learn's pictures (plan P23), listed once the lesson is open to the learner; null: none, each marker its alt. */
+  readonly #media: LearnMedia | null;
 
   constructor(options: {
     practice: PracticeStore;
@@ -160,8 +191,11 @@ export class PrepService {
     /** Told when a track names items a learner cannot be shown (missing or not published): the server's log. */
     warn?: (line: string) => void;
     now?: () => number;
+    /** Learn's pictures (content-view.ts); the same as the practice service's. */
+    media?: LearnMedia | null;
   }) {
     this.#practice = options.practice;
+    this.#media = options.media ?? null;
     this.#store = options.store;
     this.#plus = options.plus ?? null;
     this.#companyProblems = options.companyProblems ?? (async () => []);
@@ -372,22 +406,53 @@ export class PrepService {
     const done = learner === null ? false : (await this.#store.lessonsDone(scope)).some((d) => d.lessonId === lesson.id);
     const locked = (await this.#locked(site, learner, await this.#store.tracks(scope))).has(lesson.id);
     const [quiz, visuals] = locked ? [[], []] : await Promise.all([this.#quiz(site, lesson.id, want), this.#visuals.list(site.orgId, { kind: "lesson", id: lesson.id })]);
+    // A locked lesson is named, and its length given, so a learner knows what Plus would open.
+    const body = locked ? "" : lesson.body;
+    const lang = localized?.served ?? found.textLanguage ?? "en";
+    // Asked as candidates see questions: no answer in them. Each in the language it was served in.
+    const asked = quiz.map((p) => ({ problem: p, question: candidateQuestion(p.question), lang: servedIn(p, want) }));
+    // Its pictures and its quiz's, signed, open with the lesson (F3-A1, A2): none while it needs Plus.
+    const access = lessonMediaAccess(!locked);
+    const [media, quizMedia] = await Promise.all([
+      this.#pictures(site, { kind: "lesson", id: lesson.id }, [body], access, learner, lang),
+      Promise.all(asked.map((q) => this.#pictures(site, { kind: "problem", id: q.problem.id }, questionTexts(q.question), access, learner, q.lang))),
+    ]);
+    // Last, after the lock (D9): the markers of what is listed for a reader that draws them, else each one's alt.
+    const embeds = reading.embeds === true;
     return {
       slug: lesson.slug,
       title: lesson.title,
-      // A locked lesson is named, and its length given, so a learner knows what Plus would open.
-      body: locked ? "" : lesson.body,
+      body: servedMarkdown(body, { visuals, media }, lang, embeds),
       videoUrl: locked || lesson.videoUrl === "" ? null : lesson.videoUrl,
       estMinutes: lesson.estMinutes,
       done,
       locked,
-      // Asked as candidates see questions: no answer in them.
-      quiz: quiz.map((p) => ({ slug: p.slug, title: p.title, question: candidateQuestion(p.question) })),
+      quiz: asked.map((q, i) => ({
+        slug: q.problem.slug,
+        title: q.problem.title,
+        question: servedQuestion(q.question, (md) => servedMarkdown(md, { visuals: [], media: quizMedia[i]! }, q.lang, embeds)),
+        media: quizMedia[i]!.list,
+      })),
       // Its dry runs open with the lesson (plan P22): none while it needs Plus.
       visuals,
+      media: media.list,
       seo: seoOf(found),
       ...(localized === null ? {} : { textLanguage: localized.served, textLanguages: localized.available }),
     };
+  }
+
+  /** An owner's pictures on a lesson's page (content-view.ts `LearnMedia.page`); none without pictures set up. */
+  #pictures(site: PracticeSite, owner: { readonly kind: "lesson" | "problem"; readonly id: string }, texts: readonly (string | null)[], access: (use: MediaUse) => MediaAccess, learner: Learner | null, lang: TextLanguage): Promise<PageMedia> {
+    return this.#media === null ? Promise.resolve(NO_EMBEDS.media) : this.#media.page(site.orgId, owner, texts, access, learner?.id ?? null, lang);
+  }
+
+  /**
+   * Markdown served with no page around it (a quiz's explanation, a sprint quiz's question): each marker as its alt
+   * text, never a raw one. The alts are read only when it names a picture.
+   */
+  async #plain(site: PracticeSite, problem: PracticeProblem, texts: readonly string[], lang: TextLanguage): Promise<(md: string) => string> {
+    const media = await this.#pictures(site, { kind: "problem", id: problem.id }, texts, () => null, null, lang);
+    return (md) => servedMarkdown(md, { visuals: [], media }, lang, false);
   }
 
   /**
@@ -474,12 +539,15 @@ export class PrepService {
         revise++;
       }
       const q = p.question;
+      const answer = q.kind === "mcq" ? (q.correctIndices ?? [q.correctIndex]).map((i) => q.options[i] ?? "").join(", ") : q.kind === "numeric" ? String(q.expected) : "";
+      // As text, with each marker its alt: the answers have no page to draw a picture in.
+      const plain = await this.#plain(site, p, [answer, p.editorial], servedIn(p, reading.textLang));
       results.push({
         slug: p.slug,
         right,
         // Shown once answered, so a wrong answer teaches something.
-        answer: q.kind === "mcq" ? (q.correctIndices ?? [q.correctIndex]).map((i) => q.options[i] ?? "").join(", ") : q.kind === "numeric" ? String(q.expected) : "",
-        explanation: p.editorial,
+        answer: plain(answer),
+        explanation: plain(p.editorial),
       });
     }
     return { score: results.filter((r) => r.right).length, total: results.length, results, revise };
@@ -672,11 +740,21 @@ export class PrepService {
   async sprintQuiz(site: PracticeSite, learner: Learner, sprint: number) {
     const { scope, plan, open, asked } = await this.#sprint(site, learner, sprint);
     const sittings = (await this.#store.sprintQuizzes(scope, plan.id)).filter((q) => q.sprint === sprint);
+    // Each question as text, each marker its alt: a sprint's quiz has no page to draw a picture in.
+    const questions = open
+      ? await Promise.all(
+          asked.map(async (p) => {
+            const question = candidateQuestion(p.question);
+            const plain = await this.#plain(site, p, questionTexts(question), p.textLanguage ?? "en");
+            return { slug: p.slug, title: p.title, question: servedQuestion(question, plain) };
+          }),
+        )
+      : [];
     return {
       sprint,
       open,
       passPercent: QUIZ_PASS_PERCENT,
-      questions: open ? asked.map((p) => ({ slug: p.slug, title: p.title, question: candidateQuestion(p.question) })) : [],
+      questions,
       count: asked.length,
       sittings: sittings.map((q) => ({ score: q.score, total: q.total, passed: q.score * 100 >= QUIZ_PASS_PERCENT * q.total, takenAt: q.takenAt })),
     };

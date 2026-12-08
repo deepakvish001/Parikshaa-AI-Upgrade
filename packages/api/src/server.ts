@@ -39,6 +39,8 @@ import { PracticeError, type PracticeService } from "./practice.js";
 import { registerPracticeRoutes } from "./practice-routes.js";
 import type { PrepService } from "./prep.js";
 import { registerPrepRoutes } from "./prep-routes.js";
+// Learn's pictures (plan P23), served when the practice service has them set up.
+import { registerMediaRoutes } from "./media-routes.js";
 import type { PrepPlus } from "./prep-plus.js";
 import type { PrepCommunity } from "./prep-community.js";
 import { registerPrepCommunityRoutes } from "./prep-community-routes.js";
@@ -1456,6 +1458,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       const identity = options.practiceIdentity;
       const prep = options.prep;
       registerPracticeRoutes(routes, { practice: options.practice, service, staff, bearer, throttle, ...(identity === undefined ? {} : { identity }), ...(prep === undefined ? {} : { prep }) });
+      if (options.practice.media !== null) registerMediaRoutes(routes, { media: options.practice.media });
       if (prep !== undefined) registerPrepRoutes(routes, { practice: options.practice, prep, service, staff, bearer });
       if (options.prepPlus !== undefined) registerPrepPlusRoutes(routes, { practice: options.practice, ...options.prepPlus, service, staff, bearer });
       if (options.prepEngage !== undefined) registerPrepEngageRoutes(routes, { practice: options.practice, engage: options.prepEngage, staff, bearer });

@@ -34,7 +34,24 @@ import {
   type QuestionBank,
   type Submission,
 } from "@parikshaa/store";
-import { localizeProblem, seoOf, TitleCache, titleIn, titleLanguages, VisualDocs, type VisualAnswer, type VisualView } from "./content-view.js";
+import {
+  localizeProblem,
+  NO_EMBEDS,
+  problemMediaAccess,
+  questionTexts,
+  seoOf,
+  servedMarkdown,
+  servedQuestion,
+  TitleCache,
+  titleIn,
+  titleLanguages,
+  VisualDocs,
+  type LearnMedia,
+  type MediaView,
+  type PageMedia,
+  type VisualAnswer,
+  type VisualView,
+} from "./content-view.js";
 import { CONTENT_LANE_DEFAULTS, JudgeQueue, type JudgeLane, type JudgeOptions } from "./judge-queue.js";
 import { editorialPrograms } from "./editorial-code.js";
 import { isEmailAddress } from "./linear-text.js";
@@ -157,6 +174,11 @@ export interface ProblemListItem {
 /** How a learner asks to read a problem, a lesson or a list (plan P21): `textLang`, or unset for each row's own language. */
 export interface ReadingOptions {
   readonly textLang?: TextLanguage | undefined;
+  /**
+   * Keep the `[[visual:…]]` and `[[img:…]]` markers of what the page lists (`embeds=1`, plan D9, F2-A13): for a reader
+   * that draws them (Learn v2). Unset, each marker comes as its alt text, so no other reader ever shows one.
+   */
+  readonly embeds?: boolean | undefined;
 }
 
 export interface ProblemView {
@@ -170,6 +192,8 @@ export interface ProblemView {
   readonly editorialLocked: boolean;
   /** The editorial's dry runs and other visuals (plan P22): only while the editorial is open, else none. */
   readonly visuals: readonly VisualView[];
+  /** Its pictures (plan P23), each behind the lock of the text it is in: the statement's always, the editorial's with it. */
+  readonly media: readonly MediaView[];
   /** The page's search fields; null when it has none. */
   readonly seo: PageSeo | null;
   readonly acceptance: number | null;
@@ -341,10 +365,24 @@ export class PracticeService {
   readonly #titles: TitleCache;
   /** The editorials' dry runs, read once their editorial is open (content-view.ts). */
   readonly #visuals: VisualDocs;
+  /**
+   * Learn's pictures (plan P23): a page's list behind its locks, and what media-routes.ts serves them with. Null: none
+   * listed, and each picture's marker is served as nothing.
+   */
+  readonly media: LearnMedia | null;
 
-  constructor(options: { store: PracticeStore; bank: QuestionBank; runner?: CodeRunner | null; judge?: JudgeOptions; now?: () => number; tests?: TestSets }) {
+  constructor(options: {
+    store: PracticeStore;
+    bank: QuestionBank;
+    runner?: CodeRunner | null;
+    judge?: JudgeOptions;
+    now?: () => number;
+    tests?: TestSets;
+    media?: LearnMedia | null;
+  }) {
     this.#store = options.store;
     this.#visuals = new VisualDocs(options.store.visuals);
+    this.media = options.media ?? null;
     this.#titles = new TitleCache({
       stamp: (orgId) => this.#store.problemTitleStamp(practiceLearner(orgId, null)),
       titles: (orgId) => this.#store.problemTitles(practiceLearner(orgId, null)),
@@ -514,17 +552,27 @@ export class PracticeService {
     const s = stats.find((x) => x.problemId === problem.id);
     const running = this.#running(contest);
     const editorialOpen = this.#editorialOpen(problem, contest, mine);
-    // The editorial's dry runs open with it (F2-A1): none listed while it is shut.
-    const visuals = editorialOpen ? await this.#visuals.list(site.orgId, { kind: "problem", id: problem.id }) : [];
+    const editorial = editorialOpen ? problem.editorial : null;
+    const question = candidateQuestion(problem.question);
+    const lang = localized?.served ?? problem.textLanguage ?? "en";
+    // The editorial's dry runs and pictures open with it (F2-A1, F3 §3.5): none listed while it is shut. The
+    // statement's pictures come with the problem.
+    const [visuals, media] = await Promise.all([
+      editorialOpen ? this.#visuals.list(site.orgId, { kind: "problem", id: problem.id }) : [],
+      this.#pictures(site, problem, [...questionTexts(question), editorial], problemMediaAccess(problem, editorialOpen), learner, lang),
+    ]);
+    // Last, after every lock (D9): the markers of what is listed for a reader that draws them, else each one's alt.
+    const served = (md: string) => servedMarkdown(md, { visuals, media }, lang, reading.embeds === true);
     return {
       slug: problem.slug,
       title: problem.title,
       difficulty: problem.difficulty,
       tags: problem.tags,
-      question: candidateQuestion(problem.question),
-      editorial: editorialOpen ? problem.editorial : null,
+      question: servedQuestion(question, served),
+      editorial: editorial === null ? null : served(editorial),
       editorialLocked: problem.editorial.trim() !== "" && !editorialOpen,
       visuals,
+      media: media.list,
       seo: seoOf(found.problem),
       acceptance: s === undefined || s.submissions === 0 ? null : s.accepted / s.submissions,
       solvedBy: s?.solvedBy ?? 0,
@@ -532,6 +580,11 @@ export class PracticeService {
       contest: running && contest !== null ? { slug: contest.slug, title: contest.title, endsAt: contest.endsAt } : null,
       ...(localized === null ? {} : { textLanguage: localized.served, textLanguages: localized.available }),
     };
+  }
+
+  /** A problem's pictures on its page (content-view.ts `LearnMedia.page`); none without pictures set up. */
+  #pictures(site: PracticeSite, problem: PracticeProblem, texts: readonly (string | null)[], access: ReturnType<typeof problemMediaAccess>, learner: Learner | null, lang: TextLanguage): Promise<PageMedia> {
+    return this.media === null ? Promise.resolve(NO_EMBEDS.media) : this.media.page(site.orgId, { kind: "problem", id: problem.id }, texts, access, learner?.id ?? null, lang);
   }
 
   /** The learner's submissions of a problem, newest first (500 at most); none for a visitor who has not signed in. */

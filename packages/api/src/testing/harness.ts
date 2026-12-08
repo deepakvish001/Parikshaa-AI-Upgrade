@@ -85,6 +85,7 @@ import { buildIntegrations } from "../integrations.js";
 import type { SafeHttpOptions } from "../safe-http.js";
 import { ResultsService } from "../results.js";
 import { PracticeService } from "../practice.js";
+import { LearnMedia } from "../content-view.js";
 import { PrepService } from "../prep.js";
 import { PrepPlus } from "../prep-plus.js";
 import { PrepCommunity } from "../prep-community.js";
@@ -232,6 +233,8 @@ export async function wire(
      * sold. Off unless asked, so the tutor's own tests reach the model; a test of the "coming soon" refusals asks for it.
      */
     readonly tutorSoon?: boolean;
+    /** Learn's pictures (content-view.ts), when a test needs a bucket or a CDN purge of its own. */
+    readonly learnMedia?: LearnMedia;
   },
 ): Promise<Wiring> {
   const store = new LedgerStore(sql, { keys: new DataKeys(DATA_KEY), ...(options.now === undefined ? {} : { clock: options.now }) });
@@ -364,10 +367,13 @@ export async function wire(
     ...(options.testSleep === undefined ? {} : { sleep: options.testSleep }),
     ...(options.testCacheBytes === undefined ? {} : { cacheBytes: options.testCacheBytes }),
   });
+  // Learn's pictures (plan P23), signed with a key made from the test secret; a test may bring its own (a bucket, a purge).
+  const learnMedia = options.learnMedia ?? LearnMedia.on(sql, { serverSecret: TOKEN_SECRET });
   const practice = new PracticeService({
     store: new PracticeStore(sql),
     bank: new QuestionBank(sql),
     tests: testSets,
+    media: learnMedia,
     ...(options.runner === undefined ? {} : { runner: options.runner }),
     ...(options.judge === undefined ? {} : { judge: options.judge }),
     ...(options.now === undefined ? {} : { now: options.now }),
@@ -391,6 +397,7 @@ export async function wire(
     companyProblems: (site, learner) => prepCommunity.targetProblems(site, learner),
     planLate: (site, learner, plan) => prepEngage.queueLate(site, learner, plan),
     warn: (line) => app.log.warn(line),
+    media: learnMedia,
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   prepService.usePeople((orgId, ids) => prepCommunity.people(orgId, ids));
