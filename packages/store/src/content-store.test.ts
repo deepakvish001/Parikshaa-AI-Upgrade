@@ -824,9 +824,17 @@ describe("the live rows' texts in other languages (plan H3)", () => {
     expect([d, s, m, l].map((x) => x!.row!.fit)).toEqual([{ shown: ["samples-1", "samples-2"], options: 0 }, { shown: ["samples-1"], options: 0 }, { shown: [], options: 2 }, null]);
     // A child whose row is gone is not listed.
     expect(l!.children).toEqual([
-      { slug: "l-one-q1", id: q1.id, title: "l-one-q1", stem: "Which?", editorial: "Editorial of l-one-q1.", textLanguage: "en", translations: {}, fit: { shown: [], options: 2 }, seen: expect.any(String) },
+      { slug: "l-one-q1", id: q1.id, title: "l-one-q1", stem: "Which?", editorial: "Editorial of l-one-q1.", textLanguage: "en", translations: {}, fit: { shown: [], options: 2 }, media: [], seen: expect.any(String) },
     ]);
     expect([d, m, s].map((x) => x!.children)).toEqual([[], [], []]);
+
+    // A dry run that traces a visible test: that test's input and output come with it (its doc's inputs), no other's.
+    await published("p-traced", { built: { tests: visible }, item: { slug: "p-traced", visuals: [{ id: "walk", data: { input: { test: "samples-2" } } }, { id: "typed", data: { input: { stdin: "9 9\n" } } }] } }, async () => ({
+      problemId: (await problem("p-traced", code({ tests: visible.map((t) => ({ ...t, weight: 1 })) }))).id,
+    }));
+    const traced = (await all()).find((i) => i.slug === "p-traced")!;
+    expect(traced.built).toEqual({ tests: [{ id: "samples-1", group: "samples", hidden: false, explanation: "1 + 2 = 3." }, visible[2]] });
+    expect(JSON.stringify(traced)).not.toContain("SECRET");
     expect(await all(B)).toEqual([]);
   });
 

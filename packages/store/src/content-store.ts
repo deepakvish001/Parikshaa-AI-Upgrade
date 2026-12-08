@@ -5,7 +5,7 @@ import { problemTextOverlay, type PracticeScope, type ProblemTextOverlay } from 
 import { lessonTextOverlay, moduleTextOverlay, trackTextOverlay, type LessonTextOverlay, type ModuleTextOverlay, type TrackTextOverlay } from "./prep-store.js";
 import type { SqlExecutor, TransactionSettings } from "./sql.js";
 import { storedTranslations, translationsOf, type Translations } from "./translations.js";
-import { ContentMediaStore, type MediaFrom, type MediaUseInput } from "./media-store.js";
+import { ContentMediaStore, type MediaFrom, type MediaLock, type MediaText, type MediaTier, type MediaUseInput } from "./media-store.js";
 import { VisualStore, type StoredVisualKind, type VisualAlt, type VisualFrom, type VisualInput, type VisualLock, type VisualSize, type VisualSource } from "./visual-store.js";
 
 /**
@@ -1411,15 +1411,20 @@ export class ContentStore {
    * on); the live row's text, language, translations and `updated_at` as
    * read; and a lesson's quiz and hands-on problems' rows (`children`). A
    * DSA problem's traced dry runs (`built.visuals`, which its editorial's
-   * markers and its `content_visuals` rows are made from: lane 3A), and the
-   * row's live visuals as `content_visuals` holds them, without their docs.
-   * Where a newer version is kept as a draft over it, the published version's
-   * item is gone, and only the versions.
+   * markers and its `content_visuals` rows are made from: lane 3A), with the
+   * input and output of each visible test one of its item's visuals traces
+   * (`{"test": "samples-1"}`: a doc is current only for the input it was
+   * built from, content-visuals.ts); the row's live visuals as
+   * `content_visuals` holds them, without their docs; the pictures the worker
+   * phase added to the library (`built.media`, by key) and the row's and its
+   * quiz and hands-on problems' picture uses (`content_media_uses`, plan
+   * P20b). Where a newer version is kept as a draft over it, the published
+   * version's item is gone, and only the versions.
    *
    * Paged as `inlineTests` is (inline-tests.ts): the WHERE holds no jsonb
    * operator, and the item (and what of the built is read) are read on the
    * page's rows alone; never a hidden test, nor a visible test's input or
-   * output.
+   * output but a traced one's (a sample, which every learner reads).
    */
   async liveTexts(orgId: OrgId, options: { readonly after: { readonly namespace: ContentNamespace; readonly slug: string } | null; readonly limit: number }): Promise<LiveTextsPage> {
     const limit = Math.max(1, Math.floor(options.limit));
@@ -1437,6 +1442,7 @@ export class ContentStore {
         shown: unknown;
         stored: unknown;
         visuals: unknown;
+        pictures: unknown;
         children: Record<string, string> | null;
         row_id: string | null;
         text: string | null;
@@ -1446,17 +1452,22 @@ export class ContentStore {
         limits: unknown;
         seo: unknown;
         live_visuals: unknown;
+        live_media: unknown;
         seen: string | null;
       }>(
         `SELECT k.namespace, k.slug, k.type, k.version, k.published_version, k.kept,
                 CASE WHEN k.kept THEN k.item END AS item,
                 CASE WHEN k.kept AND k.type = 'mcq' THEN k.built->'values' END AS values,
                 CASE WHEN k.kept AND k.type IN ('dsa-problem', 'sql-problem') AND jsonb_typeof(k.built->'tests') = 'array'
-                     THEN (SELECT coalesce(jsonb_agg(t - 'input' - 'expected' ORDER BY n), '[]'::jsonb)
+                     THEN (SELECT coalesce(jsonb_agg(CASE WHEN t->>'id' IN (SELECT v->'data'->'input'->>'test'
+                                                                             FROM jsonb_array_elements(CASE WHEN k.type = 'dsa-problem' AND jsonb_typeof(k.item->'visuals') = 'array'
+                                                                                                            THEN k.item->'visuals' ELSE '[]'::jsonb END) AS v)
+                                                          THEN t ELSE t - 'input' - 'expected' END ORDER BY n), '[]'::jsonb)
                              FROM jsonb_array_elements(k.built->'tests') WITH ORDINALITY AS x(t, n)
                             WHERE t->'hidden' = 'false'::jsonb) END AS shown,
                 CASE WHEN k.kept AND k.type IN ('dsa-problem', 'sql-problem') AND jsonb_typeof(k.built->'storedTests') = 'object' THEN k.built->'storedTests' END AS stored,
                 CASE WHEN k.kept AND k.type = 'dsa-problem' AND jsonb_typeof(k.built->'visuals') = 'array' THEN k.built->'visuals' END AS visuals,
+                CASE WHEN k.kept AND jsonb_typeof(k.built->'media') = 'object' THEN k.built->'media' END AS pictures,
                 CASE WHEN k.kept THEN k.children END AS children,
                 coalesce(p.id, l.id) AS row_id,
                 CASE WHEN k.kept THEN coalesce(p.editorial, l.body) END AS text,
@@ -1470,6 +1481,7 @@ export class ContentStore {
                                                                      'itemSlug', v.item_slug, 'itemVersion', v.item_version) ORDER BY v.visual_key), '[]'::jsonb)
                                          FROM content_visuals v
                                         WHERE v.org_id = $1 AND (v.problem_id = p.id OR v.lesson_id = l.id)) END AS live_visuals,
+                CASE WHEN k.kept THEN (SELECT ${LIVE_MEDIA} FROM content_media_uses u WHERE u.org_id = $1 AND (u.problem_id = p.id OR u.lesson_id = l.id)) END AS live_media,
                 coalesce(p.updated_at, l.updated_at)::text AS seen
            FROM (SELECT namespace, slug, type, version, published_version, problem_id, lesson_id, item, built, children,
                         version = published_version AND hash = published_hash AS kept
@@ -1487,9 +1499,10 @@ export class ContentStore {
       const kids =
         childIds.length === 0
           ? []
-          : await tx.query<{ id: string; title: string; stem: string | null; editorial: string; text_language: string; translations: unknown; fit: LiveFit; seen: string }>(
-              `SELECT id, title, question->>'stem' AS stem, editorial, text_language, translations, ${fitOf("question")} AS fit, updated_at::text AS seen
-                 FROM practice_problems WHERE org_id = $1 AND id = ANY($2)`,
+          : await tx.query<{ id: string; title: string; stem: string | null; editorial: string; text_language: string; translations: unknown; fit: LiveFit; media: unknown; seen: string }>(
+              `SELECT q.id, q.title, q.question->>'stem' AS stem, q.editorial, q.text_language, q.translations, ${fitOf("q.question")} AS fit,
+                      (SELECT ${LIVE_MEDIA} FROM content_media_uses u WHERE u.org_id = $1 AND u.problem_id = q.id) AS media, q.updated_at::text AS seen
+                 FROM practice_problems q WHERE q.org_id = $1 AND q.id = ANY($2)`,
               [orgId, childIds],
             );
       const kid = new Map(kids.map((k) => [k.id, k]));
@@ -1499,6 +1512,7 @@ export class ContentStore {
         if (Array.isArray(r.shown)) built.tests = r.shown;
         if (isObject(r.stored)) built.storedTests = r.stored;
         if (Array.isArray(r.visuals)) built.visuals = r.visuals;
+        if (isObject(r.pictures)) built.media = r.pictures;
         return {
           namespace: r.namespace,
           slug: r.slug,
@@ -1521,6 +1535,7 @@ export class ContentStore {
                   limits: r.limits ?? null,
                   seo: r.seo ?? null,
                   visuals: Array.isArray(r.live_visuals) ? (r.live_visuals as LiveVisual[]).map((v) => ({ ...v, bytes: Number(v.bytes), frames: Number(v.frames), itemVersion: Number(v.itemVersion) })) : [],
+                  media: liveMedia(r.live_media),
                 },
           children:
             r.kept && r.namespace === "lesson" && isObject(r.children)
@@ -1528,7 +1543,7 @@ export class ContentStore {
                   const k = kid.get(id);
                   return k === undefined
                     ? []
-                    : [{ slug, id, title: k.title, stem: k.stem ?? "", editorial: k.editorial, textLanguage: k.text_language as TextLanguage, translations: k.translations ?? {}, fit: k.fit, seen: k.seen }];
+                    : [{ slug, id, title: k.title, stem: k.stem ?? "", editorial: k.editorial, textLanguage: k.text_language as TextLanguage, translations: k.translations ?? {}, fit: k.fit, media: liveMedia(k.media), seen: k.seen }];
                 })
               : [],
         };
@@ -1573,8 +1588,11 @@ export class ContentStore {
       readonly limits?: CodeLimits;
       /** The row's search fields (migration 0090; null, none); absent, as they are. */
       readonly seo?: ContentSeo | null;
-      /** Its live visuals, exactly these, from the item's version (`content_visuals`, lane 3A); absent, as they are. */
-      readonly visuals?: { readonly item: VisualFrom; readonly list: readonly VisualInput[] };
+      /**
+       * Its live visuals, exactly these, from the item's version (`content_visuals`, lane 3A), and the rows of `keep`
+       * as they are (`VisualStore.replaceFor`); absent, as they are.
+       */
+      readonly visuals?: { readonly item: VisualFrom; readonly list: readonly VisualInput[]; readonly keep?: readonly string[] };
       /** Its published pictures' uses, exactly these (`content_media_uses`, plan P20b); absent, as they are. */
       readonly media?: { readonly item: MediaFrom; readonly list: readonly MediaUseInput[] };
     },
@@ -1611,7 +1629,7 @@ export class ContentStore {
         if (wrong.length > 0) throw new Error(`${table} ${write.id}: ${wrong.map((p) => `${p.path}: ${p.message}`).join("; ")}`);
       }
       // The rows first, in a savepoint of this transaction: one refused leaves the text as it was.
-      if (write.visuals !== undefined) await new VisualStore(tx).replaceFor(tx, orgId, { kind: write.namespace, id: write.id }, write.visuals.item, write.visuals.list);
+      if (write.visuals !== undefined) await new VisualStore(tx).replaceFor(tx, orgId, { kind: write.namespace, id: write.id }, write.visuals.item, write.visuals.list, new Date(), write.visuals.keep ?? []);
       if (write.media !== undefined) await new ContentMediaStore(tx).replaceUses(tx, orgId, { kind: write.namespace, id: write.id }, write.media.item, write.media.list);
       // Its visuals alone (a publish's new version without a dry run): the row is as it was, its `updated_at` too.
       if (write.text === undefined && write.translations === undefined && write.seo === undefined && write.limits === undefined) return true;
@@ -1824,8 +1842,9 @@ export interface LiveTextItem {
   readonly item: unknown;
   /**
    * What of the published version's built its text needs, when its item is the one kept (else null): an MCQ's
-   * `values`; a DSA or SQL problem's visible `tests` without their input and output, or its `storedTests` (the
-   * reference, with the samples); a DSA problem's traced dry runs (`visuals`, lane 3A). Never a hidden test.
+   * `values`; a DSA or SQL problem's visible `tests` without their input and output (but a traced one's), or its
+   * `storedTests` (the reference, with the samples); a DSA problem's traced dry runs (`visuals`, lane 3A); its pictures
+   * in the library, by key (`media`, plan P18). Never a hidden test.
    */
   readonly built: Readonly<Record<string, unknown>> | null;
   /** An MCQ's solver values for its default set, kept with its built; null for any other item. */
@@ -1849,6 +1868,8 @@ export interface LiveTextItem {
     readonly seo: unknown;
     /** Its live visuals as `content_visuals` holds them (lane 3A), by key, without their docs, when its item is the one kept. */
     readonly visuals: readonly LiveVisual[];
+    /** Its pictures' uses as `content_media_uses` holds them (plan P20b), by key, when its item is the one kept. */
+    readonly media: readonly LiveMediaUse[];
   } | null;
   /** A lesson's quiz and hands-on problems whose rows are there, when its item is the one kept; none for the rest. */
   readonly children: readonly LiveChild[];
@@ -1882,8 +1903,29 @@ export interface LiveChild {
   readonly translations: unknown;
   /** What of its question its texts in other languages must fit. */
   readonly fit: LiveFit;
+  /** Its pictures' uses (plan P20b), by key. */
+  readonly media: readonly LiveMediaUse[];
   readonly seen: string;
 }
+
+/** A picture's use as `ContentStore.liveTexts` reads it: what publishing wrote of it (`MediaUseInput`), and the item and version it is from. */
+export interface LiveMediaUse {
+  readonly key: string;
+  readonly sha256: string;
+  readonly lockedWith: MediaLock;
+  readonly tier: MediaTier;
+  readonly alt: MediaText;
+  readonly caption: MediaText;
+  readonly itemSlug: string;
+  readonly itemVersion: number;
+}
+
+/** A row's picture uses, as a list in key order (`liveTexts`). */
+const LIVE_MEDIA = `coalesce(jsonb_agg(jsonb_build_object('key', u.ref_key, 'sha256', u.sha256, 'lockedWith', u.locked_with, 'tier', u.tier, 'alt', u.alt,
+                                                'caption', u.caption, 'itemSlug', u.item_slug, 'itemVersion', u.item_version) ORDER BY u.ref_key), '[]'::jsonb)`;
+
+const liveMedia = (value: unknown): LiveMediaUse[] =>
+  Array.isArray(value) ? (value as LiveMediaUse[]).map((u) => ({ ...u, caption: u.caption ?? {}, itemVersion: Number(u.itemVersion) })) : [];
 
 /** A track and its modules, their texts in other languages as read (`ContentStore.liveTracks`). */
 export interface LiveTrack {

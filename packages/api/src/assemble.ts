@@ -123,9 +123,10 @@ export interface AssembleOptions {
   /**
    * The bucket for Learn's pictures (Supabase Storage, `learn-media`; plan P11). Absent: their bytes go in the
    * library's rows, in development and CI only: where `requireMediaStorage` (else `requireTestStorage`, production),
-   * an upload with a picture is refused until the bucket is set up (the owner's O28).
+   * an upload with a picture is refused until the bucket is set up (the owner's O28). The uploads write to it and the
+   * learner's picture routes read from it: both must be given this one store.
    */
-  readonly learnMedia?: BlobStore | null;
+  readonly learnMediaBlobs?: BlobStore | null;
   readonly requireMediaStorage?: boolean;
   /** The judge's cache of stored test sets, in bytes (256 MiB unless set). */
   readonly testsCacheBytes?: number;
@@ -355,13 +356,13 @@ export function assemble(o: AssembleOptions): {
     labbed: async (orgId, examId) => (await labStore.get(staffScope(orgId), examId)).networks.length > 0,
   });
   // Learn's pictures (plan P18): the library, its bucket or (development, CI) its rows, and the encoder's child process.
-  const learnMedia = o.learnMedia ?? null;
+  const learnMediaBlobs = o.learnMediaBlobs ?? null;
   const mediaInRows = !(o.requireMediaStorage ?? o.requireTestStorage ?? false);
   const contentUploads = new ContentUploads({
     store: new ContentStore(o.sql),
     practice: practiceStore,
     prep: prepStore,
-    media: learnMedia !== null || mediaInRows ? { store: new ContentMediaStore(o.sql), blobs: learnMedia, encoder: new MediaEncoder() } : null,
+    media: learnMediaBlobs !== null || mediaInRows ? { store: new ContentMediaStore(o.sql), blobs: learnMediaBlobs, encoder: new MediaEncoder() } : null,
     // The judge's content lane (P16): behind learners, on the own runner, as many items at once as it runs.
     run: practice.contentJudging ? (request) => practice.judgeRun(request, "content") : null,
     inFlight: practice.contentConcurrency,

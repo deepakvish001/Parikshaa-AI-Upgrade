@@ -35,7 +35,7 @@ import {
 import { BundleRefused, canonicalJson, checkpointSlugs, contentHash, type Bundle, contentTypeOf, manifestLanguages, readBundle, schemaProblems, unknownCheckpointSlug } from "./content-bundle.js";
 import { MEDIA_PIPELINE, MediaRefused, type MediaEncoder } from "./content-media-encode.js";
 import { inspectPicture } from "./content-media-inspect.js";
-import { bundleMediaProblems, collectMedia, libraryProblems, type LibraryPicture } from "./content-media-refs.js";
+import { bundleMediaProblems, chapterMediaProblems, collectMedia, libraryProblems, REPO_IMPORT_MAX_PICTURE_BYTES, type LibraryPicture } from "./content-media-refs.js";
 import { NOT_CHECKED, runGates, type Built, type GateOutcome, type Run } from "./content-gates.js";
 import { ContentLaneBusy, JudgeBusy } from "./judge-queue.js";
 import {
@@ -407,7 +407,7 @@ export class ContentUploads {
   readonly #staleMs: number;
   readonly #touchMs: number;
   readonly #inFlight: number;
-  readonly #limits: { readonly waiting: number; readonly uploadsPerHour: number };
+  readonly #limits: { readonly waiting: number; readonly uploadsPerHour: number; readonly repoPictureBytes: number };
   readonly #sleep: (ms: number) => Promise<void>;
   readonly #onError: (error: unknown) => void;
   readonly #log: (line: string) => void;
@@ -432,7 +432,8 @@ export class ContentUploads {
     staleMs?: number;
     /** Items checked at once per organisation (the content lane's concurrency). */
     inFlight?: number;
-    limits?: { readonly waiting?: number; readonly uploadsPerHour?: number };
+    /** The intake caps (`INTAKE_LIMITS`), and the picture bytes one repository import keeps (`REPO_IMPORT_MAX_PICTURE_BYTES`). */
+    limits?: { readonly waiting?: number; readonly uploadsPerHour?: number; readonly repoPictureBytes?: number };
     /** How the worker waits between tries (tests pass one that moves their clock). */
     sleep?: (ms: number) => Promise<void>;
     /** An error the worker could not put in any item's report (the database went away), or why its loop stopped. */
@@ -450,7 +451,11 @@ export class ContentUploads {
     this.#staleMs = options.staleMs ?? STALE_MS;
     this.#touchMs = Math.max(1, Math.floor(this.#staleMs / 5));
     this.#inFlight = Math.max(1, Math.floor(options.inFlight ?? IN_FLIGHT));
-    this.#limits = { waiting: options.limits?.waiting ?? INTAKE_LIMITS.waiting, uploadsPerHour: options.limits?.uploadsPerHour ?? INTAKE_LIMITS.uploadsPerHour };
+    this.#limits = {
+      waiting: options.limits?.waiting ?? INTAKE_LIMITS.waiting,
+      uploadsPerHour: options.limits?.uploadsPerHour ?? INTAKE_LIMITS.uploadsPerHour,
+      repoPictureBytes: options.limits?.repoPictureBytes ?? REPO_IMPORT_MAX_PICTURE_BYTES,
+    };
     this.#sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms).unref?.()));
     this.#onError = options.onError ?? (() => undefined);
     this.#log = options.log ?? (() => undefined);
@@ -482,7 +487,7 @@ export class ContentUploads {
       if (error instanceof BundleRefused) throw new PracticeError(error.code === "too_large" ? "too_large" : "invalid", error.message);
       throw error;
     }
-    return this.#intake(actor, bundle, { name: file.name, bytes: file.bytes.length }, { source: "console", gates: "full", caps: { ...this.#limits, since } });
+    return this.#intake(actor, bundle, { name: file.name, bytes: file.bytes.length }, { source: "console", gates: "full", caps: { waiting: this.#limits.waiting, uploadsPerHour: this.#limits.uploadsPerHour, since } });
   }
 
   /** A console upload refused by the intake caps, as the 429 says it; the organisation's worker is woken first. */
@@ -641,17 +646,36 @@ export class ContentUploads {
       for (const n of missing.slice(0, MAX_CHECKPOINT_MESSAGES)) problems.push({ gate: "manifest", message: unknownCheckpointSlug(n, true) });
       if (missing.length > MAX_CHECKPOINT_MESSAGES) problems.push({ gate: "manifest", message: `manifest: … and ${missing.length - MAX_CHECKPOINT_MESSAGES} more checkpoint slugs like these` });
     }
-    // Pictures (plan P18; F3 §3.3, F3-A8): the bundle's together, then each waiting item's against the library.
-    const typed = bundle.items.flatMap((b) => {
+    // Pictures (plan P18; F3 §3.3, F3-A8): the bundle's together, then each waiting item's against the library. The
+    // limits are a console upload's, one ZIP; the repository's import reads a whole stage folder, so it is held to them
+    // a chapter at a time (as the console takes a stage: one ZIP a chapter folder), and a chapter over them fails alone.
+    const typed = bundle.items.flatMap((b, at) => {
       const type = contentTypeOf(b.item);
-      return type === null ? [] : [{ type, item: b.item, file: b.file }];
+      return type === null ? [] : [{ type, item: b.item, file: b.file, at }];
     });
-    for (const message of bundleMediaProblems(typed, bundle.assets)) problems.push({ gate: "media", message });
+    if (origin.source === "repo") {
+      for (const over of chapterMediaProblems(typed, bundle.assets)) {
+        for (const t of over.items) {
+          const d = drafts[t.at];
+          if (d?.status === "pending") for (const message of over.problems) fail(d, "media", message);
+        }
+      }
+    } else for (const message of bundleMediaProblems(typed, bundle.assets)) problems.push({ gate: "media", message });
     const files = await this.#pictures(actor.orgId, bundle, drafts);
+    // The files the waiting items name, kept with the upload for the worker phase (migration 0096), in this one
+    // transaction: a console upload's are at most its limit; a repository import's are held to their own.
+    const pictureFiles = () => new Set(drafts.flatMap((d) => (d.status === "pending" ? Object.values(d.media ?? {}).flatMap((m) => ("source_sha256" in m ? [m.source_sha256] : [])) : [])));
+    if (origin.source === "repo") {
+      const waiting = pictureFiles();
+      const bytes = [...files].reduce((n, [sha, b]) => n + (waiting.has(sha) ? b.length : 0), 0);
+      const most = this.#limits.repoPictureBytes;
+      if (bytes > most) {
+        problems.push({ gate: "media", message: `the folder's new pictures are ${(bytes / 1048576).toFixed(1)} MiB together; one import keeps at most ${(most / 1048576).toFixed(1)} MiB until they are encoded: upload its chapters from the console (Content, Uploads), one ZIP each` });
+      }
+    }
     // A bundle-level problem stops every item: nothing goes to the runner.
     if (problems.length > 0) for (const d of drafts) if (d.status === "pending") fail(d, "manifest", "the bundle's manifest has problems (above); fix them and upload again");
-    // The files the waiting items name, kept with the upload for the worker phase (migration 0096).
-    const kept = new Set(drafts.flatMap((d) => (d.status === "pending" ? Object.values(d.media ?? {}).flatMap((m) => ("source_sha256" in m ? [m.source_sha256] : [])) : [])));
+    const kept = pictureFiles();
 
     let id: string;
     try {
@@ -1304,6 +1328,14 @@ export class ContentUploads {
         refuse(`Its texts in other languages do not fit the site (${unfit.map((p) => p.message).join("; ")}); upload a new version`);
         continue;
       }
+      // Its pictures, as their uses will be written (plan P20b): each still in the library and not taken down since its
+      // check, else nothing of it is written (a use refused after the row is would leave the version live, each such
+      // picture as its alt text).
+      const unusable = await this.#unusablePictures(actor.orgId, projection.media);
+      if (unusable !== null) {
+        refuse(`Its pictures cannot be shown (${unusable}); upload a new version without that picture, or with another one`);
+        continue;
+      }
       const texts: RowTexts | null = overlaysOf(kept.type, kept.item, built);
       // With dry runs to draw, the row is written first with each as text (no marker), and the markers go in with
       // their rows after, in one write (SiteWriter): a text never marks a dry run that has no row.
@@ -1322,6 +1354,24 @@ export class ContentUploads {
     }
     await site.saveTracks();
     return { published, refused };
+  }
+
+  /**
+   * Why an item's pictures cannot be written now (plan P20b), or null when each can: a picture its check found that
+   * the library no longer has, or that was taken down since (`ContentMediaStore.replaceUses` refuses both), or any on
+   * a server that keeps no pictures.
+   */
+  async #unusablePictures(orgId: OrgId, media: ItemMedia): Promise<string | null> {
+    const uses = [media.uses, ...Object.values(media.children)].flat();
+    if (uses.length === 0) return null;
+    if (this.#media === null) return NO_PICTURES;
+    for (const sha of new Set(uses.map((u) => u.sha256))) {
+      const key = uses.find((u) => u.sha256 === sha)!.key;
+      const kept = await this.#media.store.get(orgId, sha);
+      if (kept === null) return `the picture ${key} is no longer in the library`;
+      if (kept.blocked !== null) return `the picture ${key} was taken down since its check`;
+    }
+    return null;
   }
 }
 
@@ -1462,7 +1512,7 @@ class SiteWriter {
    *
    * A projection with dry runs to draw comes with `plain`, the same in `before-3a` (each dry run as text, no marker):
    * the row is written with that first, and then its `content_visuals` rows and the text that marks them in one
-   * transaction (`#visuals`), so no reader ever finds a marker without its row. Should that write fail, the version
+   * transaction (`#embeds`), so no reader ever finds a marker without its row. Should that write fail, the version
    * is still published, each dry run as its alt text, the rows of the version before as they were; the log says so,
    * and re-projecting (content-reproject.ts) writes them, as it does for a row an earlier server published.
    */
@@ -1525,10 +1575,11 @@ class SiteWriter {
 
   /**
    * A row's dry runs and pictures: its `content_visuals` rows made exactly `visuals` (a DSA problem's or a lesson's;
-   * null for a quiz or hands-on problem, which has none) and its `content_media_uses` exactly `uses` (plan P20b): a new
-   * version without one removes the version before's. With `marked`, the text and texts in other languages that mark
-   * the dry runs too, all in one transaction (ContentStore.setLiveText). A failure is logged and leaves the row as
-   * `write` wrote it: each dry run as its alt text, and a picture's marker without its use (a reader gets its alt).
+   * null for a quiz or hands-on problem, which has none), with `marked`, the text and texts in other languages that mark
+   * them, in one transaction (ContentStore.setLiveText); then, in a write of their own, its `content_media_uses` made
+   * exactly `uses` (plan P20b). A new version without one removes the version before's. Each write that fails is
+   * logged and leaves the row as `write` wrote it, the other one done: each dry run as its alt text, or each picture's
+   * marker without its use (a reader gets its alt). Re-projecting (content-reproject.ts) writes either.
    */
   async #embeds(
     kept: { readonly type: ContentType; readonly slug: string; readonly version: number },
@@ -1540,16 +1591,24 @@ class SiteWriter {
     const item = { slug: kept.slug, version: kept.version };
     const withVisuals = visuals !== null && (kept.type === "dsa-problem" || kept.type === "lesson");
     const what = `${owner.namespace} ${kept.slug} v${kept.version}`;
+    const remedy = "re-projecting writes them (the content import's reproject)";
+    if (withVisuals || marked !== null) {
+      try {
+        const written = await this.#content.setLiveText(this.#orgId, {
+          ...owner,
+          ...(marked === null ? {} : { text: marked.text, translations: marked.translations }),
+          ...(withVisuals ? { visuals: { item, list: visuals } } : {}),
+        });
+        if (!written) this.#log(`${this.#orgId}: ${what}: its row went before its dry runs were written`);
+      } catch (error) {
+        this.#log(`${this.#orgId}: ${what}: its ${visuals?.length ?? 0} dry runs could not be written (${messageOf(error)}); published with each as its alt text: ${remedy}`);
+      }
+    }
     try {
-      const written = await this.#content.setLiveText(this.#orgId, {
-        ...owner,
-        ...(marked === null ? {} : { text: marked.text, translations: marked.translations }),
-        ...(withVisuals ? { visuals: { item, list: visuals } } : {}),
-        media: { item, list: uses },
-      });
-      if (!written) this.#log(`${this.#orgId}: ${what}: its row went before its dry runs and pictures were written; published with each as its alt text`);
+      const written = await this.#content.setLiveText(this.#orgId, { ...owner, media: { item, list: uses } });
+      if (!written) this.#log(`${this.#orgId}: ${what}: its row went before its pictures were written`);
     } catch (error) {
-      this.#log(`${this.#orgId}: ${what}: its ${visuals?.length ?? 0} dry runs and ${uses.length} pictures could not be written (${messageOf(error)}); published with each as its alt text: re-projecting writes the dry runs, publishing again the pictures`);
+      this.#log(`${this.#orgId}: ${what}: its ${uses.length} pictures could not be written (${messageOf(error)}); published with each as its alt text: ${remedy}`);
     }
   }
 

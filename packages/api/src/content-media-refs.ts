@@ -397,3 +397,51 @@ export function bundleMediaProblems(items: Iterable<{ readonly type: ContentType
   for (const { type, item, file } of items) for (const e of collectMedia(type, item, { file }).entries) if (e.path !== undefined) paths.push(e.path);
   return bundlePictureProblems(assets, paths);
 }
+
+/**
+ * The chapter folder an item of a stage folder is in, for the picture limits of the repository's import: the path
+ * before its `lessons/` or `problems/` folder (`<chapter>/lessons/<slug>/item.json` → `<chapter>`), or "" for an item
+ * outside one (a chapter folder of its own, a single-file bundle). The limits (`bundleMediaProblems`) are a console
+ * upload's, sized for one ZIP (F3-A8); the import reads a whole stage folder (content-import.ts), so it is held to them
+ * a chapter at a time, as the console takes a stage (one ZIP a chapter folder), and a chapter over them fails alone.
+ */
+export function chapterOf(file: string): string {
+  const parts = file.split("/");
+  const at = parts.findIndex((p) => p === "lessons" || p === "problems");
+  return at <= 0 ? "" : parts.slice(0, at).join("/");
+}
+
+/**
+ * `bundleMediaProblems` a chapter at a time (`chapterOf`): each chapter over the limits, with what is over. The
+ * repository's import fails that chapter's items; the offline validator reports them on its items.
+ */
+export function chapterMediaProblems<T extends { readonly type: ContentType; readonly item: unknown; readonly file: string }>(
+  items: readonly T[],
+  assets: ReadonlyMap<string, Uint8Array>,
+): { readonly chapter: string; readonly items: readonly T[]; readonly problems: readonly string[] }[] {
+  const chapters = new Map<string, T[]>();
+  for (const it of items) chapters.set(chapterOf(it.file), [...(chapters.get(chapterOf(it.file)) ?? []), it]);
+  return [...chapters].flatMap(([chapter, list]) => {
+    const problems = bundleMediaProblems(list, assets);
+    return problems.length === 0 ? [] : [{ chapter, items: list, problems: problems.map((m) => `${chapter === "" ? "the folder" : `the chapter ${chapter}`}: ${m}`) }];
+  });
+}
+
+/**
+ * The most bytes of picture files one repository import keeps for its worker phase (content_upload_files, 0096), all
+ * written in its intake's one transaction: about seven chapters at the console's limit. A stage with more new
+ * pictures goes in from the console, a chapter at a time.
+ */
+export const REPO_IMPORT_MAX_PICTURE_BYTES = 128 * 1024 * 1024;
+
+/** The bytes of the distinct picture files the items name, each once (by its content), as an import would keep them. */
+export function pictureFileBytes(items: Iterable<{ readonly type: ContentType; readonly item: unknown; readonly file: string }>, assets: ReadonlyMap<string, Uint8Array>): number {
+  const seen = new Map<string, number>();
+  for (const { type, item, file } of items) {
+    for (const e of collectMedia(type, item, { file }).entries) {
+      const bytes = e.path === undefined ? undefined : assets.get(e.path);
+      if (bytes !== undefined) seen.set(createHash("sha256").update(bytes).digest("hex"), bytes.length);
+    }
+  }
+  return [...seen.values()].reduce((a, b) => a + b, 0);
+}

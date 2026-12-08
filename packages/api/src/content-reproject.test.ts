@@ -198,7 +198,7 @@ describe("writing the live rows' text again (plan 142p, 142r, lane 1A)", () => {
       missing: 0,
       failed: 0,
     });
-    expect(formatReproject(ORG, dry)).toContain("lessons' bodies: 1 of 1 would be written again (1 text, 0 texts in other languages, 0 time limits, 0 search fields, 1 dry runs); 1 dry runs drawn");
+    expect(formatReproject(ORG, dry)).toContain("lessons' bodies: 1 of 1 would be written again (1 text, 0 texts in other languages, 0 time limits, 0 search fields, 1 dry runs, 0 pictures); 1 dry runs drawn");
     expect(await visualRows()).toEqual([]);
     expect(formatReproject(ORG, dry)).toContain("dry run, nothing changed");
     expect(formatReproject(ORG, dry)).toContain("problem rows: 7 (3 problems, 4 quiz and hands-on problems)");
@@ -422,7 +422,7 @@ describe("writing the live rows' texts in other languages (plan H3)", () => {
       // The manifest's two tracks; os-basics has no item placed, so only dsa-cp is on the site.
       tracks: { declared: 2, rows: 1, differ: 1, modules: 2 },
     });
-    expect(formatReproject(ORG, dry)).toContain("lessons' quiz and hands-on problems: 4 of 4 would be written again (0 text, 4 texts in other languages, 0 time limits, 0 search fields, 0 dry runs)");
+    expect(formatReproject(ORG, dry)).toContain("lessons' quiz and hands-on problems: 4 of 4 would be written again (0 text, 4 texts in other languages, 0 time limits, 0 search fields, 0 dry runs, 0 pictures)");
     expect((await asOwner<{ n: number }>(`SELECT count(*)::int AS n FROM practice_problems WHERE translations <> '{}'`))[0]!.n).toBe(0);
 
     const wrote = await reprojectLive({ ...stores(), orgId: ORG, dryRun: false, pageSize: 1 });
@@ -507,7 +507,7 @@ describe("writing the live rows' texts in other languages (plan H3)", () => {
     expect(lines.join("\n")).toContain("problem apt-quant-two-numbers v1: the row would refuse its texts in other languages (");
     expect(lines.join("\n")).toContain(`lesson ${LESSON}'s problem ${LESSON}-q1: the row would refuse its texts in other languages (`);
     expect(lines.join("\n")).toMatch(/options: 4 of them, the question has 3/);
-    expect(formatReproject(ORG, dry)).toContain("problems' editorials: 2 of 3 would be written again (0 text, 2 texts in other languages, 0 time limits, 0 search fields, 0 dry runs); 1 whose row would refuse their texts in other languages");
+    expect(formatReproject(ORG, dry)).toContain("problems' editorials: 2 of 3 would be written again (0 text, 2 texts in other languages, 0 time limits, 0 search fields, 0 dry runs, 0 pictures); 1 whose row would refuse their texts in other languages");
 
     // The write: the rest written, those two left as they are; then the import's stages run.
     const wrote = await reprojectLive({ ...stores(), orgId: ORG, dryRun: false });
@@ -564,7 +564,7 @@ describe("writing a live problem's time limits and a row's search fields again (
       lessons: { rows: 1, differ: 1, text: 0, limits: 0, seo: 1 },
       children: { rows: 4, differ: 0 },
     });
-    expect(formatReproject(ORG, dry)).toContain("problems' editorials: 1 of 3 would be written again (0 text, 0 texts in other languages, 1 time limits, 1 search fields, 0 dry runs)");
+    expect(formatReproject(ORG, dry)).toContain("problems' editorials: 1 of 3 would be written again (0 text, 0 texts in other languages, 1 time limits, 1 search fields, 0 dry runs, 0 pictures)");
     expect((await question(PROBLEM)).limits).toEqual({ timeMs: 3000, memoryMb: 256 });
 
     const lines: string[] = [];

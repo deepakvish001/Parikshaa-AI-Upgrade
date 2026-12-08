@@ -74,6 +74,7 @@ try {
   let failed = 0;
   let changed = 0;
   let drawn = 0;
+  let kept = 0;
   for (const org of orgs) {
     const report = await reprojectLive({ content, practice, prep, orgId: org, dryRun: !write, force, log: (line) => process.stderr.write(`${line}\n`) });
     const rows = [report.problems, report.lessons, report.children];
@@ -84,6 +85,7 @@ try {
     failed += report.failed;
     changed += rows.reduce((n, c) => n + c.changed, 0) + report.tracks.changed;
     drawn += report.problems.visualRows + report.lessons.visualRows;
+    kept += report.problems.visualsKept + report.lessons.visualsKept;
     if (rows.reduce((n, c) => n + c.rows, 0) + report.tracks.rows + report.drafts + report.missing + report.failed > 0) process.stdout.write(`${formatReproject(org, report)}\n`);
   }
   process.stdout.write(
@@ -94,6 +96,7 @@ try {
       (unfit > 0 ? `; ${unfit} whose question no longer takes their texts in other languages, left (named above: fix the question, or publish a new version)` : "") +
       (failed > 0 ? `; ${failed} could not be projected or written (named above)` : "") +
       `; ${drawn} dry runs drawn (problems' and lessons')` +
+      (kept > 0 ? `, ${kept} of them kept as they are (their doc not built for what the item holds now: run the visuals command, then this again)` : "") +
       "\n",
   );
   if (write && changed > 0) process.exitCode = 1;

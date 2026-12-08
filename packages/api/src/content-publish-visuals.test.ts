@@ -391,4 +391,39 @@ describe("publishing dry runs (lane 3A)", () => {
     expect((await visualRows()).map((r) => [r.visual_key, r.owner, r.item_version])).toEqual([["walk", "problem", 1]]);
     expect((await reprojectLive({ ...stores(), orgId: ORG, dryRun: true })).problems).toMatchObject({ differ: 0, visuals: 0, visualRows: 1 });
   });
+  it("keeps a live dry run whose doc a new trace harness left behind: its row and marker stay, the rest of the row is written, and nothing once it is built again", async () => {
+    await setUp();
+    await publish((await upload([tracedDsa()])).id);
+    const before = await problemRow();
+    const rows = await visualRows();
+    expect(rows.map((r) => r.visual_key)).toEqual(["walk"]);
+    // A new harness: the doc kept was built by the one before, so it is not built for what the item holds now.
+    await asOwner(`UPDATE content_items SET built = jsonb_set(built, '{visuals,0,gen}', '"trace:viz_harness@0"') WHERE slug = $1`, [SLUG]);
+    // And its Hinglish gone, as on a row published before plan H3: the row is still a publish's, so that is written.
+    await asOwner(`UPDATE practice_problems SET translations = '{}'::jsonb WHERE slug = $1`, [SLUG]);
+    const dry = await reprojectLive({ ...stores(), orgId: ORG, dryRun: true });
+    expect(dry.problems).toMatchObject({ rows: 1, differ: 1, text: 0, translations: 1, visuals: 0, visualRows: 1, visualsKept: 1, edited: 0, unfit: 0 });
+    expect(formatReproject(ORG, dry)).toContain("1 dry runs drawn (1 kept as they are");
+    expect((await reprojectLive({ ...stores(), orgId: ORG, dryRun: false })).problems).toMatchObject({ rewritten: 1, edited: 0 });
+    const after = await problemRow();
+    expect([after.editorial, after.translations]).toEqual([before.editorial, before.translations]);
+    expect(await visualRows()).toEqual(rows);
+    // Forced, the same: the marker and its row stay.
+    expect((await reprojectLive({ ...stores(), orgId: ORG, dryRun: false, force: true })).problems).toMatchObject({ differ: 0, visualsKept: 1 });
+    expect([(await problemRow()).editorial, await visualRows()]).toEqual([before.editorial, rows]);
+    // Built again (the visuals command): nothing kept, nothing to write.
+    await asOwner(`UPDATE content_items SET built = jsonb_set(built, '{visuals,0,gen}', to_jsonb($2::text)) WHERE slug = $1`, [SLUG, TRACE_GEN]);
+    expect((await reprojectLive({ ...stores(), orgId: ORG, dryRun: true })).problems).toMatchObject({ differ: 0, visualsKept: 0, visualRows: 1 });
+  });
+
+  it("reads back the input and output of each visible test a dry run traces, for its doc's inputs; never another's", async () => {
+    await setUp();
+    await publish((await upload([tracedDsa()])).id);
+    const page = await stores().content.liveTexts(ORG, { after: null, limit: 10 });
+    const tests = (page.items.find((i) => i.slug === SLUG)!.built as { tests: { id: string; hidden: boolean; input?: string; expected?: string }[] }).tests;
+    expect(tests.map((t) => [t.id, t.hidden, t.input ?? null, t.expected ?? null])).toEqual([
+      ["samples-1", false, "3\n1 2 3\n", "6\n"],
+      ["samples-2", false, null, null],
+    ]);
+  });
 });

@@ -461,6 +461,53 @@ export function visualsOf(type: ContentType, item: unknown, built: unknown): Ite
   return NO_VISUALS;
 }
 
+/** A row's dry run as `content_visuals` holds it (`LiveVisual`), as far as `liveDrawn` reads it. */
+export interface LiveDrawnRow {
+  readonly key: string;
+  readonly kind: string;
+  readonly source: VisualInput["source"];
+  readonly lockedWith: VisualInput["lockedWith"];
+  readonly itemSlug: string;
+  readonly itemVersion: number;
+}
+
+/**
+ * Of a live row's dry runs, the keys re-projecting draws as they are (content-reproject.ts, `project`'s `live`): each
+ * one `visualsOf` no longer gives, though the item still has it as a dry run Learn draws (the same key, kind, source
+ * and lock), written for this very version. Its doc was built for this version's item, and is not current only
+ * because what builds it changed since (a new trace harness, `TRACE_GEN`) or cannot be read back here: its row and
+ * its marker stay until the visuals command builds it again, rather than the text showing its alt in the meantime.
+ */
+export function liveDrawn(type: ContentType, item: unknown, now: readonly VisualInput[], rows: readonly LiveDrawnRow[], from: { readonly slug: string; readonly version: number }): ReadonlySet<string> {
+  if (!isRecord(item) || rows.length === 0) return NONE_DRAWN;
+  const drawable = drawableVisuals(type, item);
+  const drawn = drawnOf(now);
+  const out = new Set<string>();
+  for (const r of rows) {
+    const want = drawable.get(r.key);
+    if (want === undefined || drawn.has(r.key) || r.itemSlug !== from.slug || r.itemVersion !== from.version) continue;
+    if (r.kind === want.kind && r.source === want.source && r.lockedWith === want.lockedWith) out.add(r.key);
+  }
+  return out;
+}
+
+/** The dry runs an item has that Learn draws once built, by id: what `visualsOf` makes a row of, when it builds. */
+function drawableVisuals(type: ContentType, item: Record<string, unknown>): ReadonlyMap<string, { readonly kind: StoredVisualKind; readonly source: VisualInput["source"]; readonly lockedWith: VisualInput["lockedWith"] }> {
+  const stored = (kind: string): StoredVisualKind => ((STORED_VISUAL_KINDS as readonly string[]).includes(kind) ? (kind as StoredVisualKind) : "dry-run");
+  const out = new Map<string, { kind: StoredVisualKind; source: VisualInput["source"]; lockedWith: VisualInput["lockedWith"] }>();
+  if (type === "dsa-problem") {
+    for (const v of traceVisualsOf(defaultSet(item as unknown as DsaItem))) if (!out.has(v.id)) out.set(v.id, { kind: stored(v.kind), source: "trace", lockedWith: "editorial" });
+  } else if (type === "lesson") {
+    const lesson = defaultSet(item as unknown as LessonItem);
+    if (itemLanguages(lesson).own !== "en") return out;
+    for (const s of Array.isArray(lesson.sections) ? lesson.sections : []) {
+      const v = s.visual;
+      if (v !== undefined && v.data?.schema === FRAMES_SCHEMA && !out.has(v.id)) out.set(v.id, { kind: stored(v.kind), source: "authored", lockedWith: "lesson" });
+    }
+  }
+  return out;
+}
+
 const checkerOf = (c: ContentChecker | undefined): CodeQuestion["checker"] | undefined => (c === undefined || c.kind === "exact" ? undefined : c);
 
 /** The gates' tests as a question's: weight 1 each. The same tests give the same JSON, so a draft and its problem share one stored set. */
@@ -674,7 +721,7 @@ export function lessonBody(item: LessonItem, format: TextFormat = "now", drawn: 
   return `${parts.join("\n\n")}\n`;
 }
 
-function lesson(original: LessonItem, format: TextFormat, said: Said, visuals: readonly VisualInput[], media: ItemMedia): Extract<Projection, { kind: "lesson" }> {
+function lesson(original: LessonItem, format: TextFormat, said: Said, visuals: readonly VisualInput[], media: ItemMedia, drawn: ReadonlySet<string>): Extract<Projection, { kind: "lesson" }> {
   const item = defaultSet(original);
   const tags = tagsOf(item.tags, [item.course]);
   const quiz = item.quiz.map((q, i): ProblemProjection => {
@@ -716,7 +763,7 @@ function lesson(original: LessonItem, format: TextFormat, said: Said, visuals: r
   });
   return {
     kind: "lesson",
-    lesson: { slug: item.slug, title: item.title, body: lessonBody(item, format, drawnOf(visuals)), estMinutes: Math.min(600, Math.max(1, item.est_minutes)), videoUrl: item.video_url ?? "" },
+    lesson: { slug: item.slug, title: item.title, body: lessonBody(item, format, drawn), estMinutes: Math.min(600, Math.max(1, item.est_minutes)), videoUrl: item.video_url ?? "" },
     quiz,
     handsOn,
     visuals,
@@ -751,11 +798,15 @@ export function shownText(type: ContentType, original: unknown): string {
 /**
  * What an item is published as; in a format before `now`, the text as an earlier server wrote it (`TextFormat`), with
  * no visual drawn. `built` is what the gates made (its tests, an MCQ's values) and, for a DSA problem, its traced dry
- * runs (`built.visuals`, content-visuals.ts).
+ * runs (`built.visuals`, content-visuals.ts). `live`: in `now`, the keys of the live row's dry runs that are drawn as
+ * they are though their doc is not built for what the item holds now (re-projecting: `liveDrawn`); a publish has none.
  */
-export function project(type: ContentType, item: unknown, built: Built, format: TextFormat = "now"): Projection {
-  return projectSaying(type, item, built, format, SAID.en, drawnVisuals(type, item, built, format), mediaOf(type, item, built));
+export function project(type: ContentType, item: unknown, built: Built, format: TextFormat = "now", live: ReadonlySet<string> = NONE_DRAWN): Projection {
+  return projectSaying(type, item, built, format, SAID.en, drawnVisuals(type, item, built, format), mediaOf(type, item, built), liveIn(format, live));
 }
+
+/** The live row's dry runs drawn as they are (`project`'s `live`): in `now` only, as every marker is. */
+const liveIn = (format: TextFormat, live: ReadonlySet<string>): ReadonlySet<string> => (format === "now" ? live : NONE_DRAWN);
 
 /** The visuals a projection in `format` draws: `visualsOf`'s, in `now`; none in an earlier format. */
 const drawnVisuals = (type: ContentType, item: unknown, built: Built, format: TextFormat): readonly VisualInput[] => (format === "now" ? visualsOf(type, item, built).visuals : []);
@@ -766,13 +817,15 @@ const NONE_DRAWN: ReadonlySet<string> = new Set();
 
 /**
  * `project()`, with publishing's own sentences in `said`'s language and `visuals` drawn (worked out from the item in
- * its own language: a translation's text marks the same ones, and each doc holds both languages).
+ * its own language: a translation's text marks the same ones, and each doc holds both languages), and `live` too: the
+ * text marks them, and `visuals` (the rows to write) does not hold them.
  */
-function projectSaying(type: ContentType, item: unknown, built: Built, format: TextFormat, said: Said, visuals: readonly VisualInput[], media: ItemMedia): Projection {
-  if (type === "dsa-problem") return { kind: "problem", problem: dsa(item as DsaItem, built, format, drawnOf(visuals)), visuals, media };
+function projectSaying(type: ContentType, item: unknown, built: Built, format: TextFormat, said: Said, visuals: readonly VisualInput[], media: ItemMedia, live: ReadonlySet<string> = NONE_DRAWN): Projection {
+  const drawn = live.size === 0 ? drawnOf(visuals) : new Set([...drawnOf(visuals), ...live]);
+  if (type === "dsa-problem") return { kind: "problem", problem: dsa(item as DsaItem, built, format, drawn), visuals, media };
   if (type === "sql-problem") return { kind: "problem", problem: sql(item as SqlItem, built, format, said), visuals: [], media };
   if (type === "mcq") return { kind: "problem", problem: mcq(item as McqItem, built, said), visuals: [], media };
-  if (type === "lesson") return lesson(item as LessonItem, format, said, visuals, media);
+  if (type === "lesson") return lesson(item as LessonItem, format, said, visuals, media, drawn);
   return { kind: "none", reason: NOT_ON_LEARN[type] ?? "Learn cannot show this yet." };
 }
 
@@ -888,13 +941,13 @@ function explained(item: DsaItem, built: Built): Built {
  * language it is `project()`'s projection, byte for byte. Null when the item has no text in `lang`. Throws for a DSA
  * problem whose `built` lacks the tests its sample explanations go on (`explained`).
  */
-export function projectIn(type: ContentType, item: unknown, built: Built, lang: string, format: TextFormat = "now"): Projection | null {
+export function projectIn(type: ContentType, item: unknown, built: Built, lang: string, format: TextFormat = "now", live: ReadonlySet<string> = NONE_DRAWN): Projection | null {
   const localized = localizeItem(type, item, lang);
   if (localized === null) return null;
   // Checked in the item's own language too: its text there has the same explanations to lose.
   const builtIn = type === "dsa-problem" ? explained(localized as DsaItem, built) : built;
-  if (localized === item) return project(type, item, built, format);
-  return projectSaying(type, localized, builtIn, format, SAID[lang as TextLanguage], drawnVisuals(type, item, built, format), mediaOf(type, item, built));
+  if (localized === item) return project(type, item, built, format, live);
+  return projectSaying(type, localized, builtIn, format, SAID[lang as TextLanguage], drawnVisuals(type, item, built, format), mediaOf(type, item, built), liveIn(format, live));
 }
 
 /** A projection's texts in one language (`textOf`): what that language's overlay holds, as the projection is shaped. */
@@ -961,13 +1014,13 @@ export function itemLanguages(item: unknown): { readonly own: TextLanguage; read
   return { own, others: [...others].sort() };
 }
 
-export function overlaysOf(type: ContentType, item: unknown, built: Built, format: TextFormat = "now"): RowTexts | null {
+export function overlaysOf(type: ContentType, item: unknown, built: Built, format: TextFormat = "now", live: ReadonlySet<string> = NONE_DRAWN): RowTexts | null {
   const { own, others } = itemLanguages(item);
   const main: Partial<Record<TextLanguage, ProblemTextOverlay | LessonTextOverlay>> = {};
   const children: Record<string, Partial<Record<TextLanguage, ProblemTextOverlay>>> = {};
   let shown = false;
   for (const lang of others) {
-    const projected = projectIn(type, item, built, lang, format);
+    const projected = projectIn(type, item, built, lang, format, live);
     const text = projected === null ? null : textOf(projected);
     if (projected === null || text === null) continue;
     shown = true;

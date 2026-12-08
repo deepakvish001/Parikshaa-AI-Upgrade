@@ -6,8 +6,9 @@
 -- pictures is answered in under 2 s. Between the two the file has to be where every server can read it, through a
 -- restart: here, one row per distinct file of the upload, named by its SHA-256 (content_upload_items.media names it
 -- so). The worker reads it, the library (content_media, 0082) keeps the encoded picture, and an upload's files go
--- once none of its items waits any more (ContentStore.finishItem, supersedeWaiting): at most 18 MiB an upload (the
--- bundle's limit, F3-A8), for minutes. Never read for a learner.
+-- once none of its items waits any more (ContentStore.finishItem, supersedeWaiting): at most 18 MiB a console upload
+-- (the bundle's limit, F3-A8) and 128 MiB a repository import (REPO_IMPORT_MAX_PICTURE_BYTES, content-media-refs.ts),
+-- for minutes. Never read for a learner.
 --
 -- Staff only, as 0075 and 0082. Independent of the other planned migrations: it refers to content_uploads (0075)
 -- only. Proctored contests take 0091-0095 (STAGING-FINISH §5, 8 Dec 2026); this one runs after whichever are there

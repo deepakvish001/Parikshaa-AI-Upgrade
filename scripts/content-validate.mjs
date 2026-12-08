@@ -78,7 +78,16 @@ export async function loadGates() {
     if (e?.code === "ERR_MODULE_NOT_FOUND") throw new SetupError(`packages/api/dist is incomplete (${e.message.split("\n")[0]}): run "npm run build"`);
     throw e;
   }
-  gates = { ...bundle, ...rules, ...text, bundleMediaProblems: media.bundleMediaProblems, stale };
+  gates = {
+    ...bundle,
+    ...rules,
+    ...text,
+    bundleMediaProblems: media.bundleMediaProblems,
+    chapterMediaProblems: media.chapterMediaProblems,
+    pictureFileBytes: media.pictureFileBytes,
+    REPO_IMPORT_MAX_PICTURE_BYTES: media.REPO_IMPORT_MAX_PICTURE_BYTES,
+    stale,
+  };
   return gates;
 }
 
@@ -278,7 +287,7 @@ export async function loadContent(paths) {
         const local = [];
         const sources = [];
         const item = resolveFiles(data, dirname(file), full, local, "", sources);
-        items.push({ item, file, path: rel, assets, problems: local, sources });
+        items.push({ item, file, path: rel, assets, problems: local, sources, folder: p });
       }
       if (count > BUNDLE_LIMITS.items) problems.push(`${p}: the bundle has ${count} items; at most ${BUNDLE_LIMITS.items} go in one upload`);
       continue;
@@ -1181,14 +1190,29 @@ export async function validate(paths, options = {}) {
     r.warnings.push(...dup.warnings);
   }
   // The pictures of each bundle together (O12, F3-A8: at most 300 pictures, 18 MB and 600 megapixels), as the upload's
-  // intake checks them: a bundle-level problem.
+  // intake checks them. A ZIP's is a bundle-level problem, as the console's. A folder goes in through the repository's
+  // import, held to them a chapter at a time (content-media-refs.ts chapterOf: a chapter over them fails alone), or as
+  // one ZIP a chapter from the console: its chapters' are errors on their items, the folder's as one ZIP a note.
   const bundles = new Map();
-  for (const { item, path, assets } of items) {
+  for (const [at, { item, path, assets, folder }] of items.entries()) {
     const type = g.contentTypeOf(item);
     if (type === null || assets.size === 0) continue;
-    bundles.set(assets, [...(bundles.get(assets) ?? []), { type, item, file: path }]);
+    const b = bundles.get(assets) ?? { folder, list: [] };
+    b.list.push({ type, item, file: path, at });
+    bundles.set(assets, b);
   }
-  for (const [assets, list] of bundles) for (const m of g.bundleMediaProblems(list, assets)) global.push(`pictures: ${m}`);
+  for (const [assets, { folder, list }] of bundles) {
+    if (folder === undefined) {
+      for (const m of g.bundleMediaProblems(list, assets)) global.push(`pictures: ${m}`);
+      continue;
+    }
+    for (const over of g.chapterMediaProblems(list, assets)) for (const it of over.items) reports[it.at].errors.push(...over.problems.map((m) => `pictures: ${m}`));
+    for (const m of g.bundleMediaProblems(list, assets)) log(`warning: ${folder}: as one ZIP: ${m}; the repo import (docs/STAGING.md) takes it a chapter at a time`);
+    const bytes = g.pictureFileBytes(list, assets);
+    if (bytes > g.REPO_IMPORT_MAX_PICTURE_BYTES) {
+      log(`warning: ${folder}: its pictures are ${(bytes / MIB).toFixed(1)} MiB together; the repo import keeps at most ${g.REPO_IMPORT_MAX_PICTURE_BYTES / MIB} MiB of new ones in one run: upload its chapters from the console`);
+    }
+  }
   // A bundle-level problem (a link, a file name, a limit, the manifest) stops every item at the upload, so nothing
   // runs here either: a link's target must never reach the runner.
   const runnable = global.length > 0 ? [] : reports.filter((r) => !r.skipped && r.errors.length === 0);

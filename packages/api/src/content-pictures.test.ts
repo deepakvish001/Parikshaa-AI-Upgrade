@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { orgId, type OrgId } from "@parikshaa/core";
 import { ContentMediaStore, ContentStore, IdentityStore, pgliteExecutor, PracticeStore, practiceStaff, PrepStore } from "@parikshaa/store";
 import { MEDIA_PIPELINE, MediaEncoder, type EncodedPicture } from "./content-media-encode.js";
+import { reprojectLive } from "./content-reproject.js";
 import { ContentUploads, type UploadMedia } from "./content-uploads.js";
 import { dsaItem, fakeRunner, lessonItem, MANIFEST, mcqItem } from "./testing/content-fixtures.js";
 import { freshDatabase } from "./testing/harness.js";
@@ -40,7 +41,7 @@ const quick: UploadMedia["encoder"] = {
   },
 };
 
-async function setUp(media: "real" | "quick" | "none" = "real") {
+async function setUp(media: "real" | "quick" | "none" = "real", options: { readonly limits?: ConstructorParameters<typeof ContentUploads>[0]["limits"]; readonly log?: (line: string) => void } = {}) {
   db = await freshDatabase();
   opened = db;
   const sql = pgliteExecutor(db);
@@ -55,6 +56,8 @@ async function setUp(media: "real" | "quick" | "none" = "real") {
     prep: new PrepStore(sql),
     run: fakeRunner().run,
     media: media === "none" ? null : { store: library, blobs: null, encoder: media === "real" ? new MediaEncoder() : quick },
+    ...(options.limits === undefined ? {} : { limits: options.limits }),
+    ...(options.log === undefined ? {} : { log: options.log }),
   });
   return { uploads, practice, library, content: new ContentStore(sql), prep: new PrepStore(sql) };
 }
@@ -171,6 +174,9 @@ describe("pictures in an upload (P18)", () => {
     const released = await asOwner<{ name: string; released: boolean }>(`SELECT name, released_at IS NOT NULL AS released FROM content_media ORDER BY name`);
     expect(released).toContainEqual({ name: "grid", released: true });
     expect(released).toContainEqual({ name: "steps", released: false });
+    // Re-projecting finds every use as publishing writes it: the problem's, the MCQ's, the lesson's and its quiz's.
+    const dry = await reprojectLive({ content: new ContentStore(pgliteExecutor(db)), orgId: ORG, dryRun: true });
+    expect([dry.problems.rows, dry.problems.differ, dry.lessons.rows, dry.lessons.differ, dry.children.differ, dry.failed]).toEqual([2, 0, 1, 0, 0, 0]);
   });
 
   it("fails only the item whose picture is refused: not a picture, a file taken down (M2b), a library picture it does not have (M10)", async () => {
@@ -248,3 +254,122 @@ describe("pictures in an upload (P18)", () => {
     expect((await library.library(ORG, { limit: 100 })).entries).toHaveLength(60);
   });
 });
+
+/** Grey noise, PNG at no compression: a 1200 x 1200 picture of about 4.3 MB, under a file's 5 MB, every one its own. */
+const noise = () => sharp({ create: { width: 1200, height: 1200, channels: 3, background: { r: 0, g: 0, b: 0 }, noise: { type: "gaussian", mean: 128, sigma: 60 } } }).png({ compressionLevel: 0 }).toBuffer();
+
+/** A stage folder as the repository's import reads it (content-import.ts readFolder): items below their chapter folders, each file by its path. */
+const stage = (items: readonly { readonly file: string; readonly item: unknown }[], assets: Readonly<Record<string, Uint8Array>>): Parameters<ContentUploads["importBundle"]>[1] => ({
+  manifest: MANIFEST,
+  problems: [],
+  items: items.map((i) => ({ ...i, problems: [] })),
+  assets: new Map(Object.entries(assets)),
+});
+
+describe("pictures in the repository's import (a stage folder)", () => {
+  it("holds it to the bundle's picture limits a chapter at a time: a chapter over them fails alone", async () => {
+    const { uploads } = await setUp("quick");
+    const keys = ["n1", "n2", "n3", "n4", "n5"];
+    const heavy = dsaItem({
+      slug: "pic-heavy",
+      title: "Heavy pictures",
+      statement: `${dsaItem().statement}\n\n${keys.map((k) => `[[img:${k}]]`).join("\n\n")}`,
+      media: keys.map((k) => ({ key: k, file: `media/${k}.png`, alt: `Grey noise, picture ${k} of five, dots all over.` })),
+    });
+    const [, , lesson] = pictured();
+    const files: Record<string, Uint8Array> = { "ch-b/lessons/os/media/stack.png": await png(120, 120, 0) };
+    for (const k of keys) files[`ch-a/problems/pic-heavy/media/${k}.png`] = await noise();
+    // Five pictures of about 4.3 MB: over a bundle's 18 MB in the one chapter, which a console ZIP would refuse whole.
+    const up = await uploads.importBundle(actor, stage([{ file: "ch-a/problems/pic-heavy/item.json", item: heavy }, { file: "ch-b/lessons/os/item.json", item: lesson }], files), { name: "S9", bytes: 1 }, { gates: "full" });
+    expect(up.problems).toEqual([]);
+    await uploads.idle(ORG);
+    const items = (await uploads.detail(ORG, up.id)).items;
+    expect(items.find((i) => i.slug === "pic-heavy")).toMatchObject({ status: "failed", problems: [{ gate: "media", message: expect.stringMatching(/^the chapter ch-a: the bundle's pictures are [\d.]+ MB together; at most 18\.0 MB/) }] });
+    expect(items.find((i) => i.slug === "os-what-a-process-is")?.status).toBe("passed");
+    // Only the waiting item's file was kept for the worker, and gone once it was encoded.
+    expect(await asOwner(`SELECT count(*)::int AS n FROM content_upload_files`)).toEqual([{ n: 0 }]);
+  });
+
+  it("keeps at most its own limit of new picture files in one import: over it, the import is refused whole and says how to bring them", async () => {
+    const { uploads } = await setUp("quick", { limits: { repoPictureBytes: 100 } });
+    const [dsa, , lesson] = pictured();
+    const files: Readonly<Record<string, Uint8Array>> = await pictures();
+    const at = (dir: string, names: readonly string[]) => Object.fromEntries(names.map((n) => [`${dir}/media/${n}`, files[`media/${n}`]!]));
+    const up = await uploads.importBundle(
+      actor,
+      stage([{ file: "ch-a/problems/list-total/item.json", item: dsa }, { file: "ch-b/lessons/os/item.json", item: lesson }], { ...at("ch-a/problems/list-total", ["grid.png", "steps.png"]), ...at("ch-b/lessons/os", ["stack.png"]) }),
+      { name: "S9", bytes: 1 },
+      { gates: "full" },
+    );
+    expect(up.problems).toEqual([{ gate: "media", message: expect.stringMatching(/^the folder's new pictures are [\d.]+ MiB together; one import keeps at most 0\.0 MiB until they are encoded: upload its chapters from the console/) }]);
+    expect(up.items.map((i) => i.status)).toEqual(["failed", "failed"]);
+    expect(await asOwner(`SELECT count(*)::int AS n FROM content_upload_files`)).toEqual([{ n: 0 }]);
+  });
+});
+
+describe("publishing pictures (P20b)", () => {
+  it("refuses an item whose picture was taken down since its check, before anything of it is written; the rest go live", async () => {
+    const { uploads, library, content, practice } = await setUp("quick");
+    const up = await uploads.upload(actor, { name: "bundle.zip", bytes: zip(pictured(), await pictures()) });
+    await uploads.idle(ORG);
+    const grid = ((await content.item(ORG, "problem", "list-total"))!.built as { media: Record<string, { sha256: string }> }).media.grid!.sha256;
+    await library.block(ORG, grid, { id: "staff-1", name: "Asha Rao" }, { reason: "Not ours to use" });
+    const result = await uploads.publish(actor, up.id);
+    expect(result.refused).toEqual([{ namespace: "problem", slug: "list-total", message: "Its pictures cannot be shown (the picture grid was taken down since its check); upload a new version without that picture, or with another one" }]);
+    expect(result.published.map((p) => p.slug).sort()).toEqual(["apt-quant-two-numbers", "os-what-a-process-is"]);
+    expect(await practice.problemBySlug(practiceStaff(ORG), "list-total")).toBeNull();
+    expect((await uses()).map((u) => u.owner)).not.toContain("list-total");
+  });
+
+  it("writes a row's pictures apart from its dry runs: a picture write that fails costs the lesson nothing else, and re-projecting writes it", async () => {
+    const lines: string[] = [];
+    const { uploads, content, practice, prep } = await setUp("quick", { log: (line) => lines.push(line) });
+    const run = {
+      id: "fib-stack",
+      kind: "dry-run",
+      alt: "The call stack while fib(2) runs.",
+      data: {
+        schema: "parikshaa.visual/frames@1",
+        layers: [{ id: "stack", layer: "array", label: "call stack (bottom to top)" }],
+        frames: [
+          { step: "call", caption: "main calls fib(2). Its frame goes on the stack.", state: { stack: { cells: ["fib(2)"], active: 0 } } },
+          { step: "return", caption: "fib(2) returns 1.", state: { stack: { cells: ["fib(2)"], active: 0 } } },
+        ],
+      },
+    };
+    const [, , pictureLesson] = pictured();
+    const lesson = { ...(pictureLesson as { sections: { visual?: unknown }[] }), sections: (pictureLesson as { sections: { visual?: unknown }[] }).sections.map((s, i) => (i === 1 ? { ...s, visual: run } : s)) };
+    const up = await uploads.upload(actor, { name: "lesson.zip", bytes: zip([lesson], { "media/stack.png": (await pictures())["media/stack.png"] }) });
+    await uploads.idle(ORG);
+    await asOwner(`REVOKE INSERT ON content_media_uses FROM parikshaa_app`);
+    expect((await uploads.publish(actor, up.id)).refused).toEqual([]);
+    // The dry run is drawn: its marker and its row. The pictures' markers stay, without their uses (a reader gets their alt).
+    const body = (await prep.lessonBySlug(practiceStaff(ORG), "os-what-a-process-is"))!.body;
+    expect(body).toContain("\n\n[[visual:fib-stack]]\n\n");
+    expect(body).toContain("[[img:stack]]");
+    expect(await asOwner(`SELECT visual_key FROM content_visuals`)).toEqual([{ visual_key: "fib-stack" }]);
+    expect(await uses()).toEqual([]);
+    expect(lines.filter((l) => l.includes("could not be written"))).toEqual([
+      expect.stringMatching(/^org-pictures: lesson os-what-a-process-is v1: its 1 pictures could not be written \(.+\); published with each as its alt text: re-projecting writes them/),
+      expect.stringMatching(/^org-pictures: problem os-what-a-process-is-q1 v1: its 1 pictures could not be written/),
+    ]);
+
+    // Re-projecting writes them, the lesson's and its quiz problem's, and then nothing.
+    await asOwner(`GRANT INSERT ON content_media_uses TO parikshaa_app`);
+    const stores = { content, practice, prep, orgId: ORG };
+    const dry = await reprojectLive({ ...stores, dryRun: true });
+    expect([dry.lessons, dry.children]).toMatchObject([
+      { differ: 1, media: 1, text: 0, visuals: 0, edited: 0 },
+      { differ: 1, media: 1, translations: 0, edited: 0 },
+    ]);
+    const wrote = await reprojectLive({ ...stores, dryRun: false });
+    expect([wrote.lessons.rewritten, wrote.children.rewritten, wrote.failed]).toEqual([1, 1, 0]);
+    expect((await uses()).map((u) => [u.owner, u.ref_key, u.locked_with, u.item_version])).toEqual([
+      ["os-what-a-process-is", "stack", "lesson", 1],
+      ["os-what-a-process-is-q1", "stack", "lesson", 1],
+    ]);
+    const again = await reprojectLive({ ...stores, dryRun: true });
+    expect([again.lessons.differ, again.children.differ]).toEqual([0, 0]);
+  });
+});
+
