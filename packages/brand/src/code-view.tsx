@@ -43,13 +43,25 @@ export function NumberedCode({ code }: { readonly code: KnownCode }) {
  * The same code in several languages, one tab each: the arrow keys move
  * between the tabs (Home and End to the ends) and only the chosen one is in
  * the Tab order, as in the WAI-ARIA tabs pattern. `copyButton` draws the copy
- * button, for the chosen language's code.
+ * button, for the chosen language's code; `action`, what the page puts just
+ * before it for that code (a lesson's Run, Markdown's `codeAction`). Both sit
+ * in the bar beside the tab list, never in it: a tab list holds tabs only.
  *
  * What is kept is the chosen language, not its place: drawn again with other
  * code (another approach's), the tabs keep it where that code has it, and
  * start at the first tab where it does not.
  */
-export function CodeTabs({ code, label, copyButton }: { readonly code: readonly KnownCode[]; readonly label: string; readonly copyButton?: ((text: string) => ReactNode) | undefined }) {
+export function CodeTabs({
+  code,
+  label,
+  copyButton,
+  action,
+}: {
+  readonly code: readonly KnownCode[];
+  readonly label: string;
+  readonly copyButton?: ((text: string) => ReactNode) | undefined;
+  readonly action?: ((code: KnownCode) => ReactNode) | undefined;
+}) {
   const id = useId();
   const [chosen, choose] = useState("");
   const found = code.findIndex((c) => c.language.toLowerCase() === chosen);
@@ -82,6 +94,7 @@ export function CodeTabs({ code, label, copyButton }: { readonly code: readonly 
             </button>
           ))}
         </div>
+        {action?.(code[on]!)}
         {copyButton?.(code[on]!.text)}
       </div>
       {code.map((c, i) => (

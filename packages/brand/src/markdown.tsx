@@ -16,7 +16,9 @@ import type { KnownCode } from "./code-view.tsx";
  * languages as code tabs (numbered and toned; a lone block too where the page
  * asks, `codeLines`; drawn by the code view, a chunk of its own: `loadCodeView`),
  * and the `[[visual:id]]` and `[[img:key]]` markers, which the page draws
- * through `embeds` (without them, they stay text). Outside code, a backslash
+ * through `embeds` (without them, they stay text). Beside each fenced block a
+ * page may put something of its own for that code (`codeAction`: a lesson's
+ * Run), next to the copy button. Outside code, a backslash
  * before one of `` ` * _ [ ] ( ) < > # ! | `` makes it plain text (`ESCAPABLE`):
  * how an alt spliced in for a marker (`withMarkerAlt`, plan D8) stays text.
  *
@@ -556,10 +558,24 @@ function useCodeView(): CodeView | undefined {
 
 type Code = Extract<Block, { kind: "code" }>;
 
-/** A fenced block: its language as written, and its code. */
-interface CodeText {
+/** A fenced block: its language as written (`cpp`, `c++`, `py`, `text`, or none), and its code. */
+export interface CodeText {
   readonly language: string;
   readonly text: string;
+}
+
+/**
+ * What a page puts beside a fenced block for its code, next to the copy button
+ * (STAGING-FINISH 3D: a lesson's Run); null (or nothing) where it puts nothing,
+ * and the block is drawn as it is without one. In a set of code tabs it is
+ * asked for the chosen tab's code; until the code view is here, for each block.
+ */
+export type CodeAction = (code: CodeText) => ReactNode;
+
+/** What the page puts beside this code (`codeAction`), or null where it puts nothing. */
+function acted(codeAction: CodeAction | undefined, { language, text }: CodeText): ReactNode {
+  const action = codeAction?.({ language, text });
+  return action === undefined || action === null || typeof action === "boolean" ? null : action;
 }
 
 /** What the code view takes: a block whose language the highlighter knows, with that language's family and name; else null. */
@@ -589,23 +605,52 @@ function CodeBlock({ text, language, lines }: CodeText & { readonly lines: boole
   return code === null ? <PlainCode text={text} language={language} /> : <NumberedCode code={code} />;
 }
 
-/** A code block with a button that copies it, for reading a solution rather than sitting a test. */
-function CopyableCode({ text, language, lines, copy }: CodeText & { readonly lines: boolean; readonly copy: Copy }) {
+/**
+ * A code block with buttons beside it: one that copies it, for reading a
+ * solution rather than sitting a test, in its corner; with the page's own for
+ * this code (`action`, a lesson's Run), the two in a bar over it, as code tabs
+ * have, after the code's language: on a phone the corner holds one button and
+ * no more without hiding the code's first line.
+ */
+function CopyableCode({ text, language, lines, copy, action = null }: CodeText & { readonly lines: boolean; readonly copy?: Copy | undefined; readonly action?: ReactNode }) {
+  if (action === null) {
+    return (
+      <div className="md-code-wrap">
+        <CodeBlock text={text} language={language} lines={lines} />
+        {copy === undefined ? null : <CopyButton text={text} copy={copy} />}
+      </div>
+    );
+  }
   return (
-    <div className="md-code-wrap">
+    <div className="md-tabs md-code-box">
+      <div className="md-tabs-bar">
+        <span className="md-code-name">{languageName(language)}</span>
+        {action}
+        {copy === undefined ? null : <CopyButton text={text} copy={copy} />}
+      </div>
       <CodeBlock text={text} language={language} lines={lines} />
-      <CopyButton text={text} copy={copy} />
     </div>
   );
 }
 
+/** A block alone: with its buttons where the page gives any (`copy`, `codeAction`), else as it is. */
+function LoneCode({ code, lines, copy, codeAction }: { readonly code: CodeText; readonly lines: boolean; readonly copy?: Copy | undefined; readonly codeAction?: CodeAction | undefined }) {
+  const action = acted(codeAction, code);
+  return copy === undefined && action === null ? <CodeBlock text={code.text} language={code.language} lines={lines} /> : <CopyableCode text={code.text} language={code.language} lines={lines} copy={copy} action={action} />;
+}
+
 /** The same code in several languages as tabs (the code view's); until the code view is here, each block as a block. */
-function CodeTabs({ code, copy, label }: { readonly code: readonly KnownCode[]; readonly copy?: Copy | undefined; readonly label: string }) {
+function CodeTabs({ code, copy, label, codeAction }: { readonly code: readonly KnownCode[]; readonly copy?: Copy | undefined; readonly label: string; readonly codeAction?: CodeAction | undefined }) {
   const view = useCodeView();
-  if (view === undefined) {
-    return code.map((c, i) => (copy === undefined ? <PlainCode key={i} text={c.text} language={c.language} /> : <CopyableCode key={i} text={c.text} language={c.language} lines={false} copy={copy} />));
-  }
-  return <view.CodeTabs code={code} label={label} copyButton={copy === undefined ? undefined : (text) => <CopyButton text={text} copy={copy} />} />;
+  if (view === undefined) return code.map((c, i) => <LoneCode key={i} code={c} lines={false} copy={copy} codeAction={codeAction} />);
+  return (
+    <view.CodeTabs
+      code={code}
+      label={label}
+      copyButton={copy === undefined ? undefined : (text) => <CopyButton text={text} copy={copy} />}
+      action={codeAction === undefined ? undefined : (c) => acted(codeAction, c)}
+    />
+  );
 }
 
 /**
@@ -714,6 +759,7 @@ function Step({ item, n, k, embeds }: { readonly item: string; readonly n: numbe
 
 interface Reading {
   readonly copy?: Copy | undefined;
+  readonly codeAction?: CodeAction | undefined;
   readonly codeLines: boolean;
   readonly headingBase: number;
   readonly embeds?: Embeds | undefined;
@@ -752,8 +798,7 @@ function draw(list: readonly Block[], r: Reading, depth: number, prefix: string,
           run.push(code);
         }
         if (run.length < 2) {
-          if (r.copy !== undefined) out.push(<CopyableCode key={key} text={block.text} language={block.language} lines={r.codeLines} copy={r.copy} />);
-          else out.push(<CodeBlock key={key} text={block.text} language={block.language} lines={r.codeLines} />);
+          out.push(<LoneCode key={key} code={block} lines={r.codeLines} copy={r.copy} codeAction={r.codeAction} />);
           break;
         }
         let at = i;
@@ -761,9 +806,8 @@ function draw(list: readonly Block[], r: Reading, depth: number, prefix: string,
           // A set's key is its first block's place, as a block's is.
           const k = `${prefix}${at}`;
           const first = set[0]!;
-          if (set.length > 1) out.push(<CodeTabs key={k} code={set} copy={r.copy} label={r.words.code} />);
-          else if (r.copy !== undefined) out.push(<CopyableCode key={k} text={first.text} language={first.language} lines={r.codeLines} copy={r.copy} />);
-          else out.push(<CodeBlock key={k} text={first.text} language={first.language} lines={r.codeLines} />);
+          if (set.length > 1) out.push(<CodeTabs key={k} code={set} copy={r.copy} label={r.words.code} codeAction={r.codeAction} />);
+          else out.push(<LoneCode key={k} code={first} lines={r.codeLines} copy={r.copy} codeAction={r.codeAction} />);
           at += set.length;
         }
         i += run.length - 1;
@@ -833,11 +877,16 @@ export interface MarkdownProps {
    */
   readonly codeLines?: boolean;
   readonly embeds?: Embeds;
+  /**
+   * What the page puts beside each fenced block for its code, next to the copy
+   * button (a lesson's Run); a block it gives nothing for is drawn as without.
+   */
+  readonly codeAction?: CodeAction | undefined;
   readonly words?: Partial<MarkdownWords>;
 }
 
-export function Markdown({ source, className, copy, headingBase = 3, codeLines = false, embeds, words }: MarkdownProps) {
+export function Markdown({ source, className, copy, headingBase = 3, codeLines = false, embeds, codeAction, words }: MarkdownProps) {
   const all = blocks(source);
-  const reading: Reading = { copy, codeLines, headingBase, embeds, words: { ...WORDS, ...words }, tables: countTables(all, 0), next: 0 };
+  const reading: Reading = { copy, codeAction, codeLines, headingBase, embeds, words: { ...WORDS, ...words }, tables: countTables(all, 0), next: 0 };
   return <div className={className === undefined ? "markdown" : `markdown ${className}`}>{draw(all, reading, 0, "b")}</div>;
 }
