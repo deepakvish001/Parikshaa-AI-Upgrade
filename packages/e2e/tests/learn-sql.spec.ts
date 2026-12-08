@@ -76,13 +76,14 @@ test("SQL on a laptop: the SQL screen, a problem's tables, a query error, a wron
   await expect(failing.getByText("1 rows missing, 0 rows extra")).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
 
-  // Right: accepted on every test, and the editorial opens with its approaches.
+  // Right: accepted on every test, and the editorial's short form opens with its approaches as its steps.
   await write(page, BIG_COUNTRIES.right);
   await page.getByRole("button", { name: "Submit", exact: true }).click();
   await expect(result.getByText("Accepted", { exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(result.getByText("3 of 3 tests pass")).toBeVisible();
   await result.getByRole("button", { name: "Read the editorial" }).click();
-  await expect(page.getByRole("button", { name: /Optimal/ })).toBeVisible();
+  const editorial = page.getByRole("tabpanel", { name: "Editorial" });
+  await expect(editorial.getByRole("navigation", { name: "Its steps" }).getByRole("link", { name: /Optimal/ })).toBeVisible();
 });
 
 test("SQL on a phone, on paper, from the sheet: the query first, the tables in the Problem tab, nothing spills sideways", async ({ page, request }) => {

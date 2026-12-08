@@ -250,12 +250,14 @@ export async function sweep(options) {
   const visualsOf = new Map(expected.lessons.map((l) => [l.slug, l.visuals]));
   const repoLessonVisuals = expected.lessons.reduce((sum, l) => sum + l.visuals, 0);
   const repoProblemVisuals = expected.problems.reduce((sum, p) => sum + p.visuals, 0);
-  const servesVisuals = lessons.some(({ got }) => Array.isArray(got.body.visuals));
+  // Served: some lesson's visuals[] has a document. An empty visuals[] (lane 2C's views, before 3A fills
+  // content_visuals) is not yet serving: "waiting", unless STAGING_EXPECT_VISUALS=1.
+  const servesVisuals = lessons.some(({ got }) => Array.isArray(got.body.visuals) && got.body.visuals.length > 0);
   let lessonVisuals = 0;
   for (const { got } of lessons) lessonVisuals += Array.isArray(got.body.visuals) ? got.body.visuals.length : 0;
   const visualNumbers = { lessonVisuals, repoLessonVisuals, repoProblemVisuals, repoVisuals: repoLessonVisuals + repoProblemVisuals };
   if (!servesVisuals && options.expectVisuals !== true) {
-    check("visuals", "waiting", `No lesson serves its visuals yet (visuals[]): ${repoLessonVisuals} lesson and ${repoProblemVisuals} editorial documents in the repository come with lane 3A`, [], visualNumbers);
+    check("visuals", "waiting", `No lesson serves its visuals yet (visuals[] absent or empty): ${repoLessonVisuals} lesson and ${repoProblemVisuals} editorial documents in the repository come with lane 3A`, [], visualNumbers);
   } else {
     const visualFaults = [];
     for (const { item, got } of lessons) {

@@ -699,3 +699,42 @@ describe("a problem's text in another language", () => {
     expect((await store.problemTitles(learner)).get(q.id)).toEqual({ textLanguage: "en", titles: { "hi-Latn": "Saada" } });
   });
 });
+
+describe("a problem's search fields (seo, migration 0090)", () => {
+  const SEO = { title: "Stable sorting in C++ and Java", description: "Which sorts keep equal keys in their order.", keywords: ["stable sort", "merge sort", "sorting", "c++"] };
+
+  it("reads none before 0090, and only when asked", async () => {
+    await store.addProblem(A, draft("stable-sort"));
+    const plain = (await store.problemBySlug(practiceLearner(A, null), "stable-sort"))!;
+    expect(plain).not.toHaveProperty("seo");
+    expect(await store.problemBySlug(practiceLearner(A, null), "stable-sort", { withSeo: true })).toEqual({ ...plain, seo: null });
+  });
+
+  it("reads a published problem's as its learners may read the problem, and serves one of another shape as none", async () => {
+    await store.addProblem(A, draft("stable-sort"));
+    await store.addProblem(A, draft("draft-sort", { published: false }));
+    await store.addProblem(A, draft("odd-sort"));
+    // 0090 as lane 2A writes it: a nullable jsonb column (IF NOT EXISTS: the same once 0090 is in this branch).
+    await db.exec(`RESET ROLE`);
+    await db.exec(`ALTER TABLE practice_problems ADD COLUMN IF NOT EXISTS seo jsonb`);
+    await sql.query(`UPDATE practice_problems SET seo = $1::jsonb WHERE slug IN ('stable-sort', 'draft-sort')`, [JSON.stringify(SEO)]);
+    await sql.query(`UPDATE practice_problems SET seo = '{"title": "x", "keywords": "not a list"}'::jsonb WHERE slug = 'odd-sort'`);
+    await db.exec(`SET ROLE parikshaa_app`);
+    // A store that asked before the column came keeps its answer; a new one (a new process) reads it.
+    const fresh = new PracticeStore(sql);
+    const visitor = practiceLearner(A, null);
+    expect((await fresh.problemBySlug(visitor, "stable-sort", { withSeo: true }))!.seo).toEqual(SEO);
+    expect((await fresh.problemBySlug(visitor, "stable-sort", { withSeo: true, withTranslations: true }))!).toMatchObject({ seo: SEO, textLanguage: "en" });
+    expect(await fresh.problemBySlug(visitor, "draft-sort", { withSeo: true })).toBeNull();
+    expect((await fresh.problemBySlug(practiceStaff(A), "draft-sort", { withSeo: true }))!.seo).toEqual(SEO);
+    expect((await fresh.problemBySlug(visitor, "odd-sort", { withSeo: true }))!.seo).toBeNull();
+    expect(await fresh.problemBySlug(practiceLearner(B, null), "stable-sort", { withSeo: true })).toBeNull();
+  });
+});
+
+describe("the live visuals, on the same database", () => {
+  it("are the store's VisualStore", async () => {
+    const p = await store.addProblem(A, draft("stable-sort"));
+    expect(await store.visuals.listFor(A, { kind: "problem", id: p.id })).toEqual([]);
+  });
+});

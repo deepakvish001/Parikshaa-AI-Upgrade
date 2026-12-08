@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { isTextLanguage, type OrgId, type TextLanguage } from "@parikshaa/core";
 import { RunnerTimedOut, RunnerUnavailable, type RunRequest } from "@parikshaa/runner";
 import {
@@ -26,17 +27,20 @@ import {
   type UploadSource,
   type UploadSummary,
 } from "@parikshaa/store";
-import { BundleRefused, checkpointSlugs, contentHash, type Bundle, contentTypeOf, manifestLanguages, readBundle, schemaProblems, unknownCheckpointSlug } from "./content-bundle.js";
-import { runGates, type Built, type Run } from "./content-gates.js";
+import { BundleRefused, canonicalJson, checkpointSlugs, contentHash, type Bundle, contentTypeOf, manifestLanguages, readBundle, schemaProblems, unknownCheckpointSlug } from "./content-bundle.js";
+import { NOT_CHECKED, runGates, type Built, type GateOutcome, type Run } from "./content-gates.js";
 import { ContentLaneBusy, JudgeBusy } from "./judge-queue.js";
 import {
   childSlug,
   codeTests,
+  handsOnTests,
   itemLanguages,
   overlayProblems,
   overlaysOf,
+  pageSeo,
   project,
   projectionProblems,
+  seoProblems,
   shownText,
   storeHandsOn,
   trackSpecs,
@@ -50,9 +54,9 @@ import { publishRefusal, type PublishRefusalCode } from "./content-publish-rules
 import { CURRICULA } from "./content/curricula.js";
 import { ruleGates, shingles, TextIndex } from "./content-rules.js";
 import { duplicateProblems, inLanguage, languageDocs, LEARN_TYPES, textKept, type LanguageDoc } from "./content-text.js";
-import type { Placement } from "./content/types.js";
+import type { HandsOn, Placement } from "./content/types.js";
 import { PracticeError } from "./practice.js";
-import { TestSets, TestsUnavailable } from "./test-sets.js";
+import { canonicalTests, TestSets, TestsUnavailable } from "./test-sets.js";
 
 /**
  * The console's bulk content upload (tracker plan row 141, part B;
@@ -87,10 +91,18 @@ import { TestSets, TestsUnavailable } from "./test-sets.js";
  * organisation at a time, so uploads sent together cannot pass them together.
  * The repository's content import is not held to them (see there).
  *
+ * A new version whose runner gates would read nothing new (its references,
+ * generators, tests, starters and limits are the kept version's: a writer's
+ * new editorial, lesson text or search fields) passes on the kept version's
+ * gates, and the runner gets nothing for it (the text-only path, lane 2A:
+ * `gateInputs`, `#reused`), so a stage of new editorials goes live in
+ * minutes, not hours.
+ *
  * An item that passes every gate is kept as a draft. Learn shows nothing of
  * it until a reviewer publishes it: then its projection is written to the
  * practice site (problems, lessons, their quiz and hands-on problems, and
- * their place in a track) and that version is marked published.
+ * their place in a track, its page's search fields) and that version is
+ * marked published.
  *
  * Tests over 64 KiB never go in the database (staging, 2 Dec 2026: 1.27 GB of
  * drafts' tests put it read-only). Once an item passes, its set goes to
@@ -276,6 +288,80 @@ const PLACEHOLDER_SLUG = "(no slug)";
 /** How many checkpoint slugs that name no question an upload's report lists one by one; the rest are counted. */
 const MAX_CHECKPOINT_MESSAGES = 20;
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+// --- the text-only path (lane 2A) ---------------------------------------------------------------
+
+/**
+ * How the warning starts that an item gets when its runner gates are not run again: the version kept before it
+ * passed them with the same programs and tests (`gateInputs`), so the runner ran nothing for it. The repository
+ * import's report counts these (content-import.ts).
+ */
+export const GATES_REUSED = "gates reused:";
+
+/** The warnings of content-gates.ts `runGates` that are not one of `NOT_CHECKED`'s strings, by their shape. */
+const GATE_WARNING_SHAPES: readonly RegExp[] = [
+  /^no validator: the test inputs were not checked against the constraints$/,
+  /^the reference \([\w+#-]+\) takes \d+ ms on its slowest test, over [\d.]+% of its time limit$/,
+  /^dataset .+ \(empty\) gives rows$/,
+  /^only \d+ different expected outputs across the datasets$/,
+  /^not checked yet: variant sets 2 to \d+; only the first set \(the default\) went through the gates$/,
+];
+const NOT_CHECKED_TEXTS: ReadonlySet<unknown> = new Set(Object.values(NOT_CHECKED).filter((v) => typeof v === "string"));
+
+/**
+ * Whether a warning is one the runner's gates give (content-gates.ts `runGates`): what the text-only path passes on
+ * from the kept version (`#reused`), whose kept warnings also hold its intake's (the language rules, a near
+ * duplicate, the editorial's length: they read its text, and this version's intake gives its own) and the
+ * projection's (checked again for this version), which it does not.
+ */
+export const gateWarning = (warning: string): boolean => NOT_CHECKED_TEXTS.has(warning) || GATE_WARNING_SHAPES.some((shape) => shape.test(warning));
+
+/** SHA-256 of a hands-on task's tests as its problem keeps them, the name a set in storage has (`storeHandsOn`); null for a task without tests. */
+function handsOnTestsSha(task: Record<string, unknown>): string | null {
+  if (isObject(task.storedTests) && typeof task.storedTests.sha256 === "string") return task.storedTests.sha256;
+  if (!Array.isArray(task.tests)) return null;
+  return createHash("sha256").update(canonicalTests(handsOnTests(task as unknown as HandsOn))).digest("hex");
+}
+
+/**
+ * What of an item the runner's gates read (content-gates.ts), and nothing else: two versions with the same are
+ * checked the same, whatever their text (STAGING-FINISH §4 lane 2A, §7 item 26: writers send new editorials and
+ * lessons; the code and the tests stay). A DSA problem's test plan (its literal tests, explanations too), generators,
+ * validator, every solution, starters, checker, limits, variants and `expected_from`; an SQL problem's schema,
+ * datasets, queries and starter; an MCQ's solver and what its check reads besides (its stem, explanation, options,
+ * key, answer); a lesson's code blocks, in order, and its hands-on tasks, each one's tests by their SHA-256 as its
+ * problem keeps them, so a task whose set a draft keeps in storage (`storeHandsOn`) is the same as it came; a design
+ * case's estimates. A field the item lacks is null. Every string's `{{name}}` is filled from the variants' first set
+ * before the gates read it, so the variants are in it too. Its text (statement, editorial, sections' text, hints,
+ * translations, `seo`, `version`) is not.
+ */
+export function gateInputs(type: ContentType, item: unknown): unknown {
+  const it = isObject(item) ? item : {};
+  const pick = (keys: readonly string[]) => Object.fromEntries(keys.map((k) => [k, it[k] ?? null]));
+  if (type === "dsa-problem") return pick(["test_plan", "generators", "validator", "solutions", "starters", "checker", "limits", "variants", "expected_from"]);
+  if (type === "sql-problem") return pick(["schema_sql", "datasets", "reference", "alternatives", "wrong", "starter", "order_matters", "variants"]);
+  if (type === "mcq") return pick(["kind", "solver", "variants", "stem", "explanation", "options", "correct", "answer", "tolerance"]);
+  if (type === "system-design") return pick(["mode", "estimates"]);
+  if (type === "lesson") {
+    const sections = Array.isArray(it.sections) ? it.sections : [];
+    const code = sections.flatMap((s) => (isObject(s) && Array.isArray(s.code) ? s.code : [])).map((c) => (isObject(c) ? { lang: c.lang ?? null, src: c.src ?? null, stdin: c.stdin ?? null, expected_output: c.expected_output ?? null } : c));
+    const handsOn = Array.isArray(it.hands_on)
+      ? it.hands_on.map((t) => (isObject(t) ? { id: t.id ?? null, lang: t.lang ?? null, solution: t.solution ?? null, starter: t.starter ?? null, checker: t.checker ?? null, tests: handsOnTestsSha(t) } : t))
+      : null;
+    return { code, hands_on: handsOn, variants: it.variants ?? null };
+  }
+  return {};
+}
+
+/** SHA-256 of `gateInputs`, with the type: equal for two versions the runner's gates check the same. */
+export const gateInputsHash = (type: ContentType, item: unknown): string => createHash("sha256").update(canonicalJson({ type, inputs: gateInputs(type, item) })).digest("hex");
+
+/** What of a kept version's built its gates stand for: a DSA or SQL problem's needs its tests, inline or in storage. */
+function keptBuilt(type: ContentType, built: unknown): Built | null {
+  if (!isObject(built)) return null;
+  if ((type === "dsa-problem" || type === "sql-problem") && !Array.isArray(built.tests) && !isObject(built.storedTests)) return null;
+  return built as Built;
+}
 
 export class ContentUploads {
   readonly #store: ContentStore;
@@ -776,7 +862,7 @@ export class ContentUploads {
     /** The check program, once this item's request found the runner down or failing at every try; null when not sent. */
     let probe: ProbeOutcome | null = null;
     try {
-      gates = await runGates(type, claim.item, run, { mode: claim.gates, heartbeat: touch });
+      gates = (await this.#reused(orgId, claim)) ?? (await runGates(type, claim.item, run, { mode: claim.gates, heartbeat: touch }));
     } catch (error) {
       failure = error;
       // The item's fault or the runner's, asked while the claim is still kept fresh (the check may wait in a lane).
@@ -817,7 +903,7 @@ export class ContentUploads {
     if (result.problems.length === 0) {
       // Checked on every test, as the gates made them.
       projection = project(type, claim.item, result.built);
-      result.problems.push(...projectionProblems(projection));
+      result.problems.push(...projectionProblems(projection), ...seoProblems(type, claim.item));
       // And in every other language it has, as its rows would keep it (plan H3).
       if (result.problems.length === 0) result.problems.push(...overlayProblems(type, claim.item, result.built));
       if (projection.kind === "none") result.warnings.push(`not published to Learn: ${projection.reason}`);
@@ -850,6 +936,34 @@ export class ContentUploads {
       this.#at(),
     );
     return { kind: outcome === "lost" ? "lost" : "reported" };
+  }
+
+  /**
+   * The text-only path (STAGING-FINISH §4 lane 2A, §7 item 26): the gates of the version kept under the claimed item's
+   * slug, in place of running them again, when they stand for this one too. That is when the kept version is of the
+   * same type, its runner gates were at least the ones this upload asks for (a repository import's produce-only gates
+   * do not stand for a console upload's every gate), what it keeps of them is whole (a problem's tests, inline or in
+   * storage this server reads), and the runner's gates read the same of both (`gateInputs`: references, generators,
+   * tests, starters, limits; not the editorial, a lesson's text, the statement or the translations). The item gets
+   * the kept built as its own, and the warnings its gates gave (`gateWarning`: not its intake's, which read its text,
+   * nor the projection's), and goes on as one the runner checked: the projection, its texts in other languages
+   * and storage are checked as before, and the version rule decides again as it is kept. The runner gets nothing,
+   * so a writer's new editorial goes live in minutes, not after the gates of every item it is in run again. Null:
+   * run them.
+   */
+  async #reused(orgId: OrgId, claim: ClaimedItem): Promise<GateOutcome | null> {
+    const type = claim.type as ContentType;
+    const kept = await this.#store.keptGates(orgId, claim.namespace, claim.slug);
+    if (kept === null || kept.type !== type || (claim.gates === "full" && kept.gates !== "full")) return null;
+    const built = keptBuilt(type, kept.built);
+    if (built === null || (built.storedTests !== undefined && !this.#tests.stored)) return null;
+    if (gateInputsHash(type, kept.item) !== gateInputsHash(type, claim.item)) return null;
+    const mode = kept.gates === "produce" ? "produce only" : "every gate";
+    // What its gates warned of stands for this version too (the same programs, tests and limits), as gated afresh;
+    // a kept version that passed on its own kept version's gates keeps theirs, so they carry on down the versions.
+    const reuse = `${GATES_REUSED} the runner ran nothing: version ${kept.version} passed the runner's gates (${mode}) with the same references, generators, tests, starters and limits, and its tests and outputs stand for this version`;
+    const warnings = new Set([reuse, ...(kept.gates === "produce" ? [NOT_CHECKED.produce] : []), ...kept.warnings.filter(gateWarning)]);
+    return { problems: [], warnings: [...warnings], built };
   }
 
   /**
@@ -1146,7 +1260,7 @@ class SiteWriter {
    */
   async write(
     projection: Exclude<Projection, { kind: "none" }>,
-    kept: { readonly problemId: string | null; readonly lessonId: string | null; readonly children: Readonly<Record<string, string>>; readonly item: unknown; readonly uploadId: string },
+    kept: { readonly type: ContentType; readonly problemId: string | null; readonly lessonId: string | null; readonly children: Readonly<Record<string, string>>; readonly item: unknown; readonly uploadId: string },
     manifest: unknown,
     texts: RowTexts | null = null,
   ) {
@@ -1154,8 +1268,11 @@ class SiteWriter {
     // The item's own language: its lesson's quiz and hands-on problems are in it too.
     const own = (kept.item as { text_language?: unknown }).text_language;
     const textLanguage: TextLanguage = isTextLanguage(own) ? own : "en";
+    // Its page's search fields (migration 0090): the item's, or none, in place of the version before's.
+    const seo = pageSeo(kept.type, kept.item);
     if (projection.kind === "problem") {
       const problemId = await this.#problem(projection.problem, kept.problemId, textLanguage, (texts?.main ?? {}) as Translations<ProblemTextOverlay>);
+      await this.#content.setSeo(this.#orgId, { namespace: "problem", id: problemId, seo });
       await this.#place(placement, manifest, [{ problemId }]);
       return { problemId };
     }
@@ -1169,6 +1286,7 @@ class SiteWriter {
       if ((error as Error).name === "PrepSlugTaken") throw new PracticeError("slug_taken", `The lesson address ${l.slug} is used by another lesson on the site`);
       throw error;
     }
+    await this.#content.setSeo(this.#orgId, { namespace: "lesson", id: lesson!.id, seo });
     const children: Record<string, string> = {};
     for (const p of [...projection.quiz, ...projection.handsOn]) children[p.slug] = await this.#problem(p, kept.children[p.slug] ?? null, textLanguage, texts?.children[p.slug] ?? {});
     await this.#prep.setLessonQuiz(this.#orgId, lesson!.id, projection.quiz.map((q) => children[q.slug]!));

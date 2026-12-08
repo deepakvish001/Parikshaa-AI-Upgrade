@@ -136,7 +136,8 @@ async function open(page: Page, path: string, theme: "light" | "dark", signedIn 
   }
   if (path === "/plan") await expect(page.getByRole("region", { name: "Target companies" })).toContainText("Infosys");
   if (path === "/onboarding") await expect(page.getByRole("button", { name: /^DSA for placements/ })).toBeVisible();
-  if (path.startsWith("/problems/")) {
+  // A problem's workspace (not its editorial's own page, which has no editor: lane 2F checks that page itself).
+  if (path.startsWith("/problems/") && !path.endsWith("/editorial")) {
     // The editor's own chunk, and the hint (in the problem pane, a hidden tab on a phone).
     await expect(page.locator(".cm-content")).toContainText(site === SQL ? "SELECT" : "n = int(input())");
     // Hint 1 is a button when its author wrote it (free); otherwise, while Sahayak's AI is coming soon (142t),
@@ -456,3 +457,92 @@ for (const theme of ["dark", "light"] as const) {
     });
   });
 }
+
+/**
+ * A problem's editorial on its own page (lane 2F, tracker row 142v; the mock's `editorial-1440-dark`,
+ * `editorial-stack-1440-light-hg`, `editorial-table-390-dark`): the second learner's code problem, its editorial opened
+ * and laid out as the launch ones are (EDITORIAL-STYLE §1: five steps, a note, a table, Brute force → Optimal, the code
+ * tabs, the cheat sheet), in English and in Hinglish; and the workspace's Editorial tab, its short form.
+ */
+const EDITORIAL_EN = [
+  "## Problem",
+  "**Find two different positions `i < j` with `a[i] + a[j] = target` in a sorted array, or print `-1`.**",
+  "```text\nInput            Output\n6                2 3\n1 3 4 6 8 11\n10\n```",
+  "## Understand The Problem",
+  "Let's not jump to code. If we first understand the problem with a system, we make fewer mistakes later.",
+  "> [!NOTE]\n> In an interview, ask before you write: can the array hold the same number twice?",
+  "### Questions about the input",
+  "| Question | Answer |\n|---|---|\n| Is the array sorted? | **Yes**, increasing |\n| How big is `n`? | Up to `2 · 10^5` |\n| Can values repeat? | Yes |",
+  "### Questions about the output",
+  "- Is there always an answer? **No**: then print `-1`.",
+  "## Coming Up With The Solution",
+  "Three examples, each chosen for a reason, then the slow way and the fast one.",
+  "### Brute force",
+  "Try every pair `i < j`: about `n² / 2` sums, `2 · 10^10` for the biggest `n`. Far too slow.",
+  "### Optimal",
+  "> [!STEPS]\n> 1. **Start at the ends**: `L = 0`, `R = n - 1`.\n> 2. **Compare**: add `a[L] + a[R]` and compare it with the target.\n> 3. **Move one**: too small moves `L` right, too big moves `R` left.",
+  "> [!WARNING]\n> Two values up to `1.5 · 10^9` add up past what an `int` holds: use `long long`.",
+  "## Writing The Solution",
+  "If the examples and the pseudocode are done, this part is easy.",
+  "```cpp\nvector<int> pairWithSum(vector<int>& a, long long target) {\n    int L = 0, R = a.size() - 1;\n    while (L < R) {\n        long long sum = (long long)a[L] + a[R];\n        if (sum == target) return {L, R};\n        if (sum < target) L++;\n        else R--;\n    }\n    return {-1};\n}\n```\n\n```java\nint[] pairWithSum(int[] a, long target) {\n    int L = 0, R = a.length - 1;\n    while (L < R) {\n        long sum = (long) a[L] + a[R];\n        if (sum == target) return new int[]{L, R};\n        if (sum < target) L++;\n        else R--;\n    }\n    return new int[]{-1};\n}\n```\n\n```python\ndef pair_with_sum(a, target):\n    L, R = 0, len(a) - 1\n    while L < R:\n        s = a[L] + a[R]\n        if s == target: return [L, R]\n        if s < target: L += 1\n        else: R -= 1\n    return [-1]\n```",
+  "## Testing / Reflection",
+  "> [!SUMMARY]\n> Sorted + pair → **two pointers**. `O(n)` time, `O(1)` space.",
+  "### What is the time complexity?",
+  "`O(n)`: every step moves one pointer, and they meet after at most `n` steps.",
+].join("\n\n");
+const EDITORIAL_HG = EDITORIAL_EN.replace("## Problem", "## Samasya")
+  .replace("## Understand The Problem", "## Samasya samjho")
+  .replace("## Coming Up With The Solution", "## Hal tak pahuncho")
+  .replace("## Writing The Solution", "## Code likho")
+  .replace("## Testing / Reflection", "## Jaancho aur seekho")
+  .replace("Let's not jump to code. If we first understand the problem with a system, we make fewer mistakes later.", "Seedha code par mat koodo. Pehle ek system se problem samjho, to aage galtiyan kam hongi.")
+  .replace("### Questions about the input", "### Input ke baare me sawaal")
+  .replace("### Questions about the output", "### Output ke baare me sawaal");
+
+/** The code problem's read, its editorial open and swapped for the fixture, in the reading language asked for. */
+async function editorialOpen(page: Page) {
+  await page.route(new RegExp(`/api/practice/${MINE}/problems/${code}(\\?.*)?$`), async (route) => {
+    const response = await route.fetch();
+    const hinglish = new URL(route.request().url()).searchParams.get("textLang") === "hi-Latn";
+    const body = (await response.json()) as Record<string, unknown>;
+    await route.fulfill({
+      response,
+      json: { ...body, editorial: hinglish ? EDITORIAL_HG : EDITORIAL_EN, editorialLocked: false, textLanguage: hinglish ? "hi-Latn" : "en", textLanguages: ["en", "hi-Latn"] },
+    });
+  });
+}
+
+for (const [width, theme, hinglish] of [
+  [1440, "dark", false],
+  [1440, "light", true],
+  [390, "dark", false],
+  [320, "dark", false],
+] as const) {
+  test.describe(`learn · editorial · ${width} · ${theme}${hinglish ? " · hg" : ""}`, () => {
+    // The problem read goes through page.route (editorialOpen); Learn's service worker would answer it first.
+    test.use({ viewport: { width, height: width === 1440 ? 900 : 844 }, colorScheme: theme, serviceWorkers: "block" });
+
+    test("the editorial's page (lane 2F)", async ({ page }) => {
+      await editorialOpen(page);
+      if (hinglish) await page.addInitScript(() => localStorage.setItem("parikshaa.learn.text", "hi-Latn"));
+      await open(page, `/problems/${code}/editorial`, theme, true, MINE);
+      await expect(page.getByRole("article").getByRole("heading", { level: 2 })).toHaveCount(5);
+      await expect(page.getByRole("article").getByRole("tab", { name: "Java" })).toBeVisible();
+      await page.mouse.move(0, 0);
+      await expect(page).toHaveScreenshot(`learn-editorial-${width}-${theme}${hinglish ? "-hg" : ""}.png`, { fullPage: true, mask: masks(page) });
+    });
+  });
+}
+
+test.describe("learn · editorial · the workspace's tab · 1440 · dark", () => {
+  test.use({ viewport: { width: 1440, height: 900 }, colorScheme: "dark", serviceWorkers: "block" });
+
+  test("the editorial's short form in the problem pane (lane 2F)", async ({ page }) => {
+    await editorialOpen(page);
+    await open(page, `/problems/${code}`, "dark", true, MINE);
+    await page.getByRole("tab", { name: "Editorial" }).click();
+    await expect(page.getByRole("region", { name: "The solution's code" }).getByRole("tab", { name: "Java" })).toBeVisible();
+    await page.mouse.move(0, 0);
+    await expect(page).toHaveScreenshot("learn-workspace-editorial-1440-dark.png", { mask: masks(page) });
+  });
+});

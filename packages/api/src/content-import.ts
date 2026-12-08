@@ -5,7 +5,7 @@ import { staffScope, type ContentNamespace, type GateMode, type GateProblem, typ
 import { BundleRefused, filesBundle, shownName, unsafeNameChar, type Bundle } from "./content-bundle.js";
 import { NOT_CHECKED } from "./content-gates.js";
 import { CONTENT_LANE_DEFAULTS, judgeSettingsFromEnv, wholeNumberSetting } from "./judge-queue.js";
-import type { ContentActor, ContentUploads, PublishResult } from "./content-uploads.js";
+import { GATES_REUSED, type ContentActor, type ContentUploads, type PublishResult } from "./content-uploads.js";
 
 /**
  * Content that lives in the repository (content/launch/S0, S1, …: one stage
@@ -20,7 +20,10 @@ import type { ContentActor, ContentUploads, PublishResult } from "./content-uplo
  * Idempotent: an item already kept with the same version and content is
  * skipped by the version rule, so a second run imports only what is new or
  * changed (and refuses changed content under a version that is live: raise
- * the version). With `publish`, a skipped item whose kept version is still a
+ * the version). A new version whose programs and tests are the kept one's
+ * (a writer's new editorial or lesson text, its `seo`) passes on the kept
+ * version's runner gates, the runner given nothing (the text-only path,
+ * content-uploads.ts `gateInputs`; `textOnly` in the report). With `publish`, a skipped item whose kept version is still a
  * draft (an earlier run without `publish`) is published from its own upload.
  * A run cut off while items waited for the runner (its timeout, a dropped
  * connection) leaves them in its upload: the next import of that bundle
@@ -104,6 +107,11 @@ export interface ImportedItem {
   readonly status: "passed" | "failed" | "skipped" | "pending" | "checking";
   /** Whether this version is live on the site after the run. */
   readonly live: boolean;
+  /**
+   * Passed without the runner: the version kept before passed the runner's gates with the same programs and tests,
+   * and only its text changed (the text-only path, content-uploads.ts `gateInputs`).
+   */
+  readonly textOnly: boolean;
   readonly problems: readonly GateProblem[];
   /** Why publishing refused it, when it did. */
   readonly refused: string | null;
@@ -310,6 +318,7 @@ export async function importStages(o: ImportOptions): Promise<ImportReport> {
         version: i.version,
         status: i.status,
         live: i.current !== null && i.current.publishedVersion === i.version && i.current.publishedHash === i.hash,
+        textOnly: i.status === "passed" && i.warnings.some((w) => w.startsWith(GATES_REUSED)),
         problems: i.problems,
         refused: refusals.get(keyOf(i)) ?? null,
       }),
@@ -475,13 +484,14 @@ export function formatReport(report: ImportReport): string {
     for (const p of s.problems) lines.push(`ERROR ${p}`);
     for (const i of s.items) {
       const word = i.status === "passed" ? "PASS" : i.status === "skipped" ? "SKIP" : i.status === "failed" ? "FAIL" : "WAIT";
-      const note = i.status === "skipped" ? " (this version and content are kept already)" : "";
+      const note = i.status === "skipped" ? " (this version and content are kept already)" : i.textOnly ? " (text only: the version before's runner gates stand, the runner ran nothing)" : "";
       lines.push(`${word} ${i.type} ${i.slug} v${i.version}${note}${i.live ? ", live" : ""}`);
       for (const p of i.problems) lines.push(`  ${p.gate}: ${p.message}`);
       if (i.refused !== null) lines.push(`  publish refused: ${i.refused}`);
     }
     const count = (status: string) => s.items.filter((i) => i.status === status).length;
-    lines.push(`${s.folder}: ${s.items.length} items: ${count("passed")} passed, ${count("skipped")} skipped (same version), ${count("failed")} failed; ${s.published} live`);
+    const textOnly = s.items.filter((i) => i.textOnly).length;
+    lines.push(`${s.folder}: ${s.items.length} items: ${count("passed")} passed${textOnly === 0 ? "" : ` (${textOnly} text only)`}, ${count("skipped")} skipped (same version), ${count("failed")} failed; ${s.published} live`);
   }
   lines.push("", report.ok ? "OK: nothing failed" : "FAILED: see the FAIL and ERROR lines above");
   return lines.join("\n");

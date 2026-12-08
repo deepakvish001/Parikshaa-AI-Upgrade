@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Problem, Verdict } from "../practice/client.ts";
-import { fakeApi, PLUS_SOON, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
+import { bilingual, fakeApi, PLUS_SOON, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { LW, statementBody, verdictWord } from "./LearnWorkspace.tsx";
 import { T } from "./text.ts";
 
@@ -259,10 +259,17 @@ describe("the problem workspace", () => {
     expect(within(result()).getByText(en(LW.firstSolve))).toBeInTheDocument();
     expect(within(result()).queryByRole("button", { name: en(LW.askWhy) })).toBeNull();
     await userEvent.click(within(result()).getByRole("button", { name: en(LW.readEditorial) }));
+    // The tab holds the editorial's short form (its lead and steps); the whole of it is a page of its own (decision 22).
     const editorial = await screen.findByRole("tabpanel", { name: en(LW.tabEditorial) });
-    expect(await within(editorial).findByText("Try every pair.")).toBeInTheDocument();
-    await userEvent.click(within(editorial).getByRole("button", { name: "Optimal" }));
-    expect(within(editorial).getByText("pointers").tagName).toBe("STRONG");
+    expect(await within(editorial).findByText("Sort first.")).toBeInTheDocument();
+    expect(within(editorial).getByRole("link", { name: /Read the editorial/ })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum/editorial`);
+    const steps = within(within(editorial).getByRole("navigation", { name: "Its steps" })).getAllByRole("link");
+    expect(steps.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["1 Brute force", `/practice/${SITE}/problems/pair-sum/editorial#e-1`],
+      ["2 Optimal", `/practice/${SITE}/problems/pair-sum/editorial#e-2`],
+    ]);
+    expect(within(editorial).queryByText("Try every pair.")).toBeNull();
+    expect(await violations(editorial)).toEqual([]);
   });
 
   it("says the judge is busy when it is, and that the code is safe", async () => {
@@ -497,17 +504,47 @@ describe("the problem workspace", () => {
       "A sketch of the brute force first:",
       "```python\nseen = set(a)\n```",
       "## Writing The Solution",
+      // Eight launch editorials put the author's Java just before the references, and a few a table or a sketch after them.
+      "The same in Java:",
+      "```java\nfor (int k = 0; k < q; k++) { probe(k); }\n```",
       ["c", "cpp", "java", "python", "javascript"].map((l) => `\`\`\`${l}\n// the ${l} reference\n\`\`\``).join("\n\n"),
+      "```text\nC++ / C   about 8 MB of stack\n```",
       "All programs mark and then read.",
     ].join("\n\n");
     api.routes["GET /practice/demo/problems/pair-sum"] = () => ({ body: { ...PAIR, status: "solved", editorialLocked: false, editorial } });
-    const read = async () => {
+    // The tab's short form: the solution's code in the course's language only.
+    const brief = async () => {
       await workspace();
       await userEvent.click(screen.getByRole("tab", { name: en(LW.tabEditorial) }));
-      return (await screen.findByRole("tabpanel", { name: en(LW.tabEditorial) })).textContent ?? "";
+      const panel = await screen.findByRole("tabpanel", { name: en(LW.tabEditorial) });
+      return (await within(panel).findByRole("region", { name: "The solution's code" })).textContent ?? "";
+    };
+    // The editorial's page: all of it.
+    const page = async () => {
+      renderLearn();
+      return (await screen.findByRole("article")).textContent ?? "";
     };
     at("/problems/pair-sum?course=cpp");
-    let shown = await read();
+    let code = await brief();
+    expect(code).toContain("// the cpp reference");
+    // The references, found before the course keeps its language: not the Java snippet, nor the table after them.
+    for (const gone of ["// the java reference", "// the c reference", "// the python reference", "probe(k)", "8 MB of stack"]) expect(code).not.toContain(gone);
+    cleanup();
+
+    at("/problems/pair-sum?course=dsa-java");
+    code = await brief();
+    expect(code).toContain("// the java reference");
+    for (const gone of ["// the cpp reference", "// the c reference", "probe(k)", "8 MB of stack"]) expect(code).not.toContain(gone);
+    cleanup();
+
+    at("/problems/pair-sum");
+    code = await brief();
+    for (const l of ["c", "cpp", "java", "python", "javascript"]) expect(code).toContain(`// the ${l} reference`);
+    for (const gone of ["probe(k)", "8 MB of stack"]) expect(code).not.toContain(gone);
+    cleanup();
+
+    at("/problems/pair-sum/editorial?course=cpp");
+    let shown = await page();
     expect(shown).toContain("int v = abs(a[i]);");
     expect(shown).toContain("// the cpp reference");
     expect(shown).toContain("C++: sign marking");
@@ -517,15 +554,15 @@ describe("the problem workspace", () => {
     expect(shown).toContain("All programs mark and then read.");
     cleanup();
 
-    at("/problems/pair-sum?course=dsa-java");
-    shown = await read();
+    at("/problems/pair-sum/editorial?course=dsa-java");
+    shown = await page();
     expect(shown).toContain("int v = Math.abs(a[i]);");
     expect(shown).toContain("// the java reference");
     for (const gone of ["int v = abs(", "C++: sign marking", "// the cpp reference", "// the c reference", "// the python reference"]) expect(shown).not.toContain(gone);
     cleanup();
 
-    at("/problems/pair-sum");
-    shown = await read();
+    at("/problems/pair-sum/editorial");
+    shown = await page();
     for (const l of ["c", "cpp", "java", "python", "javascript"]) expect(shown).toContain(`// the ${l} reference`);
     expect(shown).toContain("Java: the same");
   });
@@ -542,6 +579,22 @@ describe("the problem workspace", () => {
     at("/problems/pair-sum?course=nope-java");
     await workspace();
     expect(screen.getByRole("link", { name: en(LW.back) })).toHaveAttribute("href", `/practice/${SITE}/practice`);
+  });
+
+  it("offers the statement's reading language in the problem pane's head (EN | HG), and the statement follows it", async () => {
+    api.routes["GET /practice/demo/problems/pair-sum"] = bilingual(PAIR, { title: "Target sum wala pair", question: { ...PAIR.question, stem: "Target sum wala pair\n\nDo positions dhoondo jinka jod **target** ho." } as Problem["question"] });
+    await workspace();
+    const head = screen.getByRole("tablist", { name: en(LW.problem) }).parentElement!;
+    const choice = within(head).getByRole("radiogroup", { name: "Reading language" });
+    expect(within(choice).getByRole("radio", { name: "English (EN)" })).toBeChecked();
+    await userEvent.click(within(choice).getByRole("radio", { name: "Hinglish (HG)" }));
+    const title = await screen.findByRole("heading", { level: 2, name: "Target sum wala pair" });
+    expect(title).toHaveAttribute("lang", "en-IN");
+    expect(screen.getByText("Do positions dhoondo jinka jod", { exact: false }).closest("[data-content]")).toHaveAttribute("lang", "en-IN");
+    // Only on the statement: the other tabs' heads have no switch.
+    await userEvent.click(screen.getByRole("tab", { name: /^Submissions/ }));
+    expect(within(head).queryByRole("radiogroup", { name: "Reading language" })).toBeNull();
+    expect(await violations(document.body)).toEqual([]);
   });
 
   it("speaks English even when the app's language is Hindi (tracker row 142u)", async () => {

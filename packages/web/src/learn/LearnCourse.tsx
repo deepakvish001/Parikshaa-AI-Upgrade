@@ -53,7 +53,9 @@ import "./learn-course.css";
  *
  * Open to anyone: signed out, they show the courses without the learner's
  * standing. Progress is the items' own, so a chapter done in one course is
- * done in every course that has it.
+ * done in every course that has it. Module, lesson and problem titles come in
+ * the learner's reading language (tracker row 142q; data.tsx); the stages'
+ * names are Learn's own words (English).
  */
 
 export const C = {
@@ -322,6 +324,9 @@ function ChapterRow({ chapter, open: startOpen, at }: { readonly chapter: Chapte
   );
 }
 
+/** A module's key: its first chapter, which stays put when its title turns to the other reading language (tracker row 142q). */
+const moduleKey = (module: CourseModule, i: number): string => `${i}-${module.chapters[0]?.lesson?.slug ?? module.chapters[0]?.problems[0]?.slug ?? ""}`;
+
 function ModuleBlock({ module, next, at }: { readonly module: CourseModule; readonly next: CourseNext | null; readonly at: string }) {
   const { t } = useLearn();
   const id = useId();
@@ -390,7 +395,7 @@ function StageBlock({ stage, next, open: startOpen, at }: { readonly stage: Cour
         <div className="lc-stage-body" id={`${id}-b`}>
           {stage.state === "partial" ? <p className="lc-stage-note ln-faint">{fill(t(C.partial), { n: stage.chapters, m: stage.planned })}</p> : null}
           {stage.modules.map((module, i) => (
-            <ModuleBlock key={`${i}-${module.title}`} module={module} next={next} at={at} />
+            <ModuleBlock key={moduleKey(module, i)} module={module} next={next} at={at} />
           ))}
         </div>
       ) : null}
@@ -645,7 +650,7 @@ function CoursePage({ view, course }: { readonly view: TrackView | null; readonl
             {t(C.more)}
           </h2>
           {laid.other.map((module, i) => (
-            <ModuleBlock key={`${i}-${module.title}`} module={module} next={laid.next} at={course.id} />
+            <ModuleBlock key={moduleKey(module, i)} module={module} next={laid.next} at={course.id} />
           ))}
         </section>
       )}

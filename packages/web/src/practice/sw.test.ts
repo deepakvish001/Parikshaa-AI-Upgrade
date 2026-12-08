@@ -141,6 +141,33 @@ describe("the service worker", () => {
     }
   });
 
+  it("keeps each reading language of what Learn read as its own copy (tracker row 142q)", async () => {
+    for (const [query, body] of [
+      ["?textLang=en", { title: "Arrays" }],
+      ["?textLang=hi-Latn", { title: "Arrays (Hinglish)" }],
+    ] as const) {
+      network.mockResolvedValueOnce(json(body));
+      const online = event({ request: get(`/api/practice/nit-practice/lessons/arrays${query}`, "pl_asha") });
+      listeners["fetch"]!(online);
+      await online.responded;
+    }
+    network.mockRejectedValue(new TypeError("offline"));
+    for (const [query, title] of [
+      ["?textLang=hi-Latn", "Arrays (Hinglish)"],
+      ["?textLang=en", "Arrays"],
+    ] as const) {
+      const offline = event({ request: get(`/api/practice/nit-practice/lessons/arrays${query}`, "pl_asha") });
+      listeners["fetch"]!(offline);
+      expect(await (await offline.responded!).json()).toEqual({ title });
+    }
+    // Any other language, or anything more in the query, goes to the network alone.
+    for (const query of ["?textLang=hi", "?textLang=en&contest=weekly-1"]) {
+      const e = event({ request: get(`/api/practice/nit-practice/lessons/arrays${query}`, "pl_asha") });
+      listeners["fetch"]!(e);
+      expect(e.responded).toBeUndefined();
+    }
+  });
+
   it("forgets what it kept for a session the server has ended", async () => {
     network.mockResolvedValueOnce(json({ name: "Asha" }));
     const first = event({ request: get("/api/practice/nit-practice/me", "pl_asha") });

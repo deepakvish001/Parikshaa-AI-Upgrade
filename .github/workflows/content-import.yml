@@ -26,6 +26,15 @@ name: Content import (VM)
 # dry-run counts what it would write and changes nothing (no migration
 # either); only writes it. Read a dry run's counts before the first write.
 #
+# The input visuals builds the DSA editorials' traced dry runs alone, the
+# stages not imported (content-visuals-cli.js, plan P04, lane 2B): each kept
+# problem's Python reference runs on one visible sample under the trace
+# harness, on the content gates' runner. dry-run builds and checks every doc
+# and stores nothing; write stores each item's docs in its built (publishing
+# writes them to the learners' rows). visuals_limit builds at most that many
+# items in a run (first 10, then all); a run cut off goes on where it stopped,
+# and an item already built for what it holds is not run again.
+#
 # Uses only what the environment already holds (no new secret):
 #   secret   MIGRATE_DATABASE_URL, VM_SSH_KEY
 #   variable VM_HOST, VM_USER, VM_KNOWN_HOSTS
@@ -64,6 +73,15 @@ on:
         type: choice
         options: [import, dry-run, only]
         default: import
+      visuals:
+        description: "none: the import (or reproject). dry-run: only build the DSA editorials' traced dry runs and report, nothing stored, no stage imported. write: build and store them, no stage imported"
+        type: choice
+        options: [none, dry-run, write]
+        default: none
+      visuals_limit:
+        description: "With visuals: build at most this many items this run (empty: every item not built yet)"
+        type: string
+        default: ""
       target:
         description: Where to import
         type: choice
@@ -135,7 +153,7 @@ jobs:
 
       # As deploy-api.yml does before new code: every migration only adds. Not for a dry run, which changes nothing.
       - name: Migrate
-        if: inputs.reproject != 'dry-run'
+        if: inputs.reproject != 'dry-run' && inputs.visuals != 'dry-run'
         env:
           DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
         run: |
@@ -156,6 +174,8 @@ jobs:
           GATES: ${{ inputs.gates }}
           CONCURRENCY: ${{ inputs.concurrency }}
           REPROJECT: ${{ inputs.reproject }}
+          VISUALS: ${{ inputs.visuals }}
+          VISUALS_LIMIT: ${{ inputs.visuals_limit }}
           ORG: ${{ inputs.org }}
           SITE: ${{ inputs.site }}
         run: scripts/content-import.sh

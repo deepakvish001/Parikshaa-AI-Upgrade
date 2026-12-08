@@ -38,7 +38,7 @@ poora. Pass hone par owner ko ek line + neeche ka "Owner test path".
 | `STAGING_T3=1` | T3 chalao (likhta hai) | band |
 | `STAGING_LEARNER_EMAIL` / `_PASSWORD` | pehle se bana (verified) learner: T3 usi se; T4 use sign in/out karke AI ke 403 `coming_soon` jaanchta | khaali: T3 naya learner banata, T4 ka wo check "waiting" |
 | `STAGING_EXPECT_HINGLISH=1` | T1 me Hinglish zaroori, chahe API `?textLang=` na samjhe | band: har item `?textLang=hi-Latn` se maanga jaata; jawab me `textLanguage` ho (1B) to apne aap zaroori, na ho to "waiting" |
-| `STAGING_EXPECT_VISUALS=1` | T1 me lesson visuals aur T2 me player zaroori, chahe API abhi visuals na de | band: koi lesson `visuals` de (3A) to apne aap zaroori |
+| `STAGING_EXPECT_VISUALS=1` | T1 me lesson visuals, T2 me player aur T3 me editorial ke dry runs zaroori, chahe API abhi visuals na de | band: koi lesson `visuals` me kuch de (3A) to apne aap zaroori; khaali `visuals: []` (2C ke baad, 3A se pehle) "waiting" |
 | `STAGING_CHROME` | machine ka Chromium | Playwright ka |
 
 ## 2. Tiers
@@ -100,6 +100,9 @@ Har run ki ek row (`staging-summary.md` ki pehli table wahi deti). Fail = nayi 1
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-03 18:00 UTC | missing | missing | FAIL 1/8 (probe FAIL) | pass 7/7 (+2 waiting) | FAIL 0/20 (6 pages) | not run | FAIL 3/4 (+1 waiting) | local (sandbox, lane 1H) |
 | 2026-12-03 21:05 UTC | missing | missing | FAIL 1/8 (+1 waiting: probe nahi dobara) | pass 8/8 (+3 waiting) | FAIL 0/16 (S0 ke 5 lessons; 1C ke UI shabd + Sahayak, 3 par 320 px chaudai) | not run | FAIL 3/4 (+2 waiting; seed 2026-12-06) | local (sandbox, lane 1H, review fixes) |
+| 2026-12-04 07:31 UTC | b6882003 | b6882003 | FAIL 8/9 (probe: dono daur 401) | pass 9/9 (+2 waiting) | FAIL 192/204 (12 lesson pages 320/390: Previous/Next ka lamba title) | not run | pass 4/4 (+2 waiting) | [47289770332](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/47289770332) |
+| 2026-12-04 13:44 UTC | a475d8cb | a475d8cb | FAIL 8/9 (probe: tracker "Ruka hua kaam", VM logs) | pass 9/9 (+2 waiting) | pass 204/204 (#138) | not run (raat IST) | pass 4/4 (+2 waiting) | [47346643276](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/47346643276) |
+| 2026-12-04 17:02 UTC | a475d8cb | a475d8cb | not run | not run | not run | pass 76/76 (+2 waiting; pehli baar, raat IST) | not run | [47382273361](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/47382273361) |
 
 ## 6. Owner test path (~20 min)
 

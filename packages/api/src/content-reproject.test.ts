@@ -376,7 +376,7 @@ describe("writing the live rows' texts in other languages (plan H3)", () => {
       // The manifest's two tracks; os-basics has no item placed, so only dsa-cp is on the site.
       tracks: { declared: 2, rows: 1, differ: 1, modules: 2 },
     });
-    expect(formatReproject(ORG, dry)).toContain("lessons' quiz and hands-on problems: 4 of 4 would be written again (0 text, 4 texts in other languages)");
+    expect(formatReproject(ORG, dry)).toContain("lessons' quiz and hands-on problems: 4 of 4 would be written again (0 text, 4 texts in other languages, 0 time limits, 0 search fields)");
     expect((await asOwner<{ n: number }>(`SELECT count(*)::int AS n FROM practice_problems WHERE translations <> '{}'`))[0]!.n).toBe(0);
 
     const wrote = await reprojectLive({ ...stores(), orgId: ORG, dryRun: false, pageSize: 1 });
@@ -461,7 +461,7 @@ describe("writing the live rows' texts in other languages (plan H3)", () => {
     expect(lines.join("\n")).toContain("problem apt-quant-two-numbers v1: the row would refuse its texts in other languages (");
     expect(lines.join("\n")).toContain(`lesson ${LESSON}'s problem ${LESSON}-q1: the row would refuse its texts in other languages (`);
     expect(lines.join("\n")).toMatch(/options: 4 of them, the question has 3/);
-    expect(formatReproject(ORG, dry)).toContain("problems' editorials: 2 of 3 would be written again (0 text, 2 texts in other languages); 1 whose row would refuse their texts in other languages");
+    expect(formatReproject(ORG, dry)).toContain("problems' editorials: 2 of 3 would be written again (0 text, 2 texts in other languages, 0 time limits, 0 search fields); 1 whose row would refuse their texts in other languages");
 
     // The write: the rest written, those two left as they are; then the import's stages run.
     const wrote = await reprojectLive({ ...stores(), orgId: ORG, dryRun: false });
@@ -487,5 +487,68 @@ describe("writing the live rows' texts in other languages (plan H3)", () => {
     expect(report.problems.rewritten + report.children.rewritten).toBe(2 + 3 - 1);
     expect(failed.join("\n")).toMatch(/could not be written \(the connection was lost\); left/);
     expect(formatReproject(ORG, report)).toContain("1 could not be projected or written (listed above)");
+  });
+});
+
+describe("writing a live problem's time limits and a row's search fields again (lane 2A)", () => {
+  const SEO = {
+    title: "Total of a list: one pass in C++ and Java",
+    description: "Add up a list of gains and losses in one pass: read n values, keep a running total in a 64-bit integer, and print it in C++, Java and Python.",
+    keywords: ["running total", "sum of array", "one pass", "c++ array sum"],
+  };
+  const question = async (slug: string) => (await asOwner<{ q: unknown }>(`SELECT question AS q FROM practice_problems WHERE slug = $1`, [slug]))[0]!.q as Record<string, unknown>;
+  const seo = async (table: string, slug: string) => (await asOwner<{ seo: unknown }>(`SELECT seo FROM ${table} WHERE slug = $1`, [slug]))[0]!.seo;
+
+  it("gives a DSA problem published before each language's time limit, and a row its item's seo, in one guarded write; nothing else of the question", async () => {
+    await setUp();
+    const done = await upload([dsaItem({ seo: SEO }), sqlItem(), mcqItem(), withRun({ seo: SEO })]);
+    await publish(done.id);
+    const now = await question(PROBLEM);
+    expect(now.limits).toEqual({ timeMs: 3000, memoryMb: 256, timeMsByLanguage: { c: 1000, cpp: 1000, java: 2000, python: 3000, javascript: 2000 } });
+    expect(await seo("practice_problems", PROBLEM)).toEqual(SEO);
+    // As a server before lane 2A left them: the largest time limit alone, and no search fields.
+    await asOwner(`UPDATE practice_problems SET question = question #- '{limits,timeMsByLanguage}', seo = NULL`);
+    await asOwner(`UPDATE prep_lessons SET seo = NULL`);
+    const sqlBefore = await question("sql-customer-totals");
+    const mcqBefore = await question("apt-quant-two-numbers");
+
+    const dry = await reprojectLive({ ...stores(), orgId: ORG, dryRun: true });
+    expect(dry).toMatchObject({
+      problems: { rows: 3, differ: 1, text: 0, translations: 0, limits: 1, seo: 1, rewritten: 0 },
+      lessons: { rows: 1, differ: 1, text: 0, limits: 0, seo: 1 },
+      children: { rows: 4, differ: 0 },
+    });
+    expect(formatReproject(ORG, dry)).toContain("problems' editorials: 1 of 3 would be written again (0 text, 0 texts in other languages, 1 time limits, 1 search fields)");
+    expect((await question(PROBLEM)).limits).toEqual({ timeMs: 3000, memoryMb: 256 });
+
+    const lines: string[] = [];
+    const wrote = await reprojectLive({ ...stores(), orgId: ORG, dryRun: false, log: (l) => lines.push(l) });
+    expect(wrote).toMatchObject({ problems: { rewritten: 1, changed: 0 }, lessons: { rewritten: 1 } });
+    expect(lines.join("\n")).toContain(`problem ${PROBLEM} v1: time limits and search fields written again`);
+    // The question as publishing wrote it, byte for byte: tests, starters and the rest untouched.
+    expect(await question(PROBLEM)).toEqual(now);
+    expect(await seo("practice_problems", PROBLEM)).toEqual(SEO);
+    expect(await seo("prep_lessons", LESSON)).toEqual(SEO);
+    // An SQL problem and an MCQ have no per-language time limits: their questions are left as they are.
+    expect(await question("sql-customer-totals")).toEqual(sqlBefore);
+    expect(await question("apt-quant-two-numbers")).toEqual(mcqBefore);
+
+    const again = await reprojectLive({ ...stores(), orgId: ORG, dryRun: false });
+    expect(again).toMatchObject({ problems: { differ: 0, rewritten: 0 }, lessons: { differ: 0, rewritten: 0 } });
+  });
+
+  it("refuses limits the question does not take, and limits on a lesson, before anything is written", async () => {
+    await setUp();
+    const done = await upload([dsaItem(), mcqItem()]);
+    await publish(done.id);
+    const [live] = (await stores().content.liveTexts(ORG, { after: null, limit: 10 })).items.filter((i) => i.slug === PROBLEM);
+    const row = live!.row!;
+    const content = stores().content;
+    await expect(content.setLiveText(ORG, { namespace: "problem", id: row.id, seen: row.seen, translations: {}, limits: { timeMsByLanguage: { cobol: 1000 } } })).rejects.toThrow(/not one of the question's languages/);
+    await expect(content.setLiveText(ORG, { namespace: "problem", id: row.id, seen: row.seen, translations: {}, limits: { timeMs: 50 } })).rejects.toThrow(/100 to 10,000/);
+    const [mcq] = (await content.liveTexts(ORG, { after: null, limit: 10 })).items.filter((i) => i.slug === "apt-quant-two-numbers");
+    await expect(content.setLiveText(ORG, { namespace: "problem", id: mcq!.row!.id, seen: mcq!.row!.seen, translations: {}, limits: { timeMs: 1000 } })).rejects.toThrow(/not code \(mcq\)/);
+    await expect(content.setLiveText(ORG, { namespace: "lesson", id: row.id, seen: row.seen, translations: {}, limits: { timeMs: 1000 } })).rejects.toThrow(/a lesson has no question/);
+    expect((await question(PROBLEM)).limits).toEqual({ timeMs: 3000, memoryMb: 256, timeMsByLanguage: { c: 1000, cpp: 1000, java: 2000, python: 3000, javascript: 2000 } });
   });
 });

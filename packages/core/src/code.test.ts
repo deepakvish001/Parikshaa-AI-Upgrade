@@ -77,4 +77,19 @@ describe("validating code questions", () => {
     expect(paths({ ...question, limits: { timeMs: 60_000 } })).toContain("questions.0.limits.timeMs");
     expect(paths({ ...question, limits: { memoryMb: 4096 } })).toContain("questions.0.limits.memoryMb");
   });
+
+  it("takes each offered language's own time limit (P35g), and refuses one for a language it does not offer or out of range", () => {
+    const offered = { ...question, languages: ["python", "cpp", "java"] };
+    expect(paths({ ...offered, limits: { timeMs: 3000, memoryMb: 256, timeMsByLanguage: { cpp: 1000, java: 2000, python: 3000 } } })).toEqual([]);
+    expect(paths({ ...offered, limits: { timeMs: 3000, timeMsByLanguage: { cpp: 1000, c: 1000 } } })).toEqual(["questions.0.limits.timeMsByLanguage.c"]);
+    expect(paths({ ...offered, limits: { timeMsByLanguage: { cpp: 50, java: 20_000, python: 1500.5 } } })).toEqual([
+      "questions.0.limits.timeMsByLanguage.cpp",
+      "questions.0.limits.timeMsByLanguage.java",
+      "questions.0.limits.timeMsByLanguage.python",
+    ]);
+    expect(paths({ ...offered, limits: { timeMsByLanguage: [1000] as never } })).toEqual(["questions.0.limits.timeMsByLanguage"]);
+    // A question with one language offers that one alone.
+    const { languages: _, ...one } = question;
+    expect(paths({ ...one, language: "python", limits: { timeMsByLanguage: { python: 2000, java: 2000 } } })).toEqual(["questions.0.limits.timeMsByLanguage.java"]);
+  });
 });

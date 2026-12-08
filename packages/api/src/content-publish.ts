@@ -1,7 +1,10 @@
 import { isTextLanguage, questionId, validateQuestion, type CodeQuestion, type CodeTest, type Question, type TextLanguage } from "@parikshaa/core";
 import {
+  contentSeo,
   lessonTextOverlay,
   moduleTextOverlay,
+  seoOf,
+  type ContentSeo,
   problemTextOverlay,
   trackTextOverlay,
   type ContentType,
@@ -24,9 +27,11 @@ import type { KeptTests } from "./test-sets.js";
  * have no page on Learn yet, so they stay drafts.
  *
  * Variants are not per learner yet: the projection is the default set's.
- * Hint rungs after the first, revision cards, related links, per-language
- * time limits and company claims stay with the item in `content_items` until
- * the platform has a place for them (CONTENT-FORMAT §12).
+ * Hint rungs after the first, revision cards, related links and company
+ * claims stay with the item in `content_items` until the platform has a place
+ * for them (CONTENT-FORMAT §12). Each language's time limit goes in the
+ * question (`limits.timeMsByLanguage`, beside the largest as `timeMs`), and the
+ * search fields (`seo`) on the problem's or lesson's row (`pageSeo`).
  */
 
 export interface ProblemProjection {
@@ -261,6 +266,21 @@ export const codeTests = (tests: readonly BuiltTest[]): CodeTest[] =>
 const testsOf = (built: Built): Pick<CodeQuestion, "tests" | "storedTests"> =>
   built.storedTests !== undefined ? { storedTests: built.storedTests } : { tests: codeTests(built.tests ?? []) };
 
+/**
+ * Each language's own time limit, for each language the problem offers, in its order (plan P35g, its data part;
+ * NEXT-UI P35u): what Learn shows for the language a learner chose. `timeMs` stays the largest, which the judge uses
+ * until it reads these (practice.ts). None when the item gives no offered language one (the rules refuse that).
+ */
+function timesByLanguage(item: DsaItem): { readonly timeMsByLanguage?: Readonly<Record<string, number>> } {
+  const byLanguage = Object.fromEntries(
+    item.languages.flatMap((lang) => {
+      const ms = item.limits.time_ms[lang];
+      return ms === undefined ? [] : [[lang, Number(ms)] as const];
+    }),
+  );
+  return Object.keys(byLanguage).length === 0 ? {} : { timeMsByLanguage: byLanguage };
+}
+
 function dsa(original: DsaItem, built: Built, format: TextFormat): ProblemProjection {
   const item = defaultSet(original);
   const references = item.languages.flatMap((lang) => item.solutions.filter((s) => s.role === "reference" && s.lang === lang).slice(0, 1));
@@ -279,7 +299,7 @@ function dsa(original: DsaItem, built: Built, format: TextFormat): ProblemProjec
     constraints: item.constraints,
     ...testsOf(built),
     ...(checker === undefined ? {} : { checker }),
-    limits: { timeMs: Math.max(...Object.values(item.limits.time_ms).map(Number)), memoryMb: item.limits.memory_mb },
+    limits: { timeMs: Math.max(...Object.values(item.limits.time_ms).map(Number)), memoryMb: item.limits.memory_mb, ...timesByLanguage(item) },
   };
   return {
     slug: item.slug,
@@ -767,6 +787,27 @@ export function trackTexts(
     if (trackTextOverlay.safeParse(overlay).success) translations[lang] = overlay;
   }
   return { translations, modules };
+}
+
+/** The types whose page has search fields (CONTENT-FORMAT §2j): the four Learn shows. */
+const SEO_TYPES: readonly ContentType[] = ["dsa-problem", "sql-problem", "mcq", "lesson"];
+
+/**
+ * An item's search fields as its page keeps them (`seo`, migration 0090; tracker 142w), English only: null for an item
+ * that gives none, or a type Learn has no page for. Publishing writes them to the problem's or lesson's row
+ * (content-uploads.ts SiteWriter), never to a lesson's quiz or hands-on problems. A `seo` the store would not take is
+ * null here and refused by the gates (`seoProblems`), so a passed item never has one.
+ */
+export function pageSeo(type: ContentType, item: unknown): ContentSeo | null {
+  if (!SEO_TYPES.includes(type) || !isRecord(item)) return null;
+  return seoOf(item.seo);
+}
+
+/** What the store would refuse of an item's search fields (`contentSeo`: its schema's limits, a keyword once in any case): checked with the gates. */
+export function seoProblems(type: ContentType, item: unknown): GateProblem[] {
+  if (!SEO_TYPES.includes(type) || !isRecord(item) || item.seo === undefined) return [];
+  const parsed = contentSeo.safeParse(item.seo);
+  return parsed.success ? [] : parsed.error.issues.map((i) => ({ gate: "store", message: `seo${i.path.length === 0 ? "" : `.${i.path.join(".")}`}: ${i.message}` }));
 }
 
 /** What the site would refuse in a projection: checked with the gates, so a passed item can always be published. */

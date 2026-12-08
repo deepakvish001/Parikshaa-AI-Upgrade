@@ -6,7 +6,9 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../api.ts";
 import { LearnProvider, type LearnState } from "./context.tsx";
-import { arrival, Failed, keepNext, safeNext, LearnDataProvider, learnKey, Loading, Offline, SignedOut, useContests, useHome, useLearnData, useMe, useOnline, useSubmissions, waitingForNetwork } from "./data.tsx";
+import { arrival, Failed, keepNext, safeNext, LearnDataProvider, learnKey, Loading, Offline, SignedOut, useContests, useHome, useLearnData, useLesson, useMe, useOnline, useProblem, useProblems, useSubmissions, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
+import { inTextLang } from "./fake-api.tsx";
+import { chooseTextLang, TEXT_KEY, TEXT_MISSED } from "./text-lang.ts";
 import { D, fill } from "./text.ts";
 
 /**
@@ -17,14 +19,18 @@ import { D, fill } from "./text.ts";
 const SITE = "demo";
 const SESSION = `parikshaa.practice.${SITE}.session`;
 
-type Handler = () => { status?: number; body: unknown };
+type Answer = { status?: number; body: unknown };
+type Handler = (url: URL) => Answer | Promise<Answer>;
 let routes: Record<string, Handler>;
 let calls: { method: string; path: string; auth: string | null }[];
+/** Each request's query, in order (calls keeps the path alone). */
+let queries: string[];
 
 beforeEach(() => {
   localStorage.clear();
   window.history.replaceState(null, "", `/practice/${SITE}`);
   calls = [];
+  queries = [];
   routes = {
     "GET /practice/demo/me": () => ({ body: { id: "l1", name: "Asha Rao", email: "asha@example.com", emailVerified: true } }),
     "GET /practice/demo/home": () => ({ body: { name: "Asha Rao" } }),
@@ -39,8 +45,9 @@ beforeEach(() => {
       const method = init.method ?? "GET";
       const headers = (init.headers ?? {}) as Record<string, string>;
       calls.push({ method, path, auth: headers["authorization"] ?? null });
+      queries.push(url.search);
       const handler = routes[`${method} ${path}`];
-      const { status = 200, body } = handler === undefined ? { status: 404, body: { error: "not_found" } } : handler();
+      const { status = 200, body } = handler === undefined ? { status: 404, body: { error: "not_found" } } : await handler(url);
       return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
     }),
   );
@@ -63,11 +70,11 @@ const learn: LearnState = {
   notify: () => undefined,
 };
 
-function wrapper() {
+function wrapper(state: LearnState = learn) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>
-      <LearnProvider value={learn}>
+      <LearnProvider value={state}>
         <LearnDataProvider site={SITE}>{children}</LearnDataProvider>
       </LearnProvider>
     </QueryClientProvider>
@@ -269,5 +276,122 @@ describe("the states", () => {
   it("fill a text's places", () => {
     expect(fill("{n} kaam baaki, {m} min", { n: 3, m: 45 })).toBe("3 kaam baaki, 45 min");
     expect(fill("{n} and {gone}", { n: 1 })).toBe("1 and {gone}");
+  });
+});
+
+describe("content in the reading language (tracker row 142q, H5)", () => {
+  const LESSON = { slug: "stack-lifo", title: "Stack: the LIFO idea", body: "Last in, first out.", videoUrl: null, estMinutes: 10, done: false, locked: false, quiz: [] };
+  const HG = { title: "Stack: LIFO ka idea", body: "Jo last me aaya, wo pehle jaata hai." };
+  let release: (() => void) | null;
+  beforeEach(() => {
+    release = null;
+    routes["GET /practice/demo/lessons/stack-lifo"] = (url) => ({ body: inTextLang(url, LESSON, HG) });
+    routes["GET /practice/demo/lessons/two-pointers"] = (url) => ({ body: inTextLang(url, { ...LESSON, slug: "two-pointers", title: "Two pointers" }) });
+    routes["GET /practice/demo/problems"] = () => ({ body: { problems: [] } });
+    routes["GET /practice/demo/problems/two-sum"] = (url) => ({ body: inTextLang(url, { slug: "two-sum", title: "Two sum" }) });
+    routes["GET /practice/demo/tracks"] = () => ({ body: { tracks: [] } });
+    routes["GET /practice/demo/tracks/dsa"] = (url) => ({ body: inTextLang(url, { slug: "dsa", title: "DSA", description: "", items: 0, done: 0, modules: [] }) });
+  });
+  afterEach(() => {
+    chooseTextLang("en");
+    localStorage.removeItem(TEXT_KEY);
+  });
+
+  it("asks every content read in English until the learner picks, so each answer says which languages it has", async () => {
+    const { result } = renderHook(() => ({ lesson: useLesson("stack-lifo"), problem: useProblem("two-sum"), problems: useProblems(), tracks: useTracks(), track: useTrack("dsa") }), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current.track.isSuccess && result.current.lesson.isSuccess && result.current.problem.isSuccess).toBe(true));
+    expect(calls.map((c, i) => `${c.path}${queries[i]!}`).sort()).toEqual(
+      ["/practice/demo/lessons/stack-lifo", "/practice/demo/problems", "/practice/demo/problems/two-sum", "/practice/demo/tracks", "/practice/demo/tracks/dsa"].map((p) => `${p}?textLang=en`).sort(),
+    );
+    expect(result.current.lesson.data).toMatchObject({ title: "Stack: the LIFO idea", textLanguage: "en", textLanguages: ["en", "hi-Latn"] });
+    expect(result.current.problem.data).toMatchObject({ textLanguage: "en", textLanguages: ["en"] });
+  });
+
+  it("reads the learner's choice from the device, and keys each language apart", async () => {
+    localStorage.setItem(TEXT_KEY, "hi-Latn");
+    const { result } = renderHook(() => useLesson("stack-lifo"), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current.data?.title).toBe(HG.title));
+    expect(queries).toEqual(["?textLang=hi-Latn"]);
+    expect(learnKey(SITE, "lesson", "stack-lifo", "hi-Latn", null)).toEqual(["practice", SITE, "lesson", "stack-lifo", "hi-Latn", null]);
+  });
+
+  it("keeps the page on show while a switch fetches the other language, then shows it (no skeleton)", async () => {
+    const { result } = renderHook(() => useLesson("stack-lifo"), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current.data?.title).toBe(LESSON.title));
+    const answer = routes["GET /practice/demo/lessons/stack-lifo"]!;
+    // The fake answers at once; the test holds the answer back to look at the page in between.
+    routes["GET /practice/demo/lessons/stack-lifo"] = (url) => new Promise<Answer>((resolve) => (release = () => resolve(answer(url))));
+    act(() => chooseTextLang("hi-Latn"));
+    await waitFor(() => expect(queries.at(-1)).toBe("?textLang=hi-Latn"));
+    expect(result.current.isPending).toBe(false);
+    expect(result.current.isPlaceholderData).toBe(true);
+    expect(result.current.data?.title).toBe(LESSON.title);
+    await act(async () => release?.());
+    await waitFor(() => expect(result.current.data?.title).toBe(HG.title));
+    expect(result.current.isPlaceholderData).toBe(false);
+    expect(localStorage.getItem(TEXT_KEY)).toBe("hi-Latn");
+  });
+
+  it("keeps the copy on show when a switch's read fails, goes back to its language and says so", async () => {
+    const notify = vi.fn();
+    // What the page had to show on every render: never nothing, never a failure, once the lesson is on show.
+    const seen: (string | undefined)[] = [];
+    const { result } = renderHook(
+      () => {
+        const lesson = useLesson("stack-lifo");
+        seen.push(lesson.isError ? "failed" : lesson.data?.title);
+        return lesson;
+      },
+      { wrapper: wrapper({ ...learn, notify }) },
+    );
+    await waitFor(() => expect(result.current.data?.title).toBe(LESSON.title));
+    const answer = routes["GET /practice/demo/lessons/stack-lifo"]!;
+    routes["GET /practice/demo/lessons/stack-lifo"] = (url) => (url.searchParams.get("textLang") === "hi-Latn" ? { status: 500, body: { error: "internal" } } : answer(url));
+    const from = seen.length;
+    act(() => chooseTextLang("hi-Latn"));
+    await waitFor(() => expect(localStorage.getItem(TEXT_KEY)).toBe("en"));
+    expect(queries).toEqual(["?textLang=en", "?textLang=hi-Latn"]);
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledWith({ tone: "error", text: TEXT_MISSED["hi-Latn"][0] });
+    expect(new Set(seen.slice(from))).toEqual(new Set([LESSON.title]));
+    expect(result.current).toMatchObject({ isSuccess: true, isPlaceholderData: false, data: { title: LESSON.title, textLanguage: "en" } });
+    // Tried again, it reads Hinglish again, keeping English on show meanwhile.
+    routes["GET /practice/demo/lessons/stack-lifo"] = answer;
+    act(() => chooseTextLang("hi-Latn"));
+    await waitFor(() => expect(result.current.data?.title).toBe(HG.title));
+    expect(new Set(seen.slice(from))).toEqual(new Set([LESSON.title, HG.title]));
+    expect(notify).toHaveBeenCalledTimes(1);
+  });
+
+  it("fails a first read in the chosen language as before (no copy to keep), and keeps the choice", async () => {
+    localStorage.setItem(TEXT_KEY, "hi-Latn");
+    const notify = vi.fn();
+    routes["GET /practice/demo/lessons/stack-lifo"] = () => Promise.reject(new TypeError("Failed to fetch"));
+    const { result } = renderHook(() => useLesson("stack-lifo"), { wrapper: wrapper({ ...learn, notify }) });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.data).toBeUndefined();
+    expect(localStorage.getItem(TEXT_KEY)).toBe("hi-Latn");
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it("switches back to a language read a moment ago from its copy, without reading it again", async () => {
+    const { result } = renderHook(() => useProblem("two-sum"), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current.data?.textLanguage).toBe("en"));
+    routes["GET /practice/demo/problems/two-sum"] = (url) => ({ body: inTextLang(url, { slug: "two-sum", title: "Two sum" }, { title: "Do ka jod" }) });
+    for (const [lang, title] of [["hi-Latn", "Do ka jod"], ["en", "Two sum"], ["hi-Latn", "Do ka jod"], ["en", "Two sum"]] as const) {
+      act(() => chooseTextLang(lang));
+      await waitFor(() => expect(result.current.data?.title).toBe(title));
+      expect(result.current.isPlaceholderData).toBe(false);
+    }
+    expect(queries).toEqual(["?textLang=en", "?textLang=hi-Latn"]);
+  });
+
+  it("never shows one lesson's text for another while it loads", async () => {
+    const { result, rerender } = renderHook(({ slug }) => useLesson(slug), { wrapper: wrapper(), initialProps: { slug: "stack-lifo" } });
+    await waitFor(() => expect(result.current.data?.title).toBe(LESSON.title));
+    routes["GET /practice/demo/lessons/two-pointers"] = () => new Promise<Answer>(() => undefined);
+    rerender({ slug: "two-pointers" });
+    await waitFor(() => expect(result.current.isPending).toBe(true));
+    expect(result.current.data).toBeUndefined();
   });
 });

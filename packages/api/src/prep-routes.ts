@@ -2,10 +2,11 @@ import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, 
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { Learner, PracticeSite } from "@parikshaa/store";
-import { servedText, textLang } from "./content-view.js";
-import type { PracticeService } from "./practice.js";
+import { pageSeo, sendVisual, servedText, textLang, VISUAL_DOC_LIMIT, visualDocSchema, visualListSchema } from "./content-view.js";
+import { OWN_CODE_LIMITS, type PracticeService } from "./practice.js";
 import type { PrepService } from "./prep.js";
 import { drawPlacement, markPlacement } from "./level-quiz.js";
+import { RateLimiter } from "./rate-limit.js";
 import * as S from "./schemas.js";
 import type { ExamService } from "./service.js";
 import { KEYS_UPLOAD_INSTEAD, refusalOf, type Actor, type Permission } from "./staff-auth.js";
@@ -48,6 +49,7 @@ const itemView = z.object({
     .array(z.string())
     .readonly()
     .describe("A code problem's languages (`sql` for an SQL one); empty for a lesson and any other problem. A course in one language shows the items offered in it."),
+  textLanguages: servedText.textLanguages.describe("With `textLang` only: the reading languages the item has; its title is in the one asked for where it has it."),
 });
 const trackSummary = z.object({ slug: z.string(), title: z.string(), description: z.string(), modules: z.number(), items: z.number(), done: z.number(), ...servedText });
 const trackView = z.object({
@@ -68,7 +70,14 @@ const lessonView = z.object({
   done: z.boolean(),
   locked: z.boolean().describe("Needs Plus, which this learner does not hold."),
   quiz: z.array(z.object({ slug: z.string(), title: z.string(), question: S.candidateQuestion })).readonly().describe("The lesson's quiz, as a candidate sees questions: no answers. Empty while locked."),
+  visuals: visualListSchema.describe("The lesson's dry runs and other visuals ([[visual:<key>]] in its body), each a doc at …/visuals/<key>. Empty while locked."),
+  seo: pageSeo,
   ...servedText,
+});
+const lessonRunBody = z.object({
+  language: z.string().min(1).max(20).describe("One of the languages the lesson's code is in (cpp, java, python, c, javascript)."),
+  source: z.string().max(256 * 1024),
+  input: z.string().max(1024 * 1024).optional().describe("What the program reads on standard input; nothing when left out."),
 });
 const readingQuery = z.object({ textLang: textLang.optional() });
 const IN_A_LANGUAGE = "With `textLang`, its title, description, and its modules' and items' titles in that language where they have one, and the track's languages.";
@@ -235,6 +244,8 @@ const idParams = z.object({ id: z.string().min(1) });
  */
 export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
   const { practice, prep, service, staff, bearer } = deps;
+  /** The lessons' visual docs, per address (F2-A5). */
+  const visualDocs = new RateLimiter(VISUAL_DOC_LIMIT);
 
   const siteOf = async (request: FastifyRequest): Promise<PracticeSite> => {
     const site = await practice.site((request.params as { site: string }).site);
@@ -384,6 +395,50 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
     async (request, reply) => {
       const site = await siteOf(request);
       return reply.send(await prep.lesson(site, (request.params as { lesson: string }).lesson, await maybeLearner(site, request), { textLang: request.query.textLang }));
+    },
+  );
+
+  routes.get(
+    "/practice/:site/lessons/:lesson/visuals/:visual",
+    {
+      schema: {
+        tags: PREP,
+        summary: "A dry run or other visual of a lesson: the player's doc",
+        description:
+          "Behind the lesson's lock: `plus_required` while the lesson needs Plus the learner does not hold. 404 for a visual staff took down. `ETag` is the doc's hash (`If-None-Match` → 304); kept privately for 5 minutes. 120 a minute from one address.",
+        security: OPEN,
+        params: slugParam("lesson").extend({ visual: z.string().regex(/^[a-z0-9-]{1,40}$/) }),
+        response: { 200: visualDocSchema, 304: z.null().describe("Not modified: the copy whose ETag was sent is this one."), 402: S.errorResponse, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const allowed = visualDocs.take(request.ip);
+      if (!allowed.ok) return reply.code(429).header("retry-after", String(allowed.retryAfterSeconds)).send({ error: "rate_limited", message: `Too many requests; try again in ${allowed.retryAfterSeconds}s` });
+      const site = await siteOf(request);
+      const { lesson, visual } = request.params as { lesson: string; visual: string };
+      const ifNoneMatch = request.headers["if-none-match"];
+      return sendVisual(reply, await prep.visual(site, lesson, visual, await maybeLearner(site, request), ifNoneMatch === undefined ? {} : { ifNoneMatch }));
+    },
+  );
+
+  routes.post(
+    "/practice/:site/lessons/:lesson/run",
+    {
+      schema: {
+        tags: PREP,
+        summary: "Run a lesson's code, as the learner has it, on input of their own",
+        description: `In one of the languages the lesson's code is in (409 \`language_not_offered\` otherwise; 422 \`not_practicable\` for a lesson with no code), behind the lesson's lock (\`plus_required\`). ${OWN_CODE_LIMITS.timeMs / 1000} s and ${OWN_CODE_LIMITS.memoryMb} MB; the same rate as a problem's Run (429). Nothing is recorded, and no problem's test is run.`,
+        security: LEARNER,
+        params: slugParam("lesson"),
+        body: lessonRunBody,
+        response: { 200: S.runResponse, 402: S.errorResponse, 503: S.errorResponse, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const who = await signedIn(request, reply);
+      if (who === null) return;
+      const languages = await prep.lessonRunLanguages(who.site, who.learner, (request.params as { lesson: string }).lesson);
+      return reply.send(await practice.runOwn(who.learner, request.body, languages));
     },
   );
 

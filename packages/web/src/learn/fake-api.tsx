@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import { vi } from "vitest";
-import type { ContestSummary, Home, Note, PlanTask, PlusOverview, ProblemList, Revision, Submission, TrackView } from "../practice/client.ts";
+import type { ContestSummary, Home, Note, PlanTask, PlusOverview, ProblemList, Revision, Submission, TextLanguage, TrackView } from "../practice/client.ts";
 import { LearnApp } from "./LearnApp.tsx";
 
 /**
@@ -144,6 +144,23 @@ export const PLUS: PlusOverview = { enabled: false, active: false, until: null, 
 
 /** The launch (tracker row 142t): AI is "Coming soon in paid plan", everything else free. */
 export const PLUS_SOON: PlusOverview = { ...PLUS, ai: "soon" };
+
+/**
+ * An answer in the reading language asked for (tracker row 142q), as the API gives it: without `?textLang` the base
+ * and nothing more; with it, `textLanguage` (the one served) and `textLanguages` (the ones it has), and the Hinglish
+ * laid over the base when it is asked for and there is one.
+ */
+export function inTextLang<T extends object>(url: URL, base: T, hinglish?: Partial<T>): T & { readonly textLanguage?: TextLanguage; readonly textLanguages?: readonly TextLanguage[] } {
+  const asked = url.searchParams.get("textLang");
+  if (asked === null) return base;
+  const languages: readonly TextLanguage[] = hinglish === undefined ? ["en"] : ["en", "hi-Latn"];
+  return asked === "hi-Latn" && hinglish !== undefined ? { ...base, ...hinglish, textLanguage: "hi-Latn", textLanguages: languages } : { ...base, textLanguage: "en", textLanguages: languages };
+}
+
+/** A route answering in the reading language asked for (`inTextLang`). */
+export const bilingual =
+  <T extends object>(base: T, hinglish?: Partial<T>): Handler =>
+  (url) => ({ body: inTextLang(url, base, hinglish) });
 
 /** A signed-in learner's day, answered by the fake API; each test changes what it needs. */
 export function fakeApi(): FakeApi {

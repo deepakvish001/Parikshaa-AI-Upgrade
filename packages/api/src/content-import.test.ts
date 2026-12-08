@@ -195,6 +195,80 @@ describe("importing content/launch/S0", () => {
   });
 });
 
+describe("the text-only path (lane 2A)", () => {
+  /** Ten of S0's DSA problems: a paragraph added to each one's English editorial, its version raised. Their slugs, and where each item is. */
+  function withNewEditorials(folder: string): string[] & { files: Map<string, string> } {
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+        const full = join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (entry.name === "item.json" && dir.includes(`${sep}problems${sep}`)) files.push(full);
+      }
+    };
+    walk(folder);
+    const slugs = Object.assign([] as string[], { files: new Map<string, string>() });
+    for (const file of files.slice(0, 10)) {
+      const item = JSON.parse(readFileSync(file, "utf8")) as { slug: string; version: number; editorial: { $file: string } };
+      const md = join(file, "..", item.editorial.$file);
+      writeFileSync(md, `${readFileSync(md, "utf8").trimEnd()}\n\nA paragraph the writer added: read the statement once more before you code.\n`);
+      writeFileSync(file, JSON.stringify({ ...item, version: item.version + 1 }, null, 2));
+      slugs.push(item.slug);
+      slugs.files.set(item.slug, file);
+    }
+    return slugs;
+  }
+
+  it("takes a new version of ten problems whose editorial alone changed without the runner, publishes it, and skips the rest", { timeout: 300_000 }, async () => {
+    const folder = join(tmp, "S0");
+    cpSync(S0, folder, { recursive: true });
+    expect((await run([folder], true)).ok).toBe(true);
+    const slugs = withNewEditorials(folder);
+    expect(slugs).toHaveLength(10);
+
+    const asked = requests.length;
+    const started = Date.now();
+    const report = await run([folder], true);
+    const took = Date.now() - started;
+    expect(report.ok).toBe(true);
+    const items = report.stages[0]!.items;
+    const changed = items.filter((i) => slugs.includes(i.slug));
+    expect(changed.map((i) => [i.slug, i.status, i.textOnly, i.live])).toEqual(slugs.map((slug) => [slug, "passed", true, true]));
+    expect(items.filter((i) => !slugs.includes(i.slug)).every((i) => i.status === "skipped" && !i.textOnly && i.live)).toBe(true);
+    // The runner was given nothing: not one generator, not one reference.
+    expect(requests.length).toBe(asked);
+    // On the site: the new editorial, the same tests.
+    const problem = (await practice.problemBySlug(practiceStaff(ORG), slugs[0]!))!;
+    expect(problem.editorial).toContain("A paragraph the writer added");
+    expect((problem.question as { tests?: unknown[] }).tests?.length).toBeGreaterThanOrEqual(15);
+    const text = formatReport(report);
+    expect(text).toContain(`PASS dsa-problem ${slugs[0]} v`);
+    expect(text).toContain("(text only: the version before's runner gates stand, the runner ran nothing), live");
+    expect(text).toMatch(/S0: 37 items: 10 passed \(10 text only\), 27 skipped \(same version\), 0 failed; 37 live/);
+    // STAGING-FINISH §4 2A: ten text-only versions in under five minutes. Here, without a network, in seconds.
+    expect(took).toBeLessThan(60_000);
+  });
+
+  it("runs the producing gates again for a problem whose time limits changed with its editorial", { timeout: 300_000 }, async () => {
+    const folder = join(tmp, "S0");
+    cpSync(S0, folder, { recursive: true });
+    expect((await run([folder], true)).ok).toBe(true);
+    const edited = withNewEditorials(folder);
+    const slug = edited[0]!;
+    const file = edited.files.get(slug)!;
+    const item = JSON.parse(readFileSync(file, "utf8")) as { limits: { time_ms: Record<string, number> } };
+    writeFileSync(file, JSON.stringify({ ...item, limits: { ...item.limits, time_ms: { ...item.limits.time_ms, python: item.limits.time_ms.python! + 1000 } } }));
+    const asked = requests.length;
+    const report = await run([folder], true);
+    expect(report.ok).toBe(true);
+    expect(report.stages[0]!.items.find((i) => i.slug === slug)).toMatchObject({ status: "passed", textOnly: false, live: true });
+    expect(report.stages[0]!.items.filter((i) => i.textOnly)).toHaveLength(9);
+    expect(requests.length).toBeGreaterThan(asked);
+    const question = (await practice.problemBySlug(practiceStaff(ORG), slug))!.question as { limits?: { timeMsByLanguage?: Record<string, number> } };
+    expect(question.limits?.timeMsByLanguage?.python).toBe(item.limits.time_ms.python! + 1000);
+  });
+});
+
 describe("produce-only gates", () => {
   const file = { name: "bundle.json", bytes: new TextEncoder().encode(bundleJson([dsaItem()], MANIFEST)) };
 

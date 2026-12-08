@@ -5,6 +5,7 @@ import { moveTimeout, storedFloor } from "./inline-tests.js";
 import { enqueue } from "./outbox-store.js";
 import type { SqlExecutor, TransactionSettings } from "./sql.js";
 import { readTranslations, storedTranslations, translationsOf, type Translations } from "./translations.js";
+import { VisualStore } from "./visual-store.js";
 
 export type { Translations } from "./translations.js";
 
@@ -167,6 +168,45 @@ export interface PracticeProblem {
   readonly textLanguage?: TextLanguage;
   /** Its texts in other languages: read only with `textLanguage`. */
   readonly translations?: Translations<ProblemTextOverlay>;
+  /** Its page's search fields, null for none: read only when asked (problemBySlug's `withSeo`), for the page itself. */
+  readonly seo?: PageSeo | null;
+}
+
+/**
+ * A published page's search fields (`seo` on its row, migration 0090 of lane 2A; tracker 142w): what a search result
+ * shows for a problem's or a lesson's page, in English. Publishing writes them, and checks them strictly as it does.
+ */
+export interface PageSeo {
+  readonly title: string;
+  readonly description: string;
+  readonly keywords: readonly string[];
+}
+/** What a learner is served of a row's `seo`: lenient, so a field added later does not blank the rest. */
+const pageSeo = z.object({
+  title: z.string().min(1).max(200),
+  description: z.string().min(1).max(400),
+  keywords: z.array(z.string().min(1).max(100)).max(20),
+});
+
+/** A row's `seo` as a learner is served it: null for none, or for a value not of that shape (a page never fails over its search fields). */
+export function readSeo(value: unknown): PageSeo | null {
+  const parsed = pageSeo.safeParse(value);
+  return parsed.success ? { title: parsed.data.title, description: parsed.data.description, keywords: parsed.data.keywords } : null;
+}
+
+/** The tables whose rows have search fields (migration 0090). */
+export type SeoTable = "practice_problems" | "prep_lessons";
+
+/**
+ * Whether the database has `<table>.seo` (migration 0090, lane 2A's). Before that migration a page has no search
+ * fields, and is read as before. The API is deployed after its migrations, so a store asks once and keeps the answer.
+ */
+export async function hasSeoColumn(tx: SqlExecutor, table: SeoTable): Promise<boolean> {
+  const rows = await tx.query<{ has: boolean }>(
+    `SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass($1) AND attname = 'seo' AND NOT attisdropped) AS has`,
+    [table],
+  );
+  return rows[0]?.has === true;
 }
 
 /** A problem's address, id and place, without its question (problemKeys). */
@@ -507,10 +547,19 @@ const withoutSecret = ({ passwordHash: _, ...learner }: LearnerWithSecret): Lear
 export class PracticeStore {
   readonly #sql: SqlExecutor;
   readonly #newId: () => string;
+  /** Whether practice_problems has `seo` (hasSeoColumn), once asked. */
+  #seoColumn: boolean | undefined;
+  /**
+   * The live visuals of the site's problems and lessons (visual-store.ts), on the same database. Staff's scope: the
+   * learner routes read one only after the editorial's or the lesson's lock has let them (packages/api practice.ts,
+   * prep.ts).
+   */
+  readonly visuals: VisualStore;
 
   constructor(sql: SqlExecutor, options: { readonly newId?: () => string } = {}) {
     this.#sql = sql;
     this.#newId = options.newId ?? (() => crypto.randomUUID());
+    this.visuals = new VisualStore(sql, options);
   }
 
   // --- the site -----------------------------------------------------------------
@@ -790,17 +839,22 @@ export class PracticeStore {
     );
   }
 
-  /** A problem; with `withTranslations`, its language and its texts in other languages too (plan P09). */
-  async problemBySlug(scope: PracticeScope, slug: string, options: { readonly withTranslations?: boolean } = {}): Promise<PracticeProblem | null> {
+  /**
+   * A problem; with `withTranslations`, its language and its texts in other languages too (plan P09); with `withSeo`,
+   * its page's search fields (`seo`: null for none, and on a database before migration 0090).
+   */
+  async problemBySlug(scope: PracticeScope, slug: string, options: { readonly withTranslations?: boolean; readonly withSeo?: boolean } = {}): Promise<PracticeProblem | null> {
     const texts = options.withTranslations === true;
     return scoped(this.#sql, scope, async (tx) => {
-      const rows = await tx.query<TextRow>(`SELECT ${PROBLEM_COLUMNS}${texts ? ", text_language, translations" : ""} FROM practice_problems WHERE org_id = $1 AND slug = $2`, [
-        scope.orgId,
-        slug,
-      ]);
+      const seo = options.withSeo === true && (this.#seoColumn ??= await hasSeoColumn(tx, "practice_problems"));
+      const rows = await tx.query<TextRow & { seo?: unknown }>(
+        `SELECT ${PROBLEM_COLUMNS}${texts ? ", text_language, translations" : ""}${seo ? ", seo" : ""} FROM practice_problems WHERE org_id = $1 AND slug = $2`,
+        [scope.orgId, slug],
+      );
       const r = rows[0];
       if (r === undefined) return null;
-      return texts ? withTexts(r) : toProblem(r);
+      const problem = texts ? withTexts(r) : toProblem(r);
+      return options.withSeo === true ? { ...problem, seo: seo ? readSeo(r.seo) : null } : problem;
     });
   }
 

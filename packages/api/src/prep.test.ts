@@ -143,6 +143,28 @@ describe("content", () => {
       [problems.arrays!.slug, []],
     ]);
   });
+
+  it("names each item's reading languages on the track, asked with a reading language only (lane 2C)", async () => {
+    await buildTrack();
+    // The lesson in Hinglish too, as publishing puts it (its updated_at moves with it).
+    await db.exec(`RESET ROLE`);
+    await pgliteExecutor(db).query(`UPDATE prep_lessons SET translations = $1::jsonb, updated_at = now() WHERE slug = 'what-an-array-is'`, [
+      JSON.stringify({ "hi-Latn": { title: "Array kya hai", body: "Ek ke baad ek memory." } }),
+    ]);
+    await db.exec(`SET ROLE parikshaa_app`);
+    const items = (view: { modules: { items: { slug: string; title: string; textLanguages?: string[] }[] }[] }) =>
+      view.modules.flatMap((m) => m.items).map((i) => [i.slug, i.title, i.textLanguages]);
+    const english = items(await ok("GET", null, `${S}/tracks/dsa-basics?textLang=en`));
+    expect(english[0]).toEqual(["what-an-array-is", "What an array is", ["en", "hi-Latn"]]);
+    expect(english.slice(1).map(([slug, , languages]) => [slug, languages])).toEqual([
+      [problems.arrays!.slug, ["en"]],
+      [problems.search!.slug, ["en"]],
+      [problems.graphs!.slug, ["en"]],
+    ]);
+    expect(items(await ok("GET", null, `${S}/tracks/dsa-basics?textLang=hi-Latn`))[0]).toEqual(["what-an-array-is", "Array kya hai", ["en", "hi-Latn"]]);
+    // Without it, as before: no language named.
+    expect(JSON.stringify(await ok("GET", null, `${S}/tracks/dsa-basics`))).not.toContain("textLanguage");
+  });
 });
 
 describe("a learner's day", () => {

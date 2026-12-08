@@ -1,7 +1,7 @@
 import type { OrgId, TextLanguage } from "@parikshaa/core";
 import { z } from "zod";
 import { moveTimeout } from "./inline-tests.js";
-import { practiceStaff, readTextTitles, readTitleStamp, type PracticeScope, type TextTitles } from "./practice-store.js";
+import { hasSeoColumn, practiceStaff, readSeo, readTextTitles, readTitleStamp, type PageSeo, type PracticeScope, type TextTitles } from "./practice-store.js";
 import type { SqlExecutor, TransactionSettings } from "./sql.js";
 import { readTranslations, storedTranslations, translationsOf, type Translations } from "./translations.js";
 
@@ -86,8 +86,10 @@ export interface Lesson {
   readonly textLanguage?: TextLanguage;
   /** Its texts in other languages: read and written as `textLanguage`. */
   readonly translations?: Translations<LessonTextOverlay>;
+  /** Its page's search fields, null for none: read only when asked (lessonBySlug's `withSeo`), never written here (publishing does). */
+  readonly seo?: PageSeo | null;
 }
-export type LessonDraft = Omit<Lesson, "id" | "updatedAt">;
+export type LessonDraft = Omit<Lesson, "id" | "updatedAt" | "seo">;
 
 export interface TrackItem {
   readonly id: string;
@@ -287,6 +289,8 @@ const toCard = (r: CardRow): Card => ({
 export class PrepStore {
   readonly #sql: SqlExecutor;
   readonly #newId: () => string;
+  /** Whether prep_lessons has `seo` (hasSeoColumn), once asked. */
+  #seoColumn: boolean | undefined;
 
   constructor(sql: SqlExecutor, options: { readonly newId?: () => string } = {}) {
     this.#sql = sql;
@@ -301,17 +305,22 @@ export class PrepStore {
     );
   }
 
-  /** A lesson; with `withTranslations`, its language and its texts in other languages too (plan P09). */
-  async lessonBySlug(scope: PracticeScope, slug: string, options: { readonly withTranslations?: boolean } = {}): Promise<Lesson | null> {
+  /**
+   * A lesson; with `withTranslations`, its language and its texts in other languages too (plan P09); with `withSeo`,
+   * its page's search fields (`seo`: null for none, and on a database before migration 0090).
+   */
+  async lessonBySlug(scope: PracticeScope, slug: string, options: { readonly withTranslations?: boolean; readonly withSeo?: boolean } = {}): Promise<Lesson | null> {
     const texts = options.withTranslations === true;
     return scoped(this.#sql, scope, async (tx) => {
-      const rows = await tx.query<LessonRow & { text_language?: TextLanguage; translations?: unknown }>(
-        `SELECT ${LESSON_COLUMNS}${texts ? ", text_language, translations" : ""} FROM prep_lessons WHERE org_id = $1 AND slug = $2`,
+      const seo = options.withSeo === true && (this.#seoColumn ??= await hasSeoColumn(tx, "prep_lessons"));
+      const rows = await tx.query<LessonRow & { text_language?: TextLanguage; translations?: unknown; seo?: unknown }>(
+        `SELECT ${LESSON_COLUMNS}${texts ? ", text_language, translations" : ""}${seo ? ", seo" : ""} FROM prep_lessons WHERE org_id = $1 AND slug = $2`,
         [scope.orgId, slug],
       );
       const r = rows[0];
       if (r === undefined) return null;
-      return texts ? { ...toLesson(r), textLanguage: r.text_language!, translations: readTranslations(lessonTextOverlay, r.translations) } : toLesson(r);
+      const lesson = texts ? { ...toLesson(r), textLanguage: r.text_language!, translations: readTranslations(lessonTextOverlay, r.translations) } : toLesson(r);
+      return options.withSeo === true ? { ...lesson, seo: seo ? readSeo(r.seo) : null } : lesson;
     });
   }
 

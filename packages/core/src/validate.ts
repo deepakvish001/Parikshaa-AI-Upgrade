@@ -1,4 +1,4 @@
-import { CONTENT_LOCALES, type Exam, type Question } from "./domain.js";
+import { CONTENT_LOCALES, type CodeLimits, type Exam, type Question } from "./domain.js";
 import { CODE_LANGUAGES, FUNCTION_LANGUAGES, languagesOf } from "./code.js";
 import { functionTestProblems, signatureProblems } from "./signature.js";
 import { allQuestions } from "./paper.js";
@@ -241,13 +241,7 @@ export function validateQuestion(question: Question, at: string): ExamProblem[] 
       for (const field of ["inputFormat", "outputFormat", "constraints"] as const) {
         if ((question[field] ?? "").length > 20_000) problems.push({ path: `${at}.${field}`, message: "Keep each part of the statement under 20,000 characters." });
       }
-      const { timeMs, memoryMb } = question.limits ?? {};
-      if (timeMs !== undefined && (!Number.isInteger(timeMs) || timeMs < 100 || timeMs > 10_000)) {
-        problems.push({ path: `${at}.limits.timeMs`, message: "A time limit is 100 to 10,000 milliseconds per test." });
-      }
-      if (memoryMb !== undefined && (!Number.isInteger(memoryMb) || memoryMb < 32 || memoryMb > 1024)) {
-        problems.push({ path: `${at}.limits.memoryMb`, message: "A memory limit is 32 to 1024 megabytes." });
-      }
+      problems.push(...codeLimitsProblems(question.limits, languagesOf(question), `${at}.limits`));
       break;
     }
   }
@@ -337,4 +331,33 @@ export function validateExam(exam: Exam): ExamValidation {
   });
 
   return problems.length === 0 ? { ok: true } : { ok: false, problems };
+}
+
+const TIME_LIMIT = "A time limit is 100 to 10,000 milliseconds per test.";
+const isTimeLimit = (ms: unknown): boolean => typeof ms === "number" && Number.isInteger(ms) && ms >= 100 && ms <= 10_000;
+
+/**
+ * What is wrong with a code question's limits (`at`, their path), for a question offering `languages`: a time limit
+ * of 100 to 10,000 ms per test, its own for each language too (`timeMsByLanguage`, only languages the question
+ * offers), and a memory limit of 32 to 1024 MB. The store checks a live row's limits with it before writing them
+ * (content-store.ts setLiveText).
+ */
+export function codeLimitsProblems(limits: CodeLimits | undefined, languages: readonly string[], at: string): ExamProblem[] {
+  const problems: ExamProblem[] = [];
+  const { timeMs, memoryMb, timeMsByLanguage } = limits ?? {};
+  if (timeMs !== undefined && !isTimeLimit(timeMs)) problems.push({ path: `${at}.timeMs`, message: TIME_LIMIT });
+  if (memoryMb !== undefined && (!Number.isInteger(memoryMb) || memoryMb < 32 || memoryMb > 1024)) {
+    problems.push({ path: `${at}.memoryMb`, message: "A memory limit is 32 to 1024 megabytes." });
+  }
+  if (timeMsByLanguage !== undefined) {
+    if (typeof timeMsByLanguage !== "object" || timeMsByLanguage === null || Array.isArray(timeMsByLanguage)) {
+      problems.push({ path: `${at}.timeMsByLanguage`, message: "Each language's time limit, by the language's name." });
+    } else {
+      for (const [language, ms] of Object.entries(timeMsByLanguage)) {
+        if (!languages.includes(language)) problems.push({ path: `${at}.timeMsByLanguage.${language}`, message: `"${language}" is not one of the question's languages.` });
+        else if (!isTimeLimit(ms)) problems.push({ path: `${at}.timeMsByLanguage.${language}`, message: TIME_LIMIT });
+      }
+    }
+  }
+  return problems;
 }

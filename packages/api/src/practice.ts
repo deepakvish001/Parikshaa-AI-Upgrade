@@ -17,13 +17,14 @@ import {
   type Question,
   type TextLanguage,
 } from "@parikshaa/core";
-import { RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult } from "@parikshaa/runner";
+import { isLanguage, RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult } from "@parikshaa/runner";
 import {
   practiceLearner,
   practiceStaff,
   type Contest,
   type Difficulty,
   type Learner,
+  type PageSeo,
   type PracticeProblem,
   type PracticeSite,
   type PracticeStore,
@@ -32,7 +33,7 @@ import {
   type QuestionBank,
   type Submission,
 } from "@parikshaa/store";
-import { localizeProblem, TitleCache, titleIn, titleLanguages } from "./content-view.js";
+import { localizeProblem, seoOf, TitleCache, titleIn, titleLanguages, VisualDocs, type VisualAnswer, type VisualView } from "./content-view.js";
 import { CONTENT_LANE_DEFAULTS, JudgeQueue, type JudgeLane, type JudgeOptions } from "./judge-queue.js";
 import { editorialPrograms } from "./editorial-code.js";
 import { isEmailAddress } from "./linear-text.js";
@@ -166,6 +167,10 @@ export interface ProblemView {
   /** Null until the learner has solved it, or tried enough times. */
   readonly editorial: string | null;
   readonly editorialLocked: boolean;
+  /** The editorial's dry runs and other visuals (plan P22): only while the editorial is open, else none. */
+  readonly visuals: readonly VisualView[];
+  /** The page's search fields; null when it has none. */
+  readonly seo: PageSeo | null;
   readonly acceptance: number | null;
   readonly solvedBy: number;
   readonly status: "solved" | "attempted" | null;
@@ -176,6 +181,17 @@ export interface ProblemView {
   /** Asked with a reading language only: the languages the problem has. */
   readonly textLanguages?: readonly TextLanguage[];
 }
+
+/** A learner's own program, run outside any problem: a lesson's code as they have it (`POST …/lessons/:lesson/run`). */
+export interface OwnCode {
+  readonly language: string;
+  readonly source: string;
+  /** What it reads on standard input; nothing when absent. */
+  readonly input?: string | undefined;
+}
+
+/** A lesson's code runs with these, whatever it is (lane 2C): 2 seconds and 256 MB, as a beginner's program needs. */
+export const OWN_CODE_LIMITS = { timeMs: 2_000, memoryMb: 256 } as const;
 
 export interface Verdict {
   readonly status: string;
@@ -322,9 +338,12 @@ export class PracticeService {
   readonly #comments = new RateLimiter({ perSecond: 0.05, burst: 5 });
   /** The published problems' titles in every language, for the list in a reading language (content-view.ts). */
   readonly #titles: TitleCache;
+  /** The editorials' dry runs, read once their editorial is open (content-view.ts). */
+  readonly #visuals: VisualDocs;
 
   constructor(options: { store: PracticeStore; bank: QuestionBank; runner?: CodeRunner | null; judge?: JudgeOptions; now?: () => number; tests?: TestSets }) {
     this.#store = options.store;
+    this.#visuals = new VisualDocs(options.store.visuals);
     this.#titles = new TitleCache({
       stamp: (orgId) => this.#store.problemTitleStamp(practiceLearner(orgId, null)),
       titles: (orgId) => this.#store.problemTitles(practiceLearner(orgId, null)),
@@ -455,8 +474,13 @@ export class PracticeService {
    * A problem as a learner may see it: published, or in a contest that has
    * started — and opened from that contest.
    */
-  async #find(site: PracticeSite, slug: string, contestSlug: string | undefined, withTranslations = false): Promise<{ problem: PracticeProblem; contest: Contest | null }> {
-    const open = await this.#store.problemBySlug(practiceLearner(site.orgId, null), slug, { withTranslations });
+  async #find(
+    site: PracticeSite,
+    slug: string,
+    contestSlug: string | undefined,
+    read: { readonly withTranslations?: boolean; readonly withSeo?: boolean } = {},
+  ): Promise<{ problem: PracticeProblem; contest: Contest | null }> {
+    const open = await this.#store.problemBySlug(practiceLearner(site.orgId, null), slug, read);
     let contest: Contest | null = null;
     if (contestSlug !== undefined) {
       contest = await this.#store.contestBySlug(practiceLearner(site.orgId, null), contestSlug);
@@ -469,7 +493,7 @@ export class PracticeService {
     // Unpublished, so only through a contest that includes it. Read in the staff
     // scope because row-level security keeps unpublished problems from learners.
     if (contest === null) throw new PracticeError("not_found", "No such problem");
-    const hidden = await this.#store.problemBySlug(practiceStaff(site.orgId), slug, { withTranslations });
+    const hidden = await this.#store.problemBySlug(practiceStaff(site.orgId), slug, read);
     if (hidden === null || !contest.problemIds.includes(hidden.id)) throw new PracticeError("not_found", "No such problem");
     return { problem: hidden, contest };
   }
@@ -481,18 +505,16 @@ export class PracticeService {
    */
   async problem(site: PracticeSite, slug: string, learner: Learner | null, contestSlug?: string, reading: ReadingOptions = {}): Promise<ProblemView> {
     const want = reading.textLang;
-    const found = await this.#find(site, slug, contestSlug, want !== undefined);
+    const found = await this.#find(site, slug, contestSlug, { withTranslations: want !== undefined, withSeo: true });
     const localized = want === undefined ? null : localizeProblem(found.problem, want);
     const problem = localized?.value ?? found.problem;
     const contest = found.contest;
-    const scope = practiceLearner(site.orgId, learner?.id ?? null);
-    const [stats, mine] = await Promise.all([this.#store.problemStats(site.orgId), this.#store.submissions(scope, { problemId: problem.id, limit: 500 })]);
+    const [stats, mine] = await Promise.all([this.#store.problemStats(site.orgId), this.#mine(site, learner, problem)]);
     const s = stats.find((x) => x.problemId === problem.id);
-    const solved = mine.some((m) => m.status === "passed");
-    const failures = mine.filter((m) => m.status !== "passed").length;
-    // While a contest runs, its problems' editorials stay shut for everyone.
-    const running = contest !== null && stateOf(contest, this.#now()) === "running";
-    const editorialOpen = !running && problem.editorial.trim() !== "" && (solved || failures >= EDITORIAL_AFTER_FAILURES);
+    const running = this.#running(contest);
+    const editorialOpen = this.#editorialOpen(problem, contest, mine);
+    // The editorial's dry runs open with it (F2-A1): none listed while it is shut.
+    const visuals = editorialOpen ? await this.#visuals.list(site.orgId, { kind: "problem", id: problem.id }) : [];
     return {
       slug: problem.slug,
       title: problem.title,
@@ -501,12 +523,48 @@ export class PracticeService {
       question: candidateQuestion(problem.question),
       editorial: editorialOpen ? problem.editorial : null,
       editorialLocked: problem.editorial.trim() !== "" && !editorialOpen,
+      visuals,
+      seo: seoOf(found.problem),
       acceptance: s === undefined || s.submissions === 0 ? null : s.accepted / s.submissions,
       solvedBy: s?.solvedBy ?? 0,
-      status: solved ? "solved" : mine.length > 0 ? "attempted" : null,
-      contest: running ? { slug: contest.slug, title: contest.title, endsAt: contest.endsAt } : null,
+      status: mine.some((m) => m.status === "passed") ? "solved" : mine.length > 0 ? "attempted" : null,
+      contest: running && contest !== null ? { slug: contest.slug, title: contest.title, endsAt: contest.endsAt } : null,
       ...(localized === null ? {} : { textLanguage: localized.served, textLanguages: localized.available }),
     };
+  }
+
+  /** The learner's submissions of a problem, newest first (500 at most); none for a visitor who has not signed in. */
+  #mine(site: PracticeSite, learner: Learner | null, problem: PracticeProblem): Promise<readonly Submission[]> {
+    return this.#store.submissions(practiceLearner(site.orgId, learner?.id ?? null), { problemId: problem.id, limit: 500 });
+  }
+
+  /** Whether the problem was opened from a contest that is running now. */
+  #running(contest: Contest | null): boolean {
+    return contest !== null && stateOf(contest, this.#now()) === "running";
+  }
+
+  /**
+   * The editorial's lock, the one rule for its text and its dry runs (F2 §3.6, F2-A1): open once the learner has
+   * solved the problem, or failed it EDITORIAL_AFTER_FAILURES times, and never while a contest it was opened from
+   * runs (shut for everyone then). A problem with no editorial has nothing to open.
+   */
+  #editorialOpen(problem: PracticeProblem, contest: Contest | null, mine: readonly Submission[]): boolean {
+    const solved = mine.some((m) => m.status === "passed");
+    const failures = mine.filter((m) => m.status !== "passed").length;
+    return !this.#running(contest) && problem.editorial.trim() !== "" && (solved || failures >= EDITORIAL_AFTER_FAILURES);
+  }
+
+  /**
+   * One of a problem's editorial's visuals: its dry run's doc (plan P22). Behind the editorial's own lock, checked
+   * first (`locked` while it is shut); then the doc, or `unchanged` when `ifNoneMatch` names its hash. A contest-only
+   * problem is found through its contest, as the problem is. Not found: no such problem, visual, or one staff hid.
+   */
+  async visual(site: PracticeSite, slug: string, key: string, learner: Learner | null, options: { readonly contest?: string; readonly ifNoneMatch?: string } = {}): Promise<VisualAnswer> {
+    const { problem, contest } = await this.#find(site, slug, options.contest);
+    if (!this.#editorialOpen(problem, contest, await this.#mine(site, learner, problem))) return { kind: "locked" };
+    const answer = await this.#visuals.answer(site.orgId, { kind: "problem", id: problem.id }, key, options.ifNoneMatch);
+    if (answer === null) throw new PracticeError("not_found", "No such visual");
+    return answer;
   }
 
   #code(problem: PracticeProblem, language: string): CodeQuestion {
@@ -600,6 +658,39 @@ export class PracticeService {
         timeMs: r.timeMs,
         memoryKb: r.memoryKb,
         checkerMessage: input !== undefined ? null : (r.checkerMessage ?? null),
+      })),
+    };
+  }
+
+  /**
+   * Run a learner's own program on their own input, outside any problem: a lesson's code as they have it (lane 2C).
+   * `offered` are the languages it may be in (the lesson's code's). The same rate as a problem's Run (one bucket per
+   * learner for both), in practice's lane, with OWN_CODE_LIMITS. Nothing is recorded, and no problem's test is near
+   * it: the one input is the learner's, and the output is theirs to read.
+   */
+  async runOwn(learner: Learner, code: OwnCode, offered: readonly string[]) {
+    if (!offered.includes(code.language) || !isLanguage(code.language)) throw new PracticeError("language_not_offered", `This code runs in ${offered.join(" or ")}`);
+    this.#limit(this.#runs, learner.id);
+    if (this.#judge === null || !this.#judging) throw new RunnerUnavailable("No code runner is configured");
+    const input = code.input ?? "";
+    const result = await this.#judge.run(
+      { language: code.language, source: code.source, tests: [{ id: "own", input, expected: "" }], checker: { kind: "exact" }, limits: OWN_CODE_LIMITS },
+      "practice",
+    );
+    if (!result.compiled) return { compiled: false as const, compileOutput: result.compileOutput };
+    return {
+      compiled: true as const,
+      results: result.tests.map((r) => ({
+        input,
+        expectedOutput: null,
+        // There is nothing to compare with: a program that ran to its end "ran", whatever it printed.
+        status: ["passed", "wrong_answer", "checker_error"].includes(r.status) ? ("ran" as const) : r.status,
+        stdout: r.stdout,
+        result: null,
+        stderr: r.stderr,
+        timeMs: r.timeMs,
+        memoryKb: r.memoryKb,
+        checkerMessage: null,
       })),
     };
   }

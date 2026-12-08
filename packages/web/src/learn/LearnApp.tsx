@@ -10,7 +10,7 @@ import { LearnDataProvider, Loading, SoonTag, useAiSoon, useLearnData, useMe, us
 import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
 import { COURSE_IDS, courseFromAddress, LAUNCH_HOME, launchModeOn, launchRoute, placeQuery } from "./launch.ts";
-import { LEARN_GROUPS, LEARN_SCREENS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen } from "./screens.ts";
+import { EDITORIAL_ROUTE, LEARN_GROUPS, LEARN_SCREENS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen } from "./screens.ts";
 import { A, AI, D, fill, T, useLearnLang } from "./text.ts";
 import "./learn.css";
 
@@ -31,6 +31,8 @@ const Potd = lazy(() => import("./LearnPotd.tsx").then((m) => ({ default: m.Potd
 const Aptitude = lazy(() => import("./LearnAptitude.tsx").then((m) => ({ default: m.Aptitude })));
 // A problem's workspace (K2-5): a focus screen of its own; the code editor is a further chunk it loads.
 const Workspace = lazy(() => import("./LearnWorkspace.tsx").then((m) => ({ default: m.Workspace })));
+// A problem's editorial on a page of its own (lane 2F), in the shell; the workspace's tab loads its short form from the same chunk.
+const EditorialPage = lazy(() => import("./LearnEditorial.tsx").then((m) => ({ default: m.EditorialPage })));
 // The courses (courses.ts): the Courses page, a course's page and Aaj in launch mode, one chunk.
 const Courses = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.Courses })));
 const Course = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.Course })));
@@ -71,7 +73,9 @@ const LAZY: Readonly<Record<string, () => ReactNode>> = {
  * `sheet/<track>`), a lesson (`lessons/<slug>`), Abhyas (the problems
  * bank) and the problem of the day with its calendar, on the site's content
  * with the learner's standing (K2-4); a problem (`problems/<slug>`) opens its
- * workspace, a focus screen without the side bar (K2-5); aptitude (`aptitude`,
+ * workspace, a focus screen without the side bar (K2-5), and its editorial
+ * (`problems/<slug>/editorial`) is a page of its own in the shell
+ * (LearnEditorial.tsx; lane 2F); aptitude (`aptitude`,
  * `aptitude/<topic>`, `aptitude/misses`) on the site's choice questions (K2-8); the others a
  * placeholder until their Kadam 2 slice. Signing in and up and onboarding
  * (K2-2) are pages of their own, without the side bar ("bare", as in the
@@ -131,7 +135,7 @@ export function routeOf(site: string, pathname: string): string | null {
   if (pathname !== base && !pathname.startsWith(`${base}/`)) return null;
   const rest = pathname.slice(base.length).replace(/^\/+|\/+$/g, "");
   if (rest === "") return "aaj";
-  if (SUB_ROUTE.test(rest)) return rest;
+  if (SUB_ROUTE.test(rest) || EDITORIAL_ROUTE.test(rest)) return rest;
   return screenById(rest) === undefined && !isBare(rest) ? null : rest;
 }
 
@@ -199,7 +203,8 @@ function Shell({ site, launch }: { readonly site: string; readonly launch: boole
       const url = `/practice/${site}/${id}`;
       const was = routeOf(site, window.location.pathname);
       // With its sheet and course: a lesson read in a course (`?course=`) is gone back to in that course; the staff flags stay behind.
-      if (was !== null && !FOCUS.test(was) && !isBare(was)) setFrom(was + placeQuery(window.location.search));
+      // Not from a problem nor its editorial: the workspace's "back" skips the editorial a learner went to and came back from.
+      if (was !== null && !was.startsWith("problems/") && !isBare(was)) setFrom(was + placeQuery(window.location.search));
       if (`${window.location.pathname}${window.location.search}` !== url) window.history[replace ? "replaceState" : "pushState"](null, "", url);
       moved.current = true;
       setAbout(null);
@@ -747,11 +752,14 @@ function Page({ route, path, launch }: { readonly route: string | null; readonly
   if (route === "aaj" || route === "course" || route === "courses") {
     return <Suspense fallback={<Loading />}>{route === "aaj" ? <LaunchToday /> : route === "course" ? <Course id={null} /> : <Courses />}</Suspense>;
   }
-  const sub = route === null ? null : SUB_ROUTE.exec(route);
+  // A sub-address, or a problem's editorial (`problems/<problem>/editorial`: one group, the problem).
+  const sub = route === null ? null : SUB_ROUTE.exec(route) ?? EDITORIAL_ROUTE.exec(route);
   if (sub !== null) {
     return (
       <Suspense fallback={<Loading />}>
-        {sub[1] === "lessons" ? (
+        {sub.length === 2 ? (
+          <EditorialPage key={sub[1]} slug={sub[1]!} />
+        ) : sub[1] === "lessons" ? (
           <LessonReader key={sub[2]} slug={sub[2]!} />
         ) : sub[1] === "aptitude" ? (
           <Aptitude key={sub[2]} topic={sub[2]!} />

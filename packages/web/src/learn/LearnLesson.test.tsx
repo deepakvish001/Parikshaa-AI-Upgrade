@@ -4,16 +4,20 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Lesson } from "../practice/client.ts";
-import { DSA, fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
-import { answerText, LL, safeVideo } from "./LearnLesson.tsx";
+import { DSA, fakeApi, inTextLang, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
+import { ideaProblems, interviewLead, LL, rightOptions, safeVideo, SAVED_LESSONS, savedLessons } from "./LearnLesson.tsx";
+import { TEXT_KEY } from "./text-lang.ts";
 import { fill } from "./text.ts";
 
 /**
- * Learn's lesson reader (tracker row 140, K2-4) against a fake of the practice
- * site's API: the lesson's Markdown as elements (never HTML), a video link
- * only for http(s), done with its coins, the quiz checked with the right
- * answers and explanations, the learner's note written, where it sits in its
- * sheet; locked, signed out, missing, failed and offline; axe finding nothing.
+ * Learn's lesson reader (tracker rows 140 + 142v, K2-4 + STAGING-FINISH 2E)
+ * against a fake of the practice site's API: the lesson's Markdown as elements
+ * (never HTML) on the mock's paper, a video link only for http(s), done with
+ * its coins, the quick check one question at a time with the right answers and
+ * explanations, the learner's note written, where it sits in its sheet, the
+ * rail's interview angle and the problems that use the idea, the bookmark, the
+ * reading language; locked, signed out, missing, failed and offline; axe
+ * finding nothing.
  */
 
 async function violations(container: Element): Promise<string[]> {
@@ -26,6 +30,8 @@ async function violations(container: Element): Promise<string[]> {
 }
 
 const en = (tri: readonly [string, string, string]) => tri[0];
+/** The row over the paper: the way back, the place, the bookmark. */
+const top = () => document.querySelector<HTMLElement>(".ll-top")!;
 const at = (path: string) => window.history.replaceState(null, "", `/practice/${SITE}${path}`);
 const mcq = (stem: string, options: string[], multiple = false) => ({ id: "q", stem, maxScore: 1, translations: {}, images: [], passage: null, kind: "mcq", options, multiple, negativeMarks: 0 }) as unknown as Lesson["quiz"][number]["question"];
 
@@ -57,17 +63,16 @@ beforeEach(() => {
   api.routes["GET /practice/demo/tracks"] = () => ({ body: { tracks: [{ slug: "dsa", title: DSA.title, description: "", modules: 3, items: 5, done: 2 }] } });
   api.routes["GET /practice/demo/plan"] = () => ({ body: { plan: null } });
   api.routes["POST /practice/demo/lessons/binary-search/done"] = () => ({ body: { coins: 5, reasons: ["lesson"] } });
-  api.routes["POST /practice/demo/lessons/binary-search/quiz"] = () => ({
-    body: {
-      score: 1,
-      total: 2,
-      revise: 1,
-      results: [
-        { slug: "pair-sum", right: false, answer: "1", explanation: "Move the **left** one up." },
-        { slug: "count", right: true, answer: "11", explanation: "" },
-      ],
-    },
-  });
+  // Each question is checked on its own: the answer is the one asked about.
+  const OUTCOMES: Record<string, { slug: string; right: boolean; answer: string; explanation: string }> = {
+    "pair-sum": { slug: "pair-sum", right: false, answer: "Right", explanation: "Move the **left** one up." },
+    count: { slug: "count", right: true, answer: "11", explanation: "" },
+  };
+  api.routes["POST /practice/demo/lessons/binary-search/quiz"] = () => {
+    const asked = (api.calls.at(-1)?.body as { questions: string[] }).questions[0]!;
+    const outcome = OUTCOMES[asked]!;
+    return { body: { score: outcome.right ? 1 : 0, total: 1, revise: outcome.right ? 0 : 1, results: [outcome] } };
+  };
   api.routes["GET /practice/demo/notes/lesson/binary-search"] = () => ({ body: { kind: "lesson", ref: "binary-search", title: LESSON.title, body: saved, updatedAt: null } });
   api.routes["PUT /practice/demo/notes/lesson/binary-search"] = () => {
     saved = "Mid without **overflow**.";
@@ -110,26 +115,46 @@ describe("the lesson reader", () => {
     expect(screen.getByText(en(LL.doneAlready))).toBeInTheDocument();
   });
 
-  it("checks the quiz once every question is answered: right answers in words, explanations as Markdown, the score said", async () => {
+  it("asks the quick check one question at a time: each checked on its own, its answer and explanation, then the score", async () => {
     at("/lessons/binary-search");
     const { container } = renderLearn();
     const quiz = await screen.findByRole("region", { name: en(LL.quiz) });
+    expect(within(quiz).getByText("1 / 2")).toBeInTheDocument();
+    const first = within(quiz).getByRole("group", { name: "Question 1 of 2" });
     const check = within(quiz).getByRole("button", { name: en(LL.check) });
     expect(check).toBeDisabled();
-    await userEvent.click(within(quiz).getByRole("radio", { name: "Left" }));
-    await userEvent.type(within(quiz).getByRole("textbox", { name: en(LL.yourAnswer) }), "11");
+    expect(within(quiz).getByText(en(LL.answerFirst))).toBeInTheDocument();
+    await userEvent.click(within(first).getByRole("radio", { name: "Left" }));
     expect(check).toBeEnabled();
     await userEvent.click(check);
-    const score = await within(quiz).findByRole("status");
+    // The verdict, the right option marked, the explanation as Markdown; focus on the verdict.
+    const verdict = await within(quiz).findByText("Not quite. The answer: Right");
+    expect(verdict.closest(".ll-verdict")).toHaveFocus();
+    expect(within(quiz).getByText("left", { selector: "strong" })).toBeInTheDocument();
+    expect(within(quiz).getByRole("radio", { name: "Left" })).toBeDisabled();
+    expect(within(quiz).getByText("Right", { selector: "span" }).closest("label")).toHaveClass("ll-right");
+    expect(within(quiz).getByText("Left", { selector: "span" }).closest("label")).toHaveClass("ll-wrong");
+    expect(await violations(container)).toEqual([]);
+
+    await userEvent.click(within(quiz).getByRole("button", { name: en(LL.nextQ) }));
+    expect(within(quiz).getByText("2 / 2")).toBeInTheDocument();
+    expect(within(quiz).getByRole("group", { name: "Question 2 of 2" })).toBeInTheDocument();
+    expect(within(quiz).getByText("How many comparisons on 1,024 items, at most?").closest(".ll-stem")).toHaveFocus();
+    await userEvent.type(within(quiz).getByRole("textbox", { name: en(LL.yourAnswer) }), "11");
+    await userEvent.click(within(quiz).getByRole("button", { name: en(LL.check) }));
+    expect(await within(quiz).findByText(en(LL.right))).toBeInTheDocument();
+    await userEvent.click(within(quiz).getByRole("button", { name: en(LL.seeScore) }));
+    const score = within(quiz).getByRole("status");
     expect(score).toHaveTextContent("1 of 2 right");
     expect(score).toHaveTextContent("1 to revise today");
     expect(score).toHaveFocus();
-    expect(within(quiz).getByText("Not quite. The answer: Right")).toBeInTheDocument();
-    expect(within(quiz).getByText("left", { selector: "strong" })).toBeInTheDocument();
-    expect(within(quiz).getByRole("radio", { name: "Left" })).toBeDisabled();
-    expect(vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith("/quiz"))?.[1]?.body).toBe(JSON.stringify({ answers: { "pair-sum": "0", count: "11" } }));
+    const sent = vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith("/quiz")).map(([, init]) => init?.body);
+    // The reading language goes along, so the explanation comes in it.
+    expect(sent).toEqual([JSON.stringify({ answers: { "pair-sum": "0" }, questions: ["pair-sum"], textLang: "en" }), JSON.stringify({ answers: { count: "11" }, questions: ["count"], textLang: "en" })]);
     expect(await violations(container)).toEqual([]);
+
     await userEvent.click(within(quiz).getByRole("button", { name: en(LL.again) }));
+    expect(within(quiz).getByText("1 / 2")).toBeInTheDocument();
     expect(within(quiz).getByRole("radio", { name: "Left" })).not.toBeChecked();
   });
 
@@ -192,14 +217,43 @@ describe("the lesson reader", () => {
     await waitFor(() => expect(screen.getByText("This shows once the network is back.")).toBeInTheDocument());
   });
 
-  it("opens only http(s) videos, and names a choice answer by its options", () => {
+  it("opens only http(s) videos", () => {
     expect(safeVideo("javascript:alert(1)")).toBeNull();
     expect(safeVideo("data:text/html,hi")).toBeNull();
     expect(safeVideo("not a url")).toBeNull();
     expect(safeVideo("http://example.com/v")).toBe("http://example.com/v");
-    const q = mcq("Pick", ["A", "B", "C"], true);
-    expect(answerText(q, "0,2")).toBe("A, C");
-    expect(answerText(q, "9")).toBe("9");
+  });
+
+  it("marks a choice of numbers by the right option's words, as the quiz route says them, not by places", async () => {
+    // The route answers in the option's words (`prep.ts`: options[correctIndex]); "11" is the option 11, not the twelfth.
+    const NUMBERS: Lesson = { ...LESSON, quiz: [{ slug: "levels", title: "Levels", question: mcq("How many levels for 2,048 items?", ["10", "11", "512"]) }] };
+    api.routes["GET /practice/demo/lessons/binary-search"] = () => ({ body: NUMBERS });
+    let picked = "";
+    api.routes["POST /practice/demo/lessons/binary-search/quiz"] = () => {
+      picked = (api.calls.at(-1)?.body as { answers: Record<string, string> }).answers["levels"]!;
+      const right = picked === "1";
+      return { body: { score: right ? 1 : 0, total: 1, revise: right ? 0 : 1, results: [{ slug: "levels", right, answer: "11", explanation: "" }] } };
+    };
+    at("/lessons/binary-search");
+    renderLearn();
+    const quiz = await screen.findByRole("region", { name: en(LL.quiz) });
+    const option = (name: string) => within(quiz).getByText(name, { selector: "span" }).closest("label");
+    await userEvent.click(within(quiz).getByRole("radio", { name: "11" }));
+    await userEvent.click(within(quiz).getByRole("button", { name: en(LL.check) }));
+    expect(await within(quiz).findByText(en(LL.right))).toBeInTheDocument();
+    expect(picked).toBe("1");
+    expect(option("11")).toHaveClass("ll-right");
+    expect(option("11")).not.toHaveClass("ll-wrong");
+    expect(option("10")).not.toHaveClass("ll-right");
+    expect(option("512")).not.toHaveClass("ll-right");
+
+    await userEvent.click(within(quiz).getByRole("button", { name: en(LL.seeScore) }));
+    await userEvent.click(within(quiz).getByRole("button", { name: en(LL.again) }));
+    await userEvent.click(within(quiz).getByRole("radio", { name: "10" }));
+    await userEvent.click(within(quiz).getByRole("button", { name: en(LL.check) }));
+    expect(await within(quiz).findByText("Not quite. The answer: 11")).toBeInTheDocument();
+    expect(option("11")).toHaveClass("ll-right");
+    expect(option("10")).toHaveClass("ll-wrong");
   });
 });
 
@@ -246,7 +300,7 @@ describe("a lesson read in a course (?course=)", () => {
       { title: "Prefix sums", done: 0, items: [item("lesson", "prefix-sums", "Prefix sums"), item("problem", "range-totals", "Range totals", ["cpp", "java"])] },
     ],
   };
-  const titles = (nav: HTMLElement) => within(nav).getAllByRole("link").map((l) => l.firstChild?.textContent);
+  const titles = (nav: HTMLElement) => within(nav).getAllByRole("link").map((l) => l.querySelector("[data-content]")?.textContent);
   beforeEach(() => {
     api.routes["GET /practice/demo/lessons/hello-world-in-studio"] = () => ({ body: HELLO });
     api.routes["GET /practice/demo/lessons/ladder-800"] = () => ({ body: LADDER });
@@ -265,7 +319,7 @@ describe("a lesson read in a course (?course=)", () => {
     expect(within(article).getByText("Example 1 in C++.")).toBeInTheDocument();
     expect(within(article).queryByRole("heading", { name: "The shape of a Java program" })).not.toBeInTheDocument();
     expect(within(article).getByRole("heading", { name: "The shape of a C++ program" })).toBeInTheDocument();
-    expect(await within(article).findByRole("link", { name: "C++ from zero" })).toHaveAttribute("href", `/practice/${SITE}/course/cpp`);
+    expect(await within(top()).findByRole("link", { name: "C++ from zero" })).toHaveAttribute("href", `/practice/${SITE}/course/cpp`);
     // Its module as the course holds it: no Java hands-on; the neighbours keep the course.
     expect(await screen.findByText("Module 1 · item 1 of 3")).toBeInTheDocument();
     const toc = screen.getByRole("navigation", { name: en(LL.inModule) });
@@ -292,7 +346,7 @@ describe("a lesson read in a course (?course=)", () => {
     expect(article.querySelector('pre[data-language="cpp"]')).toBeNull();
     expect(within(article).queryByText("Example 1 in C++.")).not.toBeInTheDocument();
     expect(within(article).queryByRole("heading", { name: "The shape of a C++ program" })).not.toBeInTheDocument();
-    expect(await within(article).findByRole("link", { name: "Java from zero" })).toHaveAttribute("href", `/practice/${SITE}/course/java`);
+    expect(await within(top()).findByRole("link", { name: "Java from zero" })).toHaveAttribute("href", `/practice/${SITE}/course/java`);
     const toc = await screen.findByRole("navigation", { name: en(LL.inModule) });
     expect(titles(toc)).toEqual(["Hello world in the Studio", "Hello with braces (Java)", "Say hello to a name"]);
   });
@@ -303,7 +357,7 @@ describe("a lesson read in a course (?course=)", () => {
     const article = await screen.findByRole("article", { name: HELLO.title });
     expect(article.querySelectorAll('pre[data-language="cpp"]')).toHaveLength(2);
     expect(article.querySelectorAll('pre[data-language="java"]')).toHaveLength(2);
-    expect(await within(article).findByRole("link", { name: "Courses" })).toHaveAttribute("href", `/practice/${SITE}/courses`);
+    expect(await within(top()).findByRole("link", { name: "Courses" })).toHaveAttribute("href", `/practice/${SITE}/courses`);
     expect(await screen.findByText("Module 1 · item 1 of 4")).toBeInTheDocument();
   });
 
@@ -331,37 +385,49 @@ describe("a lesson read in a course (?course=)", () => {
       ],
     };
     api.routes["GET /practice/demo/lessons/hello-world-in-studio"] = () => ({ body: QUIZZED });
-    api.routes["POST /practice/demo/lessons/hello-world-in-studio/quiz"] = () => ({ body: { score: 3, total: 3, revise: 0, results: [] } });
-    const asked = async () => {
+    api.routes["POST /practice/demo/lessons/hello-world-in-studio/quiz"] = () => {
+      const asked = (api.calls.at(-1)?.body as { questions: string[] }).questions[0]!;
+      // As the route says it: the right option's words (the first option here).
+      const first = QUIZZED.quiz.find((x) => x.slug === asked)!.question;
+      return { body: { score: 1, total: 1, revise: 0, results: [{ slug: asked, right: true, answer: first.kind === "mcq" ? first.options[0]! : "", explanation: "" }] } };
+    };
+    /** Walks the quiz: the stems asked, each answered with its first option and checked, and the questions sent. */
+    const walk = async () => {
       const quiz = await screen.findByRole("region", { name: en(LL.quiz) });
-      return { quiz, stems: within(quiz).getAllByRole("group").map((g) => g.textContent ?? "") };
+      const stems: string[] = [];
+      for (;;) {
+        const group = within(quiz).getByRole("group");
+        stems.push(group.textContent ?? "");
+        await userEvent.click(within(group).getAllByRole("radio")[0]!);
+        await userEvent.click(within(quiz).getByRole("button", { name: en(LL.check) }));
+        const next = await within(quiz).findByRole("button", { name: new RegExp(`^(${en(LL.nextQ)}|${en(LL.seeScore)})$`) });
+        if (next.textContent === en(LL.seeScore)) break;
+        await userEvent.click(next);
+      }
+      const sent = vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith("/quiz")).map(([, init]) => JSON.parse(String(init?.body)) as { questions: string[] });
+      vi.mocked(fetch).mockClear();
+      return { quiz, stems, asked: sent.map((b) => b.questions) };
     };
     at("/lessons/hello-world-in-studio?track=dsa-cp&course=cpp");
     const first = renderLearn(SITE, { launch: true });
-    const { quiz, stems } = await asked();
-    // The question about Java alone is not asked in C++; one naming both, or neither, is.
-    expect(stems).toHaveLength(3);
-    expect(stems.some((s) => s.includes("System.out"))).toBe(false);
-    expect(within(quiz).getByText(fill(en(LL.quizHint), { n: 3 }))).toBeInTheDocument();
-    for (const option of ["Runs main", "A and B on two lines", "It can pass 2^31"]) await userEvent.click(within(quiz).getByRole("radio", { name: option }));
-    const check = within(quiz).getByRole("button", { name: en(LL.check) });
-    expect(check).toBeEnabled();
-    await userEvent.click(check);
-    expect(await within(quiz).findByRole("status")).toBeInTheDocument();
-    const sent = JSON.parse(String(vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith("/quiz"))?.[1]?.body));
-    expect(sent).toEqual({ answers: { "hello-q1": "0", "hello-q3": "1", "hello-q4": "0" }, questions: ["hello-q1", "hello-q3", "hello-q4"] });
+    const cpp = await walk();
+    // The question about Java alone is not asked in C++; one naming both, or neither, is: each checked on its own.
+    expect(cpp.stems).toHaveLength(3);
+    expect(cpp.stems.some((s) => s.includes("System.out"))).toBe(false);
+    expect(within(cpp.quiz).getByText("3 / 3")).toBeInTheDocument();
+    expect(cpp.asked).toEqual([["hello-q1"], ["hello-q3"], ["hello-q4"]]);
     first.unmount();
 
     // In Java, the mirror: the cout question is not asked.
     at("/lessons/hello-world-in-studio?track=dsa-cp&course=java");
     const second = renderLearn(SITE, { launch: true });
-    expect((await asked()).stems.map((s) => s.includes("cout"))).toEqual([false, false, false]);
+    expect((await walk()).stems.map((s) => s.includes("cout"))).toEqual([false, false, false]);
     second.unmount();
 
     // With no course, every question.
     at("/lessons/hello-world-in-studio?track=dsa-cp");
     renderLearn(SITE, { launch: true });
-    expect((await asked()).stems).toHaveLength(4);
+    expect((await walk()).stems).toHaveLength(4);
   });
 
   it("signed out in a course: signing in comes back to the lesson in its sheet and its course", async () => {
@@ -375,5 +441,135 @@ describe("a lesson read in a course (?course=)", () => {
     at("/lessons/gone?course=cpp");
     renderLearn(SITE, { launch: true });
     expect(await screen.findByRole("link", { name: en(LL.toCourses) })).toHaveAttribute("href", `/practice/${SITE}/courses`);
+  });
+});
+
+describe("the lesson as the mock lays it out (STAGING-FINISH 2E)", () => {
+  const ANGLE = "Usually asked as: **how** would you find `mid` without overflow? Answer with `lo + (hi - lo) / 2`.";
+  const RICH: Lesson = {
+    ...LESSON,
+    body: [
+      "## Why halve",
+      "Each step throws away half of what is left.",
+      "> [!STEPS]\n> 1. **Sorted**: the array is in order.\n> 2. **Range**: keep lo and hi.",
+      "## Questions and answers",
+      `> [!INTERVIEW]\n> ${ANGLE}\n>\n> **Q:** Why not (lo + hi) / 2?\n>\n> **A:** It can overflow.`,
+      "> [!SUMMARY]\n> Halve, and keep lo and hi honest.",
+      "",
+    ].join("\n\n"),
+  };
+  const HG: Partial<Lesson> = { title: "Sorted array me dhoondhna", body: "## Aadha kyun\n\nHar kadam par bacha hua aadha phenko.\n" };
+
+  it("draws the paper: progress bar, sections as h2, the lead, the steps and callouts, and the rail's interview angle and problems", async () => {
+    api.routes["GET /practice/demo/lessons/binary-search"] = () => ({ body: RICH });
+    at("/lessons/binary-search?track=dsa");
+    const { container } = renderLearn();
+    const article = await screen.findByRole("article", { name: LESSON.title });
+    expect(article).toHaveClass("ll-paper");
+    expect(container.querySelector(".ll-prog[aria-hidden='true'] i")).not.toBeNull();
+    expect(within(article).getByRole("heading", { level: 2, name: "Why halve" })).toBeInTheDocument();
+    expect(article.querySelector(".ll-body > .markdown > h2:first-child + p")).toHaveTextContent("Each step throws away half");
+    const steps = within(article).getAllByRole("list").find((l) => l.classList.contains("md-steps"))!;
+    expect(within(steps).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(article).getByText("Cheat sheet")).toBeInTheDocument();
+    expect(within(article).getAllByRole("note").map((n) => n.className)).toEqual(["md-callout md-interview", "md-callout md-summary"]);
+
+    // The rail: the interview angle (its callout's lead, no bold marks), and a way to it.
+    const angle = await screen.findByRole("region", { name: en(LL.interview) });
+    expect(angle).toHaveTextContent("Usually asked as: how would you find mid without overflow?");
+    expect(within(angle).getByText("lo + (hi - lo) / 2", { selector: "code" })).toBeInTheDocument();
+    await userEvent.click(within(angle).getByRole("button", { name: en(LL.interviewGo) }));
+    expect(article.querySelector(".md-interview")).toHaveFocus();
+    // The problems after the lesson in its module, up to the next lesson; the first not done to practise.
+    expect(await screen.findByText(en(LL.ideaOne))).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Practise: Pair with target sum" })).toHaveAttribute("href", `/practice/${SITE}/problems/pair-sum`);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("keeps a bookmark on this device, said on the button and in a notice", async () => {
+    at("/lessons/binary-search");
+    renderLearn();
+    const save = await screen.findByRole("button", { name: en(LL.bookmark) });
+    expect(save).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(save);
+    expect(save).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText(en(LL.bookmarked))).toBeInTheDocument();
+    expect(savedLessons()).toEqual([{ slug: "binary-search", title: LESSON.title }]);
+    await userEvent.click(save);
+    expect(save).toHaveAttribute("aria-pressed", "false");
+    expect(savedLessons()).toEqual([]);
+    // Something else in its place reads as none.
+    localStorage.setItem(SAVED_LESSONS, "{not json");
+    expect(savedLessons()).toEqual([]);
+    localStorage.setItem(SAVED_LESSONS, JSON.stringify([{ slug: 1 }, { slug: "a", title: "A" }]));
+    expect(savedLessons()).toEqual([{ slug: "a", title: "A" }]);
+  });
+
+  it("reads in Hinglish once chosen: the switch in the eyebrow, lang on the content only, the quiz checked in it", async () => {
+    api.routes["GET /practice/demo/lessons/binary-search"] = (url) => ({ body: inTextLang(url, LESSON, HG) });
+    localStorage.setItem(TEXT_KEY, "hi-Latn");
+    at("/lessons/binary-search");
+    const { container } = renderLearn();
+    const title = await screen.findByRole("heading", { level: 1, name: "Sorted array me dhoondhna" });
+    expect(title).toHaveAttribute("lang", "en-IN");
+    expect(title).toHaveAttribute("data-content");
+    expect(container.querySelector(".ll-body")).toHaveAttribute("lang", "en-IN");
+    expect(screen.getByRole("heading", { level: 2, name: "Aadha kyun" })).toBeInTheDocument();
+    const head = container.querySelector(".ll-head")!;
+    expect(within(head as HTMLElement).getByRole("radio", { name: "Hinglish" })).toBeChecked();
+    // Learn's own words stay outside the content's lang.
+    expect(screen.getByText(fill(en(LL.minutes), { n: 20 })).closest("[lang]")?.getAttribute("lang")).not.toBe("en-IN");
+    const quiz = screen.getByRole("region", { name: en(LL.quiz) });
+    await userEvent.click(within(quiz).getByRole("radio", { name: "Left" }));
+    await userEvent.click(within(quiz).getByRole("button", { name: en(LL.check) }));
+    await within(quiz).findByText("Not quite. The answer: Right");
+    const sent = vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith("/quiz"))?.[1]?.body;
+    expect(JSON.parse(String(sent))).toEqual({ answers: { "pair-sum": "0" }, questions: ["pair-sum"], textLang: "hi-Latn" });
+    expect(await violations(container)).toEqual([]);
+
+    // Back to English from the switch: the page follows.
+    await userEvent.click(within(head as HTMLElement).getByRole("radio", { name: "English" }));
+    expect(await screen.findByRole("heading", { level: 1, name: LESSON.title })).toHaveAttribute("lang", "en");
+  });
+
+  it("a lesson in one language shows its language, no switch", async () => {
+    api.routes["GET /practice/demo/lessons/binary-search"] = (url) => ({ body: inTextLang(url, LESSON) });
+    at("/lessons/binary-search");
+    const { container } = renderLearn();
+    await screen.findByRole("heading", { level: 1, name: LESSON.title });
+    const head = container.querySelector(".ll-head") as HTMLElement;
+    expect(within(head).queryByRole("radio")).not.toBeInTheDocument();
+    expect(within(head).getByText("English")).toBeInTheDocument();
+  });
+
+  it("finds the interview angle's lead, the problems that use the idea and the right options", () => {
+    expect(interviewLead("## A\n\nNo callout here.")).toBeNull();
+    expect(interviewLead("> [!INTERVIEW] Said on its line.\n> And the next.\n>\n> Not this.")).toBe("Said on its line. And the next.");
+    expect(interviewLead("> [!interview]\n>\n> - a list first\n>\n> The lead after it.")).toBe("The lead after it.");
+    expect(interviewLead("> [!INTERVIEW]\n> - only a list")).toBeNull();
+    const long = interviewLead(`> [!INTERVIEW]\n> ${"word ".repeat(80)}\`code that runs past the cut\` end`)!;
+    expect(long.length).toBeLessThanOrEqual(281);
+    expect(long.endsWith("…")).toBe(true);
+    expect((long.match(/`/g) ?? []).length % 2).toBe(0);
+
+    const item = (kind: "lesson" | "problem", slug: string) => ({ kind, slug, title: slug, difficulty: null, estMinutes: 5, status: null, locked: false });
+    const items = [item("problem", "p0"), item("lesson", "a"), item("problem", "p1"), item("problem", "p2"), item("lesson", "b"), item("problem", "p3")];
+    expect(ideaProblems(items, "a").map((x) => x.slug)).toEqual(["p1", "p2"]);
+    expect(ideaProblems(items, "b").map((x) => x.slug)).toEqual(["p3"]);
+    expect(ideaProblems(items, "gone")).toEqual([]);
+
+    // The route names right options by their words, joined by ", "; an option may hold ", " itself.
+    const q = mcq("Pick", ["A", "B, too", "C"], true);
+    expect([...rightOptions(q, "B, too")]).toEqual([1]);
+    expect([...rightOptions(q, "A, C")]).toEqual([0, 2]);
+    expect([...rightOptions(q, "B, too, C")]).toEqual([1, 2]);
+    expect([...rightOptions(q, "0,2")]).toEqual([]);
+    expect([...rightOptions(q, "")]).toEqual([]);
+    expect([...rightOptions({ ...q, kind: "numeric" } as unknown as typeof q, "3")]).toEqual([]);
+    // Options that are numbers are words too, never places.
+    expect([...rightOptions(mcq("Spaces?", ["4", "3", "5", "0"]), "3")]).toEqual([1]);
+    expect([...rightOptions(mcq("Last?", ["4", "5", "8", "9"]), "9")]).toEqual([3]);
+    expect([...rightOptions(mcq("Count?", ["1", "2", "3", "4"]), "2")]).toEqual([1]);
+    expect([...rightOptions(mcq("Pairs?", ["0", "1", "3", "5"], true), "3, 5")]).toEqual([2, 3]);
   });
 });

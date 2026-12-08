@@ -4,8 +4,9 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TrackView } from "../practice/client.ts";
-import { DSA, fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
+import { bilingual, DSA, fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { SH } from "./LearnSheet.tsx";
+import { chooseTextLang, TEXT_KEY } from "./text-lang.ts";
 
 /**
  * Learn's DSA sheet (tracker row 140, K2-4) against a fake of the practice
@@ -137,5 +138,29 @@ describe("the DSA sheet", () => {
     renderLearn();
     await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "DSA sheet" })).toBeInTheDocument());
     expect(await screen.findByText(/net/i)).toBeInTheDocument();
+  });
+});
+
+describe("the sheet in the reading language (tracker row 142q, H6)", () => {
+  afterEach(() => chooseTextLang("en"));
+
+  it("follows the learner's choice: the track's title and description in Hinglish, marked en-IN, module and item titles with them", async () => {
+    localStorage.setItem(TEXT_KEY, "hi-Latn");
+    api.routes["GET /practice/demo/tracks/dsa"] = bilingual(DSA, {
+      title: "Placement ke liye DSA",
+      description: "Sorting, searching aur **graphs**.",
+      modules: [{ ...DSA.modules[0]!, title: "Sorting ka kram", items: [{ ...DSA.modules[0]!.items[0]!, title: "Stable sorting kya hai" }, DSA.modules[0]!.items[1]!] }, ...DSA.modules.slice(1)],
+    });
+    at("/sheet/dsa");
+    const { container } = renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: "Placement ke liye DSA" })).toHaveAttribute("lang", "en-IN");
+    expect(container.querySelector(".ls-desc")).toHaveAttribute("lang", "en-IN");
+    expect(screen.getByText("graphs", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Sorting ka kram/ })).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+    // English again: the open modules stay open, the words change.
+    act(() => chooseTextLang("en"));
+    expect(await screen.findByRole("heading", { level: 1, name: DSA.title })).toHaveAttribute("lang", "en");
+    expect(screen.getByRole("link", { name: "Searching a sorted array" })).toBeInTheDocument();
   });
 });

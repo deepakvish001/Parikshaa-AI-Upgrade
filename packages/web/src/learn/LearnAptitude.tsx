@@ -11,6 +11,8 @@ import { Failed, Loading, Offline, SignedOut, SoonTag, useLearnData, useOnline, 
 import { ArrowRight, BookOpen, icon, ListChecks, Lock, Sparkles, Target, type LearnIcon } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
 import { A, fill } from "./text.ts";
+import { langOf, servedIn, shownIn, useTextLang, type TextLang } from "./text-lang.ts";
+import { TextLangSwitch } from "./TextLang.tsx";
 import "./learn-aptitude.css";
 
 /**
@@ -34,6 +36,12 @@ import "./learn-aptitude.css";
  * three wrong ones, and stays shut while a contest with the question runs. A
  * wrong answer never shows which option is right. Earlier answers come from
  * `GET …/submissions`; Sahayak answers on the question on show.
+ *
+ * Questions come in the learner's reading language (tracker row 142q, H5/H6):
+ * the card's head has the switch (`EN | HG`, TextLang.tsx) when the question
+ * has both, and a switch keeps the option chosen (by its index) and the last
+ * check while the other language comes, and if it does not come (data.tsx).
+ * The card's heading is the question's own title, so it turns with the stem.
  *
  * Not here (no backend yet, Kadam 3/4): timed sets and mocks in an exam's
  * pattern, seconds per question against a target, analysis by topic, and
@@ -238,6 +246,7 @@ function Frame({ children }: { readonly children: ReactNode }) {
 
 /** `topic` null: the hub; "misses": every question tried and not right yet; else a topic's set. */
 export function Aptitude({ topic }: { readonly topic: string | null }) {
+  const { textLang } = useTextLang();
   const problems = useProblems();
   if (waitingForNetwork(problems)) {
     return (
@@ -261,7 +270,7 @@ export function Aptitude({ topic }: { readonly topic: string | null }) {
     );
   }
   if (topic === null) return <Hub all={problems.data} />;
-  return <SetPage all={problems.data} topic={topic} />;
+  return <SetPage all={problems.data} topic={topic} listIn={shownIn(textLang, problems.isPlaceholderData)} />;
 }
 
 function Hub({ all }: { readonly all: readonly ProblemSummary[] }) {
@@ -372,7 +381,8 @@ function SectionIcon({ id }: { readonly id: string }) {
 
 /* ---------------- a set: a topic's questions, or the misses ---------------- */
 
-function SetPage({ all, topic }: { readonly all: readonly ProblemSummary[]; readonly topic: string }) {
+/** `listIn`: the language the list on show was read in (its titles'). */
+function SetPage({ all, topic, listIn }: { readonly all: readonly ProblemSummary[]; readonly topic: string; readonly listIn: TextLang }) {
   const { t } = useLearn();
   const { signedIn } = useLearnData();
   const sectionName = useSectionName();
@@ -417,7 +427,7 @@ function SetPage({ all, topic }: { readonly all: readonly ProblemSummary[]; read
   }
   const name = misses ? t(AP.missesTitle) : found!.topic.name === "" ? sectionName(found!.section) : found!.topic.name;
   const sub = misses ? t(AP.missesSub) : sectionName(found!.section);
-  return <QuestionSet key={topic} name={name} sub={sub} problems={problems} back={back} here={misses ? "aptitude/misses" : `aptitude/${topic}`} />;
+  return <QuestionSet key={topic} name={name} sub={sub} problems={problems} listIn={listIn} back={back} here={misses ? "aptitude/misses" : `aptitude/${topic}`} />;
 }
 
 function standingWord(status: Standing): Tri {
@@ -428,12 +438,14 @@ function QuestionSet({
   name,
   sub,
   problems,
+  listIn,
   back,
   here,
 }: {
   readonly name: string;
   readonly sub: string;
   readonly problems: readonly ProblemSummary[];
+  readonly listIn: TextLang;
   readonly back: ReactNode;
   readonly here: string;
 }) {
@@ -502,7 +514,7 @@ function QuestionSet({
         </p>
       </nav>
       <section className="la-q" aria-labelledby={`${id}-q`}>
-        <Question key={current.slug} summary={current} position={index + 1} total={problems.length} heading={heading} headingId={`${id}-q`} here={here} />
+        <Question key={current.slug} summary={current} listIn={listIn} position={index + 1} total={problems.length} heading={heading} headingId={`${id}-q`} here={here} />
         <div className="la-q-nav">
           <button type="button" className="ln-btn" disabled={index === 0} onClick={() => go(index - 1)}>
             <ArrowLeft aria-hidden="true" />
@@ -533,6 +545,7 @@ function trouble(error: unknown): Tri | null {
 
 function Question({
   summary,
+  listIn,
   position,
   total,
   heading,
@@ -540,6 +553,7 @@ function Question({
   here,
 }: {
   readonly summary: ProblemSummary;
+  readonly listIn: TextLang;
   readonly position: number;
   readonly total: number;
   readonly heading: RefObject<HTMLHeadingElement | null>;
@@ -556,12 +570,17 @@ function Question({
   const head = (
     <div className="la-q-head">
       <span className="ln-eyebrow">{fill(t(AP.questionOf), { n: position, total })}</span>
-      <span className={`ln-badge la-lvl la-lvl-${summary.difficulty}`}>{t(A[summary.difficulty])}</span>
+      <span className="la-q-tools">
+        <TextLangSwitch languages={problem.data?.textLanguages ?? summary.textLanguages} served={problem.data?.textLanguage} compact />
+        <span className={`ln-badge la-lvl la-lvl-${summary.difficulty}`}>{t(A[summary.difficulty])}</span>
+      </span>
     </div>
   );
+  // The question's own title once it has come, so the heading turns language with the stem (and its `lang` is the
+  // language it came in); till then the list's, in the language the list was read in.
   const title = (
-    <h2 className="la-q-title" id={headingId} ref={heading} tabIndex={-1}>
-      {summary.title}
+    <h2 className="la-q-title" id={headingId} ref={heading} tabIndex={-1} lang={langOf(problem.data?.textLanguage ?? servedIn(listIn, summary.textLanguages))}>
+      {problem.data?.title ?? summary.title}
     </h2>
   );
   if (waitingForNetwork(problem)) {
@@ -623,19 +642,26 @@ function Answering({ problem, here }: { readonly problem: Problem; readonly here
   const right = verdict?.status === "passed";
   const why = check.isError ? trouble(check.error) : null;
   const wrongs = (submissions.data ?? []).filter((s) => s.status !== "passed").length;
+  const lang = langOf(problem.textLanguage);
   return (
     <>
       {q.passage === null ? null : (
         <section className="la-passage" aria-labelledby={`${id}-passage`}>
-          <h3 className="ln-eyebrow" id={`${id}-passage`}>
-            {q.passage.title ?? t(AP.passage)}
-          </h3>
-          <div className="ln-md" data-content>
+          {q.passage.title === undefined ? (
+            <h3 className="ln-eyebrow" id={`${id}-passage`}>
+              {t(AP.passage)}
+            </h3>
+          ) : (
+            <h3 className="ln-eyebrow" id={`${id}-passage`} lang={lang}>
+              {q.passage.title}
+            </h3>
+          )}
+          <div className="ln-md" data-content lang={lang}>
             <Markdown source={q.passage.text} copy={copy} />
           </div>
         </section>
       )}
-      <div className="ln-md la-stem" data-content>
+      <div className="ln-md la-stem" data-content lang={lang}>
         <Markdown source={statementBody(q.stem, problem.title)} copy={copy} />
       </div>
       <ChoiceField question={q} value={value} onChange={setValue} label={t(AP.answer)} checked={verdict === undefined ? null : { answer: check.variables ?? "", right }} disabled={check.isPending} />
@@ -696,7 +722,7 @@ function Explanation({ problem, wrongs }: { readonly problem: Problem; readonly 
           <BookOpen aria-hidden="true" />
           {t(AP.explanation)}
         </h3>
-        <div className="ln-md" data-content>
+        <div className="ln-md" data-content lang={langOf(problem.textLanguage)}>
           <Markdown source={problem.editorial} copy={copy} />
         </div>
       </section>

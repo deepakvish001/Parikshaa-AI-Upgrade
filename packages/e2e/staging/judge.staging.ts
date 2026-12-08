@@ -94,6 +94,8 @@ interface Verdict {
 
 const all = submissions();
 const visualsOf = new Map(readRepo().problems.map((p) => [p.slug, p.visuals]));
+/** STAGING_EXPECT_VISUALS=1: the editorial's dry runs are required even while the API serves none (`visuals: []`, before 3A). */
+const EXPECT_VISUALS = process.env["STAGING_EXPECT_VISUALS"] === "1";
 
 /**
  * A submission, sent again while staging asks to wait: the learner's submit limit (429 `too_many_runs`: 10 at once,
@@ -147,7 +149,9 @@ for (const s of all) {
       const body = JSON.parse(view.text) as { editorial: string | null; editorialLocked: boolean; visuals?: readonly unknown[] };
       expect(body.editorialLocked === false && typeof body.editorial === "string" && body.editorial !== "", "the editorial opens once solved").toBe(true);
       const want = visualsOf.get(s.problem) ?? 0;
-      if (Array.isArray(body.visuals)) expect(body.visuals.length, "the editorial's dry runs, as many as the repository's").toBe(want);
+      // An absent or empty visuals[] (lane 2C serves the field, 3A fills it) is waiting, unless required.
+      const served = Array.isArray(body.visuals) ? body.visuals.length : 0;
+      if (served > 0 || EXPECT_VISUALS) expect(served, "the editorial's dry runs, as many as the repository's").toBe(want);
       else metric("editorialVisualsWaiting", 1);
     }
   });

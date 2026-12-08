@@ -17,6 +17,9 @@
 #   CONCURRENCY     items checked at once: 1 to 4, or settings (or unset) for the machine's own
 #   REPROJECT       import (or unset): the import. dry-run: only count what re-projecting the live rows would write.
 #                   only: re-project the live rows and import no stage (scripts/content-import-vm.sh --reproject)
+#   VISUALS         none (or unset): as above. dry-run: only build the DSA editorials' traced dry runs and report.
+#                   write: build and store them (scripts/content-import-vm.sh --visuals; no stage imported)
+#   VISUALS_LIMIT   with VISUALS: build at most this many items this run (empty: every item not built yet)
 #   ORG, SITE       the organisation and its practice site (parikshaa, demo)
 #   VM_SSH_KEY, VM_HOST, VM_USER, VM_KNOWN_HOSTS   as for deploy-api.yml
 #
@@ -54,6 +57,16 @@ case "${CONCURRENCY:-settings}" in
 esac
 REPROJECT="${REPROJECT:-import}"
 [[ "$REPROJECT" == import || "$REPROJECT" == dry-run || "$REPROJECT" == only ]] || die "reproject must be import, dry-run or only, not '$REPROJECT'."
+VISUALS="${VISUALS:-none}"
+[[ "$VISUALS" == none || "$VISUALS" == dry-run || "$VISUALS" == write ]] || die "visuals must be none, dry-run or write, not '$VISUALS'."
+VISUALS_LIMIT="${VISUALS_LIMIT:-}"
+[[ -z "$VISUALS_LIMIT" || "$VISUALS_LIMIT" =~ ^[1-9][0-9]{0,4}$ ]] || die "visuals_limit must be empty or a whole number from 1 to 99999, not '$VISUALS_LIMIT'."
+[[ "$VISUALS" == none || "$REPROJECT" == import ]] || die "Choose reproject or visuals, not both: run the workflow once for each."
+visuals=()
+if [[ "$VISUALS" != none ]]; then
+  visuals=(--visuals "$VISUALS")
+  [[ -z "$VISUALS_LIMIT" ]] || visuals+=(--visuals-limit "$VISUALS_LIMIT")
+fi
 read -r -a stages <<<"${STAGES:-}"
 ((${#stages[@]} > 0)) || die "Name at least one stage, e.g. S0 S1 S2."
 for s in "${stages[@]}"; do
@@ -75,9 +88,11 @@ GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader \
   git fetch --quiet origin '$SHA'
 unset token
 git checkout --quiet --detach '$SHA'
-sudo ./scripts/content-import-vm.sh --sha '$SHA' --org '$ORG' --site '$SITE' --gates '$GATES' ${concurrency[*]:-} ${publish[*]:-} --reproject '$REPROJECT' ${stages[*]} </dev/null"
+sudo ./scripts/content-import-vm.sh --sha '$SHA' --org '$ORG' --site '$SITE' --gates '$GATES' ${concurrency[*]:-} ${publish[*]:-} --reproject '$REPROJECT'${visuals[*]:+ ${visuals[*]}} ${stages[*]} </dev/null"
 
-if [[ "$REPROJECT" == import ]]; then
+if [[ "$VISUALS" != none ]]; then
+  echo "Building the traced dry runs of $ORG at ${SHA:0:12} (${VISUALS}${VISUALS_LIMIT:+, at most $VISUALS_LIMIT items}; no stage imported)"
+elif [[ "$REPROJECT" == import ]]; then
   echo "Importing ${stages[*]} into $ORG/$SITE at ${SHA:0:12} (gates $GATES, publish ${PUBLISH:-false}, concurrency ${CONCURRENCY:-settings})"
 else
   echo "Re-projecting the live rows of $ORG at ${SHA:0:12} (${REPROJECT}; no stage imported)"
