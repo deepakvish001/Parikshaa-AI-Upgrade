@@ -44,10 +44,10 @@ Status ka matlab:
 | Plus aur payment | 13 | 0 | 0 | 0 |
 | Coins, store, gamification | 15 | 0 | 0 | 0 |
 | Company prep aur community | 15 | 0 | 0 | 0 |
-| Contests | 4 | 1 | 0 | 0 |
+| Contests | 4 | 1 | 11 | 0 |
 | Content | 7 | 4 | 2 | 1 |
 | Platform, quality, B2B | 12 | 7 | 0 | 0 |
-| **Kul** | **118** | **13** | **12** | **1** |
+| **Kul** | **118** | **13** | **23** | **1** |
 
 Ye ginti neeche ki tables se hai. Koi row badle to ye bhi badlo. (30 Nov: tables se dobara gini; Content aur Platform ki ✅/🟡 aur Kul pehle se tables se mel nahi kha rahe the, ab theek. Content me nayi row "Launch curriculum ka content" 🟡. Launch preview (plan 142j) se do nayi ✅ rows: Learn me "Learn launch preview", Content me "Repo se content staging par".)
 
@@ -214,6 +214,17 @@ Seedhi baat: blueprint ka **core loop** (aaj ka plan → kaam → atakne par Sah
 | Contest me Sahayak aur editorial band | ✅ | | |
 | Judge ki priority lane, queue, autoscale | 🟡 | `api/src/judge-queue.ts`, `PracticeService`, `GET /practice-admin/judge`, env `JUDGE_CONCURRENCY`, `JUDGE_QUEUE_MAX`, `JUDGE_WAIT_MS` | Queue ban gayi: ek saath utne hi program jitne runner sambhale, chalte contest ke pehle, par har 4 contest ke baad 1 practice (practice kabhi poora nahi rukta). Queue bhari ho ya intezaar lamba ho to 503 `judge_busy` + `Retry-After`, spinner nahi. Contest ka submission us pal ka gina jaata hai jab aaya, judge baad me kare to bhi. **Autoscale nahi**: queue har API process me alag hai, runner machines kitni hon ye deploy ka faisla (Ruka hua kaam). Tests: `judge-queue.test.ts`, `practice.test.ts` |
 | Public profile `/u/:username` | ✅ | `prep_profiles` (migration 0044), `GET/PUT /practice/:site/profile`, `GET /practice/:site/u/:username`, web `ProfilePage` | Default **private**: learner username chune aur khud "public" kare. Dikhta hai: naam, bio, title, rating, aakhri 10 contests, easy/medium/hard solve, streak, achievements. Email kabhi nahi. Username har site me alag (unique). SEO wala static page nahi (SPA hai). Tests: API, web |
+| Proctored contest (exam engine, contest mode) | ⬜ | `api/src/contest.ts`, `exam_contests` (0091) | Learn learner bridge, lobby, `starts_at` reveal, postpone |
+| Proctoring presets + strict detectors | ⬜ | `web/src/proctor/*`, `core/src/contest.ts` | Standard/Strict/Maximum, face-api apne origin se |
+| Live wall + warning + pause + clarifications | ⬜ | `console/.../ContestLive.tsx`, `api/src/contest-live.ts` | |
+| ICPC/IOI scoreboard + freeze | ⬜ | `api/src/contest-board.ts` | practice ka ICPC alag rehta |
+| Contest judge fairness (round robin, early stop, budget) | ⬜ | `api/src/judge-queue.ts`, `runner/src/execute.ts` | |
+| Contest-wide similarity + faisla | ⬜ | `api/src/contest-similarity.ts` | copy + probe jodi |
+| Integrity cases + appeal (public record ka aadhar) | ⬜ | `api/src/integrity.ts`, 0094 | public page baad me |
+| Contest downloads (CSV/XLSX/PDF/ZIP) | ⬜ | `api/src/contest-csv.ts`, `contest-export.ts` | |
+| Phone third eye (photos) | ⬜ | `web/src/contest/EyeApp.tsx` | live video row 106 |
+| Live video + recording | ⬜ | — | LiveKit account (Ruka hua kaam) |
+| Safe Exam Browser | ⬜ | — | owner ki haan (Ruka hua kaam) |
 
 ### 10. Content (section 15)
 
@@ -297,6 +308,15 @@ Seedhi baat: blueprint ka **core loop** (aaj ka plan → kaam → atakne par Sah
 
 | Sawaal | Faisla | Kab |
 |---|---|---|
+| Proctored contest kis par | Exam engine par contest mode + `exam_contests`; practice contests (0013) bina proctoring ke weekly ke liye rehte | 8 Dec 2026 (coordinator) |
+| Chehra jaanch ka model | `@vladmandic/face-api` (MIT, weights npm me, WebGL, CSP nahi badalta) MediaPipe (F1 §6.1) ki jagah; adapter ke peeche | 8 Dec 2026 |
+| Screen capture | Strict/Maximum me screen ki photos (pehle "screen kabhi capture nahi hoti"); nayi notice lines; Standard/purane exams me kuch nahi | 8 Dec 2026 |
+| Integrity case | decide + countersign (doosra insaan, asahmat ka raasta) + email notice + appeal (teesra insaan); public sirf `final` aur rated contest | 8 Dec 2026 |
+| Bundle chhoot | Strict workspace me face chunk (~340 KB) 450 KB ki seema se bahar, lobby me load | 8 Dec 2026 |
+| Kam umar | Proctored contest abhi sirf 18+ jab tak owner/vakeel na kahe | 8 Dec 2026 (owner ke jawab tak) |
+| Fingerprint | Device id + UA hash + IP HMAC (lock/rules); asli IP + UA attempt key se sealed, sirf reviewers (owner pakka kare, §10); canvas/WebGL fingerprinting nahi | 8 Dec 2026 |
+| Contest me photos AI ko | Nahi: AI photo compare contest par band, identity insaan dekhta (top N + high case publish se pehle) | 8 Dec 2026 |
+| Contest ke problems | Rated contest me sirf private pool (published ya practice contest wale nahi); copy par random id | 8 Dec 2026 |
 | Baaki content kaun banayega aur kaise | **Claude Batch API se, owner ke $200 Console credit par** (owner, 8 Dec 2026): naye DSA sawaal aur lambe editorials Opus 5.5 (effort high, kathin par xhigh), MCQ Sonnet 5.5; Batch (50% sasta); pehle 10 ka pilot, phir bulk. Key environment variable me (owner daalega), alag Console workspace me $200 spend limit. Script `scripts/content-batch.mjs`; har output validator + gates + review ke baad hi import | 8 Dec 2026 (owner) |
 | Lesson ki 14 tables: visual row ya GFM | **GFM table hi** (coordinator, 8 Dec 2026, wave 3): 1A ki asli GFM table phone par behtar aur accessible; grid doc me cells fixed-width (cells 58 akshar tak). Isliye tables ki `content_visuals` row nahi; staging sweep/acceptance lesson visuals 112 maanenge (126 nahi) | 8 Dec 2026 |
 | Integrity score ("CIBIL") kitna public | **Sab kuch public** (owner, 8 Dec 2026, option b): score, badge, aur har pakki galti ka poora record (kahan, kab, kya) sabko dikhega; salaah (a: public me sirf score + ginti, poora record sirf us company ko jahan student apply kare) nahi maani. Isliye har flag "pakka" hone se pehle appeal/review ka raasta zaroori (galat flag public na ho) | 8 Dec 2026 (owner) |
@@ -441,6 +461,12 @@ Ye kaam code me taiyaar hain, lekin owner ki taraf se kuch chahiye. Owner "kya p
 
 | Kaam | Kis cheez ka intezaar | Uske baad kya hoga | Kab se |
 |---|---|---|---|
+| Pehla rated contest | Parikshaa org me kam se kam 3 log owner/reviewer role + 2FA ke saath (naam batao): decider, countersigner, appeal decider alag hone chahiye | `schedule` ka `reviewers_missing` hat-ta | 8 Dec 2026 (contest design) |
+| Live video + recording (row 106) | LiveKit Cloud project; server env `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` (chat me nahi, seedha env); Egress ke liye Supabase Storage S3 keys; recording kitne din (salaah 30); mahine ka budget | `LiveVideo` interface, proctor wall par video, recording | 8 Dec 2026 (contest design) |
+| Safe Exam Browser (row 108) | Owner ki haan; Windows + Mac test machine; labs SEB install karenge ya nahi | `.seb` config, Config Key hash jaanch | 8 Dec 2026 (contest design) |
+| Kam umar ke learners | Vakeel se DPDP s.9 + rules par raay; guardian consent chahiye to kaisa | `adults_only` ka faisla, guardian flow | 8 Dec 2026 (contest design) |
+| Contest din ka kharcha | Strict par 2,000 × 120 min ≈ 35 GB photos (Maximum ≈ 55–65 GB), ingest ≈ 60 Mbps peak; runner machines (`JUDGE_CONCURRENCY`) | Storage plan + runner size | 8 Dec 2026 (contest design) |
+| Integrity notice ke email | Server par `Mailer` (SMTP) chalu; na ho to notice sirf learner ke dekhne par, appeal window der se shuru | — | 8 Dec 2026 (contest design) |
 | Content batch (Claude Batch API se sawaal aur editorials) | Owner apne cloud environment ki settings me Console API key environment variable ke roop me daale (alag Console workspace, $200 spend limit). Anthropic host ke liye network secret mumkin nahi | Claude isi environment me naya child session kholkar `scripts/content-batch.mjs` ka dry run → pilot (10) chalayega, phir owner ki haan par bulk | 8 Dec 2026 (owner: "key daal deta hoon") |
 | **Staging T0: sign-in throttle Vercel ke peeche nahi lagta (plan 142x)** ([learn/launch/STAGING-ACCEPTANCE.md](learn/launch/STAGING-ACCEPTANCE.md) §3) | Acceptance run 47289770332: 11 galat sign-in alag nakli `X-Forwarded-For` ke saath, phir 11 ek hi nakli pate ke saath: **dono me 11va bhi 401**, 429 nahi. Matlab nakli header API nahi maanta (achha), par ek hi runner se aayi requests bhi API ko alag-alag pate lagti hain, to (pata, email) wali ginti kabhi 10 tak nahi pahunchti. API ek hi process hai aur VM par `TRUST_PROXY=true` (pehla XFF pata). Andaaz: Vercel ka badalta egress pata hi pehla pata ban raha hai; `TRUST_PROXY_HOPS=2` andaaze se lagana mana hai (galat ginti par sab learner ek pata ban jaate). **Owner:** VM par (`~/parikshaa`) `sudo docker compose logs --since 2h api \| grep -i signin \| tail -30` chala kar output Claude ko dein (har line ka `remoteAddress`), ya Claude ko VM ka ek baar ka SSH raasta dein | Pate dekh kar sahi theek: ya to `sudo TRUST_PROXY_HOPS=2 ./scripts/setup-server.sh`, ya API Vercel ka `x-real-ip` maane (code PR); phir T0 dobara | 4 Dec 2026 |
 | ✅ hal (3 Dec: owner "haa", loop ki state dikhao; kaam plan 142r). **Dry run ki list me step label (142p)** (3 Dec 2026): frames@1 ki numbered list sirf captions dikhati; purani table ka "Step" column (909 me 356 padhne layak, 144 me loop ki state jaise `i = 1`, `a = 1, b = 2`: for-loop, loop-tracing-and-off-by-one, nested-loops) ab nahi dikhta | Owner ka faisla: (a) jis step me `=` ho wo caption ke aage dikhao (step English me hai, Hinglish body me bhi English aayega), ya (b) 144 captions me loop ki state likho (content ka naya version) | Chuna hua raasta ek chhote PR me | 3 Dec 2026 |
@@ -657,6 +683,18 @@ Sujhaya gaya kram (sabse zaroori pehle):
 | 142x | **Staging acceptance suite + infra** (owner faisla 3; lane 1H). Kya: `packages/e2e/staging/*` (sample, infra, catalogue, render, signed-in, judge, negative), `scripts/staging-sweep.mjs`, `staging-acceptance.yml`, `STAGING-ACCEPTANCE.md` (owner test path); `/api/health` me `sha`, web build meta, staging par `noindex`, XFF rate limit probe | 17, 20 | Owner ke test se pehle Claude khud staging jaanche | Suite staging par chal kar report artifact; `/api/health` `sha` = `main` HEAD | 🟡 Suite bana (wave 1, lane 1H) aur staging par chala: 4 Dec 13:44 UTC (run 47346643276, `a475d8cb`) T1 9/9, T2 204/204 (#138 ke baad), T4 4/4 hare; **baaki:** T0 ka XFF probe (sign-in throttle Vercel ke peeche nahi lagta, "Ruka hua kaam", VM logs), T3 4 Dec 17:02 UTC pass 76/76 (+2 waiting; run 47382273361). `packages/e2e/playwright.staging.config.ts` + `packages/e2e/staging/` (T0 infra: health `sha`, build meta, VM seedha 403, headers, `noindex`, XFF probe; T1 poora course API se dono bhasha; T2 66 pages × 1440/390/320; T3 naya learner + judge sirf `STAGING_T3=1`; T4 hidden tests, S6–S12, locks, AI 403), `scripts/staging-sweep.mjs`, `.github/workflows/staging-acceptance.yml` (dono deploy ke baad + haath se; artifact 14 din), [STAGING-ACCEPTANCE.md](learn/launch/STAGING-ACCEPTANCE.md). `/api/health` me `sha` (1B, `GIT_SHA`), web `<meta name="parikshaa-build">`, staging par `X-Robots-Tag: noindex` (`api/src/vercel-output.ts`), `setup-server.sh` `GIT_SHA`; API `TRUST_PROXY_HOPS` → `trustHops` (1B, `server.ts`). Tests: `staging-sweep.test.ts`, `ci-workflows.test.ts`, `vercel-output.test.ts`, `trust-proxy.test.ts`, `setup-server.test.sh`. **Baaki:** pehla staging run aur Record row; hop count VM par haath se (`TRUST_PROXY_HOPS=2`, pehle XFF dekh kar) |
 | 142y | **Wave 3: visuals bharna, pictures, lesson me Run, time limit** (owner 8 Dec 2026: "pehle wave 3"; [STAGING-FINISH.md](learn/launch/STAGING-FINISH.md) §4 wave 3, lanes 3A–3D; seam pehle). Kyun: waves 0–2 ke baad `content_visuals` me 0 rows, learner API `visuals: []`, web me player juda nahi, lesson me Run nahi, judge har bhasha par sabse badi time limit leta. Kya: seam (core `content-markers.ts`, `limitsFor` dono judge raaston par, `limits` candidate view me, `embeds` option); 3A publish/reproject visual rows + markers, console upload worker me trace visuals, pictures intake/publish; 3B `embeds` + `withMarkerAlt`, pictures serving; 3C web player/pictures/TL line; 3D lesson code Run tab. Tables (14) GFM hi rahengi, visual row nahi (Faisle). 3E (S6–S12 briefs) 142z me mila. | STAGING-FINISH §4 | Done: ek PR `main` me, staging par visuals CLI write → reproject → acceptance `STAGING_EXPECT_VISUALS=1` hari; ~1,644 trace + 112 lesson visuals (28 content items owner ki taraf) | 🟡 chal raha (8 Dec 2026, session 12) |
 | 142z | **Content prompt pack: bahar ke AI ke liye copy-paste** (owner 8 Dec 2026: "doosre AI se content likhwana hai, poora detail do taaki bas copy-paste kar doon"). Kya: `docs/learn/launch/CONTENT-PROMPTS.md` (owner ke liye Hinglish kram + har job ka English prompt: P0 master, long editorial, lesson, quiz/checkpoint, dry-run marker fix, aptitude, naya DSA problem chapter card se, CS core, SQL, system design, contest problem) + S6–S12 ke 164 chapter cards. Do blind testers pack follow karke content banate aur validator chalate; kami pack me theek. | §15 | Done: testers ke outputs validator `--no-run` par PASS, pack `main` me | 🟡 chal raha (8 Dec 2026, session 12) |
+| 143 | **Proctored coding contest** ([learn/CONTEST.md](learn/CONTEST.md)): exam engine par contest mode, Learn learner ka bridge, Learn jaisa workspace, presets Standard/Strict/Maximum, live wall, ICPC/IOI + freeze, contest-wide similarity, integrity cases + appeal, sab downloads | F11, §9; owner 8 Dec | Owner ki maang: cheating-mukt contest, admin se sab, har detail download | 143a–143k ✅ aur §9.5 ke checks hare | ⬜ wave 3 ke baad |
+| 143a | C0a contract: 0091–0095, core types, store skeletons, permissions | | | migration + grants tests | ⬜ |
+| 143b | C0b contract: zod, route stubs, clients, nav (wave-3 PR ke baad merge) | | | openapi tests | ⬜ |
+| 143c | C1a judge + bridge + board (storedTests, fair contest lane, early stop, purane routes 409, exam guards, ICPC/IOI) | | | route matrix + adversarial judge test | ⬜ |
+| 143d | C1b live (lock, beat, wall, proctoring kinds, server sanket, sweep) | | | lock + beat budget tests | ⬜ |
+| 143e | C1c review (similarity, integrity safar, DPDP notice, erasure) | | | case safar + erasure tests | ⬜ |
+| 143f | C2 proctoring client (full screen, clipboard, keys, devtools, face-api, screen photos, virtual camera, offline) | rows 105, 107 | | detector tests | ⬜ |
+| 143g | C3 learner UI (L1–L12, sign-in hand-off) | | | axe + screens | ⬜ |
+| 143h | C4 console (wizard, live wall, review, results) | | | axe + tests | ⬜ |
+| 143i | C5a exports turant (CSV/XLSX/PDF, code ZIP stream) | | | export tests | ⬜ |
+| 143j | C5b photos ZIP job + C7 phone third eye (pehle contest ke baad bhi chal sakte) | row 107 | | job + eye tests | ⬜ |
+| 143k | C6 e2e + 2,000 load (exam raasta, dheemay submits ke saath) | | | Chromium e2e + load report | ⬜ |
 
 ## Master plan v2: taiyaari se naukri tak, ek bharosemand platform
 
