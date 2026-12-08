@@ -1884,3 +1884,17 @@ Jo poori tarah nahi maani, aur kyun:
   (#9) hai. Export me jo test chale wahi dikhte (`stopped_early`).
 - **`proxy` rule me "opt-in reference-face matching" turant banana:** nahi; ye biometric processing hai, isliye §10
   sawaal 7 me owner aur vakeel ke paas.
+
+## 12. Owner ke jawab (8 Dec 2026, binding; §10 aur §9.4 se upar)
+
+1. **Reviewer: abhi sirf owner** ("me hounga"). Isliye "teen alag log" (decide, countersign, appeal) ka niyam org setting
+   ban jaata hai: `integrity_min_reviewers` (1–3, default 3). Parikshaa org ke liye abhi **1**: owner hi decide,
+   countersign aur appeal sun sakta hai. Jab tak 1 hai: case par "ek hi reviewer ne dekha" ka label (staff aur learner
+   dono ko), appeal ka faisla kam se kam 24 ghante baad hi ho sake (jaldbaazi nahi), aur public record me "single
+   review" dikhe. 2FA wala ek person-account zaroori; rated contest ka schedule tab tak refuse jab tak kam se kam
+   `integrity_min_reviewers` log owner/reviewer + 2FA ke saath na hon. Doosra reviewer judte hi setting 2/3 karna.
+2. **Umar: koi bhi contest de sakta hai** ("koi bhi de sakta hai"). `adults_only` default **false**. DPDP s.9 ki wajah
+   se 18 se kam ke liye lobby me **guardian consent** step: learner janm-varsh batata hai; 18 se kam par guardian ka
+   email/phone, us par OTP se sahmati (notice ka guardian version, Hinglish bhi), sahmati record ledger me
+   (`guardian_consent_given`, hash ke saath). Guardian sahmati na de to contest nahi khulta. Under-18 ke public integrity
+   record me naam nahi, sirf username. Vakeel ki raay "Ruka hua kaam" me rehti (rules badlein to yahi step badlega).

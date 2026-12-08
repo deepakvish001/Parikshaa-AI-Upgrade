@@ -308,12 +308,13 @@ Seedhi baat: blueprint ka **core loop** (aaj ka plan → kaam → atakne par Sah
 
 | Sawaal | Faisla | Kab |
 |---|---|---|
+| Integrity reviewer kaun | **Abhi sirf owner** (owner, 8 Dec 2026: "me hounga"): `integrity_min_reviewers` org setting, Parikshaa = 1; case par "single review" label, appeal faisla 24 ghante baad hi; reviewer judne par 2/3 ([CONTEST.md](learn/CONTEST.md) §12) | 8 Dec 2026 (owner) |
 | Proctored contest kis par | Exam engine par contest mode + `exam_contests`; practice contests (0013) bina proctoring ke weekly ke liye rehte | 8 Dec 2026 (coordinator) |
 | Chehra jaanch ka model | `@vladmandic/face-api` (MIT, weights npm me, WebGL, CSP nahi badalta) MediaPipe (F1 §6.1) ki jagah; adapter ke peeche | 8 Dec 2026 |
 | Screen capture | Strict/Maximum me screen ki photos (pehle "screen kabhi capture nahi hoti"); nayi notice lines; Standard/purane exams me kuch nahi | 8 Dec 2026 |
 | Integrity case | decide + countersign (doosra insaan, asahmat ka raasta) + email notice + appeal (teesra insaan); public sirf `final` aur rated contest | 8 Dec 2026 |
 | Bundle chhoot | Strict workspace me face chunk (~340 KB) 450 KB ki seema se bahar, lobby me load | 8 Dec 2026 |
-| Kam umar | Proctored contest abhi sirf 18+ jab tak owner/vakeel na kahe | 8 Dec 2026 (owner ke jawab tak) |
+| Kam umar | **Koi bhi contest de sakta hai** (owner, 8 Dec 2026: "koi bhi de sakta hai"). DPDP s.9 ki wajah se 18 se kam par lobby me guardian consent (OTP) step; under-18 ke public integrity record me sirf username ([CONTEST.md](learn/CONTEST.md) §12) | 8 Dec 2026 (owner) |
 | Fingerprint | Device id + UA hash + IP HMAC (lock/rules); asli IP + UA attempt key se sealed, sirf reviewers (owner pakka kare, §10); canvas/WebGL fingerprinting nahi | 8 Dec 2026 |
 | Contest me photos AI ko | Nahi: AI photo compare contest par band, identity insaan dekhta (top N + high case publish se pehle) | 8 Dec 2026 |
 | Contest ke problems | Rated contest me sirf private pool (published ya practice contest wale nahi); copy par random id | 8 Dec 2026 |
@@ -461,10 +462,10 @@ Ye kaam code me taiyaar hain, lekin owner ki taraf se kuch chahiye. Owner "kya p
 
 | Kaam | Kis cheez ka intezaar | Uske baad kya hoga | Kab se |
 |---|---|---|---|
-| Pehla rated contest | Parikshaa org me kam se kam 3 log owner/reviewer role + 2FA ke saath (naam batao): decider, countersigner, appeal decider alag hone chahiye | `schedule` ka `reviewers_missing` hat-ta | 8 Dec 2026 (contest design) |
+| Doosra/teesra integrity reviewer | Owner (8 Dec 2026): abhi sirf owner reviewer ("me hounga"), isliye `integrity_min_reviewers` = 1 (decide, countersign, appeal ek hi insaan; case par "single review" label). Owner ka person-account 2FA ke saath chahiye. Team me reviewer judein to naam batayein | Setting 2 ya 3, appeal alag insaan sune | 8 Dec 2026 (owner) |
 | Live video + recording (row 106) | LiveKit Cloud project; server env `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` (chat me nahi, seedha env); Egress ke liye Supabase Storage S3 keys; recording kitne din (salaah 30); mahine ka budget | `LiveVideo` interface, proctor wall par video, recording | 8 Dec 2026 (contest design) |
 | Safe Exam Browser (row 108) | Owner ki haan; Windows + Mac test machine; labs SEB install karenge ya nahi | `.seb` config, Config Key hash jaanch | 8 Dec 2026 (contest design) |
-| Kam umar ke learners | Vakeel se DPDP s.9 + rules par raay; guardian consent chahiye to kaisa | `adults_only` ka faisla, guardian flow | 8 Dec 2026 (contest design) |
+| Under-18 contest ki vakeel se jaanch | Owner ne sabko allow kiya (8 Dec 2026); guardian consent step ban raha. Vakeel se DPDP s.9 + rules par raay chahiye (behavioural monitoring of children) | Raay ke hisaab se guardian step ya proctoring level badlega | 8 Dec 2026 |
 | Contest din ka kharcha | Strict par 2,000 × 120 min ≈ 35 GB photos (Maximum ≈ 55–65 GB), ingest ≈ 60 Mbps peak; runner machines (`JUDGE_CONCURRENCY`) | Storage plan + runner size | 8 Dec 2026 (contest design) |
 | Integrity notice ke email | Server par `Mailer` (SMTP) chalu; na ho to notice sirf learner ke dekhne par, appeal window der se shuru | — | 8 Dec 2026 (contest design) |
 | Content batch (Claude Batch API se sawaal aur editorials) | Owner apne cloud environment ki settings me Console API key environment variable ke roop me daale (alag Console workspace, $200 spend limit). Anthropic host ke liye network secret mumkin nahi | Claude isi environment me naya child session kholkar `scripts/content-batch.mjs` ka dry run → pilot (10) chalayega, phir owner ki haan par bulk | 8 Dec 2026 (owner: "key daal deta hoon") |
