@@ -1898,3 +1898,7 @@ Jo poori tarah nahi maani, aur kyun:
    email/phone, us par OTP se sahmati (notice ka guardian version, Hinglish bhi), sahmati record ledger me
    (`guardian_consent_given`, hash ke saath). Guardian sahmati na de to contest nahi khulta. Under-18 ke public integrity
    record me naam nahi, sirf username. Vakeel ki raay "Ruka hua kaam" me rehti (rules badlein to yahi step badlega).
+3. **Kaun banayega (8 Dec, C0a ke baad):** guardian consent: C0b contract me routes + zod (stubs), C1a service
+   (ask/resend/try/refuse, `ContestStore` ke guardian methods, ledger event `guardian_consent_given` + `verify` ka
+   switch), C1c notice ka guardian version (Hinglish bhi) + erasure, C3 lobby ka step. `integrity_min_reviewers`: C1c
+   API, C4 console setting; Parikshaa org par 1 karna coordinator ka data step (deploy ke baad).
