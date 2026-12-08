@@ -1,7 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -68,6 +68,21 @@ describe("the launch content check", () => {
     ]);
     // Without the packs, only stages are checked against each other, and these four items clash with none.
     expect(dupes.findDuplicates(root).clashes).toEqual([]);
+  });
+
+  it("follows stage folders that are symbolic links, as a scratch copy of the content links the stages it keeps", () => {
+    const linked = mkdtempSync(join(tmpdir(), "launch-dupes-links-"));
+    try {
+      symlinkSync(join(root, "S1"), join(linked, "S1"), "dir");
+      mkdirSync(join(linked, "S6", "trees", "problems", "best-streak-sum"), { recursive: true });
+      writeFileSync(join(linked, "S6", "trees", "problems", "best-streak-sum", "item.json"), JSON.stringify({ schema: "parikshaa.content/dsa-problem@1", slug: "best-streak-sum", title: "A new title" }));
+      const found = dupes.findDuplicates(linked);
+      expect(found.stages).toEqual(["S1", "S6"]);
+      expect(found.items).toBe(4);
+      expect(found.clashes.map((c) => `${c.kind} ${c.key}: ${c.uses.map((u) => u.stage).join(", ")}`)).toEqual(["problem slug best-streak-sum: S1, S6"]);
+    } finally {
+      rmSync(linked, { recursive: true, force: true });
+    }
   });
 
   it("finds no slug used twice and no starter pack's address in content/launch", () => {

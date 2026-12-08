@@ -1,5 +1,7 @@
 # Content jo bahar banwana hai (owner ke liye, 5 Dec 2026)
 
+**Naya tareeka (8 Dec 2026):** bahar ke AI ke copy-paste prompts, INPUT packets, files save karna aur wapas dena ab [CONTENT-PROMPTS.md](CONTENT-PROMPTS.md) me hai; neeche ki list wahi kaam ki purani detail hai.
+
 Owner (5 Dec): "limit 97% khatam, jo content banana hai uski detail do, main build karwa kar dunga, baaki tum karo".
 Ye file batati hai **kya banana hai, kis format me, kaise jaanchna hai aur kaise wapas dena hai**. Code, import, deploy,
 Hinglish ki jaanch aur staging Claude karega.
@@ -38,6 +40,10 @@ Trace harness (lane 2B) ek frame me ek line dikhata hai. Neeche wale items me ek
 **Theek:** pehla marker `S` hi rahe, doosre ka naam `S-2` (teesre ka `S-3`), teeno references (Python, C++, Java) me
 usi kram me; step ka caption, focus, compare aur when (en + hi-Latn) `S-2` ke liye copy. `test-case-budget` jaise
 "hidden test" wale me dry run ka stdin ek sample test ka ho. Version +1. Ye kaam Claude bhi kar sakta hai (chhota hai).
+**8 Dec ki jaanch:** 4 items (`armstrong-number-check`, `rotate-queue-k`, `undo-typing-stack`, `window-max-multiset`)
+me step teeno references me alag-alag ginti ki lines par hai: wahan `S-2` nahi banta, sirf har reference ki pehli line
+ka marker rehta hai (CONTENT-PROMPTS.md P4, "fix kind 1b"). Patch `scripts/content-marker-patch.mjs` se jaanch kar
+lagte hain.
 
 Harness ki poori list (4 Dec, lane 2B, kuch items ki ek se zyada line):
 
