@@ -143,10 +143,13 @@ beforeEach(() => {
   api.routes["GET /practice/demo/problems/pair-sum"] = bilingual(PAIR, { title: "Target sum wala pair", editorial: HG_EDITORIAL });
   api.routes["GET /practice/demo/tracks/dsa-cp"] = () => ({ body: TRACK });
 });
-afterEach(() => {
+afterEach(async () => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   cleanup();
+  // React Query batches its last notifications on a timer: let it run while the page (jsdom's window) is still here,
+  // or it fires after the file's environment is gone ("window is not defined", an unhandled error that fails the run).
+  await new Promise((done) => setTimeout(done, 10));
 });
 
 const page = async () => {
