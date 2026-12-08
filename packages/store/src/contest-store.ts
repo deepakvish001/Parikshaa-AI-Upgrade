@@ -20,8 +20,10 @@ import type { SqlExecutor } from "./sql.js";
  *
  * The contract of lane C0a; lane C1a builds it. Until then every method throws. Staff methods take the
  * organisation's staff scope; a learner's take their Practice scope (`practiceLearner`), whose row-level security
- * lets them read and change only their own registration (0092). A learner's reads name their columns and never
- * `eligibility`: its lists of addresses stay with staff (§4.1).
+ * lets them read and change only their own registration (0092), and of it only the state, withdrawn_at, the system
+ * check and the name (a trigger holds the columns): registering again with another age, rules or basis is the
+ * service's, in the staff scope, after its checks. A learner's reads name their columns and never `eligibility`: its
+ * lists of addresses stay with staff (§4.1). A guardian's consent is staff's alone.
  */
 
 const notBuilt = (method: string): never => {
@@ -113,6 +115,7 @@ export interface RegistrationDraft {
   readonly id: string;
   readonly contestId: string;
   readonly learnerId: string;
+  /** As core normalDisplayName gives it (NFC), and displayNameProblem passes; 0092 refuses any other. */
   readonly displayName: string;
   readonly adultDeclared: boolean;
   /** Required when they are not an adult (0092): a guardian's consent is asked in the lobby (§12.2). */
@@ -148,6 +151,17 @@ export interface RegistrationCounts {
   readonly entered: number;
   readonly withdrawn: number;
   readonly disqualified: number;
+}
+
+/**
+ * A registration that is not an adult's has no guardian's consent given (§12.2): its invitation is not linked
+ * (contest_registrations_guardian_gate). The service refuses first, 403 guardian_consent_required.
+ */
+export class GuardianConsentRequired extends Error {
+  constructor() {
+    super("A guardian has not agreed to this learner taking the contest");
+    this.name = "GuardianConsentRequired";
+  }
 }
 
 /** The name is someone else's in this contest (contest_registrations_name). */
@@ -194,7 +208,10 @@ export interface GuardianConsentDraft {
   readonly channel: "email" | "phone";
   readonly contact: string;
   readonly guardianName: string;
-  /** SHA-256 of the one-time code; the code itself is never kept. */
+  /**
+   * HMAC-SHA256 under the server's key of the row's id and the one-time code (as candidate_codes, 0070), hex; never
+   * the code, never its plain hash, which a short code's is reversed from in moments.
+   */
   readonly codeHash: string;
   readonly codeExpiresAt: Date;
 }
@@ -392,7 +409,8 @@ export class ContestStore {
   }
 
   /**
-   * Register, in the learner's own scope; registering again after withdrawing takes the same row. Throws
+   * Register, in the learner's own scope; registering again after withdrawing takes the same row (in the learner's
+   * scope its state and name only; with another age, rules or basis, the service's staff scope). Throws
    * {@link DisplayNameTaken} when the name is someone else's in the contest.
    */
   register(scope: PracticeScope, draft: RegistrationDraft): Promise<RegistrationRecord> {
@@ -409,7 +427,10 @@ export class ContestStore {
     return notBuilt("saveCheck");
   }
 
-  /** Write the invitation and the attempt the lobby made for a registration (staff's scope). */
+  /**
+   * Write the invitation and the attempt the lobby made for a registration (staff's scope). Throws
+   * {@link GuardianConsentRequired} for one that is not an adult's without a guardian's consent given.
+   */
   linkAttempt(scope: Scope, registrationId: string, invitationId: string, attemptId: string): Promise<void> {
     return notBuilt("linkAttempt");
   }
@@ -420,8 +441,11 @@ export class ContestStore {
 
   // --- a guardian's consent (§12.2) -------------------------------------------------------------------------------------------
 
-  /** The registration's live request (pending or given), if any: staff's scope, or the learner's own. */
-  guardian(scope: Scope | PracticeScope, registrationId: string): Promise<GuardianConsentRecord | null> {
+  /**
+   * The registration's live request (pending or given), if any, in staff's scope only: the service tells the learner
+   * where it stands (its state, when decided, the contact masked), never the code's HMAC or the guardian's contact.
+   */
+  guardian(scope: Scope, registrationId: string): Promise<GuardianConsentRecord | null> {
     return notBuilt("guardian");
   }
 
@@ -430,12 +454,12 @@ export class ContestStore {
     return notBuilt("askGuardian");
   }
 
-  /** A new code for the same request (sends + 1, tries back to 0). */
+  /** A new code for the same request (sends + 1, at most 5). Tries count across resends: the request locks at 5 wrong codes. */
   resendGuardian(scope: Scope, id: string, codeHash: string, codeExpiresAt: Date, at: Date): Promise<GuardianConsentRecord | null> {
     return notBuilt("resendGuardian");
   }
 
-  /** A code given back: consent with the notice shown to the guardian, when it is the right one in time. */
+  /** A code given back (as its HMAC): consent with the notice shown to the guardian, when it is the right one in time. */
   tryGuardianCode(scope: Scope, id: string, codeHash: string, notice: { readonly version: number; readonly hash: string }, at: Date): Promise<GuardianCodeOutcome> {
     return notBuilt("tryGuardianCode");
   }
@@ -443,6 +467,19 @@ export class ContestStore {
   /** The guardian said no. */
   refuseGuardian(scope: Scope, id: string, at: Date): Promise<boolean> {
     return notBuilt("refuseGuardian");
+  }
+
+  // --- erasure (§7.4, §7.5) ---------------------------------------------------------------------------------------------------
+
+  /**
+   * A learner's account erased (lane C1c, with IntegrityStore.forgetLearner and the erased-learner sweep): in every
+   * contest of the organisation, their registrations' names become "Deleted <tail of the registration's id>", and
+   * every guardian consent of theirs loses its contact and the guardian's name (''), a pending one revoked with its
+   * code. Registrations that never reached an attempt included, which no attempt's erasure reaches. Returns how many
+   * rows changed.
+   */
+  forgetLearner(scope: Scope, learnerId: string, at: Date): Promise<number> {
+    return notBuilt("forgetLearner");
   }
 
   // --- submissions ----------------------------------------------------------------------------------------------------------

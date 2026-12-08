@@ -8,6 +8,11 @@ import type { SqlExecutor } from "./sql.js";
  * function, encrypted under the export's own key into the bucket, ready for seven days and at most three downloads,
  * each one counted as it is taken.
  *
+ * A worker holds a job by its claim ({@link ExportClaim}): a job whose worker went quiet is taken again under a new
+ * claim, and from then on the old worker's heartbeat, finish and failure count for nothing and say so (false). The
+ * worker writes its object under a key of its own claim, checks its claim at every heartbeat, and on false stops and
+ * deletes what it wrote, so two workers never leave two evidence files, one of them outside any expiry or revoke.
+ *
  * The contract of lane C0a; lane C5b builds it. Until then every method throws. Staff only.
  */
 
@@ -31,6 +36,13 @@ export interface ExportJobDraft {
   readonly at: Date;
 }
 
+/** A worker's hold on a job: which job, and the claim it was taken under (contest_export_jobs.claim). */
+export interface ExportClaim {
+  readonly orgId: OrgId;
+  readonly id: string;
+  readonly claim: number;
+}
+
 export interface ExportJobRecord {
   readonly id: string;
   readonly contestId: string;
@@ -45,6 +57,8 @@ export interface ExportJobRecord {
   readonly requestedAt: string;
   readonly startedAt: string | null;
   readonly heartbeatAt: string | null;
+  /** How many times a worker took it; the latest is its worker's. */
+  readonly claim: number;
   readonly finishedAt: string | null;
   readonly progress: number;
   readonly objectKey: string | null;
@@ -83,21 +97,30 @@ export class ExportJobStore {
     return notBuilt("waiting");
   }
 
-  /** The next job of any organisation for a worker (contest_export_next), or one whose worker went quiet `staleMs` ago. */
-  next(now: Date, staleMs: number): Promise<{ readonly orgId: OrgId; readonly id: string } | null> {
+  /**
+   * The next job of any organisation for a worker (contest_export_next), or one whose worker went quiet `staleMs` ago,
+   * under a new claim.
+   */
+  next(now: Date, staleMs: number): Promise<ExportClaim | null> {
     return notBuilt("next");
   }
 
-  /** The worker is still on it; false when the job is no longer running (revoked meanwhile). */
-  heartbeat(scope: Scope, id: string, progress: number, at: Date): Promise<boolean> {
+  /**
+   * The worker is still on it (`WHERE state = 'running' AND claim = $claim`); false when it is no longer this
+   * worker's: revoked meanwhile, or taken again by another after this one went quiet. On false the worker stops and
+   * deletes its own object.
+   */
+  heartbeat(scope: Scope, claim: ExportClaim, progress: number, at: Date): Promise<boolean> {
     return notBuilt("heartbeat");
   }
 
-  finish(scope: Scope, id: string, result: ExportResult, at: Date): Promise<boolean> {
+  /** Ready, with what the worker wrote, only under the worker's claim; false: not its job any more (delete the object). */
+  finish(scope: Scope, claim: ExportClaim, result: ExportResult, at: Date): Promise<boolean> {
     return notBuilt("finish");
   }
 
-  fail(scope: Scope, id: string, error: string, at: Date): Promise<boolean> {
+  /** Failed, only under the worker's claim. */
+  fail(scope: Scope, claim: ExportClaim, error: string, at: Date): Promise<boolean> {
     return notBuilt("fail");
   }
 

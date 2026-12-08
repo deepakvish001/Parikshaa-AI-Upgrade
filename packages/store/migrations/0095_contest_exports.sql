@@ -15,8 +15,12 @@
 -- Staff only. A worker takes the next job of any organisation through
 -- contest_export_next(), as a queue: the oldest queued job, or a running one
 -- whose worker has gone quiet, locked so two workers never take the same; it
--- returns the job's organisation and id only, and the worker reads the job in
--- that organisation's staff scope.
+-- returns the job's organisation, id and claim only, and the worker reads the
+-- job in that organisation's staff scope. Each taking counts one more claim;
+-- the worker's heartbeat, finish and failure count only with the claim it was
+-- given, so a slow worker whose job was taken again learns so at its next
+-- heartbeat, stops, and deletes the object it was writing (each claim writes
+-- its own object key) rather than racing its replacement.
 --
 -- New table and function only. The foreign key takes a SHARE ROW EXCLUSIVE
 -- lock on exam_contests; no lock is waited for over 5 s.
@@ -39,6 +43,8 @@ CREATE TABLE contest_export_jobs (
   requested_at      timestamptz NOT NULL DEFAULT now(),
   started_at        timestamptz,
   heartbeat_at      timestamptz,
+  -- How many times a worker took it: the one with the latest claim is its worker.
+  claim             integer     NOT NULL DEFAULT 0 CHECK (claim >= 0),
   finished_at       timestamptz,
   progress          integer     NOT NULL DEFAULT 0 CHECK (progress BETWEEN 0 AND 100),
   object_key        text,
@@ -76,10 +82,10 @@ GRANT SELECT, INSERT, UPDATE ON contest_export_jobs TO parikshaa_app;
 
 -- The next job for a worker, of any organisation: the oldest queued one, or a
 -- running one whose heartbeat is older than p_stale_before (its worker died).
--- Taken: running, started and beating now. Returns its organisation and id
--- only; nothing else of any job is readable this way.
+-- Taken: running, started and beating now, under a new claim. Returns its
+-- organisation, id and claim only; nothing else of any job is readable this way.
 CREATE FUNCTION contest_export_next(p_now timestamptz, p_stale_before timestamptz)
-  RETURNS TABLE (org_id text, id text)
+  RETURNS TABLE (org_id text, id text, claim integer)
   LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 BEGIN
   IF p_stale_before > p_now THEN
@@ -87,14 +93,14 @@ BEGIN
   END IF;
   RETURN QUERY
     UPDATE public.contest_export_jobs j
-       SET state = 'running', started_at = coalesce(j.started_at, p_now), heartbeat_at = p_now
+       SET state = 'running', started_at = coalesce(j.started_at, p_now), heartbeat_at = p_now, claim = j.claim + 1
      WHERE (j.org_id, j.id) = (
        SELECT q.org_id, q.id FROM public.contest_export_jobs q
         WHERE q.state = 'queued' OR (q.state = 'running' AND q.heartbeat_at < p_stale_before)
         ORDER BY q.requested_at, q.id
         LIMIT 1
         FOR UPDATE SKIP LOCKED)
-    RETURNING j.org_id, j.id;
+    RETURNING j.org_id, j.id, j.claim;
 END $$;
 REVOKE ALL ON FUNCTION contest_export_next(timestamptz, timestamptz) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION contest_export_next(timestamptz, timestamptz) TO parikshaa_app;

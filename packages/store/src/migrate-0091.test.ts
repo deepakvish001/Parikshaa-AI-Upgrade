@@ -252,7 +252,7 @@ describe("registrations, devices, the phone and a guardian (0092)", () => {
       await as(learner("l-2"), `UPDATE contest_registrations SET state = 'registered', withdrawn_at = NULL WHERE id = 'r-2' RETURNING state`),
     ).toEqual([{ state: "registered" }]);
     await expect(as(learner("l-2"), `UPDATE contest_registrations SET attempt_id = 'att-2', invitation_id = 'inv-2' WHERE id = 'r-2'`)).rejects.toThrow(
-      /row-level security/,
+      /contest_registrations_learner_columns|row-level security/,
     );
     await as(staff, `UPDATE contest_registrations SET state = 'disqualified', disqualified_at = now(), disqualified_by = 'u', disqualified_reason = 'Proxy' WHERE id = 'r-2'`);
     expect(await as(learner("l-2"), `UPDATE contest_registrations SET state = 'registered', disqualified_at = NULL WHERE id = 'r-2' RETURNING id`)).toEqual([]);
@@ -260,13 +260,56 @@ describe("registrations, devices, the phone and a guardian (0092)", () => {
     await expect(as(staff, `UPDATE contest_registrations SET learner_id = 'l-1' WHERE id = 'r-2'`)).rejects.toThrow(/permission denied/);
   });
 
+  it("let a learner change only the state, the name and the system check: never their age, the rules, the basis or the date", async () => {
+    await as(staff, `UPDATE contest_registrations SET adult_declared = false, birth_year = 2012 WHERE id = 'r-2'`);
+    const change = (set: string) => as(learner("l-2"), `UPDATE contest_registrations SET ${set} WHERE id = 'r-2' RETURNING id`);
+    for (const set of [
+      "adult_declared = true, birth_year = NULL",
+      "birth_year = 1990",
+      `rules_version = '${"b".repeat(64)}'`,
+      "eligibility_basis = 'list'",
+      "registered_at = '2020-01-01'",
+    ]) {
+      await expect(change(set), set).rejects.toThrow(/contest_registrations_learner_columns/);
+    }
+    expect(await change("display_name = 'Second Coder', checked_at = now(), check_result = '{\"camera\": true}'")).toEqual([{ id: "r-2" }]);
+    expect(await change("state = 'withdrawn', withdrawn_at = now()")).toEqual([{ id: "r-2" }]);
+    // Staff may, after the service's own checks.
+    await as(staff, `UPDATE contest_registrations SET eligibility_basis = 'list' WHERE id = 'r-2'`);
+    expect(await as(staff, `SELECT adult_declared, birth_year, display_name FROM contest_registrations WHERE id = 'r-2'`)).toEqual([
+      { adult_declared: false, birth_year: 2012, display_name: "Second Coder" },
+    ]);
+  });
+
+  it("let a learner register without a system check or a disqualification already written", async () => {
+    await sql.exec(`RESET ROLE`);
+    await sql.exec(`INSERT INTO learners (id, org_id, email, name, password_hash) VALUES ('l-3', 'org-a', 'three@x.in', 'Three', 'x')`);
+    await sql.exec(`SET ROLE parikshaa_app`);
+    const register = (extraColumns: string, extraValues: string) =>
+      as(learner("l-3"), `INSERT INTO contest_registrations (org_id, id, contest_id, learner_id, display_name, adult_declared, rules_version, eligibility_basis${extraColumns})
+                          VALUES ('org-a', 'r-3', 'ct-1', 'l-3', 'Three', true, '${HASH}', 'open'${extraValues})`);
+    await expect(register(", checked_at, check_result", `, now(), '{"ok": true}'`)).rejects.toThrow(/row-level security/);
+    await expect(register(", disqualified_by, disqualified_reason", `, 'me', 'nothing'`)).rejects.toThrow(/row-level security/);
+    await register("", "");
+  });
+
   it("keep scoreboard names readable, unique in the contest whatever their case, and free again once withdrawn", async () => {
     const rename = (name: string) => as(staff, `UPDATE contest_registrations SET display_name = $1 WHERE id = 'r-2'`, [name]);
     for (const bad of ["x", "a".repeat(41), " Padded", "Two‮owt", "Zero​width", "Bell\u0007", "a/b", "a\\b", "Line\nbreak"]) {
       await expect(rename(bad), JSON.stringify(bad)).rejects.toThrow(/check/);
     }
+    // Nothing invisible: an Arabic letter mark, a soft hyphen, Hangul fillers, a Mongolian vowel separator, a
+    // no-break space, a variation selector, a tag character.
+    for (const bad of ["a\u061cb", "So\u00adft", "\u3164\u3164", "a\u180eb", "Non\u00a0break", "a\ufe0fb", "a\u{e0041}b"]) {
+      await expect(rename(bad), JSON.stringify(bad)).rejects.toThrow(/check/);
+    }
+    // Composed only: the same name in two spellings is one name, and the index sees it.
+    await rename("Jos\u00e9");
+    await expect(rename("Jose\u0301")).rejects.toThrow(/check/);
     await rename("राहुल_K-99.x");
     await expect(rename("CODER ONE")).rejects.toThrow(/contest_registrations_name/);
+    await as(staff, `UPDATE contest_registrations SET display_name = 'Jos\u00e9' WHERE id = 'r-1'`);
+    await expect(rename("Jos\u00e9")).rejects.toThrow(/contest_registrations_name/);
     await as(staff, `UPDATE contest_registrations SET state = 'withdrawn', withdrawn_at = now() WHERE id = 'r-1'`);
     await rename("coder one");
     // A learner who is not an adult gives their year of birth.
@@ -307,17 +350,44 @@ describe("registrations, devices, the phone and a guardian (0092)", () => {
     expect(await as(candidate("att-1"), `DELETE FROM contest_eye_links RETURNING id`)).toEqual([]);
   });
 
-  it("keep a guardian's consent to the learner's eyes and staff's hands: one live request, given only with the notice agreed to", async () => {
-    const ask = (id: string) =>
+  it("keep a guardian's consent in staff's hands: one live request, given only with the notice agreed to, never read by the learner", async () => {
+    const ask = (id: string, codeHash = HASH) =>
       as(staff, `INSERT INTO contest_guardian_consents (org_id, id, registration_id, learner_id, channel, contact, code_hash, code_expires_at)
-                 VALUES ('org-a', $1, 'r-2', 'l-2', 'email', 'parent@home.in', $2, now() + interval '10 minutes')`, [id, HASH]);
+                 VALUES ('org-a', $1, 'r-2', 'l-2', 'email', 'parent@home.in', $2, now() + interval '10 minutes')`, [id, codeHash]);
+    await expect(ask("g-1", "not-a-hex-hmac".padEnd(64, "!"))).rejects.toThrow(/check/);
     await ask("g-1");
     await expect(ask("g-2")).rejects.toThrow(/contest_guardian_consents_live/);
-    expect(await as(learner("l-2"), `SELECT id, state FROM contest_guardian_consents`)).toEqual([{ id: "g-1", state: "pending" }]);
+    // The minor whose consent it is reads neither the code's HMAC nor the guardian's contact: the service says where it stands.
+    expect(await as(learner("l-2"), `SELECT id, contact, code_hash FROM contest_guardian_consents`)).toEqual([]);
     expect(await as(learner("l-1"), `SELECT id FROM contest_guardian_consents`)).toEqual([]);
     expect(await as(learner("l-2"), `UPDATE contest_guardian_consents SET state = 'given' RETURNING id`)).toEqual([]);
+    // Five wrong codes in all lock it.
+    await as(staff, `UPDATE contest_guardian_consents SET tries = 5 WHERE id = 'g-1'`);
+    await expect(as(staff, `UPDATE contest_guardian_consents SET tries = 6 WHERE id = 'g-1'`)).rejects.toThrow(/check/);
     await expect(as(staff, `UPDATE contest_guardian_consents SET state = 'given', decided_at = now(), code_hash = NULL WHERE id = 'g-1'`)).rejects.toThrow(/check/);
     await as(staff, `UPDATE contest_guardian_consents SET state = 'given', decided_at = now(), code_hash = NULL, notice_version = 2, notice_hash = $1 WHERE id = 'g-1'`, [HASH]);
+  });
+
+  it("let nobody in who is not an adult without a guardian's consent given (§12.2)", async () => {
+    await as(staff, `UPDATE contest_registrations SET adult_declared = false, birth_year = 2011 WHERE id = 'r-2'`);
+    const enter = () => as(staff, `UPDATE contest_registrations SET invitation_id = 'inv-2', attempt_id = 'att-2' WHERE id = 'r-2'`);
+    await expect(enter()).rejects.toThrow(/guardian_consent_required/);
+    await as(staff, `INSERT INTO contest_guardian_consents (org_id, id, registration_id, learner_id, channel, contact, code_hash, code_expires_at)
+                     VALUES ('org-a', 'g-1', 'r-2', 'l-2', 'email', 'parent@home.in', $1, now() + interval '10 minutes')`, [HASH]);
+    await expect(enter()).rejects.toThrow(/guardian_consent_required/);
+    await as(staff, `UPDATE contest_guardian_consents SET state = 'refused', decided_at = now(), code_hash = NULL WHERE id = 'g-1'`);
+    await expect(enter()).rejects.toThrow(/guardian_consent_required/);
+    await as(staff, `INSERT INTO contest_guardian_consents (org_id, id, registration_id, learner_id, channel, contact, state, notice_version, notice_hash, decided_at)
+                     VALUES ('org-a', 'g-2', 'r-2', 'l-2', 'email', 'parent@home.in', 'given', 1, $1, now())`, [HASH]);
+    await enter();
+    // An adult's needs none (r-1 entered at the seed); nor is a registration let in at its making without one.
+    await sql.exec(`RESET ROLE`);
+    await sql.exec(`INSERT INTO learners (id, org_id, email, name, password_hash) VALUES ('l-3', 'org-a', 'three@x.in', 'Three', 'x')`);
+    await sql.exec(`SET ROLE parikshaa_app`);
+    await expect(
+      as(staff, `INSERT INTO contest_registrations (org_id, id, contest_id, learner_id, display_name, adult_declared, birth_year, rules_version, eligibility_basis, invitation_id)
+                 VALUES ('org-a', 'r-3', 'ct-1', 'l-3', 'Three', false, 2012, '${HASH}', 'open', 'inv-3')`),
+    ).rejects.toThrow(/guardian_consent_required/);
   });
 });
 
@@ -371,6 +441,16 @@ describe("proctoring, invigilation and the judge (0093)", () => {
     expect(await count(staff, "blur.long")).toEqual([{ n: 1 }]);
     expect(await count(staff, "blur.long")).toEqual([{ n: 2 }]);
     await count(staff, "fullscreen_exit.counted");
+    // The phone's and the server's under their own keys; a span still open keeps when it began.
+    await count(staff, "tab_hidden.phone");
+    await as(staff, `INSERT INTO proctor_event_counts (org_id, attempt_id, kind, n, open_since, first_at, last_at)
+                     VALUES ('org-a', 'att-1', 'camera_off.server', 1, now() - interval '45 seconds', now(), now())`);
+    expect(await as(staff, `SELECT kind, away_ms, open_since IS NOT NULL AS open FROM proctor_event_counts WHERE kind LIKE '%.%' ORDER BY kind`)).toEqual([
+      { kind: "blur.long", away_ms: 2500, open: false },
+      { kind: "camera_off.server", away_ms: 0, open: true },
+      { kind: "fullscreen_exit.counted", away_ms: 2500, open: false },
+      { kind: "tab_hidden.phone", away_ms: 2500, open: false },
+    ]);
     await expect(count(staff, "Blur Long")).rejects.toThrow(/check/);
     await expect(count(candidate("att-1"), "blur")).rejects.toThrow(/row-level security/);
     expect(await as(candidate("att-1"), `SELECT kind FROM proctor_event_counts`)).toEqual([]);
@@ -571,17 +651,22 @@ describe("export jobs (0095)", () => {
   it("hand a worker the oldest queued job of any organisation, once, then a running one gone quiet", async () => {
     await job("org-b", "j-b", "ct-b", "2026-12-21T09:00:00Z");
     await job("org-a", "j-a", "ct-1", "2026-12-21T09:01:00Z");
-    expect(await next("2026-12-21T10:00:00Z", "2026-12-21T09:58:00Z")).toEqual([{ org_id: "org-b", id: "j-b" }]);
-    expect(await next("2026-12-21T10:00:01Z", "2026-12-21T09:58:01Z")).toEqual([{ org_id: "org-a", id: "j-a" }]);
+    expect(await next("2026-12-21T10:00:00Z", "2026-12-21T09:58:00Z")).toEqual([{ org_id: "org-b", id: "j-b", claim: 1 }]);
+    expect(await next("2026-12-21T10:00:01Z", "2026-12-21T09:58:01Z")).toEqual([{ org_id: "org-a", id: "j-a", claim: 1 }]);
     expect(await next("2026-12-21T10:00:02Z", "2026-12-21T09:58:02Z")).toEqual([]);
     expect(await as(scope("org-b", "staff"), `SELECT state, started_at, heartbeat_at FROM contest_export_jobs`)).toEqual([
       { state: "running", started_at: new Date("2026-12-21T10:00:00Z"), heartbeat_at: new Date("2026-12-21T10:00:00Z") },
     ]);
-    // j-b's worker goes quiet: past the stale mark it is taken again, keeping when it first started.
-    expect(await next("2026-12-21T10:05:00Z", "2026-12-21T10:00:00.5Z")).toEqual([{ org_id: "org-b", id: "j-b" }]);
-    expect(await as(scope("org-b", "staff"), `SELECT started_at, heartbeat_at FROM contest_export_jobs`)).toEqual([
-      { started_at: new Date("2026-12-21T10:00:00Z"), heartbeat_at: new Date("2026-12-21T10:05:00Z") },
+    // j-b's worker goes quiet: past the stale mark it is taken again under a new claim, keeping when it first started.
+    expect(await next("2026-12-21T10:05:00Z", "2026-12-21T10:00:00.5Z")).toEqual([{ org_id: "org-b", id: "j-b", claim: 2 }]);
+    expect(await as(scope("org-b", "staff"), `SELECT started_at, heartbeat_at, claim FROM contest_export_jobs`)).toEqual([
+      { started_at: new Date("2026-12-21T10:00:00Z"), heartbeat_at: new Date("2026-12-21T10:05:00Z"), claim: 2 },
     ]);
+    // The first worker, slow but alive, beats with its old claim: nothing changes, and it learns it is not its job.
+    const beat = (claim: number, at: string) =>
+      as(scope("org-b", "staff"), `UPDATE contest_export_jobs SET heartbeat_at = $2, progress = 50 WHERE id = 'j-b' AND state = 'running' AND claim = $1 RETURNING claim`, [claim, at]);
+    expect(await beat(1, "2026-12-21T10:05:30Z")).toEqual([]);
+    expect(await beat(2, "2026-12-21T10:05:30Z")).toEqual([{ claim: 2 }]);
     await expect(next("2026-12-21T10:05:00Z", "2026-12-21T10:06:00Z")).rejects.toThrow(/goes quiet before now/);
   });
 });

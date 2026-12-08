@@ -20,13 +20,19 @@
 -- contest_guardian_consents: owner, 8 Dec 2026 (§12.2): anyone may take a
 -- contest; for a learner under 18 a guardian agrees, by a one-time code sent
 -- to them, to their version of the contest's notice before the contest opens.
--- The code is kept only as its SHA-256.
+-- The code is kept only as an HMAC under the server's key of the row's id and
+-- the code (as candidate_codes, 0070): a short code's plain hash is reversed
+-- in moments. A registration that is not an adult's is never let in (its
+-- invitation linked) without a consent given: the database holds that too.
 --
 -- Row-level security: staff manage everything. A learner reads and adds their
 -- own registration, and changes it only while it is theirs to change (before
--- the lobby: no invitation, no attempt, never once disqualified); a learner
--- reads their own guardian consent, which the service writes. A candidate (an
--- attempt's token) reads and writes its own attempt's device and phone link.
+-- the lobby: no invitation, no attempt, never once disqualified), and then only
+-- its state, name and system check: never their age, the rules they agreed to,
+-- why they may take it, or when they registered. A guardian's consent is staff's
+-- alone: the service tells the learner where it stands, never the code's HMAC
+-- or the guardian's contact. A candidate (an attempt's token) reads and writes
+-- its own attempt's device and phone link.
 --
 -- New tables only. The foreign keys take a SHARE ROW EXCLUSIVE lock on
 -- learners and attempts until the file commits; no lock is waited for over
@@ -39,12 +45,15 @@ CREATE TABLE contest_registrations (
   contest_id          text        NOT NULL,
   learner_id          text        NOT NULL REFERENCES learners (id),
   state               text        NOT NULL DEFAULT 'registered' CHECK (state IN ('registered', 'withdrawn', 'disqualified')),
-  -- 2-40 letters, digits, spaces, '.', '-', '_' (core contest.ts displayNameProblem); no control,
-  -- direction or zero-width character, no slash, no backslash, nothing around it.
+  -- 2-40 letters, digits, spaces, '.', '-', '_' (core contest.ts displayNameProblem, which the service
+  -- asks first). Held here too: nothing around it, composed (NFC: two names that look alike are the same
+  -- text, so the unique index below sees them), and no control, direction, zero-width, filler or other
+  -- invisible character (Unicode's default-ignorables), no space but the plain one, no slash or backslash.
   display_name        text        NOT NULL CHECK (
                         length(display_name) BETWEEN 2 AND 40
                         AND display_name = btrim(display_name)
-                        AND display_name !~ '[[:cntrl:]/\\​-‏‪-‮⁠-⁩﻿]'),
+                        AND display_name IS NFC NORMALIZED
+                        AND display_name !~ '[\u0001-\u001f\u007f-\u00a0\u00ad\u034f\u061c\u115f\u1160\u1680\u17b4\u17b5\u180b-\u180f\u2000-\u200f\u2028-\u202f\u205f-\u206f\u3000\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb\U0001bca0-\U0001bca3\U0001d173-\U0001d17a\U000e0000-\U000e0fff/\\]'),
   -- "I am 18 or older", as the learner said it. Not: they gave their year of
   -- birth, and the lobby asks a guardian's consent (contest_guardian_consents).
   adult_declared      boolean     NOT NULL,
@@ -142,15 +151,17 @@ CREATE TABLE contest_guardian_consents (
   id              text        NOT NULL,
   registration_id text        NOT NULL,
   learner_id      text        NOT NULL REFERENCES learners (id),
-  -- How the guardian is reached; blanked ('') when the learner is erased.
+  -- How the guardian is reached; blanked ('') when the learner is erased (ContestStore.forgetLearner).
   channel         text        NOT NULL CHECK (channel IN ('email', 'phone')),
   contact         text        NOT NULL CHECK (length(contact) <= 254),
   guardian_name   text        NOT NULL DEFAULT '' CHECK (length(guardian_name) <= 120),
-  -- SHA-256 of the one-time code (never the code); NULL once used, refused or replaced.
-  code_hash       char(64),
+  -- HMAC-SHA256 (server key) of the row's id and the one-time code, in hex; never the code, never its
+  -- plain hash. NULL once used, refused or replaced.
+  code_hash       char(64)    CHECK (code_hash IS NULL OR code_hash ~ '^[0-9a-f]{64}$'),
   code_expires_at timestamptz,
-  tries           integer     NOT NULL DEFAULT 0 CHECK (tries BETWEEN 0 AND 10),
-  sends           integer     NOT NULL DEFAULT 0 CHECK (sends BETWEEN 0 AND 10),
+  -- Wrong codes, across every resend of the request: at 5 it is locked.
+  tries           integer     NOT NULL DEFAULT 0 CHECK (tries BETWEEN 0 AND 5),
+  sends           integer     NOT NULL DEFAULT 0 CHECK (sends BETWEEN 0 AND 5),
   last_sent_at    timestamptz,
   state           text        NOT NULL DEFAULT 'pending' CHECK (state IN ('pending', 'given', 'refused', 'expired', 'revoked')),
   -- The guardian's notice as shown (version and SHA-256), as consent_given holds a candidate's.
@@ -201,10 +212,13 @@ CREATE POLICY contest_guardian_consents_staff ON contest_guardian_consents
 CREATE POLICY contest_registrations_learner_read ON contest_registrations FOR SELECT
   USING (current_setting('parikshaa.actor', true) = 'learner'
          AND learner_id = nullif(current_setting('parikshaa.learner_id', true), ''));
+-- Registered, nothing else yet: no system check (the check writes that), no invitation, no disqualification.
 CREATE POLICY contest_registrations_learner_add ON contest_registrations FOR INSERT
   WITH CHECK (current_setting('parikshaa.actor', true) = 'learner'
               AND learner_id = nullif(current_setting('parikshaa.learner_id', true), '')
-              AND state = 'registered' AND invitation_id IS NULL AND attempt_id IS NULL AND disqualified_at IS NULL);
+              AND state = 'registered' AND invitation_id IS NULL AND attempt_id IS NULL
+              AND checked_at IS NULL AND check_result IS NULL
+              AND disqualified_at IS NULL AND disqualified_by IS NULL AND disqualified_reason IS NULL);
 -- Withdraw, register again, the system check, the name: before the lobby, and never out of disqualified.
 CREATE POLICY contest_registrations_learner_change ON contest_registrations FOR UPDATE
   USING (current_setting('parikshaa.actor', true) = 'learner'
@@ -213,9 +227,50 @@ CREATE POLICY contest_registrations_learner_change ON contest_registrations FOR 
   WITH CHECK (current_setting('parikshaa.actor', true) = 'learner'
               AND learner_id = nullif(current_setting('parikshaa.learner_id', true), '')
               AND state IN ('registered', 'withdrawn') AND invitation_id IS NULL AND attempt_id IS NULL AND disqualified_at IS NULL);
-CREATE POLICY contest_guardian_consents_learner ON contest_guardian_consents FOR SELECT
-  USING (current_setting('parikshaa.actor', true) = 'learner'
-         AND learner_id = nullif(current_setting('parikshaa.learner_id', true), ''));
+
+-- Which columns a learner may change: the policy above says which rows, and the column grant below is the
+-- application role's, shared with staff. State, withdrawn_at, the system check and the name only (§4.1):
+-- re-registering with another age, rules or basis goes through the service's staff scope, after its checks.
+CREATE FUNCTION contest_registrations_learner_columns() RETURNS trigger
+  LANGUAGE plpgsql SET search_path = '' AS $$
+BEGIN
+  IF current_setting('parikshaa.actor', true) = 'learner'
+     AND (NEW.org_id, NEW.id, NEW.contest_id, NEW.learner_id, NEW.adult_declared, NEW.birth_year, NEW.rules_version,
+          NEW.eligibility_basis, NEW.registered_at, NEW.invitation_id, NEW.attempt_id, NEW.disqualified_by,
+          NEW.disqualified_at, NEW.disqualified_reason)
+         IS DISTINCT FROM
+         (OLD.org_id, OLD.id, OLD.contest_id, OLD.learner_id, OLD.adult_declared, OLD.birth_year, OLD.rules_version,
+          OLD.eligibility_basis, OLD.registered_at, OLD.invitation_id, OLD.attempt_id, OLD.disqualified_by,
+          OLD.disqualified_at, OLD.disqualified_reason) THEN
+    RAISE EXCEPTION 'contest_registrations_learner_columns: a learner changes only the state, withdrawn_at, the system check and the name'
+      USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER contest_registrations_learner_columns
+  BEFORE UPDATE ON contest_registrations
+  FOR EACH ROW EXECUTE FUNCTION contest_registrations_learner_columns();
+
+-- Guardian sahmati na de to contest nahi khulta (§12.2): a registration that is not an adult's gets its
+-- invitation (the lobby's first step to an attempt) only with a guardian's consent given. The service refuses
+-- first (403 guardian_consent_required); this holds it whatever writes the row.
+CREATE FUNCTION contest_registrations_guardian_gate() RETURNS trigger
+  LANGUAGE plpgsql SET search_path = '' AS $$
+BEGIN
+  IF NEW.invitation_id IS NOT NULL AND NOT NEW.adult_declared
+     AND (TG_OP = 'INSERT' OR OLD.invitation_id IS NULL)
+     AND NOT EXISTS (SELECT 1 FROM public.contest_guardian_consents g
+                      WHERE g.org_id = NEW.org_id AND g.registration_id = NEW.id AND g.state = 'given') THEN
+    RAISE EXCEPTION 'guardian_consent_required: registration % is not an adult''s and has no guardian''s consent', NEW.id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER contest_registrations_guardian_gate
+  BEFORE INSERT OR UPDATE OF invitation_id ON contest_registrations
+  FOR EACH ROW EXECUTE FUNCTION contest_registrations_guardian_gate();
 
 -- A candidate: their own attempt's device and phone link, to read, add and change; never to delete (only
 -- staff erase them), so a device in use cannot be made to disappear from under the lock.
@@ -238,8 +293,8 @@ BEGIN
   END LOOP;
 END $$;
 
--- Every column but the row's identity may change (the service's staff scope sets the invitation,
--- the attempt, a disqualification); the learner's policy above holds what a learner may.
+-- Every column but the row's identity may change in the service's staff scope (the invitation, the attempt,
+-- a disqualification, a registration made again); what a learner may is the policy and the trigger above.
 GRANT SELECT, INSERT ON contest_registrations TO parikshaa_app;
 GRANT UPDATE (state, display_name, adult_declared, birth_year, rules_version, eligibility_basis, registered_at, withdrawn_at,
               checked_at, check_result, invitation_id, attempt_id, disqualified_by, disqualified_at, disqualified_reason)
