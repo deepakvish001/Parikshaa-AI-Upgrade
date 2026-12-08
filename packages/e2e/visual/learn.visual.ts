@@ -136,7 +136,8 @@ async function open(page: Page, path: string, theme: "light" | "dark", signedIn 
   }
   if (path === "/plan") await expect(page.getByRole("region", { name: "Target companies" })).toContainText("Infosys");
   if (path === "/onboarding") await expect(page.getByRole("button", { name: /^DSA for placements/ })).toBeVisible();
-  if (path.startsWith("/problems/")) {
+  // A problem's workspace (not its editorial's own page, which has no editor: lane 2F checks that page itself).
+  if (path.startsWith("/problems/") && !path.endsWith("/editorial")) {
     // The editor's own chunk, and the hint (in the problem pane, a hidden tab on a phone).
     await expect(page.locator(".cm-content")).toContainText(site === SQL ? "SELECT" : "n = int(input())");
     // Hint 1 is a button when its author wrote it (free); otherwise, while Sahayak's AI is coming soon (142t),
