@@ -5415,3 +5415,94 @@ batch FIX ke saath wapas. Galti ki lines owner ko FIX message me do (Hissa B, FI
 **Phir:** content branch par commit, PR, CI hari, merge, "Content import (VM)" se staging, acceptance, tracker
 (`docs/PREP-TRACKER.md`: 142 ki row aur Build log) aur `docs/LEARN-HANDOFF.md`. Publish owner ka (TOTP) ya Content
 reviewer ka.
+
+### Batch se chalana (API par, owner ke credit se)
+
+Owner ka faisla (8 Dec 2026, PREP-TRACKER "Faisle"): baaki content API ke **Message Batches** raaste se banega, owner ke
+credit par (batch ka daam list price ka aadha). Script: `scripts/content-batch.mjs` (test `content-batch.test.ts`, bina
+network ke). Wahi prompts jaate hain jo is file me hain: system me **P0** aur kaam ka **COPY THIS** box (cache ke saath),
+user message me kaam ka **INPUT** aur ek chhota "BATCH MODE" note. Script kuch import ya publish nahi karta.
+
+**Model ka naam repo me kabhi nahi** (koi file, comment ya commit). Model `--model <model-id>` se ya untracked
+`.content-batch/config.json` se aata hai; daam bhi wahin se (`--price-in`, `--price-out`, `--price-cache-read`: list price,
+USD per million tokens, provider ke price page se). API key sirf environment variable me (jo SDK khud padhta hai,
+`ANTHROPIC_API_KEY`); script use kabhi print ya file me nahi likhta. Key na ho to `submit`, `status`, `fetch` kuch nahi
+bhejte; `plan`, `submit --dry-run`, `fix --dry-run`, `check` bina key ke chalte hain. Cloud session ka network proxy ke
+peeche hai: Node ka fetch proxy tabhi maanta hai jab `NODE_USE_ENV_PROXY=1` ho, isliye `HTTPS_PROXY` dikhe to script khud
+ko isi ke saath dobara chalata hai (kuch karna nahi).
+
+Config ka dhaancha (`.gitignore` me hai; har kaam ka alag model, effort ya daam `jobs` me; flag config se upar):
+
+```json
+{
+  "model": "<model-id>",
+  "prices": { "in": 0, "out": 0, "cache_read": 0 },
+  "jobs": {
+    "P3": { "model": "<sasta-model-id>", "prices": { "in": 0, "out": 0, "cache_read": 0 } },
+    "P6": { "effort": "xhigh" }
+  }
+}
+```
+
+**Chat ke kai replies ek reply me kaise:** batch ka har request ek hi turn hai, koi "continue" nahi likh sakta. Isliye
+INPUT ke neeche ka note kehta hai: READY mat likho; kaam ki saari files isi ek reply me, kaam ke kram me (P2 ke Reply
+1–4, P6/P10 ke Reply 1, 2, 3, 4+, P6b ke Reply 1–5 ek ke baad ek); `NEXT:` aur `CONTINUES:` nahi, har file poori; aakhir
+me SELF-CHECK. MCQ (P3, P5): ek INPUT box ke saare sawaal ek reply me, isliye ek box me **20 tak** (`count`); zyada ho to
+box ko todo (har box ka apna `first number` aur mix ka hissa). P10 ka system: P0, phir P6 ka box, phir P10 ka box (A2).
+**FIX** usi chat jaisa: request me teen turn: user (wahi INPUT), assistant (item ki files jaisi abhi hain), user (FIX box
++ gates ki lines + note). Jo reply lambai ki seema (`max_tokens`) par kata, uski kati ya chhooti files FIX me "missing"
+ke saath maangi jaati hain, aur us round me run ki poori seema (`--max-tokens-cap`, default 128000) milti hai. Jo item
+errored ya expired hua, wo wahi request dobara jaata hai. Jo item AI ne mana kiya (refusal), wo FIX me apne aap nahi
+jaata (`--include-refused`).
+
+**Kaun sa kaam, INPUT kahan se:**
+
+| Kaam | `plan` ka chunav | INPUT |
+|---|---|---|
+| P1 | `--stage S0,S1` · `--level L0` · `--chapters` · `--slugs` · `--limit N` (`--all`: jo lamba ho chuka wo bhi) | packet, apne aap (`content-prompt-inputs.mjs` ke functions) |
+| P2 | `--stage` · `--slugs <chapter>` (default sirf 2,500 shabd se kam wale; `--all`) | packet, apne aap |
+| P4 | `--slugs` · `--limit` | packet, apne aap (CONTENT-TODO Kaam 3; `prime-check-flag` namoona hai, nahi jaata) |
+| P6b | `--cards <chapter>` · `--stage S6` | chapter card, apne aap |
+| P6 | `--plans <P6b ka run>` `--cards <chapter>` · `--level` · `--slugs` | card + plan ki line (plan card se mel na khaye to mana) |
+| P3, P5, P10, P6 checkpoint | `--input <file>` | file me ek ya zyada bhare hue INPUT box (har box apni pehli line se shuru, jaise `INPUT FOR P3`, `CHECKPOINT CARD`) |
+
+**Pilot (10 S0 problems ke lambe editorial, P1).** Pehle `npm ci && npm run build` (check ke gates `packages/api/dist`
+se chalte hain). Pilot me `--max-usd 10`; bulk me `--max-usd 180` (andaaza moota hai, $200 me $20 ki jagah chhodo).
+`--max-usd` poore ledger par lagta hai: kharch ho chuka + jo batch abhi chal rahe (unka andaaza) + ye run.
+
+```text
+node scripts/content-batch.mjs plan --job P1 --stage S0 --limit 10 --name P1-S0-pilot \
+  --model <model-id> --price-in <USD> --price-out <USD> --price-cache-read <USD> --max-usd 10
+node scripts/content-batch.mjs submit P1-S0-pilot --max-usd 10 --dry-run   # kya jaayega; API call nahi
+node scripts/content-batch.mjs submit P1-S0-pilot --max-usd 10             # bhejo (budget se upar ho to mana)
+node scripts/content-batch.mjs status P1-S0-pilot                          # haal
+node scripts/content-batch.mjs fetch P1-S0-pilot --wait                    # khatam hone par files (har 60 s dekhta)
+node scripts/content-batch.mjs check P1-S0-pilot                           # intake G1-G6, sirf dry run
+node scripts/content-batch.mjs fix P1-S0-pilot --max-usd 10 --dry-run      # fail wale ka FIX round, dekho
+node scripts/content-batch.mjs fix P1-S0-pilot --max-usd 10                # bhejo (run P1-S0-pilot-fix1)
+node scripts/content-batch.mjs fetch P1-S0-pilot-fix1 --wait               # files pehle run ki delivery me
+node scripts/content-batch.mjs check P1-S0-pilot
+node scripts/content-batch.mjs ledger                                      # kul kharch aur pending
+```
+
+`plan` offline andaaza deta hai: input = akshar / 3.5 (`--exact`: API ka token counter, key chahiye), output = kaam ki
+lambai ka target (dono bhasha) + effort ke hisaab se sochne ka hissa; "expected" aur "worst case" (koi cache hit nahi,
+har request apne `max_tokens` tak). Fetch ke baad asli kharch ledger me (`.content-batch/ledger.json`, untracked) aur
+ek line: asli output tokens andaaze ke kitne guna. Wo guna config me us kaam ka `"output_factor"` bana do, agla andaaza
+sahi aayega.
+
+**Run ka folder** `content/incoming/batch/<run>/` (git me sirf README): `requests.jsonl`, `manifest.json` (plan);
+`replies/<custom_id>.md` (AI ka poora jawab), `report.json` (har item: status, stop reason, usage, kharch, likhi files,
+chhooti files), `state.json`, `delivery/` (A3 wala dhaancha) (fetch); `check.json`, `report.md` (check). FIX round
+`<run>-fix<N>` alag folder hai, par uski files pehle run ki `delivery/` me jaati hain (purani `<run>-fix<N>/replaced/`
+me).
+
+**report.md kaise padhein:** "Saar" me items, paas, fail, jawab nahi aaya (errored, expired, ya koi file nahi), AI ne
+mana kiya, aur kharch (is run + iske FIX rounds, aur poora ledger). "Har item" table me har `custom_id` ka nateeja aur
+pehli galti (baaki `check.json` me). PASS ka matlab: Hissa C ke gates (P1/P2 intake G1–G6; P3/P5/P6/P10 validator
+`--no-run` + depth; P4 `content-marker-patch.mjs`; P6b plan card se mel + converter + validator) ne dry run me kuch nahi
+pakda. Code chala kar poora gate: `check <run> --run-code` (Docker, ya `--unsafe-local` sirf disposable container me).
+P4 ke check me trace harness chalta hai: `check <run> --unsafe-local` (Hissa C ki P4 command jaisa) ya runner
+(`CONTENT_RUNNER_URL`).
+PASS ke baad bhi review (10 me 1 item poora) aur import Hissa C ki commands se, delivery folder par. `content-intake.mjs`
+sab-ya-kuch-nahi likhta: import tab karo jab saare items PASS hon, ya PASS wale items alag folder me copy karke.
