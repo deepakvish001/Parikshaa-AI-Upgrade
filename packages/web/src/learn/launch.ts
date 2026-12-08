@@ -34,10 +34,11 @@ export const LAUNCH_HOME = "courses";
 /**
  * The addresses launch mode opens as they are: its screens, a course
  * (`course/<id>`, and `course`, which goes on to one), a lesson and a
- * problem's workspace (a course's own, with the editorial inside), and
- * signing in and up. Onboarding makes a plan, which is not shown yet.
+ * problem's workspace (a course's own, with the editorial's short form inside) and its editorial's page, and
+ * signing in and up. Onboarding makes a plan, which is not shown yet. (`/editorial` is only ever a problem's:
+ * `routeOf` gives no other.)
  */
-const LAUNCH_SUB = /^(lessons|problems|course)\/[a-z0-9][a-z0-9-]{0,120}$/;
+const LAUNCH_SUB = /^(lessons|problems|course)\/[a-z0-9][a-z0-9-]{0,120}(\/editorial)?$/;
 /** Shown, but not offered in the side bar, the tabs or Ctrl+K. */
 const LAUNCH_ALSO: readonly string[] = ["signin", "signup", "course"];
 
