@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { MEDIA_CHILD_ENV, MEDIA_OUT_MAX_BYTES, MEDIA_PIPELINE, MediaEncoder, MediaRefused, normaliseImage } from "./content-media-encode.js";
+import { encoderSelfTest, MEDIA_CHILD_ENV, MEDIA_OUT_MAX_BYTES, MEDIA_PIPELINE, MediaEncoder, MediaRefused, normaliseImage } from "./content-media-encode.js";
 
 /**
  * The picture encoder (plan P13; F3-media.md §3.3 M6, F3-A8, F3-A15): every picture re-encoded to WebP in a child
@@ -121,10 +121,16 @@ describe("the child process", () => {
   it("refuses an answer it cannot read, and a child that crashes", async () => {
     const garbage = stand("garbage.mjs", `process.stdout.write("not json\\n");`);
     await expect(normaliseImage(Buffer.alloc(10), { worker: garbage })).rejects.toMatchObject({ code: "crashed" });
-    const crash = stand("crash.mjs", `process.exit(3);`);
-    await expect(normaliseImage(Buffer.alloc(10), { worker: crash })).rejects.toMatchObject({ code: "crashed" });
+    const crash = stand("crash.mjs", `process.stderr.write("Error: Could not load the sharp module"); process.exit(3);`);
+    await expect(normaliseImage(Buffer.alloc(10), { worker: crash })).rejects.toMatchObject({ code: "crashed", detail: "exit 3: Error: Could not load the sharp module" });
     const short = stand("short.mjs", `process.stdout.write(JSON.stringify({ ok: true, format: "png", large: { width: 1, height: 1, bytes: 100 }, small: null }) + "\\nabc");`);
     await expect(normaliseImage(Buffer.alloc(10), { worker: short })).rejects.toMatchObject({ code: "crashed" });
+  });
+
+  it("checks itself through the real child before a deploy, and says what failed when it cannot", async () => {
+    expect(await encoderSelfTest()).toMatchObject({ ok: true, width: 64, height: 48 });
+    const crash = stand("crash-self.mjs", `process.stderr.write("ulimit: bad option"); process.exit(2);`);
+    expect(await encoderSelfTest({ worker: crash })).toEqual({ ok: false, error: expect.stringMatching(/^crashed: .*\(exit 2: ulimit: bad option\)$/) });
   });
 
   it("runs one encode at a time per organisation, while another organisation's goes on", async () => {

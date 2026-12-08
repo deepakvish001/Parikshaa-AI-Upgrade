@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { posix } from "node:path";
 import type { ContentType } from "@parikshaa/store";
 import type { ManifestTrack, McqItem, MediaRef } from "./content/types.js";
-import { inspectPicture } from "./content-media-inspect.js";
+import { bundlePictureProblems, inspectPicture } from "./content-media-inspect.js";
 import { placementTierProblem } from "./content-publish-rules.js";
 import type { RuleContext, RuleReport } from "./content-rules.js";
 
@@ -135,14 +135,34 @@ export function imgMarkers(item: unknown): { readonly key: string; readonly at: 
 /** Which lock opens a picture (F3 §3.5, F3-A1, A2): a problem's statement or editorial, or a lesson. */
 export type MediaPlace = "statement" | "editorial" | "lesson";
 
-/** Fields that open with the problem's editorial (F3 §3.5); every other problem field is its statement's. */
-const EDITORIAL_FIELDS = new Set(["editorial", "explanation", "shortcut", "approaches"]);
+/**
+ * The fields a learner reads before solving, by type (F3 §3.5): a picture in one opens with the statement. Every other
+ * field (editorial, approaches, explanation, shortcut, distractors' mistakes, the revision card, related, visuals and
+ * any field added later) opens with the editorial, the more closed lock: an allow-list, so a new field never leaks.
+ * A hint is served before solving, so its pictures are the statement's, as its text is (SQL's too).
+ */
+const STATEMENT_FIELDS: Partial<Record<ContentType, ReadonlySet<string>>> = {
+  "dsa-problem": new Set(["statement", "input_format", "output_format", "constraints", "hints", "test_plan"]),
+  "sql-problem": new Set(["stem", "hints"]),
+  mcq: new Set(["stem", "passage", "options", "images"]),
+};
 
-/** Where a marker at `at` shows its picture: a lesson's anywhere (its quiz and tasks take its lock, F3-A2). */
-export function placeOf(type: ContentType, at: string): MediaPlace {
+/**
+ * Where a marker at `at` shows its picture: a lesson's anywhere (its quiz and tasks take its lock, F3-A2); a problem's
+ * per `STATEMENT_FIELDS`. A DSA test's explanation is the statement's only in the samples group, the one learners see;
+ * give `item` to tell, else every test counts as hidden.
+ */
+export function placeOf(type: ContentType, at: string, item?: unknown): MediaPlace {
   if (type === "lesson") return "lesson";
   const top = /^[a-z_]+/.exec(at)?.[0] ?? "";
-  return EDITORIAL_FIELDS.has(top) ? "editorial" : "statement";
+  if (!(STATEMENT_FIELDS[type]?.has(top) ?? false)) return "editorial";
+  if (top === "test_plan") {
+    const group = /^test_plan\[(\d+)\]/.exec(at)?.[1];
+    const plan = isObject(item) && Array.isArray(item.test_plan) ? item.test_plan : [];
+    const entry = group === undefined ? undefined : plan[Number(group)];
+    return isObject(entry) && entry.group === "samples" && entry.hidden !== true ? "statement" : "editorial";
+  }
+  return "statement";
 }
 
 const OPEN_FIRST: readonly MediaPlace[] = ["statement", "editorial", "lesson"];
@@ -183,7 +203,7 @@ const resolve = (itemFile: string, file: string) => posix.normalize(posix.join(p
 
 /** Every picture the item names, with its file and its place; and every marker. */
 export function collectMedia(type: ContentType, item: unknown, context: RuleContext = {}): CollectedMedia {
-  const markers = imgMarkers(item).map((m) => ({ ...m, place: placeOf(type, m.at) }));
+  const markers = imgMarkers(item).map((m) => ({ ...m, place: placeOf(type, m.at, item) }));
   if (!isObject(item)) return { entries: [], markers };
   const translations = isObject(item.translations) ? item.translations : {};
   const option = (at: string) => /(^|\.)options\[\d+\]$/.test(at);
@@ -231,8 +251,14 @@ export function collectMedia(type: ContentType, item: unknown, context: RuleCont
   return { entries, markers };
 }
 
-/** A web address: a scheme, `www.`, or a lowercase name ending in a common domain ("box.In it" is a missing space, not an address). */
-const URL_LIKE = /\b[Hh][Tt][Tt][Pp][Ss]?:\/\/|\b[Ww][Ww][Ww]\.|\b[a-z0-9-]+\.(com|org|net|in|io|dev|co)\b/;
+/**
+ * A web address, an error: a scheme, `www.`, or a lowercase name, a common domain and a path (`site.in/page`).
+ * A bare `name.in`, `.io`, `.co` or `.dev` is not one: our alts name Java's `java.io` and judge files like `t.in`
+ * ("box.In it" is a missing space, not an address).
+ */
+const URL_LIKE = /\b[Hh][Tt][Tt][Pp][Ss]?:\/\/|\b[Ww][Ww][Ww]\.|\b[a-z0-9-]+\.(com|org|net|in|io|dev|co)\/[\w-]/;
+/** A bare `name.com`, `.org` or `.net` may be a web address, a warning; one a dot or `*` follows (`java.net.URL`, `java.net.*`) is a package. */
+const BARE_DOMAIN = /\b[a-z0-9-]+\.(com|org|net)\b(?![.*]\S)/;
 /** Words that would tell the answer (F3-A10), in English or Hinglish. "right" as a side or a corner is a direction, not a verdict. */
 const ANSWER_WORDS = /\b(correct|incorrect|answers?|sahi|galat|wrong)\b|(?<!\b(?:top|bottom|upper|lower|the|to)\s)\bright\b(?!\s+(?:corner|side|half|edge|hand|end|angle|of|column|row))/i;
 
@@ -308,6 +334,7 @@ export function mediaRefProblems(type: ContentType, item: unknown, r: RuleReport
     for (const t of texts) {
       const problem = textProblem(t.text, t.kind, e.file);
       if (problem !== null) r.errors.push(`${t.where}.${t.kind}: ${problem}`);
+      else if (BARE_DOMAIN.test(t.text)) r.warnings.push(`${t.where}.${t.kind}: may be a web address (${BARE_DOMAIN.exec(t.text)![0]}); a learner cannot follow it, so say what it is in words`);
     }
     for (const [lang, t] of Object.entries(e.translations)) {
       if (t.alt !== undefined && t.alt.trim() !== "" && t.alt.trim() === e.alt.trim()) {
@@ -372,4 +399,15 @@ export function libraryProblems(entries: readonly MediaEntry[], library: Readonl
     if (source !== undefined && blockedSources.has(source)) problems.push(`${e.label}: ${e.file ?? "this picture"} was taken down; it cannot be used again`);
   }
   return problems;
+}
+
+/**
+ * The bundle's limits on its pictures together (O12, F3-A8: at most 300 pictures, 18 MB and 600 megapixels), over the
+ * files every item names, each resolved from its item's JSON file as `collectMedia` does. One call per bundle, beside
+ * the per-item rules: for the upload's intake and the offline validator (`items` as `readBundle` gives them).
+ */
+export function bundleMediaProblems(items: Iterable<{ readonly type: ContentType; readonly item: unknown; readonly file: string }>, assets: ReadonlyMap<string, Uint8Array>): string[] {
+  const paths: string[] = [];
+  for (const { type, item, file } of items) for (const e of collectMedia(type, item, { file }).entries) if (e.path !== undefined) paths.push(e.path);
+  return bundlePictureProblems(assets, paths);
 }

@@ -53,6 +53,8 @@ export class MediaRefused extends Error {
   constructor(
     readonly code: MediaRefusedCode,
     message: string,
+    /** For the server's log, never the author: the end of the child's stderr when it crashed (a shell that refused a limit, a native module that did not load). */
+    readonly detail?: string,
   ) {
     super(message);
     this.name = "MediaRefused";
@@ -121,6 +123,7 @@ function runChild(input: Uint8Array, options: EncodeOptions): Promise<Buffer> {
     const child = spawn("/bin/sh", ["-c", script, process.execPath, worker], { env: { ...MEDIA_CHILD_ENV }, stdio: ["pipe", "pipe", "pipe"] });
     const out: Buffer[] = [];
     let size = 0;
+    let errTail = Buffer.alloc(0);
     let timedOut = false;
     const timer = setTimeout(() => {
       timedOut = true;
@@ -132,7 +135,10 @@ function runChild(input: Uint8Array, options: EncodeOptions): Promise<Buffer> {
       if (size > 4 * MEDIA_OUT_MAX_BYTES) child.kill("SIGKILL");
       else out.push(part);
     });
-    child.stderr.resume();
+    child.stderr.on("data", (part: Buffer) => {
+      errTail = Buffer.concat([errTail, part]);
+      if (errTail.length > 2048) errTail = errTail.subarray(errTail.length - 2048);
+    });
     child.stdin.on("error", () => undefined);
     child.on("error", (e) => {
       clearTimeout(timer);
@@ -141,7 +147,10 @@ function runChild(input: Uint8Array, options: EncodeOptions): Promise<Buffer> {
     child.on("close", (code, signal) => {
       clearTimeout(timer);
       if (timedOut) reject(new MediaRefused("timeout", `took more than ${Math.round(timeoutMs / 1000)} s to read: make it smaller or simpler`));
-      else if (code !== 0 || signal !== null) reject(new MediaRefused("crashed", "could not be read within the encoder's limits: make it smaller, or export it again"));
+      else if (code !== 0 || signal !== null) {
+        const said = errTail.toString("utf8").trim();
+        reject(new MediaRefused("crashed", "could not be read within the encoder's limits: make it smaller, or export it again", `${signal ?? `exit ${code}`}${said === "" ? "" : `: ${said}`}`));
+      }
       else resolve(Buffer.concat(out));
     });
     child.stdin.end(Buffer.from(input));
@@ -195,6 +204,26 @@ export async function normaliseImage(input: Uint8Array, options: EncodeOptions =
     sourceSha256: sha256(input),
     warnings,
   };
+}
+
+/** A 64 × 48 PNG, for `encoderSelfTest`. */
+const SELF_TEST_PNG =
+  "iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAIAAAAuKetIAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAQ0lEQVRo3u3PQQkAAAgEsMtiOMOZ0gp+hcEKLDX9WgQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQErhZp3FjTqJzu7gAAAABJRU5ErkJggg==";
+
+/**
+ * Encode a small PNG through the real child, limits and all: the check that this machine's shell takes `ulimit -v`
+ * and `-t` and that sharp's native module loads under them (P13). Run it in the runtime image before a deploy:
+ * `node -e "import('/app/packages/api/dist/content-media-encode.js').then((m) => m.encoderSelfTest()).then((r) => console.log(JSON.stringify(r)))"`.
+ * Never throws: `ok: false` says what failed, with the child's stderr.
+ */
+export async function encoderSelfTest(options: EncodeOptions = {}): Promise<{ readonly ok: boolean; readonly width?: number; readonly height?: number; readonly bytes?: number; readonly error?: string }> {
+  try {
+    const got = await normaliseImage(Buffer.from(SELF_TEST_PNG, "base64"), options);
+    const ok = got.from === "png" && got.large.width === 64 && got.large.height === 48 && got.large.bytes.subarray(8, 12).toString("latin1") === "WEBP";
+    return { ok, width: got.large.width, height: got.large.height, bytes: got.large.bytes.length, ...(ok ? {} : { error: "the child answered, but not with a 64 × 48 WebP" }) };
+  } catch (e) {
+    return { ok: false, error: e instanceof MediaRefused ? `${e.code}: ${e.message}${e.detail === undefined ? "" : ` (${e.detail})`}` : String(e) };
+  }
 }
 
 /**

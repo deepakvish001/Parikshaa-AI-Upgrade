@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { collectMedia, libraryProblems, mediaRefProblems, placeOf, type MediaRuleContext } from "./content-media-refs.js";
+import { bundleMediaProblems, collectMedia, libraryProblems, mediaRefProblems, placeOf, type MediaRuleContext } from "./content-media-refs.js";
 import { ruleProblems, type RuleReport } from "./content-rules.js";
 import { dsaItem, lessonItem, mcqItem } from "./testing/content-fixtures.js";
 import { LIBRARY_PICTURE, pictureMcq } from "./testing/content-v11-fixtures.js";
@@ -53,6 +53,40 @@ describe("collectMedia", () => {
       ["path", "editorial"],
     ]);
     expect([placeOf("mcq", "explanation"), placeOf("mcq", "options[2]"), placeOf("lesson", "quiz[0].stem"), placeOf("sql-problem", "editorial")]).toEqual(["editorial", "statement", "lesson", "editorial"]);
+    // An allow-list (F3 §3.5): only the fields read before solving open with the statement; the revision card, an MCQ's
+    // distractor mistakes and any field not named open with the editorial.
+    expect(
+      [
+        ["dsa-problem", "revision_card.back"],
+        ["sql-problem", "revision_card.back"],
+        ["mcq", "revision_card.front"],
+        ["mcq", "distractors[0].mistake"],
+        ["dsa-problem", "related[0]"],
+        ["dsa-problem", "some_new_field"],
+        ["sql-problem", "datasets[0].note"],
+        ["dsa-problem", "statement"],
+        ["dsa-problem", "input_format"],
+        ["dsa-problem", "output_format"],
+        ["dsa-problem", "constraints"],
+        ["dsa-problem", "hints[1]"],
+        ["sql-problem", "stem"],
+        ["sql-problem", "hints[0]"],
+        ["mcq", "stem"],
+        ["mcq", "passage.text"],
+      ].map(([t, at]) => placeOf(t as Parameters<typeof placeOf>[0], at!)),
+    ).toEqual([...Array(7).fill("editorial"), ...Array(9).fill("statement")]);
+    const mistake = mcqItem({ distractors: [{ option: 1, mistake: "Forgot the carry, see [[img:why-b]]" }], media: [{ key: "why-b", media: LIBRARY_PICTURE(4), alt: "The sum with the carry left out." }] });
+    expect(collectMedia("mcq", mistake).entries.map((e) => [e.key, e.place])).toEqual([["why-b", "editorial"]]);
+    // A test's explanation is the statement's only in the samples group learners see.
+    const plan = [
+      { group: "samples", hidden: false, tests: [{ explanation: "See [[img:grid]]." }] },
+      { group: "edge", hidden: true, tests: [{ explanation: "See [[img:grid]]." }] },
+    ];
+    expect([placeOf("dsa-problem", "test_plan[0].tests[0].explanation", { test_plan: plan }), placeOf("dsa-problem", "test_plan[1].tests[0].explanation", { test_plan: plan }), placeOf("dsa-problem", "test_plan[0].tests[0].explanation")]).toEqual([
+      "statement",
+      "editorial",
+      "editorial",
+    ]);
     // An MCQ's images are the stem's: stem-1, stem-2.
     const images = collectMedia("mcq", mcqItem({ images: [{ media: LIBRARY_PICTURE(3), alt: "Bars: the stall's sales by month." }] })).entries;
     expect(images.map((e) => [e.label, e.key, e.place])).toEqual([["images[0]", "stem-1", "statement"]]);
@@ -100,6 +134,25 @@ describe("mediaRefProblems", () => {
       "media[opt-c].alt: a marker ([[…]]): say what the picture shows in words",
       "translations.hi-Latn.media[opt-d].alt: 15–300 characters (it is 6)",
     ]);
+  });
+
+  it("does not take a code or file name for a web address: java.io, t.in, input.in pass; a bare .com warns; a path or scheme fails (M7)", () => {
+    const lesson = (alt: string) => run("lesson", { media: [{ key: "p", file: "p.png", alt }], sections: [{ body: "[[img:p]]" }] });
+    for (const alt of [
+      "A Java file in the editor that starts with import java.io.* and reads two numbers",
+      "A terminal that runs ./brute < t.in and ./ref < t.in and compares the outputs",
+      "Folder with the files input.in, output.out and main.cpp for the stress test",
+      "A Java class that opens a java.net.URL and reads the page",
+    ]) {
+      expect(lesson(alt), alt).toEqual({ errors: [], warnings: [] });
+    }
+    expect(lesson("The sign-up page of example.com with the form filled in")).toEqual({
+      errors: [],
+      warnings: ["media[p].alt: may be a web address (example.com); a learner cannot follow it, so say what it is in words"],
+    });
+    for (const alt of ["The page at codeforces.com/problemset with the filter open", "The page at judge.in/p/12 with the verdict", "The page at http://x.y with the verdict"]) {
+      expect(lesson(alt).errors, alt).toEqual(["media[p].alt: a web address: alt and caption are plain words"]);
+    }
   });
 
   it("warns when an option's alt may give the answer away, in either language, but not for a corner on the right", () => {
@@ -179,5 +232,23 @@ describe("libraryProblems (M10, M2b)", () => {
       "media[d]: this picture was taken down",
       "media[e]: media/e.png was taken down; it cannot be used again",
     ]);
+  });
+});
+
+describe("bundleMediaProblems", () => {
+  it("holds the bundle to 300 pictures over the files its items name, each resolved from its item, the same bytes once", () => {
+    // 301 items, each naming its own file beside it; the files' bytes differ (the count is by bytes, not by name).
+    const items = Array.from({ length: 301 }, (_, i) => ({
+      type: "dsa-problem" as const,
+      file: `dsa/p-${i}/item.json`,
+      item: dsaItem({ media: [{ key: "grid", file: "media/grid.png", alt: "A five by five grid of numbers." }], statement: `${dsaItem().statement}\n\n[[img:grid]]` }),
+    }));
+    const assets = new Map(items.map((it, i) => [`dsa/p-${i}/media/grid.png`, new Uint8Array([0x89, 0x50, 0x4e, 0x47, i & 0xff, i >> 8])]));
+    expect(bundleMediaProblems(items, assets)).toEqual([expect.stringMatching(/^the bundle has 301 pictures; at most 300 in one bundle/)]);
+    expect(bundleMediaProblems(items.slice(0, 300), assets)).toEqual([]);
+    // The same bytes under another name count once; a file no item names does not count.
+    const same = new Map([...assets].map(([k], i) => [k, new Uint8Array([0x89, 0x50, 0x4e, 0x47, i % 2])]));
+    same.set("dsa/unnamed.png", new Uint8Array([1, 2, 3]));
+    expect(bundleMediaProblems(items, same)).toEqual([]);
   });
 });
