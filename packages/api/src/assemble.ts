@@ -39,6 +39,7 @@ import type { BankDetails, Supplier } from "./gst.js";
 import type { PaymentGateway } from "./razorpay.js";
 import { ResultsService } from "./results.js";
 import { PracticeService } from "./practice.js";
+import { LearnMedia, type MediaPurge } from "./content-view.js";
 import { PrepService } from "./prep.js";
 import { PrepEngage } from "./prep-engage.js";
 import { PrepCampus } from "./prep-campus.js";
@@ -130,6 +131,11 @@ export interface AssembleOptions {
   readonly requireMediaStorage?: boolean;
   /** The judge's cache of stored test sets, in bytes (256 MiB unless set). */
   readonly testsCacheBytes?: number;
+  /**
+   * Empties the CDN's copies of Learn's open pictures at a takedown (media-routes.ts `mediaPurgeFromEnv`, plan O34).
+   * Absent or null: the CDN keeps no picture, so nothing taken down is served from it.
+   */
+  readonly learnMediaPurge?: MediaPurge | null;
   /** Parikshaa's operators by address (PARIKSHAA_OPERATORS): the operator panel is theirs alone. */
   readonly operators?: readonly string[];
   /** Parikshaa's grievance officer, named in Hire's notice (S8). Absent or null: Hire takes no applications. */
@@ -313,7 +319,10 @@ export function assemble(o: AssembleOptions): {
   const practiceStore = new PracticeStore(o.sql);
   // One set of stored tests for the judge and the content worker: one cache, one bucket.
   const testSets = new TestSets({ blobs: o.testBlobs ?? null, requireStorage: o.requireTestStorage ?? false, ...(o.testsCacheBytes === undefined ? {} : { cacheBytes: o.testsCacheBytes }) });
-  const practice = new PracticeService({ store: practiceStore, bank, tests: testSets, ...(o.runner === undefined ? {} : { runner: o.runner }), ...(o.judge === undefined ? {} : { judge: o.judge }) });
+  // Learn's pictures (plan P23): a page's list behind its locks, and the two picture routes. No bucket yet: bytes stay in
+  // their rows until the learn-media bucket is set up (plan O28). The CDN keeps open ones only with a purge (O34).
+  const learnPictures = LearnMedia.on(o.sql, { serverSecret: o.secret, purge: o.learnMediaPurge ?? null, warn: (line) => app.log.warn(line) });
+  const practice = new PracticeService({ store: practiceStore, bank, tests: testSets, media: learnPictures, ...(o.runner === undefined ? {} : { runner: o.runner }), ...(o.judge === undefined ? {} : { judge: o.judge }) });
   const prepCampus = new PrepCampus({ store: new PrepCampusStore(o.sql), plus: new PrepPlusStore(o.sql) });
   const practiceIdentity = new PracticeIdentity({
     store: practiceStore,
@@ -331,7 +340,7 @@ export function assemble(o: AssembleOptions): {
   const people = (orgId: Parameters<PrepCommunity["people"]>[0], ids: readonly string[]) => prepCommunity.people(orgId, ids);
   practice.usePeople(people);
   practice.useCompanies((site, learner) => prepCommunity.problemCompanies(site, learner));
-  const prepService = new PrepService({ practice: practiceStore, store: prepStore, plus: prepPlus, companyProblems: (site, learner) => prepCommunity.targetProblems(site, learner), planLate: (site, learner, plan) => prepEngage.queueLate(site, learner, plan), warn: (line) => app.log.warn(line) });
+  const prepService = new PrepService({ practice: practiceStore, store: prepStore, plus: prepPlus, companyProblems: (site, learner) => prepCommunity.targetProblems(site, learner), planLate: (site, learner, plan) => prepEngage.queueLate(site, learner, plan), warn: (line) => app.log.warn(line), media: learnPictures });
   prepService.usePeople(people);
   const prepEngage = new PrepEngage({
     store: new PrepEngageStore(o.sql),

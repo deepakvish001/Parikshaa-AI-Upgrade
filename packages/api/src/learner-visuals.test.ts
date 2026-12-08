@@ -151,7 +151,9 @@ describe("a problem's dry runs, behind its editorial's lock", () => {
     await answer(asha, "which-is-fifo", "1");
 
     const view = await json(`${L}/problems/which-is-fifo`, asha);
-    expect(view.editorial).toContain("[[visual:walk]]");
+    // Without embeds, the marker is its alt (D9): a reader that does not draw dry runs never shows one.
+    expect(view.editorial).toBe("A queue keeps its order.\n\nThe dry run of walk.\n\nSo the answer is the queue.");
+    expect((await json(`${L}/problems/which-is-fifo?embeds=1`, asha)).editorial).toBe(EDITORIAL);
     expect(view.visuals).toEqual([
       { key: "table-of-turns", kind: "dry-run", source: "trace", alt: visual("table-of-turns", "editorial").alt, size: { w: 640, h: 360 }, frames: 1, hash: visual("table-of-turns", "editorial").hash, takenDown: false },
       { key: "walk", kind: "dry-run", source: "trace", alt: visual("walk", "editorial").alt, size: { w: 640, h: 360 }, frames: 1, hash: visual("walk", "editorial").hash, takenDown: false },
