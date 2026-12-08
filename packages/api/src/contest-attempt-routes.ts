@@ -2,6 +2,7 @@ import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, 
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { AttemptClaims } from "./auth.js";
+import type { ContestServices } from "./contest-wiring.js";
 import * as C from "./contest-schemas.js";
 import { RateLimiter, type RateLimit } from "./rate-limit.js";
 import * as S from "./schemas.js";
@@ -9,6 +10,8 @@ import * as S from "./schemas.js";
 type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, FastifyBaseLogger, ZodTypeProvider>;
 
 export interface ContestAttemptRouteDeps {
+  /** The contest's services (contest-wiring.ts): absent until a lane builds its own, and its routes answer 501 not_built. */
+  readonly contests: ContestServices;
   readonly candidate: (request: FastifyRequest, reply: FastifyReply) => Promise<AttemptClaims | null>;
 }
 

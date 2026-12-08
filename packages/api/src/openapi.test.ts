@@ -138,8 +138,9 @@ const CONTEST_OPERATIONS = [
   "get /practice/{site}/proctored-contests/{slug}/guardian",
   "post /practice/{site}/proctored-contests/{slug}/guardian",
   "post /practice/{site}/proctored-contests/{slug}/guardian/resend",
-  "post /practice/{site}/proctored-contests/{slug}/guardian/consent",
-  "post /practice/{site}/proctored-contests/{slug}/guardian/refuse",
+  "get /practice/{site}/guardian-consent/{token}",
+  "post /practice/{site}/guardian-consent/{token}/agree",
+  "post /practice/{site}/guardian-consent/{token}/refuse",
   "get /practice/{site}/integrity",
   "get /practice/{site}/integrity/{caseId}",
   "get /practice/{site}/integrity/{caseId}/evidence/{mediaId}",
@@ -196,8 +197,9 @@ describe("the OpenAPI document", () => {
     // hiring manager's shortlist, by the code in theirs. And a Hire candidate asking
     // for a sign-in code, and entering it: the code from their email is the proof.
     // And a company's public job and careers pages, which anyone may read (F7).
-    // And a contest's phone claiming the code its laptop shows, and a contest export's
-    // download link: the code and the link are the proof (CONTEST.md §5.2 #77, #52).
+    // And a contest's phone claiming the code its laptop shows, a contest export's
+    // download link, and a guardian's page for a learner under 18: the code and the
+    // links are the proof (CONTEST.md §5.2 #77, #52, §12.2).
     const open = new Set([
       "get /health",
       "get /openapi.json",
@@ -234,6 +236,9 @@ describe("the OpenAPI document", () => {
       "get /hire/public/careers/{company}",
       "post /eye/{code}/claim",
       "get /exports/{token}",
+      "get /practice/{site}/guardian-consent/{token}",
+      "post /practice/{site}/guardian-consent/{token}/agree",
+      "post /practice/{site}/guardian-consent/{token}/refuse",
     ]);
 
     expect(all.length).toBeGreaterThanOrEqual(30);
@@ -316,7 +321,8 @@ describe("the OpenAPI document", () => {
         expect([...names], `${path} declares ${leak}`).not.toContain(leak);
       }
     }
-    // What is said is a letter per test, and the slowest time and most memory in buckets.
+    // What is said is a letter per test (an unrated contest's all_verdicts only: a program picks its own letter by the
+    // input it reads, so a rated contest refuses it), and the slowest time and most memory in buckets.
     const submit = JSON.stringify(spec.paths["/attempts/me/contest/submit"]);
     for (const told of ["statuses", "firstFailed", "maxTimeBucket", "maxMemoryBucket"]) expect(submit).toContain(`"${told}"`);
   });

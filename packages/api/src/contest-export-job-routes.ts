@@ -1,7 +1,9 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
+import type { ContestServices } from "./contest-wiring.js";
 import * as C from "./contest-schemas.js";
+import { addressKey } from "./contest-access.js";
 import { RateLimiter } from "./rate-limit.js";
 import * as S from "./schemas.js";
 import type { Actor, Permission } from "./staff-auth.js";
@@ -9,6 +11,9 @@ import type { Actor, Permission } from "./staff-auth.js";
 type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, FastifyBaseLogger, ZodTypeProvider>;
 
 export interface ContestExportJobRouteDeps {
+  /** The contest's services (contest-wiring.ts): absent until a lane builds its own, and its routes answer 501 not_built. */
+  readonly contests: ContestServices;
+  /** server.ts's staff check behind contestStaff (contest-access.ts): the route's own permission, then a person with contest:read. */
   readonly staff: (request: FastifyRequest, reply: FastifyReply, permission: Permission | ((actor: Actor) => Permission) | null) => Promise<Actor | null>;
 }
 
@@ -148,7 +153,7 @@ export function registerContestExportJobRoutes(routes: Routes, deps: ContestExpo
       },
     },
     async (request, reply) => {
-      const taken = linkGets.take(request.ip);
+      const taken = linkGets.take(addressKey(request.ip));
       if (!taken.ok) return tooMany(reply, taken.retryAfterSeconds);
       return notBuilt(reply);
     },

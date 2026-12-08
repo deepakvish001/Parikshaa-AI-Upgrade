@@ -3,14 +3,18 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { Learner, PracticeSite } from "@parikshaa/store";
 import type { AttemptClaims } from "./auth.js";
+import type { ContestServices } from "./contest-wiring.js";
 import * as C from "./contest-schemas.js";
 import type { PracticeService } from "./practice.js";
+import { addressKey } from "./contest-access.js";
 import { RateLimiter, type RateLimit } from "./rate-limit.js";
 import * as S from "./schemas.js";
 
 type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, FastifyBaseLogger, ZodTypeProvider>;
 
 export interface ContestLearnerRouteDeps {
+  /** The contest's services (contest-wiring.ts): absent until a lane builds its own, and its routes answer 501 not_built. */
+  readonly contests: ContestServices;
   /** The practice sites whose learners take contests. Absent: no learner routes (the attempt's still are). */
   readonly practice?: PracticeService;
   readonly bearer: (request: FastifyRequest) => string | null;
@@ -25,10 +29,16 @@ const LEARNER_OPTIONAL = [{ learnerAuth: [] }, {}];
 const ATTEMPT = [{ attemptToken: [] }];
 const refusals = { 400: S.errorResponse, 401: S.errorResponse, 403: S.errorResponse, 404: S.errorResponse, 409: S.errorResponse, 422: S.errorResponse, 429: S.errorResponse } as const;
 
-/** Requests a learner or an attempt may make (docs/learn/CONTEST.md §5.2 "Limit", §5.3). */
+/**
+ * Requests a learner or an attempt may make (docs/learn/CONTEST.md §5.2 "Limit", §5.3). Each counts per learner,
+ * attempt or guardian's link; a page anyone may open counts per address only when signed out, with a larger allowance,
+ * since a college lab or a mobile network puts hundreds behind one address (an IPv6 /64 counts as one, contest-access.ts).
+ */
 export const CONTEST_LIMITS = {
-  /** The list and the brief, per address: 2 a second. */
+  /** The list and the brief, per signed-in learner: 2 a second. */
   browse: { perSecond: 2, burst: 4 },
+  /** The list and the brief signed out, per address. */
+  browseAddress: { perSecond: 20, burst: 60 },
   /** Registering, withdrawing and entering, per learner: one in 5 s, 5 at once. */
   register: { perSecond: 0.2, burst: 5 },
   enter: { perSecond: 0.2, burst: 5 },
@@ -36,12 +46,19 @@ export const CONTEST_LIMITS = {
   check: { perSecond: 0.2, burst: 3 },
   /** The system check's upload test, per learner: one a minute. */
   upload: { perSecond: 1 / 60, burst: 1 },
-  /** The board and the result: once a second. */
+  /** The board, per signed-in learner or per attempt: once a second. */
   board: { perSecond: 1, burst: 2 },
-  /** Asking a guardian, sending the code again, their "no": one a minute, 3 at once (at most 5 sends a request). */
+  /** The board signed out, per address. */
+  boardAddress: { perSecond: 10, burst: 30 },
+  /** Their result, per learner: once a second. */
+  result: { perSecond: 1, burst: 2 },
+  /** Where a guardian's consent stands, per learner: the lobby asks while it waits. */
+  guardianView: { perSecond: 0.5, burst: 5 },
+  /** Asking a guardian and sending the link again: one a minute, 3 at once (at most 5 sends a request). */
   guardianAsk: { perSecond: 1 / 60, burst: 3 },
-  /** A guardian's code: one in 5 s (5 wrong codes lock the request). */
-  guardianCode: { perSecond: 0.2, burst: 5 },
+  /** A guardian's link, opened, agreed to or refused: per link, and per address (5 wrong links lock a request). */
+  guardianLink: { perSecond: 0.5, burst: 10 },
+  guardianLinkAddress: { perSecond: 1, burst: 20 },
   /** Run: one in 2 s, 10 at once, per attempt (and at most 100 a problem, kept in the database). */
   run: { perSecond: 0.5, burst: 10 },
   /** Submit: one in 5 s, 5 at once, per attempt (and the contest's most a problem, kept in the database). */
@@ -170,7 +187,7 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     },
     async (request, reply) => {
       const claims = await candidate(request, reply);
-      if (claims === null || !allow(reply, "board", claims.attemptId)) return;
+      if (claims === null || !allow(reply, "board", `attempt:${claims.attemptId}`)) return;
       return notBuilt(reply);
     },
   );
@@ -191,6 +208,16 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     if (learner === null) await reply.code(401).send({ error: "sign_in_required", message: "Sign in to do that" });
     return learner;
   };
+  /**
+   * A page anyone may open: one of `kind` for the signed-in learner, or, signed out, one of its per-address allowance.
+   * False (and a 429 sent) when there is none.
+   */
+  const allowOpen = async (request: FastifyRequest, reply: FastifyReply, kind: "browse" | "board"): Promise<boolean> => {
+    const site = await siteOf(request);
+    const token = bearer(request);
+    const learner = token === null ? null : await practice.learner(site, token);
+    return learner === null ? allow(reply, `${kind}Address`, addressKey(request.ip)) : allow(reply, kind, `learner:${learner.id}`);
+  };
 
   routes.get(
     "/practice/:site/proctored-contests",
@@ -205,8 +232,7 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
       },
     },
     async (request, reply) => {
-      await siteOf(request);
-      if (!allow(reply, "browse", request.ip)) return;
+      if (!(await allowOpen(request, reply, "browse"))) return;
       return notBuilt(reply);
     },
   );
@@ -225,8 +251,7 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
       },
     },
     async (request, reply) => {
-      await siteOf(request);
-      if (!allow(reply, "browse", request.ip)) return;
+      if (!(await allowOpen(request, reply, "browse"))) return;
       return notBuilt(reply);
     },
   );
@@ -352,8 +377,7 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
       },
     },
     async (request, reply) => {
-      await siteOf(request);
-      if (!allow(reply, "board", request.ip)) return;
+      if (!(await allowOpen(request, reply, "board"))) return;
       return notBuilt(reply);
     },
   );
@@ -372,12 +396,18 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     },
     async (request, reply) => {
       const learner = await learnerOf(request, reply);
-      if (learner === null || !allow(reply, "board", learner.id)) return;
+      if (learner === null || !allow(reply, "result", learner.id)) return;
       return notBuilt(reply);
     },
   );
 
   // --- a guardian's consent, for a learner under 18 (§12.2) ---------------------------------------------------------------
+  //
+  // The learner asks; the guardian answers on their own page, from a one-time link sent to the email or phone the
+  // learner gave. Nothing in the learner's session can agree for the guardian. A learner could still give an address of
+  // their own: the service refuses the learner's own email or phone and any other learner's on the site (422
+  // guardian_contact_is_learner), and the guardian's page asks them to say they are the learner's parent or guardian
+  // and 18 or older. Whether more proof is due under DPDP s.9 is the lawyer's question (PREP-TRACKER "Ruka hua kaam").
 
   routes.get(
     "/practice/:site/proctored-contests/:slug/guardian",
@@ -385,7 +415,7 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
       schema: {
         tags: PRACTICE,
         summary: "Where a guardian's consent stands",
-        description: "With the guardian's notice (English, Hindi and Hinglish) to show them. The contact is masked.",
+        description: "With the guardian's notice (English, Hindi and Hinglish), as their page shows it. The contact is masked.",
         security: LEARNER,
         params: C.learnerContestParams,
         response: { 200: C.guardianConsentResponse, ...refusals },
@@ -393,7 +423,7 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     },
     async (request, reply) => {
       const learner = await learnerOf(request, reply);
-      if (learner === null || !allow(reply, "board", learner.id)) return;
+      if (learner === null || !allow(reply, "guardianView", learner.id)) return;
       return notBuilt(reply);
     },
   );
@@ -404,7 +434,8 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
       schema: {
         tags: PRACTICE,
         summary: "Ask a guardian's consent",
-        description: "A six-digit code goes to the guardian's email or phone; a request still pending is replaced. 409 not_needed for an adult's registration.",
+        description:
+          "A one-time link goes to the guardian's email or phone; they read their notice and agree or refuse on its page. A request still pending is replaced. 409 not_needed for an adult's registration; 422 guardian_contact_is_learner when the contact is the learner's own email or phone, or another learner's on the site.",
         security: LEARNER,
         params: C.learnerContestParams,
         body: C.guardianAskBody,
@@ -423,8 +454,8 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     {
       schema: {
         tags: PRACTICE,
-        summary: "Send the guardian a new code",
-        description: "At most five sends a request; wrong codes count across them.",
+        summary: "Send the guardian a new link",
+        description: "At most five sends a request; the link sent before stops working. Wrong links count across them.",
         security: LEARNER,
         params: C.learnerContestParams,
         response: { 200: C.guardianConsentResponse, ...refusals },
@@ -437,42 +468,66 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     },
   );
 
-  routes.post(
-    "/practice/:site/proctored-contests/:slug/guardian/consent",
+  /** A guardian's link: one of its allowance for the link, and one of the address's. False (and a 429 sent) when none. */
+  const allowLink = async (request: FastifyRequest, reply: FastifyReply): Promise<boolean> => {
+    await siteOf(request);
+    const { token } = request.params as { token: string };
+    return allow(reply, "guardianLinkAddress", addressKey(request.ip)) && allow(reply, "guardianLink", `link:${token}`);
+  };
+
+  routes.get(
+    "/practice/:site/guardian-consent/:token",
     {
       schema: {
         tags: PRACTICE,
-        summary: "The guardian agrees, with the code sent to them",
+        summary: "A guardian's page: whose request, for what, and their notice",
         description:
-          "After reading their notice, by its version and hash: recorded with the consent, and in the attempt's ledger once the lobby makes it (guardian_consent_given). 422 wrong_code with the tries left; 410 code_expired; 409 locked after five wrong codes.",
-        security: LEARNER,
-        params: C.learnerContestParams,
-        body: C.guardianCodeBody,
-        response: { 200: C.guardianConsentResponse, ...refusals, 410: S.errorResponse },
+          "Open: the link's token, sent to the guardian alone, is the proof. The learner's name, the contest, and the guardian's notice in English, Hindi and Hinglish. A wrong or replaced link answers 404 invalid_link (and counts as a wrong try); a late one 410 link_expired.",
+        security: [],
+        params: C.guardianLinkParams,
+        response: { 200: C.guardianRequestResponse, ...refusals, 410: S.errorResponse },
       },
     },
     async (request, reply) => {
-      const learner = await learnerOf(request, reply);
-      if (learner === null || !allow(reply, "guardianCode", learner.id)) return;
+      if (!(await allowLink(request, reply))) return;
       return notBuilt(reply);
     },
   );
 
   routes.post(
-    "/practice/:site/proctored-contests/:slug/guardian/refuse",
+    "/practice/:site/guardian-consent/:token/agree",
+    {
+      schema: {
+        tags: PRACTICE,
+        summary: "The guardian agrees",
+        description:
+          "On their own page, to their notice by its version and hash, saying they are the learner's parent or guardian and 18 or older. Recorded with the consent, and in the attempt's ledger once the lobby makes it (guardian_consent_given). 404 invalid_link; 410 link_expired; 409 locked after five wrong links, or decided already.",
+        security: [],
+        params: C.guardianLinkParams,
+        body: C.guardianAgreeBody,
+        response: { 200: C.guardianRequestResponse, ...refusals, 410: S.errorResponse },
+      },
+    },
+    async (request, reply) => {
+      if (!(await allowLink(request, reply))) return;
+      return notBuilt(reply);
+    },
+  );
+
+  routes.post(
+    "/practice/:site/guardian-consent/:token/refuse",
     {
       schema: {
         tags: PRACTICE,
         summary: "The guardian does not agree",
-        description: "The contest does not open for this learner; a new request may be made.",
-        security: LEARNER,
-        params: C.learnerContestParams,
-        response: { 200: C.guardianConsentResponse, ...refusals },
+        description: "The contest does not open for this learner; they may ask again. 404 invalid_link; 410 link_expired; 409 decided already.",
+        security: [],
+        params: C.guardianLinkParams,
+        response: { 200: C.guardianRequestResponse, ...refusals, 410: S.errorResponse },
       },
     },
     async (request, reply) => {
-      const learner = await learnerOf(request, reply);
-      if (learner === null || !allow(reply, "guardianAsk", learner.id)) return;
+      if (!(await allowLink(request, reply))) return;
       return notBuilt(reply);
     },
   );

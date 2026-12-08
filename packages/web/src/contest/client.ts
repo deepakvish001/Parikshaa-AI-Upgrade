@@ -93,8 +93,10 @@ export interface GuardianView {
   readonly channel: "email" | "phone" | null;
   readonly contactMasked: string | null;
   readonly guardianName: string | null;
+  /** When the link sent to the guardian stops working. */
   readonly codeExpiresAt: string | null;
   readonly sendsLeft: number;
+  /** Wrong links opened against the request; at 0 it is locked, and the learner asks again. */
   readonly triesLeft: number;
   readonly decidedAt: string | null;
 }
@@ -110,6 +112,20 @@ export interface GuardianNotice {
 
 export interface GuardianConsent extends GuardianView {
   readonly notice: GuardianNotice | null;
+}
+
+/** What a guardian's own page shows, from the link sent to them (§12.2). */
+export interface GuardianRequest {
+  readonly state: Exclude<GuardianState, "none">;
+  /** The name on the learner's account. */
+  readonly learnerName: string;
+  /** Their name on the scoreboard. */
+  readonly displayName: string;
+  readonly contest: { readonly title: string; readonly startsAt: string; readonly endsAt: string; readonly preset: ProctoringPreset };
+  readonly guardianName: string;
+  readonly codeExpiresAt: string | null;
+  readonly decidedAt: string | null;
+  readonly notice: GuardianNotice;
 }
 
 export interface MyRegistration {
@@ -534,8 +550,6 @@ interface Call {
   readonly body?: unknown;
   /** Raw bytes rather than JSON. */
   readonly bytes?: Blob | ArrayBuffer;
-  /** Sent on with the page closing (`pagehide`): fetch's keepalive, which carries the Authorization header. */
-  readonly keepalive?: boolean;
 }
 
 export class ContestClient {
@@ -567,7 +581,6 @@ export class ContestClient {
       method: call.method ?? (call.body === undefined && call.bytes === undefined ? "GET" : "POST"),
       headers: this.#headers(call),
       ...(call.bytes !== undefined ? { body: call.bytes } : call.body !== undefined ? { body: JSON.stringify(call.body) } : {}),
-      ...(call.keepalive === true ? { keepalive: true } : {}),
     });
     if (!response.ok) {
       const body = (await response.json().catch(() => ({}))) as { error?: string } & Record<string, unknown>;
@@ -649,13 +662,24 @@ export class ContestClient {
     return this.#json(this.#contest(slug, "/guardian/resend"), { as: "learner", method: "POST" });
   }
 
-  /** The guardian's code, after reading their notice: 422 wrong_code, 410 code_expired, 409 locked. */
-  guardianConsent(slug: string, consent: { readonly code: string; readonly noticeVersion: number; readonly noticeHash: string }): Promise<GuardianConsent> {
-    return this.#json(this.#contest(slug, "/guardian/consent"), { as: "learner", body: consent });
+  // The guardian's own page, from the one-time link sent to them: no session, the link's token is the proof. A wrong or
+  // replaced link answers 404 invalid_link, a late one 410 link_expired, a locked or decided one 409.
+
+  #guardianLink(token: string, rest = ""): string {
+    return `/practice/${encodeURIComponent(this.#site)}/guardian-consent/${encodeURIComponent(token)}${rest}`;
   }
 
-  guardianRefuses(slug: string): Promise<GuardianConsent> {
-    return this.#json(this.#contest(slug, "/guardian/refuse"), { as: "learner", method: "POST" });
+  guardianRequest(token: string): Promise<GuardianRequest> {
+    return this.#json(this.#guardianLink(token), { as: "none" });
+  }
+
+  /** After reading their notice, by its version and hash, and saying they are the learner's parent or guardian, 18 or older. */
+  guardianAgree(token: string, notice: { readonly noticeVersion: number; readonly noticeHash: string }): Promise<GuardianRequest> {
+    return this.#json(this.#guardianLink(token, "/agree"), { as: "none", body: { ...notice, guardian: true } });
+  }
+
+  guardianRefuse(token: string): Promise<GuardianRequest> {
+    return this.#json(this.#guardianLink(token, "/refuse"), { as: "none", method: "POST" });
   }
 
   // --- a learner's integrity cases (§5.2 #63-#66) ----------------------------------------------------------------------
@@ -709,8 +733,12 @@ export class ContestClient {
     return this.#none(`/attempts/me/contest/warnings/${encodeURIComponent(warningId)}/ack`, { as: "attempt", method: "POST" });
   }
 
-  screenSnapshot(shot: ScreenSnapshot, options: { readonly keepalive?: boolean } = {}): Promise<void> {
-    return this.#none("/attempts/me/screen-snapshots", { as: "attempt", body: shot, ...(options.keepalive === true ? { keepalive: true } : {}) });
+  /**
+   * A picture of the shared screen. Never with fetch's keepalive: a browser refuses a keepalive body over 64 KiB, and a
+   * picture is up to 300 KB. One taken as the page closes waits on the device for the next load (proctor/transport.ts).
+   */
+  screenSnapshot(shot: ScreenSnapshot): Promise<void> {
+    return this.#none("/attempts/me/screen-snapshots", { as: "attempt", body: shot });
   }
 
   ask(question: { readonly letter?: string | null; readonly question: string }): Promise<Clarification> {

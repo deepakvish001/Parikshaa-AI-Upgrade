@@ -1,9 +1,9 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { attemptId, candidateId, examId, orgId } from "@parikshaa/core";
-import { pgliteExecutor } from "@parikshaa/store";
+import { pgliteExecutor, type IdentityStore } from "@parikshaa/store";
 import { AttemptTokens } from "./auth.js";
 import { ContestError } from "./contest-errors.js";
 import { AttemptError } from "./service.js";
@@ -24,6 +24,7 @@ const ATT = `${CONTEST}/attempts/a1`;
 const SITE = "/practice/nit-practice";
 const BRIEF = `${SITE}/proctored-contests/weekly-1`;
 const reason = { reason: "Asked by the owner" };
+const GUARDIAN_LINK = "gc_01JF3.k9Qe2Lr7Xw-Tz4Vb8Np6Ys1";
 const longReason = { reason: "Seen in the webcam photos at 10:42 and 10:51" };
 
 interface StaffRoute {
@@ -127,8 +128,10 @@ const LEARNER_ROUTES: readonly { readonly method: "GET" | "POST" | "DELETE"; rea
   { method: "GET", url: `${BRIEF}/guardian`, signedIn: true },
   { method: "POST", url: `${BRIEF}/guardian`, body: { channel: "email", contact: "parent@example.com", guardianName: "Meena K" }, signedIn: true },
   { method: "POST", url: `${BRIEF}/guardian/resend`, signedIn: true },
-  { method: "POST", url: `${BRIEF}/guardian/consent`, body: { code: "123456", noticeVersion: 1, noticeHash: "c".repeat(64) }, signedIn: true },
-  { method: "POST", url: `${BRIEF}/guardian/refuse`, signedIn: true },
+  // The guardian's own page, from the link sent to them: the link is the proof, no session (§12.2).
+  { method: "GET", url: `${SITE}/guardian-consent/${GUARDIAN_LINK}`, signedIn: false },
+  { method: "POST", url: `${SITE}/guardian-consent/${GUARDIAN_LINK}/agree`, body: { noticeVersion: 1, noticeHash: "c".repeat(64), guardian: true }, signedIn: false },
+  { method: "POST", url: `${SITE}/guardian-consent/${GUARDIAN_LINK}/refuse`, signedIn: false },
   { method: "GET", url: `${SITE}/integrity`, signedIn: true },
   { method: "GET", url: `${SITE}/integrity/k1`, signedIn: true },
   { method: "GET", url: `${SITE}/integrity/k1/evidence/m1`, signedIn: true },
@@ -195,9 +198,11 @@ describe("the proctored contest's routes, before their lanes build them", () => 
     const signup = await call("POST", `${SITE}/signup`, null, { name: "Asha", email: "asha@example.com", password: "a long enough password" });
     expect(signup.statusCode, signup.payload).toBe(201);
     learner = (signup.json() as { token: string }).token;
-    const key = await call("POST", "/api-keys", tokens["owner"]!, { name: "Uploads", role: "content_editor" });
-    expect(key.statusCode, key.payload).toBe(201);
-    tokens["key:content_editor"] = (key.json() as { secret: string }).secret;
+    for (const role of ["content_editor", "viewer", "reviewer", "recruiter", "invigilator", "author"] as const) {
+      const key = await call("POST", "/api-keys", tokens["owner"]!, { name: `Key ${role}`, role });
+      expect(key.statusCode, key.payload).toBe(201);
+      tokens[`key:${role}`] = (key.json() as { secret: string }).secret;
+    }
   });
 
   afterAll(async () => {
@@ -234,9 +239,67 @@ describe("the proctored contest's routes, before their lanes build them", () => 
     expect(decide.json()).toMatchObject({ error: "two_factor_required" });
   });
 
-  it("asks content:read too to copy problems in, which a content_editor key lacks: the tests come with them", async () => {
+  it("asks content:read too to copy problems in: the tests come with them", async () => {
+    // A content_editor key is refused before that (below); a person must hold both.
     const res = await call("POST", `${CONTEST}/problems`, tokens["key:content_editor"]!, { problems: [{ problemId: "p1", letter: "A", points: 100 }] });
     expect(res.statusCode, res.payload).toBe(403);
+  });
+
+  it("lets no API key reach a contest's staff routes, whatever its role: a contest is run by people (§5.1, D31)", async () => {
+    // A content_editor key holds content:edit, which setting a contest up asks; it uploads bundles and nothing else.
+    for (const route of STAFF_ROUTES) {
+      const res = await call(route.method, route.url, tokens["key:content_editor"]!, route.body);
+      expect(res.statusCode, `${route.method} ${route.url} ${res.payload}`).toBe(403);
+    }
+    for (const [method, url, body] of [
+      ["POST", "/contests", STAFF_ROUTES[1]!.body],
+      ["PUT", CONTEST, STAFF_ROUTES[3]!.body],
+      ["PUT", `${CONTEST}/problems/A`, { points: 200 }],
+      ["DELETE", `${CONTEST}/problems/A`, undefined],
+    ] as const) {
+      const res = await call(method, url, tokens["key:content_editor"]!, body);
+      expect(res.json(), `${method} ${url}`).toEqual({ error: "forbidden", message: "A proctored contest is run by people in the console; an API key reaches none of its routes" });
+    }
+    // Keys whose roles hold attempt:read and attempt:review cannot read code, dossiers, cases or the wall one by one,
+    // which a download would ask a person with two-step sign-in for.
+    const evidence = [`${CONTEST}/live`, `${CONTEST}/submissions/s1`, `${CONTEST}/candidates/a1`, `${CONTEST}/integrity/k1`, `${CONTEST}/board`, "/contests"];
+    for (const role of ["viewer", "reviewer", "recruiter", "invigilator", "author"]) {
+      for (const url of evidence) expect((await call("GET", url, tokens[`key:${role}`]!)).statusCode, `${role} key ${url}`).toBe(403);
+    }
+  });
+
+  it("asks contest:read of everyone, so a role that runs exams but not contests reaches none of a contest's", async () => {
+    // A recruiter holds attempt:read, attempt:review and attempt:extend, which the wall, code, cases and warnings ask.
+    const recruiter = tokens["recruiter"]!;
+    const routes: readonly [string, string, object | undefined][] = [
+      ["GET", `${CONTEST}/live`, undefined],
+      ["GET", `${CONTEST}/submissions/s1`, undefined],
+      ["GET", `${CONTEST}/candidates/a1`, undefined],
+      ["GET", `${CONTEST}/integrity/k1`, undefined],
+      ["POST", `${CONTEST}/pause`, reason],
+      ["POST", `${CONTEST}/announcements`, { message: "Ten minutes left." }],
+      ["POST", `${ATT}/warnings`, { message: "Keep your eyes on your screen." }],
+    ];
+    for (const [method, url, body] of routes) {
+      const res = await call(method, url, recruiter, body);
+      expect(res.statusCode, `${method} ${url}`).toBe(403);
+      expect(res.json(), `${method} ${url}`).toMatchObject({ error: "forbidden", message: "This account does not have contest:read" });
+    }
+    // Those §5.1 gives contest:read keep what their roles allow.
+    expect((await call("GET", `${CONTEST}/live`, tokens["invigilator"]!)).statusCode).toBe(501);
+    expect((await call("POST", `${CONTEST}/pause`, tokens["invigilator"]!, reason)).statusCode).toBe(501);
+    expect((await call("GET", `${CONTEST}/submissions/s1`, tokens["viewer"]!)).statusCode).toBe(501);
+    expect((await call("PUT", `${CONTEST}/problems/A`, tokens["content_editor"]!, { points: 200 })).statusCode).toBe(501);
+  });
+
+  it("refuses all_verdicts on a rated contest: each letter is a little of a hidden test's input (§5.5)", async () => {
+    const draft = STAFF_ROUTES[1]!.body!;
+    const rated = await call("POST", "/contests", tokens["owner"]!, { ...draft, feedback: "all_verdicts" });
+    expect(rated.statusCode, rated.payload).toBe(400);
+    expect(rated.payload).toContain("feedback_leaks_tests");
+    expect((await call("POST", "/contests", tokens["owner"]!, { ...draft, feedback: "all_verdicts", rated: true })).statusCode).toBe(400);
+    expect((await call("POST", "/contests", tokens["owner"]!, { ...draft, feedback: "all_verdicts", rated: false })).statusCode).toBe(501);
+    expect((await call("POST", "/contests", tokens["owner"]!, { ...draft, feedback: "first_failure" })).statusCode).toBe(501);
   });
 
   it("asks an owner who may decide cases to set the number of reviewers", async () => {
@@ -294,34 +357,100 @@ describe("the proctored contest's routes, before their lanes build them", () => 
     // Only the phone's three kinds of event.
     expect((await call("POST", "/eye/me/events", "an-eye-token", { kinds: ["tab_hidden"] })).statusCode).toBe(400);
   });
+
+  it("lets only the guardian's link agree or refuse: the learner's session has no way to", async () => {
+    for (const url of [`${BRIEF}/guardian/consent`, `${BRIEF}/guardian/refuse`]) {
+      expect((await call("POST", url, learner, { code: "123456", noticeVersion: 1, noticeHash: "c".repeat(64) })).statusCode, url).toBe(404);
+    }
+    // Agreeing says the notice as shown and that they are the learner's guardian, 18 or older.
+    const agree = `${SITE}/guardian-consent/${GUARDIAN_LINK}/agree`;
+    expect((await call("POST", agree, null, { noticeVersion: 1, noticeHash: "c".repeat(64) })).statusCode).toBe(400);
+    expect((await call("POST", agree, null, { noticeVersion: 1, noticeHash: "c".repeat(64), guardian: false })).statusCode).toBe(400);
+    expect((await call("GET", `${SITE}/guardian-consent/short`, null)).statusCode).toBe(400);
+  });
 });
 
 describe("the limits on what a page, a phone and a link may ask (§5.3)", () => {
   let db: PGlite;
   let app: FastifyInstance;
+  let identity: IdentityStore;
 
   beforeEach(async () => {
     db = await freshDatabase();
-    ({ app } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic }));
+    ({ app, identity } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic }));
   });
 
   afterEach(async () => {
+    vi.useRealTimers();
     await app.close();
     await db.close();
   });
 
-  it("lets one address claim five phone codes a minute", async () => {
+  const claim = (code: string, remoteAddress: string) => app.inject({ method: "POST", url: `/eye/${code}/claim`, payload: { deviceId: "phone-12345" }, remoteAddress });
+
+  it("lets a lab's phones, on one address, pair at once: sixty, then two a second", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
     const codes: number[] = [];
-    for (let i = 0; i < 7; i += 1) codes.push((await app.inject({ method: "POST", url: `/eye/PRKS-ABCDEFGH${i}K/claim`, payload: { deviceId: "phone-12345" } })).statusCode);
-    expect(codes).toEqual([501, 501, 501, 501, 501, 429, 429]);
+    for (let i = 0; i < 62; i += 1) codes.push((await claim(`PRKS-ABCDEFG${String(i).padStart(3, "0")}`, "198.51.100.7")).statusCode);
+    expect(codes.filter((c) => c === 501).length).toBe(60);
+    expect(codes.slice(60)).toEqual([429, 429]);
+    // Another address is not held up by it.
+    expect((await claim("PRKS-ABCDEFGHJK", "203.0.113.200")).statusCode).toBe(501);
   });
 
-  it("opens an export's link once a second from one address", async () => {
+  it("counts a phone's claims from one IPv6 /64 as one address, and one organisation's codes apart from another's", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    // One host rotating through its /64 is one address.
+    const rotating: number[] = [];
+    for (let i = 1; i <= 61; i += 1) rotating.push((await claim(`ABCD-ABCDEFG${String(i).padStart(3, "0")}`, `2001:db8:1:2::${i.toString(16)}`)).statusCode);
+    expect(rotating.filter((c) => c === 501).length).toBe(60);
+    expect(rotating[60]).toBe(429);
+    // A flood of one organisation's codes from many addresses shuts out that organisation's claims only.
+    for (let n = 0; n < 2; n += 1) {
+      for (let i = 0; i < 50; i += 1) await claim(`ABCD-FLOOD${n}${String(i).padStart(3, "0")}`, `2001:db8:9:${n + 10}::1`);
+    }
+    expect((await claim("ABCD-ABCDEFGHJK", "203.0.113.201")).statusCode).toBe(429);
+    expect((await claim("PRKS-ABCDEFGHJK", "203.0.113.202")).statusCode).toBe(501);
+  });
+
+  it("opens an export's link once a second from one address, an IPv6 /64 as one", async () => {
     const token = "t".repeat(40);
-    const first = await app.inject({ method: "GET", url: `/exports/${token}` });
-    const second = await app.inject({ method: "GET", url: `/exports/${token}` });
+    const first = await app.inject({ method: "GET", url: `/exports/${token}`, remoteAddress: "2001:db8:5:6::1" });
+    const second = await app.inject({ method: "GET", url: `/exports/${token}`, remoteAddress: "2001:db8:5:6::2" });
     expect([first.statusCode, second.statusCode]).toEqual([501, 429]);
     expect(second.headers["retry-after"]).toBe("1");
+    expect((await app.inject({ method: "GET", url: `/exports/${token}`, remoteAddress: "2001:db8:5:7::1" })).statusCode).toBe(501);
+  });
+
+  it("counts the brief and the board per learner when signed in, so a lab behind one address is not refused", async () => {
+    const org = await addOrganisation(identity, "org-lab", "Lab College");
+    await addStaff(identity, org, "owner@lab.test", "owner");
+    await db.exec(`SET ROLE parikshaa_app`);
+    const owner = await signIn(app, "owner@lab.test");
+    expect((await app.inject({ method: "PUT", url: "/practice-admin/site", headers: bearer(owner), payload: { slug: "nit-practice", title: "Lab", welcome: "", open: true } })).statusCode).toBe(200);
+    const learners: string[] = [];
+    for (let i = 0; i < 10; i += 1) {
+      const signup = await app.inject({ method: "POST", url: `${SITE}/signup`, payload: { name: `Learner ${i}`, email: `l${i}@lab.test`, password: "a long enough password" }, remoteAddress: `192.0.2.${i + 1}` });
+      expect(signup.statusCode, signup.payload).toBe(201);
+      learners.push((signup.json() as { token: string }).token);
+    }
+    // From here no bucket refills: what is counted is what the limits allow at once.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const lab = "198.51.100.7";
+    const get = (url: string, token: string | null, remoteAddress = lab) => app.inject({ method: "GET", url, headers: token === null ? {} : bearer(token), remoteAddress });
+    const codes: number[] = [];
+    for (const token of learners) for (const url of [BRIEF, BRIEF, `${SITE}/proctored-contests`, `${BRIEF}/board`, `${BRIEF}/board`]) codes.push((await get(url, token)).statusCode);
+    expect(codes.every((c) => c === 501)).toBe(true);
+    // Their result and where a guardian stands are counted apart.
+    const mine: number[] = [];
+    for (const url of [`${BRIEF}/result`, `${BRIEF}/guardian`, `${BRIEF}/result`, `${BRIEF}/guardian`]) mine.push((await get(url, learners[0]!)).statusCode);
+    expect(mine).toEqual([501, 501, 501, 501]);
+    // Signed out, the address has an allowance of its own, an IPv6 /64 as one address.
+    const signedOut: number[] = [];
+    for (let i = 1; i <= 61; i += 1) signedOut.push((await get(BRIEF, null, `2001:db8:7:8::${i.toString(16)}`)).statusCode);
+    expect(signedOut.filter((c) => c === 501).length).toBe(60);
+    expect(signedOut[60]).toBe(429);
+    expect((await get(BRIEF, learners[1]!, "2001:db8:7:8::99")).statusCode).toBe(501);
   });
 
   it("takes a beat every five seconds, three at once", async () => {
@@ -353,7 +482,7 @@ describe("the session lock's hook on every attempt request (§5.9)", () => {
   beforeEach(async () => {
     seen.length = 0;
     db = await freshDatabase();
-    ({ app } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, server: { sessionLock } }));
+    ({ app } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, server: { contests: { sessionLock } } }));
   });
 
   afterEach(async () => {

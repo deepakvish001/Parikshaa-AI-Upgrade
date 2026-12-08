@@ -108,6 +108,8 @@ import { GatewayUnavailable } from "./razorpay.js";
 import { registerPrivacyRoutes } from "./privacy-routes.js";
 import { registerSecurityRoutes, securityStatus } from "./security-routes.js";
 import { CONTEST_ATTEMPT_STATUS, ContestError } from "./contest-errors.js";
+import { contestStaff } from "./contest-access.js";
+import type { ContestServices } from "./contest-wiring.js";
 import { registerContestRoutes } from "./contest-routes.js";
 import { registerContestLiveRoutes } from "./contest-live-routes.js";
 import { registerContestReviewRoutes } from "./contest-review-routes.js";
@@ -253,10 +255,11 @@ export interface ServerOptions {
   /** A job's pipeline for the company: moving, rejecting, restoring, notes and messages (H2c). Absent: none of its routes. */
   readonly hirePipeline?: HirePipeline;
   /**
-   * A proctored contest's session lock (docs/learn/CONTEST.md §5.9), asked on every attempt request after the lab's
-   * check. Absent: no lock, as for every exam that is not a contest's.
+   * A proctored contest's services (contest-wiring.ts), given to every contest route; its session lock (§5.9) is asked
+   * on every attempt request after the lab's check. Absent, or a service absent: its routes answer 501 not_built, and
+   * no lock is asked, as for every exam that is not a contest's.
    */
-  readonly sessionLock?: AttemptSessionLock;
+  readonly contests?: ContestServices;
   /**
    * Send Cross-Origin-Opener-Policy: same-origin, so no other site that
    * opened a page of ours can reach into it. On unless set false, which only
@@ -596,8 +599,8 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         return null;
       }
     }
-    if (options.sessionLock !== undefined) {
-      const refusal = await options.sessionLock.check(claims, headerValue(request.headers[DEVICE_HEADER]), request.ip, headerValue(request.headers["user-agent"]));
+    if (options.contests?.sessionLock !== undefined) {
+      const refusal = await options.contests.sessionLock.check(claims, headerValue(request.headers[DEVICE_HEADER]), request.ip, headerValue(request.headers["user-agent"]));
       if (refusal !== null) {
         await reply.code(refusal.status).send({ error: refusal.error, message: refusal.message });
         return null;
@@ -1570,16 +1573,18 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     }
 
     // Proctored contests (docs/learn/CONTEST.md §5.2): the contract in place, each route answering 501 not_built until
-    // its lane builds it.
-    registerContestRoutes(routes, { staff });
-    registerContestLiveRoutes(routes, { staff });
-    registerContestReviewRoutes(routes, { staff });
-    registerContestExportRoutes(routes, { staff });
-    registerContestExportJobRoutes(routes, { staff });
-    registerContestLearnerRoutes(routes, { ...(options.practice === undefined ? {} : { practice: options.practice }), bearer, candidate: requireAttempt });
-    registerContestAttemptRoutes(routes, { candidate: requireAttempt });
-    registerContestEyeRoutes(routes, { candidate: requireAttempt, bearer });
-    if (options.practice !== undefined) registerIntegrityLearnerRoutes(routes, { practice: options.practice, bearer });
+    // its lane's service is in contest-wiring.ts. Their staff routes are a person's with contest:read (contest-access.ts).
+    const contests = options.contests ?? {};
+    const contestStaffGate = contestStaff(staff);
+    registerContestRoutes(routes, { staff: contestStaffGate, contests });
+    registerContestLiveRoutes(routes, { staff: contestStaffGate, contests });
+    registerContestReviewRoutes(routes, { staff: contestStaffGate, contests });
+    registerContestExportRoutes(routes, { staff: contestStaffGate, contests });
+    registerContestExportJobRoutes(routes, { staff: contestStaffGate, contests });
+    registerContestLearnerRoutes(routes, { ...(options.practice === undefined ? {} : { practice: options.practice }), bearer, candidate: requireAttempt, contests });
+    registerContestAttemptRoutes(routes, { candidate: requireAttempt, contests });
+    registerContestEyeRoutes(routes, { candidate: requireAttempt, bearer, contests });
+    if (options.practice !== undefined) registerIntegrityLearnerRoutes(routes, { practice: options.practice, bearer, contests });
   });
 
   if (options.clients !== undefined) {

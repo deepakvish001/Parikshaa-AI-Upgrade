@@ -19,8 +19,9 @@ import * as S from "./schemas.js";
  *
  * Kept apart from schemas.ts, which the exam routes share. What a learner, a candidate or a phone is sent never names
  * an answer key or a hidden test (openapi.test.ts holds the names): a hidden test is told by its verdict's letter
- * alone (`statuses`), never its input, output, printing, or its own time or memory, which a program could be made to
- * spend by the input it reads (§5.5); the largest time and memory come in buckets (100 ms, 4 MB). Serialization drops
+ * alone (`statuses`, and only in an unrated contest, since a program picks its own letter by the input it reads), never
+ * its input, output, printing, or its own time or memory, which a program could be made to spend by the input it reads
+ * (§5.5); the largest time and memory come in buckets (100 ms, 4 MB). Serialization drops
  * any key a schema here does not name, so this is a second lock on what the services hand back.
  *
  * Every timestamp is ISO 8601 (UTC). A contest's minutes (ICPC) count from its start, the whole contest's pauses taken
@@ -51,7 +52,9 @@ const scoring = z.enum(["icpc", "ioi"]);
 const resultsVisibility = z.enum(["live", "after_end", "after_review"]).describe("When learners see the final board: as it happens, once it ends, or once staff publish it after review.");
 const feedbackMode = z
   .enum(["first_failure", "all_verdicts", "samples_only"])
-  .describe("What a Submit tells of the hidden tests: the first that failed (its number), every test's verdict letter, or nothing (the samples only). Never a hidden test's input, output, time or memory.");
+  .describe(
+    "What a Submit tells of the hidden tests: the first that failed (its number), every test's verdict letter, or nothing (the samples only). Never a hidden test's input, output, time or memory. A program chooses its own verdict on a test by the input it reads (a wrong answer, a crash, too much memory), so each letter it is told is about two bits of that input: all_verdicts is for unrated contests only (a rated one is refused, feedback_leaks_tests), and first_failure tells far less (the first failure's place).",
+  );
 const preset = z.enum(["standard", "strict", "maximum", "custom"]);
 const caseState = z.enum(CASE_STATES);
 const integrityKind = z.enum(INTEGRITY_KINDS);
@@ -128,6 +131,8 @@ export const learnerContestParams = z.object({ site: z.string().min(1).max(40), 
 export const learnerSiteParams = z.object({ site: z.string().min(1).max(40) });
 export const learnerCaseParams = learnerSiteParams.extend({ caseId: id });
 export const learnerEvidenceParams = learnerCaseParams.extend({ mediaId: id });
+/** A guardian's one-time link (§12.2): the request's id and its secret, sent to the guardian alone. */
+export const guardianLinkParams = learnerSiteParams.extend({ token: z.string().min(20).max(200).regex(/^[A-Za-z0-9._~-]+$/, "the link's token as sent") });
 export const warningParams = z.object({ warningId: id });
 export const eyeCodeParams = z.object({ code: z.string().min(8).max(64) });
 
@@ -163,10 +168,22 @@ const settingsInput = z.object({
   identityReviewTop: z.number().int().min(0).max(100_000).describe("Before results are published, a person reviews the identity of this many from the top, and of anyone with a high case."),
 });
 
+/**
+ * A rated contest refuses all_verdicts: a program that prints garbage, crashes or allocates by what a hidden test's input
+ * holds would read that input back a letter at a time, over up to 200 Submits a problem (§5.5 point 6). Unrated
+ * contests, on no public record, may tell every letter. The draft is checked here; a change or a schedule that would
+ * make a rated contest with all_verdicts is the service's to refuse (lane C1a), with the same code.
+ */
+export const FEEDBACK_LEAKS_TESTS = "feedback_leaks_tests";
+
 export const contestDraftBody = settingsInput
   .partial()
   .extend({ slug, title: settingsInput.shape.title, startsAt: isoIn, endsAt: isoIn, preset })
-  .describe("A new contest, a draft: what is left out takes its default (§4.1).");
+  .refine((draft) => !(draft.feedback === "all_verdicts" && draft.rated !== false), {
+    path: ["feedback"],
+    message: `${FEEDBACK_LEAKS_TESTS}: all_verdicts is for unrated contests only (rated is true unless set false)`,
+  })
+  .describe("A new contest, a draft: what is left out takes its default (§4.1). A rated contest may not use all_verdicts (400, feedback_leaks_tests).");
 
 export const contestPatchBody = settingsInput
   .partial()
@@ -175,7 +192,9 @@ export const contestPatchBody = settingsInput
     labNetworks: labSettings.shape.networks.optional(),
     startTogether: labSettings.shape.startTogether.optional(),
   })
-  .describe("Change a contest. Once scheduled, its times, scoring and lab need content:publish.");
+  .describe(
+    "Change a contest. Once scheduled, its times, scoring and lab need content:publish. A change that leaves a rated contest with all_verdicts feedback is refused (422 feedback_leaks_tests).",
+  );
 
 const checklistItem = z.object({
   item: z.string().describe("problems, problems_checked, start_ahead, privacy_notice, reviewers, judge, languages ..."),
@@ -818,9 +837,9 @@ const guardianView = z.object({
   channel: z.enum(["email", "phone"]).nullable(),
   contactMasked: z.string().nullable().describe("Enough to recognise it (a…@gmail.com, ••••••4321); never the whole."),
   guardianName: z.string().nullable(),
-  codeExpiresAt: isoNullable,
+  codeExpiresAt: isoNullable.describe("When the link sent to the guardian stops working."),
   sendsLeft: z.number().int(),
-  triesLeft: z.number().int(),
+  triesLeft: z.number().int().describe("Wrong links opened against this request; at 0 it is locked, and the learner asks again."),
   decidedAt: isoNullable,
 });
 
@@ -943,15 +962,34 @@ export const enterConflict = z.union([
 
 export const guardianAskBody = z.object({
   channel: z.enum(["email", "phone"]),
-  contact: z.string().trim().min(3).max(254).describe("The guardian's email address or phone number, where the one-time code goes."),
+  contact: z
+    .string()
+    .trim()
+    .min(3)
+    .max(254)
+    .describe("The guardian's email address or phone number, where the one-time link goes: never the learner's own, nor another learner's on the site (422 guardian_contact_is_learner)."),
   guardianName: z.string().trim().min(1).max(120),
 });
-export const guardianCodeBody = z.object({
-  code: z.string().trim().regex(/^[0-9]{6}$/, "the six digits sent to the guardian"),
+export const guardianConsentResponse = guardianView.extend({ notice: guardianNoticeSchema.nullable() });
+
+/** What a guardian sees on their link's page: whose request it is, for what, and their notice. */
+export const guardianRequestResponse = z.object({
+  state: guardianState.exclude(["none"]),
+  learnerName: z.string().describe("The name on the learner's account, so the guardian knows whose request it is."),
+  displayName: z.string().describe("The name they chose for the scoreboard."),
+  contest: z.object({ title: z.string(), startsAt: iso, endsAt: iso, preset }),
+  guardianName: z.string().describe("As the learner gave it."),
+  codeExpiresAt: isoNullable.describe("When this link stops working."),
+  decidedAt: isoNullable,
+  notice: guardianNoticeSchema,
+});
+
+/** The guardian agrees, on their own page: to the notice as shown, and that they are this learner's guardian. */
+export const guardianAgreeBody = z.object({
   noticeVersion: z.number().int().min(1),
   noticeHash: sha256.describe("The guardian's notice as shown to them."),
+  guardian: z.literal(true).describe("I am this learner's parent or lawful guardian, and 18 or older (the notice says so; its hash is kept)."),
 });
-export const guardianConsentResponse = guardianView.extend({ notice: guardianNoticeSchema.nullable() });
 
 const publicCell = boardCell;
 const publicBoardRow = z.object({
@@ -1171,7 +1209,9 @@ export const contestVerdictResponse = z
       .array(z.object({ label: z.string(), points: z.number().int(), earned: z.number().int(), passed: z.boolean() }))
       .readonly()
       .optional(),
-    statuses: verdictLetters.optional().describe("all_verdicts: each test's letter, nothing else of the hidden ones."),
+    statuses: verdictLetters
+      .optional()
+      .describe("all_verdicts, in an unrated contest only: each test's letter, nothing else of the hidden ones. Each letter a program can choose by what it reads, so it is a little of the input: never on a rated contest."),
     samples: z.array(sampleResult).readonly().optional().describe("The samples only (visible tests): their input, output, time and memory."),
     maxTimeBucket: z.number().int().nullable().optional().describe("The slowest test's time, rounded down to 100 ms."),
     maxMemoryBucket: z.number().int().nullable().optional().describe("The most memory a test took, rounded down to 4 MB, in MB."),

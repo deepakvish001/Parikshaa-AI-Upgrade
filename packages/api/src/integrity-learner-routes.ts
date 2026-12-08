@@ -1,6 +1,7 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import type { Learner } from "@parikshaa/store";
+import type { ContestServices } from "./contest-wiring.js";
 import * as C from "./contest-schemas.js";
 import type { PracticeService } from "./practice.js";
 import { RateLimiter, type RateLimit } from "./rate-limit.js";
@@ -9,6 +10,8 @@ import * as S from "./schemas.js";
 type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, FastifyBaseLogger, ZodTypeProvider>;
 
 export interface IntegrityLearnerRouteDeps {
+  /** The contest's services (contest-wiring.ts): absent until a lane builds its own, and its routes answer 501 not_built. */
+  readonly contests: ContestServices;
   readonly practice: PracticeService;
   readonly bearer: (request: FastifyRequest) => string | null;
 }

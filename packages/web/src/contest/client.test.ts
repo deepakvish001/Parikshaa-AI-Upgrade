@@ -21,6 +21,7 @@ const spec = JSON.parse(readFileSync(join(ROOT, "docs/openapi.json"), "utf8")) a
 /** The contest's routes a learner, an attempt or a phone uses: the ones this client must cover. */
 const contestRoute = (path: string) =>
   path.startsWith("/practice/{site}/proctored-contests") ||
+  path.startsWith("/practice/{site}/guardian-consent") ||
   path.startsWith("/practice/{site}/integrity") ||
   path.startsWith("/attempts/me/contest") ||
   path === "/attempts/me/screen-snapshots" ||
@@ -76,8 +77,9 @@ async function callEverything(c: ContestClient): Promise<void> {
     () => c.guardian("weekly-1"),
     () => c.askGuardian("weekly-1", { channel: "email", contact: "parent@example.com", guardianName: "Meena" }),
     () => c.resendGuardian("weekly-1"),
-    () => c.guardianConsent("weekly-1", { code: "123456", noticeVersion: 1, noticeHash: "b".repeat(64) }),
-    () => c.guardianRefuses("weekly-1"),
+    () => c.guardianRequest("gc_01JF3.k9Qe2Lr7Xw-Tz4Vb8Np6Ys1"),
+    () => c.guardianAgree("gc_01JF3.k9Qe2Lr7Xw-Tz4Vb8Np6Ys1", { noticeVersion: 1, noticeHash: "b".repeat(64) }),
+    () => c.guardianRefuse("gc_01JF3.k9Qe2Lr7Xw-Tz4Vb8Np6Ys1"),
     () => c.cases(),
     () => c.case("k1"),
     () => c.evidence("k1", "m1"),
@@ -121,7 +123,7 @@ describe("the contest client", () => {
   it("calls only routes the contract has, by their method, with the credential each asks for", async () => {
     answer();
     await callEverything(client());
-    expect(seen.length).toBe(35);
+    expect(seen.length).toBe(36);
     for (const request of seen) {
       const path = template(request.url);
       const operation = spec.paths[path]?.[request.method.toLowerCase()];
@@ -169,10 +171,18 @@ describe("the contest client", () => {
     expect(JSON.parse(String(submit!.body))).toEqual({ letter: "B", language: "python", source: "print(1)" });
   });
 
-  it("sends a screen picture with keepalive when the page is closing", async () => {
-    answer(204);
-    await client().screenSnapshot({ image: "x", trigger: "event:blur" }, { keepalive: true });
-    expect(seen[0]!.keepalive).toBe(true);
+  it("never sends with keepalive: a browser refuses a keepalive body over 64 KiB, and a picture is up to 300 KB", async () => {
+    answer();
+    await callEverything(client());
+    expect(seen.filter((s) => s.keepalive)).toEqual([]);
+  });
+
+  it("opens a guardian's page with the link alone, never the learner's session, and says they are the guardian", async () => {
+    answer();
+    await client().guardianAgree("gc_01JF3.k9Qe2Lr7Xw-Tz4Vb8Np6Ys1", { noticeVersion: 3, noticeHash: "b".repeat(64) });
+    expect(seen[0]!.url).toBe("/api/practice/nit-practice/guardian-consent/gc_01JF3.k9Qe2Lr7Xw-Tz4Vb8Np6Ys1/agree");
+    expect(seen[0]!.headers["authorization"]).toBeUndefined();
+    expect(JSON.parse(String(seen[0]!.body))).toEqual({ noticeVersion: 3, noticeHash: "b".repeat(64), guardian: true });
   });
 
   it("asks without a session when signed out, and with the attempt's token once it arrives", async () => {

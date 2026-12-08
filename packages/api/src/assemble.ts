@@ -29,6 +29,7 @@ import { buildIntegrations } from "./integrations.js";
 import type { AtsBaseUrls } from "./ats.js";
 import type { SafeHttpOptions } from "./safe-http.js";
 import { InvigilationService } from "./invigilation.js";
+import { contestServices, contestStores, examContestOptions } from "./contest-wiring.js";
 import { InviteCodes } from "./invite-codes.js";
 import { InvitationService } from "./invitation-service.js";
 import { PrivacyService } from "./privacy.js";
@@ -157,6 +158,8 @@ export function assemble(o: AssembleOptions): {
   // A paper with its reviewer, or approved, is locked (CL60): bound late, as the review service audits through the exam service.
   let examReviews: ExamReviewService | undefined;
   let departments: DepartmentService | undefined;
+  // A proctored contest's tables, and what the exam service is given for contest mode (contest-wiring.ts).
+  const contestStoreSet = contestStores(o.sql);
   const service = new ExamService({
     departments: (actor) => departments!.scope(actor),
     store,
@@ -165,6 +168,7 @@ export function assemble(o: AssembleOptions): {
     locked: (org, exam) => examReviews?.locked(org, exam) ?? Promise.resolve(null),
     ...(o.runner === undefined ? {} : { runner: o.runner }),
     meter: { consume: (org, attempt) => billing!.consume(org, attempt), refund: (org, attempt) => billing!.refund(org, attempt) },
+    ...examContestOptions(contestStoreSet),
   });
   const billingStore = new BillingStore(o.sql);
   billing = new BillingService({
@@ -357,6 +361,37 @@ export function assemble(o: AssembleOptions): {
     onError: (error) => app.log.error({ err: error }, "The content upload's worker stopped"),
     log: (line) => app.log.warn(`The content upload's worker: ${line}`),
   });
+  const invigilation = new InvigilationService({
+    store,
+    invitations: invitationStore,
+    invigilation: new InvigilationStore(o.sql),
+    exams: service,
+    proctor: proctorStore,
+  });
+  const contests = contestServices({
+    stores: contestStoreSet,
+    exams: service,
+    ledger: store,
+    identity,
+    invitations,
+    invitationStore,
+    lab,
+    proctor: proctorStore,
+    proctoring: proctorService,
+    invigilation,
+    privacy,
+    results,
+    practice,
+    practiceStore,
+    tests: testSets,
+    mailer: o.mailer ?? null,
+    sms: o.sms ?? null,
+    blobs: o.blobs ?? null,
+    keys,
+    secret: o.secret,
+    publicUrl: o.publicUrl,
+    warn: (line) => app.log.warn(line),
+  });
   const app = buildServer({
     service,
     invitations,
@@ -365,13 +400,7 @@ export function assemble(o: AssembleOptions): {
     greenhouse: integrations.greenhouse,
     ats: integrations.ats,
     lti: integrations.lti,
-    invigilation: new InvigilationService({
-      store,
-      invitations: invitationStore,
-      invigilation: new InvigilationStore(o.sql),
-      exams: service,
-      proctor: proctorStore,
-    }),
+    invigilation,
     privacy,
     billing,
     proctor: proctorService,
@@ -413,6 +442,7 @@ export function assemble(o: AssembleOptions): {
     prepEngage,
     prepCampus,
     prepPlus: { plus: prepPlus, tutor: new Sahayak({ client: o.client, ...(o.tutorModel === undefined ? {} : { model: o.tutorModel }), ...(o.tutorSoon === undefined ? {} : { soon: o.tutorSoon }), practice: practiceStore, prep: prepStore, plus: prepPlus, lessonOpen: async (site, learner, slug) => !(await prepService.lesson(site, slug, learner)).locked }) },
+    contests,
     ...o.server,
   });
 

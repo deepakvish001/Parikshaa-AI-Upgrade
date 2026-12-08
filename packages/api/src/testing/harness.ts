@@ -75,6 +75,7 @@ import { DepartmentService } from "../departments.js";
 import { AttemptTokens } from "../auth.js";
 import { InviteCodes } from "../invite-codes.js";
 import { InvigilationService } from "../invigilation.js";
+import { contestServices, contestStores, examContestOptions } from "../contest-wiring.js";
 import { InvitationService } from "../invitation-service.js";
 import { PrivacyService } from "../privacy.js";
 import { BillingService } from "../billing.js";
@@ -239,6 +240,8 @@ export async function wire(
   let billing: BillingService | undefined;
   let examReviews: ExamReviewService | undefined;
   let departments: DepartmentService | undefined;
+  // A proctored contest's tables, and what the exam service is given for contest mode (contest-wiring.ts).
+  const contestStoreSet = contestStores(sql);
   const service = new ExamService({
     departments: (actor) => departments!.scope(actor),
     store,
@@ -249,6 +252,7 @@ export async function wire(
     ...(options.now === undefined ? {} : { now: options.now }),
     ...(options.newId === undefined ? {} : { newId: options.newId }),
     ...(options.runner === undefined ? {} : { runner: options.runner }),
+    ...examContestOptions(contestStoreSet),
   });
   examReviews = new ExamReviewService({ reviews: new ReviewStore(sql), ledger: store, exams: service, ...(options.now === undefined ? {} : { now: options.now }) });
   const razorpay = new FakeRazorpay();
@@ -495,6 +499,40 @@ export async function wire(
     tests: testSets,
     ...(options.now === undefined ? {} : { now: options.now }),
   });
+  const invigilation = new InvigilationService({
+    store,
+    proctor: new ProctorStore(sql, new DataKeys(DATA_KEY), { blobs: options.blobs ?? null }),
+    invitations: invitationStore,
+    invigilation: new InvigilationStore(sql),
+    exams: service,
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
+  const contests = contestServices({
+    stores: contestStoreSet,
+    exams: service,
+    ledger: store,
+    identity,
+    invitations,
+    invitationStore,
+    lab,
+    proctor: new ProctorStore(sql, new DataKeys(DATA_KEY), { blobs: options.blobs ?? null }),
+    proctoring: proctorService,
+    invigilation,
+    privacy,
+    results,
+    practice,
+    practiceStore: new PracticeStore(sql),
+    tests: testSets,
+    mailer: options.mailer ?? null,
+    sms: null,
+    blobs: options.blobs ?? null,
+    keys: new DataKeys(DATA_KEY),
+    secret: TOKEN_SECRET,
+    publicUrl: PUBLIC_URL,
+    ...(options.now === undefined ? {} : { now: options.now }),
+    ...(options.newId === undefined ? {} : { newId: options.newId }),
+    warn: (line) => app.log.warn(line),
+  });
   const app = buildServer({
     service,
     invitations,
@@ -503,14 +541,7 @@ export async function wire(
     greenhouse: integrations.greenhouse,
     ats: integrations.ats,
     lti: integrations.lti,
-    invigilation: new InvigilationService({
-      store,
-      proctor: new ProctorStore(sql, new DataKeys(DATA_KEY), { blobs: options.blobs ?? null }),
-      invitations: invitationStore,
-      invigilation: new InvigilationStore(sql),
-      exams: service,
-      ...(options.now === undefined ? {} : { now: options.now }),
-    }),
+    invigilation,
     privacy,
     billing,
     proctor: proctorService,
@@ -587,6 +618,7 @@ export async function wire(
         soon: options.tutorSoon ?? false,
       }),
     },
+    contests,
     ...options.server,
   });
   await app.ready();
