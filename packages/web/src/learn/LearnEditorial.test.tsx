@@ -7,6 +7,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { loadCodeView } from "@parikshaa/brand/markdown";
 import type { Problem, TrackView } from "../practice/client.ts";
 import { bilingual, fakeApi, PLUS_SOON, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
+import { forLanguage } from "./code-language.ts";
 import { approachesOf, editorialDoc, LE, readMinutes, solutionCode, summaryOf } from "./LearnEditorial.tsx";
 import { LW } from "./LearnWorkspace.tsx";
 import { EDITORIAL_ROUTE, editorialPath, screenOfRoute } from "./screens.ts";
@@ -211,9 +212,27 @@ describe("an editorial's shape", () => {
   it("on all 1,672 launch editorials: five steps with the style's names, the same anchors in English and Hinglish, and the code tabs found", () => {
     const EN = ["Problem", "Understand The Problem", "Coming Up With The Solution", "Writing The Solution", "Testing / Reflection"];
     const HG = ["Samasya", "Samasya samjho", "Hal tak pahuncho", "Code likho", "Jaancho aur seekho"];
-    // As publishing lays them out ([[code-tabs]] → each reference back to back).
-    const published = (md: string) => md.replace(/\[\[code-tabs\]\]/g, "```cpp\n// cpp\n```\n\n```java\n// java\n```");
+    // As publishing lays them out ([[code-tabs]] → each reference back to back, content-publish.ts `editorialText`).
+    const REFS = ["c", "cpp", "java", "python", "javascript"];
+    const published = (md: string) => md.replace(/\[\[code-tabs\]\]/g, REFS.map((l) => `\`\`\`${l}\n// reference ${l}\n\`\`\``).join("\n\n"));
     const anchors = (doc: ReturnType<typeof editorialDoc>) => doc.steps.flatMap((s) => s.parts.map((p) => p.id));
+    // The workspace's "The solution's code": the references, found before a course keeps its language (EditorialBrief).
+    const shown = (md: string, lang: "cpp" | "java" | null) => {
+      const code = solutionCode(editorialDoc(md));
+      return code === null ? null : forLanguage(code, lang);
+    };
+    // Each block as "language:first line".
+    const fences = (md: string | null) => {
+      const lines = (md ?? "").split("\n");
+      const out: string[] = [];
+      for (let i = 0; i < lines.length; i++) {
+        const open = /^```(\S*)$/.exec(lines[i]!);
+        if (open === null) continue;
+        out.push(`${open[1]}:${lines[i + 1] ?? ""}`);
+        while (++i < lines.length && lines[i] !== "```");
+      }
+      return out;
+    };
     let count = 0;
     let jumps = 0;
     for (const stage of readdirSync(join(ROOT, "content/launch")).filter((s) => /^S\d+$/.test(s))) {
@@ -231,7 +250,13 @@ describe("an editorial's shape", () => {
           expect(english.steps.map((s) => s.title), slug).toEqual(EN);
           expect(hinglish.steps.map((s) => s.title), slug).toEqual(HG);
           expect(anchors(hinglish), slug).toEqual(anchors(english));
-          expect(solutionCode(english), slug).toContain("// java");
+          for (const file of ["editorial.md", "editorial.hg.md"]) {
+            const md = published(readFileSync(join(dir, slug, file), "utf8"));
+            // Exactly one block per reference: no snippet before the tabs, no table or sketch after them.
+            expect(fences(shown(md, null)), `${slug} ${file}`).toEqual(REFS.map((l) => `${l}:// reference ${l}`));
+            expect(fences(shown(md, "cpp")), `${slug} ${file} cpp`).toEqual(["cpp:// reference cpp"]);
+            expect(fences(shown(md, "java")), `${slug} ${file} java`).toEqual(["java:// reference java"]);
+          }
           if (approachesOf(english) !== null) jumps++;
           count++;
         }

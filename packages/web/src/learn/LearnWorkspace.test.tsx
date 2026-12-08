@@ -504,7 +504,11 @@ describe("the problem workspace", () => {
       "A sketch of the brute force first:",
       "```python\nseen = set(a)\n```",
       "## Writing The Solution",
+      // Eight launch editorials put the author's Java just before the references, and a few a table or a sketch after them.
+      "The same in Java:",
+      "```java\nfor (int k = 0; k < q; k++) { probe(k); }\n```",
       ["c", "cpp", "java", "python", "javascript"].map((l) => `\`\`\`${l}\n// the ${l} reference\n\`\`\``).join("\n\n"),
+      "```text\nC++ / C   about 8 MB of stack\n```",
       "All programs mark and then read.",
     ].join("\n\n");
     api.routes["GET /practice/demo/problems/pair-sum"] = () => ({ body: { ...PAIR, status: "solved", editorialLocked: false, editorial } });
@@ -521,9 +525,22 @@ describe("the problem workspace", () => {
       return (await screen.findByRole("article")).textContent ?? "";
     };
     at("/problems/pair-sum?course=cpp");
-    const code = await brief();
+    let code = await brief();
     expect(code).toContain("// the cpp reference");
-    for (const gone of ["// the java reference", "// the c reference", "// the python reference"]) expect(code).not.toContain(gone);
+    // The references, found before the course keeps its language: not the Java snippet, nor the table after them.
+    for (const gone of ["// the java reference", "// the c reference", "// the python reference", "probe(k)", "8 MB of stack"]) expect(code).not.toContain(gone);
+    cleanup();
+
+    at("/problems/pair-sum?course=dsa-java");
+    code = await brief();
+    expect(code).toContain("// the java reference");
+    for (const gone of ["// the cpp reference", "// the c reference", "probe(k)", "8 MB of stack"]) expect(code).not.toContain(gone);
+    cleanup();
+
+    at("/problems/pair-sum");
+    code = await brief();
+    for (const l of ["c", "cpp", "java", "python", "javascript"]) expect(code).toContain(`// the ${l} reference`);
+    for (const gone of ["probe(k)", "8 MB of stack"]) expect(code).not.toContain(gone);
     cleanup();
 
     at("/problems/pair-sum/editorial?course=cpp");

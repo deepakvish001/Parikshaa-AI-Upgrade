@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { Empty } from "@parikshaa/brand/kit";
 import { inline, Markdown } from "@parikshaa/brand/markdown";
 import { ApiError } from "../api.ts";
@@ -200,9 +201,38 @@ function codeRuns(markdown: string): string[][] {
   return runs.filter((run) => run.length > 0);
 }
 
+/** A block's fence language, lower case ("" for none). */
+const fenceLang = (block: string): string => (/^ {0,3}(?:`{3,}|~{3,})[ \t]*([^\s`]*)/.exec(block)?.[1] ?? "").toLowerCase();
+/** The languages the judge runs, by every name a fence gives them (code-language.ts; content-publish.ts writes the first five). */
+const JUDGED: Readonly<Record<string, string>> = { c: "c", cpp: "cpp", "c++": "cpp", cc: "cpp", cxx: "cpp", java: "java", python: "python", py: "python", javascript: "javascript", js: "javascript" };
+
 /**
- * The solution's code: the biggest set of code blocks (its tabs) in "Writing The Solution" ("Code likho"), the step
- * the final code sits in; an editorial written another way, in its last step that has any. Null if none.
+ * A run's tabs, as the brand renderer draws them (markdown.tsx `codeSets`): its largest window of blocks in different
+ * languages, the first of equals. A snippet just before or after the references (the author's Java, then
+ * `[[code-tabs]]`) is a block of its own, not one of the tabs. Where the window has code the judge runs, a block of
+ * anything else in it (a `text` table right after the references) is not the solution's code.
+ */
+function tabsOf(run: readonly string[]): readonly string[] {
+  let from = 0;
+  let to = 1;
+  const last = new Map<string, number>();
+  for (let lo = 0, hi = 0; hi < run.length; hi++) {
+    const lang = fenceLang(run[hi]!);
+    const seen = last.get(lang);
+    if (seen !== undefined && seen >= lo) lo = seen + 1;
+    last.set(lang, hi);
+    if (hi + 1 - lo > to - from) [from, to] = [lo, hi + 1];
+  }
+  const tabs = run.slice(from, to);
+  const judged = tabs.filter((b) => JUDGED[fenceLang(b)] !== undefined);
+  return judged.length > 0 ? judged : tabs;
+}
+
+/**
+ * The solution's code: the tabs in "Writing The Solution" ("Code likho"), the step the final code sits in; an editorial
+ * written another way, in its last step that has any. Null if none. Read it on the editorial as published, before a
+ * course keeps one language (`forLanguage`): with the other languages gone, the references would be one block like
+ * any other.
  */
 export function solutionCode(doc: EditorialDoc): string | null {
   const body = (s: EditorialStep) => s.parts.map((p) => p.body).join("\n\n");
@@ -210,9 +240,15 @@ export function solutionCode(doc: EditorialDoc): string | null {
   const withCode = [...doc.steps].reverse().find((s) => codeRuns(body(s)).length > 0);
   const step = writing !== undefined && codeRuns(body(writing)).length > 0 ? writing : withCode;
   if (step === undefined) return null;
-  // The set with the most blocks (the tabs, one per language), the last of equals: not a sketch, nor a listing after the tabs.
-  const runs = codeRuns(body(step));
-  const tabs = runs.reduce((best, run) => (run.length >= best.length ? run : best));
+  // The tabs in the most languages the judge runs (the references), then the most blocks; the last of equals (the final
+  // code, not a sketch before it). A `text` table, which no judge runs, loses to any code.
+  const score = (tabs: readonly string[]) => [new Set(tabs.flatMap((b) => JUDGED[fenceLang(b)] ?? [])).size, tabs.length] as const;
+  const tabs = codeRuns(body(step))
+    .map(tabsOf)
+    .reduce((best, next) => {
+      const [a, b] = [score(next), score(best)];
+      return a[0] > b[0] || (a[0] === b[0] && a[1] >= b[1]) ? next : best;
+    });
   return tabs.join("\n\n");
 }
 
@@ -491,7 +527,10 @@ const Step = memo(function Step({
   );
 });
 
-/** The heading being read: the last one whose top has passed under the top bar. */
+/**
+ * The heading being read: the last one whose top has passed under the top bar. A jump leaves a heading at its own
+ * `scroll-margin-top` (deeper on a narrow page, under the "On this page" bar), so a heading there counts as reached.
+ */
 function useReading(ids: readonly string[]): string | null {
   const [now, setNow] = useState<string | null>(null);
   useEffect(() => {
@@ -499,11 +538,12 @@ function useReading(ids: readonly string[]): string | null {
     let waiting = false;
     const look = () => {
       waiting = false;
-      const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top-h")) || 56) + 40;
+      const bar = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top-h")) || 56) + 40;
       let found: string | null = null;
       for (const id of ids) {
         const at = document.getElementById(id);
         if (at === null || at.getClientRects().length === 0) continue;
+        const top = Math.max(bar, (parseFloat(getComputedStyle(at).scrollMarginTop) || 0) + 8);
         if (at.getBoundingClientRect().top <= top) found = id;
         else break;
       }
@@ -540,7 +580,8 @@ function Toc({ doc, la, onGo, narrow = false }: { readonly doc: EditorialDoc; re
   if (step === undefined) return null;
   const follow = (to: string) => (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
-    setShown(false);
+    // The bar holds its open list in the page's flow (sticky): closed and drawn first, or the jump lands short by its height.
+    flushSync(() => setShown(false));
     onGo(to);
   };
   const list = (
@@ -672,10 +713,14 @@ function Around({ problem, query }: { readonly problem: Problem; readonly query:
  */
 export function EditorialBrief({ problem, editorial }: { readonly problem: Problem; readonly editorial: string }) {
   const { t } = useLearn();
-  const { query } = useCourse();
+  const { query, lang } = useCourse();
   const la = langOf(problem.textLanguage);
   const doc = useMemo(() => editorialDoc(editorial), [editorial]);
-  const code = useMemo(() => solutionCode(doc), [doc]);
+  // The references found on the editorial as published (`problem.editorial`), then the course's language kept.
+  const code = useMemo(() => {
+    const found = solutionCode(editorialDoc(problem.editorial ?? editorial));
+    return found === null ? null : forLanguage(found, lang);
+  }, [problem.editorial, editorial, lang]);
   const path = editorialPath(problem.slug, query);
   const minutes = readMinutes(editorial);
   return (

@@ -141,50 +141,57 @@ const LONG_EDITORIAL = ["Problem", "Understand The Problem", "Coming Up With The
   )
   .join("\n\n");
 
-test("a 10,000-word editorial's page: 'On this page' follows the reading on a laptop, and on a 320 px phone its bar opens the steps", async ({ page, request }) => {
-  const { site, day } = await seeded(page, request, "dark");
-  // The seeded problem, its editorial opened and swapped for a long one: the page as a solver sees it.
-  await page.route(new RegExp(`/api/practice/${site}/problems/${day.code.slug}(\\?.*)?$`), async (route) => {
-    const response = await route.fetch();
-    const body = (await response.json()) as Record<string, unknown>;
-    await route.fulfill({ response, json: { ...body, editorial: LONG_EDITORIAL, editorialLocked: false } });
-  });
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`/practice/${site}/problems/${day.code.slug}/editorial?learn_v2=1&learn_full=1`);
-  const article = page.getByRole("article");
-  await expect(article.getByRole("heading", { level: 2 })).toHaveCount(5);
-  await expect(article.getByRole("heading", { level: 3 })).toHaveCount(30);
-  const rail = page.locator(".le-toc-wide");
-  await expect(rail).toBeVisible();
-  await expect(page.locator(".le-toc-bar")).toBeHidden();
-  // Read on to step 4: the rail stays in view and marks it, with its parts listed.
-  await page.evaluate(() => document.getElementById("e-4")?.scrollIntoView({ block: "start" }));
-  await expect(rail.locator('[aria-current="location"]')).toContainText("Writing The Solution");
-  await expect(rail.getByRole("link", { name: "Part 4.1" })).toBeVisible();
-  await expect(rail).toBeInViewport();
-  await rail.getByRole("link", { name: /Testing \/ Reflection/ }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "5 Testing / Reflection" })).toBeFocused();
-  await expect(page.getByRole("heading", { level: 2, name: "5 Testing / Reflection" })).toBeInViewport();
-  expect(await seriousOrCritical(page)).toEqual([]);
+// The problem is answered by page.route (its editorial swapped for a long one). The site's service worker (web/public/sw.js,
+// in a production build) takes the page from the first load on, and routing does not see what it fetches: blocked, as
+// Playwright advises (learn-ai-soon.spec.ts).
+test.describe("a long editorial", () => {
+  test.use({ serviceWorkers: "block" });
 
-  // A 320 px phone: the bar under the top bar names the step and opens the list; nothing spills sideways.
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto(`/practice/${site}/problems/${day.code.slug}/editorial?learn_v2=1&learn_full=1`);
-  await expect(article.getByRole("heading", { level: 2 })).toHaveCount(5);
-  const bar = page.locator(".le-toc-bar");
-  await expect(rail).toBeHidden();
-  const open = bar.getByRole("button", { name: /On this page/ });
-  await expect(open).toContainText("1. Problem");
-  await open.click();
-  await bar.getByRole("link", { name: /Coming Up With The Solution/ }).click();
-  await expect(open).toHaveAttribute("aria-expanded", "false");
-  const step = page.getByRole("heading", { level: 2, name: "3 Coming Up With The Solution" });
-  await expect(step).toBeFocused();
-  await expect(step).toBeInViewport();
-  await expect(bar).toBeInViewport();
-  await expect(open).toContainText("3. Coming Up With The Solution");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  expect(await seriousOrCritical(page)).toEqual([]);
+  test("a 10,000-word editorial's page: 'On this page' follows the reading on a laptop, and on a 320 px phone its bar opens the steps", async ({ page, request }) => {
+    const { site, day } = await seeded(page, request, "dark");
+    // The seeded problem, its editorial opened and swapped for a long one: the page as a solver sees it.
+    await page.route(new RegExp(`/api/practice/${site}/problems/${day.code.slug}(\\?.*)?$`), async (route) => {
+      const response = await route.fetch();
+      const body = (await response.json()) as Record<string, unknown>;
+      await route.fulfill({ response, json: { ...body, editorial: LONG_EDITORIAL, editorialLocked: false } });
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/practice/${site}/problems/${day.code.slug}/editorial?learn_v2=1&learn_full=1`);
+    const article = page.getByRole("article");
+    await expect(article.getByRole("heading", { level: 2 })).toHaveCount(5);
+    await expect(article.getByRole("heading", { level: 3 })).toHaveCount(30);
+    const rail = page.locator(".le-toc-wide");
+    await expect(rail).toBeVisible();
+    await expect(page.locator(".le-toc-bar")).toBeHidden();
+    // Read on to step 4: the rail stays in view and marks it, with its parts listed.
+    await page.evaluate(() => document.getElementById("e-4")?.scrollIntoView({ block: "start" }));
+    await expect(rail.locator('[aria-current="location"]')).toContainText("Writing The Solution");
+    await expect(rail.getByRole("link", { name: "Part 4.1" })).toBeVisible();
+    await expect(rail).toBeInViewport();
+    await rail.getByRole("link", { name: /Testing \/ Reflection/ }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "5 Testing / Reflection" })).toBeFocused();
+    await expect(page.getByRole("heading", { level: 2, name: "5 Testing / Reflection" })).toBeInViewport();
+    expect(await seriousOrCritical(page)).toEqual([]);
+
+    // A 320 px phone: the bar under the top bar names the step and opens the list; nothing spills sideways.
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(`/practice/${site}/problems/${day.code.slug}/editorial?learn_v2=1&learn_full=1`);
+    await expect(article.getByRole("heading", { level: 2 })).toHaveCount(5);
+    const bar = page.locator(".le-toc-bar");
+    await expect(rail).toBeHidden();
+    const open = bar.getByRole("button", { name: /On this page/ });
+    await expect(open).toContainText("1. Problem");
+    await open.click();
+    await bar.getByRole("link", { name: /Coming Up With The Solution/ }).click();
+    await expect(open).toHaveAttribute("aria-expanded", "false");
+    const step = page.getByRole("heading", { level: 2, name: "3 Coming Up With The Solution" });
+    await expect(step).toBeFocused();
+    await expect(step).toBeInViewport();
+    await expect(bar).toBeInViewport();
+    await expect(open).toContainText("3. Coming Up With The Solution");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect(await seriousOrCritical(page)).toEqual([]);
+  });
 });
 
 test("on a phone, on paper: the panes are tabs, a choice problem is answered, and nothing spills sideways", async ({ page, request }) => {
