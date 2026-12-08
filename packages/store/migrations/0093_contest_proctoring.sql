@@ -17,7 +17,9 @@
 -- proctor_event_counts: how many of each kind an attempt sent, and for how
 -- long, counted on even after a kind's rows are capped: the integrity rules
 -- (core integrity.ts) read these, never the rows, so filling the store with
--- one harmless kind cannot hide another (§5.3).
+-- one harmless kind cannot hide another (§5.3). A span still open (a camera
+-- off, a face gone, the server not hearing from the page) keeps when it
+-- began, so it counts up to when the rules run, the attempt's end included.
 --
 -- contest_warnings (an invigilator to one candidate), contest_clarifications
 -- (a candidate's question and staff's answer), contest_pauses (a whole
@@ -82,14 +84,18 @@ CREATE INDEX proctor_media_latest_idx ON proctor_media (org_id, attempt_id, kind
 
 -- --- counts the rules read ------------------------------------------------------------------------------
 
--- `kind` is an event's kind or a count derived from it (core integrity.ts counterUpdatesOf:
--- 'fullscreen_exit.counted', 'blur.long', 'offline.server').
+-- `kind` is the key core integrity.ts counts under (counterKeyOf, counterUpdatesOf): the page's event
+-- kind; the phone's as '<kind>.phone'; the server's own observation of a kind the page sends too as
+-- '<kind>.server'; or a count derived from the page's ('fullscreen_exit.counted', 'blur.long').
+-- `away_ms`: the time of spans that ended. `open_since`: when the span this key times began, while it
+-- lasts (core applyCounterUpdate), on the server's clock.
 CREATE TABLE proctor_event_counts (
   org_id     text        NOT NULL,
   attempt_id text        NOT NULL,
   kind       text        NOT NULL CHECK (kind ~ '^[a-z_]+(\.[a-z_]+)?$' AND length(kind) <= 40),
   n          integer     NOT NULL DEFAULT 0 CHECK (n >= 0),
   away_ms    bigint      NOT NULL DEFAULT 0 CHECK (away_ms >= 0),
+  open_since timestamptz,
   first_at   timestamptz NOT NULL,
   last_at    timestamptz NOT NULL,
   PRIMARY KEY (org_id, attempt_id, kind),

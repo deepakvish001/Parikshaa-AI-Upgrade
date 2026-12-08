@@ -148,7 +148,11 @@ export class IntegrityStore {
     return notBuilt("get");
   }
 
-  /** A reviewer clears or confirms an open case, with a reason. Null when it was not open. */
+  /**
+   * A reviewer clears or confirms an open case, with a reason. Null when it was not open. The service asks core
+   * reviewRefusal("decide", by, { decidedBy, countersignedBy, history }, minReviewers) first: a case a dispute sent
+   * back open goes to someone else.
+   */
   decide(scope: Scope, id: string, outcome: "clear" | "confirm", by: string, reason: string, at: Date): Promise<CaseRecord | null> {
     return notBuilt("decide");
   }

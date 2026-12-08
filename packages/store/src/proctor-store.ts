@@ -74,11 +74,16 @@ export interface ProctorEventRecord {
   readonly source: ProctorEventSource;
 }
 
-/** One kind's count for an attempt (proctor_event_counts), as core integrity.ts EventCounts reads it. */
+/**
+ * One key's count for an attempt (proctor_event_counts), as core integrity.ts EventCounts reads it: `kind` is the key
+ * (counterKeyOf), and the row is kept by applying each event's updates as core applyCounterUpdate does, in SQL, at the
+ * server's receive time. `openSince`: when an open span began; the rules count it up to when they run.
+ */
 export interface EventCountRecord {
   readonly kind: string;
   readonly n: number;
   readonly awayMs: number;
+  readonly openSince: string | null;
   readonly firstAt: string;
   readonly lastAt: string;
 }
