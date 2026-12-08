@@ -8,7 +8,7 @@ import type { VisualCodeLang } from "@parikshaa/core/browser";
 // chunks (chunks.test.ts checks it stays whole).
 import { markdownEscaped, splitMarkers, withMarkerAlt } from "@parikshaa/core/markers";
 import { ApiError } from "../api.ts";
-import type { TextLanguage, VisualSummary } from "../practice/client.ts";
+import type { LearnMedia as ServedMedia, TextLanguage, VisualSummary } from "../practice/client.ts";
 import { useLearn } from "./context.tsx";
 import { useVisual, type VisualOwner } from "./data.tsx";
 import type { Tri } from "./screens.ts";
@@ -57,17 +57,13 @@ export const LV = {
  * A picture as a problem's, a lesson's or a lesson quiz question's view lists it (F3 §3.5 "Learner views", F3-A15; the
  * API's `MediaView`, content-view.ts): only the uses whose lock is open, never one staff hid, alt and caption in the
  * served language. `url` is the large copy (at most 1600 px on its long side), open or signed for this reader;
- * `small` the 800 px one, its own address (signed on its own), when the picture is larger than that.
+ * `small` the 800 px one, its own address (signed on its own), when the picture is larger than that. client.ts's
+ * `LearnMedia`, read with `small` and `caption` optional (a picture without them is drawn without srcset or caption).
  */
-export interface LearnMedia {
-  readonly key: string;
-  readonly url: string;
-  readonly width: number;
-  readonly height: number;
-  readonly small?: { readonly url: string; readonly width: number; readonly height: number } | null;
-  readonly alt: string;
-  readonly caption?: string | null;
-}
+export type LearnMedia = Omit<ServedMedia, "small" | "caption"> & {
+  readonly small?: ServedMedia["small"] | undefined;
+  readonly caption?: string | null | undefined;
+};
 
 /** What a page's markers name: its dry runs and pictures, whose they are, and the languages to draw them in. */
 export interface RichSources {
@@ -91,16 +87,15 @@ export const RichSourcesProvider = Sources.Provider;
 /** The page's `RichSources`; null outside a provider. */
 export const useRichSources = (): RichSources | null => useContext(Sources);
 
-/** An item's pictures: the API's `media` (lane 3B, F3 §3.5), read where it is sent; none from a server before them. */
-function mediaOf(item: object): readonly LearnMedia[] {
-  const media = (item as { readonly media?: unknown }).media;
-  return Array.isArray(media) ? (media as readonly LearnMedia[]) : [];
+/** An item's pictures: the API's `media` (lane 3B, F3 §3.5; client.ts), where it is sent; none from a server before them. */
+function mediaOf(item: { readonly media?: readonly LearnMedia[] | undefined }): readonly LearnMedia[] {
+  return Array.isArray(item.media) ? item.media : [];
 }
 
 /** What a read problem or lesson gives a page: its visuals and pictures (none from a server that predates them). */
 export function sourcesOf(
   owner: VisualOwner,
-  item: { readonly visuals?: readonly VisualSummary[]; readonly textLanguage?: TextLanguage },
+  item: { readonly visuals?: readonly VisualSummary[]; readonly media?: readonly LearnMedia[]; readonly textLanguage?: TextLanguage },
   more: { readonly codeLang?: string | null; readonly refetch?: () => void } = {},
 ): RichSources {
   return { owner, visuals: item.visuals ?? [], media: mediaOf(item), lang: item.textLanguage ?? "en", codeLang: more.codeLang, refetch: more.refetch };
@@ -111,7 +106,7 @@ export function sourcesOf(
  * question, `quiz[i].media`: its keys are the question's problem's, not the lesson's, so a lesson picture of the same
  * key is never drawn in its place), and no dry run (a quiz's come as their alt). The lesson's language and refetch.
  */
-export function questionSources(page: RichSources, question: object): RichSources {
+export function questionSources<Q extends { readonly media?: readonly LearnMedia[] }>(page: RichSources, question: Q): RichSources {
   return { ...page, owner: null, visuals: [], media: mediaOf(question) };
 }
 

@@ -319,9 +319,11 @@ export function assemble(o: AssembleOptions): {
   const practiceStore = new PracticeStore(o.sql);
   // One set of stored tests for the judge and the content worker: one cache, one bucket.
   const testSets = new TestSets({ blobs: o.testBlobs ?? null, requireStorage: o.requireTestStorage ?? false, ...(o.testsCacheBytes === undefined ? {} : { cacheBytes: o.testsCacheBytes }) });
-  // Learn's pictures (plan P23): a page's list behind its locks, and the two picture routes. No bucket yet: bytes stay in
-  // their rows until the learn-media bucket is set up (plan O28). The CDN keeps open ones only with a purge (O34).
-  const learnPictures = LearnMedia.on(o.sql, { serverSecret: o.secret, purge: o.learnMediaPurge ?? null, warn: (line) => app.log.warn(line) });
+  // Learn's pictures (plan P23): a page's list behind its locks, and the two picture routes. They read the same bucket
+  // the uploads write (`learnMediaBlobs`). None yet: bytes stay in their rows (development, CI) until the learn-media
+  // bucket is set up (plan O28). The CDN keeps open ones only with a purge (O34).
+  const learnMediaBlobs = o.learnMediaBlobs ?? null;
+  const learnPictures = LearnMedia.on(o.sql, { serverSecret: o.secret, blobs: learnMediaBlobs, purge: o.learnMediaPurge ?? null, warn: (line) => app.log.warn(line) });
   const practice = new PracticeService({ store: practiceStore, bank, tests: testSets, media: learnPictures, ...(o.runner === undefined ? {} : { runner: o.runner }), ...(o.judge === undefined ? {} : { judge: o.judge }) });
   const prepCampus = new PrepCampus({ store: new PrepCampusStore(o.sql), plus: new PrepPlusStore(o.sql) });
   const practiceIdentity = new PracticeIdentity({
@@ -365,7 +367,6 @@ export function assemble(o: AssembleOptions): {
     labbed: async (orgId, examId) => (await labStore.get(staffScope(orgId), examId)).networks.length > 0,
   });
   // Learn's pictures (plan P18): the library, its bucket or (development, CI) its rows, and the encoder's child process.
-  const learnMediaBlobs = o.learnMediaBlobs ?? null;
   const mediaInRows = !(o.requireMediaStorage ?? o.requireTestStorage ?? false);
   const contentUploads = new ContentUploads({
     store: new ContentStore(o.sql),

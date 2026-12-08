@@ -48,6 +48,7 @@ import {
   ReportStore,
   LibraryStore,
   ContentStore,
+  ContentMediaStore,
   staffScope,
   migrate,
   pgliteExecutor,
@@ -93,6 +94,7 @@ import { PrepEngage } from "../prep-engage.js";
 import { PrepCampus } from "../prep-campus.js";
 import { StarterPacks } from "../starter-packs.js";
 import { ContentUploads } from "../content-uploads.js";
+import { MediaEncoder } from "../content-media-encode.js";
 import { TestSets } from "../test-sets.js";
 import { Sahayak } from "../sahayak.js";
 import { PracticeIdentity } from "../practice-identity.js";
@@ -497,6 +499,9 @@ export async function wire(
     store: new ContentStore(sql),
     practice: new PracticeStore(sql),
     prep: new PrepStore(sql),
+    // Pictures as assemble.ts has them where no bucket is set up: their bytes in the library's rows (development, CI),
+    // none at all where large files must be stored (`requireTestStorage`, production's refusal).
+    media: options.requireTestStorage === true ? null : { store: new ContentMediaStore(sql), blobs: null, encoder: new MediaEncoder() },
     run: practice.contentJudging ? (request) => practice.judgeRun(request, "content") : null,
     inFlight: practice.contentConcurrency,
     tests: testSets,

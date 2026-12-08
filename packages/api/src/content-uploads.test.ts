@@ -539,8 +539,9 @@ describe("v1.1 at intake and publish (plan P02b)", () => {
   });
 
   it("refuses at publish what Learn cannot show yet and a premium problem, with a code each, and publishes the rest", async () => {
-    // Pictures publish since P20b (lane 3A); a server that keeps none (this one: no picture storage given) refuses an
-    // item with one at intake instead (content-pictures.test.ts has the rest).
+    // Pictures publish since P20b (lane 3A): this server keeps them in the library's rows (development, CI), and an
+    // item naming library pictures it does not have fails at intake (M10). A server that keeps none (production until
+    // the learn-media bucket, O28) refuses any picture there instead; content-pictures.test.ts has both and the rest.
     const u = await upload([pictureMcq("media"), mcqItem({ tier: "premium" }), dsaItem({ reserved: true }), sqlItem()]);
     expect(statuses(u)).toEqual([
       ["apt-logical-next-figure-media", "failed"],
@@ -548,7 +549,7 @@ describe("v1.1 at intake and publish (plan P02b)", () => {
       ["list-total", "passed"],
       ["sql-customer-totals", "passed"],
     ]);
-    expect(u.items[0].problems).toEqual([{ gate: "media", message: expect.stringContaining("this server keeps no pictures yet") }]);
+    expect(u.items[0].problems).toEqual(["series", "opt-a", "opt-b", "opt-c", "opt-d"].map((key) => ({ gate: "media", message: `media[${key}]: no picture with that hash in the library; include the file` })));
     const res = await call("POST", owner, "/practice-admin/content/publish", { upload: u.id });
     expect(res.statusCode, res.payload).toBe(200);
     expect(res.json()).toEqual({

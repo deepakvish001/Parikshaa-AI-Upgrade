@@ -354,7 +354,8 @@ describe("pictures in Learn's content (P25b)", () => {
     expect(screen.queryByRole("img", { name: "The lesson's own graph" })).toBeNull();
     expect(screen.queryByRole("figure", { name: en(LV.label) })).toBeNull();
     // A question from a server before quiz pictures: none.
-    expect(questionSources(page, { slug: "q" }).media).toEqual([]);
+    const older: { readonly slug: string; readonly media?: readonly LearnMedia[] } = { slug: "q" };
+    expect(questionSources(page, older).media).toEqual([]);
   });
 });
 
