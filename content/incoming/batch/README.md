@@ -5,6 +5,12 @@ chalana"). Each run is `<run>/`: the requests and manifest from `plan`, the repl
 `fetch`, and `check.json` and `report.md` from `check`. A fix round is `<run>-fix<N>/`; its files go into the first
 run's `delivery/`.
 
+Problems only (owner, 8 Dec 2026): P6 and P10 runs ask for the whole problem with a short `standard` editorial, and
+each run's `editorial-pending.json` keeps the problems whose long editorial is still owed (written by `plan`, `submit`
+and `fetch`). `node scripts/content-batch.mjs pending-editorials` lists them across runs, with the S0-S5 problems of
+`content/launch` that are not `form: "long"`, by stage. The handoff row of such a run says "(problems only: long
+editorials owed)", so the count survives this folder.
+
 Only this README is in git (`.gitignore`): runs hold the model's replies and the run's settings. Nothing here is live
 content: a delivery goes into `content/launch/` only through Hissa C's gates and import commands, after review.
 

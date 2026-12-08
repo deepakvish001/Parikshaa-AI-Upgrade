@@ -16,12 +16,24 @@
  *   node scripts/content-batch.mjs ledger [--add-spent N --note <text>]
  *   node scripts/content-batch.mjs batches [--limit N]
  *   node scripts/content-batch.mjs recover <run> [--batch <id>] [--not-created] [--since <date>]
+ *   node scripts/content-batch.mjs pending-editorials [--list] [--json]
+ *   node scripts/content-batch.mjs inputs [--check]
  *
- * Selection (plan): --stage S0,S1 · --level L0,L1 · --slugs a,b (problem slugs; P2: chapter slugs) · --chapters a,b
- * (P1) · --cards <chapter ids> (P6b, P6) · --limit N · --all (P1: editorials that are long already too; P2: lessons
- * of 2,500 words or more too) · --input <file> (P3, P5, P10, and P6 checkpoint or hand-made problems: one or more
- * filled INPUT boxes of the pack, each starting with its first line) · --plans <folder or run> (P6: the P6b delivery
- * that holds plans/<chapter>.md) · --again (plan items another sent run of the job owns, too: pays for them twice).
+ * Selection (plan): --stage S0,S1 · --level L0,L1 · --slugs a,b (problem slugs; P2: chapter slugs; with --input:
+ * the boxes' keys, like chk-s0-f01 or ct-tr-01-a) · --chapters a,b (P1) · --cards <chapter ids> (P6b, P6) · --limit
+ * N · --all (P1: editorials that are long already too; P2: lessons of 2,500 words or more too) · --input <file> (P3,
+ * P5, P10, and P6 checkpoint or hand-made problems: one or more filled INPUT boxes of the pack, each starting with its
+ * first line; --stage keeps the boxes of those stages) · --plans <folder or run> (P6: the P6b delivery that holds
+ * plans/<chapter>.md) · --again (plan items another sent run of the job owns, too: pays for them twice).
+ *
+ * Problems only (owner, 8 Dec 2026, OWNER_NO_EDITORIALS): the jobs that make problems (P6, from a P6b plan or a
+ * checkpoint card, and P10) ask for the whole problem and a short `standard` editorial (problemsOnlyRules,
+ * SHORT_EDITORIAL: the shortest the gates take), never the long one; P1 (long editorials) does not plan at all. --allow-editorials, given only on the
+ * owner's word, plans P1 and makes P6 and P10 write the long editorial again. Every run writes editorial-pending.json
+ * (the problems whose long editorial is owed); `pending-editorials` lists them across runs, with the S0-S5 problems of
+ * content/launch whose item.json is not `form: "long"`, by stage. `inputs` writes content/incoming/inputs/ (the S0-S3
+ * checkpoint cards and the first 20 contest problems, from the curriculum: content-batch-inputs.mjs); --check only
+ * compares.
  *
  * Model and price (plan, estimate): --model <id> · --effort low|medium|high|xhigh|max|none (none: the model's own
  * default) · --price-in, --price-out, --price-cache-read (USD per million tokens, the list price; the batch price is
@@ -50,6 +62,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { INPUTS, inputFiles } from "./content-batch-inputs.mjs";
 import { chapters as curriculumChapters, readIfThere } from "./content-briefs.mjs";
 import { LONG_TARGETS } from "./content-editorial-depth.mjs";
 import { editorialPacket, inlined, launchIndex, lessonPacket, lessonWordsNow, markerList, markerPacket, PACK_EXAMPLES, THIN_WORDS } from "./content-prompt-inputs.mjs";
@@ -72,7 +85,22 @@ export const JOBS = Object.freeze({
   // P10 is P6 with an extra box (A2: "P6 ka box, phir P10 ka box, phir INPUT").
   P10: { prompts: ["P6", "P10"], dirs: ["problems"], effort: "high" },
 });
+/** The jobs that make problems: problems only unless --allow-editorials (owner, 8 Dec 2026). */
+export const PROBLEM_JOBS = Object.freeze(["P6", "P10"]);
+/** The owner's decision (8 Dec 2026, PREP-TRACKER "Faisle"), quoted where a command holds to it. */
+export const OWNER_NO_EDITORIALS = "editorials mat likhana API se mere credit se, abhi nahi; bs problems create kar do; jinka editorial reh gaya unhe yaad rakho, baad me karenge";
+/**
+ * The short editorial of a problems-only reply: the shortest the gates take (content-rules.ts checkEditorial: a
+ * `standard` editorial needs the five headings, 1 Note, 1 "Why this example?", step 2's brute and optimal (L0: one
+ * direct approach), [[code-tabs]], the visual's marker, the time complexity, and 85% of `target_words`, whose schema
+ * minimum is 200), asked for at `words` a language so it never falls under.
+ */
+export const SHORT_EDITORIAL = Object.freeze({ targetWords: 200, words: [250, 400] });
+/** The file a run keeps its owed long editorials in. */
+export const PENDING_FILE = "editorial-pending.json";
 export const EFFORTS = Object.freeze(["low", "medium", "high", "xhigh", "max"]);
+/** A request takes at most this many cache_control breakpoints (P10 problems only: P0, P6, P10 and the rules block). */
+export const MAX_CACHE_BREAKPOINTS = 4;
 /** Request parameters a batch request never carries here (adaptive thinking is the default; batches reject fallbacks). */
 export const FORBIDDEN_PARAMS = Object.freeze(["thinking", "temperature", "top_p", "top_k", "fallbacks", "stream", "speed"]);
 /** Rough sizes for the offline estimate: characters per token, tokens per word (Hinglish in Roman letters splits finer). */
@@ -166,9 +194,62 @@ export function systemBlocks(texts, ttl = DEFAULTS.cacheTtl) {
   return texts.map((text) => ({ type: "text", text, cache_control: { ...cache } }));
 }
 
-/** What each job delivers, for the closing note. */
-function deliverables(job, item) {
+/**
+ * The last system block of a problems-only run (P6, P10; owner, 8 Dec 2026): the whole problem as JOB P6 asks, and in
+ * place of section E's long editorial the shortest one the gates take (SHORT_EDITORIAL), so the long one can come
+ * later from its own job. It is the same in every request of the run, so it is cached with the rest.
+ */
+export function problemsOnlyRules(job) {
+  const [low, high] = SHORT_EDITORIAL.words;
+  const min = Math.ceil(SHORT_EDITORIAL.targetWords * 0.85);
+  return [
+    `PROBLEMS-ONLY MODE (this batch: it changes JOB P6 above${job === "P10" ? ", and JOB P10 where P10 speaks of the editorial" : ""})`,
+    "We need the PROBLEM now. Its long editorial is written later, by a separate job. Everything of the problem is still",
+    "required, complete and correct; only the editorial is short. Where this block and the job differ, this block wins.",
+    "",
+    `STILL REQUIRED, IN FULL (sections A, B, C, D and F of JOB P6${job === "P10" ? ", and every rule of JOB P10 that is not about the editorial" : ""})`,
+    "- item.json with every field of section A (but the editorial fields below), statement.md and statement.hg.md,",
+    "  input_format, output_format, constraints, constraints_structured and statement_rules.",
+    "- The samples and the whole test plan (every group and the level's totals), gen.py and validator.py.",
+    "- The five references (c, cpp, java, python, javascript), the brute and the wrong solutions; the five starters.",
+    '- The checker; "limits" with a time limit for EACH of the five languages, and memory_mb.',
+    '- The 3 hints, the approaches, the revision card, the glossary when the INPUT asks for one, and the whole',
+    '  "translations" entry in Hinglish.',
+    '- The dry-run visual, with its step markers ("# viz:", "// viz:") in reference.py, reference.cpp and reference.java.',
+    "",
+    "WHAT CHANGES: A SHORT EDITORIAL (it replaces section E)",
+    `- item.json: "editorial_length": {"form": "standard", "target_words": ${SHORT_EDITORIAL.targetWords}}. Never "long" in this mode.`,
+    `- editorial.md and editorial.hg.md: ${low} to ${high} words EACH, outside code blocks (the gate fails under ${min}).`,
+    "  It is short because it summarises the approach, not because anything is left out or padded: every sentence is",
+    '  about this problem; no filler, no repetition, no "more later" line.',
+    "- The five ## headings of section E, in order, and under them:",
+    "  ## Problem: the task in one bold sentence; sample 1 in a ```text block in the side-by-side form (\"Input\" and",
+    '     "Output" on the first line); one or two sentences on why that is the output.',
+    '  ## Understand The Problem: 2 to 4 bullets on what the input and output mean (limits, edge cases), and one line',
+    '     "> **Note:** ...".',
+    '  ## Coming Up With The Solution: "### Example 1: <name>", a small hand walk, then a paragraph that starts',
+    '     "**Why this example?**"; then "### Brute force" (the idea and its cost at the real limits, no code) and',
+    '     "### Optimal" (the key observation and the steps, 3 to 6 lines). At L0 one "### Direct approach" may',
+    "     replace both.",
+    "  ## Writing The Solution: one sentence, then the line [[code-tabs]] alone.",
+    "  ## Testing / Reflection: the line [[visual:<the visual id>]] alone; one or two sentences with the time",
+    `     complexity and the space ("time complexity" in English, "samay" in Hinglish); one common mistake${job === "P10" ? " (name the complexity that times out)" : ""};`,
+    "     the last line one bold sentence.",
+    '- Nothing else: no "Better", proof, wrong turns, variants, related problems, follow-ups or revision card in the',
+    "  editorial (the revision card stays in item.json).",
+    "- The Hinglish twin: the Hinglish headings of section E (## Samasya · ## Samasya samjho · ## Hal tak pahuncho ·",
+    '  ## Code likho · ## Jaancho aur seekho), "**Kyun ye example?**", "### Brute force" and "### Optimal" as they are',
+    '  (or "### Seedha tareeka"), the same code blocks, `code` spans, numbers, Note and markers, as many ### headings,',
+    "  and about as many words.",
+    "- The ```text block of sample 1 is run through reference.py and must match exactly.",
+    "- The self-check's editorial line checks this short form, not section E's lengths and depth counts.",
+  ].join("\n");
+}
+
+/** What each job delivers, for the closing note; `problemsOnly`: P6 and P10 with the short editorial. */
+function deliverables(job, item, problemsOnly = false) {
   const k = item.key;
+  if (problemsOnly) return "the whole problem folder: item.json, statement.md, statement.hg.md, every solution and starter, gen.py, validator.py, then the SHORT editorial.md and editorial.hg.md of PROBLEMS-ONLY MODE (the job's replies 1, 2 and 3, then the two short editorials, in that order)";
   switch (job) {
     case "P1":
       return `editorials/${k}/editorial.md, then editorials/${k}/editorial.hg.md`;
@@ -187,11 +268,12 @@ function deliverables(job, item) {
 }
 
 /** The note after the INPUT: a batch request is one turn, so the job's several replies become one. */
-export function closingNote(job, item) {
+export function closingNote(job, item, { problemsOnly = false } = {}) {
   return [
     "BATCH MODE (this replaces the chat steps of the master rules and of the job)",
     "- There is no chat here: do not reply READY, and nobody can write \"continue\". This one reply is the whole job.",
-    `- Deliver ALL files of the job in THIS reply, each as a "### FILE: <path>" line and a five-backtick fence: ${deliverables(job, item)}.`,
+    `- Deliver ALL files of the job in THIS reply, each as a "### FILE: <path>" line and a five-backtick fence: ${deliverables(job, item, problemsOnly)}.`,
+    ...(problemsOnly ? ["- PROBLEMS-ONLY MODE (the last block of the rules) holds: the editorial is the short one, never the long one."] : []),
     "- Where the job says Reply 1, Reply 2 ... write those parts one after another in this reply, with no \"NEXT:\" line.",
     "- Write every file whole: never split a file into parts and never write \"CONTINUES:\". Plan the length so every file fits.",
     "- Run the job's self-check silently and end with its one SELF-CHECK line.",
@@ -422,7 +504,7 @@ export function selectItems(job, sel, ctx) {
       for (const row of rows) {
         if (levels.length > 0 && !levels.includes(row.level)) continue;
         if (slugs.length > 0 && !slugs.includes(row.slug)) continue;
-        items.push({ key: row.slug, level: row.level, input: problemInput(card.text, row, rows), expect: { folder: `problems/${row.slug}/` } });
+        items.push({ key: row.slug, level: row.level, stage: card.stage, input: problemInput(card.text, row, rows), expect: { folder: `problems/${row.slug}/` } });
       }
     }
   } else {
@@ -433,7 +515,22 @@ export function selectItems(job, sel, ctx) {
     const starts = { P3: [/^INPUT FOR P3\b/], P5: [/^INPUT FOR P5\b/], P10: [/^INPUT FOR P10\b/], P6: [/^CHECKPOINT CARD\b/, /^CHAPTER CARD · /] }[job];
     const boxes = splitBoxes(text, starts);
     if (boxes.length === 0) throw new UsageError(`--input: no box in ${sel.input}; each box starts with its first line ("${starts[0].source.replace(/^\^|\\b$/g, "")}")`);
-    boxes.forEach((box, i) => items.push(boxItem(job, box, i, ctx)));
+    const stages = STAGE_LIST(sel.stage, ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "S12"], "--stage");
+    const keys = list(sel.slugs);
+    const all = boxes.map((box, i) => boxItem(job, box, i, ctx));
+    const first = new Map();
+    all.forEach((it, i) => {
+      if (first.has(it.key)) throw new UsageError(`--input: boxes ${first.get(it.key) + 1} and ${i + 1} are the same item ${it.key}; give each its own ${job === "P10" ? "letter" : job === "P6" ? "slug prefix or problem number" : "first number"}`);
+      first.set(it.key, i);
+    });
+    for (const k of keys) if (!first.has(k)) throw new UsageError(`--slugs: no box of ${sel.input} is the item ${k} (its keys: ${all.slice(0, 3).map((it) => it.key).join(", ")}${all.length > 3 ? ", ..." : ""})`);
+    all.forEach((it, i) => {
+      if (stages.length > 0 && !stages.includes(it.stage)) return;
+      if (levels.length > 0 && !levels.includes(it.level)) return;
+      if (keys.length > 0 && !keys.includes(it.key)) return;
+      if (hasPlaceholder(it.input)) ctx.warn?.(`box ${i + 1} (${it.key}): still has a "<...>" placeholder; the AI sees it as written`);
+      items.push(it);
+    });
   }
   const limit = sel.limit === undefined ? items.length : Number(sel.limit);
   if (!Number.isInteger(limit) || limit < 1) throw new UsageError("--limit takes a whole number from 1");
@@ -446,10 +543,15 @@ export function selectItems(job, sel, ctx) {
   return fresh.slice(0, limit);
 }
 
+/**
+ * Whether a box still has one of the pack's "<...>" placeholders ("<slug: one line, ...>", "<from the plan>"): a "<"
+ * then a letter, outside `code` spans, so "<, >" in an objective or `TreeMap<Integer,Integer>` is not one.
+ */
+export const hasPlaceholder = (box) => /<[A-Za-z][^<>\n]*>/.test(String(box).replace(/`[^`\n]*`/g, ""));
+
 /** One filled box as an item (P3, P5, P10, P6 checkpoint or hand-made). */
 function boxItem(job, box, i, ctx) {
   const where = `box ${i + 1}`;
-  if (/<[^<>\n]*>/.test(box)) ctx.warn?.(`${where}: still has a "<...>" placeholder; the AI sees it as written`);
   if (job === "P3" || job === "P5") {
     const count = Number(field(box, /^count:\s*(\d+)/m));
     const first = field(box, /^first number:\s*(\d+)/m);
@@ -464,7 +566,7 @@ function boxItem(job, box, i, ctx) {
       if (section !== undefined && topic !== undefined) prefix = `apt-${section}-${topic}-`;
     }
     if (prefix === undefined) throw new UsageError(`${where}: no slug prefix (P3: "slug prefix:"; P5: "section:" and "topic:")`);
-    return { key: `${prefix}${first}`, count, input: box, expect: { prefix: `mcq/${prefix}` } };
+    return { key: `${prefix}${first}`, count, stage: field(box, /^stage:\s*(S\d+)\b/m), input: box, expect: { prefix: `mcq/${prefix}` } };
   }
   if (job === "P10") {
     const set = field(box, /^contest set:\s*([a-z0-9-]+)/m);
@@ -472,29 +574,36 @@ function boxItem(job, box, i, ctx) {
     const level = field(box, /\blevel:\s*(L[0-4])\b/m) ?? "L2";
     if (set === undefined || letter === undefined) throw new UsageError(`${where}: no "contest set:" or "letter:" line`);
     const prefix = `ct-${set}-${letter.toLowerCase()}-`;
-    return { key: prefix.replace(/-$/, ""), level, input: box, expect: { prefix: `problems/${prefix}` } };
+    return { key: prefix.replace(/-$/, ""), level, stage: "contest", input: box, expect: { prefix: `problems/${prefix}` } };
   }
   // P6: a checkpoint card, or a chapter card with its PROBLEM TO WRITE.
   const level = field(box, /^level:\s*(L[0-4])\b/m) ?? "L1";
   const slug = field(box, /^slug:\s*([a-z0-9][a-z0-9-]+)\s*$/m);
   if (/^CHAPTER CARD/.test(box)) {
     if (slug === undefined) throw new UsageError(`${where}: a chapter card needs its PROBLEM TO WRITE with a "slug:" line`);
-    return { key: slug, level, input: box, expect: { folder: `problems/${slug}/` } };
+    return { key: slug, level, stage: /^CHAPTER CARD · .* · (S\d+) · /.exec(box)?.[1], input: box, expect: { folder: `problems/${slug}/` } };
   }
   const prefix = field(box, /^slug prefix:\s*(\S+)/m);
   const nth = field(box, /problem (\d+) of \d+/);
   if (prefix === undefined) throw new UsageError(`${where}: a checkpoint card needs a "slug prefix:" line`);
-  return { key: `${prefix}p${String(nth ?? i + 1).padStart(2, "0")}`, level, input: box, expect: { prefix: `problems/${prefix}` } };
+  // The key names the set and the problem: a card's own prefix ("chk-s1-f03-", content/incoming/inputs/), or the
+  // stage's prefix ("chk-s1-") with the set's letter and the number, so the retake's problem 3 is not the first set's.
+  const set = field(box, /\bset:\s*(first|retake)\b/m) ?? "first";
+  const key = /-[fr]\d{2}-$/.test(prefix) ? prefix.replace(/-$/, "") : `${prefix}${set === "retake" ? "r" : "f"}${String(nth ?? i + 1).padStart(2, "0")}`;
+  return { key, level, stage: field(box, /^stage:\s*(S\d+)\b/m), input: box, expect: { prefix: `problems/${prefix}` } };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // Estimates and money.
 
-/** The visible reply's tokens, from the pack's length targets (both languages) and each job's other files. */
-export function visibleTokens(job, item) {
+/**
+ * The visible reply's tokens, from the pack's length targets (both languages) and each job's other files.
+ * `problemsOnly` (P6, P10): the short editorial (SHORT_EDITORIAL, at its upper end) in place of the long one.
+ */
+export function visibleTokens(job, item, { problemsOnly = false } = {}) {
   const both = (words) => words * (TOKENS_PER_WORD.en + TOKENS_PER_WORD.hi);
   // The pack asks for 115% of a long editorial's target by a plain count; code blocks add about a fifth.
-  const editorial = (level) => both(longWords(level) * 1.15) * 1.2;
+  const editorial = (level) => (problemsOnly ? both(SHORT_EDITORIAL.words[1]) * 1.2 : both(longWords(level) * 1.15) * 1.2);
   switch (job) {
     case "P1":
       return Math.round(editorial(item.level) + 300);
@@ -519,7 +628,7 @@ export function visibleTokens(job, item) {
 
 /** Expected output tokens (visible + thinking by effort) and the max_tokens to ask for. */
 export function outputPlan(job, item, s) {
-  const visible = visibleTokens(job, item) * (s.outputFactor ?? 1);
+  const visible = visibleTokens(job, item, { problemsOnly: s.problemsOnly === true }) * (s.outputFactor ?? 1);
   const expected = Math.round(visible * (1 + (THINKING_SHARE[s.effort ?? "none"] ?? THINKING_SHARE.none)));
   const cap = s.maxTokensCap ?? DEFAULTS.maxTokensCap;
   const asked = s.maxTokens ?? Math.max(DEFAULTS.minMaxTokens, Math.ceil((expected * DEFAULTS.headroom) / 1000) * 1000);
@@ -779,6 +888,45 @@ export function claimedKeys(runsDir, job, except) {
   return claimed;
 }
 
+/**
+ * A run's owed long editorials, as editorial-pending.json keeps them (owner, 8 Dec 2026: "jinka editorial reh gaya unhe
+ * yaad rakho"). A problems-only run owes one for each planned problem until the problem comes ("planned", then "sent"),
+ * then one for each delivered problem whose item.json is not `form: "long"` ("delivered", with its slug). A run that
+ * writes its editorials (P1, or P6/P10 with --allow-editorials) and the other jobs owe none; the file says why.
+ */
+export function pendingDoc(manifest, state, delivery, now) {
+  const owed = [];
+  if (manifest.mode === "problems-only") {
+    for (const it of manifest.items) {
+      const files = state?.items?.[it.custom_id]?.files ?? [];
+      const slugs = [...new Set(files.filter((p) => p.startsWith("problems/")).map(unitOf))];
+      const base = { item: it.key, custom_id: it.custom_id, stage: it.stage ?? null, level: it.level ?? null };
+      if (slugs.length === 0) owed.push({ ...base, slug: null, status: isSent(manifest) ? "sent" : "planned" });
+      for (const slug of slugs) {
+        let item = null;
+        try {
+          item = JSON.parse(readIfThere(join(delivery, "problems", slug, "item.json")) ?? "null");
+        } catch {
+          // An item.json that does not parse: still owed; the validator says what is wrong with it.
+        }
+        if (item?.editorial_length?.form === "long") continue;
+        owed.push({ ...base, slug, level: typeof item?.level === "string" ? item.level : base.level, status: "delivered" });
+      }
+    }
+  }
+  // A run planned before the mode existed wrote its editorials in full (P1, P6, P10) or made no problem.
+  const mode = manifest.mode ?? (PROBLEM_JOBS.includes(manifest.job) || manifest.job === "P1" ? "full" : "none");
+  const why = { "problems-only": `problems only (owner, 8 Dec 2026: "${OWNER_NO_EDITORIALS}")`, full: "this run writes the long editorials itself" }[mode] ?? "this job makes no problem";
+  return { schema: "parikshaa.content-batch/editorial-pending@1", run: manifest.run, job: manifest.job, mode, updated_at: now.toISOString(), why, owed };
+}
+
+/** Writes a first run's editorial-pending.json from its manifest, state and delivery as they are now. */
+export function writePending(dir, manifest, state, now) {
+  const doc = pendingDoc(manifest, state ?? JSON.parse(readIfThere(join(dir, "state.json")) ?? "null"), join(dir, "delivery"), now);
+  writeJson(join(dir, PENDING_FILE), doc);
+  return doc;
+}
+
 /** Batch ids this ledger and these runs know: id -> run. */
 function knownBatches(ctx) {
   const known = new Map();
@@ -816,6 +964,8 @@ export function requestProblems(request) {
   for (const k of FORBIDDEN_PARAMS) if (k in p) out.push(`params.${k} is not sent`);
   if (typeof p.model !== "string" || p.model === "") out.push("no model");
   if (!Number.isInteger(p.max_tokens) || p.max_tokens < 1) out.push("max_tokens");
+  const breakpoints = (p.system ?? []).filter((b) => b.cache_control !== undefined).length;
+  if (breakpoints > MAX_CACHE_BREAKPOINTS) out.push(`${breakpoints} cache breakpoints in the system, at most ${MAX_CACHE_BREAKPOINTS}`);
   const msgs = p.messages ?? [];
   if (msgs.length === 0 || msgs[0].role !== "user") out.push("the first turn is the user's");
   if (msgs.length > 0 && msgs[msgs.length - 1].role !== "user") out.push("the last turn is the user's (no prefill)");
@@ -897,14 +1047,21 @@ function estimateLines(manifest) {
 // ---------------------------------------------------------------------------------------------------------------
 // Commands.
 
+/** Why P1 does not plan without --allow-editorials: the owner's words. */
+export function editorialsRefusal() {
+  return `P1 writes long editorials, and the owner said (8 Dec 2026): "${OWNER_NO_EDITORIALS}". So P1 does not plan unless --allow-editorials is given, and that flag is given only when the owner says so. The problems' long editorials still owed: node scripts/content-batch.mjs pending-editorials`;
+}
+
 async function cmdPlan(flags, ctx) {
   const job = flags.job;
   if (!(job in JOBS)) throw new UsageError(`--job takes ${Object.keys(JOBS).join(", ")}`);
-  const s = settings(job, flags, ctx.config);
+  if (job === "P1" && !flags.allowEditorials) throw new UsageError(editorialsRefusal());
+  const problemsOnly = PROBLEM_JOBS.includes(job) && !flags.allowEditorials;
+  const s = { ...settings(job, flags, ctx.config), problemsOnly };
   needModel(s);
   needPrices(s.prices);
   const prompts = packPrompts(ctx.packText());
-  const system = systemBlocks(jobPrompts(job, prompts), s.cacheTtl);
+  const system = systemBlocks([...jobPrompts(job, prompts), ...(problemsOnly ? [problemsOnlyRules(job)] : [])], s.cacheTtl);
   const plansDir = flags.plans === undefined ? undefined : resolvePlans(flags.plans, ctx);
   const name = flags.name ?? `${job}-${[...list(flags.stage), ...list(flags.cards)].join("-") || "sel"}-${ctx.now().toISOString().slice(0, 10)}`;
   const dir = runDir(ctx, name);
@@ -925,11 +1082,11 @@ async function cmdPlan(flags, ctx) {
   const manifestItems = [];
   items.forEach((item, i) => {
     const id = customId(job, i + 1, item.key);
-    const user = `${item.input.replace(/\s+$/, "")}\n\n${closingNote(job, item)}`;
+    const user = `${item.input.replace(/\s+$/, "")}\n\n${closingNote(job, item, { problemsOnly })}`;
     const out = outputPlan(job, item, s);
     const request = buildRequest({ customId: id, model: s.model, effort: s.effort, maxTokens: out.maxTokens, system, messages: [{ role: "user", content: user }] });
     requests.push(request);
-    manifestItems.push({ custom_id: id, key: item.key, level: item.level, count: item.count, expect: item.expect, max_tokens: out.maxTokens, tokens: { systemTokens: tokensOf(systemChars), userTokens: tokensOf(user.length), outputTokens: out.expected, maxTokens: out.maxTokens } });
+    manifestItems.push({ custom_id: id, key: item.key, level: item.level, stage: item.stage, count: item.count, expect: item.expect, max_tokens: out.maxTokens, tokens: { systemTokens: tokensOf(systemChars), userTokens: tokensOf(user.length), outputTokens: out.expected, maxTokens: out.maxTokens } });
   });
   let exact = false;
   if (flags.exact) {
@@ -958,12 +1115,18 @@ async function cmdPlan(flags, ctx) {
     safety: s.safety,
     exact,
     again: Boolean(flags.again),
-    selection: Object.fromEntries(["stage", "level", "slugs", "chapters", "cards", "limit", "input", "plans", "all", "again"].filter((k) => flags[k] !== undefined).map((k) => [k, flags[k]])),
+    // problems-only: P6 and P10 by default; full: P1, and P6 or P10 with --allow-editorials; none: the other jobs.
+    mode: problemsOnly ? "problems-only" : PROBLEM_JOBS.includes(job) || job === "P1" ? "full" : "none",
+    selection: Object.fromEntries([
+      ...["stage", "level", "slugs", "chapters", "cards", "limit", "input", "plans", "all", "again"].filter((k) => flags[k] !== undefined).map((k) => [k, flags[k]]),
+      ...(flags.allowEditorials ? [["allow-editorials", true]] : []),
+    ]),
     items: manifestItems,
     estimate: null,
     batch: null,
   };
-  manifest.estimate = runEstimate(manifest.items, s.prices, { cacheTtl: s.cacheTtl, cacheHitRate: s.cacheHitRate, safety: s.safety });
+  const opts = { cacheTtl: s.cacheTtl, cacheHitRate: s.cacheHitRate, safety: s.safety };
+  manifest.estimate = runEstimate(manifest.items, s.prices, opts);
   for (const r of requests) {
     const bad = requestProblems(r);
     if (bad.length > 0) throw new Error(`${r.custom_id}: ${bad.join("; ")}`);
@@ -971,12 +1134,33 @@ async function cmdPlan(flags, ctx) {
   mkdirSync(dir, { recursive: true });
   writeRequests(dir, requests);
   writeJson(join(dir, "manifest.json"), manifest);
+  const pending = writePending(dir, manifest, null, ctx.now());
   const where = relative(process.cwd(), dir) || dir;
   ctx.out(`planned ${requests.length} ${job} request${requests.length === 1 ? "" : "s"} in ${where} (model ${s.model}, effort ${manifest.effort}, max_tokens ${Math.min(...manifestItems.map((m) => m.max_tokens))}-${Math.max(...manifestItems.map((m) => m.max_tokens))})\n`);
   for (const l of estimateLines(manifest)) ctx.out(`${l}\n`);
+  if (problemsOnly) for (const l of problemsOnlyLines(job, items, manifest, s, opts, pending)) ctx.out(`${l}\n`);
+  else if (manifest.mode === "full") ctx.out(`--allow-editorials: this run writes long editorials, which the owner stopped on 8 Dec 2026 ("${OWNER_NO_EDITORIALS}"); send it only on the owner's word\n`);
   ctx.out(`${budgetLine(ctx, guardOf(manifest.estimate), flags.maxUsd)}\n`);
   ctx.out(`next: node scripts/content-batch.mjs submit ${name} --max-usd <N> --dry-run, then without --dry-run\n`);
   return 0;
+}
+
+/**
+ * What plan says about a problems-only run: the decision, and one problem's estimate (the run's average) next to what
+ * it would be with the long editorial.
+ */
+function problemsOnlyLines(job, items, manifest, s, opts, pending) {
+  const n = Math.max(1, items.length);
+  const k = (x) => `${Math.round(x / 1000).toLocaleString("en-US")}k`;
+  const long = items.map((it) => outputPlan(job, it, { ...s, problemsOnly: false }));
+  const longTokens = long.reduce((sum, o) => sum + o.expected, 0) / n;
+  const longUsd = long.reduce((sum, o, i) => sum + requestCost({ ...manifest.items[i].tokens, outputTokens: o.expected, maxTokens: o.maxTokens }, s.prices, opts).usd, 0) / n;
+  const e = manifest.estimate;
+  const [low, high] = SHORT_EDITORIAL.words;
+  return [
+    `problems only (owner, 8 Dec 2026: "${OWNER_NO_EDITORIALS}"): each problem in full with a short standard editorial (${low}-${high} words a language); ${pending.owed.length} long editorial${pending.owed.length === 1 ? "" : "s"} owed (${PENDING_FILE}; node scripts/content-batch.mjs pending-editorials)`,
+    `  per problem: ~${k(e.tokens.output / n)} output tokens expected (with thinking), max_tokens ${k(e.tokens.max / n)}; ${usd(e.usd / n)} expected, ${usd(guardOf(e) / n)} guarded (with the long editorial: ~${k(longTokens)} tokens, ${usd(longUsd)} expected)`,
+  ];
 }
 
 /** The items plan left out because another run owns them, by run. */
@@ -1026,7 +1210,7 @@ export function handoffLine(manifest, status, date) {
   const sel = Object.entries(manifest.selection ?? {})
     .map(([k, v]) => (v === true ? `--${k}` : `--${k} ${v}`))
     .join(" ");
-  const what = manifest.parent ? `${manifest.job} fix round ${manifest.round} of ${manifest.parent}` : `--job ${manifest.job} ${sel}`.trim();
+  const what = `${manifest.parent ? `${manifest.job} fix round ${manifest.round} of ${manifest.parent}` : `--job ${manifest.job} ${sel}`.trim()}${manifest.mode === "problems-only" ? " (problems only: long editorials owed)" : ""}`;
   const money = [`expected ${usd(manifest.estimate?.usd ?? 0)}`, `guarded ${usd(guardOf(manifest.estimate))}`, ...(manifest.actual_usd === undefined ? [] : [`actual ${usd(manifest.actual_usd)}`])].join(", ");
   return `| ${date} | ${manifest.run} | ${what} | ${manifest.batch?.id ?? "-"} | ${manifest.items.length} requests | ${money} | ${status} |`;
 }
@@ -1112,6 +1296,7 @@ async function cmdSubmit(name, flags, ctx) {
   const after = readLedger(ctx.ledgerFile);
   after.runs[name] = { job: manifest.job, round: manifest.round ?? 0, batch_id: batch.id, requests: requests.length, estimate_usd: manifest.estimate.usd, guard_usd: guard, status: "submitted", submitted_at: manifest.submitted_at };
   writeJson(ctx.ledgerFile, after);
+  if (!manifest.parent) writePending(dir, manifest, null, ctx.now());
   ctx.out(`submitted: batch ${batch.id} (${batch.processing_status ?? "in_progress"}); next: node scripts/content-batch.mjs status ${name}\n`);
   printHandoff(ctx, manifest, "submitted");
   return 0;
@@ -1256,6 +1441,8 @@ async function cmdFetch(name, flags, ctx) {
   manifest.batch.processing_status = "ended";
   manifest.actual_usd = report.cost_usd;
   writeJson(join(dir, "manifest.json"), manifest);
+  // The first run's owed editorials, now with the slugs that came (a fix round's files are the first run's too).
+  const pending = writePending(root.dir, manifest.parent ? root.manifest : manifest, state, ctx.now());
   const ledger = readLedger(ctx.ledgerFile);
   ledger.runs[name] = { ...(ledger.runs[name] ?? { job: manifest.job, batch_id: batch.id, estimate_usd: manifest.estimate.usd }), status: "fetched", actual_usd: report.cost_usd, usage: report.usage, fetched_at: report.fetched_at };
   writeJson(ctx.ledgerFile, ledger);
@@ -1264,6 +1451,7 @@ async function cmdFetch(name, flags, ctx) {
   ctx.out(`run ${name}: ${Object.entries(report.counts).map(([k, n]) => `${n} ${k}`).join(", ")}; cost ${usd(report.cost_usd)} (estimate was ${usd(manifest.estimate.usd)})\n`);
   if (expectedOut > 0) ctx.out(`output tokens: ${outTokens.toLocaleString("en-US")}, ${(outTokens / expectedOut).toFixed(2)} times the estimate (set "output_factor" for ${manifest.job} in the config to match)\n`);
   if (report.unknown.length > 0) ctx.out(`${report.unknown.length} result${report.unknown.length === 1 ? "" : "s"} not of this run's requests (${report.unknown.slice(0, 3).join(", ")}${report.unknown.length > 3 ? ", ..." : ""}): cost counted, replies kept in replies/, files not written\n`);
+  if (pending.mode === "problems-only") ctx.out(`long editorials owed by ${root.manifest.run}: ${pending.owed.length} (${pending.owed.filter((o) => o.status === "delivered").length} problems delivered; ${PENDING_FILE}; node scripts/content-batch.mjs pending-editorials)\n`);
   ctx.out(`files in ${relative(process.cwd(), delivery) || delivery}; next: node scripts/content-batch.mjs check ${root.manifest.run}\n`);
   printHandoff(ctx, manifest, "fetched");
   return 0;
@@ -1677,6 +1865,7 @@ async function cmdRecover(name, flags, ctx) {
     ledger.runs[name] = { ...(ledger.runs[name] ?? {}), job: manifest.job, round: manifest.round ?? 0, batch_id: b.id, requests: count, estimate_usd: manifest.estimate.usd, guard_usd: guardOf(manifest.estimate), status: "submitted", submitted_at: manifest.submitted_at, recovered: true };
     delete ledger.runs[name].started_at;
     writeJson(ctx.ledgerFile, ledger);
+    if (!manifest.parent) writePending(dir, manifest, null, ctx.now());
     ctx.out(`recovered: run ${name} has batch ${b.id} (${b.processing_status}); next: node scripts/content-batch.mjs status ${name}\n`);
     printHandoff(ctx, manifest, "submitted (recovered)");
     return 0;
@@ -1701,6 +1890,7 @@ async function cmdRecover(name, flags, ctx) {
     const ledger = readLedger(ctx.ledgerFile);
     delete ledger.runs[name];
     writeJson(ctx.ledgerFile, ledger);
+    if (!manifest.parent) writePending(dir, manifest, null, ctx.now());
     ctx.out(`cleared: run ${name} was not sent; submit may send it again\n`);
     return 0;
   }
@@ -1713,6 +1903,114 @@ async function cmdRecover(name, flags, ctx) {
   for (const b of candidates) ctx.out(`  ${b.id} · created ${b.created_at} · ${b.processing_status}\n`);
   ctx.out(`attach the right one: node scripts/content-batch.mjs recover ${name} --batch <id> (the others are billed too as they run: cancel them in the Console, or attach each to a copy of this run)\n`);
   return 1;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The long editorials still owed (owner, 8 Dec 2026), and the INPUT files.
+
+/** The order stages are listed in: S0 to S12, then the contest problems, then anything else. */
+const stageOrder = (s) => (/^S\d+$/.test(s) ? Number(s.slice(1)) : s === "contest" ? 100 : 200);
+const STATUSES = ["delivered", "sent", "planned"];
+
+/**
+ * Every long editorial still owed: each first run's editorial-pending.json, and the S0-S5 problems of content/launch
+ * whose item.json is not `form: "long"`; a run's problem that is in content/launch by now counts there, once. By stage,
+ * then each run's problems; --list adds every content slug, --json gives it all.
+ */
+export function pendingEditorials(runsDir, launchRoot) {
+  const runs = [];
+  const unreadable = [];
+  for (const [name, m] of allRuns(runsDir)) {
+    if (m.parent) continue;
+    const text = readIfThere(join(runsDir, name, PENDING_FILE));
+    if (text === null) continue;
+    try {
+      const doc = JSON.parse(text);
+      if ((doc.owed ?? []).length > 0) runs.push({ run: name, job: doc.job, mode: doc.mode, updated_at: doc.updated_at, owed: doc.owed });
+    } catch {
+      unreadable.push(name);
+    }
+  }
+  const content = [];
+  for (const p of launchIndex(launchRoot).problems.values()) {
+    const item = readJson(p.file);
+    if (item.editorial_length?.form !== "long") content.push({ slug: p.slug, stage: p.stage, chapter: p.chapter, level: item.level ?? null, form: item.editorial_length?.form ?? null });
+  }
+  const inContent = new Set(content.map((c) => c.slug));
+  const byStage = new Map();
+  const bump = (stage, key) => {
+    const row = byStage.get(stage) ?? { content: 0, delivered: 0, sent: 0, planned: 0 };
+    row[key] += 1;
+    byStage.set(stage, row);
+  };
+  for (const c of content) bump(c.stage, "content");
+  // A problem not delivered yet counts once across runs (a pilot and a bigger plan of the same cards), at its furthest
+  // status, and not at all once a run delivered it; a delivered one counts by its slug.
+  const rank = (st) => (STATUSES.includes(st) ? STATUSES.length - STATUSES.indexOf(st) : 0);
+  const best = new Map();
+  for (const r of runs) {
+    for (const o of r.owed) {
+      const at = `${r.job}:${o.item}`;
+      if (rank(o.status) > rank(best.get(at)?.status)) best.set(at, o);
+    }
+  }
+  const slugs = new Set();
+  for (const r of runs) {
+    for (const o of r.owed) {
+      o.in_content = o.slug !== null && inContent.has(o.slug);
+      o.counted = !o.in_content && (o.slug !== null ? !slugs.has(o.slug) : best.get(`${r.job}:${o.item}`) === o);
+      if (o.slug !== null) slugs.add(o.slug);
+      if (o.counted) bump(o.stage ?? "?", STATUSES.includes(o.status) ? o.status : "planned");
+    }
+  }
+  const stages = [...byStage.entries()].sort((a, b) => stageOrder(a[0]) - stageOrder(b[0]) || a[0].localeCompare(b[0])).map(([stage, row]) => ({ stage, ...row, total: row.content + row.delivered + row.sent + row.planned }));
+  const total = stages.reduce((n, s) => n + s.total, 0);
+  return { decision: OWNER_NO_EDITORIALS, total, stages, runs, content, unreadable };
+}
+
+function cmdPendingEditorials(flags, ctx) {
+  const p = pendingEditorials(ctx.runsDir, ctx.launchRoot);
+  if (flags.json) {
+    ctx.out(`${JSON.stringify(p, null, 2)}\n`);
+    return 0;
+  }
+  const pad = (s, n) => String(s).padEnd(n);
+  const num = (s, n) => String(s).padStart(n);
+  ctx.out(`long editorials still owed: ${p.total} (owner, 8 Dec 2026: "${p.decision}")\n`);
+  ctx.out(`  ${pad("stage", 8)} ${num("owed", 5)}   S0-S5 content · run problems delivered · sent · planned\n`);
+  for (const s of p.stages) ctx.out(`  ${pad(s.stage, 8)} ${num(s.total, 5)}   ${s.content} · ${s.delivered} · ${s.sent} · ${s.planned}\n`);
+  ctx.out(`  ${pad("total", 8)} ${num(p.total, 5)}\n`);
+  for (const r of p.runs) {
+    const counts = STATUSES.map((st) => [st, r.owed.filter((o) => o.status === st).length]).filter(([, n]) => n > 0);
+    ctx.out(`run ${r.run} (${r.job}, problems only): ${r.owed.length} owed (${counts.map(([st, n]) => `${n} ${st}`).join(", ")})\n`);
+    for (const o of r.owed) ctx.out(`  ${pad(o.slug ?? o.item, 40)} ${pad(o.stage ?? "?", 8)} ${pad(o.level ?? "", 3)} ${o.status === "delivered" ? "delivered" : o.status === "sent" ? "sent, no problem yet" : "planned, not sent"}${o.in_content ? " (in content/launch now: counted there)" : o.counted ? "" : " (counted in another run)"}\n`);
+  }
+  if (p.unreadable.length > 0) ctx.err(`warning: ${PENDING_FILE} is not JSON in ${p.unreadable.join(", ")}: passed over\n`);
+  if (flags.list) for (const c of p.content) ctx.out(`content ${pad(c.stage, 3)} ${pad(c.level ?? "", 3)} ${pad(c.slug, 40)} ${c.chapter} (${c.form ?? "no editorial_length"})\n`);
+  else if (p.content.length > 0) ctx.out(`content: ${p.content.length} S0-S5 problems of content/launch whose item.json is not "form": "long" (--list prints each)\n`);
+  ctx.out(`later, on the owner's word: P1 --allow-editorials for the S0-S5 problems; the run problems' long editorials once they are in content/launch\n`);
+  return 0;
+}
+
+/** Writes content/incoming/inputs/ from the curriculum; --check only says whether the files there are the same. */
+function cmdInputs(flags, ctx) {
+  const files = inputFiles();
+  let differ = 0;
+  for (const [name, text] of Object.entries(files)) {
+    const path = join(ctx.inputsDir, name);
+    const where = relative(process.cwd(), path) || path;
+    const boxes = text.split("\n").filter((l) => /^(CHECKPOINT CARD|INPUT FOR P10)$/.test(l)).length;
+    if (flags.check) {
+      const same = readIfThere(path) === text;
+      if (!same) differ++;
+      ctx.out(`${same ? "same" : "DIFFERS"}: ${where} (${boxes} boxes)${same ? "" : ": node scripts/content-batch.mjs inputs writes it again"}\n`);
+      continue;
+    }
+    mkdirSync(ctx.inputsDir, { recursive: true });
+    writeFileSync(path, text);
+    ctx.out(`wrote ${where} (${boxes} boxes)\n`);
+  }
+  return differ > 0 ? 1 : 0;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1771,8 +2069,8 @@ const VALUE_FLAGS = {
   "--add-spent": "addSpent",
   "--note": "note",
 };
-const BOOL_FLAGS = { "--all": "all", "--exact": "exact", "--dry-run": "dryRun", "--force": "force", "--wait": "wait", "--run-code": "runCode", "--unsafe-local": "unsafeLocal", "--include-refused": "includeRefused", "--again": "again", "--not-created": "notCreated" };
-const USAGE = `usage: node scripts/content-batch.mjs plan --job P1|P2|P3|P4|P5|P6|P6b|P10 [--stage ..] [--level ..] [--slugs ..] [--chapters ..] [--cards ..] [--input file] [--plans dir] [--limit N] [--all] --model <id> --price-in N --price-out N --price-cache-read N [--effort ..] [--safety 1.5] [--again] [--name run] [--max-usd N]
+const BOOL_FLAGS = { "--all": "all", "--exact": "exact", "--dry-run": "dryRun", "--force": "force", "--wait": "wait", "--run-code": "runCode", "--unsafe-local": "unsafeLocal", "--include-refused": "includeRefused", "--again": "again", "--not-created": "notCreated", "--allow-editorials": "allowEditorials", "--list": "list", "--json": "json", "--check": "check" };
+const USAGE = `usage: node scripts/content-batch.mjs plan --job P1|P2|P3|P4|P5|P6|P6b|P10 [--stage ..] [--level ..] [--slugs ..] [--chapters ..] [--cards ..] [--input file] [--plans dir] [--limit N] [--all] --model <id> --price-in N --price-out N --price-cache-read N [--effort ..] [--safety 1.5] [--again] [--allow-editorials (owner's word only)] [--name run] [--max-usd N]
        node scripts/content-batch.mjs estimate <run> [prices] [--safety N] [--max-usd N]
        node scripts/content-batch.mjs submit <run> --max-usd N [--dry-run]
        node scripts/content-batch.mjs status <run>
@@ -1781,7 +2079,9 @@ const USAGE = `usage: node scripts/content-batch.mjs plan --job P1|P2|P3|P4|P5|P
        node scripts/content-batch.mjs fix <run> --max-usd N [--dry-run] [--include-refused]
        node scripts/content-batch.mjs ledger [--add-spent N --note <text>]
        node scripts/content-batch.mjs batches [--limit N]
-       node scripts/content-batch.mjs recover <run> [--batch <id>] [--not-created] [--since <date>]`;
+       node scripts/content-batch.mjs recover <run> [--batch <id>] [--not-created] [--since <date>]
+       node scripts/content-batch.mjs pending-editorials [--list] [--json]
+       node scripts/content-batch.mjs inputs [--check]`;
 
 export function parseArgs(argv) {
   const [command, ...rest] = argv;
@@ -1804,7 +2104,7 @@ export function parseArgs(argv) {
 /**
  * The command; returns the exit code. `options` (for tests): `out`/`err`, `client` (an object with the SDK's
  * messages.batches and messages.countTokens), `runsDir`, `stateDir`, `pack` (the pack's text), `cards`, `launchRoot`,
- * `todo`, `runTool`, `now`, `sleep`, `env`.
+ * `todo`, `runTool`, `now`, `sleep`, `env`, `inputsDir`.
  */
 export async function main(argv, options = {}) {
   const out = options.out ?? ((s) => process.stdout.write(s));
@@ -1831,6 +2131,7 @@ export async function main(argv, options = {}) {
       packText: () => options.pack ?? readFileSync(PACK, "utf8"),
       cardsText: () => options.cards ?? readFileSync(CARDS, "utf8"),
       launchRoot: options.launchRoot,
+      inputsDir: options.inputsDir ?? INPUTS,
       todo: options.todo,
       runTool: options.runTool,
       now: options.now ?? (() => new Date()),
@@ -1863,6 +2164,12 @@ export async function main(argv, options = {}) {
         return await cmdBatches(flags, ctx);
       case "recover":
         return await cmdRecover(one(), flags, ctx);
+      case "pending-editorials":
+        if (positional.length > 0) throw new UsageError("pending-editorials takes no run name: it reads every run");
+        return cmdPendingEditorials(flags, ctx);
+      case "inputs":
+        if (positional.length > 0) throw new UsageError("inputs takes no name: it writes content/incoming/inputs/");
+        return cmdInputs(flags, ctx);
       default:
         throw new UsageError(command === undefined ? "say what to do" : `unknown command ${command}`);
     }
