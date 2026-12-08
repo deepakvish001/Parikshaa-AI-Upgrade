@@ -1,5 +1,7 @@
 # Content jo bahar banwana hai (owner ke liye, 5 Dec 2026)
 
+**Naya tareeka (8 Dec 2026):** bahar ke AI ke copy-paste prompts, INPUT packets, files save karna aur wapas dena ab [CONTENT-PROMPTS.md](CONTENT-PROMPTS.md) me hai; neeche ki list wahi kaam ki purani detail hai.
+
 Owner (5 Dec): "limit 97% khatam, jo content banana hai uski detail do, main build karwa kar dunga, baaki tum karo".
 Ye file batati hai **kya banana hai, kis format me, kaise jaanchna hai aur kaise wapas dena hai**. Code, import, deploy,
 Hinglish ki jaanch aur staging Claude karega.
