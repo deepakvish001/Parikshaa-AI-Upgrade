@@ -88,7 +88,7 @@ GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader \
   git fetch --quiet origin '$SHA'
 unset token
 git checkout --quiet --detach '$SHA'
-sudo ./scripts/content-import-vm.sh --sha '$SHA' --org '$ORG' --site '$SITE' --gates '$GATES' ${concurrency[*]:-} ${publish[*]:-} --reproject '$REPROJECT' ${visuals[*]:-} ${stages[*]} </dev/null"
+sudo ./scripts/content-import-vm.sh --sha '$SHA' --org '$ORG' --site '$SITE' --gates '$GATES' ${concurrency[*]:-} ${publish[*]:-} --reproject '$REPROJECT'${visuals[*]:+ ${visuals[*]}} ${stages[*]} </dev/null"
 
 if [[ "$VISUALS" != none ]]; then
   echo "Building the traced dry runs of $ORG at ${SHA:0:12} (${VISUALS}${VISUALS_LIMIT:+, at most $VISUALS_LIMIT items}; no stage imported)"
