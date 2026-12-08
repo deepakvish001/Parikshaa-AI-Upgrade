@@ -745,6 +745,52 @@ describe("pictures and dry runs", () => {
   });
 });
 
+// Plan D8: withMarkerAlt splices an alt in for a marker with a backslash before each of ` * _ [ ] ( ) < > # ! |. The
+// page draws that character, no backslash, and it opens and closes nothing (marker-alt.test.tsx draws real alts).
+describe("escapes", () => {
+  const p = (source: string, props: Omit<Parameters<typeof Markdown>[0], "source"> = {}) => dom(source, props).querySelector("p")!.innerHTML;
+
+  it("draws each escaped character as itself, with no backslash, and lets it open nothing", () => {
+    const media = vi.fn(() => <img alt="" />);
+    expect(p("\\*not em\\* \\_nor this\\_ \\[no link\\](https://example.org/x) \\`no code\\` \\[\\[img:k\\]\\] \\# \\! \\< \\> \\( \\) \\|", { embeds: { media } })).toBe(
+      "*not em* _nor this_ [no link](https://example.org/x) `no code` [[img:k]] # ! &lt; &gt; ( ) |",
+    );
+    expect(media).not.toHaveBeenCalled();
+  });
+
+  it("keeps an escaped character from closing: bold, italics and a link's label run on past it", () => {
+    expect(p("**a \\* b** and *c \\* d* and _e\\_f_ and [g \\] h](https://example.org/l)")).toBe(
+      '<strong>a * b</strong> and <em>c * d</em> and <em>e_f</em> and <a href="https://example.org/l" target="_blank" rel="noopener noreferrer">g ] h</a>',
+    );
+  });
+
+  it("reads code as written: a backslash in code is a backslash, and an escaped backtick opens no span", () => {
+    expect(p("`a\\*b` and \\`x` y")).toBe("<code>a\\*b</code> and `x` y");
+  });
+
+  it("leaves a backslash before anything else as it is: a lesson's escape sequences, a backslash before a backslash", () => {
+    const text = 'Escape sequences: \\n, \\t, \\" and \\\\ print a newline, a tab, a quote and a backslash (C:\\\\Temp).';
+    expect(dom(text).querySelector("p")!.textContent).toBe(text);
+  });
+
+  it("draws a power's base and a label shown as text without their escapes", () => {
+    expect(p("O\\(n^2\\) and [a\\_b](javascript:x)")).toBe("O(n<sup>2</sup>) and a_b");
+  });
+
+  it("draws an escaped # or > at a line's start as text, not a heading or a quote", () => {
+    expect(dom("\\# not a heading\n\n\\> not a quote").innerHTML).toBe('<div class="markdown"><p># not a heading</p><p>&gt; not a quote</p></div>');
+  });
+
+  it("draws the S0 keyboard lesson's backslash key in bold, as code (it wrote `**Shift + \\**`, which escapes a star now)", () => {
+    for (const file of ["s06-keyboard.md", "s06-keyboard.hg.md"]) {
+      const source = readFileSync(join(__dirname, "../../../../content/launch/S0/hello-world-in-studio/lesson", file), "utf8");
+      const out = dom(source);
+      expect(out.innerHTML, file).toContain("<strong>Shift + <code>\\</code></strong>");
+      expect(out.textContent, file).not.toContain("*");
+    }
+  });
+});
+
 describe("rich Markdown, as a whole", () => {
   const LESSON = [
     "## Deadlocks",

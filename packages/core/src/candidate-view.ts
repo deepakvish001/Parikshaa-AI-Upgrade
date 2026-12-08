@@ -1,6 +1,6 @@
 import { languagesOf, sampleTests, starterOf } from "./code.js";
 import type { Parameter, ValueType } from "./signature.js";
-import type { ContentLocale, Exam, ExamId, ProctoringPolicy, Question, QuestionId, QuestionImage, QuestionKind, QuestionTranslation } from "./domain.js";
+import type { CodeLimits, ContentLocale, Exam, ExamId, ProctoringPolicy, Question, QuestionId, QuestionImage, QuestionKind, QuestionTranslation } from "./domain.js";
 import { choosesSeveral } from "./scoring.js";
 
 /**
@@ -76,6 +76,12 @@ export interface CandidateCodeQuestion extends CandidateQuestionBase {
   /** The candidate may ask the AI assistant on this question; everything asked is recorded. */
   readonly aiAssist: boolean;
   /**
+   * How long and how much memory a program may take on each test, as the question sets them: `timeMs` (the judge's
+   * for a language without its own), `memoryMb`, and each language's own time in `timeMsByLanguage` (plan P35g; Learn
+   * shows the one for the language chosen, P35u, `limitsFor`). Absent when the question sets none: the runner's own.
+   */
+  readonly limits?: CodeLimits;
+  /**
    * The visible tests, as worked examples. Hidden tests have no field here and
    * so cannot reach a candidate by any route.
    */
@@ -102,6 +108,16 @@ export interface CandidateExam {
   readonly codeCompletion: boolean;
   /** Whether the exam bar offers a calculator. */
   readonly calculator: boolean;
+}
+
+/** A question's limits, copied field by field: nothing else a limits object might one day hold rides along. */
+function limitsOf(limits: CodeLimits): CodeLimits {
+  const { timeMs, memoryMb, timeMsByLanguage } = limits;
+  return {
+    ...(timeMs === undefined ? {} : { timeMs }),
+    ...(memoryMb === undefined ? {} : { memoryMb }),
+    ...(timeMsByLanguage === undefined ? {} : { timeMsByLanguage: { ...timeMsByLanguage } }),
+  };
 }
 
 export function candidateQuestion(question: Question): CandidateQuestion {
@@ -153,6 +169,7 @@ export function candidateQuestion(question: Question): CandidateQuestion {
         outputFormat: question.outputFormat ?? null,
         constraints: question.constraints ?? null,
         aiAssist: question.aiAssist === true,
+        ...(question.limits === undefined ? {} : { limits: limitsOf(question.limits) }),
         // The visible tests, inline or kept with a stored set's reference.
         samples: sampleTests(question)
           // `output`, not `expected`: `expected` is the numeric answer key's

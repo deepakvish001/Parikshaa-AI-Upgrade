@@ -16,7 +16,9 @@ import type { KnownCode } from "./code-view.tsx";
  * languages as code tabs (numbered and toned; a lone block too where the page
  * asks, `codeLines`; drawn by the code view, a chunk of its own: `loadCodeView`),
  * and the `[[visual:id]]` and `[[img:key]]` markers, which the page draws
- * through `embeds` (without them, they stay text).
+ * through `embeds` (without them, they stay text). Outside code, a backslash
+ * before one of `` ` * _ [ ] ( ) < > # ! | `` makes it plain text (`ESCAPABLE`):
+ * how an alt spliced in for a marker (`withMarkerAlt`, plan D8) stays text.
  *
  * Every reader here takes time in proportion to its text: no pattern that can
  * backtrack over a long line (a run of 8,000 backticks once took over a minute).
@@ -191,6 +193,7 @@ function calloutOf(text: string): { readonly kind: Callout | null; readonly name
 
 /** A piece of inline Markdown: where it is, what it is, and what is read again inside it. */
 export type InlinePiece =
+  | { readonly kind: "escape"; readonly start: number; readonly end: number }
   | { readonly kind: "code"; readonly start: number; readonly end: number }
   | { readonly kind: "power"; readonly start: number; readonly end: number; readonly caret: number }
   | { readonly kind: "strong" | "em"; readonly start: number; readonly end: number; readonly inner: string }
@@ -201,6 +204,16 @@ const SPACE = /\s/;
 const isSpace = (c: string | undefined) => c !== undefined && SPACE.test(c);
 const isWord = (c: string | undefined) => c !== undefined && /[A-Za-z0-9_]/.test(c);
 const isDigit = (c: string | undefined) => c !== undefined && c >= "0" && c <= "9";
+
+/**
+ * What a backslash before it makes plain text, outside code: the characters plan D8 escapes in an alt spliced into
+ * Markdown, but the backslash itself. Not CommonMark's every ASCII punctuation: lessons about escape sequences write
+ * `\\`, `\"` and `\n` outside code and mean them as written, so a backslash before anything else is itself.
+ */
+const ESCAPABLE = /[`*_[\]()<>#!|]/;
+const isEscapable = (c: string | undefined) => c !== undefined && ESCAPABLE.test(c);
+/** Whether `s[i]` is escaped. A backslash never is (it is not ESCAPABLE), so the one before is all there is to look at. */
+const isEscaped = (s: string, i: number) => s[i - 1] === "\\" && isEscapable(s[i]);
 
 /**
  * The first index at or after `from` where `test` holds, else the length: one
@@ -292,17 +305,19 @@ const IMG = /\[\[img:([a-z0-9-]{1,40})\]\]/y;
 
 /**
  * Inline Markdown's pieces, in order, in time linear in the text: what
- * `text.matchAll()` gives with /(`+)([\s\S]*?[^`])\1(?!`)|\*\*([^*]+)\*\*|__([^_]+)__|\*([^*\s][^*]*)\*|(?<![\w])_([^_\s][^_]*)_(?![\w])|\[\[img:([a-z0-9-]{1,40})\]\]|\[([^\]]+)\]\(([^)\s]+)\)|(\S+?)\^(\(-?[\w.]+\)|-?\w+(?:\.\d+)?)/g
- * (code first, so nothing inside a code span is read as anything else; then
- * bold, italic, a picture's marker, links and powers), which backtracks.
- * At each position the alternatives are tried in that order; the first that
- * matches is taken and the next search starts where it ends.
+ * `text.matchAll()` gives with /\\([`*_[\]()<>#!|])|(`+)([\s\S]*?[^`])\2(?!`)|\*\*((?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^*\\])+)\*\*|__((?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^_\\])+)__|\*((?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^*\s\\])(?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^*\\])*)\*|(?<![\w])_((?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^_\s\\])(?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^_\\])*)_(?![\w])|\[\[img:([a-z0-9-]{1,40})\]\]|\[((?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^\]\\])+)\]\(([^)\s]+)\)|(\S+?)\^(\(-?[\w.]+\)|-?\w+(?:\.\d+)?)/g
+ * (an escape first: a backslash and an ESCAPABLE character, which is then
+ * text, and opens or closes nothing; then code, so nothing inside a code span
+ * is read as anything else, its backslashes included; then bold, italic, a
+ * picture's marker, links and powers), which backtracks. At each position the
+ * alternatives are tried in that order; the first that matches is taken and
+ * the next search starts where it ends. A link's address is read as written.
  */
 export function inlinePieces(s: string): InlinePiece[] {
   const n = s.length;
-  const nextStar = finder(s, (i) => s[i] === "*");
-  const nextUnderscore = finder(s, (i) => s[i] === "_");
-  const nextClose = finder(s, (i) => s[i] === "]");
+  const nextStar = finder(s, (i) => s[i] === "*" && !isEscaped(s, i));
+  const nextUnderscore = finder(s, (i) => s[i] === "_" && !isEscaped(s, i));
+  const nextClose = finder(s, (i) => s[i] === "]" && !isEscaped(s, i));
   const nextHrefEnd = finder(s, (i) => s[i] === ")" || isSpace(s[i]));
   const nextSpace = finder(s, (i) => isSpace(s[i]));
   const nextCaret = finder(s, (i) => s[i] === "^" && powerEnd(s, i + 1) !== -1);
@@ -314,7 +329,9 @@ export function inlinePieces(s: string): InlinePiece[] {
   while (p < n) {
     const c = s[p]!;
     let piece: InlinePiece | null = null;
-    if (c === "`") {
+    if (c === "\\") {
+      if (isEscapable(s[p + 1])) piece = { kind: "escape", start: p, end: p + 2 };
+    } else if (c === "`") {
       const end = p < noCodeUntil ? -1 : codeEnd(s, runs, p, n, false);
       if (end !== -1) piece = { kind: "code", start: p, end };
       else if (p >= noCodeUntil) for (noCodeUntil = p; s[noCodeUntil] === "`"; ) noCodeUntil++;
@@ -361,6 +378,9 @@ export function inlinePieces(s: string): InlinePiece[] {
 }
 
 // End of the reading.
+
+/** Text as it reads once each escape (`\*`, `\_`, `\(` …) is the character it escapes: what a power's base and a label shown as text hold. */
+const unescaped = (text: string) => text.replace(/\\([`*_[\]()<>#!|])/g, "$1");
 
 const SAFE_LINK = /^https?:\/\//i;
 
@@ -419,7 +439,8 @@ export function inline(text: string, key = "i", embeds?: Embeds | undefined): Re
   for (const piece of inlinePieces(text)) {
     if (piece.start > last) nodes.push(text.slice(last, piece.start));
     const k = `${key}-${n++}`;
-    if (piece.kind === "code") {
+    if (piece.kind === "escape") nodes.push(text[piece.start + 1]!);
+    else if (piece.kind === "code") {
       // The closing run of backticks is as long as the opening one: the code is what lies between them.
       let close = piece.end;
       while (text[close - 1] === "`") close--;
@@ -432,7 +453,7 @@ export function inline(text: string, key = "i", embeds?: Embeds | undefined): Re
       const href = linkHref(piece.href);
       nodes.push(
         href === null ? (
-          piece.label
+          unescaped(piece.label)
         ) : (
           <a key={k} href={href} target="_blank" rel="noopener noreferrer">
             {inline(piece.label, k, embeds)}
@@ -442,7 +463,7 @@ export function inline(text: string, key = "i", embeds?: Embeds | undefined): Re
     } else if (piece.kind === "power") {
       nodes.push(
         <Fragment key={k}>
-          {text.slice(piece.start, piece.caret)}
+          {unescaped(text.slice(piece.start, piece.caret))}
           <sup>{text.slice(piece.caret + 1, piece.end).replace(/^\((.*)\)$/, "$1")}</sup>
         </Fragment>,
       );
