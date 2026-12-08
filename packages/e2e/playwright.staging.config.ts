@@ -8,7 +8,7 @@ import { defineConfig, devices } from "@playwright/test";
  *   t0  infra       health and its commit, the API's machine closed, headers, noindex, the sign-in throttle
  *   t1  catalogue   every item of the course through the API, against the repository (scripts/staging-sweep.mjs)
  *   t2  render      a seeded sample of pages in the browser: errors, tables, pictures, axe, 320 px, load time, English UI, AI "coming soon"
- *   t3  signed-in   a new learner's day, and the judge's verdicts (writes to staging: only with STAGING_T3=1)
+ *   t3  signed-in   a new learner's day, the judge's verdicts, a lesson's code run (writes to staging: only with STAGING_T3=1)
  *   t4  negative    what must stay shut: hidden tests, later stages, locked editorials, the AI endpoints
  *
  *   npx playwright test -c playwright.staging.config.ts --project t0 --project t1      # from packages/e2e
@@ -53,7 +53,7 @@ export default defineConfig({
     { name: "t0", testMatch: /infra\.staging\.ts$/ },
     { name: "t1", testMatch: /catalogue\.staging\.ts$/ },
     { name: "t2", testMatch: /render\.staging\.ts$/ },
-    { name: "t3", testMatch: /(signed-in|judge)\.staging\.ts$/, fullyParallel: false },
+    { name: "t3", testMatch: /(signed-in|judge|lesson-run)\.staging\.ts$/, fullyParallel: false },
     { name: "t4", testMatch: /negative\.staging\.ts$/ },
   ],
 });
