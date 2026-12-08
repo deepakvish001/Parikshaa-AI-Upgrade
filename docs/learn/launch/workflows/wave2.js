@@ -37,7 +37,7 @@ const ALL = {
   '2D': { extra: WAVE },
   '2E': { extra: WAVE },
   '2F': { extra: WAVE },
-  '2G': { extra: WAVE },
+  '2G': { extra: `${WAVE}\nOWNER DECISION (6 Dec 2026): content is no longer Claude's job; the owner's team uploads it through the admin panel. Build ONLY the tooling of your section (scripts/content-intake.mjs, scripts/content-from-docs.mjs, content-intake.test.ts, and the doc pages that explain them). Do NOT write the S0-S5 chapter briefs and do not edit content/launch. Done = the pilot's 10 items pass the gates through intake, and the converter turns docs/content/templates/lesson.md + quiz.md into a valid lesson item.` },
   '2H': { extra: WAVE },
 }
 
