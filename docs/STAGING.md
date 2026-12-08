@@ -290,6 +290,42 @@ Haath se (VM par): `docker compose … run --rm --no-deps -T api node packages/a
 reproject se pehle console se aaya lesson purane body se milaya jaata hai: S0–S5 par nuksaan nahi (112 me sabse kam milaan
 0.9717, niyam 0.8).
 
+**Wave 3: dry runs aur pictures publish aur reproject me (lane 3A, 8 Dec 2026; plan 142y):** publish ab har dry run jo
+Learn bana sakta hai (DSA editorial ka traced dry run jiska built doc item se milta hai, lesson ka haath se likha
+`frames@1`) ki `content_visuals` row likhta hai, aur `[[visual:id]]` marker text me sirf wahin rakhta hai jahan row hai;
+row aur marked text ek transaction me (pehle row bina markers ke likhi jaati; doosri write fail ho to version alt text ke
+saath live rehta, log kehta hai "re-projecting writes them"). Console upload ka worker bhi traced dry runs wahi banata
+jaise visuals command; jo na bane wo warning, item pass, alt dikhta. Pictures (P18, P20b) intake par header se padhe
+jaate, worker library me encode karta (migration `0096_content_upload_files`: upload ki files encode tak), publish
+uses likhta. **Production me `learn-media` bucket (O28) tak picture wala item intake par mana** ("this server keeps no
+pictures yet"); S0–S5 me 0 pictures. Publish us item ko mana karta jiska picture check ke baad hataya/block hua. Repo
+import aur validator picture limits har chapter folder par lagate (300 pictures / 18 MB / 600 MP; chapter alag fail), ek
+import me naye picture files 128 MiB tak (upar ho to poora import mana: chapters console se). Lesson ke code ka `stdin`
+ab body me "Input:" block (caption ke baad, "Output:" se pehle), lane 3D ke Run ke liye.
+
+Reproject (wave 3): har ginti line me "N pictures" bhi; "dry runs drawn" ke baad "(N kept as they are …)": jis dry run ka
+doc naye trace harness ne purana kar diya, uski row aur marker visuals command ke dobara banane tak rehte (`--force` bhi
+marker rakhta). Publish par picture links ki write fail ho to reproject likhta; lesson ke quiz/hands-on problems ke bache
+picture links (lesson me ab koi picture nahi) reproject hatata. Live rows sab `before-3a` format me hain (markers nahi,
+"Input:" nahi): reproject unhe publish ka maanta aur markers + rows + input ek guarded write me likhta.
+
+**Kram (wave-3 PR `main` me, Deploy API hara, 0096 laga: `\dt content_upload_files`):** `content-import.yml` ke inputs se
+(har run ka conclusion khud dekhiye):
+1. `visuals=dry-run`: 1,672 items, ~1,644 bante, ~28 fail (CONTENT-TODO Kaam 3 + `fibonacci-at-huge-n`); run "failure"
+   dikhata kyunki items fail, FAIL lines padhiye.
+2. `visuals=write` (chahein to `visuals_limit=600`, dobara chalane par wahin se): ~1,644 "built and stored"; doosri baar
+   ~1,644 "kept", 0 built.
+3. `reproject=dry-run`: editorials ~1,644 likhe jaayenge (text, Hinglish, dry runs; 0 time limits, 0 search fields,
+   0 pictures), ~1,644 dry runs drawn; lessons: 116 likhe jaayenge (112 dry run wale, 72 "Input:" wale; dono milakar 116
+   of 120: text, translations, 112 dry runs), 112 drawn; 0 edited, 0 unfit, 0 failed.
+4. `reproject=only`, phir `reproject=dry-run`: 0 likhe jaayenge, ~1,644 + 112 drawn, 0 kept. Read-only SQL
+   `SELECT locked_with, source, count(*) FROM content_visuals GROUP BY 1,2`: editorial/trace ~1,644, lesson/authored 112,
+   table koi nahi; `SELECT count(*) FROM content_media_uses` = 0.
+5. Jaanch: `STAGING_EXPECT_VISUALS=1 node scripts/staging-sweep.mjs --base <staging>` (visuals 112/112); T2
+   `STAGING_EXPECT_VISUALS=1` (har dry run ki jagah scroll karke `figure.dry`, idle/failed/fallback fault); raat IST me
+   T3 `STAGING_T3=1 STAGING_EXPECT_VISUALS=1` (judge ka endless loop ab TLE, 502 nahi; `lesson-run`: S1 lesson ka C++ aur
+   Java Run, input pehle se bhara).
+
 **Migration 0079 (142q H2, 3 Dec 2026):** chaar learner tables (`practice_problems`, `prep_lessons`, `prep_tracks`,
 `prep_modules`) par ek saath ACCESS EXCLUSIVE lock, `lock_timeout = 5s`; table rewrite nahi, sirf chhote CHECK scans. Deploy ka
 Migrate kadam "canceling statement due to lock timeout" se ruke to poori file rollback hoti: thodi der baad deploy dobara.
