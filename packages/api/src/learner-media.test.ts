@@ -5,6 +5,7 @@ import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId, questionId, type McqQuestion } from "@parikshaa/core";
 import { ContentMediaStore, pgliteExecutor, PracticeStore, PrepStore, VisualStore, type IdentityStore, type MediaUseInput, type ProblemTextOverlay, type SqlExecutor, type VisualInput } from "@parikshaa/store";
+import { LearnMedia } from "./content-view.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
 
 /**
@@ -17,8 +18,10 @@ import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wi
  * - a page lists a picture only behind the lock of its text: a statement's with the problem (open while the problem is
  *   published, signed through a contest), an editorial's with the editorial, a lesson's (and its quiz's) signed with
  *   the lesson; never a hidden or premium one;
- * - the open route serves only what `content_media_open` lets, with the CDN headers; the signed one only what its
- *   page signed; every refusal is the same 404, kept by nobody.
+ * - an MCQ's figures under its stem (`images[]`, uses `stem-<n>`, no marker) are listed with the same locks;
+ * - the open route serves only what `content_media_open` lets, with the CDN headers (here with a CDN purge set up); the
+ *   signed one only what its page signed; every refusal is the same 404, kept by nobody;
+ * - unpublishing a problem empties the CDN's copies of its pictures.
  *
  * The rows are written as publishing writes them (visual-store.ts `replaceFor`, media-store.ts `replaceUses`): the
  * projection lane 3A builds.
@@ -70,9 +73,21 @@ const picture = (name: string, small = false) => ({
   small: small ? { width: 800, height: 450, bytes: Buffer.from(`${name} at 800 px`) } : null,
 });
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
-const PICTURES = { statement: picture("statement", true), option: picture("option"), editorial: picture("editorial"), paid: picture("paid"), lesson: picture("lesson"), quiz: picture("quiz") };
+const PICTURES = { statement: picture("statement", true), option: picture("option"), editorial: picture("editorial"), paid: picture("paid"), lesson: picture("lesson"), quiz: picture("quiz"), figure: picture("figure") };
 const SHA = Object.fromEntries(Object.entries(PICTURES).map(([k, p]) => [k, sha(p.large.bytes)])) as Record<keyof typeof PICTURES, string>;
 const SMALL_SHA = sha(PICTURES.statement.small!.bytes);
+/** An MCQ with a figure under its stem (`images[]`, as publishing fills `question.images`), named by no marker. */
+const FIGURE_ALT = "People waiting in a line at a counter";
+const figureQ: McqQuestion = {
+  id: questionId("q-figure"),
+  kind: "mcq",
+  stem: "Which one does the picture show?",
+  maxScore: 1,
+  rubric: [],
+  options: ["A stack", "A queue"],
+  correctIndex: 1,
+  images: [{ media: SHA.figure, alt: FIGURE_ALT }],
+};
 const BY = { id: "staff-1", name: "Asha Rao" };
 
 const use = (key: string, of: keyof typeof PICTURES, lockedWith: MediaUseInput["lockedWith"], extra: Partial<MediaUseInput> = {}): MediaUseInput => ({
@@ -90,6 +105,8 @@ let app: FastifyInstance;
 let owner: string;
 let media: ContentMediaStore;
 const ids: Record<string, string> = {};
+/** What the CDN purge was asked to empty, call by call. */
+let purged: string[][];
 
 const get = (url: string, token: string | null = null, headers: Record<string, string> = {}) =>
   app.inject({ method: "GET", url, headers: { ...(token === null ? {} : bearer(token)), ...headers } });
@@ -139,7 +156,10 @@ beforeEach(async () => {
   db = await freshDatabase();
   sql = pgliteExecutor(db);
   let identity: IdentityStore;
-  ({ app, identity } = await wire(sql, { client: {} as unknown as Anthropic }));
+  purged = [];
+  // A CDN purge set up (plan O34), so the open route's answers are the CDN's to keep, and takedowns reach it.
+  const learnMedia = LearnMedia.on(sql, { serverSecret: "s".repeat(40), purge: { purge: async (shas) => void purged.push([...shas]) } });
+  ({ app, identity } = await wire(sql, { client: {} as unknown as Anthropic, learnMedia }));
   const org = await addOrganisation(identity, "org-a", "Parikshaa");
   await addStaff(identity, org, "owner@parikshaa.test", "owner", "Asha Rao");
   await db.exec(`SET ROLE parikshaa_app`);
@@ -157,11 +177,15 @@ beforeEach(async () => {
   ids.fifo = await problem("which-is-fifo", 1, fifo, EDITORIAL);
   ids.hidden = await problem("contest-only-fifo", 2, fifo, EDITORIAL, false);
   ids.quiz = await problem("quiz-fifo", 3, quizQ, "Because a queue keeps order: [[img:quiz-why]]");
+  ids.figure = await problem("which-line", 4, figureQ, "");
   const queues = await prep.saveLesson(ORG, null, { slug: "queues", title: "Queues", body: "A queue.\n\n[[visual:line]]\n\n[[img:lesson-fig]]", videoUrl: "", estMinutes: 10, published: true });
   const heaps = await prep.saveLesson(ORG, null, { slug: "heaps", title: "Heaps", body: "A heap.\n\n[[visual:sift]]\n\n[[img:lesson-fig]]", videoUrl: "", estMinutes: 20, published: true });
+  const figures = await prep.saveLesson(ORG, null, { slug: "figures", title: "Figures", body: "A quiz with a figure.", videoUrl: "", estMinutes: 5, published: true });
   ids.queues = queues!.id;
   ids.heaps = heaps!.id;
+  ids.figures = figures!.id;
   await prep.setLessonQuiz(ORG, ids.queues, [ids.quiz]);
+  await prep.setLessonQuiz(ORG, ids.figures, [ids.figure]);
   await prep.setLessonQuiz(ORG, ids.heaps, [ids.quiz]);
   await prep.saveTrack(ORG, null, {
     slug: "dsa",
@@ -170,7 +194,7 @@ beforeEach(async () => {
     position: 0,
     published: true,
     modules: [
-      { title: "Basics", items: [{ lessonId: ids.queues }, { problemId: ids.fifo }] },
+      { title: "Basics", items: [{ lessonId: ids.queues }, { problemId: ids.fifo }, { lessonId: ids.figures }] },
       { title: "Heaps", items: [{ lessonId: ids.heaps }] },
     ],
   });
@@ -192,6 +216,8 @@ beforeEach(async () => {
   // A lesson's quiz question takes the lesson's lock (F3-A2); its explanation's picture, the editorial's.
   await media.replaceUses(sql, ORG, { kind: "problem", id: ids.quiz }, { slug: "quiz-fifo", version: 1 }, [use("quiz-fig", "quiz", "lesson"), use("quiz-why", "editorial", "editorial")]);
   await media.replaceUses(sql, ORG, { kind: "lesson", id: ids.queues }, { slug: "queues", version: 1 }, [use("lesson-fig", "lesson", "lesson")]);
+  // An MCQ's image is its stem's: key stem-1, no marker (3A's projection, F3 §3.4–3.5).
+  await media.replaceUses(sql, ORG, { kind: "problem", id: ids.figure }, { slug: "which-line", version: 1 }, [use("stem-1", "figure", "statement")]);
   await media.replaceUses(sql, ORG, { kind: "lesson", id: ids.heaps }, { slug: "heaps", version: 1 }, [use("lesson-fig", "lesson", "lesson", { tier: "premium" })]);
   await visuals.replaceFor(sql, ORG, { kind: "problem", id: ids.fifo }, { slug: "which-is-fifo", version: 1 }, [visual("walk", "editorial")]);
   await visuals.replaceFor(sql, ORG, { kind: "problem", id: ids.hidden }, { slug: "contest-only-fifo", version: 1 }, [visual("walk", "editorial")]);
@@ -362,6 +388,38 @@ describe("pictures behind their locks", () => {
   });
 });
 
+describe("an MCQ's figures under its stem", () => {
+  it("lists them though no marker names them: open with their problem, signed with their lesson, never once hidden", async () => {
+    const asha = await signUp("asha@example.com");
+    for (const token of [null, asha.token]) {
+      const view = await json(`${L}/problems/which-line`, token);
+      // The screen finds question.images[0] in media as stem-1, the same hash in its address.
+      expect(view.question.images).toEqual([{ media: SHA.figure, alt: FIGURE_ALT }]);
+      expect(view.media).toEqual([{ key: "stem-1", url: `/api/learn-media/${SHA.figure}.webp`, width: 400, height: 300, small: null, alt: "The stem-1 picture", caption: null }]);
+      expect((await get(view.media[0].url)).statusCode).toBe(200);
+      const lesson = await json(`${L}/lessons/figures`, token);
+      expect(lesson.locked).toBe(false);
+      expect(lesson.quiz[0].question.images).toEqual([{ media: SHA.figure, alt: FIGURE_ALT }]);
+      expect(keysOf(lesson.quiz[0].media)).toEqual(["stem-1"]);
+      const signed = new URL(lesson.quiz[0].media[0].url, "https://learn.test");
+      expect(signed.pathname).toBe(`/api/learn-media/s/${SHA.figure}.webp`);
+      expect(signed.searchParams.get("u")).toBe(token === null ? "guest" : asha.learner.id);
+      expect((await get(lesson.quiz[0].media[0].url)).statusCode).toBe(200);
+    }
+    expect(keysOf((await json(`${L}/problems/which-line?textLang=hi-Latn`)).media)).toEqual(["stem-1"]);
+    // Its lesson needs Plus: the quiz, and its figure's address, are not given.
+    await plus({ plusEnabled: true, freeModules: 0 });
+    expect(await json(`${L}/lessons/figures`, asha.token)).toMatchObject({ locked: true, media: [], quiz: [] });
+    // Staff hid it: listed nowhere, and its open address is a 404; the screen shows the image's alt.
+    await plus({ plusEnabled: false });
+    const [stem] = await media.usesFor(ORG, { kind: "problem", id: ids.figure! });
+    await media.setHidden(ORG, stem!.id, true, BY, "A wrong drawing");
+    expect((await json(`${L}/problems/which-line`)).media).toEqual([]);
+    expect((await json(`${L}/lessons/figures`)).quiz[0].media).toEqual([]);
+    expect((await get(`/api/learn-media/${SHA.figure}.webp`)).statusCode).toBe(404);
+  });
+});
+
 describe("the open picture route", () => {
   const notKept = { "cache-control": "no-store", "cdn-cache-control": "no-store", "vercel-cdn-cache-control": "no-store" };
 
@@ -436,6 +494,24 @@ describe("the open picture route", () => {
     expect((await get(`/api/learn-media/${SHA.option}.webp`)).statusCode).toBe(404);
     expect((await get(signedUrl)).statusCode).toBe(404);
     expect(keysOf((await json(`${L}/problems/which-is-fifo`)).media)).toEqual([]);
+  });
+
+  it("empties the CDN's copies of a problem's pictures when staff unpublish it, and only then", async () => {
+    const patch = (published: boolean, title?: string) =>
+      app.inject({ method: "PATCH", url: `/practice-admin/problems/${ids.fifo}`, headers: bearer(owner), payload: { published, ...(title === undefined ? {} : { title }) } });
+    // Saved as it was (still published), or retitled: nothing to empty.
+    for (const res of [await patch(true), await patch(true, "Which is FIFO?")]) expect(res.statusCode, res.payload).toBe(200);
+    expect(purged).toEqual([]);
+    const res = await patch(false);
+    expect(res.statusCode, res.payload).toBe(200);
+    expect(purged).toHaveLength(1);
+    expect([...purged[0]!].sort()).toEqual([SHA.statement, SHA.paid, SHA.option, SHA.editorial].sort());
+    // Gone from the API at once; the CDN's copies went with the purge above.
+    expect((await get(`/api/learn-media/${SHA.option}.webp`)).statusCode).toBe(404);
+    // Unpublished already: saving it again empties nothing more; published again, nothing to empty.
+    for (const again of [false, true]) expect((await patch(again)).statusCode).toBe(200);
+    expect(purged).toHaveLength(1);
+    expect((await get(`/api/learn-media/${SHA.option}.webp`)).statusCode).toBe(200);
   });
 });
 

@@ -38,6 +38,7 @@ import {
   localizeProblem,
   NO_EMBEDS,
   problemMediaAccess,
+  questionFigures,
   questionTexts,
   seoOf,
   servedMarkdown,
@@ -559,7 +560,7 @@ export class PracticeService {
     // statement's pictures come with the problem.
     const [visuals, media] = await Promise.all([
       editorialOpen ? this.#visuals.list(site.orgId, { kind: "problem", id: problem.id }) : [],
-      this.#pictures(site, problem, [...questionTexts(question), editorial], problemMediaAccess(problem, editorialOpen), learner, lang),
+      this.#pictures(site, problem, [...questionTexts(question), editorial], questionFigures(question), problemMediaAccess(problem, editorialOpen), learner, lang),
     ]);
     // Last, after every lock (D9): the markers of what is listed for a reader that draws them, else each one's alt.
     const served = (md: string) => servedMarkdown(md, { visuals, media }, lang, reading.embeds === true);
@@ -583,8 +584,16 @@ export class PracticeService {
   }
 
   /** A problem's pictures on its page (content-view.ts `LearnMedia.page`); none without pictures set up. */
-  #pictures(site: PracticeSite, problem: PracticeProblem, texts: readonly (string | null)[], access: ReturnType<typeof problemMediaAccess>, learner: Learner | null, lang: TextLanguage): Promise<PageMedia> {
-    return this.media === null ? Promise.resolve(NO_EMBEDS.media) : this.media.page(site.orgId, { kind: "problem", id: problem.id }, texts, access, learner?.id ?? null, lang);
+  #pictures(
+    site: PracticeSite,
+    problem: PracticeProblem,
+    texts: readonly (string | null)[],
+    figures: readonly string[],
+    access: ReturnType<typeof problemMediaAccess>,
+    learner: Learner | null,
+    lang: TextLanguage,
+  ): Promise<PageMedia> {
+    return this.media === null ? Promise.resolve(NO_EMBEDS.media) : this.media.page(site.orgId, { kind: "problem", id: problem.id }, texts, access, learner?.id ?? null, lang, figures);
   }
 
   /** The learner's submissions of a problem, newest first (500 at most); none for a visitor who has not signed in. */
@@ -1135,14 +1144,24 @@ export class PracticeService {
     };
     if (!SLUG.test(next.slug)) throw new PracticeError("invalid", "An address is lowercase letters, digits and dashes");
     if (patch.editorial !== undefined && patch.editorial !== current.editorial) await this.#checkEditorial(orgId, current.question, patch.editorial);
+    let saved: PracticeProblem | null;
     try {
-      const saved = await this.#store.updateProblem(orgId, id, next);
-      if (saved === null) throw new PracticeError("not_found", "No such problem");
-      return saved;
+      saved = await this.#store.updateProblem(orgId, id, next);
     } catch (error) {
       if ((error as Error).name === "SlugTaken") throw new PracticeError("slug_taken", "Another problem uses that address");
       throw error;
     }
+    if (saved === null) throw new PracticeError("not_found", "No such problem");
+    // Unpublished: its statement's pictures are open no more (0082's content_media_open), so the CDN's copies go too.
+    if (current.published && !saved.published) await this.#picturesTakenDown(orgId, id);
+    return saved;
+  }
+
+  /** A problem's pictures that may no longer be open: their CDN copies emptied (content-view.ts `LearnMedia.takenDown`). */
+  async #picturesTakenDown(orgId: OrgId, problemId: string): Promise<void> {
+    if (this.media === null) return;
+    const uses = await this.media.store.usesFor(orgId, { kind: "problem", id: problemId });
+    await this.media.takenDown(uses.map((use) => use.sha256));
   }
 
   async staffContests(orgId: OrgId) {

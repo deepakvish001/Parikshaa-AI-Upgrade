@@ -27,6 +27,7 @@ import {
   localizeProblem,
   localizeTrack,
   NO_EMBEDS,
+  questionFigures,
   questionTexts,
   seoOf,
   servedMarkdown,
@@ -415,7 +416,7 @@ export class PrepService {
     const access = lessonMediaAccess(!locked);
     const [media, quizMedia] = await Promise.all([
       this.#pictures(site, { kind: "lesson", id: lesson.id }, [body], access, learner, lang),
-      Promise.all(asked.map((q) => this.#pictures(site, { kind: "problem", id: q.problem.id }, questionTexts(q.question), access, learner, q.lang))),
+      Promise.all(asked.map((q) => this.#pictures(site, { kind: "problem", id: q.problem.id }, questionTexts(q.question), access, learner, q.lang, questionFigures(q.question)))),
     ]);
     // Last, after the lock (D9): the markers of what is listed for a reader that draws them, else each one's alt.
     const embeds = reading.embeds === true;
@@ -442,8 +443,16 @@ export class PrepService {
   }
 
   /** An owner's pictures on a lesson's page (content-view.ts `LearnMedia.page`); none without pictures set up. */
-  #pictures(site: PracticeSite, owner: { readonly kind: "lesson" | "problem"; readonly id: string }, texts: readonly (string | null)[], access: (use: MediaUse) => MediaAccess, learner: Learner | null, lang: TextLanguage): Promise<PageMedia> {
-    return this.#media === null ? Promise.resolve(NO_EMBEDS.media) : this.#media.page(site.orgId, owner, texts, access, learner?.id ?? null, lang);
+  #pictures(
+    site: PracticeSite,
+    owner: { readonly kind: "lesson" | "problem"; readonly id: string },
+    texts: readonly (string | null)[],
+    access: (use: MediaUse) => MediaAccess,
+    learner: Learner | null,
+    lang: TextLanguage,
+    figures: readonly string[] = [],
+  ): Promise<PageMedia> {
+    return this.#media === null ? Promise.resolve(NO_EMBEDS.media) : this.#media.page(site.orgId, owner, texts, access, learner?.id ?? null, lang, figures);
   }
 
   /**

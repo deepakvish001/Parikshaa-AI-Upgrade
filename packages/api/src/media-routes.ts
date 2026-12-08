@@ -12,8 +12,9 @@ import * as S from "./schemas.js";
  *
  * - `GET /api/learn-media/<sha>[-800].webp`, **open**: through migration 0082's `content_media_open`, so only the
  *   statement of a published, public problem, a use not hidden, a picture not blocked. Kept by the CDN a day (one
- *   route in vercel-output.ts turns its caching on), tagged `lm-<sha>` so a takedown can delete it there at once. Any
- *   query string is a 404: one cached copy per picture, never a second address for it.
+ *   route in vercel-output.ts turns its caching on), tagged `lm-<sha>` so a takedown can delete it there at once; when
+ *   the server has no CDN purge set up (plan O34), the CDN keeps none, so nothing taken down outlives its takedown
+ *   there. Any query string is a 404: one cached copy per picture, never a second address for it.
  * - `GET /api/learn-media/s/<sha>[-800].webp?e&u&s`, **signed**: the signature checked first (media-url.ts), then
  *   `content_media_signed` (any picture not blocked). Kept privately by the browser until it expires, never by the CDN.
  * - Every refusal (unknown, not open, hidden, blocked, a bad or old signature, a bad name, missing or wrong bytes) is
@@ -25,8 +26,9 @@ import * as S from "./schemas.js";
  * still kept (F3-A6). Bytes read from the bucket are checked against their hash before they are kept or sent (F3-A4).
  *
  * Rates (F3-A9, VF30): a signed reader 600 a minute; per address 3,000 a minute for what reaches the API on the open
- * path (the CDN takes the rest), a guest's signed requests, and refused signatures. A 304 (the browser's or the CDN's
- * copy is this one) is not counted.
+ * path (the CDN takes the rest), a guest's signed requests, and refused signatures. Every request is charged before the
+ * database is asked, an `If-None-Match` or not; a 304 (the browser's or the CDN's copy is this one) is given back, so
+ * it is not counted.
  */
 
 type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, FastifyBaseLogger, ZodTypeProvider>;
@@ -102,12 +104,15 @@ export interface MediaRequest {
   readonly ip: string;
 }
 
-/** What the route answers. */
+/**
+ * What the route answers. `privateSeconds`: a signed address's time left, kept that long by the browser alone; null for
+ * an open one. `cdn`: an open picture the CDN may keep (a purge is set up to empty it at a takedown).
+ */
 export type MediaAnswer =
   | { readonly kind: "gone" }
   | { readonly kind: "limited"; readonly retryAfterSeconds: number }
-  | { readonly kind: "unchanged"; readonly picture: string; readonly sha256: string; readonly privateSeconds: number | null }
-  | { readonly kind: "bytes"; readonly picture: string; readonly sha256: string; readonly bytes: Buffer; readonly privateSeconds: number | null; readonly file: string };
+  | { readonly kind: "unchanged"; readonly picture: string; readonly sha256: string; readonly privateSeconds: number | null; readonly cdn: boolean }
+  | { readonly kind: "bytes"; readonly picture: string; readonly sha256: string; readonly bytes: Buffer; readonly privateSeconds: number | null; readonly cdn: boolean; readonly file: string };
 
 /** Whether an If-None-Match header names this hash (strong or weak), or any. */
 function etagNames(header: string | undefined, sha256: string): boolean {
@@ -141,12 +146,12 @@ export class MediaServer {
   async answer(request: MediaRequest): Promise<MediaAnswer> {
     const file = parseMediaFile(request.name);
     if (file === null) return { kind: "gone" };
-    let rate: () => MediaAnswer | null;
+    let charge: { readonly limiter: RateLimiter; readonly key: string };
     let privateSeconds: number | null = null;
     if (!request.signed) {
       // One address per picture: anything after it is not this route's.
       if (request.query !== null) return { kind: "gone" };
-      rate = () => this.#spend(this.#addressRate, `a:${request.ip}`);
+      charge = { limiter: this.#addressRate, key: `a:${request.ip}` };
     } else {
       const signer = this.#media.signer;
       const signature: Partial<Record<keyof MediaSignature, unknown>> = request.query ?? {};
@@ -157,24 +162,23 @@ export class MediaServer {
       privateSeconds = signer.secondsLeft(signature);
       if (privateSeconds <= 0) return { kind: "gone" };
       const reader = signature.u;
-      rate = () => (reader === GUEST ? this.#spend(this.#addressRate, `a:${request.ip}`) : this.#spend(this.#signedRate, `u:${reader}`));
+      charge = reader === GUEST ? { limiter: this.#addressRate, key: `a:${request.ip}` } : { limiter: this.#signedRate, key: `u:${reader}` };
     }
-    // Asked whether its copy is still this one: checked (the lock, every time), and a 304 costs nothing.
-    const conditional = request.ifNoneMatch !== undefined;
-    if (!conditional) {
-      const refused = rate();
-      if (refused !== null) return refused;
-    }
+    // Charged before the database is asked, whatever the headers, so a refused request costs nothing and no header
+    // gets round the rate; a 304 (the browser's or the CDN's copy is this one) is given back below.
+    const refused = this.#spend(charge.limiter, charge.key);
+    if (refused !== null) return refused;
     const served = request.signed ? await this.#media.store.signed(file.sha256, file.small) : await this.#media.store.open(file.sha256, file.small);
     if (served === null) return { kind: "gone" };
-    if (conditional) {
-      if (etagNames(request.ifNoneMatch, served.sha256)) return { kind: "unchanged", picture: file.sha256, sha256: served.sha256, privateSeconds };
-      const refused = rate();
-      if (refused !== null) return refused;
+    // The CDN keeps an open picture only when a takedown can empty its copy (LearnMedia.cdnPurged).
+    const cdn = !request.signed && this.#media.cdnPurged;
+    if (etagNames(request.ifNoneMatch, served.sha256)) {
+      charge.limiter.refund(charge.key);
+      return { kind: "unchanged", picture: file.sha256, sha256: served.sha256, privateSeconds, cdn };
     }
     const bytes = await this.#bytes(served);
     if (bytes === null) return { kind: "gone" };
-    return { kind: "bytes", picture: file.sha256, sha256: served.sha256, bytes, privateSeconds, file: mediaFile(file.sha256, file.small) };
+    return { kind: "bytes", picture: file.sha256, sha256: served.sha256, bytes, privateSeconds, cdn, file: mediaFile(file.sha256, file.small) };
   }
 
   #spend(limiter: RateLimiter, key: string): MediaAnswer | null {
@@ -229,7 +233,10 @@ export function sendMedia(reply: FastifyReply, answer: MediaAnswer): FastifyRepl
   }
   reply.headers({ ...PICTURE_HEADERS, etag: `"${answer.sha256}"` });
   if (answer.privateSeconds === null) {
-    reply.headers({ "cache-control": OPEN_CACHE, "vercel-cdn-cache-control": OPEN_CDN_CACHE, "vercel-cache-tag": `lm-${answer.picture}` });
+    reply.header("cache-control", OPEN_CACHE);
+    // Kept by the CDN a day, tagged for its purge, only when a takedown can empty it; else not at all, so a picture
+    // taken down is gone from the CDN as it is from the API: at once.
+    reply.headers(answer.cdn ? { "vercel-cdn-cache-control": OPEN_CDN_CACHE, "vercel-cache-tag": `lm-${answer.picture}` } : { "cdn-cache-control": "no-store", "vercel-cdn-cache-control": "no-store" });
   } else {
     reply.headers({ "cache-control": `private, max-age=${answer.privateSeconds}`, "cdn-cache-control": "no-store", "vercel-cdn-cache-control": "no-store" });
   }
@@ -269,7 +276,7 @@ export function registerMediaRoutes(routes: Routes, deps: { readonly media: Lear
         tags: LEARN_MEDIA,
         summary: "A picture anyone who can read its page may see",
         description:
-          "The statement picture of a published, public problem, as its page lists it (`media[].url`). No session and no query string (any query string is a 404). Kept by the browser an hour and by the CDN a day; `ETag` is the bytes' hash (`If-None-Match` → 304). Refused (unknown, hidden, taken down, not open): 404, kept by nobody.",
+          "The statement picture of a published, public problem, as its page lists it (`media[].url`). No session and no query string (any query string is a 404). Kept by the browser an hour, and by the CDN a day when the server can empty the CDN's copy at a takedown (else the CDN keeps none); `ETag` is the bytes' hash (`If-None-Match` → 304). Refused (unknown, hidden, taken down, not open): 404, kept by nobody.",
         security: [],
         params: nameParams,
         response: { 304: z.null().describe("Not modified: the copy whose ETag was sent is this one."), ...pictureRefusals },
@@ -340,8 +347,8 @@ export class VercelMediaPurge implements MediaPurge {
 
 /**
  * The CDN purge from the environment: `VERCEL_PURGE_TOKEN` (plan O34) and the project (`VERCEL_PROJECT_ID`, with
- * `VERCEL_ORG_ID` for a team's). Null when either is missing: `LearnMedia.takenDown` then warns, and the CDN keeps an
- * open copy until it expires (a day).
+ * `VERCEL_ORG_ID` for a team's). Null when either is missing: the CDN then keeps no picture (`sendMedia`), and
+ * `LearnMedia.takenDown` only warns.
  */
 export function mediaPurgeFromEnv(env: Readonly<Record<string, string | undefined>>, fetcher?: typeof fetch): VercelMediaPurge | null {
   const token = env.VERCEL_PURGE_TOKEN?.trim();

@@ -544,6 +544,13 @@ export interface MediaPurge {
 export const namesPicture = (texts: readonly (string | null | undefined)[]): boolean =>
   texts.some((t) => typeof t === "string" && t.includes("[[img:") && splitMarkers(t).some((p) => p.kind === "img"));
 
+/**
+ * The pictures a question shows under its stem or passage (`images[]`, F3 §3.5: `{media: sha256, alt}`): an MCQ's are
+ * its uses `stem-1`..`stem-4`, listed in `media` like any other though no marker names them, so a screen finds each
+ * `question.images[i]` there (key `stem-<i+1>`, the same hash in its address).
+ */
+export const questionFigures = (question: CandidateQuestion): readonly string[] => [...question.images, ...(question.passage?.images ?? [])].map((image) => image.media);
+
 /** A text in `lang`, else English, else the other; null when none has words. */
 const textIn = (text: MediaText, lang: TextLanguage): string | null =>
   [text[lang], text.en, text["hi-Latn"]].find((t): t is string => typeof t === "string" && t.trim() !== "") ?? null;
@@ -561,6 +568,14 @@ export class LearnMedia {
   readonly blobs: BlobStore | null;
   readonly #purge: MediaPurge | null;
   readonly #warn: (line: string) => void;
+
+  /**
+   * Whether the CDN may keep an open picture: only when a takedown can empty its copy (a purge set up, plan O34).
+   * Without one the CDN keeps none (media-routes.ts `sendMedia`), so a picture taken down is gone there at once too.
+   */
+  get cdnPurged(): boolean {
+    return this.#purge !== null;
+  }
 
   constructor(options: { readonly store: MediaLibrary; readonly signer: MediaSigner | null; readonly blobs?: BlobStore | null; readonly purge?: MediaPurge | null; readonly warn?: (line: string) => void }) {
     this.store = options.store;
@@ -586,11 +601,20 @@ export class LearnMedia {
 
   /**
    * An owner's pictures as a page shows them to `learnerId` (null: a visitor): each use `access` lets through whose
-   * picture is not taken down, with its address, and the alt of every use. Read only when `texts` name a picture, so
-   * a page with none costs no query.
+   * picture is not taken down, with its address, and the alt of every use. Read only when `texts` name a picture or
+   * the question has `figures` (`questionFigures`: an MCQ's `images[]`, uses `stem-<n>` that no marker names), so a
+   * page with neither costs no query.
    */
-  async page(orgId: OrgId, owner: MediaOwner, texts: readonly (string | null | undefined)[], access: (use: MediaUse) => MediaAccess, learnerId: string | null, lang: TextLanguage): Promise<PageMedia> {
-    if (!namesPicture(texts)) return { list: [], alts: [] };
+  async page(
+    orgId: OrgId,
+    owner: MediaOwner,
+    texts: readonly (string | null | undefined)[],
+    access: (use: MediaUse) => MediaAccess,
+    learnerId: string | null,
+    lang: TextLanguage,
+    figures: readonly string[] = [],
+  ): Promise<PageMedia> {
+    if (figures.length === 0 && !namesPicture(texts)) return { list: [], alts: [] };
     const uses = await this.store.usesFor(orgId, owner);
     const shown = uses
       .map((use) => ({ use, how: access(use) }))
@@ -618,15 +642,12 @@ export class LearnMedia {
 
   /**
    * Pictures that may no longer be open (a use hidden or dropped, a problem unpublished, a picture blocked): their CDN
-   * copies deleted by tag. Without a purge set up (plan O34), or when it fails, a warning: the CDN keeps an open copy
-   * at most a day (its `Vercel-CDN-Cache-Control`), while the API itself answers 404 at once.
+   * copies deleted by tag. Without a purge set up (plan O34) the CDN keeps none (`cdnPurged`), so there is nothing to
+   * empty. When the purge fails, a warning: the CDN keeps an open copy at most a day (its `Vercel-CDN-Cache-Control`),
+   * while the API itself answers 404 at once.
    */
   async takenDown(sha256s: readonly string[]): Promise<boolean> {
-    if (sha256s.length === 0) return true;
-    if (this.#purge === null) {
-      this.#warn(`learn-media: no CDN purge set up; ${sha256s.length} picture(s) stay in the CDN until their copies expire`);
-      return false;
-    }
+    if (sha256s.length === 0 || this.#purge === null) return true;
     try {
       await this.#purge.purge(sha256s);
       return true;
@@ -653,7 +674,7 @@ export const mediaListSchema = z
   .array(mediaViewSchema)
   .readonly()
   .describe(
-    "Its pictures, each behind the same lock as the text it is in: a statement's with the problem, an editorial's with the editorial, a lesson's with the lesson. One staff hid, or behind a shut lock, is not listed: its marker is its alt text.",
+    "Its pictures, each behind the same lock as the text it is in: a statement's with the problem, an editorial's with the editorial, a lesson's with the lesson. One staff hid, or behind a shut lock, is not listed: its marker is its alt text. An MCQ's figures under its stem (`question.images[i]`, no marker) are listed too, key `stem-<i+1>`.",
   );
 
 /** The `embeds` query of a page's route (D9, F2-A13): `1` keeps the markers the page lists; left out, each is its alt. */
