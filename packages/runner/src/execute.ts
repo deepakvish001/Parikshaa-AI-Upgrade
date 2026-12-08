@@ -117,9 +117,13 @@ export interface StopRule {
   /** Stop once this many tests have failed (1: at the first, as ICPC judges). */
   readonly afterFailures?: number;
   /**
-   * Stop once the tests together have taken this long, wall clock, before the
-   * next one starts: a program each of whose tests passes just inside its limit
-   * cannot hold the judge (and the learner's request) for tests × limit.
+   * The run's budget, wall clock from the moment the runner takes the request
+   * (the compile included). A test starts only while its whole time limit
+   * still fits in what is left, so a program each of whose tests passes just
+   * inside its limit cannot hold the judge (and the learner's request) for
+   * tests × limit: the run ends within `wallMs`, but for the first test (which
+   * always runs), the moment a stopped program takes to end, and a custom
+   * checker's own time. Time spent waiting for a slot is not in it.
    */
   readonly wallMs?: number;
 }
@@ -753,6 +757,8 @@ async function check(
 
 /** Build the program, then run it against each test in turn. */
 export async function execute(request: RunRequest, options: SandboxOptions): Promise<RunResult> {
+  // `stop.wallMs` counts from here: the compile is part of what the learner waits for.
+  const began = process.hrtime.bigint();
   const spec = SPECS[request.language];
   const limits = clampLimits(request.limits);
   if (options.slot !== null) {
@@ -808,7 +814,6 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
     }
     const tests: TestResult[] = [];
     const stop = request.stop;
-    const began = process.hrtime.bigint();
     let failures = 0;
     let stopped: StopReason | undefined;
     for (const test of request.tests) {
@@ -817,7 +822,8 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
           stopped = "failures";
           break;
         }
-        if (stop.wallMs !== undefined && Number((process.hrtime.bigint() - began) / 1_000_000n) >= stop.wallMs) {
+        // The next test may take its whole limit: it starts only if that still ends inside the budget.
+        if (stop.wallMs !== undefined && Number((process.hrtime.bigint() - began) / 1_000_000n) + limits.timeMs > stop.wallMs) {
           stopped = "wall";
           break;
         }

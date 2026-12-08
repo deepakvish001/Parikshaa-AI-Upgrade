@@ -577,16 +577,42 @@ describe("stopping before the last test (StopRule)", () => {
     expect(result.compiled && "stopped" in result).toBe(false);
   }, 30_000);
 
-  it("stops once the tests together reach the wall budget, before the next one starts", async () => {
-    const slow = "import time\ntime.sleep(0.4)\na, b = map(int, input().split())\nprint(a + b)\n";
-    const result = await execute({ language: "python", source: slow, tests: many.slice(0, 3).concat(many.slice(4, 10)), stop: { afterFailures: 1, wallMs: 600 } }, options);
+  /** Nine right tests (the wrong 4th left out). */
+  const nine = many.slice(0, 3).concat(many.slice(4, 10));
+
+  it("starts a test only while its whole time limit fits in the budget: the run ends inside it, every test so far passed", async () => {
+    const slow = "import time\ntime.sleep(0.3)\na, b = map(int, input().split())\nprint(a + b)\n";
+    const started = Date.now();
+    const result = await execute({ language: "python", source: slow, tests: nine, limits: { timeMs: 1000 }, stop: { afterFailures: 1, wallMs: 2500 } }, options);
+    const took = Date.now() - started;
     expect(result).toMatchObject({ compiled: true, stopped: "wall" });
-    // Each test takes 0.4 s or more: the budget is spent after one or two of the nine, all passed.
+    // Each test takes 0.3 s or more and may take 1 s: one starts only by 1.5 s into the run, so at most five run.
     const ran = statuses(result);
     expect(ran.length).toBeGreaterThanOrEqual(1);
-    expect(ran.length).toBeLessThanOrEqual(2);
+    expect(ran.length).toBeLessThanOrEqual(5);
     expect(new Set(ran)).toEqual(new Set(["passed"]));
+    // Inside the budget, not past it by a test's limit (the clean-up after the last test aside).
+    expect(took).toBeLessThan(2500 + 750);
   }, 30_000);
+
+  it("runs only the first test when the budget is smaller than one test's limit", async () => {
+    const result = await execute({ language: "python", source: SUM, tests: nine, limits: { timeMs: 1000 }, stop: { wallMs: 900 } }, options);
+    expect(result).toMatchObject({ compiled: true, stopped: "wall" });
+    expect(statuses(result)).toEqual(["passed"]);
+  }, 30_000);
+
+  it("counts the compile in the budget", async () => {
+    const source = "#include <bits/stdc++.h>\nint main() { long long a, b; std::cin >> a >> b; std::cout << a + b << '\\n'; }\n";
+    // How long the compile alone takes here (no tests: the program is built, nothing run).
+    const t0 = Date.now();
+    expect(await execute({ language: "cpp", source, tests: [] }, options)).toMatchObject({ compiled: true });
+    const compileMs = Date.now() - t0;
+    // A budget of one test's limit and half the compile: counted from after the compile, test after test would start
+    // (each takes far less than half a compile); counted from the start, the first test leaves no room for a second.
+    const result = await execute({ language: "cpp", source, tests: nine, limits: { timeMs: 1000 }, stop: { wallMs: 1000 + Math.round(compileMs / 2) } }, options);
+    expect(result).toMatchObject({ compiled: true, stopped: "wall" });
+    expect(statuses(result)).toEqual(["passed"]);
+  }, 60_000);
 });
 
 describe("hostile code", () => {

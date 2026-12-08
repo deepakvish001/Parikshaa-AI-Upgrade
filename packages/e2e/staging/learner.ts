@@ -16,7 +16,7 @@ import { SITE, api, fetchIn, type Fetched } from "./lib.js";
  * Each spec names its own learner (`learner(page, "judge")`), so one signing
  * out never ends another's session. A made learner is kept for the whole run,
  * not only the worker: a failed test makes Playwright start a new worker, and
- * the judge's ~70 tests would else sign up a new account after each failure.
+ * the judge's ~76 tests would else sign up a new account after each failure.
  */
 
 export interface Learner {

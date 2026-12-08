@@ -124,6 +124,12 @@ const verdict = z.object({
       }),
     )
     .readonly(),
+  stopped: z
+    .enum(["failures", "wall"])
+    .nullable()
+    .describe(
+      "Why the judge stopped before the last test: `failures` at the first failing test (the cases are the tests that ran; the rest are neither passed nor shown), `wall` once the submission's time budget ran out with every test before passed (the last case, a time limit, did not run). Null when every test ran, and for a choice or number.",
+    ),
   submissionId: z.string(),
   firstSolve: z.boolean(),
   reward: reward.optional(),

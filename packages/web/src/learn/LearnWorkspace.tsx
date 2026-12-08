@@ -180,6 +180,16 @@ export const LW = {
     "Ye test chhupa hai: iska input nahi dikhta, taaki jawab us par fit na kiya ja sake.",
     "यह टेस्ट छिपा है: इसका इनपुट नहीं दिखता, ताकि उत्तर उस पर फ़िट न किया जा सके।",
   ],
+  stoppedFailures: [
+    "The judge stops at the first failing test: the tests after it were not run.",
+    "Judge pehle fail test par ruk jaata hai: uske baad ke tests nahi chale.",
+    "जज पहले फ़ेल टेस्ट पर रुक जाता है: उसके बाद के टेस्ट नहीं चले।",
+  ],
+  stoppedWall: [
+    "Not run: every test before it passed, but the judge's time for one submission ran out first. A faster program passes.",
+    "Nahi chala: isse pehle ke sab tests pass hue, par ek submission ke liye judge ka samay pehle khatam ho gaya. Tez program pass hoga.",
+    "नहीं चला: इससे पहले के सब टेस्ट पास हुए, पर एक सबमिशन के लिए जज का समय पहले ख़त्म हो गया। तेज़ प्रोग्राम पास होगा।",
+  ],
   yours: ["Yours", "Aapka", "आपका"],
   expected: ["Expected", "Sahi", "सही"],
   printed: ["Printed", "Print kiya", "प्रिंट किया"],
@@ -1311,6 +1321,7 @@ function VerdictView({ question, verdict, onAskWhy, onEditorial }: { readonly qu
   const fn = question.function !== null;
   const sql = isSql(question);
   const failing = verdict.cases.find((c) => c.status !== "passed");
+  const wallStop = verdict.stopped === "wall" && failing !== undefined && failing === verdict.cases[verdict.cases.length - 1];
   const slowest = Math.max(0, ...verdict.cases.map((c) => c.timeMs));
   return (
     <div className="lw-verdict" data-status={verdict.status}>
@@ -1344,7 +1355,10 @@ function VerdictView({ question, verdict, onAskWhy, onEditorial }: { readonly qu
           {failing === undefined ? null : (
             <section className="lw-fail" aria-label={fill(t(LW.failingTest), { n: failing.number })}>
               <p className="ln-eyebrow">{fill(t(LW.failingTest), { n: failing.number })}</p>
-              {failing.visible ? (
+              {/* The submission's time budget ran out before this test: it did not run, hidden or not (the API's `stopped`). */}
+              {wallStop ? (
+                <p className="ln-faint lw-small">{t(LW.stoppedWall)}</p>
+              ) : failing.visible ? (
                 <>
                   <div className="lw-block">
                     <span className="ln-eyebrow">{t(LW.input)}</span>
@@ -1367,6 +1381,7 @@ function VerdictView({ question, verdict, onAskWhy, onEditorial }: { readonly qu
                   <Lock aria-hidden="true" /> {t(LW.hiddenNote)}
                 </p>
               )}
+              {verdict.stopped === "failures" && verdict.cases.length < verdict.total ? <p className="ln-faint lw-small">{t(LW.stoppedFailures)}</p> : null}
             </section>
           )}
         </>

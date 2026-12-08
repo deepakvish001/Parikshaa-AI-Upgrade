@@ -154,6 +154,12 @@ export interface Verdict {
   readonly timeMs: number | null;
   readonly memoryKb: number | null;
   readonly cases: Extract<SubmitOutcome, { compiled: true }>["cases"];
+  /**
+   * Why the judge stopped before the last test: `failures` at the first failing test (the cases are the tests that
+   * ran), `wall` once the submission's time budget ran out, every test before passed (the last case, a time limit,
+   * did not run). Null when every test ran; absent from a server before it.
+   */
+  readonly stopped?: "failures" | "wall" | null;
   readonly submissionId: string;
   readonly firstSolve: boolean;
   /** Coins paid for this submission, where the site keeps them. */

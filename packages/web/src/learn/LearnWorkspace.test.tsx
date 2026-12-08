@@ -244,6 +244,25 @@ describe("the problem workspace", () => {
     expect(within(result()).queryByRole("generic", { name: en(LW.expected) })).toBeNull();
   });
 
+  it("says why the judge stopped early: at the first failing test, or a hidden test not run when the time budget ran out", async () => {
+    // Stopped at the failing 2nd of 39: the rest did not run.
+    submitted = { ...verdict("wrong_answer", [testCase(1, "passed", true), testCase(2, "wrong_answer", false)]), total: 39, stopped: "failures" };
+    await workspace();
+    await userEvent.click(screen.getByRole("button", { name: en(LW.submit) }));
+    expect(await within(result()).findByRole("list", { name: "1 of 39 tests pass" })).toBeInTheDocument();
+    expect(within(result()).getByText(en(LW.stoppedFailures))).toBeInTheDocument();
+    expect(within(result()).queryByText(en(LW.stoppedWall))).toBeNull();
+
+    // The budget ran out before the 6th, a hidden test: the time limit there says why, though the test is hidden.
+    const ran = [1, 2, 3, 4, 5].map((n) => testCase(n, "passed", n <= 2));
+    submitted = { ...verdict("time_limit", [...ran, testCase(6, "time_limit", false, { timeMs: 0 })]), total: 39, stopped: "wall" };
+    await userEvent.click(screen.getByRole("button", { name: en(LW.submit) }));
+    expect(await within(result()).findByText(en(LW.stoppedWall))).toBeInTheDocument();
+    expect(within(result()).getByText(en(LW.time_limit))).toBeInTheDocument();
+    expect(within(result()).queryByText(en(LW.hiddenNote))).toBeNull();
+    expect(within(result()).queryByText(en(LW.stoppedFailures))).toBeNull();
+  });
+
   it("says a compile error on Submit, and an accepted one with its coins and the editorial", async () => {
     submitted = { ...verdict("compile_error", []), compileOutput: "SyntaxError: invalid syntax" };
     await workspace();

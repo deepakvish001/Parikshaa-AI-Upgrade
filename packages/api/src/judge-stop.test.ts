@@ -103,7 +103,7 @@ describe("a practice Submit on the real runner", () => {
     const took = Date.now() - started;
     expect(res.statusCode, res.payload).toBe(200);
     const verdict = res.json();
-    expect(verdict).toMatchObject({ status: "time_limit", passed: 0, total: 39 });
+    expect(verdict).toMatchObject({ status: "time_limit", passed: 0, total: 39, stopped: "failures" });
     expect(verdict.cases).toHaveLength(1);
     expect(verdict.cases[0]).toMatchObject({ number: 1, visible: true, status: "time_limit", input: "0 1\n" });
     // The runner was asked to stop, ran one test, and said why it stopped.
@@ -119,32 +119,32 @@ describe("a practice Submit on the real runner", () => {
 
   it("stops at the first wrong answer and names it; a right answer runs every test", async () => {
     const wrong = (await submit(WRONG_AT_4)).json();
-    expect(wrong).toMatchObject({ status: "wrong_answer", passed: 3, total: 39 });
+    expect(wrong).toMatchObject({ status: "wrong_answer", passed: 3, total: 39, stopped: "failures" });
     expect(wrong.cases.map((c: { status: string }) => c.status)).toEqual(["passed", "passed", "passed", "wrong_answer"]);
     // A hidden test's content never leaves, stopped or not.
     expect(wrong.cases[3]).toMatchObject({ number: 4, visible: false, input: null, stdout: null, stderr: null });
     expect(got[0]).toMatchObject({ stopped: "failures" });
 
     const right = (await submit(RIGHT)).json();
-    expect(right).toMatchObject({ status: "passed", passed: 39, total: 39 });
+    expect(right).toMatchObject({ status: "passed", passed: 39, total: 39, stopped: null });
     expect(right.cases).toHaveLength(39);
     expect(got[1]!.compiled && "stopped" in got[1]!).toBe(false);
   }, 60_000);
 });
 
 describe("a Submit the wall budget stops", () => {
-  it("is a time limit at the first test not run, each before it passed, and says why where the test is shown", async () => {
+  it("is a time limit at the first test not run, each before it passed, and says why: in the verdict, and in the test where it is shown", async () => {
     // The runner ran the first test and then found the submission's budget spent (each test passed inside its limit).
     stand = async (request) => ({ compiled: true, tests: [{ id: request.tests[0]!.id, status: "passed", timeMs: 390, memoryKb: 900, stdout: "1\n", stderr: "" }], stopped: "wall" });
     const verdict = (await submit(RIGHT)).json();
-    expect(verdict).toMatchObject({ status: "time_limit", passed: 1, total: 39 });
+    expect(verdict).toMatchObject({ status: "time_limit", passed: 1, total: 39, stopped: "wall" });
     expect(verdict.cases).toHaveLength(2);
     expect(verdict.cases[1]).toMatchObject({ number: 2, visible: true, status: "time_limit", timeMs: 0, input: "1 2\n", expectedOutput: "3\n", stdout: "" });
     expect(verdict.cases[1].stderr).toContain(`${SUBMIT_WALL_MS / 1000} s the judge gives one submission`);
-    // Past the shown tests, the note is not shown either.
+    // Past the shown tests, the test's content (and so the note) is not shown; the verdict's `stopped` still says why.
     stand = async (request) => ({ compiled: true, tests: request.tests.slice(0, 5).map((t) => ({ id: t.id, status: "passed" as const, timeMs: 390, memoryKb: 900, stdout: t.expected, stderr: "" })), stopped: "wall" });
     const hidden = (await submit(RIGHT)).json();
-    expect(hidden).toMatchObject({ status: "time_limit", passed: 5, total: 39 });
+    expect(hidden).toMatchObject({ status: "time_limit", passed: 5, total: 39, stopped: "wall" });
     expect(hidden.cases[5]).toMatchObject({ number: 6, visible: false, status: "time_limit", input: null, stderr: null });
   });
 

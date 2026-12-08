@@ -462,7 +462,7 @@ hai aur `$C exec runner` kaam nahi karta. Uski jagah:
 ## 3. Jaanch (owner, staging par)
 
 **Pehle Claude ki jaanch:** `main` ke har deploy ke baad (dono deploy hare hon tab) Actions → *Staging acceptance* khud
-chalta: T0 infra, T1 poora course API se, T2 66 pages browser me, T4 jo band rehna chahiye. T3 (naya learner + ~70 judge
+chalta: T0 infra, T1 poora course API se, T2 66 pages browser me, T4 jo band rehna chahiye. T3 (naya learner + ~76 judge
 submissions) sirf haath se, raat IST me. Report artifact `staging-acceptance` (14 din) aur run ki summary; har run ki ek row
 [learn/launch/STAGING-ACCEPTANCE.md](learn/launch/STAGING-ACCEPTANCE.md) "Record" me. Neeche ke 1, 2 aur 4 ab T0 karta hai.
 
