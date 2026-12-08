@@ -309,6 +309,7 @@ Seedhi baat: blueprint ka **core loop** (aaj ka plan → kaam → atakne par Sah
 
 | Sawaal | Faisla | Kab |
 |---|---|---|
+| Batch me editorials ya sirf problems | **Abhi sirf problems, editorial nahi** (owner, 8 Dec 2026: "editorials mat likhana api se... abhi nahi; bs problems create kar do; jinka editorial reh gaya unhe yaad rakho, baad me karenge"). Batch me naye problems (statement, tests, solutions, hints, dry run) bina lambe editorial ke; jitna schema maange utna hi chhota editorial. Har bana problem `editorial-pending` list me; S0–S5 ke 1,662 lambe editorials bhi baad me | 8 Dec 2026 (owner) |
 | Integrity reviewer kaun | **Abhi sirf owner** (owner, 8 Dec 2026: "me hounga"): `integrity_min_reviewers` org setting, Parikshaa = 1; case par "single review" label, appeal faisla 24 ghante baad hi; reviewer judne par 2/3 ([CONTEST.md](learn/CONTEST.md) §12) | 8 Dec 2026 (owner) |
 | Proctored contest kis par | Exam engine par contest mode + `exam_contests`; practice contests (0013) bina proctoring ke weekly ke liye rehte | 8 Dec 2026 (coordinator) |
 | Chehra jaanch ka model | `@vladmandic/face-api` (MIT, weights npm me, WebGL, CSP nahi badalta) MediaPipe (F1 §6.1) ki jagah; adapter ke peeche | 8 Dec 2026 |
@@ -463,6 +464,7 @@ Ye kaam code me taiyaar hain, lekin owner ki taraf se kuch chahiye. Owner "kya p
 
 | Kaam | Kis cheez ka intezaar | Uske baad kya hoga | Kab se |
 |---|---|---|---|
+| Baaki editorials (baad me) | Owner ka "ab editorials karo" (8 Dec 2026 ko roka). Bache: S0–S5 ke 1,662 lambe editorials (list: `grep -rL '"form": *"long"' content/launch --include=item.json`, problems me) + batch se bane har naye problem ka editorial (list: har run ka `editorial-pending.json`, `content/incoming/batch/*/`) | Prompt pack P1 (aur P6 ka editorial hissa) se batch ya bahar ka AI | 8 Dec 2026 (owner) |
 | Doosra/teesra integrity reviewer | Owner (8 Dec 2026): abhi sirf owner reviewer ("me hounga"), isliye `integrity_min_reviewers` = 1 (decide, countersign, appeal ek hi insaan; case par "single review" label). Owner ka person-account 2FA ke saath chahiye. Team me reviewer judein to naam batayein | Setting 2 ya 3, appeal alag insaan sune | 8 Dec 2026 (owner) |
 | Live video + recording (row 106) | LiveKit Cloud project; server env `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` (chat me nahi, seedha env); Egress ke liye Supabase Storage S3 keys; recording kitne din (salaah 30); mahine ka budget | `LiveVideo` interface, proctor wall par video, recording | 8 Dec 2026 (contest design) |
 | Safe Exam Browser (row 108) | Owner ki haan; Windows + Mac test machine; labs SEB install karenge ya nahi | `.seb` config, Config Key hash jaanch | 8 Dec 2026 (contest design) |
