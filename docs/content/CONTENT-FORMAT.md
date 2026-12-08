@@ -551,16 +551,19 @@ visual alt text, Q&A as `**Q:**`/`**A:**`), quiz items as `practice_problems` (k
 
 Owner decision 11 (tracker 142w): the DSA + CP curriculum's lessons are written by the owner's writers, in English,
 in Markdown: [WRITER-GUIDE.md](WRITER-GUIDE.md) for the writer, [templates/](templates/) to copy, one brief per chapter
-in [briefs/](briefs/) (`node scripts/content-briefs.mjs --chapter <slug>`; `--check` says when the data moved on). A
-converter (`scripts/content-from-docs.mjs`, tracker 142w, wave 2) makes the `lesson@1` item from the folder; Claude adds
-the Hinglish (`translations["hi-Latn"]`) and `seo`. The folder and what each part becomes:
+in [briefs/](briefs/) (`node scripts/content-briefs.mjs --chapter <slug>`; `--check` says when the data moved on). The
+converter (`scripts/content-from-docs.mjs`, tracker 142w) makes the `lesson@1` item from the folder, and intake
+(`scripts/content-intake.mjs`) takes it into `content/launch` through the gates: [INTAKE.md](INTAKE.md). The Hinglish
+(`translations["hi-Latn"]`) comes as the same files with their words in Hinglish, `lesson.hg.md` and `quiz.hg.md`,
+matched part by part; `seo` as front matter in `lesson.md`. The folder and what each part becomes:
 
 | In the writer's folder | In the item |
 |---|---|
 | `<chapter>/lesson.md` front matter `slug`, `title`, `stage`, `chapter` | `slug` (= the chapter's slug), `title`; `stage` and `chapter` name the place: `placement`, `course: dsa`, `prerequisites`, `next`, `tags`, `difficulty` come from the curriculum and the lesson there now |
 | front matter `outcomes` (each finishes "the learner can ...") | `outcomes`, each as "can ..." |
+| front matter `seo_title`, `seo_description`, `seo_keywords` (English, `lesson.md` only); `author` | `seo` (§2j); `authoring.author` |
 | `## [kind] Heading` | a section: `kind`, `heading`; the text up to the next such line is its `body` (`###` inside it stays) |
-| `**Q:**` / `**A:**` paragraphs in the `[interview]` section | that section's `qa` (2 or more) |
+| `**Q:**` / `**A:**` paragraphs (or `**Q**:`; the colon is needed) in the `[interview]` section | that section's `qa` (2 or more), out of the body; the line before them is the section's body (the converter refuses an interview with no line of its own). In another section such a paragraph stays as text, with a warning |
 | `**Card front:**` / `**Card back:**` at the end of `[summary]` | `revision_card` (`front`, `back`), out of the body |
 | ` ```cpp run `, ` ```java run `, then ` ```input ` and ` ```output ` | an entry of the section's `code`, in the order written (`runnable: true`, `stdin`, `expected_output`; `caption`: the `###` heading above it and the language, "Example 2: the courier charge, C++"), checked by gate 8; taken out of the body, so it is not shown twice. At most 6 a section (3 programs in C++ and Java, schema); the converter refuses a 7th |
 | `> [!STEPS]`, a sentence, then a slides table (the rules below) | the section's `visual`: a `dry-run` (`frames@1`); the sentence is its `alt`, each row a frame. Taken out of the body with no marker: Learn draws it at the end of the section, after the text and the code (`lessonBody`). One a section (the schema has one `visual`); the converter refuses a second |
@@ -568,7 +571,9 @@ the Hinglish (`translations["hi-Latn"]`) and `seo`. The folder and what each par
 | `![alt](images/x.webp "caption")` alone in a paragraph | a `media` entry (`key` from the file name, `file`, `alt`, `caption`) and `[[img:<key>]]` in its place (§2i) |
 | `images/*.webp`, `*.png` | the bundle's picture files: WebP or PNG, at least 1600 px wide, at most 2 MB, never SVG |
 | `quiz.md`: `## 1. stem`, 4 options as `- [ ]` / `- [x]`, then `**Why:** ...` | `quiz` (`stem`, `options`, `correct` from the `[x]`, `explanation`) |
-| `<!-- ... -->` | removed |
+| `<!-- keep visual -->` in a section | the visual the lesson shows there now, kept as it is; a slides table with the same steps and values as a dry run the lesson has keeps that dry run's marks, pointers and `check` (INTAKE.md §2a). A visual with more than a slides table shows that neither keeps is refused ("it would be lost") |
+| `<!-- ... -->` | removed; Windows line ends (`\r\n`) are read as `\n` |
+| `lesson.hg.md`, `quiz.hg.md` | `translations["hi-Latn"]`: headings, bodies, code captions, the slides' sentence and captions, Q/A, quiz, card, pictures' alt and caption; the programs, input, output, slides values and pictures must be the English ones |
 
 ` ```cpp run ` is the writer's mark only: in an item's text a fence with more than a language name after it is a
 stray line (§2d, L15).
@@ -700,6 +705,13 @@ names, in English and Hinglish: `**Variant 1:**` or `**Variant A:**` (a heading 
 `### Hal kiye hue variants`, a wrong turn's `### Wrong approach` / `### Galat approach` heading or its "But this
 gives the wrong answer!". On the 1,672 launch editorials (all `standard`) it finds 1 repeated paragraph
 (`lcm-one-to-n`) and 1 phrase note.
+
+**Intake (before a writer's work goes in; not an upload gate).** `node scripts/content-intake.mjs <delivery folder>`
+takes DSA editorials (`<slug>/editorial.md`, `editorial.hg.md`, the search fields as front matter) and lessons (the
+writer kit's folder) into `content/launch`, all or nothing, through G1 (gates 1–2 above, with the stage's manifest),
+G2 (version + 1; a DSA editorial `long` at its level's target), G3 (the diff guard: only what a writer writes changes),
+G4 (the depth check, `--strict`), G5 (worked examples written `Input: ... Output: ...` run through the Python
+reference) and G6 (`content-launch-dupes.mjs`): [INTAKE.md](INTAKE.md). A lesson's programs are left to gate 8.
 
 **Upload flow:** file (JSON or ZIP) → gates 1–2 and the version rule for every item, while the request waits (fast;
 the report lists every problem) → gates 3–11 on the runner, outside the request, in the judge's own **content lane**

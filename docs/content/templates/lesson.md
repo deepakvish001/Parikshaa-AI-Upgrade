@@ -138,7 +138,10 @@ Many learners think X. Actually Y, because Z.
 
 ## [interview] Interview questions
 
-<!-- 2 or more questions, each with the answer a strong candidate gives (2-5 sentences). -->
+<!-- One line on what the questions test, then 2 or more questions, each with the answer a strong candidate gives
+(2-5 sentences). -->
+
+Questions an interviewer asks about this idea.
 
 **Q:** The question an interviewer asks?
 
