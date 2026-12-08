@@ -162,7 +162,8 @@ const SAID: Readonly<Record<TextLanguage, Said>> = {
 /**
  * How a published text is written: `now`; `before-3a`, as the server from lane 1A until lane 3A wrote it (every
  * visual as text, no `[[visual:<id>]]` marker: what `now` writes for a visual Learn cannot draw, and what a publish
- * writes first, before the rows and markers, content-uploads.ts SiteWriter); `142p`, as the server from plan 142p (3
+ * writes first, before the rows and markers, content-uploads.ts SiteWriter; and no "Input:" block for a lesson's code,
+ * lane 3D, which came in the same wave); `142p`, as the server from plan 142p (3
  * Dec 2026) until lane 1A wrote it (a dry run's steps without their loop state, a table visual as its description
  * alone, a lesson's sections without their callouts); or `before-142p`, as the server before plan 142p wrote it (an
  * authored dry run as a table, `viz:` markers in the code, a description in `*` whatever it holds). Only
@@ -697,7 +698,9 @@ function callout(kind: string, text: string): string | null {
  * section of a kind with a callout (`SECTION_CALLOUTS`; since lane 1A) has its text and, when no code or picture
  * stands between them, its questions and answers in the callout, under its heading; a text a callout cannot hold
  * stays as it was. Its picture is its marker, `[[visual:<id>]]`, a paragraph of its own, when Learn draws it (`drawn`:
- * the ids `visualsOf` gives a row, in `now` only), else text (`visualText`).
+ * the ids `visualsOf` gives a row, in `now` only), else text (`visualText`). Each code block is followed by its
+ * caption, then (in `now`, lane 3D) the input the lesson gives it, "Input:" and a text block, which brand Markdown
+ * reads back for the block's Run (`CodeText.input`), then its expected output.
  */
 export function lessonBody(item: LessonItem, format: TextFormat = "now", drawn: ReadonlySet<string> = NONE_DRAWN): string {
   const parts: string[] = [];
@@ -713,6 +716,7 @@ export function lessonBody(item: LessonItem, format: TextFormat = "now", drawn: 
     for (const c of s.code ?? []) {
       parts.push(fenced(c.lang, c.src));
       if (c.caption !== undefined) parts.push(emphasised(c.caption, format));
+      if (format === "now" && c.stdin !== undefined && c.stdin.trim() !== "") parts.push(`Input:\n\n${fenced("text", c.stdin)}`);
       if (c.expected_output !== undefined) parts.push(`Output:\n\n${fenced("text", c.expected_output)}`);
     }
     if (s.visual !== undefined) parts.push(format === "now" && drawn.has(s.visual.id) ? `[[visual:${s.visual.id}]]` : visualText(s.visual, format));

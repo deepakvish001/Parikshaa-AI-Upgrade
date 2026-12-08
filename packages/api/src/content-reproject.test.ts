@@ -262,6 +262,26 @@ describe("writing the live rows' text again (plan 142p, 142r, lane 1A)", () => {
     expect(await visualRows()).toEqual([FIB_ROW]);
   });
 
+  it("writes a lesson code's input before its output (lane 3D) where a body lane 1A wrote has none, with the dry run's marker", async () => {
+    await setUp();
+    // The concept section's code reads input: the body names it, "Input:" and a text block, for the code's Run.
+    const item = withRun({ sections: withRun().sections.map((s: { code?: object[] }) => (s.code === undefined ? s : { ...s, code: s.code.map((c) => ({ ...c, stdin: "7\n3 4\n" })) })) });
+    await publish((await upload([item])).id);
+    const now = await body();
+    const INPUT = "Input:\n\n```text\n7\n3 4\n```\n\n";
+    expect(now).toContain(`hello, parikshaa")\n\`\`\`\n\n${INPUT}Output:\n\n\`\`\`text\nhello, parikshaa\n\`\`\``);
+    // As every server before this wave wrote it: no input, and the dry run as text.
+    const old = text("lesson", item, "before-3a");
+    expect(old).toBe(now.replace(MARKER, `\n\n${NEW_RUN}\n\n`).replace(INPUT, ""));
+    const lessonId = (await stores().prep.lessonBySlug(practiceStaff(ORG), LESSON))!.id;
+    await asOwner(`UPDATE prep_lessons SET body = $1 WHERE id = $2`, [old, lessonId]);
+    await asOwner(`DELETE FROM content_visuals`);
+    expect(await reprojectLive({ ...stores(), orgId: ORG, dryRun: true })).toMatchObject({ lessons: { rows: 1, differ: 1, text: 1, visuals: 1, edited: 0 } });
+    expect(await reprojectLive({ ...stores(), orgId: ORG, dryRun: false })).toMatchObject({ failed: 0, lessons: { rewritten: 1, edited: 0 } });
+    expect(await body()).toBe(now);
+    expect(await reprojectLive({ ...stores(), orgId: ORG, dryRun: true })).toMatchObject({ lessons: { differ: 0, edited: 0 } });
+  });
+
   it("leaves a row changed after it was read (a publish, a staff edit) and says so; the next run reads it again, and leaves a staff edit unless forced", async () => {
     const { now } = await liveAsBefore();
     const racing = new ContentStore(pgliteExecutor(db));
