@@ -714,7 +714,9 @@ describe("a page's own button beside code (codeAction)", () => {
       </button>
     ) : null;
   };
-  const bar = (box: Element) => [...box.querySelector(".md-tabs-bar")!.children].map((e) => (e.getAttribute("role") === "tablist" ? "[tabs]" : e.textContent));
+  /** What a bar holds, in order: Run and Copy in their group (`md-tabs-acts`) in a set of tabs given a button, as "[Run, Copy]". */
+  const bar = (box: Element): string[] =>
+    [...box.querySelector(".md-tabs-bar")!.children].map((e) => (e.getAttribute("role") === "tablist" ? "[tabs]" : e.classList.contains("md-tabs-acts") ? `[${[...e.children].map((b) => b.textContent).join(", ")}]` : e.textContent!));
   // The ids useId gives differ from one render to the next: what is compared is the rest.
   const same = (html: string) => html.replace(/ (id|aria-controls|aria-labelledby)="[^"]*"/g, "");
 
@@ -757,7 +759,8 @@ describe("a page's own button beside code (codeAction)", () => {
     const out = dom(tabs, { copy, codeAction: run });
     const set = out.querySelector(".markdown > .md-tabs")!;
     expect(set.classList.contains("md-code-box")).toBe(false);
-    expect(bar(set)).toEqual(["[tabs]", "Run", "Copy"]);
+    // Run and Copy a group, so a narrow page can put the two under the tabs together (code-run.css).
+    expect(bar(set)).toEqual(["[tabs]", "[Run, Copy]"]);
     expect(within(screen.getByRole("tablist")).queryByRole("button", { name: "Run" })).toBeNull();
     expect(screen.getByRole("button", { name: "Run" })).toHaveAttribute("data-code", CPP);
     await user.click(screen.getByRole("tab", { name: "Python" }));
@@ -779,6 +782,34 @@ describe("a page's own button beside code (codeAction)", () => {
     expect([...out.querySelectorAll(".md-code-box")].map((box) => box.querySelector(".md-code-name")!.textContent)).toEqual(["C++", "Java", "Python", "C++"]);
     await act(() => fresh.loadCodeView());
     expect(within(out).getAllByRole("button", { name: "Run" }).map((b) => b.getAttribute("data-code"))).toEqual([CPP, "int lone;"]);
+  });
+
+  it("tells the page the input the text gives just after a block (as a lesson does: past its caption, before its output)", () => {
+    /** The input the page is told for each C++ block, in order. */
+    const given = (source: string) => {
+      asked.length = 0;
+      dom(source, { codeLines: true, copy, codeAction: run });
+      return asked.filter((c) => c.language === "cpp").map((c) => c.input);
+    };
+    const code = `\`\`\`cpp\n${CPP}\n\`\`\``;
+    const input = "Input:\n\n```text\n7\n3 4\n```";
+    const output = "Output:\n\n```text\n49\n```";
+    // As publishing writes it (content-publish.ts lessonBody): the code, its caption, its input, its output.
+    expect(given(`${code}\n\n*Example 1, C++.*\n\n${input}\n\n${output}`)).toEqual(["7\n3 4"]);
+    // With no caption; in a block of no language; for the second of two blocks one after the other, the one it follows.
+    expect(given(`${code}\n\n${input}`)).toEqual(["7\n3 4"]);
+    expect(given(`${code}\n\nInput:\n\n\`\`\`\n5\n\`\`\``)).toEqual(["5"]);
+    expect(given(`\`\`\`cpp\nint a;\n\`\`\`\n\`\`\`cpp\n${CPP}\n\`\`\`\n\n${input}`)).toEqual([undefined, "7\n3 4"]);
+    // None where the text gives none, or gives it otherwise: an output only, two paragraphs before it, a block in a
+    // language, the word in bold on a line with the input.
+    expect(given(`${code}\n\n*Caption.*\n\n${output}`)).toEqual([undefined]);
+    expect(given(`${code}\n\n*Caption.*\n\nMore words.\n\n${input}`)).toEqual([undefined]);
+    expect(given(`${code}\n\nInput:\n\n\`\`\`cpp\n7\n\`\`\``)).toEqual([undefined, undefined]);
+    expect(given(`${code}\n\n**Input:** 7`)).toEqual([undefined]);
+    // Not for a set of tabs: the input after it is one program's, and the set holds several.
+    expect(given(`${tabs}\n\n${input}`)).toEqual([undefined]);
+    // The page is told only what is there: a block with no input is asked about with its language and code alone.
+    expect(Object.keys(asked[0]!)).toEqual(["language", "text"]);
   });
 
   it("finds nothing for axe with the buttons in a lesson's code", async () => {

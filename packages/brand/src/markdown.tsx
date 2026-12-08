@@ -558,10 +558,14 @@ function useCodeView(): CodeView | undefined {
 
 type Code = Extract<Block, { kind: "code" }>;
 
-/** A fenced block: its language as written (`cpp`, `c++`, `py`, `text`, or none), and its code. */
+/**
+ * A fenced block: its language as written (`cpp`, `c++`, `py`, `text`, or none), and its code; for `codeAction`, the
+ * input its program reads too, where the text gives it just after the block (`inputAfter`, as a lesson does).
+ */
 export interface CodeText {
   readonly language: string;
   readonly text: string;
+  readonly input?: string | undefined;
 }
 
 /**
@@ -573,10 +577,31 @@ export interface CodeText {
 export type CodeAction = (code: CodeText) => ReactNode;
 
 /** What the page puts beside this code (`codeAction`), or null where it puts nothing. */
-function acted(codeAction: CodeAction | undefined, { language, text }: CodeText): ReactNode {
-  const action = codeAction?.({ language, text });
+function acted(codeAction: CodeAction | undefined, { language, text, input }: CodeText): ReactNode {
+  const action = codeAction?.(input === undefined ? { language, text } : { language, text, input });
   return action === undefined || action === null || typeof action === "boolean" ? null : action;
 }
+
+const INPUT_LABEL = "Input:";
+
+/**
+ * The input a block's program reads, where the text gives it as a lesson does (content-publish.ts `lessonBody`, after
+ * the code and its caption, before its output): from the block at `at` (just after the code), past at most one
+ * paragraph (the caption), a paragraph that says "Input:" and then a block of text (`text`, or no language). A page's
+ * `codeAction` starts a run from it (a lesson's Run); undefined where the text gives none.
+ */
+function inputAfter(list: readonly Block[], at: number): string | undefined {
+  const label = (b: Block | undefined) => b?.kind === "paragraph" && b.text.trim() === INPUT_LABEL;
+  const from = list[at]?.kind === "paragraph" && !label(list[at]) ? at + 1 : at;
+  const given = list[from + 1];
+  return label(list[from]) && given?.kind === "code" && /^(text)?$/i.test(given.language) ? given.text : undefined;
+}
+
+/** A block with the input the text gives for it (`inputAfter`), where it gives one and the page acts on code. */
+const withInput = (code: CodeText, list: readonly Block[], after: number, r: Reading): CodeText => {
+  const input = r.codeAction === undefined ? undefined : inputAfter(list, after);
+  return input === undefined ? code : { language: code.language, text: code.text, input };
+};
 
 /** What the code view takes: a block whose language the highlighter knows, with that language's family and name; else null. */
 function known({ language, text }: CodeText): KnownCode | null {
@@ -798,16 +823,18 @@ function draw(list: readonly Block[], r: Reading, depth: number, prefix: string,
           run.push(code);
         }
         if (run.length < 2) {
-          out.push(<LoneCode key={key} code={block} lines={r.codeLines} copy={r.copy} codeAction={r.codeAction} />);
+          out.push(<LoneCode key={key} code={withInput(block, list, i + 1, r)} lines={r.codeLines} copy={r.copy} codeAction={r.codeAction} />);
           break;
         }
+        // The block after the run: a block alone at the run's end is the one the text may give the input of.
+        const after = i + run.length;
         let at = i;
         for (const set of codeSets(run)) {
           // A set's key is its first block's place, as a block's is.
           const k = `${prefix}${at}`;
           const first = set[0]!;
           if (set.length > 1) out.push(<CodeTabs key={k} code={set} copy={r.copy} label={r.words.code} codeAction={r.codeAction} />);
-          else out.push(<LoneCode key={k} code={first} lines={r.codeLines} copy={r.copy} codeAction={r.codeAction} />);
+          else out.push(<LoneCode key={k} code={at + 1 === after ? withInput(first, list, after, r) : first} lines={r.codeLines} copy={r.copy} codeAction={r.codeAction} />);
           at += set.length;
         }
         i += run.length - 1;
@@ -879,7 +906,8 @@ export interface MarkdownProps {
   readonly embeds?: Embeds;
   /**
    * What the page puts beside each fenced block for its code, next to the copy
-   * button (a lesson's Run); a block it gives nothing for is drawn as without.
+   * button (a lesson's Run), told the input the text gives for it where it gives
+   * one (`CodeText.input`); a block it gives nothing for is drawn as without.
    */
   readonly codeAction?: CodeAction | undefined;
   readonly words?: Partial<MarkdownWords>;
