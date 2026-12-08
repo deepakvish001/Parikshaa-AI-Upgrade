@@ -5468,7 +5468,9 @@ jaata (`--include-refused`).
 
 **Pilot (10 S0 problems ke lambe editorial, P1).** Pehle `npm ci && npm run build` (check ke gates `packages/api/dist`
 se chalte hain). Pilot me `--max-usd 10`; bulk me `--max-usd 180` (andaaza moota hai, $200 me $20 ki jagah chhodo).
-`--max-usd` poore ledger par lagta hai: kharch ho chuka + jo batch abhi chal rahe (unka andaaza) + ye run.
+`--max-usd` poore ledger par lagta hai: kharch ho chuka + jo batch abhi chal rahe + ye run. Budget "expected" andaaze
+par nahi, **guarded** par ginta hai: expected × 1.5 (`--safety N`, ya config me `"safety"`), kyunki andaaza moota hai
+(tokenizer, sochne ka hissa). Chalte hue batch bhi guarded figure se pending gine jaate hain.
 
 ```text
 node scripts/content-batch.mjs plan --job P1 --stage S0 --limit 10 --name P1-S0-pilot \
@@ -5485,6 +5487,36 @@ node scripts/content-batch.mjs check P1-S0-pilot
 node scripts/content-batch.mjs ledger                                      # kul kharch aur pending
 ```
 
+**Har `submit` aur `fetch` ke baad:** script ek `handoff` line chhaapta hai (run, kaam aur chunav, batch id, paisa;
+model ka naam nahi). Wo line `docs/LEARN-HANDOFF.md` me daalo aur push karo. Kyun: ledger (`.content-batch/`) aur run
+ke folder (`content/incoming/batch/<run>/`) git me nahi jaate, autosave bhi unhe nahi bhejta. Naye container me ledger
+khaali hota hai ("spent $0") aur chalta hua batch kisi run se juda nahi hota. Isliye pilot aur bulk ek hi container me
+chalao, aur har FIX round ko `fetch` tak usi container me (FIX round pehle run ki delivery par tika hai). Naye container
+me:
+
+```text
+node scripts/content-batch.mjs ledger --add-spent <USD> --note "Console usage, <date>: pehle ka session"   # pehle ka kharch
+node scripts/content-batch.mjs batches                                     # account ke batch, kaun kis run ka
+node scripts/content-batch.mjs plan <handoff line ka chunav, jaise --job P1 --stage S0 --limit 10> --name <wahi run> --model <model-id> <daam>
+node scripts/content-batch.mjs recover <run> --batch <msgbatch id>         # run aur batch phir se jude
+node scripts/content-batch.mjs fetch <run> --wait
+```
+
+**Submit ka jawab na aaye to dobara submit mat karo.** `submit` batch banane ki call ek hi baar karta hai (SDK ka apna
+retry band: us call me koi idempotency key nahi, retry doosra paid batch bana sakta hai). Call se pehle run
+"submitting" likha jaata hai, ledger me pending ke saath. API ne saaf "na" kaha (status 400-499), to batch bana hi
+nahi: run saaf, phir `submit`. Jawab hi na aaye (timeout, connection), to batch ban gaya ho sakta hai: `submit`,
+`status`, `fetch` mana karte hain jab tak `recover <run>` na chale. `recover` account ke batch dekhta hai: is run jitne
+requests wala, submit ke baad bana, kisi aur run ka nahi, aisa ek mile to jod deta hai. Kai milein to list deta hai,
+`--batch <id>` se chuno. Koi na mile aur pakka pata ho ki kuch nahi gaya (jaise proxy ne host mana kiya), to
+`recover <run> --not-created`.
+
+**Ek item, ek run.** `plan` wo items chhod deta hai jo isi kaam ke kisi bheje hue run me hain (fail hue items us run
+ke FIX round se theek hote hain). Isliye pilot ke baad `--stage S0 --limit 50` pilot ke items dobara nahi kharidta,
+aur `--limit` naye items par lagta hai. `submit` bhi mana karta hai agar plan ke baad koi aur run inhi items ko le gaya.
+Jaan-boojh kar dobara: `plan ... --again`. `fix` bhi mana karta hai jab pichhla FIX round abhi chal raha ho: pehle
+`fetch <run>-fix<N> --wait`, phir `check`, phir `fix`.
+
 `plan` offline andaaza deta hai: input = akshar / 3.5 (`--exact`: API ka token counter, key chahiye), output = kaam ki
 lambai ka target (dono bhasha) + effort ke hisaab se sochne ka hissa; "expected" aur "worst case" (koi cache hit nahi,
 har request apne `max_tokens` tak). Fetch ke baad asli kharch ledger me (`.content-batch/ledger.json`, untracked) aur
@@ -5499,7 +5531,10 @@ me).
 
 **report.md kaise padhein:** "Saar" me items, paas, fail, jawab nahi aaya (errored, expired, ya koi file nahi), AI ne
 mana kiya, aur kharch (is run + iske FIX rounds, aur poora ledger). "Har item" table me har `custom_id` ka nateeja aur
-pehli galti (baaki `check.json` me). PASS ka matlab: Hissa C ke gates (P1/P2 intake G1–G6; P3/P5/P6/P10 validator
+pehli galti (baaki `check.json` me). Gate ki galti jo kisi ek item ke folder ka naam leti hai, sirf usi item par lagti
+hai: jaise kisi reply ka folder jisme `editorial.md` nahi (kati ya galat naam), wo item fail hota hai, baaki nahi.
+"Poore delivery ki galti" wali line kisi item par nahi lagti aur FIX round me nahi jaati: use haath se dekho (`check`
+tab bhi exit 1 deta hai). PASS ka matlab: Hissa C ke gates (P1/P2 intake G1–G6; P3/P5/P6/P10 validator
 `--no-run` + depth; P4 `content-marker-patch.mjs`; P6b plan card se mel + converter + validator) ne dry run me kuch nahi
 pakda. Code chala kar poora gate: `check <run> --run-code` (Docker, ya `--unsafe-local` sirf disposable container me).
 P4 ke check me trace harness chalta hai: `check <run> --unsafe-local` (Hissa C ki P4 command jaisa) ya runner

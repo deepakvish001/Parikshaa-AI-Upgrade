@@ -7,34 +7,40 @@
  * turn (Hissa C, "Batch se chalana"). Nothing here names a model: the model comes from --model or the local config.
  *
  *   node scripts/content-batch.mjs plan --job P1|P2|P3|P4|P5|P6|P6b|P10 [selection] --model <id> [prices] [--name <run>]
- *   node scripts/content-batch.mjs estimate <run> [prices] [--max-usd N]
+ *   node scripts/content-batch.mjs estimate <run> [prices] [--safety N] [--max-usd N]
  *   node scripts/content-batch.mjs submit <run> --max-usd N [--dry-run]
  *   node scripts/content-batch.mjs status <run>
  *   node scripts/content-batch.mjs fetch <run> [--wait] [--poll-seconds 60] [--force]
  *   node scripts/content-batch.mjs check <run> [--run-code] [--unsafe-local]
  *   node scripts/content-batch.mjs fix <run> --max-usd N [--dry-run] [--include-refused]
- *   node scripts/content-batch.mjs ledger
+ *   node scripts/content-batch.mjs ledger [--add-spent N --note <text>]
+ *   node scripts/content-batch.mjs batches [--limit N]
+ *   node scripts/content-batch.mjs recover <run> [--batch <id>] [--not-created] [--since <date>]
  *
  * Selection (plan): --stage S0,S1 · --level L0,L1 · --slugs a,b (problem slugs; P2: chapter slugs) · --chapters a,b
  * (P1) · --cards <chapter ids> (P6b, P6) · --limit N · --all (P1: editorials that are long already too; P2: lessons
  * of 2,500 words or more too) · --input <file> (P3, P5, P10, and P6 checkpoint or hand-made problems: one or more
  * filled INPUT boxes of the pack, each starting with its first line) · --plans <folder or run> (P6: the P6b delivery
- * that holds plans/<chapter>.md).
+ * that holds plans/<chapter>.md) · --again (plan items another sent run of the job owns, too: pays for them twice).
  *
  * Model and price (plan, estimate): --model <id> · --effort low|medium|high|xhigh|max|none (none: the model's own
  * default) · --price-in, --price-out, --price-cache-read (USD per million tokens, the list price; the batch price is
  * half) · --cache-ttl 5m|1h (default 1h: a batch runs for a while) · --cache-hit-rate 0..1 (default 0.5) ·
- * --max-tokens N (every request) · --max-tokens-cap N (default 128000) · --exact (count input tokens with the API's
- * token counter; needs the key). Each may also come from the untracked .content-batch/config.json (per job under
- * "jobs"); a flag wins. The key is read only by the SDK, from the environment; this script never prints it.
+ * --max-tokens N (every request) · --max-tokens-cap N (default 128000) · --safety N (default 1.5: the budget counts the
+ * expected cost times this) · --exact (count input tokens with the API's token counter; needs the key). Each may also
+ * come from the untracked .content-batch/config.json (per job under "jobs"); a flag wins. The key is read only by the
+ * SDK, from the environment; this script never prints it.
  *
  * A run lives in content/incoming/batch/<run>/ (untracked, but for README.md): requests.jsonl and manifest.json after
  * plan; after fetch replies/, report.json, state.json and delivery/ (the pack's delivery layout, A3); after check
  * check.json and report.md. A fix round is the run <run>-fix<N>; its files go into the first run's delivery (the old
  * ones are kept in <run>-fix<N>/replaced/). The ledger, .content-batch/ledger.json (untracked), keeps each run's
- * estimate and, once fetched, its real cost: submit and fix refuse when the run's estimate plus what is spent and what
- * is pending passes --max-usd. check runs the pack's own gates on the delivery (Hissa C), as a dry run only: nothing
- * is imported or published.
+ * estimate and, once fetched, its real cost: submit and fix refuse when the run's guarded estimate plus what is spent
+ * and what is pending passes --max-usd. plan skips items another sent run of the job owns (--again: not), and submit
+ * refuses a run whose items another run took since. A submit that did not finish leaves the run "submitting" (counted
+ * as pending) until `recover` finds its batch or clears it; `batches` lists the account's batches; `ledger
+ * --add-spent` carries spend from another session. check runs the pack's own gates on the delivery (Hissa C), as a dry
+ * run only: nothing is imported or published.
  *
  * Exit code 0 on success, 1 when a check finds failures or a budget refuses, 2 on a usage or setup error, 3 when
  * fetch finds the batch still running.
@@ -77,7 +83,9 @@ export const THINKING_SHARE = Object.freeze({ low: 0.15, medium: 0.3, high: 0.5,
 export const BATCH_DISCOUNT = 0.5;
 /** A cache write costs this many times the input price, by TTL; a read costs --price-cache-read. */
 export const CACHE_WRITE = Object.freeze({ "5m": 1.25, "1h": 2 });
-export const DEFAULTS = Object.freeze({ cacheTtl: "1h", cacheHitRate: 0.5, maxTokensCap: 128000, minMaxTokens: 32000, headroom: 2, mcqMax: 20 });
+export const DEFAULTS = Object.freeze({ cacheTtl: "1h", cacheHitRate: 0.5, maxTokensCap: 128000, minMaxTokens: 32000, headroom: 2, mcqMax: 20, safety: 1.5 });
+/** How long one create call may take (a bulk run is tens of MB through a proxy); it is never retried by the SDK. */
+export const CREATE_TIMEOUT_MS = 30 * 60 * 1000;
 /** One batch: at most this many requests and bytes. */
 export const BATCH_LIMITS = Object.freeze({ requests: 100000, bytes: 256 * 1024 * 1024 });
 const CUSTOM_ID = /^[a-zA-Z0-9_-]{1,64}$/;
@@ -429,7 +437,13 @@ export function selectItems(job, sel, ctx) {
   }
   const limit = sel.limit === undefined ? items.length : Number(sel.limit);
   if (!Number.isInteger(limit) || limit < 1) throw new UsageError("--limit takes a whole number from 1");
-  return items.slice(0, limit);
+  // Items another run already owns are left out before the limit, so --limit N gives N new ones.
+  const fresh = items.filter((it) => {
+    const by = ctx.claimed?.get(it.key);
+    if (by !== undefined) ctx.skipped?.push({ key: it.key, run: by });
+    return by === undefined;
+  });
+  return fresh.slice(0, limit);
 }
 
 /** One filled box as an item (P3, P5, P10, P6 checkpoint or hand-made). */
@@ -557,18 +571,29 @@ export function readLedger(file) {
   return ledger;
 }
 
-/** Spent: the real cost of the runs fetched; pending: the estimate of the runs submitted and not fetched yet. */
+/** Whether a ledger entry is money spent (a fetched run, or spend added by hand from the Console). */
+const isSpent = (r) => r.status === "fetched" || r.status === "manual";
+/** Whether a ledger entry is money that may be spent: submitted, or a submit that did not finish (it may exist). */
+const isPending = (r) => !isSpent(r) && (r.status === "submitted" || r.status === "submitting" || Boolean(r.batch_id));
+
+/**
+ * Spent: the real cost of the runs fetched and what was added by hand; pending: the guarded estimate (expected times
+ * the safety factor) of the runs submitted and not fetched yet, and of a submit that did not finish.
+ */
 export function ledgerTotals(ledger) {
   let spent = 0;
   let pending = 0;
   for (const r of Object.values(ledger.runs ?? {})) {
-    if (r.status === "fetched") spent += r.actual_usd ?? 0;
-    else if (r.batch_id) pending += r.estimate_usd ?? 0;
+    if (isSpent(r)) spent += r.actual_usd ?? 0;
+    else if (isPending(r)) pending += r.guard_usd ?? r.estimate_usd ?? 0;
   }
   return { spent, pending };
 }
 
-/** Whether a run of `estimate` dollars may go: it, what is spent and what is pending stay within `maxUsd`. */
+/**
+ * Whether a run of `estimate` dollars may go: it, what is spent and what is pending stay within `maxUsd`. Callers pass
+ * the run's guarded estimate (expected times the safety factor), so the guard errs high.
+ */
 export function budgetCheck(ledger, estimate, maxUsd) {
   const { spent, pending } = ledgerTotals(ledger);
   const total = spent + pending + estimate;
@@ -721,9 +746,47 @@ function runDir(ctx, name) {
 function loadRun(ctx, name) {
   const dir = runDir(ctx, name);
   const manifest = readIfThere(join(dir, "manifest.json"));
-  if (manifest === null) throw new UsageError(`no run "${name}" (no ${relative(process.cwd(), join(dir, "manifest.json"))}); plan it first`);
+  if (manifest === null) throw new UsageError(`no run "${name}" (no ${relative(process.cwd(), join(dir, "manifest.json"))}); plan it first (a run another session sent: plan it again here with the selection and --name of its handoff row, then recover ${name})`);
   return { dir, manifest: JSON.parse(manifest) };
 }
+/** Every run's manifest in the runs folder: [name, manifest]; a folder without a readable one is passed over. */
+function allRuns(runsDir) {
+  if (!existsSync(runsDir)) return [];
+  const out = [];
+  for (const e of readdirSync(runsDir, { withFileTypes: true })) {
+    if (!e.isDirectory()) continue;
+    const text = readIfThere(join(runsDir, e.name, "manifest.json"));
+    if (text === null) continue;
+    try {
+      out.push([e.name, JSON.parse(text)]);
+    } catch {
+      // Not a run of this script.
+    }
+  }
+  return out.sort((a, b) => a[0].localeCompare(b[0]));
+}
+
+/**
+ * The items another run of the same job already owns: key -> run. A first run (not a fix round) owns its items once it
+ * went to the API (or may have); its fix rounds handle what failed, so planning them again would pay twice.
+ */
+export function claimedKeys(runsDir, job, except) {
+  const claimed = new Map();
+  for (const [name, m] of allRuns(runsDir)) {
+    if (name === except || m.job !== job || m.parent || !isSent(m)) continue;
+    for (const it of m.items ?? []) if (!claimed.has(it.key)) claimed.set(it.key, name);
+  }
+  return claimed;
+}
+
+/** Batch ids this ledger and these runs know: id -> run. */
+function knownBatches(ctx) {
+  const known = new Map();
+  for (const [run, r] of Object.entries(readLedger(ctx.ledgerFile).runs)) if (r.batch_id) known.set(r.batch_id, run);
+  for (const [name, m] of allRuns(ctx.runsDir)) if (m.batch?.id && !known.has(m.batch.id)) known.set(m.batch.id, name);
+  return known;
+}
+
 const readRequests = (dir) =>
   readFileSync(join(dir, "requests.jsonl"), "utf8")
     .split("\n")
@@ -776,12 +839,14 @@ export function settings(job, flags, config = {}) {
     maxTokens: pick("maxTokens", "max_tokens") === undefined ? undefined : Number(pick("maxTokens", "max_tokens")),
     maxTokensCap: Number(pick("maxTokensCap", "max_tokens_cap") ?? DEFAULTS.maxTokensCap),
     outputFactor: Number(j.output_factor ?? config.output_factor ?? 1),
+    safety: Number(pick("safety", "safety") ?? DEFAULTS.safety),
   };
   if (s.effort !== undefined && s.effort !== "none" && !EFFORTS.includes(s.effort)) throw new UsageError(`--effort takes ${EFFORTS.join(", ")} or none; not ${s.effort}`);
   if (!(s.cacheTtl in CACHE_WRITE)) throw new UsageError("--cache-ttl takes 5m or 1h");
   if (!(s.cacheHitRate >= 0 && s.cacheHitRate <= 1)) throw new UsageError("--cache-hit-rate takes a number from 0 to 1");
   if (s.maxTokens !== undefined && !(Number.isInteger(s.maxTokens) && s.maxTokens > 0)) throw new UsageError("--max-tokens takes a whole number");
   if (!(Number.isInteger(s.maxTokensCap) && s.maxTokensCap > 0)) throw new UsageError("--max-tokens-cap takes a whole number");
+  if (!(Number.isFinite(s.safety) && s.safety >= 1)) throw new UsageError("--safety takes a number from 1 (the budget counts the expected cost times this)");
   return s;
 }
 
@@ -809,8 +874,13 @@ export function runEstimate(items, prices, opts) {
     tokens.output += it.tokens.outputTokens;
     tokens.max += it.tokens.maxTokens;
   }
-  return { requests: items.length, usd: round4(total), worst_usd: round4(worst), tokens };
+  return { requests: items.length, usd: round4(total), guard_usd: round4(total * (opts?.safety ?? DEFAULTS.safety)), worst_usd: round4(worst), tokens };
 }
+
+/** What the budget counts for a run: its guarded estimate (older manifests: the expected one). */
+export const guardOf = (estimate) => estimate?.guard_usd ?? estimate?.usd ?? 0;
+/** A run that went to the API, or may have: it has a batch id, or its submit did not finish. */
+export const isSent = (manifest) => Boolean(manifest?.batch?.id) || manifest?.batch?.status === "submitting";
 
 function estimateLines(manifest) {
   const e = manifest.estimate;
@@ -819,7 +889,7 @@ function estimateLines(manifest) {
   return [
     `estimate (offline${manifest.exact ? ", input counted by the API" : ": input = characters / 3.5"}; batch = half the list price; cache ${manifest.cache_ttl}, ${Math.round(manifest.cache_hit_rate * 100)}% of system reads assumed):`,
     `  ${e.requests} requests · input ${k(t.system)} system (cached) + ${k(t.user)} other · output ~${k(t.output)} (with thinking at effort ${manifest.effort ?? "none"})`,
-    `  expected ${usd(e.usd)} · worst case ${usd(e.worst_usd)} (no cache hit, every request at its max_tokens)`,
+    `  expected ${usd(e.usd)} · guarded ${usd(guardOf(e))} (expected x ${manifest.safety ?? DEFAULTS.safety}: what the budget counts) · worst case ${usd(e.worst_usd)} (no cache hit, every request at its max_tokens)`,
     `  per request: ${usd(e.usd / Math.max(1, e.requests))} expected`,
   ];
 }
@@ -836,16 +906,20 @@ async function cmdPlan(flags, ctx) {
   const prompts = packPrompts(ctx.packText());
   const system = systemBlocks(jobPrompts(job, prompts), s.cacheTtl);
   const plansDir = flags.plans === undefined ? undefined : resolvePlans(flags.plans, ctx);
-  const items = selectItems(job, flags, { ...ctx, plansDir, cardsText: job === "P6b" || job === "P6" ? ctx.cardsText() : "", warn: (w) => ctx.err(`warning: ${w}\n`), mcqMax: flags.mcqMax === undefined ? undefined : Number(flags.mcqMax) });
-  if (items.length === 0) throw new UsageError(`${job}: nothing to plan for this selection (P1 skips editorials that are long already unless --all; P2 skips lessons of ${THIN_WORDS} words or more unless --all)`);
   const name = flags.name ?? `${job}-${[...list(flags.stage), ...list(flags.cards)].join("-") || "sel"}-${ctx.now().toISOString().slice(0, 10)}`;
   const dir = runDir(ctx, name);
-  if (existsSync(join(dir, "manifest.json"))) {
+  const replace = existsSync(join(dir, "manifest.json"));
+  if (replace) {
     const old = readJson(join(dir, "manifest.json"));
-    if (old.batch?.id) throw new UsageError(`run ${name} was submitted (batch ${old.batch.id}); plan a new run with --name`);
+    if (isSent(old)) throw new UsageError(`run ${name} was submitted (${old.batch.id ? `batch ${old.batch.id}` : "its submit did not finish"}); plan a new run with --name`);
     if (!flags.force) throw new UsageError(`run ${name} exists; --force plans it again, or --name gives another`);
-    rmSync(dir, { recursive: true, force: true });
   }
+  const skipped = [];
+  const claimed = flags.again ? new Map() : claimedKeys(ctx.runsDir, job, name);
+  const items = selectItems(job, flags, { ...ctx, plansDir, claimed, skipped, cardsText: job === "P6b" || job === "P6" ? ctx.cardsText() : "", warn: (w) => ctx.err(`warning: ${w}\n`), mcqMax: flags.mcqMax === undefined ? undefined : Number(flags.mcqMax) });
+  if (skipped.length > 0) ctx.out(`${skippedLine(skipped)}\n`);
+  if (items.length === 0) throw new UsageError(`${job}: nothing to plan for this selection (P1 skips editorials that are long already unless --all; P2 skips lessons of ${THIN_WORDS} words or more unless --all; items another run owns are skipped unless --again)`);
+  if (replace) rmSync(dir, { recursive: true, force: true });
   const systemChars = system.reduce((n, b) => n + b.text.length, 0);
   const requests = [];
   const manifestItems = [];
@@ -881,13 +955,15 @@ async function cmdPlan(flags, ctx) {
     cache_hit_rate: s.cacheHitRate,
     max_tokens_cap: s.maxTokensCap,
     prices: s.prices,
+    safety: s.safety,
     exact,
-    selection: Object.fromEntries(["stage", "level", "slugs", "chapters", "cards", "limit", "input", "plans", "all"].filter((k) => flags[k] !== undefined).map((k) => [k, flags[k]])),
+    again: Boolean(flags.again),
+    selection: Object.fromEntries(["stage", "level", "slugs", "chapters", "cards", "limit", "input", "plans", "all", "again"].filter((k) => flags[k] !== undefined).map((k) => [k, flags[k]])),
     items: manifestItems,
     estimate: null,
     batch: null,
   };
-  manifest.estimate = runEstimate(manifest.items, s.prices, { cacheTtl: s.cacheTtl, cacheHitRate: s.cacheHitRate });
+  manifest.estimate = runEstimate(manifest.items, s.prices, { cacheTtl: s.cacheTtl, cacheHitRate: s.cacheHitRate, safety: s.safety });
   for (const r of requests) {
     const bad = requestProblems(r);
     if (bad.length > 0) throw new Error(`${r.custom_id}: ${bad.join("; ")}`);
@@ -898,9 +974,16 @@ async function cmdPlan(flags, ctx) {
   const where = relative(process.cwd(), dir) || dir;
   ctx.out(`planned ${requests.length} ${job} request${requests.length === 1 ? "" : "s"} in ${where} (model ${s.model}, effort ${manifest.effort}, max_tokens ${Math.min(...manifestItems.map((m) => m.max_tokens))}-${Math.max(...manifestItems.map((m) => m.max_tokens))})\n`);
   for (const l of estimateLines(manifest)) ctx.out(`${l}\n`);
-  ctx.out(`${budgetLine(ctx, manifest.estimate.usd, flags.maxUsd)}\n`);
+  ctx.out(`${budgetLine(ctx, guardOf(manifest.estimate), flags.maxUsd)}\n`);
   ctx.out(`next: node scripts/content-batch.mjs submit ${name} --max-usd <N> --dry-run, then without --dry-run\n`);
   return 0;
+}
+
+/** The items plan left out because another run owns them, by run. */
+function skippedLine(skipped) {
+  const byRun = new Map();
+  for (const s of skipped) byRun.set(s.run, (byRun.get(s.run) ?? 0) + 1);
+  return `skipped ${skipped.length} item${skipped.length === 1 ? "" : "s"} another run already owns (${[...byRun].map(([run, n]) => `${n} in ${run}`).join(", ")}): their fix rounds handle what failed; --again plans them anyway`;
 }
 
 function budgetLine(ctx, estimate, maxUsd) {
@@ -924,17 +1007,43 @@ async function cmdEstimate(name, flags, ctx) {
   const s = settings(manifest.job, { ...flags, model: manifest.model }, ctx.config);
   const prices = { in: s.prices.in ?? manifest.prices.in, out: s.prices.out ?? manifest.prices.out, cache_read: s.prices.cache_read ?? manifest.prices.cache_read };
   needPrices(prices);
-  const opts = { cacheTtl: manifest.cache_ttl, cacheHitRate: flags.cacheHitRate === undefined ? manifest.cache_hit_rate : Number(flags.cacheHitRate) };
-  const changed = { ...manifest, prices, cache_hit_rate: opts.cacheHitRate, estimate: runEstimate(manifest.items, prices, opts) };
-  if (!manifest.batch?.id) writeJson(join(dir, "manifest.json"), changed);
+  const safety = flags.safety === undefined ? (manifest.safety ?? DEFAULTS.safety) : s.safety;
+  const opts = { cacheTtl: manifest.cache_ttl, cacheHitRate: flags.cacheHitRate === undefined ? manifest.cache_hit_rate : Number(flags.cacheHitRate), safety };
+  const changed = { ...manifest, prices, safety, cache_hit_rate: opts.cacheHitRate, estimate: runEstimate(manifest.items, prices, opts) };
+  if (!isSent(manifest)) writeJson(join(dir, "manifest.json"), changed);
   for (const l of estimateLines(changed)) ctx.out(`${l}\n`);
-  ctx.out(`${budgetLine(ctx, changed.estimate.usd, flags.maxUsd)}\n`);
+  ctx.out(`${budgetLine(ctx, guardOf(changed.estimate), flags.maxUsd)}\n`);
   return 0;
 }
 
-/** Sends a planned run as one batch, when the budget allows; --dry-run prints what would go. */
+/** What to say when a run's submit did not finish: the batch may exist and be billed. */
+function submittingMessage(name, manifest) {
+  return `run ${name}: its submit started at ${manifest.batch.started_at} and did not finish, so the batch may exist and be billed. Do not submit it again: node scripts/content-batch.mjs recover ${name} looks for it in the account (--batch <id> takes one you know; --not-created clears the run when you are sure none was made)`;
+}
+
+/** The line for docs/LEARN-HANDOFF.md: run, job and selection, batch id, money. No model name, no key. */
+export function handoffLine(manifest, status, date) {
+  const sel = Object.entries(manifest.selection ?? {})
+    .map(([k, v]) => (v === true ? `--${k}` : `--${k} ${v}`))
+    .join(" ");
+  const what = manifest.parent ? `${manifest.job} fix round ${manifest.round} of ${manifest.parent}` : `--job ${manifest.job} ${sel}`.trim();
+  const money = [`expected ${usd(manifest.estimate?.usd ?? 0)}`, `guarded ${usd(guardOf(manifest.estimate))}`, ...(manifest.actual_usd === undefined ? [] : [`actual ${usd(manifest.actual_usd)}`])].join(", ");
+  return `| ${date} | ${manifest.run} | ${what} | ${manifest.batch?.id ?? "-"} | ${manifest.items.length} requests | ${money} | ${status} |`;
+}
+
+function printHandoff(ctx, manifest, status) {
+  ctx.out(`handoff (copy this row into docs/LEARN-HANDOFF.md, so a new session knows the batch and the money): ${handoffLine(manifest, status, ctx.now().toISOString().slice(0, 10))}\n`);
+}
+
+/**
+ * Sends a planned run as one batch, when the budget allows; --dry-run prints what would go. The create call is made
+ * once (no SDK retries: it carries no idempotency key, so a retry after a lost answer would make a second, billed
+ * batch), and the run is marked "submitting" before it: a call that fails without a clear "no" leaves that mark, and
+ * the run waits for `recover`.
+ */
 async function cmdSubmit(name, flags, ctx) {
   const { dir, manifest } = loadRun(ctx, name);
+  if (manifest.batch?.status === "submitting") throw new UsageError(submittingMessage(name, manifest));
   if (manifest.batch?.id) throw new UsageError(`run ${name} is already submitted (batch ${manifest.batch.id}); status or fetch it`);
   if (flags.model !== undefined && flags.model !== manifest.model) throw new UsageError(`run ${name} was planned for another model; plan it again with --model`);
   if (flags.maxUsd === undefined) throw new UsageError("submit needs --max-usd N: the most this run, the runs pending and the money spent may add up to");
@@ -946,16 +1055,25 @@ async function cmdSubmit(name, flags, ctx) {
   const bytes = Buffer.byteLength(JSON.stringify({ requests }));
   if (requests.length > BATCH_LIMITS.requests || bytes > BATCH_LIMITS.bytes) throw new UsageError(`a batch holds at most ${BATCH_LIMITS.requests} requests and ${BATCH_LIMITS.bytes / 1024 / 1024} MB; this run has ${requests.length} and ${(bytes / 1024 / 1024).toFixed(1)} MB: plan smaller runs (--limit)`);
   const ledger = readLedger(ctx.ledgerFile);
-  const check = budgetCheck(ledger, manifest.estimate.usd, Number(flags.maxUsd));
+  const guard = guardOf(manifest.estimate);
+  const check = budgetCheck(ledger, guard, Number(flags.maxUsd));
+  // Items another run took since this one was planned (a fix round's items are its first run's own).
+  const claimed = manifest.parent || manifest.again ? new Map() : claimedKeys(ctx.runsDir, manifest.job, name);
+  const overlap = manifest.items.filter((it) => claimed.has(it.key));
   const first = requests[0].params;
   const sys = first.system ?? [];
   const lines = [
     `run ${name}: ${requests.length} requests, ${(bytes / 1024 / 1024).toFixed(2)} MB, model ${first.model}, effort ${first.output_config?.effort ?? "(model default)"}, max_tokens ${Math.min(...requests.map((r) => r.params.max_tokens))}-${Math.max(...requests.map((r) => r.params.max_tokens))}`,
     `system: ${sys.length} blocks (${sys.map((b) => `${b.text.length} chars${b.cache_control ? `, cached ${b.cache_control.ttl ?? "5m"}` : ""}`).join("; ")}); the same in every request`,
     `turns: ${requests.map((r) => r.params.messages.length).reduce((a, b) => Math.max(a, b), 0)} at most; first request ${requests[0].custom_id}: "${String(first.messages[first.messages.length - 1].content).slice(0, 120).replace(/\n/g, " ")} ..."`,
+    `money: expected ${usd(manifest.estimate.usd)}, guarded ${usd(guard)} (the budget counts the guarded figure)`,
     `budget: ${check.message}`,
   ];
   for (const l of lines) ctx.out(`${l}\n`);
+  if (overlap.length > 0) {
+    ctx.out(`refused: ${overlap.length} item${overlap.length === 1 ? "" : "s"} of this run went in another run since it was planned (${overlap.slice(0, 5).map((it) => `${it.key} in ${claimed.get(it.key)}`).join(", ")}${overlap.length > 5 ? ", ..." : ""}); plan it again (it skips them), or plan with --again to pay for them twice; nothing was sent\n`);
+    return 1;
+  }
   if (!check.ok) {
     ctx.out("refused: the budget would be passed; nothing was sent\n");
     return 1;
@@ -965,19 +1083,43 @@ async function cmdSubmit(name, flags, ctx) {
     return 0;
   }
   const client = await apiClient(ctx);
-  const batch = await apiCall(() => client.messages.batches.create({ requests }));
-  manifest.batch = { id: batch.id, created_at: batch.created_at ?? ctx.now().toISOString(), processing_status: batch.processing_status ?? "in_progress" };
+  const startedAt = ctx.now().toISOString();
+  manifest.batch = { status: "submitting", started_at: startedAt };
+  writeJson(join(dir, "manifest.json"), manifest);
+  const marked = readLedger(ctx.ledgerFile);
+  marked.runs[name] = { job: manifest.job, round: manifest.round ?? 0, requests: requests.length, estimate_usd: manifest.estimate.usd, guard_usd: guard, status: "submitting", started_at: startedAt };
+  writeJson(ctx.ledgerFile, marked);
+  let batch;
+  try {
+    batch = await client.messages.batches.create({ requests }, { maxRetries: 0, timeout: CREATE_TIMEOUT_MS });
+  } catch (e) {
+    const said = String(e?.message ?? e).split("\n")[0];
+    if (typeof e?.status === "number" && e.status < 500) {
+      // The API answered and said no: no batch was made.
+      manifest.batch = null;
+      writeJson(join(dir, "manifest.json"), manifest);
+      const l = readLedger(ctx.ledgerFile);
+      delete l.runs[name];
+      writeJson(ctx.ledgerFile, l);
+      throw new UsageError(`API error ${e.status}: ${said}. No batch was created and nothing is billed; fix the cause, then submit again`);
+    }
+    const why = typeof e?.status === "number" ? `API error ${e.status}` : /^APIConnection/.test(e?.constructor?.name ?? "") ? "no answer from the API" : "the submit stopped";
+    throw new UsageError(`${why} (${said}). The batch MAY have been created: do not submit again. Wait a minute, then run: node scripts/content-batch.mjs recover ${name} (it looks for the batch in the account and attaches it). If the error says the network or proxy refused the API's host, nothing left this machine: recover ${name} --not-created clears the run. Until then the ledger counts it as pending`);
+  }
+  manifest.batch = { id: batch.id, created_at: batch.created_at ?? startedAt, processing_status: batch.processing_status ?? "in_progress" };
   manifest.submitted_at = ctx.now().toISOString();
   writeJson(join(dir, "manifest.json"), manifest);
   const after = readLedger(ctx.ledgerFile);
-  after.runs[name] = { job: manifest.job, round: manifest.round ?? 0, batch_id: batch.id, requests: requests.length, estimate_usd: manifest.estimate.usd, status: "submitted", submitted_at: manifest.submitted_at };
+  after.runs[name] = { job: manifest.job, round: manifest.round ?? 0, batch_id: batch.id, requests: requests.length, estimate_usd: manifest.estimate.usd, guard_usd: guard, status: "submitted", submitted_at: manifest.submitted_at };
   writeJson(ctx.ledgerFile, after);
   ctx.out(`submitted: batch ${batch.id} (${batch.processing_status ?? "in_progress"}); next: node scripts/content-batch.mjs status ${name}\n`);
+  printHandoff(ctx, manifest, "submitted");
   return 0;
 }
 
 async function cmdStatus(name, ctx) {
   const { dir, manifest } = loadRun(ctx, name);
+  if (manifest.batch?.status === "submitting") throw new UsageError(submittingMessage(name, manifest));
   if (!manifest.batch?.id) throw new UsageError(`run ${name} is not submitted yet`);
   const client = await apiClient(ctx);
   const batch = await apiCall(() => client.messages.batches.retrieve(manifest.batch.id));
@@ -999,6 +1141,7 @@ function rootOf(ctx, manifest) {
 /** Results to files: each reply's files in the delivery, keyed by custom_id; the cost in the ledger. */
 async function cmdFetch(name, flags, ctx) {
   const { dir, manifest } = loadRun(ctx, name);
+  if (manifest.batch?.status === "submitting") throw new UsageError(submittingMessage(name, manifest));
   if (!manifest.batch?.id) throw new UsageError(`run ${name} is not submitted yet`);
   if (manifest.fetched_at && !flags.force) throw new UsageError(`run ${name} was fetched at ${manifest.fetched_at}; --force fetches it again`);
   const client = await apiClient(ctx);
@@ -1027,7 +1170,14 @@ async function cmdFetch(name, flags, ctx) {
     const id = result.custom_id;
     const item = byId.get(id);
     if (item === undefined) {
+      // Not one of this run's requests (a run planned again with other items): its reply is kept and its cost counted.
       report.unknown.push(id);
+      if (result.result?.type === "succeeded") {
+        const message = result.result.message;
+        report.cost_usd += usageCost(message.usage, prices, manifest.cache_ttl);
+        addUsage(report.usage, message.usage);
+        if (CUSTOM_ID.test(String(id))) writeFileSync(join(dir, "replies", `${id}.md`), (message.content ?? []).filter((b) => b.type === "text").map((b) => b.text).join("\n"));
+      }
       continue;
     }
     const expect = (rootItems.get(id) ?? item).expect;
@@ -1113,7 +1263,9 @@ async function cmdFetch(name, flags, ctx) {
   const expectedOut = manifest.items.filter((it) => report.items[it.custom_id]?.usage).reduce((n, it) => n + it.tokens.outputTokens, 0);
   ctx.out(`run ${name}: ${Object.entries(report.counts).map(([k, n]) => `${n} ${k}`).join(", ")}; cost ${usd(report.cost_usd)} (estimate was ${usd(manifest.estimate.usd)})\n`);
   if (expectedOut > 0) ctx.out(`output tokens: ${outTokens.toLocaleString("en-US")}, ${(outTokens / expectedOut).toFixed(2)} times the estimate (set "output_factor" for ${manifest.job} in the config to match)\n`);
+  if (report.unknown.length > 0) ctx.out(`${report.unknown.length} result${report.unknown.length === 1 ? "" : "s"} not of this run's requests (${report.unknown.slice(0, 3).join(", ")}${report.unknown.length > 3 ? ", ..." : ""}): cost counted, replies kept in replies/, files not written\n`);
   ctx.out(`files in ${relative(process.cwd(), delivery) || delivery}; next: node scripts/content-batch.mjs check ${root.manifest.run}\n`);
+  printHandoff(ctx, manifest, "fetched");
   return 0;
 }
 
@@ -1134,7 +1286,11 @@ const parseJsonOut = (r, what) => {
   }
 };
 
-/** Each unit's (slug's or chapter's) problems from the job's gates: Map unit -> { messages, warnings }. */
+/**
+ * Each unit's (slug's or chapter's) problems from the job's gates: Map unit -> { messages, warnings }, and the run-level
+ * messages (`globals`) that name no unit. A gate's whole-delivery message that names a folder of the delivery goes on
+ * that folder's unit only, so one bad reply never fails (and re-buys) the others.
+ */
 export function gateResults(job, delivery, opts) {
   const tool = opts.runTool ?? runScript;
   const units = new Map();
@@ -1145,11 +1301,18 @@ export function gateResults(job, delivery, opts) {
   const globals = [];
   const there = (sub) => existsSync(join(delivery, sub));
   const runFlags = opts.runCode ? (opts.unsafeLocal ? ["--unsafe-local"] : []) : ["--no-run"];
-  const validator = (folder, label, prefix = "") => {
+  /** A gate's global message: on the unit whose delivery folder it names (`owner` for P6b's scratch item), or run-level. */
+  const placeGlobal = (message, sub, owner) => {
+    const m = sub === undefined ? null : new RegExp(`delivery/${sub}/([A-Za-z0-9][A-Za-z0-9._-]*)`).exec(message);
+    const u = owner ?? (m === null ? undefined : m[1].replace(/\.(md|json)$/, ""));
+    if (u === undefined) globals.push(message);
+    else unit(u).messages.push(message);
+  };
+  const validator = (folder, label, prefix = "", sub = undefined, owner = undefined) => {
     const r = tool("content-validate.mjs", [folder, "--json", ...runFlags]);
     if (r.status === 2) throw new UsageError(`content-validate.mjs: ${(r.stderr || r.stdout).trim().split("\n").slice(-2).join(" / ")}`);
     const j = parseJsonOut(r, "content-validate.mjs");
-    globals.push(...(j.global ?? []).map((g) => `validator: ${g}`));
+    for (const g of j.global ?? []) placeGlobal(`${owner === undefined ? "" : prefix}validator: ${g}`, sub, owner);
     for (const it of j.items ?? []) {
       const u = label(it);
       unit(u).messages.push(...(it.errors ?? []).map((m) => `${prefix}${m}`));
@@ -1158,11 +1321,20 @@ export function gateResults(job, delivery, opts) {
   };
   if (job === "P1" || job === "P2") {
     const sub = job === "P1" ? "editorials" : "lessons";
+    const main = job === "P1" ? "editorial.md" : "lesson.md";
     if (there(sub)) {
-      const r = tool("content-intake.mjs", [join(delivery, sub), "--dry-run", "--json"]);
+      // Intake takes each delivery folder by name: a folder without its main file (a reply cut off or misnamed) fails
+      // its own item here, instead of a whole-delivery error on every item (or "no delivery found" stopping check).
+      const folders = readdirSync(join(delivery, sub), { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith(".")).map((e) => e.name).sort();
+      const ready = [];
+      for (const f of folders) {
+        if (existsSync(join(delivery, sub, f, main))) ready.push(join(delivery, sub, f));
+        else unit(f).messages.push(`no ${main}, so the intake gates did not read this folder`);
+      }
+      const r = ready.length === 0 ? { status: 0, stdout: '{"global":[],"reports":[]}', stderr: "" } : tool("content-intake.mjs", [...ready, "--dry-run", "--json"]);
       if (r.status === 2) throw new UsageError(`content-intake.mjs: ${(r.stderr || r.stdout).trim().split("\n").slice(-2).join(" / ")}`);
       const j = parseJsonOut(r, "content-intake.mjs");
-      for (const g of j.global ?? []) if (!g.startsWith("G6 (not from this intake)")) globals.push(`intake: ${g}`);
+      for (const g of j.global ?? []) if (!g.startsWith("G6 (not from this intake)")) placeGlobal(`intake: ${g}`, sub);
       for (const rep of j.reports ?? []) {
         const u = unit(rep.slug);
         for (const [gate, list] of Object.entries(rep.gates ?? {})) for (const m of list) u.messages.push(`${gate}: ${m}`);
@@ -1190,10 +1362,10 @@ export function gateResults(job, delivery, opts) {
       for (const u of units.values()) if (u.failed && u.messages.length === 0) u.messages.push("the patch failed (see content-marker-patch.mjs)");
     }
   } else if (job === "P3" || job === "P5") {
-    if (there("mcq")) validator(join(delivery, "mcq"), (it) => it.slug);
+    if (there("mcq")) validator(join(delivery, "mcq"), (it) => it.slug, "", "mcq");
   } else if (job === "P6" || job === "P10") {
     if (there("problems")) {
-      validator(join(delivery, "problems"), (it) => it.slug);
+      validator(join(delivery, "problems"), (it) => it.slug, "", "problems");
       const r = tool("content-editorial-depth.mjs", [join(delivery, "problems"), "--strict", "--json"]);
       if (r.status === 2) throw new UsageError(`content-editorial-depth.mjs: ${(r.stderr || r.stdout).trim().split("\n").slice(-2).join(" / ")}`);
       const j = parseJsonOut(r, "content-editorial-depth.mjs");
@@ -1225,7 +1397,7 @@ export function gateResults(job, delivery, opts) {
           u.messages.push(...said.filter((l) => !/^warning: /.test(l)).map((l) => `lessons/${c}: converter: ${l.replace(/^FAIL /, "")}`));
           continue;
         }
-        validator(out, () => c, `lessons/${c}: `);
+        validator(out, () => c, `lessons/${c}: `, undefined, c);
       } finally {
         rmSync(scratch, { recursive: true, force: true });
       }
@@ -1273,7 +1445,6 @@ async function cmdCheck(name, flags, ctx) {
         entry.messages.push(...g.messages.map((m) => `${fileOf(u)}${m}`));
         entry.warnings.push(...g.warnings.map((w) => `${fileOf(u)}${w}`));
       }
-      entry.messages.push(...globals);
       if (entry.messages.length > 0) entry.verdict = "FAIL";
     }
     check.items[it.custom_id] = entry;
@@ -1283,9 +1454,9 @@ async function cmdCheck(name, flags, ctx) {
   const md = reportMarkdown(manifest, check, readLedger(ctx.ledgerFile), ctx, flags);
   writeFileSync(join(dir, "report.md"), md);
   const t = check.totals;
-  ctx.out(`run ${manifest.run} (${job}): ${manifest.items.length} items: ${t.PASS ?? 0} pass, ${t.FAIL ?? 0} fail, ${t.NO_REPLY ?? 0} no reply, ${t.REFUSED ?? 0} refused\n`);
+  ctx.out(`run ${manifest.run} (${job}): ${manifest.items.length} items: ${t.PASS ?? 0} pass, ${t.FAIL ?? 0} fail, ${t.NO_REPLY ?? 0} no reply, ${t.REFUSED ?? 0} refused${globals.length > 0 ? `; ${globals.length} whole-delivery message${globals.length === 1 ? "" : "s"} (on no one item: see report.md)` : ""}\n`);
   ctx.out(`report: ${relative(process.cwd(), join(dir, "report.md"))}\n`);
-  return (t.FAIL ?? 0) + (t.NO_REPLY ?? 0) + (t.REFUSED ?? 0) > 0 ? 1 : 0;
+  return (t.FAIL ?? 0) + (t.NO_REPLY ?? 0) + (t.REFUSED ?? 0) + globals.length > 0 ? 1 : 0;
 }
 
 /** Every run of a chain (the first and its fix rounds) in the ledger. */
@@ -1294,8 +1465,8 @@ function chainCost(ledger, root) {
   let pending = 0;
   for (const [run, r] of Object.entries(ledger.runs ?? {})) {
     if (run !== root && !run.startsWith(`${root}-fix`)) continue;
-    if (r.status === "fetched") spent += r.actual_usd ?? 0;
-    else if (r.batch_id) pending += r.estimate_usd ?? 0;
+    if (isSpent(r)) spent += r.actual_usd ?? 0;
+    else if (isPending(r)) pending += r.guard_usd ?? r.estimate_usd ?? 0;
   }
   return { spent, pending };
 }
@@ -1316,7 +1487,7 @@ export function reportMarkdown(manifest, check, ledger, ctx, flags = {}) {
     `- Items: **${manifest.items.length}** · paas (pass) **${t.PASS ?? 0}** · fail **${t.FAIL ?? 0}** · jawab nahi aaya (no reply) **${t.NO_REPLY ?? 0}** · AI ne mana kiya (refused) **${t.REFUSED ?? 0}**`,
     `- Kharch (cost): is run aur iske fix rounds par ${usd(chain.spent)} kharch, ${usd(chain.pending)} abhi chal raha (spent on this run and its fix rounds, pending) · poora ledger: ${usd(all.spent)} kharch, ${usd(all.pending)} pending (whole ledger)`,
   ];
-  if (check.globals.length > 0) lines.push(`- Poore delivery ki galti (whole delivery): ${check.globals.map(cell).join("; ")}`);
+  if (check.globals.length > 0) lines.push(`- Poore delivery ki galti, kisi ek item par nahi (whole delivery, on no one item; FIX round me nahi jaati, haath se dekho): ${check.globals.map(cell).join("; ")}`);
   lines.push("", "## Har item (each item)", "", "| custom_id | Item | Nateeja (verdict) | Pehli galti (first problem) |", "|---|---|---|---|");
   for (const [id, e] of Object.entries(check.items)) lines.push(`| ${id} | ${cell(e.key)} | ${e.verdict} | ${cell(e.messages[0] ?? (e.warnings[0] ? `warning: ${e.warnings[0]}` : ""))}${e.messages.length > 1 ? ` (+${e.messages.length - 1})` : ""} |`);
   lines.push(
@@ -1337,6 +1508,7 @@ export function reportMarkdown(manifest, check, ledger, ctx, flags = {}) {
 /** The follow-up requests of a fix round: the item's turn, its files now, then FIX and the messages. */
 export function fixRequests({ manifest, requests, check, state, delivery, fixBox, includeRefused = false }) {
   const byId = new Map(requests.map((r) => [r.custom_id, r]));
+  const thinking = 1 + (THINKING_SHARE[manifest.effort ?? "none"] ?? THINKING_SHARE.none);
   const out = [];
   const items = [];
   for (const it of manifest.items) {
@@ -1363,9 +1535,12 @@ export function fixRequests({ manifest, requests, check, state, delivery, fixBox
     out.push(request);
     const chars = (m) => (typeof m.content === "string" ? m.content.length : JSON.stringify(m.content).length);
     const systemChars = (params.system ?? []).reduce((n, b) => n + b.text.length, 0);
-    // A fix returns the files that change: about the size of the files the messages name (all of them for a retry).
+    // A fix returns the files that change: about the size of the files the messages name, a missing file at its
+    // planned share, and the thinking at the run's effort on top (a retry: the first estimate, thinking in it).
     const named = files.filter((f) => e.messages.some((m) => m.startsWith(f.path) || m.startsWith(f.path.split("/").slice(0, 2).join("/"))));
-    const fixOut = kind === "retry" ? it.tokens.outputTokens : Math.max(2000, tokensOf((named.length > 0 ? named : files).reduce((n, f) => n + f.content.length, 0)) * 1.5);
+    const missing = (s?.missing ?? []).length;
+    const share = missing > 0 && files.length + missing > 0 ? (it.tokens.outputTokens * missing) / (files.length + missing) : 0;
+    const fixOut = kind === "retry" ? it.tokens.outputTokens : Math.max(2000, tokensOf((named.length > 0 ? named : files).reduce((n, f) => n + f.content.length, 0)) * 1.5 * thinking + share);
     items.push({ ...it, kind, messages: e.messages.length, tokens: { systemTokens: tokensOf(systemChars), userTokens: tokensOf(params.messages.reduce((n, m) => n + chars(m), 0)), outputTokens: Math.round(Math.min(fixOut, params.max_tokens)), maxTokens: params.max_tokens } });
   }
   return { requests: out, items };
@@ -1380,6 +1555,12 @@ async function cmdFix(name, flags, ctx) {
   const lastFetch = Object.values(state.items).flatMap((s) => s.rounds ?? []).length;
   if (check.rounds_seen !== undefined && check.rounds_seen < lastFetch) throw new UsageError("check is older than the last fetch: run check again");
   if (flags.maxUsd === undefined) throw new UsageError("fix needs --max-usd N, as submit does");
+  // A round still running (or whose submit did not finish) has these items in it already: another round would pay twice.
+  for (let n = 1; existsSync(join(ctx.runsDir, `${manifest.run}-fix${n}`, "manifest.json")); n++) {
+    const m = readJson(join(ctx.runsDir, `${manifest.run}-fix${n}`, "manifest.json"));
+    if (m.batch?.status === "submitting") throw new UsageError(submittingMessage(m.run, m));
+    if (m.batch?.id && !m.fetched_at) throw new UsageError(`fix round ${n} (run ${m.run}, batch ${m.batch.id}) is still running: node scripts/content-batch.mjs fetch ${m.run} --wait, then check ${manifest.run}, then fix`);
+  }
   // A round not submitted yet is planned again; a submitted one is never touched.
   let round = 1;
   while (existsSync(join(ctx.runsDir, `${manifest.run}-fix${round}`, "manifest.json")) && readJson(join(ctx.runsDir, `${manifest.run}-fix${round}`, "manifest.json")).batch?.id) round++;
@@ -1408,7 +1589,7 @@ async function cmdFix(name, flags, ctx) {
     fetched_at: undefined,
     actual_usd: undefined,
   };
-  fixManifest.estimate = runEstimate(fixManifest.items, manifest.prices, { cacheTtl: manifest.cache_ttl, cacheHitRate: manifest.cache_hit_rate });
+  fixManifest.estimate = runEstimate(fixManifest.items, manifest.prices, { cacheTtl: manifest.cache_ttl, cacheHitRate: manifest.cache_hit_rate, safety: manifest.safety });
   mkdirSync(fixDir, { recursive: true });
   writeRequests(fixDir, built.requests);
   writeJson(join(fixDir, "manifest.json"), fixManifest);
@@ -1418,12 +1599,120 @@ async function cmdFix(name, flags, ctx) {
   return cmdSubmit(fixName, { maxUsd: flags.maxUsd, dryRun: flags.dryRun }, ctx);
 }
 
-function cmdLedger(ctx) {
+/** The ledger; --add-spent N --note <text> adds money spent elsewhere (another session, read off the Console). */
+function cmdLedger(flags, ctx) {
+  if (flags.addSpent !== undefined) {
+    if (typeof flags.note !== "string" || flags.note.trim() === "") throw new UsageError("--add-spent needs --note <where the number comes from>, e.g. \"Console usage page, 9 Dec: pilot in another session\"");
+    const ledger = readLedger(ctx.ledgerFile);
+    const at = ctx.now().toISOString();
+    ledger.runs[`manual-${at.replace(/[:.]/g, "-")}`] = { status: "manual", actual_usd: round4(Number(flags.addSpent)), note: flags.note.trim(), added_at: at };
+    writeJson(ctx.ledgerFile, ledger);
+    ctx.out(`added: ${usd(Number(flags.addSpent))} spent (${flags.note.trim()})\n`);
+  }
   const ledger = readLedger(ctx.ledgerFile);
   const { spent, pending } = ledgerTotals(ledger);
-  ctx.out(`spent ${usd(spent)} · pending ${usd(pending)} (estimate of runs submitted and not fetched)\n`);
-  for (const [run, r] of Object.entries(ledger.runs)) ctx.out(`  ${run}: ${r.status}${r.batch_id ? ` (batch ${r.batch_id})` : ""} · estimate ${usd(r.estimate_usd ?? 0)}${r.actual_usd !== undefined ? ` · actual ${usd(r.actual_usd)}` : ""}\n`);
+  ctx.out(`spent ${usd(spent)} · pending ${usd(pending)} (guarded estimate of runs submitted and not fetched)\n`);
+  for (const [run, r] of Object.entries(ledger.runs)) {
+    if (r.status === "manual") ctx.out(`  ${run}: added by hand · ${usd(r.actual_usd ?? 0)} · ${r.note ?? ""}\n`);
+    else ctx.out(`  ${run}: ${r.status}${r.batch_id ? ` (batch ${r.batch_id})` : ""} · estimate ${usd(r.estimate_usd ?? 0)}${r.guard_usd !== undefined ? `, guarded ${usd(r.guard_usd)}` : ""}${r.actual_usd !== undefined ? ` · actual ${usd(r.actual_usd)}` : ""}\n`);
+  }
   return 0;
+}
+
+const totalRequests = (b) => Object.values(b.request_counts ?? {}).reduce((n, v) => n + (Number(v) || 0), 0);
+
+/** The account's batches, newest first, at most `limit` (the SDK pages them). */
+async function listBatches(client, limit) {
+  const out = [];
+  for await (const b of client.messages.batches.list({ limit: Math.min(limit, 100) })) {
+    out.push(b);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+/** The account's recent batches and the run each belongs to here (a new session: find what an earlier one sent). */
+async function cmdBatches(flags, ctx) {
+  const limit = flags.limit === undefined ? 20 : Number(flags.limit);
+  if (!Number.isInteger(limit) || limit < 1) throw new UsageError("--limit takes a whole number from 1");
+  const client = await apiClient(ctx);
+  const batches = await apiCall(() => listBatches(client, limit));
+  const known = knownBatches(ctx);
+  if (batches.length === 0) ctx.out("no batches in this account\n");
+  for (const b of batches) {
+    const c = b.request_counts ?? {};
+    ctx.out(`${b.id} · created ${b.created_at} · ${b.processing_status} · ${totalRequests(b)} requests (succeeded ${c.succeeded ?? 0}, errored ${c.errored ?? 0}, expired ${c.expired ?? 0}, canceled ${c.canceled ?? 0}) · ${known.has(b.id) ? `run ${known.get(b.id)}` : "not in this ledger: recover <run> --batch <id> attaches it to its run"}\n`);
+  }
+  return 0;
+}
+
+/**
+ * Puts a run and its batch together again: after a submit that did not finish (the batch may exist), or in a new
+ * session that planned the run again (same selection and --name; the handoff row has them). --batch <id> names the
+ * batch; without it, the account's batches with this run's request count that no run here knows are the candidates,
+ * and a run whose submit did not finish takes the one candidate made after it started. --not-created clears a submit
+ * that did not finish when no candidate exists.
+ */
+async function cmdRecover(name, flags, ctx) {
+  const { dir, manifest } = loadRun(ctx, name);
+  const submitting = manifest.batch?.status === "submitting";
+  if (flags.notCreated && !submitting) throw new UsageError(`run ${name} ${manifest.batch?.id ? `has batch ${manifest.batch.id}: it was sent` : "was never submitted"}; --not-created is only for a submit that did not finish`);
+  if (flags.notCreated && flags.batch !== undefined) throw new UsageError("--not-created and --batch say opposite things: give one");
+  if (manifest.batch?.id && flags.batch === undefined) {
+    ctx.out(`run ${name} already has batch ${manifest.batch.id}: nothing to recover; status or fetch it\n`);
+    return 0;
+  }
+  if (manifest.batch?.id && flags.batch !== manifest.batch.id) throw new UsageError(`run ${name} already has batch ${manifest.batch.id}`);
+  const count = readRequests(dir).length;
+  const client = await apiClient(ctx);
+  const known = knownBatches(ctx);
+  const attach = async (id) => {
+    const b = await apiCall(() => client.messages.batches.retrieve(id));
+    if (known.has(b.id) && known.get(b.id) !== name) throw new UsageError(`batch ${b.id} belongs to run ${known.get(b.id)}`);
+    if (totalRequests(b) !== count && !flags.force) throw new UsageError(`batch ${b.id} has ${totalRequests(b)} requests, run ${name} has ${count}: not this run's (--force attaches it all the same; results that are not this run's are counted and kept, not written)`);
+    manifest.batch = { id: b.id, created_at: b.created_at ?? ctx.now().toISOString(), processing_status: b.processing_status ?? "in_progress", recovered_at: ctx.now().toISOString() };
+    manifest.submitted_at = b.created_at ?? manifest.batch.recovered_at;
+    writeJson(join(dir, "manifest.json"), manifest);
+    const ledger = readLedger(ctx.ledgerFile);
+    ledger.runs[name] = { ...(ledger.runs[name] ?? {}), job: manifest.job, round: manifest.round ?? 0, batch_id: b.id, requests: count, estimate_usd: manifest.estimate.usd, guard_usd: guardOf(manifest.estimate), status: "submitted", submitted_at: manifest.submitted_at, recovered: true };
+    delete ledger.runs[name].started_at;
+    writeJson(ctx.ledgerFile, ledger);
+    ctx.out(`recovered: run ${name} has batch ${b.id} (${b.processing_status}); next: node scripts/content-batch.mjs status ${name}\n`);
+    printHandoff(ctx, manifest, "submitted (recovered)");
+    return 0;
+  };
+  if (flags.batch !== undefined) return attach(flags.batch);
+  const since = submitting ? Date.parse(manifest.batch.started_at) - 10 * 60 * 1000 : flags.since === undefined ? -Infinity : Date.parse(flags.since);
+  if (Number.isNaN(since)) throw new UsageError("--since takes a date, e.g. 2026-12-08 or 2026-12-08T10:00:00Z");
+  let candidates;
+  try {
+    const scan = Number(flags.limit ?? 100);
+    if (!Number.isInteger(scan) || scan < 1) throw new UsageError("--limit takes a whole number from 1");
+    candidates = (await apiCall(() => listBatches(client, scan))).filter((b) => !known.has(b.id) && totalRequests(b) === count && Date.parse(b.created_at) >= since);
+  } catch (e) {
+    if (!(flags.notCreated && submitting && e instanceof UsageError)) throw e;
+    candidates = null;
+    ctx.err(`could not look in the account (${e.message}); clearing as asked\n`);
+  }
+  if (flags.notCreated) {
+    if (candidates !== null && candidates.length > 0 && !flags.force) throw new UsageError(`not cleared: the account has ${candidates.length} batch${candidates.length === 1 ? "" : "es"} that may be this run's (${candidates.map((b) => `${b.id}, created ${b.created_at}`).join("; ")}): recover ${name} --batch <id> attaches one (--force clears all the same)`);
+    manifest.batch = null;
+    writeJson(join(dir, "manifest.json"), manifest);
+    const ledger = readLedger(ctx.ledgerFile);
+    delete ledger.runs[name];
+    writeJson(ctx.ledgerFile, ledger);
+    ctx.out(`cleared: run ${name} was not sent; submit may send it again\n`);
+    return 0;
+  }
+  if (submitting && candidates.length === 1) return attach(candidates[0].id);
+  if (candidates.length === 0) {
+    ctx.out(`no batch in the account looks like run ${name}'s (${count} requests${submitting ? `, made after ${manifest.batch.started_at}` : ""}, not known to a run here)${submitting ? `: if a minute has passed, none was made: recover ${name} --not-created clears it` : ""}\n`);
+    return 1;
+  }
+  ctx.out(`${candidates.length === 1 ? "1 batch" : `${candidates.length} batches`} in the account may be run ${name}'s (${count} requests, not known to a run here):\n`);
+  for (const b of candidates) ctx.out(`  ${b.id} · created ${b.created_at} · ${b.processing_status}\n`);
+  ctx.out(`attach the right one: node scripts/content-batch.mjs recover ${name} --batch <id> (the others are billed too as they run: cancel them in the Console, or attach each to a copy of this run)\n`);
+  return 1;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1476,16 +1765,23 @@ const VALUE_FLAGS = {
   "--max-mcq": "mcqMax",
   "--poll-seconds": "pollSeconds",
   "--config": "config",
+  "--safety": "safety",
+  "--batch": "batch",
+  "--since": "since",
+  "--add-spent": "addSpent",
+  "--note": "note",
 };
-const BOOL_FLAGS = { "--all": "all", "--exact": "exact", "--dry-run": "dryRun", "--force": "force", "--wait": "wait", "--run-code": "runCode", "--unsafe-local": "unsafeLocal", "--include-refused": "includeRefused" };
-const USAGE = `usage: node scripts/content-batch.mjs plan --job P1|P2|P3|P4|P5|P6|P6b|P10 [--stage ..] [--level ..] [--slugs ..] [--chapters ..] [--cards ..] [--input file] [--plans dir] [--limit N] [--all] --model <id> --price-in N --price-out N --price-cache-read N [--effort ..] [--name run] [--max-usd N]
-       node scripts/content-batch.mjs estimate <run> [prices] [--max-usd N]
+const BOOL_FLAGS = { "--all": "all", "--exact": "exact", "--dry-run": "dryRun", "--force": "force", "--wait": "wait", "--run-code": "runCode", "--unsafe-local": "unsafeLocal", "--include-refused": "includeRefused", "--again": "again", "--not-created": "notCreated" };
+const USAGE = `usage: node scripts/content-batch.mjs plan --job P1|P2|P3|P4|P5|P6|P6b|P10 [--stage ..] [--level ..] [--slugs ..] [--chapters ..] [--cards ..] [--input file] [--plans dir] [--limit N] [--all] --model <id> --price-in N --price-out N --price-cache-read N [--effort ..] [--safety 1.5] [--again] [--name run] [--max-usd N]
+       node scripts/content-batch.mjs estimate <run> [prices] [--safety N] [--max-usd N]
        node scripts/content-batch.mjs submit <run> --max-usd N [--dry-run]
        node scripts/content-batch.mjs status <run>
        node scripts/content-batch.mjs fetch <run> [--wait] [--poll-seconds 60] [--force]
        node scripts/content-batch.mjs check <run> [--run-code] [--unsafe-local]
        node scripts/content-batch.mjs fix <run> --max-usd N [--dry-run] [--include-refused]
-       node scripts/content-batch.mjs ledger`;
+       node scripts/content-batch.mjs ledger [--add-spent N --note <text>]
+       node scripts/content-batch.mjs batches [--limit N]
+       node scripts/content-batch.mjs recover <run> [--batch <id>] [--not-created] [--since <date>]`;
 
 export function parseArgs(argv) {
   const [command, ...rest] = argv;
@@ -1501,7 +1797,7 @@ export function parseArgs(argv) {
     else if (a.startsWith("--")) throw new UsageError(`unknown option ${a}`);
     else positional.push(a);
   }
-  for (const k of ["maxUsd", "priceIn", "priceOut", "priceCacheRead", "pollSeconds"]) if (flags[k] !== undefined && !(Number.isFinite(Number(flags[k])) && Number(flags[k]) >= 0)) throw new UsageError(`--${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)} takes a number`);
+  for (const k of ["maxUsd", "priceIn", "priceOut", "priceCacheRead", "pollSeconds", "safety", "addSpent"]) if (flags[k] !== undefined && !(Number.isFinite(Number(flags[k])) && Number(flags[k]) >= 0)) throw new UsageError(`--${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)} takes a number`);
   return { command, flags, positional };
 }
 
@@ -1561,7 +1857,12 @@ export async function main(argv, options = {}) {
       case "fix":
         return await cmdFix(one(), flags, ctx);
       case "ledger":
-        return cmdLedger(ctx);
+        if (positional.length > 0) throw new UsageError("ledger takes no run name");
+        return cmdLedger(flags, ctx);
+      case "batches":
+        return await cmdBatches(flags, ctx);
+      case "recover":
+        return await cmdRecover(one(), flags, ctx);
       default:
         throw new UsageError(command === undefined ? "say what to do" : `unknown command ${command}`);
     }
