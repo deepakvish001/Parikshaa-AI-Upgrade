@@ -6,6 +6,7 @@ import {
   encodeCodeAnswer,
   hasTests,
   languagesOf,
+  limitsFor,
   runnable,
   sampleTests,
   scoreDeterministic,
@@ -627,7 +628,8 @@ export class PracticeService {
       tests,
       checker: ownInput && prepared.checker.kind === "custom" ? { kind: "exact" } : prepared.checker,
       ...(prepared.resultMarker === undefined ? {} : { resultMarker: prepared.resultMarker }),
-      ...(question.limits === undefined ? {} : { limits: question.limits }),
+      // The language's own time limit where the question gives one (P35g): the runner's request holds no other.
+      ...(question.limits === undefined ? {} : { limits: limitsFor(question, answer.language) }),
     }, lane);
   }
 

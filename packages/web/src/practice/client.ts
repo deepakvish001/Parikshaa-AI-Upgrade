@@ -120,6 +120,11 @@ export interface VisualDoc {
 /** How to read a problem or lesson: `textLang` asks for that reading language; unset, the server picks. */
 export interface ReadingOptions {
   readonly textLang?: TextLanguage;
+  /**
+   * The problem's or lesson's Markdown with its `[[visual:<id>]]` and `[[img:<key>]]` markers kept, for a page that
+   * draws them (`embeds=1`, plan P20a/P25a; Learn v2's only). Unset, each marker comes as its alt text.
+   */
+  readonly embeds?: boolean;
 }
 
 export interface Verdict {
@@ -373,7 +378,7 @@ export class PracticeClient {
   }
 
   problem(slug: string, contest?: string, options: ReadingOptions = {}): Promise<Problem> {
-    return this.#request(`/problems/${encodeURIComponent(slug)}${query({ contest, textLang: options.textLang })}`);
+    return this.#request(`/problems/${encodeURIComponent(slug)}${query({ contest, textLang: options.textLang, embeds: embedsQuery(options) })}`);
   }
 
   run(slug: string, language: string, source: string, input?: string, contest?: string): Promise<RunOutcome> {
@@ -471,7 +476,7 @@ export class PracticeClient {
   }
 
   lesson(slug: string, options: ReadingOptions = {}): Promise<Lesson> {
-    return this.#request(`/lessons/${encodeURIComponent(slug)}${query({ textLang: options.textLang })}`);
+    return this.#request(`/lessons/${encodeURIComponent(slug)}${query({ textLang: options.textLang, embeds: embedsQuery(options) })}`);
   }
 
   lessonDone(slug: string): Promise<Reward> {
@@ -832,6 +837,8 @@ export class PracticeClient {
   }
 }
 
+/** The `embeds` query's value: "1" when asked, else nothing (ReadingOptions). */
+const embedsQuery = (options: ReadingOptions): string | undefined => (options.embeds === true ? "1" : undefined);
 const contestQuery = (contest: string | undefined) => (contest === undefined ? "" : `?contest=${encodeURIComponent(contest)}`);
 /** `?a=1&b=2` from the values that are set, in the order given; "" when none is. */
 const query = (params: Readonly<Record<string, string | undefined>>): string => {

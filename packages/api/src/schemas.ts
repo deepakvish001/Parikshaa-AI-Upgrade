@@ -93,6 +93,20 @@ const codeChecker = z
   ])
   .describe("How a program's output is judged, when not exactly.");
 
+/**
+ * How long and how much memory a program may take on each test. `timeMsByLanguage` holds each language's own time (a
+ * content item's `limits.time_ms`, plan P35g), what the judge uses for that language (core `limitsFor`) and Learn
+ * shows (P35u); a whole number of milliseconds, 100 to 10,000, as core's checks hold `timeMs` (validate.ts).
+ */
+const codeLimits = z.object({
+  timeMs: z.number().optional(),
+  memoryMb: z.number().optional(),
+  timeMsByLanguage: z
+    .record(z.string(), z.number().int().min(100).max(10_000))
+    .optional()
+    .describe("Each language's own time limit per test, in milliseconds, by the language's name; only languages the question offers. timeMs stays the largest."),
+});
+
 const questionBase = {
   id: z.string().min(1),
   stem: z.string(),
@@ -152,7 +166,7 @@ const kinds = {
       .readonly()
       .optional()
       .describe("When present, the answer is scored by running these rather than by a rubric grader."),
-    limits: z.object({ timeMs: z.number().optional(), memoryMb: z.number().optional() }).optional(),
+    limits: codeLimits.optional(),
     aiAssist: z.boolean().optional().describe("An AI-fluency question: the candidate may ask an AI assistant while answering; every prompt and reply goes in the ledger for the reviewer."),
   },
 };
@@ -470,6 +484,7 @@ export const candidateQuestion = z.discriminatedUnion("kind", [
     outputFormat: z.string().nullable(),
     constraints: z.string().nullable(),
     aiAssist: z.boolean().describe("The candidate may ask the AI assistant on this question; everything asked is recorded."),
+    limits: codeLimits.optional().describe("How long and how much memory a program may take on each test, as the question sets them. Absent: the runner's own."),
     samples: z
       .array(z.object({ input: z.string(), output: z.string(), explanation: z.string().nullable() }))
       .readonly()

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { candidateQuestion } from "./candidate-view.js";
-import { decodeCodeAnswer, encodeCodeAnswer, scoreTests } from "./code.js";
+import { decodeCodeAnswer, encodeCodeAnswer, limitsFor, scoreTests } from "./code.js";
 import { questionId, type CodeQuestion } from "./domain.js";
 import { validateExam } from "./validate.js";
 
@@ -38,7 +38,36 @@ describe("code answers", () => {
   });
 });
 
+describe("the limits a program runs with (P35g)", () => {
+  const limits = { timeMs: 3000, memoryMb: 256, timeMsByLanguage: { cpp: 1000, python: 3000 } };
+
+  it("are the language's own time where the question gives one, else timeMs, with the memory as given", () => {
+    const own = { ...question, limits };
+    expect(limitsFor(own, "cpp")).toEqual({ timeMs: 1000, memoryMb: 256 });
+    expect(limitsFor(own, "python")).toEqual({ timeMs: 3000, memoryMb: 256 });
+    expect(limitsFor(own, "java")).toEqual({ timeMs: 3000, memoryMb: 256 });
+    // From the limits alone, the same.
+    expect(limitsFor(limits, "cpp")).toEqual({ timeMs: 1000, memoryMb: 256 });
+  });
+
+  it("hold only what is set, and read no inherited name as a language", () => {
+    expect(limitsFor(question, "cpp")).toEqual({});
+    expect(limitsFor(undefined, "cpp")).toEqual({});
+    expect(limitsFor({ timeMsByLanguage: { cpp: 1000 } }, "cpp")).toEqual({ timeMs: 1000 });
+    expect(limitsFor({ memoryMb: 128 }, "cpp")).toEqual({ memoryMb: 128 });
+    expect(limitsFor({ timeMs: 2000, timeMsByLanguage: { cpp: 1000 } }, "constructor")).toEqual({ timeMs: 2000 });
+  });
+});
+
 describe("what a candidate sees of a code question", () => {
+  it("carries the question's limits, each language's own time included, field by field", () => {
+    const limits = { timeMs: 3000, memoryMb: 256, timeMsByLanguage: { cpp: 1000, python: 3000 } };
+    expect(candidateQuestion({ ...question, limits })).toMatchObject({ limits });
+    expect(candidateQuestion({ ...question, limits: { timeMs: 2000, extra: "no" } as never })).toMatchObject({ limits: { timeMs: 2000 } });
+    expect(JSON.stringify(candidateQuestion({ ...question, limits: { timeMs: 2000, extra: "no" } as never }))).not.toContain("extra");
+    expect(candidateQuestion(question)).not.toHaveProperty("limits");
+  });
+
   it("shows the visible tests as examples, and nothing of the hidden ones", () => {
     const view = candidateQuestion(question);
     expect(view).toMatchObject({ languages: ["python", "cpp"], samples: [{ input: "1 2", output: "3" }] });
