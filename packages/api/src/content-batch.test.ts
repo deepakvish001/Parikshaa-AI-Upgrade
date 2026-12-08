@@ -39,6 +39,7 @@ type Batch = {
   cardFacts(text: string): { words: number; examples: number; quiz: number; problems: number; byLevel: Record<string, number>; positions: Record<string, [number, number]>; band: [number, number] | null };
   checkPlan(md: string, card: string): string[];
   problemsOnlyRules(job: string): string;
+  editorialsGate(manifest: Record<string, unknown>, requests: Request[]): string | null;
   hasPlaceholder(box: string): boolean;
   OWNER_NO_EDITORIALS: string;
   SHORT_EDITORIAL: { targetWords: number; words: [number, number] };
@@ -844,6 +845,65 @@ describe("content batch: problems only, editorials owed (owner, 8 Dec 2026)", ()
     expect(batch.OWNER_NO_EDITORIALS).toBe("editorials mat likhana API se mere credit se, abhi nahi; bs problems create kar do; jinka editorial reh gaya unhe yaad rakho, baad me karenge");
   });
 
+  it("submit and fix send no run that would write long editorials without --allow-editorials at plan: an old P1 run, an old P6 run, a P6 run without the block", async () => {
+    const fake = fakeClient();
+    const results = (w: ReturnType<typeof world>, run: string) =>
+      w.requests(run).map((q) => ({ custom_id: q.custom_id, result: { type: "succeeded", message: { stop_reason: "end_turn", usage: usage(100), content: [{ type: "text", text: "no files" }] } } }));
+    const runTool = () => ({ status: 0, stdout: JSON.stringify({ ok: true, global: [], reports: [] }), stderr: "" });
+    const w = world(join(tmp, "held"), { client: fake, runTool });
+    const manifestOf = (run: string) => join(w.runsDir, run, "manifest.json");
+    /** What a run planned by the script before problems-only mode (ed778488) has: no mode, no allow-editorials. */
+    const makeOld = (run: string) => {
+      const m = JSON.parse(readFileSync(manifestOf(run), "utf8")) as { mode?: string; selection: Record<string, unknown> };
+      delete m.mode;
+      delete m.selection["allow-editorials"];
+      writeFileSync(manifestOf(run), JSON.stringify(m));
+    };
+    const owner = `the owner said (8 Dec 2026): "${batch.OWNER_NO_EDITORIALS}". Nothing was sent.`;
+    // An old P1 run: refused, even as a dry run; planned with --allow-editorials, the same run goes.
+    expect((await w.run(["plan", "--job", "P1", ED, "--stage", "S0", "--limit", "2", "--model", "model-a", ...PRICES, "--name", "p1-old"])).code).toBe(0);
+    makeOld("p1-old");
+    const p1 = await w.run(["submit", "p1-old", "--max-usd", "100", "--dry-run"]);
+    expect(p1.code).toBe(2);
+    expect(p1.err).toContain(`run p1-old is not sent: it is a P1 run (long editorials), and ${owner}`);
+    expect(p1.err).toMatch(/Only on the owner's word: plan it with --allow-editorials/);
+    expect(p1.out).toBe("");
+    expect(batch.editorialsGate({ job: "P1", run: "x", selection: { "allow-editorials": true } }, [])).toBeNull();
+    // An old P6 run (no mode: its requests ask for the long editorial): refused; problems only as planned now: it goes.
+    expect((await w.run(["plan", "--job", "P6", "--input", checkpoints, "--slugs", "chk-s0-f01,chk-s0-f02", "--model", "model-a", ...PRICES, "--name", "p6-old"])).code).toBe(0);
+    expect((await w.run(["submit", "p6-old", "--max-usd", "100", "--dry-run"])).code).toBe(0);
+    makeOld("p6-old");
+    const p6 = await w.run(["submit", "p6-old", "--max-usd", "100"]);
+    expect(p6.code).toBe(2);
+    expect(p6.err).toContain(`run p6-old is not sent: its P6 requests ask for the long editorial (it was planned before problems-only mode), and ${owner}`);
+    expect(p6.err).toMatch(/Plan it again with this script, which plans P6 problems only/);
+    // "problems-only" in the manifest is not enough: every request carries the block.
+    expect((await w.run(["plan", "--job", "P10", "--input", contest, "--slugs", "ct-tr-01-a,ct-tr-01-b", "--model", "model-a", ...PRICES, "--name", "p10-strip"])).code).toBe(0);
+    const reqs = w.requests("p10-strip");
+    reqs[1]!.params.system = reqs[1]!.params.system.slice(0, -1);
+    writeFileSync(join(w.runsDir, "p10-strip", "requests.jsonl"), `${reqs.map((q) => JSON.stringify(q)).join("\n")}\n`);
+    expect((await w.run(["submit", "p10-strip", "--max-usd", "100", "--dry-run"])).err).toContain("run p10-strip is not sent: it says problems only, but 1 of its requests have no PROBLEMS-ONLY MODE block, so they ask for the long editorial");
+    expect(fake.created).toHaveLength(0);
+    // fix: a P1 run sent with the owner's word, then (as an old-style run) held before any round is planned.
+    expect((await w.run(["plan", "--job", "P1", ED, "--stage", "S0", "--limit", "2", "--model", "model-a", ...PRICES, "--name", "p1-sent"])).code).toBe(0);
+    expect((await w.run(["submit", "p1-sent", "--max-usd", "100"])).code).toBe(0);
+    fake.results = results(w, "p1-sent");
+    expect((await w.run(["fetch", "p1-sent"])).code).toBe(0);
+    await w.run(["check", "p1-sent"]);
+    expect((await w.run(["fix", "p1-sent", "--max-usd", "100", "--dry-run"])).out).toMatch(/fix round 1 of p1-sent: 2 requests/);
+    makeOld("p1-sent");
+    const fix = await w.run(["fix", "p1-sent", "--max-usd", "100"]);
+    expect(fix.code).toBe(2);
+    expect(fix.err).toContain(`run p1-sent is not sent: it is a P1 run (long editorials), and ${owner}`);
+    expect(fake.created).toHaveLength(1);
+    // A round planned before (and not sent) carries the first run's manifest: submit holds it too.
+    const round = JSON.parse(readFileSync(manifestOf("p1-sent-fix1"), "utf8")) as { selection: Record<string, unknown> };
+    delete round.selection["allow-editorials"];
+    writeFileSync(manifestOf("p1-sent-fix1"), JSON.stringify(round));
+    expect((await w.run(["submit", "p1-sent-fix1", "--max-usd", "100"])).err).toContain("run p1-sent-fix1 is not sent: it is a P1 run");
+    expect(fake.created).toHaveLength(1);
+  });
+
   it("P6 and P10 ask for the whole problem and the shortest editorial the gates take, with a lower cap and estimate; --allow-editorials gives the long one", async () => {
     const w = world(join(tmp, "problems-only"));
     const keys = "ct-tr-01-a,ct-tr-14-e";
@@ -1034,6 +1094,86 @@ describe("content batch: problems only, editorials owed (owner, 8 Dec 2026)", ()
     expect(batch.hasPlaceholder("other problems of this set: <slug: one line, ...>")).toBe(true);
     expect(batch.hasPlaceholder('"Comparison operators (==, !=, <, >, <=, >=) se condition likhna"')).toBe(false);
     expect(batch.hasPlaceholder("Java me multiset jaisa `TreeMap<Integer,Integer>` count se banaye")).toBe(false);
+  });
+
+  it("gives each checkpoint card a main skill a program can show, and every box real slugs for related", async () => {
+    type Chapter = { slug: string; objectives: string[] };
+    type Candidate = { slug: string; stage: string; level: string; position: number };
+    type Card = { key: string; stage: string; chapter: string; text: string };
+    const inputs = (await import(new URL("../../../scripts/content-batch-inputs.mjs", import.meta.url).href)) as {
+      NOT_CODABLE: Record<string, string[]>;
+      readCurriculum(): { levels: { id: string; modules: { chapters: Chapter[] }[] }[] };
+      allCheckpointCards(curriculum: unknown): Card[];
+      contestBoxes(curriculum: unknown): { key: string; text: string }[];
+      relatedPool(opts: { launch: unknown; cardsText: string }): Map<string, Candidate[]>;
+      pickRelated(candidates: Candidate[], level: string, n: number): Candidate[];
+    };
+    const { launchIndex } = (await import(new URL("../../../scripts/content-prompt-inputs.mjs", import.meta.url).href)) as { launchIndex(root?: string): { problems: Map<string, { stage: string; chapter: string }> } };
+    const curriculum = inputs.readCurriculum();
+    const chapters = new Map(curriculum.levels.flatMap((l) => l.modules.flatMap((m) => m.chapters.map((c) => [c.slug, c] as const))));
+    // NOT_CODABLE names the curriculum's objectives word for word, so a change there shows here.
+    for (const [slug, list] of Object.entries(inputs.NOT_CODABLE)) for (const o of list) expect(chapters.get(slug)?.objectives).toContain(o);
+    const cards = inputs.allCheckpointCards(curriculum);
+    for (const c of cards) {
+      if (c.stage === "S0") continue; // S0 cards start from an idea (angles), not an objective
+      const skill = /^this problem's main skill: chapter ([a-z0-9-]+) \((S\d)\): "(.+)" \(the curriculum's objective, in Hinglish\)$/m.exec(c.text);
+      expect(skill, c.key).not.toBeNull();
+      expect(chapters.get(skill![1]!)?.objectives).toContain(skill![3]);
+      expect(inputs.NOT_CODABLE[skill![1]!] ?? []).not.toContain(skill![3]);
+    }
+    // What the review found: reading the input where the starter reads it; explaining, drawing, estimating.
+    const all = cards.map((c) => c.text).join("\n");
+    for (const bad of ["Ek line se ek ya kai numbers padhna", "T test cases wala input padh kar", "Array banana, n values padhna aur chhapna", "n × m grid padhna aur chhapna", "Call stack ko dabbon ki tower", "Local aur global variable ka scope batana", "n² kaam wala jaal", "ka andaaza lagana", "Hash table (buckets, collision, load factor)", "ke kaam aur complexity batana", "aam 15 jaal", "Trace table bana kar"]) expect(all).not.toContain(bad);
+    // A chapter with nothing a program can show is no card's skill and not in "chapters it may test".
+    for (const gone of ["reading-input", "time-complexity-big-o", "memory-stack-and-heap", "generics-templates-and-boxing"]) expect(all).not.toMatch(new RegExp(`[ ,]${gone}[,;\\s]`));
+    expect(cards.find((c) => c.key === "chk-s2-f02")!.text).toMatch(/^this problem's main skill: chapter arrays-intro \(S2\): "Array ko loop se bharna aur ulta chhapna"/m);
+
+    // Every box names 2 to 4 problems that exist, easier to harder; a card's are of its own chapter.
+    const launch = launchIndex();
+    const rank = (s: string) => Number(s.slice(1));
+    const boxes = [...cards.map((c) => ({ key: c.key, chapter: c.chapter as string | null, text: c.text })), ...inputs.contestBoxes(curriculum).map((b) => ({ key: b.key, chapter: null, text: b.text }))];
+    expect(boxes).toHaveLength(98);
+    for (const b of boxes) {
+      const line = /^related candidates \(our problems that exist; put 2 to 4 of them in "related", easier to harder; never another slug\): (.+)$/m.exec(b.text);
+      expect(line, b.key).not.toBeNull();
+      const named = [...line![1]!.matchAll(/([a-z0-9-]+) \((S\d+), (L\d)\)/g)].map((m) => ({ slug: m[1]!, stage: m[2]!, level: m[3]! }));
+      expect(named.length, b.key).toBeGreaterThanOrEqual(2);
+      expect(named.length, b.key).toBeLessThanOrEqual(4);
+      for (const n of named) {
+        expect(launch.problems.get(n.slug)?.stage, `${b.key}: ${n.slug}`).toBe(n.stage);
+        if (b.chapter !== null) expect(launch.problems.get(n.slug)!.chapter).toBe(b.chapter);
+      }
+      const order = named.map((n) => rank(n.stage) * 10 + rank(n.level));
+      expect(order).toEqual([...order].sort((x, y) => x - y));
+    }
+
+    // The pick: none harder while an easier or equal one is left, the nearest level, the earliest; a later problem
+    // in the chapter changes nothing.
+    const c = (slug: string, level: string, position: number) => ({ slug, stage: "S3", level, position });
+    const pool = [c("a", "L0", 1), c("b", "L1", 2), c("c", "L2", 3), c("d", "L1", 4), c("e", "L0", 5)];
+    expect(inputs.pickRelated(pool, "L1", 2).map((p) => p.slug)).toEqual(["b", "d"]);
+    expect(inputs.pickRelated(pool, "L1", 4).map((p) => p.slug)).toEqual(["b", "d", "a", "e"]);
+    expect(inputs.pickRelated([...pool, c("f", "L1", 9)], "L1", 2).map((p) => p.slug)).toEqual(["b", "d"]);
+    expect(inputs.pickRelated([c("x", "L3", 1), c("y", "L2", 2)], "L0", 2).map((p) => p.slug)).toEqual(["y", "x"]);
+    // The pool: content/launch by position (reserved left out), and an S6+ chapter's card list.
+    const root = join(tmp, "related-launch");
+    const put = (slug: string, item: Record<string, unknown>) => {
+      mkdirSync(join(root, "S2", "arrays-intro", "problems", slug), { recursive: true });
+      writeFileSync(join(root, "S2", "arrays-intro", "problems", slug, "item.json"), JSON.stringify({ slug, level: "L0", ...item }));
+    };
+    put("later-one", { placement: [{ position: 9 }] });
+    put("first-one", { placement: [{ position: 2 }] });
+    put("held-back", { placement: [{ position: 1 }], reserved: true });
+    const cardsText = '```text\nCHAPTER CARD · Parikshaa dsa-cp curriculum · S6 · bfs-and-dfs\nrelated candidates (problems that exist; ...):\n- queue-walk (S5, L2): "A" · topics: queue\n- shelf-rows (S2, L1): "B" · topics: arrays\nobjectives (Hinglish; ...):\n- BFS likhna\n```\n';
+    const got = inputs.relatedPool({ launch: launchIndex(root), cardsText });
+    expect(got.get("arrays-intro")!.map((p) => [p.slug, p.position])).toEqual([["first-one", 2], ["later-one", 9]]);
+    expect(got.get("bfs-and-dfs")).toEqual([{ slug: "queue-walk", stage: "S5", level: "L2", position: 0 }, { slug: "shelf-rows", stage: "S2", level: "L1", position: 1 }]);
+    // A content/launch that cannot give a box 2 candidates: inputs writes nothing and says why.
+    const w = world(join(tmp, "inputs-thin"), { launchRoot: root, inputsDir: join(tmp, "inputs-thin", "out") });
+    const thin = await w.run(["inputs"]);
+    expect(thin.code).toBe(2);
+    expect(thin.err).toMatch(/^inputs: chk-s0-f01- \(hello-world-in-studio\): 0 related candidate\(s\); the schema wants 2 \(content\/launch or the chapter card\); nothing was written$/m);
+    expect(existsSync(join(tmp, "inputs-thin", "out"))).toBe(false);
   });
 
   it("holds the contest specs to the curriculum", async () => {

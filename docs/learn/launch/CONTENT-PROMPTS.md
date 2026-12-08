@@ -3357,26 +3357,31 @@ purpose: checkpoint (reserved: true; no placement; no seo)
 stage: S1 · set: first (retake: a whole new set) · problem 3 of 12
 slug prefix: chk-s1-
 level: L0 (easy) · the set's time: 90 minutes for 12 problems
-chapters it may test: variables-and-data-types, reading-input, arithmetic-operators, overflow-and-big-numbers,
+chapters it may test: variables-and-data-types, arithmetic-operators, overflow-and-big-numbers,
   casting-and-math-functions, if-else-basics, logical-operators, else-if-and-switch, while-loop, for-loop,
   loop-tracing-and-off-by-one, digit-problems, break-continue-do-while, nested-loops, pattern-printing,
   multiple-test-cases
 starter: the input is already read into named variables; the learner writes the logic and the output
 statement: simple English base and Hinglish; glossary of English terms: no (S3: yes)
 other problems of this set (do not repeat an idea): <slug: one line, ...>
+related candidates (our problems that exist; put 2 to 4 of them in "related", easier to harder; never another slug):
+  <slug (stage, level), ...>
 author: Parikshaa content team
 ``````
 
 S0–S3 ke saare 78 cards bhare hue: `content/incoming/inputs/checkpoint-S0-S3.txt` (har card ka apna `slug prefix`, jaise
-`chk-s1-f03-` pehle set ka 3ra, `chk-s1-r03-` retake ka 3ra). Checkpoint ke stage-war niyam (CHECKPOINT CARD bharne ke
-liye, curriculum ke checkpoint text se):
+`chk-s1-f03-` pehle set ka 3ra, `chk-s1-r03-` retake ka 3ra). Haath se card bharo to `related candidates` me 2–4 asli
+slug do (us chapter ke `content/launch` wale problems): schema `related` me kam se kam 2 maangta hai, aur AI slug ghad
+nahi sakta. Card ka main skill wo objective ho jo program se jaancha ja sake: input padhna nahi jab starter padhta hai,
+trace table ya complexity batana nahi (wo checkpoint ke MCQ me hai), samjhaana, draw ya andaaza nahi. Checkpoint ke
+stage-war niyam (CHECKPOINT CARD bharne ke liye, curriculum ke checkpoint text se):
 
 | Stage | Pool (pehla + retake) | Ek set | Level | Starter | Chapters |
 |---|---|---|---|---|---|
 | S0 | 10 + 10 | 10 chhote sawaal (print, output format, fix-the-bug), bina time limit | L0 | input pehle se padha hua | `hello-world-in-studio`, `errors-are-friends`, `exact-output-format` |
-| S1 | 12 + 12 | 12 sawaal, 90 minute | L0 | input pehle se padha hua | S1 ke saare 19 chapter |
+| S1 | 12 + 12 | 12 sawaal, 90 minute | L0 | input pehle se padha hua | S1 ke 18 chapter (`reading-input` nahi: input starter padhta hai) |
 | S2 | 10 + 10 | 8 sawaal (6 L0 + 2 L1, CF 800 tak), 2 ghante | L0, L1 | function stub ya sirf `main` + `In` | S2 ke saare 21 chapter |
-| S3 | 7 + 7 | 7 sawaal (CF 800–1000, English statement + glossary), 2 ghante | L1, L2 | sirf template (fast I/O, `solve()`) | S3 ke saare 23 chapter |
+| S3 | 7 + 7 | 7 sawaal (CF 800–1000, English statement + glossary), 2 ghante | L1, L2 | sirf template (fast I/O, `solve()`) | S3 ke 17 chapter (setup, mock rubric, virtual contest nahi; `time-complexity-big-o`, `memory-stack-and-heap`, `generics-templates-and-boxing` bhi nahi: unka har objective MCQ ya samjhaane ka hai) |
 
 ### P6b. Naya chapter: plan, lesson aur quiz (S6–S12)
 
@@ -5346,6 +5351,8 @@ contest set: s9-04  (S9 set 4 of 10; 6 problems A-F)
 letter: C · level: L2 · rating: 1500
 topics allowed (from the stage's chapters, no tag shown to learners): greedy with an exchange proof, constructive, bits
 other problems of this set (do not repeat a topic or an idea): A: <slug: one line>, B: <slug: one line>
+related candidates (our problems that exist; put 2 to 4 of them in "related", easier to harder; never another slug):
+  <slug (stage, level), ...>
 author: Parikshaa content team
 ``````
 
@@ -5441,6 +5448,9 @@ problems create kar do; jinka editorial reh gaya unhe yaad rakho, baad me kareng
   editorial 85% of `target_words` = 170 shabd se neeche fail; schema me `target_words` kam se kam 200.)
 - **P1** (S0–S5 ke lambe editorials) `plan` hi nahi karta; owner ke shabd quote karke mana karta hai. `--allow-editorials`
   sirf owner ki haan par: tab P1 chalta hai, aur P6/P10 bhi lamba editorial likhte hain.
+- `submit` aur `fix` bhi wo run nahi bhejte jo lamba editorial likhe: P1 ka run, ya P6/P10 ka run jo problems-only se
+  pehle plan hua (manifest me `mode` nahi) ya jiske kisi request me PROBLEMS-ONLY MODE block nahi. Aisa run sirf tab
+  jaata hai jab `plan` `--allow-editorials` ke saath hua ho; warna `plan` dobara chalao (ab problems only).
 - Andaaza (offline, effort high): ek problem ~26k output tokens (P10 ~32k), `max_tokens` ~53k (P10 ~65k); lambe
   editorial ke saath ye ~44–52k (P10 ~86k) tha. `plan` har run ke liye "per problem" line me tokens aur dollar dono
   chhaapta hai (aapke daam par).
@@ -5499,13 +5509,16 @@ jaata (`--include-refused`).
 **INPUT files (owner ko kuch type nahi karna):** `content/incoming/inputs/` me do file, curriculum (`dsa-cp.json`) se
 bani aur git me: `checkpoint-S0-S3.txt` (S0–S3 checkpoint pool ke **78** coding cards: S0 20, S1 24, S2 20, S3 14; har
 stage ka pehla set `chk-sN-fNN`, phir retake set `chk-sN-rNN`; har card me stage ka level, rating, starter aur statement
-ka niyam (P6 ke INPUT box ke neeche wali table), ek "main skill" (stage ka ek chapter aur uska ek objective, set me koi
-chapter do baar nahi; S0 me kaam ki kism: print, fix-the-bug, exact format), aur set ke baaki sawaal, kyunki batch me
-sab ek saath likhe jaate hain) aur `contest-first-20.txt` (P10 ke **20** box: S3–S7 trunk ke 4 set × 5, sets 1, 7, 14,
-20; rating 800–1900, level L1 8 · L2 7 · L3 5, topics S2–S8 ke chapters se). Dobara banana:
-`node scripts/content-batch.mjs inputs`; mel jaanchna: `inputs --check` (test bhi yahi chalata hai). Haath se mat
-badlo: generator `scripts/content-batch-inputs.mjs` me hai (contest ke 20 spec `CONTEST_FIRST_20` me, curriculum se
-jaanch ke saath).
+ka niyam (P6 ke INPUT box ke neeche wali table), ek "main skill" (stage ka ek chapter aur uska ek objective jo program
+se jaancha ja sake, set me koi chapter do baar nahi; S0 me kaam ki kism: print, fix-the-bug, exact format), set ke
+baaki sawaal, kyunki batch me sab ek saath likhe jaate hain, aur `related candidates`: us chapter ke 2–4 asli problems)
+aur `contest-first-20.txt` (P10 ke **20** box: S3–S7 trunk ke 4 set × 5, sets 1, 7, 14, 20; rating 800–1900, level
+L1 8 · L2 7 · L3 5, topics S2–S8 ke chapters se; `related candidates` dono topic chapters se, S6+ ka chapter card ki
+list se). Main skill ke liye kaunse objective nahi chalte, wo `NOT_CODABLE` me hai (word-for-word curriculum se; input
+padhna jab starter padhta hai, MCQ wale kaam jaise trace table ya complexity batana, samjhaana, draw, andaaza, process).
+Dobara banana: `node scripts/content-batch.mjs inputs`; mel jaanchna: `inputs --check` (test bhi yahi chalata hai;
+`content/launch` me kisi chapter ke problems badlein to bhi yahi batata hai). Haath se mat badlo: generator
+`scripts/content-batch-inputs.mjs` me hai (contest ke 20 spec `CONTEST_FIRST_20` me, curriculum se jaanch ke saath).
 
 **Kram: pilot (10 S0 checkpoint problems), phir baaki checkpoint, phir contest ke 20, phir S6+ chapters; editorials
 baad me.** Pehle `npm ci && npm run build` (check ke gates `packages/api/dist` se chalte hain). `--max-usd` poore

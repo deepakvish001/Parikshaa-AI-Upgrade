@@ -28,8 +28,10 @@
  *
  * Problems only (owner, 8 Dec 2026, OWNER_NO_EDITORIALS): the jobs that make problems (P6, from a P6b plan or a
  * checkpoint card, and P10) ask for the whole problem and a short `standard` editorial (problemsOnlyRules,
- * SHORT_EDITORIAL: the shortest the gates take), never the long one; P1 (long editorials) does not plan at all. --allow-editorials, given only on the
- * owner's word, plans P1 and makes P6 and P10 write the long editorial again. Every run writes editorial-pending.json
+ * SHORT_EDITORIAL: the shortest the gates take), never the long one; P1 (long editorials) does not plan at all, and
+ * submit and fix send no run that would write long editorials (editorialsGate: P1, or a P6 or P10 run planned before
+ * this mode or without its block). --allow-editorials, given at plan only on the owner's word, plans P1 and makes P6
+ * and P10 write the long editorial again, and such a run is sent. Every run writes editorial-pending.json
  * (the problems whose long editorial is owed); `pending-editorials` lists them across runs, with the S0-S5 problems of
  * content/launch whose item.json is not `form: "long"`, by stage. `inputs` writes content/incoming/inputs/ (the S0-S3
  * checkpoint cards and the first 20 contest problems, from the curriculum: content-batch-inputs.mjs); --check only
@@ -1052,6 +1054,35 @@ export function editorialsRefusal() {
   return `P1 writes long editorials, and the owner said (8 Dec 2026): "${OWNER_NO_EDITORIALS}". So P1 does not plan unless --allow-editorials is given, and that flag is given only when the owner says so. The problems' long editorials still owed: node scripts/content-batch.mjs pending-editorials`;
 }
 
+/** The first words of problemsOnlyRules: a request whose last system block starts so is problems only. */
+const PROBLEMS_ONLY_HEAD = "PROBLEMS-ONLY MODE (";
+export const isProblemsOnlyRequest = (r) => {
+  const system = r?.params?.system ?? [];
+  return system.length > 0 && String(system[system.length - 1]?.text ?? "").startsWith(PROBLEMS_ONLY_HEAD);
+};
+
+/**
+ * Why a planned run may not be sent (submit, and fix, which sends through submit), or null when it may: it would write
+ * long editorials without the owner's word (8 Dec 2026). A run writes them when its job is P1, or P6 or P10 whose
+ * requests are not problems only: a run planned before problems-only mode (its manifest has no `mode`), or one whose
+ * requests lack the PROBLEMS-ONLY MODE block. Only a run planned with --allow-editorials goes then. A fix round has its
+ * first run's manifest and system, so it is held the same way.
+ */
+export function editorialsGate(manifest, requests) {
+  const job = manifest.job;
+  if (job !== "P1" && !PROBLEM_JOBS.includes(job)) return null;
+  if (manifest.selection?.["allow-editorials"] === true) return null;
+  if (job !== "P1" && manifest.mode === "problems-only" && requests.length > 0 && requests.every(isProblemsOnlyRequest)) return null;
+  const what =
+    job === "P1"
+      ? "it is a P1 run (long editorials)"
+      : manifest.mode === "problems-only"
+        ? `it says problems only, but ${requests.filter((r) => !isProblemsOnlyRequest(r)).length} of its requests have no PROBLEMS-ONLY MODE block, so they ask for the long editorial`
+        : `its ${job} requests ask for the long editorial (it was planned ${manifest.mode === undefined ? "before problems-only mode" : `in mode "${manifest.mode}"`})`;
+  const next = job === "P1" ? "The long editorials owed: node scripts/content-batch.mjs pending-editorials" : `Plan it again with this script, which plans ${job} problems only: node scripts/content-batch.mjs plan --job ${job} ... --name <a new run>`;
+  return `run ${manifest.run} is not sent: ${what}, and the owner said (8 Dec 2026): "${OWNER_NO_EDITORIALS}". Nothing was sent. ${next}. Only on the owner's word: plan it with --allow-editorials`;
+}
+
 async function cmdPlan(flags, ctx) {
   const job = flags.job;
   if (!(job in JOBS)) throw new UsageError(`--job takes ${Object.keys(JOBS).join(", ")}`);
@@ -1236,6 +1267,8 @@ async function cmdSubmit(name, flags, ctx) {
     const bad = requestProblems(r);
     if (bad.length > 0) throw new UsageError(`${r.custom_id}: ${bad.join("; ")}`);
   }
+  const held = editorialsGate(manifest, requests);
+  if (held !== null) throw new UsageError(held);
   const bytes = Buffer.byteLength(JSON.stringify({ requests }));
   if (requests.length > BATCH_LIMITS.requests || bytes > BATCH_LIMITS.bytes) throw new UsageError(`a batch holds at most ${BATCH_LIMITS.requests} requests and ${BATCH_LIMITS.bytes / 1024 / 1024} MB; this run has ${requests.length} and ${(bytes / 1024 / 1024).toFixed(1)} MB: plan smaller runs (--limit)`);
   const ledger = readLedger(ctx.ledgerFile);
@@ -1743,6 +1776,9 @@ async function cmdFix(name, flags, ctx) {
   const lastFetch = Object.values(state.items).flatMap((s) => s.rounds ?? []).length;
   if (check.rounds_seen !== undefined && check.rounds_seen < lastFetch) throw new UsageError("check is older than the last fetch: run check again");
   if (flags.maxUsd === undefined) throw new UsageError("fix needs --max-usd N, as submit does");
+  // A round sends its first run's system again: it is held as that run is (and submit holds the round too).
+  const held = editorialsGate(manifest, readRequests(dir));
+  if (held !== null) throw new UsageError(held);
   // A round still running (or whose submit did not finish) has these items in it already: another round would pay twice.
   for (let n = 1; existsSync(join(ctx.runsDir, `${manifest.run}-fix${n}`, "manifest.json")); n++) {
     const m = readJson(join(ctx.runsDir, `${manifest.run}-fix${n}`, "manifest.json"));
@@ -1992,9 +2028,17 @@ function cmdPendingEditorials(flags, ctx) {
   return 0;
 }
 
-/** Writes content/incoming/inputs/ from the curriculum; --check only says whether the files there are the same. */
+/**
+ * Writes content/incoming/inputs/ from the curriculum (and the related candidates from content/launch and the chapter
+ * cards); --check only says whether the files there are the same.
+ */
 function cmdInputs(flags, ctx) {
-  const files = inputFiles();
+  let files;
+  try {
+    files = inputFiles(undefined, { launch: launchIndex(ctx.launchRoot), cardsText: ctx.cardsText() });
+  } catch (e) {
+    throw new UsageError(`inputs: ${e.message}; nothing was written`);
+  }
   let differ = 0;
   for (const [name, text] of Object.entries(files)) {
     const path = join(ctx.inputsDir, name);
