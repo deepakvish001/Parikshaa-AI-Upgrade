@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type Keybo
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty, FocusBar, PaneHead, Panes, PHONE_QUERY, useMedia, usePanes, type KitLink } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
-import type { CandidateCodeQuestion, CandidateQuestion } from "@parikshaa/core/browser";
+import { limitsFor, type CandidateCodeQuestion, type CandidateQuestion } from "@parikshaa/core/browser";
 import { ApiError, type RunOutcome } from "../api.ts";
 import { argumentsOf, LANGUAGE_NAMES, memory, readCodeAnswer, starterIn } from "../components/code-meta.ts";
 import type { Problem, Submission, TutorAnswer, Verdict } from "../practice/client.ts";
@@ -16,6 +16,7 @@ import { PROBLEM_SCREEN, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
 import { AI, fill, T } from "./text.ts";
+import { RichSourcesProvider, RichText, sourcesOf } from "./visuals.tsx";
 import "./learn-workspace.css";
 
 /**
@@ -133,6 +134,9 @@ export const LW = {
   loadConfirm: ["Replace the code in the editor with this submission's?", "Editor ka code is submission ke code se badal dein?", "एडिटर का कोड इस सबमिशन के कोड से बदल दें?"],
   loaded: ["That submission's code is in the editor.", "Us submission ka code editor me aa gaya.", "उस सबमिशन का कोड एडिटर में आ गया।"],
   language: ["Language", "Bhasha", "भाषा"],
+  // P35u: the time limit of the language in the Code pane, per test.
+  tl: ["TL {ms} ms", "TL {ms} ms", "TL {ms} ms"],
+  tlName: ["Time limit per test in this language: {ms} ms", "Is bhasha me har test ki time limit: {ms} ms", "इस भाषा में हर टेस्ट की समय सीमा: {ms} ms"],
   reset: ["Back to the starter code", "Starter code par wapas", "स्टार्टर कोड पर वापस"],
   resetConfirm: ["Replace your code with the starter code?", "Apna code hata kar starter code lagayein?", "अपना कोड हटाकर स्टार्टर कोड लगाएँ?"],
   editor: ["Your code", "Aapka code", "आपका कोड"],
@@ -382,16 +386,18 @@ export function Workspace({ slug, more, back, ai, setAi }: WorkspaceProps) {
       </div>
     );
   }
-  return <Loaded problem={problem.data} bar={bar} ai={ai} setAi={setAi} />;
+  return <Loaded problem={problem.data} refetch={problem.refetch} bar={bar} ai={ai} setAi={setAi} />;
 }
 
 function Loaded({
   problem,
+  refetch,
   bar,
   ai,
   setAi,
 }: {
   readonly problem: Problem;
+  readonly refetch: () => unknown;
   readonly bar: (title: string, sub?: string, right?: ReactNode) => ReactNode;
   readonly ai: boolean;
   readonly setAi: (open: boolean) => void;
@@ -436,6 +442,9 @@ function Loaded({
   };
   const code = problem.question.kind === "code";
   const sql = isSql(problem.question);
+  // The statement's pictures and the editorial's dry runs (visuals.tsx); the player's code line follows the Code pane.
+  const codeLang = code ? readCodeAnswer(value, problem.question as CandidateCodeQuestion, preferred).language : null;
+  const sources = useMemo(() => sourcesOf({ kind: "problem", slug: problem.slug }, problem, { codeLang, refetch: () => void refetch() }), [problem, codeLang, refetch]);
   const labels: Record<Pane, string> = { stmt: t(LW.problem), code: t(sql ? LW.query : code ? LW.code : LW.answer), ai: t(T.sahayak) };
   // While AI is coming in the paid plan Sahayak's pane is named "Sahayak Soon", and its phone tab and toggle draw the
   // "Soon" tag after the name, as every way in does; a divider keeps the short names.
@@ -459,7 +468,7 @@ function Loaded({
       ))}
     </div>
   );
-  return (
+  const page = (
     <div className="lw">
       {bar(problem.title, sub, toggles)}
       <Panes<Pane>
@@ -497,6 +506,7 @@ function Loaded({
       />
     </div>
   );
+  return <RichSourcesProvider value={sources}>{page}</RichSourcesProvider>;
 }
 
 /* ---------------- the problem pane: statement, editorial, submissions ---------------- */
@@ -606,7 +616,7 @@ function Statement({ problem, langSwitch = false }: { readonly problem: Problem;
       </div>
       {langSwitch ? <TextLangSwitch compact languages={problem.textLanguages} served={problem.textLanguage} /> : null}
       <div className="ln-md" data-content lang={langOf(problem.textLanguage)}>
-        <Markdown source={statementBody(q.stem, problem.title)} copy={copy} />
+        <RichText source={statementBody(q.stem, problem.title)} copy={copy} />
       </div>
       {q.kind === "code" ? <CodeSections question={q} /> : null}
       <Hints problem={problem} />
@@ -629,7 +639,7 @@ function CodeSections({ question }: { readonly question: CandidateCodeQuestion }
           <section key={label[0]} className="lw-part">
             <h3 className="lw-part-h">{t(label)}</h3>
             <div className="ln-md" data-content>
-              <Markdown source={text} />
+              <RichText source={text} />
             </div>
           </section>
         ),
@@ -667,7 +677,7 @@ function CodeSections({ question }: { readonly question: CandidateCodeQuestion }
               <>
                 <dt>{t(LW.why)}</dt>
                 <dd className="ln-md" data-content>
-                  <Markdown source={sample.explanation} />
+                  <RichText source={sample.explanation} />
                 </dd>
               </>
             )}
@@ -1025,6 +1035,8 @@ function CodePane({
   const id = useId();
   const { language, source } = readCodeAnswer(value, question, preferred);
   const sql = isSql(question);
+  // The time limit of the language chosen (P35u): its own, else the problem's (limitsFor, as the judge reads it).
+  const tl = limitsFor(question.limits, language).timeMs;
   const [tab, setTab] = useState<"testcase" | "result">("testcase");
   const [picked, setPicked] = useState<number | "custom">(question.samples.length > 0 ? 0 : "custom");
   const [custom, setCustom] = useState(question.samples[0]?.input ?? "");
@@ -1087,6 +1099,12 @@ function CodePane({
           {t(sql ? LW.query : LW.code)}
         </span>
         <span className="ln-grow" />
+        {tl === undefined ? null : (
+          <span className="ln-faint lw-small lw-limit" title={fill(t(LW.tlName), { ms: tl })}>
+            <span aria-hidden="true">{fill(t(LW.tl), { ms: tl })}</span>
+            <span className="ln-sr">{fill(t(LW.tlName), { ms: tl })}</span>
+          </span>
+        )}
         {question.languages.length > 1 ? (
           <select className="lw-select" aria-label={t(LW.language)} value={language} onChange={(event) => switchLanguage(event.target.value)}>
             {question.languages.map((l) => (

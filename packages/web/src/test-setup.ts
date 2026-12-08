@@ -9,7 +9,8 @@ afterEach(cleanup);
 
 // jsdom does no layout, so Range has no geometry. CodeMirror measures text to
 // place its cursor; an empty measurement is enough for it to run in tests.
-if (typeof Range.prototype.getClientRects !== "function") {
+// (A test in the node environment, as the build's own check, has no Range.)
+if (typeof Range !== "undefined" && typeof Range.prototype.getClientRects !== "function") {
   Range.prototype.getClientRects = function getClientRects() {
     return Object.assign([], { item: () => null }) as unknown as DOMRectList;
   };

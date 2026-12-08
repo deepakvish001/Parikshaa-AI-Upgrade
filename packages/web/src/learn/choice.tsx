@@ -4,6 +4,7 @@ import { splitStem } from "../components/code-meta.ts";
 import { useLearn } from "./context.tsx";
 import { icon } from "./icons.tsx";
 import type { Tri } from "./screens.ts";
+import { OptionText } from "./visuals.tsx";
 
 /**
  * A choice or number question's answer (K2-8): the workspace's answer pane
@@ -101,7 +102,9 @@ export function ChoiceField({
               <span className="ln-choice-letter" aria-hidden="true">
                 {letterOf(i)}
               </span>
-              <span className="ln-choice-text" data-content>{option}</span>
+              <span className="ln-choice-text" data-content>
+                <OptionText text={option} />
+              </span>
               {flag === null ? null : (
                 <>
                   {flag === "ln-right" ? <CircleCheck aria-hidden="true" className="ln-choice-mark" /> : <CircleX aria-hidden="true" className="ln-choice-mark" />}

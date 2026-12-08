@@ -219,6 +219,28 @@ describe("a topic's set", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("draws its pictures (P25b): the stem's figure with its 800 and 1600 px renditions, a picture option named by its alt, the explanation's", async () => {
+    const big = { key: "bill", url: `/api/learn-media/${"d".repeat(64)}.webp`, alt: "A chai stall's bill: 12 rupees", caption: "The bill before the rise", width: 1200, height: 600 };
+    const tag = { key: "tag", url: `/api/learn-media/${"e".repeat(64)}.webp`, alt: "A price tag of 4% off", caption: null, width: 300, height: 120 };
+    const shown = chai({
+      status: "solved",
+      editorial: "The bill again:\n\n[[img:bill]]",
+      editorialLocked: false,
+      question: { ...chai().question, stem: "Look at the bill.\n\n[[img:bill]]\n\nThe change?", options: ["[[img:tag]]", "No change"] } as unknown as Problem["question"],
+    });
+    api.routes["GET /practice/demo/problems/chai-price"] = () => ({ body: { ...shown, media: [big, tag] } });
+    at("/aptitude/aptitude-quant-percentages");
+    const { container } = renderLearn();
+    expect(await screen.findByRole("radio", { name: tag.alt })).toBeInTheDocument();
+    const figures = await screen.findAllByRole("button", { name: /Enlarge picture/ });
+    // The stem's and the explanation's.
+    expect(figures).toHaveLength(2);
+    expect(within(figures[0]!).getByRole("img", { name: big.alt })).toHaveAttribute("srcset", `/api/learn-media/${"d".repeat(64)}-800.webp 800w, ${big.url} 1200w`);
+    expect(screen.getAllByText(big.caption)[0]).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain("[[img:");
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("keeps the explanation shut while a contest with the question runs", async () => {
     problem = chai({ contest: { slug: "weekly", title: "Weekly round", endsAt: "2026-11-18T20:00:00Z" } });
     at("/aptitude/aptitude-quant-percentages");

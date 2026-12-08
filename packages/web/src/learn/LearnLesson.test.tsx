@@ -4,7 +4,8 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Lesson } from "../practice/client.ts";
-import { DSA, fakeApi, inTextLang, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
+import { DRY_RUN_FIXTURES } from "@parikshaa/brand/dryrun-fixtures";
+import { DSA, fakeApi, inTextLang, renderLearn, SESSION, SITE, visualDoc, visualOf, type FakeApi } from "./fake-api.tsx";
 import { ideaProblems, interviewLead, LL, rightOptions, safeVideo, SAVED_LESSONS, savedLessons } from "./LearnLesson.tsx";
 import { TEXT_KEY } from "./text-lang.ts";
 import { fill } from "./text.ts";
@@ -215,6 +216,53 @@ describe("the lesson reader", () => {
     at("/lessons/binary-search");
     renderLearn();
     await waitFor(() => expect(screen.getByText("This shows once the network is back.")).toBeInTheDocument());
+  });
+
+  it("draws its dry run in its section, read with its markers (embeds=1), and its quiz's pictures (P25a, P25b)", async () => {
+    const doc = DRY_RUN_FIXTURES.pair;
+    const run = visualOf("halving", doc);
+    const graph = { key: "range", url: `/api/learn-media/s/${"c".repeat(64)}.webp?e=1&u=l1&s=x`, alt: "A range halved", caption: null, width: 400, height: 200 };
+    api.routes["GET /practice/demo/lessons/binary-search"] = () => ({
+      body: {
+        ...LESSON,
+        body: "## Halving\n\nWatch it.\n\n[[visual:halving]]\n\nThat is all.",
+        visuals: [run],
+        media: [graph],
+        quiz: [{ slug: "pair-sum", title: "Pair", question: mcq("Which picture shows the range?\n\n[[img:range]]", ["[[img:range]]", "None"]) }],
+      },
+    });
+    api.routes["GET /practice/demo/lessons/binary-search/visuals/halving"] = visualDoc(run, doc);
+    at("/lessons/binary-search");
+    const { container } = renderLearn();
+    const article = await screen.findByRole("article", { name: LESSON.title });
+    expect(api.calls.find((c) => c.path === "/practice/demo/lessons/binary-search")).toBeDefined();
+    const dry = await within(article).findByRole("group", { name: /Two pointers on a = / }, { timeout: 4000 });
+    expect(dry).toBeInTheDocument();
+    expect(article).toHaveTextContent("That is all.");
+    expect(article.textContent).not.toContain("[[");
+    expect(api.calls.filter((c) => c.path.includes("/visuals/")).map((c) => c.path)).toEqual(["/practice/demo/lessons/binary-search/visuals/halving"]);
+    // The quiz: the stem's picture, and an option that is a picture, named by its alt.
+    const quiz = screen.getByRole("region", { name: en(LL.quiz) });
+    expect(within(quiz).getByRole("radio", { name: "A range halved" })).toBeInTheDocument();
+    expect(await within(quiz).findByRole("button", { name: /Enlarge picture/ })).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("asks for the lesson with its markers kept (embeds=1) in the reading language", async () => {
+    at("/lessons/binary-search");
+    renderLearn();
+    await screen.findByRole("article", { name: LESSON.title });
+    const asked = (vi.mocked(fetch).mock.calls.map(([input]) => String(input)) as string[]).filter((u) => u.includes("/lessons/binary-search?"));
+    expect(asked).toEqual([`/api/practice/demo/lessons/binary-search?textLang=en&embeds=1`]);
+  });
+
+  // Lane 3D's "Run" (CodeRun.tsx) beside the lesson's code, wired here: checked once that file is in the build.
+  it.runIf(Object.keys(import.meta.glob("./CodeRun.tsx")).length > 0)("puts a Run beside the lesson's code (lane 3D), the text drawn plain till it comes", async () => {
+    at("/lessons/binary-search");
+    renderLearn();
+    const article = await screen.findByRole("article", { name: LESSON.title });
+    expect(await within(article).findByRole("button", { name: /Run this C\+\+ code/ })).toBeInTheDocument();
+    expect(article.querySelector("pre")).toHaveTextContent("int mid");
   });
 
   it("opens only http(s) videos", () => {
