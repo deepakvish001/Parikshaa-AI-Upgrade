@@ -5,7 +5,8 @@ import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions } from "./judge-queue.js";
 import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
 import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, ContentStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+import { MediaEncoder } from "./content-media-encode.js";
 import { ContentUploads } from "./content-uploads.js";
 import { TestSets } from "./test-sets.js";
 import { LabService } from "./lab.js";
@@ -119,6 +120,14 @@ export interface AssembleOptions {
   readonly testBlobs?: BlobStore | null;
   /** Production: a large test set is never kept in the database (NODE_ENV=production). */
   readonly requireTestStorage?: boolean;
+  /**
+   * The bucket for Learn's pictures (Supabase Storage, `learn-media`; plan P11). Absent: their bytes go in the
+   * library's rows, in development and CI only: where `requireMediaStorage` (else `requireTestStorage`, production),
+   * an upload with a picture is refused until the bucket is set up (the owner's O28). The uploads write to it and the
+   * learner's picture routes read from it: both must be given this one store.
+   */
+  readonly learnMediaBlobs?: BlobStore | null;
+  readonly requireMediaStorage?: boolean;
   /** The judge's cache of stored test sets, in bytes (256 MiB unless set). */
   readonly testsCacheBytes?: number;
   /** Parikshaa's operators by address (PARIKSHAA_OPERATORS): the operator panel is theirs alone. */
@@ -346,10 +355,14 @@ export function assemble(o: AssembleOptions): {
     secret: o.secret,
     labbed: async (orgId, examId) => (await labStore.get(staffScope(orgId), examId)).networks.length > 0,
   });
+  // Learn's pictures (plan P18): the library, its bucket or (development, CI) its rows, and the encoder's child process.
+  const learnMediaBlobs = o.learnMediaBlobs ?? null;
+  const mediaInRows = !(o.requireMediaStorage ?? o.requireTestStorage ?? false);
   const contentUploads = new ContentUploads({
     store: new ContentStore(o.sql),
     practice: practiceStore,
     prep: prepStore,
+    media: learnMediaBlobs !== null || mediaInRows ? { store: new ContentMediaStore(o.sql), blobs: learnMediaBlobs, encoder: new MediaEncoder() } : null,
     // The judge's content lane (P16): behind learners, on the own runner, as many items at once as it runs.
     run: practice.contentJudging ? (request) => practice.judgeRun(request, "content") : null,
     inFlight: practice.contentConcurrency,

@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { SEED, asked, finding, metric, onSite, type Fetched } from "./lib.js";
 import { as, learner, post } from "./learner.js";
 import { pick, readRepo, seeded, STAGES, type RepoProblem } from "./sample.js";
+import { TRACE_GAPS } from "./trace-gaps.js";
 
 /**
  * T3, the judge on staging (STAGING-FINISH §9; GO-LIVE C3): real submissions
@@ -21,8 +22,13 @@ import { pick, readRepo, seeded, STAGES, type RepoProblem } from "./sample.js";
  *   - a problem whose tests are in storage (canteen-queue-rotation) Accepted.
  *
  * Every verdict also keeps its hidden tests hidden: no input, expected output
- * or program output of a hidden case comes back. Once a stage's problem is
- * solved its editorial opens, with as many dry runs as the repository's (3A).
+ * or program output of a hidden case comes back. Once a problem is solved
+ * (~24 of them) its editorial opens, with its dry runs (3A): never a raw marker
+ * without `embeds=1`; with it, a marker for each dry run served and none for
+ * one not served; no more than the repository's. With STAGING_EXPECT_VISUALS=1,
+ * exactly the repository's, but for a problem whose trace the harness does not
+ * build yet (trace-gaps.ts: ~28 of S0-S5's, CONTENT-TODO Kaam 3, the owner's),
+ * which shows its alt text, reported as a finding.
  * ~70 submissions on the one runner, one at a time, from one learner kept for
  * the run: one the submit limit or a busy judge turns away is sent again after
  * the wait it asks for (`judged`). STAGING_T3=1 only, at night IST.
@@ -94,8 +100,10 @@ interface Verdict {
 
 const all = submissions();
 const visualsOf = new Map(readRepo().problems.map((p) => [p.slug, p.visuals]));
-/** STAGING_EXPECT_VISUALS=1: the editorial's dry runs are required even while the API serves none (`visuals: []`, before 3A). */
+/** STAGING_EXPECT_VISUALS=1: the editorial's dry runs are checked even while the API serves none (`visuals: []`, before 3A). */
 const EXPECT_VISUALS = process.env["STAGING_EXPECT_VISUALS"] === "1";
+/** A marker in Markdown: `[[visual:<id>]]` or `[[img:<key>]]` (core content-markers.ts). */
+const RAW_MARKER = /\[\[(?:visual|img):/;
 
 /**
  * A submission, sent again while staging asks to wait: the learner's submit limit (429 `too_many_runs`: 10 at once,
@@ -122,6 +130,9 @@ test("the judge's plan: one problem a stage, the 14 custom checkers, the 3 anti-
   expect(new Set(all.filter((s) => s.group === "custom checker").map((s) => s.problem)).size).toBe(14);
   expect(new Set(all.filter((s) => s.group === "anti-hash").map((s) => s.problem)).size).toBe(3);
   expect(all.some((s) => s.group === "tests in storage")).toBe(true);
+  // Each known gap is a problem of the repository with a dry run: a slug renamed or fixed away is taken off the list.
+  const repo = new Map(readRepo().problems.map((p) => [p.slug, p.visuals]));
+  expect([...TRACE_GAPS].filter((slug) => (repo.get(slug) ?? 0) === 0), "trace-gaps.ts names repository problems with a dry run").toEqual([]);
 });
 
 for (const s of all) {
@@ -143,16 +154,36 @@ for (const s of all) {
     expect(verdict.status).toBe(s.expect);
 
     // Solved: the editorial opens, with its dry runs (§9: a player in every editorial; 3A serves them, 3C draws them).
-    if (s.group.endsWith("basics") && s.what === "reference (cpp)") {
+    // Each problem a reference solves (one a stage, the custom checkers, anti-hash, tests in storage), once: its C++.
+    if (s.expect === "passed" && s.language === "cpp") {
       const view = await as(page, me.token, "GET", `/problems/${s.problem}`);
       expect(view.status).toBe(200);
-      const body = JSON.parse(view.text) as { editorial: string | null; editorialLocked: boolean; visuals?: readonly unknown[] };
+      const body = JSON.parse(view.text) as { editorial: string | null; editorialLocked: boolean; visuals?: readonly { readonly key?: unknown }[] };
       expect(body.editorialLocked === false && typeof body.editorial === "string" && body.editorial !== "", "the editorial opens once solved").toBe(true);
+      // A reader without the player (the old practice pages) gets each marker as its alt text (3B, VF17).
+      expect(RAW_MARKER.test(body.editorial ?? ""), "no raw marker without embeds=1").toBe(false);
       const want = visualsOf.get(s.problem) ?? 0;
-      // An absent or empty visuals[] (lane 2C serves the field, 3A fills it) is waiting, unless required.
+      // An absent or empty visuals[] (lane 2C serves the field, 3A fills it) is waiting, unless asked for.
       const served = Array.isArray(body.visuals) ? body.visuals.length : 0;
-      if (served > 0 || EXPECT_VISUALS) expect(served, "the editorial's dry runs, as many as the repository's").toBe(want);
-      else metric("editorialVisualsWaiting", 1);
+      if (served === 0 && !EXPECT_VISUALS) {
+        metric("editorialVisualsWaiting", 1);
+        return;
+      }
+      expect(served, "no more dry runs than the repository's").toBeLessThanOrEqual(want);
+      if (served < want) {
+        metric("editorialVisualsAsText", want - served);
+        // Asked for, only a known gap may serve fewer: else the visuals write or the re-projection did not reach it.
+        const known = TRACE_GAPS.has(s.problem);
+        if (known || !EXPECT_VISUALS) finding(`${s.problem}: ${served} of its ${want} dry runs served; the rest show their alt text (${known ? "a trace the harness does not build yet: CONTENT-TODO Kaam 3" : "not a known gap"})`);
+        else expect(served, `${s.problem}: every dry run the repository has, served (not a known gap: trace-gaps.ts)`).toBe(want);
+      }
+      // Learn's page asks for the markers (embeds=1): one for each dry run served, and none without its dry run.
+      const drawn = await as(page, me.token, "GET", `/problems/${s.problem}?embeds=1`);
+      expect(drawn.status).toBe(200);
+      const editorial = (JSON.parse(drawn.text) as { editorial: string | null }).editorial ?? "";
+      const marked = [...new Set([...editorial.matchAll(/\[\[visual:([a-z0-9-]+)\]\]/g)].map((m) => m[1]!))].sort();
+      const keys = [...new Set((body.visuals ?? []).map((v) => String(v.key)))].sort();
+      expect(marked, "a marker for each dry run served, and none for one not served").toEqual(keys);
     }
   });
 }

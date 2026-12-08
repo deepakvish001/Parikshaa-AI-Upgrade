@@ -59,10 +59,19 @@ const withRun = (over: Record<string, unknown> = {}) => {
   const sections = lessonItem().sections;
   return lessonItem({ sections: [sections[0], { ...sections[1]!, visual: FIB }, ...sections.slice(2)], ...over });
 };
-/** The dry run as publishing writes it now (plan 142r: the loop's state first), from plan 142p until lane 1A, and before plan 142p. */
+/** The dry run as Learn draws it (lane 3A): its marker, a paragraph of its own, and a row of `content_visuals`. */
+const MARKER = "\n\n[[visual:fib-stack]]\n\n";
+/** The dry run as text: as lane 1A wrote it (plan 142r: the loop's state first), from plan 142p until lane 1A, and before plan 142p. */
 const NEW_RUN = ["*The call stack while fib(2) runs.*", "", "1. main calls fib(2). Its frame goes on the stack.", "2. `n = 1`: fib(1) is a base case: it returns 1 at once.", "3. fib(2) has both answers and returns 1 + 0 = 1."].join("\n");
 const P142_RUN = ["*The call stack while fib(2) runs.*", "", ...FIB.data.frames.map((f, i) => `${i + 1}. ${f.caption}`)].join("\n");
 const OLD_RUN = ["*The call stack while fib(2) runs.*", "", "| Step | Note |", "| --- | --- |", "| call |  |", "| n = 1 |  |", "| return |  |"].join("\n");
+
+/** The live visuals, as `content_visuals` holds them. */
+const visualRows = async () =>
+  asOwner<{ visual_key: string; owner: string; locked_with: string; source: string; item_version: number }>(
+    `SELECT visual_key, CASE WHEN lesson_id IS NULL THEN 'problem' ELSE 'lesson' END AS owner, locked_with, source, item_version FROM content_visuals ORDER BY visual_key`,
+  );
+const FIB_ROW = { visual_key: "fib-stack", owner: "lesson", locked_with: "lesson", source: "authored", item_version: 1 };
 
 let db: PGlite;
 let app: FastifyInstance;
@@ -124,21 +133,26 @@ const untouched = async () => ({
   lessons: await asOwner<{ row: string }>(`SELECT (to_jsonb(l) - 'body' - 'translations' - 'updated_at')::text AS row FROM prep_lessons l ORDER BY id`),
   items: await asOwner<{ row: string }>(`SELECT to_jsonb(c)::text AS row FROM content_items c ORDER BY namespace, slug`),
 });
-const text = (type: "dsa-problem" | "lesson", item: unknown, format: "now" | "142p" | "before-142p") => {
+const text = (type: "dsa-problem" | "lesson", item: unknown, format: "now" | "before-3a" | "142p" | "before-142p") => {
   const p = project(type, item, {}, format);
   return p.kind === "problem" ? p.problem.editorial : p.kind === "lesson" ? p.lesson.body : "";
 };
 
 /**
  * A DSA problem whose references carry dry-run markers, an SQL problem, an MCQ and a lesson with a dry run, published;
- * then the problem's and the lesson's text put back as the server before plan 142p wrote them, exactly.
+ * then the problem's and the lesson's text put back as the server before plan 142p wrote them, exactly, and the dry
+ * run's row gone, as on staging before lane 3A.
  */
-async function liveAsBefore(format: "142p" | "before-142p" = "before-142p") {
+async function liveAsBefore(format: "before-3a" | "142p" | "before-142p" = "before-142p") {
   await setUp();
   const done = await upload([markedDsa(), sqlItem(), mcqItem(), withRun()]);
   await publish(done.id);
   const now = { problem: await editorial(PROBLEM), lesson: await body(), sql: await editorial("sql-customer-totals"), mcq: await editorial("apt-quant-two-numbers") };
-  expect(now.lesson).toContain(NEW_RUN);
+  // Lane 3A: the lesson's dry run is drawn, its marker in the body and its row written; as text it is lane 1A's.
+  expect(now.lesson).toContain(MARKER);
+  expect(now.lesson).not.toContain(NEW_RUN);
+  expect(text("lesson", withRun(), "before-3a")).toBe(now.lesson.replace(MARKER, `\n\n${NEW_RUN}\n\n`));
+  expect(await visualRows()).toEqual([FIB_ROW]);
   expect(now.lesson).toContain("> [!SUMMARY]\n");
   expect(now.mcq).toContain("12 + 30 = 42");
   expect(now.problem).not.toContain("viz:");
@@ -148,13 +162,14 @@ async function liveAsBefore(format: "142p" | "before-142p" = "before-142p") {
     expect(old.problem).toContain(`s<<"\\n";}  // viz: total\n`);
     expect(old.problem).toContain("n = int(data[0])  # viz: read-n\n");
   } else expect(old.problem).toBe(now.problem);
-  // The two earlier formats differ in the dry run alone; neither has a callout.
+  // The two formats before lane 1A differ in the dry run alone; neither has a callout.
   expect(text("lesson", withRun(), "before-142p")).toBe(text("lesson", withRun(), "142p").replace(P142_RUN, OLD_RUN));
-  expect(old.lesson).not.toContain("> [!");
+  if (format !== "before-3a") expect(old.lesson).not.toContain("> [!");
   const lessonId = (await stores().prep.lessonBySlug(practiceStaff(ORG), LESSON))!.id;
   await asOwner(`UPDATE practice_problems SET editorial = $1 WHERE slug = $2`, [old.problem, PROBLEM]);
   await asOwner(`UPDATE prep_lessons SET body = $1 WHERE id = $2`, [old.lesson, lessonId]);
-  expect(await body()).toContain(format === "before-142p" ? "| call |  |" : P142_RUN);
+  await asOwner(`DELETE FROM content_visuals`);
+  expect(await body()).toContain(format === "before-142p" ? "| call |  |" : format === "142p" ? P142_RUN : NEW_RUN);
   return { done, now, marked: old.problem };
 }
 
@@ -175,14 +190,16 @@ describe("writing the live rows' text again (plan 142p, 142r, lane 1A)", () => {
     const dry = await reprojectLive({ ...stores(), orgId: ORG, dryRun: true });
     expect(dry).toMatchObject({
       dryRun: true,
-      problems: { rows: 3, differ: 1, text: 1, translations: 0, rewritten: 0, changed: 0, edited: 0 },
-      lessons: { rows: 1, differ: 1, text: 1, translations: 0, rewritten: 0, changed: 0, edited: 0 },
+      problems: { rows: 3, differ: 1, text: 1, translations: 0, visuals: 0, visualRows: 0, rewritten: 0, changed: 0, edited: 0 },
+      lessons: { rows: 1, differ: 1, text: 1, translations: 0, visuals: 1, visualRows: 1, rewritten: 0, changed: 0, edited: 0 },
       children: { rows: 4, differ: 0, rewritten: 0 },
       tracks: NO_TRACK_TEXTS,
       drafts: 0,
       missing: 0,
       failed: 0,
     });
+    expect(formatReproject(ORG, dry)).toContain("lessons' bodies: 1 of 1 would be written again (1 text, 0 texts in other languages, 0 time limits, 0 search fields, 1 dry runs, 0 pictures); 1 dry runs drawn");
+    expect(await visualRows()).toEqual([]);
     expect(formatReproject(ORG, dry)).toContain("dry run, nothing changed");
     expect(formatReproject(ORG, dry)).toContain("problem rows: 7 (3 problems, 4 quiz and hands-on problems)");
     expect(await editorial(PROBLEM)).toBe(marked);
@@ -194,6 +211,9 @@ describe("writing the live rows' text again (plan 142p, 142r, lane 1A)", () => {
     expect(wrote).toMatchObject({ dryRun: false, problems: { rows: 3, differ: 1, rewritten: 1, changed: 0, edited: 0 }, lessons: { rows: 1, differ: 1, rewritten: 1, changed: 0, edited: 0 }, drafts: 0, missing: 0 });
     expect(lines.join("\n")).toContain(`problem ${PROBLEM} v1: editorial (`);
     expect(lines.join("\n")).toContain(`lesson ${LESSON} v1: body (`);
+    expect(lines.join("\n")).toContain("and dry runs (1 drawn, 0 before) written again");
+    // The marker and its row, written together.
+    expect(await visualRows()).toEqual([FIB_ROW]);
     expect(await editorial(PROBLEM)).toBe(now.problem);
     expect(await editorial(PROBLEM)).not.toContain("viz:");
     expect(await body()).toBe(now.lesson);
@@ -205,7 +225,7 @@ describe("writing the live rows' text again (plan 142p, 142r, lane 1A)", () => {
 
     // Run again: nothing differs, nothing written.
     const again = await reprojectLive({ ...stores(), orgId: ORG, dryRun: false });
-    expect(again).toMatchObject({ problems: { rows: 3, differ: 0, rewritten: 0 }, lessons: { rows: 1, differ: 0, rewritten: 0 }, children: { rows: 4, differ: 0 } });
+    expect(again).toMatchObject({ problems: { rows: 3, differ: 0, rewritten: 0 }, lessons: { rows: 1, differ: 0, visuals: 0, visualRows: 1, rewritten: 0 }, children: { rows: 4, differ: 0 } });
     expect(formatReproject(ORG, again)).toContain("0 written again");
 
     // Questions, tests, the lesson's quiz and hands-on problems, the items and their builts: as they were, byte for byte.
@@ -218,7 +238,28 @@ describe("writing the live rows' text again (plan 142p, 142r, lane 1A)", () => {
     expect(dry).toMatchObject({ problems: { differ: 0 }, lessons: { rows: 1, differ: 1, text: 1, edited: 0 } });
     await reprojectLive({ ...stores(), orgId: ORG, dryRun: false });
     expect(await body()).toBe(now.lesson);
-    expect(await body()).toContain("2. `n = 1`: fib(1) is a base case");
+    expect(await body()).toContain(MARKER);
+    expect(await visualRows()).toEqual([FIB_ROW]);
+  });
+
+  it("takes a body as lane 1A wrote it (each dry run as text) for a publish's, and writes its marker and its row in one write, or neither", async () => {
+    const { now } = await liveAsBefore("before-3a");
+    const dry = await reprojectLive({ ...stores(), orgId: ORG, dryRun: true });
+    expect(dry).toMatchObject({ problems: { differ: 0 }, lessons: { rows: 1, differ: 1, text: 1, visuals: 1, edited: 0 } });
+    // A row the table refuses: the write fails whole, named and counted, the body as it was.
+    await asOwner(`REVOKE INSERT ON content_visuals FROM parikshaa_app`);
+    const lines: string[] = [];
+    const refused = await reprojectLive({ ...stores(), orgId: ORG, dryRun: false, log: (l) => lines.push(l) });
+    expect(refused).toMatchObject({ failed: 1, lessons: { rewritten: 0 } });
+    expect(lines.join("\n")).toContain(`lesson ${LESSON} v1 could not be written (`);
+    expect(await body()).toContain(NEW_RUN);
+    expect(await body()).not.toContain("[[visual:");
+    expect(await visualRows()).toEqual([]);
+    // Taken again: both.
+    await asOwner(`GRANT INSERT ON content_visuals TO parikshaa_app`);
+    expect(await reprojectLive({ ...stores(), orgId: ORG, dryRun: false })).toMatchObject({ failed: 0, lessons: { rewritten: 1, visuals: 1 } });
+    expect(await body()).toBe(now.lesson);
+    expect(await visualRows()).toEqual([FIB_ROW]);
   });
 
   it("leaves a row changed after it was read (a publish, a staff edit) and says so; the next run reads it again, and leaves a staff edit unless forced", async () => {
@@ -265,6 +306,8 @@ describe("writing the live rows' text again (plan 142p, 142r, lane 1A)", () => {
     expect(wrote).toMatchObject({ lessons: { differ: 1, rewritten: 0, changed: 1 }, problems: { rewritten: 1 } });
     expect(lines.join("\n")).toContain(`lesson ${LESSON} changed while its text was being written again; left for the next run`);
     expect(await body()).toBe("A staff edit.");
+    // Nor its dry run's row: the write that would have marked it wrote nothing.
+    expect(await visualRows()).toEqual([]);
     expect(await editorial(PROBLEM)).toBe(now.problem);
   });
 
@@ -291,6 +334,8 @@ describe("writing the live rows' text again (plan 142p, 142r, lane 1A)", () => {
     expect(await editorial(PROBLEM)).toBe("A staff fix.");
     expect(await body()).toBe(fixed);
     expect(await untouched()).toEqual(before);
+    // Its dry run is left with it: no row for a text that does not mark it.
+    expect(await visualRows()).toEqual([]);
 
     const forced: string[] = [];
     expect(await reprojectLive({ ...stores(), orgId: ORG, dryRun: false, force: true, log: (l) => forced.push(l) })).toMatchObject({
@@ -300,6 +345,7 @@ describe("writing the live rows' text again (plan 142p, 142r, lane 1A)", () => {
     expect(forced.join("\n")).toContain("over text a publish did not write (--force)");
     expect(await editorial(PROBLEM)).toBe(now.problem);
     expect(await body()).toBe(now.lesson);
+    expect(await visualRows()).toEqual([FIB_ROW]);
   });
 
   it("leaves an item it cannot project, names it, and goes on", async () => {
@@ -376,7 +422,7 @@ describe("writing the live rows' texts in other languages (plan H3)", () => {
       // The manifest's two tracks; os-basics has no item placed, so only dsa-cp is on the site.
       tracks: { declared: 2, rows: 1, differ: 1, modules: 2 },
     });
-    expect(formatReproject(ORG, dry)).toContain("lessons' quiz and hands-on problems: 4 of 4 would be written again (0 text, 4 texts in other languages, 0 time limits, 0 search fields)");
+    expect(formatReproject(ORG, dry)).toContain("lessons' quiz and hands-on problems: 4 of 4 would be written again (0 text, 4 texts in other languages, 0 time limits, 0 search fields, 0 dry runs, 0 pictures)");
     expect((await asOwner<{ n: number }>(`SELECT count(*)::int AS n FROM practice_problems WHERE translations <> '{}'`))[0]!.n).toBe(0);
 
     const wrote = await reprojectLive({ ...stores(), orgId: ORG, dryRun: false, pageSize: 1 });
@@ -461,7 +507,7 @@ describe("writing the live rows' texts in other languages (plan H3)", () => {
     expect(lines.join("\n")).toContain("problem apt-quant-two-numbers v1: the row would refuse its texts in other languages (");
     expect(lines.join("\n")).toContain(`lesson ${LESSON}'s problem ${LESSON}-q1: the row would refuse its texts in other languages (`);
     expect(lines.join("\n")).toMatch(/options: 4 of them, the question has 3/);
-    expect(formatReproject(ORG, dry)).toContain("problems' editorials: 2 of 3 would be written again (0 text, 2 texts in other languages, 0 time limits, 0 search fields); 1 whose row would refuse their texts in other languages");
+    expect(formatReproject(ORG, dry)).toContain("problems' editorials: 2 of 3 would be written again (0 text, 2 texts in other languages, 0 time limits, 0 search fields, 0 dry runs, 0 pictures); 1 whose row would refuse their texts in other languages");
 
     // The write: the rest written, those two left as they are; then the import's stages run.
     const wrote = await reprojectLive({ ...stores(), orgId: ORG, dryRun: false });
@@ -518,7 +564,7 @@ describe("writing a live problem's time limits and a row's search fields again (
       lessons: { rows: 1, differ: 1, text: 0, limits: 0, seo: 1 },
       children: { rows: 4, differ: 0 },
     });
-    expect(formatReproject(ORG, dry)).toContain("problems' editorials: 1 of 3 would be written again (0 text, 0 texts in other languages, 1 time limits, 1 search fields)");
+    expect(formatReproject(ORG, dry)).toContain("problems' editorials: 1 of 3 would be written again (0 text, 0 texts in other languages, 1 time limits, 1 search fields, 0 dry runs, 0 pictures)");
     expect((await question(PROBLEM)).limits).toEqual({ timeMs: 3000, memoryMb: 256 });
 
     const lines: string[] = [];

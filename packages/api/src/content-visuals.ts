@@ -121,6 +121,20 @@ export interface VisualBuild {
   readonly reused: readonly string[];
   readonly problems: readonly string[];
   readonly warnings: readonly string[];
+  /** The ones that did not build for what the item holds (not the runner's fault), for `built.visualFailures`. */
+  readonly failed: readonly VisualFailure[];
+}
+
+/**
+ * A traced visual that did not build, as `built.visualFailures` keeps it (lane 3A): for the inputs it was made from
+ * (`inputsHash`, PLAN D7) the harness gives the same refusal again, so the upload's check does not run it again for a
+ * new version that changed none of them (a writer's new editorial, the text-only path); the visuals command does.
+ */
+export interface VisualFailure {
+  readonly id: string;
+  readonly gen: string;
+  readonly inputsHash: string;
+  readonly problems: readonly string[];
 }
 
 /** The item's traced dry runs (`data.schema` trace@1), in order. */
@@ -148,12 +162,23 @@ export function builtVisualsOf(built: unknown): readonly BuiltVisual[] {
   );
 }
 
-/** `built` with the item's traced visuals in place of the ones it held: others (an authored visual, later) stay. */
-export function withVisuals(built: unknown, item: unknown, visuals: readonly BuiltVisual[]): Record<string, unknown> {
-  const base = isObj(built) ? built : {};
+/** The traced visuals a draft's `built` says did not build, as this module wrote them. */
+export function visualFailuresOf(built: unknown): readonly VisualFailure[] {
+  if (!isObj(built) || !Array.isArray(built.visualFailures)) return [];
+  return (built.visualFailures as unknown[]).filter(
+    (f): f is VisualFailure => isObj(f) && typeof f.id === "string" && typeof f.gen === "string" && typeof f.inputsHash === "string" && Array.isArray(f.problems) && f.problems.every((p) => typeof p === "string"),
+  );
+}
+
+/**
+ * `built` with the item's traced visuals in place of the ones it held: others (an authored visual, later) stay. And
+ * the ones that did not build (`failed`) in place of the failures it held: none, when none is given.
+ */
+export function withVisuals(built: unknown, item: unknown, visuals: readonly BuiltVisual[], failed: readonly VisualFailure[] = []): Record<string, unknown> {
+  const { visualFailures: _, ...base } = isObj(built) ? built : {};
   const traced = new Set(traceVisualsOf(item).map((v) => v.id));
   const kept = Array.isArray(base.visuals) ? (base.visuals as unknown[]).filter((v) => !(isObj(v) && typeof v.id === "string" && (traced.has(v.id) || v.source === "trace"))) : [];
-  return { ...base, visuals: [...kept, ...visuals] };
+  return { ...base, visuals: [...kept, ...visuals], ...(failed.length === 0 ? {} : { visualFailures: failed }) };
 }
 
 // --- one visual ------------------------------------------------------------------------------------
@@ -172,10 +197,18 @@ interface BuiltTestLike {
   readonly expected: string;
 }
 
-const builtTests = (built: unknown): readonly BuiltTestLike[] =>
-  isObj(built) && Array.isArray(built.tests)
-    ? (built.tests as unknown[]).filter((t): t is BuiltTestLike => isObj(t) && typeof t.id === "string" && typeof t.input === "string" && typeof t.expected === "string")
-    : [];
+const isTestLike = (t: unknown): t is BuiltTestLike => isObj(t) && typeof t.id === "string" && typeof t.input === "string" && typeof t.expected === "string";
+
+/**
+ * The gates' tests a built holds: inline, or, where storage keeps them (test-sets.ts), the samples its reference
+ * carries, whole. So a published item's built, whose tests went to storage, still names its visible samples.
+ */
+const builtTests = (built: unknown): readonly BuiltTestLike[] => {
+  if (!isObj(built)) return [];
+  if (Array.isArray(built.tests)) return (built.tests as unknown[]).filter(isTestLike);
+  const stored = built.storedTests;
+  return isObj(stored) && Array.isArray(stored.samples) ? (stored.samples as unknown[]).filter(isTestLike) : [];
+};
 
 /**
  * How much of one input another is, in order: the longest run of tokens both
@@ -458,12 +491,13 @@ export async function buildTraceVisual(o: {
   readonly built?: unknown;
   readonly previous?: BuiltVisual;
   readonly nonce?: () => string;
-}): Promise<{ readonly visual: BuiltVisual | null; readonly reused: boolean; readonly problems: string[]; readonly warnings: string[] }> {
+}): Promise<{ readonly visual: BuiltVisual | null; readonly reused: boolean; readonly problems: string[]; readonly warnings: string[]; readonly inputsHash?: string }> {
   const { item, visual } = o;
   const at = `visual ${visual.id}`;
   const problems: string[] = [];
   const warnings: string[] = [];
-  const fail = () => ({ visual: null, reused: false, problems, warnings });
+  let made: string | undefined;
+  const fail = () => ({ visual: null, reused: false, problems, warnings, ...(made === undefined ? {} : { inputsHash: made }) });
   if (!VISUAL_KEY.test(visual.id)) {
     problems.push(`${at}: the id is not one a marker can name (a-z, 0-9 and -, up to 40)`);
     return fail();
@@ -474,6 +508,7 @@ export async function buildTraceVisual(o: {
     return fail();
   }
   const inputsHash = visualInputsHash(item, visual, input);
+  made = inputsHash;
   if (o.previous !== undefined && o.previous.inputsHash === inputsHash && o.previous.gen === TRACE_GEN) return { visual: o.previous, reused: true, problems, warnings: [...o.previous.warnings] };
   const python = item.solutions.find((s) => s.role === "reference" && s.lang === "python");
   if (python === undefined) {
@@ -559,29 +594,62 @@ export async function buildTraceVisual(o: {
   };
 }
 
+/** Whether a built visual is the one the item's visual makes now: the same harness, and the same inputs (PLAN D7). */
+function isCurrent(dsa: DsaItem, visual: Visual, built: unknown, old: BuiltVisual | undefined): old is BuiltVisual {
+  if (old === undefined || old.gen !== TRACE_GEN) return false;
+  const input = traceInput(dsa, visual, built);
+  return typeof input !== "string" && visualInputsHash(dsa, visual, input) === old.inputsHash;
+}
+
 /** Whether every traced visual of an item is built already for what it holds: nothing would run. */
 export function visualsCurrent(item: unknown, built: unknown): boolean {
   const traced = traceVisualsOf(item);
   if (traced.length === 0) return true;
   const dsa = defaultSet(item as DsaItem);
   const previous = builtVisualsOf(built);
-  return traceVisualsOf(dsa).every((v) => {
+  return traceVisualsOf(dsa).every((v) => isCurrent(dsa, v, built, previous.find((p) => p.id === v.id)));
+}
+
+/**
+ * The item's traced visuals whose built doc is the one they make now, in the item's order: what publishing writes to
+ * `content_visuals` and marks in the editorial (content-publish.ts `visualsOf`; plan P20a, lane 3A). A visual whose
+ * doc was built for other inputs (a new version's caption, Hinglish or reference: a text-only import keeps the
+ * earlier built, lane 2A) or never built is not among them: Learn shows its alt text until it is built again.
+ */
+export function currentVisuals(item: unknown, built: unknown): readonly BuiltVisual[] {
+  if (traceVisualsOf(item).length === 0) return [];
+  const dsa = defaultSet(item as DsaItem);
+  const previous = builtVisualsOf(built);
+  return traceVisualsOf(dsa).flatMap((v) => {
     const old = previous.find((p) => p.id === v.id);
-    if (old === undefined || old.gen !== TRACE_GEN) return false;
-    const input = traceInput(dsa, v, built);
-    return typeof input !== "string" && visualInputsHash(dsa, v, input) === old.inputsHash;
+    return isCurrent(dsa, v, built, old) ? [old] : [];
   });
 }
 
-/** Every traced visual of an item, each built or kept. The item's `{{name}}` are filled from its default set first, as the gates do. */
-export async function buildItemVisuals(item: unknown, run: Run, o: { readonly built?: unknown; readonly nonce?: () => string } = {}): Promise<VisualBuild> {
+/**
+ * Every traced visual of an item, each built or kept. The item's `{{name}}` are filled from its default set first, as
+ * the gates do. With `knownFailures`, a visual `built.visualFailures` says did not build for the inputs it has now is
+ * not run again: its problems are given as they were (the upload's check; the visuals command runs every one).
+ */
+export async function buildItemVisuals(item: unknown, run: Run, o: { readonly built?: unknown; readonly nonce?: () => string; readonly knownFailures?: boolean } = {}): Promise<VisualBuild> {
   const dsa = defaultSet(item as DsaItem);
   const previous = builtVisualsOf(o.built);
+  const known = o.knownFailures === true ? visualFailuresOf(o.built) : [];
   const visuals: BuiltVisual[] = [];
   const reused: string[] = [];
   const problems: string[] = [];
   const warnings: string[] = [];
+  const failed: VisualFailure[] = [];
   for (const visual of traceVisualsOf(dsa)) {
+    const before = known.find((f) => f.id === visual.id && f.gen === TRACE_GEN);
+    if (before !== undefined) {
+      const input = traceInput(dsa, visual, o.built);
+      if (typeof input !== "string" && visualInputsHash(dsa, visual, input) === before.inputsHash) {
+        problems.push(...before.problems);
+        failed.push(before);
+        continue;
+      }
+    }
     const old = previous.find((p) => p.id === visual.id);
     const r = await buildTraceVisual({ item: dsa, visual, run, built: o.built, ...(old === undefined ? {} : { previous: old }), ...(o.nonce === undefined ? {} : { nonce: o.nonce }) });
     problems.push(...r.problems);
@@ -589,9 +657,9 @@ export async function buildItemVisuals(item: unknown, run: Run, o: { readonly bu
     if (r.visual !== null) {
       visuals.push(r.visual);
       if (r.reused) reused.push(visual.id);
-    }
+    } else if (r.inputsHash !== undefined) failed.push({ id: visual.id, gen: TRACE_GEN, inputsHash: r.inputsHash, problems: r.problems.slice(0, 6) });
   }
-  return { visuals, reused, problems, warnings };
+  return { visuals, reused, problems, warnings, failed };
 }
 
 // --- many items ----------------------------------------------------------------------------------

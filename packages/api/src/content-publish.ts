@@ -1,20 +1,42 @@
-import { isTextLanguage, questionId, validateQuestion, type CodeQuestion, type CodeTest, type Question, type TextLanguage } from "@parikshaa/core";
+import { createHash } from "node:crypto";
+import {
+  buildAuthored,
+  guardVisualDoc,
+  isTextLanguage,
+  questionId,
+  validateQuestion,
+  VISUAL_LIMITS,
+  type CodeQuestion,
+  type CodeTest,
+  type Question,
+  type TextLanguage,
+  type VisualDoc,
+} from "@parikshaa/core";
 import {
   contentSeo,
   lessonTextOverlay,
   moduleTextOverlay,
   seoOf,
+  STORED_VISUAL_KINDS,
   type ContentSeo,
   problemTextOverlay,
   trackTextOverlay,
   type ContentType,
   type GateProblem,
+  type MediaText,
+  type MediaUseInput,
   type ModuleTextOverlay,
+  type StoredVisualKind,
   type TrackTextOverlay,
   type Translations,
+  type VisualAlt,
+  type VisualInput,
 } from "@parikshaa/store";
+import { canonicalJson } from "./content-bundle.js";
 import { defaultSet, type Built, type BuiltTest } from "./content-gates.js";
+import { collectMedia } from "./content-media-refs.js";
 import { localizeItem } from "./content-text.js";
+import { currentVisuals, traceVisualsOf } from "./content-visuals.js";
 import { newlinesAsSpaces } from "./linear-text.js";
 import type { ContentChecker, DsaItem, HandsOn, KeptHandsOn, LessonItem, LessonSection, LessonTextOverlay, McqItem, ProblemTextOverlay, SqlItem, Tags, Visual } from "./content/types.js";
 import type { KeptTests } from "./test-sets.js";
@@ -32,6 +54,24 @@ import type { KeptTests } from "./test-sets.js";
  * for them (CONTENT-FORMAT §12). Each language's time limit goes in the
  * question (`limits.timeMsByLanguage`, beside the largest as `timeMs`), and the
  * search fields (`seo`) on the problem's or lesson's row (`pageSeo`).
+ *
+ * Dry runs (plan P20a, lane 3A): each visual Learn can draw is a row of
+ * `content_visuals` (`visualsOf`), and the text keeps its marker,
+ * `[[visual:<id>]]`, where it stands: a DSA editorial's traced dry run whose
+ * doc is built for what the item holds now (content-visuals.ts), a lesson
+ * section's hand-written one (frames@1) as it builds (`buildAuthored`). Every
+ * other visual is text, as before: its alt, a frames@1 dry run's numbered
+ * captions, a table's cells as a GFM table (coordinator, 8 Dec 2026: the 14
+ * lesson tables stay tables, with no row). A marker is never written without
+ * its row: publishing writes both in one transaction (content-uploads.ts
+ * SiteWriter, ContentStore.setLiveText), and a reader without the player gets
+ * each marker as its alt text (core content-markers.ts `withMarkerAlt`).
+ *
+ * Pictures (plan P20b): each `[[img:<key>]]` stays in the text, and the
+ * picture it names is a use (`content_media_uses`) of the row it shows on,
+ * opened by the lock that guards its text (`mediaOf`): a problem's statement
+ * or editorial, or the lesson (a lesson's quiz and hands-on problems take the
+ * lesson's). An MCQ's `images[]` are its question's `images` too, by hash.
  */
 
 export interface ProblemProjection {
@@ -52,9 +92,21 @@ export interface LessonProjection {
   readonly videoUrl: string;
 }
 
+/**
+ * What an item is published as. `visuals`: the dry runs its text marks (`[[visual:<key>]]`), each a `content_visuals`
+ * row of the problem (opened with its editorial) or of the lesson; none in a format before `now`. `media`: the
+ * pictures its texts show, as uses of its rows (`mediaOf`).
+ */
 export type Projection =
-  | { readonly kind: "problem"; readonly problem: ProblemProjection }
-  | { readonly kind: "lesson"; readonly lesson: LessonProjection; readonly quiz: readonly ProblemProjection[]; readonly handsOn: readonly ProblemProjection[] }
+  | { readonly kind: "problem"; readonly problem: ProblemProjection; readonly visuals: readonly VisualInput[]; readonly media: ItemMedia }
+  | {
+      readonly kind: "lesson";
+      readonly lesson: LessonProjection;
+      readonly quiz: readonly ProblemProjection[];
+      readonly handsOn: readonly ProblemProjection[];
+      readonly visuals: readonly VisualInput[];
+      readonly media: ItemMedia;
+    }
   | { readonly kind: "none"; readonly reason: string };
 
 export const NOT_ON_LEARN: Partial<Record<ContentType, string>> = {
@@ -108,17 +160,26 @@ const SAID: Readonly<Record<TextLanguage, Said>> = {
 };
 
 /**
- * How a published text is written: `now`; `142p`, as the server from plan 142p (3 Dec 2026) until lane 1A wrote it (a
- * dry run's steps without their loop state, a table visual as its description alone, a lesson's sections without
- * their callouts); or `before-142p`, as the server before plan 142p wrote it (an authored dry run as a table, `viz:`
- * markers in the code, a description in `*` whatever it holds). Only re-projecting the live rows asks for the earlier
- * two (content-reproject.ts): a row holding one of them was written by a publish, and is written again; a row holding
- * none was edited on the site, and is left.
+ * How a published text is written: `now`; `before-3a`, as the server from lane 1A until lane 3A wrote it (every
+ * visual as text, no `[[visual:<id>]]` marker: what `now` writes for a visual Learn cannot draw, and what a publish
+ * writes first, before the rows and markers, content-uploads.ts SiteWriter); `142p`, as the server from plan 142p (3
+ * Dec 2026) until lane 1A wrote it (a dry run's steps without their loop state, a table visual as its description
+ * alone, a lesson's sections without their callouts); or `before-142p`, as the server before plan 142p wrote it (an
+ * authored dry run as a table, `viz:` markers in the code, a description in `*` whatever it holds). Only
+ * re-projecting the live rows asks for the earlier three (content-reproject.ts): a row holding one of them was
+ * written by a publish, and is written again; a row holding none was edited on the site, and is left.
  */
-export type TextFormat = "now" | "142p" | "before-142p";
+export type TextFormat = "now" | "before-3a" | "142p" | "before-142p";
 
-/** The formats a publish has written, newest first: what re-projecting takes for a row a publish wrote. */
-export const TEXT_FORMATS: readonly TextFormat[] = ["now", "142p", "before-142p"];
+/**
+ * The formats a publish has written, newest first: what re-projecting takes for a row a publish wrote. A format a new
+ * server stops writing goes in here, or re-projecting takes every row an earlier one wrote for a staff edit, and
+ * leaves it (lane 3A: 1,672 editorials and 112 lessons would never get their dry runs, and nothing would say why).
+ */
+export const TEXT_FORMATS: readonly TextFormat[] = ["now", "before-3a", "142p", "before-142p"];
+
+/** Whether a format writes what lane 1A added: a dry run step's loop state, a table visual's cells, a lesson section's callout. */
+const since1A = (format: TextFormat) => format === "now" || format === "before-3a";
 
 /**
  * A line of text in italics. The brand Markdown has no escapes, and its `*` emphasis ends at the next `*`: a
@@ -168,7 +229,8 @@ function tableMarkdown(data: Readonly<Record<string, unknown>>): string | null {
 }
 
 /**
- * A visual as text, until Learn draws them (P15, P20a): anything as what it shows, its `alt`. An authored dry run
+ * A visual as text, where Learn does not draw it (`visualsOf` gives no row for it, or a format before `now`): anything
+ * as what it shows, its `alt`. An authored dry run
  * (frames@1) then lists its steps' captions, numbered (plan 142p, 3 Dec 2026: the 112 S0-S5 lesson dry runs went live
  * as the table below, a line of pipes with an empty Note column: frames@1 keeps a step's text in `caption`, and the
  * brand Markdown has no table); a step whose label holds the loop's state (an `=`: `i = 1`, `a = 1, b = 2`; 144 of the
@@ -181,13 +243,13 @@ export function visualText(visual: Visual, format: TextFormat = "now"): string {
   const frames = visual.data.frames;
   const alt = emphasised(visual.alt, format);
   if (format !== "before-142p" && visual.data.schema === FRAMES_SCHEMA && Array.isArray(frames)) {
-    const state = (f: Record<string, unknown>) => (format === "now" && typeof f.step === "string" && f.step.includes("=") ? `${inlineCode(f.step.trim())}: ` : "");
+    const state = (f: Record<string, unknown>) => (since1A(format) && typeof f.step === "string" && f.step.includes("=") ? `${inlineCode(f.step.trim())}: ` : "");
     const steps = frames.flatMap((f) =>
       typeof f === "object" && f !== null && typeof f.caption === "string" && f.caption.trim() !== "" ? [`${state(f as Record<string, unknown>)}${newlinesAsSpaces(f.caption.trim())}`] : [],
     );
     return [alt, ...(steps.length === 0 ? [] : ["", ...steps.map((c, i) => `${i + 1}. ${c}`)])].join("\n");
   }
-  if (format === "now" && visual.kind === "table") {
+  if (since1A(format) && visual.kind === "table") {
     const table = tableMarkdown(visual.data);
     if (table !== null) return `${alt}\n\n${table}`;
   }
@@ -246,14 +308,204 @@ export function stripVizMarkers(src: string): string {
     .join("");
 }
 
-/** The editorial with its markers replaced: the references' code for `[[code-tabs]]` (without dry-run markers), each visual as text. */
-function editorialText(md: string, code: readonly { readonly lang: string; readonly src: string }[], visuals: readonly Visual[], format: TextFormat): string {
+/**
+ * The editorial with its markers replaced: the references' code for `[[code-tabs]]` (without dry-run markers), each
+ * visual as text, but one Learn draws (`drawn`, its id): that one's marker stays, for the player.
+ */
+function editorialText(md: string, code: readonly { readonly lang: string; readonly src: string }[], visuals: readonly Visual[], format: TextFormat, drawn: ReadonlySet<string>): string {
   return md
     .replace(/\[\[code-tabs\]\]/g, () => code.map((c) => fenced(c.lang, format === "before-142p" ? c.src : stripVizMarkers(c.src))).join("\n\n"))
     .replace(/\[\[visual:([a-z0-9-]+)\]\]/g, (m, id: string) => {
+      if (drawn.has(id)) return m;
       const v = visuals.find((x) => x.id === id);
       return v === undefined ? m : visualText(v, format);
     });
+}
+
+// --- the dry runs Learn draws (plan P20a, lane 3A) ---------------------------------------------------------------
+
+/** The dry runs an item's text marks, as `content_visuals` rows (`visuals`), and why each other one is text (`asText`, for the author). */
+export interface ItemVisuals {
+  readonly visuals: readonly VisualInput[];
+  readonly asText: readonly string[];
+}
+
+const NO_VISUALS: ItemVisuals = { visuals: [], asText: [] };
+/** A visual's key, as `content_visuals` (0081) and the marker take it. */
+const VISUAL_KEY = /^[a-z0-9-]{1,40}$/;
+/** The 0081 checks on a row's size: each side over 0, at most 100,000. */
+const SIDE_MAX = 100_000;
+const BYTES_MIN = 2;
+
+/** A doc's alt as a row keeps it: each language's, when it has words, at most 2,000 characters (0081). */
+function rowAlt(doc: VisualDoc): VisualAlt | null {
+  const out: { en?: string; "hi-Latn"?: string } = {};
+  for (const lang of ["en", "hi-Latn"] as const) {
+    const text = doc.alt[lang];
+    if (typeof text !== "string" || text.trim() === "") continue;
+    if (text.length > VISUAL_LIMITS.alt) return null;
+    out[lang] = text;
+  }
+  return Object.keys(out).length === 0 ? null : out;
+}
+
+/**
+ * A doc as a `content_visuals` row, or why it cannot be one: checked by core's guard (a built doc is read back from
+ * `content_items.built`, written by an earlier server perhaps), then against the table's own checks (0081: frames 1 to
+ * 20, at most 262,144 bytes, a size, an alt), so `replaceFor` never refuses a row publishing gives it.
+ */
+function visualRow(
+  doc: unknown,
+  meta: { readonly key: string; readonly kind: string; readonly source: VisualInput["source"]; readonly lockedWith: VisualInput["lockedWith"] },
+): VisualInput | string {
+  if (!VISUAL_KEY.test(meta.key)) return "its id is not one a marker can name (a-z, 0-9 and -, up to 40)";
+  const guarded = guardVisualDoc(doc);
+  if (!guarded.ok) return `the doc is refused: ${guarded.error}`;
+  const checked = guarded.doc;
+  const text = canonicalJson(checked);
+  const bytes = Buffer.byteLength(text);
+  const frames = checked.frames.length;
+  const { w, h } = checked.size;
+  const alt = rowAlt(checked);
+  if (bytes < BYTES_MIN || bytes > VISUAL_LIMITS.bytes) return `the doc is ${bytes} bytes; at most ${VISUAL_LIMITS.bytes}`;
+  if (frames < 1 || frames > VISUAL_LIMITS.frames) return `${frames} frames; at most ${VISUAL_LIMITS.frames}`;
+  if (!(w > 0 && w <= SIDE_MAX && h > 0 && h <= SIDE_MAX)) return `its stage is ${w} by ${h}`;
+  if (alt === null) return `its alt text is empty or over ${VISUAL_LIMITS.alt} characters`;
+  const kind: StoredVisualKind = (STORED_VISUAL_KINDS as readonly string[]).includes(meta.kind) ? (meta.kind as StoredVisualKind) : "dry-run";
+  return {
+    key: meta.key,
+    kind,
+    source: meta.source,
+    lockedWith: meta.lockedWith,
+    alt,
+    size: { w, h },
+    doc: checked,
+    hash: createHash("sha256").update(text).digest("hex"),
+    bytes,
+    frames,
+  };
+}
+
+/** A DSA editorial's traced dry runs whose doc is built for what the item holds now (content-visuals.ts `currentVisuals`). */
+function dsaVisuals(item: unknown, built: unknown): ItemVisuals {
+  const traced = traceVisualsOf(defaultSet(item as DsaItem));
+  if (traced.length === 0) return NO_VISUALS;
+  const current = new Map(currentVisuals(item, built).map((v) => [v.id, v]));
+  const visuals: VisualInput[] = [];
+  const asText: string[] = [];
+  for (const v of traced) {
+    const doc = current.get(v.id);
+    if (doc === undefined) {
+      asText.push(`dry run ${v.id}: not built for what the item holds now; Learn shows its alt text until it is (the upload's check builds it, or the visuals command)`);
+      continue;
+    }
+    if (visuals.some((x) => x.key === v.id)) continue;
+    const row = visualRow(doc.doc, { key: v.id, kind: v.kind, source: "trace", lockedWith: "editorial" });
+    if (typeof row === "string") asText.push(`dry run ${v.id}: ${row}; Learn shows its alt text`);
+    else visuals.push(row);
+  }
+  return { visuals, asText };
+}
+
+/**
+ * A lesson's hand-written dry runs (frames@1, one a section at most), each built with its Hinglish from the item's
+ * `translations["hi-Latn"]` mirror (sections by position, as `localizeItem` reads them). Only for an item in English:
+ * a doc's text is English, its Hinglish beside it. A table (`kind: table`) and anything else stay text; so does a
+ * dry run that does not build (its errors in `asText`), or a second one with the same id.
+ */
+function lessonVisuals(item: unknown): ItemVisuals {
+  const lesson = defaultSet(item as LessonItem);
+  const sections = Array.isArray(lesson.sections) ? lesson.sections : [];
+  if (!sections.some((s) => s.visual?.data?.schema === FRAMES_SCHEMA)) return NO_VISUALS;
+  const { own } = itemLanguages(lesson);
+  const tr = (lesson as { translations?: unknown }).translations;
+  const hg = own === "en" && isRecord(tr) && isRecord(tr["hi-Latn"]) && Array.isArray(tr["hi-Latn"].sections) ? (tr["hi-Latn"].sections as unknown[]) : [];
+  const visuals: VisualInput[] = [];
+  const asText: string[] = [];
+  sections.forEach((s, i) => {
+    const v = s.visual;
+    if (v === undefined || v.data?.schema !== FRAMES_SCHEMA) return;
+    if (visuals.some((x) => x.key === v.id)) {
+      asText.push(`dry run ${v.id}: a second visual with this id in the lesson; shown as text`);
+      return;
+    }
+    if (own !== "en") {
+      asText.push(`dry run ${v.id}: a lesson in ${own}: Learn draws a dry run in English with its Hinglish; shown as text`);
+      return;
+    }
+    const mirror = hg[i];
+    const built = buildAuthored(v, isRecord(mirror) ? mirror.visual : undefined);
+    const errors = built.problems.filter((p) => p.level === "error").map((p) => p.message);
+    if (built.doc === null) {
+      asText.push(`dry run ${v.id} does not build (${errors.join("; ") || "no doc"}); shown as text`);
+      return;
+    }
+    const row = visualRow(built.doc, { key: v.id, kind: v.kind, source: "authored", lockedWith: "lesson" });
+    if (typeof row === "string") asText.push(`dry run ${v.id}: ${row}; shown as text`);
+    else visuals.push(row);
+  });
+  return { visuals, asText };
+}
+
+/**
+ * The dry runs Learn draws for an item, as publishing writes them to `content_visuals` (plan P20a, lane 3A; F2 §3.5):
+ * a DSA problem's traced ones whose doc `built` holds for what the item holds now (each opened with the editorial), a
+ * lesson's hand-written ones as they build (each opened with the lesson). The text marks each of them
+ * (`[[visual:<key>]]`) and shows every other visual as text (`visualText`); `asText` says why one is text. Pure, so
+ * the gates, publishing and re-projecting work out the same rows.
+ */
+export function visualsOf(type: ContentType, item: unknown, built: unknown): ItemVisuals {
+  if (!isRecord(item)) return NO_VISUALS;
+  if (type === "dsa-problem") return dsaVisuals(item, built);
+  if (type === "lesson") return lessonVisuals(item);
+  return NO_VISUALS;
+}
+
+/** A row's dry run as `content_visuals` holds it (`LiveVisual`), as far as `liveDrawn` reads it. */
+export interface LiveDrawnRow {
+  readonly key: string;
+  readonly kind: string;
+  readonly source: VisualInput["source"];
+  readonly lockedWith: VisualInput["lockedWith"];
+  readonly itemSlug: string;
+  readonly itemVersion: number;
+}
+
+/**
+ * Of a live row's dry runs, the keys re-projecting draws as they are (content-reproject.ts, `project`'s `live`): each
+ * one `visualsOf` no longer gives, though the item still has it as a dry run Learn draws (the same key, kind, source
+ * and lock), written for this very version. Its doc was built for this version's item, and is not current only
+ * because what builds it changed since (a new trace harness, `TRACE_GEN`) or cannot be read back here: its row and
+ * its marker stay until the visuals command builds it again, rather than the text showing its alt in the meantime.
+ */
+export function liveDrawn(type: ContentType, item: unknown, now: readonly VisualInput[], rows: readonly LiveDrawnRow[], from: { readonly slug: string; readonly version: number }): ReadonlySet<string> {
+  if (!isRecord(item) || rows.length === 0) return NONE_DRAWN;
+  const drawable = drawableVisuals(type, item);
+  const drawn = drawnOf(now);
+  const out = new Set<string>();
+  for (const r of rows) {
+    const want = drawable.get(r.key);
+    if (want === undefined || drawn.has(r.key) || r.itemSlug !== from.slug || r.itemVersion !== from.version) continue;
+    if (r.kind === want.kind && r.source === want.source && r.lockedWith === want.lockedWith) out.add(r.key);
+  }
+  return out;
+}
+
+/** The dry runs an item has that Learn draws once built, by id: what `visualsOf` makes a row of, when it builds. */
+function drawableVisuals(type: ContentType, item: Record<string, unknown>): ReadonlyMap<string, { readonly kind: StoredVisualKind; readonly source: VisualInput["source"]; readonly lockedWith: VisualInput["lockedWith"] }> {
+  const stored = (kind: string): StoredVisualKind => ((STORED_VISUAL_KINDS as readonly string[]).includes(kind) ? (kind as StoredVisualKind) : "dry-run");
+  const out = new Map<string, { kind: StoredVisualKind; source: VisualInput["source"]; lockedWith: VisualInput["lockedWith"] }>();
+  if (type === "dsa-problem") {
+    for (const v of traceVisualsOf(defaultSet(item as unknown as DsaItem))) if (!out.has(v.id)) out.set(v.id, { kind: stored(v.kind), source: "trace", lockedWith: "editorial" });
+  } else if (type === "lesson") {
+    const lesson = defaultSet(item as unknown as LessonItem);
+    if (itemLanguages(lesson).own !== "en") return out;
+    for (const s of Array.isArray(lesson.sections) ? lesson.sections : []) {
+      const v = s.visual;
+      if (v !== undefined && v.data?.schema === FRAMES_SCHEMA && !out.has(v.id)) out.set(v.id, { kind: stored(v.kind), source: "authored", lockedWith: "lesson" });
+    }
+  }
+  return out;
 }
 
 const checkerOf = (c: ContentChecker | undefined): CodeQuestion["checker"] | undefined => (c === undefined || c.kind === "exact" ? undefined : c);
@@ -281,7 +533,7 @@ function timesByLanguage(item: DsaItem): { readonly timeMsByLanguage?: Readonly<
   return Object.keys(byLanguage).length === 0 ? {} : { timeMsByLanguage: byLanguage };
 }
 
-function dsa(original: DsaItem, built: Built, format: TextFormat): ProblemProjection {
+function dsa(original: DsaItem, built: Built, format: TextFormat, drawn: ReadonlySet<string>): ProblemProjection {
   const item = defaultSet(original);
   const references = item.languages.flatMap((lang) => item.solutions.filter((s) => s.role === "reference" && s.lang === lang).slice(0, 1));
   const checker = checkerOf(item.checker);
@@ -307,7 +559,7 @@ function dsa(original: DsaItem, built: Built, format: TextFormat): ProblemProjec
     question,
     difficulty: item.difficulty,
     tags: tagsOf(item.tags),
-    editorial: editorialText(item.editorial, references, item.visuals ?? [], format),
+    editorial: editorialText(item.editorial, references, item.visuals ?? [], format, drawn),
     hint: item.hints[0] ?? "",
   };
 }
@@ -328,11 +580,23 @@ function sql(original: SqlItem, built: Built, format: TextFormat, said: Said): P
     ...(item.order_matters ? {} : { checker: { kind: "unordered" as const } }),
   };
   const code = [item.reference, ...(item.alternatives ?? [])].map((src) => ({ lang: "sql", src }));
-  return { slug: item.slug, title: item.title, question, difficulty: item.difficulty, tags: tagsOf(item.tags), editorial: editorialText(item.editorial, code, [], format), hint: item.hints[0] ?? "" };
+  return { slug: item.slug, title: item.title, question, difficulty: item.difficulty, tags: tagsOf(item.tags), editorial: editorialText(item.editorial, code, [], format, NONE_DRAWN), hint: item.hints[0] ?? "" };
+}
+
+/** A picture the worker phase put in the library for a key of the item (`built.media`, plan P18): its hash. */
+function pictureOf(built: unknown, key: string): string | undefined {
+  const media = typeof built === "object" && built !== null ? (built as { media?: unknown }).media : undefined;
+  const found = isRecord(media) ? media[key] : undefined;
+  return isRecord(found) && typeof found.sha256 === "string" ? found.sha256 : undefined;
 }
 
 function mcq(original: McqItem, built: Built, said: Said): ProblemProjection {
   const item = defaultSet(original);
+  // Its pictures with the stem (`images[]`, F3 §3.5): the library's, by hash, each with its alt, in this language.
+  const images = (item.images ?? []).flatMap((image, i) => {
+    const media = pictureOf(built, `stem-${i + 1}`) ?? image.media;
+    return media === undefined ? [] : [{ media, alt: image.alt }];
+  });
   const values = built.values ?? {};
   const fill = (s: string) => s.replace(/\{\{([a-z][a-z0-9_]{0,30})\}\}/g, (m, n: string) => (n in values ? String(values[n]) : m));
   const stem = fill(item.stem) + (item.kind === "numeric" && item.unit !== undefined ? `\n\n${said.unit(item.unit)}` : "");
@@ -341,12 +605,13 @@ function mcq(original: McqItem, built: Built, said: Said): ProblemProjection {
     item.kind === "numeric"
       ? { id: questionId(item.slug), kind: "numeric", stem, maxScore: 1, rubric: [], expected: item.answer ?? 0, tolerance: item.tolerance ?? 0, ...passage }
       : { id: questionId(item.slug), kind: "mcq", stem, maxScore: 1, rubric: [], options: (item.options ?? []).map(fill), correctIndex: item.correct ?? 0, ...passage };
+  const pictured: Question = images.length === 0 ? question : { ...question, images };
   // From the default set, like every other text: a shortcut may name a variant parameter ({{up}}).
   const shortcut = (item as { shortcut?: string }).shortcut;
   return {
     slug: item.slug,
     title: item.title,
-    question,
+    question: pictured,
     difficulty: item.difficulty,
     tags: tagsOf(item.tags, [item.section, item.topic]),
     editorial: fill(item.explanation) + (shortcut === undefined ? "" : `\n\n> **Shortcut:** ${fill(shortcut)}`),
@@ -428,16 +693,18 @@ function callout(kind: string, text: string): string | null {
 }
 
 /**
- * A lesson's sections as Markdown: a heading each, its text, its code, its picture as text, its questions and answers.
- * A section of a kind with a callout (`SECTION_CALLOUTS`; `now` only) has its text and, when no code or picture stands
- * between them, its questions and answers in the callout, under its heading; a text a callout cannot hold stays as it was.
+ * A lesson's sections as Markdown: a heading each, its text, its code, its picture, its questions and answers. A
+ * section of a kind with a callout (`SECTION_CALLOUTS`; since lane 1A) has its text and, when no code or picture
+ * stands between them, its questions and answers in the callout, under its heading; a text a callout cannot hold
+ * stays as it was. Its picture is its marker, `[[visual:<id>]]`, a paragraph of its own, when Learn draws it (`drawn`:
+ * the ids `visualsOf` gives a row, in `now` only), else text (`visualText`).
  */
-export function lessonBody(item: LessonItem, format: TextFormat = "now"): string {
+export function lessonBody(item: LessonItem, format: TextFormat = "now", drawn: ReadonlySet<string> = NONE_DRAWN): string {
   const parts: string[] = [];
   for (const s of item.sections) {
     parts.push(`## ${s.heading}`);
     const qa = (s.qa ?? []).map((x) => `**Q:** ${x.q}\n\n**A:** ${x.a}`);
-    const kind = format === "now" ? SECTION_CALLOUTS[s.kind] : undefined;
+    const kind = since1A(format) ? SECTION_CALLOUTS[s.kind] : undefined;
     // The questions go in the callout only when nothing comes between them and the text, so the order stays.
     const together = (s.code ?? []).length === 0 && s.visual === undefined;
     const inside = [s.body.trim(), ...(together ? qa : [])].filter((t) => t !== "");
@@ -448,13 +715,13 @@ export function lessonBody(item: LessonItem, format: TextFormat = "now"): string
       if (c.caption !== undefined) parts.push(emphasised(c.caption, format));
       if (c.expected_output !== undefined) parts.push(`Output:\n\n${fenced("text", c.expected_output)}`);
     }
-    if (s.visual !== undefined) parts.push(visualText(s.visual, format));
+    if (s.visual !== undefined) parts.push(format === "now" && drawn.has(s.visual.id) ? `[[visual:${s.visual.id}]]` : visualText(s.visual, format));
     if (boxed === null || !together) parts.push(...qa);
   }
   return `${parts.join("\n\n")}\n`;
 }
 
-function lesson(original: LessonItem, format: TextFormat, said: Said): Extract<Projection, { kind: "lesson" }> {
+function lesson(original: LessonItem, format: TextFormat, said: Said, visuals: readonly VisualInput[], media: ItemMedia, drawn: ReadonlySet<string>): Extract<Projection, { kind: "lesson" }> {
   const item = defaultSet(original);
   const tags = tagsOf(item.tags, [item.course]);
   const quiz = item.quiz.map((q, i): ProblemProjection => {
@@ -496,9 +763,11 @@ function lesson(original: LessonItem, format: TextFormat, said: Said): Extract<P
   });
   return {
     kind: "lesson",
-    lesson: { slug: item.slug, title: item.title, body: lessonBody(item, format), estMinutes: Math.min(600, Math.max(1, item.est_minutes)), videoUrl: item.video_url ?? "" },
+    lesson: { slug: item.slug, title: item.title, body: lessonBody(item, format, drawn), estMinutes: Math.min(600, Math.max(1, item.est_minutes)), videoUrl: item.video_url ?? "" },
     quiz,
     handsOn,
+    visuals,
+    media,
   };
 }
 
@@ -521,24 +790,121 @@ export function shownText(type: ContentType, original: unknown): string {
   }
   if (type === "lesson") {
     const item = defaultSet(original as LessonItem);
-    return `${item.title}\n${lessonBody(item)}`;
+    return `${item.title}\n${lessonBody(item, "now", drawnOf(visualsOf(type, original, {}).visuals))}`;
   }
   return "";
 }
 
-/** What an item is published as; with `before-142p`, the text as the server before plan 142p wrote it (`TextFormat`). */
-export function project(type: ContentType, item: unknown, built: Built, format: TextFormat = "now"): Projection {
-  return projectSaying(type, item, built, format, SAID.en);
+/**
+ * What an item is published as; in a format before `now`, the text as an earlier server wrote it (`TextFormat`), with
+ * no visual drawn. `built` is what the gates made (its tests, an MCQ's values) and, for a DSA problem, its traced dry
+ * runs (`built.visuals`, content-visuals.ts). `live`: in `now`, the keys of the live row's dry runs that are drawn as
+ * they are though their doc is not built for what the item holds now (re-projecting: `liveDrawn`); a publish has none.
+ */
+export function project(type: ContentType, item: unknown, built: Built, format: TextFormat = "now", live: ReadonlySet<string> = NONE_DRAWN): Projection {
+  return projectSaying(type, item, built, format, SAID.en, drawnVisuals(type, item, built, format), mediaOf(type, item, built), liveIn(format, live));
 }
 
-/** `project()`, with publishing's own sentences in `said`'s language. */
-function projectSaying(type: ContentType, item: unknown, built: Built, format: TextFormat, said: Said): Projection {
-  if (type === "dsa-problem") return { kind: "problem", problem: dsa(item as DsaItem, built, format) };
-  if (type === "sql-problem") return { kind: "problem", problem: sql(item as SqlItem, built, format, said) };
-  if (type === "mcq") return { kind: "problem", problem: mcq(item as McqItem, built, said) };
-  if (type === "lesson") return lesson(item as LessonItem, format, said);
+/** The live row's dry runs drawn as they are (`project`'s `live`): in `now` only, as every marker is. */
+const liveIn = (format: TextFormat, live: ReadonlySet<string>): ReadonlySet<string> => (format === "now" ? live : NONE_DRAWN);
+
+/** The visuals a projection in `format` draws: `visualsOf`'s, in `now`; none in an earlier format. */
+const drawnVisuals = (type: ContentType, item: unknown, built: Built, format: TextFormat): readonly VisualInput[] => (format === "now" ? visualsOf(type, item, built).visuals : []);
+
+/** The ids of the visuals a text marks. */
+const drawnOf = (visuals: readonly VisualInput[]): ReadonlySet<string> => new Set(visuals.map((v) => v.key));
+const NONE_DRAWN: ReadonlySet<string> = new Set();
+
+/**
+ * `project()`, with publishing's own sentences in `said`'s language and `visuals` drawn (worked out from the item in
+ * its own language: a translation's text marks the same ones, and each doc holds both languages), and `live` too: the
+ * text marks them, and `visuals` (the rows to write) does not hold them.
+ */
+function projectSaying(type: ContentType, item: unknown, built: Built, format: TextFormat, said: Said, visuals: readonly VisualInput[], media: ItemMedia, live: ReadonlySet<string> = NONE_DRAWN): Projection {
+  const drawn = live.size === 0 ? drawnOf(visuals) : new Set([...drawnOf(visuals), ...live]);
+  if (type === "dsa-problem") return { kind: "problem", problem: dsa(item as DsaItem, built, format, drawn), visuals, media };
+  if (type === "sql-problem") return { kind: "problem", problem: sql(item as SqlItem, built, format, said), visuals: [], media };
+  if (type === "mcq") return { kind: "problem", problem: mcq(item as McqItem, built, said), visuals: [], media };
+  if (type === "lesson") return lesson(item as LessonItem, format, said, visuals, media, drawn);
   return { kind: "none", reason: NOT_ON_LEARN[type] ?? "Learn cannot show this yet." };
 }
+
+// --- the pictures its texts show (plan P20b) ---------------------------------------------------------------------
+
+/** The pictures an item's texts show, as uses of its rows (`content_media_uses`). */
+export interface ItemMedia {
+  /** The problem's or the lesson's own. */
+  readonly uses: readonly MediaUseInput[];
+  /** A lesson's quiz and hands-on problems', by their slug (each opened with the lesson). */
+  readonly children: Readonly<Record<string, readonly MediaUseInput[]>>;
+}
+
+const NO_MEDIA: ItemMedia = { uses: [], children: {} };
+
+/** A picture's text in each language: the item's, and each translation's where it gives one (at most 300 characters, 0082). */
+function mediaText(own: TextLanguage, base: string | undefined, translations: Readonly<Record<string, { readonly alt?: string; readonly caption?: string }>>, kind: "alt" | "caption"): MediaText {
+  const out: Partial<Record<TextLanguage, string>> = {};
+  const put = (lang: string, text: string | undefined) => {
+    if (isTextLanguage(lang) && typeof text === "string" && text.trim() !== "" && text.length <= 300) out[lang] = text;
+  };
+  put(own, base);
+  for (const [lang, t] of Object.entries(translations)) if (lang !== own) put(lang, t[kind]);
+  return out;
+}
+
+/**
+ * The pictures an item's texts show (plan P20b; F3 §3.5), as uses of the rows they show on: each picture the worker
+ * phase put in the library (`built.media`, by key) that a marker shows, or an MCQ's `images[]` (`stem-<n>`), with
+ * its alt and caption in each language. A problem's use opens with its statement or its editorial, the most open place
+ * a marker shows it (`collectMedia`); a lesson's, and its quiz and hands-on problems', with the lesson. Its tier is
+ * the item's. A picture no marker shows, or one without a hash in `built` (none before P18), is left out.
+ */
+export function mediaOf(type: ContentType, item: unknown, built: unknown): ItemMedia {
+  if (!isRecord(item) || !(LEARN_PAGES as readonly string[]).includes(type)) return NO_MEDIA;
+  const { entries, markers } = collectMedia(type, defaultSet(item));
+  if (entries.length === 0) return NO_MEDIA;
+  const own = itemLanguages(item).own;
+  const tier = item.tier === "premium" ? ("premium" as const) : ("public" as const);
+  const slug = typeof item.slug === "string" ? item.slug : "";
+  const use = (e: (typeof entries)[number], lockedWith: MediaUseInput["lockedWith"]): MediaUseInput | null => {
+    const sha256 = pictureOf(built, e.key) ?? e.media;
+    const alt = mediaText(own, e.alt, e.translations, "alt");
+    if (sha256 === undefined || Object.keys(alt).length === 0) return null;
+    const caption = mediaText(own, e.caption, e.translations, "caption");
+    return { key: e.key, sha256, lockedWith, tier, alt, ...(Object.keys(caption).length === 0 ? {} : { caption }) };
+  };
+  if (type !== "lesson") {
+    const uses = entries.flatMap((e) => (e.place === null || e.place === "lesson" ? [] : [use(e, e.place)].filter((u): u is MediaUseInput => u !== null)));
+    return { uses, children: {} };
+  }
+  // A lesson: each picture on the rows its markers are on (a quiz question's, a hands-on task's, or the lesson's own).
+  const lesson = defaultSet(item as unknown as LessonItem);
+  const rowOf = (at: string): string | null => {
+    const quiz = /^quiz\[(\d+)\]/.exec(at);
+    if (quiz !== null) return childSlug(slug, `q${Number(quiz[1]) + 1}`);
+    const task = /^hands_on\[(\d+)\]/.exec(at);
+    if (task !== null) {
+      const h = (lesson.hands_on ?? [])[Number(task[1])];
+      return h === undefined ? null : childSlug(slug, h.id);
+    }
+    return null;
+  };
+  const uses: MediaUseInput[] = [];
+  const children: Record<string, MediaUseInput[]> = {};
+  for (const e of entries) {
+    const u = use(e, "lesson");
+    if (u === null) continue;
+    const rows = new Set(markers.filter((m) => m.key === e.key).map((m) => rowOf(m.at)));
+    for (const row of rows) {
+      if (row === null) uses.push(u);
+      else (children[row] ??= []).push(u);
+    }
+  }
+  return { uses, children };
+}
+
+/** The types with a page on Learn. */
+const LEARN_PAGES: readonly ContentType[] = ["dsa-problem", "sql-problem", "mcq", "lesson"];
 
 /**
  * The gates' tests with each literal test's explanation in the item's language (F1 §3.5): the gates built them from
@@ -575,13 +941,13 @@ function explained(item: DsaItem, built: Built): Built {
  * language it is `project()`'s projection, byte for byte. Null when the item has no text in `lang`. Throws for a DSA
  * problem whose `built` lacks the tests its sample explanations go on (`explained`).
  */
-export function projectIn(type: ContentType, item: unknown, built: Built, lang: string): Projection | null {
+export function projectIn(type: ContentType, item: unknown, built: Built, lang: string, format: TextFormat = "now", live: ReadonlySet<string> = NONE_DRAWN): Projection | null {
   const localized = localizeItem(type, item, lang);
   if (localized === null) return null;
   // Checked in the item's own language too: its text there has the same explanations to lose.
   const builtIn = type === "dsa-problem" ? explained(localized as DsaItem, built) : built;
-  if (localized === item) return project(type, item, built);
-  return projectSaying(type, localized, builtIn, "now", SAID[lang as TextLanguage]);
+  if (localized === item) return project(type, item, built, format, live);
+  return projectSaying(type, localized, builtIn, format, SAID[lang as TextLanguage], drawnVisuals(type, item, built, format), mediaOf(type, item, built), liveIn(format, live));
 }
 
 /** A projection's texts in one language (`textOf`): what that language's overlay holds, as the projection is shaped. */
@@ -648,13 +1014,13 @@ export function itemLanguages(item: unknown): { readonly own: TextLanguage; read
   return { own, others: [...others].sort() };
 }
 
-export function overlaysOf(type: ContentType, item: unknown, built: Built): RowTexts | null {
+export function overlaysOf(type: ContentType, item: unknown, built: Built, format: TextFormat = "now", live: ReadonlySet<string> = NONE_DRAWN): RowTexts | null {
   const { own, others } = itemLanguages(item);
   const main: Partial<Record<TextLanguage, ProblemTextOverlay | LessonTextOverlay>> = {};
   const children: Record<string, Partial<Record<TextLanguage, ProblemTextOverlay>>> = {};
   let shown = false;
   for (const lang of others) {
-    const projected = projectIn(type, item, built, lang);
+    const projected = projectIn(type, item, built, lang, format, live);
     const text = projected === null ? null : textOf(projected);
     if (projected === null || text === null) continue;
     shown = true;
