@@ -17,8 +17,10 @@ type Inputs = {
   STAGES: readonly string[];
   launchIndex(): { problems: Map<string, Entry>; lessons: Map<string, Entry> };
   inlined(value: unknown, dir: string): unknown;
-  editorialPacket(entry: Entry, titles?: Map<string, string>): string;
+  editorialPacket(entry: Entry, known?: Map<string, string | { title: string; level: string; stage: string }>): string;
   markerList(todo: string): Map<string, string[]>;
+  markerSummary(sources: Record<string, string>): string[];
+  PACK_EXAMPLES: readonly string[];
   writerKit(item: unknown, chapter: string, stage: string): { lesson: string; quiz: string };
   main(argv: readonly string[], options?: { out?: (s: string) => void; err?: (s: string) => void; todo?: string }): number;
 };
@@ -50,7 +52,12 @@ describe("content prompt inputs", () => {
     expect(text).toContain("length: at least 5,500 words in English AND 5,500 in Hinglish, outside code blocks (the gate fails under 4,675 in either)");
     expect(text).toContain("depth for L1: 4 worked examples, 2 wrong turns, 1 solved variant, a proof sketch");
     expect(text).toContain("put [[visual:kth-walk-dry-run]] on a line of its own");
-    expect(text).toContain("related slugs (the only slugs allowed under \"Related problems\"): values-seen-k-times, how-many-unique, most-common-mark");
+    expect(text).toContain("related slugs (the only slugs allowed under \"Related problems\"; stage and level say which is easier): values-seen-k-times, how-many-unique, most-common-mark");
+    // With the other problems known (as the command gives them), each related slug carries its stage, level and title.
+    const known = new Map([["how-many-unique", { title: "How many unique", level: "L0", stage: "S2" }]]);
+    expect(inputs.editorialPacket(entry, known)).toContain('values-seen-k-times, how-many-unique (S2, L0: "How many unique"), most-common-mark');
+    // The starter, so the editorial can name the function the learner fills (or say there is none).
+    expect(text).toMatch(/== STARTER cpp \(what the learner's editor opens with[^\n]*==\n```cpp\n#include/);
     for (const lang of ["python", "cpp", "java"]) expect(text).toContain(`== REFERENCE ${lang} `);
     expect(text).toContain("Sample 1 expected output:\n```text\n1\n4\n0\n```");
     expect(text).toContain("title (hi-Latn): K-th sabse halka parcel");
@@ -66,21 +73,31 @@ describe("content prompt inputs", () => {
     expect(count(run(["editorial", "--slug", "token-number-call"]).out)).toBe(1);
   });
 
-  it("give P4 each Kaam 3 item's message, visuals and numbered references", () => {
+  it("give P4 each Kaam 3 item's message, its marked lines in all three references, visuals and numbered references", () => {
     const todo = [
       "```text",
       "prime-check-flag: visual prime-flag-dry-run: step print is marked on lines 20, 22 of the cpp reference; a frame shows one line a step: give each line a step of its own",
+      "armstrong-number-check: visual armstrong-dry-run: step print is marked on lines 29, 31 of the cpp reference; a frame shows one line a step: give each line a step of its own",
       "test-case-budget: visual budget-dry-run: this stdin is a hidden test; trace a sample",
       "prime-check-flag v1",
       "```",
     ].join("\n");
-    expect([...inputs.markerList(todo).keys()]).toEqual(["prime-check-flag", "test-case-budget"]);
+    expect([...inputs.markerList(todo).keys()]).toEqual(["prime-check-flag", "armstrong-number-check", "test-case-budget"]);
     const r = run(["markers"], todo);
     expect(r.code).toBe(0);
-    expect(r.out).toContain("INPUT FOR P4 (dry-run marker fix) · problem prime-check-flag");
-    expect(r.out).toContain("- visual prime-flag-dry-run: step print is marked on lines 20, 22 of the cpp reference");
-    expect(r.out).toMatch(/ 22\| +cout << "NOT PRIME\\n";\s+\/\/ viz: print/);
+    // P4's own worked example gets no packet: the outside AI would only copy it.
+    expect(inputs.PACK_EXAMPLES).toEqual(["prime-check-flag"]);
+    expect(r.out).not.toContain("problem prime-check-flag");
+    expect(r.err).toContain("markers: prime-check-flag is P4's own worked example");
+    expect(r.out).toContain("INPUT FOR P4 (dry-run marker fix) · problem armstrong-number-check");
+    expect(r.out).toContain("- visual armstrong-dry-run: step print is marked on lines 29, 31 of the cpp reference");
+    // The harness names one reference; the packet gives every one, and which kind of fix the counts call for.
+    expect(r.out).toContain("- step print: python 27 · cpp 29, 31 · java 28, 30 (fix kind 1b: the references mark it on different numbers of lines)");
+    expect(r.out).toMatch(/ 31\| +cout << "NO\\n";\s+\/\/ viz: print/);
     expect(r.out).toContain('== translations["hi-Latn"].visuals (as it is now) ==');
+    expect(inputs.markerSummary({ python: "a # viz: s\nb # viz: s\n", cpp: "a // viz: s\nb // viz: s\nc // viz: t\n" })).toEqual([
+      "- step s: python 1, 2 · cpp 1, 2 (fix kind 1: the same number of lines in each reference)",
+    ]);
     // The repository's own list: every item it names is in the content.
     const real = inputs.markerList(readFileSync(new URL("../../../docs/learn/launch/CONTENT-TODO.md", import.meta.url), "utf8"));
     const { problems } = inputs.launchIndex();

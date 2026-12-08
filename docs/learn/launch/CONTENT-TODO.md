@@ -40,6 +40,10 @@ Trace harness (lane 2B) ek frame me ek line dikhata hai. Neeche wale items me ek
 **Theek:** pehla marker `S` hi rahe, doosre ka naam `S-2` (teesre ka `S-3`), teeno references (Python, C++, Java) me
 usi kram me; step ka caption, focus, compare aur when (en + hi-Latn) `S-2` ke liye copy. `test-case-budget` jaise
 "hidden test" wale me dry run ka stdin ek sample test ka ho. Version +1. Ye kaam Claude bhi kar sakta hai (chhota hai).
+**8 Dec ki jaanch:** 4 items (`armstrong-number-check`, `rotate-queue-k`, `undo-typing-stack`, `window-max-multiset`)
+me step teeno references me alag-alag ginti ki lines par hai: wahan `S-2` nahi banta, sirf har reference ki pehli line
+ka marker rehta hai (CONTENT-PROMPTS.md P4, "fix kind 1b"). Patch `scripts/content-marker-patch.mjs` se jaanch kar
+lagte hain.
 
 Harness ki poori list (4 Dec, lane 2B, kuch items ki ek se zyada line):
 

@@ -6,11 +6,14 @@
  *
  *   node scripts/content-prompt-inputs.mjs editorial (--slug <slug> | --chapter <slug> | --stage S<n>)... [--all] [--out <dir>]
  *       P1: one packet per S0-S5 DSA problem whose editorial is not `long` yet (--all: every one): its statement,
- *       formats, constraints, samples, hints, approaches, dry-run visual, related slugs, the Python, C++ and Java
- *       references the editorial explains, the Hinglish words the item uses, and its editorial now
+ *       formats, constraints, samples, hints, approaches, dry-run visual, related slugs (each with its stage, level
+ *       and title), the C++ starter, the Python, C++ and Java references the editorial explains, the Hinglish words
+ *       the item uses, and its editorial now
  *   node scripts/content-prompt-inputs.mjs markers [--out <dir>]
- *       P4: one packet per item of CONTENT-TODO.md's Kaam 3 (the trace harness's list): its message, version, the
- *       visual and its Hinglish, and the references with line numbers
+ *       P4: one packet per item of CONTENT-TODO.md's Kaam 3 (the trace harness's list) but P4's own worked example
+ *       (PACK_EXAMPLES: Claude applies that patch itself): its message, version, each step's marked lines in the
+ *       three references (and which kind of fix that is), the visual and its Hinglish, and the references with line
+ *       numbers
  *   node scripts/content-prompt-inputs.mjs lesson (--chapter <slug> | --stage S<n>)... [--thin] [--out <dir>]
  *       P2: one packet per S0-S5 lesson (--thin: only those under 2,500 words): its brief (content-briefs.mjs) and the
  *       lesson now, written back in the writer kit's Markdown (lesson.md and quiz.md)
@@ -41,6 +44,13 @@ const DEPTH_WORDS = {
   L4: "5 worked examples, 3 wrong turns, 2 solved variants, a proof sketch",
 };
 const REFS = Object.freeze(["python", "cpp", "java"]);
+/**
+ * Kaam 3 items whose fix is a worked example of prompt P4 in CONTENT-PROMPTS.md: the outside AI would only copy it, so
+ * no packet is made and Claude applies the example's patch itself (scripts/content-marker-patch.mjs).
+ */
+export const PACK_EXAMPLES = Object.freeze(["prime-check-flag"]);
+/** A dry-run marker at the end of a reference line (content-visuals.ts CODE_MARKER). */
+const CODE_MARKER = /(?:\/\/|#) viz: ([a-z0-9_-]+)[ \t]*$/;
 const FENCE = { python: "python", cpp: "cpp", java: "java", c: "c", javascript: "javascript" };
 
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
@@ -102,8 +112,11 @@ const reference = (item, lang) => item.solutions.find((s) => s.role === "referen
 // ---------------------------------------------------------------------------------------------------------------
 // P1: a long editorial for a problem we have.
 
-/** The INPUT of prompt P1 for one problem. */
-export function editorialPacket(entry, titles = new Map()) {
+/**
+ * The INPUT of prompt P1 for one problem. `known` gives the other problems by slug (`{ title, level, stage }`, or a
+ * title alone), for the related line.
+ */
+export function editorialPacket(entry, known = new Map()) {
   const dir = dirname(entry.file);
   const raw = readJson(entry.file);
   const item = inlined(raw, dir);
@@ -124,7 +137,13 @@ export function editorialPacket(entry, titles = new Map()) {
   const visuals = item.visuals ?? [];
   out.push(`dry-run visual: ${visuals.map((v) => `${v.id} (put [[visual:${v.id}]] on a line of its own in Testing / Reflection)`).join("; ") || "none"}`);
   const related = item.related ?? [];
-  out.push(`related slugs (the only slugs allowed under "Related problems"): ${related.map((s) => (titles.has(s) ? `${s} ("${titles.get(s)}")` : s)).join(", ")}`);
+  const about = (s) => {
+    const k = known.get(s);
+    if (k === undefined) return s;
+    if (typeof k === "string") return `${s} ("${k}")`;
+    return `${s} (${k.stage}, ${k.level}: "${k.title}")`;
+  };
+  out.push(`related slugs (the only slugs allowed under "Related problems"; stage and level say which is easier): ${related.map(about).join(", ")}`);
   out.push("");
   out.push("== STATEMENT (en) ==");
   out.push(block(item.statement));
@@ -159,6 +178,10 @@ export function editorialPacket(entry, titles = new Map()) {
     for (const [id, s] of Object.entries(v.data?.steps ?? {})) out.push(`step ${id}: ${s.caption}`);
     out.push("");
   }
+  const starter = item.starters?.cpp;
+  out.push("== STARTER cpp (what the learner's editor opens with: the function it asks the learner to fill, or only main when the learner writes the whole program) ==");
+  out.push(typeof starter === "string" && starter.trim() !== "" ? fenced("cpp", starter) : "(no C++ starter: the learner writes the whole program)");
+  out.push("");
   for (const lang of REFS) {
     const src = reference(item, lang);
     if (src === null) continue;
@@ -195,6 +218,38 @@ const numbered = (src) =>
     .map((l, i) => `${String(i + 1).padStart(3, " ")}| ${l}`)
     .join("\n");
 
+/** Each step's 1-based marked lines in a reference's source. */
+export function markedLines(src) {
+  const out = new Map();
+  String(src ?? "")
+    .split("\n")
+    .forEach((line, k) => {
+      const m = CODE_MARKER.exec(line.endsWith("\r") ? line.slice(0, -1) : line);
+      if (m !== null) out.set(m[1], [...(out.get(m[1]) ?? []), k + 1]);
+    });
+  return out;
+}
+
+/**
+ * The marked lines of each step that is on more than one line of some reference, and the kind of fix P4 gives it:
+ * "1" when the three references mark it on as many lines each (S-2, S-3 ... in all three), "1b" when the counts
+ * differ (only the first marked line of each reference keeps its marker).
+ */
+export function markerSummary(sources) {
+  const langs = Object.keys(sources);
+  const marks = Object.fromEntries(langs.map((l) => [l, markedLines(sources[l])]));
+  const steps = [...new Set(langs.flatMap((l) => [...marks[l].keys()]))];
+  const out = [];
+  for (const step of steps) {
+    const counts = langs.map((l) => (marks[l].get(step) ?? []).length);
+    if (!counts.some((c) => c > 1)) continue;
+    const where = langs.map((l) => `${l} ${(marks[l].get(step) ?? []).join(", ") || "none"}`).join(" · ");
+    const kind = new Set(counts).size === 1 ? "fix kind 1: the same number of lines in each reference" : "fix kind 1b: the references mark it on different numbers of lines";
+    out.push(`- step ${step}: ${where} (${kind})`);
+  }
+  return out;
+}
+
 /** The INPUT of prompt P4 for one item of Kaam 3. */
 export function markerPacket(entry, messages) {
   const dir = dirname(entry.file);
@@ -202,8 +257,17 @@ export function markerPacket(entry, messages) {
   const out = [];
   out.push(`INPUT FOR P4 (dry-run marker fix) · problem ${raw.slug}`);
   out.push(`where: ${entry.stage} · chapter ${entry.chapter} · version now: ${raw.version} (the patch says ${raw.version + 1})`);
-  out.push("what the trace harness says:");
+  out.push("what the trace harness says (it names one reference; the lines below cover all three):");
   for (const m of messages) out.push(`- ${m}`);
+  const sync = new Set(["python", ...((raw.visuals ?? [])[0]?.data?.code_sync ?? ["cpp", "java", "python"])]);
+  const refs = raw.solutions.filter((x) => x.role === "reference" && sync.has(x.lang));
+  const sources = Object.fromEntries(REFS.flatMap((l) => {
+    const s = refs.find((x) => x.lang === l);
+    return s === undefined ? [] : [[l, inlined(s.src, dir)]];
+  }));
+  const summary = markerSummary(sources);
+  out.push("the step markers on more than one line, in each reference (line numbers as in the numbered files below):");
+  out.push(...(summary.length === 0 ? ["- none"] : summary));
   out.push("");
   out.push("== visuals (item.json, as it is now) ==");
   out.push(fenced("json", JSON.stringify(raw.visuals ?? [], null, 2)));
@@ -211,8 +275,7 @@ export function markerPacket(entry, messages) {
   out.push('== translations["hi-Latn"].visuals (as it is now) ==');
   out.push(fenced("json", JSON.stringify(raw.translations?.["hi-Latn"]?.visuals ?? [], null, 2)));
   out.push("");
-  const sync = new Set(["python", ...((raw.visuals ?? [])[0]?.data?.code_sync ?? ["cpp", "java", "python"])]);
-  for (const s of raw.solutions.filter((x) => x.role === "reference" && sync.has(x.lang))) {
+  for (const s of refs) {
     const file = s.src?.$file ?? `(inline ${s.lang} reference)`;
     out.push(`== ${file} (${s.lang} reference; "NNN| " is the line number, not part of the line) ==`);
     out.push(fenced("text", numbered(inlined(s.src, dir))));
@@ -384,15 +447,24 @@ export function main(argv, options = {}) {
     if (picks.slugs.length + picks.chapters.length + picks.stages.length === 0) return usage("editorial: say which problems (--slug, --chapter or --stage)");
     for (const s of picks.slugs) if (!index.problems.has(s)) return usage(`--slug: no S0-S5 problem "${s}"`);
     for (const c of picks.chapters) if (![...index.problems.values()].some((p) => p.chapter === c)) return usage(`--chapter: no S0-S5 chapter "${c}" with problems`);
-    const titles = new Map([...index.problems.values()].map((p) => [p.slug, readJson(p.file).title]));
+    const known = new Map(
+      [...index.problems.values()].map((p) => {
+        const j = readJson(p.file);
+        return [p.slug, { title: j.title, level: j.level, stage: p.stage }];
+      }),
+    );
     for (const p of index.problems.values()) {
       if (!(picks.slugs.includes(p.slug) || picks.chapters.includes(p.chapter) || picks.stages.includes(p.stage))) continue;
       if (!all && !picks.slugs.includes(p.slug) && readJson(p.file).editorial_length?.form === "long") continue;
-      packets.push({ path: join(p.stage, p.chapter, `${p.slug}.txt`), text: editorialPacket(p, titles) });
+      packets.push({ path: join(p.stage, p.chapter, `${p.slug}.txt`), text: editorialPacket(p, known) });
     }
   } else if (job === "markers") {
     const list = markerList(options.todo ?? readIfThere(TODO) ?? "");
     for (const [slug, messages] of list) {
+      if (PACK_EXAMPLES.includes(slug)) {
+        err(`markers: ${slug} is P4's own worked example (CONTENT-PROMPTS.md): Claude applies that patch itself; no packet\n`);
+        continue;
+      }
       const p = index.problems.get(slug);
       if (p === undefined) {
         err(`markers: ${slug} is in CONTENT-TODO.md but not in the content; skipped\n`);

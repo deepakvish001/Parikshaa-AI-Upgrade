@@ -41,13 +41,20 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1100-1400 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): recursion-tree-and-leap-of-faith, linked-list-basics
-related candidates (problem slugs that exist; use 2-4 of these in "related"): kth-call-in-tree, boss-chain-depths, bead-necklace-count, watch-roster-rotate, abacus-digit-chains, recheck-copies-first
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- watch-roster-rotate (S5, L1): "Rotate the watch roster" · topics: linked-list · patterns: traversal, tail-pointer, insert-delete
+- abacus-digit-chains (S5, L1): "Abacus digit chains" · topics: linked-list · patterns: traversal, tail-pointer, dummy-node
+- recheck-copies-first (S5, L1): "Recheck copies first" · topics: linked-list · patterns: dummy-node, tail-pointer, traversal
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Tree ke shabd (root, leaf, height, depth) batana
 - Level-order input (−1 = null) se tree banana
 - Preorder, inorder, postorder recursion se likhna
 - Traversal ka dry run call stack ke saath karna
 lesson: about 2,300 words of English and as many of Hinglish; 11 sections; 5 worked examples (each a whole program in C++ and in Java); 10 quiz questions (5 of them revise the previous stage); dry-run slides: yes, at least 1
+previous stage, for the 5 revision questions: S5, DSA 2: recursion, backtracking, linked list, stack-queue, heaps aur greedy; its modules: Recursion, backtracking and divide and conquer · Linked lists · Stack, queue and monotonic structures · Priority queue patterns and greedy II · The S5 ladder; its chapters: recursion-tree-and-leap-of-faith, subsets-and-subsequences, permutations-and-combinations, backtracking-with-pruning, merge-sort-and-inversions, quick-sort-and-quickselect, dohraao-recursion-and-backtracking, pointers-and-references, linked-list-basics, linked-list-fast-slow, linked-list-reversal, doubly-and-circular-lists, stack-applications, queue-deque-applications, expression-evaluation, monotonic-stack, monotonic-deque, amortized-and-recurrence-analysis, dohraao-lists-and-stacks, priority-queue-patterns, intervals, greedy-with-sorting-and-heap, ladder-1200-1400
 lesson sections in order (kind: curriculum heading; write each heading in English):
  1. why: Kyun zaroori hai
  2. concept: Tree kya hai
@@ -63,8 +70,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): struct TreeNode { int val; TreeNode *left, *right; }; new; practice me leak chalta hai.
 Java notes (Hinglish): class TreeNode { int val; TreeNode left, right; }; line jaisa (skewed) tree StackOverflow de sakta hai.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/tree-basics-traversals/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `heap-internals`
@@ -84,7 +92,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1100-1400 (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): tree-basics-traversals, stack-queue-deque-pq-apis
-related candidates (problem slugs that exist; use 2-4 of these in "related"): last-stone-heap, merge-sorted-streams, rotate-queue-k, kth-call-in-tree, boss-chain-depths, bead-necklace-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- last-stone-heap (S3, L1): "The quarry crusher" · topics: heap, priority-queue, simulation · patterns: repeated-max-extraction
+- merge-sorted-streams (S3, L1): "One ledger from many branches" · topics: heap, priority-queue, merging · patterns: k-way-merge
+- rotate-queue-k (S3, L1): "Night-watch roster turns" · topics: queue, deque, simulation · patterns: rotation-mod-size
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Array me complete binary tree (parent, child index) samjhe
 - Sift up/down se insert/extract O(log n) likhe
@@ -109,8 +123,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): `make_heap`/`push_heap`/`pop_heap` vector par; `priority_queue` andar yahi karta hai.
 Java notes (Hinglish): `PriorityQueue` andar array heap; `remove(Object)` O(n); iterator sorted order nahi deta.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/heap-internals/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `level-order-and-views`
@@ -130,7 +145,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1200-1500 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): tree-basics-traversals, queue-deque-applications
-related candidates (problem slugs that exist; use 2-4 of these in "related"): washing-machine-turns, carrom-turn-queue, mess-line-about-turn, kth-call-in-tree, boss-chain-depths, bead-necklace-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Queue se level-order aur har level alag nikaalna
 - Stack se iterative inorder/preorder likhna
@@ -152,8 +173,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): queue<TreeNode*>; map<int, vector<int>> vertical ke liye.
 Java notes (Hinglish): ArrayDeque<TreeNode>; TreeMap<Integer, List<Integer>>.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/level-order-and-views/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `tree-recursion-patterns`
@@ -173,7 +195,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1200-1600 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): tree-basics-traversals
-related candidates (problem slugs that exist; use 2-4 of these in "related"): kth-call-in-tree, boss-chain-depths, bead-necklace-count, watch-roster-rotate, abacus-digit-chains, recheck-copies-first
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- watch-roster-rotate (S5, L1): "Rotate the watch roster" · topics: linked-list · patterns: traversal, tail-pointer, insert-delete
+- abacus-digit-chains (S5, L1): "Abacus digit chains" · topics: linked-list · patterns: traversal, tail-pointer, dummy-node
+- recheck-copies-first (S5, L1): "Recheck copies first" · topics: linked-list · patterns: dummy-node, tail-pointer, traversal
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bottom-up recursion (children se jawab lao) likhe
 - Diameter aur max path sum me 'global best' pattern lagaye
@@ -199,8 +227,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Recursive lambda: `function<int(TreeNode*)>` (thoda dheema) ya `auto self`; global ans me overflow ka dhyaan.
 Java notes (Hinglish): `int[] ans = {0}` ya field; 10^5 gehre skewed tree par `StackOverflowError` (iterative ya thread).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/tree-recursion-patterns/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `tree-paths-and-lca`
@@ -220,7 +249,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): tree-recursion-patterns
-related candidates (problem slugs that exist; use 2-4 of these in "related"): kth-call-in-tree, boss-chain-depths, bead-necklace-count, watch-roster-rotate, abacus-digit-chains, recheck-copies-first
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- watch-roster-rotate (S5, L1): "Rotate the watch roster" · topics: linked-list · patterns: traversal, tail-pointer, insert-delete
+- abacus-digit-chains (S5, L1): "Abacus digit chains" · topics: linked-list · patterns: traversal, tail-pointer, dummy-node
+- recheck-copies-first (S5, L1): "Recheck copies first" · topics: linked-list · patterns: dummy-node, tail-pointer, traversal
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Root se node tak raasta nikaalna
 - Binary tree me LCA dhundhna
@@ -242,8 +277,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): unordered_map<TreeNode*, TreeNode*> parent.
 Java notes (Hinglish): HashMap<TreeNode, TreeNode> parent (identity hash theek).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/tree-paths-and-lca/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `tree-construction-serialization`
@@ -263,7 +299,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): tree-recursion-patterns, hashing-patterns
-related candidates (problem slugs that exist; use 2-4 of these in "related"): cipher-shift-families, xor-partner-pairs, best-pair-same-digit-sum, anagram-window-count, two-pair-sum-exists, subarray-sum-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- cipher-shift-families (S4, L2): "Shift-code families in the code club" · topics: hashing, hash-maps, strings · patterns: signature-key, grouping
+- xor-partner-pairs (S4, L2): "Twin-lock badges at the mill" · topics: hashing, hash-maps, bit-manipulation · patterns: complement-lookup, count-pairs
+- best-pair-same-digit-sum (S4, L2): "Twin coupons with equal digit sums" · topics: hashing, math · patterns: group-by-key, best-so-far-per-key
+- anagram-window-count (S3, L2): "Jumbles in the puzzle strip" · topics: hashing, strings, sliding-window · patterns: fixed-window, count-array, matched-counter
+- two-pair-sum-exists (S3, L2): "Twin totals in the ledger" · topics: hashing, arrays · patterns: pair-sum-map, first-occurrence, early-exit
+- subarray-sum-count (S3, L2): "Stretches that hit the target" · topics: hashing, arrays, prefix-sums · patterns: prefix-sum-count-map, count-earlier-matches
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Inorder + preorder/postorder se tree banana
 - Serialize/deserialize karna
@@ -286,8 +328,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Index ke liye map<int,int> (inorder position).
 Java notes (Hinglish): HashMap<Integer, Integer>; StringBuilder se serialize.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/tree-construction-serialization/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S6 module 2: BST, ordered sets and trie (`s6-bst-trie`)
@@ -309,7 +352,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1200-1600 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): tree-recursion-patterns, binary-search-basics
-related candidates (problem slugs that exist; use 2-4 of these in "related"): k-closest-stalls, flattened-grid-search, rotated-shelf-search, smallest-window-to-sort, after-k-bubble-rounds, nearly-sorted-roll-sheet
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- k-closest-stalls (S4, L2): "The k nearest stalls at the haat" · topics: binary-search, arrays · patterns: k-closest-elements, binary-search-window-start
+- flattened-grid-search (S4, L2): "Parcel codes on the sorting rack" · topics: binary-search, matrices · patterns: grid-as-sorted-list, index-to-row-column
+- rotated-shelf-search (S4, L2): "Building numbers on the dabba loop" · topics: binary-search, arrays · patterns: rotated-sorted-array, find-the-pivot
+- smallest-window-to-sort (S4, L1): "The shortest group to reshuffle at assembly" · topics: arrays, sorting · patterns: compare-with-sorted-copy, linear-scan, min-max-of-range
+- after-k-bubble-rounds (S4, L1): "The rice sacks after k rounds" · topics: arrays, sorting · patterns: bubble-sort, simulation, loop-invariant
+- nearly-sorted-roll-sheet (S4, L1): "The hostel gate sheet, almost in order" · topics: arrays, sorting · patterns: insertion-sort, nearly-sorted, inversions
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - BST me search, insert, delete karna
 - BST valid hai ya nahi (range ke saath) jaanchna
@@ -332,8 +381,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Range ke liye LLONG_MIN/LLONG_MAX (int values ke bounds par).
 Java notes (Hinglish): Long.MIN_VALUE/Long.MAX_VALUE bounds.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/bst-basics/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `ordered-sets-as-balanced-bst`
@@ -353,7 +403,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1100-1800 (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): bst-basics, ordered-sets-and-maps
-related candidates (problem slugs that exist; use 2-4 of these in "related"): k-nearest-after-updates, merge-bookings-online, best-ticket-for-each, k-closest-stalls, flattened-grid-search, rotated-shelf-search
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- k-nearest-after-updates (S3, L2): "The lucky draw box" · topics: ordered-set, two-pointers · patterns: walk-outward-from-lower-bound, two-neighbour-check
+- merge-bookings-online (S3, L2): "The telescope booking log" · topics: ordered-map, intervals · patterns: merge-intervals-online, erase-while-iterating
+- best-ticket-for-each (S3, L2): "A room for every family" · topics: ordered-set, sorting, greedy · patterns: offline-sweep, floor-query
+- k-closest-stalls (S4, L2): "The k nearest stalls at the haat" · topics: binary-search, arrays · patterns: k-closest-elements, binary-search-window-start
+- flattened-grid-search (S4, L2): "Parcel codes on the sorting rack" · topics: binary-search, matrices · patterns: grid-as-sorted-list, index-to-row-column
+- rotated-shelf-search (S4, L2): "Building numbers on the dabba loop" · topics: binary-search, arrays · patterns: rotated-sorted-array, find-the-pivot
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Red-black tree ka idea (height O(log n)) bina code ke samjhe
 - Order statistics (k-th, rank) ke liye C++ PBDS aur Java me do-TreeMap workaround jaane (Fenwick wala tareeka S10 me)
@@ -377,8 +433,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): `__gnu_pbds::tree<..., tree_order_statistics_node_update>`: `find_by_order`, `order_of_key`; `less_equal` wali multiset trick ke jaal.
 Java notes (Hinglish): TreeMap me rank O(n) (`headMap().size()` ginta hai); rank ke liye compressed values par Fenwick (S10).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/ordered-sets-as-balanced-bst/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `trie-basics`
@@ -398,7 +455,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1200-1600 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): tree-basics-traversals, strings-basics
-related candidates (problem slugs that exist; use 2-4 of these in "related"): repeated-substring-check, version-compare, nth-char-queries, kth-call-in-tree, boss-chain-depths, bead-necklace-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- repeated-substring-check (S2, L1): "Repeated block check" · topics: strings · patterns: try-every-divisor, modulo-index, helper-function
+- version-compare (S2, L1): "Version compare" · topics: strings · patterns: parse-numbers, two-pointers, part-by-part-compare
+- nth-char-queries (S2, L0): "Nth character queries" · topics: strings · patterns: string-indexing, range-check, queries
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Trie me insert, search, startsWith likhna
 - Prefix aur shabd ki ginti rakhna
@@ -420,8 +483,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Static array pool (int nxt[N][26]) pointers se tez.
 Java notes (Hinglish): int[][] nxt = new int[N][26] pool; objects bahut memory lete hain.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/trie-basics/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `dohraao-trees`
@@ -441,7 +505,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1200-1600 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): tree-construction-serialization, tree-paths-and-lca, level-order-and-views, heap-internals, ordered-sets-as-balanced-bst, trie-basics
-related candidates (problem slugs that exist; use 2-4 of these in "related"): cipher-shift-families, xor-partner-pairs, best-pair-same-digit-sum, washing-machine-turns, carrom-turn-queue, mess-line-about-turn
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- cipher-shift-families (S4, L2): "Shift-code families in the code club" · topics: hashing, hash-maps, strings · patterns: signature-key, grouping
+- xor-partner-pairs (S4, L2): "Twin-lock badges at the mill" · topics: hashing, hash-maps, bit-manipulation · patterns: complement-lookup, count-pairs
+- best-pair-same-digit-sum (S4, L2): "Twin coupons with equal digit sums" · topics: hashing, math · patterns: group-by-key, best-so-far-per-key
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bina tag ke tree recursion, level order, BST, heap aur trie me se chunna
 - Recursion se kya laut kar aaye (height, sum, pair) ye pehle likhna
@@ -461,8 +531,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Jaal: nullptr check, gehri recursion (skewed tree), set iterator invalidation.
 Java notes (Hinglish): Jaal: null child, Integer == in TreeMap, recursion depth on skewed tree.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/dohraao-trees/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S6 module 3: Graph basics (`s6-graph-basics`)
@@ -484,7 +555,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1000-1300 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dynamic-arrays, tree-basics-traversals
-related candidates (problem slugs that exist; use 2-4 of these in "related"): jagged-shelves, sums-of-lines, new-record-highs, running-totals, pair-up-from-ends, last-k-visitors
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- jagged-shelves (S2, L1): "Shelves of different lengths" · topics: arrays, vectors · patterns: dynamic-array, list-of-lists, jagged-array, index-check
+- sums-of-lines (S2, L1): "Sums of the ledger lines" · topics: arrays, vectors, input-output · patterns: dynamic-array, read-line-by-line, running-maximum, return-a-list
+- new-record-highs (S2, L0): "New record days" · topics: arrays, vectors · patterns: dynamic-array, running-maximum, return-a-list
+- running-totals (S2, L0): "Running totals" · topics: arrays, prefix-sums · patterns: running-sum, build-new-array
+- pair-up-from-ends (S2, L0): "Pair up from the ends" · topics: arrays · patterns: mirror-index, two-ends
+- last-k-visitors (S2, L0): "Last k visitors" · topics: arrays · patterns: index-arithmetic, copy-subarray
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Adjacency list aur matrix banana
 - Directed, undirected aur weighted input padhna
@@ -506,8 +583,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): vector<vector<int>> adj(n + 1); weighted: vector<vector<pair<int,int>>>.
 Java notes (Hinglish): List<Integer>[] adj = new ArrayList[n + 1]; bahut bade graph ke liye head/next arrays tez.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/graph-representation/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `bfs-and-dfs`
@@ -527,7 +605,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1100-1500 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): graph-representation, queue-deque-applications
-related candidates (problem slugs that exist; use 2-4 of these in "related"): washing-machine-turns, carrom-turn-queue, mess-line-about-turn, jagged-shelves, sums-of-lines, new-record-highs
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
+- jagged-shelves (S2, L1): "Shelves of different lengths" · topics: arrays, vectors · patterns: dynamic-array, list-of-lists, jagged-array, index-check
+- sums-of-lines (S2, L1): "Sums of the ledger lines" · topics: arrays, vectors, input-output · patterns: dynamic-array, read-line-by-line, running-maximum, return-a-list
+- new-record-highs (S2, L0): "New record days" · topics: arrays, vectors · patterns: dynamic-array, running-maximum, return-a-list
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - BFS se unweighted shortest distance nikaalna
 - DFS recursion aur stack dono se likhna
@@ -549,8 +633,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Recursive DFS 10^5 depth par aam taur par theek.
 Java notes (Hinglish): Line jaisa graph (10^5) par recursive DFS StackOverflow: iterative ya bada-stack thread.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/bfs-and-dfs/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `grid-graphs`
@@ -570,7 +655,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1200-1700 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): bfs-and-dfs, two-d-arrays
-related candidates (problem slugs that exist; use 2-4 of these in "related"): island-cells, rotate-grid-90, row-with-most-ones, washing-machine-turns, carrom-turn-queue, mess-line-about-turn
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- island-cells (S2, L1): "Lone rocks and edge land" · topics: arrays, 2d-arrays · patterns: grid-traversal, neighbour-check, bounds-check
+- rotate-grid-90 (S2, L1): "Turn the photo to the right" · topics: arrays, 2d-arrays · patterns: grid-traversal, index-mapping, rotation
+- row-with-most-ones (S2, L1): "Bench with the most working sockets" · topics: arrays, 2d-arrays · patterns: row-traversal, staircase-walk, max-of-values
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Grid me connected regions (4/8 direction) gine
 - Multi-source BFS se 'sabse paas' doori nikale
@@ -594,8 +685,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): `dist` flat vector; `dx[4], dy[4]`; pehle bounds check.
 Java notes (Hinglish): `int[][] dist` + rows par `Arrays.fill`; queue me `x * m + y` encode karo (int[] se sasta).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/grid-graphs/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `trees-as-graphs-cp`
@@ -615,7 +707,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): bfs-and-dfs
-related candidates (problem slugs that exist; use 2-4 of these in "related"): washing-machine-turns, carrom-turn-queue, mess-line-about-turn, jagged-shelves, sums-of-lines, new-record-highs
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
+- jagged-shelves (S2, L1): "Shelves of different lengths" · topics: arrays, vectors · patterns: dynamic-array, list-of-lists, jagged-array, index-check
+- sums-of-lines (S2, L1): "Sums of the ledger lines" · topics: arrays, vectors, input-output · patterns: dynamic-array, read-line-by-line, running-maximum, return-a-list
+- new-record-highs (S2, L0): "New record days" · topics: arrays, vectors · patterns: dynamic-array, running-maximum, return-a-list
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - n-1 edges se adjacency list bana kar kisi bhi root se DFS kar sakta hai
 - Subtree size, depth, parent ek DFS me nikal sakta hai
@@ -638,8 +736,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): vector<vector<int>> adj(n); recursive DFS aksar theek, par line tree (depth 2·10^5) par dhyan.
 Java notes (Hinglish): ArrayList<Integer>[] dheema: bade n par edge arrays (head[], nxt[], to[]); iterative DFS int[] stack se.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/trees-as-graphs-cp/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `cycles-and-bipartite`
@@ -659,7 +758,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): bfs-and-dfs
-related candidates (problem slugs that exist; use 2-4 of these in "related"): washing-machine-turns, carrom-turn-queue, mess-line-about-turn, jagged-shelves, sums-of-lines, new-record-highs
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
+- jagged-shelves (S2, L1): "Shelves of different lengths" · topics: arrays, vectors · patterns: dynamic-array, list-of-lists, jagged-array, index-check
+- sums-of-lines (S2, L1): "Sums of the ledger lines" · topics: arrays, vectors, input-output · patterns: dynamic-array, read-line-by-line, running-maximum, return-a-list
+- new-record-highs (S2, L0): "New record days" · topics: arrays, vectors · patterns: dynamic-array, running-maximum, return-a-list
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Undirected graph me cycle (parent ke saath) pakadna
 - Directed graph me cycle (colors) pakadna
@@ -681,8 +786,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): color vector<int>(n, −1).
 Java notes (Hinglish): int[] color; Arrays.fill(color, −1).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/cycles-and-bipartite/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `topological-sort`
@@ -702,7 +808,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1100-1800 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): cycles-and-bipartite
-related candidates (problem slugs that exist; use 2-4 of these in "related"): washing-machine-turns, carrom-turn-queue, mess-line-about-turn, jagged-shelves, sums-of-lines, new-record-highs
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
+- jagged-shelves (S2, L1): "Shelves of different lengths" · topics: arrays, vectors · patterns: dynamic-array, list-of-lists, jagged-array, index-check
+- sums-of-lines (S2, L1): "Sums of the ledger lines" · topics: arrays, vectors, input-output · patterns: dynamic-array, read-line-by-line, running-maximum, return-a-list
+- new-record-highs (S2, L0): "New record days" · topics: arrays, vectors · patterns: dynamic-array, running-maximum, return-a-list
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Kahn ka tareeka (indegree queue) likhna
 - DFS se topo order nikaalna
@@ -725,8 +837,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): priority_queue<int, vector<int>, greater<>> lexicographic ke liye.
 Java notes (Hinglish): PriorityQueue<Integer> (default min).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/topological-sort/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S6 module 4: Shortest paths, DSU and MST (`s6-shortest-paths-dsu`)
@@ -748,7 +861,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1100-1800 (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): grid-graphs, monotonic-deque
-related candidates (problem slugs that exist; use 2-4 of these in "related"): flattest-fest-stage-plot, mela-stall-hops, shortest-profit-streak, island-cells, rotate-grid-90, row-with-most-ones
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- flattest-fest-stage-plot (S5, L3): "Flattest plot for the fest stage" · topics: deque, arrays, matrix · patterns: monotonic-deque, sliding-window-maximum, sliding-window-minimum
+- mela-stall-hops (S5, L3): "Best walk past the mela stalls" · topics: deque, arrays, dynamic-programming · patterns: monotonic-deque, deque-dp-optimization, sliding-window-maximum
+- shortest-profit-streak (S5, L3): "Shortest streak to reach the loan target" · topics: deque, arrays, prefix-sums · patterns: monotonic-deque, prefix-sums, window-with-condition, two-pointers
+- island-cells (S2, L1): "Lone rocks and edge land" · topics: arrays, 2d-arrays · patterns: grid-traversal, neighbour-check, bounds-check
+- rotate-grid-90 (S2, L1): "Turn the photo to the right" · topics: arrays, 2d-arrays · patterns: grid-traversal, index-mapping, rotation
+- row-with-most-ones (S2, L1): "Bench with the most working sockets" · topics: arrays, 2d-arrays · patterns: row-traversal, staircase-walk, max-of-values
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Unweighted graph me shortest distance aur path BFS se nikal sakta hai
 - Multi-source BFS (kai shuruaat) laga sakta hai
@@ -772,8 +891,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): State ko ek int me encode karo (node * K + k); deque<int> 0-1 BFS ke liye.
 Java notes (Hinglish): Queue ke liye int[] + head/tail (ArrayDeque<int[]> se kaafi tez); state encoding ek int/long me.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/bfs-shortest-paths-and-states/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `dijkstra`
@@ -793,7 +913,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1100-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): bfs-shortest-paths-and-states, priority-queue-patterns, heap-internals
-related candidates (problem slugs that exist; use 2-4 of these in "related"): repair-desk-urgent-first, bank-flow-window-median, haveli-roof-rainwater, flattest-fest-stage-plot, mela-stall-hops, shortest-profit-streak
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- repair-desk-urgent-first (S5, L3): "Urgent first at the repair desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
+- bank-flow-window-median (S5, L3): "Median daily flow at the bank" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
+- haveli-roof-rainwater (S5, L3): "Rainwater on the haveli roof" · topics: heap, matrix, graphs · patterns: greedy-with-heap
+- flattest-fest-stage-plot (S5, L3): "Flattest plot for the fest stage" · topics: deque, arrays, matrix · patterns: monotonic-deque, sliding-window-maximum, sliding-window-minimum
+- mela-stall-hops (S5, L3): "Best walk past the mela stalls" · topics: deque, arrays, dynamic-programming · patterns: monotonic-deque, deque-dp-optimization, sliding-window-maximum
+- shortest-profit-streak (S5, L3): "Shortest streak to reach the loan target" · topics: deque, arrays, prefix-sums · patterns: monotonic-deque, prefix-sums, window-with-condition, two-pointers
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Priority queue ke saath Dijkstra likhna
 - Purani (stale) entries skip karna
@@ -815,8 +941,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): priority_queue<pair<ll,int>, vector<pair<ll,int>>, greater<>>; dist long long.
 Java notes (Hinglish): PriorityQueue<long[]> with Comparator.comparingLong(a -> a[0]); dist long[].
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/dijkstra/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `bellman-ford-floyd-warshall`
@@ -836,7 +963,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1100-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): dijkstra
-related candidates (problem slugs that exist; use 2-4 of these in "related"): repair-desk-urgent-first, bank-flow-window-median, haveli-roof-rainwater, flattest-fest-stage-plot, mela-stall-hops, shortest-profit-streak
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- repair-desk-urgent-first (S5, L3): "Urgent first at the repair desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
+- bank-flow-window-median (S5, L3): "Median daily flow at the bank" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
+- haveli-roof-rainwater (S5, L3): "Rainwater on the haveli roof" · topics: heap, matrix, graphs · patterns: greedy-with-heap
+- flattest-fest-stage-plot (S5, L3): "Flattest plot for the fest stage" · topics: deque, arrays, matrix · patterns: monotonic-deque, sliding-window-maximum, sliding-window-minimum
+- mela-stall-hops (S5, L3): "Best walk past the mela stalls" · topics: deque, arrays, dynamic-programming · patterns: monotonic-deque, deque-dp-optimization, sliding-window-maximum
+- shortest-profit-streak (S5, L3): "Shortest streak to reach the loan target" · topics: deque, arrays, prefix-sums · patterns: monotonic-deque, prefix-sums, window-with-condition, two-pointers
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Negative edges ke saath shortest path nikaalna
 - Negative cycle pakadna
@@ -859,8 +992,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): INF ko 1e18 rakho aur INF + w overflow se bacho.
 Java notes (Hinglish): Long.MAX_VALUE / 4 jaisa INF; overflow se bacho.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/bellman-ford-floyd-warshall/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `disjoint-set-union`
@@ -880,7 +1014,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1300-1800 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): graph-representation, amortized-and-recurrence-analysis
-related candidates (problem slugs that exist; use 2-4 of these in "related"): piggy-bank-fair-fee, dabba-queue-bulk-moves, thali-rack-bulk-resize, jagged-shelves, sums-of-lines, new-record-highs
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- piggy-bank-fair-fee (S5, L2): "A fair fee for the token machine" · topics: complexity, arrays, math · patterns: potential-method, amortized-analysis, dynamic-array, operation-counting
+- dabba-queue-bulk-moves (S5, L2): "Dabba crates at rush hour" · topics: complexity, queue, stack · patterns: two-stack-queue, amortized-analysis, operation-counting, potential-method
+- thali-rack-bulk-resize (S5, L2): "The thali rack that grows and shrinks" · topics: complexity, arrays · patterns: dynamic-array, amortized-analysis, potential-method, operation-counting
+- jagged-shelves (S2, L1): "Shelves of different lengths" · topics: arrays, vectors · patterns: dynamic-array, list-of-lists, jagged-array, index-check
+- sums-of-lines (S2, L1): "Sums of the ledger lines" · topics: arrays, vectors, input-output · patterns: dynamic-array, read-line-by-line, running-maximum, return-a-list
+- new-record-highs (S2, L0): "New record days" · topics: arrays, vectors · patterns: dynamic-array, running-maximum, return-a-list
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Path compression + union by size likhna
 - Online connectivity queries ka jawab dena
@@ -905,8 +1045,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Recursive find gehra ho sakta hai; path compression ke saath theek.
 Java notes (Hinglish): Iterative find behtar (stack depth).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/disjoint-set-union/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `minimum-spanning-tree`
@@ -926,7 +1067,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1100-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): disjoint-set-union, priority-queue-patterns
-related candidates (problem slugs that exist; use 2-4 of these in "related"): repair-desk-urgent-first, bank-flow-window-median, haveli-roof-rainwater, piggy-bank-fair-fee, dabba-queue-bulk-moves, thali-rack-bulk-resize
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- repair-desk-urgent-first (S5, L3): "Urgent first at the repair desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
+- bank-flow-window-median (S5, L3): "Median daily flow at the bank" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
+- haveli-roof-rainwater (S5, L3): "Rainwater on the haveli roof" · topics: heap, matrix, graphs · patterns: greedy-with-heap
+- piggy-bank-fair-fee (S5, L2): "A fair fee for the token machine" · topics: complexity, arrays, math · patterns: potential-method, amortized-analysis, dynamic-array, operation-counting
+- dabba-queue-bulk-moves (S5, L2): "Dabba crates at rush hour" · topics: complexity, queue, stack · patterns: two-stack-queue, amortized-analysis, operation-counting, potential-method
+- thali-rack-bulk-resize (S5, L2): "The thali rack that grows and shrinks" · topics: complexity, arrays · patterns: dynamic-array, amortized-analysis, potential-method, operation-counting
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Kruskal (sort + DSU) likhna
 - Prim (heap) likhna
@@ -948,8 +1095,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Edges vector<array<int,3>> sort.
 Java notes (Hinglish): int[][] edges sort by weight; jod long.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/minimum-spanning-tree/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `dohraao-graphs`
@@ -969,7 +1117,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): minimum-spanning-tree, bellman-ford-floyd-warshall, topological-sort, grid-graphs, trees-as-graphs-cp
-related candidates (problem slugs that exist; use 2-4 of these in "related"): repair-desk-urgent-first, bank-flow-window-median, haveli-roof-rainwater, island-cells, rotate-grid-90, row-with-most-ones
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- repair-desk-urgent-first (S5, L3): "Urgent first at the repair desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
+- bank-flow-window-median (S5, L3): "Median daily flow at the bank" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
+- haveli-roof-rainwater (S5, L3): "Rainwater on the haveli roof" · topics: heap, matrix, graphs · patterns: greedy-with-heap
+- island-cells (S2, L1): "Lone rocks and edge land" · topics: arrays, 2d-arrays · patterns: grid-traversal, neighbour-check, bounds-check
+- rotate-grid-90 (S2, L1): "Turn the photo to the right" · topics: arrays, 2d-arrays · patterns: grid-traversal, index-mapping, rotation
+- row-with-most-ones (S2, L1): "Bench with the most working sockets" · topics: arrays, 2d-arrays · patterns: row-traversal, staircase-walk, max-of-values
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bina tag ke BFS, 0-1 BFS, Dijkstra, Bellman-Ford, DSU, MST aur topo sort me se chunna
 - Graph ko statement se khud banana (nodes kya, edges kya)
@@ -989,8 +1143,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Jaal: dist me int overflow, PQ me purani entry skip karna bhoolna, recursion depth DFS me.
 Java notes (Hinglish): Jaal: List<Integer>[] adj ka boxing, PQ comparator overflow, recursive DFS par StackOverflowError.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/dohraao-graphs/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S6 module 5: The S6 ladder (`s6-review`)
@@ -1013,7 +1168,13 @@ rating band (the problems' "rating" field): 1400-1600
 rating buckets (rating: problems): 1400: 10 · 1500: 10 · 1600: 9 · 1800: 3 (stretch)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): ladder-1200-1400, dohraao-trees, dohraao-graphs
-related candidates (problem slugs that exist; use 2-4 of these in "related"): shamiana-roof-outline, run-rate-longest-stretch, kabaddi-alliance-merge-cost, exactly-k-power-packets, zero-and-max-sum-count, least-lcm-split
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- shamiana-roof-outline (S5, L2): "The outline of the shamiana roofs" · topics: heap, priority-queue, intervals, sorting · patterns: sweep-line, max-heap, lazy-deletion, event-points, skyline
+- run-rate-longest-stretch (S5, L2): "The longest stretch above the target" · topics: stack, prefix-sums, arrays · patterns: monotonic-stack, prefix-sums, subtract-the-target, widest-ramp, two-pass
+- kabaddi-alliance-merge-cost (S5, L2): "Kabaddi alliances along the canal" · topics: stack, greedy, arrays · patterns: monotonic-stack, exchange-argument, remove-local-minimum, merge-cost-tree, amortized-analysis
+- exactly-k-power-packets (S4, L2): "Tea pouches in doubling sizes" · topics: bit-manipulation, constructive, greedy · patterns: binary-representation, split-largest-first, bulk-steps, popcount-bounds
+- zero-and-max-sum-count (S4, L2): "Switch codes for the robot show" · topics: bit-manipulation, modular-arithmetic, combinatorics · patterns: per-bit-independence, fast-power, reduce-base-first
+- least-lcm-split (S4, L2): "Dhol troupes that meet on the beat" · topics: number-theory, math · patterns: smallest-prime-factor, sieve-then-trial-division, divisor-reasoning
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bina topic tag ke 1400-1600 band ke sawaalon me sahi technique pehchaane
 - Contest jaisi time-limit me sawaalon ka kram aur samay tay kare
@@ -1034,8 +1195,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Is stage ke C++ jaal: priority_queue me greater<>, INF + w overflow, recursion me bada vector copy.
 Java notes (Hinglish): Is stage ke Java jaal: line graph par recursive DFS StackOverflow, ArrayList[] generic warning, PriorityQueue<long[]> comparator.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S6/ladder-1400-1600/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ## S7: Dynamic programming: recursion se table tak
@@ -1061,13 +1223,20 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1000-1400 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): recursion-tree-and-leap-of-faith, hashing-patterns
-related candidates (problem slugs that exist; use 2-4 of these in "related"): kth-call-in-tree, boss-chain-depths, bead-necklace-count, cipher-shift-families, xor-partner-pairs, best-pair-same-digit-sum
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- cipher-shift-families (S4, L2): "Shift-code families in the code club" · topics: hashing, hash-maps, strings · patterns: signature-key, grouping
+- xor-partner-pairs (S4, L2): "Twin-lock badges at the mill" · topics: hashing, hash-maps, bit-manipulation · patterns: complement-lookup, count-pairs
+- best-pair-same-digit-sum (S4, L2): "Twin coupons with equal digit sums" · topics: hashing, math · patterns: group-by-key, best-so-far-per-key
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Overlapping subproblems aur optimal substructure pehchaanna
 - Recursion → memoization → tabulation → space optimize ki seedhi chadhna
 - State aur transition shabdon me likhna
 - Seedhiyan chadhne jaisa ginti sawaal hal karna
 lesson: about 2,500 words of English and as many of Hinglish; 12 sections; 6 worked examples (each a whole program in C++ and in Java); 10 quiz questions (5 of them revise the previous stage); dry-run slides: yes, at least 1
+previous stage, for the 5 revision questions: S6, DSA 3: trees, BST, trie aur graphs; its modules: Binary trees · BST, ordered sets and trie · Graph basics · Shortest paths, DSU and MST · The S6 ladder; its chapters: tree-basics-traversals, heap-internals, level-order-and-views, tree-recursion-patterns, tree-paths-and-lca, tree-construction-serialization, bst-basics, ordered-sets-as-balanced-bst, trie-basics, dohraao-trees, graph-representation, bfs-and-dfs, grid-graphs, trees-as-graphs-cp, cycles-and-bipartite, topological-sort, bfs-shortest-paths-and-states, dijkstra, bellman-ford-floyd-warshall, disjoint-set-union, minimum-spanning-tree, dohraao-graphs, ladder-1400-1600
 lesson sections in order (kind: curriculum heading; write each heading in English):
  1. why: Kyun zaroori hai
  2. concept: Dobara hisaab ka nuksaan
@@ -1084,8 +1253,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): memo vector<long long>(n + 1, −1); recursion se memo me pehle jaancho.
 Java notes (Hinglish): long[] memo, Arrays.fill(memo, −1); gehri recursion ke liye table behtar.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S7/dp-introduction/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `dp-from-recursion-drills`
@@ -1105,7 +1275,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1000-1300 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-introduction
-related candidates (problem slugs that exist; use 2-4 of these in "related"): kth-call-in-tree, boss-chain-depths, bead-necklace-count, cipher-shift-families, xor-partner-pairs, best-pair-same-digit-sum
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- cipher-shift-families (S4, L2): "Shift-code families in the code club" · topics: hashing, hash-maps, strings · patterns: signature-key, grouping
+- xor-partner-pairs (S4, L2): "Twin-lock badges at the mill" · topics: hashing, hash-maps, bit-manipulation · patterns: complement-lookup, count-pairs
+- best-pair-same-digit-sum (S4, L2): "Twin coupons with equal digit sums" · topics: hashing, math · patterns: group-by-key, best-so-far-per-key
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Kisi bhi recursion ko memo me badalna (3 line ka badlaav)
 - Memo ko table me badalna: loop ka kram base case se
@@ -1127,8 +1303,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): memo ko vector se, map se nahi (map O(log n) aur bhaari).
 Java notes (Hinglish): memo long[] ya int[][]; HashMap memo dheema aur boxing.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S7/dp-from-recursion-drills/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `dp-1d`
@@ -1148,7 +1325,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1200-1600 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-from-recursion-drills
-related candidates (problem slugs that exist; use 2-4 of these in "related"): kth-call-in-tree, boss-chain-depths, bead-necklace-count, cipher-shift-families, xor-partner-pairs, best-pair-same-digit-sum
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- cipher-shift-families (S4, L2): "Shift-code families in the code club" · topics: hashing, hash-maps, strings · patterns: signature-key, grouping
+- xor-partner-pairs (S4, L2): "Twin-lock badges at the mill" · topics: hashing, hash-maps, bit-manipulation · patterns: complement-lookup, count-pairs
+- best-pair-same-digit-sum (S4, L2): "Twin coupons with equal digit sums" · topics: hashing, math · patterns: group-by-key, best-so-far-per-key
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Padosi na chuno (max jod) DP likhna
 - Jumps ka min cost nikaalna
@@ -1170,8 +1353,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): dp ko long long; dp array global ya vector me rakho, bada local array stack tod deta hai.
 Java notes (Hinglish): dp ko long; Java recursive memo n > ~10^4 par StackOverflowError: bottom-up likho ya bada-stack Thread.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S7/dp-1d/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `dp-grids`
@@ -1191,7 +1375,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1200-1700 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-1d, two-d-arrays
-related candidates (problem slugs that exist; use 2-4 of these in "related"): island-cells, rotate-grid-90, row-with-most-ones, running-totals, pair-up-from-ends, last-k-visitors
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- island-cells (S2, L1): "Lone rocks and edge land" · topics: arrays, 2d-arrays · patterns: grid-traversal, neighbour-check, bounds-check
+- rotate-grid-90 (S2, L1): "Turn the photo to the right" · topics: arrays, 2d-arrays · patterns: grid-traversal, index-mapping, rotation
+- row-with-most-ones (S2, L1): "Bench with the most working sockets" · topics: arrays, 2d-arrays · patterns: row-traversal, staircase-walk, max-of-values
+- running-totals (S2, L0): "Running totals" · topics: arrays, prefix-sums · patterns: running-sum, build-new-array
+- pair-up-from-ends (S2, L0): "Pair up from the ends" · topics: arrays · patterns: mirror-index, two-ends
+- last-k-visitors (S2, L0): "Last k visitors" · topics: arrays · patterns: index-arithmetic, copy-subarray
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Raaston ki ginti aur rukaavat ke saath DP
 - Min path sum aur triangle DP
@@ -1213,8 +1403,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): dp global ya vector me (local array nahi); 3D vector bhaari, static array ya flattening; memset sirf 0 aur -1 ke liye safe.
 Java notes (Hinglish): int[][][] memory hisaab (har row ek object); 2D array fill karne ke liye har row par Arrays.fill; recursive memo n > ~10^4 par StackOverflowError, bottom-up behtar.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S7/dp-grids/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S7 module 2: Classic DP families (`s7-dp-classic`)
@@ -1236,7 +1427,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-1d, subsets-and-subsequences
-related candidates (problem slugs that exist; use 2-4 of these in "related"): no-adjacent-stalls, kth-subset-in-dictionary-order, closest-equal-teams, kth-call-in-tree, boss-chain-depths, bead-necklace-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- no-adjacent-stalls (S5, L2): "Diya shows at the mela" · topics: recursion, backtracking · patterns: pick-or-skip, pruning
+- kth-subset-in-dictionary-order (S5, L2): "The k-th thali in the menu book" · topics: recursion, backtracking · patterns: pick-or-skip, leap-of-faith, skip-a-block
+- closest-equal-teams (S5, L2): "Closest equal teams" · topics: recursion, backtracking · patterns: pick-or-skip, pruning
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Subset sum boolean DP likhna
 - Barabar partition aur min difference nikaalna
@@ -1258,8 +1455,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): bitset<100001> b; b |= b << x.
 Java notes (Hinglish): java.util.BitSet me shift nahi: boolean[] DP ya long[] se khud shift.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S7/dp-subset-sum/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `dp-knapsack`
@@ -1279,7 +1477,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1300-1800 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-subset-sum
-related candidates (problem slugs that exist; use 2-4 of these in "related"): no-adjacent-stalls, kth-subset-in-dictionary-order, closest-equal-teams, kth-call-in-tree, boss-chain-depths, bead-necklace-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- no-adjacent-stalls (S5, L2): "Diya shows at the mela" · topics: recursion, backtracking · patterns: pick-or-skip, pruning
+- kth-subset-in-dictionary-order (S5, L2): "The k-th thali in the menu book" · topics: recursion, backtracking · patterns: pick-or-skip, leap-of-faith, skip-a-block
+- closest-equal-teams (S5, L2): "Closest equal teams" · topics: recursion, backtracking · patterns: pick-or-skip, pruning
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - 0/1 knapsack 2D aur 1D (ulta loop kyun) likhna
 - Unbounded knapsack (seedha loop) likhna
@@ -1301,8 +1505,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Ways ke liye mod; INF ke liye 1e9 (2 INF jode to bhi int me); dp global/vector me, local array nahi; memset sirf 0/-1.
 Java notes (Hinglish): Ways ke liye mod; Integer.MAX_VALUE + 1 overflow se bacho; long[] ek row; recursive memo n·W bada ho to bottom-up (StackOverflowError).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S7/dp-knapsack/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `dp-lcs-family`
@@ -1322,7 +1527,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1100-1800 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-grids, strings-basics
-related candidates (problem slugs that exist; use 2-4 of these in "related"): repeated-substring-check, version-compare, nth-char-queries, island-cells, rotate-grid-90, row-with-most-ones
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- repeated-substring-check (S2, L1): "Repeated block check" · topics: strings · patterns: try-every-divisor, modulo-index, helper-function
+- version-compare (S2, L1): "Version compare" · topics: strings · patterns: parse-numbers, two-pointers, part-by-part-compare
+- nth-char-queries (S2, L0): "Nth character queries" · topics: strings · patterns: string-indexing, range-check, queries
+- island-cells (S2, L1): "Lone rocks and edge land" · topics: arrays, 2d-arrays · patterns: grid-traversal, neighbour-check, bounds-check
+- rotate-grid-90 (S2, L1): "Turn the photo to the right" · topics: arrays, 2d-arrays · patterns: grid-traversal, index-mapping, rotation
+- row-with-most-ones (S2, L1): "Bench with the most working sockets" · topics: arrays, 2d-arrays · patterns: row-traversal, staircase-walk, max-of-values
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - LCS table banana aur LCS chhapna
 - Longest common substring nikaalna
@@ -1345,8 +1556,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): dp[n+1][m+1] vector me; do rows se space; string index 0 se, dp 1 se (off-by-one).
 Java notes (Hinglish): int[n+1][m+1] (m bada ho to do int[] rows); charAt loop me theek, par toCharArray tez.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S7/dp-lcs-family/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `dp-edit-distance-matching`
@@ -1366,7 +1578,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1100-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-lcs-family
-related candidates (problem slugs that exist; use 2-4 of these in "related"): repeated-substring-check, version-compare, nth-char-queries, island-cells, rotate-grid-90, row-with-most-ones
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- repeated-substring-check (S2, L1): "Repeated block check" · topics: strings · patterns: try-every-divisor, modulo-index, helper-function
+- version-compare (S2, L1): "Version compare" · topics: strings · patterns: parse-numbers, two-pointers, part-by-part-compare
+- nth-char-queries (S2, L0): "Nth character queries" · topics: strings · patterns: string-indexing, range-check, queries
+- island-cells (S2, L1): "Lone rocks and edge land" · topics: arrays, 2d-arrays · patterns: grid-traversal, neighbour-check, bounds-check
+- rotate-grid-90 (S2, L1): "Turn the photo to the right" · topics: arrays, 2d-arrays · patterns: grid-traversal, index-mapping, rotation
+- row-with-most-ones (S2, L1): "Bench with the most working sockets" · topics: arrays, 2d-arrays · patterns: row-traversal, staircase-walk, max-of-values
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Edit distance (insert, delete, replace) nikaalna
 - Wildcard ? aur * matching karna
@@ -1389,8 +1607,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Khaali string wali row/column pehle bharo; '*' ka 'zero baar' wala case sabse aam galti.
 Java notes (Hinglish): `int[n + 1][m + 1]` dp, khaali string wali row/column pehle; recursive memo me `String.substring` mat bhejo (har baar O(n) copy), index bhejo; `toCharArray()` ek baar.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S7/dp-edit-distance-matching/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `dp-lis`
@@ -1410,7 +1629,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1100-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-1d, binary-search-boundaries
-related candidates (problem slugs that exist; use 2-4 of these in "related"): hilltop-in-terrain-grid, kth-across-three-counters, median-of-two-shelves-segments, k-closest-stalls, flattened-grid-search, rotated-shelf-search
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- hilltop-in-terrain-grid (S4, L3): "Ranger's hilltop in a strip of the map" · topics: binary-search, matrix, arrays · patterns: peak-finding, binary-search-on-columns, precompute-per-column, invariant-proof
+- kth-across-three-counters (S4, L3): "K-th fastest time across three timing counters" · topics: binary-search, arrays, sorting · patterns: binary-search-on-answer, first-true, upper-bound, precompute-counts
+- median-of-two-shelves-segments (S4, L3): "Middle price across two shelf stretches" · topics: binary-search, arrays, sorting · patterns: partition-binary-search, first-true, lower-upper-bound
+- k-closest-stalls (S4, L2): "The k nearest stalls at the haat" · topics: binary-search, arrays · patterns: k-closest-elements, binary-search-window-start
+- flattened-grid-search (S4, L2): "Parcel codes on the sorting rack" · topics: binary-search, matrices · patterns: grid-as-sorted-list, index-to-row-column
+- rotated-shelf-search (S4, L2): "Building numbers on the dabba loop" · topics: binary-search, arrays · patterns: rotated-sorted-array, find-the-pivot
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - LIS O(n²) DP likhna
 - LIS O(n log n) (tails + binary search) likhna
@@ -1432,8 +1657,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): lower_bound (strict) vs upper_bound (non-strict).
 Java notes (Hinglish): Apna lowerBound; Collections.binarySearch ke return se bacho.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S7/dp-lis/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `dp-state-machines`
@@ -1453,7 +1679,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1100-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-1d
-related candidates (problem slugs that exist; use 2-4 of these in "related"): kth-call-in-tree, boss-chain-depths, bead-necklace-count, cipher-shift-families, xor-partner-pairs, best-pair-same-digit-sum
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- cipher-shift-families (S4, L2): "Shift-code families in the code club" · topics: hashing, hash-maps, strings · patterns: signature-key, grouping
+- xor-partner-pairs (S4, L2): "Twin-lock badges at the mill" · topics: hashing, hash-maps, bit-manipulation · patterns: complement-lookup, count-pairs
+- best-pair-same-digit-sum (S4, L2): "Twin coupons with equal digit sums" · topics: hashing, math · patterns: group-by-key, best-so-far-per-key
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Har din ki state (holding/not) se DP likhna
 - Cooldown aur fee wale roop hal karna
@@ -1475,8 +1707,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): dp[i][k][hold] memory; rolling arrays.
 Java notes (Hinglish): long[][] rolling; INF ka dhyan.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S7/dp-state-machines/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `dohraao-dp-classic`
@@ -1496,7 +1729,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dp-subset-sum, dp-knapsack, dp-lcs-family, dp-edit-distance-matching, dp-lis, dp-state-machines
-related candidates (problem slugs that exist; use 2-4 of these in "related"): no-adjacent-stalls, kth-subset-in-dictionary-order, closest-equal-teams, repeated-substring-check, version-compare, nth-char-queries
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- no-adjacent-stalls (S5, L2): "Diya shows at the mela" · topics: recursion, backtracking · patterns: pick-or-skip, pruning
+- kth-subset-in-dictionary-order (S5, L2): "The k-th thali in the menu book" · topics: recursion, backtracking · patterns: pick-or-skip, leap-of-faith, skip-a-block
+- closest-equal-teams (S5, L2): "Closest equal teams" · topics: recursion, backtracking · patterns: pick-or-skip, pruning
+- repeated-substring-check (S2, L1): "Repeated block check" · topics: strings · patterns: try-every-divisor, modulo-index, helper-function
+- version-compare (S2, L1): "Version compare" · topics: strings · patterns: parse-numbers, two-pointers, part-by-part-compare
+- nth-char-queries (S2, L0): "Nth character queries" · topics: strings · patterns: string-indexing, range-check, queries
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bina tag ke knapsack, LCS/edit, LIS aur state machine me se DP ka prakaar pehchaanna
 - Har sawaal me pehle state aur transition likhna
@@ -1516,8 +1755,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Jaal: 0/1 knapsack me loop ki disha, dp ka type, local bada array.
 Java notes (Hinglish): Jaal: recursive memo depth, long vs int, Arrays.fill 2D par.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S7/dohraao-dp-classic/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S7 module 3: Further forms of DP (`s7-dp-advanced-intro`)
@@ -1539,7 +1779,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1100-2000 (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): dp-lcs-family
-related candidates (problem slugs that exist; use 2-4 of these in "related"): repeated-substring-check, version-compare, nth-char-queries, island-cells, rotate-grid-90, row-with-most-ones
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- repeated-substring-check (S2, L1): "Repeated block check" · topics: strings · patterns: try-every-divisor, modulo-index, helper-function
+- version-compare (S2, L1): "Version compare" · topics: strings · patterns: parse-numbers, two-pointers, part-by-part-compare
+- nth-char-queries (S2, L0): "Nth character queries" · topics: strings · patterns: string-indexing, range-check, queries
+- island-cells (S2, L1): "Lone rocks and edge land" · topics: arrays, 2d-arrays · patterns: grid-traversal, neighbour-check, bounds-check
+- rotate-grid-90 (S2, L1): "Turn the photo to the right" · topics: arrays, 2d-arrays · patterns: grid-traversal, index-mapping, rotation
+- row-with-most-ones (S2, L1): "Bench with the most working sockets" · topics: arrays, 2d-arrays · patterns: row-traversal, staircase-walk, max-of-values
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Matrix chain multiplication ka dhaancha (i..j) likhna
 - Palindrome partitioning ke min cuts nikaalna
@@ -1562,8 +1808,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Length ke kram me bharo (len = 1 se n); dp[i][j] ka matlab ek line me likho; minimax me 'mera score − uska score' ek hi dp.
 Java notes (Hinglish): `int[n][n]` (n ≤ 5000 par ~100 MB, dhyaan); length ke kram me bottom-up; recursive memo n ≈ 500 tak theek, usse bade par StackOverflowError ka khatra.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S7/dp-intervals/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `dp-on-trees-intro`
@@ -1583,7 +1830,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1100-2000 (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): dp-1d, trees-as-graphs-cp
-related candidates (problem slugs that exist; use 2-4 of these in "related"): washing-machine-turns, carrom-turn-queue, mess-line-about-turn, kth-call-in-tree, boss-chain-depths, bead-necklace-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Tree par max independent set nikaalna
 - Subtree DP (size, sum) likhna
@@ -1605,8 +1858,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): DFS se dp; 10^5 depth theek.
 Java notes (Hinglish): Gehre tree par iterative DFS order (BFS order ulta).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S7/dp-on-trees-intro/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `dp-bitmask-intro`
@@ -1626,7 +1880,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1600-2000 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): dp-knapsack, bitmask-subsets-and-xor-tricks
-related candidates (problem slugs that exist; use 2-4 of these in "related"): shortest-stretch-or-at-least-k, distinct-or-of-stretches, closest-xor-pair, best-and-pair, set-bits-up-to-n, range-and-of-days
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - n ≤ 20 par subset ko state banana
 - Har shehar ek baar (travelling) DP likhna
@@ -1648,8 +1908,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): dp[1 << n] (n ≤ 20 par 10^6 entries theek); `__builtin_popcount`; `1 << n` ko int me n ≤ 30.
 Java notes (Hinglish): `Integer.bitCount`; long[] dp[1 << n] memory dekho; 1L << n agar n > 30.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S7/dp-bitmask-intro/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `dp-counting-and-dags`
@@ -1669,7 +1930,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1100-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): dp-grids, topological-sort, modular-arithmetic-and-fast-power
-related candidates (problem slugs that exist; use 2-4 of these in "related"): stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps, island-cells, rotate-grid-90, row-with-most-ones
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- island-cells (S2, L1): "Lone rocks and edge land" · topics: arrays, 2d-arrays · patterns: grid-traversal, neighbour-check, bounds-check
+- rotate-grid-90 (S2, L1): "Turn the photo to the right" · topics: arrays, 2d-arrays · patterns: grid-traversal, index-mapping, rotation
+- row-with-most-ones (S2, L1): "Bench with the most working sockets" · topics: arrays, 2d-arrays · patterns: row-traversal, staircase-walk, max-of-values
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - DAG par longest/shortest path aur ways (mod) nikale
 - Ginti DP me order fix kar ke double count se bache
@@ -1692,8 +1959,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): `dp[v] = (dp[v] + dp[u]) % MOD`; minus me negative mod ka dhyaan.
 Java notes (Hinglish): `long dp`; `(a - b + MOD) % MOD`.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S7/dp-counting-and-dags/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S7 module 4: DP revision (`s7-dp-review`)
@@ -1716,7 +1984,13 @@ rating band (the problems' "rating" field): 1300-1800
 rating buckets (rating: problems): 1300: 3 · 1400: 4 · 1500: 4 · 1600: 4 · 1700: 3 · 1800: 8
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): dohraao-dp-classic, dp-intervals, dp-on-trees-intro, dp-bitmask-intro, dp-counting-and-dags, ladder-1400-1600
-related candidates (problem slugs that exist; use 2-4 of these in "related"): shortest-stretch-or-at-least-k, distinct-or-of-stretches, closest-xor-pair, stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bina topic tag ke 1300-1800 band ke sawaalon me sahi technique pehchaane
 - Contest jaisi time-limit me sawaalon ka kram aur samay tay kare
@@ -1739,8 +2013,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): DP ke C++ jaal: stack par bada array, memset sirf 0/-1, unordered_map memo dheema.
 Java notes (Hinglish): DP ke Java jaal: recursive memo ki gehrai, long[] fill, HashMap memo me boxing.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S7/dp-pattern-recognition/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ## S8: Interview mastery: design rounds, pattern pehchaan, OA aur mocks (job raasta)
@@ -1766,7 +2041,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): - (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): dp-pattern-recognition, interview-basics-and-mock-rubric
-related candidates (problem slugs that exist; use 2-4 of these in "related"): rotate-matrix-quarter, first-unique-order-id, merge-and-distinct-marks, window-of-k-sum, second-best-score, mirror-string-fix
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- rotate-matrix-quarter (S3, L1): "Turning the tile board" · topics: matrices, implementation, math · patterns: rotate-grid
+- first-unique-order-id (S3, L1): "First single order" · topics: queues, hashing, strings · patterns: first-unique-in-stream
+- merge-and-distinct-marks (S3, L1): "2 rooms, 1 mark list" · topics: two-pointers, sorting, implementation · patterns: merge-sorted-lists
+- window-of-k-sum (S3, L1): "Best stretch of k days" · topics: arrays, sliding-window · patterns: fixed-size-window
+- second-best-score (S3, L1): "Runner-up score in the quiz" · topics: implementation, arrays · patterns: one-pass-top-two
+- mirror-string-fix (S3, L1): "Shop sign as a palindrome" · topics: strings, greedy, two-pointers · patterns: mirror-pairs
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - 45 minute ka poora script (clarify → examples → brute → optimize → code → test) bina rukawat chalaye
 - Atak jaane par kya bolein aur hint kaise pakdein, iska plan rakhe
@@ -1774,6 +2055,7 @@ objectives (Hinglish; write the lesson's outcomes in English, each starting with
 - Code likhte hue English me bole aur ant me dry run kare
 - Rubric ke 4 khaanon me apni kamzori pehchaan kar mock plan banaye
 lesson: about 2,450 words of English and as many of Hinglish; 15 sections; 3 worked examples (each a whole program in C++ and in Java); 10 quiz questions (5 of them revise the previous stage); dry-run slides: no
+previous stage, for the 5 revision questions: S7, Dynamic programming: recursion se table tak; its modules: DP foundations · Classic DP families · Further forms of DP · DP revision; its chapters: dp-introduction, dp-from-recursion-drills, dp-1d, dp-grids, dp-subset-sum, dp-knapsack, dp-lcs-family, dp-edit-distance-matching, dp-lis, dp-state-machines, dohraao-dp-classic, dp-intervals, dp-on-trees-intro, dp-bitmask-intro, dp-counting-and-dags, dp-pattern-recognition
 lesson sections in order (kind: curriculum heading; write each heading in English):
  1. why: Kyun zaroori: kahan kaam aata hai
  2. concept: Rubric ka dohraao (S3 se) aur 'hire' ka matlab
@@ -1793,8 +2075,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Interview me `bits/stdc++.h` aur macros se bacho; saaf naam, `const&`.
 Java notes (Hinglish): Jab tak na kahein, poora class boilerplate mat likho; pehle method signature; `Map`/`List` interface types.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/coding-interview-process/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `clean-code-and-self-testing`
@@ -1814,7 +2097,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): coding-interview-process
-related candidates (problem slugs that exist; use 2-4 of these in "related"): rotate-matrix-quarter, first-unique-order-id, merge-and-distinct-marks, window-of-k-sum, second-best-score, mirror-string-fix
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- rotate-matrix-quarter (S3, L1): "Turning the tile board" · topics: matrices, implementation, math · patterns: rotate-grid
+- first-unique-order-id (S3, L1): "First single order" · topics: queues, hashing, strings · patterns: first-unique-in-stream
+- merge-and-distinct-marks (S3, L1): "2 rooms, 1 mark list" · topics: two-pointers, sorting, implementation · patterns: merge-sorted-lists
+- window-of-k-sum (S3, L1): "Best stretch of k days" · topics: arrays, sliding-window · patterns: fixed-size-window
+- second-best-score (S3, L1): "Runner-up score in the quiz" · topics: implementation, arrays · patterns: one-pass-top-two
+- mirror-string-fix (S3, L1): "Shop sign as a palindrome" · topics: strings, greedy, two-pointers · patterns: mirror-pairs
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Naam, helper functions aur early return se padhne layak code likhe
 - Edge cases ke liye guard clauses lagaye
@@ -1838,8 +2127,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Range-for me `auto&` (copy se bacho); structured bindings; const correctness; raw pointers kam.
 Java notes (Hinglish): `final`, local `var`, enhanced for; `Map.Entry`; `Optional` sirf return me; checked exceptions mat failao.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/clean-code-and-self-testing/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `complexity-communication-and-tradeoffs`
@@ -1859,7 +2149,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): - (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): coding-interview-process, amortized-and-recurrence-analysis
-related candidates (problem slugs that exist; use 2-4 of these in "related"): piggy-bank-fair-fee, dabba-queue-bulk-moves, thali-rack-bulk-resize, rotate-matrix-quarter, first-unique-order-id, merge-and-distinct-marks
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- piggy-bank-fair-fee (S5, L2): "A fair fee for the token machine" · topics: complexity, arrays, math · patterns: potential-method, amortized-analysis, dynamic-array, operation-counting
+- dabba-queue-bulk-moves (S5, L2): "Dabba crates at rush hour" · topics: complexity, queue, stack · patterns: two-stack-queue, amortized-analysis, operation-counting, potential-method
+- thali-rack-bulk-resize (S5, L2): "The thali rack that grows and shrinks" · topics: complexity, arrays · patterns: dynamic-array, amortized-analysis, potential-method, operation-counting
+- rotate-matrix-quarter (S3, L1): "Turning the tile board" · topics: matrices, implementation, math · patterns: rotate-grid
+- first-unique-order-id (S3, L1): "First single order" · topics: queues, hashing, strings · patterns: first-unique-in-stream
+- merge-and-distinct-marks (S3, L1): "2 rooms, 1 mark list" · topics: two-pointers, sorting, implementation · patterns: merge-sorted-lists
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Amortized aur recurrence wale hisaab (S5 se) ko interview ki bhasha me 2 line me bole
 - Time-space trade-off interviewer ko saaf bataye
@@ -1880,8 +2176,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Container growth aur chhupi copies ko complexity me gino.
 Java notes (Hinglish): Boxing, String concat, chhupi O(n) calls (`List.contains`) ko gino.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/complexity-communication-and-tradeoffs/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S8 module 2: The data structure design round (`s8-design-ds`)
@@ -1903,7 +2200,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): - (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): doubly-and-circular-lists, hash-sets-and-maps, classes-and-objects-for-dsa
-related candidates (problem slugs that exist; use 2-4 of these in "related"): carrom-circle-knockout, annual-day-act-blocks, trek-buddy-roster, anagram-window-count, two-pair-sum-exists, subarray-sum-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- carrom-circle-knockout (S5, L2): "Carrom circle knockout" · topics: linked-list · patterns: circular-list, doubly-linked-list
+- annual-day-act-blocks (S5, L2): "Annual day act blocks" · topics: linked-list · patterns: doubly-linked-list, sentinel-nodes
+- trek-buddy-roster (S5, L2): "Trek buddy roster" · topics: linked-list · patterns: random-pointer-copy, hash-map-plus-list
+- anagram-window-count (S3, L2): "Jumbles in the puzzle strip" · topics: hashing, strings, sliding-window · patterns: fixed-window, count-array, matched-counter
+- two-pair-sum-exists (S3, L2): "Twin totals in the ledger" · topics: hashing, arrays · patterns: pair-sum-map, first-occurrence, early-exit
+- subarray-sum-count (S3, L2): "Stretches that hit the target" · topics: hashing, arrays, prefix-sums · patterns: prefix-sum-count-map, count-earlier-matches
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - get/put O(1) wala LRU design samjhaye aur likhe
 - Sentinel nodes se edge cases hataye
@@ -1927,8 +2230,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): `list<pair<int,int>>` + `unordered_map<int, list<pair<int,int>>::iterator>`; `splice` se O(1) move.
 Java notes (Hinglish): `new LinkedHashMap<>(cap, 0.75f, true)` + `removeEldestEntry`; interview me apna Node class bhi likhna aana chahiye.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/design-lru-cache/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `design-lfu-and-time-based`
@@ -1948,7 +2252,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): - (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): design-lru-cache, ordered-sets-and-maps
-related candidates (problem slugs that exist; use 2-4 of these in "related"): k-nearest-after-updates, merge-bookings-online, best-ticket-for-each, carrom-circle-knockout, annual-day-act-blocks, trek-buddy-roster
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- k-nearest-after-updates (S3, L2): "The lucky draw box" · topics: ordered-set, two-pointers · patterns: walk-outward-from-lower-bound, two-neighbour-check
+- merge-bookings-online (S3, L2): "The telescope booking log" · topics: ordered-map, intervals · patterns: merge-intervals-online, erase-while-iterating
+- best-ticket-for-each (S3, L2): "A room for every family" · topics: ordered-set, sorting, greedy · patterns: offline-sweep, floor-query
+- carrom-circle-knockout (S5, L2): "Carrom circle knockout" · topics: linked-list · patterns: circular-list, doubly-linked-list
+- annual-day-act-blocks (S5, L2): "Annual day act blocks" · topics: linked-list · patterns: doubly-linked-list, sentinel-nodes
+- trek-buddy-roster (S5, L2): "Trek buddy roster" · topics: linked-list · patterns: random-pointer-copy, hash-map-plus-list
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - LFU O(1) (freq → list, minFreq) design kare
 - Versioned store me floor lookup (TreeMap / upper_bound / binary search) kare
@@ -1972,8 +2282,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): `unordered_map<int, list<int>>` freq buckets; har key ke `vector<pair<int,string>>` + `upper_bound`.
 Java notes (Hinglish): `HashMap<Integer, LinkedHashSet<Integer>>` buckets; `TreeMap<Integer,String>.floorEntry`.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/design-lfu-and-time-based/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `design-iterators-and-streams`
@@ -1993,7 +2304,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): - (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): design-lru-cache, priority-queue-patterns
-related candidates (problem slugs that exist; use 2-4 of these in "related"): repair-desk-urgent-first, bank-flow-window-median, haveli-roof-rainwater, carrom-circle-knockout, annual-day-act-blocks, trek-buddy-roster
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- repair-desk-urgent-first (S5, L3): "Urgent first at the repair desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
+- bank-flow-window-median (S5, L3): "Median daily flow at the bank" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
+- haveli-roof-rainwater (S5, L3): "Rainwater on the haveli roof" · topics: heap, matrix, graphs · patterns: greedy-with-heap
+- carrom-circle-knockout (S5, L2): "Carrom circle knockout" · topics: linked-list · patterns: circular-list, doubly-linked-list
+- annual-day-act-blocks (S5, L2): "Annual day act blocks" · topics: linked-list · patterns: doubly-linked-list, sentinel-nodes
+- trek-buddy-roster (S5, L2): "Trek buddy roster" · topics: linked-list · patterns: random-pointer-copy, hash-map-plus-list
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - hasNext/next wala iterator wrapper banaye
 - Nested list ko lazy flatten kare (stack se)
@@ -2017,8 +2334,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Iterator class khud banate hain (STL iterator concepts alag cheez hai); window ke liye `deque`.
 Java notes (Hinglish): `implements Iterator<Integer>`; contract: bina element ke `next()` par `NoSuchElementException`.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/design-iterators-and-streams/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `design-randomized-and-counters`
@@ -2038,7 +2356,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): - (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): design-lru-cache, queue-deque-applications
-related candidates (problem slugs that exist; use 2-4 of these in "related"): washing-machine-turns, carrom-turn-queue, mess-line-about-turn, carrom-circle-knockout, annual-day-act-blocks, trek-buddy-roster
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
+- carrom-circle-knockout (S5, L2): "Carrom circle knockout" · topics: linked-list · patterns: circular-list, doubly-linked-list
+- annual-day-act-blocks (S5, L2): "Annual day act blocks" · topics: linked-list · patterns: doubly-linked-list, sentinel-nodes
+- trek-buddy-roster (S5, L2): "Trek buddy roster" · topics: linked-list · patterns: random-pointer-copy, hash-map-plus-list
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Insert/delete/getRandom O(1) (array + index map, aakhri se swap) banaye
 - Duplicates ke saath randomized collection sambhale
@@ -2061,8 +2385,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): `vector` + `unordered_map<int,int>` index; seeded `mt19937`.
 Java notes (Hinglish): `ArrayList` + `HashMap`; aakhri index se `remove` O(1); `new Random(seed)`.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/design-randomized-and-counters/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `randomized-and-math-for-interviews`
@@ -2082,7 +2407,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1200-1700 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): design-randomized-and-counters, binary-search-basics, prefix-sums
-related candidates (problem slugs that exist; use 2-4 of these in "related"): k-closest-stalls, flattened-grid-search, rotated-shelf-search, stock-days-queries, min-flips-sorted-signal, fair-removal-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- k-closest-stalls (S4, L2): "The k nearest stalls at the haat" · topics: binary-search, arrays · patterns: k-closest-elements, binary-search-window-start
+- flattened-grid-search (S4, L2): "Parcel codes on the sorting rack" · topics: binary-search, matrices · patterns: grid-as-sorted-list, index-to-row-column
+- rotated-shelf-search (S4, L2): "Building numbers on the dabba loop" · topics: binary-search, arrays · patterns: rotated-sorted-array, find-the-pivot
+- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Fisher-Yates shuffle likhna aur 'random sort' kyun galat hai, batana
 - Reservoir sampling se stream me se k random chunna
@@ -2108,8 +2439,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): `mt19937` + `uniform_int_distribution`, `rand()` nahi; `shuffle(v.begin(), v.end(), rng)`; integer sqrt me `(long long)m * m`.
 Java notes (Hinglish): `java.util.Random` / `ThreadLocalRandom`; `Collections.shuffle`; pow me `long` aur `Math.multiplyExact`; bade number StringBuilder + carry se.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/randomized-and-math-for-interviews/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `design-ordered-and-composite-structures`
@@ -2129,7 +2461,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): - (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): design-lru-cache, ordered-sets-and-maps, trie-basics, priority-queue-patterns
-related candidates (problem slugs that exist; use 2-4 of these in "related"): k-nearest-after-updates, merge-bookings-online, best-ticket-for-each, repair-desk-urgent-first, bank-flow-window-median, haveli-roof-rainwater
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- k-nearest-after-updates (S3, L2): "The lucky draw box" · topics: ordered-set, two-pointers · patterns: walk-outward-from-lower-bound, two-neighbour-check
+- merge-bookings-online (S3, L2): "The telescope booking log" · topics: ordered-map, intervals · patterns: merge-intervals-online, erase-while-iterating
+- best-ticket-for-each (S3, L2): "A room for every family" · topics: ordered-set, sorting, greedy · patterns: offline-sweep, floor-query
+- repair-desk-urgent-first (S5, L3): "Urgent first at the repair desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
+- bank-flow-window-median (S5, L3): "Median daily flow at the bank" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
+- haveli-roof-rainwater (S5, L3): "Rainwater on the haveli roof" · topics: heap, matrix, graphs · patterns: greedy-with-heap
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Score update ke saath leaderboard (hash + ordered set ya lazy heap) design karna
 - Interval booking aur range tracking ordered map ke floor/ceiling se karna
@@ -2156,8 +2494,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): `set<pair<int,int>>` leaderboard ke liye (score, id); `map::upper_bound` booking; lazy deletion ke liye count map.
 Java notes (Hinglish): `TreeSet<int[]>` comparator ke saath ya `TreeMap<Integer, TreeSet<Integer>>`; `floorEntry/ceilingEntry` null check; lazy deletion HashMap counts se.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/design-ordered-and-composite-structures/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `design-from-scratch`
@@ -2177,7 +2516,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): - (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): design-randomized-and-counters, hashing-pitfalls, design-ordered-and-composite-structures
-related candidates (problem slugs that exist; use 2-4 of these in "related"): duplicate-segments-count, window-distinct-anti-hash, pair-sum-count-anti-hash, washing-machine-turns, carrom-turn-queue, mess-line-about-turn
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- duplicate-segments-count (S4, L2): "Twice-mapped lanes in the ward survey" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
+- window-distinct-anti-hash (S4, L2): "Different cards in every turnstile block" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
+- pair-sum-count-anti-hash (S4, L2): "Scratch cards that add up to the lucky number" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Chaining wala HashMap (put/get/remove, resize) khud likhe
 - Circular buffer aur deque design kare
@@ -2201,8 +2546,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): `vector<list<pair<int,int>>> buckets`; negative key par `%` ka dhyaan.
 Java notes (Hinglish): `LinkedList<int[]>[] buckets`; `hashCode()` negative ho sakta hai: `Math.floorMod`; 0.75 par resize.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/design-from-scratch/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S8 module 3: Pattern recognition, the hard set and the OA (`s8-patterns`)
@@ -2224,7 +2570,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1300-1800 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): clean-code-and-self-testing, ladder-1400-1600
-related candidates (problem slugs that exist; use 2-4 of these in "related"): shamiana-roof-outline, run-rate-longest-stretch, kabaddi-alliance-merge-cost, rotate-matrix-quarter, first-unique-order-id, merge-and-distinct-marks
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- shamiana-roof-outline (S5, L2): "The outline of the shamiana roofs" · topics: heap, priority-queue, intervals, sorting · patterns: sweep-line, max-heap, lazy-deletion, event-points, skyline
+- run-rate-longest-stretch (S5, L2): "The longest stretch above the target" · topics: stack, prefix-sums, arrays · patterns: monotonic-stack, prefix-sums, subtract-the-target, widest-ramp, two-pass
+- kabaddi-alliance-merge-cost (S5, L2): "Kabaddi alliances along the canal" · topics: stack, greedy, arrays · patterns: monotonic-stack, exchange-argument, remove-local-minimum, merge-cost-tree, amortized-analysis
+- rotate-matrix-quarter (S3, L1): "Turning the tile board" · topics: matrices, implementation, math · patterns: rotate-grid
+- first-unique-order-id (S3, L1): "First single order" · topics: queues, hashing, strings · patterns: first-unique-in-stream
+- merge-and-distinct-marks (S3, L1): "2 rooms, 1 mark list" · topics: two-pointers, sorting, implementation · patterns: merge-sorted-lists
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Constraint, input ki shakal aur 'kya poocha' se pattern ka andaaza lagaye
 - 20 core patterns ke clues yaad rakhe
@@ -2247,8 +2599,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Har pattern ka chhota STL snippet (cheat sheet).
 Java notes (Hinglish): Har pattern ka Collections snippet; Java ke lambe code ki speed practice.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/pattern-recognition-playbook/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `hard-interview-set`
@@ -2268,7 +2621,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1800-2200 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: yes
 prerequisites (chapter slugs): pattern-recognition-playbook
-related candidates (problem slugs that exist; use 2-4 of these in "related"): shamiana-roof-outline, run-rate-longest-stretch, kabaddi-alliance-merge-cost, rotate-matrix-quarter, first-unique-order-id, merge-and-distinct-marks
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- shamiana-roof-outline (S5, L2): "The outline of the shamiana roofs" · topics: heap, priority-queue, intervals, sorting · patterns: sweep-line, max-heap, lazy-deletion, event-points, skyline
+- run-rate-longest-stretch (S5, L2): "The longest stretch above the target" · topics: stack, prefix-sums, arrays · patterns: monotonic-stack, prefix-sums, subtract-the-target, widest-ramp, two-pass
+- kabaddi-alliance-merge-cost (S5, L2): "Kabaddi alliances along the canal" · topics: stack, greedy, arrays · patterns: monotonic-stack, exchange-argument, remove-local-minimum, merge-cost-tree, amortized-analysis
+- rotate-matrix-quarter (S3, L1): "Turning the tile board" · topics: matrices, implementation, math · patterns: rotate-grid
+- first-unique-order-id (S3, L1): "First single order" · topics: queues, hashing, strings · patterns: first-unique-in-stream
+- merge-and-distinct-marks (S3, L1): "2 rooms, 1 mark list" · topics: two-pointers, sorting, implementation · patterns: merge-sorted-lists
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Hard sawaal ko chhote sub-problems me tode
 - Pehle chalta hua brute/medium hal, phir sudhaar ki strategy rakhe
@@ -2292,8 +2651,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Hard me STL ka sahi use (multiset, custom priority_queue) samay bachata hai.
 Java notes (Hinglish): TreeMap/PriorityQueue/Deque combos; lambe code ke liye pehle helper signatures.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/hard-interview-set/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `online-assessment-strategy`
@@ -2313,7 +2673,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1200-1800 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): pattern-recognition-playbook, fast-io-and-template
-related candidates (problem slugs that exist; use 2-4 of these in "related"): many-cases-template, command-lines-reader, big-table-output, many-small-tests, count-inversions-small, subset-target-small
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- many-cases-template (S3, L2): "Gold threads in the garlands" · topics: arrays, counting, math · patterns: multi-test-template, per-case-reset, prefix-count-and-sum
+- command-lines-reader (S3, L2): "Lines of the tiffin log" · topics: implementation, strings, hashing · patterns: line-by-line-input, running-aggregate, command-dispatch
+- big-table-output (S3, L1): "Farhan's wholesale price chart" · topics: implementation, math · patterns: table-output
+- many-small-tests (S3, L1): "Stops for every van" · topics: arrays, hashing · patterns: frequency-array, multiple-test-cases, reset-touched
+- count-inversions-small (S3, L1): "Out-of-order tokens" · topics: arrays, counting · patterns: brute-force, nested-loops, pairs
+- subset-target-small (S3, L1): "Which invoices were paid?" · topics: recursion, bitmasks · patterns: brute-force, subsets, exhaustive-search
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - OA ka format aur scoring (hidden tests, partial) samjhe
 - Sawaal chunne ka kram aur time plan banaye
@@ -2335,8 +2701,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Function-style platform par global state reset karo (ek process me kai test).
 Java notes (Hinglish): `static` variables tests ke beech reset nahi hote; chhote input par `Scanner` theek.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/online-assessment-strategy/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S8 module 4: Language rounds and machine coding (`s8-language-rounds`)
@@ -2356,7 +2723,13 @@ problems: none (this chapter's practice is its quiz; no dsa-problem items)
 rating band (the problems' "rating" field): - (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: no
 prerequisites (chapter slugs): generics-templates-and-boxing, pointers-and-references
-related candidates (problem slugs that exist; use 2-4 of these in "related"): primitive-memory-sum, top-frequency-value, two-type-stacks, reverse-first-k-batters, arrow-script-runner, merge-milk-routes
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- primitive-memory-sum (S3, L1): "Stalls across the lane" · topics: arrays, math · patterns: two-pointers, generated-input
+- top-frequency-value (S3, L1): "The most common reading" · topics: sorting, counting · patterns: sort-then-scan, runs
+- two-type-stacks (S3, L1): "Two stacks, one class" · topics: stack, generics · patterns: simulation, generic-container
+- reverse-first-k-batters (S5, L1): "Reverse the top k batters" · topics: pointers, linked-list · patterns: node-chain, array-pool, pointer-basics
+- arrow-script-runner (S5, L1): "Run the arrow script" · topics: pointers, linked-list · patterns: aliasing, references, pointer-basics, array-pool, null-checks
+- merge-milk-routes (S5, L1): "Merge two milk routes" · topics: pointers, linked-list · patterns: node-chain, array-pool, references
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - RAII aur smart pointers (unique, shared, weak) samjhaye
 - Copy vs move aur rule of 3/5/0 bataye
@@ -2381,8 +2754,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Ye poora chapter C++ ka hai; C++ role ke liye zaroori.
 Java notes (Hinglish): Java learner ke liye optional; mapping: RAII ↔ try-with-resources, smart pointer ↔ GC references.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/cpp-interview-deep-dive/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `java-interview-deep-dive`
@@ -2400,7 +2774,13 @@ problems: none (this chapter's practice is its quiz; no dsa-problem items)
 rating band (the problems' "rating" field): - (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: no
 prerequisites (chapter slugs): generics-templates-and-boxing, hashing-pitfalls
-related candidates (problem slugs that exist; use 2-4 of these in "related"): primitive-memory-sum, top-frequency-value, two-type-stacks, duplicate-segments-count, window-distinct-anti-hash, pair-sum-count-anti-hash
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- primitive-memory-sum (S3, L1): "Stalls across the lane" · topics: arrays, math · patterns: two-pointers, generated-input
+- top-frequency-value (S3, L1): "The most common reading" · topics: sorting, counting · patterns: sort-then-scan, runs
+- two-type-stacks (S3, L1): "Two stacks, one class" · topics: stack, generics · patterns: simulation, generic-container
+- duplicate-segments-count (S4, L2): "Twice-mapped lanes in the ward survey" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
+- window-distinct-anti-hash (S4, L2): "Different cards in every turnstile block" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
+- pair-sum-count-anti-hash (S4, L2): "Scratch cards that add up to the lucky number" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - JVM memory (heap, stack, metaspace) aur GC ka idea samjhaye
 - equals/hashCode contract aur todne ka nateeja bataye
@@ -2427,8 +2807,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): C++ learner ke liye optional; mapping: GC ↔ RAII, HashMap ↔ unordered_map.
 Java notes (Hinglish): Ye poora chapter Java ka hai; Java backend role ke liye zaroori.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/java-interview-deep-dive/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `java-for-cpp-learners`
@@ -2446,7 +2827,13 @@ problems: none (this chapter's practice is its quiz; no dsa-problem items)
 rating band (the problems' "rating" field): - (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: no
 prerequisites (chapter slugs): generics-templates-and-boxing, containers-overview
-related candidates (problem slugs that exist; use 2-4 of these in "related"): primitive-memory-sum, top-frequency-value, two-type-stacks, choose-the-container, three-key-ranking, erase-while-walking
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- primitive-memory-sum (S3, L1): "Stalls across the lane" · topics: arrays, math · patterns: two-pointers, generated-input
+- top-frequency-value (S3, L1): "The most common reading" · topics: sorting, counting · patterns: sort-then-scan, runs
+- two-type-stacks (S3, L1): "Two stacks, one class" · topics: stack, generics · patterns: simulation, generic-container
+- choose-the-container (S3, L1): "Choose the container" · topics: deque, arrays · patterns: simulation, container-choice
+- three-key-ranking (S3, L1): "Puzzle hunt ranking" · topics: sorting, tuples · patterns: multi-key-sort
+- erase-while-walking (S3, L1): "Erase while walking" · topics: arrays, iterators · patterns: filter-in-place, two-pointers
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - STL ↔ Collections ka nakshaa (vector/ArrayList, set/TreeSet, map/TreeMap, unordered_map/HashMap, PQ) yaad rakhna
 - Java ka class/method dhaancha, static aur records interview speed se likhna
@@ -2467,8 +2854,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Tulna ke liye: C++ me jo free hai (value types, operator<) wo Java me kya maangta hai (Comparable, boxing).
 Java notes (Hinglish): Ye chapter Java ka hai: FastReader, PrintWriter, ArrayDeque, TreeMap, records.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/java-for-cpp-learners/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `concurrency-basics`
@@ -2486,7 +2874,13 @@ problems: none (this chapter's practice is its quiz; no dsa-problem items)
 rating band (the problems' "rating" field): - (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: no
 prerequisites (chapter slugs): classes-and-objects-for-dsa, queue-deque-applications
-related candidates (problem slugs that exist; use 2-4 of these in "related"): duplicate-point-pairs, node-chain-follow, clock-time-sort, washing-machine-turns, carrom-turn-queue, mess-line-about-turn
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- duplicate-point-pairs (S3, L1): "Same spot, 2 reports" · topics: sorting, counting, custom-types · patterns: sort-then-group, count-runs
+- node-chain-follow (S3, L1): "The clue card hunt" · topics: arrays, custom-types, simulation · patterns: index-links, iterative-walk
+- clock-time-sort (S3, L1): "The platform log" · topics: sorting, strings, custom-types · patterns: parse-once, normalise-key
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Thread, race condition aur mutex/lock ka matlab samjhaye
 - Deadlock ki 4 shartein aur dining philosophers se bachaav bataye
@@ -2512,8 +2906,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): `std::thread`, `std::mutex`, `lock_guard`, `condition_variable`, `atomic`.
 Java notes (Hinglish): `synchronized`, `ReentrantLock`, `wait`/`notify`, `ExecutorService`, `ConcurrentHashMap`, `AtomicInteger`, `volatile`.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/concurrency-basics/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `oop-pillars-and-design-principles`
@@ -2531,7 +2926,13 @@ problems: none (this chapter's practice is its quiz; no dsa-problem items)
 rating band (the problems' "rating" field): - (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): classes-and-objects-for-dsa, design-from-scratch
-related candidates (problem slugs that exist; use 2-4 of these in "related"): duplicate-point-pairs, node-chain-follow, clock-time-sort, two-field-winner, update-stock-records, rank-of-a-student
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- duplicate-point-pairs (S3, L1): "Same spot, 2 reports" · topics: sorting, counting, custom-types · patterns: sort-then-group, count-runs
+- node-chain-follow (S3, L1): "The clue card hunt" · topics: arrays, custom-types, simulation · patterns: index-links, iterative-walk
+- clock-time-sort (S3, L1): "The platform log" · topics: sorting, strings, custom-types · patterns: parse-once, normalise-key
+- two-field-winner (S2, L0): "Two-field winner" · topics: structs-and-classes, arrays · patterns: record-type, index-of-best, tie-break
+- update-stock-records (S2, L0): "Update stock records" · topics: structs-and-classes, arrays, functions · patterns: record-type, linear-search, update-in-place
+- rank-of-a-student (S2, L1): "Rank of a student" · topics: structs-and-classes, arrays · patterns: record-type, linear-search, count-greater
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Inheritance, polymorphism (virtual/@Override) aur abstraction (interface/abstract class) ko ek-ek udaharan se samjhana
 - Composition vs inheritance ka faisla bolkar karna
@@ -2555,8 +2956,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): `virtual` + `override`, virtual destructor zaroori; object slicing (base ko value se bhejna); pure virtual = interface.
 Java notes (Hinglish): `interface` + `default` methods, `abstract class`; `@Override` likho; Java me multiple inheritance sirf interfaces se.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/oop-pillars-and-design-principles/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `machine-coding-round`
@@ -2574,7 +2976,13 @@ problems: none (this chapter's practice is its quiz; no dsa-problem items)
 rating band (the problems' "rating" field): - (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): design-from-scratch, clean-code-and-self-testing, oop-pillars-and-design-principles
-related candidates (problem slugs that exist; use 2-4 of these in "related"): duplicate-segments-count, window-distinct-anti-hash, pair-sum-count-anti-hash, duplicate-point-pairs, node-chain-follow, clock-time-sort
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- duplicate-segments-count (S4, L2): "Twice-mapped lanes in the ward survey" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
+- window-distinct-anti-hash (S4, L2): "Different cards in every turnstile block" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
+- pair-sum-count-anti-hash (S4, L2): "Scratch cards that add up to the lucky number" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
+- duplicate-point-pairs (S3, L1): "Same spot, 2 reports" · topics: sorting, counting, custom-types · patterns: sort-then-group, count-runs
+- node-chain-follow (S3, L1): "The clue card hunt" · topics: arrays, custom-types, simulation · patterns: index-links, iterative-walk
+- clock-time-sort (S3, L1): "The platform log" · topics: sorting, strings, custom-types · patterns: parse-once, normalise-key
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Requirements se entities aur classes nikale
 - 90 minute me extensible, test-driven code likhe
@@ -2597,8 +3005,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Classes + `unordered_map` store; ek hi file (runner ka niyam).
 Java notes (Hinglish): Ek file me package-private classes (runner bundling); interfaces + HashMap store.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/machine-coding-round/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S8 module 5: Mocks and final preparation (`s8-mocks`)
@@ -2620,7 +3029,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): pattern-recognition-playbook
-related candidates (problem slugs that exist; use 2-4 of these in "related"): shamiana-roof-outline, run-rate-longest-stretch, kabaddi-alliance-merge-cost, rotate-matrix-quarter, first-unique-order-id, merge-and-distinct-marks
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- shamiana-roof-outline (S5, L2): "The outline of the shamiana roofs" · topics: heap, priority-queue, intervals, sorting · patterns: sweep-line, max-heap, lazy-deletion, event-points, skyline
+- run-rate-longest-stretch (S5, L2): "The longest stretch above the target" · topics: stack, prefix-sums, arrays · patterns: monotonic-stack, prefix-sums, subtract-the-target, widest-ramp, two-pass
+- kabaddi-alliance-merge-cost (S5, L2): "Kabaddi alliances along the canal" · topics: stack, greedy, arrays · patterns: monotonic-stack, exchange-argument, remove-local-minimum, merge-cost-tree, amortized-analysis
+- rotate-matrix-quarter (S3, L1): "Turning the tile board" · topics: matrices, implementation, math · patterns: rotate-grid
+- first-unique-order-id (S3, L1): "First single order" · topics: queues, hashing, strings · patterns: first-unique-in-stream
+- merge-and-distinct-marks (S3, L1): "2 rooms, 1 mark list" · topics: two-pointers, sorting, implementation · patterns: merge-sorted-lists
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - 45 minute me 1-2 medium bolkar hal kare
 - Rubric par apna score samjhe aur kamzori pehchaane
@@ -2643,8 +3058,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Bina autocomplete ke shared editor me likhne ka abhyaas.
 Java notes (Hinglish): Bina IDE ke imports aur boilerplate yaad rakho (`java.util.*`).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/mock-interviews-phone-screen/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `mock-interviews-onsite`
@@ -2664,7 +3080,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1600-2100 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): mock-interviews-phone-screen, hard-interview-set, design-from-scratch, design-ordered-and-composite-structures
-related candidates (problem slugs that exist; use 2-4 of these in "related"): duplicate-segments-count, window-distinct-anti-hash, pair-sum-count-anti-hash, k-nearest-after-updates, merge-bookings-online, best-ticket-for-each
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- duplicate-segments-count (S4, L2): "Twice-mapped lanes in the ward survey" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
+- window-distinct-anti-hash (S4, L2): "Different cards in every turnstile block" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
+- pair-sum-count-anti-hash (S4, L2): "Scratch cards that add up to the lucky number" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
+- k-nearest-after-updates (S3, L2): "The lucky draw box" · topics: ordered-set, two-pointers · patterns: walk-outward-from-lower-bound, two-neighbour-check
+- merge-bookings-online (S3, L2): "The telescope booking log" · topics: ordered-map, intervals · patterns: merge-intervals-online, erase-while-iterating
+- best-ticket-for-each (S3, L2): "A room for every family" · topics: ordered-set, sorting, greedy · patterns: offline-sweep, floor-query
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Ek din me 3-4 round ki thakaan sambhale
 - Medium + hard ke saath follow-ups ka jawab de
@@ -2687,8 +3109,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Bade sawaal me helper structs aur lambdas se code chhota.
 Java notes (Hinglish): Inner static classes aur records se code chhota.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/mock-interviews-onsite/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `hiring-process-and-behavioral`
@@ -2706,7 +3129,13 @@ problems: none (this chapter's practice is its quiz; no dsa-problem items)
 rating band (the problems' "rating" field): - (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): coding-interview-process
-related candidates (problem slugs that exist; use 2-4 of these in "related"): rotate-matrix-quarter, first-unique-order-id, merge-and-distinct-marks, window-of-k-sum, second-best-score, mirror-string-fix
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- rotate-matrix-quarter (S3, L1): "Turning the tile board" · topics: matrices, implementation, math · patterns: rotate-grid
+- first-unique-order-id (S3, L1): "First single order" · topics: queues, hashing, strings · patterns: first-unique-in-stream
+- merge-and-distinct-marks (S3, L1): "2 rooms, 1 mark list" · topics: two-pointers, sorting, implementation · patterns: merge-sorted-lists
+- window-of-k-sum (S3, L1): "Best stretch of k days" · topics: arrays, sliding-window · patterns: fixed-size-window
+- second-best-score (S3, L1): "Runner-up score in the quiz" · topics: implementation, arrays · patterns: one-pass-top-two
+- mirror-string-fix (S3, L1): "Shop sign as a palindrome" · topics: strings, greedy, two-pointers · patterns: mirror-pairs
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Big tech, product startup aur service company ke rounds ka farq bataye (bina kisi company ke daave ke)
 - STAR tareeke se 8 behavioral kahaniyan taiyaar kare
@@ -2730,8 +3159,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): C++ role: language round me kya aa sakta hai (cpp-interview-deep-dive se jodo).
 Java notes (Hinglish): Java backend role: Collections + OOP + concurrency basics ka revision.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/hiring-process-and-behavioral/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `final-revision-plan`
@@ -2751,7 +3181,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1400-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: high · ICPC: no
 prerequisites (chapter slugs): mock-interviews-onsite, hiring-process-and-behavioral
-related candidates (problem slugs that exist; use 2-4 of these in "related"): duplicate-segments-count, window-distinct-anti-hash, pair-sum-count-anti-hash, k-nearest-after-updates, merge-bookings-online, best-ticket-for-each
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- duplicate-segments-count (S4, L2): "Twice-mapped lanes in the ward survey" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
+- window-distinct-anti-hash (S4, L2): "Different cards in every turnstile block" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
+- pair-sum-count-anti-hash (S4, L2): "Scratch cards that add up to the lucky number" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
+- k-nearest-after-updates (S3, L2): "The lucky draw box" · topics: ordered-set, two-pointers · patterns: walk-outward-from-lower-bound, two-neighbour-check
+- merge-bookings-online (S3, L2): "The telescope booking log" · topics: ordered-map, intervals · patterns: merge-intervals-online, erase-while-iterating
+- best-ticket-for-each (S3, L2): "A room for every family" · topics: ordered-set, sorting, greedy · patterns: offline-sweep, floor-query
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Spaced revision ka calendar (1–3–7–21 din) banana
 - Galti-diary se kamzor topics pehchaanna
@@ -2772,8 +3208,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Apni C++ cheat sheet: STL complexities.
 Java notes (Hinglish): Apni Java cheat sheet: Collections complexities.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S8/final-revision-plan/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ## S9: CP 1: Pupil se Specialist (CF 1300-1600)
@@ -2797,7 +3234,13 @@ problems: none (this chapter's practice is its quiz; no dsa-problem items)
 rating band (the problems' "rating" field): - (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): dp-pattern-recognition, containers-overview
-related candidates (problem slugs that exist; use 2-4 of these in "related"): choose-the-container, three-key-ranking, erase-while-walking, primitive-memory-sum, top-frequency-value, two-type-stacks
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- choose-the-container (S3, L1): "Choose the container" · topics: deque, arrays · patterns: simulation, container-choice
+- three-key-ranking (S3, L1): "Puzzle hunt ranking" · topics: sorting, tuples · patterns: multi-key-sort
+- erase-while-walking (S3, L1): "Erase while walking" · topics: arrays, iterators · patterns: filter-in-place, two-pointers
+- primitive-memory-sum (S3, L1): "Stalls across the lane" · topics: arrays, math · patterns: two-pointers, generated-input
+- top-frequency-value (S3, L1): "The most common reading" · topics: sorting, counting · patterns: sort-then-scan, runs
+- two-type-stacks (S3, L1): "Two stacks, one class" · topics: stack, generics · patterns: simulation, generic-container
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - STL ↔ Collections ka nakshaa (vector/ArrayList, set/TreeSet, map/TreeMap, unordered_map/HashMap, PQ) yaad rakhna
 - Bina pointer wala C++ subset (vector, string, struct, references) se kaam chalana
@@ -2805,6 +3248,7 @@ objectives (Hinglish; write the lesson's outcomes in English, each starting with
 - 8 pehle ke L1-L2 sawaal (S3-S7 se, wahi sawaal placement se) C++ me dobara hal karna
 - C++ ke UB jaal (bahar ka index, overflow, uninitialized) sanitizer se pakadna
 lesson: about 2,000 words of English and as many of Hinglish; 11 sections; 4 worked examples (each a whole program in C++ and in Java); 8 quiz questions (5 of them revise the previous stage); dry-run slides: no
+previous stage, for the 5 revision questions: S8, Interview mastery: design rounds, pattern pehchaan, OA aur mocks (job raasta); its modules: The interview method · The data structure design round · Pattern recognition, the hard set and the OA · Language rounds and machine coding · Mocks and final preparation; its chapters: coding-interview-process, clean-code-and-self-testing, complexity-communication-and-tradeoffs, design-lru-cache, design-lfu-and-time-based, design-iterators-and-streams, design-randomized-and-counters, randomized-and-math-for-interviews, design-ordered-and-composite-structures, design-from-scratch, pattern-recognition-playbook, hard-interview-set, online-assessment-strategy, cpp-interview-deep-dive, java-interview-deep-dive, java-for-cpp-learners, concurrency-basics, oop-pillars-and-design-principles, machine-coding-round, mock-interviews-phone-screen, mock-interviews-onsite, hiring-process-and-behavioral, final-revision-plan
 lesson sections in order (kind: curriculum heading; write each heading in English):
  1. why: Kyun zaroori hai
  2. concept: Kab C++ seekhein: CF 2000+ aur ICPC
@@ -2820,8 +3264,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Ye chapter C++ ka hai: vector, string, struct, `const&`, `long long`, `sort` + lambda, `bits/stdc++.h`.
 Java notes (Hinglish): Tulna: Java ka jo free hai (bounds check, exception) wo C++ me nahi; isliye `-fsanitize` aur `-D_GLIBCXX_DEBUG` ki aadat.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/cpp-for-java-learners/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `cp-setup-and-templates`
@@ -2841,7 +3286,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 800-1400 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): stress-testing, fast-io-and-template, dp-pattern-recognition, local-setup-and-debugger
-related candidates (problem slugs that exist; use 2-4 of these in "related"): equal-sum-one-swap, shortest-first-vs-best, days-between-far-dates, many-cases-template, command-lines-reader, big-table-output
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
+- many-cases-template (S3, L2): "Gold threads in the garlands" · topics: arrays, counting, math · patterns: multi-test-template, per-case-reset, prefix-count-and-sum
+- command-lines-reader (S3, L2): "Lines of the tiffin log" · topics: implementation, strings, hashing · patterns: line-by-line-input, running-aggregate, command-dispatch
+- big-table-output (S3, L1): "Farhan's wholesale price chart" · topics: implementation, math · patterns: table-output
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Apna C++/Java contest template banaye (fast I/O, multi-test loop)
 - Multi-test input me reset ki galti se bache
@@ -2865,8 +3316,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): `int t; cin >> t; while (t--) solve();`; global arrays ko har test me poora `memset` mat karo, sirf n tak saaf karo.
 Java notes (Hinglish): FastReader + `PrintWriter`; static arrays ko har test me `Arrays.fill(a, 0, n, 0)`; class `Main`.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/cp-setup-and-templates/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `observations-and-invariants`
@@ -2886,7 +3338,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1000-1600 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): cf-800-archetypes, dp-pattern-recognition
-related candidates (problem slugs that exist; use 2-4 of these in "related"): pattern-proof-tiles, triple-under-limit, small-range-brute-pair, festival-schedule-clash, conveyor-merge-sim, state-cycle-shortcut
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- pattern-proof-tiles (S3, L1): "Stone slabs for the temple path" · topics: math, dynamic-programming, combinatorics · patterns: pattern-then-proof, linear-recurrence
+- triple-under-limit (S3, L1): "Corner brackets with no wide angle" · topics: brute-force, math, geometry · patterns: small-range-brute-force, sort-then-check
+- small-range-brute-pair (S3, L1): "Plot sides from area and fence" · topics: brute-force, math, implementation · patterns: small-range-brute-force, fix-one-derive-other
+- festival-schedule-clash (S3, L2): "Hall bookings at the mela" · topics: simulation, implementation, prefix-sums · patterns: difference-array, split-at-wraparound, maximal-runs
+- conveyor-merge-sim (S3, L2): "Two belts, one packer" · topics: simulation, implementation, two-pointers · patterns: event-simulation, merge-two-sorted, clock-jump
+- state-cycle-shortcut (S3, L2): "Sweet trays every night" · topics: simulation, implementation, hashing · patterns: cycle-detection, first-seen-map, tail-and-cycle-jump
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Brute force se chhote cases ka pattern nikale
 - Invariant aur monovariant dhoondhe
@@ -2911,8 +3369,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Brute alag function me rakho, chhote n par table chhaapo.
 Java notes (Hinglish): Brute aur fast ek file me, flag se chuno.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/observations-and-invariants/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `debugging-under-time`
@@ -2932,7 +3391,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1400-1800 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): cp-setup-and-templates
-related candidates (problem slugs that exist; use 2-4 of these in "related"): equal-sum-one-swap, shortest-first-vs-best, days-between-far-dates, many-cases-template, command-lines-reader, big-table-output
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
+- many-cases-template (S3, L2): "Gold threads in the garlands" · topics: arrays, counting, math · patterns: multi-test-template, per-case-reset, prefix-count-and-sum
+- command-lines-reader (S3, L2): "Lines of the tiffin log" · topics: implementation, strings, hashing · patterns: line-by-line-input, running-aggregate, command-dispatch
+- big-table-output (S3, L1): "Farhan's wholesale price chart" · topics: implementation, math · patterns: table-output
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - WA par 10-point checklist (overflow, reset, edge, indexing...) se 5 minute me galti dhoondh sakta hai
 - TLE ki wajah (algorithm, I/O, constant) alag kar sakta hai
@@ -2955,8 +3420,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): -D_GLIBCXX_DEBUG (vector bounds check), -fsanitize=address,undefined, #define dbg(x) cerr << #x.
 Java notes (Hinglish): Exception ka stack trace line deta hai; java -ea se assert; System.err debug output bada ho to dheema, submit se pehle band karo.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/debugging-under-time/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `stress-testing-advanced-and-templates`
@@ -2976,7 +3442,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1400-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): stress-testing, debugging-under-time, trees-as-graphs-cp
-related candidates (problem slugs that exist; use 2-4 of these in "related"): equal-sum-one-swap, shortest-first-vs-best, days-between-far-dates, longest-budget-stretch, halve-the-largest, two-seat-boats
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
+- longest-budget-stretch (S3, L2): "Videos on one data pack" · topics: two-pointers, arrays, prefix-sums · patterns: sliding-window, longest-window-sum-at-most
+- halve-the-largest (S3, L1): "The HALF coupons" · topics: heap, priority-queue, simulation · patterns: repeated-max-extraction, max-heap-simulation
+- two-seat-boats (S3, L1): "Two rowers per canoe" · topics: greedy, sorting, two-pointers · patterns: weakest-with-strongest, exchange-argument
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Trees, graphs, permutations ke random generators bana sakta hai
 - Kai sahi jawab wale problems ke liye checker likh sakta hai
@@ -2997,8 +3469,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Random tree: har i ke liye parent = rand(0, i-1), phir labels shuffle.
 Java notes (Hinglish): Wahi generators Java me; stress loop ek hi JVM me (solve ko method bana kar) tez chalta hai.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/stress-testing-advanced-and-templates/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `constant-factor-and-java-performance`
@@ -3018,7 +3491,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1500-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): cp-setup-and-templates, hash-sets-and-maps
-related candidates (problem slugs that exist; use 2-4 of these in "related"): anagram-window-count, two-pair-sum-exists, subarray-sum-count, equal-sum-one-swap, shortest-first-vs-best, days-between-far-dates
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- anagram-window-count (S3, L2): "Jumbles in the puzzle strip" · topics: hashing, strings, sliding-window · patterns: fixed-window, count-array, matched-counter
+- two-pair-sum-exists (S3, L2): "Twin totals in the ledger" · topics: hashing, arrays · patterns: pair-sum-map, first-occurrence, early-exit
+- subarray-sum-count (S3, L2): "Stretches that hit the target" · topics: hashing, arrays, prefix-sums · patterns: prefix-sum-count-map, count-earlier-matches
+- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - DataInputStream byte reader se 10^6 numbers tez padhna
 - Apne primitive collections (open-addressing long→int map, int heap) likhna
@@ -3044,8 +3523,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): `vector::reserve`, `vector<vector>` ki jagah flat vector + index, `unordered_map` par custom hash + reserve; `endl` nahi.
 Java notes (Hinglish): Sawaalon ke TL aise rakhe gaye hain ki naive Java (Scanner, HashMap<Integer>, ArrayList<Integer>[], recursive DFS) fail ho: byte reader, long[] packing, int[] adjacency (head/next), apna IntHeap.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/constant-factor-and-java-performance/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `div2-abc-speed`
@@ -3065,7 +3545,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1000-1600 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): observations-and-invariants, debugging-under-time
-related candidates (problem slugs that exist; use 2-4 of these in "related"): pattern-proof-tiles, triple-under-limit, small-range-brute-pair, festival-schedule-clash, conveyor-merge-sim, state-cycle-shortcut
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- pattern-proof-tiles (S3, L1): "Stone slabs for the temple path" · topics: math, dynamic-programming, combinatorics · patterns: pattern-then-proof, linear-recurrence
+- triple-under-limit (S3, L1): "Corner brackets with no wide angle" · topics: brute-force, math, geometry · patterns: small-range-brute-force, sort-then-check
+- small-range-brute-pair (S3, L1): "Plot sides from area and fence" · topics: brute-force, math, implementation · patterns: small-range-brute-force, fix-one-derive-other
+- festival-schedule-clash (S3, L2): "Hall bookings at the mela" · topics: simulation, implementation, prefix-sums · patterns: difference-array, split-at-wraparound, maximal-runs
+- conveyor-merge-sim (S3, L2): "Two belts, one packer" · topics: simulation, implementation, two-pointers · patterns: event-simulation, merge-two-sorted, clock-jump
+- state-cycle-shortcut (S3, L2): "Sweet trays every night" · topics: simulation, implementation, hashing · patterns: cycle-detection, first-seen-map, tail-and-cycle-jump
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Div 2 A 10 minute, B 20 minute, C 40 minute me AC karne ka abhyaas kar chuka hai
 - Template aur aadat se implementation tez kar sakta hai
@@ -3085,8 +3571,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Template me read/print helpers; for loops ke macros se bacho (padhna mushkil, galti zyada).
 Java notes (Hinglish): Template me ni()/nl()/na(n) helpers; IDE ke bina bhi likh sako itna chhota.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/div2-abc-speed/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S9 module 2: CP maths I (`s9-math-1`)
@@ -3108,7 +3595,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1500-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): overflow-and-big-numbers, modular-arithmetic-and-fast-power, cp-setup-and-templates
-related candidates (problem slugs that exist; use 2-4 of these in "related"): handshakes-big, chessboard-squares-big, product-mod-billion, stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- handshakes-big (S1, L1): "Handshakes across the country" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- chessboard-squares-big (S1, L1): "Squares on the giant chess mat" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- product-mod-billion (S1, L0): "Cheque check code" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Java BigInteger/BigDecimal ka use
 - C++ __int128 aur uska print
@@ -3130,8 +3623,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): __int128 ko cout nahi chhapta: apna print.
 Java notes (Hinglish): BigInteger dheema: sirf jahan zaroori.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/big-integers-and-precision/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `modular-inverse-and-ncr`
@@ -3151,7 +3645,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1400-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): modular-arithmetic-and-fast-power, cp-setup-and-templates
-related candidates (problem slugs that exist; use 2-4 of these in "related"): stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps, exactly-k-prime-factors, square-product-pairs, factorial-divisible-power
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- exactly-k-prime-factors (S4, L2): "Roll numbers with k different primes" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
+- square-product-pairs (S4, L2): "Square product pairs at the mela" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
+- factorial-divisible-power (S4, L2): "Laddoo crates inside crates" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Fermat se modular inverse nikal sakta hai (prime mod)
 - Factorials aur inverse factorials precompute karke nCr O(1) me de sakta hai
@@ -3175,8 +3675,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): fact aur inv arrays global long long; inv[n] = power(fact[n], MOD - 2), phir ulta loop.
 Java notes (Hinglish): static long[] fact, inv; static block me ek baar precompute; Math.floorMod negative ke liye.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/modular-inverse-and-ncr/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `combinatorics-basics`
@@ -3196,7 +3697,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1400-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): modular-inverse-and-ncr, big-integers-and-precision
-related candidates (problem slugs that exist; use 2-4 of these in "related"): stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps, handshakes-big, chessboard-squares-big, product-mod-billion
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- handshakes-big (S1, L1): "Handshakes across the country" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- chessboard-squares-big (S1, L1): "Squares on the giant chess mat" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- product-mod-billion (S1, L0): "Cheque check code" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Jod aur guna ke niyam se ginti kar sakta hai
 - Stars and bars se distribution gin sakta hai
@@ -3220,8 +3727,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Brute (next_permutation / bitmask) se formula ko chhote n par jaancho.
 Java notes (Hinglish): Brute recursion se formula ko chhote n par jaancho; BigInteger se chhote exact answers milao.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/combinatorics-basics/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `sieve-and-factorization-advanced`
@@ -3241,7 +3749,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1400-1800 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): number-theory-basics, cp-setup-and-templates
-related candidates (problem slugs that exist; use 2-4 of these in "related"): exactly-k-prime-factors, square-product-pairs, factorial-divisible-power, three-divisor-numbers, trailing-zeros-factorial, lcm-one-to-n
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- exactly-k-prime-factors (S4, L2): "Roll numbers with k different primes" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
+- square-product-pairs (S4, L2): "Square product pairs at the mela" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
+- factorial-divisible-power (S4, L2): "Laddoo crates inside crates" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
+- three-divisor-numbers (S2, L1): "Numbers with three divisors" · topics: functions, math, primes, divisors · patterns: helper-function, reduce-to-primes, square-root-bound
+- trailing-zeros-factorial (S2, L1): "Zeros at the end of a factorial" · topics: functions, math, factorial · patterns: helper-function, count-prime-factors
+- lcm-one-to-n (S2, L1): "Festival lights blink together" · topics: functions, math, gcd-lcm · patterns: helper-function, running-lcm
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Smallest prime factor sieve se har number O(log n) me factorize kar sakta hai
 - Linear sieve likh kar uska O(n) samjha sakta hai
@@ -3264,8 +3778,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): int spf[N] global; divisors ki list ke liye vector<int> d[N] memory dekho (~n ln n entries).
 Java notes (Hinglish): int[] spf; divisors ki list ke liye ArrayList[] bhaari: count pehle, phir ek flat int[] (CSR roop).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/sieve-and-factorization-advanced/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S9 module 3: Greedy proofs, constructive and bits (`s9-greedy-constructive`)
@@ -3287,7 +3802,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1400-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): greedy-with-sorting-and-heap, observations-and-invariants
-related candidates (problem slugs that exist; use 2-4 of these in "related"): fest-props-k-cards, onion-mandi-daily-caps, gali-slabs-rising-cheapest, museum-solo-guard-duty, highway-closure-register, night-market-stalls-open-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- fest-props-k-cards (S5, L3): "Fest props with k discount cards" · topics: greedy, heap · patterns: regret-greedy, greedy-with-heap, two-keys-sort-and-heap, exchange-argument, greedy-counterexample
+- onion-mandi-daily-caps (S5, L3): "Onion trading with daily caps" · topics: greedy, heap · patterns: regret-greedy, greedy-with-heap, exchange-argument, greedy-counterexample
+- gali-slabs-rising-cheapest (S5, L3): "Rising slabs in the gali" · topics: greedy, heap · patterns: regret-greedy, greedy-with-heap, exchange-argument, greedy-counterexample
+- museum-solo-guard-duty (S5, L3): "Solo duty at the museum" · topics: intervals, sorting · patterns: sweep-line
+- highway-closure-register (S5, L3): "The highway closure register" · topics: intervals, sorting, binary-search · patterns: ordered-map, insert-interval, merge-intervals
+- night-market-stalls-open-count (S5, L2): "Open stalls on the food street" · topics: intervals, sorting, binary-search · patterns: sweep-line, difference-array
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Exchange argument se greedy ka proof likh sakta hai
 - Deadlines/scheduling ke sawaal sort + heap se hal kar sakta hai
@@ -3310,8 +3831,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Ratio key (a/b) ko double se nahi, cross-multiply (a1 * b2 < a2 * b1) se compare, long long me.
 Java notes (Hinglish): Wahi cross-multiply, Long.compare ke saath; comparator me double compare se transitivity tootti hai.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/greedy-proofs-exchange-argument/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `constructive-algorithms-2`
@@ -3331,7 +3853,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1500-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): constructive-basics, observations-and-invariants
-related candidates (problem slugs that exist; use 2-4 of these in "related"): diverse-gcd-grid, odd-sum-blocks-split, k-distinct-gaps-order, laundry-order-least-waiting, token-power-game, distinct-count-sweets-box
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- diverse-gcd-grid (S4, L2): "Every line a different gcd" · topics: constructive, gcd, number-theory, multiple-test-cases · patterns: lower-bound-then-match, direct-construction, print-any
+- odd-sum-blocks-split (S4, L2): "Odd total in every booklet" · topics: constructive, parity, multiple-test-cases · patterns: parity-invariant, direct-construction, print-any
+- k-distinct-gaps-order (S4, L2): "Exactly k kinds of hops" · topics: constructive, permutations, multiple-test-cases · patterns: zig-zag, direct-construction, print-any
+- laundry-order-least-waiting (S4, L3): "The dhobi's least-waiting order" · topics: greedy, sorting · patterns: sort-by-ratio, adjacent-exchange-argument, cross-multiplication, custom-comparator
+- token-power-game (S4, L2): "Energy cards at the mela stall" · topics: greedy, sorting, two-pointers · patterns: sort-then-greedy, buy-cheapest-sell-dearest, exchange-argument
+- distinct-count-sweets-box (S4, L2): "No two sweets in equal number" · topics: greedy, sorting · patterns: sort-then-greedy, exchange-argument, stays-ahead
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Operations ke dauran kya nahi badalta (invariant) dhoondh sakta hai
 - Ulta (answer se input ki taraf) soch sakta hai
@@ -3354,8 +3882,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Operations ko vector me jama karo, aakhir me count + list print (fast output).
 Java notes (Hinglish): Operations StringBuilder me jama karo; count pehle chahiye to list ka size baad me jodo.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/constructive-algorithms-2/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `bitwise-problem-patterns`
@@ -3375,7 +3904,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1300-1800 (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): bitmask-subsets-and-xor-tricks, observations-and-invariants
-related candidates (problem slugs that exist; use 2-4 of these in "related"): shortest-stretch-or-at-least-k, distinct-or-of-stretches, closest-xor-pair, best-and-pair, set-bits-up-to-n, range-and-of-days
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Har bit ko alag dekh kar (per-bit contribution) jawab jod sakta hai
 - Prefix XOR se subarray XOR ke sawaal hal kar sakta hai
@@ -3399,8 +3934,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Bit loop 0..30 int ke liye, 0..62 long long ke liye; (x >> b) & 1.
 Java notes (Hinglish): (x >> b) & 1 aur long ke liye 1L << b; negative number ka >> sign bit bharta hai.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/bitwise-problem-patterns/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `binary-trie-xor`
@@ -3420,7 +3956,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1600-2000 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): trie-basics, bitmask-subsets-and-xor-tricks
-related candidates (problem slugs that exist; use 2-4 of these in "related"): shortest-stretch-or-at-least-k, distinct-or-of-stretches, closest-xor-pair, repeated-substring-check, version-compare, nth-char-queries
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- repeated-substring-check (S2, L1): "Repeated block check" · topics: strings · patterns: try-every-divisor, modulo-index, helper-function
+- version-compare (S2, L1): "Version compare" · topics: strings · patterns: parse-numbers, two-pointers, part-by-part-compare
+- nth-char-queries (S2, L0): "Nth character queries" · topics: strings · patterns: string-indexing, range-check, queries
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Numbers ko bits ke trie me daale
 - Max XOR jodi O(n · 30) me nikale
@@ -3443,8 +3985,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): `int trie[N*31][2]` pool; bit loop 30 se 0.
 Java notes (Hinglish): `int[][] trie = new int[N*31][2]`; recursion nahi, loop.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/binary-trie-xor/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `permutations-and-cycles`
@@ -3464,7 +4007,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1300-1800 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): observations-and-invariants, graph-representation
-related candidates (problem slugs that exist; use 2-4 of these in "related"): pattern-proof-tiles, triple-under-limit, small-range-brute-pair, jagged-shelves, sums-of-lines, new-record-highs
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- pattern-proof-tiles (S3, L1): "Stone slabs for the temple path" · topics: math, dynamic-programming, combinatorics · patterns: pattern-then-proof, linear-recurrence
+- triple-under-limit (S3, L1): "Corner brackets with no wide angle" · topics: brute-force, math, geometry · patterns: small-range-brute-force, sort-then-check
+- small-range-brute-pair (S3, L1): "Plot sides from area and fence" · topics: brute-force, math, implementation · patterns: small-range-brute-force, fix-one-derive-other
+- jagged-shelves (S2, L1): "Shelves of different lengths" · topics: arrays, vectors · patterns: dynamic-array, list-of-lists, jagged-array, index-check
+- sums-of-lines (S2, L1): "Sums of the ledger lines" · topics: arrays, vectors, input-output · patterns: dynamic-array, read-line-by-line, running-maximum, return-a-list
+- new-record-highs (S2, L0): "New record days" · topics: arrays, vectors · patterns: dynamic-array, running-maximum, return-a-list
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Permutation ko cycles me tod sakta hai
 - Minimum swaps to sort cycles se nikal sakta hai
@@ -3487,8 +4036,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): LCM of cycle lengths bahut bada ho sakta hai: mod me prime powers ka max rakho.
 Java notes (Hinglish): Wahi; visited ke liye boolean[]; 1-index input ko turant 0-index me badlo.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/permutations-and-cycles/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S9 module 4: Sweep, search and new formats (`s9-search-sweep`)
@@ -3510,7 +4060,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1400-1800 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): prefix-2d-and-difference-arrays, ordered-sets-and-maps, cp-setup-and-templates
-related candidates (problem slugs that exist; use 2-4 of these in "related"): paint-then-rectangle-sums, arithmetic-progression-add, remove-one-booking-max-free, k-nearest-after-updates, merge-bookings-online, best-ticket-for-each
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- paint-then-rectangle-sums (S4, L2): "Gulal on the school wall" · topics: difference-arrays, prefix-sums, matrices · patterns: 2d-difference-array, 2d-prefix-sums, range-update-then-range-query
+- arithmetic-progression-add (S4, L2): "Laddoo rounds in the stadium row" · topics: difference-arrays, prefix-sums, arrays · patterns: range-update, second-order-difference
+- remove-one-booking-max-free (S4, L2): "One booking must go at the panchayat hall" · topics: difference-arrays, prefix-sums, arrays · patterns: coverage-count, remove-one-interval, difference-then-prefix
+- k-nearest-after-updates (S3, L2): "The lucky draw box" · topics: ordered-set, two-pointers · patterns: walk-outward-from-lower-bound, two-neighbour-check
+- merge-bookings-online (S3, L2): "The telescope booking log" · topics: ordered-map, intervals · patterns: merge-intervals-online, erase-while-iterating
+- best-ticket-for-each (S3, L2): "A room for every family" · topics: ordered-set, sorting, greedy · patterns: offline-sweep, floor-query
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Events sort karke sweep karna
 - Badi values ko chhote index me compress karna
@@ -3533,8 +4089,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): sort + unique + lower_bound se compress.
 Java notes (Hinglish): Sort + dedupe + Arrays.binarySearch se compress.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/sweep-line-and-coordinate-compression/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `binary-search-on-reals-and-ternary`
@@ -3554,7 +4111,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1500-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): binary-search-on-answer, cp-setup-and-templates, big-integers-and-precision
-related candidates (problem slugs that exist; use 2-4 of these in "related"): p-pairs-closest-heights, torches-for-night-patrol, letters-erased-still-hidden, hilltop-in-terrain-grid, kth-across-three-counters, median-of-two-shelves-segments
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- p-pairs-closest-heights (S4, L3): "Docking pairs in the space club game" · topics: binary-search, sorting, greedy · patterns: binary-search-on-answer, minimise-the-maximum, feasibility-check, greedy-check, exchange-argument
+- torches-for-night-patrol (S4, L3): "Torch batteries for the godown patrol" · topics: binary-search, sorting, prefix-sums, greedy · patterns: binary-search-on-answer, maximise-the-answer, feasibility-check, capped-sum-check, exchange-or-wrap-around-proof
+- letters-erased-still-hidden (S4, L3): "The word that survives the duster" · topics: binary-search, strings, two-pointers · patterns: binary-search-on-answer, last-true, subsequence-check, time-stamps
+- hilltop-in-terrain-grid (S4, L3): "Ranger's hilltop in a strip of the map" · topics: binary-search, matrix, arrays · patterns: peak-finding, binary-search-on-columns, precompute-per-column, invariant-proof
+- kth-across-three-counters (S4, L3): "K-th fastest time across three timing counters" · topics: binary-search, arrays, sorting · patterns: binary-search-on-answer, first-true, upper-bound, precompute-counts
+- median-of-two-shelves-segments (S4, L3): "Middle price across two shelf stretches" · topics: binary-search, arrays, sorting · patterns: partition-binary-search, first-true, lower-upper-bound
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Fixed iterations (100) se real binary search kare
 - Precision aur output format (1e-6) sambhale
@@ -3577,8 +4140,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Zyada precision ke liye `long double`; `printf("%.9f")`.
 Java notes (Hinglish): `double`; `printf("%.9f%n")`; Locale ka dhyaan (comma vs dot).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/binary-search-on-reals-and-ternary/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `meet-in-the-middle`
@@ -3598,7 +4162,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1600-2000 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): subsets-and-subsequences, binary-search-boundaries, cp-setup-and-templates
-related candidates (problem slugs that exist; use 2-4 of these in "related"): no-adjacent-stalls, kth-subset-in-dictionary-order, closest-equal-teams, hilltop-in-terrain-grid, kth-across-three-counters, median-of-two-shelves-segments
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- no-adjacent-stalls (S5, L2): "Diya shows at the mela" · topics: recursion, backtracking · patterns: pick-or-skip, pruning
+- kth-subset-in-dictionary-order (S5, L2): "The k-th thali in the menu book" · topics: recursion, backtracking · patterns: pick-or-skip, leap-of-faith, skip-a-block
+- closest-equal-teams (S5, L2): "Closest equal teams" · topics: recursion, backtracking · patterns: pick-or-skip, pruning
+- hilltop-in-terrain-grid (S4, L3): "Ranger's hilltop in a strip of the map" · topics: binary-search, matrix, arrays · patterns: peak-finding, binary-search-on-columns, precompute-per-column, invariant-proof
+- kth-across-three-counters (S4, L3): "K-th fastest time across three timing counters" · topics: binary-search, arrays, sorting · patterns: binary-search-on-answer, first-true, upper-bound, precompute-counts
+- median-of-two-shelves-segments (S4, L3): "Middle price across two shelf stretches" · topics: binary-search, arrays, sorting · patterns: partition-binary-search, first-true, lower-upper-bound
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - 2^n ko do 2^(n/2) me tod sakta hai
 - Do halves ke results sort + binary search/two pointers se jod sakta hai
@@ -3619,8 +4189,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): vector<long long> halves; sort + two pointers.
 Java notes (Hinglish): long[] halves aur Arrays.sort(long[]) (shuffle ke baad); boxing se bacho.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/meet-in-the-middle/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `interactive-problems-intro`
@@ -3640,7 +4211,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1400-1800 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): binary-search-boundaries, cp-setup-and-templates
-related candidates (problem slugs that exist; use 2-4 of these in "related"): hilltop-in-terrain-grid, kth-across-three-counters, median-of-two-shelves-segments, k-closest-stalls, flattened-grid-search, rotated-shelf-search
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- hilltop-in-terrain-grid (S4, L3): "Ranger's hilltop in a strip of the map" · topics: binary-search, matrix, arrays · patterns: peak-finding, binary-search-on-columns, precompute-per-column, invariant-proof
+- kth-across-three-counters (S4, L3): "K-th fastest time across three timing counters" · topics: binary-search, arrays, sorting · patterns: binary-search-on-answer, first-true, upper-bound, precompute-counts
+- median-of-two-shelves-segments (S4, L3): "Middle price across two shelf stretches" · topics: binary-search, arrays, sorting · patterns: partition-binary-search, first-true, lower-upper-bound
+- k-closest-stalls (S4, L2): "The k nearest stalls at the haat" · topics: binary-search, arrays · patterns: k-closest-elements, binary-search-window-start
+- flattened-grid-search (S4, L2): "Parcel codes on the sorting rack" · topics: binary-search, matrices · patterns: grid-as-sorted-list, index-to-row-column
+- rotated-shelf-search (S4, L2): "Building numbers on the dabba loop" · topics: binary-search, arrays · patterns: rotated-sorted-array, find-the-pivot
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Interactive protocol (query bhejo, jawab padho) samajh kar sahi flush ke saath likh sakta hai
 - Query budget (jaise ≤ 30) se algorithm (binary search) chun sakta hai
@@ -3663,8 +4240,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): cout << ... << endl (flush) ya cout.flush(); sync_with_stdio(false) ke saath bhi flush zaroori.
 Java notes (Hinglish): PrintWriter ke saath har query ke baad out.flush(); BufferedReader se jawab padho (Scanner bhi chalega par template ek rakho).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/interactive-problems-intro/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `games-basics`
@@ -3684,7 +4262,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1300-1700 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): dp-1d, observations-and-invariants
-related candidates (problem slugs that exist; use 2-4 of these in "related"): pattern-proof-tiles, triple-under-limit, small-range-brute-pair, festival-schedule-clash, conveyor-merge-sim, state-cycle-shortcut
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- pattern-proof-tiles (S3, L1): "Stone slabs for the temple path" · topics: math, dynamic-programming, combinatorics · patterns: pattern-then-proof, linear-recurrence
+- triple-under-limit (S3, L1): "Corner brackets with no wide angle" · topics: brute-force, math, geometry · patterns: small-range-brute-force, sort-then-check
+- small-range-brute-pair (S3, L1): "Plot sides from area and fence" · topics: brute-force, math, implementation · patterns: small-range-brute-force, fix-one-derive-other
+- festival-schedule-clash (S3, L2): "Hall bookings at the mela" · topics: simulation, implementation, prefix-sums · patterns: difference-array, split-at-wraparound, maximal-runs
+- conveyor-merge-sim (S3, L2): "Two belts, one packer" · topics: simulation, implementation, two-pointers · patterns: event-simulation, merge-two-sorted, clock-jump
+- state-cycle-shortcut (S3, L2): "Sweet trays every night" · topics: simulation, implementation, hashing · patterns: cycle-detection, first-seen-map, tail-and-cycle-jump
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Winning/losing positions ki table banana
 - Symmetry aur mirror strategy pehchaanna
@@ -3706,8 +4290,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Chhote n par win/lose table `vector<int> win(n + 1)` bottom-up; recursion se memo karo to depth ka dhyaan; pattern brute se chhaapo phir formula.
 Java notes (Hinglish): Wahi table `boolean[]` me; Nim XOR `^`; brute ke liye bitmask states `int` me, HashMap<Long,Boolean> se bacho (dheema).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/games-basics/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S9 module 5: The rating plan and the S9 ladder (`s9-practice`)
@@ -3729,7 +4314,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1500-1800 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): div2-abc-speed, upsolving-and-practice-log
-related candidates (problem slugs that exist; use 2-4 of these in "related"): upsolve-time-budget, rating-stays-above, weakest-category-in-days, equal-sum-one-swap, shortest-first-vs-best, days-between-far-dates
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- upsolve-time-budget (S4, L2): "Upsolving on a holiday time budget" · topics: sorting, prefix-sums, binary-search · patterns: greedy-shortest-first, last-true
+- rating-stays-above (S4, L2): "Rating that never dipped again" · topics: binary-search, arrays · patterns: suffix-minimum, first-true
+- weakest-category-in-days (S4, L2): "Most common mistake in a stretch of the log" · topics: prefix-sums, arrays · patterns: range-count-queries, prefix-count-per-value
+- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Hafte ka plan (2 virtual + upsolve + 1 topic) bana kar chala sakta hai
 - Contest performance ka analysis (samay kahan gaya) kar sakta hai
@@ -3750,8 +4341,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Template library ko is stage me 'tested' mark karo (har snippet ka stress test).
 Java notes (Hinglish): Java snippets ka JIT warm-up dhyan me rakho: chhote tests par dheema dikhna sach nahi.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/virtual-contests-and-rating-plan/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `ladder-1500-1700`
@@ -3772,7 +4364,13 @@ rating band (the problems' "rating" field): 1500-1700
 rating buckets (rating: problems): 1500: 10 · 1600: 12 · 1700: 9 · 1800: 4 (stretch)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): stress-testing-advanced-and-templates, constant-factor-and-java-performance, combinatorics-basics, sieve-and-factorization-advanced, greedy-proofs-exchange-argument, constructive-algorithms-2, bitwise-problem-patterns, binary-trie-xor, permutations-and-cycles, sweep-line-and-coordinate-compression, binary-search-on-reals-and-ternary, meet-in-the-middle, interactive-problems-intro, games-basics, virtual-contests-and-rating-plan
-related candidates (problem slugs that exist; use 2-4 of these in "related"): equal-sum-one-swap, shortest-first-vs-best, days-between-far-dates, anagram-window-count, two-pair-sum-exists, subarray-sum-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
+- anagram-window-count (S3, L2): "Jumbles in the puzzle strip" · topics: hashing, strings, sliding-window · patterns: fixed-window, count-array, matched-counter
+- two-pair-sum-exists (S3, L2): "Twin totals in the ledger" · topics: hashing, arrays · patterns: pair-sum-map, first-occurrence, early-exit
+- subarray-sum-count (S3, L2): "Stretches that hit the target" · topics: hashing, arrays, prefix-sums · patterns: prefix-sum-count-map, count-earlier-matches
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bina topic tag ke 1500-1700 band ke sawaalon me sahi technique pehchaane
 - Contest jaisi time-limit me sawaalon ka kram aur samay tay kare
@@ -3793,8 +4391,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Har solve ke baad check: INF overflow, mod ke baad negative, global arrays ka reset.
 Java notes (Hinglish): Har solve ke baad check: PriorityQueue comparator, recursion depth, static arrays reuse, PrintWriter flush.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S9/ladder-1500-1700/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ## S10: CP 2: Specialist se Expert (CF 1600-1900)
@@ -3820,13 +4419,20 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1500-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): cp-setup-and-templates, bit-manipulation-basics
-related candidates (problem slugs that exist; use 2-4 of these in "related"): best-and-pair, set-bits-up-to-n, range-and-of-days, equal-sum-one-swap, shortest-first-vs-best, days-between-far-dates
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
+- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Sparse table O(n log n) me bana kar range min/max O(1) me de sakta hai
 - Idempotent (min, max, gcd) aur non-idempotent (sum) operations ka farq bata sakta hai
 - log table precompute kar sakta hai
 - Sparse table + binary search ke sawaal hal kar sakta hai
 lesson: about 2,000 words of English and as many of Hinglish; 12 sections; 3 worked examples (each a whole program in C++ and in Java); 10 quiz questions (5 of them revise the previous stage); dry-run slides: yes, at least 1
+previous stage, for the 5 revision questions: S9, CP 1: Pupil se Specialist (CF 1300-1600); its modules: Contest craft · CP maths I · Greedy proofs, constructive and bits · Sweep, search and new formats · The rating plan and the S9 ladder; its chapters: cpp-for-java-learners, cp-setup-and-templates, observations-and-invariants, debugging-under-time, stress-testing-advanced-and-templates, constant-factor-and-java-performance, div2-abc-speed, big-integers-and-precision, modular-inverse-and-ncr, combinatorics-basics, sieve-and-factorization-advanced, greedy-proofs-exchange-argument, constructive-algorithms-2, bitwise-problem-patterns, binary-trie-xor, permutations-and-cycles, sweep-line-and-coordinate-compression, binary-search-on-reals-and-ternary, meet-in-the-middle, interactive-problems-intro, games-basics, virtual-contests-and-rating-plan, ladder-1500-1700
 lesson sections in order (kind: curriculum heading; write each heading in English):
  1. why: Kyun: static array par tez range query
  2. concept: Powers of two ke blocks
@@ -3843,8 +4449,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): __lg(x) ya 31 - __builtin_clz(x) se log; int st[LOG][N] global.
 Java notes (Hinglish): 31 - Integer.numberOfLeadingZeros(x); int[][] st = new int[LOG][n] (LOG pehla dimension).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/sparse-table-and-rmq/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `fenwick-tree`
@@ -3864,7 +4471,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1500-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): prefix-sums, bit-manipulation-basics, constraints-to-algorithm
-related candidates (problem slugs that exist; use 2-4 of these in "related"): stock-days-queries, min-flips-sorted-signal, fair-removal-count, best-and-pair, set-bits-up-to-n, range-and-of-days
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
+- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Point update + prefix sum O(log n) me BIT se kar sakta hai
 - Range update + point query aur range update + range query kar sakta hai
@@ -3888,8 +4501,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): long long sums; pb_ds ordered_set se tulna (BIT tez aur chhota).
 Java notes (Hinglish): BIT + coordinate compression = Java me ordered_set ka badla (rank aur k-th); long[] sums.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/fenwick-tree/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `segment-tree-basics`
@@ -3909,7 +4523,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1600-2000 (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): fenwick-tree, recursion-tree-and-leap-of-faith
-related candidates (problem slugs that exist; use 2-4 of these in "related"): kth-call-in-tree, boss-chain-depths, bead-necklace-count, stock-days-queries, min-flips-sorted-signal, fair-removal-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Recursive segment tree build/update/query likh sakta hai
 - Kisi bhi associative operation ke liye node merge likh sakta hai (max subarray sum node bhi)
@@ -3932,8 +4552,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): struct Node + merge function; vector<Node> t(4 * n).
 Java notes (Hinglish): Node objects ki jagah parallel arrays (sum[], mx[]) tez aur halki; recursion depth sirf log n (safe).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/segment-tree-basics/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `segment-tree-lazy-propagation`
@@ -3953,7 +4574,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1800-2100 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): segment-tree-basics
-related candidates (problem slugs that exist; use 2-4 of these in "related"): kth-call-in-tree, boss-chain-depths, bead-necklace-count, stock-days-queries, min-flips-sorted-signal, fair-removal-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Range add + range sum lazy ke saath likh sakta hai
 - Range assign + range add jaise do lazy tags ka kram sahi rakh sakta hai
@@ -3977,8 +4604,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Template class (apply/merge as lambdas ya struct) taaki har problem me sirf node badle.
 Java notes (Hinglish): Generics se boxing: har problem ke liye long[] arrays wala chhota class copy karke badlo.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/segment-tree-lazy-propagation/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `offline-queries`
@@ -3998,7 +4626,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1600-2000 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): fenwick-tree, sweep-line-and-coordinate-compression
-related candidates (problem slugs that exist; use 2-4 of these in "related"): stock-days-queries, min-flips-sorted-signal, fair-removal-count, best-and-pair, set-bits-up-to-n, range-and-of-days
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
+- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Queries ko apne kram me sort karke offline jawab de (sweep + Fenwick)
 - 'Range me distinct' jaise sawaal last-occurrence trick se kare
@@ -4021,8 +4655,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): sort + unique + erase; lower_bound se index.
 Java notes (Hinglish): Shuffle karke long[] sort, apna unique, apna lowerBound; HashMap compression bhi theek par dheema.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/offline-queries/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S10 module 2: Graphs II and trees (`s10-graphs-2`)
@@ -4044,7 +4679,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1700-2000 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): tree-paths-and-lca, trees-as-graphs-cp, sparse-table-and-rmq
-related candidates (problem slugs that exist; use 2-4 of these in "related"): best-and-pair, set-bits-up-to-n, range-and-of-days, washing-machine-turns, carrom-turn-queue, mess-line-about-turn
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Binary lifting table se k-th ancestor nikal sakta hai
 - LCA O(log n) me aur path length nikal sakta hai
@@ -4068,8 +4709,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): int up[LOG][N] global; DFS recursive chalega (CF stack bada) par line tree par dhyan.
 Java notes (Hinglish): int[LOG][n] (LOG pehla) cache ke liye behtar; DFS iterative ya bade stack ka Thread.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/lca-and-binary-lifting/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `functional-graphs`
@@ -4089,7 +4731,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1700-2000 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): permutations-and-cycles, lca-and-binary-lifting
-related candidates (problem slugs that exist; use 2-4 of these in "related"): pattern-proof-tiles, triple-under-limit, small-range-brute-pair, jagged-shelves, sums-of-lines, new-record-highs
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- pattern-proof-tiles (S3, L1): "Stone slabs for the temple path" · topics: math, dynamic-programming, combinatorics · patterns: pattern-then-proof, linear-recurrence
+- triple-under-limit (S3, L1): "Corner brackets with no wide angle" · topics: brute-force, math, geometry · patterns: small-range-brute-force, sort-then-check
+- small-range-brute-pair (S3, L1): "Plot sides from area and fence" · topics: brute-force, math, implementation · patterns: small-range-brute-force, fix-one-derive-other
+- jagged-shelves (S2, L1): "Shelves of different lengths" · topics: arrays, vectors · patterns: dynamic-array, list-of-lists, jagged-array, index-check
+- sums-of-lines (S2, L1): "Sums of the ledger lines" · topics: arrays, vectors, input-output · patterns: dynamic-array, read-line-by-line, running-maximum, return-a-list
+- new-record-highs (S2, L0): "New record days" · topics: arrays, vectors · patterns: dynamic-array, running-maximum, return-a-list
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Functional graph me cycles aur tails (rho shape) pehchaanna
 - Har node ki cycle tak doori aur cycle length nikaalna
@@ -4111,8 +4759,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): up[LOG][n] table; k ke liye `long long` aur `__lg`; cycle ke liye 3-colour iterative.
 Java notes (Hinglish): Flat int[] up (LOG * n); iterative colour marking; k long me.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/functional-graphs/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `mst-advanced`
@@ -4132,7 +4781,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1800-2200 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): minimum-spanning-tree, lca-and-binary-lifting, binary-trie-xor
-related candidates (problem slugs that exist; use 2-4 of these in "related"): repair-desk-urgent-first, bank-flow-window-median, haveli-roof-rainwater, shortest-stretch-or-at-least-k, distinct-or-of-stretches, closest-xor-pair
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- repair-desk-urgent-first (S5, L3): "Urgent first at the repair desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
+- bank-flow-window-median (S5, L3): "Median daily flow at the bank" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
+- haveli-roof-rainwater (S5, L3): "Rainwater on the haveli roof" · topics: heap, matrix, graphs · patterns: greedy-with-heap
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - MST ke path par max edge binary lifting se nikaalna
 - Second-best MST banana
@@ -4156,8 +4811,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): LCA ke saath max-edge table `mx[k][v]`; KRT me 2n − 1 nodes; Borůvka me har round component ka sabse sasta edge.
 Java notes (Hinglish): Flat int[] up aur mx (LOG * n); Borůvka me component id int[], objects nahi.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/mst-advanced/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `euler-tour-and-subtree-queries`
@@ -4177,7 +4833,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1700-2000 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): lca-and-binary-lifting, fenwick-tree
-related candidates (problem slugs that exist; use 2-4 of these in "related"): stock-days-queries, min-flips-sorted-signal, fair-removal-count, best-and-pair, set-bits-up-to-n, range-and-of-days
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
+- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - tin/tout se subtree ko ek range me badal sakta hai
 - Subtree update/query BIT ya segment tree se kar sakta hai
@@ -4199,8 +4861,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Ek DFS me tin/tout + order[] array.
 Java notes (Hinglish): Iterative DFS me tout set karna (node stack se nikalte waqt) dhyan se; dono roop chapter me.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/euler-tour-and-subtree-queries/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `bridges-and-articulation-points`
@@ -4220,7 +4883,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1700-2000 (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): trees-as-graphs-cp, cycles-and-bipartite
-related candidates (problem slugs that exist; use 2-4 of these in "related"): washing-machine-turns, carrom-turn-queue, mess-line-about-turn, jagged-shelves, sums-of-lines, new-record-highs
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
+- jagged-shelves (S2, L1): "Shelves of different lengths" · topics: arrays, vectors · patterns: dynamic-array, list-of-lists, jagged-array, index-check
+- sums-of-lines (S2, L1): "Sums of the ledger lines" · topics: arrays, vectors, input-output · patterns: dynamic-array, read-line-by-line, running-maximum, return-a-list
+- new-record-highs (S2, L0): "New record days" · topics: arrays, vectors · patterns: dynamic-array, running-maximum, return-a-list
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - DFS tree me tin aur low nikaal kar bridges dhoondhna
 - Articulation points (cut vertices) ki shart samajh kar nikaalna
@@ -4243,8 +4912,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Multi-edge ke liye parent node nahi, parent edge id skip karo.
 Java notes (Hinglish): Recursive low-link 10^5 par StackOverflowError: iterative version (explicit stack) ya bade stack ka Thread (dono diye gaye).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/bridges-and-articulation-points/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `scc-and-condensation`
@@ -4264,7 +4934,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1800-2100 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): topological-sort, bridges-and-articulation-points
-related candidates (problem slugs that exist; use 2-4 of these in "related"): washing-machine-turns, carrom-turn-queue, mess-line-about-turn, jagged-shelves, sums-of-lines, new-record-highs
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
+- jagged-shelves (S2, L1): "Shelves of different lengths" · topics: arrays, vectors · patterns: dynamic-array, list-of-lists, jagged-array, index-check
+- sums-of-lines (S2, L1): "Sums of the ledger lines" · topics: arrays, vectors, input-output · patterns: dynamic-array, read-line-by-line, running-maximum, return-a-list
+- new-record-highs (S2, L0): "New record days" · topics: arrays, vectors · patterns: dynamic-array, running-maximum, return-a-list
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Kosaraju (do DFS) se strongly connected components nikaalna
 - Tarjan (low-link) se SCC ek DFS me nikaalna
@@ -4286,8 +4962,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Kosaraju ke liye ulta graph alag adjacency; iterative DFS ke liye apna stack.
 Java notes (Hinglish): Tarjan ka recursive roop 10^5 par StackOverflowError: iterative version ya bade stack ka Thread (dono diye gaye).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/scc-and-condensation/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `shortest-path-tricks`
@@ -4307,7 +4984,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1700-2100 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): bfs-shortest-paths-and-states, dijkstra
-related candidates (problem slugs that exist; use 2-4 of these in "related"): flattest-fest-stage-plot, mela-stall-hops, shortest-profit-streak, repair-desk-urgent-first, bank-flow-window-median, haveli-roof-rainwater
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- flattest-fest-stage-plot (S5, L3): "Flattest plot for the fest stage" · topics: deque, arrays, matrix · patterns: monotonic-deque, sliding-window-maximum, sliding-window-minimum
+- mela-stall-hops (S5, L3): "Best walk past the mela stalls" · topics: deque, arrays, dynamic-programming · patterns: monotonic-deque, deque-dp-optimization, sliding-window-maximum
+- shortest-profit-streak (S5, L3): "Shortest streak to reach the loan target" · topics: deque, arrays, prefix-sums · patterns: monotonic-deque, prefix-sums, window-with-condition, two-pointers
+- repair-desk-urgent-first (S5, L3): "Urgent first at the repair desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
+- bank-flow-window-median (S5, L3): "Median daily flow at the bank" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
+- haveli-roof-rainwater (S5, L3): "Rainwater on the haveli roof" · topics: heap, matrix, graphs · patterns: greedy-with-heap
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - State badha kar (node, k coupons) Dijkstra chala sakta hai
 - Virtual nodes se bahut saare edges kam kar sakta hai
@@ -4331,8 +5014,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): dist ko vector<array<ll, K>> ya flat vector me (node * K + k).
 Java notes (Hinglish): Flat long[] dist (node * K + k); PQ me (dist, state) ko long me pack karna mushkil ho to apna heap.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/shortest-path-tricks/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `tree-dp-and-rerooting`
@@ -4352,7 +5036,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1700-2100 (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): dp-on-trees-intro, trees-as-graphs-cp
-related candidates (problem slugs that exist; use 2-4 of these in "related"): washing-machine-turns, carrom-turn-queue, mess-line-about-turn, jagged-shelves, sums-of-lines, new-record-highs
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
+- jagged-shelves (S2, L1): "Shelves of different lengths" · topics: arrays, vectors · patterns: dynamic-array, list-of-lists, jagged-array, index-check
+- sums-of-lines (S2, L1): "Sums of the ledger lines" · topics: arrays, vectors, input-output · patterns: dynamic-array, read-line-by-line, running-maximum, return-a-list
+- new-record-highs (S2, L0): "New record days" · topics: arrays, vectors · patterns: dynamic-array, running-maximum, return-a-list
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Subtree DP (dp[v] bachchon se) likh sakta hai
 - Independent set, matching jaise 'lo ya na lo' tree DP kar sakta hai
@@ -4375,8 +5065,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Rerooting me prefix/suffix of children; recursive DFS line tree par dhyan.
 Java notes (Hinglish): BFS order ulta chala kar bottom-up, phir seedha chala kar top-down (bina recursion ke).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/tree-dp-and-rerooting/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S10 module 3: DP II (`s10-dp-2`)
@@ -4398,7 +5089,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1700-2000 (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): dp-lis, monotonic-deque, prefix-sums
-related candidates (problem slugs that exist; use 2-4 of these in "related"): flattest-fest-stage-plot, mela-stall-hops, shortest-profit-streak, stock-days-queries, min-flips-sorted-signal, fair-removal-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- flattest-fest-stage-plot (S5, L3): "Flattest plot for the fest stage" · topics: deque, arrays, matrix · patterns: monotonic-deque, sliding-window-maximum, sliding-window-minimum
+- mela-stall-hops (S5, L3): "Best walk past the mela stalls" · topics: deque, arrays, dynamic-programming · patterns: monotonic-deque, deque-dp-optimization, sliding-window-maximum
+- shortest-profit-streak (S5, L3): "Shortest streak to reach the loan target" · topics: deque, arrays, prefix-sums · patterns: monotonic-deque, prefix-sums, window-with-condition, two-pointers
+- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Range-sum transition prefix se O(1) kare
 - Window max se `dp[i] = max(dp[j]) + c` tez kare
@@ -4423,8 +5120,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Jobs ko end se sort + `upper_bound`; deque optimization.
 Java notes (Hinglish): `Arrays.sort(int[][])` end se; binary search apna.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/dp-optimizations-intro/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `bitmask-dp`
@@ -4444,7 +5142,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1800-2100 (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): dp-bitmask-intro, bitwise-problem-patterns
-related candidates (problem slugs that exist; use 2-4 of these in "related"): shortest-stretch-or-at-least-k, distinct-or-of-stretches, closest-xor-pair, best-and-pair, set-bits-up-to-n, range-and-of-days
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Subset ko mask bana kar dp[mask] likh sakta hai
 - TSP jaisa dp[mask][last] O(2^n · n²) me kar sakta hai
@@ -4467,8 +5171,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): dp[1 << 20] int = 4 MB theek; dp[1<<20][20] = 80 MB, limit dekho; __builtin_ctz se bits ghumao.
 Java notes (Hinglish): int[1 << 20][20] = 1M chhote arrays (bhaari): flat int[(1 << 20) * 20] behtar.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/bitmask-dp/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `bitset-optimization`
@@ -4488,7 +5193,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1800-2200 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): dp-subset-sum, bitmask-dp, graph-representation
-related candidates (problem slugs that exist; use 2-4 of these in "related"): no-adjacent-stalls, kth-subset-in-dictionary-order, closest-equal-teams, jagged-shelves, sums-of-lines, new-record-highs
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- no-adjacent-stalls (S5, L2): "Diya shows at the mela" · topics: recursion, backtracking · patterns: pick-or-skip, pruning
+- kth-subset-in-dictionary-order (S5, L2): "The k-th thali in the menu book" · topics: recursion, backtracking · patterns: pick-or-skip, leap-of-faith, skip-a-block
+- closest-equal-teams (S5, L2): "Closest equal teams" · topics: recursion, backtracking · patterns: pick-or-skip, pruning
+- jagged-shelves (S2, L1): "Shelves of different lengths" · topics: arrays, vectors · patterns: dynamic-array, list-of-lists, jagged-array, index-check
+- sums-of-lines (S2, L1): "Sums of the ledger lines" · topics: arrays, vectors, input-output · patterns: dynamic-array, read-line-by-line, running-maximum, return-a-list
+- new-record-highs (S2, L0): "New record days" · topics: arrays, vectors · patterns: dynamic-array, running-maximum, return-a-list
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - n³/64 ka hisaab laga kar bataana ki bitset kab bachayega
 - Subset sum / knapsack bitset shift-OR se karna
@@ -4512,8 +5223,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): `bitset<N>` (N compile-time: template se ya bada fixed N), `_Find_first`/`_Find_next`, `count()`; shift O(N/64).
 Java notes (Hinglish): `long[]` words: shift ko (words, bits) me todo; `Long.bitCount`, `Long.numberOfTrailingZeros`; `java.util.BitSet` me shift nahi, isliye apna.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/bitset-optimization/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `digit-dp`
@@ -4533,7 +5245,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1800-2100 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): dp-counting-and-dags
-related candidates (problem slugs that exist; use 2-4 of these in "related"): stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps, island-cells, rotate-grid-90, row-with-most-ones
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- island-cells (S2, L1): "Lone rocks and edge land" · topics: arrays, 2d-arrays · patterns: grid-traversal, neighbour-check, bounds-check
+- rotate-grid-90 (S2, L1): "Turn the photo to the right" · topics: arrays, 2d-arrays · patterns: grid-traversal, index-mapping, rotation
+- row-with-most-ones (S2, L1): "Bench with the most working sockets" · topics: arrays, 2d-arrays · patterns: row-traversal, staircase-walk, max-of-values
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - [L, R] me shart wale numbers f(R) - f(L-1) se gin sakta hai
 - tight aur started (leading zero) flags ke saath state bana sakta hai
@@ -4555,8 +5273,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): L - 1 jab L = 0 ho; number ko to_string se digits me.
 Java notes (Hinglish): Long.toString(n).toCharArray(); memo long[][] ko -1 se fill, har bound ke liye naya.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/digit-dp/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `dp-with-data-structures`
@@ -4576,7 +5295,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1800-2200 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): dp-optimizations-intro, segment-tree-basics
-related candidates (problem slugs that exist; use 2-4 of these in "related"): flattest-fest-stage-plot, mela-stall-hops, shortest-profit-streak, stock-days-queries, min-flips-sorted-signal, fair-removal-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- flattest-fest-stage-plot (S5, L3): "Flattest plot for the fest stage" · topics: deque, arrays, matrix · patterns: monotonic-deque, sliding-window-maximum, sliding-window-minimum
+- mela-stall-hops (S5, L3): "Best walk past the mela stalls" · topics: deque, arrays, dynamic-programming · patterns: monotonic-deque, deque-dp-optimization, sliding-window-maximum
+- shortest-profit-streak (S5, L3): "Shortest streak to reach the loan target" · topics: deque, arrays, prefix-sums · patterns: monotonic-deque, prefix-sums, window-with-condition, two-pointers
+- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - DP transition ko prefix sums se O(1) kar sakta hai
 - dp[i] = min over range ko segment tree/BIT se O(log n) kar sakta hai
@@ -4598,8 +5323,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Segment tree template ko DP ke saath reuse; long long INF.
 Java notes (Hinglish): long[] segment tree; Long.MAX_VALUE / 4 INF taaki jod overflow na ho.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/dp-with-data-structures/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `probability-and-expected-value`
@@ -4619,7 +5345,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1700-2100 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): combinatorics-basics, dp-counting-and-dags
-related candidates (problem slugs that exist; use 2-4 of these in "related"): stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps, handshakes-big, chessboard-squares-big, product-mod-billion
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- handshakes-big (S1, L1): "Handshakes across the country" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- chessboard-squares-big (S1, L1): "Squares on the giant chess mat" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- product-mod-billion (S1, L0): "Cheque check code" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Linearity of expectation se mushkil EV aasaan kar sakta hai
 - Probability ko p · q^(-1) mod M roop me de sakta hai
@@ -4643,8 +5375,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Floating answer ke liye long double aur setprecision(10).
 Java notes (Hinglish): double hi hai: subtraction se precision kam hoti hai, formula aisa chuno jo ghata kam kare; printf("%.10f").
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/probability-and-expected-value/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S10 module 4: Strings II (`s10-strings-2`)
@@ -4666,7 +5399,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1700-2100 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): hashing-pitfalls, modular-arithmetic-and-fast-power
-related candidates (problem slugs that exist; use 2-4 of these in "related"): duplicate-segments-count, window-distinct-anti-hash, pair-sum-count-anti-hash, stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- duplicate-segments-count (S4, L2): "Twice-mapped lanes in the ward survey" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
+- window-distinct-anti-hash (S4, L2): "Different cards in every turnstile block" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
+- pair-sum-count-anti-hash (S4, L2): "Scratch cards that add up to the lucky number" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Polynomial rolling hash se substring compare O(1) me kar sakta hai
 - Double hash ya mod 2^61-1 se collision ka khatra kam kar sakta hai
@@ -4690,8 +5429,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): mod 2^61-1 ke liye __int128 multiply; random base mt19937 se.
 Java notes (Hinglish): Math.multiplyHigh (Java 9+) se 2^61-1 wala mulmod, ya do alag ~10^9 mod (long me safe); random base.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/string-hashing/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `kmp-and-z-function`
@@ -4711,7 +5451,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1700-2100 (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): string-hashing
-related candidates (problem slugs that exist; use 2-4 of these in "related"): duplicate-segments-count, window-distinct-anti-hash, pair-sum-count-anti-hash, stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- duplicate-segments-count (S4, L2): "Twice-mapped lanes in the ward survey" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
+- window-distinct-anti-hash (S4, L2): "Different cards in every turnstile block" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
+- pair-sum-count-anti-hash (S4, L2): "Scratch cards that add up to the lucky number" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Prefix function O(n) me bana kar pattern matching kar sakta hai
 - Z-function bana kar matches aur periods nikal sakta hai
@@ -4735,8 +5481,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): vector<int> pi(n); string concat p + '#' + t ki jagah do loops bhi.
 Java notes (Hinglish): char[] par kaam; p + "#" + t ek baar banana theek, loop me nahi.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/kmp-and-z-function/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `manacher-and-palindromes`
@@ -4756,7 +5503,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1800-2100 (spread evenly; the lower levels in the lower half)
 asked in interviews: medium · ICPC: yes
 prerequisites (chapter slugs): kmp-and-z-function
-related candidates (problem slugs that exist; use 2-4 of these in "related"): duplicate-segments-count, window-distinct-anti-hash, pair-sum-count-anti-hash, stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- duplicate-segments-count (S4, L2): "Twice-mapped lanes in the ward survey" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
+- window-distinct-anti-hash (S4, L2): "Different cards in every turnstile block" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
+- pair-sum-count-anti-hash (S4, L2): "Scratch cards that add up to the lucky number" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Manacher se har center ka palindrome radius O(n) me nikal sakta hai
 - Odd/even palindromes ko ek saath (separator trick) sambhal sakta hai
@@ -4778,8 +5531,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Separator ke saath string 2n+1; ginti long long me.
 Java notes (Hinglish): char[] t = new char[2 * n + 1]; ginti long me.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/manacher-and-palindromes/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S10 module 5: Maths III and geometry I (`s10-math-3`)
@@ -4801,7 +5555,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1700-2100 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): sieve-and-factorization-advanced, modular-inverse-and-ncr, big-integers-and-precision
-related candidates (problem slugs that exist; use 2-4 of these in "related"): exactly-k-prime-factors, square-product-pairs, factorial-divisible-power, stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- exactly-k-prime-factors (S4, L2): "Roll numbers with k different primes" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
+- square-product-pairs (S4, L2): "Square product pairs at the mela" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
+- factorial-divisible-power (S4, L2): "Laddoo crates inside crates" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - ax + by = g ka hal extended Euclid se nikaalna
 - Linear Diophantine ke saare hal aur range me hal ginna
@@ -4823,8 +5583,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): CRT me lcm 10^18 paar ja sakta hai: __int128.
 Java notes (Hinglish): CRT me Math.multiplyHigh ya BigInteger; Math.multiplyExact se overflow debug.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/extended-euclid-and-crt/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `euler-phi-and-exponent-towers`
@@ -4844,7 +5605,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1800-2200 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): extended-euclid-and-crt
-related candidates (problem slugs that exist; use 2-4 of these in "related"): exactly-k-prime-factors, square-product-pairs, factorial-divisible-power, stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- exactly-k-prime-factors (S4, L2): "Roll numbers with k different primes" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
+- square-product-pairs (S4, L2): "Square product pairs at the mela" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
+- factorial-divisible-power (S4, L2): "Laddoo crates inside crates" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - phi ko formula se aur sieve se nikaalna
 - Euler's theorem se a^b mod m me b chhota karna
@@ -4866,8 +5633,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): phi sieve O(n log log n) vector<int>; tower me exponent `b % phi + phi` (jab b ≥ phi) ka niyam.
 Java notes (Hinglish): phi sieve int[]; recursion depth tower me log m (safe); long me guna phir %.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/euler-phi-and-exponent-towers/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `lucas-legendre-and-ncr-mod-composite`
@@ -4887,7 +5655,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1900-2200 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): extended-euclid-and-crt, modular-inverse-and-ncr
-related candidates (problem slugs that exist; use 2-4 of these in "related"): stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps, exactly-k-prime-factors, square-product-pairs, factorial-divisible-power
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- exactly-k-prime-factors (S4, L2): "Roll numbers with k different primes" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
+- square-product-pairs (S4, L2): "Square product pairs at the mela" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
+- factorial-divisible-power (S4, L2): "Laddoo crates inside crates" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Legendre se n! me p ka exponent nikaalna
 - Kummer se nCr me p ki power (carries) batana
@@ -4909,8 +5683,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Lucas me factorial table sirf p tak; p^k ke liye p-free factorial; CRT ke liye __int128.
 Java notes (Hinglish): Factorial aur inverse factorial `long[]` me sirf p tak; har guna ke baad `% p`; CRT jodte waqt `Math.multiplyHigh` ya `BigInteger` (long double nahi hai).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/lucas-legendre-and-ncr-mod-composite/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `inclusion-exclusion-and-counting-2`
@@ -4930,7 +5705,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1800-2200 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): combinatorics-basics, bitmask-subsets-and-xor-tricks
-related candidates (problem slugs that exist; use 2-4 of these in "related"): shortest-stretch-or-at-least-k, distinct-or-of-stretches, closest-xor-pair, best-and-pair, set-bits-up-to-n, range-and-of-days
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Inclusion-exclusion se 'kam se kam ek' / 'koi nahi' wale count nikal sakta hai
 - Bitmask se inclusion-exclusion chala sakta hai (kisi se bhi divisible)
@@ -4954,8 +5735,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): PIE me sign __builtin_popcount(mask) & 1 se; mod me ghata ke baad + MOD.
 Java notes (Hinglish): Integer.bitCount(mask) & 1 se sign; Math.floorMod.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/inclusion-exclusion-and-counting-2/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `game-theory`
@@ -4975,7 +5757,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1600-2100 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): games-basics, bitwise-problem-patterns
-related candidates (problem slugs that exist; use 2-4 of these in "related"): shortest-stretch-or-at-least-k, distinct-or-of-stretches, closest-xor-pair, pattern-proof-tiles, triple-under-limit, small-range-brute-pair
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- pattern-proof-tiles (S3, L1): "Stone slabs for the temple path" · topics: math, dynamic-programming, combinatorics · patterns: pattern-then-proof, linear-recurrence
+- triple-under-limit (S3, L1): "Corner brackets with no wide angle" · topics: brute-force, math, geometry · patterns: small-range-brute-force, sort-then-check
+- small-range-brute-pair (S3, L1): "Plot sides from area and fence" · topics: brute-force, math, implementation · patterns: small-range-brute-force, fix-one-derive-other
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Winning/losing positions DP se nikal sakta hai
 - Nim ka XOR niyam aur uska proof samjha sakta hai
@@ -5000,8 +5788,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): mex ke liye chhota bool array har state par (set dheema).
 Java notes (Hinglish): mex ke liye boolean[] reuse karo (har baar new nahi).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/game-theory/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `matrix-exponentiation`
@@ -5021,7 +5810,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1800-2100 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): modular-arithmetic-and-fast-power, dp-1d
-related candidates (problem slugs that exist; use 2-4 of these in "related"): stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps, exactly-k-prime-factors, square-product-pairs, factorial-divisible-power
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- exactly-k-prime-factors (S4, L2): "Roll numbers with k different primes" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
+- square-product-pairs (S4, L2): "Square product pairs at the mela" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
+- factorial-divisible-power (S4, L2): "Laddoo crates inside crates" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Linear recurrence ko matrix roop me likh sakta hai
 - Matrix power O(k³ log n) me nikal sakta hai
@@ -5044,8 +5839,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): array<array<ll, K>, K> ya vector; inner loop me mod kam karo (accumulate phir mod).
 Java notes (Hinglish): long[][]; inner loop k-i-j kram cache ke liye; mod har guna ke baad (long overflow).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/matrix-exponentiation/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `geometry-basics`
@@ -5065,7 +5861,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1700-2100 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): overflow-and-big-numbers, sorting-with-comparators, cp-setup-and-templates, big-integers-and-precision
-related candidates (problem slugs that exist; use 2-4 of these in "related"): handshakes-big, chessboard-squares-big, product-mod-billion, exact-ratio-standings, weighted-job-order, word-frequency-rank
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- handshakes-big (S1, L1): "Handshakes across the country" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- chessboard-squares-big (S1, L1): "Squares on the giant chess mat" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- product-mod-billion (S1, L0): "Cheque check code" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
+- exact-ratio-standings (S3, L2): "Win ratio table" · topics: sorting, math · patterns: custom-comparator, cross-multiplication, multi-key-sort
+- weighted-job-order (S3, L2): "Tailor's order book" · topics: sorting, greedy, math · patterns: exchange-argument, custom-comparator, cross-multiplication
+- word-frequency-rank (S3, L1): "Most used words" · topics: sorting, strings, counting · patterns: sort-then-count-runs, custom-comparator
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Points aur vectors ke saath dot/cross product nikal sakta hai
 - Orientation (left/right turn) aur segment intersection check kar sakta hai
@@ -5091,8 +5893,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): struct P { long long x, y; } + operator overloading; long double; atan2 se angle sort (dhyan se).
 Java notes (Hinglish): Operator overloading nahi: static cross(a, b) jaise methods; long coordinates; long double nahi, isliye integer hisaab par zor.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/geometry-basics/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S10 module 6: Ad hoc, greedy and maths: the heart of Div 2 C and D (`s10-adhoc`)
@@ -5114,7 +5917,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1600-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): greedy-proofs-exchange-argument, observations-and-invariants, ladder-1500-1700
-related candidates (problem slugs that exist; use 2-4 of these in "related"): fest-props-k-cards, onion-mandi-daily-caps, gali-slabs-rising-cheapest, pattern-proof-tiles, triple-under-limit, small-range-brute-pair
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- fest-props-k-cards (S5, L3): "Fest props with k discount cards" · topics: greedy, heap · patterns: regret-greedy, greedy-with-heap, two-keys-sort-and-heap, exchange-argument, greedy-counterexample
+- onion-mandi-daily-caps (S5, L3): "Onion trading with daily caps" · topics: greedy, heap · patterns: regret-greedy, greedy-with-heap, exchange-argument, greedy-counterexample
+- gali-slabs-rising-cheapest (S5, L3): "Rising slabs in the gali" · topics: greedy, heap · patterns: regret-greedy, greedy-with-heap, exchange-argument, greedy-counterexample
+- pattern-proof-tiles (S3, L1): "Stone slabs for the temple path" · topics: math, dynamic-programming, combinatorics · patterns: pattern-then-proof, linear-recurrence
+- triple-under-limit (S3, L1): "Corner brackets with no wide angle" · topics: brute-force, math, geometry · patterns: small-range-brute-force, sort-then-check
+- small-range-brute-pair (S3, L1): "Plot sides from area and fence" · topics: brute-force, math, implementation · patterns: small-range-brute-force, fix-one-derive-other
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Sort karne ki sahi key dhoondhna aur exchange se saabit karna
 - Jawab ki shakal (upper/lower bound) pehle nikaal kar construction se mila dena
@@ -5138,8 +5947,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): `multiset` + `prev(end())`; brute ko stress script me jodo; sort key ke liye lambda comparator.
 Java notes (Hinglish): `TreeMap<Integer,Integer>` count se multiset; `PriorityQueue` lazy deletion; brute + stress apne template se.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/greedy-and-observations-1800/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `constructive-and-math-adhoc-1800`
@@ -5159,7 +5969,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1600-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): constructive-algorithms-2, number-theory-basics, bitwise-problem-patterns
-related candidates (problem slugs that exist; use 2-4 of these in "related"): exactly-k-prime-factors, square-product-pairs, factorial-divisible-power, diverse-gcd-grid, odd-sum-blocks-split, k-distinct-gaps-order
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- exactly-k-prime-factors (S4, L2): "Roll numbers with k different primes" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
+- square-product-pairs (S4, L2): "Square product pairs at the mela" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
+- factorial-divisible-power (S4, L2): "Laddoo crates inside crates" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
+- diverse-gcd-grid (S4, L2): "Every line a different gcd" · topics: constructive, gcd, number-theory, multiple-test-cases · patterns: lower-bound-then-match, direct-construction, print-any
+- odd-sum-blocks-split (S4, L2): "Odd total in every booklet" · topics: constructive, parity, multiple-test-cases · patterns: parity-invariant, direct-construction, print-any
+- k-distinct-gaps-order (S4, L2): "Exactly k kinds of hops" · topics: constructive, permutations, multiple-test-cases · patterns: zig-zag, direct-construction, print-any
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Parity, gcd aur divisibility ke observation se impossible case pehle pakadna
 - MEX aur permutation wali constructions banana
@@ -5182,8 +5998,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Custom checker wale sawaal: koi bhi sahi output chalega; brute checker se apna output jaancho.
 Java notes (Hinglish): Custom checker: koi bhi sahi output chalega; bada output `StringBuilder` + ek `PrintWriter.print`; brute checker apne template me `assert` ke saath (`java -ea`).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/constructive-and-math-adhoc-1800/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `binary-search-and-two-pointers-1800`
@@ -5203,7 +6020,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1600-1900 (spread evenly; the lower levels in the lower half)
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): binary-search-on-answer, two-pointers, fenwick-tree
-related candidates (problem slugs that exist; use 2-4 of these in "related"): p-pairs-closest-heights, torches-for-night-patrol, letters-erased-still-hidden, three-shops-closest-prices, count-pairs-in-range-sum, stall-pairs-far-apart
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- p-pairs-closest-heights (S4, L3): "Docking pairs in the space club game" · topics: binary-search, sorting, greedy · patterns: binary-search-on-answer, minimise-the-maximum, feasibility-check, greedy-check, exchange-argument
+- torches-for-night-patrol (S4, L3): "Torch batteries for the godown patrol" · topics: binary-search, sorting, prefix-sums, greedy · patterns: binary-search-on-answer, maximise-the-answer, feasibility-check, capped-sum-check, exchange-or-wrap-around-proof
+- letters-erased-still-hidden (S4, L3): "The word that survives the duster" · topics: binary-search, strings, two-pointers · patterns: binary-search-on-answer, last-true, subsequence-check, time-stamps
+- three-shops-closest-prices (S4, L3): "Three cousins, three gift shops" · topics: two-pointers, arrays, sorting · patterns: pointers-over-several-sequences, advance-the-minimum
+- count-pairs-in-range-sum (S4, L3): "Two plots inside the loan band" · topics: two-pointers, sorting, arrays · patterns: opposite-end-pointers, count-at-most-minus-count-below
+- stall-pairs-far-apart (S4, L2): "Far-apart stall pairs at the mela" · topics: two-pointers, sorting, greedy · patterns: half-and-half-pointers, first-k-with-last-k, max-matching-on-a-line
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Binary search on answer ke check me greedy, DP ya graph lagana
 - Two pointers ko multiset/BIT ke saath chalana
@@ -5225,8 +6048,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): `lo + (hi - lo) / 2`; check me reset ka kharch gino (har iteration O(n)).
 Java notes (Hinglish): `long lo, hi` aur `lo + (hi - lo) / 2`; check ke andar naye `int[]` mat banao (GC + TLE), ek baar bana kar `Arrays.fill` se reset; multiset ke liye `TreeMap<Integer,Integer>` count.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/binary-search-and-two-pointers-1800/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S10 module 7: Starting an ICPC team: format and roles (`s10-icpc-team`)
@@ -5246,7 +6070,13 @@ problems: none (this chapter's practice is its quiz; no dsa-problem items)
 rating band (the problems' "rating" field): - (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): virtual-contests-and-rating-plan
-related candidates (problem slugs that exist; use 2-4 of these in "related"): upsolve-time-budget, rating-stays-above, weakest-category-in-days, equal-sum-one-swap, shortest-first-vs-best, days-between-far-dates
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- upsolve-time-budget (S4, L2): "Upsolving on a holiday time budget" · topics: sorting, prefix-sums, binary-search · patterns: greedy-shortest-first, last-true
+- rating-stays-above (S4, L2): "Rating that never dipped again" · topics: binary-search, arrays · patterns: suffix-minimum, first-true
+- weakest-category-in-days (S4, L2): "Most common mistake in a stretch of the log" · topics: prefix-sums, arrays · patterns: range-count-queries, prefix-count-per-value
+- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - ICPC ka format (3 ki team, ek computer, 5 ghante, penalty) samjha sakta hai
 - Online round se regional aur aage ka raasta bata sakta hai
@@ -5268,8 +6098,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): ICPC me C++ sabse aam; judge ke compiler flags pehle se pata karo.
 Java notes (Hinglish): Java allowed; BigInteger ka fayda; class ka naam judge ke niyam se (aksar Main).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/icpc-format-and-rules/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `team-roles-and-strategy`
@@ -5289,7 +6120,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1600-2200 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): icpc-format-and-rules
-related candidates (problem slugs that exist; use 2-4 of these in "related"): upsolve-time-budget, rating-stays-above, weakest-category-in-days, equal-sum-one-swap, shortest-first-vs-best, days-between-far-dates
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- upsolve-time-budget (S4, L2): "Upsolving on a holiday time budget" · topics: sorting, prefix-sums, binary-search · patterns: greedy-shortest-first, last-true
+- rating-stays-above (S4, L2): "Rating that never dipped again" · topics: binary-search, arrays · patterns: suffix-minimum, first-true
+- weakest-category-in-days (S4, L2): "Most common mistake in a stretch of the log" · topics: prefix-sums, arrays · patterns: range-count-queries, prefix-count-per-value
+- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Team me roles (reader, coder, thinker) aur unka badalna tay kar sakta hai
 - Pehle ghante me problems baant kar aasan wale jaldi AC karwa sakta hai
@@ -5311,8 +6148,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Team ki ek bhasha (aksar C++) taaki koi bhi kisi ka code padh sake.
 Java notes (Hinglish): Java wale member ke liye BigInteger/geometry jaise problems; team template dono bhasha me.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/team-roles-and-strategy/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S10 module 8: The S10 ladder (`s10-ladder`)
@@ -5335,7 +6173,13 @@ rating band (the problems' "rating" field): 1700-1900
 rating buckets (rating: problems): 1700: 8 (L2) · 1800: 14 · 1900: 14
 asked in interviews: low · ICPC: yes
 prerequisites (chapter slugs): ladder-1500-1700, segment-tree-lazy-propagation, offline-queries, functional-graphs, mst-advanced, euler-tour-and-subtree-queries, scc-and-condensation, shortest-path-tricks, tree-dp-and-rerooting, bitset-optimization, digit-dp, dp-with-data-structures, probability-and-expected-value, manacher-and-palindromes, euler-phi-and-exponent-towers, lucas-legendre-and-ncr-mod-composite, inclusion-exclusion-and-counting-2, game-theory, matrix-exponentiation, geometry-basics, greedy-and-observations-1800, constructive-and-math-adhoc-1800, binary-search-and-two-pointers-1800
-related candidates (problem slugs that exist; use 2-4 of these in "related"): shortest-stretch-or-at-least-k, distinct-or-of-stretches, closest-xor-pair, stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bina topic tag ke 1700-1900 band ke sawaalon me sahi technique pehchaane
 - Contest jaisi time-limit me sawaalon ka kram aur samay tay kare
@@ -5356,8 +6200,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Library se chipkao par samjho: segment tree, BIT, LCA templates; __int128 jahan mod bada.
 Java notes (Hinglish): Iterative DFS, int[] pools, Math.multiplyHigh; Java TL tight ho to array-based structures.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S10/ladder-1700-1900/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ## S11: CP 3: Expert se Candidate Master (CF 1900-2200)
@@ -5383,13 +6228,20 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1900-2300 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): segment-tree-lazy-propagation, offline-queries
-related candidates (problem slugs that exist; use 2-4 of these in "related"): kth-call-in-tree, boss-chain-depths, bead-necklace-count, stock-days-queries, min-flips-sorted-signal, fair-removal-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Segment tree par descend karke 'pehla index jahan shart' O(log n) me nikaalna
 - Merge sort tree se 'range me x se chhote kitne' O(log² n) me dena
 - Dynamic (sparse) segment tree 10^9 coordinates par banana
 - Segment tree beats (chmin) ka idea samajhna
 lesson: about 2,400 words of English and as many of Hinglish; 12 sections; 3 worked examples (each a whole program in C++ and in Java); 10 quiz questions (5 of them revise the previous stage); dry-run slides: yes, at least 1
+previous stage, for the 5 revision questions: S10, CP 2: Specialist se Expert (CF 1600-1900); its modules: Range query structures · Graphs II and trees · DP II · Strings II · Maths III and geometry I · Ad hoc, greedy and maths: the heart of Div 2 C and D · Starting an ICPC team: format and roles · The S10 ladder; its chapters: sparse-table-and-rmq, fenwick-tree, segment-tree-basics, segment-tree-lazy-propagation, offline-queries, lca-and-binary-lifting, functional-graphs, mst-advanced, euler-tour-and-subtree-queries, bridges-and-articulation-points, scc-and-condensation, shortest-path-tricks, tree-dp-and-rerooting, dp-optimizations-intro, bitmask-dp, bitset-optimization, digit-dp, dp-with-data-structures, probability-and-expected-value, string-hashing, kmp-and-z-function, manacher-and-palindromes, extended-euclid-and-crt, euler-phi-and-exponent-towers, lucas-legendre-and-ncr-mod-composite, inclusion-exclusion-and-counting-2, game-theory, matrix-exponentiation, geometry-basics, greedy-and-observations-1800, constructive-and-math-adhoc-1800, binary-search-and-two-pointers-1800, icpc-format-and-rules, team-roles-and-strategy, ladder-1700-1900
 lesson sections in order (kind: curriculum heading; write each heading in English):
  1. why: Kyun: 2000+ ke range sawaal
  2. concept: Segment tree par descend
@@ -5406,8 +6258,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Node pool arrays (L[], R[], sum[]); new se bacho.
 Java notes (Hinglish): Node pool int arrays (L[], R[], sum[]) zaroori, objects se MLE/TLE; dynamic tree me q log C nodes pehle se gin kar array banao.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/merge-sort-tree-and-dynamic-segment-tree/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `persistent-segment-tree`
@@ -5427,7 +6280,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): merge-sort-tree-and-dynamic-segment-tree
-related candidates (problem slugs that exist; use 2-4 of these in "related"): kth-call-in-tree, boss-chain-depths, bead-necklace-count, stock-days-queries, min-flips-sorted-signal, fair-removal-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Path copying se har update par sirf log n naye nodes banana
 - root[i] versions ke saath purane version par query karna
@@ -5450,8 +6309,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Node pool arrays (L[], R[], sum[]); new se bacho.
 Java notes (Hinglish): Node pool int arrays zaroori (objects se MLE/TLE); 2·10^5 × 20 nodes ≈ 4·10^6 entries har array me.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/persistent-segment-tree/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `treaps-and-implicit-keys`
@@ -5471,7 +6331,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): segment-tree-lazy-propagation, ordered-sets-as-balanced-bst
-related candidates (problem slugs that exist; use 2-4 of these in "related"): k-nearest-after-updates, merge-bookings-online, best-ticket-for-each, kth-call-in-tree, boss-chain-depths, bead-necklace-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- k-nearest-after-updates (S3, L2): "The lucky draw box" · topics: ordered-set, two-pointers · patterns: walk-outward-from-lower-bound, two-neighbour-check
+- merge-bookings-online (S3, L2): "The telescope booking log" · topics: ordered-map, intervals · patterns: merge-intervals-online, erase-while-iterating
+- best-ticket-for-each (S3, L2): "A room for every family" · topics: ordered-set, sorting, greedy · patterns: offline-sweep, floor-query
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Treap ka split/merge likh sakta hai
 - Implicit treap se array me insert, delete aur range reverse kar sakta hai
@@ -5494,8 +6360,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Array-based nodes + mt19937 priorities; pb_ds sirf order statistics ke liye.
 Java notes (Hinglish): Array-based treap (int[] l, r, pri, size) Java ka ordered set; split/merge recursive depth ~log n (safe).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/treaps-and-implicit-keys/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `sqrt-decomposition-and-mo`
@@ -5515,7 +6382,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1800-2200 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): offline-queries, constant-factor-and-java-performance, euler-tour-and-subtree-queries
-related candidates (problem slugs that exist; use 2-4 of these in "related"): anagram-window-count, two-pair-sum-exists, subarray-sum-count, stock-days-queries, min-flips-sorted-signal, fair-removal-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- anagram-window-count (S3, L2): "Jumbles in the puzzle strip" · topics: hashing, strings, sliding-window · patterns: fixed-window, count-array, matched-counter
+- two-pair-sum-exists (S3, L2): "Twin totals in the ledger" · topics: hashing, arrays · patterns: pair-sum-map, first-occurrence, early-exit
+- subarray-sum-count (S3, L2): "Stretches that hit the target" · topics: hashing, arrays, prefix-sums · patterns: prefix-sum-count-map, count-earlier-matches
+- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Array ko √n blocks me baant kar update/query kar sakta hai
 - Mo's algorithm se offline range queries O((n + q)√n) me kar sakta hai
@@ -5541,8 +6414,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): add/remove inline functions, global count arrays.
 Java notes (Hinglish): Mo me Java ka constant zyada: add/remove me sirf int arrays, koi object/boxing nahi; queries ko long key me pack karke sort.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/sqrt-decomposition-and-mo/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `cdq-divide-and-conquer`
@@ -5562,7 +6436,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): offline-queries, merge-sort-and-inversions
-related candidates (problem slugs that exist; use 2-4 of these in "related"): crossing-ropes-count, merge-k-sorted-lists-small, stable-marksheet-sort, kth-call-in-tree, boss-chain-depths, bead-necklace-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- crossing-ropes-count (S5, L3): "Crossing ropes at the fair" · topics: sorting, divide-and-conquer, recursion · patterns: inversion-count, count-during-merge, merge-sort
+- merge-k-sorted-lists-small (S5, L2): "Godown lists in rounds" · topics: sorting, divide-and-conquer, recursion · patterns: merge-two-sorted, bottom-up-merge, merge-sort
+- stable-marksheet-sort (S5, L2): "Stable merit list" · topics: sorting, divide-and-conquer, recursion · patterns: merge-sort, merge-two-sorted, stable-sort
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - 3D dominance counting CDQ + BIT se karna
 - Insert/query timeline ko offline aadha-aadha todna
@@ -5582,8 +6462,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Merge step me stable merge; BIT ko har level ke baad sirf chhue indices par reset.
 Java notes (Hinglish): Index arrays sort karo, objects nahi; BIT reset sirf chhue indices par.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/cdq-divide-and-conquer/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `weighted-and-parity-dsu`
@@ -5603,7 +6484,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1800-2200 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): disjoint-set-union
-related candidates (problem slugs that exist; use 2-4 of these in "related"): piggy-bank-fair-fee, dabba-queue-bulk-moves, thali-rack-bulk-resize, jagged-shelves, sums-of-lines, new-record-highs
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- piggy-bank-fair-fee (S5, L2): "A fair fee for the token machine" · topics: complexity, arrays, math · patterns: potential-method, amortized-analysis, dynamic-array, operation-counting
+- dabba-queue-bulk-moves (S5, L2): "Dabba crates at rush hour" · topics: complexity, queue, stack · patterns: two-stack-queue, amortized-analysis, operation-counting, potential-method
+- thali-rack-bulk-resize (S5, L2): "The thali rack that grows and shrinks" · topics: complexity, arrays · patterns: dynamic-array, amortized-analysis, potential-method, operation-counting
+- jagged-shelves (S2, L1): "Shelves of different lengths" · topics: arrays, vectors · patterns: dynamic-array, list-of-lists, jagged-array, index-check
+- sums-of-lines (S2, L1): "Sums of the ledger lines" · topics: arrays, vectors, input-output · patterns: dynamic-array, read-line-by-line, running-maximum, return-a-list
+- new-record-highs (S2, L0): "New record days" · topics: arrays, vectors · patterns: dynamic-array, running-maximum, return-a-list
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Weighted DSU (potential/difference) se relations maintain karna
 - Parity DSU se odd cycle (bipartiteness) pakadna
@@ -5625,8 +6512,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): pot[] long long; find iterative ho to potential jodne ka kram ulta mat karo.
 Java notes (Hinglish): pot long[]; recursive find depth path compression se chhota, phir bhi iterative safe.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/weighted-and-parity-dsu/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `rollback-dsu-and-offline-connectivity`
@@ -5646,7 +6534,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1900-2300 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): weighted-and-parity-dsu, offline-queries
-related candidates (problem slugs that exist; use 2-4 of these in "related"): piggy-bank-fair-fee, dabba-queue-bulk-moves, thali-rack-bulk-resize, stock-days-queries, min-flips-sorted-signal, fair-removal-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- piggy-bank-fair-fee (S5, L2): "A fair fee for the token machine" · topics: complexity, arrays, math · patterns: potential-method, amortized-analysis, dynamic-array, operation-counting
+- dabba-queue-bulk-moves (S5, L2): "Dabba crates at rush hour" · topics: complexity, queue, stack · patterns: two-stack-queue, amortized-analysis, operation-counting, potential-method
+- thali-rack-bulk-resize (S5, L2): "The thali rack that grows and shrinks" · topics: complexity, arrays · patterns: dynamic-array, amortized-analysis, potential-method, operation-counting
+- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Deletions ko ulta samay me additions bana kar DSU se hal karna
 - Rollback DSU (bina path compression, union by size) likhna
@@ -5666,8 +6560,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Rollback stack vector<pair<int,int>>; union by size zaroori.
 Java notes (Hinglish): Rollback stack int[] me; recursive segment tree over time depth log q (safe).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/rollback-dsu-and-offline-connectivity/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `small-to-large-and-dsu-on-tree`
@@ -5687,7 +6582,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1900-2200 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): euler-tour-and-subtree-queries
-related candidates (problem slugs that exist; use 2-4 of these in "related"): stock-days-queries, min-flips-sorted-signal, fair-removal-count, best-and-pair, set-bits-up-to-n, range-and-of-days
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
+- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Chhote set ko bade me jod kar O(n log n) (ya log²) ka proof de sakta hai
 - Subtree me distinct rang jaise sawaal small-to-large se hal kar sakta hai
@@ -5709,8 +6610,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): swap(set a, set b) O(1); merge ke baad chhote ko clear.
 Java notes (Hinglish): Reference swap (O(1)); HashMap merge me boxing dheema: sack + int count array behtar.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/small-to-large-and-dsu-on-tree/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S11 module 2: Advanced trees (`s11-advanced-trees`)
@@ -5732,7 +6634,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): segment-tree-lazy-propagation, lca-and-binary-lifting
-related candidates (problem slugs that exist; use 2-4 of these in "related"): kth-call-in-tree, boss-chain-depths, bead-necklace-count, best-and-pair, set-bits-up-to-n, range-and-of-days
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Tree ko heavy paths me tod kar path ko O(log n) segments me badal sakta hai
 - Path update/query segment tree se kar sakta hai
@@ -5755,8 +6663,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Do DFS (size, decompose); recursion depth line tree par dhyan.
 Java notes (Hinglish): Dono DFS iterative (BFS order se size, phir explicit stack se decompose).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/heavy-light-decomposition/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `centroid-decomposition`
@@ -5776,7 +6685,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): tree-dp-and-rerooting
-related candidates (problem slugs that exist; use 2-4 of these in "related"): washing-machine-turns, carrom-turn-queue, mess-line-about-turn, jagged-shelves, sums-of-lines, new-record-highs
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
+- jagged-shelves (S2, L1): "Shelves of different lengths" · topics: arrays, vectors · patterns: dynamic-array, list-of-lists, jagged-array, index-check
+- sums-of-lines (S2, L1): "Sums of the ledger lines" · topics: arrays, vectors, input-output · patterns: dynamic-array, read-line-by-line, running-maximum, return-a-list
+- new-record-highs (S2, L0): "New record days" · topics: arrays, vectors · patterns: dynamic-array, running-maximum, return-a-list
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Centroid dhoondh kar tree ko recursively tod sakta hai
 - Saare paths ko 'centroid se guzarne wale' me baant kar gin sakta hai
@@ -5798,8 +6713,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): removed[] array; har level par size DFS dobara.
 Java notes (Hinglish): Centroid recursion depth log n (safe) par andar ka size DFS iterative rakho.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/centroid-decomposition/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `virtual-tree-and-tree-hashing`
@@ -5819,7 +6735,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): lca-and-binary-lifting, euler-tour-and-subtree-queries, string-hashing
-related candidates (problem slugs that exist; use 2-4 of these in "related"): duplicate-segments-count, window-distinct-anti-hash, pair-sum-count-anti-hash, stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- duplicate-segments-count (S4, L2): "Twice-mapped lanes in the ward survey" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
+- window-distinct-anti-hash (S4, L2): "Different cards in every turnstile block" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
+- pair-sum-count-anti-hash (S4, L2): "Scratch cards that add up to the lucky number" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - tin se sort + LCA se virtual tree banana
 - Har query par O(k log k) me virtual tree par DP karna
@@ -5839,8 +6761,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Stack se virtual tree O(k); hashing ke liye random 64-bit multiplier (mt19937_64).
 Java notes (Hinglish): Virtual tree ke edges reuse hone wale int[] me, har query ke baad sirf chhue nodes reset.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/virtual-tree-and-tree-hashing/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S11 module 3: DP optimizations (`s11-dp-optimizations`)
@@ -5862,7 +6785,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): dp-with-data-structures, geometry-basics, big-integers-and-precision
-related candidates (problem slugs that exist; use 2-4 of these in "related"): handshakes-big, chessboard-squares-big, product-mod-billion, exact-ratio-standings, weighted-job-order, word-frequency-rank
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- handshakes-big (S1, L1): "Handshakes across the country" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- chessboard-squares-big (S1, L1): "Squares on the giant chess mat" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- product-mod-billion (S1, L0): "Cheque check code" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
+- exact-ratio-standings (S3, L2): "Win ratio table" · topics: sorting, math · patterns: custom-comparator, cross-multiplication, multi-key-sort
+- weighted-job-order (S3, L2): "Tailor's order book" · topics: sorting, greedy, math · patterns: exchange-argument, custom-comparator, cross-multiplication
+- word-frequency-rank (S3, L1): "Most used words" · topics: sorting, strings, counting · patterns: sort-then-count-runs, custom-comparator
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - dp[i] = min(m_j · x_i + c_j) ko lines ka sawaal bana sakta hai
 - Monotone slopes ke saath deque CHT likh sakta hai
@@ -5884,8 +6813,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Intersection compare me __int128 cross-multiply.
 Java notes (Hinglish): Cross-multiply 64-bit paar ho to Math.multiplyHigh ya Li Chao (jisme sirf evaluate, compare nahi); Li Chao arrays se.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/convex-hull-trick-and-li-chao/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `divide-and-conquer-dp`
@@ -5905,7 +6835,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): dp-with-data-structures, dp-intervals
-related candidates (problem slugs that exist; use 2-4 of these in "related"): flattest-fest-stage-plot, mela-stall-hops, shortest-profit-streak, stock-days-queries, min-flips-sorted-signal, fair-removal-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- flattest-fest-stage-plot (S5, L3): "Flattest plot for the fest stage" · topics: deque, arrays, matrix · patterns: monotonic-deque, sliding-window-maximum, sliding-window-minimum
+- mela-stall-hops (S5, L3): "Best walk past the mela stalls" · topics: deque, arrays, dynamic-programming · patterns: monotonic-deque, deque-dp-optimization, sliding-window-maximum
+- shortest-profit-streak (S5, L3): "Shortest streak to reach the loan target" · topics: deque, arrays, prefix-sums · patterns: monotonic-deque, prefix-sums, window-with-condition, two-pointers
+- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - opt(i) monotone ho to D&C DP se O(k · n log n) karna
 - Cost prefix sums ya chalte pointers se O(1) laana
@@ -5926,8 +6862,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Cost function O(1) (prefix sums) zaroori; recursion depth log n.
 Java notes (Hinglish): Cost function inline static method; long[] prev/cur rows.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/divide-and-conquer-dp/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `knuth-and-aliens-trick`
@@ -5947,7 +6884,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2100-2400 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): divide-and-conquer-dp
-related candidates (problem slugs that exist; use 2-4 of these in "related"): flattest-fest-stage-plot, mela-stall-hops, shortest-profit-streak, stock-days-queries, min-flips-sorted-signal, fair-removal-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- flattest-fest-stage-plot (S5, L3): "Flattest plot for the fest stage" · topics: deque, arrays, matrix · patterns: monotonic-deque, sliding-window-maximum, sliding-window-minimum
+- mela-stall-hops (S5, L3): "Best walk past the mela stalls" · topics: deque, arrays, dynamic-programming · patterns: monotonic-deque, deque-dp-optimization, sliding-window-maximum
+- shortest-profit-streak (S5, L3): "Shortest streak to reach the loan target" · topics: deque, arrays, prefix-sums · patterns: monotonic-deque, prefix-sums, window-with-condition, two-pointers
+- stock-days-queries (S4, L2): "Rent bill of the grain godown" · topics: prefix-sums, arrays · patterns: range-sum-queries, prefix-of-prefix
+- min-flips-sorted-signal (S4, L2): "Red first, then green" · topics: prefix-sums, strings · patterns: prefix-count, split-point
+- fair-removal-count (S4, L2): "One box out, 2 fair tempos" · topics: prefix-sums, arrays · patterns: prefix-sum-by-parity, remove-one-element, split-left-right
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Knuth optimization se interval DP O(n²) karna
 - Quadrangle inequality ko intuition se pehchaanna
@@ -5970,8 +6913,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): opt[i][j] table int; lambda integer rakho, ties me sabse chhota count lo.
 Java notes (Hinglish): opt int[][]; dp long[][]; lambda long.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/knuth-and-aliens-trick/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `slope-trick-basics`
@@ -5991,7 +6935,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2100-2400 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): convex-hull-trick-and-li-chao, priority-queue-patterns, dp-with-data-structures
-related candidates (problem slugs that exist; use 2-4 of these in "related"): repair-desk-urgent-first, bank-flow-window-median, haveli-roof-rainwater, last-stone-heap, merge-sorted-streams, rotate-queue-k
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- repair-desk-urgent-first (S5, L3): "Urgent first at the repair desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
+- bank-flow-window-median (S5, L3): "Median daily flow at the bank" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
+- haveli-roof-rainwater (S5, L3): "Rainwater on the haveli roof" · topics: heap, matrix, graphs · patterns: greedy-with-heap
+- last-stone-heap (S3, L1): "The quarry crusher" · topics: heap, priority-queue, simulation · patterns: repeated-max-extraction
+- merge-sorted-streams (S3, L1): "One ledger from many branches" · topics: heap, priority-queue, merging · patterns: k-way-merge
+- rotate-queue-k (S3, L1): "Night-watch roster turns" · topics: queue, deque, simulation · patterns: rotation-mod-size
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Convex piecewise-linear function ko breakpoints se rakhna
 - Do heaps (left aur right breakpoints) se function maintain karna
@@ -6014,8 +6964,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): priority_queue + lazy offset (addL, addR); min value alag variable me jodte jao.
 Java notes (Hinglish): PriorityQueue<Long> boxing dheema: apna long[] heap likho; lazy offset long.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/slope-trick-basics/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `sos-dp`
@@ -6035,7 +6986,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): bitmask-dp
-related candidates (problem slugs that exist; use 2-4 of these in "related"): shortest-stretch-or-at-least-k, distinct-or-of-stretches, closest-xor-pair, best-and-pair, set-bits-up-to-n, range-and-of-days
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Har mask ke saare submasks ka jod O(2^n · n) me nikal sakta hai
 - Superset sums aur ulta (Möbius) transform kar sakta hai
@@ -6057,8 +7014,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): int f[1 << 20] global; bit loop bahar, mask andar.
 Java notes (Hinglish): int[1 << 20] (4 MB) theek; wahi loop kram.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/sos-dp/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `advanced-dp-states`
@@ -6078,7 +7036,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): bitmask-dp, digit-dp
-related candidates (problem slugs that exist; use 2-4 of these in "related"): shortest-stretch-or-at-least-k, distinct-or-of-stretches, closest-xor-pair, stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Grid tiling jaise sawaal broken profile DP se kar sakta hai
 - Permutation ko insertion DP / connected components DP se gin sakta hai
@@ -6100,8 +7064,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Rolling arrays (do layers) se memory; mod jodna har kadam.
 Java notes (Hinglish): Rolling long[] layers; har layer ke liye new array mat banao, swap karo.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/advanced-dp-states/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S11 module 4: Graphs III (`s11-graphs-3`)
@@ -6123,7 +7088,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): bfs-and-dfs, shortest-path-tricks, constant-factor-and-java-performance
-related candidates (problem slugs that exist; use 2-4 of these in "related"): washing-machine-turns, carrom-turn-queue, mess-line-about-turn, anagram-window-count, two-pair-sum-exists, subarray-sum-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
+- anagram-window-count (S3, L2): "Jumbles in the puzzle strip" · topics: hashing, strings, sliding-window · patterns: fixed-window, count-array, matched-counter
+- two-pair-sum-exists (S3, L2): "Twin totals in the ledger" · topics: hashing, arrays · patterns: pair-sum-map, first-occurrence, early-exit
+- subarray-sum-count (S3, L2): "Stretches that hit the target" · topics: hashing, arrays, prefix-sums · patterns: prefix-sum-count-map, count-earlier-matches
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Residual graph aur augmenting path samjha sakta hai
 - Dinic likh sakta hai aur uski complexity jaanta hai
@@ -6148,8 +7119,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Edge list struct {to, rev, cap}; Dinic ka DFS iterator (it[]) ke saath.
 Java notes (Hinglish): Edge arrays (to[], cap[], nxt[]) + head[]; reverse edge = e ^ 1; objects se bacho.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/max-flow-and-min-cut/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `bipartite-matching-hall-and-konig`
@@ -6169,7 +7141,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): max-flow-and-min-cut, cycles-and-bipartite
-related candidates (problem slugs that exist; use 2-4 of these in "related"): washing-machine-turns, carrom-turn-queue, mess-line-about-turn, anagram-window-count, two-pair-sum-exists, subarray-sum-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
+- anagram-window-count (S3, L2): "Jumbles in the puzzle strip" · topics: hashing, strings, sliding-window · patterns: fixed-window, count-array, matched-counter
+- two-pair-sum-exists (S3, L2): "Twin totals in the ledger" · topics: hashing, arrays · patterns: pair-sum-map, first-occurrence, early-exit
+- subarray-sum-count (S3, L2): "Stretches that hit the target" · topics: hashing, arrays, prefix-sums · patterns: prefix-sum-count-map, count-earlier-matches
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Kuhn (DFS) aur Hopcroft-Karp se maximum matching nikaalna
 - König se minimum vertex cover / maximum independent set nikaalna
@@ -6193,8 +7171,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Kuhn me visited ko timestamp array se reset (memset har baar nahi).
 Java notes (Hinglish): Kuhn ka recursive DFS depth ≤ n: bade n par Hopcroft-Karp ya bade stack ka Thread.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/bipartite-matching-hall-and-konig/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `min-cost-flow-and-assignment`
@@ -6214,7 +7193,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2100-2400 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): bipartite-matching-hall-and-konig, dijkstra
-related candidates (problem slugs that exist; use 2-4 of these in "related"): repair-desk-urgent-first, bank-flow-window-median, haveli-roof-rainwater, flattest-fest-stage-plot, mela-stall-hops, shortest-profit-streak
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- repair-desk-urgent-first (S5, L3): "Urgent first at the repair desk" · topics: heap, simulation, sorting · patterns: event-simulation, greedy-with-heap
+- bank-flow-window-median (S5, L3): "Median daily flow at the bank" · topics: heap, arrays, sliding-window · patterns: two-heaps, running-median, lazy-deletion
+- haveli-roof-rainwater (S5, L3): "Rainwater on the haveli roof" · topics: heap, matrix, graphs · patterns: greedy-with-heap
+- flattest-fest-stage-plot (S5, L3): "Flattest plot for the fest stage" · topics: deque, arrays, matrix · patterns: monotonic-deque, sliding-window-maximum, sliding-window-minimum
+- mela-stall-hops (S5, L3): "Best walk past the mela stalls" · topics: deque, arrays, dynamic-programming · patterns: monotonic-deque, deque-dp-optimization, sliding-window-maximum
+- shortest-profit-streak (S5, L3): "Shortest streak to reach the loan target" · topics: deque, arrays, prefix-sums · patterns: monotonic-deque, prefix-sums, window-with-condition, two-pointers
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Successive shortest path ko Johnson potentials ke saath likhna
 - Hungarian algorithm se dense assignment O(n³) me karna
@@ -6234,8 +7219,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Potentials long long; Hungarian 1-indexed arrays (u, v, p, way).
 Java notes (Hinglish): Edges flat int[]/long[] (to, cap, cost, next); Hungarian long[]; TL tight, PriorityQueue<long[]> ki jagah apna heap.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/min-cost-flow-and-assignment/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `two-sat`
@@ -6255,7 +7241,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): scc-and-condensation
-related candidates (problem slugs that exist; use 2-4 of these in "related"): washing-machine-turns, carrom-turn-queue, mess-line-about-turn, jagged-shelves, sums-of-lines, new-record-highs
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
+- jagged-shelves (S2, L1): "Shelves of different lengths" · topics: arrays, vectors · patterns: dynamic-array, list-of-lists, jagged-array, index-check
+- sums-of-lines (S2, L1): "Sums of the ledger lines" · topics: arrays, vectors, input-output · patterns: dynamic-array, read-line-by-line, running-maximum, return-a-list
+- new-record-highs (S2, L0): "New record days" · topics: arrays, vectors · patterns: dynamic-array, running-maximum, return-a-list
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Boolean shartein (a ∨ b) ko implication graph me badal sakta hai
 - SCC se satisfiable check aur assignment nikal sakta hai
@@ -6277,8 +7269,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Variable x ke liye nodes 2x aur 2x+1; Tarjan order se assignment.
 Java notes (Hinglish): Wahi encoding; iterative Tarjan/Kosaraju (S10 wala).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/two-sat/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `biconnected-components-and-block-cut-tree`
@@ -6298,7 +7291,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): bridges-and-articulation-points, lca-and-binary-lifting
-related candidates (problem slugs that exist; use 2-4 of these in "related"): best-and-pair, set-bits-up-to-n, range-and-of-days, washing-machine-turns, carrom-turn-queue, mess-line-about-turn
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Edge stack se vertex-biconnected components nikaalna
 - Block-cut tree banana
@@ -6320,8 +7319,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Edge stack vector<int>; block-cut tree me n + blocks nodes.
 Java notes (Hinglish): Iterative low-link explicit edge stack ke saath (int[]); recursion nahi.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/biconnected-components-and-block-cut-tree/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `euler-paths`
@@ -6341,7 +7341,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1900-2300 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): scc-and-condensation, topological-sort
-related candidates (problem slugs that exist; use 2-4 of these in "related"): washing-machine-turns, carrom-turn-queue, mess-line-about-turn, jagged-shelves, sums-of-lines, new-record-highs
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- washing-machine-turns (S5, L2): "Turns at the washing machine" · topics: queue · patterns: round-robin, simulation
+- carrom-turn-queue (S5, L2): "Carrom turns in the common room" · topics: queue · patterns: round-robin, amortized-analysis, simulation
+- mess-line-about-turn (S5, L2): "About turn in the mess line" · topics: deque, queue · patterns: deque, circular-buffer
+- jagged-shelves (S2, L1): "Shelves of different lengths" · topics: arrays, vectors · patterns: dynamic-array, list-of-lists, jagged-array, index-check
+- sums-of-lines (S2, L1): "Sums of the ledger lines" · topics: arrays, vectors, input-output · patterns: dynamic-array, read-line-by-line, running-maximum, return-a-list
+- new-record-highs (S2, L0): "New record days" · topics: arrays, vectors · patterns: dynamic-array, running-maximum, return-a-list
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Euler path/circuit ki degree shartein (directed aur undirected) jaanchna
 - Hierholzer iterative stack se path nikaalna
@@ -6363,8 +7369,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Hierholzer iterative stack se; used[edge] array; adjacency pointer (har node ka agla edge index).
 Java notes (Hinglish): Hierholzer iterative; edges flat int[]; har node ka pointer int[].
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/euler-paths/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S11 module 5: Strings III (`s11-strings-3`)
@@ -6386,7 +7393,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): string-hashing, counting-sort-and-sort-thinking, sparse-table-and-rmq
-related candidates (problem slugs that exist; use 2-4 of these in "related"): laddoo-for-children, unique-jersey-increments, strongest-triangle-frame, duplicate-segments-count, window-distinct-anti-hash, pair-sum-count-anti-hash
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- laddoo-for-children (S4, L2): "Laddoos at the Ganpati pandal" · topics: sorting, greedy, two-pointers · patterns: sort-first, greedy-matching, smallest-that-fits
+- unique-jersey-increments (S4, L2): "Hostel rooms one door up" · topics: sorting, greedy · patterns: sort-first, running-next-allowed
+- strongest-triangle-frame (S4, L2): "Biggest frame that fits the tempo" · topics: sorting, greedy · patterns: sort-first, neighbours-after-sorting, offline-queries
+- duplicate-segments-count (S4, L2): "Twice-mapped lanes in the ward survey" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
+- window-distinct-anti-hash (S4, L2): "Different cards in every turnstile block" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
+- pair-sum-count-anti-hash (S4, L2): "Scratch cards that add up to the lucky number" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Suffix array O(n log n) (doubling) me bana sakta hai
 - Kasai se LCP array nikal sakta hai
@@ -6410,8 +7423,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Counting sort wala doubling; vector<int> sa, rank, tmp.
 Java notes (Hinglish): int[] arrays; comparator sort (O(n log² n)) Java me dheema, counting sort wala roop.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/suffix-array-and-lcp/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `aho-corasick`
@@ -6431,7 +7445,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): kmp-and-z-function, trie-basics
-related candidates (problem slugs that exist; use 2-4 of these in "related"): repeated-substring-check, version-compare, nth-char-queries, duplicate-segments-count, window-distinct-anti-hash, pair-sum-count-anti-hash
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- repeated-substring-check (S2, L1): "Repeated block check" · topics: strings · patterns: try-every-divisor, modulo-index, helper-function
+- version-compare (S2, L1): "Version compare" · topics: strings · patterns: parse-numbers, two-pointers, part-by-part-compare
+- nth-char-queries (S2, L0): "Nth character queries" · topics: strings · patterns: string-indexing, range-check, queries
+- duplicate-segments-count (S4, L2): "Twice-mapped lanes in the ward survey" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
+- window-distinct-anti-hash (S4, L2): "Different cards in every turnstile block" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
+- pair-sum-count-anti-hash (S4, L2): "Scratch cards that add up to the lucky number" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Trie par failure links BFS se banana
 - Goto function (automaton) aur output links se saare matches ginna
@@ -6452,8 +7472,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): int go[N][26], link[N]; BFS queue array se.
 Java notes (Hinglish): Flat int[] go (node * 26 + c); objects nahi.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/aho-corasick/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `suffix-automaton`
@@ -6473,7 +7494,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2100-2400 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): aho-corasick, suffix-array-and-lcp
-related candidates (problem slugs that exist; use 2-4 of these in "related"): laddoo-for-children, unique-jersey-increments, strongest-triangle-frame, repeated-substring-check, version-compare, nth-char-queries
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- laddoo-for-children (S4, L2): "Laddoos at the Ganpati pandal" · topics: sorting, greedy, two-pointers · patterns: sort-first, greedy-matching, smallest-that-fits
+- unique-jersey-increments (S4, L2): "Hostel rooms one door up" · topics: sorting, greedy · patterns: sort-first, running-next-allowed
+- strongest-triangle-frame (S4, L2): "Biggest frame that fits the tempo" · topics: sorting, greedy · patterns: sort-first, neighbours-after-sorting, offline-queries
+- repeated-substring-check (S2, L1): "Repeated block check" · topics: strings · patterns: try-every-divisor, modulo-index, helper-function
+- version-compare (S2, L1): "Version compare" · topics: strings · patterns: parse-numbers, two-pointers, part-by-part-compare
+- nth-char-queries (S2, L0): "Nth character queries" · topics: strings · patterns: string-indexing, range-check, queries
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Clones ke saath suffix automaton banana
 - Distinct substrings ginna
@@ -6495,8 +7522,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): next[2n][26] int, link, len arrays; clone me next copy.
 Java notes (Hinglish): Flat int[] next (state * 26 + c), link aur len int[]; objects nahi.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/suffix-automaton/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S11 module 6: Maths IV and geometry II (`s11-math-4`)
@@ -6518,7 +7546,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): euler-phi-and-exponent-towers, inclusion-exclusion-and-counting-2
-related candidates (problem slugs that exist; use 2-4 of these in "related"): shortest-stretch-or-at-least-k, distinct-or-of-stretches, closest-xor-pair, best-and-pair, set-bits-up-to-n, range-and-of-days
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- best-and-pair (S4, L2): "Quiz partners with the most shared points" · topics: bit-manipulation, greedy · patterns: greedy-from-top-bit, candidate-filtering
+- set-bits-up-to-n (S4, L2): "Ink dots on binary page numbers" · topics: bit-manipulation, math · patterns: count-per-bit, cycle-counting
+- range-and-of-days (S4, L2): "Bits that every day number shares" · topics: bit-manipulation · patterns: common-binary-prefix, range-and
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Multiplicative functions (phi, mu, d, sigma) linear sieve se nikal sakta hai
 - Möbius inversion se gcd = 1 / gcd = g wale pairs gin sakta hai
@@ -6541,8 +7575,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): int mu[N], phi[N] global; jod long long me.
 Java notes (Hinglish): int[] mu, phi static; jod long me.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/mobius-and-multiplicative-functions/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `number-theory-advanced`
@@ -6562,7 +7597,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): euler-phi-and-exponent-towers, modular-inverse-and-ncr
-related candidates (problem slugs that exist; use 2-4 of these in "related"): stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps, exactly-k-prime-factors, square-product-pairs, factorial-divisible-power
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- exactly-k-prime-factors (S4, L2): "Roll numbers with k different primes" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
+- square-product-pairs (S4, L2): "Square product pairs at the mela" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
+- factorial-divisible-power (S4, L2): "Laddoo crates inside crates" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Baby-step giant-step se a^x ≡ b (mod m) hal karna
 - Primitive root dhoondhna aur discrete root ki jhalak
@@ -6584,8 +7625,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): BSGS me unordered_map + reserve (ya sort + binary search); interpolation me prefix/suffix products.
 Java notes (Hinglish): BSGS me HashMap<Long,Integer> dheema: sort + binary search long[] par; interpolation long[].
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/number-theory-advanced/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `advanced-counting`
@@ -6605,7 +7647,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1900-2400 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): inclusion-exclusion-and-counting-2, permutations-and-cycles, modular-inverse-and-ncr, dp-counting-and-dags
-related candidates (problem slugs that exist; use 2-4 of these in "related"): shortest-stretch-or-at-least-k, distinct-or-of-stretches, closest-xor-pair, stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Stirling (dono prakaar), Bell aur partitions ginna
 - Burnside lemma se ghumaav ke baad alag rang-bharaai ginna
@@ -6630,8 +7678,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Stirling table O(n²) mod p; Burnside me gcd se cycles; factorial aur inverse factorial pehle se.
 Java notes (Hinglish): Stirling/Bell tables `long[][]` me, har jod/guna ke baad `% MOD`; factorial + inverse factorial ek baar `long[]` me; Burnside me `gcd` ke liye apna static method.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/advanced-counting/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `fft-and-ntt`
@@ -6651,7 +7700,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2100-2400 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): modular-inverse-and-ncr, recursion-tree-and-leap-of-faith, euler-phi-and-exponent-towers, number-theory-advanced, constant-factor-and-java-performance
-related candidates (problem slugs that exist; use 2-4 of these in "related"): kth-call-in-tree, boss-chain-depths, bead-necklace-count, stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Polynomial multiplication ko convolution ki tarah pehchaan sakta hai
 - Iterative FFT aur NTT (998244353) likh sakta hai
@@ -6675,8 +7730,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): complex<double> ya apna struct; NTT long long me.
 Java notes (Hinglish): Complex objects bahut dheeme: re[] aur im[] double arrays; NTT long[] me.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/fft-and-ntt/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `linear-algebra-for-cp`
@@ -6696,7 +7752,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2300 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): matrix-exponentiation, bitwise-problem-patterns, probability-and-expected-value
-related candidates (problem slugs that exist; use 2-4 of these in "related"): stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps, shortest-stretch-or-at-least-k, distinct-or-of-stretches, closest-xor-pair
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Gaussian elimination mod p se equations hal kar sakta hai
 - XOR basis (GF(2) par linear basis) bana kar max XOR subset nikal sakta hai
@@ -6720,8 +7782,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): bitset<N> rows se GF(2) elimination tez.
 Java notes (Hinglish): long[] rows (64 bits ek long) se GF(2) elimination.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/linear-algebra-for-cp/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `primality-and-randomized-algorithms`
@@ -6741,7 +7804,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1900-2300 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): extended-euclid-and-crt, euler-phi-and-exponent-towers, string-hashing
-related candidates (problem slugs that exist; use 2-4 of these in "related"): duplicate-segments-count, window-distinct-anti-hash, pair-sum-count-anti-hash, stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- duplicate-segments-count (S4, L2): "Twice-mapped lanes in the ward survey" · topics: hashing, hash-maps · patterns: composite-key, normalised-form, count-pairs
+- window-distinct-anti-hash (S4, L2): "Different cards in every turnstile block" · topics: hashing, hash-maps, sliding-window · patterns: window-count-map, anti-hash
+- pair-sum-count-anti-hash (S4, L2): "Scratch cards that add up to the lucky number" · topics: hashing, hash-maps · patterns: pair-counting, complement-lookup, anti-hash
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Miller-Rabin se 64-bit numbers ka prime test kar sakta hai
 - Pollard rho ka idea aur kab chahiye bata sakta hai
@@ -6764,8 +7833,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): mt19937_64 rng(chrono::steady_clock::now().time_since_epoch().count()); rand() Windows par sirf 32767 tak.
 Java notes (Hinglish): SplittableRandom / ThreadLocalRandom; Miller-Rabin ke mulmod ke liye Math.multiplyHigh; BigInteger.isProbablePrime sirf jaanch ke liye.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/primality-and-randomized-algorithms/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `convex-hull-and-sweep-line`
@@ -6785,7 +7855,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1900-2300 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): geometry-basics, sweep-line-and-coordinate-compression
-related candidates (problem slugs that exist; use 2-4 of these in "related"): handshakes-big, chessboard-squares-big, product-mod-billion, exact-ratio-standings, weighted-job-order, word-frequency-rank
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- handshakes-big (S1, L1): "Handshakes across the country" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- chessboard-squares-big (S1, L1): "Squares on the giant chess mat" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- product-mod-billion (S1, L0): "Cheque check code" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
+- exact-ratio-standings (S3, L2): "Win ratio table" · topics: sorting, math · patterns: custom-comparator, cross-multiplication, multi-key-sort
+- weighted-job-order (S3, L2): "Tailor's order book" · topics: sorting, greedy, math · patterns: exchange-argument, custom-comparator, cross-multiplication
+- word-frequency-rank (S3, L1): "Most used words" · topics: sorting, strings, counting · patterns: sort-then-count-runs, custom-comparator
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Monotone chain se convex hull bana sakta hai (collinear points ke saath bhi)
 - Rotating calipers se diameter/width nikal sakta hai
@@ -6808,8 +7884,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Integer cross product long long me; long double sirf distances ke liye.
 Java notes (Hinglish): long cross product; points ko index sort (long key) se, Point objects ka sort dheema.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/convex-hull-and-sweep-line/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `geometry-circles-and-half-planes`
@@ -6829,7 +7906,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 2000-2400 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): convex-hull-and-sweep-line, binary-search-on-reals-and-ternary
-related candidates (problem slugs that exist; use 2-4 of these in "related"): p-pairs-closest-heights, torches-for-night-patrol, letters-erased-still-hidden, handshakes-big, chessboard-squares-big, product-mod-billion
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- p-pairs-closest-heights (S4, L3): "Docking pairs in the space club game" · topics: binary-search, sorting, greedy · patterns: binary-search-on-answer, minimise-the-maximum, feasibility-check, greedy-check, exchange-argument
+- torches-for-night-patrol (S4, L3): "Torch batteries for the godown patrol" · topics: binary-search, sorting, prefix-sums, greedy · patterns: binary-search-on-answer, maximise-the-answer, feasibility-check, capped-sum-check, exchange-or-wrap-around-proof
+- letters-erased-still-hidden (S4, L3): "The word that survives the duster" · topics: binary-search, strings, two-pointers · patterns: binary-search-on-answer, last-true, subsequence-check, time-stamps
+- handshakes-big (S1, L1): "Handshakes across the country" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- chessboard-squares-big (S1, L1): "Squares on the giant chess mat" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- product-mod-billion (S1, L0): "Cheque check code" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Line ka parametric roop aur line-line intersection nikaalna
 - Point se line/segment ki doori nikaalna
@@ -6855,8 +7938,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): long double aur eps; `atan2l` se angle sort me precision ka jaal (half + cross behtar); exact predicates integer me.
 Java notes (Hinglish): long double nahi: predicates integer (long) me exact rakho, doori/intersection double me eps 1e-9 aur Math.hypot.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/geometry-circles-and-half-planes/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S11 module 7: Problem solving at 2000 (`s11-problem-solving-2000`)
@@ -6878,7 +7962,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1900-2300 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): constructive-algorithms-2, ladder-1700-1900, constructive-and-math-adhoc-1800
-related candidates (problem slugs that exist; use 2-4 of these in "related"): diverse-gcd-grid, odd-sum-blocks-split, k-distinct-gaps-order, exactly-k-prime-factors, square-product-pairs, factorial-divisible-power
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- diverse-gcd-grid (S4, L2): "Every line a different gcd" · topics: constructive, gcd, number-theory, multiple-test-cases · patterns: lower-bound-then-match, direct-construction, print-any
+- odd-sum-blocks-split (S4, L2): "Odd total in every booklet" · topics: constructive, parity, multiple-test-cases · patterns: parity-invariant, direct-construction, print-any
+- k-distinct-gaps-order (S4, L2): "Exactly k kinds of hops" · topics: constructive, permutations, multiple-test-cases · patterns: zig-zag, direct-construction, print-any
+- exactly-k-prime-factors (S4, L2): "Roll numbers with k different primes" · topics: number-theory, prefix-sums · patterns: sieve-of-eratosthenes, count-over-multiples, prefix-count-queries
+- square-product-pairs (S4, L2): "Square product pairs at the mela" · topics: number-theory, hashing · patterns: smallest-prime-factor-sieve, square-free-part, count-equal-pairs
+- factorial-divisible-power (S4, L2): "Laddoo crates inside crates" · topics: number-theory, math · patterns: legendre-formula, prime-factorization, sieve-of-eratosthenes
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Extremal principle (sabse bada/chhota element) se shuru kar sakta hai
 - Problem ko graph/tree me model karke dekh sakta hai
@@ -6901,8 +7991,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Brute ke liye next_permutation / bitmask; output bada ho to ek string.
 Java notes (Hinglish): Brute recursion se; output StringBuilder me.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/constructive-and-adhoc-hard/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `interactive-problems-advanced`
@@ -6922,7 +8013,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1900-2300 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): interactive-problems-intro, ladder-1700-1900
-related candidates (problem slugs that exist; use 2-4 of these in "related"): hilltop-in-terrain-grid, kth-across-three-counters, median-of-two-shelves-segments, k-closest-stalls, flattened-grid-search, rotated-shelf-search
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- hilltop-in-terrain-grid (S4, L3): "Ranger's hilltop in a strip of the map" · topics: binary-search, matrix, arrays · patterns: peak-finding, binary-search-on-columns, precompute-per-column, invariant-proof
+- kth-across-three-counters (S4, L3): "K-th fastest time across three timing counters" · topics: binary-search, arrays, sorting · patterns: binary-search-on-answer, first-true, upper-bound, precompute-counts
+- median-of-two-shelves-segments (S4, L3): "Middle price across two shelf stretches" · topics: binary-search, arrays, sorting · patterns: partition-binary-search, first-true, lower-upper-bound
+- k-closest-stalls (S4, L2): "The k nearest stalls at the haat" · topics: binary-search, arrays · patterns: k-closest-elements, binary-search-window-start
+- flattened-grid-search (S4, L2): "Parcel codes on the sorting rack" · topics: binary-search, matrices · patterns: grid-as-sorted-list, index-to-row-column
+- rotated-shelf-search (S4, L2): "Building numbers on the dabba loop" · topics: binary-search, arrays · patterns: rotated-sorted-array, find-the-pivot
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Adaptive interactor ke saamne worst case soch sakta hai
 - Query budget se information (bits) ka hisaab laga sakta hai
@@ -6944,8 +8041,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Local interactor + stress (do processes, pipes); har query ke baad flush.
 Java notes (Hinglish): Local interactor alag class me; har query ke baad out.flush(); -1 padhte hi turant exit.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/interactive-problems-advanced/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `advanced-search-techniques`
@@ -6965,7 +8063,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1900-2300 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): binary-search-on-reals-and-ternary, segment-tree-basics, offline-queries
-related candidates (problem slugs that exist; use 2-4 of these in "related"): p-pairs-closest-heights, torches-for-night-patrol, letters-erased-still-hidden, kth-call-in-tree, boss-chain-depths, bead-necklace-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- p-pairs-closest-heights (S4, L3): "Docking pairs in the space club game" · topics: binary-search, sorting, greedy · patterns: binary-search-on-answer, minimise-the-maximum, feasibility-check, greedy-check, exchange-argument
+- torches-for-night-patrol (S4, L3): "Torch batteries for the godown patrol" · topics: binary-search, sorting, prefix-sums, greedy · patterns: binary-search-on-answer, maximise-the-answer, feasibility-check, capped-sum-check, exchange-or-wrap-around-proof
+- letters-erased-still-hidden (S4, L3): "The word that survives the duster" · topics: binary-search, strings, two-pointers · patterns: binary-search-on-answer, last-true, subsequence-check, time-stamps
+- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion · patterns: recursion-tree, leap-of-faith, call-count
+- boss-chain-depths (S5, L2): "Boss chain depths" · topics: recursion, arrays · patterns: leap-of-faith, deep-recursion, memoization
+- bead-necklace-count (S5, L2): "Bead necklace count" · topics: recursion, divide-and-conquer · patterns: leap-of-faith, recursion-tree, halving, call-count
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Unimodal function par ternary search (integer aur real) kar sakta hai
 - Parallel binary search se kai queries ka jawab ek saath dhoondh sakta hai
@@ -6987,8 +8091,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Parallel BS me queries ko mid se bucket (vector<vector<int>>) karo.
 Java notes (Hinglish): Buckets ke liye count + flat int[] (CSR), ArrayList[] se bacho.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/advanced-search-techniques/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `greedy-dp-and-counting-2000`
@@ -7008,7 +8113,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1900-2300 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): ladder-1700-1900, advanced-dp-states, combinatorics-basics
-related candidates (problem slugs that exist; use 2-4 of these in "related"): shortest-stretch-or-at-least-k, distinct-or-of-stretches, closest-xor-pair, stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- shortest-stretch-or-at-least-k (S4, L3): "Shortest camp stretch for the badge certificate" · topics: bit-manipulation, two-pointers, sliding-window · patterns: per-bit-counts, shrinkable-window, monotone-or
+- distinct-or-of-stretches (S4, L3): "Different pest reports from the field diary" · topics: bit-manipulation, arrays · patterns: ors-ending-here, monotone-bitwise-chain, dedupe-adjacent
+- closest-xor-pair (S4, L2): "Cheapest twin lamp boards" · topics: bit-manipulation, sorting · patterns: highest-differing-bit, sort-then-adjacent
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Observation se DP ka state chhota karna
 - Exchange argument se kram tay karke us par DP chalana
@@ -7030,8 +8141,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Brute DP + stress script se greedy jaancho; factorial tables pehle se.
 Java notes (Hinglish): DP ko do `long[]` rolling rows me (2D `long[][]` har row object hai, bhaari); exchange wala sort `long` key me pack karke primitive sort; brute DP stress ke liye alag static method.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/greedy-dp-and-counting-2000/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `ladder-1900-2200`
@@ -7052,7 +8164,13 @@ rating band (the problems' "rating" field): 1900-2200
 rating buckets (rating: problems): 1900: 12 · 2000: 14 · 2100: 14 · 2200: 10
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): persistent-segment-tree, treaps-and-implicit-keys, sqrt-decomposition-and-mo, weighted-and-parity-dsu, small-to-large-and-dsu-on-tree, convex-hull-trick-and-li-chao, divide-and-conquer-dp, sos-dp, euler-paths, advanced-counting, primality-and-randomized-algorithms, constructive-and-adhoc-hard, interactive-problems-advanced, advanced-search-techniques, greedy-dp-and-counting-2000, ladder-1700-1900
-related candidates (problem slugs that exist; use 2-4 of these in "related"): k-nearest-after-updates, merge-bookings-online, best-ticket-for-each, anagram-window-count, two-pair-sum-exists, subarray-sum-count
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- k-nearest-after-updates (S3, L2): "The lucky draw box" · topics: ordered-set, two-pointers · patterns: walk-outward-from-lower-bound, two-neighbour-check
+- merge-bookings-online (S3, L2): "The telescope booking log" · topics: ordered-map, intervals · patterns: merge-intervals-online, erase-while-iterating
+- best-ticket-for-each (S3, L2): "A room for every family" · topics: ordered-set, sorting, greedy · patterns: offline-sweep, floor-query
+- anagram-window-count (S3, L2): "Jumbles in the puzzle strip" · topics: hashing, strings, sliding-window · patterns: fixed-window, count-array, matched-counter
+- two-pair-sum-exists (S3, L2): "Twin totals in the ledger" · topics: hashing, arrays · patterns: pair-sum-map, first-occurrence, early-exit
+- subarray-sum-count (S3, L2): "Stretches that hit the target" · topics: hashing, arrays, prefix-sums · patterns: prefix-sum-count-map, count-earlier-matches
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bina topic tag ke 1900-2200 band ke sawaalon me sahi technique pehchaane
 - Contest jaisi time-limit me sawaalon ka kram aur samay tay kare
@@ -7073,8 +8191,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Notebook ke templates: lazy segtree, Dinic, NTT, SA; pb_ds jahan order statistics.
 Java notes (Hinglish): 2000+ par Java ke TL jaal: Mo/FFT/bade flows me array pools, boxing zero; kab C++ seekhna faydemand, ye faisla.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S11/ladder-1900-2200/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ## S12: Contest craft aur ICPC: team, notebook aur regionals
@@ -7100,13 +8219,20 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1900-2200 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): virtual-contests-and-rating-plan, ladder-1700-1900
-related candidates (problem slugs that exist; use 2-4 of these in "related"): upsolve-time-budget, rating-stays-above, weakest-category-in-days, equal-sum-one-swap, shortest-first-vs-best, days-between-far-dates
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- upsolve-time-budget (S4, L2): "Upsolving on a holiday time budget" · topics: sorting, prefix-sums, binary-search · patterns: greedy-shortest-first, last-true
+- rating-stays-above (S4, L2): "Rating that never dipped again" · topics: binary-search, arrays · patterns: suffix-minimum, first-true
+- weakest-category-in-days (S4, L2): "Most common mistake in a stretch of the log" · topics: prefix-sums, arrays · patterns: range-count-queries, prefix-count-per-value
+- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Contest ke pehle 10 minute me problems padh kar kram tay kar sakta hai
 - Penalty ke hisaab se kab chhodna, kab lagna faisla kar sakta hai
 - Pretests vs final tests aur hacking ka faayda/khatra samajh kar khel sakta hai
 - Div 1 aur Div 2 ki alag strategy bana sakta hai
 lesson: about 1,800 words of English and as many of Hinglish; 11 sections; 2 worked examples (each a whole program in C++ and in Java); 10 quiz questions (5 of them revise the previous stage); dry-run slides: no
+previous stage, for the 5 revision questions: S11, CP 3: Expert se Candidate Master (CF 1900-2200); its modules: Advanced data structures · Advanced trees · DP optimizations · Graphs III · Strings III · Maths IV and geometry II · Problem solving at 2000; its chapters: merge-sort-tree-and-dynamic-segment-tree, persistent-segment-tree, treaps-and-implicit-keys, sqrt-decomposition-and-mo, cdq-divide-and-conquer, weighted-and-parity-dsu, rollback-dsu-and-offline-connectivity, small-to-large-and-dsu-on-tree, heavy-light-decomposition, centroid-decomposition, virtual-tree-and-tree-hashing, convex-hull-trick-and-li-chao, divide-and-conquer-dp, knuth-and-aliens-trick, slope-trick-basics, sos-dp, advanced-dp-states, max-flow-and-min-cut, bipartite-matching-hall-and-konig, min-cost-flow-and-assignment, two-sat, biconnected-components-and-block-cut-tree, euler-paths, suffix-array-and-lcp, aho-corasick, suffix-automaton, mobius-and-multiplicative-functions, number-theory-advanced, advanced-counting, fft-and-ntt, linear-algebra-for-cp, primality-and-randomized-algorithms, convex-hull-and-sweep-line, geometry-circles-and-half-planes, constructive-and-adhoc-hard, interactive-problems-advanced, advanced-search-techniques, greedy-dp-and-counting-2000, ladder-1900-2200
 lesson sections in order (kind: curriculum heading; write each heading in English):
  1. why: Kyun: 2000 ke paas strategy hi farq hai
  2. concept: Pehle 10 minute
@@ -7122,8 +8248,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Template ko contest se pehle ek baar compile karke rakho; flags (-O2, C++17) judge jaise.
 Java notes (Hinglish): Java ka TL margin: bhaari problem par C++ me likhne ka faisla pehle se socho (agar dono aati hain).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S12/contest-strategy-individual/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `mixed-practice-blind-sets`
@@ -7144,7 +8271,13 @@ rating band (the problems' "rating" field): 1800-2400
 rating buckets (rating: problems): 1800: 5 · 1900: 6 · 2000: 7 · 2100: 7 · 2200: 6 · 2400: 2 (stretch)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): ladder-1900-2200, contest-strategy-individual
-related candidates (problem slugs that exist; use 2-4 of these in "related"): upsolve-time-budget, rating-stays-above, weakest-category-in-days, k-nearest-after-updates, merge-bookings-online, best-ticket-for-each
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- upsolve-time-budget (S4, L2): "Upsolving on a holiday time budget" · topics: sorting, prefix-sums, binary-search · patterns: greedy-shortest-first, last-true
+- rating-stays-above (S4, L2): "Rating that never dipped again" · topics: binary-search, arrays · patterns: suffix-minimum, first-true
+- weakest-category-in-days (S4, L2): "Most common mistake in a stretch of the log" · topics: prefix-sums, arrays · patterns: range-count-queries, prefix-count-per-value
+- k-nearest-after-updates (S3, L2): "The lucky draw box" · topics: ordered-set, two-pointers · patterns: walk-outward-from-lower-bound, two-neighbour-check
+- merge-bookings-online (S3, L2): "The telescope booking log" · topics: ordered-map, intervals · patterns: merge-intervals-online, erase-while-iterating
+- best-ticket-for-each (S3, L2): "A room for every family" · topics: ordered-set, sorting, greedy · patterns: offline-sweep, floor-query
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Bina topic tag ke 1800-2300 band ke sawaalon me sahi technique pehchaane
 - Contest jaisi time-limit me sawaalon ka kram aur samay tay kare
@@ -7165,8 +8298,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Har set ke baad library me jo kaam aaya uska tested snippet jodo.
 Java notes (Hinglish): Har set ke baad: kahan Java TL ke paas tha, wo galti-diary me.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S12/mixed-practice-blind-sets/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 ### S12 module 2: ICPC team practice (`s12-icpc`)
@@ -7188,7 +8322,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): - (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): team-roles-and-strategy, stress-testing-advanced-and-templates, cdq-divide-and-conquer, heavy-light-decomposition, centroid-decomposition, virtual-tree-and-tree-hashing, min-cost-flow-and-assignment, two-sat, biconnected-components-and-block-cut-tree, suffix-automaton, mobius-and-multiplicative-functions, fft-and-ntt, linear-algebra-for-cp, geometry-circles-and-half-planes
-related candidates (problem slugs that exist; use 2-4 of these in "related"): equal-sum-one-swap, shortest-first-vs-best, days-between-far-dates, crossing-ropes-count, merge-k-sorted-lists-small, stable-marksheet-sort
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- equal-sum-one-swap (S4, L2): "One account swap to level the branches" · topics: hashing, math, stress-testing · patterns: target-difference-lookup, parity-check, brute-vs-fast-compare
+- shortest-first-vs-best (S4, L2): "Shortest gig first for the wedding band" · topics: greedy, sorting, stress-testing · patterns: greedy-counterexample, sort-by-end, brute-vs-fast-compare
+- days-between-far-dates (S4, L2): "Days apart in a long saga" · topics: math, dates, stress-testing · patterns: count-from-a-fixed-origin, brute-vs-fast-compare
+- crossing-ropes-count (S5, L3): "Crossing ropes at the fair" · topics: sorting, divide-and-conquer, recursion · patterns: inversion-count, count-during-merge, merge-sort
+- merge-k-sorted-lists-small (S5, L2): "Godown lists in rounds" · topics: sorting, divide-and-conquer, recursion · patterns: merge-two-sorted, bottom-up-merge, merge-sort
+- stable-marksheet-sort (S5, L2): "Stable merit list" · topics: sorting, divide-and-conquer, recursion · patterns: merge-sort, merge-two-sorted, stable-sort
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Team notebook (aam taur par 25 page tak; regional ke niyam dekho) me kya rakhein plan kar sakta hai
 - Har snippet ko tested aur chhota rakh sakta hai
@@ -7212,8 +8352,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Snippets C++17 me, bits/stdc++ ke saath, macros kam.
 Java notes (Hinglish): BigInteger, BigDecimal aur geometry snippets Java me; baaki C++ me.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S12/icpc-notebook/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `icpc-problem-archetypes`
@@ -7233,7 +8374,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1900-2400 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): icpc-notebook, big-integers-and-precision, convex-hull-and-sweep-line, geometry-circles-and-half-planes
-related candidates (problem slugs that exist; use 2-4 of these in "related"): handshakes-big, chessboard-squares-big, product-mod-billion, stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- handshakes-big (S1, L1): "Handshakes across the country" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- chessboard-squares-big (S1, L1): "Squares on the giant chess mat" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- product-mod-billion (S1, L0): "Cheque check code" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - Geometry-heavy sawaal ka kram
 - Lambi implementation ko team me baantna
@@ -7255,8 +8402,9 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Geometry apne tested notebook snippets se (long double + eps); lambi implementation me struct aur chhote functions; format ke liye printf precision.
 Java notes (Hinglish): Geometry snippets long predicates + double doori ke saath; BigInteger/BigDecimal jahan precision chahiye; output ke liye String.format ki jagah StringBuilder + apna formatter (tez).
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S12/icpc-problem-archetypes/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```
 
 #### `icpc-mock-regionals`
@@ -7276,7 +8424,13 @@ ladder inside each level (DSA-CP §5c): A warm-up 30% · B same idea, new story 
 rating band (the problems' "rating" field): 1400-2400 (spread evenly; the lower levels in the lower half)
 asked in interviews: none · ICPC: yes
 prerequisites (chapter slugs): icpc-problem-archetypes, mixed-practice-blind-sets
-related candidates (problem slugs that exist; use 2-4 of these in "related"): handshakes-big, chessboard-squares-big, product-mod-billion, stretch-product-queries-mod, divisor-sum-from-factorization, repeated-squaring-steps
+related candidates (problems that exist; use 2-4 of these in "related", easier to harder by stage and level; say about each only what its line says):
+- handshakes-big (S1, L1): "Handshakes across the country" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- chessboard-squares-big (S1, L1): "Squares on the giant chess mat" · topics: integer-overflow, math, arithmetic · patterns: closed-form-formula, multiply-before-divide, choose-type-by-range
+- product-mod-billion (S1, L0): "Cheque check code" · topics: integer-overflow, modulo, arithmetic · patterns: choose-type-by-range, mod-of-product
+- stretch-product-queries-mod (S4, L2): "Ticket check codes on the Konkan line" · topics: modular-arithmetic, prefix-sums, math · patterns: prefix-products, modular-inverse, range-queries
+- divisor-sum-from-factorization (S4, L2): "Divisors of the number written as primes" · topics: modular-arithmetic, number-theory, math · patterns: modular-inverse, geometric-series-mod, fast-power
+- repeated-squaring-steps (S4, L2): "The rangoli that squares itself" · topics: modular-arithmetic, math · patterns: fast-power, fermat-exponent-reduction
 objectives (Hinglish; write the lesson's outcomes in English, each starting with a verb):
 - 5 ghante ka team mock (12 problems) chala sakta hai
 - Mock ke baad post-mortem (samay, galti, roles) kar sakta hai
@@ -7294,6 +8448,7 @@ lesson sections in order (kind: curriculum heading; write each heading in Englis
 C++ notes (Hinglish): Mock me ek hi computer: C++ template pehle se type karke rakhna mana (asli niyam jaisa).
 Java notes (Hinglish): Java member ke liye compile/run commands judge jaise pehle se pata.
 languages: lesson programs in C++ and Java (the same program in both); problem references in C, C++, Java, Python and JavaScript
-starters (DSA-CP §5d): the fast-I/O template with an empty solve(); at least 1 problem of the chapter with only main and the In class
+starters (DSA-CP §5d, as the S4-S5 problems have them): main with fast I/O and a comment where the learner reads the input, calls the function and prints, plus a stub of one function named for the task (the right parameter and return types) that returns a default; at least 1 problem of the chapter (a blank starter) with only main and the In class
 folder: content/launch/S12/icpc-mock-regionals/ (lesson/ and problems/<slug>/)
+author: Parikshaa content team
 ```

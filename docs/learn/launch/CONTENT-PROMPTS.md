@@ -33,7 +33,7 @@ ho to launch sach me rukta hai.
 | 1 | S0–S5 ke **lambe DSA editorials** | P1 | **1,662** problems (L0 618 · L1 596 · L2 409 · L3 39). Pehle S0–S3 (launch cut): 915; phir S4 443, S5 304 | Nahi: purane chhote (`standard`) editorials live hain aur lamba aate hi badal jaate hain. Launch ki quality isi se banti hai | Claude ka packet (har problem ki ek `.txt`) |
 | 2 | S0–S5 ke **patle lessons** (2,500 shabd se kam) + **pictures** | P2 | **57** lessons (S0 5, S1 19, S2 21, S3 12); pictures: har lesson me kam se kam 1 (120 lessons) | Nahi: lessons live hain. Pictures P20b (platform) ke baad hi dikhengi | Claude ka packet (brief + aaj ka lesson) |
 | 3 | **S0–S3 checkpoint** ke sawaal (reserved pool) | P6 (`reserved: true`) aur P3 | **78** coding sawaal (S0 20 · S1 24 · S2 20 · S3 14) + checkpoint MCQ: S0 20, S1 30, S3 40 = 90 (MCQ ki ginti Claude ka andaaza hai, neeche dekho) | **Haan** (PLAN R8: launch = 920 sawaal + 78 pool). Platform ka P44 (reserved pool) aur P45 (timed checkpoint) bhi chahiye | Is file ke CHECKPOINT INPUT box (P6, P3) |
-| 4 | **Kaam 3:** 28 dry runs ke marker | P4 | **28** items | Thoda: in 28 ka dry-run player nahi chalta | Claude ka packet. Chhota kaam hai: aap kahein to Claude khud kar de |
+| 4 | **Kaam 3:** 28 dry runs ke marker | P4 | **27** items bahar (28wa, `prime-check-flag`, P4 ka namoona hai: Claude khud lagata hai) | Thoda: in 28 ka dry-run player nahi chalta | Claude ka packet. Chhota kaam hai: aap kahein to Claude khud kar de |
 | 5 | **Aptitude** | P5 | Abhi ~50 (starter pack ke 10 ke saath section shuru ho jaata hai); poora scope 1,000 | Aptitude section ke liye haan | Is file ka APTITUDE INPUT box |
 | 6 | **S6–S12** ke naye chapters | P6b, phir P6 | **164** chapter, **1,945** problems, **991** quiz MCQ, ~**357,900** lesson shabd | Nahi: Learn par "Jald aa raha" dikhta hai | [CHAPTER-CARDS-S6-S12.md](../../content/briefs/CHAPTER-CARDS-S6-S12.md) |
 | 7 | **CS core** (DBMS, OS, CN, OOPs), **SQL**, **system design** | P7, P8, P9 | Catalog: DBMS, OS, CN 55 lessons + 600 MCQ har ek; OOPs 35 + 400; SQL 300 problems; HLD/LLD cases | Nahi. System design Learn par abhi draft hi rahega (page nahi bana) | Is file ke INPUT boxes |
@@ -70,8 +70,8 @@ ki sab theek hai ya prompt me kuch badalna hai. Tab bada batch.
 | P2 lesson | `lesson.md`; phir `quiz.md` + picture brief; phir `lesson.hg.md`; phir `quiz.hg.md` | 4–6 |
 | P3, P5 MCQ | 10 MCQ, har ek apni `item.json` me | har 10 par 1 |
 | P4 marker | ek item ka `patch.json` | 1 |
-| P6, P10 problem | 1: `item.json` + statements; 2: solutions + starters + generator + validator; phir `editorial.md`; phir `editorial.hg.md` | 5–10 |
-| P6b chapter | plan; `lesson.md`; `quiz.md`; `lesson.hg.md`; `quiz.hg.md` | 5–8 |
+| P6, P10 problem | 1: `item.json` + statements; 2: solutions + starters; 3: `gen.py` + `validator.py`; phir `editorial.md` (parts me); phir `editorial.hg.md` | 5–10 |
+| P6b chapter | 1: plan; 2: `lesson.md`; 3: `quiz.md` + picture brief; 4: `lesson.hg.md`; 5: `quiz.hg.md` | 5–8 |
 | P7 CS | lesson (P6b jaisa), phir 10-10 MCQ | 5–9 |
 | P8 SQL | 1: `item.json` + SQL files + `gen.py`; 2: `editorial.md`; 3: `editorial.hg.md` | 3–4 |
 | P9 design | 1: `item.json`; 2: `reference.md` | 2–3 |
@@ -110,6 +110,7 @@ P4-markers-2026-12-10/                 Kaam 3
 P6-S6-tree-basics-traversals-2026-12-10/    naya chapter (P6b + P6), checkpoint sawaal, contest (P10)
   plans/<chapter>.md                            (P6b ka plan)
   lessons/<chapter>/lesson.md, quiz.md, lesson.hg.md, quiz.hg.md
+  picture-briefs/<chapter>.md                   (P6b ka picture brief)
   problems/<problem-slug>/item.json, statement.md, statement.hg.md, editorial.md, editorial.hg.md,
                           gen.py, validator.py, solutions/..., starters/...
 
@@ -125,7 +126,7 @@ P9-hld-2026-12-10/
 - Delivery folder ko **zip** karo (right click → Compress / Send to → Zipped folder). Zip ka naam folder wala.
 - Claude ko do: Claude ke chat me zip upload karo. Ya GitHub par: repo me `incoming/<delivery folder>/` daal kar ek
   branch aur PR (naam `content/<delivery folder>`); Claude wahan se uthayega aur `incoming/` saaf karega.
-- **Batch ka size:** P1 ek chapter ya 50 problems tak; P2 5–10 lessons; MCQ 50–100; P6 ek chapter; P4 saare 28 ek saath.
+- **Batch ka size:** P1 ek chapter ya 50 problems tak; P2 5–10 lessons; MCQ 50–100; P6 ek chapter; P4 saare 27 ek saath.
 - Validator aapko nahi chalana (usko repo chahiye). Claude chalayega aur jo galat ho uski list dega.
 
 ### A5. Claude wapas aaye content ke saath kya karega
@@ -138,7 +139,8 @@ P9-hld-2026-12-10/
    - Naye items (P3, P5, P6, P6b, P7, P8, P9, P10): poora validator Docker runner me: har bhasha ka reference har test
      par, brute, galat solutions fail hon, starters compile hon par pass na hon, lesson ke programs ka output, solver,
      duplicate. Phir depth script aur duplicate jaanch.
-   - P4: patch lagana, phir validator aur dry-run harness.
+   - P4: `content-marker-patch.mjs` har patch ki shakal jaanchta hai, scratch copy par lagata hai, phir dry-run
+     harness aur validator; sab paas ho tabhi item me likhta hai.
 3. **Review:** Hinglish aur tathya (C++, Java, STL ke daave, numbers, outputs). Public content me har batch ka kam se
    kam 10 me 1 item poora padhna; checkpoint aur `dsa-cp` trunk poora.
 4. **Jo fail ho:** Claude aapko ek chhota FIX message dega (validator ki lines). Use FIX box ke saath **usi chat** me
@@ -152,8 +154,9 @@ P9-hld-2026-12-10/
 
 - **P1, P2, P4:** Claude se maango, jaise "S1 ke editorial packets do", "patle lessons ke packets do", "Kaam 3 ke
   packets do". Claude `node scripts/content-prompt-inputs.mjs ...` chala kar zip dega: har item ki ek `.txt`. **Wo
-  poori file hi INPUT hai.**
-- **P6b, P6 (S6–S12):** [CHAPTER-CARDS-S6-S12.md](../../content/briefs/CHAPTER-CARDS-S6-S12.md) me chapter ka block.
+  poori file hi INPUT hai.** (Kaam 3 ke 27 packets: `prime-check-flag` P4 ka namoona hai, uska packet nahi banta.)
+- **P6b, P6 (S6–S12):** [CHAPTER-CARDS-S6-S12.md](../../content/briefs/CHAPTER-CARDS-S6-S12.md) me chapter ka block
+  (author, related problems ki jaankari aur stage ke pehle chapter me pichhle stage ke chapters, sab usi me hain).
   Pehle P6b (chapter ka plan + lesson + quiz). Phir har problem ke liye P6 me wahi chapter block + plan ki us problem
   ki line.
 - **Checkpoint (P6 aur P3), aptitude (P5), CS (P7), SQL (P8), system design (P9), contest (P10):** Hissa B me us prompt
@@ -177,6 +180,9 @@ zaroorat nahi.
 | `the wrong solution (...) passes every test` | Tests kamzor: naya test chahiye |
 | `the reference (java) does not pass` | Kisi bhasha ka reference galat |
 | `the solver says "...", the key is "..."` | MCQ ka jawab galat |
+| `repeated 8-word phrases: 3.4% of the text` | Editorial me ek hi vaakya baar-baar (examples, galtiyan) |
+| `shortcut: not translated: 100% the same words` | Hinglish me formula jaisa ka taisa: shabd jodne hain |
+| `step S-2 has no # viz: S-2 in the python reference` | P4: references me alag ginti ki lines; "fix kind 1b" lagana tha |
 
 Poori table: [../../content/INSTRUCTIONS.md](../../content/INSTRUCTIONS.md) §3.
 
@@ -280,12 +286,19 @@ byte:
 - every inline `code` span: the same text inside the backticks, the same number of times. Never translate inside
   backticks. Never add a backtick span the English does not have;
 - every number, as digits, with the same value ("3 students" → "3 students hain", never "teen"). In statements,
-  formats, constraints, hints, MCQ stems, options and quiz questions a different number is an error;
+  formats, constraints, hints, MCQ stems, options and quiz questions a different number is an error. A number the
+  English writes as a WORD (once, twice, first, half, both, single) stays a word in the Hinglish (ek baar, do baar,
+  pehla, aadha, dono, akela): never turn a word into a digit ("twice" → "2 baar" adds a digit the English does not
+  have) or a digit into a word;
 - every marker: [[code-tabs]], [[visual:<id>]], [[img:<key>]], {{placeholder}};
 - the same number of "> **Note:**" callouts, of ## headings, of ### headings and of tables;
 - every link, with the same address.
 The twin must NOT be:
-- a copy of the English (85% of the same words fails as "not translated", formats and constraints too);
+- a copy of the English (85% of the same words fails as "not translated", formats and constraints too). This holds
+  for EVERY translated field, a short shortcut or a formula included: put Hinglish words around the maths, with the
+  same numbers ("Use the weighted average of the two rates: 0.45 × 25 + 0.55 × 10 = 16.75%." → "Dono rates ka
+  weighted average lo: 0.45 × 25 + 0.55 × 10 = 16.75%."). Never send a field that is only a formula unchanged: a
+  short one slips through, a longer one fails;
 - shorter than about 90% of the English (under half fails as "cut short"; editorials and lessons also have a word
   target in EACH language);
 - in Devanagari letters.
@@ -295,10 +308,12 @@ The twin must NOT be:
 ====================================================================
 - CommonMark plus GitHub tables (a header row; at most 5 or 6 columns so it fits a phone; no merged cells).
 - Fenced code: three backticks and ONLY a language name after them: ```cpp ```java ```python ```c ```javascript
-  ```sql ```text ```json. Nothing after the language name (```cpp run is allowed only where a job says so).
+  ```sql ```text ```json. Nothing after the language name. Lesson jobs (P2, P6b, P7) add their own fences, and only
+  there: ```cpp run, ```java run, ```input and ```output.
 - A heading (#, ##, ###, ####) starts at the very beginning of its line.
-- No HTML tags. No LaTeX ($...$, \frac, \le). Maths in plain text: 10^5, 2·10^5, ≤, ≥, ≠, ×, ÷, O(n log n),
-  log2(n), n·(n + 1) / 2.
+- No HTML tags. An HTML comment only where a job asks for one ("<!-- picture: ... -->" and "<!-- keep visual -->" in
+  a lesson). No LaTeX ($...$, \frac, \le). Maths in plain text: 10^5, 2·10^5, ≤, ≥, ≠, ×, ÷, O(n log n), log2(n),
+  n·(n + 1) / 2.
 - Numbers as digits everywhere ("3 tests", "the 2nd row").
 - Callouts: a line "> [!NOTE]" alone (or > [!TIP], > [!WARNING], > [!SUMMARY], > [!STEPS], > [!INTERVIEW]), then the
   text on lines that start with "> ". No other callout names. Never a fenced code block inside a callout (a table,
@@ -332,7 +347,9 @@ own problems are named by their slug in backticks, never linked.
   2^31 − 1 = 2147483647.
 - Java: public class Main, no package line, NEVER Scanner. Read input with this In class, copied as it is at the end
   of the file (learners meet it in every chapter); print big output with a StringBuilder or PrintWriter; long where
-  needed. In a STARTER file the In class sits between a line "// fold:start In" and a line "// fold:end".
+  needed. In a STARTER file the In class sits between a line "// fold:start In" and a line "// fold:end". Use THIS
+  In class in every Java file you write. Older items (the P6 example among them) show another In class whose methods
+  "throw IOException": do not copy it, and do not write "throws IOException" on main (this In class needs none).
 
 ```java
 // Reads numbers and words from the input. You do not need to change it.
@@ -401,8 +418,10 @@ class In {
 [ ] Every path exactly as the job says; every fence opened and closed; nothing outside files but NEXT, CONTINUES
     or SELF-CHECK.
 [ ] Every JSON file parses.
-[ ] No banned phrase, no problem-site name, no link outside the allowed hosts, no LaTeX, no HTML, no Devanagari.
-[ ] Fences carry only a language name; headings start their line; numbers are digits.
+[ ] No banned phrase, no problem-site name, no link outside the allowed hosts, no LaTeX, no HTML (comments only where
+    the job asks), no Devanagari.
+[ ] Fences carry only a language name (a lesson job's own: cpp run, java run, input, output); headings start
+    their line; numbers are digits; a number word in the English stays a word in the Hinglish.
 [ ] The English and Hinglish twins have the same code blocks, inline code, numbers, markers and the same counts of
     Notes, ## and ### headings and tables.
 [ ] Every fact, number and output was checked by hand.
@@ -422,8 +441,9 @@ JOB P1: THE LONG EDITORIAL FOR ONE EXISTING CODING PROBLEM (Markdown only, Engli
 ROLE AND GOAL
 You write the full editorial, the step-by-step solution walkthrough a learner opens after trying, for ONE Parikshaa
 coding problem that already exists. The INPUT below gives you everything about the problem: its level, statement,
-formats, constraints, samples, hints, approaches, its dry-run visual, the related problems you may name, the
-reference programs the page shows, the Hinglish words the page already uses, and the short editorial it has now. Your
+formats, constraints, samples, hints, approaches, its dry-run visual, the related problems you may name (each with
+its stage, level and title), the C++ starter the learner opens, the reference programs the page shows, the Hinglish
+words the page already uses, and the short editorial it has now. Your
 editorial replaces the short one. It must teach a learner to find the solution themselves, not just show it.
 
 OUTPUT: EXACTLY TWO FILES
@@ -441,8 +461,11 @@ Use the slugs of the INPUT's "related slugs" line and no other slug.
 
 LENGTH (words outside code blocks, in EACH language; the validator fails below 85% of the target)
   L0: 3,000 (fails under 2,550) · L1: 5,500 (fails under 4,675) · L2: 9,500 (fails under 8,075) · L3 and L4: 11,000
-  (fails under 9,350). The INPUT names the level and the target. Aim for 105–115% of the target in English, and as
-  many words in Hinglish. Count as you write.
+  (fails under 9,350). The INPUT names the level and the target.
+  What counts as a word: a run of characters between spaces that has at least 1 letter or digit, outside ``` blocks,
+  after the front matter. Symbols on their own (×, =, ->, ≤, —, |) do not count, so a plain count of space-separated
+  pieces runs about 8% high. Aim for 115% of the target by your own plain count, in English and in Hinglish alike.
+  Count as you write.
 
 STRUCTURE: exactly these five level-2 headings, in this order, and no other line that starts with "## ":
   English:  ## Problem · ## Understand The Problem · ## Coming Up With The Solution · ## Writing The Solution ·
@@ -452,7 +475,8 @@ Where the words go (share of the target): Problem ~4% · Understand ~19% · Comi
 A depth tool fails an editorial whose Understand, Coming Up or Testing step is under a third of its share.
 
 STEP 0: ## Problem
-- The task in one or two sentences, in **bold**, naming the function the learner fills if the starter has one.
+- The task in one or two sentences, in **bold**, naming the function the learner fills (the INPUT's STARTER cpp
+  section shows it; when the starter is only main, say the learner writes the whole program).
 - Sample 1 as a ```text block in the side-by-side form (a first line "Input" then spaces then "Output"; the input on
   the left, the output on the right, at least 2 spaces between), then one or two lines on why that is the output.
 - One or two lines on the story: why the detail that makes the problem hard matters.
@@ -467,8 +491,8 @@ STEP 1: ## Understand The Problem
 - ### headings with questions and one-word answers in bold (**Yes**, **No**, a range): questions about the input
   container (empty? how long? sorted? repeats?), about each element (negative? zero? the largest value? overflow?),
   about the other inputs, and about the output (its shape, its range, is there always an answer, 64-bit?).
-- How the input is read in C++ and in Java (a short piece of the reference's reading code) and why fast input
-  matters at these limits.
+- How the input is read in C++ and in Java (a short piece of the reference's reading code) and whether fast input
+  matters at these limits: say plainly when it does not (50 numbers read in any way are fast) and where it will.
 - Close with a Note: the questions are short, but one changed answer changes the method.
 
 STEP 2: ## Coming Up With The Solution (the longest step)
@@ -518,7 +542,9 @@ STEP 4: ## Testing / Reflection
 - "### Common mistakes": each mistake with the verdict the judge gives (Wrong Answer, Time Limit Exceeded, Runtime
   Error) and on which kind of test.
 - "### Edge cases our tests check": one short paragraph.
-- "### Related problems": the related slugs in backticks, easier to harder, one line each on what they share.
+- "### Related problems": the related slugs in backticks, easier to harder by the stage and level the INPUT gives
+  each, one line each on what they share. Say only what the INPUT's title and level tell you; do not invent a story
+  or a detail of a problem you cannot see.
 - "### Interview follow-ups": 3 to 6 bold follow-up questions, each answered.
 - "### Revision card": 3 or 4 bullets (idea, stop rule or key step, cost, traps).
 - The last line of the file is one sentence in **bold**: the reflection that ties the new idea to an old one.
@@ -531,7 +557,11 @@ COUNTS THE VALIDATOR CHECKS (in EACH language)
 - Step 2 has a ### heading starting "Brute force" and one starting "Optimal" (L0 may have one starting "Direct
   approach" instead). The Hinglish file uses the SAME English words for these headings: "### Brute force",
   "### Better", "### Optimal"; at L0 "### Seedha tareeka" where English has "### Direct approach".
-- No paragraph of 12 words or more may appear twice; no 8-word phrase may repeat again and again.
+- No paragraph of 12 words or more may appear twice (an error).
+- Repeated phrases (a gate error too): no run of 8 words may appear 6 times or more, and the 8-word runs that repeat
+  must stay under 3% of all 8-word runs. The fixed lines "**Why this example?**" and "**But this gives the wrong
+  answer!**" do not count. Worked examples and common mistakes tempt you to reuse one sentence shape ("is prime, so
+  the answer is NO"): vary the sentences.
 
 WORKED EXAMPLES THAT OUR TOOL RUNS
 Every ```text block that starts with "Input:" (labelled form) or with a first line "Input" then 2+ spaces then
@@ -568,7 +598,8 @@ THE HINGLISH TWIN (editorial.hg.md)
 - "**Kyun ye example?**" where English has "**Why this example?**"; "**Par ye galat jawab deta hai!**" where English
   has "**But this gives the wrong answer!**".
 - Every code block byte for byte the English one (comments stay English). Every `inline code` span the same. Every
-  number the same. [[code-tabs]] and [[visual:<id>]] the same. The same number of "> **Note:**" lines and tables.
+  number the same, and a number word stays a word ("twice" → "do baar", never "2 baar"). [[code-tabs]] and
+  [[visual:<id>]] the same. The same number of "> **Note:**" lines and tables.
 - As long as the English: the same word target applies to the Hinglish file.
 
 EXAMPLE (a real L1 editorial, kth-smallest-by-counting, shortened: "[...]" marks text cut here; yours is complete)
@@ -806,7 +837,8 @@ ERRORS THE VALIDATOR GIVES (so you can avoid them)
   differ"; "not translated: 88% the same words"; "Hinglish is written in Latin script, not Devanagari"
 - depth: "3 worked examples, L2 needs 4", "1 wrong turns with their wrong output, L2 needs 2", "no proof: L2 needs a
   "### Proof sketch"", "1 solved variants, L2 needs 2", "no "### Related problems" in step 5", "paragraph on line 88
-  repeats the one on line 40", "step 3 "Coming Up With The Solution": 1100 words, under a third of its share of 4300"
+  repeats the one on line 40", "step 3 "Coming Up With The Solution": 1100 words, under a third of its share of 4300",
+  "repeated 8-word phrases: 3.4% of the text (at most 3%, no phrase 6 times)"
 - worked example run: "en example at line 120: the editorial says the output is "6", the reference prints "5""
 - "seo.description: ..." (outside 120–155 characters), "seo: reads as Hinglish", "plain text only"
 
@@ -814,14 +846,16 @@ SELF-CHECK BEFORE THE LAST REPLY
 [ ] Two files, paths editorials/<slug>/editorial.md and editorials/<slug>/editorial.hg.md.
 [ ] editorial.md starts with the front matter: seo_title 10–60 characters, seo_description 120–155, 4–8 keywords.
 [ ] Five ## headings exactly, in order, in each file; no other "## " line.
-[ ] Words outside code at or above the level's target in EACH file.
+[ ] Words outside code at or above the level's target in EACH file (aim 115% by a plain count).
+[ ] No 8-word run 6 times; repeated sentence shapes varied.
 [ ] Worked examples, wrong turns ("But this gives the wrong answer!"), solved variants and proof at least as many as
     the level asks; "### Related problems" with only the INPUT's slugs.
 [ ] At least 3 "> **Note:**" lines, at least 3 "Why this example?", [[code-tabs]], [[visual:<id>]], "time complexity".
 [ ] Every ```text block in the Input/Output forms is a real input with the exact output of the reference.
 [ ] Every claim about the reference code matches the code in the INPUT; no reference printed in full.
-[ ] The Hinglish twin: same code blocks, inline code, numbers, markers, Note count, ### count, table count; Roman
-    letters only; "Kyun ye example?"; "### Brute force" and "### Optimal" kept in English.
+[ ] The Hinglish twin: same code blocks, inline code, numbers (number words stay words), markers, Note count,
+    ### count, table count; Roman letters only; "Kyun ye example?"; "### Brute force" and "### Optimal" kept in
+    English.
 ``````
 
 **INPUT** (Claude ka packet: poori `.txt` file. Uska dhaancha aisa hai)
@@ -838,7 +872,7 @@ title (hi-Latn): <Hinglish title>
 checker: <exact | tokens | numbers | unordered | custom>
 limits: time ms c <n> · cpp <n> · java <n> · python <n> · javascript <n>; memory <n> MB
 dry-run visual: <visual id> (put [[visual:<id>]] on a line of its own in Testing / Reflection)
-related slugs (the only slugs allowed under "Related problems"): <slug> ("<title>"), ...
+related slugs (the only slugs allowed under "Related problems"; stage and level say which is easier): <slug> (<stage>, <level>: "<title>"), ...
 
 == STATEMENT (en) ==
 == INPUT FORMAT (en) ==
@@ -849,6 +883,7 @@ related slugs (the only slugs allowed under "Related problems"): <slug> ("<title
 == HINTS (...) ==
 == APPROACHES (...) ==
 == DRY-RUN VISUAL <id> (...) ==
+== STARTER cpp (what the learner's editor opens with: the function it asks the learner to fill, or only main ...) ==
 == REFERENCE python (...) ==
 == REFERENCE cpp (...) ==
 == REFERENCE java (...) ==
@@ -921,8 +956,9 @@ seo_keywords: [<4 to 8 phrases, comma separated, no comma inside a phrase, none 
 ```output
 <exactly what it prints>
 ```
-   "cpp run" and "java run" are the only fences with a word after the language name. At most 3 programs (6 code
-   blocks) in one section: a 4th example goes in another [example] section. A short piece of code that is not a
+   "cpp run" and "java run" are the only fences with a word after the language name. At most 3 programs in one
+   section, that is at most 6 "cpp run" and "java run" fences (input, output and plain code blocks do not count): a
+   4th example goes in another [example] section. A short piece of code that is not a
    whole program is a plain ```cpp block without "run". The page shows a section's programs AFTER all of its text,
    each captioned by the ### heading above it: so write "the program for Example 2", never "the program below".
    We run every program; it must print exactly the output block.
@@ -955,8 +991,9 @@ seo_keywords: [<4 to 8 phrases, comma separated, no comma inside a phrase, none 
    in that section. A section without it and without a slides table shows no visual.
 10. Other "<!-- ... -->" comments are removed by the converter; "<!-- program: ... -->" lines in THE LESSON NOW are
    only notes for you.
-11. Pictures: none in the lesson for now. Where a picture belongs, put a line "<!-- picture: <name>.webp -->" alone in
-   its paragraph, and describe the picture in picture-briefs/<chapter>.md. At least 1 picture a lesson, at most 3.
+11. Pictures: no image line ("![...](...)") in the lesson for now. Where a picture belongs, put a line
+   "<!-- picture: <name>.webp -->" alone in its paragraph (the one HTML comment you write), and describe the picture
+   in picture-briefs/<chapter>.md, whose "Where:" line names the same place. At least 1 picture a lesson, at most 3.
 
 THE FORMAT OF quiz.md
 EXACTLY as many questions as THE QUICK CHECK NOW has (the INPUT's "quick check" line; most lessons have 6 to 10),
@@ -982,14 +1019,16 @@ THE FORMAT OF picture-briefs/<chapter>.md
   our own drawing, no screenshot, no logo>.
 - Alt: <15 to 300 characters: what someone who cannot see it needs to know; never the answer to a quiz>
 - Caption: <at most 300 characters, one line under the picture>
-- Line for the lesson: ![<alt>](images/<name>.webp "<caption>")
+- Line for the lesson: ![<alt>](images/<name>.webp "<caption>")   (for us: we put it in place of the comment once
+  the picture exists; never write it in lesson.md)
 - File: WebP or PNG, at least 1600 px wide, at most 2 MB.
 A drawing of data (an array's values, a table, a step-by-step walk) is never a picture: it is a table or slides.
 
 WORDS
-About the brief's "Words" in English (code, input and output blocks are not counted), and as many in Hinglish. The
-validator fails a lesson under 800 words in either language. Short sentences, everyday words, numbers as digits, the
-learner's own examples from Indian everyday life, no story about yourself.
+90% to 120% of the brief's "Words" in English (code, input and output blocks are not counted), and as many in
+Hinglish. The validator fails a lesson under 800 words in either language; past 120% the lesson is padded. Short
+sentences, everyday words, numbers as digits, the learner's own examples from Indian everyday life, no story about
+yourself.
 
 THE HINGLISH TWIN (lesson.hg.md and quiz.hg.md)
 - lesson.hg.md has the same front matter keys EXCEPT the three seo_ keys (search fields are English only): slug,
@@ -1257,10 +1296,10 @@ SELF-CHECK BEFORE THE LAST REPLY
 [ ] Slides tables: one per section at most, last in the section, 5–12 rows, allowed columns only.
 [ ] Interview: a line, then 2+ **Q:**/**A:** pairs. Summary ends with the card. Quiz: as many questions as now,
     each with 4 options, one [x], **Why:**.
-[ ] Words near the brief's target in English and in Hinglish; simple English; numbers as digits.
+[ ] Words 90–120% of the brief's target in English and in Hinglish; simple English; numbers as digits.
 [ ] Twin files match: same sections, kinds, programs, slides values, Q/A count, quiz answers; no seo_ keys in
     lesson.hg.md; Roman letters only.
-[ ] No picture lines in the lesson, only "<!-- picture: ... -->" placeholders and their briefs.
+[ ] No "![...](...)" image line in the lesson; 1 to 3 "<!-- picture: <name>.webp -->" lines, each with its brief.
 ``````
 
 **INPUT** (Claude ka packet: poori `.txt` file. Dhaancha:)
@@ -1306,8 +1345,10 @@ mix, the slug prefix and the first number.
 
 THE ITEM (JSON, schema "parikshaa.content/mcq@1"); fields in this order, no other fields:
 - "schema": "parikshaa.content/mcq@1"
-- "slug": the INPUT's prefix + a short topic + a 2-digit number, e.g. "chk-s1-if-boundary-01". Lowercase letters,
-  digits and "-", 2 to 80 characters. Never reuse a slug.
+- "slug": the INPUT's prefix + a short topic + a 2-digit number, e.g. "chk-s1-loop-sum-07". The number runs across
+  the whole batch whatever the topic: the INPUT's first number, then +1 for each question (chk-s1-loop-sum-07,
+  chk-s1-digit-trace-08, chk-s1-loop-sum-09); a new topic never restarts it. Lowercase letters, digits and "-", 2 to
+  80 characters. Never reuse a slug: the example's "chk-s1-if-boundary-01" below is taken.
 - "version": 1
 - "title": 3 to 160 characters, a short name for the question, different from every other title.
 - "tier": "public"
@@ -1438,7 +1479,8 @@ EXAMPLE (a real checkpoint-style question, validated; yours follow this shape)
 SELF-CHECK: passed (1 file)
 
 SELF-CHECK BEFORE EACH REPLY
-[ ] One mcq/<slug>/item.json per question; every JSON file parses; slugs unique, with the INPUT's prefix.
+[ ] One mcq/<slug>/item.json per question; every JSON file parses; slugs unique, with the INPUT's prefix, the
+    numbers running on from the INPUT's first number across the whole batch.
 [ ] Exactly 4 different options; one right; "correct" spread over the batch; a distractor for each wrong option.
 [ ] Every code snippet compiles and prints exactly the right option (run it in your head line by line); the C++ and
     Java snippets print the same.
@@ -1480,9 +1522,10 @@ Checkpoint ke stage-war chapters (INPUT me "chapters it may test"):
 
 ### P4. Dry-run marker theek karna (Kaam 3, 28 items)
 
-Owner: Claude ka packet (har item ki `.txt`). Ek chat me 7 items tak, har reply me ek. Jawab:
-`markers/<slug>/patch.json`. Claude ise item par lagata hai aur dry-run harness chala kar jaanchta hai. (Ye chhota
-mashini kaam hai: aap kahein to Claude khud kar deta hai.)
+Owner: Claude ka packet (har item ki `.txt`): **27** packets. 28wa item, `prime-check-flag`, isi prompt ka namoona hai
+(AI sirf copy karta): uska patch Claude khud lagata hai. Ek chat me 7 items tak, har reply me ek. Jawab:
+`markers/<slug>/patch.json`. Claude `content-marker-patch.mjs` se patch jaanch kar lagata hai aur dry-run harness
+chalata hai. (Ye chhota mashini kaam hai: aap kahein to Claude khud kar deta hai.)
 
 **COPY THIS**
 
@@ -1493,23 +1536,31 @@ ROLE AND GOAL
 A Parikshaa coding problem has a dry-run visual: a player that runs the Python reference on a sample and shows one
 frame per marked line. A line is marked by a comment at its end: "# viz: <step>" in Python, "// viz: <step>" in C++
 and Java. Each step id may mark exactly ONE line in each of the three references, because a frame highlights one
-line. The INPUT shows what the trace harness reported, the visual and its Hinglish text as they are now, the Python,
-C++ and Java references with line numbers ("NNN| " is the line number, not part of the line), and the visible tests.
-You write a patch that fixes it. You change nothing else: no code, no other comment, no caption wording except what
-the fix needs.
+line. The INPUT shows what the trace harness reported, each step's marked lines in ALL three references (the
+harness names only one; the INPUT's "step markers on more than one line" list names the kind of fix), the visual and
+its Hinglish text as they are now, the Python, C++ and Java references with line numbers ("NNN| " is the line number,
+not part of the line), and the visible tests. You write a patch that fixes it. You change nothing else: no code, no
+other comment, no caption wording except what the fix needs.
 
-THE THREE KINDS OF FIX
-1. A step marked on 2 or more lines ("step S is marked on lines 20, 22 of the cpp reference"): keep the FIRST marked
-   line as "S". Rename the marker on the second line to "S-2", the third to "S-3", in EVERY reference that has the
-   step on several lines (Python, C++ and Java alike; the harness names one language, check all three). Then add a
-   step "S-2" (and "S-3") to the visual's "steps", right after "S", with the same caption, focus, compare and when as
-   "S", and the same new step in the Hinglish "steps" with the same Hinglish caption. The order of marked lines must
-   be the same in the three references.
+THE KINDS OF FIX
+1. A step on 2 or more lines, the SAME number of lines in each of the three references (the INPUT says "fix kind 1";
+   for example python 17, 19 · cpp 20, 22 · java 19, 21): keep the FIRST marked line of each reference as "S".
+   Rename the marker on the second line to "S-2", the third to "S-3", in all three references. Then add a step "S-2"
+   (and "S-3") to the visual's "steps", right after "S", with the same caption, focus, compare and when as "S", and
+   the same new step in the Hinglish "steps" with the same Hinglish caption. The marked lines keep the same order in
+   the three references.
+1b. A step on 2 or more lines in some reference but on a DIFFERENT number of lines in another (the INPUT says "fix
+   kind 1b"; for example python 27 · cpp 29, 31 · java 28, 30): do NOT add "S-2" (a reference with one line could not
+   mark it, and code may not change). In each reference keep the marker on the FIRST marked line only, and delete it
+   from every later marked line: "after" is the line without its " // viz: S" or " # viz: S" comment and without the
+   spaces before it, so it ends where the code ends. "steps" do not change; the patch gives the arrays whole and
+   unchanged, with line_edits doing the fix.
 2. "this stdin is a hidden test; trace a sample": replace the visual's "input" with {"test": "samples-1"} (or
    "samples-2"), and change the alt text and any caption that names the old input's values so they describe the
-   sample, in English and Hinglish.
+   sample, in English and Hinglish. Work the new values out from the sample and the Python reference.
 3. "end caption: $best is not known; only $out and $stdout": rewrite the end caption with only {join($out)} or
    {$stdout} (and plain words), in English and Hinglish, saying the same thing.
+An item can need two kinds at once (two steps, or a step and a hidden input): do both in one patch.
 Step ids: lowercase letters, digits and "-", at most 30 characters; at most 12 steps in a visual.
 
 OUTPUT
@@ -1527,7 +1578,8 @@ OUTPUT
 "before" and "after" are whole lines, every space kept. A visual or Hinglish array that does not change is still
 given whole. No other keys. One patch per item, one item per reply.
 
-EXAMPLE (real item prime-check-flag; this patch was applied and the dry run then built 11 frames)
+EXAMPLE 1, fix kind 1 (real item prime-check-flag: we apply this patch ourselves, so it is not in your INPUTs; with
+it the dry run builds 11 frames)
 ### FILE: markers/prime-check-flag/patch.json
 `````json
 {
@@ -1685,11 +1737,129 @@ EXAMPLE (real item prime-check-flag; this patch was applied and the dry run then
 `````
 SELF-CHECK: passed (1 file)
 
+EXAMPLE 2, fix kind 2 (real item test-case-budget, whose visual traced a hidden test; with this patch the dry run
+builds 6 frames on samples-1: 3 tests of sizes 100, 2000 and 5000)
+### FILE: markers/test-case-budget/patch.json
+`````json
+{
+  "slug": "test-case-budget",
+  "version": 2,
+  "visuals": [
+    {
+      "id": "budget-dry-run",
+      "kind": "dry-run",
+      "alt": "3 tests of sizes 100, 2000 and 5000. The total grows 10000, 4010000, 29010000, which is at most 10^8, so the verdict is YES.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "total",
+          "verdict"
+        ],
+        "steps": {
+          "start": {
+            "caption": "Start with total = {total} steps.",
+            "focus": {
+              "layer": "vars",
+              "at": "total"
+            }
+          },
+          "add": {
+            "caption": "A test of size {n} costs {n * n} steps, so total = {total}.",
+            "focus": {
+              "layer": "vars",
+              "at": "total"
+            }
+          },
+          "verdict": {
+            "caption": "total = {total} against the budget 100000000: {verdict}.",
+            "focus": {
+              "layer": "vars",
+              "at": "verdict"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed the total and the verdict on 2 lines."
+        },
+        "view": [
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "n",
+              "total",
+              "verdict"
+            ]
+          },
+          {
+            "id": "printed",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 5,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "hi_visuals": [
+    {
+      "id": "budget-dry-run",
+      "alt": "Size 100, 2000 aur 5000 ke 3 tests. Total badhta hai 10000, 4010000, 29010000, jo 10^8 se zyada nahi hai, isliye faisla YES.",
+      "data": {
+        "steps": {
+          "start": {
+            "caption": "Shuru me total = {total} kadam."
+          },
+          "add": {
+            "caption": "Size {n} ka test {n * n} kadam leta hai, to total = {total}."
+          },
+          "verdict": {
+            "caption": "total = {total}, budget 100000000 ke saamne: {verdict}."
+          }
+        },
+        "end": {
+          "caption": "Total aur faisla 2 lines me print hue."
+        }
+      }
+    }
+  ],
+  "line_edits": []
+}
+`````
+SELF-CHECK: passed (1 file)
+
+EXAMPLE 3, fix kind 3 (real item longest-simple-path-grid; only the changed lines are shown here, your patch gives
+both arrays whole and "line_edits": [])
+  visuals[0].data.end.caption, before:  "The search is over and prints {$best}: the same as the expected output."
+                               after:   "The search is over and prints {join($out)}: the same as the expected output."
+  hi_visuals[0].data.end.caption, before: "Search khatam aur {$best} print hota hai: expected output jaisa hi."
+                                  after:  "Search khatam aur {join($out)} print hota hai: expected output jaisa hi."
+
+FIX KIND 1b, what the line edits look like (real item armstrong-number-check: print is on python 27, cpp 29 and 31,
+java 28 and 30; "steps" stay as they are, and the dry run then builds 8 frames)
+    {"file": "solutions/reference.cpp", "line": 31,
+     "before": "        cout << \"NO\\n\";             // viz: print", "after": "        cout << \"NO\\n\";"},
+    {"file": "solutions/reference.java", "line": 30,
+     "before": "            System.out.println(\"NO\");       // viz: print", "after": "            System.out.println(\"NO\");"}
+
 SELF-CHECK BEFORE EACH REPLY
-[ ] After the patch, every step id marks exactly one line in each of the Python, C++ and Java references, and every
-    marker has a step in "steps" (English and Hinglish).
+[ ] After the patch, every step id marks exactly one line in each of the Python, C++ and Java references (fix kind
+    1b: the first line in each, the others without a marker), and every marker has a step in "steps" (English and
+    Hinglish).
 [ ] Each "before" is copied exactly from the INPUT's numbered line (without the "NNN| " prefix); "after" changes only
-    the marker.
+    the marker (renamed, or deleted with the spaces before it); no "after" ends with a space.
 [ ] The new steps copy the old step's caption, focus, compare and when; the Hinglish caption fills the same {…}
     values as the English.
 [ ] A traced input is a visible test (samples-1, samples-2), never a hidden one.
@@ -1701,8 +1871,10 @@ SELF-CHECK BEFORE EACH REPLY
 ``````text
 INPUT FOR P4 (dry-run marker fix) · problem <slug>
 where: <stage> · chapter <chapter> · version now: <n> (the patch says <n + 1>)
-what the trace harness says:
+what the trace harness says (it names one reference; the lines below cover all three):
 - visual <id>: step <S> is marked on lines <a>, <b> of the cpp reference; ...
+the step markers on more than one line, in each reference (line numbers as in the numbered files below):
+- step <S>: python <lines> · cpp <lines> · java <lines> (fix kind 1: the same number of lines in each reference | fix kind 1b: ...)
 
 == visuals (item.json, as it is now) ==
 == translations["hi-Latn"].visuals (as it is now) ==
@@ -1735,7 +1907,8 @@ One file per question: ### FILE: mcq/<slug>/item.json
 THE ITEM (JSON, schema "parikshaa.content/mcq@1"); fields in this order, no other fields:
 - "schema": "parikshaa.content/mcq@1"
 - "slug": "apt-<quant|logical|verbal>-<topic>-<2-digit number>", e.g. "apt-quant-percentages-07" (the INPUT gives
-  the topic and the first number). Lowercase, digits, "-"; never reused.
+  the topic and the first number; the number runs on across the batch). Lowercase, digits, "-"; never reused. The
+  two examples below are older starter-pack items with story slugs: yours always follow this pattern.
 - "version": 1 · "title": 3 to 160 characters, unique · "tier": "public" · "text_language": "en"
 - "difficulty": "easy" | "medium" | "hard" (the INPUT's mix)
 - "section": "aptitude-quant" | "aptitude-logical" | "aptitude-verbal"
@@ -1747,8 +1920,12 @@ THE ITEM (JSON, schema "parikshaa.content/mcq@1"); fields in this order, no othe
 - "variants" (quant only, when the INPUT says variants: yes): {"params": [1 to 6 {"name": "a" (lowercase, digits,
   "_"), "description": "..."}], "sets": [3 to 5 objects, each giving every param a value]}. sets[0] is the version
   shown by default. Every number that changes is written {{name}} in the stem, options and explanation.
-- "kind": "mcq" (or "numeric" for a typed number: then "answer" (a number), "tolerance" (0 or more) and "unit"
-  instead of options and correct)
+- "kind": "mcq", or "numeric" for a typed number (only when the INPUT asks for numeric questions). A numeric item
+  has NO "options", "correct" or "distractors"; right after "stem" (and "passage") come "answer" (a number, the right
+  value for sets[0] when there are variants), "tolerance" (0 for an exact whole number; for a rounded answer, half a
+  unit of its last digit, e.g. 0.005 for 2 decimals) and "unit" (a short word: "rupees", "days", "km/h"; leave it
+  out when the answer has no unit); its "### Check" names the 1 or 2 most common wrong results and the mistake behind each, in place of the
+  wrong options.
 - "stem": the question in Markdown; an Indian everyday story; every number as digits.
 - "passage" (verbal reading comprehension only): {"id": "<a-z0-9- id shared by the 3 to 5 questions on it>",
   "title": "<short>", "text": "<120 to 250 words of our own>"}. Every question on the passage repeats the same
@@ -1761,7 +1938,9 @@ THE ITEM (JSON, schema "parikshaa.content/mcq@1"); fields in this order, no othe
   ### Solve (numbered steps, every number shown) · ### Check (units, a rough estimate, and why each wrong option is
   wrong). 120 to 300 words.
 - "distractors": one {"option": <index>, "mistake": "<the mistake that leads to it>"} for each wrong option.
-- "shortcut" (optional): a faster honest way, one or two lines.
+- "shortcut" (optional): a faster honest way, one or two lines, in words with the maths inside them ("Use the
+  weighted average of the two rates: 0.45 × 25 + 0.55 × 10 = 16.75%."), never a bare formula (its Hinglish must be
+  words too).
 - "time_target_sec": what a prepared student needs: quant 60–120, logical 45–150, verbal 30–90.
 - "solver": REQUIRED for aptitude-quant, for any item with variants, and for logical items that can be computed
   (series, arrangements, blood relations, calendars). Python 3 as one JSON string (new lines as \n). It reads a JSON
@@ -1775,7 +1954,9 @@ THE ITEM (JSON, schema "parikshaa.content/mcq@1"); fields in this order, no othe
 - "translations": {"hi-Latn": {"title", "stem", "passage" (if any: the same id, Hinglish title and text), "options"
   (same order and count; numbers and names unchanged), "unit" (numeric only), "explanation" (with EXACTLY the
   headings ### Samjho · ### Plan · ### Hal · ### Jaancho), "distractors" (matched by option), "shortcut" (if any),
-  "revision_card"}}. The same {{placeholders}}, numbers and `inline code` as the English.
+  "revision_card"}}. The same {{placeholders}}, numbers and `inline code` as the English. Every one of these fields
+  is really in Hinglish, the shortcut too: "Dono rates ka weighted average lo: 0.45 × 25 + 0.55 × 10 = 16.75%." A
+  field sent unchanged fails as "not translated" once it is long enough.
 Leave out: placement (Claude adds it), images, media, reserved.
 
 RULES THE VALIDATOR CHECKS (with the error it gives)
@@ -1785,7 +1966,9 @@ RULES THE VALIDATOR CHECKS (with the error it gives)
 - "correct is past the last option"; "distractors: option N is not a wrong option"; schema: 4 to 5 options, no
   duplicates, no extra fields.
 - "variants.sets[1] must give exactly a, b, k"; "variant parameter x is never used as {{x}}" (warning).
-- Twin: "the numbers differ from the item's" (stem and options), "not translated", "Devanagari".
+- "a numeric question needs answer"; "an mcq needs options and correct".
+- Twin: "the numbers differ from the item's" (stem and options), "translations.hi-Latn.shortcut: not translated: 100%
+  the same words as the item's text" (a formula sent unchanged), "Devanagari".
 - Duplicate: a title and stem 85% the same as another question fails, in each language: vary the stories, names and
   numbers; never template 10 questions on one sentence.
 
@@ -1970,8 +2153,11 @@ EXAMPLE 2 (logical, no variants, a solver that searches every arrangement; valid
 SELF-CHECK: passed (2 files)
 
 SELF-CHECK BEFORE EACH REPLY
-[ ] One mcq/<slug>/item.json per question; JSON parses; slugs "apt-<section>-<topic>-NN", unique.
+[ ] One mcq/<slug>/item.json per question; JSON parses; slugs "apt-<section>-<topic>-NN", unique, numbered on from
+    the INPUT's first number.
 [ ] 4 different options of the same form; one right; right answers spread over the batch; a distractor per wrong one.
+    A numeric item: answer, tolerance (and unit) after the stem, no options, correct or distractors.
+[ ] Every Hinglish field is Hinglish words, the shortcut too: no field copied unchanged, not even a formula.
 [ ] Explanation: exactly ### Understand, ### Plan, ### Solve, ### Check (Hinglish ### Samjho, ### Plan, ### Hal,
     ### Jaancho); 120–300 words; every number shown.
 [ ] Solver present where required; run it in your head: it prints the exact English text of the right option for
@@ -2046,6 +2232,10 @@ Reply 3: ### FILE: problems/<slug>/gen.py
 Reply 4+: ### FILE: problems/<slug>/editorial.md      (in parts if long; NO front matter here)
 Then:    ### FILE: problems/<slug>/editorial.hg.md   (in parts if long), then SELF-CHECK.
 item.json points at the other files with {"$file": "<path relative to item.json>"}; every file it names must come.
+PLAN BEFORE REPLY 1 (silently): item.json comes first and fixes names the later files must keep. Decide now the slug,
+the file name and the mistake of each wrong solution, gen.py's arguments and modes (and so every "args" entry), the
+visual's step ids and which line of each reference each one marks, and the samples with their outputs. If a later
+reply must change item.json after all, send the whole item.json again in that reply.
 
 ====================================================================
 A. item.json (schema "parikshaa.content/dsa-problem@1"); these fields, in this order, no others
@@ -2069,7 +2259,8 @@ A. item.json (schema "parikshaa.content/dsa-problem@1"); these fields, in this o
 - "input_format", "output_format", "constraints": Markdown strings (below).
 - "constraints_structured": one entry per input variable: {"name": "n", "type": "int" | "int64" | "float" |
   "string" | "char" | "bool", "min": <number>, "max": <number>, "note": "<optional>"}. "int64" when a value can pass
-  2147483647. The same bounds as "constraints".
+  2147483647. The same bounds as "constraints". A limit the constraints name that is not read directly (n when the
+  input gives m = 2n + 1 values, a tree's height) gets an entry too, with a "note" saying how it follows.
 - "statement_rules": {"output_when_empty": "<required: what to print when the result is empty, or why it never is>",
   and when they apply "case", "ties", "no_answer", "multiple_answers", "floating"}. Each rule is ALSO said in the
   statement or the formats.
@@ -2087,8 +2278,11 @@ A. item.json (schema "parikshaa.content/dsa-problem@1"); these fields, in this o
   {"kind": "numbers", "tolerance": 1e-6} (real numbers), or {"kind": "custom", "source": "<Python 3 checker run as
   checker.py input expected output; exit 0 accepts>"} when many answers are right.
 - "limits": {"time_ms": {"c": ..., "cpp": ..., "java": ..., "python": ..., "javascript": ...}, "memory_mb": 256}.
-  C and C++: about 4 times the reference's slowest test, at least 1000; Java: 2 times C++; Python and JavaScript:
-  3 times C++. Each 100 to 10000. A reference over 25% (C, C++) or 50% (others) of its limit gets a warning: leave room.
+  You cannot time your programs, so write these defaults: {"c": 1000, "cpp": 1000, "java": 2000, "python": 3000,
+  "javascript": 2000}, as the example has. Raise them only when your Python reference needs more than about 10^7
+  simple steps on the largest test (then python up to 10000). Our runner times the references and we set the final
+  limits (C and C++ about 4 times the slowest reference, Java 2 times C++, Python and JavaScript 3 times C++; each
+  100 to 10000).
 - "hints": exactly 3 strings, each 10 to 600 characters, no code blocks: 1) what to notice, 2) which tool or
   structure, 3) the key step of the optimal idea.
 - "approaches": 2 to 4 entries {"name": "brute" | "better" | "optimal", "time": "O(...)", "space": "O(...)",
@@ -2116,9 +2310,10 @@ A. item.json (schema "parikshaa.content/dsa-problem@1"); these fields, in this o
 ====================================================================
 B. THE STATEMENT, FORMATS AND CONSTRAINTS
 ====================================================================
-- statement.md: our own Indian everyday story in 3 to 6 short sentences, then the task in one bold sentence. Name the
+- statement.md: our own Indian everyday story in 3 to 6 short sentences, then the task in one bold sentence, then one
+  short paragraph for each rule that needs saying (the format details, ties, the empty or no-answer case). Name the
   function the learner fills (from the starter) when the starter has one. Every rule of statement_rules said plainly.
-  No example block: the samples come from the test plan.
+  No example block: the samples come from the test plan. (The example statement below follows this shape.)
 - input_format / output_format: line by line, every variable in `backticks`, what to print when there is no answer
   or the result is empty, ties, case.
 - constraints: a Markdown list, "- `1 ≤ n ≤ 10^5`", one line per variable. Choose maxima so the largest test input
@@ -2201,7 +2396,9 @@ E. THE EDITORIAL (editorial.md and editorial.hg.md), long form
   "time complexity" must appear) and space; "### Interesting observations"; "### Solved variants" with "**Variant 1:
   <name>.**" labels (at least L0 1 · L1 1 · L2 2 · L3/L4 2), each with a worked input and output; "### Common
   mistakes" each with its verdict; "### Edge cases our tests check"; "### Related problems" (the related slugs in
-  backticks); "### Interview follow-ups"; "### Revision card"; the last line one bold sentence.
+  backticks, easier to harder by the stage and level the card gives each, one line each on what they share, taken
+  only from the card's line for it: never invent a story or detail of a problem you cannot see); "### Interview
+  follow-ups"; "### Revision card"; the last line one bold sentence.
 - At least 3 "> **Note:** " lines and 3 "Why this example?" in each language.
 - Every ```text block that starts "Input:" or has the "Input   Output" first line is RUN through reference.py and must
   match exactly; use other shapes for hand walks and wrong outputs.
@@ -2244,6 +2441,8 @@ F. THE DRY-RUN VISUAL ("visuals": one entry; its schema is checked by a trace ha
 EXAMPLE: A REAL L1 PROBLEM, COMPLETE (kth-smallest-by-counting, S2, as it is in our course). Notes on it:
 - It is version 2 because it was rewritten once; a new problem is version 1, "generated_with": "ai", review "draft".
 - It has no "seo" and no "rating"; yours has both. Its Java starter is shown with the fold lines every new starter has.
+- Its Java files use an older In class (its methods "throw IOException", and main says "throws IOException"). Yours
+  use the master rules' In class and no "throws" on main; everything else in its Java files is the shape to follow.
 - Its editorial is cut here ("[...]"); yours is complete and as long as the level asks.
 ### FILE: problems/kth-smallest-by-counting/item.json
 `````json
@@ -3240,9 +3439,9 @@ seo_keywords: [<4 to 8 phrases, comma separated, none twice>]
 ---
 Then the sections, exactly the card's list, in its order: each starts with "## [kind] <your English heading>", the kind
 as the card says (why first, summary last). Nothing before the first section. ### sub-headings are fine inside.
-WORDS: about the card's target in English (code, input and output blocks not counted), and as many in Hinglish;
-spread over the sections (why and summary short, examples longest). The validator fails a lesson under 800 words in
-either language.
+WORDS: 90% to 120% of the card's target in English (code, input and output blocks not counted), and as many in
+Hinglish; spread over the sections (why and summary short, examples longest). The validator fails a lesson under 800
+words in either language; past 120% the lesson is padded.
 - [why]: where this shows up in a contest, an interview or real code; 2 to 4 short paragraphs.
 - [concept]: one idea each, a small example first, then the rule; bold the one line to remember. Use tables, step
   cards and callouts where they help.
@@ -3261,10 +3460,14 @@ either language.
 ```output
 <exactly what it prints>
 ```
-  "cpp run" and "java run" are the only fences with a word after the language. At most 3 programs (6 code blocks) in
-  one section: more examples go in another [example] section with its own heading. The page shows a section's
-  programs after all its text, captioned by the ### heading above each: write "the program for Example 2", never
-  "the program below". We run every program; it must print exactly the output block.
+  "cpp run" and "java run" are the only fences with a word after the language. At most 3 programs in one section,
+  that is at most 6 "cpp run" and "java run" fences (input, output and plain code blocks do not count).
+  MORE THAN 3 EXAMPLES: when the card asks for 4, 5 or 6 worked examples, split the card's example section into 2
+  sections in a row, both [example]: the first with your heading and Examples 1 to 3, the second headed "More worked
+  examples" with the rest (numbering goes on: Example 4, 5 ...). This is the ONLY change you may make to the card's
+  section list; lesson.hg.md splits the same way. The page shows a section's programs after all its text,
+  captioned by the ### heading above each: write "the program for Example 2", never "the program below". We run
+  every program; it must print exactly the output block.
 - The dry-run section (the card's "Dry run: ..." heading), when the card says dry-run slides yes: a slides table, the
   LAST thing in its section (one slides table per section at most):
 > [!STEPS]
@@ -3289,15 +3492,17 @@ either language.
 - Callouts: > [!NOTE], > [!TIP], > [!WARNING], > [!SUMMARY], each alone on its line, text on "> " lines. Step cards:
   "> [!STEPS]" then "> 1. **Title**: one line". The misconception, interview and summary sections become their own
   cards: do not wrap their whole text in a callout.
-- Pictures: none in the lesson for now. Where one belongs, a line "<!-- picture: <name>.webp -->" alone in its
-  paragraph, and the picture's brief in picture-briefs/<chapter>.md. At least 1, at most 3.
+- Pictures: no image line ("![...](...)") in the lesson for now. Where one belongs, a line
+  "<!-- picture: <name>.webp -->" alone in its paragraph (the one HTML comment you write), and the picture's brief in
+  picture-briefs/<chapter>.md, whose "Where:" line names the same place. At least 1, at most 3.
 - Never write "<!-- keep visual -->": a new chapter has no old visual to keep (the converter refuses it).
 
 ====================================================================
 3. THE QUICK CHECK (lessons/<chapter>/quiz.md)
 ====================================================================
 Exactly the card's number of questions (up to 10). If the card says "5 of them revise the previous stage", the first
-5 do. Each:
+5 do: each tests one idea of a chapter on the card's "previous stage, for the 5 revision questions" line (5
+different chapters, chosen from that list), the other questions test this chapter. Each:
 ## 1. <the question; code in backticks or in a code block under this line>
 
 - [ ] <a wrong option: a real mistake>
@@ -3318,7 +3523,8 @@ Exactly 4 options, exactly one [x], no two the same; spread the [x] over the fou
 - Draw: <exactly what to draw; no words inside (numbers and code symbols are fine); light background; our own drawing>
 - Alt: <15 to 300 characters, what someone who cannot see it needs; never a quiz answer>
 - Caption: <at most 300 characters>
-- Line for the lesson: ![<alt>](images/<name>.webp "<caption>")
+- Line for the lesson: ![<alt>](images/<name>.webp "<caption>")   (for us: we put it in place of the comment once
+  the picture exists; never write it in lesson.md)
 - File: WebP or PNG, at least 1600 px wide, at most 2 MB.
 Data (an array's values, a table, a step-by-step walk) is never a picture: it is a table or slides.
 
@@ -3485,11 +3691,15 @@ ERRORS THE CONVERTER AND VALIDATOR GIVE
 SELF-CHECK BEFORE THE LAST REPLY
 [ ] Six files at the right paths. The plan has exactly the card's number of problems per level, positions from the
     card, distinct slugs, titles and ideas, ratings in the band, 1 blank-starter problem.
-[ ] lesson.md: front matter complete; the card's sections in order with the card's kinds; why first, summary last.
-[ ] The card's number of worked examples, each whole in C++ and in Java with exact input and output; at most 6 code
-    blocks in a section; a slides table where the card asks, last in its section, 5–12 rows.
+[ ] lesson.md: front matter complete; the card's sections in order with the card's kinds (the example section split
+    in 2 [example] sections when the card asks for more than 3 examples, and no other change); why first, summary
+    last.
+[ ] The card's number of worked examples, each whole in C++ and in Java with exact input and output; at most 6 "cpp
+    run"/"java run" fences in a section; a slides table where the card asks, last in its section, 5–12 rows.
 [ ] Interview: a line, then 2+ Q/A pairs. Summary ends with the card. Quiz: the card's count, 4 options, one [x].
-[ ] Words near the card's target in English and Hinglish; simple English; numbers as digits; no picture lines.
+[ ] Words 90–120% of the card's target in English and in Hinglish; simple English; numbers as digits.
+[ ] No "![...](...)" image line in the lesson; 1 to 3 "<!-- picture: <name>.webp -->" lines, each with its brief.
+[ ] Quiz: the first 5 revise 5 chapters of the card's previous-stage line when the card asks for it.
 [ ] Twins: same sections, kinds, programs, slides values, Q/A count, quiz answers; no seo_ keys in lesson.hg.md;
     Roman letters only.
 ``````
@@ -3555,7 +3765,8 @@ bold the line to remember) · 1 or 2 [example] (a worked example with numbers) �
 WORDS: 1,600 to 2,200 in English (code and tables count only their words outside code blocks), as many in Hinglish;
 the validator fails under 800 in either.
 - Diagrams are Markdown tables (a page table, a TCP state table, a normal-form split) or a slides table (below). A
-  picture only where a table cannot do it: a line "<!-- picture: <name>.webp -->" and its brief (section 3).
+  picture only where a table cannot do it: a line "<!-- picture: <name>.webp -->" alone in its paragraph (never an
+  "![...](...)" line: we put that in once the picture exists) and its brief (section 3).
 - Code is optional. A small simulation that helps (a page-table lookup, a scheduler) is a whole program run on our
   judge, marked with "run", followed by its input and output:
 ```python run
@@ -3568,7 +3779,8 @@ the validator fails under 800 in either.
 <exactly what it prints>
 ```
   ("cpp run", "java run", "python run", "c run" and "javascript run" are allowed; SQL and shell are shown as plain
-  ```sql / ```text blocks without "run", with their result as a Markdown table.) At most 6 code blocks in a section.
+  ```sql / ```text blocks without "run", with their result as a Markdown table.) At most 6 "run" programs in a
+  section (input, output and plain code blocks do not count).
 - A slides table walks a process step by step (a page lookup, the TCP handshake, a lock wait), as the LAST thing in
   its section, one per section at most:
 > [!STEPS]
@@ -5173,7 +5385,7 @@ ke andar nahi. Har kaam me pehle `--dry-run` ya `--no-run`, phir poora.
 node scripts/content-prompt-inputs.mjs editorial --stage S1 --out /tmp/packets          # P1: S1 ke jin editorials ka long roop baaki
 node scripts/content-prompt-inputs.mjs editorial --chapter for-loop --out /tmp/packets   # ek chapter
 node scripts/content-prompt-inputs.mjs lesson --stage S2 --thin --out /tmp/packets      # P2: 2,500 shabd se kam wale lessons
-node scripts/content-prompt-inputs.mjs markers --out /tmp/packets                       # P4: CONTENT-TODO Kaam 3 ki list
+node scripts/content-prompt-inputs.mjs markers --out /tmp/packets                       # P4: CONTENT-TODO Kaam 3 ki list (27; prime-check-flag P4 ka namoona hai)
 node scripts/content-chapter-cards.mjs --check                                          # P6/P6b: cards curriculum se mel khaate hain
 ```
 
@@ -5187,8 +5399,8 @@ Har packet ek `.txt`; folder zip karke owner ko do. Chapter cards `dsa-cp.json` 
 | P1 editorials | delivery ka `editorials/` | `node scripts/content-intake.mjs <delivery>/editorials --dry-run`, phir bina `--dry-run` (G1–G6: version + 1, `long` aur level ka target, sirf editorial/seo badla, depth `--strict`, worked examples reference se, dupes). Import text-only raasta: runner 0 call |
 | P2 lessons | delivery ka `lessons/` | `content-intake.mjs <delivery>/lessons --dry-run`, phir likho. "needs a run" wale: `node scripts/content-validate.mjs content/launch/<stage>/<chapter>/lesson` (Docker). Picture brief stage ke `LOG.md` me "Pictures needed" ke neeche; picture aaye to `<!-- picture: x -->` ki jagah brief ki `![...]` line, file `images/` me (publish P20b ke baad) |
 | P3, P5, P7 MCQ | ek bundle folder: `manifest.json` (`languages: ["en", "hi-Latn"]`, jo track chahiye) + `mcq/<slug>/item.json` | `placement` jodo (checkpoint ke `reserved` me nahi; unke slugs stage manifest ke `tracks[].checkpoints[].sets` me), phir `node scripts/content-validate.mjs <folder>` (solver gate 9), `content-launch-dupes.mjs` |
-| P4 markers | delivery ka `markers/` | Har `patch.json`: `line_edits` ka `before` file ki us line se milao, `after` likho; `visuals` aur `translations["hi-Latn"].visuals` badlo; `version` patch wala. Phir `node packages/api/dist/content-visuals-cli.js --folder content/launch/<stage> --slug <slug> --unsafe-local` (ya runner) aur item par poora validator |
-| P6 problems (S6–S12) | `content/launch/<stage>/<chapter>/problems/<slug>/` | Poora validator Docker me (gates 3–11), `content-editorial-depth.mjs --strict`, visuals CLI, `content-launch-dupes.mjs`; stage ka naya `manifest.json` (dsa-cp track; module ke English title cards se, Hinglish `dsa-cp.json` se) |
+| P4 markers | delivery ka `markers/` | `node scripts/content-marker-patch.mjs <delivery>/markers --unsafe-local` (ya runner): har `patch.json` ki shakal (sirf 5 keys, version + 1, visual ids wahi), har `line_edits` ka `before` file ki line se, `after` me sirf marker badla; phir scratch copy par patch laga kar trace harness aur `content-validate.mjs --no-run`. Sab PASS ho to wahi command `--write` ke saath (item.json aur references likhta hai). `prime-check-flag` ka patch P4 ke EXAMPLE 1 se `markers/prime-check-flag/patch.json` me save karke saath me lagao. Phir CONTENT-TODO ki Kaam 3 list se wo items hatao |
+| P6 problems (S6–S12) | `content/launch/<stage>/<chapter>/problems/<slug>/` | **Pehle** stage ka naya `manifest.json` (dsa-cp track; module ke English title cards se, Hinglish `dsa-cp.json` se): visuals CLI aur stage import bina iske folder lete hi nahi. Phir poora validator Docker me (gates 3–11), `content-editorial-depth.mjs --strict`, visuals CLI (`--folder content/launch/<stage> --slug <slug>`), `content-launch-dupes.mjs` (poora `content/launch`; scratch copy me stage folders symlink bhi chalte hain, aur 0 items par wo fail karta hai) |
 | P6 checkpoint (78) | stage bundle ke andar ek alag folder (jagah coordinator tay kare; ye kisi chapter ka hissa nahi) | Upar jaisa; `reserved: true`, `placement` nahi; slugs stage manifest ke `checkpoints` me (`sets[0]` pehla, `sets[1]` retake). Publish P44 ke baad |
 | P6b lesson (naya chapter) | `content/launch/<stage>/<chapter>/lesson/` | `node scripts/content-from-docs.mjs <delivery>/lessons/<chapter> --out content/launch/<stage>/<chapter>/lesson --no-base`, phir `placement` (dsa-cp, card ka module, position base), `tags`, `difficulty` card se; validator (gate 8 Docker me). `plans/` owner ke liye rakho (P6 INPUT) |
 | P7 lesson | bundle folder (jaise `content/cs/<subject>/`) | `content-from-docs.mjs ... --no-base`, phir `course` (`dbms`, `os`, `cn`, `ood`), `tags`, `difficulty`, CS track me `placement`; validator |

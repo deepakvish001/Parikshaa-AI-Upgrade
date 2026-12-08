@@ -107,12 +107,18 @@ describe("chapter cards", () => {
     expect(first).toContain("problems: 13 = L0 2 (easy) · L1 8 (easy) · L2 3 (medium)");
     expect(first).toContain("problem positions by level: L0 at 1-2 · L1 at 3-10 · L2 at 11-13");
     expect(first).toContain("10 quiz questions (5 of them revise the previous stage)");
-    // Related candidates are problems that exist: the prerequisites' (S5) own slugs.
-    const related = /related candidates \(problem slugs that exist; use 2-4 of these in "related"\): (.+)/.exec(first)![1]!.split(", ");
+    // Related candidates are problems that exist (the prerequisites' own, in S5), each with what the AI may say of it.
+    const related = first.split("\n").filter((l) => /^- [a-z0-9-]+ \(S[0-5], L[0-4]\): "/.test(l));
     expect(related.length).toBeGreaterThanOrEqual(2);
-    for (const slug of related) expect(slug).toMatch(/^[a-z0-9][a-z0-9-]{0,78}[a-z0-9]$/);
+    expect(first).toContain('- kth-call-in-tree (S5, L2): "The k-th call in the tree" · topics: recursion');
+    // The first chapter of a stage says what its quiz's revision questions may ask about.
+    expect(first).toMatch(/\nprevious stage, for the 5 revision questions: S5, [^\n]*its chapters: recursion-tree-and-leap-of-faith, /);
+    expect(first).toContain("a stub of one function named for the task");
+    expect(first.endsWith("\nauthor: Parikshaa content team")).toBe(true);
     const second = card("heap-internals");
     expect(second).toContain("position base: 100 (the lesson at position 100; its problems at 101-109, easiest first)");
     expect(second).not.toContain("revise the previous stage");
+    expect(second).not.toContain("previous stage, for the 5 revision questions");
+    expect(second).toContain("\nauthor: Parikshaa content team");
   });
 });
