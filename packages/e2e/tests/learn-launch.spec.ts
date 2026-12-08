@@ -110,7 +110,8 @@ for (const [name, viewport] of [
     await expect(article.locator('pre[data-language="cpp"]')).toHaveCount(1);
     await expect(article.locator('pre[data-language="java"]')).toHaveCount(0);
     await expect(article.getByRole("heading", { name: "The shape of a Java program" })).toHaveCount(0);
-    await article.getByRole("link", { name: "C++ from zero" }).click();
+    // The way back sits in the row above the paper (lane 2E, the mock's layout), not inside the article.
+    await page.locator(".ll-top").getByRole("link", { name: "C++ from zero" }).click();
     await expect(page).toHaveURL(new RegExp(`/practice/${SITE}/course/cpp$`));
 
     // A problem in three languages opens in the course's.
