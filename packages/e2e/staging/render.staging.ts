@@ -155,7 +155,7 @@ function check(target: RenderPage, variant: Variant): void {
     );
     // Where the lesson has a dry run (repo), a player: once the API serves the lesson's dry runs (3A), or when asked.
     const dryRuns = target.kind === "lesson" ? (lessonOf.get(target.slug)?.visuals.dryRun ?? 0) : 0;
-    let playerFaults: string[] = [];
+    const playerFaults: string[] = [];
     if (dryRuns > 0) {
       const served = await page.evaluate(async (path) => {
         const r = await fetch(path, { cache: "no-store" }).catch(() => null);
@@ -164,7 +164,11 @@ function check(target: RenderPage, variant: Variant): void {
       }, api(`/lessons/${encodeURIComponent(target.slug)}`));
       metric("page.dryRunsServed", served, info);
       if (served === 0 && !EXPECT_VISUALS) metric("page.playerWaiting", 1, info);
-      else if (seen.players === 0) playerFaults = [`the lesson has ${dryRuns} dry run(s), the API serves ${served} visual(s), the page shows no player (${PLAYER})`];
+      else {
+        // Each of the lesson's dry runs is a document (3A: all 112 of S0-S5's build); its tables are not.
+        if (served !== dryRuns) playerFaults.push(`the lesson has ${dryRuns} dry run(s), the API serves ${served} visual(s)`);
+        if (seen.players === 0) playerFaults.push(`the lesson has ${dryRuns} dry run(s), the API serves ${served} visual(s), the page shows no player (${PLAYER})`);
+      }
     }
     const overflow = await wider(page);
     metric("page.loadMs", loadMs, info);

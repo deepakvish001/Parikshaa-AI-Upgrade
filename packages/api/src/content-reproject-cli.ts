@@ -5,10 +5,14 @@ import { formatReproject, reprojectLive } from "./content-reproject.js";
 /**
  * Write the live rows' text again as publishing writes it now (plan 142p,
  * 142r, lane 1A; content-reproject.ts), with their texts in other languages
- * (plan H3): the published problems' editorials, lessons' bodies and
- * `translations`, their quiz and hands-on problems' `translations`, and the
- * declared tracks' and modules' `translations`, where they differ and still
- * hold what a publish wrote; nothing else.
+ * (plan H3) and their dry runs (lane 3A): the published problems' editorials,
+ * lessons' bodies and `translations`, their quiz and hands-on problems'
+ * `translations`, the declared tracks' and modules' `translations`, and each
+ * DSA problem's and lesson's `content_visuals` rows with the markers that
+ * show them, where they differ and still hold what a publish wrote; nothing
+ * else. A DSA problem's dry run is drawn once the visuals command has built
+ * its doc (content-visuals-cli.ts, content-import.yml `visuals=write`): run
+ * that first.
  *
  *   DATABASE_URL=… npm run reproject -w @parikshaa/api                   # a dry run: how many would be written
  *   DATABASE_URL=… npm run reproject -w @parikshaa/api -- --write [--org ID]
@@ -27,7 +31,8 @@ import { formatReproject, reprojectLive } from "./content-reproject.js";
  * one --org names. A dry run reads the same pages and writes nothing: run it
  * first and read the counts (staging S0-S5, 3 Dec 2026: 2,711 problem rows,
  * 1,672 problems and 841 quiz and 198 hands-on problems; 120 lessons; the
- * dsa-cp track from the 6 stage manifests, 24 modules). A run cut off can be
+ * dsa-cp track from the 6 stage manifests, 24 modules; lane 3A: 112 lesson
+ * dry runs, and one a problem whose trace builds, ~1,644). A run cut off can be
  * run again: a row written is passed over. The content import runs this
  * itself, after the move (content-import-cli.ts).
  *
@@ -68,6 +73,7 @@ try {
   let unfit = 0;
   let failed = 0;
   let changed = 0;
+  let drawn = 0;
   for (const org of orgs) {
     const report = await reprojectLive({ content, practice, prep, orgId: org, dryRun: !write, force, log: (line) => process.stderr.write(`${line}\n`) });
     const rows = [report.problems, report.lessons, report.children];
@@ -77,6 +83,7 @@ try {
     unfit += rows.reduce((n, c) => n + c.unfit, 0);
     failed += report.failed;
     changed += rows.reduce((n, c) => n + c.changed, 0) + report.tracks.changed;
+    drawn += report.problems.visualRows + report.lessons.visualRows;
     if (rows.reduce((n, c) => n + c.rows, 0) + report.tracks.rows + report.drafts + report.missing + report.failed > 0) process.stdout.write(`${formatReproject(org, report)}\n`);
   }
   process.stdout.write(
@@ -86,6 +93,7 @@ try {
       (edited > 0 ? `; ${edited} not as a publish wrote them, left (named above; --force writes them, a staff edit lost)` : "") +
       (unfit > 0 ? `; ${unfit} whose question no longer takes their texts in other languages, left (named above: fix the question, or publish a new version)` : "") +
       (failed > 0 ? `; ${failed} could not be projected or written (named above)` : "") +
+      `; ${drawn} dry runs drawn (problems' and lessons')` +
       "\n",
   );
   if (write && changed > 0) process.exitCode = 1;

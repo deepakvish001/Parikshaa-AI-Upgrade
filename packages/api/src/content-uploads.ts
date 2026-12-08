@@ -26,6 +26,7 @@ import {
   type UploadItemDraft,
   type UploadSource,
   type UploadSummary,
+  type VisualInput,
 } from "@parikshaa/store";
 import { BundleRefused, canonicalJson, checkpointSlugs, contentHash, type Bundle, contentTypeOf, manifestLanguages, readBundle, schemaProblems, unknownCheckpointSlug } from "./content-bundle.js";
 import { NOT_CHECKED, runGates, type Built, type GateOutcome, type Run } from "./content-gates.js";
@@ -45,12 +46,14 @@ import {
   storeHandsOn,
   trackSpecs,
   trackTexts,
+  visualsOf,
   type ProblemProjection,
   type Projection,
   type RowTexts,
   type TrackSpec,
 } from "./content-publish.js";
 import { publishRefusal, type PublishRefusalCode } from "./content-publish-rules.js";
+import { buildItemVisuals, currentVisuals, isTraced, withVisuals, type VisualBuild } from "./content-visuals.js";
 import { CURRICULA } from "./content/curricula.js";
 import { ruleGates, shingles, TextIndex } from "./content-rules.js";
 import { duplicateProblems, inLanguage, languageDocs, LEARN_TYPES, textKept, type LanguageDoc } from "./content-text.js";
@@ -269,6 +272,11 @@ function neverTaken(looks: number, waited: number, error: RunnerUnavailable): Ga
 }
 
 /** The worker's claim on an item went to another worker: it stops, and drops what it found. */
+/** The runner where none is configured: every request refused, as a runner that is down. */
+const NO_RUNNER: Run = async () => {
+  throw new RunnerUnavailable("No runner is configured");
+};
+
 class ClaimLost extends Error {
   constructor() {
     super("Another worker has this item now");
@@ -863,6 +871,9 @@ export class ContentUploads {
     let probe: ProbeOutcome | null = null;
     try {
       gates = (await this.#reused(orgId, claim)) ?? (await runGates(type, claim.item, run, { mode: claim.gates, heartbeat: touch }));
+      // Its traced dry runs, as the visuals command builds them, so an item uploaded from the console gets its player
+      // as the repository's import does (lane 3A).
+      if (gates.problems.length === 0) gates = await this.#traced(claim.item, gates, run);
     } catch (error) {
       failure = error;
       // The item's fault or the runner's, asked while the claim is still kept fresh (the check may wait in a lane).
@@ -907,6 +918,8 @@ export class ContentUploads {
       // And in every other language it has, as its rows would keep it (plan H3).
       if (result.problems.length === 0) result.problems.push(...overlayProblems(type, claim.item, result.built));
       if (projection.kind === "none") result.warnings.push(`not published to Learn: ${projection.reason}`);
+      // A lesson's hand-written dry run that Learn shows as text, and why (a DSA problem's are #traced's).
+      if (type === "lesson") result.warnings.push(...visualsOf(type, claim.item, result.built).asText);
     }
     if (result.problems.length === 0) {
       // A set over 64 KiB goes to storage before any row is written; the draft keeps its reference. A lesson's
@@ -964,6 +977,38 @@ export class ContentUploads {
     const reuse = `${GATES_REUSED} the runner ran nothing: version ${kept.version} passed the runner's gates (${mode}) with the same references, generators, tests, starters and limits, and its tests and outputs stand for this version`;
     const warnings = new Set([reuse, ...(kept.gates === "produce" ? [NOT_CHECKED.produce] : []), ...kept.warnings.filter(gateWarning)]);
     return { problems: [], warnings: [...warnings], built };
+  }
+
+  /**
+   * A DSA problem's traced dry runs (content-visuals.ts; F2 §3.4 step 5) in its built, as the visuals command builds
+   * them after an import: each one built for what the item holds now is kept as it is (the text-only path keeps the
+   * version before's, lane 2A) and the runner runs nothing for it; the rest are built on the runner, two harness runs
+   * each, through the item's own way to it (its retries and heartbeats). A dry run that does not build is a warning,
+   * never a problem: the item passes, and Learn shows its alt text in its place (publishing marks only a dry run its
+   * built holds a doc for: content-publish.ts `visualsOf`). Its built says so (`visualFailures`), and a later version
+   * with the same inputs to it is not run again (the visuals command runs it). A runner that takes none of them is a
+   * warning too: the ones built already are kept. An item with no traced dry run is given back as it came.
+   */
+  async #traced(item: unknown, gates: GateOutcome, run: Run | null): Promise<GateOutcome> {
+    if (!isTraced(item)) return gates;
+    const notBuilt = (why: string) => `dry run not built (Learn shows its alt text until it is): ${why}`;
+    let build: VisualBuild;
+    try {
+      build = await buildItemVisuals(item, run ?? NO_RUNNER, { built: gates.built, knownFailures: true });
+    } catch (error) {
+      if (error instanceof ClaimLost) throw error;
+      const kept = currentVisuals(item, gates.built);
+      return {
+        ...gates,
+        warnings: [...gates.warnings, notBuilt(`the runner did not take its trace (${messageOf(error)}); upload the item again, or run the visuals command`)],
+        built: withVisuals(gates.built, item, kept) as Built,
+      };
+    }
+    return {
+      problems: gates.problems,
+      warnings: [...gates.warnings, ...build.problems.map(notBuilt), ...build.warnings],
+      built: withVisuals(gates.built, item, build.visuals, build.failed) as Built,
+    };
   }
 
   /**
@@ -1040,7 +1085,7 @@ export class ContentUploads {
         : only.map((k) => upload.items.find((i) => i.namespace === k.namespace && i.slug === k.slug) ?? { ...k, status: "missing" as const, version: 0, hash: "" });
     const published: { namespace: ContentNamespace; slug: string; version: number }[] = [];
     const refused: { namespace: ContentNamespace; slug: string; message: string; code?: PublishRefusalCode }[] = [];
-    const site = new SiteWriter(actor.orgId, this.#practice, this.#prep, this.#store);
+    const site = new SiteWriter(actor.orgId, this.#practice, this.#prep, this.#store, this.#log);
     for (const want of wanted) {
       const refuse = (message: string, code?: PublishRefusalCode) => refused.push({ namespace: want.namespace, slug: want.slug, message, ...(code === undefined ? {} : { code }) });
       if (want.status !== "passed") {
@@ -1117,8 +1162,11 @@ export class ContentUploads {
         continue;
       }
       const texts: RowTexts | null = overlaysOf(kept.type, kept.item, built);
+      // With dry runs to draw, the row is written first with each as text (no marker), and the markers go in with
+      // their rows after, in one write (SiteWriter): a text never marks a dry run that has no row.
+      const plain = projection.visuals.length === 0 ? null : { projection: project(kept.type, kept.item, built, "before-3a"), texts: overlaysOf(kept.type, kept.item, built, "before-3a") };
       try {
-        const where = await site.write(projection, kept, upload.manifest, texts);
+        const where = await site.write(projection, kept, upload.manifest, texts, plain);
         const key = { namespace: kept.namespace, slug: kept.slug, version: kept.version, hash: kept.hash };
         // The published version's built is its tests' reference from now on: the bytes stay in storage alone.
         if (await this.#store.markPublished(actor.orgId, key, where, { id: actor.id, name: actor.name }, this.#at(), built === draft ? undefined : built)) {
@@ -1175,6 +1223,7 @@ class SiteWriter {
   readonly #practice: PracticeStore;
   readonly #prep: PrepStore;
   readonly #content: ContentStore;
+  readonly #log: (line: string) => void;
   #problems: Map<string, { id: string; position: number }> | null = null;
   #next = 0;
   #tracks: Map<
@@ -1200,11 +1249,12 @@ class SiteWriter {
   /** Each track's module titles as the site had them before this publish (a new track: none). */
   readonly #stored = new Map<string, readonly string[]>();
 
-  constructor(orgId: OrgId, practice: PracticeStore, prep: PrepStore, content: ContentStore) {
+  constructor(orgId: OrgId, practice: PracticeStore, prep: PrepStore, content: ContentStore, log: (line: string) => void = () => undefined) {
     this.#orgId = orgId;
     this.#practice = practice;
     this.#prep = prep;
     this.#content = content;
+    this.#log = log;
   }
 
   async #problemsBySlug() {
@@ -1256,13 +1306,29 @@ class SiteWriter {
 
   /**
    * Write an item's projection to the site, with its texts in its other languages (`texts`, plan H3: its own language
-   * first, then each translation's, as `overlaysOf` makes them; null, none).
+   * first, then each translation's, as `overlaysOf` makes them; null, none), and its dry runs (lane 3A).
+   *
+   * A projection with dry runs to draw comes with `plain`, the same in `before-3a` (each dry run as text, no marker):
+   * the row is written with that first, and then its `content_visuals` rows and the text that marks them in one
+   * transaction (`#visuals`), so no reader ever finds a marker without its row. Should that write fail, the version
+   * is still published, each dry run as its alt text, the rows of the version before as they were; the log says so,
+   * and re-projecting (content-reproject.ts) writes them, as it does for a row an earlier server published.
    */
   async write(
     projection: Exclude<Projection, { kind: "none" }>,
-    kept: { readonly type: ContentType; readonly problemId: string | null; readonly lessonId: string | null; readonly children: Readonly<Record<string, string>>; readonly item: unknown; readonly uploadId: string },
+    kept: {
+      readonly type: ContentType;
+      readonly slug: string;
+      readonly version: number;
+      readonly problemId: string | null;
+      readonly lessonId: string | null;
+      readonly children: Readonly<Record<string, string>>;
+      readonly item: unknown;
+      readonly uploadId: string;
+    },
     manifest: unknown,
     texts: RowTexts | null = null,
+    plain: { readonly projection: Projection; readonly texts: RowTexts | null } | null = null,
   ) {
     const placement = ((kept.item as { placement?: Placement[] }).placement ?? []) as Placement[];
     // The item's own language: its lesson's quiz and hands-on problems are in it too.
@@ -1270,16 +1336,21 @@ class SiteWriter {
     const textLanguage: TextLanguage = isTextLanguage(own) ? own : "en";
     // Its page's search fields (migration 0090): the item's, or none, in place of the version before's.
     const seo = pageSeo(kept.type, kept.item);
+    // What the row gets first: with dry runs to draw, the text without their markers (`plain`), else the text itself.
+    const first = plain === null ? { projection, texts } : plain;
     if (projection.kind === "problem") {
-      const problemId = await this.#problem(projection.problem, kept.problemId, textLanguage, (texts?.main ?? {}) as Translations<ProblemTextOverlay>);
+      const shown = first.projection.kind === "problem" ? first.projection.problem : projection.problem;
+      const problemId = await this.#problem({ ...projection.problem, editorial: shown.editorial }, kept.problemId, textLanguage, (first.texts?.main ?? {}) as Translations<ProblemTextOverlay>);
       await this.#content.setSeo(this.#orgId, { namespace: "problem", id: problemId, seo });
+      await this.#visuals(kept, { namespace: "problem", id: problemId }, projection.visuals, plain === null ? null : { text: projection.problem.editorial, translations: texts?.main ?? {} });
       await this.#place(placement, manifest, [{ problemId }]);
       return { problemId };
     }
     const l = projection.lesson;
+    const body = first.projection.kind === "lesson" ? first.projection.lesson.body : l.body;
     let lesson;
     try {
-      const draft = { slug: l.slug, title: l.title, body: l.body, videoUrl: l.videoUrl, estMinutes: l.estMinutes, published: true, textLanguage, translations: (texts?.main ?? {}) as Translations<LessonTextOverlay> };
+      const draft = { slug: l.slug, title: l.title, body, videoUrl: l.videoUrl, estMinutes: l.estMinutes, published: true, textLanguage, translations: (first.texts?.main ?? {}) as Translations<LessonTextOverlay> };
       lesson = await this.#prep.saveLesson(this.#orgId, kept.lessonId, draft);
       if (lesson === null) lesson = await this.#prep.saveLesson(this.#orgId, null, draft);
     } catch (error) {
@@ -1287,11 +1358,37 @@ class SiteWriter {
       throw error;
     }
     await this.#content.setSeo(this.#orgId, { namespace: "lesson", id: lesson!.id, seo });
+    await this.#visuals(kept, { namespace: "lesson", id: lesson!.id }, projection.visuals, plain === null ? null : { text: l.body, translations: texts?.main ?? {} });
     const children: Record<string, string> = {};
     for (const p of [...projection.quiz, ...projection.handsOn]) children[p.slug] = await this.#problem(p, kept.children[p.slug] ?? null, textLanguage, texts?.children[p.slug] ?? {});
     await this.#prep.setLessonQuiz(this.#orgId, lesson!.id, projection.quiz.map((q) => children[q.slug]!));
     await this.#place(placement, manifest, [{ lessonId: lesson!.id }, ...projection.handsOn.map((h) => ({ problemId: children[h.slug]! }))]);
     return { lessonId: lesson!.id, children };
+  }
+
+  /**
+   * A DSA problem's or lesson's dry runs: its `content_visuals` rows made exactly `visuals` (a new version without one
+   * removes the rows of the version before), and, with `marked`, the text and texts in other languages that mark them,
+   * in the same transaction (ContentStore.setLiveText). A failure is logged and leaves the row as `write` wrote it.
+   */
+  async #visuals(
+    kept: { readonly type: ContentType; readonly slug: string; readonly version: number },
+    owner: { readonly namespace: ContentNamespace; readonly id: string },
+    visuals: readonly VisualInput[],
+    marked: { readonly text: string; readonly translations: RowTexts["main"] } | null,
+  ): Promise<void> {
+    if (kept.type !== "dsa-problem" && kept.type !== "lesson") return;
+    const what = `${owner.namespace} ${kept.slug} v${kept.version}`;
+    try {
+      const written = await this.#content.setLiveText(this.#orgId, {
+        ...owner,
+        ...(marked === null ? {} : { text: marked.text, translations: marked.translations }),
+        visuals: { item: { slug: kept.slug, version: kept.version }, list: visuals },
+      });
+      if (!written) this.#log(`${this.#orgId}: ${what}: its row went before its dry runs were written; published with each as its alt text`);
+    } catch (error) {
+      this.#log(`${this.#orgId}: ${what}: its ${visuals.length} dry runs could not be written (${messageOf(error)}); published with each as its alt text: re-projecting writes them`);
+    }
   }
 
   /** Put an item (and what follows it: a lesson's hands-on tasks) in each track and module its placement names. */

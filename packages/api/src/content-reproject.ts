@@ -7,9 +7,11 @@ import {
   type ContentStore,
   type LiveChild,
   type LiveTextItem,
+  type LiveVisual,
   type PracticeStore,
   type PrepStore,
   type Translations,
+  type VisualInput,
 } from "@parikshaa/store";
 import type { z } from "zod";
 import type { Built } from "./content-gates.js";
@@ -37,6 +39,11 @@ import { overlaysOf, pageSeo, project, TEXT_FORMATS, trackSpecs, trackTexts, typ
  *   (`timeMsByLanguage`, plan P35g; lane 2A): the S0-S5 rows have only the
  *   largest. Nothing else of the question;
  * - the row's search fields (`seo`, migration 0090), as the item gives them;
+ * - the dry runs Learn draws (lane 3A, `visualsOf`): a DSA problem's traced
+ *   ones whose doc its kept built holds for what it holds now (the visuals
+ *   command builds them: content-visuals.ts), a lesson's hand-written ones;
+ *   their `content_visuals` rows and the markers in the text, in the same
+ *   write (a row published before lane 3A has each as text, and none);
  * - a lesson's quiz and hands-on problems' `translations` (their editorials
  *   are the quiz's explanation and the task's solution as written, which
  *   this changes in no language: their own text is never written).
@@ -46,8 +53,9 @@ import { overlaysOf, pageSeo, project, TEXT_FORMATS, trackSpecs, trackTexts, typ
  * built, a title.
  *
  * Only a row that still holds what a publish wrote is written: its text as
- * publishing writes it now, or as it wrote it before (`TEXT_FORMATS`: from plan
- * 142p until lane 1A, and before 142p), exactly; a quiz or hands-on problem
+ * publishing writes it now, or as it wrote it before (`TEXT_FORMATS`: from lane
+ * 1A until lane 3A, from plan 142p until lane 1A, and before 142p), exactly; a
+ * quiz or hands-on problem
  * whose title, stem and editorial are as the publish wrote them. A row holding
  * none was edited on the site (the console's PUT of a problem or a lesson does
  * not lock a content-managed row until P10), or published by an older server:
@@ -96,6 +104,10 @@ export interface ReprojectCounts {
   readonly limits: number;
   /** Of `differ`, not `edited`: the search fields differ (`seo`, migration 0090). */
   readonly seo: number;
+  /** Of `differ`, not `edited`: the dry runs Learn draws differ from the rows `content_visuals` holds (a row published before lane 3A has none). */
+  readonly visuals: number;
+  /** The dry runs Learn draws for the rows read (`visualsOf`): the `content_visuals` rows they hold once written. */
+  readonly visualRows: number;
   /** Written again. */
   readonly rewritten: number;
   /** Left: the row changed between the read and the write (a publish, a staff edit). The next run takes it again. */
@@ -146,7 +158,7 @@ export interface ReprojectReport {
 }
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
-const counts = (): Mutable<ReprojectCounts> => ({ rows: 0, differ: 0, text: 0, translations: 0, limits: 0, seo: 0, rewritten: 0, changed: 0, edited: 0, unfit: 0 });
+const counts = (): Mutable<ReprojectCounts> => ({ rows: 0, differ: 0, text: 0, translations: 0, limits: 0, seo: 0, visuals: 0, visualRows: 0, rewritten: 0, changed: 0, edited: 0, unfit: 0 });
 
 /** JSON with every object's keys in order: two values with the same content give the same text, as jsonb keeps them in its own order. */
 function canonical(value: unknown): string {
@@ -162,13 +174,15 @@ function canonical(value: unknown): string {
   return JSON.stringify(value ?? null);
 }
 
-/** The text publishing writes for the item in a format: a problem's editorial, a lesson's body. Null for what Learn has no page for. */
-function textIn(live: LiveTextItem, built: Built, format: TextFormat): string | null {
-  const projected = project(live.type, live.item, built, format);
+/** A projection's text: a problem's editorial, a lesson's body. Null for what Learn has no page for. */
+function textOfProjection(projected: ReturnType<typeof project>): string | null {
   if (projected.kind === "problem") return projected.problem.editorial;
   if (projected.kind === "lesson") return projected.lesson.body;
   return null;
 }
+
+/** The text publishing writes for the item in a format. */
+const textIn = (live: LiveTextItem, built: Built, format: TextFormat): string | null => textOfProjection(project(live.type, live.item, built, format));
 
 /** What publishing writes for an item now: its text, its texts in other languages, and a lesson's quiz and hands-on problems as Learn shows them. */
 interface Wanted {
@@ -181,15 +195,18 @@ interface Wanted {
   readonly limits: CodeLimits | undefined;
   /** Its search fields as publishing writes them now (null: none). */
   readonly seo: ContentSeo | null;
+  /** The dry runs Learn draws, as publishing writes them now: the text marks each, and each is a `content_visuals` row. */
+  readonly visuals: readonly VisualInput[];
 }
 
 function wanted(live: LiveTextItem): Wanted | null {
-  // Only what the text needs of the built: an MCQ's values, a problem's visible tests (their explanations).
+  // Only what the text needs of the built: an MCQ's values, a problem's visible tests (their explanations), a DSA
+  // problem's traced dry runs.
   const built = (live.built ?? {}) as Built;
-  const text = textIn(live, built, "now");
-  const texts = text === null ? null : overlaysOf(live.type, live.item, built);
-  if (text === null || texts === null) return null;
   const projected = project(live.type, live.item, built);
+  const text = textOfProjection(projected);
+  const texts = text === null ? null : overlaysOf(live.type, live.item, built);
+  if (text === null || texts === null || projected.kind === "none") return null;
   const question = projected.kind === "problem" ? projected.problem.question : null;
   return {
     text,
@@ -198,7 +215,23 @@ function wanted(live: LiveTextItem): Wanted | null {
     children: projected.kind === "lesson" ? [...projected.quiz, ...projected.handsOn] : [],
     limits: question?.kind === "code" ? question.limits : undefined,
     seo: pageSeo(live.type, live.item),
+    visuals: projected.visuals,
   };
+}
+
+/**
+ * A visual's row as `content_visuals` keeps it, but its doc (its hash stands for it), and the item and version it is
+ * from: equal for the rows a write would leave as they are (`VisualStore.replaceFor`).
+ */
+const visualRowKey = (v: VisualInput | LiveVisual, item: { readonly slug: string; readonly version: number }) =>
+  canonical({ key: v.key, kind: v.kind, source: v.source, lockedWith: v.lockedWith, alt: v.alt, size: v.size, hash: v.hash, bytes: v.bytes, frames: v.frames, item });
+
+/** Whether the live rows' visuals are not the ones the item's text marks now. */
+function visualsDiffer(live: LiveTextItem, want: readonly VisualInput[], rows: readonly LiveVisual[]): boolean {
+  const item = { slug: live.slug, version: live.version };
+  const wanted = want.map((v) => visualRowKey(v, item)).sort();
+  const held = rows.map((v) => visualRowKey(v, { slug: v.itemSlug, version: v.itemVersion })).sort();
+  return wanted.join("\n") !== held.join("\n");
 }
 
 /** Whether a lesson's quiz or hands-on problem still holds what its publish wrote (its title, stem and editorial). */
@@ -273,8 +306,10 @@ export async function reprojectLive(options: {
       const translationsDiffer = canonical(row.translations) !== canonical(want.texts.main);
       const limitsDiffer = want.limits !== undefined && canonical(row.limits) !== canonical(want.limits);
       const seoDiffers = canonical(row.seo) !== canonical(want.seo);
+      const visualRowsDiffer = visualsDiffer(live, want.visuals, row.visuals);
       const published = want.published.includes(row.text);
-      if (!textDiffers && !translationsDiffer && !limitsDiffer && !seoDiffers) {
+      c.visualRows += want.visuals.length;
+      if (!textDiffers && !translationsDiffer && !limitsDiffer && !seoDiffers && !visualRowsDiffer) {
         // As publishing writes it: its quiz and hands-on problems below may still want theirs.
       } else if (!published && !force) {
         c.differ++;
@@ -291,7 +326,9 @@ export async function reprojectLive(options: {
           if (translationsDiffer) c.translations++;
           if (limitsDiffer) c.limits++;
           if (seoDiffers) c.seo++;
+          if (visualRowsDiffer) c.visuals++;
           if (!dryRun) {
+            // The markers and their rows in one write: a text never marks a dry run that has no row.
             const write = {
               namespace: live.namespace,
               id: row.id,
@@ -300,6 +337,7 @@ export async function reprojectLive(options: {
               translations: want.texts.main,
               ...(limitsDiffer && want.limits !== undefined ? { limits: want.limits } : {}),
               ...(seoDiffers ? { seo: want.seo } : {}),
+              ...(visualRowsDiffer ? { visuals: { item: { slug: live.slug, version: live.version }, list: want.visuals } } : {}),
             };
             const wrote = await guarded(() => content.setLiveText(orgId, write), `${what} v${live.version}`);
             if (wrote === true) {
@@ -309,6 +347,7 @@ export async function reprojectLive(options: {
                 ...(translationsDiffer ? [`texts in ${Object.keys(want.texts.main).join(", ") || "no other language"}`] : []),
                 ...(limitsDiffer ? ["time limits"] : []),
                 ...(seoDiffers ? ["search fields"] : []),
+                ...(visualRowsDiffer ? [`dry runs (${want.visuals.length} drawn, ${row.visuals.length} before)`] : []),
               ];
               log(`${orgId}: ${what} v${live.version}: ${parts.join(" and ")} written again${published ? "" : ", over text a publish did not write (--force)"}`);
             } else if (wrote === false) {
@@ -409,11 +448,12 @@ export function formatReproject(orgId: OrgId, r: ReprojectReport): string {
   const edited = (c: ReprojectCounts) =>
     (c.edited > 0 ? `; ${c.edited} not as a publish wrote them, left (listed above)` : "") +
     (c.unfit > 0 ? `; ${c.unfit} whose row would refuse their texts in other languages (a question edited on the site), left (listed above)` : "");
-  const parts = (c: ReprojectCounts) => `${c.text} text, ${c.translations} texts in other languages, ${c.limits} time limits, ${c.seo} search fields`;
+  const parts = (c: ReprojectCounts) => `${c.text} text, ${c.translations} texts in other languages, ${c.limits} time limits, ${c.seo} search fields, ${c.visuals} dry runs`;
+  const drawn = (c: ReprojectCounts) => (c.visualRows > 0 ? `; ${c.visualRows} dry runs drawn` : "");
   const line = (what: string, c: ReprojectCounts) =>
     r.dryRun
-      ? `  ${what}: ${c.differ - c.edited - c.unfit} of ${c.rows} would be written again (${parts(c)})${edited(c)}`
-      : `  ${what}: ${c.rewritten} written again (${parts(c)}), ${c.changed} changed meanwhile (run again), of ${c.rows}; ${c.rows - c.differ} already as publishing writes them${edited(c)}`;
+      ? `  ${what}: ${c.differ - c.edited - c.unfit} of ${c.rows} would be written again (${parts(c)})${edited(c)}${drawn(c)}`
+      : `  ${what}: ${c.rewritten} written again (${parts(c)}), ${c.changed} changed meanwhile (run again), of ${c.rows}; ${c.rows - c.differ} already as publishing writes them${edited(c)}${drawn(c)}`;
   const t = r.tracks;
   return [
     `${orgId}: ${r.dryRun ? "dry run, nothing changed" : "the live rows' text written again as publishing writes it now"}`,

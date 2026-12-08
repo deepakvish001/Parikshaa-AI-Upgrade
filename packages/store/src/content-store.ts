@@ -5,6 +5,7 @@ import { problemTextOverlay, type PracticeScope, type ProblemTextOverlay } from 
 import { lessonTextOverlay, moduleTextOverlay, trackTextOverlay, type LessonTextOverlay, type ModuleTextOverlay, type TrackTextOverlay } from "./prep-store.js";
 import type { SqlExecutor, TransactionSettings } from "./sql.js";
 import { storedTranslations, translationsOf, type Translations } from "./translations.js";
+import { VisualStore, type StoredVisualKind, type VisualAlt, type VisualFrom, type VisualInput, type VisualLock, type VisualSize, type VisualSource } from "./visual-store.js";
 
 /**
  * Bulk content uploads (migration 0075; docs/content/CONTENT-FORMAT.md, tracker
@@ -1361,9 +1362,12 @@ export class ContentStore {
    * problem's visible tests without their input and output, or its stored
    * set's reference with the samples, which its examples' explanations go
    * on); the live row's text, language, translations and `updated_at` as
-   * read; and a lesson's quiz and hands-on problems' rows (`children`). Where
-   * a newer version is kept as a draft over it, the published version's item
-   * is gone, and only the versions.
+   * read; and a lesson's quiz and hands-on problems' rows (`children`). A
+   * DSA problem's traced dry runs (`built.visuals`, which its editorial's
+   * markers and its `content_visuals` rows are made from: lane 3A), and the
+   * row's live visuals as `content_visuals` holds them, without their docs.
+   * Where a newer version is kept as a draft over it, the published version's
+   * item is gone, and only the versions.
    *
    * Paged as `inlineTests` is (inline-tests.ts): the WHERE holds no jsonb
    * operator, and the item (and what of the built is read) are read on the
@@ -1385,6 +1389,7 @@ export class ContentStore {
         values: unknown;
         shown: unknown;
         stored: unknown;
+        visuals: unknown;
         children: Record<string, string> | null;
         row_id: string | null;
         text: string | null;
@@ -1393,6 +1398,7 @@ export class ContentStore {
         fit: LiveFit | null;
         limits: unknown;
         seo: unknown;
+        live_visuals: unknown;
         seen: string | null;
       }>(
         `SELECT k.namespace, k.slug, k.type, k.version, k.published_version, k.kept,
@@ -1403,6 +1409,7 @@ export class ContentStore {
                              FROM jsonb_array_elements(k.built->'tests') WITH ORDINALITY AS x(t, n)
                             WHERE t->'hidden' = 'false'::jsonb) END AS shown,
                 CASE WHEN k.kept AND k.type IN ('dsa-problem', 'sql-problem') AND jsonb_typeof(k.built->'storedTests') = 'object' THEN k.built->'storedTests' END AS stored,
+                CASE WHEN k.kept AND k.type = 'dsa-problem' AND jsonb_typeof(k.built->'visuals') = 'array' THEN k.built->'visuals' END AS visuals,
                 CASE WHEN k.kept THEN k.children END AS children,
                 coalesce(p.id, l.id) AS row_id,
                 CASE WHEN k.kept THEN coalesce(p.editorial, l.body) END AS text,
@@ -1411,6 +1418,11 @@ export class ContentStore {
                 CASE WHEN k.kept AND p.id IS NOT NULL THEN ${fitOf("p.question")} END AS fit,
                 CASE WHEN k.kept THEN p.question->'limits' END AS limits,
                 CASE WHEN k.kept THEN coalesce(p.seo, l.seo) END AS seo,
+                CASE WHEN k.kept THEN (SELECT coalesce(jsonb_agg(jsonb_build_object('key', v.visual_key, 'kind', v.kind, 'source', v.source, 'lockedWith', v.locked_with,
+                                                                     'alt', v.alt, 'size', v.size, 'hash', v.hash, 'bytes', v.bytes, 'frames', v.frames,
+                                                                     'itemSlug', v.item_slug, 'itemVersion', v.item_version) ORDER BY v.visual_key), '[]'::jsonb)
+                                         FROM content_visuals v
+                                        WHERE v.org_id = $1 AND (v.problem_id = p.id OR v.lesson_id = l.id)) END AS live_visuals,
                 coalesce(p.updated_at, l.updated_at)::text AS seen
            FROM (SELECT namespace, slug, type, version, published_version, problem_id, lesson_id, item, built, children,
                         version = published_version AND hash = published_hash AS kept
@@ -1439,6 +1451,7 @@ export class ContentStore {
         if (isObject(r.values)) built.values = r.values;
         if (Array.isArray(r.shown)) built.tests = r.shown;
         if (isObject(r.stored)) built.storedTests = r.stored;
+        if (Array.isArray(r.visuals)) built.visuals = r.visuals;
         return {
           namespace: r.namespace,
           slug: r.slug,
@@ -1460,6 +1473,7 @@ export class ContentStore {
                   fit: r.fit ?? null,
                   limits: r.limits ?? null,
                   seo: r.seo ?? null,
+                  visuals: Array.isArray(r.live_visuals) ? (r.live_visuals as LiveVisual[]).map((v) => ({ ...v, bytes: Number(v.bytes), frames: Number(v.frames), itemVersion: Number(v.itemVersion) })) : [],
                 },
           children:
             r.kept && r.namespace === "lesson" && isObject(r.children)
@@ -1480,31 +1494,40 @@ export class ContentStore {
   /**
    * Write a live problem's or lesson's text again (`text`, its editorial or
    * body; absent, as it is) and its texts in other languages (with a code
-   * problem's question's `limits` and the row's search fields, when given;
-   * absent, as they are), in one write,
-   * only if the row is as it was read (`seen`, its `updated_at`): re-projecting
-   * a live row (plan 142p, plan H3). One write, so a second guarded write never
-   * finds the row changed by the first (NEXT-UI, H2 note a). The translations
-   * are checked as every write of them is (practice-store.ts, prep-store.ts):
-   * the strict overlays, never the row's own language, and a problem's against
-   * its question (its options one for each, its explanations on tests the
-   * learner is shown): one that does not fit throws, and nothing is written
-   * (`liveTextRefusal`, with the question read as `liveTexts` reads it, so a
-   * dry run names what this refuses). Nothing else of the row changes. False
-   * when it changed since.
+   * problem's question's `limits`, the row's search fields and its visuals,
+   * when given; absent, as they are), in one transaction, only if the row is
+   * as it was read (`seen`, its `updated_at`; absent, whatever it holds: a
+   * publish that has just written it): re-projecting a live row (plan 142p,
+   * plan H3, lane 3A), and a publish's dry runs. One write, so a second
+   * guarded write never finds the row changed by the first (NEXT-UI, H2 note
+   * a), and a text's `[[visual:<key>]]` markers are never written without
+   * their rows (`visuals`: the owner's `content_visuals` made exactly these,
+   * `VisualStore.replaceFor`, in the same transaction; a row it refuses
+   * writes none of it). The translations are checked as every write of them
+   * is (practice-store.ts, prep-store.ts): the strict overlays, never the
+   * row's own language, and a problem's against its question (its options
+   * one for each, its explanations on tests the learner is shown): one that
+   * does not fit throws, and nothing is written (`liveTextRefusal`, with the
+   * question read as `liveTexts` reads it, so a dry run names what this
+   * refuses). Nothing else of the row changes. False when it changed since,
+   * or is gone.
    */
   async setLiveText(
     orgId: OrgId,
     write: {
       readonly namespace: ContentNamespace;
       readonly id: string;
-      readonly seen: string;
+      /** Its `updated_at` as read; absent, written whatever it holds. */
+      readonly seen?: string;
       readonly text?: string;
-      readonly translations: Translations<ProblemTextOverlay> | Translations<LessonTextOverlay>;
+      /** Its texts in other languages in place of its own; absent, as they are. */
+      readonly translations?: Translations<ProblemTextOverlay> | Translations<LessonTextOverlay>;
       /** A code problem's question's `limits` in place of its own (plan P35g: each language's time limit); absent, as they are. Nothing else of the question. */
       readonly limits?: CodeLimits;
       /** The row's search fields (migration 0090; null, none); absent, as they are. */
       readonly seo?: ContentSeo | null;
+      /** Its live visuals, exactly these, from the item's version (`content_visuals`, lane 3A); absent, as they are. */
+      readonly visuals?: { readonly item: VisualFrom; readonly list: readonly VisualInput[] };
     },
   ): Promise<boolean> {
     const lesson = write.namespace === "lesson";
@@ -1515,16 +1538,22 @@ export class ContentStore {
     const column = lesson ? "body" : "editorial";
     if (lesson && write.limits !== undefined) throw new Error(`prep_lessons ${write.id}: a lesson has no question to hold limits`);
     const seo = write.seo === undefined || write.seo === null ? null : JSON.stringify(contentSeo.parse(write.seo));
-    const question = lesson ? "NULL::text AS kind, NULL::jsonb AS languages, NULL::text AS language" : "question->>'kind' AS kind, question->'languages' AS languages, question->>'language' AS language";
+    // Only what the checks of what is written need of the question: its fit for texts in other languages, its
+    // languages for limits; nothing of it for a write of the visuals alone (a publish's DSA problem without a dry run).
+    const question =
+      lesson || write.limits === undefined ? "NULL::text AS kind, NULL::jsonb AS languages, NULL::text AS language" : "question->>'kind' AS kind, question->'languages' AS languages, question->>'language' AS language";
+    const fit = lesson || write.translations === undefined ? "NULL::jsonb" : fitOf("question");
     return this.#sql.transaction(async (tx) => {
       const [row] = await tx.query<{ fit: LiveFit | null; text_language: string; kind: string | null; languages: unknown; language: string | null }>(
-        `SELECT ${lesson ? "NULL::jsonb" : fitOf("question")} AS fit, text_language, ${question}
-           FROM ${table} WHERE org_id = $1 AND id = $2 AND updated_at = $3::timestamptz FOR UPDATE`,
-        [orgId, write.id, write.seen],
+        `SELECT ${fit} AS fit, text_language, ${question}
+           FROM ${table} WHERE org_id = $1 AND id = $2 AND ($3::timestamptz IS NULL OR updated_at = $3::timestamptz) FOR UPDATE`,
+        [orgId, write.id, write.seen ?? null],
       );
       if (row === undefined) return false;
-      const refused = liveTextRefusal({ namespace: write.namespace, textLanguage: row.text_language, fit: row.fit }, write.translations);
-      if (refused !== null) throw new Error(`${table} ${write.id}: ${refused}`);
+      if (write.translations !== undefined) {
+        const refused = liveTextRefusal({ namespace: write.namespace, textLanguage: row.text_language, fit: row.fit }, write.translations);
+        if (refused !== null) throw new Error(`${table} ${write.id}: ${refused}`);
+      }
       if (write.limits !== undefined) {
         // Checked as a question's are (core validate.ts), against the languages its question offers.
         if (row.kind !== "code") throw new Error(`${table} ${write.id}: limits on a question that is not code (${row.kind ?? "none"})`);
@@ -1532,9 +1561,13 @@ export class ContentStore {
         const wrong = codeLimitsProblems(write.limits, languages, "limits");
         if (wrong.length > 0) throw new Error(`${table} ${write.id}: ${wrong.map((p) => `${p.path}: ${p.message}`).join("; ")}`);
       }
+      // The rows first, in a savepoint of this transaction: one refused leaves the text as it was.
+      if (write.visuals !== undefined) await new VisualStore(tx).replaceFor(tx, orgId, { kind: write.namespace, id: write.id }, write.visuals.item, write.visuals.list);
+      // Its visuals alone (a publish's new version without a dry run): the row is as it was, its `updated_at` too.
+      if (write.text === undefined && write.translations === undefined && write.seo === undefined && write.limits === undefined) return true;
       const setLimits = write.limits === undefined ? "" : ", question = jsonb_set(question, '{limits}', $7::jsonb)";
       await tx.query(
-        `UPDATE ${table} SET ${column} = COALESCE($3, ${column}), translations = $4::jsonb, seo = CASE WHEN $5::boolean THEN $6::jsonb ELSE seo END${setLimits}, updated_at = now()
+        `UPDATE ${table} SET ${column} = COALESCE($3, ${column}), translations = COALESCE($4::jsonb, translations), seo = CASE WHEN $5::boolean THEN $6::jsonb ELSE seo END${setLimits}, updated_at = now()
           WHERE org_id = $1 AND id = $2`,
         [orgId, write.id, write.text ?? null, stored, write.seo !== undefined, seo, ...(write.limits === undefined ? [] : [JSON.stringify(write.limits)])],
       );
@@ -1742,7 +1775,7 @@ export interface LiveTextItem {
   /**
    * What of the published version's built its text needs, when its item is the one kept (else null): an MCQ's
    * `values`; a DSA or SQL problem's visible `tests` without their input and output, or its `storedTests` (the
-   * reference, with the samples). Never a hidden test.
+   * reference, with the samples); a DSA problem's traced dry runs (`visuals`, lane 3A). Never a hidden test.
    */
   readonly built: Readonly<Record<string, unknown>> | null;
   /** An MCQ's solver values for its default set, kept with its built; null for any other item. */
@@ -1764,9 +1797,26 @@ export interface LiveTextItem {
     readonly limits: unknown;
     /** Its search fields as read (migration 0090), when its item is the one kept; null for none. */
     readonly seo: unknown;
+    /** Its live visuals as `content_visuals` holds them (lane 3A), by key, without their docs, when its item is the one kept. */
+    readonly visuals: readonly LiveVisual[];
   } | null;
   /** A lesson's quiz and hands-on problems whose rows are there, when its item is the one kept; none for the rest. */
   readonly children: readonly LiveChild[];
+}
+
+/** A live visual as `ContentStore.liveTexts` reads it: what publishing wrote of it (`VisualInput`), its doc by its hash alone. */
+export interface LiveVisual {
+  readonly key: string;
+  readonly kind: StoredVisualKind;
+  readonly source: VisualSource;
+  readonly lockedWith: VisualLock;
+  readonly alt: VisualAlt;
+  readonly size: VisualSize;
+  readonly hash: string;
+  readonly bytes: number;
+  readonly frames: number;
+  readonly itemSlug: string;
+  readonly itemVersion: number;
 }
 
 /** A lesson's quiz or hands-on problem as Learn shows it (`LiveTextItem.children`): its own text, and the rest as read. */
