@@ -196,19 +196,37 @@ export const countedExit = (event: ProctorEventLike): boolean => event.kind === 
 
 export const DISPLAY_NAME_MIN = 2;
 export const DISPLAY_NAME_MAX = 40;
+/** At most this many combining marks on one letter: enough for any Indian script (ड़ें: a nukta, a vowel sign, a bindu). */
+export const DISPLAY_NAME_MARKS = 3;
 const DISPLAY_NAME = /^[\p{L}\p{M}\p{N} ._-]+$/u;
+/** Characters that draw nothing (soft hyphen, fillers, joiners, direction marks, variation selectors...). */
+const INVISIBLE = /\p{Default_Ignorable_Code_Point}/u;
+/** A combining mark on nothing (the start, a space, a dot), or more than {@link DISPLAY_NAME_MARKS} (3) on one letter. */
+const LOOSE_MARKS = /(?:^|[^\p{L}\p{N}\p{M}])\p{M}|\p{M}{4,}/u;
+const LATIN = /\p{Script=Latin}/u;
+const LOOKALIKE_SCRIPTS = /[\p{Script=Cyrillic}\p{Script=Greek}]/u;
+
+/** A name as a scoreboard keeps it: composed (NFC), so two names that look the same are the same text. */
+export const normalDisplayName = (name: string): string => name.normalize("NFC");
 
 /**
- * Why a name may not be shown on a scoreboard; null when it may. Letters of any script, digits, spaces, ".", "-" and
- * "_", 2 to 40 of them, with a letter or digit, nothing around it. That leaves out every control, direction and
- * zero-width character, so no name can turn the board's text around or hide another's (migration 0092 holds the same).
+ * Why a name may not be shown on a scoreboard; null when it may. The service passes it through
+ * {@link normalDisplayName} first and stores that. Letters of any script, digits, spaces, ".", "-" and "_", 2 to 40 of
+ * them, with a letter or digit, nothing around it, composed (NFC). That leaves out every control, direction, zero-width
+ * and other invisible character, stacks of accents, and Latin mixed with Cyrillic or Greek (a Cyrillic "о" in
+ * "tourist"), so no name can turn the board's text around, look blank, or pass for another's. Migration 0092 holds
+ * the length, the spaces around, NFC and the invisible characters too.
  */
 export function displayNameProblem(name: string): string | null {
+  if (name !== normalDisplayName(name)) return "A name is kept in its composed form (NFC).";
   const length = [...name].length;
   if (length < DISPLAY_NAME_MIN || length > DISPLAY_NAME_MAX) return `A name is ${DISPLAY_NAME_MIN} to ${DISPLAY_NAME_MAX} characters.`;
   if (name !== name.trim()) return "A name does not start or end with a space.";
   if (!DISPLAY_NAME.test(name)) return "A name has letters, digits, spaces, '.', '-' and '_' only.";
+  if (INVISIBLE.test(name)) return "A name has no invisible characters.";
+  if (LOOSE_MARKS.test(name)) return `A name's accents sit on a letter, at most ${DISPLAY_NAME_MARKS} on each.`;
   if (!/[\p{L}\p{N}]/u.test(name)) return "A name has a letter or a digit.";
+  if (LATIN.test(name) && LOOKALIKE_SCRIPTS.test(name)) return "A name does not mix Latin letters with Cyrillic or Greek ones.";
   return null;
 }
 
@@ -348,8 +366,13 @@ export function verdictOf(run: { readonly compiled: boolean; readonly statuses: 
 
 // --- proctoring events (§6.2; migration 0093) -------------------------------------------------------------------------------
 
-/** What every exam's page could report before contests (migrations 0011, 0059). */
-export const BASE_EVENT_KINDS = [
+/**
+ * Every kind of proctoring event the database takes (migration 0093): the ten every exam's page could report before
+ * contests (migrations 0011, 0059), then a contest's (§6.2). One literal array, so a client that does not use it
+ * does not carry it (a spread of two arrays is kept by the bundler).
+ */
+export const PROCTOR_EVENT_KINDS = [
+  // Before contests.
   "tab_hidden",
   "fullscreen_exit",
   "copy",
@@ -360,10 +383,7 @@ export const BASE_EVENT_KINDS = [
   "screen_share_on",
   "second_screen",
   "voice",
-] as const;
-
-/** A contest's new kinds (§6.2). */
-export const CONTEST_EVENT_KINDS = [
+  // A contest's (§6.2).
   "tab_visible",
   "blur",
   "focus",
@@ -403,9 +423,7 @@ export const CONTEST_EVENT_KINDS = [
   "code_run",
   "judge_budget_spent",
 ] as const;
-
-export const PROCTOR_EVENT_KINDS = [...BASE_EVENT_KINDS, ...CONTEST_EVENT_KINDS] as const;
-/** Every kind of proctoring event the database takes (migration 0093). */
+/** A kind of proctoring event the database takes (migration 0093). */
 export type ProctorEventKindName = (typeof PROCTOR_EVENT_KINDS)[number];
 
 /** Where an event came from: the contest page, the phone, or the server's own observation. */
@@ -431,7 +449,11 @@ export const SERVER_ONLY_EVENTS: ReadonlySet<ProctorEventKindName> = new Set([
   "judge_budget_spent",
 ]);
 
-/** The three events a phone may send, and the kind each is kept as (with source 'phone'; §5.2 #79). */
+/**
+ * The three events a phone may send, and the kind each is kept as (with source 'phone'; §5.2 #79). They count under
+ * their own keys (`tab_hidden.phone`, integrity.ts counterKeyOf): a phone going to the background is not the laptop
+ * leaving its tab, and no laptop rule reads them.
+ */
 export const PHONE_EVENTS: Readonly<Record<"phone_camera_off" | "phone_camera_on" | "phone_backgrounded", ProctorEventKindName>> = {
   phone_camera_off: "camera_off",
   phone_camera_on: "camera_on",

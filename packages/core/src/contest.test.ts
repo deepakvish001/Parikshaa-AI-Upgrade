@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  BASE_EVENT_KINDS,
-  CONTEST_EVENT_KINDS,
   CONTEST_MOVES,
   CONTEST_QUESTION_ID,
   CONTEST_STATES,
@@ -13,6 +11,7 @@ import {
   canMoveContest,
   countedExit,
   displayNameProblem,
+  normalDisplayName,
   eligibilityOf,
   groupProblems,
   presetOf,
@@ -132,6 +131,38 @@ describe("scoreboard names", () => {
       expect(displayNameProblem(bad), JSON.stringify(bad)).not.toBeNull();
     }
   });
+
+  it("keep their accents on letters, whatever script, and at most three on one", () => {
+    // In NFC a nukta stays apart (ढ़ is ढ + ़): ढ़ैं is a letter and three marks. Tamil, Kannada, Malayalam, Vietnamese.
+    for (const ok of ["ढ़ैं Singh", "क्षितिज", "தமிழ்", "ಕನ್ನಡ", "മലയാളം", "Nguyễn Văn An", "José"]) expect(displayNameProblem(normalDisplayName(ok)), ok).toBeNull();
+    // Forty code points of one letter under thirty-eight accents; an accent on nothing.
+    expect(displayNameProblem(`x${"\u0301".repeat(38)}y`)).toMatch(/accents/);
+    expect(displayNameProblem(`x${"\u0301\u0302\u0303"}y`)).toBeNull();
+    expect(displayNameProblem("\u0301ab")).toMatch(/accents/);
+    expect(displayNameProblem("a \u0301b")).toMatch(/accents/);
+  });
+
+  it("are composed, so two that look the same are the same text", () => {
+    const decomposed = "Jose\u0301";
+    expect(decomposed).not.toBe("José");
+    expect(displayNameProblem(decomposed)).toMatch(/NFC/);
+    expect(normalDisplayName(decomposed)).toBe("José");
+    expect(displayNameProblem(normalDisplayName(decomposed))).toBeNull();
+  });
+
+  it("draw something: no filler letter, soft hyphen, direction mark or variation selector", () => {
+    for (const bad of ["\u3164\u3164", "ab\u3164", "So\u00adft", "a\u061cb", "a\u180eb", "\u115f\u1160ab", "ab\uffa0", "a\ufe0fb", "Al\u034fi", "Non\u00a0break"]) {
+      expect(displayNameProblem(bad), JSON.stringify(bad)).not.toBeNull();
+    }
+  });
+
+  it("do not mix Latin with Cyrillic or Greek, which look alike", () => {
+    expect(displayNameProblem("t\u043eurist")).toMatch(/Cyrillic/);
+    expect(displayNameProblem("\u03a9mega")).toMatch(/Greek/);
+    // One script alone, or Latin with an Indian script, is a name.
+    expect(displayNameProblem("Ада Лавлейс")).toBeNull();
+    expect(displayNameProblem("Rahul राहुल")).toBeNull();
+  });
 });
 
 describe("eligibility", () => {
@@ -202,8 +233,20 @@ describe("the judge's verdicts (§5.5)", () => {
 
 describe("proctoring event kinds", () => {
   it("are the ten of before and the contest's new ones, each once, as migration 0093 takes them", () => {
-    expect(BASE_EVENT_KINDS).toHaveLength(10);
-    expect(CONTEST_EVENT_KINDS).toHaveLength(38);
+    // The ten every exam's page could report before contests come first, as the store's ProctorEventKind has them.
+    expect(PROCTOR_EVENT_KINDS.slice(0, 10)).toEqual([
+      "tab_hidden",
+      "fullscreen_exit",
+      "copy",
+      "paste",
+      "camera_off",
+      "camera_on",
+      "screen_share_off",
+      "screen_share_on",
+      "second_screen",
+      "voice",
+    ]);
+    expect(PROCTOR_EVENT_KINDS).toHaveLength(48);
     expect(new Set(PROCTOR_EVENT_KINDS).size).toBe(PROCTOR_EVENT_KINDS.length);
     const all = new Set<string>(PROCTOR_EVENT_KINDS);
     for (const k of [...SERVER_ONLY_EVENTS, ...URGENT_EVENTS, ...Object.values(PHONE_EVENTS)]) expect(all.has(k), k).toBe(true);
