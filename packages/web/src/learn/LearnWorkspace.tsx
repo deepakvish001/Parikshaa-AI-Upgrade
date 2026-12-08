@@ -1,11 +1,11 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Empty, FocusBar, PaneHead, Panes, usePanes, type KitLink } from "@parikshaa/brand/kit";
+import { Empty, FocusBar, PaneHead, Panes, PHONE_QUERY, useMedia, usePanes, type KitLink } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
 import type { CandidateCodeQuestion, CandidateQuestion } from "@parikshaa/core/browser";
 import { ApiError, type RunOutcome } from "../api.ts";
 import { argumentsOf, LANGUAGE_NAMES, memory, readCodeAnswer, starterIn } from "../components/code-meta.ts";
-import { approachesOf, type Problem, type Submission, type TutorAnswer, type Verdict } from "../practice/client.ts";
+import type { Problem, Submission, TutorAnswer, Verdict } from "../practice/client.ts";
 import { ChoiceField, statementBody } from "./choice.tsx";
 import { ScreenLink, useLearn, type SahayakAbout } from "./context.tsx";
 import { Failed, Loading, Offline, SoonTag, useAiSoon, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
@@ -13,6 +13,8 @@ import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2 } 
 import { forLanguage, type CodeLang } from "./code-language.ts";
 import { courseFromAddress, langOfCourse } from "./launch.ts";
 import { PROBLEM_SCREEN, type Tri } from "./screens.ts";
+import { TextLangSwitch } from "./TextLang.tsx";
+import { langOf } from "./text-lang.ts";
 import { AI, fill, T } from "./text.ts";
 import "./learn-workspace.css";
 
@@ -25,7 +27,10 @@ import "./learn-workspace.css";
  *   never HTML), input and output, constraints, worked examples, the
  *   languages and their starters, the learner's standing, and the editorial
  *   once the API opens it (solved, or three wrong submissions; never while a
- *   contest with it runs);
+ *   contest with it runs): in the Editorial tab its short form, whose "Read
+ *   the editorial" opens its own page (LearnEditorial.tsx, lane 2F); in the
+ *   reading language chosen with `EN | HG` in the statement's head (2D's
+ *   switch; atop the statement on a phone);
  * - `POST …/run`: the code on the examples or on an input of the learner's
  *   own, recorded nowhere; `POST …/submit`: judged on every test by the
  *   judge, the verdict back at once, with the first failing test's input and
@@ -118,7 +123,6 @@ export const LW = {
   editorialTries: ["Wrong submissions so far: {done} of {n}.", "Abhi tak galat submit: {n} me se {done}.", "अब तक ग़लत सबमिशन: {n} में से {done}।"],
   editorialContest: ["The editorial is closed while the contest runs.", "Contest chalte waqt editorial band hai.", "प्रतियोगिता के दौरान हल बंद है।"],
   noEditorial: ["This problem has no editorial yet.", "Is problem ka editorial abhi nahi.", "इस प्रश्न का हल अभी नहीं।"],
-  approaches: ["Approaches", "Tareeke", "तरीके"],
   copy: ["Copy", "Copy", "कॉपी"],
   copied: ["Copied", "Copy ho gaya", "कॉपी हुआ"],
   noSubs: ["No submissions yet. Yours show here, newest first.", "Abhi koi submission nahi. Aapke yahan dikhenge, naya pehle.", "अभी कोई सबमिशन नहीं। आपके यहाँ दिखेंगे, नया पहले।"],
@@ -278,6 +282,8 @@ export const isSql = (question: CandidateQuestion): boolean => question.kind ===
 
 /** Sahayak's panel (K2-6), the shell's own chunk: loaded when its pane first opens. */
 const SahayakPanel = lazy(() => import("./LearnSahayak.tsx").then((m) => ({ default: m.SahayakPanel })));
+/** The editorial's short form, from the editorial page's chunk (LearnEditorial.tsx): fetched when the tab opens. */
+const EditorialBrief = lazy(() => import("./LearnEditorial.tsx").then((m) => ({ default: m.EditorialBrief })));
 
 const draftKey = (site: string, slug: string) => `parikshaa.practice.${site}.draft.${slug}`;
 /** The draft as the old site keeps it: `{language, source}` as JSON for code, the answer itself otherwise. */
@@ -512,6 +518,8 @@ function ProblemPane({
   const { signedIn } = useLearnData();
   const id = useId();
   const submissions = useSubmissions(signedIn ? problem.slug : null);
+  // The statement's reading language: `EN | HG` in the pane's head; on a phone, where the head is the tabs', atop the statement (as the mock).
+  const phone = useMedia(PHONE_QUERY);
   const tabs: readonly [Side, Tri, ReactNode][] = [
     ["statement", LW.tabStatement, <FileText key="i" />],
     ["editorial", LW.tabEditorial, <BookOpen key="i" />],
@@ -549,10 +557,11 @@ function ProblemPane({
             </button>
           ))}
         </div>
+        {side === "statement" && !phone ? <TextLangSwitch compact languages={problem.textLanguages} served={problem.textLanguage} className="lw-tl" /> : null}
       </PaneHead>
       <div className="lw-body" role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${side}`} tabIndex={0}>
         {side === "statement" ? (
-          <Statement problem={problem} />
+          <Statement problem={problem} langSwitch={phone} />
         ) : side === "editorial" ? (
           <Editorial problem={problem} failures={(submissions.data ?? []).filter((s) => s.status !== "passed").length} />
         ) : side === "submissions" ? (
@@ -565,14 +574,16 @@ function ProblemPane({
   );
 }
 
-function Statement({ problem }: { readonly problem: Problem }) {
+function Statement({ problem, langSwitch = false }: { readonly problem: Problem; readonly langSwitch?: boolean }) {
   const { t } = useLearn();
   const q = problem.question;
   const copy = { label: t(LW.copy), done: t(LW.copied) };
   const percent = problem.acceptance === null ? null : Math.round(problem.acceptance * 100);
   return (
     <div className="lw-stmt">
-      <h2 className="lw-stmt-h">{problem.title}</h2>
+      <h2 className="lw-stmt-h" data-content lang={langOf(problem.textLanguage)}>
+        {problem.title}
+      </h2>
       <div className="lw-meta">
         <span className={`ln-badge lw-lvl lw-lvl-${problem.difficulty}`}>{t(LW[problem.difficulty])}</span>
         {problem.status === "solved" ? (
@@ -593,7 +604,8 @@ function Statement({ problem }: { readonly problem: Problem }) {
           {percent === null ? null : ` · ${fill(t(LW.acceptance), { p: percent })}`}
         </span>
       </div>
-      <div className="ln-md" data-content>
+      {langSwitch ? <TextLangSwitch compact languages={problem.textLanguages} served={problem.textLanguage} /> : null}
+      <div className="ln-md" data-content lang={langOf(problem.textLanguage)}>
         <Markdown source={statementBody(q.stem, problem.title)} copy={copy} />
       </div>
       {q.kind === "code" ? <CodeSections question={q} /> : null}
@@ -793,14 +805,15 @@ function Hints({ problem }: { readonly problem: Problem }) {
 /** For reading a choice problem's draft as code: it has none. */
 const CODELESS = { language: "", starter: "", starters: {} } as unknown as CandidateCodeQuestion;
 
+/**
+ * The Editorial tab: locked (with how it opens), missing, or its short form (LearnEditorial.tsx: its steps, the
+ * solution's code and "Read the editorial", which opens its own page).
+ */
 function Editorial({ problem, failures }: { readonly problem: Problem; readonly failures: number }) {
   const { t } = useLearn();
-  const copy = { label: t(LW.copy), done: t(LW.copied) };
-  const [shown, setShown] = useState(0);
   // Opened in a course in one language: that language's code only (an editorial holds C++ and Java, and every reference).
   const lang = useCourseLang();
   const editorial = useMemo(() => (problem.editorial === null ? null : forLanguage(problem.editorial, lang)), [problem.editorial, lang]);
-  const split = useMemo(() => (editorial === null ? null : approachesOf(editorial)), [editorial]);
   if (editorial === null) {
     if (!problem.editorialLocked) return <Empty icon={<BookOpen />} title={t(LW.noEditorial)} headingLevel={3} />;
     return (
@@ -811,33 +824,10 @@ function Editorial({ problem, failures }: { readonly problem: Problem; readonly 
       </div>
     );
   }
-  if (split === null) {
-    return (
-      <div className="ln-md lw-ed" data-content>
-        <Markdown source={editorial} copy={copy} />
-      </div>
-    );
-  }
-  const at = Math.min(shown, split.approaches.length - 1);
-  const approach = split.approaches[at]!;
   return (
-    <div className="lw-ed">
-      {split.intro === "" ? null : (
-        <div className="ln-md" data-content>
-          <Markdown source={split.intro} copy={copy} />
-        </div>
-      )}
-      <div className="lw-seg" role="group" aria-label={t(LW.approaches)}>
-        {split.approaches.map((a, i) => (
-          <button key={`${i}-${a.title}`} type="button" aria-pressed={i === at} className={i === at ? "lw-on" : undefined} onClick={() => setShown(i)}>
-            {a.title}
-          </button>
-        ))}
-      </div>
-      <section className="ln-md" data-content aria-label={approach.title}>
-        <Markdown source={approach.body} copy={copy} />
-      </section>
-    </div>
+    <Suspense fallback={<Loading />}>
+      <EditorialBrief problem={problem} editorial={editorial} />
+    </Suspense>
   );
 }
 

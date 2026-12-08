@@ -129,12 +129,28 @@ export const PROBLEM_SCREEN: LearnScreen = {
   desc: ["Problem and code; Sahayak opens a third pane", "Problem aur code; Sahayak se teesra pane", "प्रश्न और कोड; सहायक तीसरा पैन"],
 };
 
+/** A problem's editorial on a page of its own (lane 2F, decision 22): in the shell, with the side bar; it belongs to Abhyas. */
+export const EDITORIAL_SCREEN: LearnScreen = {
+  id: "editorial",
+  group: "practice",
+  icon: BookOpen,
+  title: ["Editorial", "Editorial", "हल"],
+  desc: ["The editorial, step by step", "Editorial, kadam-dar-kadam", "हल, कदम दर कदम"],
+};
+
+/** A problem's editorial: `problems/<problem>/editorial`. */
+export const EDITORIAL_ROUTE = /^problems\/([a-z0-9][a-z0-9-]{0,120})\/editorial$/;
+
+/** Where a problem's editorial opens, with the query a page is read in (`?course=`). */
+export const editorialPath = (slug: string, query = ""): string => `problems/${slug}/editorial${query}`;
+
 /** Addresses below a screen: `sheet/<track>` and `lessons/<lesson>` (K2-4), `problems/<problem>` (K2-5), `aptitude/<topic>` and `aptitude/misses` (K2-8), `course/<course>` (courses.ts). */
 export const SUB_ROUTE = /^(sheet|lessons|problems|aptitude|course)\/([a-z0-9][a-z0-9-]{0,120})$/;
 
-/** The screen a route belongs to: its own, the sheet's for `sheet/<track>` (aptitude's for `aptitude/<topic>`, a course's page for `course/<course>`), a lesson's for `lessons/<slug>`, the workspace for `problems/<slug>`. */
+/** The screen a route belongs to: its own, the sheet's for `sheet/<track>` (aptitude's for `aptitude/<topic>`, a course's page for `course/<course>`), a lesson's for `lessons/<slug>`, the workspace for `problems/<slug>`, the editorial's for `problems/<slug>/editorial`. */
 export function screenOfRoute(route: string | null): LearnScreen | undefined {
   if (route === null) return undefined;
+  if (EDITORIAL_ROUTE.test(route)) return EDITORIAL_SCREEN;
   const sub = SUB_ROUTE.exec(route);
   if (sub === null) return screenById(route);
   return sub[1] === "lessons" ? LESSON_SCREEN : sub[1] === "problems" ? PROBLEM_SCREEN : screenById(sub[1]!);

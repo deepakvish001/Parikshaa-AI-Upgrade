@@ -6,11 +6,13 @@ import { PAIR_SOLUTION, seedLearnDay, type LearnDay } from "./learn-day.js";
  * Learn's problem workspace on the real API and the e2e stack's judge
  * (tracker row 140, K2-5), flag `learn_v2` on: Aaj's task opens the
  * workspace; a code problem is run on its examples and submitted wrong (the
- * first failing visible test shown) and then right (accepted, the editorial
- * open with its approaches); the author's first hint opens free; the
- * submissions list both; a choice problem is answered in the same panes; axe
- * finding nothing serious or critical at a laptop's width (dark) and a
- * phone's (on paper).
+ * first failing visible test shown) and then right (accepted, the editorial's
+ * short form in its tab, then its own page: lane 2F); the author's first hint
+ * opens free; the submissions list both; a choice problem is answered in the
+ * same panes; a 10,000-word editorial's page on a 320 px phone and at a
+ * laptop's width ("On this page" following the reading, nothing spilling
+ * sideways); axe finding nothing serious or critical at a laptop's width
+ * (dark) and a phone's (on paper).
  */
 
 const unique = () => Math.random().toString(36).slice(2, 8);
@@ -85,15 +87,31 @@ test("a code problem on a laptop: run, a wrong answer, a hint, the right answer,
   await expect(page.getByRole("heading", { name: "Sahayak", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Close" }).click();
 
-  // Submit right: accepted, and the editorial opens with its approaches.
+  // Submit right: accepted, and the editorial's short form opens in the tab: its steps and the way to its page.
   await write(page, PAIR_SOLUTION);
   await page.getByRole("button", { name: "Submit", exact: true }).click();
   await expect(result.getByText("Accepted", { exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(result.getByText("4 of 4 tests pass")).toBeVisible();
   await result.getByRole("button", { name: "Read the editorial" }).click();
-  await expect(page.getByText("Try every pair: O(n²).")).toBeVisible();
-  await page.getByRole("button", { name: "Optimal" }).click();
-  await expect(page.locator(".lw-ed pre").first()).toContainText("while l < r:");
+  const tab = page.getByRole("tabpanel", { name: "Editorial" });
+  await expect(tab.getByText("Sort once, then walk in from both ends.")).toBeVisible();
+  await expect(tab.getByRole("navigation", { name: "Its steps" }).getByRole("link")).toHaveText(["1 Brute force", "2 Optimal"]);
+  await expect(tab.getByRole("region", { name: "The solution's code" })).toContainText("while l < r:");
+  expect(await seriousOrCritical(page)).toEqual([]);
+
+  // The editorial's own page (lane 2F): numbered steps, the approaches' links, "On this page", and back to the problem.
+  await tab.getByRole("link", { name: /Read the editorial/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/practice/${site}/problems/${day.code.slug}/editorial`));
+  await expect(page.getByRole("heading", { level: 1, name: day.code.title })).toBeVisible();
+  const article = page.getByRole("article");
+  await expect(article.getByRole("heading", { level: 2 })).toHaveText(["1 Brute force", "2 Optimal"]);
+  await expect(page.getByRole("navigation", { name: "On this page" }).filter({ visible: true }).getByRole("link")).toHaveText(["1 Brute force", "2 Optimal"]);
+  await article.getByRole("navigation", { name: "Approaches" }).getByRole("link", { name: "Optimal" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "2 Optimal" })).toBeFocused();
+  await expect(article.locator("pre").first()).toContainText("while l < r:");
+  expect(await seriousOrCritical(page)).toEqual([]);
+  await page.getByRole("link", { name: "Back to the problem" }).click();
+  await expect(page.getByRole("tab", { name: "Editorial" })).toBeVisible();
 
   // Both submissions, newest first; the draft survives a reload.
   await page.getByRole("tab", { name: /Submissions/ }).click();
@@ -104,6 +122,76 @@ test("a code problem on a laptop: run, a wrong answer, a hint, the right answer,
   expect(await seriousOrCritical(page)).toEqual([]);
   await page.reload();
   await expect(page.locator(".cm-content")).toContainText("while l < r:");
+});
+
+/** A 10,000-word editorial in the launch shape (EDITORIAL-STYLE §1): five steps of six parts, code tabs in two of them. */
+const LONG_EDITORIAL = ["Problem", "Understand The Problem", "Coming Up With The Solution", "Writing The Solution", "Testing / Reflection"]
+  .map((title, s) =>
+    [
+      `## ${title}`,
+      Array.from({ length: 320 }, (_, i) => `lead${i % 53}`).join(" "),
+      ...Array.from({ length: 6 }, (_, p) =>
+        [
+          `### Part ${s + 1}.${p + 1}`,
+          Array.from({ length: 300 }, (_, i) => `word${(i * (p + 3)) % 89}`).join(" "),
+          p === 3 && s >= 2 ? "```cpp\nlong long sum = (long long)a[L] + a[R];\n```\n\n```java\nlong sum = (long) a[L] + a[R];\n```" : "",
+        ].join("\n\n"),
+      ),
+    ].join("\n\n"),
+  )
+  .join("\n\n");
+
+// The problem is answered by page.route (its editorial swapped for a long one). The site's service worker (web/public/sw.js,
+// in a production build) takes the page from the first load on, and routing does not see what it fetches: blocked, as
+// Playwright advises (learn-ai-soon.spec.ts).
+test.describe("a long editorial", () => {
+  test.use({ serviceWorkers: "block" });
+
+  test("a 10,000-word editorial's page: 'On this page' follows the reading on a laptop, and on a 320 px phone its bar opens the steps", async ({ page, request }) => {
+    const { site, day } = await seeded(page, request, "dark");
+    // The seeded problem, its editorial opened and swapped for a long one: the page as a solver sees it.
+    await page.route(new RegExp(`/api/practice/${site}/problems/${day.code.slug}(\\?.*)?$`), async (route) => {
+      const response = await route.fetch();
+      const body = (await response.json()) as Record<string, unknown>;
+      await route.fulfill({ response, json: { ...body, editorial: LONG_EDITORIAL, editorialLocked: false } });
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/practice/${site}/problems/${day.code.slug}/editorial?learn_v2=1&learn_full=1`);
+    const article = page.getByRole("article");
+    await expect(article.getByRole("heading", { level: 2 })).toHaveCount(5);
+    await expect(article.getByRole("heading", { level: 3 })).toHaveCount(30);
+    const rail = page.locator(".le-toc-wide");
+    await expect(rail).toBeVisible();
+    await expect(page.locator(".le-toc-bar")).toBeHidden();
+    // Read on to step 4: the rail stays in view and marks it, with its parts listed.
+    await page.evaluate(() => document.getElementById("e-4")?.scrollIntoView({ block: "start" }));
+    await expect(rail.locator('[aria-current="location"]')).toContainText("Writing The Solution");
+    await expect(rail.getByRole("link", { name: "Part 4.1" })).toBeVisible();
+    await expect(rail).toBeInViewport();
+    await rail.getByRole("link", { name: /Testing \/ Reflection/ }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "5 Testing / Reflection" })).toBeFocused();
+    await expect(page.getByRole("heading", { level: 2, name: "5 Testing / Reflection" })).toBeInViewport();
+    expect(await seriousOrCritical(page)).toEqual([]);
+
+    // A 320 px phone: the bar under the top bar names the step and opens the list; nothing spills sideways.
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(`/practice/${site}/problems/${day.code.slug}/editorial?learn_v2=1&learn_full=1`);
+    await expect(article.getByRole("heading", { level: 2 })).toHaveCount(5);
+    const bar = page.locator(".le-toc-bar");
+    await expect(rail).toBeHidden();
+    const open = bar.getByRole("button", { name: /On this page/ });
+    await expect(open).toContainText("1. Problem");
+    await open.click();
+    await bar.getByRole("link", { name: /Coming Up With The Solution/ }).click();
+    await expect(open).toHaveAttribute("aria-expanded", "false");
+    const step = page.getByRole("heading", { level: 2, name: "3 Coming Up With The Solution" });
+    await expect(step).toBeFocused();
+    await expect(step).toBeInViewport();
+    await expect(bar).toBeInViewport();
+    await expect(open).toContainText("3. Coming Up With The Solution");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect(await seriousOrCritical(page)).toEqual([]);
+  });
 });
 
 test("on a phone, on paper: the panes are tabs, a choice problem is answered, and nothing spills sideways", async ({ page, request }) => {

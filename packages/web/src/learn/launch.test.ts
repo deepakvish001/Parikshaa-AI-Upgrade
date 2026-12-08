@@ -56,8 +56,8 @@ describe("?learn_full", () => {
 });
 
 describe("the addresses", () => {
-  it("shows Aaj, Courses, a course, a lesson, a problem's workspace and signing in and up", () => {
-    for (const route of ["aaj", "courses", "course", "course/cpp", "course/track-java", "lessons/what-is-a-program", "problems/hello-name", "signin", "signup"]) {
+  it("shows Aaj, Courses, a course, a lesson, a problem's workspace and its editorial, and signing in and up", () => {
+    for (const route of ["aaj", "courses", "course", "course/cpp", "course/track-java", "lessons/what-is-a-program", "problems/hello-name", "problems/hello-name/editorial", "signin", "signup"]) {
       expect(launchShows(route), route).toBe(true);
       expect(launchRoute(route)).toBe(route);
     }
@@ -67,7 +67,7 @@ describe("the addresses", () => {
     expect(LAUNCH_HOME).toBe("courses");
     const hidden = LEARN_SCREENS.map((s) => s.id).filter((id) => id !== "aaj" && id !== "courses");
     expect(hidden).toEqual(expect.arrayContaining(["plan", "roadmap", "ai-track", "sheet", "sql", "aptitude", "potd", "ai-drill", "contests", "companies", "experiences", "build", "interview", "revision", "daily", "lists", "notes", "profile"]));
-    for (const route of [...hidden, "onboarding", "sheet/dsa", "aptitude/percentages", "aptitude/misses"]) {
+    for (const route of [...hidden, "onboarding", "sheet/dsa", "aptitude/percentages", "aptitude/misses", "problems/hello-name/notes"]) {
       expect(launchShows(route), route).toBe(false);
       expect(launchRoute(route)).toBe("courses");
     }
