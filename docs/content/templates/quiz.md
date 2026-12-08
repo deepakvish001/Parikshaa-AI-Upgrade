@@ -8,8 +8,8 @@ never show.
 
 - [ ] a wrong option: a mistake learners really make
 - [x] the right option
-- [ ] a wrong option
-- [ ] a wrong option
+- [ ] a second wrong option
+- [ ] a third wrong option
 
 **Why:** One to three sentences: why the right option is right, and the mistake behind the most tempting wrong one.
 
@@ -31,9 +31,9 @@ What does it print?
 
 ## 3. The third question?
 
-- [ ] option
-- [ ] option
-- [x] option
-- [ ] option
+- [ ] first option
+- [ ] second option
+- [x] third option
+- [ ] fourth option
 
 **Why:** The reason.
