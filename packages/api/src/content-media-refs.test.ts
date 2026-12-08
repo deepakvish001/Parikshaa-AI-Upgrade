@@ -99,7 +99,7 @@ describe("mediaRefProblems", () => {
     expect(ruleProblems("mcq", pictureMcq("file"), { ...(await pictureBundle()), languages: ["en", "hi-Latn"] }).errors).toEqual([]);
   });
 
-  it("names the file for M1–M5: not found, outside, an SVG, animated, too large; warnings until P18, errors when they fail", async () => {
+  it("names the file for M1–M5: not found, outside, an SVG, animated, too large; errors since P18, warnings when they do not fail", async () => {
     const svg = Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>");
     const frame = (background: string) => sharp({ create: { width: 40, height: 30, channels: 3, background } }).png().toBuffer();
     const animated = await sharp([await frame("#ff0000"), await frame("#0000ff")], { join: { animated: true } }).gif().toBuffer();
@@ -111,8 +111,8 @@ describe("mediaRefProblems", () => {
       "media[opt-b]: media/next-figure-opt-b.png not found in the bundle",
       "media[opt-c]: media/next-figure-opt-c.png is animated: use a dry-run visual (step by step) or one still picture",
     ];
-    expect(run("mcq", item, bundle)).toEqual({ errors: [], warnings: expected });
-    expect(run("mcq", item, bundle, true)).toEqual({ errors: expected, warnings: [] });
+    expect(run("mcq", item, bundle)).toEqual({ errors: expected, warnings: [] });
+    expect(run("mcq", item, bundle, false)).toEqual({ errors: [], warnings: expected });
     // A path that leaves the bundle (the schema refuses "..", but a validator sees what it is given).
     const outside = { ...item, media: [{ key: "series", file: "../../etc/x.png", alt: "The series of four squares." }], options: ["A", "B", "C", "D"] };
     expect(run("mcq", outside, bundle, true).errors).toEqual(["media[series]: ../../etc/x.png is outside the bundle"]);

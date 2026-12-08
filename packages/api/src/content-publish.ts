@@ -23,6 +23,8 @@ import {
   trackTextOverlay,
   type ContentType,
   type GateProblem,
+  type MediaText,
+  type MediaUseInput,
   type ModuleTextOverlay,
   type StoredVisualKind,
   type TrackTextOverlay,
@@ -32,6 +34,7 @@ import {
 } from "@parikshaa/store";
 import { canonicalJson } from "./content-bundle.js";
 import { defaultSet, type Built, type BuiltTest } from "./content-gates.js";
+import { collectMedia } from "./content-media-refs.js";
 import { localizeItem } from "./content-text.js";
 import { currentVisuals, traceVisualsOf } from "./content-visuals.js";
 import { newlinesAsSpaces } from "./linear-text.js";
@@ -63,6 +66,12 @@ import type { KeptTests } from "./test-sets.js";
  * its row: publishing writes both in one transaction (content-uploads.ts
  * SiteWriter, ContentStore.setLiveText), and a reader without the player gets
  * each marker as its alt text (core content-markers.ts `withMarkerAlt`).
+ *
+ * Pictures (plan P20b): each `[[img:<key>]]` stays in the text, and the
+ * picture it names is a use (`content_media_uses`) of the row it shows on,
+ * opened by the lock that guards its text (`mediaOf`): a problem's statement
+ * or editorial, or the lesson (a lesson's quiz and hands-on problems take the
+ * lesson's). An MCQ's `images[]` are its question's `images` too, by hash.
  */
 
 export interface ProblemProjection {
@@ -85,16 +94,18 @@ export interface LessonProjection {
 
 /**
  * What an item is published as. `visuals`: the dry runs its text marks (`[[visual:<key>]]`), each a `content_visuals`
- * row of the problem (opened with its editorial) or of the lesson; none in a format before `now`.
+ * row of the problem (opened with its editorial) or of the lesson; none in a format before `now`. `media`: the
+ * pictures its texts show, as uses of its rows (`mediaOf`).
  */
 export type Projection =
-  | { readonly kind: "problem"; readonly problem: ProblemProjection; readonly visuals: readonly VisualInput[] }
+  | { readonly kind: "problem"; readonly problem: ProblemProjection; readonly visuals: readonly VisualInput[]; readonly media: ItemMedia }
   | {
       readonly kind: "lesson";
       readonly lesson: LessonProjection;
       readonly quiz: readonly ProblemProjection[];
       readonly handsOn: readonly ProblemProjection[];
       readonly visuals: readonly VisualInput[];
+      readonly media: ItemMedia;
     }
   | { readonly kind: "none"; readonly reason: string };
 
@@ -525,8 +536,20 @@ function sql(original: SqlItem, built: Built, format: TextFormat, said: Said): P
   return { slug: item.slug, title: item.title, question, difficulty: item.difficulty, tags: tagsOf(item.tags), editorial: editorialText(item.editorial, code, [], format, NONE_DRAWN), hint: item.hints[0] ?? "" };
 }
 
+/** A picture the worker phase put in the library for a key of the item (`built.media`, plan P18): its hash. */
+function pictureOf(built: unknown, key: string): string | undefined {
+  const media = typeof built === "object" && built !== null ? (built as { media?: unknown }).media : undefined;
+  const found = isRecord(media) ? media[key] : undefined;
+  return isRecord(found) && typeof found.sha256 === "string" ? found.sha256 : undefined;
+}
+
 function mcq(original: McqItem, built: Built, said: Said): ProblemProjection {
   const item = defaultSet(original);
+  // Its pictures with the stem (`images[]`, F3 §3.5): the library's, by hash, each with its alt, in this language.
+  const images = (item.images ?? []).flatMap((image, i) => {
+    const media = pictureOf(built, `stem-${i + 1}`) ?? image.media;
+    return media === undefined ? [] : [{ media, alt: image.alt }];
+  });
   const values = built.values ?? {};
   const fill = (s: string) => s.replace(/\{\{([a-z][a-z0-9_]{0,30})\}\}/g, (m, n: string) => (n in values ? String(values[n]) : m));
   const stem = fill(item.stem) + (item.kind === "numeric" && item.unit !== undefined ? `\n\n${said.unit(item.unit)}` : "");
@@ -535,12 +558,13 @@ function mcq(original: McqItem, built: Built, said: Said): ProblemProjection {
     item.kind === "numeric"
       ? { id: questionId(item.slug), kind: "numeric", stem, maxScore: 1, rubric: [], expected: item.answer ?? 0, tolerance: item.tolerance ?? 0, ...passage }
       : { id: questionId(item.slug), kind: "mcq", stem, maxScore: 1, rubric: [], options: (item.options ?? []).map(fill), correctIndex: item.correct ?? 0, ...passage };
+  const pictured: Question = images.length === 0 ? question : { ...question, images };
   // From the default set, like every other text: a shortcut may name a variant parameter ({{up}}).
   const shortcut = (item as { shortcut?: string }).shortcut;
   return {
     slug: item.slug,
     title: item.title,
-    question,
+    question: pictured,
     difficulty: item.difficulty,
     tags: tagsOf(item.tags, [item.section, item.topic]),
     editorial: fill(item.explanation) + (shortcut === undefined ? "" : `\n\n> **Shortcut:** ${fill(shortcut)}`),
@@ -650,7 +674,7 @@ export function lessonBody(item: LessonItem, format: TextFormat = "now", drawn: 
   return `${parts.join("\n\n")}\n`;
 }
 
-function lesson(original: LessonItem, format: TextFormat, said: Said, visuals: readonly VisualInput[]): Extract<Projection, { kind: "lesson" }> {
+function lesson(original: LessonItem, format: TextFormat, said: Said, visuals: readonly VisualInput[], media: ItemMedia): Extract<Projection, { kind: "lesson" }> {
   const item = defaultSet(original);
   const tags = tagsOf(item.tags, [item.course]);
   const quiz = item.quiz.map((q, i): ProblemProjection => {
@@ -696,6 +720,7 @@ function lesson(original: LessonItem, format: TextFormat, said: Said, visuals: r
     quiz,
     handsOn,
     visuals,
+    media,
   };
 }
 
@@ -729,7 +754,7 @@ export function shownText(type: ContentType, original: unknown): string {
  * runs (`built.visuals`, content-visuals.ts).
  */
 export function project(type: ContentType, item: unknown, built: Built, format: TextFormat = "now"): Projection {
-  return projectSaying(type, item, built, format, SAID.en, drawnVisuals(type, item, built, format));
+  return projectSaying(type, item, built, format, SAID.en, drawnVisuals(type, item, built, format), mediaOf(type, item, built));
 }
 
 /** The visuals a projection in `format` draws: `visualsOf`'s, in `now`; none in an earlier format. */
@@ -743,13 +768,90 @@ const NONE_DRAWN: ReadonlySet<string> = new Set();
  * `project()`, with publishing's own sentences in `said`'s language and `visuals` drawn (worked out from the item in
  * its own language: a translation's text marks the same ones, and each doc holds both languages).
  */
-function projectSaying(type: ContentType, item: unknown, built: Built, format: TextFormat, said: Said, visuals: readonly VisualInput[]): Projection {
-  if (type === "dsa-problem") return { kind: "problem", problem: dsa(item as DsaItem, built, format, drawnOf(visuals)), visuals };
-  if (type === "sql-problem") return { kind: "problem", problem: sql(item as SqlItem, built, format, said), visuals: [] };
-  if (type === "mcq") return { kind: "problem", problem: mcq(item as McqItem, built, said), visuals: [] };
-  if (type === "lesson") return lesson(item as LessonItem, format, said, visuals);
+function projectSaying(type: ContentType, item: unknown, built: Built, format: TextFormat, said: Said, visuals: readonly VisualInput[], media: ItemMedia): Projection {
+  if (type === "dsa-problem") return { kind: "problem", problem: dsa(item as DsaItem, built, format, drawnOf(visuals)), visuals, media };
+  if (type === "sql-problem") return { kind: "problem", problem: sql(item as SqlItem, built, format, said), visuals: [], media };
+  if (type === "mcq") return { kind: "problem", problem: mcq(item as McqItem, built, said), visuals: [], media };
+  if (type === "lesson") return lesson(item as LessonItem, format, said, visuals, media);
   return { kind: "none", reason: NOT_ON_LEARN[type] ?? "Learn cannot show this yet." };
 }
+
+// --- the pictures its texts show (plan P20b) ---------------------------------------------------------------------
+
+/** The pictures an item's texts show, as uses of its rows (`content_media_uses`). */
+export interface ItemMedia {
+  /** The problem's or the lesson's own. */
+  readonly uses: readonly MediaUseInput[];
+  /** A lesson's quiz and hands-on problems', by their slug (each opened with the lesson). */
+  readonly children: Readonly<Record<string, readonly MediaUseInput[]>>;
+}
+
+const NO_MEDIA: ItemMedia = { uses: [], children: {} };
+
+/** A picture's text in each language: the item's, and each translation's where it gives one (at most 300 characters, 0082). */
+function mediaText(own: TextLanguage, base: string | undefined, translations: Readonly<Record<string, { readonly alt?: string; readonly caption?: string }>>, kind: "alt" | "caption"): MediaText {
+  const out: Partial<Record<TextLanguage, string>> = {};
+  const put = (lang: string, text: string | undefined) => {
+    if (isTextLanguage(lang) && typeof text === "string" && text.trim() !== "" && text.length <= 300) out[lang] = text;
+  };
+  put(own, base);
+  for (const [lang, t] of Object.entries(translations)) if (lang !== own) put(lang, t[kind]);
+  return out;
+}
+
+/**
+ * The pictures an item's texts show (plan P20b; F3 §3.5), as uses of the rows they show on: each picture the worker
+ * phase put in the library (`built.media`, by key) that a marker shows, or an MCQ's `images[]` (`stem-<n>`), with
+ * its alt and caption in each language. A problem's use opens with its statement or its editorial, the most open place
+ * a marker shows it (`collectMedia`); a lesson's, and its quiz and hands-on problems', with the lesson. Its tier is
+ * the item's. A picture no marker shows, or one without a hash in `built` (none before P18), is left out.
+ */
+export function mediaOf(type: ContentType, item: unknown, built: unknown): ItemMedia {
+  if (!isRecord(item) || !(LEARN_PAGES as readonly string[]).includes(type)) return NO_MEDIA;
+  const { entries, markers } = collectMedia(type, defaultSet(item));
+  if (entries.length === 0) return NO_MEDIA;
+  const own = itemLanguages(item).own;
+  const tier = item.tier === "premium" ? ("premium" as const) : ("public" as const);
+  const slug = typeof item.slug === "string" ? item.slug : "";
+  const use = (e: (typeof entries)[number], lockedWith: MediaUseInput["lockedWith"]): MediaUseInput | null => {
+    const sha256 = pictureOf(built, e.key) ?? e.media;
+    const alt = mediaText(own, e.alt, e.translations, "alt");
+    if (sha256 === undefined || Object.keys(alt).length === 0) return null;
+    const caption = mediaText(own, e.caption, e.translations, "caption");
+    return { key: e.key, sha256, lockedWith, tier, alt, ...(Object.keys(caption).length === 0 ? {} : { caption }) };
+  };
+  if (type !== "lesson") {
+    const uses = entries.flatMap((e) => (e.place === null || e.place === "lesson" ? [] : [use(e, e.place)].filter((u): u is MediaUseInput => u !== null)));
+    return { uses, children: {} };
+  }
+  // A lesson: each picture on the rows its markers are on (a quiz question's, a hands-on task's, or the lesson's own).
+  const lesson = defaultSet(item as unknown as LessonItem);
+  const rowOf = (at: string): string | null => {
+    const quiz = /^quiz\[(\d+)\]/.exec(at);
+    if (quiz !== null) return childSlug(slug, `q${Number(quiz[1]) + 1}`);
+    const task = /^hands_on\[(\d+)\]/.exec(at);
+    if (task !== null) {
+      const h = (lesson.hands_on ?? [])[Number(task[1])];
+      return h === undefined ? null : childSlug(slug, h.id);
+    }
+    return null;
+  };
+  const uses: MediaUseInput[] = [];
+  const children: Record<string, MediaUseInput[]> = {};
+  for (const e of entries) {
+    const u = use(e, "lesson");
+    if (u === null) continue;
+    const rows = new Set(markers.filter((m) => m.key === e.key).map((m) => rowOf(m.at)));
+    for (const row of rows) {
+      if (row === null) uses.push(u);
+      else (children[row] ??= []).push(u);
+    }
+  }
+  return { uses, children };
+}
+
+/** The types with a page on Learn. */
+const LEARN_PAGES: readonly ContentType[] = ["dsa-problem", "sql-problem", "mcq", "lesson"];
 
 /**
  * The gates' tests with each literal test's explanation in the item's language (F1 §3.5): the gates built them from
@@ -792,7 +894,7 @@ export function projectIn(type: ContentType, item: unknown, built: Built, lang: 
   // Checked in the item's own language too: its text there has the same explanations to lose.
   const builtIn = type === "dsa-problem" ? explained(localized as DsaItem, built) : built;
   if (localized === item) return project(type, item, built, format);
-  return projectSaying(type, localized, builtIn, format, SAID[lang as TextLanguage], drawnVisuals(type, item, built, format));
+  return projectSaying(type, localized, builtIn, format, SAID[lang as TextLanguage], drawnVisuals(type, item, built, format), mediaOf(type, item, built));
 }
 
 /** A projection's texts in one language (`textOf`): what that language's overlay holds, as the projection is shaped. */

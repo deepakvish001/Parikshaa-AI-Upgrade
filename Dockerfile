@@ -50,6 +50,13 @@ COPY --from=build /app/packages/console/dist     ./packages/console/dist
 USER parikshaa
 EXPOSE 3000
 
+# The picture encoder's self-test (plan P13, lane 3A): a 64 x 48 PNG through the real child process, as an upload's
+# worker runs it, in this image: its shell takes `ulimit -v` and `-t` (busybox) and sharp's musl build loads under
+# them. An image that cannot encode a picture fails here, not at an author's upload. Built with
+# --build-arg MEDIA_SELF_TEST=warn it only says so (no pictures in the content yet, and the deploy must go on).
+ARG MEDIA_SELF_TEST=required
+RUN node -e "import('/app/packages/api/dist/content-media-encode.js').then((m) => m.encoderSelfTest()).then((r) => { console.log('picture encoder self-test: ' + JSON.stringify(r)); if (!r.ok && process.env.MEDIA_SELF_TEST !== 'warn') process.exit(1); })"
+
 # Migrations are deliberately NOT run on boot: several instances starting at
 # once would race, and a schema change should be a deliberate step. Run
 # `npm run migrate -w @parikshaa/store` as its own task before rolling out.

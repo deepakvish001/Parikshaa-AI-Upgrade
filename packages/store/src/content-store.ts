@@ -5,6 +5,7 @@ import { problemTextOverlay, type PracticeScope, type ProblemTextOverlay } from 
 import { lessonTextOverlay, moduleTextOverlay, trackTextOverlay, type LessonTextOverlay, type ModuleTextOverlay, type TrackTextOverlay } from "./prep-store.js";
 import type { SqlExecutor, TransactionSettings } from "./sql.js";
 import { storedTranslations, translationsOf, type Translations } from "./translations.js";
+import { ContentMediaStore, type MediaFrom, type MediaUseInput } from "./media-store.js";
 import { VisualStore, type StoredVisualKind, type VisualAlt, type VisualFrom, type VisualInput, type VisualLock, type VisualSize, type VisualSource } from "./visual-store.js";
 
 /**
@@ -73,7 +74,16 @@ export interface UploadItemDraft {
    * skipped: no item kept) has; absent, none.
    */
   readonly languages?: readonly string[];
+  /** The pictures it names, by key, as intake resolved them (migration 0082 `content_upload_items.media`; plan P18). */
+  readonly media?: Readonly<Record<string, UploadPicture>>;
 }
+
+/**
+ * A picture an upload's item names (plan P18; F3 §3.3 step 5): a file the upload brought, by the SHA-256 of its bytes
+ * as uploaded and the size its header gives (the worker encodes it), or a picture the library has already, by its
+ * hash (`media: <sha256>`).
+ */
+export type UploadPicture = { readonly source_sha256: string; readonly width: number; readonly height: number } | { readonly sha256: string };
 
 export interface UploadDraft {
   readonly bundleId: string;
@@ -89,6 +99,8 @@ export interface UploadDraft {
   readonly source?: UploadSource;
   /** Default full; produce is refused (by the database too) unless the source is repo. */
   readonly gates?: GateMode;
+  /** The picture files its waiting items name, kept for the worker phase (migration 0096), once each by their hash. */
+  readonly files?: readonly { readonly sourceSha256: string; readonly bytes: Uint8Array }[];
 }
 
 /**
@@ -194,6 +206,8 @@ export interface ClaimedItem {
   readonly gates: GateMode;
   /** How many looks the runner did not take this item at (migration 0089; `deferItem`). */
   readonly deferrals: number;
+  /** The pictures it names, as intake resolved them (`UploadItemDraft.media`); none: `{}`. */
+  readonly media: Readonly<Record<string, UploadPicture>>;
 }
 
 export interface ContentItem {
@@ -280,6 +294,8 @@ export interface ContentDraft {
   readonly built: unknown;
   readonly uploadId: string;
   readonly warnings: readonly string[];
+  /** The pictures it names, by their hash in the library (`content_items.media`, so no sweep takes them); absent, none. */
+  readonly media?: readonly string[];
 }
 
 /**
@@ -540,8 +556,8 @@ export class ContentStore {
       for (const [position, item] of draft.items.entries()) {
         const final = item.status !== "pending";
         await tx.query(
-          `INSERT INTO content_upload_items (org_id, upload_id, position, namespace, slug, type, version, hash, title, item, status, problems, warnings, checked_at, languages)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
+          `INSERT INTO content_upload_items (org_id, upload_id, position, namespace, slug, type, version, hash, title, item, status, problems, warnings, checked_at, languages, media)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
           [
             orgId,
             id,
@@ -558,11 +574,26 @@ export class ContentStore {
             json(item.warnings),
             final ? at : null,
             [...(item.languages ?? [])],
+            json(final ? {} : (item.media ?? {})),
           ],
         );
       }
+      // The picture files its waiting items name (plan P18): the worker phase encodes them.
+      const files = new Map((draft.files ?? []).map((f) => [f.sourceSha256, f.bytes] as const));
+      for (const [sha, bytes] of files) {
+        await tx.query(`INSERT INTO content_upload_files (org_id, upload_id, source_sha256, bytes) VALUES ($1, $2, $3, $4)`, [orgId, id, sha, Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)]);
+      }
     }, staff(orgId));
     return id;
+  }
+
+  /** A picture file an upload brought (migration 0096), by its hash as uploaded; null when it is not kept (gone with its upload's last item). */
+  async uploadFile(orgId: OrgId, uploadId: string, sourceSha256: string): Promise<Uint8Array | null> {
+    const rows = await this.#sql.transaction(
+      (tx) => tx.query<{ bytes: Uint8Array }>(`SELECT bytes FROM content_upload_files WHERE org_id = $1 AND upload_id = $2 AND source_sha256 = $3`, [orgId, uploadId, sourceSha256]),
+      staff(orgId),
+    );
+    return rows[0] === undefined ? null : new Uint8Array(rows[0].bytes);
   }
 
   /** The organisation's uploads, newest first. */
@@ -664,6 +695,7 @@ export class ContentStore {
         claimed_at: string | Date;
         gates: GateMode;
         deferrals: number;
+        media: unknown;
       }>(
         `UPDATE content_upload_items i SET status = 'checking', claimed_at = $2
            FROM content_uploads u
@@ -674,7 +706,7 @@ export class ContentStore {
              ORDER BY upload_id, position
              LIMIT 1
              FOR UPDATE SKIP LOCKED)
-          RETURNING i.upload_id, i.position, i.namespace, i.slug, i.type, i.version, i.hash, i.item, i.claimed_at, u.gates, i.deferrals`,
+          RETURNING i.upload_id, i.position, i.namespace, i.slug, i.type, i.version, i.hash, i.item, i.claimed_at, u.gates, i.deferrals, i.media`,
         [orgId, at, new Date(at.getTime() - staleMs)],
       );
       const r = rows[0];
@@ -691,6 +723,7 @@ export class ContentStore {
         claimedAt: iso(r.claimed_at),
         gates: r.gates,
         deferrals: Number(r.deferrals),
+        media: isObject(r.media) ? (r.media as Record<string, UploadPicture>) : {},
       };
     }, staff(orgId));
   }
@@ -839,6 +872,8 @@ export class ContentStore {
           problems.push({ gate: "version", message: kept.reason });
           status = "failed";
         } else if (kept.action === "skip") status = "skipped";
+        // The pictures the kept version names (`content_items.media`), so the sweep never takes a draft's (plan P18).
+        else await new ContentMediaStore(tx).setItemMedia(tx, orgId, result.draft.namespace, result.draft.slug, result.draft.media ?? [], at);
       }
       await tx.query(
         `UPDATE content_upload_items SET status = $4, problems = $5, warnings = $6, item = NULL, checked_at = $7
@@ -851,6 +886,7 @@ export class ContentStore {
             AND NOT EXISTS (SELECT 1 FROM content_upload_items WHERE org_id = $1 AND upload_id = $2 AND status IN ('pending', 'checking'))`,
         [orgId, claim.uploadId, at],
       );
+      await this.#dropFiles(tx, orgId, [claim.uploadId]);
       return status;
     }, staff(orgId));
   }
@@ -886,9 +922,20 @@ export class ContentStore {
               AND NOT EXISTS (SELECT 1 FROM content_upload_items i WHERE i.org_id = u.org_id AND i.upload_id = u.id AND i.status IN ('pending', 'checking'))`,
           [orgId, uploads, at],
         );
+        await this.#dropFiles(tx, orgId, uploads);
       }
       return retired.length;
     }, staff(orgId));
+  }
+
+  /** The picture files of the uploads none of whose items waits any more: the worker phase has encoded what it took (migration 0096). */
+  async #dropFiles(tx: SqlExecutor, orgId: OrgId, uploads: readonly string[]): Promise<void> {
+    await tx.query(
+      `DELETE FROM content_upload_files f
+        WHERE f.org_id = $1 AND f.upload_id = ANY($2)
+          AND NOT EXISTS (SELECT 1 FROM content_upload_items i WHERE i.org_id = f.org_id AND i.upload_id = f.upload_id AND i.status IN ('pending', 'checking'))`,
+      [orgId, uploads],
+    );
   }
 
   async #keep(tx: SqlExecutor, orgId: OrgId, draft: ContentDraft, at: Date): Promise<VersionDecision> {
@@ -1528,6 +1575,8 @@ export class ContentStore {
       readonly seo?: ContentSeo | null;
       /** Its live visuals, exactly these, from the item's version (`content_visuals`, lane 3A); absent, as they are. */
       readonly visuals?: { readonly item: VisualFrom; readonly list: readonly VisualInput[] };
+      /** Its published pictures' uses, exactly these (`content_media_uses`, plan P20b); absent, as they are. */
+      readonly media?: { readonly item: MediaFrom; readonly list: readonly MediaUseInput[] };
     },
   ): Promise<boolean> {
     const lesson = write.namespace === "lesson";
@@ -1563,6 +1612,7 @@ export class ContentStore {
       }
       // The rows first, in a savepoint of this transaction: one refused leaves the text as it was.
       if (write.visuals !== undefined) await new VisualStore(tx).replaceFor(tx, orgId, { kind: write.namespace, id: write.id }, write.visuals.item, write.visuals.list);
+      if (write.media !== undefined) await new ContentMediaStore(tx).replaceUses(tx, orgId, { kind: write.namespace, id: write.id }, write.media.item, write.media.list);
       // Its visuals alone (a publish's new version without a dry run): the row is as it was, its `updated_at` too.
       if (write.text === undefined && write.translations === undefined && write.seo === undefined && write.limits === undefined) return true;
       const setLimits = write.limits === undefined ? "" : ", question = jsonb_set(question, '{limits}', $7::jsonb)";

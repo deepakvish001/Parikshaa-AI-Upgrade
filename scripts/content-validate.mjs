@@ -67,18 +67,18 @@ let gates = null;
 
 export async function loadGates() {
   if (gates !== null) return gates;
-  const need = ["content-bundle.js", "content-rules.js", "content-text.js"];
+  const need = ["content-bundle.js", "content-rules.js", "content-text.js", "content-media-refs.js"];
   for (const f of need) if (!existsSync(join(API_DIST, f))) throw new SetupError(`${relative(ROOT, join(API_DIST, f))} is missing: run "npm run build" first`);
   // Before the import: a build older than its sources may also lack a module the new code imports.
   const stale = staleBuild();
-  let bundle, rules, text;
+  let bundle, rules, text, media;
   try {
-    [bundle, rules, text] = await Promise.all(need.map((f) => import(pathToFileURL(join(API_DIST, f)).href)));
+    [bundle, rules, text, media] = await Promise.all(need.map((f) => import(pathToFileURL(join(API_DIST, f)).href)));
   } catch (e) {
     if (e?.code === "ERR_MODULE_NOT_FOUND") throw new SetupError(`packages/api/dist is incomplete (${e.message.split("\n")[0]}): run "npm run build"`);
     throw e;
   }
-  gates = { ...bundle, ...rules, ...text, stale };
+  gates = { ...bundle, ...rules, ...text, bundleMediaProblems: media.bundleMediaProblems, stale };
   return gates;
 }
 
@@ -1180,6 +1180,15 @@ export async function validate(paths, options = {}) {
     r.errors.push(...dup.errors);
     r.warnings.push(...dup.warnings);
   }
+  // The pictures of each bundle together (O12, F3-A8: at most 300 pictures, 18 MB and 600 megapixels), as the upload's
+  // intake checks them: a bundle-level problem.
+  const bundles = new Map();
+  for (const { item, path, assets } of items) {
+    const type = g.contentTypeOf(item);
+    if (type === null || assets.size === 0) continue;
+    bundles.set(assets, [...(bundles.get(assets) ?? []), { type, item, file: path }]);
+  }
+  for (const [assets, list] of bundles) for (const m of g.bundleMediaProblems(list, assets)) global.push(`pictures: ${m}`);
   // A bundle-level problem (a link, a file name, a limit, the manifest) stops every item at the upload, so nothing
   // runs here either: a link's target must never reach the runner.
   const runnable = global.length > 0 ? [] : reports.filter((r) => !r.skipped && r.errors.length === 0);

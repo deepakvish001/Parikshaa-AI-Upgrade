@@ -3,6 +3,7 @@ import { chmodSync, mkdtempSync, mkdirSync, readFileSync, symlinkSync, writeFile
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { crc32, deflateSync } from "node:zlib";
 import { strToU8, Zip, ZipPassThrough, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { contentTypeOf, manifestLanguages, manifestProblems, readBundle, schemaProblems } from "./content-bundle.js";
@@ -10,6 +11,24 @@ import { ruleProblems } from "./content-rules.js";
 import { dsaItem, mcqItem } from "./testing/content-fixtures.js";
 import { bilingualDsa, bilingualLesson, bilingualMcq, DSA_CP_TRACK_V11, FIGURE_FILES, LIBRARY_PICTURE, MANIFEST_CHECKPOINTS, pictureMcq } from "./testing/content-v11-fixtures.js";
 import { samplesZip } from "./testing/samples.js";
+
+/** A grey PNG of one shade (8-bit greyscale, no filter), written byte by byte: a picture the header checks take. */
+function grey(width: number, height: number, shade: number): Uint8Array {
+  const chunk = (type: string, data: Buffer) => {
+    const head = Buffer.alloc(4);
+    head.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, "latin1"), data]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(body));
+    return Buffer.concat([head, body, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr.set([8, 0, 0, 0, 0], 8);
+  const rows = Buffer.concat(Array.from({ length: height }, () => Buffer.concat([Buffer.from([0]), Buffer.alloc(width, shade)])));
+  return new Uint8Array(Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(rows)), chunk("IEND", Buffer.alloc(0))]));
+}
 
 /**
  * The content kit's validator (scripts/content-validate.mjs, plan row 141, P02a): the samples meet the schemas and
@@ -307,7 +326,8 @@ describe("content format v1.1 in the validator (plan P02b)", () => {
     "dsa/list-total/item.json": bilingualDsa(),
     "aptitude/two-piles/item.json": bilingualMcq(),
     "aptitude/next-figure-file/item.json": pictureMcq("file"),
-    ...Object.fromEntries(Object.entries(FIGURE_FILES).map(([p, b]) => [`aptitude/next-figure-file/${p}`, b])),
+    // Real pictures: their files fail the item since the upload keeps pictures (PICTURE_FILES_FAIL, plan P18).
+    ...Object.fromEntries(Object.keys(FIGURE_FILES).map((p, i) => [`aptitude/next-figure-file/${p}`, grey(32, 24, 40 + i * 30)])),
     "aptitude/next-figure-media/item.json": pictureMcq("media"),
     "aptitude/chart/item.json": chart,
     "aptitude/broken/item.json": { ...broken, explanation: `${broken.explanation}\n\n[[img:opt-e]]` },
@@ -338,7 +358,7 @@ describe("content format v1.1 in the validator (plan P02b)", () => {
     const failed = Object.fromEntries(report.items.map((i) => [i.slug, i.errors]));
     expect(Object.entries(failed).filter(([, e]) => e.length === 0).map(([s]) => s).sort()).toEqual(["apt-logical-next-figure-file", "apt-logical-next-figure-media", "apt-quant-two-numbers", "list-total", "os-what-a-process-is"]);
     expect(failed["apt-broken-marker"]).toContain("explanation: [[img:opt-e]] names no picture in media (its keys: series, opt-a, opt-b, opt-c, opt-d)");
-    expect(failed["apt-stall-chart"]).toEqual(expect.arrayContaining([expect.stringMatching(/^images: pictures in an upload are not taken yet/), "translations.hi-Latn missing: this bundle's manifest asks for en and hi-Latn"]));
+    expect(failed["apt-stall-chart"]).toEqual(["translations.hi-Latn missing: this bundle's manifest asks for en and hi-Latn"]);
     expect(run.status).toBe(1);
   });
 

@@ -36,27 +36,17 @@ import type { RuleContext, RuleReport } from "./content-rules.js";
  * - M10 and M2b need the site's library: `libraryProblems` (the upload's, P18).
  *
  * Whether an item with pictures may publish is content-publish-rules.ts's
- * (`V11_PUBLISH_READY.media`): until Learn shows them (P20b), it refuses.
+ * (`V11_PUBLISH_READY.media`): since P20b (lane 3A) it may.
  */
-
-/**
- * Whether an MCQ with pictures (`images`) may pass. The upload cannot store
- * pictures from a bundle yet (CONTENT-FORMAT §12), so by default it fails, and
- * says why, rather than publish a question without the picture it needs.
- * Waiting on the owner (17 Nov 2026): true lets it pass with a warning. P18
- * deletes it, once the upload stores pictures.
- */
-export const MCQ_IMAGES_PASS = false;
 
 /**
  * Whether a picture file's own problems (M1–M5: not in the bundle, not a
  * picture, cut short, too big, animated, too long and thin) fail the item.
- * Warnings until the upload stores pictures (P18), whose slice makes them
- * errors (and gives its own tests real picture files); until then publishing
- * refuses every item with pictures, so nothing unchecked goes live, and an
- * author still reads every problem, offline and in the upload's report.
+ * Errors since the upload stores pictures (P18, lane 3A): an item is never
+ * kept with a picture the worker could not encode. (An MCQ's `images` pass
+ * since then too: the rule that refused them, `MCQ_IMAGES_PASS`, is gone.)
  */
-export const PICTURE_FILES_FAIL = false;
+export const PICTURE_FILES_FAIL = true;
 
 /** What gate 2's picture rules may read besides `RuleContext`: the manifest's tracks, for M12. */
 export interface MediaRuleContext extends RuleContext {
@@ -280,10 +270,6 @@ function textProblem(text: string, kind: "alt" | "caption", file: string | undef
 
 /** The pictures the item refers to, once its type's own rules have run. */
 export function mediaRefProblems(type: ContentType, item: unknown, r: RuleReport, context: MediaRuleContext = {}, options: { readonly filesFail?: boolean } = {}): void {
-  if (type === "mcq" && ((item as McqItem).images ?? []).length > 0) {
-    if (MCQ_IMAGES_PASS) r.warnings.push("images: the pictures are not uploaded with the bundle yet; add them in the console after publishing");
-    else r.errors.push("images: pictures in an upload are not taken yet (the platform does not store them from a bundle); write the question without one, or add it in the console after publishing");
-  }
   const media = ((item as { media?: readonly MediaRef[] }).media ?? []) as readonly MediaRef[];
   const keys = new Set<string>();
   for (const m of media) {

@@ -24,24 +24,28 @@ const NONE = { translations: false, traceVisuals: false, media: false, reserved:
 const trace = { id: "walk", kind: "dry-run", alt: "The running total after each value of 1 2 3.", data: { schema: "parikshaa.visual/trace@1", input: "3\n1 2 3\n" } };
 
 describe("the publish rules' switches", () => {
-  it("are the launch preview's: Hinglish and dry runs publish, pictures and the reserved pool wait, premium problems wait, placement is not held", () => {
-    expect(V11_PUBLISH_READY).toEqual({ translations: true, traceVisuals: true, media: false, reserved: false });
+  it("are the launch preview's: Hinglish, dry runs and pictures (P20b) publish, the reserved pool waits, premium problems wait, placement is not held", () => {
+    expect(V11_PUBLISH_READY).toEqual({ translations: true, traceVisuals: true, media: true, reserved: false });
     expect(PREMIUM_PROBLEMS_LOCKED).toBe(false);
     expect(PLACEMENT_TIER_ENFORCED).toBe(false);
   });
 });
 
 describe("needs_platform: a part Learn cannot show yet", () => {
-  it("refuses an item with pictures, from the bundle or the library, and an MCQ whose images come from the library", () => {
+  it("publishes an item with pictures since P20b (lane 3A), from the bundle or the library; with the switch off, refuses them", () => {
+    const off = { ...V11_PUBLISH_READY, media: false };
     for (const item of [pictureMcq("file"), pictureMcq("media")]) {
-      expect(publishRefusal("mcq", item)).toEqual({
+      expect(publishRefusal("mcq", item)).toBeNull();
+      expect(publishRefusal("mcq", item, { ready: off })).toEqual({
         code: "needs_platform",
         message: "this item has pictures (media); Learn cannot show it yet: publish it without them, or wait for the slice that shows them",
       });
     }
-    expect(publishRefusal("mcq", mcqItem({ images: [{ media: LIBRARY_PICTURE(7), alt: "Sales of the stall by month, as bars." }] }))?.message).toMatch(/^this item has pictures \(images from the library\);/);
-    expect(publishRefusal("lesson", lessonItem({ media: [{ key: "split", media: LIBRARY_PICTURE(1), alt: "A table split into two smaller tables." }] }))?.code).toBe("needs_platform");
-    expect(publishRefusal("sql-problem", sqlItem({ media: [{ key: "schema", file: "media/schema.png", alt: "The two tables and the key that joins them." }] }))?.code).toBe("needs_platform");
+    const library = mcqItem({ images: [{ media: LIBRARY_PICTURE(7), alt: "Sales of the stall by month, as bars." }] });
+    expect(publishRefusal("mcq", library)).toBeNull();
+    expect(publishRefusal("mcq", library, { ready: off })?.message).toMatch(/^this item has pictures \(images from the library\);/);
+    expect(publishRefusal("lesson", lessonItem({ media: [{ key: "split", media: LIBRARY_PICTURE(1), alt: "A table split into two smaller tables." }] }), { ready: off })?.code).toBe("needs_platform");
+    expect(publishRefusal("sql-problem", sqlItem({ media: [{ key: "schema", file: "media/schema.png", alt: "The two tables and the key that joins them." }] }), { ready: off })?.code).toBe("needs_platform");
   });
 
   it("refuses a reserved problem or MCQ: the reserved pool would show in practice", () => {
