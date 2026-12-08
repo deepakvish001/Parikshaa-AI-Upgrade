@@ -10,7 +10,7 @@ Code me aise nishaan aate hain jo chat me kam type hote hain. Abhi keyboard par 
 | `" "` | double quotes | chhapne wale text ke aas-paas |
 | `\|` aur `&` | bar aur ampersand | S1 me "or" aur "and" |
 
-Zyaadatar keyboards par `{` **Shift + [** hai, `<` **Shift + ,** hai aur `|` **Shift + \** hai.
+Zyaadatar keyboards par `{` **Shift + [** hai, `<` **Shift + ,** hai aur `|` **Shift + `\`** hai.
 
 Studio editor madad karta hai:
 

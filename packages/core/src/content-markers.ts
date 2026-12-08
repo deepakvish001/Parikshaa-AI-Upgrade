@@ -137,15 +137,26 @@ export function splitMarkers(md: string): MarkerPart[] {
   return parts;
 }
 
-/** The characters D8 escapes in alt text spliced into Markdown: ``\ ` * _ [ ] ( ) < > # ! |``. */
-const MARKDOWN_SPECIAL = /[\\`*_[\]()<>#!|]/g;
+/**
+ * The characters escaped in alt text spliced into Markdown: plan D8's ``\ ` * _ [ ] ( ) < > # ! |`` but the backslash,
+ * exactly the ones the brand Markdown (`ESCAPABLE` in packages/brand/src/markdown.tsx) reads after a backslash as text.
+ */
+const MARKDOWN_SPECIAL = /[`*_[\]()<>#!|]/g;
 
 /**
- * Plain text as Markdown that reads as that text: on one line (each run of white space one space, none at either
- * end), each of ``\ ` * _ [ ] ( ) < > # ! |`` behind a backslash (plan D8, VS17), so an alt can open no emphasis,
- * link, marker, heading, quote, table cell or code.
+ * Plain text as Markdown that the brand Markdown draws as that text: on one line (each run of white space one space,
+ * none at either end), each of `` ` * _ [ ] ( ) < > # ! | `` behind a backslash (plan D8, VS17), so an alt can open
+ * no emphasis, link, marker, heading, quote, table cell or code, and shows no backslash it did not have.
+ *
+ * A backslash stays one backslash, unlike D8's `\\`: the brand Markdown reads a backslash before anything but those
+ * characters as itself (lessons about escape sequences write `\\` and `\"` and mean them), so `a\*` is written `a\\*`
+ * and drawn `a\*`. A text that ends in a backslash gets a space after it, so it escapes nothing that follows it; a
+ * paragraph's or a cell's end drops that space.
  */
-export const markdownEscaped = (text: string): string => text.replace(/\s+/g, " ").trim().replace(MARKDOWN_SPECIAL, "\\$&");
+export const markdownEscaped = (text: string): string => {
+  const escaped = text.replace(/\s+/g, " ").trim().replace(MARKDOWN_SPECIAL, "\\$&");
+  return escaped.endsWith("\\") ? `${escaped} ` : escaped;
+};
 
 /** An alt text: one string, or one for each language it has. */
 export type MarkerAlt = string | Readonly<Partial<Record<TextLanguage, string>>>;

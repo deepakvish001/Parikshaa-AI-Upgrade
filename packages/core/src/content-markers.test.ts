@@ -92,10 +92,17 @@ describe("splitMarkers", () => {
 });
 
 describe("markdownEscaped", () => {
-  it("puts a backslash before each of D8's characters, on one line", () => {
-    expect(markdownEscaped("\\ ` * _ [ ] ( ) < > # ! |")).toBe("\\\\ \\` \\* \\_ \\[ \\] \\( \\) \\< \\> \\# \\! \\|");
+  it("puts a backslash before each of D8's characters but the backslash, on one line", () => {
+    expect(markdownEscaped("\\ ` * _ [ ] ( ) < > # ! |")).toBe("\\ \\` \\* \\_ \\[ \\] \\( \\) \\< \\> \\# \\! \\|");
     expect(markdownEscaped("  Two\n\nlines\tand  spaces  ")).toBe("Two lines and spaces");
     expect(markdownEscaped("Plain words, 3 - 2 = 1.")).toBe("Plain words, 3 - 2 = 1.");
+  });
+
+  it("keeps a backslash one backslash, as the brand Markdown reads it, and spaces one at the end from what follows", () => {
+    // The brand Markdown reads the `\` before `\*` as itself, then `\*` as a star: `a\*` again.
+    expect(markdownEscaped("a\\*")).toBe("a\\\\*");
+    expect(markdownEscaped('Escape \\n, \\" and \\\\ as written')).toBe('Escape \\n, \\" and \\\\ as written');
+    expect(markdownEscaped("ends in \\")).toBe("ends in \\ ");
   });
 });
 
@@ -130,7 +137,7 @@ describe("withMarkerAlt", () => {
   it("escapes a malicious alt, so it opens no marker, link, emphasis, heading, quote, table cell or code", () => {
     const evil = "[[img:secret]] [x](javascript:alert(1)) **bold** <script> # h > q | `c` \\";
     const out = withMarkerAlt("[[visual:evil]]", { visuals: [{ key: "evil", alt: evil }], media: [{ key: "secret", alt: "hidden picture" }] }, "en");
-    expect(out).toBe("\\[\\[img:secret\\]\\] \\[x\\]\\(javascript:alert\\(1\\)\\) \\*\\*bold\\*\\* \\<script\\> \\# h \\> q \\| \\`c\\` \\\\");
+    expect(out).toBe("\\[\\[img:secret\\]\\] \\[x\\]\\(javascript:alert\\(1\\)\\) \\*\\*bold\\*\\* \\<script\\> \\# h \\> q \\| \\`c\\` \\ ");
     expect(out).not.toMatch(RAW);
     expect(out).not.toContain("hidden picture");
     expect(withMarkerAlt("[[visual:evil]]", { visuals: [{ key: "evil", alt: "line one\n\n# not a heading" }] }, "en")).toBe("line one \\# not a heading");
