@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { onlineManager, useQuery } from "@tanstack/react-query";
 import { ErrorState, Skeleton } from "@parikshaa/brand/kit";
 import { Markdown, type Embeds, type MarkdownProps } from "@parikshaa/brand/markdown";
 import type { VisualCodeLang } from "@parikshaa/core/browser";
@@ -29,13 +29,15 @@ import "./visuals.css";
  *   longer opens, stays its alt text. The player's captions start in the reading language and its code line follows
  *   the learner's own code language (the workspace's Code pane, else the course's).
  * - **A picture** alone in its paragraph is the brand `Figure` (its own lazy chunk): on the paper mat, `srcset` of the
- *   800 px and 1600 px renditions, enlarge, "Try again" that reads the item again (a signed address that ran out gets
- *   a fresh one). Inside text (an option, a table cell) it is a small `<img>`.
+ *   800 px and 1600 px copies (the API's `small` beside its `url`), enlarge, "Try again" that reads the item again (a
+ *   signed address that ran out gets a fresh one). Inside text (an option, a table cell) it is a small `<img>`. One
+ *   staff hid, or behind a shut lock, is not listed: the API serves its marker as its alt text.
  * - A marker the item does not list names nothing and draws nothing; a dry-run marker that is not alone in its
  *   paragraph (the brand Markdown draws a player only there) becomes its alt text. No raw marker ever shows.
  *
  * What a text's markers name comes from `RichSources`, given once around a page (`RichSourcesProvider`), so every
- * Markdown on it (a lesson's body, its quiz, an editorial's steps, a statement, options) draws them alike.
+ * Markdown on it (a lesson's body, an editorial's steps, a statement, options) draws them alike. A lesson's quiz
+ * question has sources of its own (`questionSources`): the API lists its pictures with it, under its own keys.
  */
 
 export const LV = {
@@ -52,21 +54,19 @@ export const LV = {
 } as const satisfies Record<string, Tri>;
 
 /**
- * A picture as a problem's or lesson's view lists it (F3 §3.5 "Learner views"): only the uses whose lock is open, alt
- * and caption in the served language. `url` is the large rendition (at most 1600 px on its long side), open or signed;
- * the 800 px one, when there is one, is the same address with `-800` before `.webp` (packages/store media-store.ts),
- * unless the API gives the whole `srcSet`.
+ * A picture as a problem's, a lesson's or a lesson quiz question's view lists it (F3 §3.5 "Learner views", F3-A15; the
+ * API's `MediaView`, content-view.ts): only the uses whose lock is open, never one staff hid, alt and caption in the
+ * served language. `url` is the large copy (at most 1600 px on its long side), open or signed for this reader;
+ * `small` the 800 px one, its own address (signed on its own), when the picture is larger than that.
  */
 export interface LearnMedia {
   readonly key: string;
   readonly url: string;
-  readonly srcSet?: string;
-  readonly alt: string;
-  readonly caption?: string | null;
   readonly width: number;
   readonly height: number;
-  /** Staff took it down: its alt, in italics, in its place. */
-  readonly hidden?: boolean;
+  readonly small?: { readonly url: string; readonly width: number; readonly height: number } | null;
+  readonly alt: string;
+  readonly caption?: string | null;
 }
 
 /** What a page's markers name: its dry runs and pictures, whose they are, and the languages to draw them in. */
@@ -91,15 +91,28 @@ export const RichSourcesProvider = Sources.Provider;
 /** The page's `RichSources`; null outside a provider. */
 export const useRichSources = (): RichSources | null => useContext(Sources);
 
+/** An item's pictures: the API's `media` (lane 3B, F3 §3.5), read where it is sent; none from a server before them. */
+function mediaOf(item: object): readonly LearnMedia[] {
+  const media = (item as { readonly media?: unknown }).media;
+  return Array.isArray(media) ? (media as readonly LearnMedia[]) : [];
+}
+
 /** What a read problem or lesson gives a page: its visuals and pictures (none from a server that predates them). */
 export function sourcesOf(
   owner: VisualOwner,
   item: { readonly visuals?: readonly VisualSummary[]; readonly textLanguage?: TextLanguage },
   more: { readonly codeLang?: string | null; readonly refetch?: () => void } = {},
 ): RichSources {
-  // Pictures: the API's `media` (lane 3B, F3 §3.5), read where it is sent.
-  const media = (item as { readonly media?: readonly LearnMedia[] }).media;
-  return { owner, visuals: item.visuals ?? [], media: Array.isArray(media) ? media : [], lang: item.textLanguage ?? "en", codeLang: more.codeLang, refetch: more.refetch };
+  return { owner, visuals: item.visuals ?? [], media: mediaOf(item), lang: item.textLanguage ?? "en", codeLang: more.codeLang, refetch: more.refetch };
+}
+
+/**
+ * A lesson quiz question's sources, inside its lesson's: its own pictures (the lesson view lists them with the
+ * question, `quiz[i].media`: its keys are the question's problem's, not the lesson's, so a lesson picture of the same
+ * key is never drawn in its place), and no dry run (a quiz's come as their alt). The lesson's language and refetch.
+ */
+export function questionSources(page: RichSources, question: object): RichSources {
+  return { ...page, owner: null, visuals: [], media: mediaOf(question) };
 }
 
 /** An alt in `lang`: that language's, else English, else whichever there is. */
@@ -173,18 +186,32 @@ const loadPlayer = () => Promise.all([import("@parikshaa/brand/dryrun"), import(
 /** The figure's chunk and its styles, as the player's. */
 const loadFigure = () => Promise.all([import("@parikshaa/brand/figure"), import("@parikshaa/brand/figure.css")]).then(([m]) => m);
 // A chunk is the same for every learner and every page: not under the site or a session. Fetched from the network or
-// the service worker's kept copy, online or not.
-const CHUNK = { staleTime: Infinity, gcTime: Infinity, networkMode: "always", retry: false } as const;
+// the service worker's kept copy, online or not; one that failed is fetched again once back online (react-query
+// turns that off for networkMode "always" unless asked).
+const CHUNK = { staleTime: Infinity, gcTime: Infinity, networkMode: "always", retry: false, refetchOnReconnect: true } as const;
+
+/** Whether the browser is online as react-query sees it (its doc queries pause while it is not); kept current. */
+const onOnline = (changed: () => void): (() => void) => onlineManager.subscribe(changed);
+const useOnline = (): boolean => useSyncExternalStore(onOnline, () => onlineManager.isOnline(), () => true);
 
 /** A refusal for the doc that means "not for you now" (taken down, locked since the page was read): its alt is enough. */
 const refused = (error: unknown): boolean => error instanceof ApiError && error.status >= 400 && error.status < 500 && error.status !== 408 && error.status !== 429;
 
 const CODE_LANGS: ReadonlySet<string> = new Set<VisualCodeLang>(["c", "cpp", "java", "python", "javascript"]);
 
+/**
+ * Where a dry run's place is (`data-visual-state` on `figure.lv[data-visual]`): `idle` not yet near the screen (nothing
+ * fetched), `loading` its chunk or doc on the way, `offline` waiting for the network, `failed` the kit's error under it.
+ * Once it has come, the place is the player itself (`figure.dry`, no `data-visual`). Staging's T2 scrolls each place
+ * into view and counts players, never places (render.staging.ts).
+ */
+export type VisualState = "idle" | "loading" | "offline" | "failed";
+
 /** One dry run in its place: its alt first, the player once it is near and has come. */
 export function LazyVisual({ id, sources }: { readonly id: string; readonly sources: RichSources }) {
   const { t } = useLearn();
   const { textLang } = useTextLang();
+  const online = useOnline();
   const box = useRef<HTMLElement>(null);
   const summary = sources.visuals.find((v) => v.key === id);
   const live = summary !== undefined && !summary.takenDown && sources.owner !== null;
@@ -208,25 +235,29 @@ export function LazyVisual({ id, sources }: { readonly id: string; readonly sour
     return <Player doc={doc.data.doc} textLang={textLang} langSwitch {...(codeLang === undefined ? {} : { codeLang })} className="lv-player" />;
   }
   const failed = player.isError || doc.isError;
-  const offline = !failed && doc.isPending && doc.fetchStatus === "paused";
-  const waiting = want && !failed && !offline;
-  // The drawing's shape, so the page keeps its room; it grows for a long alt, and never past a screen.
-  const shape = { aspectRatio: `${summary.size.w} / ${summary.size.h}`, maxHeight: `min(${summary.size.h + 160}px, 80vh)` };
+  // Offline: the doc waits for the network (paused), or a fetch failed with none (the player's chunk is fetched
+  // whatever the network says). Either comes by itself once back online: react-query reads again on reconnect.
+  const offline = (doc.isPending && doc.fetchStatus === "paused") || (failed && !online);
+  const state: VisualState = !want ? "idle" : offline ? "offline" : failed ? "failed" : "loading";
+  // The drawing's shape (visuals.css `.lv::before`), so the page keeps the player's room; the words grow it past that.
+  const shape = { "--lv-ratio": `${summary.size.w} / ${summary.size.h}`, "--lv-max": `min(${summary.size.h + 160}px, 80vh)` } as CSSProperties;
   return (
     <div className="lv-wrap">
-      {/* `data-visual`: a dry run's place, the player on its way (staging's T2 counts it as one, render.staging.ts). */}
-      <figure ref={box} className="lv" style={shape} aria-label={t(LV.label)} aria-busy={waiting || undefined} data-visual={summary.key}>
-        <p className="lv-alt" lang={la}>
-          {alt}
-        </p>
-        {waiting ? (
-          <Skeleton label={t(LV.loading)} className="lv-skel">
-            <span className="lv-bar" />
-          </Skeleton>
-        ) : null}
-        {offline ? <p className="lv-note">{t(LV.offline)}</p> : null}
+      {/* `data-visual`: a dry run's place, the player not yet come; `data-visual-state`: why (VisualState). */}
+      <figure ref={box} className="lv" style={shape} aria-label={t(LV.label)} aria-busy={state === "loading" || undefined} data-visual={summary.key} data-visual-state={state}>
+        <div className="lv-in">
+          <p className="lv-alt" lang={la}>
+            {alt}
+          </p>
+          {state === "loading" ? (
+            <Skeleton label={t(LV.loading)} className="lv-skel">
+              <span className="lv-bar" />
+            </Skeleton>
+          ) : null}
+          {state === "offline" ? <p className="lv-note">{t(LV.offline)}</p> : null}
+        </div>
       </figure>
-      {failed ? (
+      {state === "failed" ? (
         <ErrorState
           className="lv-failed"
           title={t(LV.failedTitle)}
@@ -244,41 +275,31 @@ export function LazyVisual({ id, sources }: { readonly id: string; readonly sour
   );
 }
 
-/** A picture's `srcset`: the API's, else its 800 px and large renditions (only a picture over 800 px has both). */
+/** A picture's `srcset`: its 800 px copy beside the large one, as the API lists them; none for a picture without one. */
 export function srcSetOf(media: LearnMedia): string | undefined {
-  if (media.srcSet !== undefined) return media.srcSet;
-  const long = Math.max(media.width, media.height);
-  if (long <= 800) return undefined;
-  const small = media.url.replace(/(\/learn-media\/(?:s\/)?[0-9a-f]{64})\.webp(?=$|\?)/, "$1-800.webp");
-  if (small === media.url) return undefined;
-  return `${small} ${Math.round((media.width * 800) / long)}w, ${media.url} ${media.width}w`;
+  const small = media.small;
+  if (small === null || small === undefined || !(small.width > 0 && small.width < media.width)) return undefined;
+  return `${small.url} ${small.width}w, ${media.url} ${media.width}w`;
 }
 
 /** A picture alone in its paragraph: the brand Figure, from its own chunk; its alt in a box of its shape till then. */
 export function Picture({ media, sources }: { readonly media: LearnMedia; readonly sources: RichSources }) {
   const { t } = useLearn();
-  const hidden = media.hidden === true;
-  const figure = useQuery({ queryKey: ["learn", "chunk", "figure"], queryFn: loadFigure, enabled: !hidden, ...CHUNK });
+  const figure = useQuery({ queryKey: ["learn", "chunk", "figure"], queryFn: loadFigure, ...CHUNK });
   const la = langOf(sources.lang);
-  // Taken down by staff: its alt, in italics, in its place (as the Figure draws it), with no chunk to fetch.
-  if (hidden) {
-    return (
-      <p className="lv-pic-alt" lang={la}>
-        {media.alt}
-      </p>
-    );
-  }
   if (figure.data === undefined) {
     return (
-      <figure className="lv-pic" style={{ aspectRatio: `${media.width} / ${media.height}`, maxWidth: `${media.width}px` }}>
-        <p className="lv-alt" lang={la}>
-          {media.alt}
-        </p>
-        {figure.isError ? (
-          <button type="button" className="ln-btn ln-btn-sm" onClick={() => void figure.refetch()}>
-            {t(LV.retry)}
-          </button>
-        ) : null}
+      <figure className="lv-pic" style={{ "--lv-ratio": `${media.width} / ${media.height}`, maxWidth: `${media.width}px` } as CSSProperties}>
+        <div className="lv-in">
+          <p className="lv-alt" lang={la}>
+            {media.alt}
+          </p>
+          {figure.isError ? (
+            <button type="button" className="ln-btn ln-btn-sm" onClick={() => void figure.refetch()}>
+              {t(LV.retry)}
+            </button>
+          ) : null}
+        </div>
       </figure>
     );
   }
@@ -302,7 +323,6 @@ export function Picture({ media, sources }: { readonly media: LearnMedia; readon
 /** A picture inside text (an option, a table cell): small, as a word of the line, loaded near the screen. */
 export function InlinePicture({ media, lang }: { readonly media: LearnMedia; readonly lang: TextLanguage }) {
   const la = langOf(lang);
-  if (media.hidden === true) return <em lang={la}>{media.alt}</em>;
   const srcSet = srcSetOf(media);
   return (
     <img
@@ -351,14 +371,26 @@ export function RichText({ source, codeAction, ...rest }: RichTextProps) {
   return <Markdown {...rest} {...action} source={text} {...(embeds === undefined ? {} : { embeds })} />;
 }
 
+/** The characters core's `markdownEscaped` puts a backslash before (content-markers.ts `MARKDOWN_SPECIAL`). */
+const ESCAPED = /\\([`*_[\]()<>#!|])/g;
+
+/**
+ * An option's words as plain text: the API serves an option as Markdown is served (a marker it does not keep, for a
+ * picture staff hid or behind a shut lock, comes as its alt escaped, `withMarkerAlt`), so each backslash that escape
+ * put before `` ` * _ [ ] ( ) < > # ! | `` goes, as the brand Markdown reads it; any other backslash (`C:\Temp`,
+ * `"\n"`) stays as written.
+ */
+export const optionWords = (text: string): string => (text.includes("\\") ? text.replace(ESCAPED, "$1") : text);
+
 /**
  * An option's words with its pictures (F3 §3.8 "Options"): plain text, as an option always was (never read as
- * Markdown), each `[[img:<key>]]` a small picture, any other marker its alt or nothing.
+ * Markdown, but for its escapes: `optionWords`), each `[[img:<key>]]` a small picture, any other marker its alt or
+ * nothing.
  */
 export function OptionText({ text }: { readonly text: string }) {
   const sources = useRichSources();
-  if (!text.includes("[[")) return <>{text}</>;
-  if (sources === null) return <>{withMarkerAlt(text, { visuals: [] }, "en")}</>;
+  if (!text.includes("[[")) return <>{optionWords(text)}</>;
+  if (sources === null) return <>{optionWords(withMarkerAlt(text, { visuals: [] }, "en"))}</>;
   return (
     <>
       {splitMarkers(text).map((part, i) => {
@@ -370,7 +402,7 @@ export function OptionText({ text }: { readonly text: string }) {
           const visual = sources.visuals.find((v) => v.key === part.id);
           return visual === undefined ? null : altIn(visual.alt, sources.lang);
         }
-        return part.text;
+        return optionWords(part.text);
       })}
     </>
   );

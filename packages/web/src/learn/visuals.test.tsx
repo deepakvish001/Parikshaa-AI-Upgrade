@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
@@ -10,7 +10,7 @@ import { LearnProvider, type LearnState } from "./context.tsx";
 import { LearnDataProvider } from "./data.tsx";
 import { visualOf, type Handler } from "./fake-api.tsx";
 import { chooseTextLang, TEXT_KEY } from "./text-lang.ts";
-import { altIn, draftLanguage, LV, loneVisuals, OptionText, RichSourcesProvider, RichText, srcSetOf, type LearnMedia, type RichSources } from "./visuals.tsx";
+import { altIn, draftLanguage, LV, loneVisuals, optionWords, OptionText, questionSources, RichSourcesProvider, RichText, srcSetOf, type LearnMedia, type RichSources } from "./visuals.tsx";
 
 /**
  * Dry runs and pictures in Learn's content (P25a, P25b; visuals.tsx), against a fake of the practice site's API: the
@@ -48,6 +48,7 @@ beforeEach(() => {
   );
 });
 afterEach(() => {
+  onlineManager.setOnline(true);
   vi.unstubAllGlobals();
   chooseTextLang("en");
   localStorage.removeItem(TEXT_KEY);
@@ -133,14 +134,19 @@ describe("a dry run in Learn's content (P25a)", () => {
     const { container } = rich(`Walk it through.\n\n[[visual:pair-dry-run]]\n\nThen the code.`);
     const box = screen.getByRole("figure", { name: en(LV.label) });
     expect(box).toHaveTextContent(DOC.alt.en!);
-    expect(box.style.aspectRatio).toBe(`${DOC.size.w} / ${DOC.size.h}`);
-    // Staging's T2 counts the place as the dry run's (render.staging.ts `[data-visual]`).
+    // The drawing's shape, kept by the box's spacer (visuals.css `.lv::before`), never as the box's own height.
+    expect(box.style.getPropertyValue("--lv-ratio")).toBe(`${DOC.size.w} / ${DOC.size.h}`);
+    expect(box.style.aspectRatio).toBe("");
+    // A dry run's place, and why it is not the player yet: staging scrolls each into view (render.staging.ts).
     expect(box).toHaveAttribute("data-visual", "pair-dry-run");
+    expect(box).toHaveAttribute("data-visual-state", "idle");
     // Not near yet: no chunk and no doc.
     expect(docCalls()).toEqual([]);
     expect(io.seen[0]!.margin).toBe("200px 0px");
     expect(await violations(container)).toEqual([]);
     io.come();
+    expect(box).toHaveAttribute("data-visual-state", "loading");
+    expect(box).toHaveAttribute("aria-busy", "true");
     await player();
     expect(docCalls()).toEqual(["/practice/demo/lessons/two-pointers/visuals/pair-dry-run"]);
     expect(screen.queryByRole("figure", { name: en(LV.label) })).toBeNull();
@@ -183,12 +189,48 @@ describe("a dry run in Learn's content (P25a)", () => {
     const { container } = rich("[[visual:pair-dry-run]]");
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(en(LV.failedTitle));
-    expect(screen.getByRole("figure", { name: en(LV.label) })).toHaveTextContent(DOC.alt.en!);
+    const box = screen.getByRole("figure", { name: en(LV.label) });
+    expect(box).toHaveTextContent(DOC.alt.en!);
+    // Not a player: staging fails a page with one in this state.
+    expect(box).toHaveAttribute("data-visual-state", "failed");
     expect(await violations(container)).toEqual([]);
     fail = false;
     await userEvent.click(within(alert).getByRole("button", { name: en(LV.retry) }));
     await player();
     expect(docCalls()).toHaveLength(2);
+  });
+
+  it("says it plays once back online, not that it failed, while there is no network; and plays once there is", async () => {
+    let fail = true;
+    const answer = routes["GET /practice/demo/lessons/two-pointers/visuals/pair-dry-run"]!;
+    routes["GET /practice/demo/lessons/two-pointers/visuals/pair-dry-run"] = (url) => (fail ? { status: 503, body: { error: "unavailable" } } : answer(url));
+    const { container } = rich("[[visual:pair-dry-run]]");
+    await screen.findByRole("alert");
+    // The network goes: a fetch that failed (the player's chunk is fetched whatever the network says) waits for it.
+    act(() => onlineManager.setOnline(false));
+    const box = screen.getByRole("figure", { name: en(LV.label) });
+    expect(box).toHaveAttribute("data-visual-state", "offline");
+    expect(box).toHaveTextContent(en(LV.offline));
+    expect(box).toHaveTextContent(DOC.alt.en!);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(await violations(container)).toEqual([]);
+    // Back: read again by itself, no "Try again" needed.
+    fail = false;
+    act(() => onlineManager.setOnline(true));
+    await player();
+    expect(docCalls()).toHaveLength(2);
+  });
+
+  it("waits for the network for a doc asked for offline, with its alt", async () => {
+    onlineManager.setOnline(false);
+    rich("[[visual:pair-dry-run]]");
+    const box = screen.getByRole("figure", { name: en(LV.label) });
+    await waitFor(() => expect(box).toHaveAttribute("data-visual-state", "offline"));
+    expect(box).toHaveTextContent(en(LV.offline));
+    expect(docCalls()).toEqual([]);
+    act(() => onlineManager.setOnline(true));
+    await player();
+    expect(docCalls()).toHaveLength(1);
   });
 
   it("draws nothing for a marker the item does not list, the alt for one inside text, and code as code", async () => {
@@ -227,8 +269,17 @@ describe("a dry run in Learn's content (P25a)", () => {
   });
 });
 
-const BIG: LearnMedia = { key: "graph", url: `/api/learn-media/s/${"a".repeat(64)}.webp?e=1&u=l1&s=abc`, alt: "A graph of five nodes", caption: "The graph from the statement", width: 1600, height: 900 };
-const SMALL: LearnMedia = { key: "dot", url: `/api/learn-media/${"b".repeat(64)}.webp`, alt: "A dot", width: 600, height: 400 };
+// As the API lists them (content-view.ts `MediaView`): the 800 px copy its own address, signed on its own.
+const BIG: LearnMedia = {
+  key: "graph",
+  url: `/api/learn-media/s/${"a".repeat(64)}.webp?e=1&u=l1&s=abc`,
+  width: 1600,
+  height: 900,
+  small: { url: `/api/learn-media/s/${"a".repeat(64)}-800.webp?e=1&u=l1&s=def`, width: 800, height: 450 },
+  alt: "A graph of five nodes",
+  caption: "The graph from the statement",
+};
+const SMALL: LearnMedia = { key: "dot", url: `/api/learn-media/${"b".repeat(64)}.webp`, width: 600, height: 400, small: null, alt: "A dot", caption: null };
 
 describe("pictures in Learn's content (P25b)", () => {
   it("a picture alone in its paragraph is the Figure on its mat, with the 800 and 1600 px renditions", async () => {
@@ -236,7 +287,7 @@ describe("pictures in Learn's content (P25b)", () => {
     const { container } = rich("Look:\n\n[[img:graph]]\n\nAnd [[img:dot]] here.", { ...LESSON, media: [BIG, SMALL], refetch });
     const enlarge = await screen.findByRole("button", { name: /Enlarge picture/ });
     const img = within(enlarge).getByRole("img", { name: BIG.alt });
-    expect(img).toHaveAttribute("srcset", `/api/learn-media/s/${"a".repeat(64)}-800.webp?e=1&u=l1&s=abc 800w, ${BIG.url} 1600w`);
+    expect(img).toHaveAttribute("srcset", `${BIG.small!.url} 800w, ${BIG.url} 1600w`);
     expect(img).toHaveAttribute("width", "1600");
     expect(img).toHaveAttribute("loading", "lazy");
     expect(screen.getByText(BIG.caption!)).toBeInTheDocument();
@@ -251,37 +302,77 @@ describe("pictures in Learn's content (P25b)", () => {
     expect(await violations(container)).toEqual([]);
   });
 
-  it("an option's picture is a small picture named by its alt; a hidden one is its alt; a missing key is nothing", async () => {
-    const question = { kind: "mcq", options: ["[[img:graph]]", "None of [[img:gone]]these", "2 * 3 * 4"], multiple: false } as unknown as Parameters<typeof ChoiceField>[0]["question"];
+  it("an option's picture is a small picture named by its alt; one not listed is the alt the API put there, as words; a missing key is nothing", async () => {
+    // As the API serves options with embeds=1 (content-view.ts `servedQuestion`): a listed picture's marker kept, one
+    // staff hid (or behind a shut lock) its alt escaped as Markdown is, `withMarkerAlt`.
+    const question = {
+      kind: "mcq",
+      options: ["[[img:graph]]", "None of [[img:gone]]these", "2 * 3 * 4", "A graph \\(5 nodes\\) \\| \\*weighted\\*", '"Path: C:\\Temp" and "\\n"'],
+      multiple: false,
+    } as unknown as Parameters<typeof ChoiceField>[0]["question"];
     const { container } = draw(
-      <RichSourcesProvider value={{ ...LESSON, media: [{ ...BIG, hidden: false }] }}>
+      <RichSourcesProvider value={{ ...LESSON, media: [BIG] }}>
         <ChoiceField question={question} value="" onChange={() => undefined} label="Your answer" />
         <p>
-          <OptionText text="[[img:dot]] hidden" />
+          <OptionText text="[[img:dot]] not listed" />
         </p>
       </RichSourcesProvider>,
     );
     expect(screen.getByRole("radio", { name: BIG.alt })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "None of these" })).toBeInTheDocument();
-    // An option is never read as Markdown.
+    // An option is never read as Markdown, but for the escapes in an alt put in a marker's place.
     expect(screen.getByRole("radio", { name: "2 * 3 * 4" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "A graph (5 nodes) | *weighted*" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: '"Path: C:\\Temp" and "\\n"' })).toBeInTheDocument();
     expect(document.body.textContent).not.toContain("[[");
     expect(await violations(container)).toEqual([]);
   });
 
-  it("a picture taken down shows its alt in its place", async () => {
-    rich("[[img:graph]]", { ...LESSON, media: [{ ...BIG, hidden: true }] });
-    expect(await screen.findByText(BIG.alt)).toHaveClass("lv-pic-alt");
+  it("a picture not listed is the alt the API put in its place, read as written; a marker naming nothing is nothing", async () => {
+    rich("Look:\n\nA graph \\(5 nodes\\), \\*weighted\\*\n\nAnd [[img:gone]] here.", { ...LESSON, media: [] });
+    expect(await screen.findByText("A graph (5 nodes), *weighted*")).toBeInTheDocument();
+    expect(screen.getByText("And here.", { normalizer: (t) => t.replace(/\s+/g, " ") })).toBeInTheDocument();
     expect(screen.queryByRole("img")).toBeNull();
+    expect(document.body.textContent).not.toContain("[[");
+  });
+
+  it("a lesson quiz question draws its own pictures, never the lesson's of the same key, and no dry run", async () => {
+    const lessonGraph: LearnMedia = { ...BIG, url: `/api/learn-media/${"f".repeat(64)}.webp`, alt: "The lesson's own graph", small: null, caption: null };
+    const page: RichSources = { ...LESSON, media: [lessonGraph] };
+    const asked = questionSources(page, { slug: "q", title: "Q", question: {}, media: [{ ...SMALL, key: "graph", alt: "The question's graph" }] });
+    expect(asked).toMatchObject({ owner: null, visuals: [], lang: "en" });
+    draw(
+      <RichSourcesProvider value={page}>
+        <RichSourcesProvider value={asked}>
+          <RichText source={"[[img:graph]]\n\n[[visual:pair-dry-run]]"} />
+          <OptionText text="[[img:graph]]" />
+        </RichSourcesProvider>
+      </RichSourcesProvider>,
+    );
+    expect(screen.getByRole("img", { name: "The question's graph" })).toHaveClass("lv-img");
+    expect(await screen.findByRole("button", { name: /Enlarge picture/ })).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: "The lesson's own graph" })).toBeNull();
+    expect(screen.queryByRole("figure", { name: en(LV.label) })).toBeNull();
+    // A question from a server before quiz pictures: none.
+    expect(questionSources(page, { slug: "q" }).media).toEqual([]);
   });
 });
 
 describe("the pieces", () => {
-  it("srcSetOf: the API's, else the 800 px rendition beside the large one, only past 800 px", () => {
-    expect(srcSetOf({ ...BIG, srcSet: "a 1w" })).toBe("a 1w");
+  it("srcSetOf: the API's 800 px copy beside the large one; none without one", () => {
+    expect(srcSetOf(BIG)).toBe(`${BIG.small!.url} 800w, ${BIG.url} 1600w`);
+    expect(srcSetOf({ ...SMALL, width: 900, height: 1600, small: { url: "/s.webp", width: 450, height: 800 } })).toBe(`/s.webp 450w, ${SMALL.url} 900w`);
     expect(srcSetOf(SMALL)).toBeUndefined();
-    expect(srcSetOf({ ...SMALL, width: 900, height: 1600 })).toBe(`/api/learn-media/${"b".repeat(64)}-800.webp 450w, ${SMALL.url} 900w`);
-    expect(srcSetOf({ ...BIG, url: "https://elsewhere.example/x.webp" })).toBeUndefined();
+    const { small: _, ...older } = BIG;
+    expect(srcSetOf(older)).toBeUndefined();
+    // Never a "copy" as large as the picture itself.
+    expect(srcSetOf({ ...SMALL, small: { url: "/s.webp", width: 600, height: 400 } })).toBeUndefined();
+  });
+
+  it("optionWords: drops the backslashes an escaped alt brought, keeps every other", () => {
+    expect(optionWords("f\\(x\\) \\[1\\] \\`a\\` \\_ \\# \\! \\< \\>")).toBe("f(x) [1] `a` _ # ! < >");
+    expect(optionWords("C:\\Temp \\n \\\\(")).toBe("C:\\Temp \\n \\(");
+    expect(optionWords("2 * 3 * 4")).toBe("2 * 3 * 4");
   });
 
   it("loneVisuals: a marker alone in its paragraph (a quote's too) stays; any other is its escaped alt", () => {

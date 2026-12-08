@@ -220,8 +220,16 @@ describe("a topic's set", () => {
   });
 
   it("draws its pictures (P25b): the stem's figure with its 800 and 1600 px renditions, a picture option named by its alt, the explanation's", async () => {
-    const big = { key: "bill", url: `/api/learn-media/${"d".repeat(64)}.webp`, alt: "A chai stall's bill: 12 rupees", caption: "The bill before the rise", width: 1200, height: 600 };
-    const tag = { key: "tag", url: `/api/learn-media/${"e".repeat(64)}.webp`, alt: "A price tag of 4% off", caption: null, width: 300, height: 120 };
+    const big = {
+      key: "bill",
+      url: `/api/learn-media/${"d".repeat(64)}.webp`,
+      width: 1200,
+      height: 600,
+      small: { url: `/api/learn-media/${"d".repeat(64)}-800.webp`, width: 800, height: 400 },
+      alt: "A chai stall's bill: 12 rupees",
+      caption: "The bill before the rise",
+    };
+    const tag = { key: "tag", url: `/api/learn-media/${"e".repeat(64)}.webp`, width: 300, height: 120, small: null, alt: "A price tag of 4% off", caption: null };
     const shown = chai({
       status: "solved",
       editorial: "The bill again:\n\n[[img:bill]]",

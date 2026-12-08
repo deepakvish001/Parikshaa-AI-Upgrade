@@ -13,7 +13,7 @@ import { LESSON_SCREEN, screenById, type Tri } from "./screens.ts";
 import { D, fill } from "./text.ts";
 import { langOf, useTextLang } from "./text-lang.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
-import { OptionText, RichSourcesProvider, RichText, sourcesOf, type CodeAction } from "./visuals.tsx";
+import { OptionText, questionSources, RichSourcesProvider, RichText, sourcesOf, useRichSources, type CodeAction } from "./visuals.tsx";
 import "./learn-lesson.css";
 
 /**
@@ -669,6 +669,9 @@ function QuickCheck({ lesson, lang, offline }: { readonly lesson: Lesson; readon
     },
   });
   const q = quiz[Math.min(at, quiz.length - 1)]!;
+  // The question's own pictures (the lesson view lists them with it, under its own keys), not the lesson's.
+  const page = useRichSources();
+  const asked = useMemo(() => (page === null ? null : questionSources(page, q)), [page, q]);
   const outcome = outcomes[q.slug];
   useEffect(() => {
     const where = focus.current;
@@ -714,7 +717,7 @@ function QuickCheck({ lesson, lang, offline }: { readonly lesson: Lesson; readon
           </button>
         </div>
       ) : (
-        <>
+        <RichSourcesProvider value={asked}>
           <fieldset className="ll-q" key={q.slug}>
             <legend className="ln-sr">{fill(t(LL.question), { i: at + 1, n: quiz.length })}</legend>
             <div className="ln-md ll-stem" data-content ref={stemRef} tabIndex={-1}>
@@ -808,7 +811,7 @@ function QuickCheck({ lesson, lang, offline }: { readonly lesson: Lesson; readon
               </button>
             )}
           </div>
-        </>
+        </RichSourcesProvider>
       )}
     </section>
   );

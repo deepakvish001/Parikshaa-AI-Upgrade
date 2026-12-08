@@ -221,14 +221,17 @@ describe("the lesson reader", () => {
   it("draws its dry run in its section, read with its markers (embeds=1), and its quiz's pictures (P25a, P25b)", async () => {
     const doc = DRY_RUN_FIXTURES.pair;
     const run = visualOf("halving", doc);
-    const graph = { key: "range", url: `/api/learn-media/s/${"c".repeat(64)}.webp?e=1&u=l1&s=x`, alt: "A range halved", caption: null, width: 400, height: 200 };
+    // As the lesson view lists them (prep.ts): the lesson's pictures beside it, each quiz question's with it, under the
+    // question's own keys; a lesson picture may share a key with one of the quiz's and is never drawn in its place.
+    const own = { key: "range", url: `/api/learn-media/s/${"d".repeat(64)}.webp?e=1&u=l1&s=y`, width: 400, height: 200, small: null, alt: "The lesson's own range", caption: null };
+    const graph = { key: "range", url: `/api/learn-media/s/${"c".repeat(64)}.webp?e=1&u=l1&s=x`, width: 400, height: 200, small: null, alt: "A range halved", caption: null };
     api.routes["GET /practice/demo/lessons/binary-search"] = () => ({
       body: {
         ...LESSON,
         body: "## Halving\n\nWatch it.\n\n[[visual:halving]]\n\nThat is all.",
         visuals: [run],
-        media: [graph],
-        quiz: [{ slug: "pair-sum", title: "Pair", question: mcq("Which picture shows the range?\n\n[[img:range]]", ["[[img:range]]", "None"]) }],
+        media: [own],
+        quiz: [{ slug: "pair-sum", title: "Pair", question: mcq("Which picture shows the range?\n\n[[img:range]]", ["[[img:range]]", "None"]), media: [graph] }],
       },
     });
     api.routes["GET /practice/demo/lessons/binary-search/visuals/halving"] = visualDoc(run, doc);
@@ -244,7 +247,9 @@ describe("the lesson reader", () => {
     // The quiz: the stem's picture, and an option that is a picture, named by its alt.
     const quiz = screen.getByRole("region", { name: en(LL.quiz) });
     expect(within(quiz).getByRole("radio", { name: "A range halved" })).toBeInTheDocument();
-    expect(await within(quiz).findByRole("button", { name: /Enlarge picture/ })).toBeInTheDocument();
+    const stem = await within(quiz).findByRole("button", { name: /Enlarge picture/ });
+    expect(within(stem).getByRole("img", { name: "A range halved" })).toHaveAttribute("src", graph.url);
+    expect(within(quiz).queryByRole("img", { name: own.alt })).toBeNull();
     expect(await violations(container)).toEqual([]);
   });
 
