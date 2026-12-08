@@ -71,9 +71,11 @@ Text...
 are not counted. Long is good only when every part teaches: more worked examples, more mistakes shown, never the same
 point twice.
 
-**The interview section** has questions and answers like this:
+**The interview section** starts with one line of its own (what the questions test), then the questions and answers:
 
 ```markdown
+Questions an interviewer asks about ordering conditions.
+
 **Q:** Why check the "all equal" case before "two equal"?
 
 **A:** Because the ladder stops at the first true condition. "All equal" is also "two equal", so if the two-equal
@@ -311,11 +313,12 @@ The number of questions is in the brief (3 to 5). Each has 4 options, exactly on
 
 ## 11. What happens after you hand it in
 
-1. Claude reads it with the checks: the sections and their kinds, the words, every program run in C++ and Java, the
-   pictures' size and alt text, links, the words the checks refuse.
+1. Your folder goes through the checks ([INTAKE.md](INTAKE.md)): the sections and their kinds, the words, every program
+   run in C++ and Java, the pictures' size and alt text, links, the words the checks refuse.
 2. If something is missing or wrong, you get a short list of fixes. Fix those lines only.
-3. Claude makes the Hinglish version, sets the search fields (title, description, keywords), and puts the lesson on the
-   staging site. You can see it there before it goes live.
+3. The Hinglish version is made (the same two files, `lesson.hg.md` and `quiz.hg.md`, with the words in Hinglish), the
+   search fields are set (title, description, keywords), and the lesson goes on the staging site. You can see it there
+   before it goes live.
 
 ## 12. Checklist before you hand it in
 
@@ -323,7 +326,8 @@ The number of questions is in the brief (3 to 5). Each has 4 options, exactly on
 - [ ] The front matter has `slug`, `title`, `stage`, `chapter` and 2-6 `outcomes`.
 - [ ] Every section of the brief, in order, each starting `## [kind] Heading`; `why` first and `summary` last.
 - [ ] About the brief's number of words. Short sentences, everyday words, numbers as digits.
-- [ ] The interview section has 2 or more `**Q:**` / `**A:**` pairs; the summary ends with the card front and back.
+- [ ] The interview section has one line of its own, then 2 or more `**Q:**` / `**A:**` pairs; the summary ends with the
+      card front and back.
 - [ ] Slides as a `[!STEPS]` table when the brief asks: at most 1 in a section, last in it.
 - [ ] Every program is whole, in C++ and in Java, marked `run`, with its `input` and `output`, and you ran it.
 - [ ] At most 3 programs (6 code blocks) in a section; every worked example under its own `###` heading.
