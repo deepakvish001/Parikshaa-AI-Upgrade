@@ -16,7 +16,7 @@ import { PROBLEM_SCREEN, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
 import { AI, fill, T } from "./text.ts";
-import { RichSourcesProvider, RichText, sourcesOf } from "./visuals.tsx";
+import { QuestionFigures, RichSourcesProvider, RichText, sourcesOf } from "./visuals.tsx";
 import "./learn-workspace.css";
 
 /**
@@ -617,6 +617,7 @@ function Statement({ problem, langSwitch = false }: { readonly problem: Problem;
       {langSwitch ? <TextLangSwitch compact languages={problem.textLanguages} served={problem.textLanguage} /> : null}
       <div className="ln-md" data-content lang={langOf(problem.textLanguage)}>
         <RichText source={statementBody(q.stem, problem.title)} copy={copy} />
+        <QuestionFigures images={q.images} />
       </div>
       {q.kind === "code" ? <CodeSections question={q} /> : null}
       <Hints problem={problem} />

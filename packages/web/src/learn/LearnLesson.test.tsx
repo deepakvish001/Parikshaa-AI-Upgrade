@@ -253,6 +253,26 @@ describe("the lesson reader", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("draws a quiz question's figures under its stem (images[], no marker): its own listed one as a picture, one not listed as its alt", async () => {
+    const [mine, hidden] = ["d", "e"].map((c) => c.repeat(64));
+    // As the lesson view lists a quiz question's figure: with the question, its use `stem-1`, signed.
+    const figure = { key: "stem-1", url: `/api/learn-media/s/${mine}.webp?e=1&u=l1&s=y`, width: 400, height: 200, small: null, alt: "Bars of heights 3, 1, 2", caption: null };
+    const question = { ...mcq("Which bar is tallest?", ["The first", "The second"]), images: [{ media: mine, alt: "Bars of heights 3, 1, 2" }, { media: hidden, alt: "The same bars, sorted" }] } as unknown as Lesson["quiz"][number]["question"];
+    api.routes["GET /practice/demo/lessons/binary-search"] = () => ({
+      body: { ...LESSON, media: [], quiz: [{ slug: "bars", title: "Bars", question, media: [figure] }] },
+    });
+    at("/lessons/binary-search");
+    const { container } = renderLearn();
+    await screen.findByRole("article", { name: LESSON.title });
+    const quiz = screen.getByRole("region", { name: en(LL.quiz) });
+    const enlarge = await within(quiz).findByRole("button", { name: /Enlarge picture/ });
+    expect(within(enlarge).getByRole("img", { name: figure.alt })).toHaveAttribute("src", figure.url);
+    const alt = within(quiz).getByRole("figure", { name: "Picture" });
+    expect(alt).toHaveTextContent("The same bars, sorted");
+    expect(alt.closest(".ll-stem")).not.toBeNull();
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("asks for the lesson with its markers kept (embeds=1) in the reading language", async () => {
     at("/lessons/binary-search");
     renderLearn();

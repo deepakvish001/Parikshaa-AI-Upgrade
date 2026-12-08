@@ -13,7 +13,7 @@ import { LESSON_SCREEN, screenById, type Tri } from "./screens.ts";
 import { D, fill } from "./text.ts";
 import { langOf, useTextLang } from "./text-lang.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
-import { OptionText, questionSources, RichSourcesProvider, RichText, sourcesOf, useRichSources, type CodeAction } from "./visuals.tsx";
+import { OptionText, QuestionFigures, questionSources, RichSourcesProvider, RichText, sourcesOf, useRichSources, type CodeAction } from "./visuals.tsx";
 // A type only: the component stays in CodeRun's own chunk (lazy, LessonText).
 import type { CodeRunProps } from "./CodeRun.tsx";
 import "./learn-lesson.css";
@@ -725,6 +725,7 @@ function QuickCheck({ lesson, lang, offline }: { readonly lesson: Lesson; readon
             <legend className="ln-sr">{fill(t(LL.question), { i: at + 1, n: quiz.length })}</legend>
             <div className="ln-md ll-stem" data-content ref={stemRef} tabIndex={-1}>
               <RichText source={q.question.stem} />
+              <QuestionFigures images={q.question.images} />
             </div>
             {q.question.kind === "mcq" ? (
               <div className="ll-options">

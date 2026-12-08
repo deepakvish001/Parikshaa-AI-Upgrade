@@ -10,6 +10,7 @@ import { aptitudeOf, AP, tagWords } from "./LearnAptitude.tsx";
 import { chooseTextLang, TEXT_KEY, TEXT_MISSED } from "./text-lang.ts";
 import { TL } from "./TextLang.tsx";
 import { D } from "./text.ts";
+import { LV } from "./visuals.tsx";
 
 /**
  * Aptitude in Learn (tracker row 140, K2-8) against a fake of the practice
@@ -246,6 +247,34 @@ describe("a topic's set", () => {
     expect(within(figures[0]!).getByRole("img", { name: big.alt })).toHaveAttribute("srcset", `/api/learn-media/${"d".repeat(64)}-800.webp 800w, ${big.url} 1200w`);
     expect(screen.getAllByText(big.caption)[0]).toBeInTheDocument();
     expect(document.body.textContent).not.toContain("[[img:");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("draws an MCQ's figures under its stem and passage (images[], no marker): a listed one as a picture, one not listed as its alt", async () => {
+    const [shown, hidden, passed] = ["a", "b", "c"].map((c) => c.repeat(64));
+    // As the API lists a figure: its use `stem-<n>`, its hash in the address. The second figure is hidden by staff
+    // (not listed); the passage's has no use of its own (only its alt).
+    const figure = { key: "stem-1", url: `/api/learn-media/${shown}.webp`, width: 1200, height: 600, small: { url: `/api/learn-media/${shown}-800.webp`, width: 800, height: 400 }, alt: "Four shapes, each with one more side", caption: null };
+    const question = {
+      ...chai().question,
+      stem: "Which shape comes next?",
+      images: [
+        { media: shown, alt: "Four shapes, each with one more side" },
+        { media: hidden, alt: "The same four shapes, turned" },
+      ],
+      passage: { id: "p1", text: "The shapes below follow one rule.", images: [{ media: passed, alt: "A rule card: add one side" }] },
+    } as unknown as Problem["question"];
+    api.routes["GET /practice/demo/problems/chai-price"] = () => ({ body: { ...chai({ question }), media: [figure] } });
+    at("/aptitude/aptitude-quant-percentages");
+    const { container } = renderLearn();
+    const enlarge = await screen.findByRole("button", { name: /Enlarge picture/ });
+    expect(within(enlarge).getByRole("img", { name: figure.alt })).toHaveAttribute("srcset", `${figure.small.url} 800w, ${figure.url} 1200w`);
+    // Only the listed one is a picture; the hidden one and the passage's are their alt, in the stem's and passage's blocks.
+    expect(screen.getAllByRole("button", { name: /Enlarge picture/ })).toHaveLength(1);
+    const alts = screen.getAllByRole("figure", { name: en(LV.picture) });
+    expect(alts.map((f) => f.textContent)).toEqual(["A rule card: add one side", "The same four shapes, turned"]);
+    expect(screen.queryByRole("img", { name: "The same four shapes, turned" })).toBeNull();
+    expect(alts[1]!.closest(".la-stem")).not.toBeNull();
     expect(await violations(container)).toEqual([]);
   });
 

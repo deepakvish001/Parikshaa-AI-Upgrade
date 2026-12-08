@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyn
 import { onlineManager, useQuery } from "@tanstack/react-query";
 import { ErrorState, Skeleton } from "@parikshaa/brand/kit";
 import { Markdown, type Embeds, type MarkdownProps } from "@parikshaa/brand/markdown";
-import type { VisualCodeLang } from "@parikshaa/core/browser";
+import type { QuestionImage, VisualCodeLang } from "@parikshaa/core/browser";
 // Core's marker helpers (plan D8) on a path of their own, not the browser barrel: the web entry imports that barrel,
 // and a Learn chunk importing a module of it the entry does not use made the bundler split the entry into a dozen
 // chunks (chunks.test.ts checks it stays whole).
@@ -32,6 +32,8 @@ import "./visuals.css";
  *   800 px and 1600 px copies (the API's `small` beside its `url`), enlarge, "Try again" that reads the item again (a
  *   signed address that ran out gets a fresh one). Inside text (an option, a table cell) it is a small `<img>`. One
  *   staff hid, or behind a shut lock, is not listed: the API serves its marker as its alt text.
+ * - **A question's figures** (an MCQ's `images[]` under its stem or passage: no marker names them) are
+ *   `QuestionFigures`: each the page's listed picture of the same hash, else its alt.
  * - A marker the item does not list names nothing and draws nothing; a dry-run marker that is not alone in its
  *   paragraph (the brand Markdown draws a player only there) becomes its alt text. No raw marker ever shows.
  *
@@ -331,6 +333,49 @@ export function InlinePicture({ media, lang }: { readonly media: LearnMedia; rea
       loading="lazy"
       decoding="async"
     />
+  );
+}
+
+/** The hash in a picture's address: `/api/learn-media/<sha>.webp`, its `-800` copy, or a signed `/api/learn-media/s/<sha>.webp?…`. */
+const MEDIA_HASH = /\/([0-9a-f]{64})(?:-\d+)?\.webp(?:[?#]|$)/;
+
+/** A listed picture's hash, from its address; null for an address of another form. */
+export const mediaHash = (url: string): string | null => MEDIA_HASH.exec(url)?.[1] ?? null;
+
+/**
+ * A question's figure as its page lists it (content-view.ts `questionFigures`): the use `stem-<n>` (an MCQ's
+ * `images[n-1]`) of the same picture, else another figure use of it (a figure published without its picture shifts
+ * the numbering). Null when none is listed: staff hid it, its lock is shut, or the server keeps no pictures. A
+ * passage's figure (`n` 0) has no key of its own, so only the hash finds it.
+ */
+export function figureOf(media: readonly LearnMedia[], image: QuestionImage, n: number): LearnMedia | null {
+  const same = (m: LearnMedia) => mediaHash(m.url) === image.media;
+  return media.find((m) => m.key === `stem-${n}` && same(m)) ?? media.find((m) => m.key.startsWith("stem-") && same(m)) ?? null;
+}
+
+/**
+ * A question's figures under its stem or its passage (an MCQ's `images[]`, F3 §3.5; the exam's `Figures`): no marker
+ * names them, so the API lists each with the page's pictures (`figureOf`). A listed one is drawn as a picture alone in
+ * its paragraph is (`Picture`); one not listed is its alt, as a marker the API does not keep is. Put it inside the
+ * text's own block, so it takes the text's language and spacing.
+ */
+export function QuestionFigures({ images, passage = false }: { readonly images: readonly QuestionImage[] | undefined; readonly passage?: boolean }) {
+  const { t } = useLearn();
+  const sources = useRichSources();
+  if (!Array.isArray(images) || images.length === 0) return null;
+  return (
+    <>
+      {images.map((image, i) => {
+        const listed = sources === null ? null : figureOf(sources.media, image, passage ? 0 : i + 1);
+        return listed === null || sources === null ? (
+          <figure key={`${i}-${image.media}`} className="lv-alt-only" aria-label={t(LV.picture)}>
+            <p>{image.alt}</p>
+          </figure>
+        ) : (
+          <Picture key={`${i}-${image.media}`} media={listed} sources={sources} />
+        );
+      })}
+    </>
   );
 }
 

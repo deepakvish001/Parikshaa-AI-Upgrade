@@ -12,7 +12,7 @@ import { screenById, type Tri } from "./screens.ts";
 import { A, fill } from "./text.ts";
 import { langOf, servedIn, shownIn, useTextLang, type TextLang } from "./text-lang.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
-import { RichSourcesProvider, RichText, sourcesOf } from "./visuals.tsx";
+import { QuestionFigures, RichSourcesProvider, RichText, sourcesOf } from "./visuals.tsx";
 import "./learn-aptitude.css";
 
 /**
@@ -660,11 +660,13 @@ function Answering({ problem, refetch, here }: { readonly problem: Problem; read
           )}
           <div className="ln-md" data-content lang={lang}>
             <RichText source={q.passage.text} copy={copy} />
+            <QuestionFigures images={q.passage.images} passage />
           </div>
         </section>
       )}
       <div className="ln-md la-stem" data-content lang={lang}>
         <RichText source={statementBody(q.stem, problem.title)} copy={copy} />
+        <QuestionFigures images={q.images} />
       </div>
       <ChoiceField question={q} value={value} onChange={setValue} label={t(AP.answer)} checked={verdict === undefined ? null : { answer: check.variables ?? "", right }} disabled={check.isPending} />
       <div className="la-check">

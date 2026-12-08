@@ -10,7 +10,7 @@ import { LearnProvider, type LearnState } from "./context.tsx";
 import { LearnDataProvider } from "./data.tsx";
 import { visualOf, type Handler } from "./fake-api.tsx";
 import { chooseTextLang, TEXT_KEY } from "./text-lang.ts";
-import { altIn, draftLanguage, LV, loneVisuals, optionWords, OptionText, questionSources, RichSourcesProvider, RichText, srcSetOf, type LearnMedia, type RichSources } from "./visuals.tsx";
+import { altIn, draftLanguage, figureOf, LV, loneVisuals, mediaHash, optionWords, OptionText, questionSources, RichSourcesProvider, RichText, srcSetOf, type LearnMedia, type RichSources } from "./visuals.tsx";
 
 /**
  * Dry runs and pictures in Learn's content (P25a, P25b; visuals.tsx), against a fake of the practice site's API: the
@@ -368,6 +368,22 @@ describe("the pieces", () => {
     expect(srcSetOf(older)).toBeUndefined();
     // Never a "copy" as large as the picture itself.
     expect(srcSetOf({ ...SMALL, small: { url: "/s.webp", width: 600, height: 400 } })).toBeUndefined();
+  });
+
+  it("mediaHash and figureOf: a figure is its stem-<n> use of the same hash, else another figure use of it, else none", () => {
+    const [a, b] = ["a", "b"].map((c) => c.repeat(64)) as [string, string];
+    expect(mediaHash(`/api/learn-media/${a}.webp`)).toBe(a);
+    expect(mediaHash(`/api/learn-media/${a}-800.webp`)).toBe(a);
+    expect(mediaHash(`/api/learn-media/s/${a}.webp?e=1&u=l1&s=x`)).toBe(a);
+    expect(mediaHash(`/api/media/${a}`)).toBeNull();
+    const use = (key: string, sha: string): LearnMedia => ({ ...SMALL, key, url: `/api/learn-media/${sha}.webp` });
+    // The first figure published without its picture: the second is images[0], listed as stem-2.
+    expect(figureOf([use("stem-2", a)], { media: a, alt: "x" }, 1)?.key).toBe("stem-2");
+    // stem-1 of another picture is not this one; a marker's use of the same picture is not a figure.
+    expect(figureOf([use("stem-1", b), use("grid", a)], { media: a, alt: "x" }, 1)).toBeNull();
+    expect(figureOf([use("stem-1", a), use("stem-2", a)], { media: a, alt: "x" }, 2)?.key).toBe("stem-2");
+    // A passage's figure (n 0): by its hash alone.
+    expect(figureOf([use("stem-1", a)], { media: a, alt: "x" }, 0)?.key).toBe("stem-1");
   });
 
   it("optionWords: drops the backslashes an escaped alt brought, keeps every other", () => {
