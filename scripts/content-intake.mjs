@@ -30,7 +30,10 @@
  *       what a writer writes (title, outcomes, sections, quiz, revision card, pictures, search fields, Hinglish) and
  *       what follows from it (`version`, `est_minutes`, `authoring`). A file the delivery may not hold is refused. A
  *       lesson whose programs or slides changed is marked "needs a run": gate 8 runs its programs on the runner
- *       (`node scripts/content-validate.mjs <item folder>`, in the Docker sandbox), which intake does not.
+ *       (`node scripts/content-validate.mjs <item folder>`, in the Docker sandbox), which intake does not. A visual
+ *       the lesson shows now with more than a slides table can hold (a `table`, a dry run's marks, pointers or check)
+ *       that the writer's lesson neither keeps (`<!-- keep visual -->`, or the same walk) nor replaces is refused: it
+ *       would be lost. A picture counts by its bytes: one redrawn under the same name is a change.
  *   G4  depth (scripts/content-editorial-depth.mjs --strict) on each language of a DSA editorial: a depth miss is an
  *       error; from 85% of the target up to it stays a warning, as at the gate.
  *   G5  worked examples: every ```text block that starts `Input:` and has an `Output:` line is run through the item's
@@ -194,6 +197,7 @@ function makeLesson(d, at, work, r) {
   for (const f of filesUnder(d.dir)) if (!LESSON_FILES.includes(f) && !/^images\/[^/]+$/.test(f)) r.gates.G3.push(`${f}: a lesson delivery holds ${LESSON_FILES.join(", ")} and images/ only`);
   const result = convert(d.dir, { base: { item: raw, file: at.file } });
   r.warnings.push(...result.warnings);
+  r.gates.G3.push(...result.lost);
   const fm = frontMatter(readFileSync(join(d.dir, "lesson.md"), "utf8")).data;
   if (fm.stage !== at.stage) r.gates.G3.push(`lesson.md: stage ${fm.stage} in the front matter, but the chapter ${d.slug} is in ${at.stage}`);
   const was = resolved(raw, at.dir);
@@ -201,7 +205,17 @@ function makeLesson(d, at, work, r) {
   // What the writer wrote, its texts without the spaces and newlines at their ends (a section's file ends with one).
   const ends = (v) => (typeof v === "string" ? v.trimEnd() : Array.isArray(v) ? v.map(ends) : v !== null && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, ends(x)])) : v);
   const writerPart = (x) => ends(Object.fromEntries(Object.entries(x).filter(([k]) => !["version", "est_minutes", "authoring"].includes(k))));
-  r.changed = !same(writerPart(item), writerPart(was));
+  // A picture is its bytes: one redrawn under the same name is a change the item's text does not show.
+  const bytesOf = (file) => {
+    try {
+      return readFileSync(file);
+    } catch (error) {
+      if (error?.code === "ENOENT") return null;
+      throw error;
+    }
+  };
+  const redrawn = result.pictures.filter((p) => !(bytesOf(join(at.dir, ...p.file.split("/")))?.equals(readFileSync(p.path)) ?? false));
+  r.changed = !same(writerPart(item), writerPart(was)) || redrawn.length > 0;
   item.version = r.changed ? raw.version + 1 : raw.version;
   r.version = { from: raw.version, to: item.version };
   // The section files the old item used go; the new ones come in (hands-on and other files stay).

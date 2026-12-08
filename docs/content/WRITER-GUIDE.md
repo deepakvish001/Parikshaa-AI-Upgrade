@@ -182,6 +182,9 @@ next) and can also show it as a table. Write it as `[!STEPS]` with a sentence an
 - When a value is itself a comma, a bracket, a space or nothing, or has spaces at its start or end (a line of a star
   pattern), put it in backticks: ``[`,`, ` `, x]``, `` `  *` ``. A `|` is written `\|`.
 - Leave a cell empty when nothing is there yet.
+- **The walk your brief shows.** If you keep its steps and values and only make the sentences better, the page keeps
+  what it shows beyond a table (cells marked done, pointers). A section whose visual you want to keep exactly as the
+  page has it now (a decision table, a walk) gets a line `<!-- keep visual -->` instead of a table.
 
 ## 7. Code that runs
 

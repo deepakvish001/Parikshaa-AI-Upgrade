@@ -49,10 +49,12 @@ const LAUNCH = join(ROOT, "content", "launch");
 const TEMPLATES = join(ROOT, "docs", "content", "templates");
 let docs: FromDocs;
 let take: Intake;
+let briefs: { slidesTable(visual: unknown): string | null };
 const scratch = mkdtempSync(join(tmpdir(), "content-intake-test-"));
 beforeAll(async () => {
   docs = (await import(new URL("../../../scripts/content-from-docs.mjs", import.meta.url).href)) as FromDocs;
   take = (await import(new URL("../../../scripts/content-intake.mjs", import.meta.url).href)) as Intake;
+  briefs = (await import(new URL("../../../scripts/content-briefs.mjs", import.meta.url).href)) as typeof briefs;
 });
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 
@@ -378,6 +380,45 @@ describe("the lesson converter (content-from-docs)", () => {
     expect(fm.bodyLine).toBe(8);
   });
 
+  it("reads Windows line ends (a Word or Docs export) as plain ones", () => {
+    const lf = fresh("lf");
+    const crlf = fresh("crlf");
+    for (const dir of [lf, crlf]) {
+      mkdirSync(join(dir, "images"));
+      writeFileSync(join(dir, "images", "picture-name.webp"), webp(1600));
+    }
+    for (const f of ["lesson.md", "quiz.md"]) {
+      const text = readFileSync(join(TEMPLATES, f), "utf8");
+      writeFileSync(join(lf, f), text);
+      writeFileSync(join(crlf, f), text.replace(/\n/g, "\r\n"));
+    }
+    expect(readFileSync(join(crlf, "lesson.md"), "utf8")).toContain("---\r\nslug: ");
+    const fromCrlf = docs.convert(crlf, { base: null });
+    expect(fromCrlf.item).toEqual(docs.convert(lf, { base: null }).item);
+    expect(JSON.stringify(fromCrlf.item)).not.toContain("\\r");
+    expect(fromCrlf.item.sections[2]!.code).toHaveLength(2);
+    // Without front matter too: the programs are still seen as programs.
+    expect(docs.frontMatter("# Title\r\n\r\nText\r\n").body).toBe("# Title\n\nText\n");
+  });
+
+  it("reads **Q:** / **A:** (the colon needed) as questions only in the interview section; elsewhere they are text", () => {
+    const dir = lessonFolder(fresh("qa"), { slug: "ladder-practice", stage: "S1", title: "Ladders in practice" });
+    // As S4's prefix-2d-and-difference-arrays lesson says it: a bold one-letter name, not a question.
+    const prefix = "**Q** is the rectangle we want. **B** is the strip above it, **A** the strip to its left, and **C** the corner both of them count.";
+    const strip = "**A** is the strip to the left of the rectangle; we take it away once.";
+    const labelled = "**Q:** a question in a concept section stays as text.";
+    edit(dir, "lesson.md", "> [!NOTE]", `${prefix}\n\n${strip}\n\n${labelled}\n\n> [!NOTE]`);
+    edit(dir, "lesson.hg.md", "> [!NOTE]", `${prefix}\n\n${strip}\n\n${labelled}\n\n> [!NOTE]`);
+    const { item, warnings } = docs.convert(dir, { base: null });
+    for (const text of [prefix, strip, labelled]) expect(item.sections[1]!.body).toContain(text);
+    expect(item.sections[1]!.qa).toBeUndefined();
+    expect(item.sections[4]!.qa).toHaveLength(2);
+    expect(warnings.filter((w) => w.startsWith("lesson.md "))).toEqual([expect.stringMatching(/^lesson\.md line \d+: a \*\*Q:\*\* paragraph outside the \[interview\] section stays as text/)]);
+    // In the interview section, a bold "**A** ..." without its colon is the answer's text, not a second answer.
+    edit(dir, "lesson.md", "**A:** The ladder stops", "**A:** **A** ladder stops");
+    expect(docs.convert(dir, { base: null }).item.sections[4]!.qa![0]!.a).toMatch(/^\*\*A\*\* ladder stops/);
+  });
+
   it("prints the item, or a fault with exit code 1", () => {
     const dir = lessonFolder(fresh("cli"), { slug: "ladder-practice", stage: "S1", title: "Ladders in practice" });
     let out = "";
@@ -390,6 +431,12 @@ describe("the lesson converter (content-from-docs)", () => {
     expect(docs.main([], () => {}, () => {})).toBe(2);
   });
 });
+
+/** Sections put into a writer's lesson before its [misconception] section, in English and in Hinglish. */
+function addSections(dir: string, en: string[], hg: string[]) {
+  edit(dir, "lesson.md", "## [misconception]", `${en.join("\n")}\n\n## [misconception]`);
+  edit(dir, "lesson.hg.md", "## [misconception]", `${hg.join("\n")}\n\n## [misconception]`);
+}
 
 function edit(dir: string, file: string, from: string | RegExp, to: string) {
   const path = join(dir, file);
@@ -487,8 +534,8 @@ describe("intake (content-intake)", () => {
       const { version: _bv, ...was } = before as Record<string, unknown>;
       expect(rest, slug).toEqual(was);
     }
-    const token = JSON.parse(readFileSync(join(inRoot(root, "token-number-call"), "item.json"), "utf8")) as { seo: unknown };
-    expect(token.seo).toEqual({ title: "Token call at the ration shop in C++ and Java", description: expect.stringMatching(/^Print a fixed sentence/), keywords: ["print exact output", "string formatting", "beginner c++", "java println"] });
+    const tokenItem = JSON.parse(readFileSync(join(inRoot(root, "token-number-call"), "item.json"), "utf8")) as { seo: unknown };
+    expect(tokenItem.seo).toEqual({ title: "Token call at the ration shop in C++ and Java", description: expect.stringMatching(/^Print a fixed sentence/), keywords: ["print exact output", "string formatting", "beginner c++", "java println"] });
     // The front matter is not part of the editorial.
     expect(readFileSync(join(inRoot(root, "token-number-call"), "editorial.md"), "utf8")).toBe(readFileSync(join(problemDir("token-number-call"), "editorial.md"), "utf8"));
 
@@ -496,6 +543,12 @@ describe("intake (content-intake)", () => {
     const again = await take.intake([delivery], { root });
     expect(again.reports.map((r) => r.status)).toEqual(Array(10).fill("UNCHANGED"));
     expect(again.written).toEqual([]);
+    // With Windows line ends (the search fields' front matter too) it reads the same: still nothing to write.
+    const token = join(delivery, "token-number-call");
+    for (const f of ["editorial.md", "editorial.hg.md"]) writeFileSync(join(token, f), readFileSync(join(token, f), "utf8").replace(/\n/g, "\r\n"));
+    const crlf = await take.intake([token], { root });
+    expect(crlf.reports.map((r) => [r.status, failures(r)])).toEqual([["UNCHANGED", []]]);
+    expect(readFileSync(join(inRoot(root, "token-number-call"), "editorial.md"), "utf8")).not.toContain("\r");
   }, 120_000);
 
   it("refuses the whole delivery when one item fails a gate, and names the gate", async () => {
@@ -536,7 +589,23 @@ describe("intake (content-intake)", () => {
     const target = join(root, "S1", "dohraao-decisions", "lesson");
     const before = JSON.parse(readFileSync(join(target, "item.json"), "utf8")) as Item;
     const delivery = fresh("lesson-delivery");
-    lessonFolder(join(delivery, "dohraao-decisions"), { slug: "dohraao-decisions", stage: "S1", title: "Revision 2: decisions", seo: true });
+    const lesson = lessonFolder(join(delivery, "dohraao-decisions"), { slug: "dohraao-decisions", stage: "S1", title: "Revision 2: decisions", seo: true });
+    // The lesson now shows a decision table and a dry run with its check: the writer kit writes neither as it is.
+    const bare = await take.intake([delivery], { root, dryRun: true });
+    expect(bare.reports[0]!.gates.G3).toEqual([
+      expect.stringMatching(/^lesson\.md: the visual "decision-table" of the section "Spot the pattern: which tool when" shows a table on the page now, which the writer kit cannot write: it would be lost\. Put <!-- keep visual --> in a section headed "Spot the pattern: which tool when"/),
+      expect.stringMatching(/^lesson\.md: the visual "courier-dry-run" of the section "Mixed worked examples" shows its check on the page now, .*or write its walk there as a slides table$/),
+    ]);
+    // The writer keeps the table, and writes the courier walk from the brief's slides table in better words.
+    const courier = before.sections[3]!.visual!;
+    const courierHg = (before.translations!["hi-Latn"]!.sections as { visual?: { alt: string; data: { frames: { caption: string }[] } } }[])[3]!.visual!;
+    const reworded = courier.data.frames.map((f, n) => `Step ${n + 1}: ${f.caption}`);
+    const table = (alt: string, captions: string[]) => briefs.slidesTable({ ...courier, alt, data: { ...courier.data, frames: courier.data.frames.map((f, n) => ({ ...f, caption: captions[n]! })) } })!.split("\n\n")[0]!;
+    addSections(
+      lesson,
+      ["## [concept] Spot the pattern: which tool when", "", prose(500, 120), "", "<!-- keep visual -->", "", "## [example] Mixed worked examples", "", prose(600, 120), "", table(courier.alt, reworded)],
+      ["## [concept] Pattern pehchano", "", prose(500, 120, true), "", "<!-- keep visual -->", "", "## [example] Mile-jule udaharan", "", prose(600, 120, true), "", table(courierHg.alt, courierHg.data.frames.map((f) => f.caption))],
+    );
     const result = await take.intake([delivery], { root });
     const r = result.reports[0]!;
     expect(failures(r)).toEqual([]);
@@ -550,10 +619,32 @@ describe("intake (content-intake)", () => {
     // The old section files went, the new ones and the picture came.
     expect(readdirSync(target).sort()).toEqual(["images", "item.json", ...after.sections.flatMap((s, i) => [`s${String(i + 1).padStart(2, "0")}-${s.kind}.hg.md`, `s${String(i + 1).padStart(2, "0")}-${s.kind}.md`])].sort());
     expect(readdirSync(join(target, "images"))).toEqual(["stairs.webp"]);
-    // The same lesson again: nothing changed, nothing written.
+    // The table as it was, in both languages; the walk with its check, steps and values, in the writer's words.
+    const at = (heading: string) => after.sections.findIndex((s) => s.heading === heading);
+    const hgAfter = after.translations!["hi-Latn"]!.sections as { visual?: unknown }[];
+    expect(after.sections[at("Spot the pattern: which tool when")]!.visual).toEqual(before.sections[2]!.visual);
+    expect(hgAfter[at("Spot the pattern: which tool when")]!.visual).toEqual((before.translations!["hi-Latn"]!.sections as { visual?: unknown }[])[2]!.visual);
+    const walk = after.sections[at("Mixed worked examples")]!.visual!;
+    expect(walk).toEqual({ ...courier, data: { ...courier.data, frames: courier.data.frames.map((f, n) => ({ ...f, caption: reworded[n] })) } });
+    expect(hgAfter[at("Mixed worked examples")]!.visual).toEqual(courierHg);
+    // The same lesson again: nothing changed, nothing written; with Windows line ends, the same.
     const again = await take.intake([delivery], { root });
     expect(again.reports.map((x) => [x.status, x.version, failures(x)])).toEqual([["UNCHANGED", { from: before.version + 1, to: before.version + 1 }, []]]);
     expect(again.written).toEqual([]);
+    for (const f of ["lesson.md", "quiz.md", "lesson.hg.md", "quiz.hg.md"]) writeFileSync(join(lesson, f), readFileSync(join(lesson, f), "utf8").replace(/\n/g, "\r\n"));
+    const crlf = await take.intake([delivery], { root });
+    expect(crlf.reports.map((x) => [x.status, failures(x)])).toEqual([["UNCHANGED", []]]);
+    // A picture redrawn under the same name is a change: version + 1, the new bytes in.
+    const redrawn = webp(2000);
+    writeFileSync(join(lesson, "images", "stairs.webp"), redrawn);
+    const picture = await take.intake([delivery], { root });
+    expect(picture.reports.map((x) => [x.status, x.version, failures(x)])).toEqual([["PASS", { from: before.version + 1, to: before.version + 2 }, []]]);
+    expect(new Uint8Array(readFileSync(join(target, "images", "stairs.webp")))).toEqual(redrawn);
+    // Another walk (a value changed): the old one's check cannot follow it, which the report says.
+    for (const f of ["lesson.md", "lesson.hg.md"]) edit(lesson, f, /weight = 1100/g, "weight = 1200");
+    const changed = await take.intake([delivery], { root, dryRun: true });
+    expect(changed.reports.map((x) => [x.status, failures(x)])).toEqual([["PASS", []]]);
+    expect(changed.reports[0]!.warnings).toContainEqual(expect.stringMatching(/the visual "courier-dry-run" of the section "Mixed worked examples" shows its check, which a slides table cannot; the section now has another walk/));
   }, 120_000);
 
   it("keeps a lesson's hands-on tasks, and their files, as they are", async () => {

@@ -27,10 +27,16 @@
  *   alt; parseSlidesTable in scripts/content-briefs.mjs reads the table); out of the body; one a section;
  * - `> [!STEPS]` with a numbered list: step cards, kept in the body as they are;
  * - `![alt](images/x.webp "caption")` alone in its paragraph: a `media` entry (key `x`) and `[[img:x]]` in its place;
- * - `**Q:**` / `**A:**` paragraphs in the `interview` section: its `qa`, out of the body;
+ * - `**Q:**` / `**A:**` paragraphs (the colon needed) in the `interview` section: its `qa`, out of the body; in another
+ *   section such a paragraph stays as text (with a warning);
  * - `**Card front:**` / `**Card back:**` (in `summary`): the `revision_card`, out of the body;
  * - quiz.md `## 1. stem`, 4 options `- [ ]` / `- [x]`, `**Why:** ...`: the `quiz`;
- * - `<!-- ... -->` outside code: removed.
+ * - `<!-- keep visual -->` in a section: it keeps the visual the lesson shows there now (a table, a dry run with its
+ *   marks), as it is; a slides table that walks the same steps with the same values as a dry run the lesson has keeps
+ *   that dry run's marks, pointers and check (the writer's words go in). A visual with more than a slides table can
+ *   show that neither keeps is a fault ("it would be lost"), unless the section has a new walk or a Markdown table;
+ * - `<!-- ... -->` outside code: removed;
+ * - Windows line ends ("\r\n", a Word or Docs export) are read as "\n".
  *
  * A picture is checked by its bytes: PNG, JPEG or WebP (never SVG), at most 2 MB, at least 1600 px wide (WRITER-GUIDE
  * §8). The gates (scripts/content-validate.mjs, scripts/content-intake.mjs) check the rest. Exit code 0 when the
@@ -39,7 +45,7 @@
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chapters, parseSlidesTable, readIfThere } from "./content-briefs.mjs";
+import { chapters, parseSlidesTable, readIfThere, slidesTable } from "./content-briefs.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const LAUNCH = join(ROOT, "content", "launch");
@@ -102,6 +108,9 @@ const inlineList = (v) => {
   return out.map(unquote).filter((x) => x !== "");
 };
 
+/** Text with a byte-order mark gone and Windows ("\r\n") or old Mac ("\r") line ends as "\n". */
+export const toLf = (text) => text.replace(/^\ufeff/, "").replace(/\r\n?/g, "\n");
+
 /**
  * A Markdown file's front matter (`---` lines at its top) and the rest. Keys with a scalar (`key: value`, quoted or
  * not), an inline list (`key: [a, b]`) or a list on the lines below (`  - item`). `bodyLine` is the 1-based line the
@@ -109,7 +118,8 @@ const inlineList = (v) => {
  * @returns {{ data: Record<string, string | string[]>, body: string, bodyLine: number }}
  */
 export function frontMatter(md, file = "lesson.md") {
-  const lines = md.replace(/^﻿/, "").split("\n");
+  // Windows line ends (a Word or Docs export) read as plain ones: the repo always gets "\n".
+  const lines = toLf(md).split("\n");
   if (lines[0]?.trim() !== "---") return { data: {}, body: lines.join("\n"), bodyLine: 1 };
   const end = lines.findIndex((l, i) => i > 0 && l.trim() === "---");
   if (end === -1) throw new DocsError(`${file}: the front matter that opens on line 1 has no closing "---" line`);
@@ -240,7 +250,8 @@ export const pictureKey = (path) =>
     .slice(0, 40)
     .replace(/-+$/, "");
 const withNewline = (s) => (s === "" || s.endsWith("\n") ? s : `${s}\n`);
-const LABELLED = (label) => new RegExp(`^\\*\\*${label}:?\\*\\*:?\\s*`, "i");
+/** `**Label:**` or `**Label**:` at a paragraph's start: the colon is needed (`**Q** is the rectangle` is text). */
+const LABELLED = (label) => new RegExp(`^\\*\\*${label}(?::\\*\\*|\\*\\*:)\\s*`, "i");
 const Q = LABELLED("Q");
 const A = LABELLED("A");
 const FRONT = LABELLED("Card front");
@@ -283,6 +294,12 @@ function readSection(section, file) {
         continue;
       }
       if (INLINE_IMAGE.test(text)) throw new DocsError(`${where(b)}: put the picture alone in its paragraph: ![alt](images/file.webp "caption")`);
+      if ((Q.test(text) || A.test(text)) && section.kind !== "interview") {
+        // Questions and answers are the [interview] section's; elsewhere the paragraph is text, as written.
+        warnings.push(`${where(b)}: a **${Q.test(text) ? "Q" : "A"}:** paragraph outside the [interview] section stays as text; an interview question goes in [interview]`);
+        kept.push(b.raw);
+        continue;
+      }
       if (Q.test(text)) {
         qa.push({ q: text.replace(Q, "").trim(), a: "" });
         continue;
@@ -353,17 +370,26 @@ function readSection(section, file) {
   return { body: kept.join("\n\n").trim(), code, slides, pictures, qa, card, warnings };
 }
 
+/** The comment that keeps a section's visual as the lesson shows it now (CONTENT-FORMAT §7a). */
+export const KEEP_VISUAL = /<!--\s*keep visual\s*-->/i;
+
 /**
  * A lesson.md read into its front matter and sections (`withoutComments` first). Each section: kind, heading, line
  * and its parts (readSection).
  */
 export function parseLesson(md, file = "lesson.md") {
   const fm = frontMatter(md, file);
+  const written = fm.body.split("\n");
   const lines = withoutComments(fm.body).split("\n");
   const sections = [];
   let fence = null;
   for (const [i, line] of lines.entries()) {
     const at = fm.bodyLine + i;
+    // `<!-- keep visual -->` (a comment, so gone from the text): the section keeps the visual the lesson shows now.
+    if (line !== written[i] && KEEP_VISUAL.test(written[i])) {
+      if (sections.length === 0) throw new DocsError(`${file} line ${at}: <!-- keep visual --> before the first "## [kind] Heading"; put it in the section whose visual it keeps`);
+      sections[sections.length - 1].keepVisual = true;
+    }
     if (fence !== null) {
       sections[sections.length - 1]?.lines.push(line);
       if (fence.test(line)) fence = null;
@@ -387,7 +413,7 @@ export function parseLesson(md, file = "lesson.md") {
     sections[sections.length - 1].lines.push(line);
   }
   if (sections.length === 0) throw new DocsError(`${file}: no section; each starts "## [kind] Heading"`);
-  return { front: fm.data, sections: sections.map((s) => ({ kind: s.kind, heading: s.heading, line: s.line, ...readSection(s, file) })) };
+  return { front: fm.data, sections: sections.map((s) => ({ kind: s.kind, heading: s.heading, line: s.line, keepVisual: s.keepVisual === true, ...readSection(s, file) })) };
 }
 
 /**
@@ -533,10 +559,12 @@ function inlined(value, dir) {
   }
   return value;
 }
+/** The id of the slides of a lesson's n-th section. */
+const slidesId = (n) => `s${String(n).padStart(2, "0")}-slides`;
 /** A slides table as the section's frames@1 visual. */
 function slidesVisual(slides, n) {
   return {
-    id: `s${String(n).padStart(2, "0")}-slides`,
+    id: slidesId(n),
     kind: "dry-run",
     alt: slides.alt,
     data: {
@@ -611,7 +639,6 @@ export function convert(dir, options = {}) {
 
   const sections = en.sections.map((s, i) => {
     if (s.body === "") throw new DocsError(`lesson.md line ${s.line}: the section "${s.heading}" has no text of its own${s.kind === "interview" ? ": write a line before the first **Q:**" : ""}`);
-    if (s.qa.length > 0 && s.kind !== "interview") throw new DocsError(`lesson.md line ${s.line}: **Q:** / **A:** pairs go in the [interview] section`);
     if ((s.card.front !== undefined || s.card.back !== undefined) && s.kind !== "summary") throw new DocsError(`lesson.md line ${s.line}: the card front and back go at the end of the [summary] section`);
     return {
       kind: s.kind,
@@ -679,7 +706,107 @@ export function convert(dir, options = {}) {
   if (hgLesson !== null) {
     item.translations = { "hi-Latn": { ...hinglish(item, parseLesson(hgLesson, "lesson.hg.md"), parseQuiz(hgQuiz, "quiz.hg.md"), warnings), ...keptParts } };
   } else if (Object.keys(keptParts).length > 0) item.translations = { "hi-Latn": keptParts };
-  return { item, pictures, warnings, base: base?.file ?? null };
+  const lost = carryVisuals(item, en.sections, b === undefined ? null : inlined(b, bdir), warnings);
+  return { item, pictures, warnings, lost, base: base?.file ?? null };
+}
+
+/** What a slides table shows of a dry run (its layers and each step's values, not the words): two walks the same here are one walk. */
+function walkKey(visual) {
+  let p;
+  try {
+    const table = slidesTable(visual);
+    if (table === null) return null;
+    p = parseSlidesTable(table);
+  } catch {
+    return null; // A dry run no slides table can show: no walk is the same as it.
+  }
+  return JSON.stringify({ layers: p.layers.map((l) => l.layer), frames: p.frames.map((f) => p.layers.map((l) => f.state[l.id] ?? null)) });
+}
+/** What the page shows of a visual that a slides table cannot (CONTENT-FORMAT §7a): [] when a table shows all of it. */
+export function beyondTable(visual) {
+  if (visual?.kind === "table") return ["a table"];
+  const data = visual?.data;
+  if (visual?.kind !== "dry-run" || data?.schema !== FRAMES_SCHEMA) return [`a ${visual?.kind ?? "visual"}`];
+  const out = [];
+  for (const l of data.layers ?? []) if (!Object.hasOwn(LAYER_LABELS, l.layer)) out.push(`a ${l.layer} layer`);
+  const marks = { done: "cells marked done", muted: "pale cells", compare: "cells compared", pointers: "named pointers" };
+  for (const f of data.frames ?? []) {
+    for (const st of Object.values(f.state ?? {})) for (const [k, what] of Object.entries(marks)) if (st?.[k] !== undefined && (!Array.isArray(st[k]) || st[k].length > 0)) out.push(what);
+  }
+  if (data.check !== undefined) out.push("its check");
+  return [...new Set(out)];
+}
+
+/**
+ * The visuals of the lesson a writer's lesson replaces (`was`, every text inline), where the writer kit cannot write
+ * them (a `table`, a dry run's marks, pointers and check): carried into `item`, or named as lost.
+ *
+ * - a section with `<!-- keep visual -->` keeps the visual of its section in `was` (the same heading, else the same
+ *   place and kind), its Hinglish too;
+ * - a slides table that walks the same steps with the same values as a dry run in `was` is that dry run: it keeps
+ *   its marks, pointers, check and typed values, with the writer's sentence and "What happens";
+ * - a visual of `was` with more than a table shows that is not carried: a warning when its section now has another
+ *   walk (or, for a table, a Markdown table), else lost.
+ * @returns {string[]} what would be lost, each in words a writer can act on (intake: G3)
+ */
+function carryVisuals(item, written, was, warnings) {
+  const old = was?.sections ?? [];
+  const oldHg = was?.translations?.["hi-Latn"]?.sections ?? [];
+  const hg = item.translations?.["hi-Latn"]?.sections;
+  const name = (h) => h.trim().toLowerCase();
+  const carried = new Set();
+  /** A carried visual's id: its own, but one named by its place (`s03-slides`) is named by its new place. */
+  const idAt = (id, i) => (/^s\d{2}-slides$/.test(id) ? slidesId(i + 1) : id);
+  /** The section of `was` that `item`'s section i stands in for, or -1. */
+  const oldOf = (i) => {
+    const s = item.sections[i];
+    const byName = old.findIndex((o) => name(o.heading ?? "") === name(s.heading));
+    if (byName !== -1) return byName;
+    return old[i]?.kind === s.kind && !item.sections.some((x) => name(x.heading) === name(old[i].heading ?? "")) ? i : -1;
+  };
+  item.sections.forEach((s, i) => {
+    const w = written[i];
+    if (w.keepVisual) {
+      if (s.visual !== undefined) throw new DocsError(`lesson.md line ${w.line}: the section "${s.heading}" has a slides table and <!-- keep visual -->; one or the other`);
+      if (was === null) throw new DocsError(`lesson.md line ${w.line}: <!-- keep visual -->, but there is no lesson now to keep a visual from`);
+      const k = oldOf(i);
+      if (k === -1 || old[k].visual === undefined) throw new DocsError(`lesson.md line ${w.line}: <!-- keep visual -->, but the lesson now has no visual in a section "${s.heading}"${old[i]?.visual === undefined ? "" : ` (its section ${i + 1} is "${old[i].heading}")`}`);
+      if (carried.has(k)) throw new DocsError(`lesson.md line ${w.line}: <!-- keep visual --> keeps the visual of "${old[k].heading}", which another section keeps already`);
+      s.visual = { ...old[k].visual, id: idAt(old[k].visual.id, i) };
+      if (hg?.[i] !== undefined && oldHg[k]?.visual !== undefined) hg[i].visual = { ...oldHg[k].visual, ...(oldHg[k].visual.id === undefined ? {} : { id: s.visual.id }) };
+      carried.add(k);
+      return;
+    }
+    if (s.visual?.kind !== "dry-run") return;
+    const key = walkKey(s.visual);
+    const same = key === null ? [] : old.flatMap((o, k) => (!carried.has(k) && o.visual?.kind === "dry-run" && walkKey(o.visual) === key ? [k] : []));
+    if (same.length === 0) return;
+    const k = same.includes(oldOf(i)) ? oldOf(i) : same[0];
+    const kept = old[k].visual;
+    s.visual = { ...kept, id: idAt(kept.id, i), alt: s.visual.alt, data: { ...kept.data, frames: kept.data.frames.map((f, n) => ({ ...f, caption: s.visual.data.frames[n].caption })) } };
+    const h = hg?.[i]?.visual;
+    if (h !== undefined) {
+      const was = oldHg[k]?.visual;
+      hg[i].visual = { ...(was?.id === undefined ? {} : { id: s.visual.id }), alt: h.alt, data: { ...(was?.data?.layers === undefined ? {} : { layers: was.data.layers }), frames: h.data.frames } };
+    }
+    carried.add(k);
+  });
+  const lost = [];
+  old.forEach((o, k) => {
+    if (o.visual === undefined || carried.has(k)) return;
+    const beyond = beyondTable(o.visual);
+    if (beyond.length === 0) return;
+    const what = `the visual "${o.visual.id}" of the section "${o.heading}" shows ${beyond.join(", ")}`;
+    const i = item.sections.findIndex((_, n) => oldOf(n) === k);
+    const now = i === -1 ? undefined : item.sections[i];
+    const markdownTable = now !== undefined && /^\s*\|.*\|\s*\n\s*\|[\s:|-]*-[\s:|-]*\|?\s*$/m.test(now.body);
+    if (now?.visual !== undefined || (o.visual.kind === "table" && markdownTable)) {
+      warnings.push(`${what}, which a slides table cannot; the section now has ${now.visual !== undefined ? "another walk, so that goes: mark it again in the editor" : "a Markdown table in its place"}`);
+      return;
+    }
+    lost.push(`lesson.md: ${what} on the page now, which the writer kit cannot write: it would be lost. Put <!-- keep visual --> in ${i === -1 ? `a section headed "${o.heading}" (or the [${o.kind}] section ${k + 1})` : `the section "${now.heading}"`} to keep it as it is${o.visual.kind === "table" ? ", or write it as a Markdown table there" : ", or write its walk there as a slides table"}`);
+  });
+  return lost;
 }
 
 /** A value with every object's keys in order: two values the same but for key order read the same. */
@@ -833,6 +960,10 @@ export function main(argv, out = (s) => process.stdout.write(s), err = (s) => pr
     return 1;
   }
   for (const w of result.warnings) err(`warning: ${w}\n`);
+  if (result.lost.length > 0) {
+    for (const l of result.lost) err(`FAIL ${l}\n`);
+    return 1;
+  }
   if (to === undefined) out(`${JSON.stringify(result.item, null, 2)}\n`);
   else {
     const written = writeLesson(result, to);
