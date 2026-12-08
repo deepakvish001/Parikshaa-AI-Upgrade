@@ -519,7 +519,8 @@ for (const [width, theme, hinglish] of [
   [320, "dark", false],
 ] as const) {
   test.describe(`learn · editorial · ${width} · ${theme}${hinglish ? " · hg" : ""}`, () => {
-    test.use({ viewport: { width, height: width === 1440 ? 900 : 844 }, colorScheme: theme });
+    // The problem read goes through page.route (editorialOpen); Learn's service worker would answer it first.
+    test.use({ viewport: { width, height: width === 1440 ? 900 : 844 }, colorScheme: theme, serviceWorkers: "block" });
 
     test("the editorial's page (lane 2F)", async ({ page }) => {
       await editorialOpen(page);
@@ -534,7 +535,7 @@ for (const [width, theme, hinglish] of [
 }
 
 test.describe("learn · editorial · the workspace's tab · 1440 · dark", () => {
-  test.use({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+  test.use({ viewport: { width: 1440, height: 900 }, colorScheme: "dark", serviceWorkers: "block" });
 
   test("the editorial's short form in the problem pane (lane 2F)", async ({ page }) => {
     await editorialOpen(page);
