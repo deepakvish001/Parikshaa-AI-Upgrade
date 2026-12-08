@@ -38,6 +38,12 @@ type Batch = {
   chapterCards(text: string): Map<string, { stage: string; chapter: string; text: string }>;
   cardFacts(text: string): { words: number; examples: number; quiz: number; problems: number; byLevel: Record<string, number>; positions: Record<string, [number, number]>; band: [number, number] | null };
   checkPlan(md: string, card: string): string[];
+  problemsOnlyRules(job: string): string;
+  editorialsGate(manifest: Record<string, unknown>, requests: Request[]): string | null;
+  hasPlaceholder(box: string): boolean;
+  OWNER_NO_EDITORIALS: string;
+  SHORT_EDITORIAL: { targetWords: number; words: [number, number] };
+  MAX_CACHE_BREAKPOINTS: number;
   main(argv: string[], options?: Record<string, unknown>): Promise<number>;
 };
 
@@ -54,6 +60,8 @@ beforeAll(async () => {
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
 const PRICES = ["--price-in", "4", "--price-out", "20", "--price-cache-read", "0.4"];
+/** P1 plans only with the owner's word (8 Dec 2026); the flows below use P1 as their job, so they give it. */
+const ED = "--allow-editorials";
 const NOW = () => new Date("2026-12-08T10:00:00Z");
 
 type Listed = { id: string; created_at: string; processing_status: string; request_counts: Record<string, number> };
@@ -167,7 +175,7 @@ describe("content batch: plan", () => {
   it("builds P1 requests: the cached system (P0, then the job), the INPUT and the one-reply note, effort and max_tokens by level, nothing a batch rejects", async () => {
     const w = world(join(tmp, "plan-p1"));
     // kth-smallest-by-counting is L1 (S2); debug-line-left is L0 (S0).
-    const r = await w.run(["plan", "--job", "P1", "--slugs", "debug-line-left,kth-smallest-by-counting", "--model", "model-a", ...PRICES, "--name", "p1-two"]);
+    const r = await w.run(["plan", "--job", "P1", ED, "--slugs", "debug-line-left,kth-smallest-by-counting", "--model", "model-a", ...PRICES, "--name", "p1-two"]);
     expect(r.err).toBe("");
     expect(r.code).toBe(0);
     expect(r.out).toMatch(/planned 2 P1 requests/);
@@ -201,7 +209,7 @@ describe("content batch: plan", () => {
     expect(manifest.estimate.worst_usd).toBeGreaterThan(manifest.estimate.usd);
     expect(manifest.batch).toBeNull();
     // A 5-minute cache, the model's own effort and a fixed cap.
-    const again = await w.run(["plan", "--job", "P1", "--slugs", "debug-line-left", "--model", "model-a", ...PRICES, "--name", "p1-five", "--cache-ttl", "5m", "--effort", "none", "--max-tokens", "50000"]);
+    const again = await w.run(["plan", "--job", "P1", ED, "--slugs", "debug-line-left", "--model", "model-a", ...PRICES, "--name", "p1-five", "--cache-ttl", "5m", "--effort", "none", "--max-tokens", "50000"]);
     expect(again.code).toBe(0);
     const q = w.requests("p1-five")[0]!;
     expect(q.params.system[0]!.cache_control).toEqual({ type: "ephemeral" });
@@ -211,23 +219,23 @@ describe("content batch: plan", () => {
 
   it("needs a model and the prices, from flags or the local config, and never plans over a submitted run", async () => {
     const w = world(join(tmp, "plan-needs"));
-    expect((await w.run(["plan", "--job", "P1", "--slugs", "debug-line-left", ...PRICES])).err).toMatch(/give the model: --model <id>/);
-    expect((await w.run(["plan", "--job", "P1", "--slugs", "debug-line-left", "--model", "model-a"])).err).toMatch(/give the list price --price-in/);
+    expect((await w.run(["plan", "--job", "P1", ED, "--slugs", "debug-line-left", ...PRICES])).err).toMatch(/give the model: --model <id>/);
+    expect((await w.run(["plan", "--job", "P1", ED, "--slugs", "debug-line-left", "--model", "model-a"])).err).toMatch(/give the list price --price-in/);
     expect((await w.run(["plan", "--job", "P9", "--model", "model-a", ...PRICES])).err).toMatch(/--job takes P1, P2, P3, P4, P5, P6, P6b, P10/);
     mkdirSync(w.stateDir, { recursive: true });
     writeFileSync(join(w.stateDir, "config.json"), JSON.stringify({ model: "model-b", prices: { in: 1, out: 2, cache_read: 0.1 }, jobs: { P1: { model: "model-a", effort: "xhigh" } } }));
-    const r = await w.run(["plan", "--job", "P1", "--slugs", "debug-line-left", "--name", "from-config"]);
+    const r = await w.run(["plan", "--job", "P1", ED, "--slugs", "debug-line-left", "--name", "from-config"]);
     expect(r.code).toBe(0);
     const q = w.requests("from-config")[0]!;
     expect(q.params.model).toBe("model-a");
     expect(q.params.output_config).toEqual({ effort: "xhigh" });
-    expect((await w.run(["plan", "--job", "P1", "--slugs", "debug-line-left", "--name", "from-config"])).err).toMatch(/exists; --force plans it again/);
+    expect((await w.run(["plan", "--job", "P1", ED, "--slugs", "debug-line-left", "--name", "from-config"])).err).toMatch(/exists; --force plans it again/);
   });
 
   it("counts input tokens with the API when asked (--exact), and estimates a run again at new prices", async () => {
     const fake = fakeClient();
     const w = world(join(tmp, "plan-exact"), { client: fake });
-    const r = await w.run(["plan", "--job", "P1", "--slugs", "debug-line-left,kth-smallest-by-counting", "--model", "model-a", ...PRICES, "--name", "exact", "--exact"]);
+    const r = await w.run(["plan", "--job", "P1", ED, "--slugs", "debug-line-left,kth-smallest-by-counting", "--model", "model-a", ...PRICES, "--name", "exact", "--exact"]);
     expect(r.code).toBe(0);
     expect(r.out).toMatch(/input counted by the API/);
     // One count of the system alone, then one per request.
@@ -304,7 +312,8 @@ describe("content batch: plan", () => {
     const user = reqs[0]!.params.messages[0]!.content;
     expect(user).toContain("\n\nPROBLEM TO WRITE\nslug: story-11\ntitle: Story 11\nlevel: L2 · rating: 1320 · rung: D (stretch)\nposition: 11\n");
     expect(user).toContain("other problems of this chapter (do not repeat their story or idea): story-1: print the preorder (blank starter); story-2: idea 2;");
-    expect(reqs[0]!.params.system.map((b) => b.text)).toEqual(batch.jobPrompts("P6", prompts));
+    // Problems only (the default for P6): the pack's prompts, then the rules block that asks for the short editorial.
+    expect(reqs[0]!.params.system.map((b) => b.text)).toEqual([...batch.jobPrompts("P6", prompts), batch.problemsOnlyRules("P6")]);
     // A plan that does not match its card is not planned from.
     writeFileSync(join(w.runsDir, "p6b", "delivery", "plans", "tree-basics-traversals.md"), plan.replace(/\| 2 \| 2 \| L0 \|[^\n]*\n/, ""));
     expect((await w.run(["plan", "--job", "P6", "--plans", "p6b", "--cards", "tree-basics-traversals", "--model", "model-a", ...PRICES, "--name", "p6-bad"])).err).toMatch(/the plan of tree-basics-traversals is not right yet[\s\S]*1 L0 problems, the card asks for 2/);
@@ -392,8 +401,8 @@ describe("content batch: money", () => {
     // Through the command: the first run goes, the second waits on the first's pending estimate.
     const fake = fakeClient();
     const w = world(join(tmp, "budget"), { client: fake });
-    await w.run(["plan", "--job", "P1", "--slugs", "debug-line-left", "--model", "model-a", ...PRICES, "--name", "one"]);
-    await w.run(["plan", "--job", "P1", "--slugs", "kth-smallest-by-counting", "--model", "model-a", ...PRICES, "--name", "two"]);
+    await w.run(["plan", "--job", "P1", ED, "--slugs", "debug-line-left", "--model", "model-a", ...PRICES, "--name", "one"]);
+    await w.run(["plan", "--job", "P1", ED, "--slugs", "kth-smallest-by-counting", "--model", "model-a", ...PRICES, "--name", "two"]);
     const one = w.json("runs", "one", "manifest.json") as { estimate: { usd: number; guard_usd: number } };
     const two = w.json("runs", "two", "manifest.json") as { estimate: { usd: number; guard_usd: number } };
     expect((await w.run(["submit", "one"])).err).toMatch(/submit needs --max-usd N/);
@@ -415,7 +424,7 @@ describe("content batch: money", () => {
     // One create call, never retried by the SDK (it carries no idempotency key).
     expect(fake.createOptions[0]).toMatchObject({ maxRetries: 0 });
     expect((w.json("state", "ledger.json") as Ledger).runs.one).toMatchObject({ batch_id: "msgbatch_1", status: "submitted", estimate_usd: one.estimate.usd, guard_usd: one.estimate.guard_usd });
-    expect(sent.out).toMatch(/^handoff \(copy this row into docs\/LEARN-HANDOFF\.md.*\| 2026-12-08 \| one \| --job P1 --slugs debug-line-left \| msgbatch_1 \| 1 requests \| expected \$[\d.]+, guarded \$[\d.]+ \| submitted \|$/m);
+    expect(sent.out).toMatch(/^handoff \(copy this row into docs\/LEARN-HANDOFF\.md.*\| 2026-12-08 \| one \| --job P1 --slugs debug-line-left --allow-editorials \| msgbatch_1 \| 1 requests \| expected \$[\d.]+, guarded \$[\d.]+ \| submitted \|$/m);
     // The row goes into a tracked file: no model name in it.
     expect(sent.out.split("\n").find((l) => l.startsWith("handoff"))).not.toContain("model-a");
     expect((await w.run(["submit", "one", "--max-usd", max])).err).toMatch(/already submitted \(batch msgbatch_1\)/);
@@ -435,7 +444,7 @@ describe("content batch: a submit that gets no answer, and a new session", () =>
   it("never retries the create call, marks the run before it, refuses a second submit, and recovers or clears it", async () => {
     const fake = fakeClient();
     const w = world(join(tmp, "lost"), { client: fake });
-    await w.run(["plan", "--job", "P1", "--stage", "S0", "--limit", "3", "--model", "model-a", ...PRICES, "--name", "pilot"]);
+    await w.run(["plan", "--job", "P1", ED, "--stage", "S0", "--limit", "3", "--model", "model-a", ...PRICES, "--name", "pilot"]);
     const pilot = w.json("runs", "pilot", "manifest.json") as { estimate: { guard_usd: number } };
     // The server took the batch; the answer was lost (a timeout): the run stays "submitting", counted as pending.
     fake.failNext = { error: new APIConnectionTimeoutError("Request timed out."), accepted: true };
@@ -456,7 +465,7 @@ describe("content batch: a submit that gets no answer, and a new session", () =>
     }
     expect(fake.created).toHaveLength(1);
     // A plan of the same items leaves them out: the run may be sent.
-    expect((await w.run(["plan", "--job", "P1", "--stage", "S0", "--limit", "3", "--model", "model-a", ...PRICES, "--name", "next"])).out).toMatch(/skipped 3 items another run already owns \(3 in pilot\)/);
+    expect((await w.run(["plan", "--job", "P1", ED, "--stage", "S0", "--limit", "3", "--model", "model-a", ...PRICES, "--name", "next"])).out).toMatch(/skipped 3 items another run already owns \(3 in pilot\)/);
     // recover finds the one batch made after the submit started with this run's request count, and attaches it.
     fake.listed.push({ id: "msgbatch_old", created_at: "2026-12-01T10:00:00Z", processing_status: "ended", request_counts: { succeeded: 3 } });
     const rec = await w.run(["recover", "pilot"]);
@@ -473,7 +482,7 @@ describe("content batch: a submit that gets no answer, and a new session", () =>
     expect(listed.out).toMatch(/^msgbatch_old · .* · not in this ledger: recover <run> --batch <id> attaches it to its run$/m);
 
     // The API answered no (a status below 500): no batch exists, the mark is cleared, submit may go again.
-    await w.run(["plan", "--job", "P1", "--slugs", "kth-smallest-by-counting", "--model", "model-a", ...PRICES, "--name", "second"]);
+    await w.run(["plan", "--job", "P1", ED, "--slugs", "kth-smallest-by-counting", "--model", "model-a", ...PRICES, "--name", "second"]);
     fake.failNext = { error: Object.assign(new Error("requests: too large"), { status: 413 }), accepted: false };
     const no = await w.run(["submit", "second", "--max-usd", "50"]);
     expect(no.code).toBe(2);
@@ -483,7 +492,7 @@ describe("content batch: a submit that gets no answer, and a new session", () =>
     expect((await w.run(["submit", "second", "--max-usd", "50"])).code).toBe(0);
 
     // A proxy refusal: nothing left the machine. recover finds no batch; --not-created clears it.
-    expect((await w.run(["plan", "--job", "P1", "--slugs", "pipe-row-record", "--model", "model-a", ...PRICES, "--name", "third"])).code).toBe(0);
+    expect((await w.run(["plan", "--job", "P1", ED, "--slugs", "pipe-row-record", "--model", "model-a", ...PRICES, "--name", "third"])).code).toBe(0);
     fake.failNext = { error: new APIConnectionTimeoutError("Connection error."), accepted: false };
     expect((await w.run(["submit", "third", "--max-usd", "50"])).code).toBe(2);
     const none = await w.run(["recover", "third"]);
@@ -510,7 +519,7 @@ describe("content batch: a submit that gets no answer, and a new session", () =>
     ];
     const w = world(join(tmp, "new-session"), { client: fake });
     expect((await w.run(["recover", "pilot"])).err).toMatch(/no run "pilot" .*plan it again here with the selection and --name of its handoff row, then recover pilot/);
-    await w.run(["plan", "--job", "P1", "--stage", "S0", "--limit", "3", "--model", "model-a", ...PRICES, "--name", "pilot"]);
+    await w.run(["plan", "--job", "P1", ED, "--stage", "S0", "--limit", "3", "--model", "model-a", ...PRICES, "--name", "pilot"]);
     // Without --batch: the candidates are listed, nothing attached.
     const listed = await w.run(["recover", "pilot"]);
     expect(listed.code).toBe(1);
@@ -534,7 +543,7 @@ describe("content batch: one item, one run", () => {
   it("plan skips what another sent run of the job owns (before --limit), submit refuses a run whose items another took since, --again allows it", async () => {
     const fake = fakeClient();
     const w = world(join(tmp, "owned"), { client: fake });
-    const plan = (name: string, ...sel: string[]) => w.run(["plan", "--job", "P1", ...sel, "--model", "model-a", ...PRICES, "--name", name]);
+    const plan = (name: string, ...sel: string[]) => w.run(["plan", "--job", "P1", ED, ...sel, "--model", "model-a", ...PRICES, "--name", name]);
     await plan("pilot", "--stage", "S0", "--limit", "3");
     const pilotKeys = (w.json("runs", "pilot", "manifest.json") as { items: { key: string }[] }).items.map((i) => i.key);
     // Planned before the pilot went: the bulk has the pilot's items.
@@ -580,7 +589,7 @@ describe("content batch: fetch, check and fix", () => {
       };
     };
     const w = world(join(tmp, "flow"), { client: fake, runTool });
-    const planned = await w.run(["plan", "--job", "P1", "--slugs", slugs.join(","), "--model", "model-a", ...PRICES, "--name", "p1"]);
+    const planned = await w.run(["plan", "--job", "P1", ED, "--slugs", slugs.join(","), "--model", "model-a", ...PRICES, "--name", "p1"]);
     expect(planned.err).toBe("");
     const reqs = w.requests("p1");
     const ids = reqs.map((q) => q.custom_id);
@@ -619,7 +628,7 @@ describe("content batch: fetch, check and fix", () => {
     expect(readFileSync(join(w.runsDir, "p1", "replies", "p1-9998-not-ours.md"), "utf8")).toContain("### FILE: editorials/other/editorial.md");
     expect(existsSync(join(delivery, "editorials", "other"))).toBe(false);
     expect(got.out).toMatch(/2 results not of this run's requests .*: cost counted, replies kept in replies\/, files not written/);
-    expect(got.out).toMatch(/^handoff .*\| p1 \| --job P1 --slugs debug-line-left,.* \| msgbatch_1 \| 5 requests \| expected \$[\d.]+, guarded \$[\d.]+, actual \$[\d.]+ \| fetched \|$/m);
+    expect(got.out).toMatch(/^handoff .*\| p1 \| --job P1 --slugs debug-line-left,.* --allow-editorials \| msgbatch_1 \| 5 requests \| expected \$[\d.]+, guarded \$[\d.]+, actual \$[\d.]+ \| fetched \|$/m);
     expect(report.counts).toEqual({ expired: 1, errored: 1, refused: 1, truncated: 1, succeeded: 1 });
     expect(report.items[byId(0)]).toMatchObject({ status: "succeeded", files: [en(slugs[0]!), hg(slugs[0]!)], missing: [], self_check: "passed (2 files)" });
     expect(report.items[byId(0)]!.problems).toEqual(["editorials/other-slug/editorial.md: not written: not one of this item's files (editorials/debug-line-left/editorial.md, editorials/debug-line-left/editorial.hg.md)"]);
@@ -709,7 +718,7 @@ describe("content batch: fetch, check and fix", () => {
     expect(fake.created).toHaveLength(2);
     expect(existsSync(join(w.runsDir, "p1-fix2"))).toBe(false);
     // A new plan of the same job leaves out the items this run owns (its fix rounds handle them).
-    const overlap = await w.run(["plan", "--job", "P1", "--slugs", `${slugs[0]},${slugs[1]},missing-newline-two-values`, "--model", "model-a", ...PRICES, "--name", "p1-more"]);
+    const overlap = await w.run(["plan", "--job", "P1", ED, "--slugs", `${slugs[0]},${slugs[1]},missing-newline-two-values`, "--model", "model-a", ...PRICES, "--name", "p1-more"]);
     expect(overlap.code).toBe(0);
     expect(overlap.out).toMatch(/skipped 2 items another run already owns \(2 in p1\): their fix rounds handle what failed; --again plans them anyway/);
     expect(w.requests("p1-more").map((q) => q.custom_id)).toEqual(["p1-0001-missing-newline-two-values"]);
@@ -742,7 +751,7 @@ describe("content batch: fetch, check and fix", () => {
       return { status: 0, stdout: JSON.stringify({ ok: true, global: ["G1: a run-level note that names no folder"], reports: [{ kind: "problem", slug: slugs[0], status: "PASS", gates: { G1: [], G2: [], G3: [], G4: [], G5: [], G6: [] }, warnings: [], notes: [] }] }), stderr: "" };
     };
     const w = world(join(tmp, "stray"), { client: fake, runTool });
-    await w.run(["plan", "--job", "P1", "--slugs", `${slugs[0]},${slugs[1]}`, "--model", "model-a", ...PRICES, "--name", "s"]);
+    await w.run(["plan", "--job", "P1", ED, "--slugs", `${slugs[0]},${slugs[1]}`, "--model", "model-a", ...PRICES, "--name", "s"]);
     const ids = w.requests("s").map((q) => q.custom_id);
     await w.run(["submit", "s", "--max-usd", "100"]);
     const en = (x: string) => `editorials/${x}/editorial.md`;
@@ -815,5 +824,371 @@ describe("content batch: fetch, check and fix", () => {
     expect(placed.units.get("chk-s1-loops-02")!.messages).toEqual(["validator: content/incoming/batch/r/delivery/mcq/chk-s1-loops-02/item.json: not JSON"]);
     expect(placed.units.get("chk-s1-loops-01")!.messages).toEqual([]);
     expect(placed.globals).toEqual(["validator: bundle: two items share a slug"]);
+  });
+});
+
+describe("content batch: problems only, editorials owed (owner, 8 Dec 2026)", () => {
+  const INPUTS = new URL("../../../content/incoming/inputs/", import.meta.url);
+  const checkpoints = new URL("checkpoint-S0-S3.txt", INPUTS).pathname;
+  const contest = new URL("contest-first-20.txt", INPUTS).pathname;
+  type Manifest = { mode: string; items: { key: string; stage: string; level: string; max_tokens: number; expect: { prefix?: string }; tokens: { outputTokens: number } }[]; selection: Record<string, unknown> };
+  type Pending = { run: string; mode: string; why: string; owed: { item: string; stage: string; level: string; slug: string | null; status: string }[] };
+
+  it("P1 does not plan without --allow-editorials, and says why in the owner's words", async () => {
+    const w = world(join(tmp, "no-editorials"));
+    const r = await w.run(["plan", "--job", "P1", "--stage", "S0", "--limit", "2", "--model", "model-a", ...PRICES, "--name", "p1"]);
+    expect(r.code).toBe(2);
+    expect(r.err).toContain(`the owner said (8 Dec 2026): "${batch.OWNER_NO_EDITORIALS}"`);
+    expect(r.err).toMatch(/P1 does not plan unless --allow-editorials is given, and that flag is given only when the owner says so/);
+    expect(r.err).toMatch(/node scripts\/content-batch\.mjs pending-editorials/);
+    expect(existsSync(join(w.runsDir, "p1"))).toBe(false);
+    expect(batch.OWNER_NO_EDITORIALS).toBe("editorials mat likhana API se mere credit se, abhi nahi; bs problems create kar do; jinka editorial reh gaya unhe yaad rakho, baad me karenge");
+  });
+
+  it("submit and fix send no run that would write long editorials without --allow-editorials at plan: an old P1 run, an old P6 run, a P6 run without the block", async () => {
+    const fake = fakeClient();
+    const results = (w: ReturnType<typeof world>, run: string) =>
+      w.requests(run).map((q) => ({ custom_id: q.custom_id, result: { type: "succeeded", message: { stop_reason: "end_turn", usage: usage(100), content: [{ type: "text", text: "no files" }] } } }));
+    const runTool = () => ({ status: 0, stdout: JSON.stringify({ ok: true, global: [], reports: [] }), stderr: "" });
+    const w = world(join(tmp, "held"), { client: fake, runTool });
+    const manifestOf = (run: string) => join(w.runsDir, run, "manifest.json");
+    /** What a run planned by the script before problems-only mode (ed778488) has: no mode, no allow-editorials. */
+    const makeOld = (run: string) => {
+      const m = JSON.parse(readFileSync(manifestOf(run), "utf8")) as { mode?: string; selection: Record<string, unknown> };
+      delete m.mode;
+      delete m.selection["allow-editorials"];
+      writeFileSync(manifestOf(run), JSON.stringify(m));
+    };
+    const owner = `the owner said (8 Dec 2026): "${batch.OWNER_NO_EDITORIALS}". Nothing was sent.`;
+    // An old P1 run: refused, even as a dry run; planned with --allow-editorials, the same run goes.
+    expect((await w.run(["plan", "--job", "P1", ED, "--stage", "S0", "--limit", "2", "--model", "model-a", ...PRICES, "--name", "p1-old"])).code).toBe(0);
+    makeOld("p1-old");
+    const p1 = await w.run(["submit", "p1-old", "--max-usd", "100", "--dry-run"]);
+    expect(p1.code).toBe(2);
+    expect(p1.err).toContain(`run p1-old is not sent: it is a P1 run (long editorials), and ${owner}`);
+    expect(p1.err).toMatch(/Only on the owner's word: plan it with --allow-editorials/);
+    expect(p1.out).toBe("");
+    expect(batch.editorialsGate({ job: "P1", run: "x", selection: { "allow-editorials": true } }, [])).toBeNull();
+    // An old P6 run (no mode: its requests ask for the long editorial): refused; problems only as planned now: it goes.
+    expect((await w.run(["plan", "--job", "P6", "--input", checkpoints, "--slugs", "chk-s0-f01,chk-s0-f02", "--model", "model-a", ...PRICES, "--name", "p6-old"])).code).toBe(0);
+    expect((await w.run(["submit", "p6-old", "--max-usd", "100", "--dry-run"])).code).toBe(0);
+    makeOld("p6-old");
+    const p6 = await w.run(["submit", "p6-old", "--max-usd", "100"]);
+    expect(p6.code).toBe(2);
+    expect(p6.err).toContain(`run p6-old is not sent: its P6 requests ask for the long editorial (it was planned before problems-only mode), and ${owner}`);
+    expect(p6.err).toMatch(/Plan it again with this script, which plans P6 problems only/);
+    // "problems-only" in the manifest is not enough: every request carries the block.
+    expect((await w.run(["plan", "--job", "P10", "--input", contest, "--slugs", "ct-tr-01-a,ct-tr-01-b", "--model", "model-a", ...PRICES, "--name", "p10-strip"])).code).toBe(0);
+    const reqs = w.requests("p10-strip");
+    reqs[1]!.params.system = reqs[1]!.params.system.slice(0, -1);
+    writeFileSync(join(w.runsDir, "p10-strip", "requests.jsonl"), `${reqs.map((q) => JSON.stringify(q)).join("\n")}\n`);
+    expect((await w.run(["submit", "p10-strip", "--max-usd", "100", "--dry-run"])).err).toContain("run p10-strip is not sent: it says problems only, but 1 of its requests have no PROBLEMS-ONLY MODE block, so they ask for the long editorial");
+    expect(fake.created).toHaveLength(0);
+    // fix: a P1 run sent with the owner's word, then (as an old-style run) held before any round is planned.
+    expect((await w.run(["plan", "--job", "P1", ED, "--stage", "S0", "--limit", "2", "--model", "model-a", ...PRICES, "--name", "p1-sent"])).code).toBe(0);
+    expect((await w.run(["submit", "p1-sent", "--max-usd", "100"])).code).toBe(0);
+    fake.results = results(w, "p1-sent");
+    expect((await w.run(["fetch", "p1-sent"])).code).toBe(0);
+    await w.run(["check", "p1-sent"]);
+    expect((await w.run(["fix", "p1-sent", "--max-usd", "100", "--dry-run"])).out).toMatch(/fix round 1 of p1-sent: 2 requests/);
+    makeOld("p1-sent");
+    const fix = await w.run(["fix", "p1-sent", "--max-usd", "100"]);
+    expect(fix.code).toBe(2);
+    expect(fix.err).toContain(`run p1-sent is not sent: it is a P1 run (long editorials), and ${owner}`);
+    expect(fake.created).toHaveLength(1);
+    // A round planned before (and not sent) carries the first run's manifest: submit holds it too.
+    const round = JSON.parse(readFileSync(manifestOf("p1-sent-fix1"), "utf8")) as { selection: Record<string, unknown> };
+    delete round.selection["allow-editorials"];
+    writeFileSync(manifestOf("p1-sent-fix1"), JSON.stringify(round));
+    expect((await w.run(["submit", "p1-sent-fix1", "--max-usd", "100"])).err).toContain("run p1-sent-fix1 is not sent: it is a P1 run");
+    expect(fake.created).toHaveLength(1);
+  });
+
+  it("P6 and P10 ask for the whole problem and the shortest editorial the gates take, with a lower cap and estimate; --allow-editorials gives the long one", async () => {
+    const w = world(join(tmp, "problems-only"));
+    const keys = "ct-tr-01-a,ct-tr-14-e";
+    const r = await w.run(["plan", "--job", "P10", "--input", contest, "--slugs", keys, "--model", "model-a", ...PRICES, "--name", "ct"]);
+    expect(r.err).toBe("");
+    expect(r.code).toBe(0);
+    expect(r.out).toContain(`problems only (owner, 8 Dec 2026: "${batch.OWNER_NO_EDITORIALS}"): each problem in full with a short standard editorial (250-400 words a language); 2 long editorials owed (editorial-pending.json`);
+    expect(r.out).toMatch(/^ {2}per problem: ~\d+k output tokens expected \(with thinking\), max_tokens \d+k; \$[\d.]+ expected, \$[\d.]+ guarded \(with the long editorial: ~\d+k tokens, \$[\d.]+ expected\)$/m);
+    const reqs = w.requests("ct");
+    const rules = batch.problemsOnlyRules("P10");
+    for (const q of reqs) {
+      expect(batch.requestProblems(q)).toEqual([]);
+      // P0, P6, P10 and the rules block: four cache breakpoints, the most a request takes.
+      expect(q.params.system.map((b) => b.text)).toEqual([...batch.jobPrompts("P10", prompts), rules]);
+      expect(q.params.system.filter((b) => b.cache_control !== undefined)).toHaveLength(batch.MAX_CACHE_BREAKPOINTS);
+      const user = q.params.messages[0]!.content;
+      expect(user).toMatch(/^INPUT FOR P10\ncontest set: tr-/);
+      expect(user).toContain("then the SHORT editorial.md and editorial.hg.md of PROBLEMS-ONLY MODE");
+      expect(user).toContain("PROBLEMS-ONLY MODE (the last block of the rules) holds: the editorial is the short one, never the long one.");
+    }
+    // The block keeps every part of the problem and replaces section E with the gates' shortest editorial.
+    expect(rules).toMatch(/^PROBLEMS-ONLY MODE \(this batch: it changes JOB P6 above, and JOB P10 where P10 speaks of the editorial\)/);
+    for (const part of ["statement.md and statement.hg.md", "the whole test plan", "The five references (c, cpp, java, python, javascript), the brute and the wrong solutions; the five starters", '"limits" with a time limit for EACH of the five languages', "The 3 hints, the approaches, the revision card, the glossary when the INPUT asks for one", "The dry-run visual, with its step markers", '"editorial_length": {"form": "standard", "target_words": 200}. Never "long"', "250 to 400 words EACH, outside code blocks (the gate fails under 170)", "no filler, no repetition", "[[code-tabs]]", "[[visual:<the visual id>]]", '"**Why this example?**"', '"### Brute force"', '"### Optimal"', '"> **Note:** ...".', '"time complexity" in English, "samay" in Hinglish', "(name the complexity that times out)"]) expect(rules).toContain(part);
+    expect(batch.problemsOnlyRules("P6")).not.toContain("JOB P10");
+    const manifest = w.json("runs", "ct", "manifest.json") as Manifest;
+    expect(manifest.mode).toBe("problems-only");
+    expect(manifest.items.map((i) => [i.key, i.stage, i.level, i.expect.prefix])).toEqual([["ct-tr-01-a", "contest", "L1", "problems/ct-tr-01-a-"], ["ct-tr-14-e", "contest", "L3", "problems/ct-tr-14-e-"]]);
+    const pending = w.json("runs", "ct", "editorial-pending.json") as Pending;
+    expect(pending).toMatchObject({ run: "ct", mode: "problems-only", owed: [{ item: "ct-tr-01-a", stage: "contest", level: "L1", slug: null, status: "planned" }, { item: "ct-tr-14-e", stage: "contest", level: "L3", slug: null, status: "planned" }] });
+    expect(pending.why).toContain(batch.OWNER_NO_EDITORIALS);
+    // With the owner's word, the pack's job as it is: no rules block, the long editorial's cap and estimate, nothing owed.
+    const full = await w.run(["plan", "--job", "P10", "--input", contest, "--slugs", keys, "--again", ED, "--model", "model-a", ...PRICES, "--name", "ct-full"]);
+    expect(full.code).toBe(0);
+    expect(full.out).not.toContain("problems only");
+    expect(w.requests("ct-full")[0]!.params.system.map((b) => b.text)).toEqual(batch.jobPrompts("P10", prompts));
+    expect(w.requests("ct-full")[0]!.params.messages[0]!.content).not.toContain("PROBLEMS-ONLY");
+    const long = w.json("runs", "ct-full", "manifest.json") as Manifest;
+    expect(long.mode).toBe("full");
+    expect(long.selection).toMatchObject({ "allow-editorials": true });
+    manifest.items.forEach((it, i) => {
+      expect(it.max_tokens).toBeLessThan(long.items[i]!.max_tokens);
+      expect(it.tokens.outputTokens).toBeLessThan(long.items[i]!.tokens.outputTokens / 2);
+    });
+    expect((w.json("runs", "ct-full", "editorial-pending.json") as Pending)).toMatchObject({ mode: "full", why: "this run writes the long editorials itself", owed: [] });
+    // A request with a fifth cache breakpoint is not one the script sends.
+    const q = w.requests("ct")[0]!;
+    const five = { ...q, params: { ...q.params, system: [...q.params.system, { ...q.params.system[0]! }] } };
+    expect(batch.requestProblems(five)).toEqual(["5 cache breakpoints in the system, at most 4"]);
+    // The other jobs owe nothing.
+    await w.run(["plan", "--job", "P6b", "--cards", "tree-basics-traversals", "--model", "model-a", ...PRICES, "--name", "p6b"]);
+    expect(w.json("runs", "p6b", "editorial-pending.json")).toMatchObject({ mode: "none", why: "this job makes no problem", owed: [] });
+  });
+
+  it("keeps the owed editorials through submit and fetch, and lists them across runs with the S0-S5 content by stage", async () => {
+    // A small content/launch: an S0 problem with a standard editorial, an S1 one already long, an S1 one with none.
+    const launch = join(tmp, "pending-launch");
+    const put = (stage: string, chapter: string, slug: string, item: Record<string, unknown>) => {
+      mkdirSync(join(launch, stage, chapter, "problems", slug), { recursive: true });
+      writeFileSync(join(launch, stage, chapter, "problems", slug, "item.json"), JSON.stringify({ slug, ...item }));
+    };
+    put("S0", "exact-output-format", "old-standard", { level: "L0", editorial_length: { form: "standard", target_words: 1000 } });
+    put("S1", "for-loop", "already-long", { level: "L0", editorial_length: { form: "long", target_words: 3000 } });
+    put("S1", "for-loop", "no-length", { level: "L0" });
+    const fake = fakeClient();
+    const w = world(join(tmp, "pending"), { client: fake, launchRoot: launch });
+    const plan = await w.run(["plan", "--job", "P6", "--input", checkpoints, "--slugs", "chk-s0-f01,chk-s0-f02,chk-s0-f03", "--model", "model-a", ...PRICES, "--name", "chk"]);
+    expect(plan.err).toBe("");
+    const pending = () => w.json("runs", "chk", "editorial-pending.json") as Pending;
+    expect(pending().owed.map((o) => [o.item, o.stage, o.status])).toEqual([["chk-s0-f01", "S0", "planned"], ["chk-s0-f02", "S0", "planned"], ["chk-s0-f03", "S0", "planned"]]);
+    const sent = await w.run(["submit", "chk", "--max-usd", "100"]);
+    expect(sent.code).toBe(0);
+    expect(pending().owed.map((o) => o.status)).toEqual(["sent", "sent", "sent"]);
+    expect(sent.out).toMatch(/^handoff .*\| chk \| --job P6 --slugs chk-s0-f01,chk-s0-f02,chk-s0-f03 --input \S+checkpoint-S0-S3\.txt \(problems only: long editorials owed\) \| msgbatch_1 \|/m);
+    // f01 comes with the short editorial, f02 with a long one after all (not owed), f03 errs.
+    const ids = w.requests("chk").map((q) => q.custom_id);
+    const folder = (slug: string, form: string) => [file(`problems/${slug}/item.json`, JSON.stringify({ slug, level: "L0", editorial_length: { form, target_words: form === "long" ? 3000 : 200 } }), "json"), file(`problems/${slug}/editorial.md`, "## Problem\n\nShort.")].join("\n");
+    fake.results = [
+      { custom_id: ids[0], result: { type: "succeeded", message: { stop_reason: "end_turn", usage: usage(9000), content: [{ type: "text", text: folder("chk-s0-f01-welcome-line", "standard") }] } } },
+      { custom_id: ids[1], result: { type: "succeeded", message: { stop_reason: "end_turn", usage: usage(9000), content: [{ type: "text", text: folder("chk-s0-f02-two-lines", "long") }] } } },
+      { custom_id: ids[2], result: { type: "errored", error: { type: "error", error: { type: "overloaded_error", message: "busy" } } } },
+    ];
+    const got = await w.run(["fetch", "chk"]);
+    expect(got.code).toBe(0);
+    expect(got.out).toMatch(/^long editorials owed by chk: 2 \(1 problems delivered; editorial-pending\.json; node scripts\/content-batch\.mjs pending-editorials\)$/m);
+    expect(pending().owed.map((o) => [o.item, o.slug, o.status])).toEqual([["chk-s0-f01", "chk-s0-f01-welcome-line", "delivered"], ["chk-s0-f03", null, "sent"]]);
+    // A second run of the same card, planned and not sent: counted once, at its furthest status.
+    expect((await w.run(["plan", "--job", "P6", "--input", checkpoints, "--slugs", "chk-s0-f03", "--again", "--model", "model-a", ...PRICES, "--name", "chk-again"])).code).toBe(0);
+    const listed = await w.run(["pending-editorials"]);
+    expect(listed.code).toBe(0);
+    expect(listed.out).toContain(`long editorials still owed: 4 (owner, 8 Dec 2026: "${batch.OWNER_NO_EDITORIALS}")`);
+    expect(listed.out).toMatch(/^ {2}S0 +3 {3}1 · 1 · 1 · 0$/m);
+    expect(listed.out).toMatch(/^ {2}S1 +1 {3}1 · 0 · 0 · 0$/m);
+    expect(listed.out).toMatch(/^ {2}total +4$/m);
+    expect(listed.out).toMatch(/^run chk \(P6, problems only\): 2 owed \(1 delivered, 1 sent\)$/m);
+    expect(listed.out).toMatch(/^ {2}chk-s0-f01-welcome-line +S0 +L0 +delivered$/m);
+    expect(listed.out).toMatch(/^ {2}chk-s0-f03 +S0 +L0 +planned, not sent \(counted in another run\)$/m);
+    expect(listed.out).toMatch(/^content: 2 S0-S5 problems of content\/launch whose item\.json is not "form": "long" \(--list prints each\)$/m);
+    expect((await w.run(["pending-editorials", "--list"])).out).toMatch(/^content S1 +L0 +no-length +for-loop \(no editorial_length\)$/m);
+    const json = JSON.parse((await w.run(["pending-editorials", "--json"])).out) as { total: number; stages: { stage: string; total: number }[]; content: { slug: string }[] };
+    expect(json.total).toBe(4);
+    expect(json.stages.map((s) => [s.stage, s.total])).toEqual([["S0", 3], ["S1", 1]]);
+    expect(json.content.map((c) => c.slug).sort()).toEqual(["no-length", "old-standard"]);
+    // Once a run's problem is in content/launch, it counts there and not twice.
+    put("S0", "checkpoint", "chk-s0-f01-welcome-line", { level: "L0", editorial_length: { form: "standard", target_words: 200 } });
+    const after = await w.run(["pending-editorials"]);
+    expect(after.out).toMatch(/^ {2}S0 +3 {3}2 · 0 · 1 · 0$/m);
+    expect(after.out).toMatch(/chk-s0-f01-welcome-line +S0 +L0 +delivered \(in content\/launch now: counted there\)$/m);
+  });
+
+  it("writes the INPUT files from the curriculum (the checked-in ones are the same), and plan takes them as they are", async () => {
+    const w = world(join(tmp, "inputs"), { inputsDir: join(tmp, "inputs", "out") });
+    expect((await w.run(["inputs"])).out).toMatch(/^wrote .*checkpoint-S0-S3\.txt \(78 boxes\)\nwrote .*contest-first-20\.txt \(20 boxes\)\n$/);
+    for (const name of ["checkpoint-S0-S3.txt", "contest-first-20.txt"]) expect(readFileSync(join(tmp, "inputs", "out", name), "utf8")).toBe(readFileSync(new URL(name, INPUTS), "utf8"));
+    // The checked-in files, as the repo has them.
+    const real = await world(join(tmp, "inputs-real")).run(["inputs", "--check"]);
+    expect(real.code).toBe(0);
+    expect(real.out).toMatch(/^same: .*checkpoint-S0-S3\.txt \(78 boxes\)\nsame: .*contest-first-20\.txt \(20 boxes\)\n$/);
+    writeFileSync(join(tmp, "inputs", "out", "contest-first-20.txt"), "changed by hand\n");
+    const differs = await w.run(["inputs", "--check"]);
+    expect(differs.code).toBe(1);
+    expect(differs.out).toMatch(/DIFFERS: .*contest-first-20\.txt \(20 boxes\): node scripts\/content-batch\.mjs inputs writes it again/);
+
+    // The 78 checkpoint cards: S0 20, S1 24, S2 20, S3 14, a first set and a retake set each, levels as the pack's table.
+    const cp = await w.run(["plan", "--job", "P6", "--input", checkpoints, "--model", "model-a", ...PRICES, "--name", "chk-all"]);
+    expect(cp.err).toBe("");
+    expect(cp.code).toBe(0);
+    const items = (w.json("runs", "chk-all", "manifest.json") as Manifest).items;
+    expect(items).toHaveLength(78);
+    expect(new Set(items.map((i) => i.key)).size).toBe(78);
+    const count = (f: (i: Manifest["items"][number]) => boolean) => items.filter(f).length;
+    expect(["S0", "S1", "S2", "S3"].map((s) => count((i) => i.stage === s))).toEqual([20, 24, 20, 14]);
+    expect(["S0", "S1", "S2", "S3"].map((s) => [count((i) => i.stage === s && i.key.includes(`-${s.toLowerCase()}-f`)), count((i) => i.stage === s && i.key.includes(`-${s.toLowerCase()}-r`))])).toEqual([[10, 10], [12, 12], [10, 10], [7, 7]]);
+    expect(["L0", "L1", "L2"].map((l) => count((i) => i.stage === "S2" && i.level === l))).toEqual([14, 6, 0]);
+    expect(["L0", "L1", "L2"].map((l) => count((i) => i.stage === "S3" && i.level === l))).toEqual([0, 10, 4]);
+    expect(count((i) => ["S0", "S1"].includes(i.stage) && i.level !== "L0")).toBe(0);
+    expect(items[0]).toMatchObject({ key: "chk-s0-f01", expect: { prefix: "problems/chk-s0-f01-" } });
+    const reqs = w.requests("chk-all");
+    const retake = reqs.find((q) => q.custom_id.endsWith("chk-s1-r03"))!.params.messages[0]!.content;
+    expect(retake).toMatch(/^CHECKPOINT CARD\npurpose: checkpoint \(reserved: true; no placement; no seo\)\nstage: S1 · set: retake \(a whole new set, for the learner who did not pass the first\) · problem 3 of 12\nslug prefix: chk-s1-r03-\nlevel: L0 \(easy\) · the set's time: 90 minutes for 12 problems, pass 9 of 12\n/);
+    expect(retake).toMatch(/^this problem's main skill: chapter [a-z0-9-]+ \(S1\): ".+" \(the curriculum's objective, in Hinglish\)$/m);
+    expect(retake).toMatch(/^other problems of this set \(do not repeat an idea; each is written at the same time as this one\): chk-s1-r01-…: /m);
+    expect(retake).not.toMatch(/chk-s1-r03-…/);
+    const s3 = reqs.find((q) => q.custom_id.endsWith("chk-s3-f06"))!.params.messages[0]!.content;
+    expect(s3).toMatch(/^level: L2 \(medium\) · the set's time: 2 hours for 7 problems, pass 5 of 7$/m);
+    expect(s3).toMatch(/^rating: 1000$/m);
+    expect(s3).toMatch(/glossary of English terms: yes/);
+    const s0 = reqs.find((q) => q.custom_id.endsWith("chk-s0-r05"))!.params.messages[0]!.content;
+    expect(s0).toMatch(/^kind: fix the bug: the starter is the whole program with ONE real bug/m);
+    expect(s0).toMatch(/^this problem's main skill: chapter errors-are-friends \(S0\); the idea to start from \(make the story your own\): .+$/m);
+    // In one set no two problems have the same main skill; from S1 on, not even the same chapter (S0 has three).
+    for (const stage of ["s0", "s1", "s2", "s3"]) {
+      for (const set of ["f", "r"]) {
+        const cards = reqs.filter((q) => q.custom_id.includes(`chk-${stage}-${set}`)).map((q) => q.params.messages[0]!.content);
+        const skills = cards.map((c) => /^this problem's main skill: (.*)$/m.exec(c)![1]!);
+        const chapters = cards.map((c) => /^this problem's main skill: chapter ([a-z0-9-]+)/m.exec(c)![1]!);
+        expect(new Set(skills).size).toBe(cards.length);
+        expect(new Set(chapters).size).toBe(stage === "s0" ? 3 : cards.length);
+      }
+    }
+    // The pilot: the first ten S0 cards.
+    await w.run(["plan", "--job", "P6", "--input", checkpoints, "--stage", "S0", "--limit", "10", "--again", "--model", "model-a", ...PRICES, "--name", "pilot"]);
+    expect((w.json("runs", "pilot", "manifest.json") as Manifest).items.map((i) => i.key)).toEqual(Array.from({ length: 10 }, (_, i) => `chk-s0-f${String(i + 1).padStart(2, "0")}`));
+
+    // The 20 contest problems: four sets of five, ratings 800-1900, levels L1-L3, topics from S2-S8.
+    const ct = await w.run(["plan", "--job", "P10", "--input", contest, "--model", "model-a", ...PRICES, "--name", "ct-all"]);
+    expect(ct.err).toBe("");
+    const ctItems = (w.json("runs", "ct-all", "manifest.json") as Manifest).items;
+    expect(ctItems.map((i) => i.key)).toEqual(["tr-01", "tr-07", "tr-14", "tr-20"].flatMap((s) => ["a", "b", "c", "d", "e"].map((l) => `ct-${s}-${l}`)));
+    expect(["L1", "L2", "L3"].map((l) => ctItems.filter((i) => i.level === l).length)).toEqual([8, 7, 5]);
+    const ctText = readFileSync(new URL("contest-first-20.txt", INPUTS), "utf8");
+    const stages = new Set([...ctText.matchAll(/ \((S\d+)\)/g)].map((m) => m[1]));
+    expect([...stages].sort()).toEqual(["S2", "S3", "S4", "S5", "S6", "S7", "S8"]);
+    const ratings = [...ctText.matchAll(/^letter: [A-E] · level: L\d · rating: (\d+)$/gm)].map((m) => Number(m[1]));
+    expect(Math.min(...ratings)).toBe(800);
+    expect(Math.max(...ratings)).toBe(1900);
+  });
+
+  it("reads a checkpoint card's set into its key, refuses two boxes of one item, and finds only real placeholders", async () => {
+    const card = (set: string, n: number, prefix = "chk-s1-") => `CHECKPOINT CARD\nstage: S1 · set: ${set} · problem ${n} of 12\nslug prefix: ${prefix}\nlevel: L0 (easy)\nauthor: Parikshaa content team\n`;
+    const input = join(tmp, "cards.txt");
+    writeFileSync(input, [card("first", 3), card("retake", 3), card("retake (a whole new set)", 4, "chk-s1-r04-")].join("\n"));
+    const w = world(join(tmp, "card-keys"));
+    expect((await w.run(["plan", "--job", "P6", "--input", input, "--model", "model-a", ...PRICES, "--name", "keys"])).code).toBe(0);
+    expect((w.json("runs", "keys", "manifest.json") as Manifest).items.map((i) => [i.key, i.expect.prefix])).toEqual([["chk-s1-f03", "problems/chk-s1-"], ["chk-s1-r03", "problems/chk-s1-"], ["chk-s1-r04", "problems/chk-s1-r04-"]]);
+    writeFileSync(input, [card("first", 3), card("first", 3)].join("\n"));
+    expect((await w.run(["plan", "--job", "P6", "--input", input, "--model", "model-a", ...PRICES, "--name", "twice"])).err).toMatch(/--input: boxes 1 and 2 are the same item chk-s1-f03/);
+    expect((await w.run(["plan", "--job", "P6", "--input", checkpoints, "--slugs", "chk-s9-f01", "--model", "model-a", ...PRICES, "--name", "none"])).err).toMatch(/--slugs: no box of .* is the item chk-s9-f01/);
+    expect(batch.hasPlaceholder("other problems of this set: <slug: one line, ...>")).toBe(true);
+    expect(batch.hasPlaceholder('"Comparison operators (==, !=, <, >, <=, >=) se condition likhna"')).toBe(false);
+    expect(batch.hasPlaceholder("Java me multiset jaisa `TreeMap<Integer,Integer>` count se banaye")).toBe(false);
+  });
+
+  it("gives each checkpoint card a main skill a program can show, and every box real slugs for related", async () => {
+    type Chapter = { slug: string; objectives: string[] };
+    type Candidate = { slug: string; stage: string; level: string; position: number };
+    type Card = { key: string; stage: string; chapter: string; text: string };
+    const inputs = (await import(new URL("../../../scripts/content-batch-inputs.mjs", import.meta.url).href)) as {
+      NOT_CODABLE: Record<string, string[]>;
+      readCurriculum(): { levels: { id: string; modules: { chapters: Chapter[] }[] }[] };
+      allCheckpointCards(curriculum: unknown): Card[];
+      contestBoxes(curriculum: unknown): { key: string; text: string }[];
+      relatedPool(opts: { launch: unknown; cardsText: string }): Map<string, Candidate[]>;
+      pickRelated(candidates: Candidate[], level: string, n: number): Candidate[];
+    };
+    const { launchIndex } = (await import(new URL("../../../scripts/content-prompt-inputs.mjs", import.meta.url).href)) as { launchIndex(root?: string): { problems: Map<string, { stage: string; chapter: string }> } };
+    const curriculum = inputs.readCurriculum();
+    const chapters = new Map(curriculum.levels.flatMap((l) => l.modules.flatMap((m) => m.chapters.map((c) => [c.slug, c] as const))));
+    // NOT_CODABLE names the curriculum's objectives word for word, so a change there shows here.
+    for (const [slug, list] of Object.entries(inputs.NOT_CODABLE)) for (const o of list) expect(chapters.get(slug)?.objectives).toContain(o);
+    const cards = inputs.allCheckpointCards(curriculum);
+    for (const c of cards) {
+      if (c.stage === "S0") continue; // S0 cards start from an idea (angles), not an objective
+      const skill = /^this problem's main skill: chapter ([a-z0-9-]+) \((S\d)\): "(.+)" \(the curriculum's objective, in Hinglish\)$/m.exec(c.text);
+      expect(skill, c.key).not.toBeNull();
+      expect(chapters.get(skill![1]!)?.objectives).toContain(skill![3]);
+      expect(inputs.NOT_CODABLE[skill![1]!] ?? []).not.toContain(skill![3]);
+    }
+    // What the review found: reading the input where the starter reads it; explaining, drawing, estimating.
+    const all = cards.map((c) => c.text).join("\n");
+    for (const bad of ["Ek line se ek ya kai numbers padhna", "T test cases wala input padh kar", "Array banana, n values padhna aur chhapna", "n × m grid padhna aur chhapna", "Call stack ko dabbon ki tower", "Local aur global variable ka scope batana", "n² kaam wala jaal", "ka andaaza lagana", "Hash table (buckets, collision, load factor)", "ke kaam aur complexity batana", "aam 15 jaal", "Trace table bana kar"]) expect(all).not.toContain(bad);
+    // A chapter with nothing a program can show is no card's skill and not in "chapters it may test".
+    for (const gone of ["reading-input", "time-complexity-big-o", "memory-stack-and-heap", "generics-templates-and-boxing"]) expect(all).not.toMatch(new RegExp(`[ ,]${gone}[,;\\s]`));
+    expect(cards.find((c) => c.key === "chk-s2-f02")!.text).toMatch(/^this problem's main skill: chapter arrays-intro \(S2\): "Array ko loop se bharna aur ulta chhapna"/m);
+
+    // Every box names 2 to 4 problems that exist, easier to harder; a card's are of its own chapter.
+    const launch = launchIndex();
+    const rank = (s: string) => Number(s.slice(1));
+    const boxes = [...cards.map((c) => ({ key: c.key, chapter: c.chapter as string | null, text: c.text })), ...inputs.contestBoxes(curriculum).map((b) => ({ key: b.key, chapter: null, text: b.text }))];
+    expect(boxes).toHaveLength(98);
+    for (const b of boxes) {
+      const line = /^related candidates \(our problems that exist; put 2 to 4 of them in "related", easier to harder; never another slug\): (.+)$/m.exec(b.text);
+      expect(line, b.key).not.toBeNull();
+      const named = [...line![1]!.matchAll(/([a-z0-9-]+) \((S\d+), (L\d)\)/g)].map((m) => ({ slug: m[1]!, stage: m[2]!, level: m[3]! }));
+      expect(named.length, b.key).toBeGreaterThanOrEqual(2);
+      expect(named.length, b.key).toBeLessThanOrEqual(4);
+      for (const n of named) {
+        expect(launch.problems.get(n.slug)?.stage, `${b.key}: ${n.slug}`).toBe(n.stage);
+        if (b.chapter !== null) expect(launch.problems.get(n.slug)!.chapter).toBe(b.chapter);
+      }
+      const order = named.map((n) => rank(n.stage) * 10 + rank(n.level));
+      expect(order).toEqual([...order].sort((x, y) => x - y));
+    }
+
+    // The pick: none harder while an easier or equal one is left, the nearest level, the earliest; a later problem
+    // in the chapter changes nothing.
+    const c = (slug: string, level: string, position: number) => ({ slug, stage: "S3", level, position });
+    const pool = [c("a", "L0", 1), c("b", "L1", 2), c("c", "L2", 3), c("d", "L1", 4), c("e", "L0", 5)];
+    expect(inputs.pickRelated(pool, "L1", 2).map((p) => p.slug)).toEqual(["b", "d"]);
+    expect(inputs.pickRelated(pool, "L1", 4).map((p) => p.slug)).toEqual(["b", "d", "a", "e"]);
+    expect(inputs.pickRelated([...pool, c("f", "L1", 9)], "L1", 2).map((p) => p.slug)).toEqual(["b", "d"]);
+    expect(inputs.pickRelated([c("x", "L3", 1), c("y", "L2", 2)], "L0", 2).map((p) => p.slug)).toEqual(["y", "x"]);
+    // The pool: content/launch by position (reserved left out), and an S6+ chapter's card list.
+    const root = join(tmp, "related-launch");
+    const put = (slug: string, item: Record<string, unknown>) => {
+      mkdirSync(join(root, "S2", "arrays-intro", "problems", slug), { recursive: true });
+      writeFileSync(join(root, "S2", "arrays-intro", "problems", slug, "item.json"), JSON.stringify({ slug, level: "L0", ...item }));
+    };
+    put("later-one", { placement: [{ position: 9 }] });
+    put("first-one", { placement: [{ position: 2 }] });
+    put("held-back", { placement: [{ position: 1 }], reserved: true });
+    const cardsText = '```text\nCHAPTER CARD · Parikshaa dsa-cp curriculum · S6 · bfs-and-dfs\nrelated candidates (problems that exist; ...):\n- queue-walk (S5, L2): "A" · topics: queue\n- shelf-rows (S2, L1): "B" · topics: arrays\nobjectives (Hinglish; ...):\n- BFS likhna\n```\n';
+    const got = inputs.relatedPool({ launch: launchIndex(root), cardsText });
+    expect(got.get("arrays-intro")!.map((p) => [p.slug, p.position])).toEqual([["first-one", 2], ["later-one", 9]]);
+    expect(got.get("bfs-and-dfs")).toEqual([{ slug: "queue-walk", stage: "S5", level: "L2", position: 0 }, { slug: "shelf-rows", stage: "S2", level: "L1", position: 1 }]);
+    // A content/launch that cannot give a box 2 candidates: inputs writes nothing and says why.
+    const w = world(join(tmp, "inputs-thin"), { launchRoot: root, inputsDir: join(tmp, "inputs-thin", "out") });
+    const thin = await w.run(["inputs"]);
+    expect(thin.code).toBe(2);
+    expect(thin.err).toMatch(/^inputs: chk-s0-f01- \(hello-world-in-studio\): 0 related candidate\(s\); the schema wants 2 \(content\/launch or the chapter card\); nothing was written$/m);
+    expect(existsSync(join(tmp, "inputs-thin", "out"))).toBe(false);
+  });
+
+  it("holds the contest specs to the curriculum", async () => {
+    const inputs = (await import(new URL("../../../scripts/content-batch-inputs.mjs", import.meta.url).href)) as {
+      contestBoxes(curriculum: unknown, specs: unknown[]): unknown[];
+      readCurriculum(): unknown;
+    };
+    const curriculum = inputs.readCurriculum();
+    const set = (problems: { letter: string; rating: number; topics: string[] }[], knows = "S4") => [{ set: "tr-99", nth: 9, knows, problems }];
+    expect(inputs.contestBoxes(curriculum, set([{ letter: "A", rating: 1000, topics: ["prefix-sums"] }]))).toHaveLength(1);
+    expect(() => inputs.contestBoxes(curriculum, set([{ letter: "A", rating: 1000, topics: ["dijkstra"] }]))).toThrow(/dijkstra is in S6, after what the set's learner knows \(S4\)/);
+    expect(() => inputs.contestBoxes(curriculum, set([{ letter: "A", rating: 2000, topics: ["prefix-sums"] }]))).toThrow(/rating 2000 is outside the band of every topic/);
+    expect(() => inputs.contestBoxes(curriculum, set([{ letter: "A", rating: 1000, topics: ["for-loop"] }]))).toThrow(/for-loop is in S1, not S2-S8/);
+    expect(() => inputs.contestBoxes(curriculum, set([{ letter: "A", rating: 1000, topics: ["no-such-chapter"] }]))).toThrow(/no chapter "no-such-chapter"/);
+    expect(() => inputs.contestBoxes(curriculum, set([{ letter: "A", rating: 1100, topics: ["prefix-sums"] }, { letter: "B", rating: 1000, topics: ["prefix-sums"] }]))).toThrow(/B: rating 1000 does not rise from 1100/);
+    expect(() => inputs.contestBoxes(curriculum, set([{ letter: "B", rating: 1000, topics: ["prefix-sums"] }]))).toThrow(/letters B, not A, B, C/);
   });
 });

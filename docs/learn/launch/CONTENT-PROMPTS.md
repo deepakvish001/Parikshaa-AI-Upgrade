@@ -160,7 +160,8 @@ P9-hld-2026-12-10/
   Pehle P6b (chapter ka plan + lesson + quiz). Phir har problem ke liye P6 me wahi chapter block + plan ki us problem
   ki line.
 - **Checkpoint (P6 aur P3), aptitude (P5), CS (P7), SQL (P8), system design (P9), contest (P10):** Hissa B me us prompt
-  ka INPUT box. Aap bas topic, sankhya aur stage bharte ho.
+  ka INPUT box. Aap bas topic, sankhya aur stage bharte ho. S0–S3 checkpoint ke 78 coding cards aur contest ke pehle 20
+  box bhare hue taiyaar hain: `content/incoming/inputs/` (Hissa C, "Batch se chalana").
 
 ### A7. Jab Claude FIX bheje
 
@@ -3356,24 +3357,31 @@ purpose: checkpoint (reserved: true; no placement; no seo)
 stage: S1 · set: first (retake: a whole new set) · problem 3 of 12
 slug prefix: chk-s1-
 level: L0 (easy) · the set's time: 90 minutes for 12 problems
-chapters it may test: variables-and-data-types, reading-input, arithmetic-operators, overflow-and-big-numbers,
+chapters it may test: variables-and-data-types, arithmetic-operators, overflow-and-big-numbers,
   casting-and-math-functions, if-else-basics, logical-operators, else-if-and-switch, while-loop, for-loop,
   loop-tracing-and-off-by-one, digit-problems, break-continue-do-while, nested-loops, pattern-printing,
   multiple-test-cases
 starter: the input is already read into named variables; the learner writes the logic and the output
 statement: simple English base and Hinglish; glossary of English terms: no (S3: yes)
 other problems of this set (do not repeat an idea): <slug: one line, ...>
+related candidates (our problems that exist; put 2 to 4 of them in "related", easier to harder; never another slug):
+  <slug (stage, level), ...>
 author: Parikshaa content team
 ``````
 
-Checkpoint ke stage-war niyam (CHECKPOINT CARD bharne ke liye, curriculum ke checkpoint text se):
+S0–S3 ke saare 78 cards bhare hue: `content/incoming/inputs/checkpoint-S0-S3.txt` (har card ka apna `slug prefix`, jaise
+`chk-s1-f03-` pehle set ka 3ra, `chk-s1-r03-` retake ka 3ra). Haath se card bharo to `related candidates` me 2–4 asli
+slug do (us chapter ke `content/launch` wale problems): schema `related` me kam se kam 2 maangta hai, aur AI slug ghad
+nahi sakta. Card ka main skill wo objective ho jo program se jaancha ja sake: input padhna nahi jab starter padhta hai,
+trace table ya complexity batana nahi (wo checkpoint ke MCQ me hai), samjhaana, draw ya andaaza nahi. Checkpoint ke
+stage-war niyam (CHECKPOINT CARD bharne ke liye, curriculum ke checkpoint text se):
 
 | Stage | Pool (pehla + retake) | Ek set | Level | Starter | Chapters |
 |---|---|---|---|---|---|
 | S0 | 10 + 10 | 10 chhote sawaal (print, output format, fix-the-bug), bina time limit | L0 | input pehle se padha hua | `hello-world-in-studio`, `errors-are-friends`, `exact-output-format` |
-| S1 | 12 + 12 | 12 sawaal, 90 minute | L0 | input pehle se padha hua | S1 ke saare 19 chapter |
+| S1 | 12 + 12 | 12 sawaal, 90 minute | L0 | input pehle se padha hua | S1 ke 18 chapter (`reading-input` nahi: input starter padhta hai) |
 | S2 | 10 + 10 | 8 sawaal (6 L0 + 2 L1, CF 800 tak), 2 ghante | L0, L1 | function stub ya sirf `main` + `In` | S2 ke saare 21 chapter |
-| S3 | 7 + 7 | 7 sawaal (CF 800–1000, English statement + glossary), 2 ghante | L1, L2 | sirf template (fast I/O, `solve()`) | S3 ke saare 23 chapter |
+| S3 | 7 + 7 | 7 sawaal (CF 800–1000, English statement + glossary), 2 ghante | L1, L2 | sirf template (fast I/O, `solve()`) | S3 ke 17 chapter (setup, mock rubric, virtual contest nahi; `time-complexity-big-o`, `memory-stack-and-heap`, `generics-templates-and-boxing` bhi nahi: unka har objective MCQ ya samjhaane ka hai) |
 
 ### P6b. Naya chapter: plan, lesson aur quiz (S6–S12)
 
@@ -5335,7 +5343,7 @@ EXTRA SELF-CHECK
 [ ] The totals meet the contest minimum for the level; random_large tests at the maximum limits.
 ``````
 
-**INPUT** (aap bharo; P6 ke INPUT ki jagah)
+**INPUT** (aap bharo; P6 ke INPUT ki jagah; pehle 20 bhare hue: `content/incoming/inputs/contest-first-20.txt`)
 
 ``````text
 INPUT FOR P10
@@ -5343,6 +5351,8 @@ contest set: s9-04  (S9 set 4 of 10; 6 problems A-F)
 letter: C · level: L2 · rating: 1500
 topics allowed (from the stage's chapters, no tag shown to learners): greedy with an exchange proof, constructive, bits
 other problems of this set (do not repeat a topic or an idea): A: <slug: one line>, B: <slug: one line>
+related candidates (our problems that exist; put 2 to 4 of them in "related", easier to harder; never another slug):
+  <slug (stage, level), ...>
 author: Parikshaa content team
 ``````
 
@@ -5423,6 +5433,33 @@ credit par (batch ka daam list price ka aadha). Script: `scripts/content-batch.m
 network ke). Wahi prompts jaate hain jo is file me hain: system me **P0** aur kaam ka **COPY THIS** box (cache ke saath),
 user message me kaam ka **INPUT** aur ek chhota "BATCH MODE" note. Script kuch import ya publish nahi karta.
 
+**Sirf problems, editorial baad me** (owner, 8 Dec 2026: "editorials mat likhana API se mere credit se, abhi nahi; bs
+problems create kar do; jinka editorial reh gaya unhe yaad rakho, baad me karenge"). Isliye:
+
+- **P6 aur P10** (S6–S12 chapter ke problems P6b ke plan se, S0–S3 checkpoint ke problems, contest ke problems) apne aap
+  **problems-only** chalte hain. System ke aakhir me ek "PROBLEMS-ONLY MODE" block (script me `problemsOnlyRules`, cache
+  ke saath) kehta hai: poora problem do (statement aur Hinglish, formats, constraints, samples, poora test plan,
+  `gen.py`, `validator.py`, paanchon bhasha ke reference, brute, galat solutions, starters, checker, har bhasha ka time
+  limit, hints, approaches, revision card, glossary jab INPUT maange, dry-run visual aur uske `viz` markers), par
+  editorial **chhota**: `"editorial_length": {"form": "standard", "target_words": 200}`, har bhasha me 250–400 shabd.
+  Ye gates ka sabse chhota roop hai jo phir bhi learner ke kaam ka hai: paanch `##` headings, sample 1 aur kyun, ek
+  `> **Note:**`, "### Example 1" ke saath "Why this example?", `### Brute force` aur `### Optimal` (L0 par `### Direct
+  approach`), `[[code-tabs]]`, `[[visual:id]]`, time complexity aur ek aam galti. Bharaav nahi. (Gate: `standard`
+  editorial 85% of `target_words` = 170 shabd se neeche fail; schema me `target_words` kam se kam 200.)
+- **P1** (S0–S5 ke lambe editorials) `plan` hi nahi karta; owner ke shabd quote karke mana karta hai. `--allow-editorials`
+  sirf owner ki haan par: tab P1 chalta hai, aur P6/P10 bhi lamba editorial likhte hain.
+- `submit` aur `fix` bhi wo run nahi bhejte jo lamba editorial likhe: P1 ka run, ya P6/P10 ka run jo problems-only se
+  pehle plan hua (manifest me `mode` nahi) ya jiske kisi request me PROBLEMS-ONLY MODE block nahi. Aisa run sirf tab
+  jaata hai jab `plan` `--allow-editorials` ke saath hua ho; warna `plan` dobara chalao (ab problems only).
+- Andaaza (offline, effort high): ek problem ~26k output tokens (P10 ~32k), `max_tokens` ~53k (P10 ~65k); lambe
+  editorial ke saath ye ~44–52k (P10 ~86k) tha. `plan` har run ke liye "per problem" line me tokens aur dollar dono
+  chhaapta hai (aapke daam par).
+- **Bache editorial yaad rehte hain:** har run ke folder me `editorial-pending.json` (plan par har problem "planned",
+  submit par "sent", fetch par jo problem aaya uska slug, "delivered"; jo item.json `form: "long"` de wo nahi gina).
+  `node scripts/content-batch.mjs pending-editorials` saare runs ke bache editorial + S0–S5 ke wo problems jinke
+  `item.json` me `"form": "long"` nahi, stage-war ginti ke saath (`--list` har slug, `--json` sab kuch). `submit`/`fetch`
+  ki handoff line me bhi "(problems only: long editorials owed)" aata hai.
+
 **Model ka naam repo me kabhi nahi** (koi file, comment ya commit). Model `--model <model-id>` se ya untracked
 `.content-batch/config.json` se aata hai; daam bhi wahin se (`--price-in`, `--price-out`, `--price-cache-read`: list price,
 USD per million tokens, provider ke price page se). API key sirf environment variable me (jo SDK khud padhta hai,
@@ -5448,7 +5485,8 @@ Config ka dhaancha (`.gitignore` me hai; har kaam ka alag model, effort ya daam 
 INPUT ke neeche ka note kehta hai: READY mat likho; kaam ki saari files isi ek reply me, kaam ke kram me (P2 ke Reply
 1–4, P6/P10 ke Reply 1, 2, 3, 4+, P6b ke Reply 1–5 ek ke baad ek); `NEXT:` aur `CONTINUES:` nahi, har file poori; aakhir
 me SELF-CHECK. MCQ (P3, P5): ek INPUT box ke saare sawaal ek reply me, isliye ek box me **20 tak** (`count`); zyada ho to
-box ko todo (har box ka apna `first number` aur mix ka hissa). P10 ka system: P0, phir P6 ka box, phir P10 ka box (A2).
+box ko todo (har box ka apna `first number` aur mix ka hissa). P10 ka system: P0, phir P6 ka box, phir P10 ka box (A2),
+phir problems-only block (chaaron cache ke saath: ek request me 4 se zyada cache breakpoint nahi).
 **FIX** usi chat jaisa: request me teen turn: user (wahi INPUT), assistant (item ki files jaisi abhi hain), user (FIX box
 + gates ki lines + note). Jo reply lambai ki seema (`max_tokens`) par kata, uski kati ya chhooti files FIX me "missing"
 ke saath maangi jaati hain, aur us round me run ki poori seema (`--max-tokens-cap`, default 128000) milti hai. Jo item
@@ -5459,33 +5497,98 @@ jaata (`--include-refused`).
 
 | Kaam | `plan` ka chunav | INPUT |
 |---|---|---|
-| P1 | `--stage S0,S1` · `--level L0` · `--chapters` · `--slugs` · `--limit N` (`--all`: jo lamba ho chuka wo bhi) | packet, apne aap (`content-prompt-inputs.mjs` ke functions) |
+| P1 | sirf `--allow-editorials` ke saath (owner ki haan): `--stage S0,S1` · `--level L0` · `--chapters` · `--slugs` · `--limit N` (`--all`: jo lamba ho chuka wo bhi) | packet, apne aap (`content-prompt-inputs.mjs` ke functions) |
 | P2 | `--stage` · `--slugs <chapter>` (default sirf 2,500 shabd se kam wale; `--all`) | packet, apne aap |
 | P4 | `--slugs` · `--limit` | packet, apne aap (CONTENT-TODO Kaam 3; `prime-check-flag` namoona hai, nahi jaata) |
 | P6b | `--cards <chapter>` · `--stage S6` | chapter card, apne aap |
-| P6 | `--plans <P6b ka run>` `--cards <chapter>` · `--level` · `--slugs` | card + plan ki line (plan card se mel na khaye to mana) |
-| P3, P5, P10, P6 checkpoint | `--input <file>` | file me ek ya zyada bhare hue INPUT box (har box apni pehli line se shuru, jaise `INPUT FOR P3`, `CHECKPOINT CARD`) |
+| P6 (problems only) | `--plans <P6b ka run>` `--cards <chapter>` · `--level` · `--slugs` | card + plan ki line (plan card se mel na khaye to mana) |
+| P6 checkpoint (problems only) | `--input content/incoming/inputs/checkpoint-S0-S3.txt` · `--stage S0` · `--slugs chk-s0-f01,...` · `--limit N` | 78 CHECKPOINT CARD, taiyaar (neeche "INPUT files") |
+| P10 (problems only) | `--input content/incoming/inputs/contest-first-20.txt` · `--slugs ct-tr-01-a,...` · `--limit N` | 20 contest INPUT box, taiyaar |
+| P3, P5 (aur apne bhare box) | `--input <file>` · `--stage` (box ki `stage:` line) · `--slugs <key>` | file me ek ya zyada bhare hue INPUT box (har box apni pehli line se shuru, jaise `INPUT FOR P3`, `CHECKPOINT CARD`) |
 
-**Pilot (10 S0 problems ke lambe editorial, P1).** Pehle `npm ci && npm run build` (check ke gates `packages/api/dist`
-se chalte hain). Pilot me `--max-usd 10`; bulk me `--max-usd 180` (andaaza moota hai, $200 me $20 ki jagah chhodo).
-`--max-usd` poore ledger par lagta hai: kharch ho chuka + jo batch abhi chal rahe + ye run. Budget "expected" andaaze
-par nahi, **guarded** par ginta hai: expected × 1.5 (`--safety N`, ya config me `"safety"`), kyunki andaaza moota hai
-(tokenizer, sochne ka hissa). Chalte hue batch bhi guarded figure se pending gine jaate hain.
+**INPUT files (owner ko kuch type nahi karna):** `content/incoming/inputs/` me do file, curriculum (`dsa-cp.json`) se
+bani aur git me: `checkpoint-S0-S3.txt` (S0–S3 checkpoint pool ke **78** coding cards: S0 20, S1 24, S2 20, S3 14; har
+stage ka pehla set `chk-sN-fNN`, phir retake set `chk-sN-rNN`; har card me stage ka level, rating, starter aur statement
+ka niyam (P6 ke INPUT box ke neeche wali table), ek "main skill" (stage ka ek chapter aur uska ek objective jo program
+se jaancha ja sake, set me koi chapter do baar nahi; S0 me kaam ki kism: print, fix-the-bug, exact format), set ke
+baaki sawaal, kyunki batch me sab ek saath likhe jaate hain, aur `related candidates`: us chapter ke 2–4 asli problems)
+aur `contest-first-20.txt` (P10 ke **20** box: S3–S7 trunk ke 4 set × 5, sets 1, 7, 14, 20; rating 800–1900, level
+L1 8 · L2 7 · L3 5, topics S2–S8 ke chapters se; `related candidates` dono topic chapters se, S6+ ka chapter card ki
+list se). Main skill ke liye kaunse objective nahi chalte, wo `NOT_CODABLE` me hai (word-for-word curriculum se; input
+padhna jab starter padhta hai, MCQ wale kaam jaise trace table ya complexity batana, samjhaana, draw, andaaza, process).
+Dobara banana: `node scripts/content-batch.mjs inputs`; mel jaanchna: `inputs --check` (test bhi yahi chalata hai;
+`content/launch` me kisi chapter ke problems badlein to bhi yahi batata hai). Haath se mat badlo: generator
+`scripts/content-batch-inputs.mjs` me hai (contest ke 20 spec `CONTEST_FIRST_20` me, curriculum se jaanch ke saath).
+
+**Kram: pilot (10 S0 checkpoint problems), phir baaki checkpoint, phir contest ke 20, phir S6+ chapters; editorials
+baad me.** Pehle `npm ci && npm run build` (check ke gates `packages/api/dist` se chalte hain). `--max-usd` poore
+ledger par lagta hai: kharch ho chuka + jo batch abhi chal rahe + ye run. Budget "expected" andaaze par nahi,
+**guarded** par ginta hai: expected × 1.5 (`--safety N`, ya config me `"safety"`), kyunki andaaza moota hai (tokenizer,
+sochne ka hissa). Chalte hue batch bhi guarded figure se pending gine jaate hain. Kul $200 me $20 ki jagah chhodo:
+`--max-usd` kabhi 180 se upar nahi.
+
+**1. Pilot: S0 checkpoint ke pehle set ke 10 problems, problems only** (`--max-usd 10`; 10 problems ka guarded andaaza
+plan chhaapta hai):
 
 ```text
-node scripts/content-batch.mjs plan --job P1 --stage S0 --limit 10 --name P1-S0-pilot \
-  --model <model-id> --price-in <USD> --price-out <USD> --price-cache-read <USD> --max-usd 10
-node scripts/content-batch.mjs submit P1-S0-pilot --max-usd 10 --dry-run   # kya jaayega; API call nahi
-node scripts/content-batch.mjs submit P1-S0-pilot --max-usd 10             # bhejo (budget se upar ho to mana)
-node scripts/content-batch.mjs status P1-S0-pilot                          # haal
-node scripts/content-batch.mjs fetch P1-S0-pilot --wait                    # khatam hone par files (har 60 s dekhta)
-node scripts/content-batch.mjs check P1-S0-pilot                           # intake G1-G6, sirf dry run
-node scripts/content-batch.mjs fix P1-S0-pilot --max-usd 10 --dry-run      # fail wale ka FIX round, dekho
-node scripts/content-batch.mjs fix P1-S0-pilot --max-usd 10                # bhejo (run P1-S0-pilot-fix1)
-node scripts/content-batch.mjs fetch P1-S0-pilot-fix1 --wait               # files pehle run ki delivery me
-node scripts/content-batch.mjs check P1-S0-pilot
-node scripts/content-batch.mjs ledger                                      # kul kharch aur pending
+node scripts/content-batch.mjs plan --job P6 --input content/incoming/inputs/checkpoint-S0-S3.txt --stage S0 --limit 10 \
+  --name P6-chk-S0-pilot --model <model-id> --price-in <USD> --price-out <USD> --price-cache-read <USD> --max-usd 10
+node scripts/content-batch.mjs submit P6-chk-S0-pilot --max-usd 10 --dry-run   # kya jaayega; API call nahi
+node scripts/content-batch.mjs submit P6-chk-S0-pilot --max-usd 10             # bhejo (budget se upar ho to mana)
+node scripts/content-batch.mjs status P6-chk-S0-pilot                          # haal
+node scripts/content-batch.mjs fetch P6-chk-S0-pilot --wait                    # khatam hone par files (har 60 s dekhta)
+node scripts/content-batch.mjs check P6-chk-S0-pilot                           # validator --no-run + depth, sirf dry run
+node scripts/content-batch.mjs check P6-chk-S0-pilot --run-code                # code chala kar poora gate (Docker)
+node scripts/content-batch.mjs fix P6-chk-S0-pilot --max-usd 10 --dry-run      # fail wale ka FIX round, dekho
+node scripts/content-batch.mjs fix P6-chk-S0-pilot --max-usd 10                # bhejo (run P6-chk-S0-pilot-fix1)
+node scripts/content-batch.mjs fetch P6-chk-S0-pilot-fix1 --wait               # files pehle run ki delivery me
+node scripts/content-batch.mjs check P6-chk-S0-pilot
+node scripts/content-batch.mjs ledger                                          # kul kharch aur pending
+node scripts/content-batch.mjs pending-editorials                              # bache lambe editorial (pilot ke 10 bhi)
 ```
+
+Pilot ke baad: `fetch` ki "output tokens ... times the estimate" line ka guna config me P6 ka `"output_factor"` banao,
+10 me se kam se kam 1 problem poora padho (checkpoint: sab), aur owner ko kharch batao. Tab aage.
+
+**2. Baaki checkpoint (68: S0 retake ke 10, S1–S3 ke 58).** Wahi file, bina `--stage`/`--limit`: `plan` pilot ke 10
+apne aap chhod deta hai (ek item, ek run).
+
+```text
+node scripts/content-batch.mjs plan --job P6 --input content/incoming/inputs/checkpoint-S0-S3.txt \
+  --name P6-chk-S0-S3 --model <model-id> <daam> --max-usd <N>
+node scripts/content-batch.mjs submit P6-chk-S0-S3 --max-usd <N> --dry-run
+node scripts/content-batch.mjs submit P6-chk-S0-S3 --max-usd <N>
+# phir upar jaisa: status, fetch --wait, check, fix, pending-editorials
+```
+
+**3. Contest ke pehle 20 (P10, problems only).**
+
+```text
+node scripts/content-batch.mjs plan --job P10 --input content/incoming/inputs/contest-first-20.txt \
+  --name P10-contest-first-20 --model <model-id> <daam> --max-usd <N>
+node scripts/content-batch.mjs submit P10-contest-first-20 --max-usd <N> --dry-run
+node scripts/content-batch.mjs submit P10-contest-first-20 --max-usd <N>
+# phir status, fetch --wait, check, fix
+```
+
+**4. S6+ chapters.** Har chapter ke liye pehle P6b (plan + lesson + quiz; lesson editorial nahi hai), `check` se plan card
+se mel khaye, phir us plan ke problems P6 se (problems only):
+
+```text
+node scripts/content-batch.mjs plan --job P6b --cards tree-basics-traversals --name P6b-S6-tree-basics \
+  --model <model-id> <daam> --max-usd <N>
+node scripts/content-batch.mjs submit P6b-S6-tree-basics --max-usd <N>
+node scripts/content-batch.mjs fetch P6b-S6-tree-basics --wait
+node scripts/content-batch.mjs check P6b-S6-tree-basics                         # plan card se mel + lesson converter
+node scripts/content-batch.mjs plan --job P6 --plans P6b-S6-tree-basics --cards tree-basics-traversals \
+  --name P6-S6-tree-basics --model <model-id> <daam> --max-usd <N>
+node scripts/content-batch.mjs submit P6-S6-tree-basics --max-usd <N>
+```
+
+**5. Editorials baad me (owner ki haan par).** `node scripts/content-batch.mjs pending-editorials` batata hai kitne
+bache: stage-war (S0–S5 content ke ~1,662 + har run ke problems). Owner "ab editorials karo" kahe tab: S0–S5 ke liye
+`plan --job P1 --allow-editorials ...`, aur naye problems ke lambe editorial unke `content/launch` me aane ke baad.
+`--allow-editorials` owner ki haan ke bina kabhi nahi.
 
 **Har `submit` aur `fetch` ke baad:** script ek `handoff` line chhaapta hai (run, kaam aur chunav, batch id, paisa;
 model ka naam nahi). Wo line `docs/LEARN-HANDOFF.md` me daalo aur push karo. Kyun: ledger (`.content-batch/`) aur run
@@ -5497,7 +5600,7 @@ me:
 ```text
 node scripts/content-batch.mjs ledger --add-spent <USD> --note "Console usage, <date>: pehle ka session"   # pehle ka kharch
 node scripts/content-batch.mjs batches                                     # account ke batch, kaun kis run ka
-node scripts/content-batch.mjs plan <handoff line ka chunav, jaise --job P1 --stage S0 --limit 10> --name <wahi run> --model <model-id> <daam>
+node scripts/content-batch.mjs plan <handoff line ka chunav, jaise --job P6 --input content/incoming/inputs/checkpoint-S0-S3.txt --stage S0 --limit 10> --name <wahi run> --model <model-id> <daam>
 node scripts/content-batch.mjs recover <run> --batch <msgbatch id>         # run aur batch phir se jude
 node scripts/content-batch.mjs fetch <run> --wait
 ```
@@ -5512,7 +5615,7 @@ requests wala, submit ke baad bana, kisi aur run ka nahi, aisa ek mile to jod de
 `recover <run> --not-created`.
 
 **Ek item, ek run.** `plan` wo items chhod deta hai jo isi kaam ke kisi bheje hue run me hain (fail hue items us run
-ke FIX round se theek hote hain). Isliye pilot ke baad `--stage S0 --limit 50` pilot ke items dobara nahi kharidta,
+ke FIX round se theek hote hain). Isliye pilot ke baad poori checkpoint file pilot ke 10 items dobara nahi kharidti,
 aur `--limit` naye items par lagta hai. `submit` bhi mana karta hai agar plan ke baad koi aur run inhi items ko le gaya.
 Jaan-boojh kar dobara: `plan ... --again`. `fix` bhi mana karta hai jab pichhla FIX round abhi chal raha ho: pehle
 `fetch <run>-fix<N> --wait`, phir `check`, phir `fix`.
@@ -5524,8 +5627,9 @@ ek line: asli output tokens andaaze ke kitne guna. Wo guna config me us kaam ka 
 sahi aayega.
 
 **Run ka folder** `content/incoming/batch/<run>/` (git me sirf README): `requests.jsonl`, `manifest.json` (plan);
-`replies/<custom_id>.md` (AI ka poora jawab), `report.json` (har item: status, stop reason, usage, kharch, likhi files,
-chhooti files), `state.json`, `delivery/` (A3 wala dhaancha) (fetch); `check.json`, `report.md` (check). FIX round
+`editorial-pending.json` (bache lambe editorial: plan, submit aur fetch par likha jaata hai); `replies/<custom_id>.md`
+(AI ka poora jawab), `report.json` (har item: status, stop reason, usage, kharch, likhi files, chhooti files),
+`state.json`, `delivery/` (A3 wala dhaancha) (fetch); `check.json`, `report.md` (check). FIX round
 `<run>-fix<N>` alag folder hai, par uski files pehle run ki `delivery/` me jaati hain (purani `<run>-fix<N>/replaced/`
 me).
 
