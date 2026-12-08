@@ -19,8 +19,13 @@ import { readRepo, renderPages, renderShare, type RenderPage } from "./sample.js
  * The player waits on its lanes (3A serves a lesson's dry runs, 1E/3C draw
  * them): until the API serves the lesson's `visuals`, a page without one is
  * counted as waiting (`page.playerWaiting`), not failed; STAGING_EXPECT_VISUALS=1
- * makes it required. A problem's player is in its editorial, locked to a
- * signed-out reader: T3 checks those.
+ * makes it required. A dry run's place fetches its player only near the screen
+ * (3C, visuals.tsx `data-visual-state`: idle, loading, offline, failed): each
+ * place is scrolled to, and the page waits until none is loading; a place left
+ * idle or failed, or a player's fallback, is a fault, and the players must be as
+ * many as the visuals the page's API serves (a lesson's, or a problem's while its
+ * editorial is open). A problem's editorial is locked to a signed-out reader:
+ * T3 checks those through the API.
  *
  * STAGING_SEED picks the pages (default: today, IST); STAGING_T2_PER_STAGE=1
  * takes one of each a stage for a quick run. A screenshot of the first screen
@@ -47,8 +52,10 @@ const PAPER_HG: Variant = { name: "1440-light-hg", width: 1440, height: 900, the
 const AI_CALL = /\/api\/practice\/[^/]+\/(?:.*\/)?(?:tutor|credits)(?:[/?]|$)/;
 const COMING_SOON = /Coming soon in paid plan/i;
 /** The dry-run player's root (lane 1E, packages/brand/src/dryrun.tsx: `<figure class="dry …">`); its fallback says the dry run could not be shown. */
-const PLAYER = "figure.dry:not(.dry-fallback), [data-visual]";
+const PLAYER = "figure.dry:not(.dry-fallback)";
 const PLAYER_FALLBACK = "figure.dry-fallback";
+/** A dry run's place before its player comes (3C, visuals.tsx): `figure.lv[data-visual]`, with why in `data-visual-state`. */
+const PLACE_STATE = "data-visual-state";
 const EXPECT_VISUALS = process.env["STAGING_EXPECT_VISUALS"] === "1";
 
 const repo = readRepo();
@@ -137,9 +144,15 @@ function check(target: RenderPage, variant: Variant): void {
       for (const img of document.images) if (img.loading === "lazy") img.loading = "eager";
     });
     await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 10_000 }).catch(() => undefined);
+    // Each dry run's place fetches its player only near the screen (3C): scroll to each, then wait for none loading.
+    for (const place of await page.locator(`[${PLACE_STATE}="idle"]`).elementHandles()) {
+      await place.scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => undefined);
+      await page.waitForFunction(([el, attr]) => !el.isConnected || (el as Element).getAttribute(attr) !== "idle", [place, PLACE_STATE] as const, { timeout: 5_000 }).catch(() => undefined);
+    }
+    await page.waitForFunction((attr) => document.querySelectorAll(`[${attr}="loading"]`).length === 0, PLACE_STATE, { timeout: 20_000 }).catch(() => undefined);
 
     const seen = await page.evaluate(
-      ([player, fallback]) => {
+      ([player, fallback, state]) => {
         const text = (e: Element) => (e.textContent ?? "").trim();
         return {
           rawPipes: [...document.querySelectorAll("p, li")].map(text).filter((t) => /^\|.*\|$/.test(t)).slice(0, 5),
@@ -148,28 +161,33 @@ function check(target: RenderPage, variant: Variant): void {
           brokenImages: [...document.images].filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.currentSrc || i.src),
           players: document.querySelectorAll(player).length,
           fallbacks: [...document.querySelectorAll(fallback)].map((f) => (f.getAttribute("aria-label") ?? text(f)).slice(0, 80)),
+          // A place still idle (never fetched), loading (never came), offline or failed: no player for that dry run.
+          unplayed: [...document.querySelectorAll(`[${state}]`)].map((f) => `${f.getAttribute("data-visual") ?? "?"}: ${f.getAttribute(state) ?? "?"}`),
           content: document.querySelectorAll("[data-content]").length,
         };
       },
-      [PLAYER, PLAYER_FALLBACK] as const,
+      [PLAYER, PLAYER_FALLBACK, PLACE_STATE] as const,
     );
+    // The visuals the page's API serves (the page asks with embeds=1; the list is the same without): a lesson's, or a
+    // problem's while its editorial is open (never here, signed out). One player for each, none left unplayed.
+    const served =
+      target.kind === "lesson" || target.kind === "problem"
+        ? await page.evaluate(async (path) => {
+            const r = await fetch(path, { cache: "no-store" }).catch(() => null);
+            const body = (await r?.json().catch(() => null)) as { visuals?: unknown } | null;
+            return Array.isArray(body?.visuals) ? body.visuals.filter((v: { takenDown?: unknown }) => v?.takenDown !== true).length : 0;
+          }, api(`/${target.kind === "lesson" ? "lessons" : "problems"}/${encodeURIComponent(target.slug)}`))
+        : 0;
     // Where the lesson has a dry run (repo), a player: once the API serves the lesson's dry runs (3A), or when asked.
     const dryRuns = target.kind === "lesson" ? (lessonOf.get(target.slug)?.visuals.dryRun ?? 0) : 0;
-    const playerFaults: string[] = [];
+    const playerFaults: string[] = [...seen.unplayed.map((u) => `a dry run's place with no player (${u})`)];
     if (dryRuns > 0) {
-      const served = await page.evaluate(async (path) => {
-        const r = await fetch(path, { cache: "no-store" }).catch(() => null);
-        const body = (await r?.json().catch(() => null)) as { visuals?: unknown } | null;
-        return Array.isArray(body?.visuals) ? body.visuals.length : 0;
-      }, api(`/lessons/${encodeURIComponent(target.slug)}`));
       metric("page.dryRunsServed", served, info);
       if (served === 0 && !EXPECT_VISUALS) metric("page.playerWaiting", 1, info);
-      else {
-        // Each of the lesson's dry runs is a document (3A: all 112 of S0-S5's build); its tables are not.
-        if (served !== dryRuns) playerFaults.push(`the lesson has ${dryRuns} dry run(s), the API serves ${served} visual(s)`);
-        if (seen.players === 0) playerFaults.push(`the lesson has ${dryRuns} dry run(s), the API serves ${served} visual(s), the page shows no player (${PLAYER})`);
-      }
+      // Each of the lesson's dry runs is a document (3A: all 112 of S0-S5's build); its tables are not.
+      else if (served !== dryRuns) playerFaults.push(`the lesson has ${dryRuns} dry run(s), the API serves ${served} visual(s)`);
     }
+    if (served > 0 && seen.players !== served) playerFaults.push(`the API serves ${served} visual(s), the page shows ${seen.players} player(s) (${PLAYER})`);
     const overflow = await wider(page);
     metric("page.loadMs", loadMs, info);
     metric("page.tables", seen.tables, info);

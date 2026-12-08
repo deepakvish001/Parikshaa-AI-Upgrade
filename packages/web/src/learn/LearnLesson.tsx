@@ -14,6 +14,8 @@ import { D, fill } from "./text.ts";
 import { langOf, useTextLang } from "./text-lang.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { OptionText, questionSources, RichSourcesProvider, RichText, sourcesOf, useRichSources, type CodeAction } from "./visuals.tsx";
+// A type only: the component stays in CodeRun's own chunk (lazy, LessonText).
+import type { CodeRunProps } from "./CodeRun.tsx";
 import "./learn-lesson.css";
 
 /**
@@ -227,20 +229,21 @@ export function saveLesson(lesson: SavedLesson, on: boolean): boolean {
 
 /**
  * Lane 3D's "Run" beside the lesson's code (CodeRun.tsx: a side tab with the editor, an input box and what the program
- * printed), in a chunk of its own, fetched with the lesson; till it comes, the same text drawn plain. Found by a glob,
- * so the reader builds and draws without it (lane 3D's file comes in the same wave).
+ * printed), in a chunk of its own, fetched with the lesson; till it comes, the same text drawn plain. Where the chunk
+ * does not come (offline, a deploy since the page loaded), plain for good: Learn has no error boundary, and a lazy
+ * import that fails would take the whole page down.
  */
-interface CodeRunModule {
-  readonly CodeRun: ComponentType<{ readonly lesson: string; readonly next?: string | undefined; readonly children: (codeAction: CodeAction) => ReactNode }>;
-}
-const runner = import.meta.glob<CodeRunModule>("./CodeRun.tsx")["./CodeRun.tsx"];
-const CodeRun = runner === undefined ? null : lazy(() => runner().then((m) => ({ default: m.CodeRun })));
+const CodeRun = lazy<ComponentType<CodeRunProps>>(() =>
+  import("./CodeRun.tsx").then(
+    (m) => ({ default: m.CodeRun }),
+    () => ({ default: ({ children }: CodeRunProps) => children(() => null) }),
+  ),
+);
 
-/** The lesson's text with its dry runs, pictures and (where lane 3D's is here) a "Run" beside its code. */
+/** The lesson's text with its dry runs, pictures and a "Run" beside its code. */
 function LessonText({ slug, body, next }: { readonly slug: string; readonly body: string; readonly next: string }) {
   const { t } = useLearn();
   const text = (codeAction?: CodeAction) => <RichText source={body} headingBase={1} codeLines copy={{ label: t(LL.copy), done: t(LL.copied) }} codeAction={codeAction} />;
-  if (CodeRun === null) return text();
   return (
     <Suspense fallback={text()}>
       <CodeRun lesson={slug} next={next}>

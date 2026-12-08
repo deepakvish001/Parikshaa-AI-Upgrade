@@ -187,7 +187,3 @@ for (const s of all) {
     }
   });
 }
-
-test("a lesson's code runs (lane 3D)", () => {
-  test.skip(true, "waiting: running a lesson's code block is lane 3D's");
-});
