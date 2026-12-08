@@ -548,6 +548,47 @@ describe("the run's seccomp filter", () => {
   });
 });
 
+describe("stopping before the last test (StopRule)", () => {
+  /** 40 tests of the sum, the 4th one's answer wrong on purpose. */
+  const many = Array.from({ length: 40 }, (_, i) => ({ id: `t${i + 1}`, input: `${i} 1\n`, expected: `${i === 3 ? 0 : i + 1}\n` }));
+  const SUM = "a, b = map(int, input().split())\nprint(a + b)\n";
+
+  it("stops an endless loop over many tests at its first time limit: one test run, and says why", async () => {
+    const started = Date.now();
+    const result = await execute({ language: "python", source: "while True: pass", tests: many, limits: { timeMs: 500 }, stop: { afterFailures: 1 } }, options);
+    expect(result).toMatchObject({ compiled: true, stopped: "failures" });
+    expect(statuses(result)).toEqual(["time_limit"]);
+    // One limit, not forty of them (40 × 500 ms = 20 s and each one's start), under load too.
+    expect(Date.now() - started).toBeLessThan(10_000);
+  }, 30_000);
+
+  it("runs up to the failure it was told to stop at, and every test without a stop", async () => {
+    const first = await execute({ language: "python", source: SUM, tests: many, stop: { afterFailures: 1 } }, options);
+    expect(statuses(first)).toEqual(["passed", "passed", "passed", "wrong_answer"]);
+    expect(first).toMatchObject({ stopped: "failures" });
+    const all = await execute({ language: "python", source: SUM, tests: many }, options);
+    expect(statuses(all)).toHaveLength(40);
+    expect(all.compiled && "stopped" in all).toBe(false);
+  }, 60_000);
+
+  it("says nothing of a stop when the rule never ended the run", async () => {
+    const result = await execute({ language: "python", source: SUM, tests: many.slice(0, 3), stop: { afterFailures: 1, wallMs: 60_000 } }, options);
+    expect(statuses(result)).toEqual(["passed", "passed", "passed"]);
+    expect(result.compiled && "stopped" in result).toBe(false);
+  }, 30_000);
+
+  it("stops once the tests together reach the wall budget, before the next one starts", async () => {
+    const slow = "import time\ntime.sleep(0.4)\na, b = map(int, input().split())\nprint(a + b)\n";
+    const result = await execute({ language: "python", source: slow, tests: many.slice(0, 3).concat(many.slice(4, 10)), stop: { afterFailures: 1, wallMs: 600 } }, options);
+    expect(result).toMatchObject({ compiled: true, stopped: "wall" });
+    // Each test takes 0.4 s or more: the budget is spent after one or two of the nine, all passed.
+    const ran = statuses(result);
+    expect(ran.length).toBeGreaterThanOrEqual(1);
+    expect(ran.length).toBeLessThanOrEqual(2);
+    expect(new Set(ran)).toEqual(new Set(["passed"]));
+  }, 30_000);
+});
+
 describe("hostile code", () => {
   const one = [{ id: "t", input: "", expected: "" }];
 

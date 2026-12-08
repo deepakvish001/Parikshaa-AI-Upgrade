@@ -18,7 +18,7 @@ import {
   type Question,
   type TextLanguage,
 } from "@parikshaa/core";
-import { isLanguage, RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult } from "@parikshaa/runner";
+import { isLanguage, RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult, type StopRule } from "@parikshaa/runner";
 import {
   practiceLearner,
   practiceStaff,
@@ -218,6 +218,22 @@ export interface OwnCode {
 
 /** A lesson's code runs with these, whatever it is (lane 2C): 2 seconds and 256 MB, as a beginner's program needs. */
 export const OWN_CODE_LIMITS = { timeMs: 2_000, memoryMb: 256 } as const;
+
+/**
+ * The most one Submit's tests may take together on the runner, wall clock (the runner's `StopRule.wallMs`). The proxy
+ * in front of the API answers 502 for a request that runs too long: it did for an endless loop over S3
+ * passbook-commands' 39 tests at 3 s each (staging T3, 8 Dec 2026), and not for 39 at 1 s. Each test still has its
+ * own time limit; this bounds a program that passes each one just inside it.
+ */
+export const SUBMIT_WALL_MS = 40_000;
+
+/**
+ * How the practice judge's Submit stops (runner `StopRule`): at the first failing test, whose verdict is the
+ * submission's, as before; and once the tests together reach `SUBMIT_WALL_MS`, the next test a time limit. Run (on
+ * the examples or the learner's own input) runs every test it has; an exam's code and a content upload's gates never
+ * stop early (they score or need every test).
+ */
+export const SUBMIT_STOP: StopRule = { afterFailures: 1, wallMs: SUBMIT_WALL_MS };
 
 export interface Verdict {
   readonly status: string;
@@ -681,17 +697,18 @@ export class PracticeService {
     return this.#judge.run(request, lane);
   }
 
-  async #run(question: CodeQuestion, answer: CodeAnswer, tests: readonly { id: string; input: string; expected: string }[], lane: JudgeLane, ownInput = false): Promise<RunResult> {
+  async #run(question: CodeQuestion, answer: CodeAnswer, tests: readonly { id: string; input: string; expected: string }[], lane: JudgeLane, options: { readonly ownInput?: boolean; readonly stop?: StopRule } = {}): Promise<RunResult> {
     if (this.#judge === null || !this.#judging) throw new RunnerUnavailable("No code runner is configured");
     const prepared = runnable(question, answer);
     return this.#judge.run({
       language: answer.language as never,
       source: prepared.source,
       tests,
-      checker: ownInput && prepared.checker.kind === "custom" ? { kind: "exact" } : prepared.checker,
+      checker: options.ownInput === true && prepared.checker.kind === "custom" ? { kind: "exact" } : prepared.checker,
       ...(prepared.resultMarker === undefined ? {} : { resultMarker: prepared.resultMarker }),
       // The language's own time limit where the question gives one (P35g): the runner's request holds no other.
       ...(question.limits === undefined ? {} : { limits: limitsFor(question, answer.language) }),
+      ...(options.stop === undefined ? {} : { stop: options.stop }),
     }, lane);
   }
 
@@ -708,7 +725,7 @@ export class PracticeService {
     const samples = sampleTests(question);
     const tests =
       input !== undefined ? [{ id: "custom", input, expected: "" }] : samples.map((t, i) => ({ id: `sample-${i + 1}`, input: t.input, expected: t.expected }));
-    const result = await this.#run(question, answer, tests, this.#lane(contest), input !== undefined);
+    const result = await this.#run(question, answer, tests, this.#lane(contest), { ownInput: input !== undefined });
     if (!result.compiled) return { compiled: false as const, compileOutput: result.compileOutput };
     return {
       compiled: true as const,
@@ -789,7 +806,8 @@ export class PracticeService {
       }
       const tests = await this.#tests.testsOf(site.orgId, question);
       if (tests.length === 0) throw new PracticeError("not_practicable", "This problem has no tests to check an answer against");
-      const result = await this.#run(question, code, tests, running === null ? "practice" : "contest");
+      // Stopped at the first failing test, or once the tests together take SUBMIT_WALL_MS (SUBMIT_STOP).
+      const result = await this.#run(question, code, tests, running === null ? "practice" : "contest", { stop: SUBMIT_STOP });
       verdict = this.#codeVerdict(tests, result);
     } else if (question.kind === "mcq" || question.kind === "numeric") {
       stored = answer;
@@ -820,7 +838,11 @@ export class PracticeService {
       return { status: "compile_error", passed: 0, total: tests.length, compileOutput: result.compileOutput, timeMs: null, memoryKb: null, cases: [] };
     }
     const byId = new Map(result.tests.map((r) => [r.id, r]));
-    const cases = tests.map((test, i) => {
+    // A run the judge stopped early (SUBMIT_STOP) has results for the tests it ran, from the first: those are the cases,
+    // and the tests after them are neither passed nor shown. One stopped by its wall budget with every test so far
+    // passed is a time limit at the next test, which did not run.
+    const ran = result.stopped === undefined ? tests : tests.filter((test) => byId.has(test.id));
+    const cases = ran.map((test, i) => {
       const outcome = byId.get(test.id);
       return {
         number: i + 1,
@@ -836,11 +858,27 @@ export class PracticeService {
         stderr: test.hidden ? null : (outcome?.stderr ?? ""),
       };
     });
+    const next = tests[cases.length];
+    if (result.stopped === "wall" && next !== undefined && cases.every((c) => c.status === "passed")) {
+      const note = `Not run: the tests before this one took the ${SUBMIT_WALL_MS / 1000} s the judge gives one submission. Each test passed within its own limit; a faster program passes.\n`;
+      cases.push({
+        number: cases.length + 1,
+        visible: !next.hidden,
+        status: "time_limit",
+        timeMs: 0,
+        memoryKb: null,
+        input: next.hidden ? null : next.input,
+        expectedOutput: next.hidden ? null : next.expected,
+        stdout: next.hidden ? null : "",
+        result: null,
+        stderr: next.hidden ? null : note,
+      });
+    }
     const failing = cases.find((c) => c.status !== "passed");
     return {
       status: failing?.status ?? "passed",
       passed: cases.filter((c) => c.status === "passed").length,
-      total: cases.length,
+      total: tests.length,
       compileOutput: null,
       timeMs: Math.max(0, ...cases.map((c) => c.timeMs)),
       memoryKb: cases.some((c) => c.memoryKb !== null) ? Math.max(...cases.map((c) => c.memoryKb ?? 0)) : null,

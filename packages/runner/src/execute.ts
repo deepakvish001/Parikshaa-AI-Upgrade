@@ -97,7 +97,35 @@ export interface RunRequest {
    * as a test's input.
    */
   readonly fullOutput?: boolean;
+  /**
+   * When to stop before the last test (`StopRule`): a verdict needs only the
+   * first test that fails. Absent: every test runs, as a content upload's
+   * gates and an exam's partial marks need.
+   */
+  readonly stop?: StopRule;
 }
+
+/**
+ * When a run stops judging before its last test (the practice judge's Submit;
+ * docs/learn/CONTEST.md §5.5, whose lane C1a adds IOI groups). A program that
+ * loops forever otherwise takes every test's whole time limit: 39 tests of 3 s
+ * outlived the proxy in front of the API, and the learner got a 502, not a
+ * verdict (staging T3, 8 Dec 2026). The tests not run have no result; the run
+ * says why it stopped (`stopped`).
+ */
+export interface StopRule {
+  /** Stop once this many tests have failed (1: at the first, as ICPC judges). */
+  readonly afterFailures?: number;
+  /**
+   * Stop once the tests together have taken this long, wall clock, before the
+   * next one starts: a program each of whose tests passes just inside its limit
+   * cannot hold the judge (and the learner's request) for tests × limit.
+   */
+  readonly wallMs?: number;
+}
+
+/** Why a run stopped before its last test: as many tests failed as `stop.afterFailures` allows, or `stop.wallMs` ran out. */
+export type StopReason = "failures" | "wall";
 
 export type TestStatus =
   | "passed"
@@ -126,7 +154,8 @@ export interface TestResult {
 
 export type RunResult =
   | { readonly compiled: false; readonly compileOutput: string }
-  | { readonly compiled: true; readonly tests: readonly TestResult[] };
+  /** `tests`: one result for each test run, in order. `stopped`: present only when the request's `stop` ended the run before its last test. */
+  | { readonly compiled: true; readonly tests: readonly TestResult[]; readonly stopped?: StopReason };
 
 /** Who a run executes as, when the runner has root to drop from. */
 export interface Slot {
@@ -778,7 +807,21 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
       };
     }
     const tests: TestResult[] = [];
+    const stop = request.stop;
+    const began = process.hrtime.bigint();
+    let failures = 0;
+    let stopped: StopReason | undefined;
     for (const test of request.tests) {
+      if (tests.length > 0 && stop !== undefined) {
+        if (stop.afterFailures !== undefined && failures >= stop.afterFailures) {
+          stopped = "failures";
+          break;
+        }
+        if (stop.wallMs !== undefined && Number((process.hrtime.bigint() - began) / 1_000_000n) >= stop.wallMs) {
+          stopped = "wall";
+          break;
+        }
+      }
       const outcome = await contained(spec.run(limits.memoryMb), {
         cwd: dir,
         stdin: test.input,
@@ -811,8 +854,9 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
         ...(marker === undefined ? {} : { result: result === null ? null : truncate(result) }),
         ...(checkerMessage === undefined || checkerMessage === "" ? {} : { checkerMessage: truncate(checkerMessage, 1024) }),
       });
+      if (status !== "passed") failures += 1;
     }
-    return { compiled: true, tests };
+    return stopped === undefined ? { compiled: true, tests } : { compiled: true, tests, stopped };
   } finally {
     await sweep(options.slot);
     await rm(dir, { recursive: true, force: true });
