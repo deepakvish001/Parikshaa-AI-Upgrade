@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import type { MediaKindName, ProctorEventKindName, ProctorEventSource } from "@parikshaa/core";
 import type { BlobStore } from "./blobs.js";
 import { withScope, type Scope } from "./ledger-store.js";
 import { openBytes, sealBytes, type DataKeys } from "./sealing.js";
@@ -29,6 +30,66 @@ export type ProctorEventKind =
   | "screen_share_on"
   | "second_screen"
   | "voice";
+
+/**
+ * Every kind of photo migration 0093 takes: a contest's screen pictures, its phone's photos and room scan too
+ * (docs/learn/CONTEST.md §4.3; core MediaKindName). {@link MediaKind} becomes this once the proctoring service and its
+ * routes take them (lane C1b); until then the older three are what it stores and serves.
+ */
+export type AnyMediaKind = MediaKindName;
+
+/**
+ * Every kind of event migration 0093 takes (core PROCTOR_EVENT_KINDS). {@link ProctorEventKind} becomes this once the
+ * proctoring service says which policy each needs (lane C1b, proctoring.ts EVENT_NEEDS).
+ */
+export type AnyProctorEventKind = ProctorEventKindName;
+
+export type { ProctorEventSource };
+
+/** An event's small detail (proctor_events.detail): a flat object, at most 8 keys, strings of at most 80. */
+export type ProctorEventDetail = Readonly<Record<string, string | number | boolean | null>>;
+
+/** What a contest's event adds (lane C1b): its detail (the page's clientAt in it), and who observed it. */
+export interface AddEventOptions {
+  readonly detail?: ProctorEventDetail;
+  /** Absent: 'page'. 'server' is written in the staff scope only (0093). */
+  readonly source?: ProctorEventSource;
+}
+
+/** What a contest's photo adds (lane C1b): what took it, the event that did, and a phone's pairing. */
+export interface AddMediaOptions {
+  /** 'interval', or 'event:<kind>'. */
+  readonly trigger?: string;
+  readonly eventId?: string;
+  /** Required for a phone's photo (kind 'phone' or 'room'). */
+  readonly eyeLinkId?: string;
+}
+
+/** An event as a contest's timeline and exports read it (lane C1b). */
+export interface ProctorEventRecord {
+  readonly id: string;
+  readonly kind: AnyProctorEventKind;
+  readonly at: string;
+  readonly detail: ProctorEventDetail | null;
+  readonly source: ProctorEventSource;
+}
+
+/** One kind's count for an attempt (proctor_event_counts), as core integrity.ts EventCounts reads it. */
+export interface EventCountRecord {
+  readonly kind: string;
+  readonly n: number;
+  readonly awayMs: number;
+  readonly firstAt: string;
+  readonly lastAt: string;
+}
+
+/** An attempt's latest photo of one kind, for the live wall (proctor_media_latest_idx). */
+export interface LatestMediaRecord {
+  readonly attemptId: string;
+  readonly kind: AnyMediaKind;
+  readonly id: string;
+  readonly takenAt: string;
+}
 
 export interface MediaRecord {
   readonly id: string;
