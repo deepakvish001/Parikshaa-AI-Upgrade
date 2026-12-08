@@ -33,6 +33,23 @@ describe("ParikshaaClient", () => {
     expect((call?.[1]?.headers as Record<string, string>)["authorization"]).toBe("Bearer tok");
   });
 
+  it("sends the extra headers it was given with every request, the probe's stream too (CONTEST.md §5.9)", async () => {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => json({ state: "in_progress" }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const client = new ParikshaaClient("tok", "/api", { "x-parikshaa-device": "tab-1234abcd" });
+    await client.state();
+    await client.submit();
+    await client.streamProbe({ onProbe: () => undefined });
+
+    for (const call of fetchMock.mock.calls) {
+      const headers = call[1]?.headers as Record<string, string>;
+      expect(headers["x-parikshaa-device"]).toBe("tab-1234abcd");
+      expect(headers["authorization"]).toBe("Bearer tok");
+    }
+    expect(fetchMock.mock.calls).toHaveLength(3);
+  });
+
   it("sends only the reply when answering a probe", async () => {
     const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => json({ ok: true }));
     vi.stubGlobal("fetch", fetchMock);
