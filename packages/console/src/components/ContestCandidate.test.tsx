@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { canFor, candidate, contest, fakeApi, fakeClient, renderWith, violations } from "./contest-fixtures.tsx";
+import { canFor, candidate, contest, fakeApi, fakeClient, proctoringView, renderWith, violations } from "./contest-fixtures.tsx";
 import { CandidateDrawer } from "./ContestCandidate.tsx";
 
 /**
@@ -84,6 +84,24 @@ describe("a candidate (A6)", () => {
     await screen.findByRole("dialog", { name: "Candidate: ravi_k" });
     await userEvent.click(tabs().getByRole("tab", { name: "Integrity" }));
     expect(await screen.findByText(/No face seen for 6 minutes in all/)).toBeInTheDocument();
+  });
+
+  it("leaves the identity decision to who decides cases: never an invigilator, and with two-step sign-in", async () => {
+    const decides = async (role: Parameters<typeof canFor>[0], options: Parameters<typeof canFor>[1] = {}) => {
+      const view = renderWith(<CandidateDrawer api={fakeApi()} client={fakeClient({ proctoring: async () => proctoringView() })} contest={live} attemptId="a1" can={canFor(role, options)} onClose={vi.fn()} />);
+      const drawer = await screen.findByRole("dialog", { name: "Candidate: ravi_k" });
+      await userEvent.click(tabs().getByRole("tab", { name: "Identity" }));
+      await within(drawer).findByRole("img", { name: "Photo ID held by ravi_k" });
+      const form = within(drawer).queryByRole("form", { name: "Decide on the identity photos" });
+      const note = drawer.querySelector(".ct-identity-who")?.textContent ?? null;
+      view.unmount();
+      return { form: form !== null, note };
+    };
+    expect(await decides("owner")).toEqual({ form: true, note: null });
+    expect(await decides("owner", { oneStep: true })).toEqual({ form: false, note: "Recording whether the photos match: Needs two-step sign-in." });
+    expect(await decides("invigilator")).toEqual({ form: false, note: "Recording whether the photos match: Needs: Owner. Anyone who can open this may look." });
+    // The route asks attempt:extend, which a Reviewer does not have: the page says who may, not a form that fails.
+    expect(await decides("reviewer")).toEqual({ form: false, note: "Recording whether the photos match: Needs: Owner. Anyone who can open this may look." });
   });
 
   it("asks for the candidate's report, behind two-step sign-in", async () => {

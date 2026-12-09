@@ -311,40 +311,77 @@ function patchOf(f: Form, c: Contest, rules: ContestRules): ContestPatch {
 
 // --- what the candidate is told (§7.3), and what happens by itself ---------------------------------------------------
 
+/** What heads the automatic lines in the candidate's notice (api/src/privacy.ts AUTOMATIC_HEADING, English). */
+export const AUTOMATIC_HEADING = "In this contest, these things happen by themselves:";
+
+/** The contest's settings its notice depends on besides the policy (api/src/privacy.ts NoticeContest). */
+export interface NoticeContest {
+  readonly rated: boolean;
+  readonly mediaKeepDays: number;
+  /** The organisation's number of reviewers (§12.1): 1 makes the record line say it is a single review. Unknown: "reviewers". */
+  readonly minReviewers?: number;
+}
+
+const AUDIO =
+  "Your microphone: how loud it is around you is measured on your own device. No sound is recorded or sent; only that speech or noise was heard, and when, is kept for a reviewer.";
+const ERASURE =
+  "If you delete your account, your name goes at once. What this contest recorded of you is kept until its review ends (its results published and every finding about you decided), and never more than 180 days after the contest; then it is deleted.";
+
+/** The rated contest's line on the public record, as the organisation's number of reviewers makes it true. */
+function recordLine(minReviewers: number | undefined): string {
+  if (minReviewers === 1) {
+    return "If the organisation's reviewer confirms that a rule was broken (it has one reviewer, who decides and checks a finding alone, and the record says it was a single review), you are told by email, and it stands after your appeal, heard no sooner than a day after you make it, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.";
+  }
+  if (minReviewers !== undefined && minReviewers >= 2) {
+    return "If a reviewer confirms that a rule was broken, a second reviewer agrees, you are told by email, and it stands after your appeal, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.";
+  }
+  return "If reviewers confirm that a rule was broken, you are told by email, and it stands after your appeal, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.";
+}
+
 /**
- * The lines this contest's proctoring adds to the organisation's notice, as the candidate will read them (§7.3). A
- * preview: the lobby shows the server's text (in English and Hindi), whose hash the candidate's agreement keeps.
+ * The lines this contest's proctoring adds to the organisation's notice, in English, exactly as the candidate reads and
+ * agrees to them in the lobby (§7.3): `automatic` under {@link AUTOMATIC_HEADING}, then `lines` before the
+ * organisation's own. A copy of the API's `contestLines` (api/src/privacy.ts, lane C1c), word for word and condition
+ * for condition, so the console bundle carries no server code: ContestNotice.test.ts holds the copy to the source.
  */
-export function noticeLines(policy: ProctoringPolicy, rated: boolean, mediaKeepDays: number): readonly string[] {
-  const out: string[] = [];
-  const auto = automatic(policy);
-  if (auto.length > 0) out.push(`In this contest, these things happen by themselves: ${auto.join(" ")}`);
-  if (policy.identity) out.push("A photo of you and of your photo ID, before you start, for a person to compare with your account's name.");
-  if (policy.snapshotEverySeconds !== null) out.push(`A camera photo every ${policy.snapshotEverySeconds} seconds while the contest is open.`);
-  if (policy.screenShare === true && (policy.screenSnapshotEverySeconds ?? null) !== null)
-    out.push("Your whole screen, shared for the whole contest. A picture of it is taken every few minutes and when you leave this page. Close anything personal before you start.");
-  else if (policy.screenShare === true) out.push("Your whole screen, shared for the whole contest; only that sharing stopped or started is recorded.");
-  if (policy.faceCheck === true)
-    out.push(
+export function noticeLines(policy: ProctoringPolicy, contest: NoticeContest): { readonly lines: readonly string[]; readonly automatic: readonly string[] } {
+  const lines: string[] = [];
+  const photos =
+    policy.identity || policy.snapshotEverySeconds !== null || (policy.screenShare === true && (policy.screenSnapshotEverySeconds ?? null) !== null) || (policy.thirdEye ?? null) !== null || policy.faceCheck === true;
+  if (policy.screenShare === true && (policy.screenSnapshotEverySeconds ?? null) !== null) {
+    lines.push("Your whole screen, shared for the whole contest. A picture of it is taken every few minutes and when you leave this page. Close anything personal before you start.");
+  }
+  if (policy.faceCheck === true) {
+    lines.push(
       "Your camera's picture is checked on your own device for no face, more than one face, or a face turned away. When it finds one, a camera photo is taken and kept for a reviewer, with what it found and when.",
     );
-  if (policy.audio === true) out.push("Whether talking or noise is heard near you; no sound is recorded or sent.");
-  if ((policy.thirdEye ?? null) !== null) out.push("A second camera: your phone, placed to see your desk, screen and hands. It takes a photo every half minute, and four photos of the room before you start.");
-  if (policy.blockKeys === true || policy.clipboard === "block_outside" || policy.devtools === true)
-    out.push("Which keys and menus were blocked (copy, paste from outside, right-click, print, developer tools), and when.");
-  if (policy.browserEvents) out.push("Leaving the tab or full screen, and copying or pasting, and when.");
-  out.push(
+  }
+  const eye = policy.thirdEye ?? null;
+  if (eye !== null) {
+    const every = eye.everySeconds === 30 ? "every half minute" : `every ${eye.everySeconds} seconds`;
+    lines.push(`A second camera: your phone, placed to see your desk, screen and hands. It takes a photo ${every}, and four photos of the room before you start.`);
+  }
+  if (policy.audio === true) lines.push(AUDIO);
+  if (policy.blockKeys === true || policy.clipboard === "block_outside" || policy.devtools === true) {
+    lines.push("Which keys and menus were blocked (copy, paste from outside, right-click, print, developer tools), and when.");
+  }
+  lines.push(
     "Your network address and your browser's name, kept locked with your other data and shown only to the reviewers, so the contest runs on one device at a time and a reviewer can see where it was taken from.",
   );
-  out.push("How your code was typed: a very large amount appearing at once is shown to a reviewer.");
-  if (rated)
-    out.push(
-      "If a reviewer confirms that a rule was broken, a second reviewer agrees, you are told by email, and it stands after your appeal, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.",
+  lines.push("How your code was typed: a very large amount appearing at once is shown to a reviewer.");
+  if (contest.rated) lines.push(recordLine(contest.minReviewers));
+  if (photos) {
+    const n = contest.mediaKeepDays;
+    lines.push(
+      `Photos and screen pictures are deleted ${n} days after the results are published. Those a reviewer is still looking at are kept until the review ends, and never more than 180 days after the contest. Your scores and confirmed findings stay.`,
     );
-  out.push(
-    `Photos and screen pictures are deleted ${mediaKeepDays} days after the results are published. Those a reviewer is still looking at are kept until the review ends, and never more than 180 days after the contest. Your scores and confirmed findings stay.`,
-  );
-  return out;
+  }
+  lines.push(ERASURE);
+  const automatic: string[] = [];
+  const exits = policy.fullscreen?.autoSubmitAfter ?? null;
+  if (exits !== null) automatic.push(`Automatic: if you leave full screen ${exits} times, your contest is submitted. An invigilator can reopen it.`);
+  if (policy.singleScreen === "require") automatic.push("Automatic: the contest does not start while a second screen or a virtual camera is connected.");
+  return { lines, automatic };
 }
 
 /** What proctoring does by itself, said plainly (§2.2 step 4): everything else waits on a person. */
@@ -525,7 +562,7 @@ function Wizard({
           <legend className="visually-hidden">{STEPS[at]!.label}</legend>
           {step === "basics" ? <Basics form={form} set={set} problems={showProblems} slugTouched={slugTouched} onSlug={() => setSlugTouched(true)} /> : null}
           {step === "rules" ? <Rules form={form} set={set} problems={showProblems} /> : null}
-          {step === "proctoring" ? <Proctoring form={form} set={set} problems={showProblems} rules={rules} /> : null}
+          {step === "proctoring" ? <Proctoring form={form} set={set} problems={showProblems} rules={rules} minReviewers={contest?.minReviewers} /> : null}
           {step === "eligibility" ? <Eligibility client={client} form={form} set={set} problems={showProblems} /> : null}
         </fieldset>
         {step === "problems" ? <ProblemsStep api={api} client={client} contest={contest} can={can} rules={rules} rated={form.rated} readOnly={!mayEdit} onChange={setContest} /> : null}
@@ -760,7 +797,7 @@ function Rules({ form: f, set, problems: p }: { form: Form; set: Setter; problem
 const SECONDS = [null, 30, 60, 120, 300] as const;
 const every = (s: number | null) => (s === null ? "None" : s < 60 ? `Every ${s} seconds` : `Every ${s / 60} minute${s === 60 ? "" : "s"}`);
 
-function Proctoring({ form: f, set, problems: p, rules }: { form: Form; set: Setter; problems: Problems; rules: ContestRules }) {
+function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: Form; set: Setter; problems: Problems; rules: ContestRules; minReviewers: number | undefined }) {
   const policy = f.proctoring;
   const preset = rules.presetOf(policy);
   const put = (next: Partial<ProctoringPolicy>) => set("proctoring", { ...policy, ...next });
@@ -774,6 +811,8 @@ function Proctoring({ form: f, set, problems: p, rules }: { form: Form; set: Set
     </div>
   );
   const auto = automatic(policy);
+  // The organisation's number of reviewers, once the draft is saved: before, the record line says "reviewers", true either way.
+  const told = noticeLines(policy, { rated: f.rated, mediaKeepDays: whole(f.mediaKeepDays) || 90, ...(minReviewers === undefined ? {} : { minReviewers }) });
   return (
     <>
       <fieldset className="field">
@@ -906,9 +945,23 @@ function Proctoring({ form: f, set, problems: p, rules }: { form: Form; set: Set
       </section>
       <section className="ct-notice" aria-label="What the candidate is told">
         <h3>What the candidate is told</h3>
-        <p className="notice small">A preview of the lines this contest adds to your organisation&apos;s privacy notice. The lobby shows the server&apos;s text, in English and Hindi.</p>
-        <ul>
-          {noticeLines(policy, f.rated, whole(f.mediaKeepDays) || 90).map((l) => (
+        <p className="notice small">
+          The lines this contest adds to your organisation&apos;s privacy notice, as the candidate reads and agrees to them in the lobby (there in English and Hindi), before your
+          organisation&apos;s own.
+        </p>
+        {told.automatic.length === 0 ? null : (
+          <>
+            <h4>{AUTOMATIC_HEADING}</h4>
+            <ul aria-label="Automatic, as the candidate reads it">
+              {told.automatic.map((l) => (
+                <li key={l}>{l}</li>
+              ))}
+            </ul>
+          </>
+        )}
+        <h4>What is collected</h4>
+        <ul aria-label="What is collected, as the candidate reads it">
+          {told.lines.map((l) => (
             <li key={l}>{l}</li>
           ))}
         </ul>

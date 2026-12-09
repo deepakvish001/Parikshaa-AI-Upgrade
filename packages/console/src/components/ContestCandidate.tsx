@@ -6,7 +6,7 @@ import type { CandidateRecord, Contest, ContestApi, MediaKind, StaffSubmissionDe
 import { Banner, SkeletonRows } from "./kit.tsx";
 import { PlaybackDrawer } from "./Playback.tsx";
 import { ProctoringReview } from "./Proctoring.tsx";
-import { ago, EVENT_WORDS, failureText, Gate, ist, NEEDS, Photo, plural, ReasonDialog, SOURCE_WORDS, type ContestCan } from "./ContestKit.tsx";
+import { ago, EVENT_WORDS, failureText, Gate, identityDecider, IdentityWho, ist, NEEDS, Photo, plural, ReasonDialog, SOURCE_WORDS, type ContestCan } from "./ContestKit.tsx";
 
 /**
  * One candidate in a contest (docs/learn/CONTEST.md §3.3 A6), from the wall, the registrations or the board: who they
@@ -35,7 +35,7 @@ export function VerdictPill({ verdict }: { verdict: string }) {
   return <span className={`pill${tone}`}>{verdictWord(verdict)}</span>;
 }
 
-const MEDIA_WORDS: Readonly<Record<MediaKind, string>> = { selfie: "Selfie", id: "Photo ID", snapshot: "Webcam", screen: "Screen", phone: "Phone", room: "Room" };
+export const MEDIA_WORDS: Readonly<Record<MediaKind, string>> = { selfie: "Selfie", id: "Photo ID", snapshot: "Webcam", screen: "Screen", phone: "Phone", room: "Room" };
 
 /** Ready warnings an invigilator sends with a click (§2.3); their own words otherwise. */
 const WARNINGS: readonly { readonly id: string; readonly label: string; readonly message: string }[] = [
@@ -446,7 +446,7 @@ export function SubmissionDialog({ api, client, contest, submissionId, can, onCl
   );
 }
 
-/** The identity photos beside the account's name; an invigilator or reviewer records whether they match (§2.4). */
+/** The identity photos beside the account's name; a person who decides cases records whether they match (§2.4). */
 function IdentityTab({ client, record, can, onClose }: { client: ConsoleClient; record: CandidateRecord; can: ContestCan; onClose: () => void }) {
   const i = record.identity;
   return (
@@ -460,7 +460,8 @@ function IdentityTab({ client, record, can, onClose }: { client: ConsoleClient; 
         )}
       </p>
       <p className="notice small">Compare the face with the photo ID and the name on it with the account&apos;s. No photo goes to any AI; a person decides.</p>
-      <ProctoringReview client={client} attemptId={record.attempt.id} name={record.registration.displayName} canDecide={can.intervene} onClose={onClose} />
+      <IdentityWho can={can} />
+      <ProctoringReview client={client} attemptId={record.attempt.id} name={record.registration.displayName} canDecide={identityDecider(can) === "yes"} onClose={onClose} />
     </>
   );
 }

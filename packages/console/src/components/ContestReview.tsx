@@ -2,12 +2,12 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ShieldCheck, Users } from "lucide-react";
 import { Drawer, Tabs, useToast } from "@parikshaa/brand/ui";
-import type { ConsoleClient } from "../api.ts";
-import type { CaseSeverity, CaseState, CaseSummary, Contest, ContestApi, IntegrityCase, IntegrityKind, PairDecision, SimilarityPair, StaffBoardRow } from "../contest-api.ts";
+import type { ConsoleClient, ProctoringView } from "../api.ts";
+import type { CandidateRecord, CaseSeverity, CaseState, CaseSummary, Contest, ContestApi, IntegrityCase, IntegrityKind, MediaKind, PairDecision, SimilarityPair, StaffBoardRow } from "../contest-api.ts";
 import { Banner, EmptyState, SkeletonRows } from "./kit.tsx";
 import { ProctoringReview } from "./Proctoring.tsx";
-import { SubmissionDialog, VerdictPill } from "./ContestCandidate.tsx";
-import { failureText, Gate, ist, NEEDS, Pager, Photo, plural, ReasonDialog, type ContestCan, type ContestRules, type ReviewTab } from "./Contests.tsx";
+import { MEDIA_WORDS, SubmissionDialog, verdictWord, VerdictPill } from "./ContestCandidate.tsx";
+import { EVENT_WORDS, failureText, Gate, identityDecider, IdentityWho, ist, NEEDS, Pager, Photo, plural, ReasonDialog, SOURCE_WORDS, type ContestCan, type ContestRules, type ReviewTab } from "./Contests.tsx";
 
 /**
  * Reviewing a contest (docs/learn/CONTEST.md §3.3 A7, §5.10, §5.11, §12.1): submissions alike enough to look at, side
@@ -522,6 +522,183 @@ function Cases({
   );
 }
 
+/** Photos this long either side of an event are shown with it (§2.4: "±2 min"). */
+export const AROUND_MS = 2 * 60_000;
+/** The most photos shown with one event; the candidate's record has the rest. */
+const NEAR_PHOTOS = 6;
+const NEAR_KINDS: ReadonlySet<string> = new Set(["snapshot", "screen", "phone"]);
+
+/** A pair's evidence id is `letter:submissionA:submissionB` (api/src/integrity.ts). */
+export function pairOf(id: string): { readonly letter: string; readonly a: string; readonly b: string } | null {
+  const [letter, a, b, ...rest] = id.split(":");
+  return letter === undefined || a === undefined || b === undefined || rest.length > 0 ? null : { letter, a, b };
+}
+
+const detailText = (d: Readonly<Record<string, string | number | boolean | null>> | null) =>
+  d === null
+    ? ""
+    : Object.entries(d)
+        .map(([k, v]) => `${k} ${String(v)}`)
+        .join(", ");
+
+/**
+ * What a case rests on (§2.4), each piece as itself: an event in words with where it came from, and the webcam,
+ * screen and phone photos from two minutes either side of it; a photo; a submission's code; the similar pair side by
+ * side; and where and on what the contest was taken. Read from the candidate's record, which the record drawer shares.
+ */
+function CaseEvidence({ api, client, contest, c, can, onCode }: { api: ContestApi; client: ConsoleClient; contest: Contest; c: IntegrityCase; can: ContestCan; onCode: (submissionId: string) => void }) {
+  const record = useQuery({ queryKey: ["contest", contest.id, "candidate", c.attemptId], queryFn: () => api.candidate(contest.id, c.attemptId), enabled: can.watch, staleTime: 30_000 });
+  const letters = [...new Set(c.evidence.flatMap((e) => (e.type === "pair" ? [pairOf(e.id)?.letter ?? ""] : [])))];
+  const letter = letters.length === 1 ? letters[0]! : "";
+  const pairs = useQuery({
+    queryKey: ["contest", contest.id, "similarity", letter, ""],
+    queryFn: () => api.similarity(contest.id, letter === "" ? {} : { letter }),
+    enabled: letters.length > 0,
+  });
+  const [compare, setCompare] = useState<SimilarityPair | null>(null);
+  const r = record.data;
+  const events = new Map((r?.events ?? []).map((e) => [e.id, e]));
+  const media = new Map((r?.media ?? []).map((m) => [m.id, m]));
+  const submissions = new Map((r?.submissions ?? []).map((s) => [s.id, s]));
+  const near = (at: string) =>
+    (r?.media ?? [])
+      .filter((m) => NEAR_KINDS.has(m.kind) && Math.abs(Date.parse(m.takenAt) - Date.parse(at)) <= AROUND_MS)
+      .sort((x, y) => Date.parse(x.takenAt) - Date.parse(y.takenAt))
+      .slice(0, NEAR_PHOTOS);
+  const shownNear = new Set(c.evidence.flatMap((e) => (e.type === "event" && events.has(e.id) ? near(e.at).map((m) => m.id) : [])));
+  const items = c.evidence.filter((e) => !(e.type === "media" && shownNear.has(e.id)));
+  const photo = (m: { readonly id: string; readonly kind: MediaKind; readonly takenAt: string }) => (
+    <figure key={m.id} className="ct-evidence-photo">
+      <Photo client={client} attemptId={c.attemptId} mediaId={m.id} alt={`${MEDIA_WORDS[m.kind]} photo at ${ist(m.takenAt, "time")} IST`} className="thumb" />
+      <figcaption className="notice small">
+        {MEDIA_WORDS[m.kind]} · {ist(m.takenAt, "time")}
+      </figcaption>
+    </figure>
+  );
+  return (
+    <>
+      <h3>Evidence ({c.evidence.length})</h3>
+      {can.watch ? null : <p className="notice small">Events and photos are read from the candidate&apos;s record, which this role does not open.</p>}
+      {record.error === null ? null : <p className="error">{failureText(record.error)}</p>}
+      {items.length === 0 ? (
+        <p className="notice">None attached.</p>
+      ) : (
+        <ul className="ct-evidence" aria-label="Evidence">
+          {items.map((e) => {
+            const key = `${e.type}:${e.id}`;
+            if (e.type === "event") {
+              const ev = events.get(e.id);
+              const photos = ev === undefined ? [] : near(e.at);
+              return (
+                <li key={key} className="ct-evidence-event">
+                  <span className="mono small">{ist(e.at, "time")}</span>
+                  <div>
+                    {ev === undefined ? (
+                      <span className="notice small">{record.isFetching ? "…" : can.watch ? "An event the candidate's record does not list (it lists the first 10,000)" : "An event"}</span>
+                    ) : (
+                      <span>
+                        {EVENT_WORDS[ev.kind] ?? ev.kind} <span className="notice small">· {SOURCE_WORDS[ev.source]}</span>
+                        {ev.detail === null ? null : <span className="notice small"> · {detailText(ev.detail)}</span>}
+                      </span>
+                    )}
+                    {photos.length === 0 ? (
+                      ev === undefined ? null : <p className="notice small">No webcam, screen or phone photo within two minutes.</p>
+                    ) : (
+                      <div className="ct-evidence-photos" role="group" aria-label={`Photos within two minutes of ${ist(e.at, "time")} IST`}>
+                        {photos.map(photo)}
+                      </div>
+                    )}
+                  </div>
+                </li>
+              );
+            }
+            if (e.type === "media") {
+              const m = media.get(e.id);
+              return (
+                <li key={key}>
+                  <span className="mono small">{ist(e.at, "time")}</span>
+                  {m === undefined ? (
+                    <Photo client={client} attemptId={c.attemptId} mediaId={e.id} alt={`Photo at ${ist(e.at, "time")} IST`} className="thumb" />
+                  ) : (
+                    photo(m)
+                  )}
+                </li>
+              );
+            }
+            if (e.type === "submission") {
+              const sub = submissions.get(e.id);
+              return (
+                <li key={key}>
+                  <span className="mono small">{ist(e.at, "time")}</span>
+                  <span>
+                    {sub === undefined ? "A submission" : `Submission #${sub.seq}, problem ${sub.letter}, ${verdictWord(sub.verdict)}`}
+                    {sub === undefined ? null : <span className="notice small"> · {sub.language}</span>}
+                  </span>
+                  {can.review ? (
+                    <button type="button" className="crumb" onClick={() => onCode(e.id)}>
+                      Code
+                    </button>
+                  ) : null}
+                </li>
+              );
+            }
+            if (e.type === "pair") {
+              const ref = pairOf(e.id);
+              const found = ref === null ? undefined : pairs.data?.find((p) => p.letter === ref.letter && new Set([p.a.submissionId, p.b.submissionId, ref.a, ref.b]).size === 2);
+              return (
+                <li key={key}>
+                  <span className="mono small">{ist(e.at, "time")}</span>
+                  {found === undefined ? (
+                    <span className="notice small">{pairs.isFetching ? "…" : `A similar pair${ref === null ? "" : `, problem ${ref.letter}`}`}</span>
+                  ) : (
+                    <button type="button" className="crumb" onClick={() => setCompare(found)}>
+                      Compare side by side: {found.a.displayName} and {found.b.displayName}, problem {found.letter} ({percent(found.similarity)} alike)
+                    </button>
+                  )}
+                </li>
+              );
+            }
+            return (
+              <li key={key}>
+                <span className="mono small">{ist(e.at, "time")}</span>
+                <span>Note: {e.id}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {r === undefined ? null : <WhereTaken record={r} />}
+      {compare === null ? null : <PairDrawer api={api} client={client} contest={contest} pair={compare} can={can} onClose={() => setCompare(null)} />}
+    </>
+  );
+}
+
+/** Where and on what the contest was taken (§2.4 "IP/device"): the real address and browser are a reviewer's (attempt:review). */
+function WhereTaken({ record: r }: { record: CandidateRecord }) {
+  if (r.devices.length === 0 && (r.origins ?? []).length === 0) return null;
+  return (
+    <details className="ct-origins">
+      <summary>
+        Where and on what: {plural(r.devices.length, "device")}
+        {r.devices.some((d) => d.switches > 0) ? `, ${plural(r.devices.reduce((n, d) => n + d.switches, 0), "switch", "switches")}` : ""}
+      </summary>
+      <ul>
+        {r.origins === null
+          ? r.devices.map((d) => (
+              <li key={`${d.ipHmac}|${d.uaHash}|${d.firstSeenAt}`}>
+                Address <span className="mono">{d.ipHmac.slice(0, 6)}</span> · browser <span className="mono">{d.uaHash.slice(0, 6)}</span> · {ist(d.firstSeenAt, "time")}–{ist(d.lastSeenAt, "time")} IST
+              </li>
+            ))
+          : r.origins.map((o) => (
+              <li key={`${o.ip}|${o.userAgent}|${o.firstSeenAt}`}>
+                <span className="mono">{o.ip}</span> · {o.userAgent} · from {ist(o.firstSeenAt, "time")} IST
+              </li>
+            ))}
+      </ul>
+    </details>
+  );
+}
+
 function NoticeState({ summary: c }: { summary: CaseSummary }) {
   if (c.countersignedAt === null || (c.state !== "confirmed" && c.state !== "appealed" && c.state !== "upheld")) return <>—</>;
   if (c.notifiedAt !== null) return <>{`${ist(c.notifiedAt, "date")}${c.appealDeadline === null ? "" : ` · appeal by ${ist(c.appealDeadline, "date")}`}`}</>;
@@ -599,27 +776,7 @@ function CaseDrawer({
             </button>
           ) : null}
 
-          <h3>Evidence ({c.evidence.length})</h3>
-          {c.evidence.length === 0 ? (
-            <p className="notice">None attached.</p>
-          ) : (
-            <ul className="ct-evidence">
-              {c.evidence.map((e) => (
-                <li key={`${e.type}:${e.id}`}>
-                  <span className="mono small">{ist(e.at, "time")}</span>
-                  {e.type === "media" ? (
-                    <Photo client={client} attemptId={c.attemptId} mediaId={e.id} alt={`Photo at ${ist(e.at, "time")} IST`} className="thumb" />
-                  ) : e.type === "submission" ? (
-                    <button type="button" className="crumb" onClick={() => setCode(e.id)}>
-                      A submission
-                    </button>
-                  ) : (
-                    <span>{e.type === "event" ? `Event ${e.id}` : e.type === "pair" ? `Similar pair ${e.id}` : e.id}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
+          <CaseEvidence api={api} client={client} contest={contest} c={c} can={can} onCode={setCode} />
 
           <h3>Its path</h3>
           <ol className="ct-path">
@@ -771,7 +928,11 @@ function Steps({ c, can, waitMs, minReviewers, onStep }: { c: IntegrityCase; can
 
 // --- identities (§2.4, §5.2 #38) ------------------------------------------------------------------------------------------------
 
-/** Rows a page: each asks for its candidate's record, so a page stays within the staff rate limit. */
+/**
+ * Rows a page. Each row asks for its candidate's proctoring record (GET /attempts/:id/proctoring, the one the review
+ * drawer opens with, so opening a row costs nothing more): identity photos and the decision, with at most 1,000 events
+ * and 500 photos listed, not the candidate's whole record. A page stays within the staff rate limit.
+ */
 const IDENTITY_PAGE = 25;
 /** The most board pages read for the top of the board (100 rows a page, §5.8): 5,000 candidates. */
 const BOARD_PAGES = 50;
@@ -791,10 +952,12 @@ export async function boardTop(api: ContestApi, contestId: string, top: number):
   return rows;
 }
 
+type IdentityLine = { readonly attemptId: string; readonly name: string; readonly account: string | null; readonly rank: number | null; readonly why: string[] };
+
 function Identities({ api, client, contest, can }: { api: ContestApi; client: ConsoleClient; contest: Contest; can: ContestCan }) {
   const board = useQuery({ queryKey: ["contest", contest.id, "board-top", contest.identityReviewTop], queryFn: () => boardTop(api, contest.id, contest.identityReviewTop) });
   const high = useQuery({ queryKey: ["contest", contest.id, "cases", { severity: "high" }], queryFn: () => api.cases(contest.id, { severity: "high" }) });
-  const [reviewing, setReviewing] = useState<{ readonly attemptId: string; readonly name: string } | null>(null);
+  const [reviewing, setReviewing] = useState<IdentityLine | null>(null);
   const [page, setPage] = useState(1);
   if (board.isPending || high.isPending) return <SkeletonRows rows={5} columns={4} label="Loading who needs an identity review…" />;
   if (board.error !== null || high.error !== null)
@@ -803,12 +966,13 @@ function Identities({ api, client, contest, can }: { api: ContestApi; client: Co
         {failureText(board.error ?? high.error)}
       </Banner>
     );
+  const accounts = new Map(board.data.map((r) => [r.attemptId, r.learnerName]));
   const top = board.data.filter((r) => r.setAside === null && r.rank !== null && r.rank <= contest.identityReviewTop);
-  const rows = new Map<string, { attemptId: string; name: string; rank: number | null; why: string[] }>();
-  for (const r of top) rows.set(r.attemptId, { attemptId: r.attemptId, name: r.displayName, rank: r.rank, why: [`Top ${contest.identityReviewTop}`] });
+  const rows = new Map<string, IdentityLine>();
+  for (const r of top) rows.set(r.attemptId, { attemptId: r.attemptId, name: r.displayName, account: r.learnerName, rank: r.rank, why: [`Top ${contest.identityReviewTop}`] });
   for (const c of high.data) {
     const had = rows.get(c.attemptId);
-    if (had === undefined) rows.set(c.attemptId, { attemptId: c.attemptId, name: c.displayName, rank: null, why: ["High case"] });
+    if (had === undefined) rows.set(c.attemptId, { attemptId: c.attemptId, name: c.displayName, account: accounts.get(c.attemptId) ?? null, rank: null, why: ["High case"] });
     else if (!had.why.includes("High case")) had.why.push("High case");
   }
   const list = [...rows.values()].sort((a, b) => (a.rank ?? Number.MAX_SAFE_INTEGER) - (b.rank ?? Number.MAX_SAFE_INTEGER));
@@ -824,6 +988,7 @@ function Identities({ api, client, contest, can }: { api: ContestApi; client: Co
           : "An unrated contest's results do not wait on these, but a review is still on the record."}{" "}
         No photo goes to any AI.
       </p>
+      <IdentityWho can={can} />
       {list.length === 0 ? (
         <EmptyState icon={Users} compact>
           Nobody to review yet: the list follows the board and the high cases.
@@ -846,45 +1011,66 @@ function Identities({ api, client, contest, can }: { api: ContestApi; client: Co
             </thead>
             <tbody>
               {list.slice((page - 1) * IDENTITY_PAGE, page * IDENTITY_PAGE).map((r) => (
-                <IdentityRow key={r.attemptId} api={api} contest={contest} row={r} onReview={() => setReviewing({ attemptId: r.attemptId, name: r.name })} />
+                <IdentityRow key={r.attemptId} client={client} row={r} onReview={() => setReviewing(r)} />
               ))}
             </tbody>
           </table>
         </div>
       )}
       <Pager page={page} more={page * IDENTITY_PAGE < list.length} onPage={setPage} />
-      {reviewing === null ? null : (
-        <Drawer label={`Identity of ${reviewing.name}`} onClose={() => setReviewing(null)} className="proctoring-drawer">
-          <ProctoringReview client={client} attemptId={reviewing.attemptId} name={reviewing.name} canDecide={can.intervene} onClose={() => setReviewing(null)} />
-        </Drawer>
-      )}
+      {reviewing === null ? null : <IdentityDrawer api={api} client={client} contest={contest} row={reviewing} can={can} onClose={() => setReviewing(null)} />}
     </section>
   );
 }
 
-function IdentityRow({ api, contest, row, onReview }: { api: ContestApi; contest: Contest; row: { attemptId: string; name: string; rank: number | null; why: string[] }; onReview: () => void }) {
-  const record = useQuery({ queryKey: ["contest", contest.id, "candidate", row.attemptId], queryFn: () => api.candidate(contest.id, row.attemptId), staleTime: 30_000 });
-  const decision = record.data?.identity.decision;
+/** The photos beside the account's name, and the decision for whoever may take it (identityDecider). */
+function IdentityDrawer({ api, client, contest, row, can, onClose }: { api: ContestApi; client: ConsoleClient; contest: Contest; row: IdentityLine; can: ContestCan; onClose: () => void }) {
+  // Someone with a high case far down the board: their account's name comes from their record, read once, here.
+  const record = useQuery({ queryKey: ["contest", contest.id, "candidate", row.attemptId], queryFn: () => api.candidate(contest.id, row.attemptId), enabled: row.account === null, staleTime: 30_000 });
+  const account = row.account ?? record.data?.identity.accountName ?? null;
+  return (
+    <Drawer label={`Identity of ${row.name}`} onClose={onClose} className="proctoring-drawer ct-drawer">
+      <div className="ct-identity-head">
+        <p>
+          Account name: <strong>{account ?? (record.isFetching ? "…" : "—")}</strong>
+        </p>
+        <p className="notice small">Compare the face with the photo ID, and the name on it with the account&apos;s.</p>
+        <IdentityWho can={can} />
+      </div>
+      <ProctoringReview client={client} attemptId={row.attemptId} name={row.name} canDecide={identityDecider(can) === "yes"} onClose={onClose} />
+    </Drawer>
+  );
+}
+
+/** Where an identity stands, from the attempt's proctoring record (`review` null with both photos: a person has not looked). */
+export function identityStatus(view: ProctoringView): "not_asked" | "not_taken" | "to_review" | "verified" | "rejected" {
+  const review = view.identity.review;
+  if (review !== null) return review.outcome;
+  if (view.policy?.identity !== true) return "not_asked";
+  return view.identity.selfie === null || view.identity.id === null ? "not_taken" : "to_review";
+}
+
+const IDENTITY_PILLS = {
+  not_asked: ["", "No photos asked"],
+  not_taken: [" attention", "Not taken"],
+  to_review: [" attention", "To review"],
+  verified: [" ok", "Confirmed"],
+  rejected: [" bad", "Does not match"],
+} as const;
+
+function IdentityRow({ client, row, onReview }: { client: ConsoleClient; row: IdentityLine; onReview: () => void }) {
+  const view = useQuery({ queryKey: ["proctoring", row.attemptId], queryFn: () => client.proctoring(row.attemptId), staleTime: 30_000 });
+  const pill = view.data === undefined ? null : IDENTITY_PILLS[identityStatus(view.data)];
   return (
     <tr>
       <td className="num">{row.rank ?? "—"}</td>
       <td>
         {row.name}
-        {record.data === undefined ? null : <div className="notice small">Account: {record.data.identity.accountName}</div>}
+        {row.account === null ? null : <div className="notice small">Account: {row.account}</div>}
       </td>
       <td>{row.why.join(", ")}</td>
       <td>
-        {record.isPending ? (
-          <span className="notice small">…</span>
-        ) : decision === "accepted" ? (
-          <span className="pill ok">Confirmed</span>
-        ) : decision === "rejected" ? (
-          <span className="pill bad">Does not match</span>
-        ) : decision === null || decision === undefined ? (
-          <span className="pill">No photos asked</span>
-        ) : (
-          <span className="pill attention">To review</span>
-        )}
+        {view.isPending ? <span className="notice small">…</span> : pill === null ? <span className="notice small">Could not load</span> : <span className={`pill${pill[0]}`}>{pill[1]}</span>}
       </td>
       <td className="row-end">
         <button type="button" className="secondary" aria-label={`Review the identity of ${row.name}`} onClick={onReview}>

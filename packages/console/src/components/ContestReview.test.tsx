@@ -2,9 +2,9 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { StaffBoard } from "../contest-api.ts";
-import { board, canFor, caseSummary, contest, fakeApi, fakeClient, integrityCase, pair, renderWith, submission, violations } from "./contest-fixtures.tsx";
+import { board, candidate, canFor, caseSummary, contest, fakeApi, fakeClient, integrityCase, pair, proctoringView, renderWith, submission, violations } from "./contest-fixtures.tsx";
 import { RULES } from "./ContestKit.tsx";
-import { boardTop, ContestReview, sharedLines } from "./ContestReview.tsx";
+import { boardTop, ContestReview, identityStatus, pairOf, sharedLines } from "./ContestReview.tsx";
 
 /**
  * Reviewing a contest (CONTEST.md §3.3 A7, §5.10, §5.11, §12.1): pairs side by side with the shared lines marked and a
@@ -14,9 +14,15 @@ import { boardTop, ContestReview, sharedLines } from "./ContestReview.tsx";
 
 const ended = contest({ state: "reviewing" });
 
-function review(role: Parameters<typeof canFor>[0], api = fakeApi(), tab: "similarity" | "integrity" | "identities" | "appeals" = "integrity", options: Parameters<typeof canFor>[1] = {}) {
+function review(
+  role: Parameters<typeof canFor>[0],
+  api = fakeApi(),
+  tab: "similarity" | "integrity" | "identities" | "appeals" = "integrity",
+  options: Parameters<typeof canFor>[1] = {},
+  client = fakeClient(),
+) {
   const onTab = vi.fn();
-  const view = renderWith(<ContestReview rules={RULES} api={api} client={fakeClient()} contest={ended} can={canFor(role, options)} tab={tab} onTab={onTab} onOpenCandidate={vi.fn()} />);
+  const view = renderWith(<ContestReview rules={RULES} api={api} client={client} contest={ended} can={canFor(role, options)} tab={tab} onTab={onTab} onOpenCandidate={vi.fn()} />);
   return { api, onTab, view };
 }
 
@@ -135,6 +141,67 @@ describe("integrity cases", () => {
     expect(await screen.findByText("Notice not delivered")).toBeInTheDocument();
   });
 
+  it("shows each piece of evidence as itself: the event in words, photos around it, where it was taken", async () => {
+    const api = fakeApi({
+      case: async () =>
+        integrityCase({
+          evidence: [
+            { type: "event", id: "e1", at: "2027-01-10T04:59:00.000Z" },
+            { type: "event", id: "e2", at: "2027-01-10T04:55:00.000Z" },
+            { type: "media", id: "m1", at: "2027-01-10T05:00:00.000Z" },
+          ],
+        }),
+      candidate: async () =>
+        candidate({
+          events: [
+            { id: "e1", kind: "tab_hidden", at: "2027-01-10T04:59:00.000Z", source: "page", detail: { awayMs: 4000 } },
+            { id: "e2", kind: "no_face", at: "2027-01-10T04:55:00.000Z", source: "page", detail: null },
+          ],
+        }),
+    });
+    review("reviewer", api);
+    await userEvent.click(await screen.findByRole("button", { name: /^Open the case about ravi_k/ }));
+    const drawer = await screen.findByRole("dialog", { name: "Integrity case" });
+    const evidence = within(drawer).getByRole("list", { name: "Evidence" });
+    expect(await within(evidence).findByText("Left the tab")).toBeInTheDocument();
+    expect(within(evidence).getByText(/awayMs 4000/)).toBeInTheDocument();
+    // The webcam and screen photos a minute after it, with the event; the webcam photo is not listed twice.
+    const near = within(evidence).getByRole("group", { name: /^Photos within two minutes of 10:29:00/ });
+    expect(within(near).getByRole("img", { name: /^Webcam photo at 10:30:00/ })).toBeInTheDocument();
+    expect(within(near).getByRole("img", { name: /^Screen photo at 10:30:00/ })).toBeInTheDocument();
+    expect(within(evidence).getAllByRole("img", { name: /^Webcam photo at 10:30:00/ })).toHaveLength(1);
+    expect(within(evidence).getByText("No face seen")).toBeInTheDocument();
+    expect(within(evidence).getByText("No webcam, screen or phone photo within two minutes.")).toBeInTheDocument();
+    expect(within(drawer).getByText("203.0.113.7")).toBeInTheDocument();
+    expect(api.candidate).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens a case's similar pair side by side, and names its submissions", async () => {
+    const api = fakeApi({
+      case: async () =>
+        integrityCase({
+          kind: "similarity",
+          origin: "similarity",
+          evidence: [
+            { type: "pair", id: "A:s-2:s-5", at: "2027-01-10T07:00:00.000Z" },
+            { type: "submission", id: "s-2", at: "2027-01-10T04:52:00.000Z" },
+          ],
+        }),
+    });
+    review("reviewer", api);
+    await userEvent.click(await screen.findByRole("button", { name: /^Open the case about ravi_k/ }));
+    const drawer = await screen.findByRole("dialog", { name: "Integrity case" });
+    expect(await within(drawer).findByText("Submission #9, problem A, Accepted")).toBeInTheDocument();
+    await userEvent.click(await within(drawer).findByRole("button", { name: "Compare side by side: ravi_k and priya, problem A (86% alike)" }));
+    expect(api.similarity).toHaveBeenCalledWith("c1", { letter: "A" });
+    expect(await screen.findByRole("dialog", { name: "Compare: ravi_k and priya, problem A" })).toBeInTheDocument();
+  });
+
+  it("reads a pair's evidence id", () => {
+    expect(pairOf("A:s-2:s-5")).toEqual({ letter: "A", a: "s-2", b: "s-5" });
+    expect(pairOf("A:s-2")).toBeNull();
+  });
+
   it("has nothing axe calls serious in a case", async () => {
     const { view } = review("reviewer");
     await userEvent.click(await screen.findByRole("button", { name: /^Open the case about ravi_k/ }));
@@ -144,14 +211,49 @@ describe("integrity cases", () => {
 });
 
 describe("identities and reviewers", () => {
-  it("lists the top of the board and anyone with a high case, with each identity's state", async () => {
-    review("reviewer", fakeApi(), "identities");
+  it("lists the top of the board and anyone with a high case, each identity's state from its proctoring record", async () => {
+    const api = fakeApi();
+    const client = fakeClient({ proctoring: async (id: never) => (id === "a2" ? proctoringView({ outcome: "verified", reason: "Face and college ID match" }) : proctoringView()) });
+    review("reviewer", api, "identities", {}, client);
     const table = await screen.findByRole("region", { name: "Identities table" });
     const rows = within(table).getAllByRole("row");
     expect(rows).toHaveLength(3);
     expect(rows[1]).toHaveTextContent("priya");
+    expect(rows[1]).toHaveTextContent("Account: Priya N");
     expect(rows[2]).toHaveTextContent("Top 100, High case");
+    expect(await within(rows[1]!).findByText("Confirmed")).toBeInTheDocument();
     expect(await within(rows[2]!).findByText("To review")).toBeInTheDocument();
+    // A row's state is the light proctoring record, never the candidate's whole record of events and photos.
+    expect(api.candidate).not.toHaveBeenCalled();
+  });
+
+  it("names each state a row can be in", () => {
+    expect(identityStatus(proctoringView())).toBe("to_review");
+    expect(identityStatus(proctoringView({ outcome: "rejected", reason: "Another face" }))).toBe("rejected");
+    expect(identityStatus(proctoringView(null, false))).toBe("not_asked");
+    const asked = proctoringView();
+    expect(identityStatus({ ...asked, identity: { ...asked.identity, id: null } })).toBe("not_taken");
+  });
+
+  it("tells a reviewer who records the decision, in place of a form that would be refused", async () => {
+    review("reviewer", fakeApi(), "identities", {}, fakeClient({ proctoring: async () => proctoringView() }));
+    const section = await screen.findByRole("region", { name: "Identities to review" });
+    expect(within(section).getByText("Recording whether the photos match: Needs: Owner. Anyone who can open this may look.")).toBeInTheDocument();
+    await userEvent.click(within(section).getByRole("button", { name: "Review the identity of ravi_k" }));
+    const drawer = await screen.findByRole("dialog", { name: "Identity of ravi_k" });
+    await within(drawer).findByRole("img", { name: "Photo ID held by ravi_k" });
+    expect(within(drawer).getByText("Ravi Kumar")).toBeInTheDocument();
+    expect(within(drawer).queryByRole("form", { name: "Decide on the identity photos" })).toBeNull();
+  });
+
+  it("lets an owner record it, and reads the account's name of a high case below the board's top", async () => {
+    const api = fakeApi({ board: async () => ({ ...board, rows: board.rows.filter((r) => r.attemptId !== "a1") }) });
+    review("owner", api, "identities", {}, fakeClient({ proctoring: async () => proctoringView() }));
+    await userEvent.click(await screen.findByRole("button", { name: "Review the identity of ravi_k" }));
+    const drawer = await screen.findByRole("dialog", { name: "Identity of ravi_k" });
+    expect(await within(drawer).findByText("Ravi Kumar")).toBeInTheDocument();
+    expect(api.candidate).toHaveBeenCalledTimes(1);
+    expect(within(drawer).getByRole("form", { name: "Decide on the identity photos" })).toBeInTheDocument();
   });
 
   it("reads the board page by page down past the top to review, ties at its last rank included", async () => {

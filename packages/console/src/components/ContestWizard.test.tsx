@@ -5,7 +5,7 @@ import { PROCTORING_PRESETS } from "@parikshaa/core/browser";
 import type { PracticeContest, PracticeProblem } from "../api.ts";
 import { canFor, contest, fakeApi, fakeClient, renderWith, violations } from "./contest-fixtures.tsx";
 import { RULES } from "./ContestKit.tsx";
-import { automatic, ContestWizard, fromIstInput, noticeLines, toIstInput } from "./ContestWizard.tsx";
+import { AUTOMATIC_HEADING, automatic, ContestWizard, fromIstInput, noticeLines, toIstInput } from "./ContestWizard.tsx";
 
 /**
  * Setting a contest up (CONTEST.md §2.2, §3.3 A2): each step checked as it is filled, times in IST, a draft saved with
@@ -22,14 +22,52 @@ describe("times and words", () => {
     expect(Date.parse(fromIstInput(toIstInput("2027-03-01T18:45:00.000Z")))).toBe(Date.parse("2027-03-01T18:45:00.000Z"));
   });
 
-  it("tells the candidate what the policy records, and the public record only in a rated contest", () => {
-    const strict = noticeLines(PROCTORING_PRESETS.strict, true, 90);
-    expect(strict.some((l) => l.startsWith("Your whole screen, shared"))).toBe(true);
-    expect(strict.some((l) => l.includes("public Parikshaa integrity record"))).toBe(true);
-    expect(strict.some((l) => l.includes("deleted 90 days after"))).toBe(true);
-    const standard = noticeLines(PROCTORING_PRESETS.standard, false, 30);
-    expect(standard.some((l) => l.includes("Your whole screen"))).toBe(false);
-    expect(standard.some((l) => l.includes("public Parikshaa integrity record"))).toBe(false);
+  it("previews exactly the lines the candidate agrees to (§7.3), and no others", () => {
+    const network =
+      "Your network address and your browser's name, kept locked with your other data and shown only to the reviewers, so the contest runs on one device at a time and a reviewer can see where it was taken from.";
+    const typed = "How your code was typed: a very large amount appearing at once is shown to a reviewer.";
+    const keys = "Which keys and menus were blocked (copy, paste from outside, right-click, print, developer tools), and when.";
+    const sound =
+      "Your microphone: how loud it is around you is measured on your own device. No sound is recorded or sent; only that speech or noise was heard, and when, is kept for a reviewer.";
+    const record =
+      "If reviewers confirm that a rule was broken, you are told by email, and it stands after your appeal, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.";
+    const kept = (n: number) =>
+      `Photos and screen pictures are deleted ${n} days after the results are published. Those a reviewer is still looking at are kept until the review ends, and never more than 180 days after the contest. Your scores and confirmed findings stay.`;
+    const erased =
+      "If you delete your account, your name goes at once. What this contest recorded of you is kept until its review ends (its results published and every finding about you decided), and never more than 180 days after the contest; then it is deleted.";
+    expect(noticeLines(PROCTORING_PRESETS.strict, { rated: true, mediaKeepDays: 90 })).toEqual({
+      lines: [
+        "Your whole screen, shared for the whole contest. A picture of it is taken every few minutes and when you leave this page. Close anything personal before you start.",
+        "Your camera's picture is checked on your own device for no face, more than one face, or a face turned away. When it finds one, a camera photo is taken and kept for a reviewer, with what it found and when.",
+        sound,
+        keys,
+        network,
+        typed,
+        record,
+        kept(90),
+        erased,
+      ],
+      automatic: [],
+    });
+    // Standard takes no photo and hears nothing: no word of deleting photos it never took, and an unrated contest reaches no public record.
+    expect(noticeLines(PROCTORING_PRESETS.standard, { rated: false, mediaKeepDays: 30 })).toEqual({ lines: [keys, network, typed, erased], automatic: [] });
+    const maximum = noticeLines(PROCTORING_PRESETS.maximum, { rated: true, mediaKeepDays: 60 });
+    expect(maximum.lines).toContain("A second camera: your phone, placed to see your desk, screen and hands. It takes a photo every half minute, and four photos of the room before you start.");
+    expect(maximum.automatic).toEqual([
+      "Automatic: if you leave full screen 5 times, your contest is submitted. An invigilator can reopen it.",
+      "Automatic: the contest does not start while a second screen or a virtual camera is connected.",
+    ]);
+    expect(noticeLines({ ...PROCTORING_PRESETS.maximum, thirdEye: { everySeconds: 20 } }, { rated: false, mediaKeepDays: 30 }).lines).toContain(
+      "A second camera: your phone, placed to see your desk, screen and hands. It takes a photo every 20 seconds, and four photos of the room before you start.",
+    );
+  });
+
+  it("says who checks a finding as the organisation's number of reviewers makes it true (§12.1)", () => {
+    const recordOf = (minReviewers: number) => noticeLines(PROCTORING_PRESETS.standard, { rated: true, mediaKeepDays: 30, minReviewers }).lines.find((l) => l.includes("integrity record"));
+    expect(recordOf(1)).toMatch(/^If the organisation's reviewer confirms that a rule was broken \(it has one reviewer, who decides and checks a finding alone/);
+    expect(recordOf(1)).toContain("heard no sooner than a day after you make it");
+    expect(recordOf(2)).toMatch(/^If a reviewer confirms that a rule was broken, a second reviewer agrees/);
+    expect(recordOf(3)).toBe(recordOf(2));
   });
 
   it("says what happens by itself", () => {
@@ -102,13 +140,25 @@ describe("a draft", () => {
     const told = screen.getByRole("region", { name: "What the candidate is told" });
     expect(within(told).getByText(/Your whole screen, shared for the whole contest/)).toBeInTheDocument();
 
+    expect(within(told).queryByText(AUTOMATIC_HEADING)).toBeNull();
+    // The saved draft knows the organisation's reviewers (three): a second one agrees before anything is published.
+    expect(within(told).getByText(/^If a reviewer confirms that a rule was broken, a second reviewer agrees/)).toBeInTheDocument();
+    expect(within(told).getByText(/^If you delete your account, your name goes at once/)).toBeInTheDocument();
+
     await userEvent.click(within(levels).getByRole("radio", { name: /Standard/ }));
     expect(within(told).queryByText(/Your whole screen/)).toBeNull();
+    expect(within(told).queryByText(/Photos and screen pictures are deleted/)).toBeNull();
 
     await userEvent.click(within(levels).getByRole("radio", { name: /^Strict/ }));
     await userEvent.selectOptions(screen.getByLabelText("Submit at exits from full screen"), "5");
     expect(screen.getByText("Custom: changed from a level, field by field.")).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "What happens by itself" })).getByText(/If you leave full screen 5 times/)).toBeInTheDocument();
+    // The candidate reads the server's automatic lines under its heading; the admin's own box says more (one device).
+    expect(within(told).getByRole("heading", { name: AUTOMATIC_HEADING })).toBeInTheDocument();
+    expect(within(told).getByRole("list", { name: "Automatic, as the candidate reads it" })).toHaveTextContent(
+      "Automatic: if you leave full screen 5 times, your contest is submitted. An invigilator can reopen it.",
+    );
+    expect(within(told).queryByText(/one device at a time; opening it on another/)).toBeNull();
     expect(await violations(container)).toEqual([]);
 
     await userEvent.click(screen.getByRole("button", { name: "Save draft" }));

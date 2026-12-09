@@ -5,7 +5,7 @@ import { ToastProvider } from "@parikshaa/brand/ui";
 import axe from "axe-core";
 import { vi } from "vitest";
 import { PROCTORING_PRESETS } from "@parikshaa/core/browser";
-import type { WhoAmI } from "../api.ts";
+import type { ProctoringView, WhoAmI } from "../api.ts";
 import type { CandidateRecord, CaseSummary, Contest, ContestApi, ContestSummary, IntegrityCase, LiveWall, Registrations, SimilarityPair, StaffBoard, StaffSubmissionDetail } from "../contest-api.ts";
 import { canOf, type ContestCan } from "./ContestKit.tsx";
 
@@ -490,6 +490,22 @@ export function fakeApi(overrides: Partial<Record<keyof ContestApi, (...args: ne
   };
   const all = { ...base, ...overrides };
   return Object.fromEntries(Object.entries(all).map(([k, f]) => [k, vi.fn(f)])) as unknown as ContestApi & Api;
+}
+
+/** The identity part of an attempt's proctoring record (GET /attempts/:id/proctoring), photos taken; `review` once decided. */
+export function proctoringView(review: { readonly outcome: "verified" | "rejected"; readonly reason: string } | null = null, asked = true): ProctoringView {
+  return {
+    policy: { identity: asked, snapshotEverySeconds: 60, browserEvents: true },
+    identity: {
+      selfie: asked ? { id: "s1", kind: "selfie", takenAt: "2027-01-10T04:10:00.000Z", sha256: "aa" } : null,
+      id: asked ? { id: "s2", kind: "id", takenAt: "2027-01-10T04:11:00.000Z", sha256: "bb" } : null,
+      capturedAt: asked ? Date.parse("2027-01-10T04:11:00.000Z") : null,
+      review: review === null ? null : { ...review, decidedBy: "Asha (owner)", at: Date.parse("2027-01-10T07:00:00.000Z") },
+      matchesLedger: true,
+    },
+    snapshots: [],
+    events: [],
+  };
 }
 
 /** A ConsoleClient as the contest pages use it beyond ContestApi: photos, identity, playback, the practice bank. */

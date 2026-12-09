@@ -227,8 +227,32 @@ export const NEEDS = {
   decide: "Reviewer or Owner",
   export: "Content reviewer, Reviewer or Owner",
   evidence: "Reviewer or Owner",
+  identity: "Owner",
 } as const;
 export const TWO_STEP = "Needs two-step sign-in";
+
+/**
+ * Whether this account records if a candidate's identity photos match their account (§2.4). Results wait on these
+ * decisions (409 identities_pending), so they are a reviewer's, never an invigilator's (§2.3), and taken like a case's
+ * decision, with two-step sign-in. The route they go through (POST /attempts/:id/identity/review) asks attempt:extend
+ * today, which the Reviewer role does not have: until it takes integrity:decide, only an Owner, who has both, may.
+ */
+export function identityDecider(can: ContestCan): Allowed {
+  if (!can.intervene || can.decide === "no") return "no";
+  return can.decide;
+}
+
+/** Why the identity decision is not on the page for this account, in place of it: so nobody looks for it in vain. */
+export function IdentityWho({ can }: { readonly can: ContestCan }) {
+  const may = identityDecider(can);
+  if (may === "yes") return null;
+  const why = waitsOnTwoStep(may) ? TWO_STEP : may === "email" ? "Needs a confirmed email address" : `Needs: ${NEEDS.identity}`;
+  return (
+    <p className="notice small ct-identity-who">
+      Recording whether the photos match: {why}.{may === "no" ? " Anyone who can open this may look." : ""}
+    </p>
+  );
+}
 
 /**
  * A button for a step that may wait on the account: it works when allowed; otherwise it stays where it is, switched
