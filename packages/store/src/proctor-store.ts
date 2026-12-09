@@ -64,8 +64,11 @@ export interface NewProctorEvent extends AddEventOptions {
 }
 
 /**
- * How many rows of each kind an attempt keeps, and of all kinds together (§5.3). Past either, an event is counted
- * (proctor_event_counts) but not kept as a row: filling the store with one harmless kind cannot hide another.
+ * How many rows of each kind an attempt keeps, and of all kinds together from one sender (§5.3). Past either, an event
+ * is counted (proctor_event_counts) but not kept as a row: filling the store with one harmless kind cannot hide another.
+ * `total` holds what a page, or a phone, sends, each on its own; the server's own observations are held only by their
+ * kinds' caps, so a page that filled its share cannot keep a takeover, a copied session or code typed too fast from
+ * being kept with its time and detail.
  */
 export interface EventLimits {
   readonly perKind: (kind: ProctorEventKind) => number;
@@ -214,7 +217,8 @@ export class ProctorStore {
 
   /**
    * How many photos of a kind an attempt already has: a cap on what a page can send. `by`: only those taken at the
-   * interval (and the photos of before, which said nothing), or only those an event took.
+   * interval (and the photos of before, which said nothing), or only those an event took. Staff's scope: a candidate
+   * adds photos and reads none back (0011), so in theirs this is always 0.
    */
   async countMedia(scope: Scope, attemptId: string, kind: MediaKind, by?: "interval" | "event"): Promise<number> {
     return withScope(this.#sql, scope, async (tx) => {
@@ -224,6 +228,14 @@ export class ProctorStore {
         [scope.orgId, attemptId, kind, by ?? null],
       );
       return Number(rows[0]?.n ?? 0);
+    });
+  }
+
+  /** The exam an attempt sits; null for no such attempt. Staff only. */
+  async examOf(scope: Scope, attemptId: string): Promise<string | null> {
+    return withScope(this.#sql, scope, async (tx) => {
+      const rows = await tx.query<{ exam_id: string }>(`SELECT exam_id FROM attempts WHERE org_id = $1 AND id = $2`, [scope.orgId, attemptId]);
+      return rows[0]?.exam_id ?? null;
     });
   }
 
@@ -355,7 +367,7 @@ export class ProctorStore {
   /**
    * A batch of events that reached the server at `at`, in one transaction (§5.3, §5.10): each adds to the attempt's
    * counts as core counterUpdatesOf says, applied as core applyCounterUpdate does, whatever its cap; each is kept as a
-   * row only while its kind, and the attempt, is under {@link EventLimits}. An event with `when` is added (counted and
+   * row only while its kind, and its sender's share of the attempt, is under {@link EventLimits}. An event with `when` is added (counted and
    * kept) only if its span is open or not, as it asks. One batch of an attempt at a time (an advisory lock), so two
    * batches never both read a count before either writes it.
    *
@@ -393,10 +405,14 @@ export class ProctorStore {
         firstAt.set(r.kind, new Date(r.first_at).toISOString());
         lastAt.set(r.kind, new Date(r.last_at).getTime());
       }
-      let rows = 0;
-      if (Number.isFinite(limits.total)) {
-        const total = await tx.query<{ n: string | number }>(`SELECT count(*) AS n FROM proctor_events WHERE org_id = $1 AND attempt_id = $2`, [scope.orgId, attemptId]);
-        rows = Number(total[0]?.n ?? 0);
+      // Rows kept so far from each sender that `total` holds (the page's, the phone's); the server's are not held by it.
+      const rows = new Map<ProctorEventSource, number>();
+      if (Number.isFinite(limits.total) && planned.some((p) => p.source !== "server")) {
+        const kept = await tx.query<{ source: ProctorEventSource; n: string | number }>(
+          `SELECT source, count(*) AS n FROM proctor_events WHERE org_id = $1 AND attempt_id = $2 AND source <> 'server' GROUP BY source`,
+          [scope.orgId, attemptId],
+        );
+        for (const r of kept) rows.set(r.source, Number(r.n));
       }
       const changed = new Set<string>();
       const stored: { index: number; id: string; kind: ProctorEventKind; detail: ProctorEventDetail | null; source: ProctorEventSource }[] = [];
@@ -413,14 +429,14 @@ export class ProctorStore {
           return;
         }
         const own = counts.get(counterKeyOf(p.event.kind, p.source))?.n ?? 0;
-        const keep = own < limits.perKind(p.event.kind) && rows < limits.total;
+        const keep = own < limits.perKind(p.event.kind) && (p.source === "server" || (rows.get(p.source) ?? 0) < limits.total);
         for (const u of p.updates) {
           counts.set(u.key, applyCounterUpdate(counts.get(u.key), u, atMs));
           lastAt.set(u.key, atMs);
           changed.add(u.key);
         }
         if (keep) {
-          rows += 1;
+          if (p.source !== "server") rows.set(p.source, (rows.get(p.source) ?? 0) + 1);
           stored.push({ index, id: this.#newId(), kind: p.event.kind, detail: p.event.detail ?? null, source: p.source });
         }
       });

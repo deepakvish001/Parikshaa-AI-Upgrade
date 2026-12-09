@@ -580,6 +580,72 @@ describe("what the page reports (§5.2 #74, §6.2)", () => {
     expect((await proctor.media(S, A1, "screen")).map((m) => m.trigger).sort()).toEqual(["event:blur", "interval"]);
   });
 
+  it("holds webcam and screen pictures to their caps, the interval's and the events' each, counted as staff see them (§5.3)", async () => {
+    // Pictures already kept, one short of each cap: a candidate reads none of theirs back (0011), so only staff's count holds.
+    const keep = async (attempt: string, kind: "snapshot" | "screen", trigger: string | null, n: number) => {
+      await db.exec(`RESET ROLE`);
+      await db.query(
+        `INSERT INTO proctor_media (org_id, attempt_id, id, kind, taken_at, sha256, sealed, trigger, bytes)
+         SELECT 'org-a', $1, $2 || g, $3, now(), repeat('a', 64), '\\x00'::bytea, $4, 1 FROM generate_series(1, $5) g`,
+        [attempt, `kept-${attempt}-${kind}-${trigger ?? "none"}-`, kind, trigger, n],
+      );
+      await db.exec(`SET ROLE parikshaa_app`);
+    };
+    const minutes = (END - T0) / MIN;
+    const webcam = Math.ceil(minutes / 1) * 2 + 10;
+    const screen = Math.ceil(minutes / 2) * 2 + 10;
+    const photo = (body: object) => ask("POST", "/attempts/me/snapshots", tok1, { body: { image: jpeg(5), ...body } });
+    const picture = (trigger: string) => ask("POST", "/attempts/me/screen-snapshots", tok1, { body: { image: jpeg(6), trigger } });
+
+    await keep(A1, "snapshot", null, webcam - 1);
+    expect((await photo({})).statusCode).toBe(202);
+    expect((await photo({})).statusCode).toBe(429);
+    await keep(A1, "snapshot", "event:no_face", 59);
+    expect((await photo({ trigger: "event:no_face" })).statusCode).toBe(202);
+    expect((await photo({ trigger: "event:many_faces" })).statusCode).toBe(429);
+    await keep(A1, "screen", "interval", screen - 1);
+    expect((await picture("interval")).statusCode).toBe(204);
+    expect((await picture("interval")).statusCode).toBe(429);
+    await keep(A1, "screen", "event:blur", 59);
+    expect((await picture("event:blur")).statusCode).toBe(204);
+    expect((await picture("event:devtools")).statusCode).toBe(429);
+
+    // Any other exam's photos all count against its interval's cap, whatever they name: no 60 more for "events".
+    const CAMERA = examId("e-camera");
+    await store.createExam(S, { id: CAMERA, title: "Aptitude with a camera", questions: [], policy: { durationMs: 120 * MIN, allowRevision: true, vivaTriggerRatio: 0.5, proctoring: { identity: false, snapshotEverySeconds: 600, browserEvents: false } } });
+    const plain = attemptId("att-camera");
+    await store.createAttempt(S, plain, CAMERA, candidateId("c-7"));
+    await store.append(S, plain, { type: "attempt_started", attemptId: plain, examId: CAMERA, candidateId: candidateId("c-7"), closesAt: END });
+    const token = await new AttemptTokens(TOKEN_SECRET).issue({ orgId: ORG, attemptId: plain, examId: CAMERA, candidateId: candidateId("c-7") }, 4 * 3600);
+    await keep(plain, "snapshot", null, Math.ceil(minutes / 10) * 2 + 10 - 1);
+    const tagged = () => ask("POST", "/attempts/me/snapshots", token, { device: null, body: { image: jpeg(8), trigger: "event:no_face" } });
+    expect((await tagged()).statusCode).toBe(202);
+    expect((await tagged()).statusCode).toBe(429);
+  });
+
+  it("gives a contest attempt's photos, events and typing only to a person who sees contests (§5.1)", async () => {
+    expect((await ask("POST", "/attempts/me/snapshots", tok1, { body: { image: jpeg(3) } })).statusCode).toBe(202);
+    const [taken] = await proctor.media(S, A1, "snapshot");
+    const urls = ["/attempts/att-1/proctoring", `/attempts/att-1/proctoring/photos/${taken!.id}`, "/attempts/att-1/playback"];
+    await db.exec(`RESET ROLE`);
+    await addStaff(identity, ORG, "rec@nit.test", "recruiter", "Ravi Recruiter");
+    await db.exec(`SET ROLE parikshaa_app`);
+    const recruiter = await signIn(app, "rec@nit.test");
+    const issued = await staff("POST", "/api-keys", owner, { name: "Reports", role: "viewer" });
+    expect(issued.statusCode, issued.payload).toBe(201);
+    const key = (issued.json() as { secret: string }).secret;
+    for (const url of urls) {
+      expect((await staff("GET", url, invigilator)).statusCode, url).toBe(200);
+      // A recruiter reads any exam's attempts (attempt:read), not a contest's; an API key reaches none of a contest's.
+      const refused = await staff("GET", url, recruiter);
+      expect(refused.statusCode, url).toBe(403);
+      expect(refused.json()).toMatchObject({ error: "forbidden" });
+      expect((await staff("GET", url, key)).statusCode, url).toBe(403);
+    }
+    expect((await staff("GET", "/attempts/att-plain/proctoring", recruiter)).statusCode).toBe(200);
+    expect((await staff("GET", "/attempts/att-plain/proctoring", key)).statusCode).toBe(200);
+  });
+
   it("calls the same webcam picture three times running frozen_camera, and a photo after the server's camera_off ends it", async () => {
     await ask("POST", "/attempts/me/contest/beat", tok1, { body: beatOf() });
     later(4 * MIN + 1_000);

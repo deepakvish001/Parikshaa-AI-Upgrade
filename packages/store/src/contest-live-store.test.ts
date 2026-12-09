@@ -291,6 +291,19 @@ describe("events and their counts (§5.3, §5.10)", () => {
     expect((await proctor.events(S, A)).filter((e) => e.kind === "blur")).toHaveLength(2);
   });
 
+  it("keep the server's own observations as rows after a page filled its share, and a phone's apart", async () => {
+    const limits = { perKind: () => 100, total: 3 };
+    await proctor.addEvents(candidateScope(ORG, A), A, [{ kind: "blur" }, { kind: "focus" }, { kind: "tab_hidden" }, { kind: "tab_visible" }], T0, limits);
+    await proctor.addEvent(S, A, "typing_burst", later(1_000), { source: "server", detail: { chars: 120, ms: 580, questionId: "q1" } }, limits);
+    await proctor.addEvent(S, A, "device_cloned", later(2_000), { source: "server", detail: { ip: true, ua: false, switches: 3 } }, limits);
+    await proctor.addEvents(candidateScope(ORG, A), A, [{ kind: "no_face", source: "phone" }, { kind: "blur" }], later(3_000), limits);
+    const rows = await proctor.events(S, A);
+    expect(rows.map((e) => `${e.kind}/${e.source}`)).toEqual(["blur/page", "focus/page", "tab_hidden/page", "typing_burst/server", "device_cloned/server", "no_face/phone"]);
+    expect(rows.find((e) => e.kind === "typing_burst")?.detail).toEqual({ chars: 120, ms: 580, questionId: "q1" });
+    // Past its share the page's are still counted.
+    expect((await proctor.counts(S, A)).find((c) => c.kind === "blur")?.n).toBe(2);
+  });
+
   it("let the server open its own span once, and end it only while open", async () => {
     const open = { key: "offline.server", open: false } as const;
     expect(await proctor.addEvent(S, A, "offline", T0, { source: "server", detail: { gapMs: 50_000 }, when: open })).not.toBeNull();

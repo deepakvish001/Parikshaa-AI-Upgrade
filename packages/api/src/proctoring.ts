@@ -29,9 +29,10 @@ import {
   type ProctorEventKind,
   type ProctorStore,
 } from "@parikshaa/store";
+import { PEOPLE_RUN_CONTESTS } from "./contest-access.js";
 import { ContestError } from "./contest-errors.js";
 import { AttemptError, Forbidden, type CandidateAccess, type ExamService } from "./service.js";
-import { can, type Actor } from "./staff-auth.js";
+import { can, refusalOf, type Actor } from "./staff-auth.js";
 
 /**
  * Camera proctoring (ROADMAP §14), for an exam whose author turns it on.
@@ -139,7 +140,10 @@ const EVENT_CAPS: Readonly<Partial<Record<ProctorEventKind, number>>> = {
   face_turned: 500,
 };
 const DEFAULT_EVENT_CAP = 500;
-/** All kinds together, rows kept per attempt (§5.3). */
+/**
+ * All kinds together, rows kept per attempt from the page, and from the phone, each (§5.3). The server's own
+ * observations are held only by their kinds' caps: a page that filled its share cannot keep them from being rows.
+ */
 export const MAX_EVENT_ROWS = 10_000;
 export const EVENT_LIMITS: EventLimits = { perKind: (kind) => EVENT_CAPS[kind] ?? DEFAULT_EVENT_CAP, total: MAX_EVENT_ROWS };
 
@@ -286,6 +290,7 @@ export class ProctorService {
   };
   readonly #open = new Map<string, OpenAttempt>();
   readonly #exams = new Map<string, { readonly exam: Exam | null; readonly at: number }>();
+  readonly #examOf = new Map<string, string>();
 
   constructor(options: { store: LedgerStore; proctor: ProctorStore; exams: ExamService; now?: () => number }) {
     this.#o = { ...options, now: options.now ?? (() => Date.now()) };
@@ -334,6 +339,18 @@ export class ProctorService {
     this.#open.delete(attemptId);
   }
 
+  /**
+   * A photo of `kind` is still within its cap (§5.3): twice as many as the interval allows, plus ten, and in a contest
+   * 60 more taken for events, each counted apart. Counted in staff's scope (a candidate reads none of their photos
+   * back, 0011); the attempt is the one its token names.
+   */
+  async #underCap(access: CandidateAccess, open: OpenAttempt, kind: "snapshot" | "screen", everySeconds: number, trigger: string | undefined, refusal: string): Promise<void> {
+    const byEvent = open.contest && trigger?.startsWith("event:") === true;
+    const allowed = byEvent ? EVENT_PHOTOS : Math.ceil((open.expiresAt - open.startedAt) / (everySeconds * 1000)) * 2 + 10;
+    const taken = await this.#o.proctor.countMedia(staffScope(access.orgId), access.attemptId, kind, open.contest ? (byEvent ? "event" : "interval") : undefined);
+    if (taken >= allowed) throw new AttemptError("too_many_runs", refusal);
+  }
+
   // --- the candidate's side --------------------------------------------------
 
   /**
@@ -370,9 +387,10 @@ export class ProctorService {
 
   /**
    * A webcam photo, while the attempt is open: at the exam's interval, or (a contest's) for an event, such as no face
-   * found, which `trigger` names. Capped at twice as many as the interval allows, and 60 for events (§5.3), so a page
-   * cannot fill the store. In a contest the first photo after the server saw the camera stop ends that span, and the
-   * same picture three times running is recorded as frozen_camera.
+   * found, which `trigger` names. Capped at twice as many as the interval allows, and (a contest's) 60 more for events
+   * (§5.3), so a page cannot fill the store; any other exam's photos all count against the interval's cap, whatever
+   * they name. In a contest the first photo after the server saw the camera stop ends that span, and the same picture
+   * three times running is recorded as frozen_camera.
    */
   async snapshot(access: CandidateAccess, imageBase64: string, options: { readonly trigger?: string; readonly eventId?: string } = {}): Promise<void> {
     const open = await this.#openFor(access);
@@ -380,11 +398,7 @@ export class ProctorService {
     if (policy.snapshotEverySeconds === null) throw new AttemptError("invalid_state", "This exam takes no webcam photos");
     const image = decodeImage(imageBase64, MAX_SNAPSHOT_BYTES);
     const scope = candidateScope(access.orgId, access.attemptId);
-    const byEvent = options.trigger?.startsWith("event:") === true;
-    const allowed = byEvent ? EVENT_PHOTOS : Math.ceil((open.expiresAt - open.startedAt) / (policy.snapshotEverySeconds * 1000)) * 2 + 10;
-    if ((await this.#o.proctor.countMedia(scope, access.attemptId, "snapshot", open.contest ? (byEvent ? "event" : "interval") : undefined)) >= allowed) {
-      throw new AttemptError("too_many_runs", "More webcam photos than this exam takes");
-    }
+    await this.#underCap(access, open, "snapshot", policy.snapshotEverySeconds, options.trigger, "More webcam photos than this exam takes");
     try {
       await this.#o.proctor.addMedia(scope, access.attemptId, "snapshot", image, new Date(this.#o.now()), {
         ...(options.trigger === undefined ? {} : { trigger: options.trigger }),
@@ -416,11 +430,7 @@ export class ProctorService {
     const image = decodeImage(imageBase64, MAX_SCREEN_BYTES);
     if (image[0] !== 0xff) throw new AttemptError("invalid_proctoring", "A picture of the screen is a JPEG");
     const scope = candidateScope(access.orgId, access.attemptId);
-    const byEvent = trigger.startsWith("event:");
-    const allowed = byEvent ? EVENT_PHOTOS : Math.ceil((open.expiresAt - open.startedAt) / (every * 1000)) * 2 + 10;
-    if ((await this.#o.proctor.countMedia(scope, access.attemptId, "screen", byEvent ? "event" : "interval")) >= allowed) {
-      throw new AttemptError("too_many_runs", "More pictures of the screen than this exam takes");
-    }
+    await this.#underCap(access, open, "screen", every, trigger, "More pictures of the screen than this exam takes");
     try {
       await this.#o.proctor.addMedia(scope, access.attemptId, "screen", image, new Date(this.#o.now()), { trigger, ...(eventId === undefined ? {} : { eventId }) });
     } catch (error) {
@@ -560,8 +570,30 @@ export class ProctorService {
 
   // --- the invigilator's side -------------------------------------------------
 
+  /**
+   * A proctored contest's attempt is read only as every contest route reads it (contest-access.ts contestStaff, §5.1):
+   * by a person, never an API key, who sees contests (contest:read). Its photos, events and typing leave no other way,
+   * one attempt at a time included. Any other exam's attempt is attempt:read's, as before.
+   */
+  async #contestRule(actor: Actor, attemptId: AttemptId): Promise<void> {
+    const key = `${actor.orgId}/${attemptId}`;
+    let examId: string | null = this.#examOf.get(key) ?? null;
+    if (examId === null) {
+      examId = await this.#o.proctor.examOf(staffScope(actor.orgId), attemptId);
+      if (examId === null) return;
+      // An attempt sits one exam for good: the wall's photos (24 a page, every few seconds) do not each look it up.
+      if (this.#examOf.size > 50_000) this.#examOf.clear();
+      this.#examOf.set(key, examId);
+    }
+    if ((await this.#exam(actor.orgId, examId))?.policy.mode !== "contest") return;
+    if (actor.kind !== "user") throw new ContestError(403, PEOPLE_RUN_CONTESTS.error, PEOPLE_RUN_CONTESTS.message);
+    const refusal = refusalOf(actor, "contest:read");
+    if (refusal !== null) throw new ContestError(403, refusal.error, refusal.message);
+  }
+
   async view(actor: Actor, attemptId: AttemptId): Promise<ProctoringView> {
     if (!can(actor, "attempt:read")) throw new Forbidden("attempt:read");
+    await this.#contestRule(actor, attemptId);
     const scope = staffScope(actor.orgId);
     const { opened } = await this.#o.store.loadBoth(scope, attemptId);
     const first = opened[0]?.event;
@@ -598,6 +630,7 @@ export class ProctorService {
   /** How each code answer of an attempt was written, for playback (G4). */
   async playback(actor: Actor, attemptId: AttemptId): Promise<readonly CodePlayback[]> {
     if (!can(actor, "attempt:read")) throw new Forbidden("attempt:read");
+    await this.#contestRule(actor, attemptId);
     let batches;
     try {
       batches = await this.#o.proctor.timeline(staffScope(actor.orgId), attemptId);
@@ -620,6 +653,7 @@ export class ProctorService {
   /** One photo, opened, with its hash checked against what was stored. */
   async photo(actor: Actor, attemptId: AttemptId, mediaId: string): Promise<{ image: Buffer; type: string }> {
     if (!can(actor, "attempt:read")) throw new Forbidden("attempt:read");
+    await this.#contestRule(actor, attemptId);
     let opened;
     try {
       opened = await this.#o.proctor.open(staffScope(actor.orgId), attemptId, mediaId);

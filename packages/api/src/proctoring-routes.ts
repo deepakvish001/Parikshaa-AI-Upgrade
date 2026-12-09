@@ -68,7 +68,8 @@ export function registerProctoringRoutes(routes: Routes, deps: ProctoringRouteDe
       schema: {
         tags: CANDIDATE,
         summary: "A webcam photo, at the exam's interval",
-        description: "A contest's page also sends one for an event it saw (no face, more than one), naming it as the trigger; at most 60 of those.",
+        description:
+          "Capped at twice as many as the interval allows, plus ten (429 past it). A contest's page also sends one for an event it saw (no face, more than one), naming it as the trigger; at most 60 of those, apart.",
         security: [{ attemptToken: [] }],
         body: z.object({
           image: base64Image,
@@ -164,7 +165,8 @@ export function registerProctoringRoutes(routes: Routes, deps: ProctoringRouteDe
       schema: {
         tags: TAG,
         summary: "How each code answer of an attempt was written, to play back",
-        description: "The editor's changes in order, with every paste and how many were large. Signals for a person to weigh; none of it decides anything.",
+        description:
+          "The editor's changes in order, with every paste and how many were large. Signals for a person to weigh; none of it decides anything. A proctored contest's attempt only to a person (never an API key) with contest:read.",
         security: SECURED,
         params: S.attemptParams,
         response: {
@@ -197,7 +199,7 @@ export function registerProctoringRoutes(routes: Routes, deps: ProctoringRouteDe
       schema: {
         tags: TAG,
         summary: "An attempt's identity photos, webcam photos and browser events",
-        description: "Observations for a person to weigh; none of it decides anything.",
+        description: "Observations for a person to weigh; none of it decides anything. A proctored contest's attempt only to a person (never an API key) with contest:read.",
         security: SECURED,
         params: S.attemptParams,
         response: {
@@ -230,7 +232,8 @@ export function registerProctoringRoutes(routes: Routes, deps: ProctoringRouteDe
       schema: {
         tags: TAG,
         summary: "One proctoring photo, as an image",
-        description: "Opened from its seal and checked against its hash. A photo never changes: kept privately by the browser for five minutes, so the live wall does not fetch it again every few seconds.",
+        description:
+          "Opened from its seal and checked against its hash. A photo never changes: kept privately by the browser for five minutes, so the live wall does not fetch it again every few seconds. A proctored contest's attempt only to a person (never an API key) with contest:read.",
         security: SECURED,
         params: z.object({ attemptId: z.string().min(1), mediaId: z.string().min(1) }),
       },
