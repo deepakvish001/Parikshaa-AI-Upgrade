@@ -62,17 +62,19 @@ describe("the webcam over the contest", () => {
   const dark = { level: 0.5 };
   const light = () => ({ read: () => dark.level, stop: vi.fn() });
 
-  it("takes a photo at once and at the interval, and one for a finding at most every 10 seconds", async () => {
+  it("takes a photo at once and at the interval, and one for a finding at most every 10 seconds, each saying why", async () => {
     const { camera } = fakeCamera();
     const sent: string[] = [];
-    const webcam = startWebcam({ report: collect(), everySeconds: 60, send: async (p) => void sent.push(p), camera, light });
+    const triggers: string[] = [];
+    const webcam = startWebcam({ report: collect(), everySeconds: 60, send: async (p, trigger) => void (sent.push(p), triggers.push(trigger)), camera, light });
     expect(sent).toEqual(["photo1"]);
-    expect(webcam.photo()).toBe(true);
-    expect(webcam.photo()).toBe(false);
+    expect(webcam.photo("event:no_face")).toBe(true);
+    expect(webcam.photo("event:many_faces")).toBe(false);
     await vi.advanceTimersByTimeAsync(EVENT_PHOTO_EVERY_MS);
-    expect(webcam.photo()).toBe(true);
+    expect(webcam.photo("event:many_faces")).toBe(true);
     await vi.advanceTimersByTimeAsync(60_000 - EVENT_PHOTO_EVERY_MS);
     expect(sent).toHaveLength(4);
+    expect(triggers).toEqual(["interval", "event:no_face", "event:many_faces", "interval"]);
     webcam.stop();
     // The lobby's camera is the lobby's to stop.
     expect(camera.stop).not.toHaveBeenCalled();
@@ -89,7 +91,7 @@ describe("the webcam over the contest", () => {
     vi.setSystemTime(5_000);
     first.end();
     expect(webcam.on()).toBe(false);
-    expect(webcam.photo()).toBe(false);
+    expect(webcam.photo("event:no_face")).toBe(false);
     vi.setSystemTime(9_000);
     await expect(webcam.restart()).resolves.toBe(true);
     expect(report.seen).toEqual([{ kind: "camera_off" }, { kind: "camera_on", detail: { awayMs: 4_000, from: "camera_off" } }]);

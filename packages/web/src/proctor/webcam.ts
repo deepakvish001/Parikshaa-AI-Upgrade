@@ -2,13 +2,15 @@ import { openCamera, type Camera } from "../camera.ts";
 import { videoFrames } from "./face.ts";
 import { virtualCameraOfStream } from "./virtual-camera.ts";
 import type { Report, Stop } from "./report.ts";
+import type { SnapshotTrigger } from "./transport.ts";
 
 /**
  * The webcam during a proctored contest (docs/learn/CONTEST.md §6.2; lane C2), in Strict and Maximum:
  *
  * - a photo every `snapshotEverySeconds` (320 px wide, JPEG 0.6; half that and a third as often in low-bandwidth mode),
- *   and one at once when a check finds something (no face, two faces, the window left), at most one every
- *   {@link EVENT_PHOTO_EVERY_MS} and {@link EVENT_PHOTOS_MAX} in an attempt;
+ *   sent as the interval's, and one at once when a check finds something (no face, two faces), sent with the finding
+ *   as its trigger (`event:no_face`), so a reviewer sees which finding it is for and the server counts it apart; at most
+ *   one every {@link EVENT_PHOTO_EVERY_MS} and {@link EVENT_PHOTOS_MAX} in an attempt, as the server allows;
  * - the camera stopping (unplugged, permission withdrawn): `camera_off`, and on {@link Webcam.restart} `camera_on
  *   { awayMs, from: "camera_off" }`;
  * - the lens covered (the picture's light under {@link DARK_LEVEL} for {@link DARK_MS}): `camera_blocked`, and when there
@@ -54,7 +56,8 @@ export function lightOf(pixels: Uint8ClampedArray): number {
 export interface WebcamOptions {
   readonly report: Report;
   readonly everySeconds: number | null;
-  readonly send: (image: string) => Promise<void>;
+  /** Sends a photo, with why it was taken. */
+  readonly send: (image: string, trigger: SnapshotTrigger) => Promise<void>;
   /** The camera the lobby opened; else one is opened here. */
   readonly camera?: Camera | null;
   readonly open?: () => Promise<Camera>;
@@ -69,8 +72,8 @@ export interface WebcamOptions {
 export interface Webcam {
   on(): boolean;
   stream(): MediaStream | null;
-  /** A photo now, for a finding. False when too soon after the last, or the camera is off. */
-  photo(): boolean;
+  /** A photo now, for a finding (`event:no_face`). False when too soon after the last, or the camera is off. */
+  photo(trigger: `event:${string}`): boolean;
   /** Ask for the camera again, from a click on the overlay. */
   restart(): Promise<boolean>;
   stop: Stop;
@@ -108,9 +111,9 @@ export function startWebcam(options: WebcamOptions): Webcam {
   let light: { read(): number | null; stop: Stop } | null = null;
   let lightState: LightState = { darkSince: null, reported: false };
 
-  const shoot = () => {
+  const shoot = (trigger: SnapshotTrigger) => {
     if (camera === null) return;
-    void options.send(camera.capture(lite ? 160 : 320, lite ? 0.5 : 0.6)).catch(() => undefined);
+    void options.send(camera.capture(lite ? 160 : 320, lite ? 0.5 : 0.6), trigger).catch(() => undefined);
   };
   const detach = () => {
     clearInterval(interval);
@@ -133,8 +136,8 @@ export function startWebcam(options: WebcamOptions): Webcam {
       options.onState?.(false);
     });
     if (options.everySeconds !== null) {
-      shoot();
-      interval = setInterval(shoot, options.everySeconds * 1000 * (lite ? 3 : 1));
+      shoot("interval");
+      interval = setInterval(() => shoot("interval"), options.everySeconds * 1000 * (lite ? 3 : 1));
     }
     light = (options.light ?? streamLight)(c.stream);
     lightTimer = setInterval(() => {
@@ -163,12 +166,12 @@ export function startWebcam(options: WebcamOptions): Webcam {
   return {
     on: () => camera !== null,
     stream: () => camera?.stream ?? null,
-    photo() {
+    photo(trigger) {
       const t = now();
       if (camera === null || eventPhotos >= EVENT_PHOTOS_MAX || t - lastEventPhoto < EVENT_PHOTO_EVERY_MS) return false;
       lastEventPhoto = t;
       eventPhotos++;
-      shoot();
+      shoot(trigger);
       return true;
     },
     async restart() {

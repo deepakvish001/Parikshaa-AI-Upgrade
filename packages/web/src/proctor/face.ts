@@ -15,7 +15,8 @@ import type { Report, Stop } from "./report.ts";
  *   { awayMs, from: "face_turned" }`. Only sideways: looking down at the keyboard is ordinary, so up and down are not
  *   counted;
  * - the model could not load or run: `face_check_unavailable`, once, and the beat says "unavailable" (the server
- *   counts how long none came).
+ *   counts how long none came). A load that failed (the network for a moment, a deploy) is tried again,
+ *   {@link FACE_RETRY_MS} on and then less often, and the check starts when one works.
  *
  * Low light makes faces harder to find: the detector's threshold is low (0.4) and a dark frame is not "unavailable";
  * a covered lens is the webcam's to report (`camera_blocked`, webcam.ts). All of it is an observation for a reviewer.
@@ -37,6 +38,9 @@ export const TURNED_YAW = 0.35;
 export const TURNED_MS = 6_000;
 /** The detector's lowest score for a face (face-model.ts): low, for dim rooms. */
 export const FACE_SCORE = 0.4;
+/** After a failed load of the model, the next try: this long, then twice as long each time, at most {@link FACE_RETRY_MAX_MS}. */
+export const FACE_RETRY_MS = 5_000;
+export const FACE_RETRY_MAX_MS = 60_000;
 
 /** A face found in a frame: its box as shares of the frame (0 to 1), and how far it is turned sideways (−1 to 1; null when not known). */
 export interface FoundFace {
@@ -253,10 +257,13 @@ export async function probeFace(source: ProbeSource, load: () => Promise<FaceDet
 export interface FaceCheckOptions {
   readonly report: Report;
   readonly frames: DrawFrame;
-  /** The model; a promise so the check starts while it loads, and says "unavailable" if it fails. */
-  readonly detector: Promise<FaceDetector>;
-  /** A finding wants a webcam photo for the reviewer. */
-  readonly onPhoto?: (reason: string) => void;
+  /**
+   * Loads the model (once for the page: {@link loadFaceDetector}, or the lobby's load still on its way). Called again
+   * after a failure, {@link FACE_RETRY_MS} on and then less often; the check says "unavailable" until one works.
+   */
+  readonly load: () => Promise<FaceDetector>;
+  /** A finding wants a webcam photo for the reviewer: `event:<kind>`, the photo's trigger. */
+  readonly onPhoto?: (trigger: `event:${FaceFinding["kind"]}`) => void;
   /** The status changed, for the beat and the page. */
   readonly onStatus?: (status: FaceStatus | null) => void;
   readonly doc?: Document;
@@ -309,16 +316,26 @@ export function startFaceCheck(options: FaceCheckOptions): Stop {
     }, every);
   };
 
-  options.detector.then(
-    (d) => {
-      if (stopped) return;
-      detector = d;
-      schedule();
-    },
-    () => {
-      if (!stopped) apply(faceUnavailableStep(state));
-    },
-  );
+  let retryMs = FACE_RETRY_MS;
+  const load = () => {
+    if (stopped) return;
+    Promise.resolve()
+      .then(options.load)
+      .then(
+        (d) => {
+          if (stopped) return;
+          detector = d;
+          schedule();
+        },
+        () => {
+          if (stopped) return;
+          apply(faceUnavailableStep(state));
+          timer = setTimeout(load, retryMs);
+          retryMs = Math.min(retryMs * 2, FACE_RETRY_MAX_MS);
+        },
+      );
+  };
+  load();
   return () => {
     stopped = true;
     clearTimeout(timer);

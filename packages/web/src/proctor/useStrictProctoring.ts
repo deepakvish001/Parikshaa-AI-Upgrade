@@ -8,14 +8,15 @@ import { startBeat, type Beat } from "./beat.ts";
 import { CopyRegistry, guardClipboard } from "./clipboard.ts";
 import { watchDevtools } from "./devtools.ts";
 import { eventQueue, type EventQueue } from "./event-queue.ts";
-import { loadFaceDetector, startFaceCheck, videoFrames, type FaceDetector, type FaceStatus } from "./face.ts";
+import { loadFaceDetector, startFaceCheck, videoFrames, FACE_RETRY_MAX_MS, FACE_RETRY_MS, type FaceDetector, type FaceStatus } from "./face.ts";
 import { watchFocus, type FocusWatch } from "./focus.ts";
-import { enterFullscreen, overlayOf, watchFullscreen, type FullscreenWatch } from "./fullscreen.ts";
+import { enterFullscreen, overlayOf, watchFullscreen, type FullscreenOverlay, type FullscreenWatch } from "./fullscreen.ts";
 import { guardKeys } from "./keys.ts";
 import { photoQueue } from "./photo-queue.ts";
+import { records } from "./records.ts";
 import type { Report, Stop } from "./report.ts";
 import { startScreenPhotos, type ScreenPhotos } from "./screen-snapshots.ts";
-import type { ProctorTransport } from "./transport.ts";
+import type { ProctorTransport, SnapshotTrigger } from "./transport.ts";
 import { startWebcam, type Webcam } from "./webcam.ts";
 
 /**
@@ -24,10 +25,12 @@ import { startWebcam, type Webcam } from "./webcam.ts";
  * The contest's policy says what runs (§6.1: Standard, Strict, Maximum, or the admin's own mix); `phase` says when:
  *
  * - "lobby" (the attempt exists, the contest has not started): the beat, the event queue, and the face model loading
- *   in the background, so nothing large arrives at the start;
+ *   in the background (tried again if it fails), so nothing large arrives at the start;
  * - "live": everything the policy asks for (full screen, focus, clipboard, keys, developer tools, webcam photos and the
  *   face check, the shared screen and its pictures, a second screen, sound);
- * - "done": all stopped, the last events sent.
+ * - "done": all stopped; what still waits is sent, and kept on the device if it cannot go. Before it submits, the page
+ *   awaits {@link StrictProctoring.flush}: the server refuses events on a submitted attempt, so what waits must go
+ *   first.
  *
  * Everything reported goes through `transport` (C0b's ProctorTransport, filled by the page's contest client; null
  * until the page has one, and nothing runs), the
@@ -59,7 +62,11 @@ export interface StrictProctoringOptions {
   readonly letter?: string | null;
   /** The phone's state, as the page knows it (lane C7). */
   readonly eye?: EyeBeat;
-  /** The exits from full screen reached `autoSubmitAfter`: the page submits the contest. */
+  /**
+   * The exits from full screen reached `autoSubmitAfter`: the page submits the contest. Called once the events that
+   * wait have gone (or could not), and again on a load that finds the limit reached (the submit may not have gone);
+   * `fullscreen.submitted` says it is due, for a page that must try again when the network is back.
+   */
   readonly onAutoSubmit?: () => void;
   /** Each beat's answer: the time, a pause, warnings, announcements, the board's version. */
   readonly onAnswer?: (answer: BeatAnswer) => void;
@@ -77,8 +84,8 @@ export interface StrictProctoringOptions {
 }
 
 export interface StrictProctoring {
-  /** The full-screen overlay: shown when out, the exits counted, and whether the next one submits. */
-  readonly fullscreen: { readonly show: boolean; readonly counted: number; readonly limit: number | null; readonly lastChance: boolean } | null;
+  /** The full-screen overlay: shown when out, the exits counted, whether the next one submits, and whether a submit is due. */
+  readonly fullscreen: FullscreenOverlay | null;
   /** From a click: full screen again. */
   enterFullscreen(): Promise<boolean>;
   /** The next exit from full screen, within 5 s, is the page's own doing (a permission prompt): not counted. */
@@ -97,6 +104,11 @@ export interface StrictProctoring {
   readonly online: boolean;
   /** Events waiting on the device. */
   readonly queued: number;
+  /**
+   * Send every event that waits, for at most 5 seconds: the page awaits it before it submits (Finish, or the time up),
+   * since the server refuses events on a submitted attempt. True when all went; what could not go stays on the device.
+   */
+  flush(): Promise<boolean>;
   /** A sample's Copy button: what it copies may be pasted in the page. */
   noteCopy(text: string): void;
   /** Report an event the page sees itself. */
@@ -145,12 +157,39 @@ export function useStrictProctoring(transport: ProctorTransport | null, policy: 
   const key = policyKey(policy);
   const { attemptId } = options;
 
-  // The face model loads in the lobby, once: the start brings nothing large.
+  /** The face model, loaded once; a load that failed is forgotten, so the next call tries again. */
+  const loadModel = useCallback((): Promise<FaceDetector> => {
+    if (detector.current === null) {
+      const loading = (latest.current.loadDetector ?? loadFaceDetector)();
+      detector.current = loading;
+      loading.catch(() => {
+        if (detector.current === loading) detector.current = null;
+      });
+    }
+    return detector.current;
+  }, []);
+
+  // The face model loads in the lobby, so the start brings nothing large; a load that fails (the network for a moment)
+  // is tried again while the lobby lasts. Live, the face check loads it, and tries again, itself.
   useEffect(() => {
-    if (phase === "done" || policy?.faceCheck !== true || detector.current !== null) return;
-    detector.current = (latest.current.loadDetector ?? loadFaceDetector)();
-    detector.current.catch(() => undefined);
-  }, [phase, key]);
+    if (phase !== "lobby" || policy?.faceCheck !== true) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let wait = FACE_RETRY_MS;
+    const load = () => {
+      if (stopped) return;
+      loadModel().catch(() => {
+        if (stopped) return;
+        timer = setTimeout(load, wait);
+        wait = Math.min(wait * 2, FACE_RETRY_MAX_MS);
+      });
+    };
+    load();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [phase, key, loadModel]);
 
   // The beat and the event queue: one of each from the lobby to the end, so nothing is sent twice in between.
   const active = phase !== "done" && policy !== null && transport !== null;
@@ -159,7 +198,9 @@ export function useStrictProctoring(transport: ProctorTransport | null, policy: 
     const o = latest.current;
     const storage = o.storage === undefined ? (typeof localStorage === "undefined" ? null : localStorage) : o.storage;
     const onRefused = (error: unknown) => latest.current.onRefused?.(error);
-    const queue = eventQueue({ transport, attemptId, storage, onSize: setQueued, onRefused });
+    // A page that closes while the beat says offline keeps its events on the device for the next load (called only
+    // then, once `s` is made).
+    const queue = eventQueue({ transport, attemptId, storage, onSize: setQueued, onRefused, online: () => s.beat?.online() !== false });
     const s: Session = { storage, queue, beat: null, fullscreen: null, focus: null, webcam: null, screenPhotos: null, watchShare: noShare, shareOffSince: null };
     s.beat = startBeat({
       transport,
@@ -182,13 +223,15 @@ export function useStrictProctoring(transport: ProctorTransport | null, policy: 
       onOnline: (on) => {
         live.current.online = on;
         setOnline(on);
+        // The server answers again: what waited goes now.
+        if (on) void queue.flush();
       },
     });
     session.current = s;
     return () => {
       s.beat?.stop();
       queue.stop();
-      void queue.flush();
+      void queue.drain();
       if (session.current === s) session.current = null;
     };
   }, [active, attemptId, transport]);
@@ -199,7 +242,10 @@ export function useStrictProctoring(transport: ProctorTransport | null, policy: 
     if (phase !== "live" || policy === null || transport === null || s === null) return;
     const o = latest.current;
     const { storage, queue } = s;
-    const report = queue.report;
+    // Only what the policy records: the server refuses the rest (records.ts). What it does not record is still done.
+    const report: Report = (kind, detail) => {
+      if (records(policy, kind)) queue.report(kind, detail);
+    };
     const stops: Stop[] = [];
     const shoot = (trigger: `event:${string}`) => s.screenPhotos?.shoot(trigger);
     const onRefused = (error: unknown) => latest.current.onRefused?.(error);
@@ -214,10 +260,8 @@ export function useStrictProctoring(transport: ProctorTransport | null, policy: 
           live.current.fullscreen = state.inFullscreen;
           setFullscreen(overlayOf(state));
         },
-        onAutoSubmit: () => {
-          void queue.flush();
-          latest.current.onAutoSubmit?.();
-        },
+        // The exit that reached the limit, and what waits before it, reach the server before the submit does.
+        onAutoSubmit: () => void queue.drain().then(() => latest.current.onAutoSubmit?.()),
       });
       stops.push(() => s.fullscreen?.stop());
     } else {
@@ -248,11 +292,11 @@ export function useStrictProctoring(transport: ProctorTransport | null, policy: 
 
     // The webcam: photos at the interval, and for what the face check finds.
     if (policy.snapshotEverySeconds !== null || policy.faceCheck === true) {
-      const photos = photoQueue<string>((image) => transport.snapshot(image), undefined, onRefused);
+      const photos = photoQueue<{ readonly image: string; readonly trigger: SnapshotTrigger }>((p) => transport.snapshot(p.image, { trigger: p.trigger }), undefined, onRefused);
       const webcam = startWebcam({
         report,
         everySeconds: policy.snapshotEverySeconds,
-        send: (image) => photos.send(image),
+        send: (image, trigger) => photos.send({ image, trigger }),
         camera: o.camera ?? null,
         ...(o.openCamera === undefined ? {} : { open: o.openCamera }),
         lite: o.lite === true,
@@ -264,13 +308,12 @@ export function useStrictProctoring(transport: ProctorTransport | null, policy: 
       s.webcam = webcam;
       stops.push(() => webcam.stop());
       if (policy.faceCheck === true) {
-        detector.current ??= (o.loadDetector ?? loadFaceDetector)();
         let frames: { draw: (c: HTMLCanvasElement) => boolean; stop: Stop } | null = null;
         let framesOf: MediaStream | null = null;
         stops.push(
           startFaceCheck({
             report,
-            detector: detector.current,
+            load: loadModel,
             frames: (canvas) => {
               const stream = webcam.stream();
               if (stream !== framesOf) {
@@ -280,7 +323,8 @@ export function useStrictProctoring(transport: ProctorTransport | null, policy: 
               }
               return frames?.draw(canvas) ?? false;
             },
-            onPhoto: () => webcam.photo(),
+            // The photo says which finding it is for (`event:no_face`).
+            onPhoto: (trigger) => webcam.photo(trigger),
             onStatus: (status) => {
               live.current.face = status;
               setFace(status);
@@ -331,9 +375,9 @@ export function useStrictProctoring(transport: ProctorTransport | null, policy: 
       });
     }
 
-    // A second screen: recorded with the screen shared (a hiring exam's secure mode too), or when the policy names
-    // one (`singleScreen`); with the share, a picture of the screen goes with it.
-    if (policy.screenShare === true || policy.singleScreen !== undefined) {
+    // A second screen: seen only with the screen shared (core proctoringProblems; the server records it only then), and
+    // a picture of the screen goes with it.
+    if (policy.screenShare === true) {
       let extended = extendedDisplay();
       setSecondScreen(extended);
       if (extended) {
@@ -406,7 +450,12 @@ export function useStrictProctoring(transport: ProctorTransport | null, policy: 
     return s.webcam.restart();
   }, []);
 
-  const report = useCallback<Report>((kind, detail) => session.current?.queue.report(kind, detail), []);
+  const policyNow = useRef(policy);
+  policyNow.current = policy;
+  const report = useCallback<Report>((kind, detail) => {
+    const p = policyNow.current;
+    if (p !== null && records(p, kind)) session.current?.queue.report(kind, detail);
+  }, []);
 
   return {
     fullscreen: phase === "live" && policy?.fullscreen?.enforce === true ? fullscreen : null,
@@ -420,6 +469,7 @@ export function useStrictProctoring(transport: ProctorTransport | null, policy: 
     secondScreen,
     online,
     queued,
+    flush: useCallback(() => session.current?.queue.drain() ?? Promise.resolve(true), []),
     noteCopy: useCallback((text: string) => registry.current.note(text), []),
     report,
     serverNow: useCallback(() => session.current?.beat?.serverNow() ?? Date.now(), []),

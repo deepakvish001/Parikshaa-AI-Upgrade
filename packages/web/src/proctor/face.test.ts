@@ -7,6 +7,8 @@ import {
   yawOf,
   FACE_EVERY_CPU_MS,
   FACE_EVERY_MS,
+  FACE_RETRY_MAX_MS,
+  FACE_RETRY_MS,
   FACE_START,
   MANY_FACE_AREA,
   NO_FACE_MS,
@@ -116,7 +118,7 @@ describe("running the check", () => {
     const onPhoto = vi.fn();
     const statuses: (string | null)[] = [];
     const d = detector([ONE, TWO, TWO, ONE]);
-    const stop = startFaceCheck({ report, frames: () => true, detector: Promise.resolve(d), onPhoto, onStatus: (s) => statuses.push(s) });
+    const stop = startFaceCheck({ report, frames: () => true, load: async () => d, onPhoto, onStatus: (s) => statuses.push(s) });
     await vi.advanceTimersByTimeAsync(FACE_EVERY_MS * 4 + 10);
     expect(d.calls).toBe(4);
     expect(report.seen).toEqual([{ kind: "many_faces", detail: { count: 2 } }]);
@@ -131,7 +133,7 @@ describe("running the check", () => {
     const report = collect();
     const d = detector([ONE], "cpu");
     let frames = 0;
-    const stop = startFaceCheck({ report, frames: () => ++frames > 1, detector: Promise.resolve(d) });
+    const stop = startFaceCheck({ report, frames: () => ++frames > 1, load: async () => d });
     await vi.advanceTimersByTimeAsync(FACE_EVERY_CPU_MS * 3 + 10);
     expect(frames).toBe(3);
     expect(d.calls).toBe(2);
@@ -141,16 +143,43 @@ describe("running the check", () => {
   it("says unavailable when the model does not load, or fails", async () => {
     const report = collect();
     const statuses: (string | null)[] = [];
-    startFaceCheck({ report, frames: () => true, detector: Promise.reject(new Error("no webgl, no cpu")), onStatus: (s) => statuses.push(s) });
+    const stopFirst = startFaceCheck({ report, frames: () => true, load: () => Promise.reject(new Error("no webgl, no cpu")), onStatus: (s) => statuses.push(s) });
     await vi.advanceTimersByTimeAsync(10);
     expect(report.seen).toEqual([{ kind: "face_check_unavailable" }]);
     expect(statuses).toEqual(["unavailable"]);
+    // Tried again, less and less often, and said once.
+    await vi.advanceTimersByTimeAsync(FACE_RETRY_MS * 7);
+    expect(report.seen).toEqual([{ kind: "face_check_unavailable" }]);
+    stopFirst();
 
     const again = collect();
     const broken: FaceDetector = { backend: "webgl", detect: async () => Promise.reject(new Error("context lost")) };
-    const stop = startFaceCheck({ report: again, frames: () => true, detector: Promise.resolve(broken) });
+    const stop = startFaceCheck({ report: again, frames: () => true, load: async () => broken });
     await vi.advanceTimersByTimeAsync(FACE_EVERY_MS * 3 + 10);
     expect(again.seen).toEqual([{ kind: "face_check_unavailable" }]);
     stop();
+  });
+
+  it("tries a failed load again, and checks once one works", async () => {
+    // The model's files did not come (the network for a moment, a deploy): 5 s on, then 10 s on, it is asked again.
+    const report = collect();
+    const statuses: (string | null)[] = [];
+    const d = detector([ONE]);
+    const load = vi.fn(async () => (load.mock.calls.length < 3 ? Promise.reject(new Error("404 /proctor-model")) : d));
+    const stop = startFaceCheck({ report, frames: () => true, load, onStatus: (s) => statuses.push(s) });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(statuses).toEqual(["unavailable"]);
+    await vi.advanceTimersByTimeAsync(FACE_RETRY_MS);
+    expect(load).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(FACE_RETRY_MS * 2);
+    expect(load).toHaveBeenCalledTimes(3);
+    await vi.advanceTimersByTimeAsync(FACE_EVERY_MS + 10);
+    expect(d.calls).toBe(1);
+    expect(statuses).toEqual(["unavailable", "one"]);
+    expect(report.seen).toEqual([{ kind: "face_check_unavailable" }]);
+    stop();
+    await vi.advanceTimersByTimeAsync(FACE_RETRY_MAX_MS);
+    expect(load).toHaveBeenCalledTimes(3);
   });
 });
