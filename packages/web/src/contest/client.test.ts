@@ -101,6 +101,14 @@ async function callEverything(c: ContestClient): Promise<void> {
     () => c.claimEye("PRKS-ABCDEFGHJK", "phone-12345"),
     () => c.eyePhoto({ image: "x", kind: "room" }),
     () => c.eyeEvents(["phone_backgrounded"]),
+    () => c.proctorEvents([{ kind: "fullscreen_exit", clientAt: 1_767_000_000_000, detail: { n: 1 } }]),
+    () => c.snapshot("x".repeat(120)),
+    () => c.identity("x".repeat(120), "y".repeat(120)),
+    () => c.finish(),
+    () => c.announcements(),
+    () => c.saveDraft("q_abcdefghijklmnopqrstuv", "{}"),
+    () => c.savedCode(),
+    () => c.timeline("q_abcdefghijklmnopqrstuv", [{ t: 1, at: 0, del: 0, ins: "a" }]),
   ];
   for (const call of calls) await call();
 }
@@ -123,7 +131,7 @@ describe("the contest client", () => {
   it("calls only routes the contract has, by their method, with the credential each asks for", async () => {
     answer();
     await callEverything(client());
-    expect(seen.length).toBe(36);
+    expect(seen.length).toBe(44);
     for (const request of seen) {
       const path = template(request.url);
       const operation = spec.paths[path]?.[request.method.toLowerCase()];
@@ -203,6 +211,19 @@ describe("the contest client", () => {
       .catch((e: unknown) => e);
     expect(refused).toBeInstanceOf(ApiError);
     expect(refused).toMatchObject({ status: 409, code: "device_in_use", detail: { since: "2027-01-10T04:20:00.000Z", sameNetwork: true } });
+  });
+
+  it("sends the page's events with their own clock and detail, and keepalive only for a batch that fits", async () => {
+    answer();
+    const c = client();
+    await c.proctorEvents([{ kind: "tab_hidden", clientAt: 5, detail: { awayMs: 3000 } }, { kind: "blur", clientAt: 6 }], { keepalive: true });
+    expect(seen[0]!.keepalive).toBe(true);
+    expect(JSON.parse(String(seen[0]!.body))).toEqual({ events: [{ kind: "tab_hidden", clientAt: 5, detail: { awayMs: 3000 } }, { kind: "blur", clientAt: 6 }] });
+    const big = Array.from({ length: 50 }, (_, i) => ({ kind: "paste_blocked" as const, clientAt: i, detail: { note: "x".repeat(2000) } }));
+    await expect(c.proctorEvents(big, { keepalive: true })).rejects.toThrow(TypeError);
+    expect(seen).toHaveLength(1);
+    await c.proctorEvents(big);
+    expect(seen[1]!.keepalive).toBe(false);
   });
 
   it("escapes what goes in a path", async () => {
