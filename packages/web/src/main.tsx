@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+import { StrictMode, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { App } from "./App.tsx";
@@ -25,13 +25,26 @@ if (practiceSite !== null) {
 // Learn v2's shell in its place, only where the flag `learn_v2` is on (learn/flag.ts).
 const learnV2 = practiceSite !== null && learnV2On(window.location.search, import.meta.env.VITE_LEARN_V2, deviceStore());
 
+// A proctored contest's phone camera (docs/learn/CONTEST.md §3.2 E1): /eye/<code>, opened on a phone from the
+// laptop's QR, or /eye to type the code. A page of its own, loaded only there.
+const EyeApp = lazy(() => import("./contest/EyeApp.tsx"));
+const eyePage = /^\/eye(?:\/|$)/.test(window.location.pathname);
+
 const root = document.getElementById("root");
 if (root === null) throw new Error("No #root element");
 
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      {practiceSite === null ? <App /> : <PracticeRoot site={practiceSite} learnV2={learnV2} />}
+      {eyePage ? (
+        <Suspense fallback={<p role="status">Loading…</p>}>
+          <EyeApp />
+        </Suspense>
+      ) : practiceSite === null ? (
+        <App />
+      ) : (
+        <PracticeRoot site={practiceSite} learnV2={learnV2} />
+      )}
     </QueryClientProvider>
   </StrictMode>,
 );
