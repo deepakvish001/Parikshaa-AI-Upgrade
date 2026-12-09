@@ -1,5 +1,7 @@
-import type { CandidateQuestion, ProctoringPolicy } from "@parikshaa/core/browser";
-import { ApiError, type RunOutcome } from "../api.ts";
+import type { CandidateQuestion, ProctoringPolicy, TimelineOp } from "@parikshaa/core/browser";
+import { ApiError, type Announcement, type RunOutcome } from "../api.ts";
+import { fitsKeepalive, type PageEvent } from "../proctor/transport.ts";
+import { syncClockFromHeader } from "./time.ts";
 
 /**
  * A proctored contest's API as the web client uses it (docs/learn/CONTEST.md §5.2; lane C0b): a Learn learner's
@@ -545,11 +547,13 @@ export interface ContestCredentials {
 type Credential = "learner" | "attempt" | "eye" | "none";
 
 interface Call {
-  readonly method?: "GET" | "POST" | "DELETE";
+  readonly method?: "GET" | "POST" | "PUT" | "DELETE";
   readonly as: Credential;
   readonly body?: unknown;
   /** Raw bytes rather than JSON. */
   readonly bytes?: Blob | ArrayBuffer;
+  /** Only a batch of events as the page closes (proctor/transport.ts): never a picture. */
+  readonly keepalive?: boolean;
 }
 
 export class ContestClient {
@@ -580,8 +584,10 @@ export class ContestClient {
     const response = await fetch(`${this.#baseUrl}${path}`, {
       method: call.method ?? (call.body === undefined && call.bytes === undefined ? "GET" : "POST"),
       headers: this.#headers(call),
+      ...(call.keepalive === true ? { keepalive: true } : {}),
       ...(call.bytes !== undefined ? { body: call.bytes } : call.body !== undefined ? { body: JSON.stringify(call.body) } : {}),
     });
+    syncClockFromHeader(response.headers?.get("date") ?? null);
     if (!response.ok) {
       const body = (await response.json().catch(() => ({}))) as { error?: string } & Record<string, unknown>;
       const { error, ...detail } = body;
@@ -764,6 +770,61 @@ export class ContestClient {
   /** "Change phone": the phone in use is let go, so a new code pairs another. */
   dropEye(): Promise<void> {
     return this.#none("/attempts/me/eye", { as: "attempt", method: "DELETE" });
+  }
+
+  // --- the attempt's own routes, shared with every exam (§5.2, "purane"), with the tab's device id ---------------------
+
+  /**
+   * A batch of what the page observed (at most 50). The server times each on arrival; the page's clock goes as
+   * `clientAt`. With `keepalive` (the page closing) only when the batch fits a browser's keepalive allowance: one that
+   * does not is refused here, and stays queued on the device for the next load.
+   */
+  proctorEvents(events: readonly PageEvent[], options: { readonly keepalive?: boolean } = {}): Promise<void> {
+    const body = { events: events.map((e) => ({ kind: e.kind, clientAt: e.clientAt, ...(e.detail === undefined ? {} : { detail: e.detail }) })) };
+    if (options.keepalive === true && !fitsKeepalive(JSON.stringify(body))) return Promise.reject(new TypeError("too big to send as the page closes"));
+    return this.#none("/attempts/me/proctor-events", { as: "attempt", body, keepalive: options.keepalive === true });
+  }
+
+  /** A webcam photo: a JPEG, base64. */
+  snapshot(image: string): Promise<void> {
+    return this.#none("/attempts/me/snapshots", { as: "attempt", body: { image } });
+  }
+
+  /** The selfie and the photo ID, from the lobby (§2.1 step 4c). */
+  identity(selfie: string, id: string): Promise<void> {
+    return this.#none("/attempts/me/identity", { as: "attempt", body: { selfie, id } });
+  }
+
+  /** "Finish the contest": the attempt is submitted, every problem's last submission standing. */
+  finish(): Promise<void> {
+    return this.#none("/attempts/me/submit", { as: "attempt", method: "POST" });
+  }
+
+  /** What the invigilators told everyone, oldest first. */
+  async announcements(): Promise<readonly Announcement[]> {
+    return (await this.#json<{ announcements: Announcement[] }>("/attempts/me/announcements", { as: "attempt" })).announcements;
+  }
+
+  /**
+   * What the attempt holds of each question's code: the draft where there is one, else the last answer submitted
+   * (`GET /attempts/me`). A device that takes the contest over starts from it.
+   */
+  async savedCode(): Promise<readonly { readonly questionId: string; readonly answer: string }[]> {
+    const state = await this.#json<{ drafts?: { questionId: string; answer: string; savedAt: number }[]; answers?: { questionId: string; answer: string; submittedAt: number }[] }>("/attempts/me", { as: "attempt" });
+    const latest = new Map<string, { answer: string; at: number }>();
+    for (const a of state.answers ?? []) if ((latest.get(a.questionId)?.at ?? -1) < a.submittedAt) latest.set(a.questionId, { answer: a.answer, at: a.submittedAt });
+    for (const d of state.drafts ?? []) if ((latest.get(d.questionId)?.at ?? -1) < d.savedAt) latest.set(d.questionId, { answer: d.answer, at: d.savedAt });
+    return [...latest].map(([questionId, { answer }]) => ({ questionId, answer }));
+  }
+
+  /** The code so far, kept by the server (so a device taken over starts from it); not an answer until submitted. */
+  saveDraft(questionId: string, answer: string): Promise<void> {
+    return this.#none(`/attempts/me/drafts/${encodeURIComponent(questionId)}`, { as: "attempt", method: "PUT", body: { answer } });
+  }
+
+  /** The editor's changes, for playback and the server's own typing signal (§6.2). */
+  timeline(questionId: string, ops: readonly TimelineOp[]): Promise<void> {
+    return this.#none(`/attempts/me/code/${encodeURIComponent(questionId)}/timeline`, { as: "attempt", body: { ops } });
   }
 
   // --- the phone (§5.2 #77-#79) -----------------------------------------------------------------------------------------
