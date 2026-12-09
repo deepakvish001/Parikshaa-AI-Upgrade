@@ -3,7 +3,7 @@ import type { ContestRecord, ContestSubmissionRecord, PairRecord, StaffRegistrat
 import { contestLine, flat, istTime, type AttemptDevices, type CaseWithAppeal, type ExportEvent, type Names } from "./contest-csv.js";
 import type { ContestExportSource, ExportPhoto } from "./contest-downloads.js";
 import { codeOfSubmission } from "./contest-downloads.js";
-import { A4, fit, monoWrap, Page, pdf, wrap, type Rgb } from "./pdf.js";
+import { A4, fit, monoColumns, monoWrap, Page, pdf, wrap, type Rgb } from "./pdf.js";
 
 /**
  * One candidate's report as a PDF (docs/learn/CONTEST.md §5.12, §5.2 #47; lane C5a): who they are (the selfie and the
@@ -15,14 +15,33 @@ import { A4, fit, monoWrap, Page, pdf, wrap, type Rgb } from "./pdf.js";
  * a person to weigh, and the report says so on every page.
  */
 
+/** The report's size at most (§5.12): past it, the rest is in the ZIP exports, and the report says so. */
+export const REPORT_BYTES = 10 * 1024 * 1024;
 /** Photos in the report at most, by size: the rest are in the photos export, and the report says how many. */
 export const REPORT_PHOTO_BYTES = 8 * 1024 * 1024;
 /** Photos in the strip at most, whatever their size. */
 export const REPORT_PHOTOS = 96;
-/** A program's lines shown before saying how many more are in the code ZIP. */
+/** Rows of the event timeline at most: every kind keeps its share, the most frequent thinned (events.csv has them all). */
+export const REPORT_EVENTS = 2_000;
+/** Lines of code in the whole report at most (the code ZIP has them all). */
+export const REPORT_CODE_LINES = 4_000;
+/** Lines of one program at most. */
 const CODE_LINES = 400;
-/** The strip keeps one photo of each kind per this many minutes, and every photo an event took. */
+/** An event's detail is cut to this before it is fitted to its row: a learner's page chooses what it sends. */
+const DETAIL_CHARS = 240;
+/**
+ * The strip's photos come from the contest's own pages, at most 1280 px on the longest side (§6.5, §6.6): a longer
+ * side is drawn as a box, so a strip of 96 can never ask a viewer to draw more than 96 such photos.
+ */
+const STRIP_MAX_SIDE = 1920;
+/** The strip's ten-minute slots: one photo of each kind in each, then a few of those an event took. */
 const STRIP_EVERY_MS = 10 * 60_000;
+/** Photos an event took, at most, of each kind in one slot. */
+const EVENT_PHOTOS_PER_SLOT = 3;
+/** Room photos at most (§5.3 lets a contest take eight). */
+const ROOM_PHOTOS = 8;
+/** What the pairs, cases and page furniture may take, kept back from the timeline and the code. */
+const RESERVED_BYTES = 512 * 1024;
 
 export interface ReportPhoto extends ExportPhoto {
   readonly image: Uint8Array;
@@ -113,23 +132,105 @@ export function ledgerFacts(ledger: readonly LedgerEntry[]): LedgerFacts {
   return { startedAt, submittedAt, voided, consent, identity, extensions };
 }
 
+/** `n` of `items`, spread evenly from the first to the last. */
+export function spread<T>(items: readonly T[], n: number): T[] {
+  if (n >= items.length) return [...items];
+  if (n <= 0) return [];
+  if (n === 1) return [items[0]!];
+  return Array.from({ length: n }, (_, i) => items[Math.round((i * (items.length - 1)) / (n - 1))]!);
+}
+
 /**
- * The strip: every photo an event took, and one of each kind per ten minutes, oldest first; identity photos are on
- * the first page instead. At most {@link REPORT_PHOTOS}.
+ * The strip, oldest first, at most {@link REPORT_PHOTOS}, sampled across the whole attempt: first the room scan and one
+ * photo of each kind in every ten minutes (thinned evenly if even those are too many), then the photos an event took,
+ * at most three of each kind in ten minutes, a slot at a time in turn. Which photos an event took is the page's
+ * label: a page that labels a flood of photos so cannot push the rest of the attempt out. Identity photos are on the
+ * first page instead.
  */
 export function stripOf(photos: readonly ExportPhoto[]): readonly ExportPhoto[] {
-  const seen = new Set<string>();
-  const strip = [...photos]
-    .sort((a, b) => a.takenAt.localeCompare(b.takenAt))
-    .filter((p) => {
-      if (p.kind === "selfie" || p.kind === "id") return false;
-      if (p.kind === "room" || (p.trigger !== null && p.trigger.startsWith("event:"))) return true;
-      const slot = `${p.kind}:${Math.floor(Date.parse(p.takenAt) / STRIP_EVERY_MS)}`;
-      if (seen.has(slot)) return false;
-      seen.add(slot);
-      return true;
-    });
-  return strip.slice(0, REPORT_PHOTOS);
+  const all = photos.filter((p) => p.kind !== "selfie" && p.kind !== "id").sort((a, b) => a.takenAt.localeCompare(b.takenAt));
+  const slotOf = (p: ExportPhoto): number => Math.floor(Date.parse(p.takenAt) / STRIP_EVERY_MS);
+  const chosen = new Set<ExportPhoto>(spread(
+    all.filter((p) => p.kind === "room"),
+    ROOM_PHOTOS,
+  ));
+  const firstOfSlot = new Set<string>();
+  for (const p of all) {
+    if (p.kind === "room") continue;
+    const key = `${p.kind}:${slotOf(p)}`;
+    if (firstOfSlot.has(key)) continue;
+    firstOfSlot.add(key);
+    chosen.add(p);
+  }
+  const base = all.filter((p) => chosen.has(p));
+  if (base.length >= REPORT_PHOTOS) return spread(base, REPORT_PHOTOS);
+
+  // The photos an event took, a few of each kind per slot, taken a slot at a time in turn so they spread over the attempt.
+  const bySlot = new Map<number, ExportPhoto[]>();
+  const perKind = new Map<string, number>();
+  for (const p of all) {
+    if (chosen.has(p) || p.kind === "room" || p.trigger === null || !p.trigger.startsWith("event:")) continue;
+    const key = `${p.kind}:${slotOf(p)}`;
+    const n = perKind.get(key) ?? 0;
+    if (n >= EVENT_PHOTOS_PER_SLOT) continue;
+    perKind.set(key, n + 1);
+    const list = bySlot.get(slotOf(p));
+    if (list === undefined) bySlot.set(slotOf(p), [p]);
+    else list.push(p);
+  }
+  const slots = [...bySlot.keys()].sort((a, b) => a - b);
+  let room = REPORT_PHOTOS - base.length;
+  for (let turn = 0; room > 0; turn++) {
+    let added = false;
+    for (const slot of slots) {
+      const p = bySlot.get(slot)![turn];
+      if (p === undefined || room === 0) continue;
+      chosen.add(p);
+      room--;
+      added = true;
+    }
+    if (!added) break;
+  }
+  return all.filter((p) => chosen.has(p));
+}
+
+/**
+ * The timeline's rows, at most `cap`, in the server's order: all of them when they fit; otherwise every kind keeps
+ * an equal share (a rare kind all its rows), and a kind with more than its share is thinned evenly over the attempt.
+ * A page that floods one kind cannot push the others out.
+ */
+export function timelineOf(events: readonly ExportEvent[], cap: number = REPORT_EVENTS): readonly ExportEvent[] {
+  if (events.length <= cap) return events;
+  const byKind = new Map<string, number[]>();
+  events.forEach((e, i) => {
+    const list = byKind.get(e.kind);
+    if (list === undefined) byKind.set(e.kind, [i]);
+    else list.push(i);
+  });
+  const kinds = [...byKind.values()].sort((a, b) => a.length - b.length);
+  const keep: number[] = [];
+  let left = cap;
+  kinds.forEach((list, j) => {
+    const quota = Math.min(list.length, Math.floor(left / (kinds.length - j)));
+    keep.push(...spread(list, quota));
+    left -= quota;
+  });
+  return keep.sort((a, b) => a - b).map((i) => events[i]!);
+}
+
+/** Each kind of event: how many, the first and the last (server time). */
+export function eventKinds(events: readonly ExportEvent[]): readonly { readonly kind: string; readonly count: number; readonly first: string; readonly last: string }[] {
+  const kinds = new Map<string, { kind: string; count: number; first: string; last: string }>();
+  for (const e of events) {
+    const seen = kinds.get(e.kind);
+    if (seen === undefined) kinds.set(e.kind, { kind: e.kind, count: 1, first: e.at, last: e.at });
+    else {
+      seen.count++;
+      if (e.at < seen.first) seen.first = e.at;
+      if (e.at > seen.last) seen.last = e.at;
+    }
+  }
+  return [...kinds.values()].sort((a, b) => b.count - a.count || a.kind.localeCompare(b.kind));
 }
 
 const latest = (photos: readonly ExportPhoto[], kind: string): ExportPhoto | undefined => photos.filter((p) => p.kind === kind).at(-1);
@@ -224,6 +325,32 @@ function eventDetail(detail: ExportEvent["detail"]): string {
   return [flat(rest), page === "" ? "" : `page's clock ${page.slice(11)}`].filter((part) => part !== "").join("; ");
 }
 
+const MORE_IN_ZIP = "The rest is in the ZIP exports (events.csv in the data export, the programs in the code export): this report keeps under 10 MB.";
+
+/**
+ * How many lines of each program the report shows, within {@link REPORT_CODE_LINES} for all of them and 400 for one:
+ * each problem's last submission and every accepted one first (what a reviewer compares), then the rest in order.
+ */
+export function codeAllotment(submissions: readonly ReportSubmission[], columns: number): ReadonlyMap<string, number> {
+  const lastOf = new Map<string, string>();
+  for (const { record } of submissions) lastOf.set(record.letter, record.id);
+  const first = (s: ContestSubmissionRecord) => s.verdict === "accepted" || lastOf.get(s.letter) === s.id;
+  const out = new Map<string, number>();
+  let left = REPORT_CODE_LINES;
+  for (const pass of [true, false]) {
+    for (const { record, code } of submissions) {
+      if (code === null || first(record) !== pass || left === 0) continue;
+      // Lines as monoWrap breaks them, counted without making them.
+      let lines = 0;
+      for (const raw of code.replace(/\r\n?/g, "\n").replace(/\t/g, "  ").split("\n")) lines += Math.max(1, Math.ceil([...raw].length / columns));
+      const take = Math.min(lines, CODE_LINES, left);
+      out.set(record.id, take);
+      left -= take;
+    }
+  }
+  return out;
+}
+
 const KIND_NAMES: Readonly<Record<string, string>> = { snapshot: "Webcam", screen: "Screen", phone: "Phone", room: "Room", selfie: "Selfie", id: "Photo ID" };
 const IDENTITY_OUTCOMES: Readonly<Record<string, string>> = { verified: "Matched", rejected: "Did not match" };
 
@@ -240,11 +367,23 @@ export function drawContestReport(data: ContestReportData): { readonly bytes: Ui
   let page = new Page();
   pages.push(page);
   let y = 0;
+  /** The drawing of the pages before this one, in bytes: the report keeps under {@link REPORT_BYTES} with its photos. */
+  let closed = 0;
   const newPage = () => {
+    closed += page.size;
     page = new Page();
     pages.push(page);
     y = margin;
   };
+  const photoBytes = [data.selfie, data.idPhoto, ...data.photos.map((p) => p.image)].reduce((sum, b) => sum + (b?.length ?? 0), 0);
+  const textBudget = REPORT_BYTES - photoBytes - RESERVED_BYTES;
+  /** Whether the timeline and the code have used the report's room: then the rest is in the ZIP exports. */
+  let full = false;
+  const roomLeft = (): boolean => {
+    if (!full && closed + page.size > textBudget) full = true;
+    return !full;
+  };
+  let toldFull = false;
   const room = (needed: number) => {
     if (y + needed > bottom) newPage();
   };
@@ -267,7 +406,13 @@ export function drawContestReport(data: ContestReportData): { readonly bytes: Ui
       y += size + 4;
     }
   };
-  const fact = (label: string, value: string, x: number, labelWidth = 96) => {
+  /** Once the room is used, said once where it ran out. */
+  const sayFull = () => {
+    if (!full || toldFull) return;
+    toldFull = true;
+    line(MORE_IN_ZIP, { size: 8, color: MUTED });
+  };
+  const fact =(label: string, value: string, x: number, labelWidth = 96) => {
     for (const [i, part] of wrap(value === "" ? "-" : value, right - x - labelWidth, 9).entries()) {
       room(13);
       if (i === 0) page.text(x, y, label, { size: 8.5, color: MUTED });
@@ -295,9 +440,9 @@ export function drawContestReport(data: ContestReportData): { readonly bytes: Ui
   const photoTop = y;
   const photoW = 128;
   const photoH = 96;
-  const idPlaceholder = "No photo ID here: it is not a JPEG, or none was taken. See the photos export.";
+  const idPlaceholder = "No photo ID here: none was taken, or it is not a JPEG this report can draw. See the photos export.";
   if (data.selfie === null) page.image(margin, photoTop, photoW, photoH, new Uint8Array(), "No selfie was taken");
-  else page.image(margin, photoTop, photoW, photoH, data.selfie, "The selfie is not a JPEG: see the photos export");
+  else page.image(margin, photoTop, photoW, photoH, data.selfie, "The selfie is not a JPEG this report can draw: see the photos export");
   if (data.idPhoto === null) page.image(margin + photoW + 10, photoTop, photoW, photoH, new Uint8Array(), idPlaceholder);
   else page.image(margin + photoW + 10, photoTop, photoW, photoH, data.idPhoto, idPlaceholder);
   page.text(margin, photoTop + photoH + 4, "Selfie", { size: 8, color: MUTED });
@@ -366,7 +511,7 @@ export function drawContestReport(data: ContestReportData): { readonly bytes: Ui
     .map(([kind, n]) => `${KIND_NAMES[kind] ?? kind}: ${n}`)
     .join(" · ");
   line(
-    `${counts === "" ? "No photos." : counts}. Shown: one of each kind per ten minutes and every photo an event took.${data.photosLeftOut > 0 ? ` ${data.photosLeftOut} more are in the photos export.` : ""}`,
+    `${counts === "" ? "No photos." : counts}. Shown: one of each kind in every ten minutes of the attempt, then up to three of each kind in ten minutes of those an event took.${data.photosLeftOut > 0 ? ` ${data.photosLeftOut} more are in the photos export.` : ""}`,
     { color: MUTED },
   );
   y += 4;
@@ -374,12 +519,15 @@ export function drawContestReport(data: ContestReportData): { readonly bytes: Ui
   const gap = 8;
   const cellW = (width - gap * (cols - 1)) / cols;
   const cellH = cellW * 0.75;
+  let placed = 0;
   data.photos.forEach((photo, i) => {
     const col = i % cols;
     if (col === 0) room(cellH + 26);
     const x = margin + col * (cellW + gap);
-    page.image(x, y, cellW, cellH, photo.image, `${KIND_NAMES[photo.kind] ?? photo.kind}: not a JPEG`);
-    page.text(x, y + cellH + 3, fit(`${KIND_NAMES[photo.kind] ?? photo.kind} · ${istTime(photo.takenAt).slice(11)}`, cellW, 7.5), { size: 7.5 });
+    const kind = KIND_NAMES[photo.kind] ?? photo.kind;
+    if (page.image(x, y, cellW, cellH, photo.image, `${kind}: not drawn here (not a JPEG from the contest's page); it is in the photos export`, { maxSide: STRIP_MAX_SIDE }))
+      placed++;
+    page.text(x, y + cellH + 3, fit(`${kind} · ${istTime(photo.takenAt).slice(11)}`, cellW, 7.5), { size: 7.5 });
     if (photo.trigger !== null && photo.trigger !== "interval") page.text(x, y + cellH + 12, fit(photo.trigger, cellW, 7), { size: 7, color: BAD });
     if (col === cols - 1 || i === data.photos.length - 1) y += cellH + 24;
   });
@@ -387,13 +535,31 @@ export function drawContestReport(data: ContestReportData): { readonly bytes: Ui
   // --- the timeline ---
   heading("Event timeline (server time, IST)");
   if (data.events.length === 0) line("No events.", { color: MUTED });
-  for (const e of data.events) {
-    room(12);
-    page.text(margin, y, istTime(e.at), { size: 7.5, color: MUTED });
-    page.text(margin + 86, y, fit(e.kind, 110, 8, true), { size: 8, bold: true });
-    page.text(margin + 198, y, e.source, { size: 7.5, color: MUTED });
-    page.text(margin + 236, y, fit(eventDetail(e.detail), right - margin - 236, 7.5), { size: 7.5 });
-    y += 11;
+  else {
+    line(
+      eventKinds(data.events)
+        .map((k) => `${k.kind} ${k.count} (${istTime(k.first).slice(11)}${k.count > 1 ? `-${istTime(k.last).slice(11)}` : ""})`)
+        .join(" · "),
+      { size: 8 },
+    );
+    const shown = timelineOf(data.events);
+    if (shown.length < data.events.length)
+      line(
+        `Below: ${shown.length} of ${data.events.length} events, every kind with its share and the most frequent thinned evenly over the attempt. events.csv has every one.`,
+        { size: 8, color: MUTED },
+      );
+    y += 4;
+    for (const e of shown) {
+      if (!roomLeft()) break;
+      room(12);
+      page.text(margin, y, istTime(e.at), { size: 7.5, color: MUTED });
+      page.text(margin + 86, y, fit(e.kind, 110, 8, true), { size: 8, bold: true });
+      page.text(margin + 198, y, fit(e.source, 36, 7.5), { size: 7.5, color: MUTED });
+      const detail = eventDetail(e.detail);
+      page.text(margin + 236, y, fit(detail.length > DETAIL_CHARS ? detail.slice(0, DETAIL_CHARS) : detail, right - margin - 236, 7.5), { size: 7.5 });
+      y += 11;
+    }
+    sayFull();
   }
   if (data.warnings.length > 0) {
     heading("Warnings sent");
@@ -404,8 +570,14 @@ export function drawContestReport(data: ContestReportData): { readonly bytes: Ui
   // --- submissions ---
   heading("Submissions");
   if (data.submissions.length === 0) line("No submissions.", { color: MUTED });
+  const allotted = codeAllotment(data.submissions, monoColumns(width - 8, 7));
   const nth = new Map<string, number>();
-  for (const { record: s, code } of data.submissions) {
+  for (const [i, { record: s, code }] of data.submissions.entries()) {
+    if (!roomLeft()) {
+      sayFull();
+      line(`${data.submissions.length - i} more submissions are in submissions.csv and the code export.`, { size: 8, color: MUTED });
+      break;
+    }
     const n = (nth.get(s.letter) ?? 0) + 1;
     nth.set(s.letter, n);
     room(60);
@@ -439,15 +611,20 @@ export function drawContestReport(data: ContestReportData): { readonly bytes: Ui
     if (code === null) line("The program is not in the record (erased, or never committed).", { size: 8, color: MUTED });
     else {
       const lines = monoWrap(code, width - 8, 7);
-      for (const text of lines.slice(0, CODE_LINES)) {
+      let drawn = 0;
+      for (const text of lines.slice(0, allotted.get(s.id) ?? 0)) {
+        if (!roomLeft()) break;
         room(9);
         page.text(margin + 8, y, text === "" ? " " : text, { size: 7, mono: true });
         y += 9;
+        drawn++;
       }
-      if (lines.length > CODE_LINES) line(`… ${lines.length - CODE_LINES} more lines in the code export.`, { size: 8, color: MUTED });
+      if (drawn === 0) line("The program is in the code export (this report keeps its size down).", { size: 8, color: MUTED });
+      else if (drawn < lines.length) line(`… ${lines.length - drawn} more lines in the code export.`, { size: 8, color: MUTED });
     }
     y += 6;
   }
+  sayFull();
 
   // --- pairs and cases ---
   heading("Similarity pairs");
@@ -490,5 +667,9 @@ export function drawContestReport(data: ContestReportData): { readonly bytes: Ui
     p.text(margin, A4.height - 38, fit(issued, width - 60, 7), { size: 7, color: MUTED });
     p.text(right, A4.height - 38, `${i + 1} of ${pages.length}`, { size: 7.5, color: MUTED, align: "right" });
   });
-  return { bytes: pdf(pages, `Contest report: ${data.registration.displayName} (${data.contest.title})`), pages: pages.length, photos: data.photos.length };
+  return {
+    bytes: pdf(pages, `Contest report: ${data.registration.displayName} (${data.contest.title})`, { compress: true }),
+    pages: pages.length,
+    photos: placed,
+  };
 }
