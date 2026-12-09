@@ -76,7 +76,7 @@ import { DepartmentService } from "../departments.js";
 import { AttemptTokens } from "../auth.js";
 import { InviteCodes } from "../invite-codes.js";
 import { InvigilationService } from "../invigilation.js";
-import { contestServices, contestStores, examContestOptions } from "../contest-wiring.js";
+import { contestServices, contestStores, examContestOptions, type ContestServices } from "../contest-wiring.js";
 import { InvitationService } from "../invitation-service.js";
 import { PrivacyService } from "../privacy.js";
 import { BillingService } from "../billing.js";
@@ -182,6 +182,8 @@ export interface Wiring {
   readonly prepEngage: PrepEngage;
   /** The bulk content upload: a test waits on its worker with `idle`. */
   readonly contentUploads: ContentUploads;
+  /** A proctored contest's services as the server has them (contest-wiring.ts): a test can tick their sweep. */
+  readonly contests: ContestServices;
 }
 
 export async function wire(
@@ -467,6 +469,8 @@ export async function wire(
     exams: service,
     secret: TOKEN_SECRET,
     labbed: async (orgId, examId) => (await labStore.get(staffScope(orgId), examId)).networks.length > 0,
+    // As assemble.ts: a proctored contest's photos never go to AI photo compare (409 not_for_contests).
+    contestExam: async (orgId, examId) => (await contestStoreSet.integrity.contestOfExam(staffScope(orgId), examId)) !== null,
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   const operator = new OperatorService({
@@ -646,6 +650,7 @@ export async function wire(
     app,
     prepEngage,
     contentUploads,
+    contests,
     results,
     rechecks,
     handlers: { ...integrations.handlers, staff_email: (item) =>

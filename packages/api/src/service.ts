@@ -989,6 +989,8 @@ export class ExamService {
     if (!context.exam.questions.some((q) => q.id === questionId)) {
       throw new AttemptError("unknown_question", `Question ${questionId} is not on this exam`);
     }
+    // A pause first: a write while the contest's clock is stopped must not close the attempt at its old deadline (§5.6).
+    await this.#refuseWhilePaused(access.orgId, context.definition);
     await this.#refuseIfExpired(scope, id, context);
     await this.#refuseOutsidePart(scope, id, context, questionId);
     const question = context.exam.questions.find((q) => q.id === questionId);
@@ -1559,6 +1561,8 @@ export class ExamService {
     if (!context.exam.questions.some((q) => q.id === questionId)) {
       throw new AttemptError("unknown_question", `Question ${questionId} is not on this exam`);
     }
+    // A pause first: a draft saved while the contest's clock is stopped must not close the attempt at its old deadline (§5.6).
+    await this.#refuseWhilePaused(access.orgId, context.definition);
     await this.#refuseIfExpired(scope, id, context);
     await this.#refuseOutsidePart(scope, id, context, questionId);
     await this.#store.saveDraft(scope, id, questionId, answer, this.#now());

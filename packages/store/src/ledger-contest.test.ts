@@ -90,6 +90,8 @@ describe("erasing a contest attempt", () => {
       { id: "job-1", state: "revoked" },
       { id: "job-2", state: "failed" },
     ]);
+    // Its key goes at once, as a revoke's does (export-job-store): the file can no longer be opened even before it is deleted.
+    expect(await raw(`SELECT wrapped_key FROM contest_export_jobs WHERE id = 'job-1'`)).toEqual([{ wrapped_key: null }]);
     expect(await raw(`SELECT object_key FROM media_trash`)).toEqual([{ object_key: "exports/org-a/ct-1/job-1-part1.bin" }]);
   });
 

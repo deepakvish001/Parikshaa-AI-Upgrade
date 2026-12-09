@@ -498,6 +498,18 @@ export class PrivacyService {
     return settings === null ? null : noticeOf(settings);
   }
 
+  /** A proctored contest's notice (contestNoticeOf) for this organisation, if it has set its privacy settings. */
+  async contestNoticeFor(orgId: OrgId, policy: ProctoringPolicy, contest: NoticeContest): Promise<ContestNotice | null> {
+    const settings = await this.#o.privacy.get(staffScope(orgId));
+    return settings === null ? null : contestNoticeOf(settings, policy, contest);
+  }
+
+  /** A guardian's notice (guardianNoticeOf) for this organisation's contest, if it has set its privacy settings. */
+  async guardianNoticeFor(orgId: OrgId, policy: ProctoringPolicy, contest: NoticeContest): Promise<GuardianNotice | null> {
+    const settings = await this.#o.privacy.get(staffScope(orgId));
+    return settings === null ? null : guardianNoticeOf(settings, policy, contest);
+  }
+
   // --- a candidate's own data ---------------------------------------------------
 
   async candidateData(access: CandidateAccess): Promise<CandidateData> {

@@ -626,7 +626,7 @@ export class LedgerStore {
     if (contests.length === 0) return;
     const revoked = await tx.query<{ object_key: string | null }>(
       `UPDATE contest_export_jobs SET state = 'revoked', finished_at = coalesce(finished_at, $3::timestamptz),
-              error = 'Revoked: a candidate in it was erased'
+              error = 'Revoked: a candidate in it was erased', wrapped_key = NULL
         WHERE org_id = $1 AND contest_id = ANY($2::text[]) AND state IN ('queued', 'running', 'ready')
         RETURNING object_key`,
       [scope.orgId, contests.map((c) => c.contest_id), at],

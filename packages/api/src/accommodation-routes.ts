@@ -56,7 +56,7 @@ export function registerAccommodationRoutes(routes: Routes, deps: AccommodationR
         tags: TAGS,
         summary: "Set a candidate's arrangements",
         description:
-          "Extra time as a share of the paper's (20 minutes an hour is 33), added to the attempt's ledger as it starts; a scribe; larger text. Set before the candidate starts; for an attempt already open, extend its time instead. Audited, without the note.",
+          "Extra time as a share of the paper's (20 minutes an hour is 33), added to the attempt's ledger as it starts; a scribe; larger text. Set before the candidate starts; for an attempt already open, extend its time instead. Audited, without the note. A proctored contest's exam takes none: 409 managed_by_contest (its time is the contest's).",
         security: SECURED,
         params: refParams,
         body: z.object({ extraPercent: z.number().int().min(0).max(100), scribe: z.boolean().default(false), largeText: z.boolean().default(false), note: z.string().max(4000).default("") }),
@@ -72,7 +72,7 @@ export function registerAccommodationRoutes(routes: Routes, deps: AccommodationR
 
   routes.delete(
     "/exams/:examId/accommodations/:ref",
-    { schema: { tags: TAGS, summary: "Remove a candidate's arrangements", description: "Audited.", security: SECURED, params: refParams, response: { 200: S.okResponse, ...refusals } } },
+    { schema: { tags: TAGS, summary: "Remove a candidate's arrangements", description: "Audited. A proctored contest's exam answers 409 managed_by_contest.", security: SECURED, params: refParams, response: { 200: S.okResponse, ...refusals } } },
     async (request, reply) => {
       const actor = await staff(request, reply, "attempt:extend");
       if (actor === null) return;

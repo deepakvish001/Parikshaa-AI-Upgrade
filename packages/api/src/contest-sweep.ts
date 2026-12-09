@@ -26,6 +26,9 @@ import type { ProctorService } from "./proctoring.js";
  * lock in the store (`when`), so it is recorded once; only the hooks' work would be repeated.
  */
 
+/** How often the server runs the sweep (main.ts): §5.4 counts the beats and the signals in steps of 15 s. */
+export const CONTEST_SWEEP_MS = 15_000;
+
 /** No webcam photo for this many intervals is camera_off; no screen picture for this many, screen_missing (§5.4). */
 export const MISSED_INTERVALS = 3;
 /** The camera's grace at the start, as the exam's live view gives it. */

@@ -1,6 +1,6 @@
-import type { OrgId } from "@parikshaa/core";
+import { examId as toExamId, type OrgId } from "@parikshaa/core";
 import type { Accommodation, AccommodationStore } from "@parikshaa/store";
-import { AttemptError, Forbidden, type ExamService } from "./service.js";
+import { AttemptError, Forbidden, isContestExam, type ExamService } from "./service.js";
 import { can, type Actor } from "./staff-auth.js";
 
 /**
@@ -55,6 +55,7 @@ export class AccommodationService {
   async set(actor: Actor, examId: string, ref: string, request: AccommodationRequest): Promise<Accommodation> {
     this.#require(actor);
     if (actor.kind !== "user") throw new Forbidden("attempt:extend");
+    await this.#refuseContest(actor.orgId, examId);
     const candidate = ref.trim();
     if (candidate === "") throw new AttemptError("invalid_state", "Name the candidate by their roll number or reference");
     if (!Number.isInteger(request.extraPercent) || request.extraPercent < 0 || request.extraPercent > 100) throw new AttemptError("invalid_state", "Extra time is 0 to 100 per cent of the paper's");
@@ -76,8 +77,19 @@ export class AccommodationService {
 
   async remove(actor: Actor, examId: string, ref: string): Promise<void> {
     this.#require(actor);
+    await this.#refuseContest(actor.orgId, examId);
     if (!(await this.#store.remove(actor.orgId, examId, ref))) throw new AttemptError("not_found", "No arrangements for that candidate");
     await this.#exams.recordAudit(actor, "candidate.accommodation_removed", examId, { candidate: ref });
+  }
+
+  /**
+   * A proctored contest's exam takes no arrangement (docs/learn/CONTEST.md §5.4): its time is the contest's, the same
+   * for every entrant, and a contest's entry never applies one (InvitationService.redeem). 409 managed_by_contest, as
+   * its lab, window and results answer.
+   */
+  async #refuseContest(orgId: OrgId, examId: string): Promise<void> {
+    const exam = await this.#exams.contestExam(orgId, toExamId(examId));
+    if (exam !== null && isContestExam(exam)) throw new AttemptError("managed_by_contest", "This exam is a proctored contest's: its time is the contest's, the same for everyone");
   }
 
   /** The extra time to record as the attempt starts, if any. */

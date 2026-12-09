@@ -197,6 +197,18 @@ export interface ContestServiceOptions {
   readonly releaseDevices?: (orgId: OrgId, attemptId: string, at: Date) => Promise<void>;
   /** An event the server observed (late_entry), counted as the rules read it (lane C1b); a row of its own until then. */
   readonly serverEvent?: (orgId: OrgId, attemptId: string, kind: "late_entry", detail: Readonly<Record<string, string | number | boolean>>) => Promise<void>;
+  /**
+   * The guardian's notice from the contest's policy and the organisation's privacy settings (lane C1c's
+   * guardianNoticeOf, privacy.ts: it says what happens by itself and how many people review). Null, or absent: this
+   * file's {@link guardianNoticeOf}.
+   */
+  readonly guardianNotice?: (orgId: OrgId, policy: ProctoringPolicy, contest: ContestRecord) => Promise<GuardianNoticeText | null>;
+  /**
+   * Of the attempts whose identity is looked at before a rated contest's results (the board's top, given, and the high
+   * cases), those still waiting for a person (lane C1c's IntegrityService.identitiesPending: a contest that asks for no
+   * identity photos waits only on photos taken all the same). Absent: every one of them waits for an identity review.
+   */
+  readonly identitiesPending?: (orgId: OrgId, contestId: string, topAttemptIds: readonly string[]) => Promise<readonly string[]>;
   /** How long an attempt's programs may run in all (§5.3). */
   readonly runnerBudgetMs?: number;
   /** The contests' clocks, shared with the exam service's contestClock (contest-wiring.ts): one cache, one forget. */
@@ -834,10 +846,27 @@ export class ContestService {
 
   async staffBoard(actor: Actor, id: string, page = 1) {
     this.#require(actor, "contest:read");
-    const contest = await this.#get(actor, id);
-    const scope = this.#scope(actor);
+    const board = await this.#wholeBoard(actor.orgId, await this.#get(actor, id));
+    const { rows, ...rest } = board;
+    return { ...rest, rows: rows.slice((page - 1) * BOARD_PAGE, page * BOARD_PAGE), page };
+  }
+
+  /**
+   * The whole unfrozen board as staff see it, every row with who set aside and why: the downloads' board.csv and
+   * board.xlsx (lane C5a's ExportWiring.board, contest-wiring.ts). The route that calls it asks for the permission.
+   */
+  async exportBoard(orgId: OrgId, id: string) {
+    const contest = await this.#contests.get(staffScope(orgId), id);
+    if (contest === null) throw notFound();
+    const { total: _total, version: _version, ...board } = await this.#wholeBoard(orgId, contest);
+    return board;
+  }
+
+  async #wholeBoard(orgId: OrgId, contest: ContestRecord) {
+    const id = contest.id;
+    const scope = staffScope(orgId);
     const [entrants, problems] = await Promise.all([this.#contests.entrants(scope, id), this.#contests.problems(scope, id)]);
-    const { standings: board, version } = await this.#board(actor.orgId, contest, problems, null);
+    const { standings: board, version } = await this.#board(orgId, contest, problems, null);
     const byAttempt = new Map(entrants.map((e) => [e.attemptId, e]));
     const afterEnd = await this.#contests.afterEndCounts(scope, id);
     const counted = board.map((s) => {
@@ -881,9 +910,8 @@ export class ContestService {
       rated: contest.rated,
       version,
       problems: problems.map((p) => ({ letter: p.letter, points: p.points })),
-      rows: all.slice((page - 1) * BOARD_PAGE, page * BOARD_PAGE),
+      rows: all,
       total: all.length,
-      page,
     };
   }
 
@@ -1040,6 +1068,19 @@ export class ContestService {
     }
   }
 
+  /** The board's top and the high cases whose identity no person has reviewed yet (when no {@link ContestServiceOptions.identitiesPending}). */
+  async #identitiesWaiting(scope: ReturnType<typeof staffScope>, id: string, top: readonly string[]): Promise<readonly string[]> {
+    const high = await this.#contests.highCaseAttempts(scope, id);
+    const due = [...new Set([...top, ...high])];
+    const reviewed = await this.#contests.identitiesReviewed(scope, due);
+    return due.filter((a) => !reviewed.has(a));
+  }
+
+  /** The guardian's notice: lane C1c's when wired and the organisation has its privacy settings, else this file's. */
+  async #guardianNotice(orgId: OrgId, contest: ContestRecord, policy: ProctoringPolicy): Promise<GuardianNoticeText> {
+    return (await this.#o.guardianNotice?.(orgId, policy, contest)) ?? guardianNoticeOf(contest, policy);
+  }
+
   // --- staff: publishing the results (§5.2 #38) ---------------------------------------------------------------------------------------
 
   async publishResults(actor: Actor, id: string) {
@@ -1053,10 +1094,7 @@ export class ContestService {
       const problems = await this.#contests.problems(scope, id);
       const { standings: board } = await this.#board(actor.orgId, contest, problems, null);
       const top = board.filter((s) => s.rank <= contest.identityReviewTop).map((s) => s.attemptId);
-      const high = await this.#contests.highCaseAttempts(scope, id);
-      const due = [...new Set([...top, ...high])];
-      const reviewed = await this.#contests.identitiesReviewed(scope, due);
-      const waiting = due.filter((a) => !reviewed.has(a));
+      const waiting = this.#o.identitiesPending !== undefined ? await this.#o.identitiesPending(actor.orgId, id, top) : await this.#identitiesWaiting(scope, id, top);
       if (waiting.length > 0) throw new ContestError(409, "identities_pending", `${waiting.length} identity review(s) are due before results are published`, { attemptIds: waiting.slice(0, 200) });
     }
     const at = new Date(this.#now());
@@ -1424,7 +1462,7 @@ export class ContestService {
     const { contest, registration } = await this.#minor(access, slug);
     const guardian = await this.#contests.guardian(staffScope(access.site.orgId), registration.id);
     const exam = await this.#exam(access.site.orgId, contest);
-    return { ...guardianView(guardian), notice: guardianNoticeOf(contest, exam.policy.proctoring ?? PROCTORING_PRESETS.strict) };
+    return { ...guardianView(guardian), notice: await this.#guardianNotice(access.site.orgId, contest, exam.policy.proctoring ?? PROCTORING_PRESETS.strict) };
   }
 
   async #minor(access: LearnerAccess, slug: string) {
@@ -1459,7 +1497,7 @@ export class ContestService {
     );
     await this.#sendGuardianLink(access.site, contest, record.channel, contact, body.guardianName.trim(), learner.name, `${id}.${secret}`);
     const exam = await this.#exam(orgId, contest);
-    return { ...guardianView(record), notice: guardianNoticeOf(contest, exam.policy.proctoring ?? PROCTORING_PRESETS.strict) };
+    return { ...guardianView(record), notice: await this.#guardianNotice(orgId, contest, exam.policy.proctoring ?? PROCTORING_PRESETS.strict) };
   }
 
   async resendGuardian(access: LearnerAccess, slug: string) {
@@ -1473,7 +1511,7 @@ export class ContestService {
     if (record === null) throw new ContestError(409, "locked", "No more links can be sent for this request: ask again with the right address");
     await this.#sendGuardianLink(access.site, contest, record.channel, record.contact, record.guardianName, learner.name, `${record.id}.${secret}`);
     const exam = await this.#exam(orgId, contest);
-    return { ...guardianView(record), notice: guardianNoticeOf(contest, exam.policy.proctoring ?? PROCTORING_PRESETS.strict) };
+    return { ...guardianView(record), notice: await this.#guardianNotice(orgId, contest, exam.policy.proctoring ?? PROCTORING_PRESETS.strict) };
   }
 
   #guardianHash(id: string, secret: string): string {
@@ -1533,14 +1571,14 @@ export class ContestService {
       guardianName: record.guardianName,
       codeExpiresAt: record.codeExpiresAt,
       decidedAt: record.decidedAt,
-      notice: guardianNoticeOf(contest, exam.policy.proctoring ?? PROCTORING_PRESETS.strict),
+      notice: await this.#guardianNotice(orgId, contest, exam.policy.proctoring ?? PROCTORING_PRESETS.strict),
     };
   }
 
   async guardianAgree(site: PracticeSite, token: string, body: { readonly noticeVersion: number; readonly noticeHash: string }) {
     const { record, registration, contest, secret } = await this.#link(site, token, true);
     const exam = await this.#exam(site.orgId, contest);
-    const notice = guardianNoticeOf(contest, exam.policy.proctoring ?? PROCTORING_PRESETS.strict);
+    const notice = await this.#guardianNotice(site.orgId, contest, exam.policy.proctoring ?? PROCTORING_PRESETS.strict);
     if (body.noticeVersion !== notice.version || body.noticeHash !== notice.hash) throw new ContestError(409, "notice_changed", "The notice changed since it was shown: read it again");
     if (record.state !== "pending") throw new ContestError(409, "decided", "This request was decided already");
     const outcome = await this.#contests.tryGuardianCode(staffScope(site.orgId), record.id, this.#guardianHash(record.id, secret), notice, new Date(this.#now()));
@@ -2001,8 +2039,20 @@ export function signalsOf(policy: ProctoringPolicy) {
   return signals;
 }
 
-/** The guardian's notice (§12.2): what their child's contest records, in English, Hindi and Hinglish, hashed as shown. */
-export function guardianNoticeOf(contest: ContestRecord, policy: ProctoringPolicy) {
+/** A guardian's notice as shown and hashed: English, Hindi and Hinglish lines (privacy.ts GuardianNotice has this shape). */
+export interface GuardianNoticeText {
+  readonly version: number;
+  readonly hash: string;
+  readonly lines: readonly string[];
+  readonly hi: readonly string[];
+  readonly hiLatn: readonly string[];
+}
+
+/**
+ * The guardian's notice (§12.2) when lane C1c's is not wired or the organisation has no privacy settings: what their
+ * child's contest records, in English, Hindi and Hinglish, hashed as shown.
+ */
+export function guardianNoticeOf(contest: ContestRecord, policy: ProctoringPolicy): GuardianNoticeText {
   const signals = signalsOf(policy).map((s) => s.label);
   const lines = [
     `${contest.title} is a proctored coding contest from ${ist(contest.startsAt)} to ${ist(contest.endsAt)} (IST).`,

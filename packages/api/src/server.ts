@@ -631,6 +631,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         sign_in_failed: 401,
         too_many_runs: 429,
         contest_not_started: 403,
+        in_live_contest: 403,
         email_not_verified: 403,
         plus_required: 402,
         no_credits: 402,

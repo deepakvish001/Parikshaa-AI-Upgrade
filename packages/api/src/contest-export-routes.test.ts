@@ -297,8 +297,7 @@ describe("a contest's downloads", () => {
     // While a lane's store was a skeleton these answered 501 not_built (STORE_NOT_BUILT); every store is built now.
     for (const file of [...RECORDS, ...EVIDENCE]) {
       const res = await get(`${CONTEST}/${file}`, tokens["owner"]!, skeletons);
-      // The board's files wait for C1a's board in storeExportSource (contest-wiring.ts).
-      expect(res.statusCode, file).toBe(file.startsWith("board.") ? 501 : 404);
+      expect(res.statusCode, file).toBe(404);
     }
     // The permission is still asked first.
     expect((await get(`${CONTEST}/events.csv`, tokens["content_reviewer"]!, skeletons)).statusCode).toBe(403);

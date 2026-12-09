@@ -1426,6 +1426,22 @@ export class ContestStore {
     return { min: num(row?.["min"] ?? 3), ready: num(row?.["ready"] ?? 0) };
   }
 
+  /**
+   * The practice problems a live proctored contest of the organisation was made from (exam_contest_problems.
+   * source_problem_id): practice's run and submit refuse them while it runs (docs/learn/CONTEST.md §8.4 #9).
+   */
+  async liveSourceProblems(scope: Scope): Promise<ReadonlySet<string>> {
+    const rows = await run(this.#sql, scope, (tx) =>
+      tx.query(
+        `SELECT DISTINCT p.source_problem_id FROM exam_contest_problems p
+           JOIN exam_contests c ON c.org_id = p.org_id AND c.id = p.contest_id
+          WHERE p.org_id = $1 AND c.state = 'live' AND p.source_problem_id IS NOT NULL`,
+        [scope.orgId],
+      ),
+    );
+    return new Set(rows.map((r) => String(r["source_problem_id"])));
+  }
+
   /** Similarity pairs still waiting for a decision (contest_similarity, 0094): results are not published while any are. */
   async pendingPairs(scope: Scope, contestId: string): Promise<number> {
     const [row] = await run(this.#sql, scope, (tx) =>

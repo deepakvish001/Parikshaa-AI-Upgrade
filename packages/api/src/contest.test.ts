@@ -2,7 +2,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { attemptId as toAttemptId, candidateId, examId as toExamId, orgId, type CodeQuestion, type CodeTest, type Exam } from "@parikshaa/core";
+import { DEVICE_HEADER, attemptId as toAttemptId, candidateId, examId as toExamId, orgId, type CodeQuestion, type CodeTest, type Exam } from "@parikshaa/core";
 import { MAX_TESTS, RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult } from "@parikshaa/runner";
 import { MemoryBlobs, PracticeStore, pgliteExecutor, type IdentityStore } from "@parikshaa/store";
 import type { EmailMessage } from "./delivery.js";
@@ -99,8 +99,27 @@ describe("a proctored contest, from its draft to its published results", () => {
   const problems: Record<string, string> = {};
   const blobs = new MemoryBlobs();
 
-  const call = (method: string, url: string, token: string | null, body?: object, headers: Record<string, string> = {}) =>
-    app.inject({ method: method as "GET", url, headers: { ...(token === null ? {} : bearer(token)), ...headers }, ...(body === undefined ? {} : { payload: body }) });
+  /** The device id each attempt's token entered with: its requests carry it, as the tab does (the session lock, §5.9). */
+  const devices = new Map<string, string>();
+  const withDevice = (token: string): Record<string, string> => {
+    const device = devices.get(token);
+    return device === undefined ? {} : { [DEVICE_HEADER]: device };
+  };
+  const call = async (method: string, url: string, token: string | null, body?: object, headers: Record<string, string> = {}) => {
+    const device = token === null ? undefined : devices.get(token);
+    const res = await app.inject({
+      method: method as "GET",
+      url,
+      headers: { ...(token === null ? {} : bearer(token)), ...(device === undefined ? {} : { [DEVICE_HEADER]: device }), ...headers },
+      ...(body === undefined ? {} : { payload: body }),
+    });
+    const deviceId = (body as { deviceId?: unknown } | undefined)?.deviceId;
+    if (typeof deviceId === "string" && res.statusCode < 300) {
+      const entered = (res.json() as { attemptToken?: unknown }).attemptToken;
+      if (typeof entered === "string") devices.set(entered, deviceId);
+    }
+    return res;
+  };
   const ok = async <T = Record<string, unknown>>(method: string, url: string, token: string | null, body?: object, status = 200): Promise<T> => {
     const res = await call(method, url, token, body);
     expect(res.statusCode, `${method} ${url} ${res.payload}`).toBe(status);
@@ -298,8 +317,12 @@ describe("a proctored contest, from its draft to its published results", () => {
     now = START - 20 * 60_000;
     const asking = await call("POST", `${SITE}/proctored-contests/december-cup/enter`, learnerA, enter);
     expect(asking.statusCode, asking.payload).toBe(409);
-    const notice = (asking.json() as { error: string; notice: { version: number; hash: string } }).notice;
+    const notice = (asking.json() as { error: string; notice: { version: number; hash: string; contest: { lines: string[]; hi: { lines: string[] } } } }).notice;
     expect(asking.json()).toMatchObject({ error: "consent_required" });
+    // A Strict contest's notice is lane C1c's (contest-wiring.ts): it names the screen pictures and the one reviewer this
+    // organisation has, in English and Hindi, and the consent below commits to that hash.
+    expect(notice.contest.lines.some((l) => /screen/i.test(l))).toBe(true);
+    expect(notice.contest.hi.lines.length).toBe(notice.contest.lines.length);
     await refused("POST", `${SITE}/proctored-contests/december-cup/enter`, learnerA, { ...enter, consent: { noticeVersion: notice.version, noticeHash: "f".repeat(64) } }, 409, "consent_required");
     const entered = await ok<{ attemptToken: string; attemptId: string; revealAt: string; endsAt: string; resumed: boolean }>("POST", `${SITE}/proctored-contests/december-cup/enter`, learnerA, {
       ...enter,
@@ -428,7 +451,7 @@ describe("a proctored contest, from its draft to its published results", () => {
   it("counts Submits in the database, one count for every API process; a busy judge leaves one waiting; Runs share the judge budget", async () => {
     // A second API process on the same database: limits and caches of its own, the same counts.
     const second = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, runner, now: () => now, testBlobs: blobs, mailer: { send: async (m) => void mailed.push(m) } });
-    const onSecond = (url: string, body: object) => second.app.inject({ method: "POST", url, headers: bearer(attemptToken), payload: body });
+    const onSecond = (url: string, body: object) => second.app.inject({ method: "POST", url, headers: { ...bearer(attemptToken), ...withDevice(attemptToken) }, payload: body });
     try {
       // B has one Submit from the first process; at most three: a second and a third here, and a fourth is refused.
       await asOwner(`UPDATE exam_contests SET max_submits_per_problem = 3 WHERE id = $1`, [contestId]);
@@ -490,7 +513,8 @@ describe("a proctored contest, from its draft to its published results", () => {
   it("tells a judge's error when a problem's stored tests cannot be read, and never holds the attempt's next Submit (§5.5.1)", async () => {
     // A process that keeps no test set in memory, and B's stored tests changed under it: their hash no longer matches.
     const third = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, runner, now: () => now, testBlobs: blobs, testCacheBytes: 0, mailer: { send: async (m) => void mailed.push(m) } });
-    const onThird = (method: string, url: string, token: string, body?: object) => third.app.inject({ method: method as "POST", url, headers: bearer(token), ...(body === undefined ? {} : { payload: body }) });
+    const onThird = (method: string, url: string, token: string, body?: object) =>
+      third.app.inject({ method: method as "POST", url, headers: { ...bearer(token), ...withDevice(token) }, ...(body === undefined ? {} : { payload: body }) });
     const kept = new Map(blobs.objects);
     try {
       for (const key of blobs.objects.keys()) blobs.objects.set(key, Buffer.from("not the tests that were kept"));
@@ -674,7 +698,15 @@ describe("a proctored contest, from its draft to its published results", () => {
 
     // An invigilator's exam-side arrangement on the contest's exam gives no time past the contest's end (§5.6 rule 1).
     const devId = (await asOwner<{ id: string }>(`SELECT id FROM learners WHERE email = 'dev@example.com'`))[0]!.id;
-    await ok("PUT", `/exams/${made.examId}/accommodations/learner:${devId}`, invigilator, { extraPercent: 100, scribe: false, largeText: false, note: "" });
+    // The exam side refuses one on a contest's exam (409 managed_by_contest); one there all the same (made before the
+    // guard, or by hand) is never applied to the contest's attempt.
+    await refused("PUT", `/exams/${made.examId}/accommodations/learner:${devId}`, invigilator, { extraPercent: 100, scribe: false, largeText: false, note: "" }, 409, "managed_by_contest");
+    await refused("DELETE", `/exams/${made.examId}/accommodations/learner:${devId}`, invigilator, undefined, 409, "managed_by_contest");
+    await asOwner(
+      `INSERT INTO accommodations (org_id, exam_id, candidate_ref, extra_percent, scribe, large_text, note, set_by_id, set_by_name, set_at)
+       VALUES ('org-a', $1, $2, 100, false, false, '', 'invigilator', 'Invigilator', now())`,
+      [made.examId, `learner:${devId}`],
+    );
     now = T - 10 * 60_000;
     const enter = `${SITE}/proctored-contests/weekly-3/enter`;
     const asking = await call("POST", enter, learnerD, { deviceId: "device-dev-1", camera: false });
@@ -702,6 +734,15 @@ describe("a proctored contest, from its draft to its published results", () => {
     const invitation = await asOwner<{ revoked_at: Date | null }>(`SELECT i.revoked_at FROM invitations i JOIN contest_registrations r ON r.invitation_id = i.id AND r.org_id = i.org_id WHERE r.attempt_id = $1`, [lobby.attemptId]);
     expect(invitation[0]?.revoked_at).not.toBeNull();
     await refused("POST", enter, learnerD, { deviceId: "device-dev-1", camera: false }, 404, "not_found");
+
+    // Dev deletes the account (practice.ts deleteAccount, joined to C1c's eraseLearner in contest-wiring.ts): the name
+    // on every registration goes at once, as one nobody may choose (§7.5).
+    await ok("DELETE", `${SITE}/me`, learnerD);
+    const names = await asOwner<{ display_name: string }>(
+      `SELECT r.display_name FROM contest_registrations r JOIN learners l ON l.id = r.learner_id AND l.org_id = r.org_id WHERE l.email LIKE '%@erased.invalid'`,
+    );
+    expect(names.length).toBeGreaterThan(0);
+    for (const { display_name } of names) expect(display_name).toMatch(/^Deleted #/);
   });
 
   it("keeps a rated contest's problems private: made rated, or a source published after it was added, it is refused", async () => {
@@ -725,6 +766,34 @@ describe("a proctored contest, from its draft to its published results", () => {
     await asOwner(`UPDATE practice_problems SET published = true WHERE id = $1`, [problems["L"]]);
     expect((await ok<{ checklist: { item: string; ok: boolean }[] }>("GET", `/contests/${rated.id}`, owner)).checklist.find((c) => c.item === "problems_private")?.ok).toBe(false);
     await refused("POST", `/contests/${rated.id}/schedule`, owner, undefined, 409, "problem_public");
+  });
+
+  it("refuses practice's Run and Submit on a live contest's problem, a published one of an unrated contest too (§8.4 #9)", async () => {
+    now = START - 3 * 60 * 60_000;
+    const T = START + 5 * 86_400_000;
+    const iso = (ms: number) => new Date(ms).toISOString();
+    const made = await ok<{ id: string }>("POST", "/contests", owner, { slug: "open-round", title: "Open Round", startsAt: iso(T), endsAt: iso(T + 60 * 60_000), preset: "standard", languages: ["python"], rated: false }, 201);
+    await ok("POST", `/contests/${made.id}/problems`, owner, { problems: [{ problemId: problems["P"], letter: "A", points: 100 }] });
+    const attempt = { language: "python", source: "print(1)" };
+    // Before it runs, practice is open on it.
+    expect((await call("POST", `${SITE}/problems/published-one/run`, learnerA, attempt)).statusCode).not.toBe(403);
+    await asOwner(`UPDATE exam_contests SET state = 'live' WHERE id = $1`, [made.id]);
+    // The wiring keeps an organisation's live problems 5 s: a new process reads them at once.
+    const fresh = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, runner, now: () => now, testBlobs: blobs, mailer: { send: async (m) => void mailed.push(m) } });
+    try {
+      const onFresh = (url: string, body: object) => fresh.app.inject({ method: "POST", url, headers: bearer(learnerA), payload: body });
+      for (const [url, body] of [
+        [`${SITE}/problems/published-one/run`, attempt],
+        [`${SITE}/problems/published-one/submit`, { answer: "print(1)", language: "python" }],
+      ] as const) {
+        const res = await onFresh(url, body);
+        expect(res.statusCode, res.payload).toBe(403);
+        expect(res.json()).toMatchObject({ error: "in_live_contest" });
+      }
+    } finally {
+      await asOwner(`UPDATE exam_contests SET state = 'cancelled' WHERE id = $1`, [made.id]);
+      await fresh.app.close();
+    }
   });
 
   it("grades a hiring exam's question with stored tests by those tests, never by sending it to a model (§5.4)", async () => {

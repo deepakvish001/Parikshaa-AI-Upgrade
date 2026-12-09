@@ -412,6 +412,17 @@ describe("the sweep (C1b's, every 15 s, calls it for each live contest)", () => 
       now: () => clock,
     });
 
+  it("is the server's own sweep's: a tick of the wired ContestSweep marks a quiet phone lost (contest-wiring.ts)", async () => {
+    const { token, attemptId, eyeToken } = await paired();
+    await contest([attemptId]);
+    expect((await photo(eyeToken)).statusCode).toBe(204);
+    const sent = clock;
+    clock += 61_000;
+    await wiring.contests.sweep!.tick();
+    expect((await call("GET", token, "/attempts/me/eye")).json()).toMatchObject({ state: "lost" });
+    expect((await events(attemptId)).filter((e) => e.kind === "third_eye_lost")).toEqual([{ kind: "third_eye_lost", source: "server", detail: { gapMs: clock - sent, reason: "silent" } }]);
+  });
+
   it("marks a phone quiet for a minute lost, timed from its last photo, and its next photo brings it back", async () => {
     const { token, attemptId, eyeToken } = await paired();
     const other = await start("cup", 1);

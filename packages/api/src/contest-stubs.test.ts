@@ -206,10 +206,14 @@ const BUILT_C1A: readonly string[] = [
 ];
 /**
  * Lane C1b's routes, built (contest-live-routes.test.ts tests what they do). Pausing, resuming, extending and ending
- * the whole contest answer with the contest's own view (C1a's), so they stay 501 here until it is joined.
+ * the whole contest answer with the contest's own view, C1a's, joined in contest-wiring.ts (contestView).
  */
 const BUILT_C1B = new Set([
   `GET ${CONTEST}/live`,
+  `POST ${CONTEST}/pause`,
+  `POST ${CONTEST}/resume`,
+  `POST ${CONTEST}/extend`,
+  `POST ${CONTEST}/end`,
   `POST ${CONTEST}/announcements`,
   `POST ${ATT}/warnings`,
   `POST ${ATT}/pause`,
@@ -375,7 +379,7 @@ describe("the proctored contest's routes, before their lanes build them", () => 
     }
     // Those §5.1 gives contest:read keep what their roles allow.
     expect((await call("GET", `${CONTEST}/live`, tokens["invigilator"]!)).statusCode).toBe(404);
-    expect((await call("POST", `${CONTEST}/pause`, tokens["invigilator"]!, reason)).statusCode).toBe(501);
+    expect((await call("POST", `${CONTEST}/pause`, tokens["invigilator"]!, reason)).statusCode).toBe(404);
     // Built by lane C1a: past the permission, there is no contest c1.
     expect((await call("GET", `${CONTEST}/submissions/s1`, tokens["viewer"]!)).statusCode).toBe(404);
     expect((await call("PUT", `${CONTEST}/problems/A`, tokens["content_editor"]!, { points: 200 })).statusCode).toBe(404);

@@ -5,6 +5,7 @@ import { contentRunnerFromEnv, runnerFromEnv, sharedContentClientFromEnv } from 
 import { connect } from "@parikshaa/store";
 import { assemble } from "./assemble.js";
 import { STALE_MS } from "./content-uploads.js";
+import { advisoryExclusive, CONTEST_SWEEP_MS } from "./contest-sweep.js";
 import { CloudWhatsApp, Msg91Sender, SmtpMailer } from "./delivery.js";
 import { bankFromEnv, supplierFromEnv } from "./gst.js";
 import { judgeSettingsFromEnv } from "./judge-queue.js";
@@ -138,7 +139,7 @@ async function main(): Promise<void> {
   const learnMediaPurge = mediaPurgeFromEnv(process.env);
   if (learnMediaPurge === null) process.stderr.write("No CDN purge (VERCEL_PURGE_TOKEN, VERCEL_PROJECT_ID): Learn's pictures are not kept by the CDN\n");
 
-  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, contentUploads } = assemble({
+  const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, contentUploads, contests } = assemble({
     blobs,
     testBlobs,
     requireTestStorage,
@@ -238,6 +239,18 @@ async function main(): Promise<void> {
 
   // Retention (ROADMAP §11): hourly, erase closed attempts past their
   // organisation's retention period. Idempotent across instances.
+  // A proctored contest's clock and the server's own signals (docs/learn/CONTEST.md §5.4): every 15 s a contest goes
+  // live at its start and ends after its last deadline; quiet beats, a camera or screen gone, a phone gone quiet and the
+  // integrity rules are recorded. One process at a time: a transaction-level advisory lock on the pool (never PGlite).
+  const contestSweep = contests.sweep;
+  const sweepingContests =
+    contestSweep === undefined
+      ? undefined
+      : setInterval(() => {
+          contestSweep.tick(advisoryExclusive(sql)).catch((error: unknown) => app.log.error({ err: { type: error instanceof Error ? error.name : typeof error } }, "contest sweep failed"));
+        }, CONTEST_SWEEP_MS);
+  sweepingContests?.unref();
+
   let retaining: ReturnType<typeof setInterval> | undefined;
   if (process.env["RETENTION_WORKER"] !== "off") {
     const sweep = () =>
@@ -323,6 +336,7 @@ async function main(): Promise<void> {
       clearInterval(reporting);
       clearInterval(reminding);
       clearInterval(resuming);
+      if (sweepingContests !== undefined) clearInterval(sweepingContests);
       void app.close().then(() => sql.end()).then(() => process.exit(0));
     });
   }

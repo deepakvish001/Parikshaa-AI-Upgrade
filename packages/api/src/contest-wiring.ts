@@ -17,10 +17,10 @@ import {
   type ProctorStore,
   type SqlExecutor,
 } from "@parikshaa/store";
-import { ContestDownloads, storeExportSource } from "./contest-downloads.js";
+import { ContestDownloads, contestExportFiles, storeExportSource, type ExportWiring } from "./contest-downloads.js";
 import { EyeService } from "./contest-eye.js";
 import type { Mailer, SmsSender } from "./delivery.js";
-import { IntegrityService, type IntegritySweepHook } from "./integrity.js";
+import { IntegrityService } from "./integrity.js";
 import type { InvigilationService } from "./invigilation.js";
 import { judgeSettingsFromEnv, type JudgeOptions } from "./judge-queue.js";
 import type { InvitationService } from "./invitation-service.js";
@@ -36,8 +36,6 @@ import type { AttemptSessionLock } from "./server.js";
 import type { ExamService, ServiceOptions } from "./service.js";
 import type { TestSets } from "./test-sets.js";
 import { ContestClocks, ContestService } from "./contest.js";
-// C5b: the export jobs.
-import { staffScope as exportScope } from "@parikshaa/store";
 import { ContestExports, EXPORT_SWEEP_MS, exportJobSource, exportPartBytesFromEnv } from "./contest-export.js";
 
 /**
@@ -91,25 +89,15 @@ export function examContestOptions(stores: ContestStores, judge: JudgeOptions = 
   };
 }
 
+/** How long practice keeps the problems of an organisation's live contests before reading them again. */
+const LIVE_PROBLEMS_KEEP_MS = 5_000;
+
 /** One clock cache per set of stores: the exam service's contestClock and the contest service share it (C1a). */
 const CLOCKS = new WeakMap<ContestStores, ContestClocks>();
 function clocksOf(stores: ContestStores): ContestClocks {
   let clocks = CLOCKS.get(stores);
   if (clocks === undefined) CLOCKS.set(stores, (clocks = new ContestClocks(stores.contests)));
   return clocks;
-}
-
-/**
- * A lane's store method that is still C0a's skeleton throws "is not built yet": until that lane lands, its part reads as
- * nothing here (a contest's pauses, its devices), and every other error is thrown as it is.
- */
-async function untilBuilt<T>(read: () => Promise<T>, otherwise: T): Promise<T> {
-  try {
-    return await read();
-  } catch (error) {
-    if (error instanceof Error && error.message.includes("is not built yet")) return otherwise;
-    throw error;
-  }
 }
 
 /** Everything a contest's services are built from: its stores, and the services and senders it leans on. */
@@ -182,7 +170,10 @@ export interface ContestServices {
 export function contestServices(base: ContestBase): ContestServices {
   void base;
   const services: { -readonly [K in keyof ContestServices]: ContestServices[K] } = {};
-  // C1a:
+  // C1a: the contest, its board and the learner's way in. Its hooks reach C1b's lock and pauses, C1b's server events,
+  // and C1c's notices and identity gate: each is read when called, so the order the lanes are built in here is free.
+  const integrity = (): IntegrityService => services.integrity!;
+  const reviewersOf = async (orgId: OrgId) => (await integrity().reviewers(orgId)).minReviewers;
   base.exams.useTests(base.tests);
   services.contest = new ContestService({
     stores: base.stores,
@@ -201,16 +192,24 @@ export function contestServices(base: ContestBase): ContestServices {
     ...(base.now === undefined ? {} : { now: base.now }),
     ...(base.newId === undefined ? {} : { newId: base.newId }),
     warn: base.warn,
-    pauses: (orgId: OrgId, contestId: string) =>
-      untilBuilt(
-        async () =>
-          (await base.stores.live.pauses(staffScope(orgId), contestId))
-            .filter((p) => p.attemptId === null)
-            .map((p) => ({ startedAt: Date.parse(p.startedAt), endedAt: p.endedAt === null ? null : Date.parse(p.endedAt) })),
-        [],
-      ),
-    releaseDevices: (orgId: OrgId, attemptId: string, at: Date) => untilBuilt(async () => void (await base.stores.live.releaseDevices(staffScope(orgId), attemptId, at)), undefined),
+    // C1c: the notice says what this contest's policy records, what happens by itself, and how many people review.
+    notice: async (orgId, policy, contest) =>
+      base.privacy.contestNoticeFor(orgId, policy, { rated: contest.rated, mediaKeepDays: contest.mediaKeepDays, minReviewers: await reviewersOf(orgId) }),
+    guardianNotice: async (orgId, policy, contest) =>
+      base.privacy.guardianNoticeFor(orgId, policy, { rated: contest.rated, mediaKeepDays: contest.mediaKeepDays, minReviewers: await reviewersOf(orgId) }),
+    identitiesPending: (orgId, contestId, top) => integrity().identitiesPending(orgId, contestId, top),
+    // C1b: the whole contest's pauses for the board's minutes, the session lock's claim at entry, devices released at
+    // a disqualification, and late entry as a server event the rules count.
+    pauses: async (orgId: OrgId, contestId: string) =>
+      (await base.stores.live.pauses(staffScope(orgId), contestId))
+        .filter((p) => p.attemptId === null)
+        .map((p) => ({ startedAt: Date.parse(p.startedAt), endedAt: p.endedAt === null ? null : Date.parse(p.endedAt) })),
+    releaseDevices: async (orgId: OrgId, attemptId: string, at: Date) => void (await base.stores.live.releaseDevices(staffScope(orgId), attemptId, at)),
+    claimDevice: (orgId, attemptId, device, takeover) => services.lock!.claim(orgId, attemptId, device, takeover),
+    serverEvent: async (orgId, attemptId, kind, detail) => void (await base.proctoring.serverEvent(orgId, attemptId, kind, detail)),
   });
+  // The contest as staff see it, for C1b's whole-contest pause, resume, extend and end.
+  services.contestView = (actor, contestId) => services.contest!.get(actor, contestId);
   // C1b:
   const lock = new SessionLock({
     live: base.stores.live,
@@ -231,6 +230,7 @@ export function contestServices(base: ContestBase): ContestServices {
     exams: controls,
     lock,
     views: () => services.contestView ?? null,
+    forgetClock: (orgId, examId) => clocksOf(base.stores).forget(orgId, examId),
     ...(base.now === undefined ? {} : { now: base.now }),
     ...(base.newId === undefined ? {} : { newId: base.newId }),
   });
@@ -258,13 +258,31 @@ export function contestServices(base: ContestBase): ContestServices {
     ...(base.newId === undefined ? {} : { newId: base.newId }),
     warn: base.warn,
   });
-  // The review's part of the contest sweep (lane C1b's `sweep`, ContestSweep.use): rules while live and at the end,
-  // similarity at the end, notices, final cases, erased learners. Read loosely so this stands before C1b's line does.
-  (services as unknown as { readonly sweep?: { use(hook: IntegritySweepHook): unknown } }).sweep?.use(services.integrity.sweepHook());
-  // C5a: the board is C1a's and the addresses as they were C1b's to give (ExportWiring); until they are, the board's
-  // files answer 501 and the addresses read "not available on this server".
+  // A learner who deletes their account (practice.ts deleteAccount, §8.4 #10): names and guardians' contacts go at once,
+  // attempts once their contest's review no longer rests on them; the sweep finishes what waits.
+  base.practice.erasedLearner = (orgId, learnerId) => services.integrity!.eraseLearner(orgId, learnerId);
+  // While a proctored contest runs, practice refuses its source problems (§8.4 #9), read at most every 5 s per organisation.
+  const liveProblems = new Map<string, { readonly at: number; readonly ids: Promise<ReadonlySet<string>> }>();
+  base.practice.liveContestProblems = (orgId) => {
+    const at = Date.now();
+    const kept = liveProblems.get(orgId);
+    if (kept !== undefined && at - kept.at < LIVE_PROBLEMS_KEEP_MS) return kept.ids;
+    const ids = base.stores.contests.liveSourceProblems(staffScope(orgId));
+    liveProblems.set(orgId, { at, ids });
+    ids.catch(() => liveProblems.delete(orgId));
+    return ids;
+  };
+  // The review's part of the contest sweep (C1b's ContestSweep.use): rules while live and at the end, similarity at the
+  // end, notices, final cases, erased learners.
+  services.sweep.use(services.integrity.sweepHook());
+  // C5a: the whole board is C1a's, and the real addresses and browsers C1b's lock keeps sealed (ExportWiring).
+  const exportWiring: ExportWiring = {
+    board: (orgId, contestId) => services.contest!.exportBoard(orgId, contestId),
+    origins: (orgId, attemptId) => lock.places(orgId, attemptId),
+  };
+  const exportSource = storeExportSource(base, exportWiring);
   services.downloads = new ContestDownloads({
-    source: storeExportSource(base),
+    source: exportSource,
     audit: (actor, action, target, detail) => base.exams.recordAudit(actor, action, target, detail),
     ...(base.now === undefined ? {} : { now: base.now }),
   });
@@ -273,11 +291,10 @@ export function contestServices(base: ContestBase): ContestServices {
   services.exports = new ContestExports({
     jobs: base.stores.exportJobs,
     source: exportJobSource(base.stores.exportJobs, base.proctor),
-    // Lane C5a's tables and each candidate's report, events and code (contest-csv.ts, contest-report.ts): until they
-    // are given here, the server makes photo (media) exports only, and says so.
-    files: null,
+    // Lane C5a's tables and each candidate's report, events and code (contest-downloads.ts), for every kind of export.
+    files: contestExportFiles(exportSource),
     identity: base.identity,
-    audit: (orgId, entry) => base.ledger.appendAudit(exportScope(orgId), entry),
+    audit: (orgId, entry) => base.ledger.appendAudit(staffScope(orgId), entry),
     keys: base.keys,
     blobs: base.blobs,
     secret: base.secret,
@@ -302,5 +319,7 @@ export function contestServices(base: ContestBase): ContestServices {
     publicUrl: base.publicUrl,
     ...(base.now === undefined ? {} : { now: base.now }),
   });
+  // A paired phone gone quiet, or an attempt with none, is timed as third_eye_lost by the contest's sweep (§6.6).
+  services.sweep.use(services.eye.sweepHook());
   return services;
 }
