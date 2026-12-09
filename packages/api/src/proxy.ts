@@ -3,6 +3,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { examId as toExamId, type AttemptId, type OrgId } from "@parikshaa/core";
 import type { ProxyStore } from "@parikshaa/store";
 import { z } from "zod";
+import { ContestError } from "./contest-errors.js";
 import type { ProctorService } from "./proctoring.js";
 import type { ResultsService } from "./results.js";
 import { AttemptError, Forbidden, type ExamService } from "./service.js";
@@ -51,6 +52,7 @@ export class ProxyService {
   readonly #exams: ExamService;
   readonly #key: Buffer;
   readonly #labbed: (orgId: OrgId, examId: string) => Promise<boolean>;
+  readonly #contestExam: (orgId: OrgId, examId: string) => Promise<boolean>;
   readonly #now: () => number;
 
   constructor(options: {
@@ -61,6 +63,8 @@ export class ProxyService {
     readonly secret: string;
     /** Whether the exam is held in a lab, where one network for everyone is expected. */
     readonly labbed?: (orgId: OrgId, examId: string) => Promise<boolean>;
+    /** Whether the exam is a proctored contest's, whose photos never go to the model (docs/learn/CONTEST.md §7.3). */
+    readonly contestExam?: (orgId: OrgId, examId: string) => Promise<boolean>;
     readonly now?: () => number;
   }) {
     this.#store = options.store;
@@ -69,6 +73,7 @@ export class ProxyService {
     this.#exams = options.exams;
     this.#key = createHmac("sha256", options.secret).update("parikshaa-origins").digest();
     this.#labbed = options.labbed ?? (async () => false);
+    this.#contestExam = options.contestExam ?? (async () => false);
     this.#now = options.now ?? (() => Date.now());
   }
 
@@ -127,10 +132,14 @@ export class ProxyService {
     };
   }
 
-  /** The model compares one attempt's photos. Counted against the month's spend cap; a person decides. */
+  /**
+   * The model compares one attempt's photos. Counted against the month's spend cap; a person decides. Never a
+   * proctored contest's: its candidates are told their photos go to no AI, and a person looks at their identity.
+   */
   async check(actor: Actor, attemptId: string): Promise<{ readonly flagged: boolean; readonly flags: readonly string[]; readonly summary: string }> {
     if (!can(actor, "attempt:read")) throw new Forbidden("attempt:read");
     const view = await this.#proctor.view(actor, attemptId as AttemptId);
+    await this.#refuseContest(actor.orgId, view.examId);
     const { selfie, id } = view.identity;
     if (selfie === null) throw new AttemptError("invalid_state", "This attempt has no identity photos to compare");
     const spread = view.snapshots.length <= SNAPSHOTS_COMPARED ? view.snapshots : Array.from({ length: SNAPSHOTS_COMPARED }, (_, i) => view.snapshots[Math.floor((i * view.snapshots.length) / SNAPSHOTS_COMPARED)]!);
@@ -173,6 +182,7 @@ export class ProxyService {
   /** Compare every attempt of the exam with identity photos and no check yet, up to a limit. */
   async checkAll(actor: Actor, examId: string, limit: number): Promise<{ readonly checked: number; readonly flagged: number }> {
     if (!can(actor, "attempt:read")) throw new Forbidden("attempt:read");
+    await this.#refuseContest(actor.orgId, examId);
     const [{ rows }, checks] = await Promise.all([this.#results.results(actor, toExamId(examId)), this.#store.checks(actor.orgId, examId)]);
     const done = new Set(checks.map((c) => c.attemptId));
     let checked = 0;
@@ -186,5 +196,11 @@ export class ProxyService {
       if (outcome.flagged) flagged++;
     }
     return { checked, flagged };
+  }
+
+  async #refuseContest(orgId: OrgId, examId: string): Promise<void> {
+    if (await this.#contestExam(orgId, examId)) {
+      throw new ContestError(409, "not_for_contests", "A proctored contest's photos are not compared by AI: a person reviews its identities");
+    }
   }
 }

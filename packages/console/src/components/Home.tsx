@@ -225,6 +225,18 @@ export const ACTIONS: Record<string, string> = {
   "prep.story_rejected": "turned down a success story",
   "prep.company_logo": "changed a company's logo",
   "prep.lesson_quiz": "set a lesson's quiz",
+  // A proctored contest's review (lane C1c, docs/learn/CONTEST.md §5.10, §5.11, §7.4).
+  "contest.similarity_run": "looked for similar code across a contest",
+  "contest.similarity_decided": "decided on a pair of similar submissions",
+  "contest.media_expired": "deleted a contest's photos past keeping",
+  "integrity.case_opened": "opened an integrity case",
+  "integrity.case_decided": "decided an integrity case",
+  "integrity.case_countersigned": "countersigned an integrity case",
+  "integrity.case_disputed": "disagreed with an integrity case's decision",
+  "integrity.case_notified": "told a learner of an integrity case",
+  "integrity.appeal_filed": "received a learner's appeal",
+  "integrity.appeal_decided": "decided a learner's appeal",
+  "integrity.reviewers_set": "changed how many reviewers a case takes",
 };
 export const describeAction = (action: string) => ACTIONS[action] ?? action.replace(/[._]/g, " ");
 
