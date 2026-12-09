@@ -43,8 +43,17 @@ describe("jpegInfo", () => {
   });
 
   it("refuses what it cannot place: a PNG, a CMYK JPEG, a cut-off file, nothing", async () => {
-    const png = new Uint8Array(await sharp({ create: { width: 4, height: 4, channels: 3, background: "#fff" } }).png().toBuffer());
-    const cmyk = new Uint8Array(await sharp({ create: { width: 4, height: 4, channels: 3, background: "#09f" } }).toColourspace("cmyk").jpeg().toBuffer());
+    const png = new Uint8Array(
+      await sharp({ create: { width: 4, height: 4, channels: 3, background: "#fff" } })
+        .png()
+        .toBuffer(),
+    );
+    const cmyk = new Uint8Array(
+      await sharp({ create: { width: 4, height: 4, channels: 3, background: "#09f" } })
+        .toColourspace("cmyk")
+        .jpeg()
+        .toBuffer(),
+    );
     const whole = await jpeg(8, 8);
     expect(jpegInfo(png)).toBeNull();
     expect(jpegInfo(cmyk)).toBeNull();
@@ -81,7 +90,11 @@ describe("Page.image", () => {
   });
 
   it("draws a placeholder with words in place of anything that is not a JPEG", async () => {
-    const png = new Uint8Array(await sharp({ create: { width: 4, height: 4, channels: 3, background: "#fff" } }).png().toBuffer());
+    const png = new Uint8Array(
+      await sharp({ create: { width: 4, height: 4, channels: 3, background: "#fff" } })
+        .png()
+        .toBuffer(),
+    );
     const page = new Page();
     expect(page.image(40, 40, 120, 90, png, "ID photo is a PNG: see the ZIP")).toBe(false);
     const file = pdf([page], "Report");

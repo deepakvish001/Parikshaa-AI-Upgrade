@@ -6,6 +6,7 @@ import {
   ContestStore,
   ExportJobStore,
   IntegrityStore,
+  InvigilationStore,
   type BlobStore,
   type DataKeys,
   type IdentityStore,
@@ -43,6 +44,8 @@ export interface ContestStores {
   readonly integrity: IntegrityStore;
   readonly eye: ContestEyeStore;
   readonly exportJobs: ExportJobStore;
+  /** C5a: the exam's announcements (0008), which the downloads list as announcements.csv. */
+  readonly announcements: InvigilationStore;
 }
 
 export function contestStores(sql: SqlExecutor): ContestStores {
@@ -53,6 +56,7 @@ export function contestStores(sql: SqlExecutor): ContestStores {
     integrity: new IntegrityStore(sql),
     eye: new ContestEyeStore(sql),
     exportJobs: new ExportJobStore(sql),
+    announcements: new InvigilationStore(sql),
   };
 }
 
