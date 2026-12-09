@@ -18,6 +18,7 @@ import {
 } from "@parikshaa/store";
 import type { Mailer, SmsSender } from "./delivery.js";
 import type { InvigilationService } from "./invigilation.js";
+import { judgeSettingsFromEnv, type JudgeOptions } from "./judge-queue.js";
 import type { InvitationService } from "./invitation-service.js";
 import type { LabService } from "./lab.js";
 import type { PracticeService } from "./practice.js";
@@ -63,15 +64,17 @@ export function contestStores(sql: SqlExecutor): ContestStores {
  * counters, the contest's clock). Empty until lane C1a gives ServiceOptions those fields; then C1a fills it in here,
  * and every ExamService the harness and assemble.ts build has them.
  */
-export function examContestOptions(stores: ContestStores): Partial<ServiceOptions> {
+export function examContestOptions(stores: ContestStores, judge: JudgeOptions = judgeSettingsFromEnv(process.env)): Partial<ServiceOptions> {
   // C1a: the durable counters, the contest's clock (one cache with the contest service's, clocksOf), and which exams are
-  // contests'. The judge's contest lane is the exam service's own queue on its runner; stored tests are bound in
-  // contestServices (ExamService.useTests), once the server has them.
+  // contests'. The judge's contest lane is the exam service's own queue on its runner, with the judge's settings
+  // (JUDGE_CONCURRENCY, JUDGE_WAIT_MS, JUDGE_QUEUE_MAX: main.ts reads the same for practice's queue); stored tests are
+  // bound in contestServices (ExamService.useTests), once the server has them.
   const clocks = clocksOf(stores);
   return {
     counters: stores.counters,
     contestClock: (orgId, examId) => clocks.clock(orgId, examId),
     contestExams: (orgId) => stores.contests.examIds(staffScope(orgId)),
+    judgeOptions: { ...(judge.concurrency === undefined ? {} : { concurrency: judge.concurrency }), ...(judge.waitMs === undefined ? {} : { waitMs: judge.waitMs }), ...(judge.maxWaiting === undefined ? {} : { maxWaiting: judge.maxWaiting }) },
   };
 }
 
