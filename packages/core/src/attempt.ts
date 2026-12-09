@@ -61,6 +61,8 @@ export interface AttemptProjection {
   } | null;
   /** The privacy notice the candidate agreed to, if one was asked for. */
   readonly consent: { readonly noticeVersion: number; readonly noticeHash: string } | null;
+  /** A parent's or guardian's consent for a learner under 18 (a proctored contest's, §12.2), if one was asked for. */
+  readonly guardianConsent: { readonly noticeVersion: number; readonly noticeHash: string; readonly channel: "email" | "phone"; readonly agreedAt: Timestamp } | null;
   /** Test results for each code question's current answer; cleared when the answer changes. */
   readonly codeScores: ReadonlyMap<QuestionId, { readonly score: number; readonly passed: number; readonly total: number }>;
   /** Everything asked of the AI assistant, in order, with when. */
@@ -129,6 +131,7 @@ export function foldAttempt(
   let extraTimeMs = 0;
   let erasedAt: Timestamp | null = null;
   let consent: { noticeVersion: number; noticeHash: string } | null = null;
+  let guardianConsent: AttemptProjection["guardianConsent"] = null;
   let identity: AttemptProjection["identity"] = null;
   const sections: { id: string; startedAt: Timestamp; closedAt: Timestamp | null }[] = [];
   const codeScores = new Map<QuestionId, { score: number; passed: number; total: number }>();
@@ -152,6 +155,7 @@ export function foldAttempt(
       sections: sections.map((s) => ({ ...s })),
       identity,
       consent,
+      guardianConsent,
       codeScores,
       assists: [...assists],
     },
@@ -314,6 +318,14 @@ export function foldAttempt(
       case "consent_given": {
         if (state !== "in_progress" || consent !== null || responses.length > 0) return fail("not_in_progress");
         consent = { noticeVersion: event.noticeVersion, noticeHash: event.noticeHash };
+        break;
+      }
+
+      // A guardian's, likewise: once, before anything the candidate does.
+      case "guardian_consent_given": {
+        // (widened: TypeScript narrows the loop variable to its initial null)
+        if (state !== "in_progress" || (guardianConsent as AttemptProjection["guardianConsent"]) !== null || responses.length > 0) return fail("not_in_progress");
+        guardianConsent = { noticeVersion: event.noticeVersion, noticeHash: event.noticeHash, channel: event.channel, agreedAt: event.agreedAt };
         break;
       }
 

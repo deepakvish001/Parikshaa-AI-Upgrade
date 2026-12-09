@@ -84,6 +84,8 @@ function describe(event: ExamEvent): string {
       return `Identity ${event.outcome === "verified" ? "confirmed" : "not confirmed"} by ${event.decidedBy.name} — ${event.reason}`;
     case "consent_given":
       return `Agreed to the privacy notice (version ${event.noticeVersion})`;
+    case "guardian_consent_given":
+      return `A parent or guardian agreed, by a link sent to their ${event.channel === "email" ? "email" : "phone"} (notice version ${event.noticeVersion})`;
     case "data_erased":
       return event.reason === "request"
         ? `Personal data erased at the candidate's request${event.decidedBy === undefined ? "" : `, by ${event.decidedBy.name}`}`
