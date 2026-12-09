@@ -11,7 +11,9 @@ import {
   ExportJobStore,
   IdentityStore,
   pgliteExecutor,
+  ProctorStore,
   staffScope,
+  withScope,
   type AuditEntry,
   type ExportCandidateRow,
   type ExportPhotoRow,
@@ -22,11 +24,17 @@ import {
   ContestExports,
   EXPORT_KEEP_MS,
   EXPORT_LINK_MS,
+  estimateParts,
+  exportPartBytesFromEnv,
   ExportLinks,
   FrameSealer,
   istStamp,
+  MAX_CLAIMS,
+  MAX_PARTS,
+  MAX_UNREADABLE_IN_A_ROW,
   nameSlug,
   openFrames,
+  PART_MAX_FILES,
   safeExportPath,
   STALE_MS,
   type ContestExportFiles,
@@ -36,7 +44,7 @@ import {
 } from "./contest-export.js";
 import { ContestError } from "./contest-errors.js";
 import type { Actor } from "./staff-auth.js";
-import { MemoryStreamingBlobs } from "./storage.js";
+import { MemoryStreamingBlobs, StorageTooLarge } from "./storage.js";
 import { DATA_KEY, freshDatabase } from "./testing/harness.js";
 
 /**
@@ -285,6 +293,7 @@ function service(f: Fixture, options: { files?: ContestExportFiles | null; partL
     now: () => now,
     newId: () => `job-${(ids += 1)}`,
     tmpDir: tmp,
+    photoRetryMs: 0,
     ...(options.partLimitBytes === undefined ? {} : { partLimitBytes: options.partLimitBytes }),
     ...(options.partMaxFiles === undefined ? {} : { partMaxFiles: options.partMaxFiles }),
     warn: (line) => warnings.push(line),
@@ -420,6 +429,8 @@ describe("ContestExports", () => {
     expect(seen.size).toBe(6);
     const photos = parts.flatMap((p) => Object.keys(p.files).filter((k) => k.endsWith(".jpg")));
     expect(photos).toHaveLength(6 * 6);
+    // Planned before the work starts, from the photos' sizes as kept: the parts it takes.
+    expect(estimateParts(f.candidates.map((c) => ({ ...c, photos: c.photos - 1, photoBytes: c.photoBytes - 20_000 })), limit, PART_MAX_FILES)).toBe(listed.length);
   });
 
   it("cuts by the number of files too: a ZIP without ZIP64 holds at most 65,535", async () => {
@@ -476,23 +487,119 @@ describe("ContestExports", () => {
     expect(await readdir(tmp)).toEqual([]);
   });
 
-  it("fails a job it cannot make, keeping a reason a person can read, and leaves no file behind", async () => {
+  it("asks storage again for a photo it would not give, and lists one it never gives as skipped rather than failing the export", async () => {
     const f = fixture(3, 20_000);
+    const tries = new Map<string, number>();
     const exports = service(f, {
       partLimitBytes: 200_000,
       source: sourceOf(f, {
         open: (photoId) => {
-          if (photoId.startsWith("att-00003")) throw new Error("storage refused");
+          tries.set(photoId, (tries.get(photoId) ?? 0) + 1);
+          // Once busy, then given; and one never given.
+          if (photoId === "att-00002-screen-3" && tries.get(photoId) === 1) throw new Error("Storage answered 503");
+          if (photoId === "att-00003-room-2") throw new Error("Storage answered 503");
+        },
+      }),
+    });
+    await exports.request(owner, "ct-1", { kind: "media" });
+    await exports.work();
+    expect((await exports.get(owner, "ct-1", "job-1")).state).toBe("ready");
+    expect(tries.get("att-00002-screen-3")).toBe(2);
+    expect(tries.get("att-00003-room-2")).toBe(3);
+    const parts = await downloadAll(exports);
+    const all = parts.flatMap((p) => Object.keys(p.files));
+    expect(all).toContain("candidates/att-00002__coder-2/screen/20261220-153100.jpg");
+    expect(all).not.toContain("candidates/att-00003__coder-3/room/1.jpg");
+    expect(parts.flatMap((p) => p.manifest.skipped)).toEqual([{ path: "candidates/att-00003__coder-3/room/1.jpg", reason: "could not be read from storage" }]);
+    expect(warnings.join("\n")).toContain("without 1 photos storage would not give");
+  });
+
+  it("fails a job when storage gives nothing for many photos in a row, keeping a reason a person can read, and leaves no file behind", async () => {
+    const f = fixture(6, 20_000);
+    const exports = service(f, {
+      partLimitBytes: 200_000,
+      source: sourceOf(f, {
+        open: (photoId) => {
+          if (photoId >= "att-00003") throw new Error("storage refused");
         },
       }),
     });
     await exports.request(owner, "ct-1", { kind: "media" });
     await exports.work();
     const job = await exports.get(owner, "ct-1", "job-1");
-    expect(job).toMatchObject({ state: "failed", error: "The export could not be made; ask for it again" });
+    expect(job).toMatchObject({ state: "failed", error: `Storage did not give ${MAX_UNREADABLE_IN_A_ROW} photos in a row: ask for the export again later` });
     expect(blobs.objects.size).toBe(0);
+    expect(await readdir(tmp)).toEqual([]);
     expect(warnings.join("\n")).toContain("storage refused");
     await expect(exports.link(owner, "ct-1", "job-1")).rejects.toMatchObject({ status: 410, code: "export_gone" });
+  });
+
+  it("fails a job it cannot make for any other reason, keeping a plain reason, and leaves no file behind", async () => {
+    const f = fixture(3, 20_000);
+    const exports = service(f, { partLimitBytes: 200_000, source: { ...sourceOf(f), photos: async () => Promise.reject(new Error("database went away")) } });
+    await exports.request(owner, "ct-1", { kind: "media" });
+    await exports.work();
+    expect(await exports.get(owner, "ct-1", "job-1")).toMatchObject({ state: "failed", error: "The export could not be made; ask for it again" });
+    expect(blobs.objects.size).toBe(0);
+    expect(warnings.join("\n")).toContain("database went away");
+  });
+
+  it("says, before anything is queued or written, that an export would take more than 50 parts", async () => {
+    // 60 candidates of about 140 KB each, in parts of 150 KB: one part each.
+    const f = fixture(60, 20_000);
+    const exports = service(f, { partLimitBytes: 150_000 });
+    await expect(exports.request(owner, "ct-1", { kind: "media" })).rejects.toMatchObject({ status: 409, code: "export_too_large" });
+    expect(await exports.list(owner, "ct-1")).toEqual([]);
+    expect(blobs.objects.size).toBe(0);
+    expect(estimateParts(f.candidates, 150_000, PART_MAX_FILES)).toBeGreaterThan(MAX_PARTS);
+    // Photos added after it was asked for: the worker says so at its start, and writes nothing.
+    const later = fixture(60, 20_000);
+    const grows = service(f, { partLimitBytes: 150_000, source: { ...sourceOf(later), candidates: async () => (grew ? later.candidates : later.candidates.slice(0, 2)) } });
+    let grew = false;
+    await grows.request(owner, "ct-1", { kind: "media" });
+    grew = true;
+    await grows.work();
+    expect((await grows.list(owner, "ct-1"))[0]).toMatchObject({ state: "failed", error: expect.stringMatching(/more than 50 parts/) });
+    expect(blobs.objects.size).toBe(0);
+    // A photo larger than a part.
+    expect(estimateParts([{ photos: 1, photoBytes: 10_000_000 }], 1_000_000, PART_MAX_FILES)).toBe(Number.POSITIVE_INFINITY);
+    expect(estimateParts([], 1_000_000, PART_MAX_FILES)).toBe(1);
+    expect(estimateParts([{ photos: 100, photoBytes: 1_000 }], 1_000_000, 10)).toBeGreaterThan(10);
+  });
+
+  it("fails a job taken over and over and never finished, rather than taking it up for ever", async () => {
+    const f = fixture(2);
+    const exports = service(f);
+    await exports.request(owner, "ct-1", { kind: "media" });
+    // Three workers take it, and each one's process stops.
+    for (let n = 1; n <= MAX_CLAIMS; n += 1) {
+      expect(await jobs.next(new Date(now), STALE_MS)).toMatchObject({ id: "job-1", claim: n });
+      blobs.objects.set(`exports/org-a/ct-1/job-1-c${n}-part1.bin`, Buffer.from("half written"));
+      now += STALE_MS + 1;
+    }
+    expect(await exports.work()).toBe(1);
+    expect(await exports.get(owner, "ct-1", "job-1")).toMatchObject({ state: "failed", claim: MAX_CLAIMS + 1, error: expect.stringMatching(/stopped 3 times/) });
+    expect(blobs.objects.size).toBe(0);
+    expect(await exports.work()).toBe(0);
+  });
+
+  it("fails with what to do when storage refuses a part as larger than its upload limit", async () => {
+    const f = fixture(2);
+    class Limited extends MemoryStreamingBlobs {
+      override async putStream(_key: string, _source: AsyncIterable<Uint8Array>, length: number): Promise<void> {
+        throw new StorageTooLarge(length);
+      }
+    }
+    const exports = service(f, { blobs: new Limited() });
+    await exports.request(owner, "ct-1", { kind: "media" });
+    await exports.work();
+    const job = await exports.get(owner, "ct-1", "job-1");
+    expect(job.state).toBe("failed");
+    expect(job.error).toMatch(/larger than its upload limit/);
+    expect(job.error).toMatch(/EXPORT_PART_MB/);
+    expect(exportPartBytesFromEnv({})).toBeUndefined();
+    expect(exportPartBytesFromEnv({ EXPORT_PART_MB: "45" })).toBe(45 * 1024 ** 2);
+    for (const bad of ["4", "2049", "1.5", "lots"]) expect(() => exportPartBytesFromEnv({ EXPORT_PART_MB: bad })).toThrow(/EXPORT_PART_MB/);
   });
 
   it("takes over a job whose worker went quiet, deleting what that worker left", async () => {
@@ -628,6 +735,125 @@ describe("ContestExports", () => {
     expect(await exports.sweep()).toBeGreaterThan(0);
     expect(blobs.objects.size).toBe(0);
     expect((await exports.list(owner, "ct-1")).filter((j) => j.state === "ready")).toEqual([]);
+  });
+
+  it("drops a deleted export's key at once, and leaves a file storage would not delete for the retention sweep", async () => {
+    const f = fixture(2);
+    class Stubborn extends MemoryStreamingBlobs {
+      refuse = true;
+      override async remove(keys: readonly string[]): Promise<void> {
+        if (this.refuse) throw new Error("Storage answered 503 when deleting objects");
+        return super.remove(keys);
+      }
+    }
+    const bucket = new Stubborn();
+    const exports = service(f, { blobs: bucket });
+    await exports.request(owner, "ct-1", { kind: "media" });
+    await exports.work();
+    const [key] = [...bucket.objects.keys()];
+    await exports.remove(owner, "ct-1", "job-1");
+    // Still in the bucket, but its key is gone: the file can no longer be opened by anyone.
+    expect(bucket.objects.has(key!)).toBe(true);
+    expect((await jobs.get(staffScope(ORG), "job-1"))!.wrappedKey).toBeNull();
+    expect(warnings.join("\n")).toContain("the retention sweep deletes them");
+    const trash = () => withScope(sql, staffScope(ORG), (tx) => tx.query<{ object_key: string }>(`SELECT object_key FROM media_trash`));
+    expect((await trash()).map((r) => r.object_key)).toEqual([key]);
+    // The retention sweep (ProctorStore.emptyTrash, as assemble.ts runs it hourly) deletes it once storage answers.
+    bucket.refuse = false;
+    expect(await new ProctorStore(sql, keys, { blobs: bucket }).emptyTrash(staffScope(ORG))).toBe(1);
+    expect(bucket.objects.has(key!)).toBe(false);
+    expect(await trash()).toEqual([]);
+  });
+
+  it("deletes at once and takes off the trash what storage does delete", async () => {
+    const f = fixture(2);
+    const exports = service(f);
+    await exports.request(owner, "ct-1", { kind: "media" });
+    await exports.work();
+    await exports.remove(owner, "ct-1", "job-1");
+    expect(blobs.objects.size).toBe(0);
+    expect(await withScope(sql, staffScope(ORG), (tx) => tx.query(`SELECT object_key FROM media_trash`))).toEqual([]);
+  });
+
+  it("gives no link to a part whose export's first part is gone", async () => {
+    const f = fixture(4, 20_000);
+    const exports = service(f, { partLimitBytes: 200_000 });
+    await exports.request(owner, "ct-1", { kind: "media" });
+    await exports.work();
+    const token = tokenOf((await exports.link(owner, "ct-1", "job-1.p2")).url);
+    // A revoke that met the worker's finish half-way: the first part revoked, the second left ready.
+    await jobs.revoke(staffScope(ORG), "job-1", new Date(now));
+    await expect(exports.link(owner, "ct-1", "job-1.p2")).rejects.toMatchObject({ status: 410, code: "export_gone" });
+    expect(await exports.download(token)).toMatchObject({ status: 410, error: "export_gone" });
+    // The sweep revokes it and deletes its file.
+    expect(await exports.sweep()).toBeGreaterThan(0);
+    expect((await exports.get(owner, "ct-1", "job-1.p2")).state).toBe("revoked");
+    expect([...blobs.objects.keys()].some((k) => k.endsWith("part2.bin"))).toBe(false);
+  });
+
+  it("writes a large table from a stream in steps, and reads the contest once a job through lane C5a's job reader", async () => {
+    const f = fixture(3);
+    const step = Buffer.alloc(700_000);
+    for (let i = 0; i < step.length; i += 1) step[i] = 97 + (i % 26);
+    const whole: Buffer[] = [];
+    let opened = 0;
+    let candidateCalls = 0;
+    const streamed: ContestExportFiles = {
+      tables: async () => Promise.reject(new Error("the job reader is used")),
+      candidate: async () => Promise.reject(new Error("the job reader is used")),
+      forJob: async (_org, contestId, kind, options) => {
+        opened += 1;
+        expect([contestId, kind, options.includeIdPhotos]).toEqual(["ct-1", "everything", false]);
+        return {
+          tables: async () => [
+            {
+              path: "events.csv",
+              compress: true,
+              size: 5 * step.length,
+              read: async () => Promise.reject(new Error("a streamed file is not read whole")),
+              stream: async () =>
+                (async function* () {
+                  for (let n = 0; n < 5; n += 1) {
+                    whole.push(step);
+                    yield step;
+                  }
+                })(),
+            },
+            { path: "gone.csv", compress: true, size: 10, read: async () => null, stream: async () => null },
+          ],
+          candidate: async (attemptId) => {
+            candidateCalls += 1;
+            return [{ path: "events.csv", compress: true, size: 20, read: async () => Buffer.from(`at,kind\n${attemptId}\n`) }];
+          },
+        };
+      },
+    };
+    const exports = service(f, { files: streamed });
+    await exports.request(owner, "ct-1", { kind: "everything" });
+    await exports.work();
+    expect(opened).toBe(1);
+    expect(candidateCalls).toBe(3);
+    const [part] = await downloadAll(exports);
+    expect(Buffer.from(part!.files["events.csv"]!).equals(Buffer.concat(whole))).toBe(true);
+    expect(part!.manifest.files.find((x) => x.path === "events.csv")).toMatchObject({ bytes: 5 * step.length });
+    expect(part!.manifest.skipped).toEqual([{ path: "gone.csv", reason: "gone while the export was made" }]);
+    expect(Buffer.from(part!.files["candidates/att-00002__coder-2/events.csv"]!).toString()).toContain("att-00002");
+  });
+
+  it("sweeps on a timer of its own once started, and stops when told", async () => {
+    const f = fixture(1);
+    const exports = service(f);
+    await exports.request(owner, "ct-1", { kind: "media" });
+    await exports.work();
+    now += EXPORT_KEEP_MS;
+    expect(exports.sweeping).toBe(false);
+    const stop = exports.sweepEvery(20, 5);
+    expect(exports.sweeping).toBe(true);
+    for (let i = 0; i < 200 && (await exports.get(owner, "ct-1", "job-1")).state === "ready"; i += 1) await new Promise((r) => setTimeout(r, 25));
+    stop();
+    expect(exports.sweeping).toBe(false);
+    expect((await exports.get(owner, "ct-1", "job-1")).state).toBe("expired");
+    expect(blobs.objects.size).toBe(0);
   });
 
   it("makes a 2,000-candidate media export, and a 2,000-candidate code export in under two minutes (§8.2 C5b)", async () => {

@@ -28,7 +28,7 @@ import {
 } from "@parikshaa/store";
 import { ContestError } from "./contest-errors.js";
 import { refusalOf, type Actor, type Permission, type Refusal } from "./staff-auth.js";
-import { streamingOf, type StreamingBlobs } from "./storage.js";
+import { StorageTooLarge, streamingOf, type StreamingBlobs } from "./storage.js";
 
 /**
  * A contest's large downloads, made in the background (docs/learn/CONTEST.md §5.2 #48-#53, §5.12, §7.4, §7.5; lane
@@ -62,9 +62,17 @@ import { streamingOf, type StreamingBlobs } from "./storage.js";
  * then the file streams from the bucket, opened frame by frame. Every request, link, download and deletion is in the
  * audit log.
  *
- * **Ending.** Seven days on, a sweep expires it and deletes its file. Erasing an attempt revokes its contest's exports
- * (they held its data) and deletes their files. Copies already downloaded are out of Parikshaa's hands: the README and
- * the downloads page say so.
+ * **Before it starts.** An export whose photos would take more than {@link MAX_PARTS} parts is refused when it is asked
+ * for, from the photos' sizes as kept ({@link estimateParts}), and again when its worker starts. A photo storage will
+ * not give is asked for again, then listed as skipped; many in a row stop the job. A job whose worker's process stops
+ * three times fails ({@link MAX_CLAIMS}). Storage refusing a part as too large says so, naming the operator's fix
+ * (its upload limit, or EXPORT_PART_MB).
+ *
+ * **Ending.** Seven days on, the sweep ({@link ContestExports.sweepEvery}, every five minutes in a server with a
+ * bucket) expires it. Erasing an attempt revokes its contest's exports (they held its data). Either way its key is
+ * dropped at once, so its files cannot be opened again, and its files are deleted, or queued in media_trash for the
+ * retention sweep when storage will not delete them now. Copies already downloaded are out of Parikshaa's hands: the
+ * README and the downloads page say so.
  */
 
 // --- limits ----------------------------------------------------------------------------------------------------------
@@ -75,8 +83,10 @@ export const EXPORT_LINK_MS = 15 * 60_000;
 export const EXPORT_KEEP_MS = 7 * 24 * 60 * 60_000;
 /** What is sealed at once: 1 MiB of the ZIP. */
 export const FRAME_BYTES = 1 << 20;
-/** A part's ZIP: 2 GiB at most (no ZIP64). */
+/** A part's ZIP: 2 GiB at most (no ZIP64), or less as EXPORT_PART_MB sets ({@link exportPartBytesFromEnv}). */
 export const PART_LIMIT_BYTES = 2 * 1024 ** 3;
+/** ZIP's own limit for an offset without ZIP64 (4 GiB), less room for its directory: no part ever passes it. */
+const ZIP32_BYTES = 2 ** 32 - (1 << 24);
 /** Files in one part's ZIP, under ZIP's 65,535 with room for the README and manifest. */
 export const PART_MAX_FILES = 60_000;
 /** Parts of one export (0095). */
@@ -88,6 +98,18 @@ const HEARTBEAT_MS = 10_000;
 export const STALE_MS = 2 * 60_000;
 /** Photos opened ahead of the one being written. */
 const PREFETCH = 8;
+/** A job taken this many times and never finished (its worker's process stopped each time) fails rather than loops. */
+export const MAX_CLAIMS = 3;
+/** A photo storage would not give is asked for this many times, waiting longer each time, then listed as skipped. */
+const PHOTO_TRIES = 3;
+/** Photos in a row that could not be read before a job gives up: then it is storage that is down, not one photo. */
+export const MAX_UNREADABLE_IN_A_ROW = 20;
+/** What a file is pushed into its ZIP entry at once: a large table is deflated in steps, the server answering between. */
+const PUSH_BYTES = 1 << 20;
+/** What a photo weighs in a part beyond its bytes: its entry's headers, its name twice, its line in the manifest. */
+const PHOTO_ENTRY_BYTES = 512;
+/** The sweep runs this often in a server that makes exports, the first a minute after it starts. */
+export const EXPORT_SWEEP_MS = 5 * 60_000;
 
 const EVIDENCE: Permission = "contest:export_evidence";
 
@@ -384,10 +406,15 @@ export interface ExportFile {
   readonly path: string;
   /** Text is deflated; a JPEG or PDF is stored as it is. */
   readonly compress: boolean;
-  /** Its size as far as known before it is read, to plan the parts by. */
+  /** Its size as far as known before it is read, to plan the parts by (a streamed file's, its best guess). */
   readonly size: number;
   /** Its bytes; null when it is gone meanwhile (it is then listed as skipped). */
   read(): Promise<Uint8Array | null>;
+  /**
+   * Its bytes in pieces, for a file too large to hold whole (events.csv of a large contest): when given, the worker
+   * takes it instead of {@link read}, deflating piece by piece and beating between them. Null when it is gone.
+   */
+  stream?(): Promise<AsyncIterable<Uint8Array> | null>;
 }
 
 /**
@@ -400,6 +427,70 @@ export interface ExportFile {
 export interface ContestExportFiles {
   tables(orgId: OrgId, contestId: string, kind: ExportKind): Promise<readonly ExportFile[]>;
   candidate(orgId: OrgId, contestId: string, attemptId: string, kind: ExportKind, options: { readonly includeIdPhotos: boolean }): Promise<readonly ExportFile[]>;
+  /**
+   * One job's reader, opened once when the job starts, so what every candidate's files are made from (the contest's
+   * registrations, submissions, names) is read once and not once a candidate: preferred, and used when given.
+   */
+  forJob?(orgId: OrgId, contestId: string, kind: ExportKind, options: { readonly includeIdPhotos: boolean }): Promise<ContestExportJobFiles>;
+}
+
+/** {@link ContestExportFiles} for one job: its tables, and a candidate's files. */
+export interface ContestExportJobFiles {
+  tables(): Promise<readonly ExportFile[]>;
+  candidate(attemptId: string): Promise<readonly ExportFile[]>;
+}
+
+/** One job's reader from lane C5a's files: their own when they give one ({@link ContestExportFiles.forJob}). */
+async function jobFiles(files: ContestExportFiles, orgId: OrgId, contestId: string, kind: ExportKind, includeIdPhotos: boolean): Promise<ContestExportJobFiles> {
+  if (files.forJob !== undefined) return files.forJob(orgId, contestId, kind, { includeIdPhotos });
+  return {
+    tables: () => files.tables(orgId, contestId, kind),
+    candidate: (attemptId) => files.candidate(orgId, contestId, attemptId, kind, { includeIdPhotos }),
+  };
+}
+
+/**
+ * How many parts an export of these candidates' photos would take, as the worker cuts them: a candidate's folder in a
+ * new part when it would not fit in this one (and fits in nine tenths of a part), photos one after another, each part
+ * within its bytes and files. Planned from proctor_media.bytes before anything is written (§5.12); stops counting
+ * past `cap`. Infinity when one photo is larger than a part.
+ */
+export function estimateParts(
+  candidates: readonly { readonly photos: number; readonly photoBytes: number }[],
+  limitBytes: number,
+  maxFiles: number,
+  cap = MAX_PARTS,
+): number {
+  // README and the manifest's own lines; each candidate's line in it.
+  const base = 16 * 1024;
+  let parts = 1;
+  let bytes = base;
+  let files = 2;
+  const fresh = () => {
+    parts += 1;
+    bytes = base;
+    files = 2;
+  };
+  for (const candidate of candidates) {
+    if (candidate.photos <= 0) continue;
+    const size = candidate.photoBytes + candidate.photos * PHOTO_ENTRY_BYTES + MANIFEST_CANDIDATE_BYTES;
+    if (files > 2 && size > limitBytes - bytes && size < limitBytes * 0.9) fresh();
+    const each = size / candidate.photos;
+    if (each > limitBytes - base) return Number.POSITIVE_INFINITY;
+    let left = candidate.photos;
+    while (left > 0) {
+      const fit = Math.min(left, Math.floor((limitBytes - bytes) / each), maxFiles - 1 - files);
+      if (fit <= 0) {
+        fresh();
+        if (parts > cap) return parts;
+        continue;
+      }
+      left -= fit;
+      bytes += fit * each;
+      files += fit;
+    }
+  }
+  return parts;
 }
 
 /** Where an export reads the contest, its candidates and their photos (the stores; a test's stand-in). */
@@ -438,6 +529,12 @@ const CARRIES: Readonly<Record<ExportKind, { readonly tables: boolean; readonly 
 };
 
 // --- writing one part ------------------------------------------------------------------------------------------------
+
+/** A worker that lost its job (revoked, or taken over): it stops and deletes what it wrote, and fails nothing. */
+class Abandoned extends Error {}
+
+/** A job that cannot be made, in words for the person who asked (kept as its error). */
+class ExportProblem extends Error {}
 
 /** What deflate can make of `n` bytes at worst (stored blocks and their headers), with room to spare. */
 const deflateBound = (n: number) => n + 5 * (Math.floor(n / 16_383) + 1) + 64;
@@ -509,16 +606,37 @@ class PartFile {
     this.#manifestBytes += MANIFEST_CANDIDATE_BYTES;
   }
 
-  async add(path: string, data: Uint8Array, compress: boolean): Promise<void> {
+  /**
+   * One file in, from its pieces: each pushed in steps of at most {@link PUSH_BYTES}, written out as it goes, with
+   * `between` (the worker's beat) and a turn of the event loop between steps, so a large table neither blocks the
+   * server nor lets the job look gone. Returns its size.
+   */
+  async add(path: string, pieces: AsyncIterable<Uint8Array>, compress: boolean, between: () => Promise<void> = async () => undefined): Promise<number> {
     const file = compress ? new ZipDeflate(path, { level: 6 }) : new ZipPassThrough(path);
     file.mtime = this.#mtime;
     this.#zip.add(file);
-    file.push(data, true);
-    const entry = { path, bytes: data.length, sha256: createHash("sha256").update(data).digest("hex") };
-    this.#entries.push(entry);
+    const hash = createHash("sha256");
+    let bytes = 0;
+    for await (const piece of pieces) {
+      for (let at = 0; at < piece.length; at += PUSH_BYTES) {
+        if (bytes > 0) {
+          await nextTurn();
+          await between();
+        }
+        const step = piece.subarray(at, Math.min(piece.length, at + PUSH_BYTES));
+        file.push(step, false);
+        hash.update(step);
+        bytes += step.length;
+        await this.#drain();
+        if (this.#plainBytes > ZIP32_BYTES) throw new ExportProblem(`One file (${path}) grew past what a ZIP may hold`);
+      }
+    }
+    file.push(new Uint8Array(0), true);
+    this.#entries.push({ path, bytes, sha256: hash.digest("hex") });
     this.#centralBytes += CENTRAL_BYTES + Buffer.byteLength(path);
     this.#manifestBytes += Buffer.byteLength(path) + 100;
     await this.#drain();
+    return bytes;
   }
 
   get entries(): readonly ManifestFile[] {
@@ -564,6 +682,14 @@ class PartFile {
     }
     await rm(this.path, { force: true });
   }
+}
+
+/** A turn of the event loop: what else the server has to do runs before the next step. */
+const nextTurn = () => new Promise<void>((resolve) => setImmediate(resolve));
+
+/** Bytes held whole, as pieces. */
+async function* whole(data: Uint8Array): AsyncGenerator<Uint8Array> {
+  yield data;
 }
 
 /** A stream that lets `beat` run between its chunks (it throws when the worker has lost its job). */
@@ -679,14 +805,29 @@ export interface ContestExportsOptions {
   readonly partMaxFiles?: number;
   /** Take jobs up in the background as they are asked for and swept (the server); off: only {@link ContestExports.work} does. */
   readonly runInBackground?: boolean;
+  /** How long a worker waits before asking storage for a photo again (then four times as long); tests pass 0. */
+  readonly photoRetryMs?: number;
   readonly warn?: (line: string) => void;
 }
 
-/** A worker that lost its job (revoked, or taken over): it stops and deletes what it wrote, and fails nothing. */
-class Abandoned extends Error {}
+/** What an error says, for the operator's log. */
+const said = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-/** A job that cannot be made, in words for the person who asked (kept as its error). */
-class ExportProblem extends Error {}
+/** A size as a person reads it in a refusal: MB under a GB, else GB. */
+const sizeWords = (bytes: number) => (bytes < 1024 ** 3 ? `${Math.round(bytes / 1024 ** 2)} MB` : `${(bytes / 1024 ** 3).toFixed(1)} GB`);
+
+/**
+ * EXPORT_PART_MB: the most a part's ZIP may weigh, in MiB (5 to 2,048; 2 GiB when unset). Lower it below the storage
+ * project's upload limit when that cannot be raised (Supabase's is 50 MB unless set higher, and Free cannot): more
+ * parts, each smaller. Anything else stops the server at start, saying so.
+ */
+export function exportPartBytesFromEnv(env: NodeJS.ProcessEnv): number | undefined {
+  const raw = (env["EXPORT_PART_MB"] ?? "").trim();
+  if (raw === "") return undefined;
+  const mb = Number(raw);
+  if (!Number.isInteger(mb) || mb < 5 || mb > 2048) throw new Error(`EXPORT_PART_MB is a whole number of MiB from 5 to 2048, not "${raw}"`);
+  return mb * 1024 ** 2;
+}
 
 const objectKeyOf = (orgId: string, contestId: string, jobId: string, claim: number, part: number) =>
   `exports/${orgId}/${contestId}/${jobId}-c${claim}-part${part}.bin`;
@@ -707,8 +848,10 @@ export class ContestExports {
   readonly #partLimit: number;
   readonly #partMaxFiles: number;
   readonly #background: boolean;
+  readonly #photoRetryMs: number;
   readonly #warn: (line: string) => void;
   #working: Promise<number> | null = null;
+  #sweeping = false;
 
   constructor(options: ContestExportsOptions) {
     this.#jobs = options.jobs;
@@ -726,6 +869,7 @@ export class ContestExports {
     this.#partLimit = options.partLimitBytes ?? PART_LIMIT_BYTES;
     this.#partMaxFiles = Math.min(options.partMaxFiles ?? PART_MAX_FILES, PART_MAX_FILES);
     this.#background = options.runInBackground ?? false;
+    this.#photoRetryMs = Math.max(0, options.photoRetryMs ?? 500);
     this.#warn = options.warn ?? (() => undefined);
   }
 
@@ -776,8 +920,12 @@ export class ContestExports {
       throw new ContestError(400, "bad_request", `A ${request.kind} export carries no photos`);
     }
     const scope = staffScope(orgId);
-    if (attemptId !== null && (await this.#source.candidates(orgId, contestId, { attemptId, includeIdPhotos: false })).length === 0) {
-      throw new ContestError(404, "not_found", "That attempt is not one of this contest's");
+    if (attemptId !== null || CARRIES[request.kind].photos) {
+      const candidates = await this.#source.candidates(orgId, contestId, { attemptId, includeIdPhotos });
+      if (attemptId !== null && candidates.length === 0) throw new ContestError(404, "not_found", "That attempt is not one of this contest's");
+      // Too large is said now, from the photos' sizes as kept, before anything is queued or written (§5.12).
+      const tooLarge = CARRIES[request.kind].photos ? this.#tooLarge(candidates) : null;
+      if (tooLarge !== null) throw new ContestError(409, "export_too_large", tooLarge);
     }
     if ((await this.#jobs.waiting(scope)) >= MAX_WAITING) {
       throw new ContestError(429, "exports_waiting", `${MAX_WAITING} exports are already being made in this organisation: ask again when one is ready`);
@@ -803,6 +951,16 @@ export class ContestExports {
     return job;
   }
 
+  /** Why an export of these candidates' photos is too large for {@link MAX_PARTS} parts, or null when it is not. */
+  #tooLarge(candidates: readonly ExportCandidateRow[]): string | null {
+    const parts = estimateParts(candidates, this.#partLimit, this.#partMaxFiles);
+    if (parts <= MAX_PARTS) return null;
+    const photoBytes = candidates.reduce((sum, c) => sum + c.photoBytes, 0);
+    return Number.isFinite(parts)
+      ? `This export would take more than ${MAX_PARTS} parts of ${sizeWords(this.#partLimit)} (about ${sizeWords(photoBytes)} of photos): ask for one candidate's ZIP at a time instead`
+      : `A photo of this contest is larger than a part of ${sizeWords(this.#partLimit)} may be`;
+  }
+
   /** A contest's exports (§5.2 #49); a look at them also takes up any job left waiting. */
   async list(actor: Actor, contestId: string): Promise<readonly ExportJobRecord[]> {
     const orgId = this.#require(actor);
@@ -825,6 +983,10 @@ export class ContestExports {
     if (job.state === "queued" || job.state === "running") throw new ContestError(409, "export_not_ready", "This export is still being made");
     if (job.state !== "ready" || job.expiresAt === null || Date.parse(job.expiresAt) <= now) throw new ContestError(410, "export_gone", "This export has expired or was deleted");
     if (job.downloads >= job.maxDownloads) throw new ContestError(410, "downloads_spent", `This export has been downloaded ${job.maxDownloads} times, all it may be`);
+    // A part is the export's only while its first part is ready: deleted or erased with it.
+    if (job.part > 1 && (await this.#jobs.get(staffScope(orgId), exportIdOf(job.id)))?.state !== "ready") {
+      throw new ContestError(410, "export_gone", "This export has expired or was deleted");
+    }
     const expiresAt = now + EXPORT_LINK_MS;
     const token = this.#links.issue({ jobId: job.id, userId: actor.id, expiresAt });
     await this.#audit(orgId, {
@@ -835,6 +997,11 @@ export class ContestExports {
       detail: { contestId, jobId: job.id, kind: job.kind, part: job.part, expiresAt: new Date(expiresAt).toISOString() },
     });
     return { url: `${this.#publicUrl}/api/exports/${token}`, expiresAt: new Date(expiresAt).toISOString() };
+  }
+
+  /** What a link says, signature and time checked, nothing read: for the route's limits (a guess, or a real link). */
+  checkLink(token: string): ExportLinkClaims | "invalid" | "expired" {
+    return this.#links.verify(token, this.#now());
   }
 
   /**
@@ -855,7 +1022,10 @@ export class ContestExports {
     if (job === null) return { status: 404, error: "not_found", message: "No such export" };
     const taken = await this.#jobs.takeDownload(scope, job.id, new Date(now));
     if (taken === null) {
-      return job.state === "ready" && job.expiresAt !== null && Date.parse(job.expiresAt) > now
+      // A part goes with its export's first part: gone when that is (deleted, erased or expired).
+      const first = job.part > 1 ? await this.#jobs.get(scope, exportIdOf(job.id)) : job;
+      const spent = job.state === "ready" && job.expiresAt !== null && Date.parse(job.expiresAt) > now && first?.state === "ready";
+      return spent
         ? { status: 410, error: "downloads_spent", message: `This export has been downloaded ${job.maxDownloads} times, all it may be` }
         : { status: 410, error: "export_gone", message: "This export has expired or was deleted" };
     }
@@ -912,7 +1082,7 @@ export class ContestExports {
     const orgId = this.#require(actor);
     const job = await this.#job(orgId, contestId, jobId);
     const revoked = await this.#jobs.revokeExport(staffScope(orgId), job.id, new Date(this.#now()));
-    await this.#deleteObjects(revoked);
+    await this.#deleteObjects(orgId, revoked);
     const exportId = exportIdOf(job.id);
     await this.#audit(orgId, {
       actorKind: actor.kind,
@@ -929,7 +1099,7 @@ export class ContestExports {
    */
   async revokeForContest(orgId: OrgId, contestId: string, why: string): Promise<number> {
     const revoked = await this.#jobs.revokeForContest(staffScope(orgId), contestId, new Date(this.#now()));
-    await this.#deleteObjects(revoked);
+    await this.#deleteObjects(orgId, revoked);
     if (revoked.length > 0) {
       await this.#audit(orgId, { actorKind: "system", actorId: null, action: "contest.export_revoked", target: contestId, detail: { contestId, jobs: revoked.length, why } });
     }
@@ -937,28 +1107,95 @@ export class ContestExports {
   }
 
   /**
-   * The sweep (§5.4 contest-sweep, every few minutes): exports past their seven days expired and their files deleted,
-   * in every organisation; then the queue taken up. Returns how many expired.
+   * The sweep (every few minutes, {@link sweepEvery}): exports past their seven days expired and their files deleted,
+   * any part left ready behind a revoked first part revoked, in every organisation; then the queue taken up, so a job
+   * left queued or stalled by a restart goes on. Returns how many it ended.
    */
   async sweep(): Promise<number> {
     let expired = 0;
     const now = new Date(this.#now());
     for (const orgId of await this.#identity.organisationIds()) {
       const gone = await this.#jobs.expire(staffScope(orgId), now);
-      await this.#deleteObjects(gone);
+      await this.#deleteObjects(orgId, gone);
       expired += gone.length;
     }
     this.kick();
     return expired;
   }
 
-  async #deleteObjects(jobs: readonly ExportJobRecord[]): Promise<void> {
+  /**
+   * The sweep on a timer, in a server that makes exports (contest-wiring.ts): the first a minute after it starts, then
+   * every `everyMs`, one at a time; its timers keep no process alive. Returns what stops it.
+   */
+  sweepEvery(everyMs = EXPORT_SWEEP_MS, firstAfterMs = 60_000): () => void {
+    let busy = false;
+    const run = () => {
+      if (busy) return;
+      busy = true;
+      this.sweep()
+        .catch((error: unknown) => this.#warn(`The export sweep failed: ${said(error)}`))
+        .finally(() => {
+          busy = false;
+        });
+    };
+    const first = setTimeout(run, firstAfterMs);
+    const every = setInterval(run, everyMs);
+    first.unref();
+    every.unref();
+    this.#sweeping = true;
+    return () => {
+      clearTimeout(first);
+      clearInterval(every);
+      this.#sweeping = false;
+    };
+  }
+
+  /** Whether {@link sweepEvery} runs. */
+  get sweeping(): boolean {
+    return this.#sweeping;
+  }
+
+  /**
+   * Revoked or expired exports' files deleted now, and taken off media_trash; what storage would not delete stays
+   * there, for the retention sweep (their keys are gone already: the files can no longer be opened).
+   */
+  async #deleteObjects(orgId: OrgId, jobs: readonly ExportJobRecord[]): Promise<void> {
     const keys = jobs.flatMap((job) => (job.objectKey === null ? [] : [job.objectKey]));
     if (keys.length === 0 || this.#blobs === null) return;
     try {
       await this.#blobs.remove(keys);
     } catch (error) {
-      this.#warn(`Could not delete ${keys.length} export files: ${error instanceof Error ? error.message : String(error)}`);
+      this.#warn(`Could not delete ${keys.length} export files now; the retention sweep deletes them: ${said(error)}`);
+      return;
+    }
+    await this.#jobs.untrash(staffScope(orgId), keys).catch((error: unknown) => this.#warn(`Export files deleted, but not taken off the trash: ${said(error)}`));
+  }
+
+  /** What a worker wrote and could not delete itself: deleted now if storage will, else queued for the retention sweep. */
+  async #discardObjects(orgId: OrgId, keys: readonly string[]): Promise<void> {
+    if (keys.length === 0 || this.#blobs === null) return;
+    try {
+      await this.#blobs.remove(keys);
+    } catch {
+      await this.#jobs.trash(staffScope(orgId), keys).catch((error: unknown) => this.#warn(`${keys.length} export files of a stopped job are left in storage: ${said(error)}`));
+    }
+  }
+
+  /**
+   * A photo's image, asked for again (after {@link photoRetryMs}, then four times that) when storage fails; null when
+   * it is gone (erased), "unreadable" when storage would not give it.
+   */
+  async #photo(orgId: OrgId, attemptId: string, photoId: string): Promise<Uint8Array | null | "unreadable"> {
+    for (let tryNo = 1; ; tryNo += 1) {
+      try {
+        return await this.#source.openPhoto(orgId, attemptId, photoId);
+      } catch (error) {
+        if (tryNo >= PHOTO_TRIES) {
+          this.#warn(`Photo ${photoId} of ${orgId} could not be read for an export: ${said(error)}`);
+          return "unreadable";
+        }
+        await new Promise((resolve) => setTimeout(resolve, this.#photoRetryMs * 4 ** (tryNo - 1)));
+      }
     }
   }
 
@@ -995,18 +1232,41 @@ export class ContestExports {
     if (job === null || job.state !== "running" || job.claim !== claim.claim) return;
     const written: string[] = [];
     let part: PartFile | null = null;
+    // The claim kept alive on a timer while the worker is busy (a large table read, a report made), and lost when the
+    // job is revoked or taken over: the next beat then stops the work.
+    let lost = false;
+    let progress = 0;
+    let pulsing: Promise<void> | null = null;
+    const pulse = () => {
+      if (pulsing !== null) return;
+      pulsing = this.#jobs
+        .heartbeat(scope, claim, progress, new Date(this.#now()))
+        .then((ours) => {
+          if (!ours) lost = true;
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          pulsing = null;
+        });
+    };
+    const ticker = setInterval(pulse, HEARTBEAT_MS);
+    ticker.unref();
     try {
-      // What a worker before this one may have left, gone quiet mid-way: its claim's files.
+      // What the workers before this one may have left, gone quiet mid-way: their claims' files.
       if (claim.claim > 1) {
         const old: string[] = [];
         for (let c = 1; c < claim.claim; c += 1) for (let p = 1; p <= MAX_PARTS; p += 1) old.push(objectKeyOf(claim.orgId, job.contestId, job.id, c, p));
-        await blobs.remove(old);
+        await this.#discardObjects(claim.orgId, old);
+      }
+      // Taken again and again, never finished: its worker's process stopped each time (out of memory, a deploy). It
+      // fails, rather than being taken up every two minutes for ever.
+      if (claim.claim > MAX_CLAIMS) {
+        throw new ExportProblem(`This export stopped ${MAX_CLAIMS} times while it was being made: ask for a smaller one (one candidate's), or ask again later`);
       }
       const contest = await this.#source.contest(claim.orgId, job.contestId);
       if (contest === null) throw new ExportProblem("The contest is gone");
       const carries = CARRIES[job.kind];
-      const files = this.#files;
-      if ((carries.tables || carries.papers) && files === null) {
+      if ((carries.tables || carries.papers) && this.#files === null) {
         throw new ExportProblem(`This server makes photo exports (media) only for now: the ${job.kind} export needs the contest's tables and reports`);
       }
       const madeAt = this.#now();
@@ -1016,15 +1276,21 @@ export class ContestExports {
         ? await this.#source.candidates(claim.orgId, job.contestId, { attemptId: job.attemptId, includeIdPhotos: job.includeIdPhotos })
         : [];
       if (job.kind === "candidate" && candidates.length === 0) throw new ExportProblem("That attempt is not one of this contest's");
+      // Photos added since it was asked for may make it too large: said before anything is written.
+      const tooLarge = carries.photos ? this.#tooLarge(candidates) : null;
+      if (tooLarge !== null) throw new ExportProblem(tooLarge);
+      const files = this.#files === null ? null : await jobFiles(this.#files, claim.orgId, job.contestId, job.kind, job.includeIdPhotos);
 
       const results: ExportPartResult[] = [];
       const names = new Set<string>();
       let partNo = 0;
       let current: { rowId: string; wrapped: string; candidates: { folder: string; attemptId: string; displayName: string }[]; skipped: { path: string; reason: string }[] } | null = null;
-      let progress = 0;
       let lastBeat = this.#now();
+      let unreadable = 0;
+      let unreadableInARow = 0;
 
       const beat = async () => {
+        if (lost) throw new Abandoned();
         const now = this.#now();
         if (now - lastBeat < HEARTBEAT_MS) return;
         lastBeat = now;
@@ -1040,7 +1306,7 @@ export class ContestExports {
         await mkdir(this.#tmpDir, { recursive: true });
         part = new PartFile(join(this.#tmpDir, `parikshaa-export-${randomUUID()}.sealed`), key, exportAad(claim.orgId, rowId), new Date(madeAt));
         current = { rowId, wrapped, candidates: [], skipped: [] };
-        await part.add("README.txt", Buffer.from(readme({ contest, job, part: partNo, requestedBy, madeAt, carries })), true);
+        await part.add("README.txt", whole(Buffer.from(readme({ contest, job, part: partNo, requestedBy, madeAt, carries }))), true);
       };
 
       const close = async () => {
@@ -1074,26 +1340,42 @@ export class ContestExports {
         results.push({ part: partNo, objectKey, bytes: sums.plainBytes, sha256: sums.sha256, wrappedKey: now.wrapped });
       };
 
-      /** One file in: a new part first when this one would pass its limit or its count. */
-      const put = async (rawPath: string, data: Uint8Array, compress: boolean, candidate: ExportCandidateRow & { folder: string } | null) => {
+      /**
+       * One file in, of `size` (exact for bytes held, a guess for a stream): a new part first when this one would pass
+       * its limit or its count.
+       */
+      const put = async (rawPath: string, size: number, pieces: AsyncIterable<Uint8Array>, compress: boolean, candidate: (ExportCandidateRow & { folder: string }) | null) => {
         const path = uniqueName(names, safeExportPath(rawPath));
         if (part === null) await open();
         const isNew = (c: { folder: string }) => !current!.candidates.some((seen) => seen.folder === c.folder);
         let extra = candidate !== null && isNew(candidate) ? MANIFEST_CANDIDATE_BYTES : 0;
-        if (part!.files > 1 && (part!.projected(path, data.length, compress, extra) > this.#partLimit || part!.files + 1 >= this.#partMaxFiles)) {
+        if (part!.files > 1 && (part!.projected(path, size, compress, extra) > this.#partLimit || part!.files + 1 >= this.#partMaxFiles)) {
           await close();
           await open();
           extra = candidate === null ? 0 : MANIFEST_CANDIDATE_BYTES;
         }
-        if (part!.projected(path, data.length, compress, extra) > this.#partLimit) {
+        if (part!.projected(path, size, compress, extra) > this.#partLimit) {
           throw new ExportProblem(`One file (${path}) is larger than a part may be`);
         }
         if (candidate !== null && isNew(candidate)) {
           current!.candidates.push({ folder: candidate.folder, attemptId: candidate.attemptId, displayName: candidate.displayName });
           part!.noteCandidate();
         }
-        await part!.add(path, data, compress);
+        await part!.add(path, pieces, compress, beat);
         await beat();
+      };
+
+      /** One of lane C5a's files in: streamed when it can be, else read whole; skipped when it is gone. */
+      const putFile = async (path: string, file: ExportFile, candidate: (ExportCandidateRow & { folder: string }) | null) => {
+        if (file.stream !== undefined) {
+          const pieces = await file.stream();
+          if (pieces === null) skip(path, "gone while the export was made");
+          else await put(path, file.size, pieces, file.compress, candidate);
+          return;
+        }
+        const data = await file.read();
+        if (data === null) skip(path, "gone while the export was made");
+        else await put(path, data.length, whole(data), file.compress, candidate);
       };
 
       const skip = (path: string, reason: string) => {
@@ -1103,11 +1385,7 @@ export class ContestExports {
 
       await open();
       if (carries.tables) {
-        for (const file of await files!.tables(claim.orgId, job.contestId, job.kind)) {
-          const data = await file.read();
-          if (data === null) skip(file.path, "gone while the export was made");
-          else await put(file.path, data, file.compress, null);
-        }
+        for (const file of await files!.tables()) await putFile(file.path, file, null);
       }
       const total = candidates.length + 1;
       for (const [index, row] of candidates.entries()) {
@@ -1125,26 +1403,34 @@ export class ContestExports {
             (photo) => job.includeIdPhotos || photo.kind !== "id",
           );
           const counts = new Map<string, number>();
-          for await (const [photo, image] of inOrder(photos, (p) => this.#source.openPhoto(claim.orgId, row.attemptId, p.id), PREFETCH)) {
+          for await (const [photo, image] of inOrder(photos, (p) => this.#photo(claim.orgId, row.attemptId, p.id), PREFETCH)) {
             const nth = (counts.get(photo.kind) ?? 0) + 1;
             counts.set(photo.kind, nth);
             const path = `${candidate.folder}/${photoPath(photo.kind, photo.takenAt, nth)}`;
+            if (image === "unreadable") {
+              // One photo storage would not give, after its tries, is listed and the rest go on; many in a row is
+              // storage being down, and the job stops rather than making a ZIP of gaps.
+              skip(path, "could not be read from storage");
+              unreadable += 1;
+              unreadableInARow += 1;
+              if (unreadableInARow >= MAX_UNREADABLE_IN_A_ROW) {
+                throw new ExportProblem(`Storage did not give ${MAX_UNREADABLE_IN_A_ROW} photos in a row: ask for the export again later`);
+              }
+              continue;
+            }
+            unreadableInARow = 0;
             if (image === null) skip(path, "erased or missing");
-            else await put(path, image, false, candidate);
+            else await put(path, image.length, whole(image), false, candidate);
           }
         }
         if (carries.papers) {
-          for (const file of await files!.candidate(claim.orgId, job.contestId, row.attemptId, job.kind, { includeIdPhotos: job.includeIdPhotos })) {
-            const path = `${candidate.folder}/${file.path}`;
-            const data = await file.read();
-            if (data === null) skip(path, "gone while the export was made");
-            else await put(path, data, file.compress, candidate);
-          }
+          for (const file of await files!.candidate(row.attemptId)) await putFile(`${candidate.folder}/${file.path}`, file, candidate);
         }
         progress = Math.floor((99 * (index + 2)) / total);
         await beat();
       }
       await close();
+      if (unreadable > 0) this.#warn(`Export ${claim.id} of ${claim.orgId} was made without ${unreadable} photos storage would not give (listed in its manifest)`);
 
       const [first, ...more] = results;
       const done = await this.#jobs.finish(
@@ -1153,15 +1439,22 @@ export class ContestExports {
         { objectKey: first!.objectKey, bytes: first!.bytes, sha256: first!.sha256, wrappedKey: first!.wrappedKey, parts: results.length, expiresAt: new Date(this.#now() + EXPORT_KEEP_MS), more },
         new Date(this.#now()),
       );
-      if (!done) await blobs.remove(written).catch(() => undefined);
+      if (!done) await this.#discardObjects(claim.orgId, written);
     } catch (error) {
       const open = part as PartFile | null;
       if (open !== null) await open.discard().catch(() => undefined);
-      await blobs.remove(written).catch(() => undefined);
+      await this.#discardObjects(claim.orgId, written);
       if (error instanceof Abandoned) return;
-      const message = error instanceof ExportProblem || error instanceof UnsafeExportPath ? error.message : "The export could not be made; ask for it again";
-      if (!(error instanceof ExportProblem)) this.#warn(`Export ${claim.id} of ${claim.orgId} failed: ${error instanceof Error ? error.message : String(error)}`);
+      const message =
+        error instanceof ExportProblem || error instanceof UnsafeExportPath
+          ? error.message
+          : error instanceof StorageTooLarge
+            ? `Storage refused a part of ${sizeWords(error.bytes)} as larger than its upload limit. The site's operator raises that limit (Supabase: Storage settings) or sets EXPORT_PART_MB below it; then ask again.`
+            : "The export could not be made; ask for it again";
+      if (!(error instanceof ExportProblem)) this.#warn(`Export ${claim.id} of ${claim.orgId} failed: ${said(error)}`);
       await this.#jobs.fail(scope, claim, message, new Date(this.#now())).catch(() => undefined);
+    } finally {
+      clearInterval(ticker);
     }
   }
 }
