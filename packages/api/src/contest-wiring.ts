@@ -28,7 +28,7 @@ import type { ExamService, ServiceOptions } from "./service.js";
 import type { TestSets } from "./test-sets.js";
 // C5b: the export jobs.
 import { staffScope as exportScope } from "@parikshaa/store";
-import { ContestExports, exportJobSource } from "./contest-export.js";
+import { ContestExports, EXPORT_SWEEP_MS, exportJobSource, exportPartBytesFromEnv } from "./contest-export.js";
 
 /**
  * Where a proctored contest's services are built (docs/learn/CONTEST.md §5.4, §8.2; lane C0b). testing/harness.ts and
@@ -127,6 +127,7 @@ export function contestServices(base: ContestBase): ContestServices {
   // C1c:
   // C5a:
   // C5b:
+  const exportPartBytes = exportPartBytesFromEnv(process.env);
   services.exports = new ContestExports({
     jobs: base.stores.exportJobs,
     source: exportJobSource(base.stores.exportJobs, base.proctor),
@@ -143,9 +144,13 @@ export function contestServices(base: ContestBase): ContestServices {
     ...(base.newId === undefined ? {} : { newId: base.newId }),
     // Where a part is sealed before it goes to the bucket: a disk with room for 2 GiB (EXPORT_TMP_DIR).
     ...((process.env["EXPORT_TMP_DIR"] ?? "") === "" ? {} : { tmpDir: process.env["EXPORT_TMP_DIR"]! }),
+    // A part's most (EXPORT_PART_MB): below the storage project's upload limit (Supabase's is 50 MB unless raised).
+    ...(exportPartBytes === undefined ? {} : { partLimitBytes: exportPartBytes }),
     runInBackground: base.blobs !== null,
     warn: base.warn,
   });
+  // Exports past their seven days deleted, parts left behind revoked, and jobs a restart left waiting taken up again.
+  if (base.blobs !== null) services.exports.sweepEvery(EXPORT_SWEEP_MS);
   // C7:
   return services;
 }

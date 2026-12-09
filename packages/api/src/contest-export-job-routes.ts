@@ -24,9 +24,13 @@ const SECURED = [{ staffAuth: [] }];
 const refusals = { 400: S.errorResponse, 401: S.errorResponse, 403: S.errorResponse, 404: S.errorResponse, 409: S.errorResponse, 410: S.errorResponse, 429: S.errorResponse } as const;
 const EVIDENCE: Permission = "contest:export_evidence";
 
-/** A member of staff asks for at most one export of a contest a minute (§5.3). */
-export const EXPORT_REQUESTS = { perSecond: 1 / 60, burst: 1 };
-/** A download link is opened at most once a second from one address (§5.3). */
+/** A member of staff asks for at most one export of a contest a minute (§5.3), counted only when it is taken. */
+export const EXPORT_REQUEST_MS = 60_000;
+/**
+ * A link that is not one (or is out of time) is tried at most once a second from one address (§5.3): what stops a
+ * guess. A link that is one is opened at most once a second itself, so a part after another, or two reviewers behind
+ * one college's address, are not refused; it gives three downloads at most anyway.
+ */
 export const EXPORT_LINK_GETS = { perSecond: 1, burst: 1 };
 
 /** A server built without the contest's services (a test's own): the route is there, and says so. */
@@ -56,6 +60,41 @@ const jobView = (job: ExportJobRecord) => ({
   error: job.error,
 });
 
+/**
+ * One a window per key, where a request that is refused gives its turn back ({@link refund}): someone who asked for a
+ * kind this server cannot make may ask for another at once. Held in memory, as RateLimiter's buckets are.
+ */
+class OneAWindow {
+  readonly #ms: number;
+  readonly #last = new Map<string, number>();
+
+  constructor(ms: number) {
+    this.#ms = ms;
+  }
+
+  take(key: string): { readonly ok: true; readonly at: number } | { readonly ok: false; readonly retryAfterSeconds: number } {
+    const now = Date.now();
+    const last = this.#last.get(key);
+    if (last !== undefined && now - last < this.#ms) return { ok: false, retryAfterSeconds: Math.max(1, Math.ceil((last + this.#ms - now) / 1000)) };
+    if (this.#last.size > 10_000) for (const [k, at] of this.#last) if (now - at >= this.#ms) this.#last.delete(k);
+    this.#last.set(key, now);
+    return { ok: true, at: now };
+  }
+
+  /** The turn taken at `at` given back, unless another has been taken since. */
+  refund(key: string, at: number): void {
+    if (this.#last.get(key) === at) this.#last.delete(key);
+  }
+}
+
+/** The kinds this server makes, beside the list: the console offers only these, and says why not the rest. */
+const listResponse = C.exportJobsResponse.extend({
+  kinds: z
+    .array(C.exportJobResponse.shape.kind)
+    .readonly()
+    .describe("The kinds this server makes now: media alone until the contest's tables and reports are wired in; none without a bucket."),
+});
+
 const tooMany = (reply: FastifyReply, retryAfterSeconds: number) =>
   reply.code(429).header("retry-after", String(retryAfterSeconds)).send({ error: "rate_limited", message: `Too many requests; try again in ${retryAfterSeconds}s` });
 
@@ -68,7 +107,8 @@ const tooMany = (reply: FastifyReply, retryAfterSeconds: number) =>
 export function registerContestExportJobRoutes(routes: Routes, deps: ContestExportJobRouteDeps): void {
   const { staff } = deps;
   const exports = deps.contests.exports;
-  const requests = new RateLimiter(EXPORT_REQUESTS);
+  const requests = new OneAWindow(EXPORT_REQUEST_MS);
+  const linkGuesses = new RateLimiter(EXPORT_LINK_GETS);
   const linkGets = new RateLimiter(EXPORT_LINK_GETS);
 
   routes.post(
@@ -78,7 +118,7 @@ export function registerContestExportJobRoutes(routes: Routes, deps: ContestExpo
         tags: CONTESTS,
         summary: "Ask for a ZIP of the contest, made in the background",
         description:
-          "everything, code, media (photos, in parts), data (the CSVs) or one candidate's. Photo IDs only with includeIdPhotos and a reason. One a minute per person and contest; three at a time in the organisation. Audited as contest.export_requested.",
+          "everything, code, media (photos, in parts), data (the CSVs) or one candidate's. Photo IDs only with includeIdPhotos and a reason. One a minute per person and contest (a refused request does not count); three at a time in the organisation; 409 export_too_large when its photos would take more than 50 parts, said before anything is made. Audited as contest.export_requested.",
         security: SECURED,
         params: C.contestParams,
         body: C.exportRequestBody,
@@ -88,11 +128,18 @@ export function registerContestExportJobRoutes(routes: Routes, deps: ContestExpo
     async (request, reply) => {
       const actor = await staff(request, reply, EVIDENCE);
       if (actor === null) return;
-      const taken = requests.take(`${actor.orgId}:${actor.kind === "user" ? actor.id : "key"}:${request.params.contestId}`);
+      const key = `${actor.orgId}:${actor.kind === "user" ? actor.id : "key"}:${request.params.contestId}`;
+      const taken = requests.take(key);
       if (!taken.ok) return tooMany(reply, taken.retryAfterSeconds);
       if (exports === undefined) return notBuilt(reply);
-      const job = await exports.request(actor, request.params.contestId, request.body);
-      return reply.code(202).send(jobView(job));
+      try {
+        const job = await exports.request(actor, request.params.contestId, request.body);
+        return reply.code(202).send(jobView(job));
+      } catch (error) {
+        // Refused (a kind this server cannot make, no reason for the ID cards, too large): the minute is not spent.
+        requests.refund(key, taken.at);
+        throw error;
+      }
     },
   );
 
@@ -102,17 +149,17 @@ export function registerContestExportJobRoutes(routes: Routes, deps: ContestExpo
       schema: {
         tags: CONTESTS,
         summary: "The contest's background exports",
-        description: "Each one's state, progress, size, expiry and downloads so far.",
+        description: "Each one's state, progress, size, expiry and downloads so far, and the kinds this server makes.",
         security: SECURED,
         params: C.contestParams,
-        response: { 200: C.exportJobsResponse, ...refusals },
+        response: { 200: listResponse, ...refusals },
       },
     },
     async (request, reply) => {
       const actor = await staff(request, reply, EVIDENCE);
       if (actor === null) return;
       if (exports === undefined) return notBuilt(reply);
-      return { jobs: (await exports.list(actor, request.params.contestId)).map(jobView) };
+      return { jobs: (await exports.list(actor, request.params.contestId)).map(jobView), kinds: exports.kinds() };
     },
   );
 
@@ -176,21 +223,29 @@ export function registerContestExportJobRoutes(routes: Routes, deps: ContestExpo
     },
   );
 
+  // A HEAD (a link checker, a chat's preview, a download manager's first look) takes no download and writes no audit:
+  // answered before anything else, and the GET below has no HEAD of its own.
+  routes.head("/exports/:token", async (_request, reply) =>
+    reply.code(405).header("allow", "GET").send({ error: "method_not_allowed", message: "Open this link with GET: each download is counted" }),
+  );
+
   routes.get(
     "/exports/:token",
     {
+      exposeHeadRoute: false,
       schema: {
         tags: CONTESTS,
         summary: "Download an export by its link",
         description:
-          "The link is the proof, and is checked again at each download: its person must still have contest:export_evidence with two-step sign-in, the export must be ready (not revoked or expired), and at most three downloads are made of it (403 or 410 otherwise). Streamed and decrypted as it goes. Once a second from one address. Audited as contest.export_downloaded.",
+          "The link is the proof, and is checked again at each download: its person must still have contest:export_evidence with two-step sign-in, the export must be ready (not revoked or expired), and at most three downloads are made of it (403 or 410 otherwise). Streamed and decrypted as it goes. A link that is not one is tried once a second from one address; one that is, once a second itself. HEAD answers 405 and counts nothing. Audited as contest.export_downloaded.",
         security: [],
         params: C.exportTokenParams,
         response: { 200: C.fileResponse("application/zip"), 401: S.errorResponse, 403: S.errorResponse, 404: S.errorResponse, 410: S.errorResponse, 429: S.errorResponse },
       },
     },
     async (request, reply) => {
-      const taken = linkGets.take(addressKey(request.ip));
+      const link = exports?.checkLink(request.params.token) ?? "invalid";
+      const taken = typeof link === "string" ? linkGuesses.take(addressKey(request.ip)) : linkGets.take(`${link.jobId}:${link.userId}`);
       if (!taken.ok) return tooMany(reply, taken.retryAfterSeconds);
       if (exports === undefined) return notBuilt(reply);
       const download = await exports.download(request.params.token);

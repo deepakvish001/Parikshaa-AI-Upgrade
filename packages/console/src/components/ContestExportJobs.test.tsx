@@ -5,7 +5,7 @@ import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "@parikshaa/brand/ui";
 import { ConsoleError } from "../api.ts";
-import type { ContestApi, ExportJob } from "../contest-api.ts";
+import type { ContestApi, ExportJob, ExportKind } from "../contest-api.ts";
 import type { Allowed } from "./content-kit.tsx";
 import { ContestExportJobs, sizeText } from "./ContestExportJobs.tsx";
 
@@ -57,7 +57,7 @@ function api(jobs: ExportJob[], overrides: Partial<Record<keyof ContestApi, unkn
   } as unknown as ContestApi & Record<"exports" | "requestExport" | "exportLink" | "deleteExport", ReturnType<typeof vi.fn>>;
 }
 
-const renderJobs = (a: ContestApi, props: { attemptId?: string; nameOf?: (id: string) => string | undefined; allowed?: Allowed } = {}) =>
+const renderJobs = (a: ContestApi, props: { attemptId?: string; nameOf?: (id: string) => string | undefined; allowed?: Allowed; kinds?: readonly ExportKind[] } = {}) =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <ToastProvider>
@@ -114,16 +114,31 @@ describe("a contest's ZIPs made in the background", () => {
     await waitFor(() => expect(a.requestExport).toHaveBeenLastCalledWith("ct-1", { kind: "data" }));
   });
 
-  it("says what the server said when it will not make one", async () => {
+  it("says what the server said when it will not make one, and offers that kind no more", async () => {
+    let refuse = true;
     const a = api([], {
       requestExport: vi.fn(async () => {
-        throw new ConsoleError(409, "export_kind_unavailable", [], "This server makes photo exports (media) only for now.");
+        if (refuse) throw new ConsoleError(409, "export_kind_unavailable", [], "This server makes photo exports (media) only for now.");
+        return job({ id: "job-9", state: "queued" });
       }),
     });
     renderJobs(a);
     await userEvent.click(await screen.findByRole("radio", { name: /Everything/ }));
     await userEvent.click(screen.getByRole("button", { name: "Make the ZIP" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("This server makes photo exports (media) only for now.");
+    // Everything is now offered disabled, saying why, and Photos is chosen: asked for at once.
+    expect(screen.getByRole("radio", { name: /Everything/ })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: /Photos/ })).toBeChecked();
+    refuse = false;
+    await userEvent.click(screen.getByRole("button", { name: "Make the ZIP" }));
+    await waitFor(() => expect(a.requestExport).toHaveBeenLastCalledWith("ct-1", { kind: "media" }));
+  });
+
+  it("offers only the kinds the server makes, when the page knows them", async () => {
+    renderJobs(api([]), { kinds: ["media"] });
+    expect(await screen.findByRole("radio", { name: /Photos/ })).toBeEnabled();
+    for (const name of [/Everything/, /Code and records/, /Records \(CSV\)/]) expect(screen.getByRole("radio", { name })).toBeDisabled();
+    expect(screen.getAllByText("This server does not make it yet.")).toHaveLength(3);
   });
 
   it("makes one candidate's ZIP from their drawer, and shows only theirs", async () => {
@@ -138,19 +153,22 @@ describe("a contest's ZIPs made in the background", () => {
 
   it("downloads through a fresh link, and deletes an export after asking", async () => {
     const a = api([job({})]);
-    const clicked: string[] = [];
+    const clicked: { href: string; download: boolean }[] = [];
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
-      clicked.push(this.href);
+      clicked.push({ href: this.href, download: this.hasAttribute("download") });
     });
     renderJobs(a);
     await userEvent.click(await screen.findByRole("button", { name: /Download Photos/ }));
-    await waitFor(() => expect(clicked).toEqual(["https://exam.test/api/exports/abc.def"]));
+    // As a download: a refusal fails the download, and the console stays on its page.
+    await waitFor(() => expect(clicked).toEqual([{ href: "https://exam.test/api/exports/abc.def", download: true }]));
     expect(a.exportLink).toHaveBeenCalledWith("ct-1", "job-1");
     click.mockRestore();
 
     await userEvent.click(screen.getByRole("button", { name: /Delete Photos/ }));
     const dialog = await screen.findByRole("dialog", { name: "Delete this ZIP?" });
     expect(within(dialog).getByText(/Copies already downloaded stay with whoever downloaded them/)).toBeInTheDocument();
+    // Not inside the table, whose cells do not wrap: its words wrap as a dialog's do.
+    expect(dialog.closest("table")).toBeNull();
     await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(a.deleteExport).toHaveBeenCalledWith("ct-1", "job-1"));
   });

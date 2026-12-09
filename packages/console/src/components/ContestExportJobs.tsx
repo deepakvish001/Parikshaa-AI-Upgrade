@@ -15,7 +15,8 @@ import "./ContestExportJobs.css";
  * in only when asked for apart, with a reason. Owners and reviewers with two-step sign-in (contest:export_evidence);
  * the server says so to anyone else. The downloads centre (ContestDownloads.tsx) shows it below the files made at once;
  * a candidate's drawer shows it for one candidate (`attemptId`). Given what this account may do (`allowed`, as the
- * page knows it), it says why before asking the server anything.
+ * page knows it), it says why before asking the server anything. A kind this server does not make (`kinds`, from the
+ * list's answer, or a refusal it gave) is offered disabled, with the server's reason.
  */
 
 const KIND_WORDS: Record<ExportKind, string> = {
@@ -85,10 +86,14 @@ function refusal(allowed: Allowed): { readonly title: string; readonly body: str
   }
 }
 
-/** Open a link the browser saves as a file: the server answers it as an attachment, so the page stays. */
+/**
+ * Open a link the browser saves as a file. As a download (same site): a refusal (link out of time, role or second
+ * factor gone, downloads spent, too quick) is a failed download, never the console's page swapped for the answer.
+ */
 function save(url: string): void {
   const a = document.createElement("a");
   a.href = url;
+  a.download = "";
   a.rel = "noopener noreferrer";
   document.body.append(a);
   a.click();
@@ -101,6 +106,7 @@ export function ContestExportJobs({
   attemptId,
   nameOf,
   allowed = "yes",
+  kinds,
 }: {
   api: ContestApi;
   contestId: string;
@@ -110,10 +116,13 @@ export function ContestExportJobs({
   nameOf?: (userId: string) => string | undefined;
   /** What this account may do with contest:export_evidence, as the page knows it; the server checks again. */
   allowed?: Allowed;
+  /** The kinds this server makes (GET …/exports answers `kinds`); every kind when absent, until the server refuses one. */
+  kinds?: readonly ExportKind[];
 }) {
   const queryClient = useQueryClient();
   const key = ["contest-exports", contestId];
   const refused = refusal(allowed);
+  const [deleting, setDeleting] = useState<ExportJob | null>(null);
   const jobs = useQuery({
     queryKey: key,
     queryFn: () => api.exports(contestId),
@@ -140,7 +149,7 @@ export function ContestExportJobs({
           {refused.body}
         </Banner>
       ) : (
-        <ExportForm api={api} contestId={contestId} attemptId={attemptId} onAsked={refresh} />
+        <ExportForm api={api} contestId={contestId} attemptId={attemptId} kinds={kinds} onAsked={refresh} />
       )}
       {refused !== null ? null : jobs.isPending ? (
         <SkeletonRows rows={2} columns={6} label="Loading the ZIPs…" />
@@ -170,19 +179,67 @@ export function ContestExportJobs({
             </thead>
             <tbody>
               {shown.map((job) => (
-                <ExportRow key={job.id} api={api} contestId={contestId} job={job} nameOf={nameOf} onChange={refresh} />
+                <ExportRow key={job.id} api={api} contestId={contestId} job={job} nameOf={nameOf} onChange={refresh} onDelete={setDeleting} />
               ))}
             </tbody>
           </table>
         </div>
       )}
+      {deleting === null ? null : <DeleteDialog api={api} contestId={contestId} job={deleting} onClose={() => setDeleting(null)} onDeleted={refresh} />}
     </section>
   );
 }
 
-function ExportForm({ api, contestId, attemptId, onAsked }: { api: ContestApi; contestId: string; attemptId: string | undefined; onAsked: () => void }) {
+/** Asked before an export goes: outside the table, so its text wraps as a dialog's does. */
+function DeleteDialog({ api, contestId, job, onClose, onDeleted }: { api: ContestApi; contestId: string; job: ExportJob; onClose: () => void; onDeleted: () => void }) {
+  const toast = useToast();
+  const remove = useMutation({
+    mutationFn: () => api.deleteExport(contestId, job.id),
+    onSuccess: () => {
+      onClose();
+      toast("Deleted, with every part of it", "success");
+      onDeleted();
+    },
+  });
+  return (
+    <Dialog label="Delete this ZIP?" onClose={onClose}>
+      <h2>Delete this ZIP?</h2>
+      <p>Its file goes from storage, with every part of it, and its links stop working. Copies already downloaded stay with whoever downloaded them.</p>
+      {remove.error === null ? null : (
+        <p className="error" role="alert">
+          {reasonOf(remove.error, "It could not be deleted. Try again.")}
+        </p>
+      )}
+      <div className="row">
+        <button type="button" className="danger" disabled={remove.isPending} onClick={() => remove.mutate()}>
+          Delete
+        </button>
+        <button type="button" className="secondary" onClick={onClose}>
+          Keep it
+        </button>
+      </div>
+    </Dialog>
+  );
+}
+
+function ExportForm({
+  api,
+  contestId,
+  attemptId,
+  kinds,
+  onAsked,
+}: {
+  api: ContestApi;
+  contestId: string;
+  attemptId: string | undefined;
+  kinds: readonly ExportKind[] | undefined;
+  onAsked: () => void;
+}) {
   const toast = useToast();
   const [kind, setKind] = useState<Exclude<ExportKind, "candidate">>("media");
+  // Kinds the server said it does not make, with its words: offered disabled from then on.
+  const [notMade, setNotMade] = useState<Partial<Record<ExportKind, string>>>({});
+  const whyNot = (k: ExportKind): string | undefined => notMade[k] ?? (kinds === undefined || kinds.includes(k) ? undefined : "This server does not make it yet.");
   const [idPhotos, setIdPhotos] = useState(false);
   const [reason, setReason] = useState("");
   const carriesPhotos = attemptId !== undefined || kind === "everything" || kind === "media";
@@ -200,8 +257,16 @@ function ExportForm({ api, contestId, attemptId, onAsked }: { api: ContestApi; c
       setReason("");
       onAsked();
     },
+    onError: (error) => {
+      if (error instanceof ConsoleError && error.code === "export_kind_unavailable") {
+        const asked = attemptId === undefined ? kind : "candidate";
+        setNotMade((was) => ({ ...was, [asked]: reasonOf(error, "This server does not make it yet.") }));
+        if (asked !== "media") setKind("media");
+      }
+    },
   });
-  const valid = !withIds || reason.trim().length >= 10;
+  const unavailable = whyNot(attemptId === undefined ? kind : "candidate");
+  const valid = (!withIds || reason.trim().length >= 10) && unavailable === undefined;
   return (
     <form
       className="export-form"
@@ -215,16 +280,16 @@ function ExportForm({ api, contestId, attemptId, onAsked }: { api: ContestApi; c
           <legend>What to put in</legend>
           {(Object.keys(KIND_NOTES) as Exclude<ExportKind, "candidate">[]).map((k) => (
             <label key={k} className="export-kind">
-              <input type="radio" name={`export-kind-${contestId}`} value={k} checked={kind === k} onChange={() => setKind(k)} />
+              <input type="radio" name={`export-kind-${contestId}`} value={k} checked={kind === k} disabled={whyNot(k) !== undefined} onChange={() => setKind(k)} />
               <span>
                 <strong>{KIND_WORDS[k]}</strong>
-                <span className="notice small">{KIND_NOTES[k]}</span>
+                <span className="notice small">{whyNot(k) ?? KIND_NOTES[k]}</span>
               </span>
             </label>
           ))}
         </fieldset>
       ) : (
-        <p className="notice">Their report, photos, events, code and playback, in one ZIP.</p>
+        <p className="notice">{unavailable ?? "Their report, photos, events, code and playback, in one ZIP."}</p>
       )}
       {carriesPhotos ? (
         <div className="export-ids">
@@ -261,15 +326,16 @@ function ExportRow({
   job,
   nameOf,
   onChange,
+  onDelete,
 }: {
   api: ContestApi;
   contestId: string;
   job: ExportJob;
   nameOf: ((userId: string) => string | undefined) | undefined;
   onChange: () => void;
+  onDelete: (job: ExportJob) => void;
 }) {
   const toast = useToast();
-  const [confirming, setConfirming] = useState(false);
   const fetchIt = useMutation({
     mutationFn: () => api.exportLink(contestId, job.id),
     onSuccess: ({ url }) => {
@@ -278,14 +344,6 @@ function ExportRow({
       window.setTimeout(onChange, 1_500);
     },
     onError: (error) => toast(reasonOf(error, "The download could not start. Try again."), "error"),
-  });
-  const remove = useMutation({
-    mutationFn: () => api.deleteExport(contestId, job.id),
-    onSuccess: () => {
-      setConfirming(false);
-      toast("Deleted, with every part of it", "success");
-      onChange();
-    },
   });
   const left = job.maxDownloads - job.downloads;
   const what = `${KIND_WORDS[job.kind]}${job.includeIdPhotos ? ", with ID cards" : ""}${job.parts !== null && job.parts > 1 ? ` · part ${job.part} of ${job.parts}` : ""}`;
@@ -322,7 +380,7 @@ function ExportRow({
           </button>
         ) : null}
         {live ? (
-          <button type="button" className="icon" onClick={() => setConfirming(true)} aria-label={`Delete ${what}`}>
+          <button type="button" className="icon" onClick={() => onDelete(job)} aria-label={`Delete ${what}`}>
             <Trash2 aria-hidden="true" />
           </button>
         ) : null}
@@ -331,27 +389,6 @@ function ExportRow({
             <summary>SHA-256</summary>
             <code>{job.sha256}</code>
           </details>
-        ) : null}
-        {confirming ? (
-          <Dialog label="Delete this ZIP?" onClose={() => setConfirming(false)}>
-            <h2>Delete this ZIP?</h2>
-            <p>
-              Its file goes from storage, with every part of it, and its links stop working. Copies already downloaded stay with whoever downloaded them.
-            </p>
-            {remove.error === null ? null : (
-              <p className="error" role="alert">
-                {reasonOf(remove.error, "It could not be deleted. Try again.")}
-              </p>
-            )}
-            <div className="row">
-              <button type="button" className="danger" disabled={remove.isPending} onClick={() => remove.mutate()}>
-                Delete
-              </button>
-              <button type="button" className="secondary" onClick={() => setConfirming(false)}>
-                Keep it
-              </button>
-            </div>
-          </Dialog>
         ) : null}
       </td>
     </tr>

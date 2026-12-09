@@ -6,10 +6,10 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { unzipSync } from "fflate";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { OrgId } from "@parikshaa/core";
 import { DataKeys, ExportJobStore, IdentityStore, LedgerStore, pgliteExecutor, ProctorStore, staffScope, type MediaKind, type SqlExecutor } from "@parikshaa/store";
-import { ContestExports, EXPORT_LINK_MS, exportJobSource } from "./contest-export.js";
+import { ContestExports, EXPORT_LINK_MS, EXPORT_SWEEP_MS, exportJobSource } from "./contest-export.js";
 import { MemoryStreamingBlobs } from "./storage.js";
 import { addOrganisation, addStaff, bearer, DATA_KEY, enrolTotp, freshDatabase, PUBLIC_URL, signIn, TOKEN_SECRET, wire } from "./testing/harness.js";
 
@@ -40,11 +40,18 @@ describe("a contest's background exports, through their routes", () => {
   const users: Record<string, string> = {};
   const images = new Map<string, Buffer>();
 
-  const call = (method: "GET" | "POST" | "DELETE", url: string, token: string | null, payload?: object) =>
-    app.inject({ method, url, headers: token === null ? {} : bearer(token), ...(payload === undefined ? {} : { payload }), remoteAddress: `198.51.100.${(address += 1) % 250}` });
-  /** A download by its link, from an address of its own each time (one a second from one address). */
+  /** A staff request, a moment after the one before (so the audit log's times keep their order on the test's clock). */
+  const call = (method: "GET" | "POST" | "DELETE", url: string, token: string | null, payload?: object) => {
+    vi.setSystemTime(Date.now() + 10);
+    return app.inject({ method, url, headers: token === null ? {} : bearer(token), ...(payload === undefined ? {} : { payload }), remoteAddress: `198.51.100.${(address += 1) % 250}` });
+  };
+  /**
+   * A download by its link, from an address of its own each time, a second after the one before (a link that is one is
+   * opened once a second; the clock is the test's).
+   */
   const fetchLink = (url: string) => {
     expect(url.startsWith(`${PUBLIC_URL}/api/exports/`)).toBe(true);
+    vi.setSystemTime(Date.now() + 1_100);
     return app.inject({ method: "GET", url: url.slice(`${PUBLIC_URL}/api`.length), remoteAddress: `203.0.113.${(address += 1) % 250}` });
   };
   const audit = () =>
@@ -108,9 +115,12 @@ describe("a contest's background exports, through their routes", () => {
     }
     for (const role of ["owner", "reviewer", "reviewer2", "content_reviewer", "invigilator", "owner2"] as const) tokens[role] = await signIn(app, `${role}@nit.test`);
     for (const role of ["owner", "reviewer", "reviewer2", "content_reviewer"] as const) await enrolTotp(app, tokens[role]!);
+    // The limits' clock, moved on by the tests (fetchLink).
+    vi.useFakeTimers({ toFake: ["Date"] });
   });
 
   afterAll(async () => {
+    vi.useRealTimers();
     await app.close();
     await db.close();
     await rm(tmp, { recursive: true, force: true });
@@ -262,5 +272,59 @@ describe("a contest's background exports, through their routes", () => {
     const code = await call("POST", "/contests/ct-2/exports", tokens["owner"]!, { kind: "code" });
     expect(code.statusCode).toBe(409);
     expect(code.json()).toMatchObject({ error: "export_kind_unavailable" });
+  });
+
+  it("answers a HEAD on a link without spending a download, gives back the minute of a refused request, and says which kinds it makes", async () => {
+    expect((await call("GET", "/contests/ct-2/exports", tokens["owner"]!)).json()).toMatchObject({ jobs: [], kinds: ["media"] });
+    // A kind this server cannot make is refused, and the person may pick another at once.
+    const refused = await call("POST", "/contests/ct-2/exports", tokens["owner"]!, { kind: "everything" });
+    expect(refused.statusCode).toBe(409);
+    const asked = await call("POST", "/contests/ct-2/exports", tokens["owner"]!, { kind: "media" });
+    expect(asked.statusCode, asked.payload).toBe(202);
+    const id = (asked.json() as { id: string }).id;
+    // A request taken does count: the next within the minute is refused.
+    expect((await call("POST", "/contests/ct-2/exports", tokens["owner"]!, { kind: "media" })).statusCode).toBe(429);
+    await exports.work();
+    const linkOf = async (role: string) => ((await call("POST", `/contests/ct-2/exports/${id}/link`, tokens[role]!)).json() as { url: string }).url.slice(`${PUBLIC_URL}/api`.length);
+    const mine = await linkOf("owner");
+    const theirs = await linkOf("reviewer");
+    const before = (await audit()).length;
+    // A link checker, a chat's preview, a download manager's first look: nothing spent, nothing written.
+    for (const _ of [1, 2, 3, 4]) {
+      const head = await app.inject({ method: "HEAD", url: mine, remoteAddress: "192.0.2.50" });
+      expect(head.statusCode).toBe(405);
+      expect(head.headers["allow"]).toBe("GET");
+    }
+    expect((await call("GET", `/contests/ct-2/exports/${id}`, tokens["owner"]!)).json()).toMatchObject({ downloads: 0 });
+    expect((await audit()).length).toBe(before);
+    // Two people's links, one after the other from one college address: both go; the same link at once again waits.
+    expect((await app.inject({ method: "GET", url: mine, remoteAddress: "192.0.2.50" })).statusCode).toBe(200);
+    expect((await app.inject({ method: "GET", url: theirs, remoteAddress: "192.0.2.50" })).statusCode).toBe(200);
+    expect((await app.inject({ method: "GET", url: mine, remoteAddress: "192.0.2.51" })).statusCode).toBe(429);
+    // Guesses from that address are counted apart.
+    expect((await app.inject({ method: "GET", url: `${mine.slice(0, -3)}abc`, remoteAddress: "192.0.2.50" })).statusCode).toBe(401);
+    expect((await app.inject({ method: "GET", url: `${mine.slice(0, -3)}abd`, remoteAddress: "192.0.2.50" })).statusCode).toBe(429);
+    expect((await call("GET", `/contests/ct-2/exports/${id}`, tokens["owner"]!)).json()).toMatchObject({ downloads: 2 });
+  });
+});
+
+describe("a server with a bucket", () => {
+  it("sweeps its exports on a timer of their own (expiry, parts left behind, jobs a restart left waiting); without one, it makes none", async () => {
+    const spy = vi.spyOn(ContestExports.prototype, "sweepEvery");
+    const db = await freshDatabase();
+    const sql = pgliteExecutor(db);
+    const apps: FastifyInstance[] = [];
+    try {
+      apps.push((await wire(sql, { client: {} as unknown as Anthropic })).app);
+      expect(spy).not.toHaveBeenCalled();
+      apps.push((await wire(sql, { client: {} as unknown as Anthropic, blobs: new MemoryStreamingBlobs() })).app);
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy).toHaveBeenCalledWith(EXPORT_SWEEP_MS);
+    } finally {
+      for (const result of spy.mock.results) if (result.type === "return") (result.value as () => void)();
+      spy.mockRestore();
+      for (const app of apps) await app.close();
+      await db.close();
+    }
   });
 });

@@ -17,7 +17,12 @@ import type { SqlExecutor } from "./sql.js";
  * take several. The job asked for is part 1; when its worker finishes with more than one, each further part is kept as
  * a job of its own beside it ({@link partJobId}: `<job>.p<n>`), ready at the same moment, with its own file, key,
  * size, hash and three downloads. A part is never queued or taken by a worker: only the first is. Deleting or revoking
- * an export takes every part ({@link ExportJobStore.revokeExport}).
+ * an export takes every part ({@link ExportJobStore.revokeExport}), and a part is downloaded only while the first is
+ * ready.
+ *
+ * **Gone.** A revoked or expired export's wrapped key is dropped (its files can no longer be opened, wherever a copy
+ * lingers) and its objects are queued in media_trash (0066) in the same transaction: the service deletes them at once
+ * and takes them off, and what it could not delete the retention sweep does.
  *
  * Staff only (row-level security, 0095). Lane C5b.
  */
@@ -214,6 +219,13 @@ function checkPart(part: { readonly objectKey: string; readonly bytes: number; r
   if (part.objectKey === "" || part.wrappedKey === "") throw new Error("An export's object and key are named");
 }
 
+/** A revoked or expired export's objects, queued for deletion in the same transaction (0066's media_trash). */
+async function trashObjects(tx: SqlExecutor, orgId: string, rows: readonly Row[]): Promise<void> {
+  const keys = rows.flatMap((row) => (row.object_key === null ? [] : [row.object_key]));
+  if (keys.length === 0) return;
+  await tx.query(`INSERT INTO media_trash (org_id, object_key) SELECT $1, k FROM unnest($2::text[]) AS k ON CONFLICT DO NOTHING`, [orgId, keys]);
+}
+
 export class ExportJobStore {
   readonly #sql: SqlExecutor;
 
@@ -367,25 +379,42 @@ export class ExportJobStore {
     });
   }
 
-  /** Take one download of a ready, unexpired job (downloads < max_downloads, then + 1); null when there is none left. */
+  /**
+   * Take one download of a ready, unexpired job (downloads < max_downloads, then + 1); null when there is none left.
+   * A part (2 and on) is downloadable only while its export's first part is ready too: a revoke that met the worker's
+   * finish half-way may have left a part ready behind a revoked first one ({@link expire} then revokes it).
+   */
   async takeDownload(scope: Scope, id: string, now: Date): Promise<ExportJobRecord | null> {
     return withScope(this.#sql, scope, async (tx) => {
       const rows = await tx.query<Row>(
-        `UPDATE contest_export_jobs SET downloads = downloads + 1
-          WHERE org_id = $1 AND id = $2 AND state = 'ready' AND expires_at > $3 AND downloads < max_downloads RETURNING ${COLUMNS}`,
-        [scope.orgId, id, now.toISOString()],
+        `UPDATE contest_export_jobs j SET downloads = j.downloads + 1
+          WHERE j.org_id = $1 AND j.id = $2 AND j.state = 'ready' AND j.expires_at > $3 AND j.downloads < j.max_downloads
+            AND ($4 = $2 OR EXISTS (SELECT 1 FROM contest_export_jobs f WHERE f.org_id = $1 AND f.id = $4 AND f.state = 'ready'))
+          RETURNING ${COLUMNS}`,
+        [scope.orgId, id, now.toISOString(), exportIdOf(id)],
       );
       return rows[0] === undefined ? null : toRecord(rows[0]);
     });
   }
 
-  /** Ready jobs past their time: expired, returned so their objects can be deleted. */
+  /**
+   * Ready jobs past their time expired, and any part left ready behind an export whose first part is not (a revoke that
+   * met its finish half-way) revoked; returned. Their keys are dropped (the files can no longer be opened, wherever a
+   * copy of them lingers) and their objects queued in media_trash, which the retention sweep empties even when the
+   * deletion tried at once fails.
+   */
   async expire(scope: Scope, now: Date): Promise<readonly ExportJobRecord[]> {
     return withScope(this.#sql, scope, async (tx) => {
       const rows = await tx.query<Row>(
-        `UPDATE contest_export_jobs SET state = 'expired' WHERE org_id = $1 AND state = 'ready' AND expires_at <= $2 RETURNING ${COLUMNS}`,
+        `UPDATE contest_export_jobs j
+            SET state = CASE WHEN j.expires_at <= $2 THEN 'expired' ELSE 'revoked' END, wrapped_key = NULL, finished_at = coalesce(j.finished_at, $2)
+          WHERE j.org_id = $1 AND j.state = 'ready'
+            AND (j.expires_at <= $2 OR (j.part > 1 AND NOT EXISTS (
+                  SELECT 1 FROM contest_export_jobs f WHERE f.org_id = j.org_id AND f.id = regexp_replace(j.id, '\\.p[0-9]+$', '') AND f.state = 'ready')))
+          RETURNING ${COLUMNS}`,
         [scope.orgId, now.toISOString()],
       );
+      await trashObjects(tx, scope.orgId, rows);
       return rows.map(toRecord);
     });
   }
@@ -394,41 +423,77 @@ export class ExportJobStore {
   async revoke(scope: Scope, id: string, at: Date): Promise<ExportJobRecord | null> {
     return withScope(this.#sql, scope, async (tx) => {
       const rows = await tx.query<Row>(
-        `UPDATE contest_export_jobs SET state = 'revoked', finished_at = coalesce(finished_at, $3)
+        `UPDATE contest_export_jobs SET state = 'revoked', wrapped_key = NULL, finished_at = coalesce(finished_at, $3)
           WHERE org_id = $1 AND id = $2 AND state IN ('queued', 'running', 'ready', 'failed') RETURNING ${COLUMNS}`,
         [scope.orgId, id, at.toISOString()],
       );
+      await trashObjects(tx, scope.orgId, rows);
       return rows[0] === undefined ? null : toRecord(rows[0]);
     });
   }
 
   /**
    * An export revoked with every part of it ({@link partJobId}), from the id of any of them; returned so their objects
-   * can be deleted. A running job's worker learns at its next heartbeat and deletes what it wrote.
+   * can be deleted at once (they are queued in media_trash as well, and their keys dropped). A running job's worker
+   * learns at its next heartbeat and deletes what it wrote.
+   *
+   * The first part is locked before the parts are revoked, in a statement of its own: a worker finishing meanwhile
+   * (its first part made ready and the rest added, in one transaction) is waited for, and the revoke's next statement
+   * then sees every part it added.
    */
   async revokeExport(scope: Scope, id: string, at: Date): Promise<readonly ExportJobRecord[]> {
     const base = exportIdOf(id);
     return withScope(this.#sql, scope, async (tx) => {
+      await tx.query(`SELECT id FROM contest_export_jobs WHERE org_id = $1 AND id = $2 FOR UPDATE`, [scope.orgId, base]);
       const rows = await tx.query<Row>(
-        `UPDATE contest_export_jobs SET state = 'revoked', finished_at = coalesce(finished_at, $3)
+        `UPDATE contest_export_jobs SET state = 'revoked', wrapped_key = NULL, finished_at = coalesce(finished_at, $3)
           WHERE org_id = $1 AND (id = $2 OR (left(id, length($2) + 2) = $2 || '.p' AND substr(id, length($2) + 3) ~ '^[0-9]+$'))
             AND state IN ('queued', 'running', 'ready', 'failed') RETURNING ${COLUMNS}`,
         [scope.orgId, base, at.toISOString()],
       );
+      await trashObjects(tx, scope.orgId, rows);
       return rows.map(toRecord);
     });
   }
 
-  /** Every ready or running job of a contest revoked (an attempt of it erased), returned so their objects can be deleted. */
+  /**
+   * Every export of a contest not yet gone revoked (an attempt of it erased), with its keys dropped and its objects
+   * queued in media_trash; returned so their objects can be deleted at once. First parts are locked first, as in
+   * {@link revokeExport}, so a worker finishing meanwhile leaves no part ready.
+   */
   async revokeForContest(scope: Scope, contestId: string, at: Date): Promise<readonly ExportJobRecord[]> {
     return withScope(this.#sql, scope, async (tx) => {
+      await tx.query(
+        `SELECT id FROM contest_export_jobs WHERE org_id = $1 AND contest_id = $2 AND part = 1 AND state IN ('queued', 'running', 'ready') ORDER BY id FOR UPDATE`,
+        [scope.orgId, contestId],
+      );
       const rows = await tx.query<Row>(
-        `UPDATE contest_export_jobs SET state = 'revoked', finished_at = coalesce(finished_at, $3)
+        `UPDATE contest_export_jobs SET state = 'revoked', wrapped_key = NULL, finished_at = coalesce(finished_at, $3)
           WHERE org_id = $1 AND contest_id = $2 AND state IN ('queued', 'running', 'ready') RETURNING ${COLUMNS}`,
         [scope.orgId, contestId, at.toISOString()],
       );
+      await trashObjects(tx, scope.orgId, rows);
       return rows.map(toRecord);
     });
+  }
+
+  /**
+   * Objects to delete later (media_trash, emptied by the retention sweep): what a worker wrote and could not delete
+   * itself (a storage error), under keys no job row names.
+   */
+  async trash(scope: Scope, objectKeys: readonly string[]): Promise<void> {
+    if (objectKeys.length === 0) return;
+    await withScope(this.#sql, scope, (tx) =>
+      tx.query(`INSERT INTO media_trash (org_id, object_key) SELECT $1, k FROM unnest($2::text[]) AS k ON CONFLICT DO NOTHING`, [scope.orgId, [...objectKeys]]),
+    );
+  }
+
+  /** Objects deleted at once: off media_trash, so the sweep does not ask for them again. */
+  async untrash(scope: Scope, objectKeys: readonly string[]): Promise<void> {
+    if (objectKeys.length === 0) return;
+    await withScope(this.#sql, scope, (tx) =>
+      tx.query(`DELETE FROM media_trash WHERE org_id = $1 AND object_key = ANY($2::text[])`, [scope.orgId, [...objectKeys]]),
+    );
   }
 
   // --- what a worker reads to write an export ---------------------------------------------------------------------
