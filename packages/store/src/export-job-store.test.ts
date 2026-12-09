@@ -2,7 +2,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId } from "@parikshaa/core";
 import { exportIdOf, ExportJobStore, partJobId, PHOTO_GUESS_BYTES, type ExportClaim, type ExportJobDraft, type ExportResult } from "./export-job-store.js";
-import { staffScope } from "./ledger-store.js";
+import { staffScope, withScope } from "./ledger-store.js";
 import { migrate } from "./migrate.js";
 import { pgliteExecutor, type SqlExecutor } from "./sql.js";
 
@@ -86,6 +86,12 @@ const result = (key: string, fields: Partial<ExportResult> = {}): ExportResult =
   ...fields,
 });
 
+/** What media_trash holds for org-a: the objects the retention sweep deletes. */
+const trashed = async () =>
+  (await withScope(sql, A, (tx) => tx.query<{ object_key: string }>(`SELECT object_key FROM media_trash WHERE org_id = $1 ORDER BY object_key`, [A.orgId]))).map(
+    (r) => r.object_key,
+  );
+
 /** Queue a job and take it as a worker would. */
 async function running(id: string, fields: Partial<ExportJobDraft> = {}): Promise<ExportClaim> {
   await jobs.queue(A, draft(id, fields));
@@ -166,7 +172,8 @@ describe("ExportJobStore", () => {
     await jobs.finish(A, one, result("k-1", { expiresAt: at(60) }), at(2));
     expect((await jobs.expire(A, at(59))).length).toBe(0);
     expect((await jobs.expire(A, at(60))).map((j) => j.objectKey)).toEqual(["k-1"]);
-    expect((await jobs.get(A, "j-1"))!.state).toBe("expired");
+    expect((await jobs.get(A, "j-1"))!).toMatchObject({ state: "expired", objectKey: "k-1", wrappedKey: null });
+    expect(await trashed()).toEqual(["k-1"]);
     expect(await jobs.revoke(A, "j-1", at(61))).toBeNull();
 
     const two = await running("j-2", { at: at(1) });
@@ -175,6 +182,11 @@ describe("ExportJobStore", () => {
     await jobs.queue(A, draft("j-2.px"));
     const revoked = await jobs.revokeExport(A, "j-2.p2", at(4));
     expect(revoked.map((j) => j.id).sort()).toEqual(["j-2", "j-2.p2"]);
+    // Their keys dropped and their objects queued for the sweep, in the same transaction.
+    expect(revoked.every((j) => j.wrappedKey === null)).toBe(true);
+    expect(await trashed()).toEqual(["k-1", "k-2", "k-2b"]);
+    await jobs.untrash(A, ["k-1", "k-2"]);
+    expect(await trashed()).toEqual(["k-2b"]);
     expect((await jobs.get(A, "j-2.px"))!.state).toBe("queued");
 
     await jobs.queue(A, draft("j-3", { at: at(2) }));
@@ -185,6 +197,36 @@ describe("ExportJobStore", () => {
     // Its worker learns at the next beat.
     expect(await jobs.heartbeat(A, three, 10, at(7))).toBe(false);
     expect((await jobs.get(A, "j-1"))!.state).toBe("expired");
+  });
+
+  it("refuses a part's download once its first part is not ready, and revokes a part left ready behind it", async () => {
+    const claim = await running("j-1");
+    const more = [2, 3].map((part) => ({ part, objectKey: `k-${part}`, bytes: part, sha256: HASH, wrappedKey: `w-${part}` }));
+    await jobs.finish(A, claim, result("k-1", { parts: 3, more }), at(2));
+    expect((await jobs.takeDownload(A, "j-1.p2", at(3)))!.downloads).toBe(1);
+    // A revoke that met the finish half-way revoked the first part only (as one row revoked alone here).
+    await jobs.revoke(A, "j-1", at(4));
+    expect(await jobs.takeDownload(A, "j-1.p2", at(5))).toBeNull();
+    expect(await jobs.takeDownload(A, "j-1.p3", at(5))).toBeNull();
+    expect((await jobs.get(A, "j-1.p2"))!.state).toBe("ready");
+    // The sweep then revokes the parts left behind, well before their seven days, and queues their objects.
+    const swept = await jobs.expire(A, at(6));
+    expect(swept.map((j) => [j.id, j.state, j.wrappedKey])).toEqual([
+      ["j-1.p2", "revoked", null],
+      ["j-1.p3", "revoked", null],
+    ]);
+    expect(await trashed()).toEqual(["k-1", "k-2", "k-3"]);
+    expect(await jobs.expire(A, at(7))).toEqual([]);
+  });
+
+  it("revokes, from a contest, the parts a worker added in its finish, and keeps objects a worker could not delete for the sweep", async () => {
+    const claim = await running("j-1");
+    await jobs.finish(A, claim, result("k-1", { parts: 2, more: [{ part: 2, objectKey: "k-2", bytes: 1, sha256: HASH, wrappedKey: "w" }] }), at(2));
+    expect((await jobs.revokeForContest(A, "ct-1", at(3))).map((j) => j.id).sort()).toEqual(["j-1", "j-1.p2"]);
+    await jobs.trash(A, ["exports/org-a/ct-1/j-9-c1-part1.bin", "k-1"]);
+    expect(await trashed()).toEqual(["exports/org-a/ct-1/j-9-c1-part1.bin", "k-1", "k-2"]);
+    await jobs.trash(B, ["theirs"]);
+    expect(await trashed()).not.toContain("theirs");
   });
 
   it("reads what a worker writes from: the contest, its candidates with their photos' sizes, and an attempt's photos", async () => {
