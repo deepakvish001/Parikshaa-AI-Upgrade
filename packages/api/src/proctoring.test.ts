@@ -107,7 +107,8 @@ describe("the identity check", () => {
     expect(view.identity).toMatchObject({ selfie: { sha256: sha(selfie) }, id: { sha256: sha(id) }, matchesLedger: true, review: null });
     const photo = await call("GET", invigilator, `/attempts/${attemptId}/proctoring/photos/${view.identity.selfie.id}`);
     expect(photo.headers["content-type"]).toBe("image/jpeg");
-    expect(photo.headers["cache-control"]).toBe("no-store");
+    // A photo never changes: the browser keeps it privately a few minutes (the live wall asks again every few seconds).
+    expect(photo.headers["cache-control"]).toBe("private, max-age=300");
     expect(photo.rawPayload.equals(selfie)).toBe(true);
     // Kept in the bucket (migration 0066), sealed: the bucket never holds the photo as taken.
     expect(blobs.objects.size).toBe(2);

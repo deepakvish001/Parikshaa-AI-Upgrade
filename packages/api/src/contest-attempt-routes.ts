@@ -27,9 +27,12 @@ export const ATTEMPT_LIMITS = {
   clarify: { perSecond: 0.05, burst: 3 },
 } as const satisfies Record<string, RateLimit>;
 
-/** The route, its contract and its limit are final; what it does is lane C1b's (docs/learn/CONTEST.md §8.2). */
+/** The live side is not wired. */
 const notBuilt = (reply: FastifyReply) =>
-  reply.code(501).send({ error: "not_built", message: "Proctored contests are being built: this answers once lane C1b is done (docs/learn/CONTEST.md §8.2)." });
+  reply.code(501).send({ error: "not_built", message: "Proctored contests are being built: this answers once its lane is joined (docs/learn/CONTEST.md §8.2)." });
+
+/** One value of a header, however the client sent it. */
+const headerValue = (value: string | readonly string[] | undefined): string | undefined => (typeof value === "string" ? value : value?.[0]);
 
 const tooMany = (reply: FastifyReply, retryAfterSeconds: number) =>
   reply.code(429).header("retry-after", String(retryAfterSeconds)).send({ error: "rate_limited", message: `Too many requests; try again in ${retryAfterSeconds}s` });
@@ -44,6 +47,8 @@ export function registerContestAttemptRoutes(routes: Routes, deps: ContestAttemp
   const { candidate } = deps;
   const beats = new RateLimiter(ATTEMPT_LIMITS.beat);
   const questions = new RateLimiter(ATTEMPT_LIMITS.clarify);
+  /** The live service, read per request: a test may join it after the server is built. */
+  const live = () => deps.contests.live;
 
   routes.post(
     "/attempts/me/contest/beat",
@@ -63,7 +68,9 @@ export function registerContestAttemptRoutes(routes: Routes, deps: ContestAttemp
       if (claims === null) return;
       const taken = beats.take(claims.attemptId);
       if (!taken.ok) return tooMany(reply, taken.retryAfterSeconds);
-      return notBuilt(reply);
+      const service = live();
+      if (service === undefined) return notBuilt(reply);
+      return reply.send(await service.beat(claims, request.body, request.ip, headerValue(request.headers["user-agent"])));
     },
   );
 
@@ -80,8 +87,12 @@ export function registerContestAttemptRoutes(routes: Routes, deps: ContestAttemp
       },
     },
     async (request, reply) => {
-      if ((await candidate(request, reply)) === null) return;
-      return notBuilt(reply);
+      const claims = await candidate(request, reply);
+      if (claims === null) return;
+      const service = live();
+      if (service === undefined) return notBuilt(reply);
+      await service.ackWarning(claims, request.params.warningId);
+      return reply.code(204).send(null);
     },
   );
 
@@ -100,8 +111,12 @@ export function registerContestAttemptRoutes(routes: Routes, deps: ContestAttemp
       },
     },
     async (request, reply) => {
-      if ((await candidate(request, reply)) === null) return;
-      return notBuilt(reply);
+      const claims = await candidate(request, reply);
+      if (claims === null) return;
+      const service = live();
+      if (service === undefined) return notBuilt(reply);
+      await service.screenSnapshot(claims, request.body.image, request.body.trigger, request.body.eventId);
+      return reply.code(204).send(null);
     },
   );
 
@@ -122,7 +137,9 @@ export function registerContestAttemptRoutes(routes: Routes, deps: ContestAttemp
       if (claims === null) return;
       const taken = questions.take(claims.attemptId);
       if (!taken.ok) return tooMany(reply, taken.retryAfterSeconds);
-      return notBuilt(reply);
+      const service = live();
+      if (service === undefined) return notBuilt(reply);
+      return reply.code(201).send(await service.ask(claims, request.body.letter ?? null, request.body.question));
     },
   );
 
@@ -137,8 +154,11 @@ export function registerContestAttemptRoutes(routes: Routes, deps: ContestAttemp
       },
     },
     async (request, reply) => {
-      if ((await candidate(request, reply)) === null) return;
-      return notBuilt(reply);
+      const claims = await candidate(request, reply);
+      if (claims === null) return;
+      const service = live();
+      if (service === undefined) return notBuilt(reply);
+      return reply.send(await service.ownClarifications(claims));
     },
   );
 }

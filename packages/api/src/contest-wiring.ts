@@ -25,6 +25,9 @@ import type { PracticeService } from "./practice.js";
 import type { PrivacyService } from "./privacy.js";
 import type { ProctorService } from "./proctoring.js";
 import type { ResultsService } from "./results.js";
+import { ContestLiveService, examControls, type ContestViewer } from "./contest-live.js";
+import { SessionLock } from "./contest-lock.js";
+import { ContestSweep } from "./contest-sweep.js";
 import type { AttemptSessionLock } from "./server.js";
 import type { ExamService, ServiceOptions } from "./service.js";
 import type { TestSets } from "./test-sets.js";
@@ -140,6 +143,17 @@ export interface ContestServices {
   // C1b: the session lock, the beat, the wall, warnings, pauses and clarifications (contest-live.ts, contest-lock.ts).
   /** Asked on every attempt request (server.ts requireAttempt, §5.9). Absent: no lock, as for any exam. */
   readonly sessionLock?: AttemptSessionLock;
+  /** The session lock itself (the same object as `sessionLock`): the lobby's enter and a takeover claim the attempt with `lock.enter` (§5.9). */
+  readonly lock?: SessionLock;
+  /** The contest while it runs: the beat, the wall, warnings, pauses, extensions, reopening, ending, clarifications (contest-live.ts). */
+  readonly live?: ContestLiveService;
+  /** The contest's clock and the server's own signals: run `sweep.tick()` every 15 s (§5.4); a lane adds its part with `sweep.use(hook)`. */
+  readonly sweep?: ContestSweep;
+  /**
+   * The contest as staff see it (contestResponse), for the live routes that answer with it (pause, resume, extend, end):
+   * C1a's view, set under C1a's line. Until it is, those routes answer 501 before they act.
+   */
+  readonly contestView?: ContestViewer;
   // C1c: similarity, integrity cases, appeals, the reviewers' setting, erasure (contest-similarity.ts, integrity.ts).
   // C5a: the downloads made at once (contest-csv.ts, contest-report.ts, contest-zip.ts).
   // C5b: the export jobs and their links (contest-export.ts).
@@ -180,6 +194,38 @@ export function contestServices(base: ContestBase): ContestServices {
     releaseDevices: (orgId: OrgId, attemptId: string, at: Date) => untilBuilt(async () => void (await base.stores.live.releaseDevices(staffScope(orgId), attemptId, at)), undefined),
   });
   // C1b:
+  const lock = new SessionLock({
+    live: base.stores.live,
+    proctoring: base.proctoring,
+    keys: base.keys,
+    secret: base.secret,
+    ...(base.now === undefined ? {} : { now: base.now }),
+  });
+  const controls = examControls(base.exams);
+  services.lock = lock;
+  services.sessionLock = lock;
+  services.live = new ContestLiveService({
+    live: base.stores.live,
+    ledger: base.ledger,
+    proctor: base.proctor,
+    proctoring: base.proctoring,
+    invitations: base.invitationStore,
+    exams: controls,
+    lock,
+    views: () => services.contestView ?? null,
+    ...(base.now === undefined ? {} : { now: base.now }),
+    ...(base.newId === undefined ? {} : { newId: base.newId }),
+  });
+  services.sweep = new ContestSweep({
+    organisations: () => base.identity.organisationIds(),
+    live: base.stores.live,
+    ledger: base.ledger,
+    proctor: base.proctor,
+    proctoring: base.proctoring,
+    exams: controls,
+    warn: base.warn,
+    ...(base.now === undefined ? {} : { now: base.now }),
+  });
   // C1c:
   // C5a:
   // C5b:
