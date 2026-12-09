@@ -185,8 +185,70 @@ export function videoFrames(stream: MediaStream, doc: Document = document): { dr
   };
 }
 
-/** Loads the model (face-model.ts) only when called: it is a separate, large file, fetched in the lobby. */
-export const loadFaceDetector = async (): Promise<FaceDetector> => (await import("./face-model.ts")).loadFaceModel();
+let loading: Promise<FaceDetector> | null = null;
+
+/**
+ * Loads the model (face-model.ts) only when called: it is a separate, large file, fetched in the lobby. Loaded once
+ * for the page (the system check, the identity photos and the contest share it); a load that failed is tried afresh
+ * the next time.
+ */
+export function loadFaceDetector(): Promise<FaceDetector> {
+  loading ??= import("./face-model.ts")
+    .then((model) => model.loadFaceModel())
+    .catch((error: unknown) => {
+      loading = null;
+      throw error;
+    });
+  return loading;
+}
+
+/** What one picture shows: whether the model runs on this computer (and how), the faces found, and how many are large. */
+export interface FaceProbe {
+  readonly loaded: boolean;
+  readonly backend: FaceDetector["backend"] | null;
+  /** Every face found. */
+  readonly faces: number;
+  /** Faces of at least {@link MANY_FACE_AREA} of the picture: the ones the contest's check counts. */
+  readonly large: number;
+}
+
+/** A picture to look at: the camera's preview (a video), or a photo just taken (a canvas or an image). */
+export type ProbeSource = HTMLVideoElement | HTMLCanvasElement | HTMLImageElement;
+
+const sizeOf = (source: ProbeSource): { width: number; height: number } =>
+  source instanceof HTMLVideoElement
+    ? { width: source.videoWidth, height: source.videoHeight }
+    : source instanceof HTMLImageElement
+      ? { width: source.naturalWidth, height: source.naturalHeight }
+      : { width: source.width, height: source.height };
+
+/**
+ * The system check's face test and the lobby's identity photo (docs/learn/CONTEST.md §2.1 steps 3–4, L3, L6): loads the
+ * model (once for the page) and counts the faces in one picture, on this device. `loaded: false` when the model cannot
+ * run on this computer: the check shows it, and the contest's face check will say "unavailable". Nothing is sent.
+ */
+export async function probeFace(source: ProbeSource, load: () => Promise<FaceDetector> = loadFaceDetector, doc: Document = document): Promise<FaceProbe> {
+  let detector: FaceDetector;
+  try {
+    detector = await load();
+  } catch {
+    return { loaded: false, backend: null, faces: 0, large: 0 };
+  }
+  const { width, height } = sizeOf(source);
+  if (!(width > 0 && height > 0)) return { loaded: true, backend: detector.backend, faces: 0, large: 0 };
+  // The picture's own shape, its long side as the face check's frame.
+  const scale = Math.min(1, FRAME_WIDTH / Math.max(width, height));
+  const canvas = doc.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  canvas.getContext("2d")?.drawImage(source, 0, 0, canvas.width, canvas.height);
+  try {
+    const { faces } = await detector.detect(canvas);
+    return { loaded: true, backend: detector.backend, faces: faces.length, large: faces.filter((f) => area(f) >= MANY_FACE_AREA).length };
+  } catch {
+    return { loaded: false, backend: detector.backend, faces: 0, large: 0 };
+  }
+}
 
 export interface FaceCheckOptions {
   readonly report: Report;
