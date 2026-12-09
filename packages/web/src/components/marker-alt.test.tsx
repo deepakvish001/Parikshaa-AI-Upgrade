@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { Markdown, type Embeds } from "@parikshaa/brand/markdown";
@@ -45,10 +45,10 @@ function launchAlts(): string[] {
     }
   };
   const walk = (dir: string): void => {
-    for (const name of readdirSync(dir)) {
-      const path = join(dir, name);
-      if (statSync(path).isDirectory()) walk(path);
-      else if (name.endsWith(".json")) collect(JSON.parse(readFileSync(path, "utf8")));
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (entry.isFile() && entry.name.endsWith(".json")) collect(JSON.parse(readFileSync(path, "utf8")));
     }
   };
   walk(join(__dirname, "../../../../content/launch"));
