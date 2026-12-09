@@ -418,7 +418,9 @@ export function EyeStep({ client, onDone }: { readonly client: ContestClient; re
       (s) => {
         if (stopped) return;
         setState(s);
-        if (s.state === "none" || s.state === "expired" || s.state === "revoked") void newLink();
+        // No code in hand (a code is only shown when it is made: a reload loses it): make one, unless a phone is
+        // there, or was (lost: it may come back, or the learner changes it below).
+        if (s.state === "none" || s.state === "expired" || s.state === "revoked" || s.state === "waiting") void newLink();
       },
       () => !stopped && void newLink(),
     );
@@ -492,8 +494,29 @@ export function EyeStep({ client, onDone }: { readonly client: ContestClient; re
             </button>
           </div>
         </div>
+      ) : s === "lost" ? (
+        <div className="ct-stack" role="status">
+          <p className="ct-t-coin">
+            The phone lost contact{ago === null ? "" : ` (last photo ${ago} s ago)`}. Check that it is on, unlocked and on the
+            network, or connect another phone.
+          </p>
+          <div className="ct-actions-row">
+            <button type="button" className="ct-btn" disabled={busy} onClick={() => void change()}>
+              Change phone
+            </button>
+          </div>
+        </div>
       ) : link === null ? (
-        <p className="ct-muted">{busy ? "Making a code…" : "No code yet."}</p>
+        <div className="ct-stack">
+          <p className="ct-muted">{busy ? "Making a code…" : "No code on this page."}</p>
+          {busy ? null : (
+            <div className="ct-actions-row">
+              <button type="button" className="ct-btn ct-btn-pri" onClick={() => void newLink()}>
+                Make a new code
+              </button>
+            </div>
+          )}
+        </div>
       ) : (
         <div className="ct-eye">
           <div className={cx("ct-qr-box", !shown && "ct-blurred")}>

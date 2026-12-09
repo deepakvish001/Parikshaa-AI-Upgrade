@@ -109,6 +109,7 @@ export function ContestProvider({ site, baseUrl = "/api", embedded = false, chil
   );
   const signOut = useCallback(() => {
     saveToken(site, null);
+    forgetAttempts();
     setToken(null);
     queryClient.removeQueries({ queryKey: ["contest", site] });
   }, [queryClient, site]);
@@ -150,6 +151,19 @@ export function ContestProvider({ site, baseUrl = "/api", embedded = false, chil
     };
   }, [site, baseUrl, token, signIn, signOut, pathname, search, navigate, theme, setTheme]);
   return <Scope.Provider value={value}>{children}</Scope.Provider>;
+}
+
+/** Where a tab keeps the attempt it entered (ContestLive.tsx): this tab's, and only for the learner who entered. */
+export const attemptSessionKey = (slug: string) => `parikshaa.contest.${slug}.attempt`;
+
+/** Signing out: no attempt this tab entered outlives the session, so whoever signs in next cannot go on with it. */
+export function forgetAttempts(): void {
+  try {
+    const keys = Array.from({ length: sessionStorage.length }, (_, i) => sessionStorage.key(i)).filter((k): k is string => k !== null && k.startsWith("parikshaa.contest.") && k.endsWith(".attempt"));
+    for (const key of keys) sessionStorage.removeItem(key);
+  } catch {
+    // Nothing kept.
+  }
 }
 
 /** A query's key under this site's contest data: signing out drops them all. */

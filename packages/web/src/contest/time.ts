@@ -73,11 +73,28 @@ export function boxesOf(seconds: number): readonly { readonly value: string; rea
 
 /** The server's clock less the device's: set from any answer that carries the server's `now`. */
 let offsetMs = 0;
+/** An answer's `now` has set it: a Date header, whole seconds only, no longer does. */
+let precise = false;
 
 /** Learn the server's clock from an answer's `now` (ISO). */
 export function syncClock(serverNow: string, receivedAt = Date.now()): void {
   const at = Date.parse(serverNow);
-  if (Number.isFinite(at)) offsetMs = at - receivedAt;
+  if (!Number.isFinite(at)) return;
+  offsetMs = at - receivedAt;
+  precise = true;
+}
+
+/**
+ * Learn it from a response's Date header, before any answer with `now` has come (the list and the brief carry none):
+ * the lobby's opening and late entry are then judged on the server's time from the first page, not a device's clock
+ * minutes off. The header has whole seconds, so a device within 2 s of it is left as it is.
+ */
+export function syncClockFromHeader(date: string | null, receivedAt = Date.now()): void {
+  if (precise || date === null) return;
+  const at = Date.parse(date);
+  if (!Number.isFinite(at)) return;
+  const off = at + 500 - receivedAt;
+  offsetMs = Math.abs(off) > 2_000 ? off : 0;
 }
 
 /** The server's time now, as best the page knows it. */

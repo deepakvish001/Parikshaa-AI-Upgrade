@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../api.ts";
 import { ContestClient, DEVICE_HEADER } from "./client.ts";
+import { serverNow, syncClock } from "./time.ts";
 
 /**
  * The contest client against the published contract (docs/openapi.json, lane C0b): every call it makes is a route
@@ -230,5 +231,21 @@ describe("the contest client", () => {
     answer();
     await new ContestClient("a/b", { learner: () => "pl_learner" }).brief("x?y");
     expect(seen[0]!.url).toBe("/api/practice/a%2Fb/proctored-contests/x%3Fy");
+  });
+});
+
+describe("the server's clock", () => {
+  it("is learnt from a response's Date header until an answer with `now` comes, so a device minutes off opens the lobby on time", async () => {
+    const ahead = Date.now() + 10 * 60_000;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ contests: [] }), { status: 200, headers: { "content-type": "application/json", date: new Date(ahead).toUTCString() } })),
+    );
+    await new ContestClient("nit-practice").contests();
+    expect(Math.abs(serverNow() - ahead)).toBeLessThan(3_000);
+    // A precise answer wins, and the header no longer moves it.
+    syncClock(new Date(Date.now()).toISOString());
+    await new ContestClient("nit-practice").contests();
+    expect(Math.abs(serverNow() - Date.now())).toBeLessThan(1_000);
   });
 });

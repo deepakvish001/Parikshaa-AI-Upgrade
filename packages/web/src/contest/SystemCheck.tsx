@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, CircleCheck, CircleX, Gauge, Globe, LoaderCircle, Maximize, Mic, Monitor, MonitorUp, ScanFace, Laptop, CircleMinus } from "lucide-react";
 import { useMedia } from "@parikshaa/brand/kit";
 import type { ProctoringPolicy } from "@parikshaa/core/browser";
@@ -79,7 +79,8 @@ export function SystemCheck({ slug }: { readonly slug: string }) {
 }
 
 function CheckBody({ slug, title, policy, signedIn }: { readonly slug: string; readonly title: string; readonly policy: ProctoringPolicy; readonly signedIn: boolean }) {
-  const { client, href, follow } = useContest();
+  const { site, client, href, follow } = useContest();
+  const queryClient = useQueryClient();
   const narrow = useMedia(`(max-width: ${MIN_WIDTH - 1}px)`);
   const rows = rowsFor(policy);
   const [status, setStatus] = useState<Partial<Record<CheckKey, Status>>>({});
@@ -116,8 +117,8 @@ function CheckBody({ slug, title, policy, signedIn }: { readonly slug: string; r
       })();
       set("webgl", gl === null ? "fail" : "pass");
       if (faceProbe === null) {
-        set("face_model", "skip", "Checked in the lobby");
-        set("face_seen", "skip", "Checked in the lobby");
+        set("face_model", "skip", "Not available on this site yet");
+        set("face_seen", "skip", "Not available on this site yet");
       }
     }
     void testNetwork();
@@ -206,7 +207,11 @@ function CheckBody({ slug, title, policy, signedIn }: { readonly slug: string; r
     };
     setSaved("saving");
     client.saveCheck(slug, result).then(
-      () => setSaved("yes"),
+      () => {
+        setSaved("yes");
+        // The brief says the check is done, and the lobby opens to it (§2.1 step 3).
+        void queryClient.invalidateQueries({ queryKey: contestKey(site, "brief", slug) });
+      },
       () => setSaved("failed"),
     );
     // Saved again only when an answer changes.

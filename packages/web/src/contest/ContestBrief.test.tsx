@@ -197,12 +197,34 @@ describe("a contest's brief", () => {
     expect(api.calls.some((c) => c.method === "DELETE")).toBe(true);
   });
 
-  it("offers the lobby once it opens", async () => {
+  it("offers the lobby once it opens, after the system check", async () => {
     localStorage.setItem(SESSION_KEY, "pl_good");
     const now = Date.now();
-    fakeApi({ [BRIEF]: () => ({ body: brief({ registration: REGISTERED, lobbyOpensAt: new Date(now - 60_000).toISOString(), lateEntryUntil: new Date(now + 3_600_000).toISOString() }) }) });
-    renderApp();
+    const open = { lobbyOpensAt: new Date(now - 60_000).toISOString(), lateEntryUntil: new Date(now + 3_600_000).toISOString() };
+    fakeApi({ [BRIEF]: () => ({ body: brief({ registration: { ...REGISTERED, checkedAt: new Date(now - 86_400_000).toISOString(), checkOk: true }, ...open }) }) });
+    const first = renderApp();
     expect(await screen.findByRole("link", { name: "Enter the lobby" })).toHaveAttribute("href", `/practice/${SITE}/contest/${SLUG}/live`);
+    first.unmount();
+    // Not run yet: the check first.
+    fakeApi({ [BRIEF]: () => ({ body: brief({ registration: REGISTERED, ...open }) }) });
+    renderApp();
+    expect(await screen.findByText(/run the system check first, then enter/)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Enter the lobby" })).not.toBeInTheDocument();
+  });
+
+  it("offers a learner who entered the way back to their attempt after late entry closed, and says it closed to others", async () => {
+    localStorage.setItem(SESSION_KEY, "pl_good");
+    const now = Date.now();
+    const running = { state: "live" as const, lobbyOpensAt: new Date(now - 70 * 60_000).toISOString(), startsAt: new Date(now - 40 * 60_000).toISOString(), lateEntryUntil: new Date(now - 25 * 60_000).toISOString(), endsAt: new Date(now + 50 * 60_000).toISOString() };
+    const checked = { ...REGISTERED, checkedAt: new Date(now - 86_400_000).toISOString(), checkOk: true };
+    fakeApi({ [BRIEF]: () => ({ body: brief({ ...running, registration: { ...checked, entered: true } }) }) });
+    const first = renderApp();
+    expect(await screen.findByRole("link", { name: "Back to the contest" })).toHaveAttribute("href", `/practice/${SITE}/contest/${SLUG}/live`);
+    first.unmount();
+    fakeApi({ [BRIEF]: () => ({ body: brief({ ...running, registration: checked }) }) });
+    renderApp();
+    expect(await screen.findByText(/Late entry closed/)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /contest|lobby/ })).toBeNull();
   });
 
   it("says when there is no such contest", async () => {

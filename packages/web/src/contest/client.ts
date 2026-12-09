@@ -1,6 +1,7 @@
 import type { CandidateQuestion, ProctoringPolicy, TimelineOp } from "@parikshaa/core/browser";
 import { ApiError, type Announcement, type RunOutcome } from "../api.ts";
 import { fitsKeepalive, type PageEvent } from "../proctor/transport.ts";
+import { syncClockFromHeader } from "./time.ts";
 
 /**
  * A proctored contest's API as the web client uses it (docs/learn/CONTEST.md §5.2; lane C0b): a Learn learner's
@@ -586,6 +587,7 @@ export class ContestClient {
       ...(call.keepalive === true ? { keepalive: true } : {}),
       ...(call.bytes !== undefined ? { body: call.bytes } : call.body !== undefined ? { body: JSON.stringify(call.body) } : {}),
     });
+    syncClockFromHeader(response.headers?.get("date") ?? null);
     if (!response.ok) {
       const body = (await response.json().catch(() => ({}))) as { error?: string } & Record<string, unknown>;
       const { error, ...detail } = body;

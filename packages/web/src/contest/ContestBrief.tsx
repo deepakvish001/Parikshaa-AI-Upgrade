@@ -390,7 +390,12 @@ function Registered({ brief, now }: { readonly brief: Brief; readonly now: numbe
   const [withdrawing, setWithdrawing] = useState(false);
   const reg = brief.registration!;
   const base = `contest/${brief.slug}`;
-  const lobbyOpen = now >= Date.parse(brief.lobbyOpensAt) && now < Date.parse(brief.lateEntryUntil);
+  // A learner who entered may always go back to their attempt while the contest runs (a closed tab, another device:
+  // §5.7, "an attempt already made resumes"); a new one only until late entry closes. The server decides either way.
+  const lobbyOpened = now >= Date.parse(brief.lobbyOpensAt);
+  const lobbyOpen = lobbyOpened && (now < Date.parse(brief.lateEntryUntil) || (reg.entered && now < Date.parse(brief.endsAt)));
+  // The system check comes before the lobby (§2.1 step 3); one already entered has been through it.
+  const checkNeeded = reg.checkedAt === null && !reg.entered;
   const withdraw = useMutation({
     mutationFn: () => client.withdraw(brief.slug),
     onSuccess: () => {
@@ -420,15 +425,19 @@ function Registered({ brief, now }: { readonly brief: Brief; readonly now: numbe
           <span className="ct-t-red">something needs fixing</span>
         )}
       </p>
-      {lobbyOpen ? (
+      {lobbyOpen && !checkNeeded ? (
         <a className="ct-btn ct-btn-pri ct-btn-block" href={href(`${base}/live`)} onClick={follow(`${base}/live`)}>
-          {brief.state === "live" ? "Enter the contest" : "Enter the lobby"}
+          {reg.entered ? "Back to the contest" : brief.state === "live" ? "Enter the contest" : "Enter the lobby"}
           <ArrowRight aria-hidden="true" />
         </a>
-      ) : (
+      ) : lobbyOpen ? (
+        <p className="ct-small ct-t-coin">The lobby is open: run the system check first, then enter.</p>
+      ) : !lobbyOpened ? (
         <p className="ct-muted ct-small">The lobby opens {whenOf(brief.lobbyOpensAt)}, before the start.</p>
-      )}
-      <a className={`ct-btn ct-btn-block${lobbyOpen ? "" : " ct-btn-pri"}`} href={href(`${base}/check`)} onClick={follow(`${base}/check`)}>
+      ) : !reg.entered && now >= Date.parse(brief.lateEntryUntil) && now < Date.parse(brief.endsAt) ? (
+        <p className="ct-muted ct-small">Late entry closed {whenOf(brief.lateEntryUntil)}.</p>
+      ) : null}
+      <a className={`ct-btn ct-btn-block${lobbyOpen && !checkNeeded ? "" : " ct-btn-pri"}`} href={href(`${base}/check`)} onClick={follow(`${base}/check`)}>
         Run the system check
       </a>
       <button type="button" className="ct-btn ct-btn-ghost" onClick={() => saveFile(`${brief.slug}.ics`, "text/calendar", calendarOf(brief, url))}>
