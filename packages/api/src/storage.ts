@@ -1,4 +1,105 @@
-import type { BlobStore } from "@parikshaa/store";
+import { MemoryBlobs, type BlobStore } from "@parikshaa/store";
+
+/**
+ * A bucket that takes and gives large objects as streams (docs/learn/CONTEST.md §5.12; lane C5b): a contest's
+ * background export is up to 2 GiB a part, which is never held in memory whole. Apart from {@link BlobStore}, which
+ * the photos and test sets keep using as it is: only {@link SupabaseStorage} and the memory bucket of tests stream.
+ */
+export interface StreamingBlobs extends BlobStore {
+  /** Keep `length` bytes from `source` under this key, replacing what was there. The source gives exactly `length`. */
+  putStream(key: string, source: AsyncIterable<Uint8Array>, length: number): Promise<void>;
+  /** The bytes under this key as they arrive, or null if there are none. */
+  getStream(key: string): Promise<AsyncIterable<Uint8Array> | null>;
+}
+
+/** Whether a bucket streams. */
+export const streams = (blobs: BlobStore): blobs is StreamingBlobs =>
+  typeof (blobs as Partial<StreamingBlobs>).putStream === "function" && typeof (blobs as Partial<StreamingBlobs>).getStream === "function";
+
+const asBuffer = (chunk: Uint8Array): Buffer => (Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk.buffer, chunk.byteOffset, chunk.length));
+
+/** Every chunk of a stream, at once: for a bucket that does not stream, or an object small enough to send whole. */
+async function collect(source: AsyncIterable<Uint8Array>, length: number): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  let total = 0;
+  for await (const chunk of source) {
+    total += chunk.length;
+    if (total > length) throw new Error(`The stream gave more than the ${length} bytes it was to give`);
+    chunks.push(asBuffer(chunk));
+  }
+  if (total !== length) throw new Error(`The stream gave ${total} bytes, not the ${length} it was to give`);
+  return Buffer.concat(chunks, total);
+}
+
+/** An object's bytes in pieces of `size`, as a stream from storage would give them. */
+async function* piecesOf(bytes: Buffer, size: number): AsyncGenerator<Uint8Array> {
+  for (let at = 0; at < bytes.length; at += size) yield bytes.subarray(at, Math.min(bytes.length, at + size));
+}
+
+/** A stream in pieces of exactly `size` bytes, the last one shorter. */
+async function* rechunk(source: AsyncIterable<Uint8Array>, size: number): AsyncGenerator<Buffer> {
+  let held: Buffer[] = [];
+  let heldBytes = 0;
+  for await (const chunk of source) {
+    let rest = asBuffer(chunk);
+    while (rest.length > 0) {
+      const take = Math.min(size - heldBytes, rest.length);
+      held.push(rest.subarray(0, take));
+      heldBytes += take;
+      rest = rest.subarray(take);
+      if (heldBytes === size) {
+        yield Buffer.concat(held, size);
+        held = [];
+        heldBytes = 0;
+      }
+    }
+  }
+  if (heldBytes > 0) yield Buffer.concat(held, heldBytes);
+}
+
+/**
+ * The memory bucket of tests and development, streaming: it takes a stream whole and gives an object back in pieces
+ * of an odd size (100,003 bytes), so a reader meets pieces that cut across its own frames.
+ */
+export class MemoryStreamingBlobs extends MemoryBlobs implements StreamingBlobs {
+  async putStream(key: string, source: AsyncIterable<Uint8Array>, length: number): Promise<void> {
+    await this.put(key, await collect(source, length));
+  }
+
+  async getStream(key: string): Promise<AsyncIterable<Uint8Array> | null> {
+    const bytes = await this.get(key);
+    return bytes === null ? null : piecesOf(bytes, 100_003);
+  }
+}
+
+/**
+ * A bucket as one that streams: itself when it does, or one that holds each object whole in memory around it (the
+ * memory bucket of tests and development; production's is {@link SupabaseStorage}, which streams).
+ */
+export function streamingOf(blobs: BlobStore): StreamingBlobs {
+  if (streams(blobs)) return blobs;
+  return {
+    put: (key, bytes) => blobs.put(key, bytes),
+    get: (key) => blobs.get(key),
+    remove: (keys) => blobs.remove(keys),
+    putStream: async (key, source, length) => blobs.put(key, await collect(source, length)),
+    getStream: async (key) => {
+      const bytes = await blobs.get(key);
+      return bytes === null ? null : piecesOf(bytes, 1 << 20);
+    },
+  };
+}
+
+/** Storage's resumable uploads (TUS) take an object in pieces of exactly 6 MB, the last one shorter. */
+export const UPLOAD_CHUNK_BYTES = 6 * 1024 * 1024;
+
+/** How long a stream from storage may go without a byte before it is given up. */
+const IDLE_MS = 30_000;
+
+/** A piece of a resumable upload is tried this many times, asking storage where it got to between tries. */
+const PIECE_TRIES = 3;
+
+const base64 = (text: string) => Buffer.from(text, "utf8").toString("base64");
 
 /**
  * Supabase Storage as a {@link BlobStore} (docs/F1-GO-LIVE-PLAN.md §8.2):
@@ -9,7 +110,7 @@ import type { BlobStore } from "@parikshaa/store";
  * gateway refuses one in `Authorization`. A legacy `service_role` JWT goes in
  * both, as that API expects.
  */
-export class SupabaseStorage implements BlobStore {
+export class SupabaseStorage implements StreamingBlobs {
   readonly #base: string;
   readonly #bucket: string;
   readonly #headers: Record<string, string>;
@@ -81,6 +182,111 @@ export class SupabaseStorage implements BlobStore {
       });
       if (!response.ok) throw new Error(`Storage answered ${response.status} when deleting objects`);
     }
+  }
+
+  /**
+   * Keep a large object from a stream (a contest's export, lane C5b) through Storage's resumable upload (TUS 1.0):
+   * the upload is made for `length` bytes, then sent in pieces of exactly {@link UPLOAD_CHUNK_BYTES}, each acknowledged
+   * at its offset before the next. A piece that fails is tried again from where Storage says it got to. An object of
+   * one piece or less is sent whole, as {@link put} does.
+   */
+  async putStream(key: string, source: AsyncIterable<Uint8Array>, length: number): Promise<void> {
+    if (length <= UPLOAD_CHUNK_BYTES) return this.put(key, await collect(source, length));
+    const created = await this.#send(`${this.#base}/upload/resumable`, {
+      method: "POST",
+      headers: {
+        "tus-resumable": "1.0.0",
+        "upload-length": String(length),
+        "upload-metadata": [
+          `bucketName ${base64(this.#bucket)}`,
+          `objectName ${base64(key)}`,
+          `contentType ${base64("application/octet-stream")}`,
+          `cacheControl ${base64("3600")}`,
+        ].join(","),
+        "x-upsert": "true",
+      },
+    });
+    await created.text().catch(() => "");
+    const location = created.headers.get("location");
+    if (created.status !== 201 || location === null) throw new Error(`Storage answered ${created.status} when starting an upload`);
+    const upload = new URL(location, `${this.#base}/`).toString();
+    let offset = 0;
+    for await (const piece of rechunk(source, UPLOAD_CHUNK_BYTES)) {
+      if (offset + piece.length > length) throw new Error(`The stream gave more than the ${length} bytes it was to give`);
+      offset = await this.#piece(upload, piece, offset);
+    }
+    if (offset !== length) throw new Error(`The stream gave ${offset} bytes, not the ${length} it was to give`);
+  }
+
+  /** Send one piece at `offset`; the offset after it. Tried again from where Storage says it got to. */
+  async #piece(upload: string, piece: Buffer, offset: number): Promise<number> {
+    const end = offset + piece.length;
+    let at = offset;
+    let last = "";
+    for (let tryNo = 0; tryNo < PIECE_TRIES; tryNo += 1) {
+      try {
+        const sent = await this.#send(upload, {
+          method: "PATCH",
+          headers: { "tus-resumable": "1.0.0", "upload-offset": String(at), "content-type": "application/offset+octet-stream" },
+          body: new Uint8Array(piece.subarray(at - offset)),
+        });
+        await sent.text().catch(() => "");
+        const now = Number(sent.headers.get("upload-offset"));
+        if (sent.status === 204 && now === end) return end;
+        last = `Storage answered ${sent.status} at ${at} of an upload`;
+      } catch (error) {
+        last = error instanceof Error ? error.message : String(error);
+      }
+      // Where did it get to? Go on from there, within this piece.
+      const head = await this.#send(upload, { method: "HEAD", headers: { "tus-resumable": "1.0.0" } }).catch(() => null);
+      const reached = head === null ? Number.NaN : Number(head.headers.get("upload-offset"));
+      if (reached === end) return end;
+      if (Number.isInteger(reached) && reached >= offset && reached < end) at = reached;
+    }
+    throw new Error(`${last}; gave up after ${PIECE_TRIES} tries`);
+  }
+
+  /**
+   * An object as it arrives, or null if there is none: never held whole. Given up when Storage sends nothing for 30 s;
+   * the reader then gets an error rather than a short file.
+   */
+  async getStream(key: string): Promise<AsyncIterable<Uint8Array> | null> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), IDLE_MS);
+    let response: Response;
+    try {
+      response = await this.#fetch(this.#object(key).replace("/object/", "/object/authenticated/"), { method: "GET", headers: this.#headers, signal: controller.signal });
+    } catch (error) {
+      clearTimeout(timer);
+      throw new Error(`Storage could not be reached: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    if (!response.ok) {
+      const body = await response.text().catch(() => "");
+      clearTimeout(timer);
+      if (isMissing(response.status, body)) return null;
+      throw new Error(`Storage answered ${response.status} when fetching an object`);
+    }
+    const body = response.body;
+    if (body === null) {
+      clearTimeout(timer);
+      return piecesOf(Buffer.alloc(0), 1);
+    }
+    return (async function* () {
+      const reader = body.getReader();
+      try {
+        for (;;) {
+          const { done, value } = await reader.read().catch((error: unknown) => {
+            throw new Error(`Storage stopped sending an object: ${error instanceof Error ? error.message : String(error)}`);
+          });
+          if (done) return;
+          timer.refresh();
+          yield value;
+        }
+      } finally {
+        clearTimeout(timer);
+        await reader.cancel().catch(() => undefined);
+      }
+    })();
   }
 }
 
