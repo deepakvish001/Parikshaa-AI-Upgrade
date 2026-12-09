@@ -40,7 +40,7 @@ import {
   type ProctorStore,
   type ReviewContest,
 } from "@parikshaa/store";
-import { contestPairs, type ContestCode } from "./contest-similarity.js";
+import { contestPairsAsync, type ContestCode } from "./contest-similarity.js";
 import { ContestError } from "./contest-errors.js";
 import type { Mailer } from "./delivery.js";
 import { closedOnly } from "./privacy.js";
@@ -188,6 +188,13 @@ export const LIVE_RULES_MS = 5 * 60_000;
 export const LIVE_RULES_BATCH = 100;
 /** Notices, final cases, expired ones and erased learners are looked for this often, not on every 15-second tick. */
 export const SWEEP_EVERY_MS = 60_000;
+/**
+ * An ended contest waits this long for the judge's last submissions before similarity runs without them (the judge
+ * stuck): those made in the last minutes and after the end are the first to look at (§5.11), so they are waited for.
+ */
+export const JUDGE_WAIT_MS = 30 * 60_000;
+/** A person runs similarity on one contest at most this often (it is heavy work, and the sweep runs it at the end). */
+export const SIMILARITY_RUN_EVERY_MS = 60_000;
 
 /**
  * The review's part of the contest sweep, in the shape of contest-sweep.ts's SweepHook (lane C1b): every tick, each
@@ -224,6 +231,9 @@ export class IntegrityService {
   readonly #now: () => number;
   readonly #newId: () => string;
   readonly #warn: (line: string) => void;
+  /** Contests whose similarity is being looked for now, in this process; and when a person last asked, by contest. */
+  readonly #similarityRunning = new Set<string>();
+  readonly #similarityAskedAt = new Map<string, number>();
 
   constructor(options: IntegrityServiceOptions) {
     this.#o = options;
@@ -246,8 +256,30 @@ export class IntegrityService {
   /**
    * Look for similar submissions again, across the contest (by a person from the console, or by the sweep once the
    * contest ends). Pairs found before keep their decisions. `pairs`: how many are found now; `added`: how many are new.
+   * One run a contest at a time (409 similarity_running), and a person's at most every {@link SIMILARITY_RUN_EVERY_MS}
+   * (429 too_often); the work yields to the server's other work as it goes.
    */
   async runSimilarity(orgId: OrgId, contestId: string, actor: Actor | null = null): Promise<{ readonly pairs: number; readonly added: number }> {
+    const key = `${orgId}\u0000${contestId}`;
+    if (this.#similarityRunning.has(key)) throw new ContestError(409, "similarity_running", "Similarity is being looked for in this contest already: its pairs come when it ends");
+    const now = this.#now();
+    if (actor !== null) {
+      const last = this.#similarityAskedAt.get(key);
+      if (last !== undefined && now - last < SIMILARITY_RUN_EVERY_MS) {
+        const notBefore = new Date(last + SIMILARITY_RUN_EVERY_MS).toISOString();
+        throw new ContestError(429, "too_often", `Similarity was looked for a moment ago: again from ${notBefore}`, { notBefore });
+      }
+      this.#similarityAskedAt.set(key, now);
+    }
+    this.#similarityRunning.add(key);
+    try {
+      return await this.#runSimilarity(orgId, contestId, actor);
+    } finally {
+      this.#similarityRunning.delete(key);
+    }
+  }
+
+  async #runSimilarity(orgId: OrgId, contestId: string, actor: Actor | null): Promise<{ readonly pairs: number; readonly added: number }> {
     const scope = staffScope(orgId);
     const contest = await this.#contest(orgId, contestId);
     const inputs = await this.#o.store.similarityInputs(scope, contestId);
@@ -260,7 +292,8 @@ export class IntegrityService {
       const source = sources.get(s.id);
       return source === undefined ? [] : [{ id: s.id, attemptId: s.attemptId, letter: s.letter, language: s.language, verdict: s.verdict, seq: s.seq, afterEnd: s.afterEnd, source }];
     });
-    const pairs = contestPairs(codes, (letter, language) => {
+    // In steps, the server's other work between them: a contest's beats and submissions are never held up for long.
+    const pairs = await contestPairsAsync(codes, (letter, language) => {
       const question = questions.get(letterOf.get(letter) ?? "");
       return question === undefined ? null : (question.starters?.[language] ?? question.starter ?? null);
     });
@@ -360,7 +393,8 @@ export class IntegrityService {
           openedBy: actor.id,
           at,
         });
-        if (opened) await this.#o.audit(actor, "integrity.case_opened", record.id, { contestId, attemptId: side.attemptId, kind: "similarity", origin: "similarity" });
+        // Opened, or added to the open one of its attempt: either way what was observed is in the log, with who did it.
+        await this.#o.audit(actor, "integrity.case_opened", record.id, { contestId, attemptId: side.attemptId, kind: "similarity", origin: "similarity", added: !opened, summary });
       }
     }
     await this.#o.audit(actor, "contest.similarity_decided", contestId, { contestId, letter, a, b, decision, reason });
@@ -395,8 +429,19 @@ export class IntegrityService {
 
     // The identity check as a person decided it; unknown (no rule) when the ledger could not be read.
     const review = projection?.identity?.review?.outcome ?? null;
+    // "Not taken" only once the attempt has closed: while it is being sat, its lobby may not have reached the photos yet.
     const identity: RuleContext["identity"] =
-      projection === null ? undefined : policy?.identity === true ? (projection.identity === null ? "not_taken" : (review ?? "pending")) : review === "rejected" ? "rejected" : undefined;
+      projection === null
+        ? undefined
+        : policy?.identity === true
+          ? projection.identity === null
+            ? ended === null
+              ? undefined
+              : "not_taken"
+            : (review ?? "pending")
+          : review === "rejected"
+            ? "rejected"
+            : undefined;
     const [counts, near] = await Promise.all([this.#o.store.counts(scope, attemptId), this.#o.store.neighbours(scope, contest.id, attemptId)]);
     const base: RuleContext = { policy, ...(identity === undefined ? {} : { identity }), lateEntryShared: near.sharedEarlier, proxy: { samePhoto: false, sameOriginWithOtherSignal: false } };
     const others = evaluateRules(counts, base, ruleNow).filter((h) => h.kind !== "proxy");
@@ -462,7 +507,7 @@ export class IntegrityService {
     const entrant = await this.#o.store.entrantOf(scope, body.attemptId);
     if (entrant === null || entrant.contestId !== contestId) throw notFound("attempt in this contest");
     const at = new Date(this.#now());
-    const { record } = await this.#o.store.open(scope, {
+    const { record, opened } = await this.#o.store.open(scope, {
       id: this.#newId(),
       contestId,
       examId: contest.examId,
@@ -478,7 +523,8 @@ export class IntegrityService {
       openedBy: actor.id,
       at,
     });
-    await this.#o.audit(actor, "integrity.case_opened", record.id, { contestId, attemptId: body.attemptId, kind: "manual", origin: "person" });
+    // A second observation on an attempt with a case open is added to it: the log keeps each one's words and who wrote them.
+    await this.#o.audit(actor, "integrity.case_opened", record.id, { contestId, attemptId: body.attemptId, kind: "manual", origin: "person", added: !opened, summary: body.summary });
     return this.#view(actor.orgId, record);
   }
 
@@ -537,19 +583,24 @@ export class IntegrityService {
   /**
    * Email the learner of a countersigned case; once it went, they are told and their appeal days begin. Without a mail
    * server, or for a learner whose account is gone, nothing is tried: they are told when they open it themselves. An
-   * email that fails counts a try; after three the queue says the notice did not reach them. Returns the case as told,
-   * or null when it was not told now.
+   * email that fails counts a try; after three the queue says the notice did not reach them, and at once when there is
+   * nobody to email (the learner or the site gone). Returns the case as told, or null when it was not told now.
    */
   async notify(orgId: OrgId, record: CaseRecord): Promise<CaseRecord | null> {
     if (record.state !== "confirmed" || record.countersignedAt === null || record.notifiedAt !== null) return null;
     if (this.#o.mailer === null || record.learnerId === null) return null;
     const scope = staffScope(orgId);
+    let sent: boolean;
     try {
-      const sent = await this.#tell(orgId, record, "notice");
-      if (!sent) return null;
+      sent = await this.#tell(orgId, record, "notice");
     } catch (error) {
       const tries = await this.#o.store.notifyFailed(scope, record.id);
       this.#warn(`An integrity notice could not be emailed (case ${record.id}, try ${tries}): ${String(error)}`);
+      return null;
+    }
+    if (!sent) {
+      // Nobody to send to (the account or the site is gone): no later try can do better, so it leaves the queue.
+      if (await this.#o.store.notifyGaveUp(scope, record.id)) this.#warn(`An integrity notice has nobody to go to (case ${record.id}): staff's list says it did not reach them`);
       return null;
     }
     const contest = record.contestId === null ? null : await this.#o.store.contest(scope, record.contestId);
@@ -714,17 +765,22 @@ export class IntegrityService {
   /**
    * Of the attempts whose identity a person looks at before a rated contest's results (the top `identity_review_top` of
    * the board, given by the caller, and everyone with a serious case standing or waiting), those whose identity no
-   * person has decided on yet: their photos taken and not reviewed, or not taken when the contest asked for them.
+   * person has decided on yet: their photos taken and not reviewed, or not taken when the contest asked for them. A
+   * contest whose policy asks for no identity photos has none to look at: only photos taken all the same wait.
    */
   async identitiesPending(orgId: OrgId, contestId: string, topAttemptIds: readonly string[]): Promise<readonly string[]> {
     const scope = staffScope(orgId);
+    const contest = await this.#contest(orgId, contestId);
+    const exam = await this.#o.ledger.loadExam(scope, toExamId(contest.examId));
+    const asked = exam?.policy.proctoring?.identity === true;
     const high = await this.#o.store.highCaseAttempts(scope, contestId);
     const pending: string[] = [];
     for (const attemptId of [...new Set([...topAttemptIds, ...high])].sort()) {
       const folded = foldAttempt(await this.#o.ledger.load(scope, attemptId as never));
       if (!folded.ok) continue;
       if (folded.projection.erasedAt !== null) continue;
-      if (folded.projection.identity === null || folded.projection.identity.review === null) pending.push(attemptId);
+      const identity = folded.projection.identity;
+      if (identity === null ? asked : identity.review === null) pending.push(attemptId);
     }
     return pending;
   }
@@ -732,16 +788,23 @@ export class IntegrityService {
   // --- erasure (§7.5) ---------------------------------------------------------------------------------------------------------
 
   /**
-   * A learner's account erased: every contest attempt of theirs that has closed is erased (its photos, events, device,
-   * phone link, warnings, questions and counts, its registration's name; the exports of its contest revoked), every
-   * registration's name and guardian's contact goes, and their cases stay with the organisation unnamed. An attempt
-   * still being sat is left for the sweep once it closes. Returns how many attempts are still to erase.
+   * A learner's account erased (§7.5): every registration's name and guardian's contact goes now, and their cases stay
+   * with the organisation unnamed. Each contest attempt of theirs is erased (its photos, events, device, phone link,
+   * warnings, questions and counts; the exports of its contest revoked) once its contest's review no longer rests on it
+   * (store erasableSql: results published and nothing about it undecided, or 180 days after the contest), so a
+   * throwaway account deleted mid-contest cannot take its code out of the similarity run. The rest are left for the
+   * sweep. Returns how many were erased now and how many wait.
    */
   async eraseLearner(orgId: OrgId, learnerId: string): Promise<{ readonly erased: number; readonly waiting: number }> {
     const scope = staffScope(orgId);
+    const at = new Date(this.#now());
     let erased = 0;
     let waiting = 0;
-    for (const attemptId of await this.#o.store.attemptsOfLearner(scope, learnerId)) {
+    for (const { attemptId, erasable } of await this.#o.store.attemptsOfLearner(scope, learnerId, at)) {
+      if (!erasable) {
+        waiting += 1;
+        continue;
+      }
       try {
         if (await this.#o.ledger.erase(scope, attemptId as never, "request", { guard: closedOnly })) {
           erased += 1;
@@ -752,7 +815,6 @@ export class IntegrityService {
         waiting += 1;
       }
     }
-    const at = new Date(this.#now());
     await this.#o.store.forgetRegistrations(scope, learnerId, at);
     await this.#o.store.forgetLearner(scope, learnerId);
     return { erased, waiting };
@@ -763,7 +825,8 @@ export class IntegrityService {
   /**
    * What happens with time, in every organisation: notices emailed for countersigned cases, cases made final once their
    * appeal time ends, open cases cleared by the system once their evidence runs out, and the contest data of learners
-   * whose accounts were erased.
+   * whose accounts were erased. A step that fails, in one organisation or for one case or learner, is reported (its
+   * kind, never its message) and the sweep goes on: one bad row never holds up the rest.
    */
   async sweep(): Promise<IntegritySweep> {
     let notified = 0;
@@ -771,16 +834,37 @@ export class IntegrityService {
     let expired = 0;
     let erasedLearners = 0;
     const now = new Date(this.#now());
+    const step = async (what: string, fn: () => Promise<void>): Promise<void> => {
+      try {
+        await fn();
+      } catch (error) {
+        this.#warn(`integrity sweep: ${what} failed (${error instanceof Error ? error.name : typeof error})`);
+      }
+    };
     for (const org of await this.#o.identity.organisationIds()) {
       const orgId = toOrgId(org);
       const scope = staffScope(orgId);
-      for (const record of await this.#o.store.unnotified(scope, NOTIFY_BATCH)) if ((await this.notify(orgId, record)) !== null) notified += 1;
-      finalised += await this.#o.store.finalise(scope, now);
-      expired += await this.#o.store.expireOpen(scope, now);
-      for (const learnerId of await this.#o.store.erasedLearners(scope, ERASE_BATCH)) {
-        await this.eraseLearner(orgId, learnerId);
-        erasedLearners += 1;
-      }
+      await step(`notices of ${orgId}`, async () => {
+        for (const record of await this.#o.store.unnotified(scope, NOTIFY_BATCH)) {
+          await step(`the notice of case ${record.id}`, async () => {
+            if ((await this.notify(orgId, record)) !== null) notified += 1;
+          });
+        }
+      });
+      await step(`final cases of ${orgId}`, async () => {
+        finalised += await this.#o.store.finalise(scope, now);
+      });
+      await step(`expired cases of ${orgId}`, async () => {
+        expired += await this.#o.store.expireOpen(scope, now);
+      });
+      await step(`erased learners of ${orgId}`, async () => {
+        for (const learnerId of await this.#o.store.erasedLearners(scope, ERASE_BATCH, now)) {
+          await step(`erased learner ${learnerId} of ${orgId}`, async () => {
+            await this.eraseLearner(orgId, learnerId);
+            erasedLearners += 1;
+          });
+        }
+      });
     }
     return { notified, finalised, expired, erasedLearners };
   }
@@ -788,14 +872,16 @@ export class IntegrityService {
   /**
    * The review's part of the contest sweep (contest-sweep.ts `ContestSweep.use`, lane C1b; §5.4, §5.10): while a
    * contest is live, a round of the rules on its open attempts every {@link LIVE_RULES_MS}, {@link LIVE_RULES_BATCH} a
-   * tick; once it has ended (its last attempt closed), similarity across it and the rules on every attempt, before it
-   * goes to review; and, at most every {@link SWEEP_EVERY_MS}, {@link sweep}. A step that throws is the sweep's to
-   * report; an ended contest waits for it.
+   * tick; once it has ended (its last attempt closed) and the judge has judged its last submissions (waited for up to
+   * {@link JUDGE_WAIT_MS}), similarity across it and the rules on every attempt, before it goes to review; and, at most
+   * every {@link SWEEP_EVERY_MS}, {@link sweep}. A step that throws is the sweep's to report; an ended contest waits for it.
    */
   sweepHook(): IntegritySweepHook {
     // Each live contest's round of the rules: begun at most every LIVE_RULES_MS, worked through a batch a tick, so a
     // large contest never holds up the sweep's other work (its clock, the server's signals).
     const rounds = new Map<string, { readonly startedAt: number; readonly queue: string[] }>();
+    // Ended contests waiting for the judge's last submissions: since when.
+    const judging = new Map<string, number>();
     let lastSweep = Number.NEGATIVE_INFINITY;
     return {
       name: "integrity",
@@ -814,7 +900,20 @@ export class IntegrityService {
         for (const attemptId of round.queue.splice(0, LIVE_RULES_BATCH)) await this.evaluate(orgId, attemptId);
       },
       ended: async (orgId, contest) => {
-        rounds.delete(`${orgId}\u0000${contest.id}`);
+        const key = `${orgId}\u0000${contest.id}`;
+        rounds.delete(key);
+        // The judge's last submissions first: those made in the last minutes and after the end are the first to look at
+        // (§5.11). Throwing keeps the contest ended, and the sweep comes back next tick; a judge stuck for longer than
+        // JUDGE_WAIT_MS is not waited for (a person can run similarity again once it has judged them).
+        const pending = await this.#o.store.pendingSubmissions(staffScope(orgId), contest.id);
+        if (pending > 0) {
+          const now = this.#now();
+          const since = judging.get(key) ?? now;
+          judging.set(key, since);
+          if (now - since < JUDGE_WAIT_MS) throw new ContestError(409, "judging", `${pending} submissions of the contest are still being judged: similarity waits for them`);
+          this.#warn(`integrity: contest ${contest.id} ended with ${pending} submissions still not judged after ${JUDGE_WAIT_MS / 60_000} minutes: similarity ran without them`);
+        }
+        judging.delete(key);
         await this.runSimilarity(orgId, contest.id);
         await this.evaluateContest(orgId, contest.id);
       },

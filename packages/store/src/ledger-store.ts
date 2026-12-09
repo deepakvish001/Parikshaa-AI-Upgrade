@@ -14,6 +14,7 @@ import {
   type QuestionId,
   type Timestamp,
 } from "@parikshaa/core";
+import { erasedNameSql } from "./integrity-store.js";
 import { enqueue } from "./outbox-store.js";
 import { isPersonal, openEvent, sealEvent, type DataKeys } from "./sealing.js";
 import type { SqlExecutor } from "./sql.js";
@@ -605,7 +606,8 @@ export class LedgerStore {
   /**
    * A proctored contest's rows of an erased attempt (docs/learn/CONTEST.md §7.5), in the erasure's transaction: its
    * devices (the sealed address and browser with them), its phone links, the warnings sent to it and the questions it
-   * asked, the counts of its events; its registration's name becomes "Deleted <the end of its id>"; and every export
+   * asked, the counts of its events; its registration's name becomes "Deleted #<the end of its id>" (a name nobody can
+   * choose, so the erasure never meets the names' unique index: integrity-store erasedNameSql); and every export
    * of its contest not yet gone is revoked, its objects queued for deletion, since they held this attempt's data. The
    * scores stay: its submissions' verdicts, without the code (sealed in the ledger, now unreadable).
    */
@@ -617,7 +619,7 @@ export class LedgerStore {
     await tx.query(`DELETE FROM contest_clarifications WHERE org_id = $1 AND attempt_id = $2`, params);
     await tx.query(`DELETE FROM proctor_event_counts WHERE org_id = $1 AND attempt_id = $2`, params);
     const contests = await tx.query<{ contest_id: string }>(
-      `UPDATE contest_registrations SET display_name = 'Deleted ' || right(id, 6)
+      `UPDATE contest_registrations SET display_name = ${erasedNameSql("contest_registrations")}
         WHERE org_id = $1 AND attempt_id = $2 RETURNING contest_id`,
       params,
     );

@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { attemptId, candidateId, examId, orgId, type Exam, type Timestamp } from "@parikshaa/core";
 import { DataKeys, IdentityStore, IntegrityStore, LedgerStore, PracticeStore, ProctorStore, migrate, pgliteExecutor, staffScope, type SqlExecutor } from "@parikshaa/store";
 import type { EmailMessage } from "./delivery.js";
-import { IntegrityService } from "./integrity.js";
+import { ContestError } from "./contest-errors.js";
+import { IntegrityService, JUDGE_WAIT_MS } from "./integrity.js";
+import type { Actor } from "./staff-auth.js";
 
 /**
  * The review's service with time passing (docs/learn/CONTEST.md §5.10, §7.5, §9.5 #18, #21; lane C1c): the rules open
@@ -25,6 +27,8 @@ let store: IntegrityStore;
 let service: IntegrityService;
 let clock = START + 3 * 3_600_000;
 const sent: EmailMessage[] = [];
+const audited: { action: string; actor: string; detail: Record<string, unknown> }[] = [];
+const staff = (id: string): Actor => ({ kind: "user", id, orgId: ORG, role: "owner", name: id, email: `${id}@a.in` });
 
 async function raw<Row>(text: string, params: unknown[] = []): Promise<Row[]> {
   await db.exec(`RESET ROLE`);
@@ -45,6 +49,7 @@ const EXAM: Exam = {
 beforeEach(async () => {
   clock = START + 3 * 3_600_000;
   sent.length = 0;
+  audited.length = 0;
   db = new PGlite();
   sql = pgliteExecutor(db);
   await migrate(sql);
@@ -88,7 +93,7 @@ beforeEach(async () => {
     practice: new PracticeStore(sql),
     identity: new IdentityStore(sql),
     mailer: { send: async (m) => void sent.push(m) },
-    audit: async () => undefined,
+    audit: async (actor, action, _target, detail) => void audited.push({ action, actor: actor.id, detail }),
     publicUrl: "https://exam.test",
     now: () => clock,
   });
@@ -141,6 +146,30 @@ describe("the rules", () => {
     expect(await service.identitiesPending(ORG, "ct-1", [])).toEqual(["att-2"]);
   });
 
+  it("ask nothing of a contest that took no identity photos, and wait for those taken and not yet looked at", async () => {
+    await ledger.createExam(S, { ...EXAM, id: examId("exam-3"), title: "Open cup", policy: { ...EXAM.policy, proctoring: { identity: false, snapshotEverySeconds: 60, browserEvents: true } } });
+    await raw(`INSERT INTO exam_contests (org_id, id, exam_id, slug, title, state, starts_at, ends_at, preset, created_by)
+               VALUES ('org-a', 'ct-3', 'exam-3', 'open-cup', 'Open cup', 'reviewing', '2026-12-20T10:00:00Z', '2026-12-20T12:00:00Z', 'standard', 'u-1')`);
+    await ledger.createAttempt(S, attemptId("att-3"), examId("exam-3"), candidateId("learner:l-1"));
+    await ledger.append(S, attemptId("att-3"), { type: "attempt_started", attemptId: attemptId("att-3"), examId: examId("exam-3"), candidateId: candidateId("learner:l-1") });
+    await raw(
+      `INSERT INTO contest_registrations (org_id, id, contest_id, learner_id, display_name, adult_declared, rules_version, eligibility_basis, invitation_id, attempt_id)
+       VALUES ('org-a', 'reg-att-3', 'ct-3', 'l-1', 'Coder l-1', true, $1, 'open', 'inv-att-3', 'att-3')`,
+      [HASH],
+    );
+    expect(await service.identitiesPending(ORG, "ct-3", ["att-3"])).toEqual([]);
+    // The contest that asked for them: not taken is pending.
+    expect(await service.identitiesPending(ORG, "ct-1", ["att-1"])).toEqual(["att-1"]);
+  });
+
+  it("do not call identity photos missing while the attempt is still being sat: its lobby may not have reached them", async () => {
+    const hook = service.sweepHook();
+    await hook.live(ORG, { id: "ct-1" }, ["att-2"], clock);
+    expect(await store.cases(S, { attemptId: "att-2", kind: "identity" })).toEqual([]);
+    await ledger.append(S, attemptId("att-2"), { type: "attempt_submitted", attemptId: attemptId("att-2") });
+    expect((await service.evaluate(ORG, "att-2")).map((c) => c.kind)).toEqual(["identity"]);
+  });
+
   it("give a result page a count of what is still with reviewers, and only the cases a learner may see", async () => {
     await events("att-1", "voice", 3, START + 10 * 60_000);
     const opened = await service.evaluate(ORG, "att-1");
@@ -176,33 +205,134 @@ describe("the sweep", () => {
     expect((await store.cases(S, { attemptId: "att-2", kind: "voice" }))[0]).toMatchObject({ state: "cleared", decidedBy: "system" });
   });
 
-  it("reaches an erased learner's contest data: a finished attempt at once, one still open once it closes, every registration, their cases unnamed", async () => {
+  it("reaches an erased learner's contest data: names at once, an attempt once its contest's review no longer rests on it and it has closed", async () => {
     await events("att-1", "voice", 3, START + 10 * 60_000);
-    await service.evaluate(ORG, "att-1");
+    const opened = await service.evaluate(ORG, "att-1");
     await raw(`INSERT INTO contest_devices (org_id, attempt_id, device_hash, state, first_seen_at, last_seen_at, ip_hmac, ua_hash, origin_sealed)
                VALUES ('org-a', 'att-1', '${HASH}', 'active', now(), now(), '0123456789abcdef', '0123456789abcdef', 'sealed')`);
     await new PracticeStore(sql).eraseLearner(ORG, "l-1");
     await new PracticeStore(sql).eraseLearner(ORG, "l-2");
 
+    // The contest is still in review: names, guardians and cases go now; the attempts wait for the review.
     expect(await service.sweep()).toMatchObject({ erasedLearners: 2 });
+    expect(await raw(`SELECT id, display_name FROM contest_registrations ORDER BY id`)).toEqual([
+      { id: "reg-att-1", display_name: "Deleted #reg-att-1" },
+      { id: "reg-att-2", display_name: "Deleted #reg-att-2" },
+      { id: "reg-next01", display_name: "Deleted #reg-next01" },
+    ]);
+    expect(await raw(`SELECT DISTINCT learner_id FROM integrity_cases`)).toEqual([{ learner_id: null }]);
+    expect(await raw(`SELECT id, erased_at IS NOT NULL AS erased FROM attempts ORDER BY id`)).toEqual([
+      { id: "att-1", erased: false },
+      { id: "att-2", erased: false },
+    ]);
+    expect(await raw(`SELECT attempt_id FROM contest_devices`)).toEqual([{ attempt_id: "att-1" }]);
+    // Waiting learners do not sit in the sweep's batch.
+    expect(await service.sweep()).toMatchObject({ erasedLearners: 0 });
+
+    // Results published, but cases on att-1 are still open: it waits; cleared, it goes.
+    await raw(`UPDATE exam_contests SET results_published_at = $1 WHERE id = 'ct-1'`, [new Date(clock).toISOString()]);
+    expect(await service.sweep()).toMatchObject({ erasedLearners: 1 });
+    expect(await raw(`SELECT erased_at IS NOT NULL AS erased FROM attempts WHERE id = 'att-1'`)).toEqual([{ erased: false }]);
+    for (const c of opened) await store.decide(S, c.id, "clear", "u-a", "Nothing in it.", new Date(clock));
+    await service.sweep();
     expect(await raw(`SELECT id, erased_at IS NOT NULL AS erased FROM attempts ORDER BY id`)).toEqual([
       { id: "att-1", erased: true },
       { id: "att-2", erased: false },
     ]);
-    expect(await raw(`SELECT id, display_name FROM contest_registrations ORDER BY id`)).toEqual([
-      { id: "reg-att-1", display_name: "Deleted -att-1" },
-      { id: "reg-att-2", display_name: "Deleted -att-2" },
-      { id: "reg-next01", display_name: "Deleted next01" },
-    ]);
     expect(await raw(`SELECT attempt_id FROM contest_devices`)).toEqual([]);
-    expect(await raw(`SELECT DISTINCT learner_id FROM integrity_cases`)).toEqual([{ learner_id: null }]);
 
     // Still being sat: left until it closes, then reached by a later sweep.
-    expect(await service.sweep()).toMatchObject({ erasedLearners: 1 });
     await ledger.append(S, attemptId("att-2"), { type: "attempt_submitted", attemptId: attemptId("att-2") });
     await service.sweep();
     expect(await raw(`SELECT erased_at IS NOT NULL AS erased FROM attempts WHERE id = 'att-2'`)).toEqual([{ erased: true }]);
     expect(await service.sweep()).toMatchObject({ erasedLearners: 0 });
+  });
+
+  it("keeps a throwaway account's attempt for the similarity run, and its code readable, until the review; never past 180 days", async () => {
+    await new PracticeStore(sql).eraseLearner(ORG, "l-1");
+    await raw(`UPDATE exam_contests SET state = 'live' WHERE id = 'ct-1'`);
+    await service.sweep();
+    expect(await raw(`SELECT erased_at IS NOT NULL AS erased FROM attempts WHERE id = 'att-1'`)).toEqual([{ erased: false }]);
+    expect(await service.eraseLearner(ORG, "l-1")).toEqual({ erased: 0, waiting: 1 });
+
+    clock = Date.parse("2026-12-20T12:00:00Z") + 180 * DAY;
+    expect(await service.eraseLearner(ORG, "l-1")).toEqual({ erased: 1, waiting: 0 });
+  });
+
+  it("goes on past a learner or an organisation whose step fails, and says so", async () => {
+    const warned: string[] = [];
+    class Failing extends IntegrityStore {
+      override attemptsOfLearner(scope: Parameters<IntegrityStore["attemptsOfLearner"]>[0], learnerId: string, now: Date) {
+        if (learnerId === "l-1") return Promise.reject(new TypeError("a row that cannot be written"));
+        return super.attemptsOfLearner(scope, learnerId, now);
+      }
+    }
+    const shaky = new IntegrityService({
+      store: new Failing(sql),
+      ledger,
+      proctor: new ProctorStore(sql, new DataKeys(Buffer.alloc(32, 3).toString("base64"))),
+      practice: new PracticeStore(sql),
+      identity: new IdentityStore(sql),
+      mailer: null,
+      audit: async () => undefined,
+      publicUrl: "https://exam.test",
+      now: () => clock,
+      warn: (line) => void warned.push(line),
+    });
+    await new PracticeStore(sql).eraseLearner(ORG, "l-1");
+    await new PracticeStore(sql).eraseLearner(ORG, "l-2");
+    expect(await shaky.sweep()).toMatchObject({ erasedLearners: 1 });
+    expect(warned).toEqual(["integrity sweep: erased learner l-1 of org-a failed (TypeError)"]);
+    expect(await raw(`SELECT display_name FROM contest_registrations WHERE id = 'reg-att-2'`)).toEqual([{ display_name: "Deleted #reg-att-2" }]);
+  });
+
+  it("never lets notices that can go nowhere hold up one that can", async () => {
+    await events("att-1", "voice", 3, START + 10 * 60_000);
+    const [voice] = (await service.evaluate(ORG, "att-1")).filter((c) => c.kind === "voice");
+    await store.decide(S, voice!.id, "confirm", "u-a", "Someone answered questions aloud, three times.", new Date(clock));
+    await store.countersign(S, voice!.id, "u-b", true, "Agreed.", new Date(clock));
+    await raw(`UPDATE integrity_cases SET notify_tries = 1 WHERE id = $1`, [voice!.id]);
+    // Sixty countersigned cases, older, of learners whose accounts are gone (or going: the account is erased, not yet the case).
+    await raw(
+      `INSERT INTO integrity_cases (org_id, id, contest_id, exam_id, attempt_id, learner_id, kind, round, severity, origin, summary, evidence_until,
+                                    state, decided_at, decided_by, decision_reason, countersigned_at, countersigned_by)
+       SELECT 'org-a', 'gone-' || n, 'ct-1', 'exam-1', 'att-2', CASE WHEN n % 2 = 0 THEN NULL ELSE 'l-2' END, 'manual', n, 'warn', 'person', 'Seen.',
+              '2027-06-01T00:00:00Z', 'confirmed', $1, 'u-a', 'Seen.', $1, 'u-b'
+         FROM generate_series(1, 60) AS n`,
+      [new Date(clock - DAY).toISOString()],
+    );
+    await new PracticeStore(sql).eraseLearner(ORG, "l-2");
+    await service.sweep();
+    expect(sent.map((m) => m.to)).toEqual(["one@x.in"]);
+    // Those whose learner was still named were tried once and given up at once: staff's list says so.
+    expect(await raw(`SELECT count(*)::int AS n FROM integrity_cases WHERE id LIKE 'gone-%' AND notify_tries = 3`)).toEqual([{ n: 30 }]);
+  });
+});
+
+describe("observations from people", () => {
+  it("add a second invigilator's note to the open case, keeping the first one's words, and log each with who wrote it", async () => {
+    const first = await service.openManual(staff("inv-a"), "ct-1", { attemptId: "att-2", summary: "A phone face down on the desk", evidence: [] });
+    const second = await service.openManual(staff("inv-b"), "ct-1", { attemptId: "att-2", summary: "Someone spoke to them at 10:40", evidence: [] });
+    expect(second.id).toBe(first.id);
+    expect(second.summary).toBe("A phone face down on the desk; Someone spoke to them at 10:40");
+    expect(audited.filter((a) => a.action === "integrity.case_opened").map((a) => [a.actor, a.detail["added"], a.detail["summary"]])).toEqual([
+      ["inv-a", false, "A phone face down on the desk"],
+      ["inv-b", true, "Someone spoke to them at 10:40"],
+    ]);
+  });
+});
+
+describe("similarity runs", () => {
+  it("one at a time in a contest, and a person's at most once a minute", async () => {
+    const results = await Promise.allSettled([service.runSimilarity(ORG, "ct-1", staff("rev-a")), service.runSimilarity(ORG, "ct-1")]);
+    expect(results.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
+    const refused = results.find((r) => r.status === "rejected") as PromiseRejectedResult;
+    expect(refused.reason).toMatchObject({ status: 409, code: "similarity_running" });
+
+    await expect(service.runSimilarity(ORG, "ct-1", staff("rev-b"))).rejects.toMatchObject({ status: 429, code: "too_often" });
+    expect(await service.runSimilarity(ORG, "ct-1")).toEqual({ pairs: 0, added: 0 });
+    clock += 60_000;
+    expect(await service.runSimilarity(ORG, "ct-1", staff("rev-b"))).toEqual({ pairs: 0, added: 0 });
   });
 });
 
@@ -224,6 +354,19 @@ describe("the contest sweep's hook", () => {
     await events("att-1", "second_screen", 1, START + 20 * 60_000);
     await hook.ended(ORG, { id: "ct-1" });
     expect(await store.cases(S, { attemptId: "att-1", kind: "second_screen" })).toHaveLength(1);
+
+    // Submissions still with the judge at the end: the contest waits for them (the sweep comes back), up to JUDGE_WAIT_MS.
+    await raw(`INSERT INTO contest_submissions (org_id, id, contest_id, attempt_id, letter, question_id, at, language, code_sha256, verdict)
+               VALUES ('org-a', 'sub-late', 'ct-1', 'att-2', 'A', 'q_A', $1, 'cpp', $2, 'pending')`, [new Date(clock).toISOString(), HASH]);
+    const waited = await hook.ended(ORG, { id: "ct-1" }).catch((error: unknown) => error);
+    expect(waited).toBeInstanceOf(ContestError);
+    expect(waited).toMatchObject({ status: 409, code: "judging" });
+    await raw(`UPDATE contest_submissions SET verdict = 'accepted', judged_at = now() WHERE id = 'sub-late'`);
+    await hook.ended(ORG, { id: "ct-1" });
+    await raw(`UPDATE contest_submissions SET verdict = 'pending', judged_at = NULL WHERE id = 'sub-late'`);
+    await expect(hook.ended(ORG, { id: "ct-1" })).rejects.toMatchObject({ code: "judging" });
+    clock += JUDGE_WAIT_MS;
+    await hook.ended(ORG, { id: "ct-1" });
 
     // Notices and the rest: on a tick, at most a minute apart.
     const [one] = await store.cases(S, { attemptId: "att-1", kind: "voice" });
