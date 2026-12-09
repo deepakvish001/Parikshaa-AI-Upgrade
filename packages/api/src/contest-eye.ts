@@ -22,14 +22,19 @@ import type { CandidateAccess, ExamService } from "./service.js";
  *    link. Only the code's keyed hash is kept.
  * 2. The phone opens `/eye/<code>` and claims it: the code is the proof. It gets a token of its own (audience
  *    `parikshaa-eye`) for this attempt's pairing, until an hour after the attempt's end.
- * 3. The laptop asks the candidate whether the phone it names ("Chrome on Android") is theirs. Yes: paired, the
- *    phone's photos count (those it sent before, too), third_eye_paired. No: the pairing is revoked and its photos
- *    deleted; a new code may be made. So a code read off someone's screen pairs nothing they did not agree to.
+ * 3. The laptop asks the candidate whether the phone it names ("Chrome on Android") is theirs. Yes: paired,
+ *    third_eye_paired, and from then on the phone's photos are taken. No: the pairing is revoked; a new code may be
+ *    made. Before the yes the server keeps no photo of the phone's (409 eye_pending: the phone holds it and asks the
+ *    candidate to say yes first), so a code read off someone's screen pairs nothing, and leaves nothing, they did not
+ *    agree to.
  * 4. The phone sends a photo of the desk at the contest's interval (and four of the room before the start), timed by
- *    the server, and three kinds of event about itself (its camera stopping or starting, going to the background).
- * 5. The sweep (contest-sweep.ts, lane C1b, calls {@link EyeService.sweep}) marks a paired phone lost when nothing came
- *    for a minute (two intervals, if longer), third_eye_lost from the server; its next photo brings it back,
- *    third_eye_back. A live contest's attempt with no phone paired at all is timed as lost too.
+ *    the server, and three kinds of event about itself (its camera stopping or starting, going to the background). A
+ *    desk photo the same, byte for byte, as the two before it is frozen_camera from the server: a picture sent again
+ *    and again (a loop of different recorded pictures is not caught this way).
+ * 5. The sweep (contest-sweep.ts, lane C1b, runs {@link EyeService.sweepHook} each tick) marks a paired phone lost when
+ *    nothing came for a minute (two intervals, if longer), third_eye_lost from the server; its next photo brings it
+ *    back, third_eye_back. A live contest's attempt with no phone paired is timed as lost too, once it has been in
+ *    the contest {@link EYE_PAIR_GRACE_MS} (a late entrant goes through the lobby's steps first).
  *
  * None of this decides anything: what the phone saw and when it went quiet are observations a reviewer reads, as the
  * integrity rules (core integrity.ts, third_eye) bring them to one.
@@ -43,6 +48,12 @@ export const EYE_CODE_RANDOM = 10;
 export const EYE_CODE_TTL_MS = 5 * 60_000;
 /** A phone silent this long (or two of its intervals, if longer) is lost (§6.6 step 5). */
 export const EYE_LOST_AFTER_MS = 60_000;
+/**
+ * An attempt with no phone paired is timed as without one only once it is this old: someone who enters late (up to the
+ * contest's late entry) goes through the lobby's steps, the phone's among them, after the start, and is not counted
+ * for that. Someone in the lobby before the start had their time there.
+ */
+export const EYE_PAIR_GRACE_MS = 5 * 60_000;
 /** The phone's token lasts until this long after the attempt's end. */
 export const EYE_TOKEN_GRACE_MS = 60 * 60_000;
 /** A desk photo, and a room photo, at most (§5.3); and how many room photos. */
@@ -385,40 +396,32 @@ export class EyeService {
   }
 
   /**
-   * The candidate says whether the phone that claimed the code is theirs (§6.6 step 3). Yes: paired, its photos count,
-   * third_eye_paired; and if the attempt's phone was being timed as gone, it is back. No: revoked, its photos deleted.
-   * 409 no_phone_waiting when no phone claimed a code.
+   * The candidate says whether the phone that claimed the code is theirs (§6.6 step 3). Yes: paired, its photos are
+   * taken from now on, third_eye_paired; and if the attempt was being timed as without a phone, it is back (the store
+   * writes both with the change). No: revoked. 409 no_phone_waiting when no phone claimed a code.
    */
   async confirm(access: CandidateAccess, yes: boolean): Promise<EyeStateView> {
     const { context } = await this.#open(access);
     const at = new Date(this.#now());
     const scope = staffScope(access.orgId);
-    const done = await this.#store.confirmEye(scope, access.attemptId, yes, at);
+    const done = await this.#store.confirmEye(scope, access.attemptId, yes, at, (link) => {
+      const phone = link.phoneLabel ?? "";
+      return { phone: phone.slice(0, 80), handheld: isHandheld(phone) };
+    });
     if (done === null) throw new ContestError(409, "no_phone_waiting", "No phone is waiting to be confirmed: show the code to your phone first");
     const label = done.link.phoneLabel ?? "";
-    if (yes) {
-      await this.#store.recordEvent(scope, access.attemptId, "third_eye_paired", at, { source: "server", detail: { phone: label.slice(0, 80), handheld: isHandheld(label) } });
-      if (await this.#store.spanOpen(scope, access.attemptId, "third_eye_lost")) {
-        await this.#store.recordEvent(scope, access.attemptId, "third_eye_back", at, { source: "server", detail: { how: "paired" } });
-      }
-    }
     await this.#audit(access.orgId, access.attemptId, yes ? "contest.eye_paired" : "contest.eye_refused", { linkId: done.link.id, phone: label, photosDeleted: done.photosDeleted });
     return { ...stateView(done.link), required: (context.policy?.thirdEye ?? null) !== null };
   }
 
   /**
-   * "Change phone" (§5.2 #87): the phone in use is let go, so a new code pairs another. A phone that was counting goes
-   * on the record as gone (third_eye_lost, unless it was already), until another is paired; one never confirmed takes
-   * its photos with it.
+   * "Change phone" (§5.2 #87): the phone in use is let go, so a new code pairs another. A phone that was watching goes
+   * on the record as gone (third_eye_lost, `changed`, written by the store with the change) until another is paired.
    */
   async drop(access: CandidateAccess): Promise<void> {
     const at = new Date(this.#now());
-    const scope = staffScope(access.orgId);
-    const dropped = await this.#store.revokeEye(scope, access.attemptId, at);
+    const dropped = await this.#store.revokeEye(staffScope(access.orgId), access.attemptId, at);
     if (dropped === null) return;
-    if (dropped.was === "paired") {
-      await this.#store.recordEvent(scope, access.attemptId, "third_eye_lost", at, { source: "server", detail: { reason: "changed" } });
-    }
     await this.#audit(access.orgId, access.attemptId, "contest.eye_changed", { linkId: dropped.link.id, was: dropped.was, phone: dropped.link.phoneLabel, photosDeleted: dropped.photosDeleted });
   }
 
@@ -427,20 +430,22 @@ export class EyeService {
   /**
    * A phone claims a code (§6.6 step 2). A code that is wrong, used, late, or for an attempt that closed answers the
    * same 404 invalid_code, so a guess learns nothing. The phone's token, for this pairing, lasts until an hour after
-   * the attempt's end.
+   * the attempt's end. The same phone (its device id) claiming the same code again within its five minutes is given
+   * its pairing back, with a new token: a phone on a poor connection that never heard the first answer asks again.
    */
   async claim(code: string, deviceId: string, userAgent: string | undefined): Promise<EyeClaimView> {
     const invalid = () => new ContestError(404, "invalid_code", "That code is not one to pair a phone with: ask the laptop for a new one");
     const normalized = EyeCodes.normalize(code);
     if (normalized === null) throw invalid();
     const hash = this.#codes.hash(normalized);
+    const phoneHash = sha256(deviceId);
     const at = new Date(this.#now());
     for (const org of await this.#store.organisationsByPrefix(normalized.slice(0, 4))) {
       const orgId = toOrgId(org);
       const scope = staffScope(orgId);
-      const waiting = await this.#store.waiting(scope, hash, at);
-      if (waiting === null) continue;
-      const access = { orgId, attemptId: toAttemptId(waiting.attemptId) };
+      const found = await this.#store.waiting(scope, hash, at, phoneHash);
+      if (found === null) continue;
+      const access = { orgId, attemptId: toAttemptId(found.attemptId) };
       let open: { readonly context: AttemptContext; readonly everySeconds: number };
       try {
         open = await this.#open(access);
@@ -449,7 +454,15 @@ export class EyeService {
         throw error;
       }
       const ua = userAgent ?? "";
-      const link = await this.#store.claimEyeLink(scope, waiting.id, { hash: sha256(deviceId), uaHash: sha256(ua).slice(0, 16), label: phoneLabel(ua) }, at);
+      let link: EyeLinkRecord | null = found;
+      if (found.state === "waiting") {
+        link = await this.#store.claimEyeLink(scope, found.id, { hash: phoneHash, uaHash: sha256(ua).slice(0, 16), label: phoneLabel(ua) }, at);
+        // Not won: another claim was first. If it was this phone's own (its retry crossed the first), it is the same.
+        if (link === null) {
+          const again = await this.#store.waiting(scope, hash, at, phoneHash);
+          link = again !== null && again.state !== "waiting" ? again : null;
+        }
+      }
       if (link === null) throw invalid();
       const eyeToken = await this.#tokens.issue({ ...access, linkId: link.id }, open.context.expiresAt + EYE_TOKEN_GRACE_MS);
       return { eyeToken, everySeconds: open.everySeconds, endsAt: new Date(open.context.expiresAt).toISOString(), title: open.context.title };
@@ -465,7 +478,9 @@ export class EyeService {
   /**
    * A photo from the phone (§5.2 #78): of the desk at the contest's interval, or of the room (eight at most). Timed on
    * arrival by the server; a photo the phone held while offline is kept as `queued`, so its time is read as when it
-   * came. Before the candidate's yes it is pending; on a pairing that ended, 409 eye_unlinked.
+   * came. Before the candidate's yes nothing is kept: 409 eye_pending, and the phone holds it (a room photo is taken
+   * again once they have said yes). On a pairing that ended, 409 eye_unlinked. The store records what a photo shows
+   * of where the phone stands: back after a gap, or the same picture again and again (frozen_camera).
    */
   async photo(claims: EyeClaims, body: { readonly image: string; readonly kind: PhonePhotoKind; readonly clientAt?: number | undefined }): Promise<void> {
     const access = { orgId: claims.orgId, attemptId: claims.attemptId };
@@ -486,10 +501,12 @@ export class EyeService {
     });
     if (added.kind === "closed") throw new ContestError(409, "attempt_closed", "This attempt has closed");
     if (added.kind === "unlinked") throw new ContestError(409, "eye_unlinked", "This phone is no longer linked to the contest: pair it again from the laptop");
+    if (added.kind === "pending") {
+      throw new ContestError(409, "eye_pending", "On the laptop, say yes, this phone is yours: its photos are taken only after that");
+    }
     // A third phone after two room scans skips the room, and goes on to watch the desk.
     if (added.kind === "limit" && body.kind === "room") throw new ContestError(409, "room_photos_full", "The room has been photographed as often as a contest keeps: carry on");
     if (added.kind === "limit") throw new ContestError(409, "too_many_photos", "This phone has sent all the photos this contest takes");
-    if (added.back) await this.#store.recordEvent(scope, claims.attemptId, "third_eye_back", new Date(now), { source: "server", detail: { how: "photo" } });
   }
 
   /**
@@ -526,41 +543,45 @@ export class EyeService {
   // --- the sweep (§6.6 step 5; contest-sweep.ts calls it for each live contest) ----------------------------------------------
 
   /**
-   * One pass over a live contest whose policy has a phone camera: each paired phone quiet for a minute (or two of its
-   * intervals) is marked lost, third_eye_lost from the server with how long it had been quiet; each open attempt with
-   * no phone paired starts being timed the same way. Returns how many of each.
+   * One pass over a live contest whose policy has a phone camera, at `at` (the sweep's tick; the service's clock if
+   * not given): each paired phone quiet for a minute (or two of its intervals) is marked lost, third_eye_lost from the
+   * server with how long it had been quiet (since its last photo, or the yes if later); each open attempt with no
+   * phone paired, in the contest {@link EYE_PAIR_GRACE_MS} or more, starts being timed the same way. Each is looked at
+   * again under the attempt's lock as it is written, so a yes or a photo that came meanwhile wins. Returns how many of
+   * each.
    */
-  async sweep(orgId: OrgId, contestId: string): Promise<{ readonly lost: number; readonly unpaired: number }> {
+  async sweep(orgId: OrgId, contestId: string, at?: Timestamp): Promise<{ readonly lost: number; readonly unpaired: number }> {
     const scope = staffScope(orgId);
     const contest = await this.#store.contestOf(scope, contestId);
     if (contest === null || contest.state !== "live") return { lost: 0, unpaired: 0 };
     const everySeconds = (await this.#policy(orgId, contest.examId))?.thirdEye?.everySeconds ?? null;
     if (everySeconds === null) return { lost: 0, unpaired: 0 };
-    const now = this.#now();
+    const now = at ?? this.#now();
     const before = new Date(now - Math.max(EYE_LOST_AFTER_MS, 2 * everySeconds * 1000));
     let lost = 0;
     for (const link of await this.#store.silent(scope, contestId, before)) {
-      if (!(await this.#store.markLost(scope, link.id, before))) continue;
-      const since = Date.parse(link.lastPhotoAt ?? link.confirmedAt ?? new Date(now).toISOString());
-      await this.#store.recordEvent(scope, link.attemptId, "third_eye_lost", new Date(now), { source: "server", detail: { gapMs: Math.max(0, now - since), reason: "silent" } });
-      lost += 1;
+      if (await this.#store.markLost(scope, link.id, before, new Date(now))) lost += 1;
     }
-    const without = await this.#store.unpaired(scope, contestId);
-    for (const attempt of without) {
-      await this.#store.recordEvent(scope, attempt, "third_eye_lost", new Date(now), { source: "server", detail: { reason: "none" } });
+    let unpaired = 0;
+    for (const attempt of await this.#store.unpaired(scope, contestId, new Date(now - EYE_PAIR_GRACE_MS))) {
+      if (await this.#store.markUnpaired(scope, attempt, new Date(now))) unpaired += 1;
     }
-    return { lost, unpaired: without.length };
+    return { lost, unpaired };
   }
 
   /**
-   * The phone's part of the contest sweep's tick, in the shape of C1b's SweepHook (contest-sweep.ts): registered with
-   * `sweep.use(eye.sweepHook())`, it looks at each live contest's phones every tick.
+   * The phone's part of the contest sweep's tick, in the shape of C1b's SweepHook.live (contest-sweep.ts): registered
+   * with `sweep.use(eye.sweepHook())` where the sweep is built (contest-wiring.ts), it looks at each live contest's
+   * phones every tick, at the tick's time.
    */
-  sweepHook(): { readonly name: string; live(orgId: OrgId, contest: { readonly id: string }): Promise<void> } {
+  sweepHook(): {
+    readonly name: string;
+    live(orgId: OrgId, contest: { readonly id: string }, attemptIds?: readonly string[], now?: Timestamp): Promise<void>;
+  } {
     return {
       name: "third_eye",
-      live: async (orgId, contest) => {
-        await this.sweep(orgId, contest.id);
+      live: async (orgId, contest, _attemptIds, now) => {
+        await this.sweep(orgId, contest.id, now);
       },
     };
   }

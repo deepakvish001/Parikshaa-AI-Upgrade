@@ -1,10 +1,10 @@
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { examId, questionId, type OrgId } from "@parikshaa/core";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { evaluateRules, examId, questionId, type EventCounts, type OrgId } from "@parikshaa/core";
 import { ContestEyeStore, DataKeys, MemoryBlobs, pgliteExecutor, staffScope, type LedgerStore } from "@parikshaa/store";
 import { EyeCodes, EyeService, EyeTokens, phoneLabel, qrModules } from "./contest-eye.js";
-import { EYE_PHONE_LIMITS } from "./contest-eye-routes.js";
+import { EYE_CLAIM_LIMITS, EYE_PHONE_LIMITS } from "./contest-eye-routes.js";
 import { fakeModel } from "./fake-model.js";
 import { InviteCodes } from "./invite-codes.js";
 import { addOrganisation, addStaff, bearer, DATA_KEY, freshDatabase, PUBLIC_URL, signIn, TOKEN_SECRET, wire, type Wiring } from "./testing/harness.js";
@@ -106,6 +106,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  vi.useRealTimers();
   await app.close();
   await db.close();
 });
@@ -153,6 +154,45 @@ describe("the code the laptop shows", () => {
     expect((await claim("not a code at all")).statusCode).toBe(404);
   });
 
+  it("gives a phone that never heard the answer to its claim its pairing back, and no other phone", async () => {
+    const { token, attemptId } = await start();
+    const { code } = await link(token);
+    expect((await claim(code)).statusCode).toBe(200);
+    // The answer was lost on the way (lab Wi-Fi): the laptop will not make another code while a phone is linked.
+    expect((await call("POST", token, "/attempts/me/eye-link")).json()).toMatchObject({ error: "eye_in_use" });
+    clock += 20_000;
+    const again = await claim(code);
+    expect(again.statusCode, again.payload).toBe(200);
+    expect((await claim(code, IPHONE, "someone-else")).statusCode).toBe(404);
+    // The token it is given now works, once the candidate says yes.
+    expect((await call("POST", token, "/attempts/me/eye/confirm", { yes: true })).json()).toMatchObject({ state: "paired" });
+    expect((await photo(again.json().eyeToken)).statusCode).toBe(204);
+    expect(await media(attemptId)).toHaveLength(1);
+    // Only within the code's five minutes.
+    clock += 5 * MINUTE;
+    expect((await claim(code)).statusCode).toBe(404);
+  });
+
+  it("is never held up by a flood of made-up codes with the organisation's prefix", async () => {
+    const { token } = await start();
+    const { code } = await link(token);
+    const prefix = code.slice(0, 4);
+    const made: number[] = [];
+    // The limiters' clock stands still, so none of their allowance comes back during the flood.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    // Thirty addresses, each inside its own allowance, five made-up codes each: past the organisation's allowance of misses.
+    for (let a = 0; a < 30; a += 1) {
+      for (let i = 0; i < 5; i += 1) {
+        const res = await app.inject({ method: "POST", url: `/eye/${prefix}-FL00D-${String(a * 5 + i).padStart(5, "0")}/claim`, payload: { deviceId: "flood-device" }, remoteAddress: `198.18.0.${a + 1}` });
+        made.push(res.statusCode);
+      }
+    }
+    const real = await app.inject({ method: "POST", url: `/eye/${code}/claim`, payload: { deviceId: "phone-device-1" }, remoteAddress: "198.51.100.7", headers: { "user-agent": ANDROID } });
+    vi.useRealTimers();
+    expect(made.filter((c) => c === 429).length).toBe(30 * 5 - EYE_CLAIM_LIMITS.perOrganisation.burst);
+    expect(real.statusCode, real.payload).toBe(200);
+  });
+
   it("is not made while a phone is linked, nor for a contest without a phone camera", async () => {
     const { token } = await start();
     await claim((await link(token)).code);
@@ -178,13 +218,18 @@ describe("the code the laptop shows", () => {
 });
 
 describe("the candidate's yes", () => {
-  it("comes before any photo counts: a no takes the phone's photos with it, and a new code pairs another", async () => {
+  it("comes before any photo is taken: a no leaves nothing of that phone, and a new code pairs another", async () => {
     const { token, attemptId } = await start();
     const claimed = await claim((await link(token)).code);
     const eyeToken = claimed.json().eyeToken as string;
-    for (let i = 0; i < 2; i += 1) expect((await photo(eyeToken, "room", jpeg(i))).statusCode).toBe(204);
-    expect(await media(attemptId)).toHaveLength(2);
-    // Before the yes, the phone's events are not recorded.
+    // Before the yes the server keeps no photo: the phone holds it, and asks the candidate to say yes first.
+    for (let i = 0; i < 2; i += 1) {
+      const sent = await photo(eyeToken, "room", jpeg(i));
+      expect(sent.statusCode).toBe(409);
+      expect(sent.json()).toMatchObject({ error: "eye_pending" });
+    }
+    expect(await media(attemptId)).toEqual([]);
+    // Before the yes, the phone's events are not recorded either.
     expect((await call("POST", eyeToken, "/eye/me/events", { kinds: ["phone_backgrounded"] })).statusCode).toBe(204);
     const refused = await call("POST", token, "/attempts/me/eye/confirm", { yes: false });
     expect(refused.json()).toMatchObject({ state: "revoked", phoneLabel: "Chrome on Android" });
@@ -235,6 +280,23 @@ describe("the phone's photos", () => {
     // Two phones' room scans are as many as a contest keeps: a third phone is told to skip the room, not to stop.
     expect((await photo(eyeToken, "room")).json()).toMatchObject({ error: "room_photos_full" });
     expect((await photo(eyeToken, "phone")).statusCode).toBe(204);
+  });
+
+  it("the same desk photo again and again is on the record as a frozen camera", async () => {
+    const { attemptId, eyeToken } = await paired();
+    const still = jpeg(3, 2_000);
+    for (let i = 0; i < 4; i += 1) {
+      clock += 30_000;
+      expect((await photo(eyeToken, "phone", still)).statusCode).toBe(204);
+    }
+    clock += 30_000;
+    expect((await photo(eyeToken, "phone", jpeg(4, 2_000))).statusCode).toBe(204);
+    const frozen = (await events(attemptId)).filter((e) => e.kind === "frozen_camera");
+    // The third and the fourth were the same as the two before each.
+    expect(frozen.map((e) => [e.source, e.detail?.["camera"]])).toEqual([
+      ["server", "phone"],
+      ["server", "phone"],
+    ]);
   });
 
   it("come a dozen at once at the most, then one every two seconds", async () => {
@@ -394,13 +456,69 @@ describe("the sweep (C1b's, every 15 s, calls it for each live contest)", () => 
     expect(await eye.sweep(org, "nowhere")).toEqual({ lost: 0, unpaired: 0 });
   });
 
-  it("is the phone's part of the sweep's tick, as a hook it runs for each live contest", async () => {
+  it("is the phone's part of the sweep's tick, as a hook it runs for each live contest at the tick's time", async () => {
     const { attemptId } = await start();
     await contest([attemptId]);
     const hook = service().sweepHook();
     expect(hook.name).toBe("third_eye");
-    await hook.live(org, { id: "ct-1" });
+    // As C1b's ContestSweep calls SweepHook.live: the contest, its open attempts, the tick's time.
+    await hook.live(org, { id: "ct-1" }, [attemptId], clock + 1_000);
     expect(await events(attemptId)).toEqual([{ kind: "third_eye_lost", source: "server", detail: { reason: "none" } }]);
+    const at = await asOwner(async () => (await db.query<{ at: Date }>(`SELECT at FROM proctor_events WHERE attempt_id = $1`, [attemptId])).rows[0]!.at);
+    expect(new Date(at).getTime()).toBe(clock + 1_000);
+  });
+
+  it("gives a late entrant the lobby's time to pair before timing them as without a phone", async () => {
+    const late = await start("cup", 0);
+    const never = await start("cup", 1);
+    await contest([late.attemptId, never.attemptId]);
+    // Both came in five minutes after the start (late entry allows fifteen).
+    await asOwner(() => db.query(`UPDATE attempts SET created_at = $1 WHERE id IN ($2, $3)`, [new Date(clock).toISOString(), late.attemptId, never.attemptId]));
+    const eye = service();
+    clock += 5_000;
+    expect(await eye.sweep(org, "ct-1")).toEqual({ lost: 0, unpaired: 0 });
+    // One pairs three and a half minutes in, inside the lobby's time.
+    clock += 205_000;
+    const phone = (await claim((await link(late.token)).code)).json().eyeToken as string;
+    expect((await call("POST", late.token, "/attempts/me/eye/confirm", { yes: true })).statusCode).toBe(200);
+    expect(await eye.sweep(org, "ct-1")).toEqual({ lost: 0, unpaired: 0 });
+    // The other never does: timed from the end of the lobby's time.
+    clock += 2 * MINUTE;
+    expect((await photo(phone)).statusCode).toBe(204);
+    expect(await eye.sweep(org, "ct-1")).toEqual({ lost: 0, unpaired: 1 });
+    expect((await events(late.attemptId)).map((e) => e.kind)).toEqual(["third_eye_paired"]);
+    expect((await events(never.attemptId)).map((e) => e.kind)).toEqual(["third_eye_lost"]);
+  });
+
+  it("does not take a phone just confirmed for lost, nor count a gap twice", async () => {
+    const { token, attemptId, eyeToken } = await paired();
+    await contest([attemptId]);
+    const eye = service();
+    expect((await photo(eyeToken)).statusCode).toBe(204);
+    // Change phone; the new one is claimed a minute later and confirmed after the candidate looks at it.
+    clock += 10_000;
+    const dropped = clock;
+    expect((await call("DELETE", token, "/attempts/me/eye")).statusCode).toBe(204);
+    clock += 60_000;
+    const next = (await claim((await link(token)).code, IPHONE, "new-phone")).json().eyeToken as string;
+    clock += 10_000;
+    // Room photos taken before the yes are not kept: the phone takes them again after it.
+    expect((await photo(next, "room")).json()).toMatchObject({ error: "eye_pending" });
+    clock += 90_000;
+    expect((await call("POST", token, "/attempts/me/eye/confirm", { yes: true })).statusCode).toBe(200);
+    const yes = clock;
+    clock += 10_000;
+    expect(await eye.sweep(org, "ct-1")).toEqual({ lost: 0, unpaired: 0 });
+    clock += 10_000;
+    expect((await photo(next, "room")).statusCode).toBe(204);
+    const counts = await asOwner(
+      async () => (await db.query<{ kind: string; n: number; away_ms: string; open_since: Date | null }>(`SELECT kind, n, away_ms, open_since FROM proctor_event_counts WHERE attempt_id = $1`, [attemptId])).rows,
+    );
+    const lost = counts.find((c) => c.kind === "third_eye_lost")!;
+    // From the drop to the yes, once.
+    expect({ n: lost.n, away: Number(lost.away_ms), open: lost.open_since }).toEqual({ n: 1, away: yes - dropped, open: null });
+    const asRules: EventCounts = Object.fromEntries(counts.map((c) => [c.kind, { n: c.n, awayMs: Number(c.away_ms), openSince: c.open_since === null ? null : new Date(c.open_since).getTime() }]));
+    expect(evaluateRules(asRules, { policy: null }, clock).filter((h) => h.kind === "third_eye")).toEqual([]);
   });
 });
 

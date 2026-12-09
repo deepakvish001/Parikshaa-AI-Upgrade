@@ -16,14 +16,18 @@ import type { SqlExecutor } from "./sql.js";
  * The phone's photos are proctor_media rows of kind `phone` and `room` that name their pairing (`eye_link_id`). They
  * are sealed exactly as ProctorStore seals a photo (under the attempt's data key, bound to the attempt and the photo's
  * id, in the bucket under `<org>/<attempt>/<photo>` when there is one), so ProctorStore.open, the photo route and the
- * exports open them as any other. A photo that came before the candidate said yes is pending: it counts (on the wall,
- * as evidence, in an export) only once its pairing's `confirmed_at` is set; a pairing the candidate refused takes its
- * photos with it (their objects to media_trash, which the retention sweep empties).
+ * exports open them as any other. A photo is taken only once the candidate said yes (its pairing's `confirmed_at`):
+ * before that {@link ContestEyeStore.addPhoto} keeps nothing, and the phone holds its photo until it may send it. So
+ * every phone photo in proctor_media is one that counts, whatever reads it (the wall, a case's evidence, an export),
+ * and a stranger's phone that claimed a code read off a screen leaves nothing behind.
  *
  * The events the pairing makes (the phone's own three, kept as camera_off, camera_on and tab_hidden from the phone; the
- * server's third_eye_paired, third_eye_lost and third_eye_back) are written here with the counts the integrity rules
- * read (proctor_event_counts), each event's updates applied as core's counterUpdatesOf and applyCounterUpdate say, in
- * the staff scope (a candidate's scope may not write a count, nor an event the server observed).
+ * server's third_eye_paired, third_eye_lost, third_eye_back, and frozen_camera for the same desk photo again and again)
+ * are written here with the counts the integrity rules read (proctor_event_counts), each event's updates applied as
+ * core's counterUpdatesOf and applyCounterUpdate say, in the staff scope (a candidate's scope may not write a count, nor
+ * an event the server observed). Every change of where an attempt's phone stands (the yes, a change of phone, a photo,
+ * the sweep's lost) takes the attempt's lock and writes its event in the same transaction, after looking again: so a
+ * span of "no phone" is never opened against a phone that is watching, nor left open once one is.
  */
 
 export type EyeLinkState = "waiting" | "claimed" | "paired" | "lost" | "revoked" | "expired";
@@ -81,12 +85,16 @@ export type PhonePhotoResult =
       readonly id: string;
       readonly sha256: string;
       readonly link: EyeLinkRecord;
-      /** It was lost: this photo brings it back. */
+      /** The attempt's phone was being timed as gone (lost, changed, never paired): this photo ends it, third_eye_back. */
       readonly back: boolean;
+      /** The same desk photo as the attempt's two before it, byte for byte: frozen_camera from the server. */
+      readonly frozen: boolean;
     }
   | { readonly kind: "limit" }
   /** The pairing is not one a photo may come on (revoked, expired, never claimed). */
   | { readonly kind: "unlinked" }
+  /** The candidate has not said the phone is theirs yet: nothing is kept, and the phone holds its photo. */
+  | { readonly kind: "pending" }
   /** The attempt was submitted, graded or voided (and not reopened): the phone has nothing more to watch. */
   | { readonly kind: "closed" };
 
@@ -112,6 +120,9 @@ export interface EyeContest {
   readonly examId: string;
   readonly state: string;
 }
+
+/** Rows of frozen_camera an attempt keeps for its phone; the count goes on past it (§5.3). */
+const FROZEN_ROWS = 50;
 
 const LINK_COLUMNS = ["id", "attempt_id", "state", "created_at", "expires_at", "claimed_at", "phone_label", "last_photo_at", "confirmed_at", "revoked_at"];
 const COLUMNS = LINK_COLUMNS.join(", ");
@@ -159,10 +170,20 @@ const objectKeyOf = (orgId: string, attemptId: string, mediaId: string) => `${or
 /** An attempt still open: no lifecycle event, or reopened since (ledger-store lifecycleState). */
 const openAttempt = (org: string, attempt: string) => `coalesce(${lifecycleSql(org, attempt)}, 'attempt_reopened') = 'attempt_reopened'`;
 
+/** Since when a paired phone has been quiet: its last photo, or the candidate's yes if that came later. */
+const QUIET_SINCE = `greatest(l.last_photo_at, l.confirmed_at)`;
+
+/**
+ * One attempt's phone, one change at a time: the yes, a change of phone, a photo and the sweep each take this lock
+ * before they look at where the phone stands and write what follows from it, in one transaction.
+ */
+const lockAttempt = (tx: SqlExecutor, orgId: string, attemptId: string) => tx.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`contest-eye:${orgId}/${attemptId}`]);
+
 /**
  * Whether a photo counts, for whatever reads proctor_media for staff (the live wall, a case's evidence, an export): a
  * phone's photo once the candidate said the phone is theirs (its pairing's `confirmed_at`), every other photo always.
- * `m` is proctor_media's alias in the query. A phone's photo before that is pending: kept, shown to no one as evidence.
+ * `m` is proctor_media's alias in the query. The store keeps no phone photo before the yes, so this holds of every row
+ * it writes; it stays as a second guard a reader may add.
  */
 export const countedPhotoSql = (m: string): string =>
   `(${m}.eye_link_id IS NULL OR EXISTS (SELECT 1 FROM contest_eye_links el WHERE el.org_id = ${m}.org_id AND el.id = ${m}.eye_link_id AND el.confirmed_at IS NOT NULL))`;
@@ -228,14 +249,20 @@ export class ContestEyeStore {
     });
   }
 
-  /** The code that is waiting, unexpired, under this hash: null when it is not one (used, refused, late, wrong). */
-  async waiting(scope: Scope, codeHash: string, at: Date): Promise<EyeLinkRecord | null> {
+  /**
+   * The code that is waiting, unexpired, under this hash: null when it is not one (used, refused, late, wrong). Given
+   * the phone's hash, also the code this same phone claimed already, within the code's five minutes and while its
+   * pairing is in use (claimed, paired or lost): a phone that never heard the answer to its claim asks again, and is
+   * given its pairing back. Only that phone can: its device id is random and only its SHA-256 is kept.
+   */
+  async waiting(scope: Scope, codeHash: string, at: Date, phoneHash?: string): Promise<EyeLinkRecord | null> {
     return withScope(this.#sql, scope, async (tx) => {
-      const rows = await tx.query<LinkRow>(`SELECT ${COLUMNS} FROM contest_eye_links WHERE org_id = $1 AND code_hash = $2 AND state = 'waiting' AND expires_at > $3`, [
-        scope.orgId,
-        codeHash,
-        at.toISOString(),
-      ]);
+      const rows = await tx.query<LinkRow>(
+        `SELECT ${COLUMNS} FROM contest_eye_links
+          WHERE org_id = $1 AND code_hash = $2 AND expires_at > $3
+            AND (state = 'waiting' OR ($4::text IS NOT NULL AND state IN ${IN_USE} AND phone_hash = $4))`,
+        [scope.orgId, codeHash, at.toISOString(), phoneHash ?? null],
+      );
       return rows[0] === undefined ? null : toLink(rows[0], at);
     });
   }
@@ -285,12 +312,19 @@ export class ContestEyeStore {
   }
 
   /**
-   * The candidate on the laptop says whether the phone that claimed the code is theirs. Yes: paired, and its photos
-   * count from its claim on. No: revoked, and the photos it sent go. Null when no phone is waiting for an answer.
-   * Staff scope: refusing deletes photos.
+   * The candidate on the laptop says whether the phone that claimed the code is theirs. Yes: paired, third_eye_paired
+   * (with `paired`'s detail), and if the attempt was being timed as without a phone, third_eye_back: its photos may come
+   * now. No: revoked (and anything it left goes). Null when no phone is waiting for an answer. Staff scope.
    */
-  async confirmEye(scope: Scope, attemptId: string, yes: boolean, at: Date): Promise<{ readonly link: EyeLinkRecord; readonly photosDeleted: number } | null> {
+  async confirmEye(
+    scope: Scope,
+    attemptId: string,
+    yes: boolean,
+    at: Date,
+    paired?: (link: EyeLinkRecord) => ProctorEventDetail,
+  ): Promise<{ readonly link: EyeLinkRecord; readonly photosDeleted: number; readonly back: boolean } | null> {
     return withScope(this.#sql, scope, async (tx) => {
+      await lockAttempt(tx, scope.orgId, attemptId);
       const rows = await tx.query<LinkRow>(
         yes
           ? `UPDATE contest_eye_links SET state = 'paired', confirmed_at = $3
@@ -301,18 +335,24 @@ export class ContestEyeStore {
       );
       const row = rows[0];
       if (row === undefined) return null;
-      const photosDeleted = yes ? 0 : await this.#dropPhotos(tx, scope, attemptId, row.id);
-      return { link: toLink(row, at), photosDeleted };
+      const link = toLink(row, at);
+      if (!yes) return { link, photosDeleted: await this.#dropPhotos(tx, scope, attemptId, row.id), back: false };
+      await this.#record(tx, scope, attemptId, "third_eye_paired", at, { source: "server", detail: paired?.(link) ?? {} });
+      const back = await this.#lostOpen(tx, scope, attemptId);
+      if (back) await this.#record(tx, scope, attemptId, "third_eye_back", at, { source: "server", detail: { how: "paired" } });
+      return { link, photosDeleted: 0, back };
     });
   }
 
   /**
    * "Change phone": the phone in use is let go (revoked) and a code still waiting expires, so a new code can pair
-   * another. A phone never confirmed takes its photos with it; a confirmed one's stay. Null when there was none in use.
+   * another. A phone that was watching goes on the record as gone (third_eye_lost, `changed`), timed until another is
+   * paired; one lost already is being timed. A confirmed phone's photos stay. Null when there was none in use.
    * Staff scope.
    */
   async revokeEye(scope: Scope, attemptId: string, at: Date): Promise<{ readonly link: EyeLinkRecord; readonly was: EyeLinkState; readonly photosDeleted: number } | null> {
     return withScope(this.#sql, scope, async (tx) => {
+      await lockAttempt(tx, scope.orgId, attemptId);
       await tx.query(`UPDATE contest_eye_links SET state = 'expired' WHERE org_id = $1 AND attempt_id = $2 AND state = 'waiting'`, [scope.orgId, attemptId]);
       const rows = await tx.query<LinkRow & { was: EyeLinkState }>(
         `UPDATE contest_eye_links l SET state = 'revoked', revoked_at = $3
@@ -324,6 +364,7 @@ export class ContestEyeStore {
       const row = rows[0];
       if (row === undefined) return null;
       const photosDeleted = row.confirmed_at === null ? await this.#dropPhotos(tx, scope, attemptId, row.id) : 0;
+      if (row.was === "paired") await this.#record(tx, scope, attemptId, "third_eye_lost", at, { source: "server", detail: { reason: "changed" } });
       return { link: toLink(row, at), was: row.was, photosDeleted };
     });
   }
@@ -345,20 +386,24 @@ export class ContestEyeStore {
   // --- the phone's photos ---------------------------------------------------------------------------------------------
 
   /**
-   * Seal and keep one of the phone's photos, on a pairing that is claimed (pending the candidate's yes), paired, or
-   * lost (which it brings back), of an attempt still open by its ledger (the service checks its time). Its time is the
-   * server's. Staff scope: the cap counts photos a candidate cannot read. Throws NoDataKey once the attempt is erased.
+   * Seal and keep one of the phone's photos, on a pairing the candidate said yes to that is paired, or lost (which it
+   * brings back), of an attempt still open by its ledger (the service checks its time). Before the yes nothing is kept
+   * (`pending`). Its time is the server's. A photo that comes while the attempt is timed as without a phone ends that
+   * span (third_eye_back), whatever began it; a desk photo the same, byte for byte, as the attempt's two before it is
+   * frozen_camera from the server (a real camera's noise never repeats a frame exactly; a picture sent again and again,
+   * or a camera that stopped on one frame, does). Staff scope: the cap counts photos a candidate cannot read. Throws
+   * NoDataKey once the attempt is erased.
    */
   async addPhoto(scope: Scope, photo: PhonePhotoDraft): Promise<PhonePhotoResult> {
     const keys = this.#keys;
     if (keys === null) throw new Error("ContestEyeStore: no data keys to seal the phone's photos with (sealingWith)");
     const ready = await withScope(this.#sql, scope, async (tx) => {
-      const link = await tx.query<{ state: EyeLinkState }>(`SELECT state FROM contest_eye_links WHERE org_id = $1 AND id = $2 AND attempt_id = $3 AND state IN ${IN_USE}`, [
-        scope.orgId,
-        photo.linkId,
-        photo.attemptId,
-      ]);
+      const link = await tx.query<{ state: EyeLinkState; confirmed_at: string | Date | null }>(
+        `SELECT state, confirmed_at FROM contest_eye_links WHERE org_id = $1 AND id = $2 AND attempt_id = $3 AND state IN ${IN_USE}`,
+        [scope.orgId, photo.linkId, photo.attemptId],
+      );
       if (link[0] === undefined) return "unlinked" as const;
+      if (link[0].confirmed_at === null) return "pending" as const;
       const open = await tx.query<{ open: boolean }>(`SELECT ${openAttempt("$1::text", "$2::text")} AS open`, [scope.orgId, photo.attemptId]);
       if (open[0]?.open !== true) return "closed" as const;
       const counted = await tx.query<{ n: number | string }>(`SELECT count(*) AS n FROM proctor_media WHERE org_id = $1 AND attempt_id = $2 AND kind = $3`, [
@@ -372,7 +417,7 @@ export class ContestEyeStore {
       if (key === undefined || key === null) throw new NoDataKey();
       return keys.unwrap(scope.orgId, photo.attemptId, key);
     });
-    if (ready === "unlinked" || ready === "limit" || ready === "closed") return { kind: ready };
+    if (ready === "unlinked" || ready === "pending" || ready === "limit" || ready === "closed") return { kind: ready };
 
     const id = this.#newId();
     const sha256 = createHash("sha256").update(photo.image).digest("hex");
@@ -383,10 +428,12 @@ export class ContestEyeStore {
     const objectKey = blobs === null ? null : objectKeyOf(scope.orgId, photo.attemptId, id);
     if (blobs !== null && objectKey !== null) await blobs.put(objectKey, sealed);
     return withScope(this.#sql, scope, async (tx): Promise<PhonePhotoResult> => {
+      await lockAttempt(tx, scope.orgId, photo.attemptId);
+      // Only a pairing the candidate said yes to (paired, or lost and back with this photo); one let go meanwhile takes none.
       const rows = await tx.query<LinkRow & { was: EyeLinkState }>(
         `UPDATE contest_eye_links l
-            SET last_photo_at = greatest(l.last_photo_at, $4::timestamptz), state = CASE WHEN l.state = 'lost' THEN 'paired' ELSE l.state END
-           FROM (SELECT id, state AS was FROM contest_eye_links WHERE org_id = $1 AND id = $2 AND attempt_id = $3 AND state IN ${IN_USE} FOR UPDATE) p
+            SET last_photo_at = greatest(l.last_photo_at, $4::timestamptz), state = 'paired'
+           FROM (SELECT id, state AS was FROM contest_eye_links WHERE org_id = $1 AND id = $2 AND attempt_id = $3 AND state IN ('paired', 'lost') FOR UPDATE) p
           WHERE l.org_id = $1 AND l.id = p.id
           RETURNING p.was, ${L_COLUMNS}`,
         [scope.orgId, photo.linkId, photo.attemptId, photo.takenAt.toISOString()],
@@ -396,12 +443,31 @@ export class ContestEyeStore {
         if (objectKey !== null) await tx.query(`INSERT INTO media_trash (org_id, object_key) VALUES ($1, $2) ON CONFLICT DO NOTHING`, [scope.orgId, objectKey]);
         return { kind: "unlinked" };
       }
+      const before =
+        photo.kind === "phone"
+          ? await tx.query<{ sha256: string }>(`SELECT sha256 FROM proctor_media WHERE org_id = $1 AND attempt_id = $2 AND kind = 'phone' ORDER BY taken_at DESC, id DESC LIMIT 2`, [
+              scope.orgId,
+              photo.attemptId,
+            ])
+          : [];
+      const frozen = before.length === 2 && before.every((b) => b.sha256.trim() === sha256);
       await tx.query(
         `INSERT INTO proctor_media (org_id, attempt_id, id, kind, taken_at, sha256, sealed, object_key, trigger, bytes, eye_link_id)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
         [scope.orgId, photo.attemptId, id, photo.kind, photo.takenAt.toISOString(), sha256, objectKey === null ? sealed : null, objectKey, photo.trigger, photo.image.length, photo.linkId],
       );
-      return { kind: "added", id, sha256, link: toLink(row, photo.takenAt), back: row.was === "lost" };
+      // Lost, or timed as gone by anything else (changed, never paired, a sweep that looked just before the yes): a
+      // photo the candidate's phone sent is the phone watching, so that span ends here.
+      const back = row.was === "lost" || (await this.#lostOpen(tx, scope, photo.attemptId));
+      if (back) await this.#record(tx, scope, photo.attemptId, "third_eye_back", photo.takenAt, { source: "server", detail: { how: "photo" } });
+      if (frozen) {
+        await this.#record(tx, scope, photo.attemptId, "frozen_camera", photo.takenAt, {
+          source: "server",
+          detail: { camera: "phone", photoId: id },
+          cap: FROZEN_ROWS,
+        });
+      }
+      return { kind: "added", id, sha256, link: toLink(row, photo.takenAt), back, frozen };
     });
   }
 
@@ -423,53 +489,64 @@ export class ContestEyeStore {
   /**
    * One event of the pairing, from the phone or the server, at the server's time, with its counts (core
    * counterUpdatesOf, applyCounterUpdate). Past `cap` rows of its kind from its source the row is not written, but the
-   * counts still are. Returns the event's id, or null when no row was written. Staff scope.
+   * counts still are. Returns the event's id, or null when no row was written. Staff scope. (The server's events about
+   * where the phone stands are written by the change they follow, in its transaction: confirmEye, revokeEye, addPhoto,
+   * markLost, markUnpaired.)
    */
   async recordEvent(scope: Scope, attemptId: string, kind: ProctorEventKindName, at: Date, options: EyeEventOptions): Promise<string | null> {
-    return withScope(this.#sql, scope, async (tx) => {
-      const id = this.#newId();
-      const detail = options.detail === undefined ? null : JSON.stringify(options.detail);
-      const rows = await tx.query<{ id: string }>(
-        `INSERT INTO proctor_events (org_id, attempt_id, id, kind, at, detail, source)
-         SELECT $1, $2, $3, $4, $5, $6::jsonb, $7
-          WHERE (SELECT count(*) FROM proctor_events WHERE org_id = $1 AND attempt_id = $2 AND kind = $4 AND source = $7) < $8
-         RETURNING id`,
-        [scope.orgId, attemptId, id, kind, at.toISOString(), detail, options.source, options.cap ?? 1000],
+    return withScope(this.#sql, scope, (tx) => this.#record(tx, scope, attemptId, kind, at, options));
+  }
+
+  async #record(tx: SqlExecutor, scope: Scope, attemptId: string, kind: ProctorEventKindName, at: Date, options: EyeEventOptions): Promise<string | null> {
+    const id = this.#newId();
+    const detail = options.detail === undefined ? null : JSON.stringify(options.detail);
+    const rows = await tx.query<{ id: string }>(
+      `INSERT INTO proctor_events (org_id, attempt_id, id, kind, at, detail, source)
+       SELECT $1, $2, $3, $4, $5, $6::jsonb, $7
+        WHERE (SELECT count(*) FROM proctor_events WHERE org_id = $1 AND attempt_id = $2 AND kind = $4 AND source = $7) < $8
+       RETURNING id`,
+      [scope.orgId, attemptId, id, kind, at.toISOString(), detail, options.source, options.cap ?? 1000],
+    );
+    const ms = at.getTime();
+    for (const update of counterUpdatesOf({ kind, source: options.source, detail: options.detail ?? null })) {
+      await tx.query(
+        `INSERT INTO proctor_event_counts (org_id, attempt_id, kind, n, away_ms, open_since, first_at, last_at)
+         VALUES ($1, $2, $3, 0, 0, NULL, $4, $4) ON CONFLICT (org_id, attempt_id, kind) DO NOTHING`,
+        [scope.orgId, attemptId, update.key, at.toISOString()],
       );
-      const ms = at.getTime();
-      for (const update of counterUpdatesOf({ kind, source: options.source, detail: options.detail ?? null })) {
-        await tx.query(
-          `INSERT INTO proctor_event_counts (org_id, attempt_id, kind, n, away_ms, open_since, first_at, last_at)
-           VALUES ($1, $2, $3, 0, 0, NULL, $4, $4) ON CONFLICT (org_id, attempt_id, kind) DO NOTHING`,
-          [scope.orgId, attemptId, update.key, at.toISOString()],
-        );
-        const held = await tx.query<{ n: number; away_ms: string | number; open_since: string | Date | null }>(
-          `SELECT n, away_ms, open_since FROM proctor_event_counts WHERE org_id = $1 AND attempt_id = $2 AND kind = $3 FOR UPDATE`,
-          [scope.orgId, attemptId, update.key],
-        );
-        const row = held[0]!;
-        const before: EventCount = { n: Number(row.n), awayMs: Number(row.away_ms), openSince: row.open_since === null ? null : new Date(row.open_since).getTime() };
-        const after = applyCounterUpdate(before, update, ms);
-        await tx.query(
-          `UPDATE proctor_event_counts SET n = $4, away_ms = $5, open_since = $6, last_at = greatest(last_at, $7::timestamptz)
-            WHERE org_id = $1 AND attempt_id = $2 AND kind = $3`,
-          [scope.orgId, attemptId, update.key, after.n, after.awayMs, after.openSince === null ? null : new Date(after.openSince).toISOString(), at.toISOString()],
-        );
-      }
-      return rows[0]?.id ?? null;
-    });
+      const held = await tx.query<{ n: number; away_ms: string | number; open_since: string | Date | null }>(
+        `SELECT n, away_ms, open_since FROM proctor_event_counts WHERE org_id = $1 AND attempt_id = $2 AND kind = $3 FOR UPDATE`,
+        [scope.orgId, attemptId, update.key],
+      );
+      const row = held[0]!;
+      const before: EventCount = { n: Number(row.n), awayMs: Number(row.away_ms), openSince: row.open_since === null ? null : new Date(row.open_since).getTime() };
+      const after = applyCounterUpdate(before, update, ms);
+      await tx.query(
+        `UPDATE proctor_event_counts SET n = $4, away_ms = $5, open_since = $6, last_at = greatest(last_at, $7::timestamptz)
+          WHERE org_id = $1 AND attempt_id = $2 AND kind = $3`,
+        [scope.orgId, attemptId, update.key, after.n, after.awayMs, after.openSince === null ? null : new Date(after.openSince).toISOString(), at.toISOString()],
+      );
+    }
+    return rows[0]?.id ?? null;
   }
 
   /** Whether a span the rules time is open on this count's key (a phone lost and not back). */
   async spanOpen(scope: Scope, attemptId: string, key: string): Promise<boolean> {
-    return withScope(this.#sql, scope, async (tx) => {
-      const rows = await tx.query<{ open: boolean }>(`SELECT open_since IS NOT NULL AS open FROM proctor_event_counts WHERE org_id = $1 AND attempt_id = $2 AND kind = $3`, [
-        scope.orgId,
-        attemptId,
-        key,
-      ]);
-      return rows[0]?.open === true;
-    });
+    return withScope(this.#sql, scope, (tx) => this.#spanOpen(tx, scope, attemptId, key));
+  }
+
+  async #spanOpen(tx: SqlExecutor, scope: Scope, attemptId: string, key: string): Promise<boolean> {
+    const rows = await tx.query<{ open: boolean }>(`SELECT open_since IS NOT NULL AS open FROM proctor_event_counts WHERE org_id = $1 AND attempt_id = $2 AND kind = $3`, [
+      scope.orgId,
+      attemptId,
+      key,
+    ]);
+    return rows[0]?.open === true;
+  }
+
+  /** The attempt is being timed as without a phone (third_eye_lost's span is open). */
+  #lostOpen(tx: SqlExecutor, scope: Scope, attemptId: string): Promise<boolean> {
+    return this.#spanOpen(tx, scope, attemptId, "third_eye_lost");
   }
 
   // --- the sweep (§6.6 step 5) ----------------------------------------------------------------------------------------
@@ -483,7 +560,7 @@ export class ContestEyeStore {
 
   /**
    * Paired phones of a contest's open attempts (registered, not withdrawn or disqualified) that sent nothing since
-   * `before` (their last photo, or their pairing if none yet): the sweep marks them lost.
+   * `before`: since their last photo, or the candidate's yes if that came later. The sweep marks them lost.
    */
   async silent(scope: Scope, contestId: string, before: Date): Promise<readonly EyeLinkRecord[]> {
     return withScope(this.#sql, scope, async (tx) => {
@@ -492,7 +569,7 @@ export class ContestEyeStore {
            FROM contest_eye_links l
            JOIN contest_registrations r ON r.org_id = l.org_id AND r.attempt_id = l.attempt_id
           WHERE l.org_id = $1 AND r.contest_id = $2 AND r.state = 'registered' AND l.state = 'paired'
-            AND coalesce(l.last_photo_at, l.confirmed_at) < $3
+            AND ${QUIET_SINCE} < $3
             AND ${openAttempt("l.org_id", "l.attempt_id")}
           ORDER BY l.attempt_id`,
         [scope.orgId, contestId, before.toISOString()],
@@ -503,33 +580,69 @@ export class ContestEyeStore {
 
   /**
    * A contest's open attempts with no phone paired (none ever, one claimed and not yet confirmed, or one let go) whose
-   * absence is not already being timed: the sweep starts timing it (third_eye_lost), so a Maximum contest taken without
-   * a phone is seen, and not only one whose phone went quiet.
+   * absence is not already being timed: the sweep starts timing it (markUnpaired), so a Maximum contest taken without a
+   * phone is seen, and not only one whose phone went quiet. Given `enteredBefore`, only attempts begun (entered, so made)
+   * before it: someone who came in late is still going through the lobby's steps, the phone among them, and is not
+   * timed for that.
    */
-  async unpaired(scope: Scope, contestId: string): Promise<readonly string[]> {
+  async unpaired(scope: Scope, contestId: string, enteredBefore?: Date): Promise<readonly string[]> {
     return withScope(this.#sql, scope, async (tx) => {
       const rows = await tx.query<{ attempt_id: string }>(
         `SELECT r.attempt_id FROM contest_registrations r
-          WHERE r.org_id = $1 AND r.contest_id = $2 AND r.state = 'registered' AND r.attempt_id IS NOT NULL
+           JOIN attempts a ON a.org_id = r.org_id AND a.id = r.attempt_id
+          WHERE r.org_id = $1 AND r.contest_id = $2 AND r.state = 'registered'
+            AND ($3::timestamptz IS NULL OR a.created_at < $3)
             AND ${openAttempt("r.org_id", "r.attempt_id")}
             AND NOT EXISTS (SELECT 1 FROM contest_eye_links l WHERE l.org_id = r.org_id AND l.attempt_id = r.attempt_id AND l.state IN ('paired', 'lost'))
             AND NOT EXISTS (SELECT 1 FROM proctor_event_counts c WHERE c.org_id = r.org_id AND c.attempt_id = r.attempt_id
                               AND c.kind = 'third_eye_lost' AND c.open_since IS NOT NULL)
           ORDER BY r.attempt_id`,
-        [scope.orgId, contestId],
+        [scope.orgId, contestId, enteredBefore?.toISOString() ?? null],
       );
       return rows.map((r) => r.attempt_id);
     });
   }
 
-  /** A paired phone that went quiet since `before` becomes lost; false if it no longer is (a photo came, or it was let go). */
-  async markLost(scope: Scope, linkId: string, before: Date): Promise<boolean> {
+  /**
+   * A paired phone that went quiet since `before` becomes lost, with third_eye_lost from the server at `at`, timed
+   * from when it went quiet (its last photo, or the yes if later). False if it no longer is one: a photo came, or it
+   * was let go, since the sweep looked.
+   */
+  async markLost(scope: Scope, linkId: string, before: Date, at: Date): Promise<boolean> {
     return withScope(this.#sql, scope, async (tx) => {
-      const rows = await tx.query(
-        `UPDATE contest_eye_links SET state = 'lost' WHERE org_id = $1 AND id = $2 AND state = 'paired' AND coalesce(last_photo_at, confirmed_at) < $3 RETURNING id`,
+      const of = await tx.query<{ attempt_id: string }>(`SELECT attempt_id FROM contest_eye_links WHERE org_id = $1 AND id = $2`, [scope.orgId, linkId]);
+      const attemptId = of[0]?.attempt_id;
+      if (attemptId === undefined) return false;
+      await lockAttempt(tx, scope.orgId, attemptId);
+      const rows = await tx.query<{ quiet_since: string | Date }>(
+        `UPDATE contest_eye_links l SET state = 'lost' WHERE l.org_id = $1 AND l.id = $2 AND l.state = 'paired' AND ${QUIET_SINCE} < $3
+          RETURNING ${QUIET_SINCE} AS quiet_since`,
         [scope.orgId, linkId, before.toISOString()],
       );
-      return rows.length > 0;
+      const quiet = rows[0];
+      if (quiet === undefined) return false;
+      const gapMs = Math.max(0, at.getTime() - new Date(quiet.quiet_since).getTime());
+      await this.#record(tx, scope, attemptId, "third_eye_lost", at, { source: "server", detail: { gapMs, reason: "silent" } });
+      return true;
+    });
+  }
+
+  /**
+   * Start timing an attempt as without a phone (third_eye_lost from the server, `none`), if it still is one when
+   * looked at again under its lock: open, no phone paired or lost, not already timed. False otherwise (the candidate
+   * said yes since the sweep looked, or the attempt closed).
+   */
+  async markUnpaired(scope: Scope, attemptId: string, at: Date): Promise<boolean> {
+    return withScope(this.#sql, scope, async (tx) => {
+      await lockAttempt(tx, scope.orgId, attemptId);
+      const still = await tx.query<{ yes: boolean }>(
+        `SELECT ${openAttempt("$1::text", "$2::text")}
+                AND NOT EXISTS (SELECT 1 FROM contest_eye_links l WHERE l.org_id = $1 AND l.attempt_id = $2 AND l.state IN ('paired', 'lost')) AS yes`,
+        [scope.orgId, attemptId],
+      );
+      if (still[0]?.yes !== true || (await this.#lostOpen(tx, scope, attemptId))) return false;
+      await this.#record(tx, scope, attemptId, "third_eye_lost", at, { source: "server", detail: { reason: "none" } });
+      return true;
     });
   }
 }

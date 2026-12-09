@@ -3,6 +3,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { AttemptClaims } from "./auth.js";
 import { EyeCodes, type EyeClaims } from "./contest-eye.js";
+import { ContestError } from "./contest-errors.js";
 import type { ContestServices } from "./contest-wiring.js";
 import * as C from "./contest-schemas.js";
 import { addressKey } from "./contest-access.js";
@@ -29,8 +30,9 @@ const refusals = { 400: S.errorResponse, 401: S.errorResponse, 403: S.errorRespo
  * and ten characters, about 50 bits, five minutes, once) is the proof, so these limits keep a flood off the server, not
  * a guess from finding a code. A Maximum sitting in a lab pairs its phones over the campus Wi-Fi, one address (or one
  * IPv6 /64) for all of them, so an address may claim two a second, sixty at once: 300 phones in about two minutes.
- * The rest of the server's allowance is kept per organisation (the code's prefix), so a flood of made-up codes shuts
- * out only the organisation it names; the server's own ceiling is far above any sitting's.
+ * The server's own ceiling, far above any sitting's, bounds the lookups. A code is looked up before the organisation's
+ * allowance is asked, and only a code that is not one (a miss) is charged to it: the prefix is printed on every code in
+ * a lab, so a flood of made-up codes with it from many addresses meets 429 itself, but never holds up a real code.
  */
 export const EYE_CLAIM_LIMITS = {
   perAddress: { perSecond: 2, burst: 60 },
@@ -186,7 +188,7 @@ export function registerContestEyeRoutes(routes: Routes, deps: ContestEyeRouteDe
         tags: PROCTORING,
         summary: "A phone claims the laptop's code",
         description:
-          "The code is the proof, once. Back comes the phone's token, until an hour after the attempt's end; its photos count only once the candidate confirms the phone on the laptop. A wrong, used or expired code answers the same 404 invalid_code. Two a second from one address (sixty at once: a lab's phones share one), fifty a second for one organisation's codes.",
+          "The code is the proof, once; the same phone (its device id) claiming it again within its five minutes is given its pairing back, for a phone that never heard the first answer. Back comes the phone's token, until an hour after the attempt's end; its photos are taken only once the candidate confirms the phone on the laptop. A wrong, used or expired code answers the same 404 invalid_code. Two a second from one address (sixty at once: a lab's phones share one); codes that are not one, fifty a second for one organisation's prefix (a real code is never held up by them).",
         security: [],
         params: C.eyeCodeParams,
         body: C.eyeClaimBody,
@@ -196,14 +198,21 @@ export function registerContestEyeRoutes(routes: Routes, deps: ContestEyeRouteDe
     async (request, reply) => {
       const mine = claimsFrom.take(addressKey(request.ip));
       if (!mine.ok) return tooMany(reply, mine.retryAfterSeconds);
-      // The organisation's four characters, read as a claim reads them (an O typed for a zero is the same organisation).
-      const theirs = claimsFor.take(EyeCodes.prefix(request.params.code));
-      if (!theirs.ok) return tooMany(reply, theirs.retryAfterSeconds);
       const all = claimsAll.take("server");
       if (!all.ok) return tooMany(reply, all.retryAfterSeconds);
       if (eye === undefined) return notBuilt(reply);
       const ua = request.headers["user-agent"];
-      return eye.claim(request.params.code, request.body.deviceId, typeof ua === "string" ? ua : undefined);
+      try {
+        return await eye.claim(request.params.code, request.body.deviceId, typeof ua === "string" ? ua : undefined);
+      } catch (error) {
+        if (error instanceof ContestError && error.code === "invalid_code") {
+          // A miss, charged to the organisation its four characters name, read as a claim reads them (an O typed for a
+          // zero is the same organisation).
+          const theirs = claimsFor.take(EyeCodes.prefix(request.params.code));
+          if (!theirs.ok) return tooMany(reply, theirs.retryAfterSeconds);
+        }
+        throw error;
+      }
     },
   );
 
@@ -215,7 +224,7 @@ export function registerContestEyeRoutes(routes: Routes, deps: ContestEyeRouteDe
         tags: PROCTORING,
         summary: "A photo from the phone: of the desk, or of the room before the start",
         description:
-          "A desk photo at most 250 KB at the contest's interval; four room photos of at most 400 KB, eight at most. Timed by the server on arrival; one the phone held while offline (its clock says it was taken over 45 s before) is kept as queued. Before the candidate confirms the phone it is pending, and goes if they say it is not theirs. 409 eye_unlinked once the phone is let go, attempt_closed after the attempt, room_photos_full once two phones have scanned the room (the phone skips the room and goes on), too_many_photos at the contest's count of desk photos.",
+          "A desk photo at most 250 KB at the contest's interval; four room photos of at most 400 KB, eight at most. Timed by the server on arrival; one the phone held while offline (its clock says it was taken over 45 s before) is kept as queued. Nothing is kept before the candidate confirms the phone: 409 eye_pending, and the phone holds the photo. A desk photo the same as the two before it is recorded as frozen_camera. 409 eye_unlinked once the phone is let go, attempt_closed after the attempt, room_photos_full once two phones have scanned the room (the phone skips the room and goes on), too_many_photos at the contest's count of desk photos.",
         security: EYE,
         body: C.eyePhotoBody,
         response: { 204: z.null(), ...refusals, 413: S.errorResponse },

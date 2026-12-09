@@ -50,11 +50,11 @@ async function claimed(attempt = A, seconds = 0) {
   return link!;
 }
 
-const photo = (linkId: string, seconds: number, kind: "phone" | "room" = "phone", attempt = A) => ({
+const photo = (linkId: string, seconds: number, kind: "phone" | "room" = "phone", attempt = A, image = PHOTO) => ({
   linkId,
   attemptId: attempt,
   kind,
-  image: PHOTO,
+  image,
   takenAt: at(seconds),
   trigger: kind === "room" ? "room_scan" : "interval",
   max: 10,
@@ -127,6 +127,12 @@ describe("the code", () => {
     expect(won).toMatchObject({ state: "claimed", phoneLabel: "Chrome on Android", claimedAt: at(20).toISOString() });
     expect(await eye.claimEyeLink(S, linkId, { ...PHONE, hash: "e".repeat(64) }, at(21))).toBeNull();
     expect(await eye.waiting(S, hash, at(22))).toBeNull();
+    // The phone that claimed it finds it again within its five minutes (it never heard the answer); no other does.
+    expect(await eye.waiting(S, hash, at(22), PHONE.hash)).toMatchObject({ id: linkId, state: "claimed" });
+    expect(await eye.waiting(S, hash, at(22), "e".repeat(64))).toBeNull();
+    expect(await eye.waiting(S, hash, at(300), PHONE.hash)).toBeNull();
+    await eye.confirmEye(S, A, false, at(23));
+    expect(await eye.waiting(S, hash, at(24), PHONE.hash)).toBeNull();
   });
 
   it("is not made while a phone is in use: the candidate answers for it, or changes it, first", async () => {
@@ -144,77 +150,99 @@ describe("the code", () => {
 });
 
 describe("the phone's photos", () => {
-  it("are kept before the candidate's yes, sealed as any proctoring photo, and timed by the server", async () => {
-    const link = await claimed();
-    const added = await eye.addPhoto(S, photo(link.id, 40, "room"));
-    expect(added).toMatchObject({ kind: "added", back: false, link: { state: "claimed", lastPhotoAt: at(40).toISOString() } });
-    // ProctorStore opens it, as the photo route and the exports do.
-    const proctor = new ProctorStore(sql, keys);
-    const opened = await proctor.open(S, A, added.kind === "added" ? added.id : "");
-    expect(opened?.image.equals(PHOTO)).toBe(true);
-    expect(opened?.record.takenAt).toBe(at(40).toISOString());
+  /** The attempt's events as the database keeps them: kind, source, detail. */
+  const events = async (attempt = A) => {
     await db.exec(`RESET ROLE`);
-    const row = (await db.query<{ sealed: Uint8Array; trigger: string; bytes: number; eye_link_id: string; kind: string }>(`SELECT * FROM proctor_media`)).rows[0]!;
+    const rows = (await db.query<{ kind: string; source: string; detail: unknown }>(`SELECT kind, source, detail FROM proctor_events WHERE attempt_id = $1 ORDER BY at, seq`, [attempt]))
+      .rows;
     await db.exec(`SET ROLE parikshaa_app`);
-    expect(Buffer.from(row.sealed).includes(Buffer.from("a desk"))).toBe(false);
-    expect(row).toMatchObject({ trigger: "room_scan", bytes: PHOTO.length, eye_link_id: link.id, kind: "room" });
-  });
+    return rows;
+  };
 
-  it("go when the candidate says the phone is not theirs, objects and all", async () => {
+  it("are taken only after the candidate's yes, then sealed as any proctoring photo and timed by the server", async () => {
     const blobs = new MemoryBlobs();
     eye = new ContestEyeStore(sql).sealingWith(keys, blobs);
     const link = await claimed();
-    await eye.addPhoto(S, photo(link.id, 40));
-    await eye.addPhoto(S, photo(link.id, 70));
-    expect(blobs.objects.size).toBe(2);
-    const refused = await eye.confirmEye(S, A, false, at(80));
-    expect(refused).toMatchObject({ link: { state: "revoked" }, photosDeleted: 2 });
+    // Before the yes nothing is kept, not even in the bucket: the phone holds the photo.
+    expect(await eye.addPhoto(S, photo(link.id, 40, "room"))).toEqual({ kind: "pending" });
+    expect(blobs.objects.size).toBe(0);
     expect(await eye.photos(S, A)).toEqual([]);
+    await eye.confirmEye(S, A, true, at(45));
+    const added = await eye.addPhoto(S, photo(link.id, 50, "room"));
+    expect(added).toMatchObject({ kind: "added", back: false, frozen: false, link: { state: "paired", lastPhotoAt: at(50).toISOString() } });
+    // ProctorStore opens it, as the photo route and the exports do.
+    const proctor = new ProctorStore(sql, keys, { blobs });
+    const opened = await proctor.open(S, A, added.kind === "added" ? added.id : "");
+    expect(opened?.image.equals(PHOTO)).toBe(true);
+    expect(opened?.record.takenAt).toBe(at(50).toISOString());
     await db.exec(`RESET ROLE`);
-    expect((await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM media_trash`)).rows[0]!.n).toBe(2);
+    const row = (await db.query<{ object_key: string; trigger: string; bytes: number; eye_link_id: string; kind: string }>(`SELECT * FROM proctor_media`)).rows[0]!;
     await db.exec(`SET ROLE parikshaa_app`);
+    expect(blobs.objects.get(row.object_key)?.includes(Buffer.from("a desk"))).toBe(false);
+    expect(row).toMatchObject({ trigger: "room_scan", bytes: PHOTO.length, eye_link_id: link.id, kind: "room" });
+  });
+
+  it("leave nothing behind when the candidate says the phone is not theirs", async () => {
+    const link = await claimed();
+    expect(await eye.addPhoto(S, photo(link.id, 40))).toEqual({ kind: "pending" });
+    const refused = await eye.confirmEye(S, A, false, at(80));
+    expect(refused).toMatchObject({ link: { state: "revoked" }, photosDeleted: 0, back: false });
+    expect(await eye.photos(S, A)).toEqual([]);
+    expect(await events()).toEqual([]);
     // The phone's next photo finds no pairing.
     expect(await eye.addPhoto(S, photo(link.id, 90))).toEqual({ kind: "unlinked" });
     // Nothing waits for an answer now.
     expect(await eye.confirmEye(S, A, true, at(91))).toBeNull();
   });
 
-  it("count as evidence only once the candidate says yes: before, they are pending", async () => {
+  it("all count, whatever reads them: none is kept before the yes", async () => {
+    const all = () =>
+      withScope(sql, S, async (tx) => (await tx.query<{ kind: string }>(`SELECT m.kind FROM proctor_media m WHERE m.org_id = $1 AND m.attempt_id = $2 ORDER BY m.taken_at`, [ORG, A])).map((r) => r.kind));
     const counted = () =>
       withScope(sql, S, async (tx) =>
-        (await tx.query<{ id: string; kind: string }>(`SELECT m.id, m.kind FROM proctor_media m WHERE m.org_id = $1 AND m.attempt_id = $2 AND ${countedPhotoSql("m")} ORDER BY m.taken_at`, [ORG, A])).map((r) => r.kind),
+        (await tx.query<{ kind: string }>(`SELECT m.kind FROM proctor_media m WHERE m.org_id = $1 AND m.attempt_id = $2 AND ${countedPhotoSql("m")} ORDER BY m.taken_at`, [ORG, A])).map(
+          (r) => r.kind,
+        ),
       );
     const proctor = new ProctorStore(sql, keys);
     await proctor.addMedia(S, A, "snapshot", PHOTO, at(5));
     const link = await claimed();
     await eye.addPhoto(S, photo(link.id, 40, "room"));
-    expect(await counted()).toEqual(["snapshot"]);
+    // A reader that does not ask (the wall, a case's evidence, an export) sees no phone photo before the yes.
+    expect(await all()).toEqual(["snapshot"]);
     await eye.confirmEye(S, A, true, at(50));
-    expect(await counted()).toEqual(["snapshot", "room"]);
+    await eye.addPhoto(S, photo(link.id, 60, "room"));
+    expect(await all()).toEqual(["snapshot", "room"]);
+    expect(await counted()).toEqual(await all());
   });
 
-  it("stay once the candidate says yes, and after the phone is changed", async () => {
+  it("stay once the candidate says yes, and after the phone is changed, which is on the record", async () => {
     const link = await claimed();
-    await eye.addPhoto(S, photo(link.id, 40));
-    const yes = await eye.confirmEye(S, A, true, at(50));
-    expect(yes).toMatchObject({ link: { state: "paired", confirmedAt: at(50).toISOString() }, photosDeleted: 0 });
+    const yes = await eye.confirmEye(S, A, true, at(50), (l) => ({ phone: l.phoneLabel ?? "" }));
+    expect(yes).toMatchObject({ link: { state: "paired", confirmedAt: at(50).toISOString() }, photosDeleted: 0, back: false });
     await eye.addPhoto(S, photo(link.id, 80));
     const changed = await eye.revokeEye(S, A, at(100));
     expect(changed).toMatchObject({ was: "paired", photosDeleted: 0, link: { state: "revoked" } });
-    expect((await eye.photos(S, A)).map((p) => p.takenAt)).toEqual([at(40).toISOString(), at(80).toISOString()]);
+    expect((await eye.photos(S, A)).map((p) => p.takenAt)).toEqual([at(80).toISOString()]);
+    expect(await events()).toEqual([
+      { kind: "third_eye_paired", source: "server", detail: { phone: "Chrome on Android" } },
+      { kind: "third_eye_lost", source: "server", detail: { reason: "changed" } },
+    ]);
     // A new code can be made now.
     expect("link" in (await eye.createEyeLink(S, draft(A, 110)))).toBe(true);
   });
 
-  it("of a phone changed before the candidate said yes go with it", async () => {
+  it("of a phone changed before the candidate said yes: there are none, and nothing is recorded", async () => {
     const link = await claimed();
-    await eye.addPhoto(S, photo(link.id, 40));
-    expect(await eye.revokeEye(S, A, at(50))).toMatchObject({ was: "claimed", photosDeleted: 1 });
+    expect(await eye.addPhoto(S, photo(link.id, 40))).toEqual({ kind: "pending" });
+    expect(await eye.revokeEye(S, A, at(50))).toMatchObject({ was: "claimed", photosDeleted: 0 });
     expect(await eye.revokeEye(S, A, at(51))).toBeNull();
+    expect(await events()).toEqual([]);
   });
 
   it("stop at the attempt's limit of each kind", async () => {
     const link = await claimed();
+    await eye.confirmEye(S, A, true, at(20));
     for (let i = 0; i < 2; i += 1) expect((await eye.addPhoto(S, { ...photo(link.id, 40 + i, "room"), max: 2 })).kind).toBe("added");
     expect(await eye.addPhoto(S, { ...photo(link.id, 50, "room"), max: 2 })).toEqual({ kind: "limit" });
     expect((await eye.addPhoto(S, { ...photo(link.id, 51), max: 2 })).kind).toBe("added");
@@ -231,17 +259,58 @@ describe("the phone's photos", () => {
 
   it("come only on the attempt's own pairing", async () => {
     const link = await claimed();
+    await eye.confirmEye(S, A, true, at(20));
     expect(await eye.addPhoto(S, photo(link.id, 40, "phone", B))).toEqual({ kind: "unlinked" });
   });
 
-  it("bring a lost phone back", async () => {
+  it("bring a lost phone back, on the record", async () => {
     const link = await claimed();
     await eye.confirmEye(S, A, true, at(20));
-    expect(await eye.markLost(S, link.id, at(100))).toBe(true);
-    expect(await eye.markLost(S, link.id, at(100))).toBe(false);
+    expect(await eye.markLost(S, link.id, at(100), at(100))).toBe(true);
+    expect(await eye.markLost(S, link.id, at(100), at(100))).toBe(false);
     const back = await eye.addPhoto(S, photo(link.id, 110));
     expect(back).toMatchObject({ kind: "added", back: true, link: { state: "paired" } });
-    expect(await eye.addPhoto(S, photo(link.id, 140))).toMatchObject({ back: false });
+    expect(await eye.addPhoto(S, photo(link.id, 140, "phone", A, Buffer.from("\xff\xd8\xff another frame", "binary")))).toMatchObject({ back: false });
+    expect((await events()).slice(1)).toEqual([
+      { kind: "third_eye_lost", source: "server", detail: { gapMs: 80_000, reason: "silent" } },
+      { kind: "third_eye_back", source: "server", detail: { how: "photo" } },
+    ]);
+    expect(await eye.spanOpen(S, A, "third_eye_lost")).toBe(false);
+  });
+
+  it("end a span of no phone that was opened against a phone watching, whatever opened it", async () => {
+    const link = await claimed();
+    await eye.confirmEye(S, A, true, at(20));
+    // As if the sweep had looked just before the yes, and written after it.
+    await eye.recordEvent(S, A, "third_eye_lost", at(25), { source: "server", detail: { reason: "none" } });
+    expect(await eye.spanOpen(S, A, "third_eye_lost")).toBe(true);
+    expect(await eye.addPhoto(S, photo(link.id, 40))).toMatchObject({ kind: "added", back: true });
+    expect(await eye.spanOpen(S, A, "third_eye_lost")).toBe(false);
+  });
+
+  it("the same desk photo as the two before it, byte for byte, is frozen_camera from the server", async () => {
+    const link = await claimed();
+    await eye.confirmEye(S, A, true, at(20));
+    const other = Buffer.from("\xff\xd8\xff a different frame", "binary");
+    // Room photos are not compared; desk photos are, the attempt's latest two.
+    for (let i = 0; i < 3; i += 1) expect(await eye.addPhoto(S, photo(link.id, 30 + i, "room"))).toMatchObject({ frozen: false });
+    expect(await eye.addPhoto(S, photo(link.id, 40))).toMatchObject({ frozen: false });
+    expect(await eye.addPhoto(S, photo(link.id, 70))).toMatchObject({ frozen: false });
+    const third = await eye.addPhoto(S, photo(link.id, 100));
+    expect(third).toMatchObject({ kind: "added", frozen: true });
+    expect(await eye.addPhoto(S, photo(link.id, 130))).toMatchObject({ frozen: true });
+    expect(await eye.addPhoto(S, photo(link.id, 160, "phone", A, other))).toMatchObject({ frozen: false });
+    expect(await eye.addPhoto(S, photo(link.id, 190))).toMatchObject({ frozen: false });
+    const frozen = (await events()).filter((e) => e.kind === "frozen_camera");
+    expect(frozen).toEqual([
+      { kind: "frozen_camera", source: "server", detail: { camera: "phone", photoId: third.kind === "added" ? third.id : "" } },
+      { kind: "frozen_camera", source: "server", detail: expect.objectContaining({ camera: "phone" }) },
+    ]);
+    // Under the key the rules read for a camera that shows the same picture again and again.
+    await db.exec(`RESET ROLE`);
+    const count = (await db.query<{ n: number }>(`SELECT n FROM proctor_event_counts WHERE attempt_id = 'att-1' AND kind = 'frozen_camera'`)).rows[0];
+    await db.exec(`SET ROLE parikshaa_app`);
+    expect(count?.n).toBe(2);
   });
 });
 
@@ -303,11 +372,61 @@ describe("what the sweep finds", () => {
     expect((await eye.silent(S, "ct-1", at(31))).map((l) => l.id)).toEqual([link.id]);
     // B has no phone; A's is paired.
     expect(await eye.unpaired(S, "ct-1")).toEqual([B]);
-    await eye.recordEvent(S, B, "third_eye_lost", at(30), { source: "server", detail: { reason: "none" } });
+    expect(await eye.markUnpaired(S, B, at(30))).toBe(true);
     expect(await eye.unpaired(S, "ct-1")).toEqual([]);
     // A closed attempt is not watched.
     await ledger.append(S, A, { type: "attempt_submitted", attemptId: A });
     expect(await eye.silent(S, "ct-1", at(91))).toEqual([]);
+  });
+
+  it("a phone quiet since the later of its last photo and the yes", async () => {
+    const link = await claimed(A);
+    await eye.confirmEye(S, A, true, at(160));
+    // A photo kept from before the yes (as a store before this one kept them) does not date the silence.
+    await db.exec(`RESET ROLE`);
+    await sql.query(`UPDATE contest_eye_links SET last_photo_at = $1 WHERE id = $2`, [at(100).toISOString(), link.id]);
+    await db.exec(`SET ROLE parikshaa_app`);
+    expect(await eye.silent(S, "ct-1", at(110))).toEqual([]);
+    expect(await eye.markLost(S, link.id, at(110), at(170))).toBe(false);
+    expect((await eye.silent(S, "ct-1", at(161))).map((l) => l.id)).toEqual([link.id]);
+    expect(await eye.markLost(S, link.id, at(161), at(221))).toBe(true);
+    await db.exec(`RESET ROLE`);
+    const lost = (await db.query<{ detail: unknown }>(`SELECT detail FROM proctor_events WHERE kind = 'third_eye_lost'`)).rows;
+    await db.exec(`SET ROLE parikshaa_app`);
+    expect(lost).toEqual([{ detail: { gapMs: 61_000, reason: "silent" } }]);
+  });
+
+  it("an attempt without a phone only once it has been in the contest a while, and timed once", async () => {
+    await db.exec(`RESET ROLE`);
+    await sql.query(`UPDATE attempts SET created_at = $1 WHERE id = $2`, [at(600).toISOString(), B]);
+    await sql.query(`UPDATE attempts SET created_at = $1 WHERE id = $2`, [at(-600).toISOString(), A]);
+    await db.exec(`SET ROLE parikshaa_app`);
+    // B came in late, at 600 s: still in the lobby's steps by 700 s.
+    expect(await eye.unpaired(S, "ct-1", at(500))).toEqual([A]);
+    expect(await eye.unpaired(S, "ct-1", at(700))).toEqual([A, B]);
+    expect(await eye.markUnpaired(S, A, at(700))).toBe(true);
+    expect(await eye.markUnpaired(S, A, at(715))).toBe(false);
+    expect(await eye.unpaired(S, "ct-1", at(700))).toEqual([B]);
+  });
+
+  it("not an attempt whose candidate said yes after the sweep looked, nor one that closed", async () => {
+    await claimed(A);
+    expect(await eye.unpaired(S, "ct-1")).toEqual([A, B]);
+    await eye.confirmEye(S, A, true, at(20));
+    expect(await eye.markUnpaired(S, A, at(21))).toBe(false);
+    expect(await eye.spanOpen(S, A, "third_eye_lost")).toBe(false);
+    await ledger.append(S, B, { type: "attempt_submitted", attemptId: B });
+    expect(await eye.markUnpaired(S, B, at(21))).toBe(false);
+  });
+
+  it("not a phone whose photo came after the sweep looked", async () => {
+    const link = await claimed(A);
+    await eye.confirmEye(S, A, true, at(20));
+    expect((await eye.silent(S, "ct-1", at(90))).map((l) => l.id)).toEqual([link.id]);
+    // The sweep asked for phones quiet since before 90 s; a photo came at 95 s.
+    await eye.addPhoto(S, photo(link.id, 95));
+    expect(await eye.markLost(S, link.id, at(90), at(150))).toBe(false);
+    expect(await eye.spanOpen(S, A, "third_eye_lost")).toBe(false);
   });
 
   it("not a disqualified candidate's", async () => {

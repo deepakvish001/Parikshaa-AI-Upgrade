@@ -403,7 +403,8 @@ describe("the limits on what a page, a phone and a link may ask (§5.3)", () => 
     for (let i = 1; i <= 61; i += 1) rotating.push((await claim(`ABCD-ABCDEFG${String(i).padStart(3, "0")}`, `2001:db8:1:2::${i.toString(16)}`)).statusCode);
     expect(rotating.filter((c) => c === 404).length).toBe(60);
     expect(rotating[60]).toBe(429);
-    // A flood of one organisation's codes from many addresses shuts out that organisation's claims only.
+    // A flood of made-up codes with one organisation's prefix from many addresses meets 429 itself, for that
+    // organisation's prefix only; a real code is looked up first and never held up (contest-eye-routes.test.ts).
     for (let n = 0; n < 2; n += 1) {
       for (let i = 0; i < 50; i += 1) await claim(`ABCD-FLOOD${n}${String(i).padStart(3, "0")}`, `2001:db8:9:${n + 10}::1`);
     }
