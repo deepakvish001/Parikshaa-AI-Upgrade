@@ -19,12 +19,15 @@ const DAY = `parikshaa-day-${VERSION}`;
 /**
  * The learner's day, as the site reads it — the site, me, home, the plan —
  * and what they read offline: the tracks, the lessons, the problem list and
- * each problem opened (plan row 42).
+ * each problem opened (plan row 42), and the dry runs drawn in them (P25a).
  */
 const KEPT =
-  /^\/api\/practice\/[a-z0-9][a-z0-9-]*(?:\/(?:me|home|plan|focus|revise|tracks(?:\/[a-z0-9-]+)?|lessons\/[a-z0-9-]+|problems(?:\/[a-z0-9-]+)?))?$/;
-/** Learn asks for content in a reading language (tracker row 142q): each language is kept as its own copy. */
-const READING = /^\?textLang=(?:en|hi-Latn)$/;
+  /^\/api\/practice\/[a-z0-9][a-z0-9-]*(?:\/(?:me|home|plan|focus|revise|tracks(?:\/[a-z0-9-]+)?|lessons\/[a-z0-9-]+(?:\/visuals\/[a-z0-9-]+)?|problems(?:\/[a-z0-9-]+(?:\/visuals\/[a-z0-9-]+)?)?))?$/;
+/**
+ * Learn asks for content in a reading language (tracker row 142q): each language is kept as its own copy. A problem
+ * and a lesson come with their dry-run and picture markers kept (`&embeds=1`, P25a), a copy of their own as well.
+ */
+const READING = /^\?textLang=(?:en|hi-Latn)(?:&embeds=1)?$/;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

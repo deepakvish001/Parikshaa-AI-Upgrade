@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
@@ -13,6 +13,9 @@ import { LESSON_SCREEN, screenById, type Tri } from "./screens.ts";
 import { D, fill } from "./text.ts";
 import { langOf, useTextLang } from "./text-lang.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
+import { OptionText, QuestionFigures, questionSources, RichSourcesProvider, RichText, sourcesOf, useRichSources, type CodeAction } from "./visuals.tsx";
+// A type only: the component stays in CodeRun's own chunk (lazy, LessonText).
+import type { CodeRunProps } from "./CodeRun.tsx";
 import "./learn-lesson.css";
 
 /**
@@ -224,6 +227,32 @@ export function saveLesson(lesson: SavedLesson, on: boolean): boolean {
   }
 }
 
+/**
+ * Lane 3D's "Run" beside the lesson's code (CodeRun.tsx: a side tab with the editor, an input box and what the program
+ * printed), in a chunk of its own, fetched with the lesson; till it comes, the same text drawn plain. Where the chunk
+ * does not come (offline, a deploy since the page loaded), plain for good: Learn has no error boundary, and a lazy
+ * import that fails would take the whole page down.
+ */
+const CodeRun = lazy<ComponentType<CodeRunProps>>(() =>
+  import("./CodeRun.tsx").then(
+    (m) => ({ default: m.CodeRun }),
+    () => ({ default: ({ children }: CodeRunProps) => children(() => null) }),
+  ),
+);
+
+/** The lesson's text with its dry runs, pictures and a "Run" beside its code. */
+function LessonText({ slug, body, next }: { readonly slug: string; readonly body: string; readonly next: string }) {
+  const { t } = useLearn();
+  const text = (codeAction?: CodeAction) => <RichText source={body} headingBase={1} codeLines copy={{ label: t(LL.copy), done: t(LL.copied) }} codeAction={codeAction} />;
+  return (
+    <Suspense fallback={text()}>
+      <CodeRun lesson={slug} next={next}>
+        {text}
+      </CodeRun>
+    </Suspense>
+  );
+}
+
 function Frame({ children }: { readonly children: ReactNode }) {
   const { t } = useLearn();
   return (
@@ -274,7 +303,7 @@ export function LessonReader({ slug }: { readonly slug: string }) {
       </Frame>
     );
   }
-  return <Reader lesson={lesson.data} />;
+  return <Reader lesson={lesson.data} refetch={lesson.refetch} />;
 }
 
 /** The track this lesson is read in: the sheet's from the address, else (in launch mode) the launch course, else the plan's, else the site's only one. */
@@ -346,7 +375,7 @@ function SaveButton({ lesson }: { readonly lesson: Lesson }) {
   );
 }
 
-function Reader({ lesson }: { readonly lesson: Lesson }) {
+function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch: () => unknown }) {
   const { t, site, openSahayak, setHere, launch = false } = useLearn();
   const { signedIn } = useLearnData();
   // Ctrl+J and the shell's Sahayak button ask about this lesson too (K2-6); a lesson behind Plus is not read to Sahayak.
@@ -382,6 +411,9 @@ function Reader({ lesson }: { readonly lesson: Lesson }) {
     : track.data === undefined ? null
     : launch ? { to: LAUNCH_HOME, label: t(screenById(LAUNCH_HOME)!.title) }
     : { to: `sheet/${encodeURIComponent(track.data.slug)}`, label: track.data.title };
+  // What the lesson's markers name (P25a, P25b): its dry runs, read from this lesson, and its pictures; the player's code
+  // line in the course's language when it is read in one.
+  const sources = useMemo(() => sourcesOf({ kind: "lesson", slug: lesson.slug }, lesson, { codeLang: course?.lang ?? null, refetch: () => void refetch() }), [lesson, course, refetch]);
   const toInterview = () => {
     const box = paper.current?.querySelector<HTMLElement>(".ll-body .md-interview");
     if (box === null || box === undefined) return;
@@ -389,7 +421,7 @@ function Reader({ lesson }: { readonly lesson: Lesson }) {
     box.scrollIntoView?.({ block: "start", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true ? "auto" : "smooth" });
     box.focus({ preventScroll: true });
   };
-  return (
+  const page = (
     <div className="ll-page">
       <div className="ll-main">
         {online ? null : <Offline />}
@@ -437,7 +469,7 @@ function Reader({ lesson }: { readonly lesson: Lesson }) {
             </section>
           ) : (
             <div className="ln-md ll-body" data-content lang={lang}>
-              <Markdown source={body} headingBase={1} codeLines copy={{ label: t(LL.copy), done: t(LL.copied) }} />
+              <LessonText slug={lesson.slug} body={body} next={next} />
             </div>
           )}
           {lesson.locked ? null : !signedIn ? (
@@ -516,7 +548,7 @@ function Reader({ lesson }: { readonly lesson: Lesson }) {
               {t(LL.interview)}
             </h2>
             <div className="ln-md ll-angle" data-content lang={lang}>
-              <Markdown source={lead} />
+              <RichText source={lead} />
             </div>
             <button type="button" className="ln-btn ln-btn-sm ln-btn-ghost ll-angle-go" onClick={toInterview}>
               {t(LL.interviewGo)}
@@ -539,6 +571,7 @@ function Reader({ lesson }: { readonly lesson: Lesson }) {
       </div>
     </div>
   );
+  return <RichSourcesProvider value={sources}>{page}</RichSourcesProvider>;
 }
 
 function DoneButton({ lesson, offline }: { readonly lesson: Lesson; readonly offline: boolean }) {
@@ -639,6 +672,9 @@ function QuickCheck({ lesson, lang, offline }: { readonly lesson: Lesson; readon
     },
   });
   const q = quiz[Math.min(at, quiz.length - 1)]!;
+  // The question's own pictures (the lesson view lists them with it, under its own keys), not the lesson's.
+  const page = useRichSources();
+  const asked = useMemo(() => (page === null ? null : questionSources(page, q)), [page, q]);
   const outcome = outcomes[q.slug];
   useEffect(() => {
     const where = focus.current;
@@ -684,11 +720,12 @@ function QuickCheck({ lesson, lang, offline }: { readonly lesson: Lesson; readon
           </button>
         </div>
       ) : (
-        <>
+        <RichSourcesProvider value={asked}>
           <fieldset className="ll-q" key={q.slug}>
             <legend className="ln-sr">{fill(t(LL.question), { i: at + 1, n: quiz.length })}</legend>
             <div className="ln-md ll-stem" data-content ref={stemRef} tabIndex={-1}>
-              <Markdown source={q.question.stem} />
+              <RichText source={q.question.stem} />
+              <QuestionFigures images={q.question.images} />
             </div>
             {q.question.kind === "mcq" ? (
               <div className="ll-options">
@@ -713,7 +750,7 @@ function QuickCheck({ lesson, lang, offline }: { readonly lesson: Lesson; readon
                         }}
                       />
                       <span className="ln-grow" data-content>
-                        {option}
+                        <OptionText text={option} />
                       </span>
                       {right === null ? null : right.has(oi) ? <Check aria-hidden="true" className="ll-tick" /> : chosen ? <X aria-hidden="true" className="ll-cross" /> : null}
                     </label>
@@ -734,7 +771,7 @@ function QuickCheck({ lesson, lang, offline }: { readonly lesson: Lesson; readon
               </p>
               {outcome.explanation.trim() === "" ? null : (
                 <div className="ln-md" data-content>
-                  <Markdown source={outcome.explanation} />
+                  <RichText source={outcome.explanation} />
                 </div>
               )}
             </div>
@@ -778,7 +815,7 @@ function QuickCheck({ lesson, lang, offline }: { readonly lesson: Lesson; readon
               </button>
             )}
           </div>
-        </>
+        </RichSourcesProvider>
       )}
     </section>
   );

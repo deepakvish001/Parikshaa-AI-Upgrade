@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import { vi } from "vitest";
-import type { ContestSummary, Home, Note, PlanTask, PlusOverview, ProblemList, Revision, Submission, TextLanguage, TrackView } from "../practice/client.ts";
+import type { ContestSummary, Home, Note, PlanTask, PlusOverview, ProblemList, Revision, Submission, TextLanguage, TrackView, VisualSummary } from "../practice/client.ts";
 import { LearnApp } from "./LearnApp.tsx";
 
 /**
@@ -156,6 +156,21 @@ export function inTextLang<T extends object>(url: URL, base: T, hinglish?: Parti
   const languages: readonly TextLanguage[] = hinglish === undefined ? ["en"] : ["en", "hi-Latn"];
   return asked === "hi-Latn" && hinglish !== undefined ? { ...base, ...hinglish, textLanguage: "hi-Latn", textLanguages: languages } : { ...base, textLanguage: "en", textLanguages: languages };
 }
+
+/**
+ * A dry run as a problem's or lesson's view lists it (P25a), from its doc (a fixture of `@parikshaa/brand/dryrun-fixtures`
+ * in the tests): its alt, size and frames; the hash names the doc.
+ */
+export function visualOf(
+  key: string,
+  doc: { readonly alt: VisualSummary["alt"]; readonly size: { readonly w: number; readonly h: number }; readonly frames: readonly unknown[] },
+  extra: Partial<VisualSummary> = {},
+): VisualSummary {
+  return { key, kind: "dry-run", source: "trace", alt: doc.alt, size: { w: doc.size.w, h: doc.size.h }, frames: doc.frames.length, hash: `hash-${key}`, takenDown: false, ...extra };
+}
+
+/** A dry run's doc as its route answers it (`GET …/visuals/<key>`). */
+export const visualDoc = (summary: VisualSummary, doc: unknown): Handler => () => ({ body: { key: summary.key, kind: summary.kind, source: summary.source, hash: summary.hash, doc } });
 
 /** A route answering in the reading language asked for (`inTextLang`). */
 export const bilingual =

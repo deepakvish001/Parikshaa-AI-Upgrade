@@ -64,6 +64,8 @@ export interface Problem {
   readonly editorialLocked: boolean;
   /** The editorial's dry runs and other visuals: only while the editorial is open. Absent from a server that predates them. */
   readonly visuals?: readonly VisualSummary[];
+  /** Its pictures: the statement's (and its MCQ figures), and the editorial's while that is open. Absent from a server that predates them. */
+  readonly media?: readonly LearnMedia[];
   /** The page's search fields; null when it has none. Absent from a server that predates them. */
   readonly seo?: PageSeo | null;
   readonly acceptance: number | null;
@@ -108,6 +110,23 @@ export interface VisualSummary {
   readonly takenDown: boolean;
 }
 
+/**
+ * A picture as a problem, a lesson or a lesson's quiz question lists it (`[[img:<key>]]` in the Markdown, or an MCQ's
+ * figure under its stem as `stem-<i+1>`; the API's `MediaView`, content-view.ts, plan P23): only those whose lock is
+ * open, never one staff hid. `url` is the large copy (at most 1600 px a side), open or signed for this reader (a signed
+ * one lasts 6 to 12 hours: read the page again for a new one); `small` the 800 px copy for `srcset`, null when the
+ * picture is no larger. Alt and caption are in the language served.
+ */
+export interface LearnMedia {
+  readonly key: string;
+  readonly url: string;
+  readonly width: number;
+  readonly height: number;
+  readonly small: { readonly url: string; readonly width: number; readonly height: number } | null;
+  readonly alt: string;
+  readonly caption: string | null;
+}
+
 /** A visual's doc: `parikshaa.visual/frames@1`, for the player (whose guard checks it). */
 export interface VisualDoc {
   readonly key: string;
@@ -135,6 +154,12 @@ export interface Verdict {
   readonly timeMs: number | null;
   readonly memoryKb: number | null;
   readonly cases: Extract<SubmitOutcome, { compiled: true }>["cases"];
+  /**
+   * Why the judge stopped before the last test: `failures` at the first failing test (the cases are the tests that
+   * ran), `wall` once the submission's time budget ran out, every test before passed (the last case, a time limit,
+   * did not run). Null when every test ran; absent from a server before it.
+   */
+  readonly stopped?: "failures" | "wall" | null;
   readonly submissionId: string;
   readonly firstSolve: boolean;
   /** Coins paid for this submission, where the site keeps them. */
@@ -908,10 +933,15 @@ export interface Lesson {
   readonly estMinutes: number;
   readonly done: boolean;
   readonly locked: boolean;
-  /** Questions checked at once, asked without their answers. */
-  readonly quiz: readonly { readonly slug: string; readonly title: string; readonly question: CandidateQuestion }[];
+  /**
+   * Questions checked at once, asked without their answers. `media`: the question's own pictures, under its own keys
+   * (not the lesson's). Absent from a server that predates them.
+   */
+  readonly quiz: readonly { readonly slug: string; readonly title: string; readonly question: CandidateQuestion; readonly media?: readonly LearnMedia[] }[];
   /** Its dry runs and other visuals: none while locked. Absent from a server that predates them. */
   readonly visuals?: readonly VisualSummary[];
+  /** Its pictures: none while locked. Absent from a server that predates them. */
+  readonly media?: readonly LearnMedia[];
   /** The page's search fields; null when it has none. Absent from a server that predates them. */
   readonly seo?: PageSeo | null;
   /** The reading language this lesson was served in. */

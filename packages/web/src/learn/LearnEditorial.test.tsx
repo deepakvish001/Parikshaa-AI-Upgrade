@@ -6,9 +6,10 @@ import axe from "axe-core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadCodeView } from "@parikshaa/brand/markdown";
 import type { Problem, TrackView } from "../practice/client.ts";
-import { bilingual, fakeApi, PLUS_SOON, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
+import { DRY_RUN_FIXTURES } from "@parikshaa/brand/dryrun-fixtures";
+import { bilingual, fakeApi, PLUS_SOON, renderLearn, SESSION, SITE, visualDoc, visualOf, type FakeApi } from "./fake-api.tsx";
 import { forLanguage } from "./code-language.ts";
-import { approachesOf, editorialDoc, LE, readMinutes, solutionCode, summaryOf } from "./LearnEditorial.tsx";
+import { approachesOf, dryRunsOf, editorialDoc, LE, readMinutes, solutionCode, summaryOf } from "./LearnEditorial.tsx";
 import { LW } from "./LearnWorkspace.tsx";
 import { EDITORIAL_ROUTE, editorialPath, screenOfRoute } from "./screens.ts";
 import { TEXT_KEY } from "./text-lang.ts";
@@ -206,6 +207,11 @@ describe("an editorial's shape", () => {
     expect(summaryOf("```md\n> [!SUMMARY]\n> in code\n```")).toBeNull();
   });
 
+  it("finds the dry runs its text names, each once, never one in code", () => {
+    expect(dryRunsOf("a\n\n[[visual:one]]\n\nb [[visual:two]]\n\n[[visual:one]]\n\n`[[visual:three]]`\n\n```\n[[visual:four]]\n```")).toEqual(["one", "two"]);
+    expect(dryRunsOf("no markers")).toEqual([]);
+  });
+
   it("reads its prose at about 200 words a minute, the code left out", () => {
     expect(readMinutes("word ".repeat(2000))).toBe(10);
     expect(readMinutes(`${"word ".repeat(200)}\n\n\`\`\`cpp\n${"int x; ".repeat(5000)}\n\`\`\``)).toBe(1);
@@ -311,6 +317,31 @@ describe("the editorial's page", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveAttribute("data-content");
     expect(screen.getByRole("heading", { level: 1 })).toHaveAttribute("lang", "en");
     expect(await violations(document.body)).toEqual([]);
+  });
+
+  it("plays the editorial's dry run in its step (P25a): the alt first, the line in the learner's draft's language, else the course's", async () => {
+    const doc = DRY_RUN_FIXTURES.pair;
+    const run = visualOf("pair-dry-run", doc);
+    const withRun = EDITORIAL.replace("Three examples first.", "Three examples first.\n\n[[visual:pair-dry-run]]");
+    api.routes["GET /practice/demo/problems/pair-sum"] = bilingual({ ...PAIR, editorial: withRun, visuals: [run] }, { editorial: HG_EDITORIAL });
+    api.routes["GET /practice/demo/problems/pair-sum/visuals/pair-dry-run"] = visualDoc(run, doc);
+    localStorage.setItem(`parikshaa.practice.${SITE}.draft.pair-sum`, JSON.stringify({ language: "java", source: "class Main {}" }));
+    let article = await page();
+    expect(api.calls.find((c) => c.path === "/practice/demo/problems/pair-sum")).toBeDefined();
+    const dry = await within(article).findByRole("group", { name: /Two pointers on a = / }, { timeout: 4000 });
+    expect(dry.closest("section")).toHaveAttribute("aria-labelledby", "e-3");
+    await userEvent.click(within(dry).getByRole("button", { name: /Code/ }));
+    expect(within(dry).getByLabelText("Java code")).toBeInTheDocument();
+    expect(await violations(article)).toEqual([]);
+    cleanup();
+
+    // In a C++ course, C++ whatever the draft.
+    at("/problems/pair-sum/editorial?course=cpp");
+    article = await page();
+    const inCourse = await within(article).findByRole("group", { name: /Two pointers on a = / }, { timeout: 4000 });
+    await userEvent.click(within(inCourse).getByRole("button", { name: /Code/ }));
+    expect(within(inCourse).getByLabelText("C++ code")).toBeInTheDocument();
+    expect(api.calls.filter((c) => c.path.endsWith("/visuals/pair-dry-run"))).toHaveLength(2);
   });
 
   it("'On this page' lists the steps and the parts of the one being read, and follows the reading", async () => {

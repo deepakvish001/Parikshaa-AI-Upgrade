@@ -41,6 +41,8 @@ export interface RepoProblem {
   readonly editorialTarget: number;
   /** Its dry-run documents (`visuals[]`): the editorial's player, served only with the editorial. */
   readonly visuals: number;
+  /** Its tests as `test_plan` makes them: each literal test, and one for each generator call (`args[]`). */
+  readonly tests: number;
 }
 
 export interface RepoLesson {
@@ -164,6 +166,7 @@ export function readRepo(root = ROOT): Repo {
           editorialForm: str(length?.["form"]) || "standard",
           editorialTarget: typeof length?.["target_words"] === "number" ? length["target_words"] : 0,
           visuals: array(item["visuals"]).length,
+          tests: list(item["test_plan"]).reduce((n, group) => n + array(group["tests"]).length + array(group["args"]).length, 0),
         });
         title(item["title"], hinglish(item)["title"]);
       }

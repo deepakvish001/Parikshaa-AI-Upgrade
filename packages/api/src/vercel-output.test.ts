@@ -55,6 +55,19 @@ describe("the Vercel routes", () => {
     expect(JSON.stringify(vercelConfig(API))).not.toMatch(/[0-9a-f]{64}/);
   });
 
+  it("let the CDN keep one API answer, a Learn picture at its open address, and no signed one (plan P23, F3-A5)", () => {
+    const sha = "0123456789abcdef".repeat(4);
+    for (const name of [`${sha}.webp`, `${sha}-800.webp`]) {
+      const open = routes.find((r) => r.dest !== undefined && new RegExp(r.src!).test(`/api/learn-media/${name}`))!;
+      expect(route(routes, `/api/learn-media/${name}`, FILES).dest).toBe(`${API}/api/learn-media/${name}`);
+      expect(open.headers).toEqual({ "x-vercel-enable-rewrite-caching": "1" });
+      expect(open.transforms).toEqual([{ type: "request.headers", op: "set", target: { key: EDGE_HEADER }, args: `$${EDGE_SECRET_ENV}`, env: [EDGE_SECRET_ENV] }]);
+    }
+    for (const path of [`/api/learn-media/s/${sha}.webp`, `/api/learn-media/${sha}.png`, `/api/learn-media/${sha.toUpperCase()}.webp`, `/api/learn-media/${sha}.webp/x`, "/api/learn-media/"]) {
+      expect(route(routes, path, FILES), path).toMatchObject({ dest: `${API}${path}`, headers: { "x-vercel-enable-rewrite-caching": "0" } });
+    }
+  });
+
   it("serve built files, and each client's shell for its deep links", () => {
     expect(route(routes, "/assets/app-1a2b.js", FILES).dest).toBe("/assets/app-1a2b.js");
     expect(route(routes, "/console/assets/console-9f.js", FILES).dest).toBe("/console/assets/console-9f.js");

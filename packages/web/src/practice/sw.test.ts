@@ -161,10 +161,48 @@ describe("the service worker", () => {
       expect(await (await offline.responded!).json()).toEqual({ title });
     }
     // Any other language, or anything more in the query, goes to the network alone.
-    for (const query of ["?textLang=hi", "?textLang=en&contest=weekly-1"]) {
+    for (const query of ["?textLang=hi", "?textLang=en&contest=weekly-1", "?textLang=en&embeds=0", "?embeds=1", "?textLang=en&embeds=1&x=1"]) {
       const e = event({ request: get(`/api/practice/nit-practice/lessons/arrays${query}`, "pl_asha") });
       listeners["fetch"]!(e);
       expect(e.responded).toBeUndefined();
+    }
+  });
+
+  it("keeps what Learn read with its markers (embeds=1, P25a) as a copy of its own, and the dry runs drawn in it", async () => {
+    const lesson = "/api/practice/nit-practice/lessons/arrays";
+    for (const [path, body] of [
+      [`${lesson}?textLang=en`, { body: "alt text" }],
+      [`${lesson}?textLang=en&embeds=1`, { body: "[[visual:sum]]" }],
+      [`${lesson}?textLang=hi-Latn&embeds=1`, { body: "[[visual:sum]] (Hinglish)" }],
+      [`${lesson}/visuals/sum`, { key: "sum", hash: "h1" }],
+      ["/api/practice/nit-practice/problems/two-sum/visuals/two-sum-dry-run", { key: "two-sum-dry-run", hash: "h2" }],
+    ] as const) {
+      network.mockResolvedValueOnce(json(body));
+      const online = event({ request: get(path, "pl_asha") });
+      listeners["fetch"]!(online);
+      await online.responded;
+    }
+    network.mockRejectedValue(new TypeError("offline"));
+    for (const [path, body] of [
+      [`${lesson}?textLang=hi-Latn&embeds=1`, { body: "[[visual:sum]] (Hinglish)" }],
+      [`${lesson}?textLang=en&embeds=1`, { body: "[[visual:sum]]" }],
+      [`${lesson}?textLang=en`, { body: "alt text" }],
+      [`${lesson}/visuals/sum`, { key: "sum", hash: "h1" }],
+      ["/api/practice/nit-practice/problems/two-sum/visuals/two-sum-dry-run", { key: "two-sum-dry-run", hash: "h2" }],
+    ] as const) {
+      const offline = event({ request: get(path, "pl_asha") });
+      listeners["fetch"]!(offline);
+      expect(await (await offline.responded!).json(), path).toEqual(body);
+    }
+    // Another learner on the same phone gets none of Asha's dry runs.
+    const other = event({ request: get(`${lesson}/visuals/sum`, "pl_ravi") });
+    listeners["fetch"]!(other);
+    await expect(other.responded!).rejects.toThrow("offline");
+    // A doc asked in a contest, or anything past a visual's key, goes to the network alone.
+    for (const path of ["/api/practice/nit-practice/problems/two-sum/visuals/two-sum-dry-run?contest=weekly-1", `${lesson}/visuals/sum/x`, `${lesson}/visuals/Sum`]) {
+      const e = event({ request: get(path, "pl_asha") });
+      listeners["fetch"]!(e);
+      expect(e.responded, path).toBeUndefined();
     }
   });
 

@@ -2,7 +2,7 @@ import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, 
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { Learner, PracticeSite } from "@parikshaa/store";
-import { pageSeo, sendVisual, servedText, textLang, VISUAL_DOC_LIMIT, visualDocSchema, visualListSchema } from "./content-view.js";
+import { embedsQuery, mediaListSchema, pageSeo, sendVisual, servedText, textLang, VISUAL_DOC_LIMIT, visualDocSchema, visualListSchema, wantsEmbeds } from "./content-view.js";
 import type { PracticeService } from "./practice.js";
 import type { PracticeIdentity } from "./practice-identity.js";
 import type { PrepService } from "./prep.js";
@@ -45,6 +45,8 @@ const problemParams = siteParams.extend({ problem: z.string().min(1).max(80) });
 const contestParams = siteParams.extend({ contest: z.string().min(1).max(80) });
 const contestQuery = z.object({ contest: z.string().min(1).max(80).optional() });
 const readingQuery = z.object({ textLang: textLang.optional() });
+/** A page's reading options: its language, and whether its Markdown keeps the markers of what it lists (D9). */
+const pageQuery = readingQuery.extend({ embeds: embedsQuery });
 
 const learnerView = z.object({ id: z.string(), name: z.string(), email: z.string(), emailVerified: z.boolean() });
 const session = z.object({ token: z.string(), expiresAt: z.string(), learner: learnerView });
@@ -72,9 +74,10 @@ const problemView = z.object({
   difficulty,
   tags: z.array(z.string()).readonly(),
   question: S.candidateQuestion.describe("The question as a candidate sees it: no answer key, no hidden test."),
-  editorial: z.string().nullable().describe("Markdown; null until solved, or tried enough times, and never during a contest."),
+  editorial: z.string().nullable().describe("Markdown; null until solved, or tried enough times, and never during a contest. Its markers as `embeds` says."),
   editorialLocked: z.boolean(),
   visuals: visualListSchema.describe("The editorial's dry runs and other visuals ([[visual:<key>]] in it), each a doc at …/visuals/<key>: listed only while the editorial is open, as it is."),
+  media: mediaListSchema,
   seo: pageSeo,
   acceptance: z.number().nullable(),
   solvedBy: z.number(),
@@ -121,6 +124,12 @@ const verdict = z.object({
       }),
     )
     .readonly(),
+  stopped: z
+    .enum(["failures", "wall"])
+    .nullable()
+    .describe(
+      "Why the judge stopped before the last test: `failures` at the first failing test (the cases are the tests that ran; the rest are neither passed nor shown), `wall` once the submission's time budget ran out with every test before passed (the last case, a time limit, did not run). Null when every test ran, and for a choice or number.",
+    ),
   submissionId: z.string(),
   firstSolve: z.boolean(),
   reward: reward.optional(),
@@ -388,16 +397,18 @@ export function registerPracticeRoutes(routes: Routes, deps: PracticeRouteDeps):
       schema: {
         tags: PRACTICE,
         summary: "One problem",
-        description: "With `textLang`, its texts in that language when it has them (code, tests and answers are the same in every language), and which language was served. Every lock holds in every language.",
+        description:
+          "With `textLang`, its texts in that language when it has them (code, tests and answers are the same in every language), and which language was served. Every lock holds in every language. With `embeds=1`, its Markdown keeps a marker for each visual and picture listed; without, each marker comes as its alt text.",
         security: OPEN,
         params: problemParams,
-        querystring: contestQuery.extend(readingQuery.shape),
+        querystring: contestQuery.extend(pageQuery.shape),
         response: { 200: problemView, ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send(await practice.problem(site, request.params.problem, await maybeLearner(site, request), request.query.contest, { textLang: request.query.textLang }));
+      const reading = { textLang: request.query.textLang, embeds: wantsEmbeds(request.query.embeds) };
+      return reply.send(await practice.problem(site, request.params.problem, await maybeLearner(site, request), request.query.contest, reading));
     },
   );
 

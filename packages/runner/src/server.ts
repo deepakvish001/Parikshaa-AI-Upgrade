@@ -51,6 +51,12 @@ const runBody = z.object({
     .optional(),
   resultMarker: z.string().min(4).max(64).optional(),
   fullOutput: z.boolean().optional(),
+  stop: z
+    .object({
+      afterFailures: z.number().int().positive().optional(),
+      wallMs: z.number().int().positive().max(10 * 60_000).optional(),
+    })
+    .optional(),
 });
 
 export interface RunnerServerOptions {

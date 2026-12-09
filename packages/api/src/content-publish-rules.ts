@@ -13,8 +13,9 @@ import type { LessonItem, ManifestTrack, McqItem, Placement, Visual } from "./co
  * The launch preview (coordinator, 30 Nov 2026: put live everything already
  * written) changes D30's first values: v1.1 items publish with the English
  * base showing, their Hinglish and dry runs kept in the data until the
- * Hinglish (P19, P24) and dry-run (P20a) slices show them. Pictures and the
- * reserved pool have no place on Learn yet, so those are still refused.
+ * Hinglish (P19, P24) and dry-run (P20a) slices show them. Pictures publish
+ * since P20b (lane 3A); the reserved pool has no place on Learn yet, so it is
+ * still refused.
  */
 
 /**
@@ -22,7 +23,7 @@ import type { LessonItem, ManifestTrack, McqItem, Placement, Visual } from "./co
  * part (`needs_platform`). The slices that build each part flip it:
  * translations P19, traceVisuals P20a, media P20b, reserved P44.
  */
-export const V11_PUBLISH_READY = { translations: true, traceVisuals: true, media: false, reserved: false } as const;
+export const V11_PUBLISH_READY = { translations: true, traceVisuals: true, media: true, reserved: false } as const;
 
 /**
  * Whether a premium DSA, SQL or MCQ item can be locked for non-Plus learners

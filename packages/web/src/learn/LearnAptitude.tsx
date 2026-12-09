@@ -2,7 +2,6 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefOb
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { BookText, Brain, Sigma } from "lucide-react";
 import { Empty, Meter } from "@parikshaa/brand/kit";
-import { Markdown } from "@parikshaa/brand/markdown";
 import { ApiError } from "../api.ts";
 import type { Problem, ProblemSummary, Standing, Submission } from "../practice/client.ts";
 import { answerText, ChoiceField, statementBody } from "./choice.tsx";
@@ -13,6 +12,7 @@ import { screenById, type Tri } from "./screens.ts";
 import { A, fill } from "./text.ts";
 import { langOf, servedIn, shownIn, useTextLang, type TextLang } from "./text-lang.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
+import { QuestionFigures, RichSourcesProvider, RichText, sourcesOf } from "./visuals.tsx";
 import "./learn-aptitude.css";
 
 /**
@@ -614,12 +614,12 @@ function Question({
     <>
       {head}
       {title}
-      <Answering problem={problem.data} here={here} />
+      <Answering problem={problem.data} refetch={problem.refetch} here={here} />
     </>
   );
 }
 
-function Answering({ problem, here }: { readonly problem: Problem; readonly here: string }) {
+function Answering({ problem, refetch, here }: { readonly problem: Problem; readonly refetch: () => unknown; readonly here: string }) {
   const { t, site, openSahayak } = useLearn();
   const { signedIn, client } = useLearnData();
   const online = useOnline();
@@ -643,8 +643,10 @@ function Answering({ problem, here }: { readonly problem: Problem; readonly here
   const why = check.isError ? trouble(check.error) : null;
   const wrongs = (submissions.data ?? []).filter((s) => s.status !== "passed").length;
   const lang = langOf(problem.textLanguage);
+  // The pictures of the stem, the options and the explanation (P25b).
+  const sources = useMemo(() => sourcesOf({ kind: "problem", slug: problem.slug }, problem, { refetch: () => void refetch() }), [problem, refetch]);
   return (
-    <>
+    <RichSourcesProvider value={sources}>
       {q.passage === null ? null : (
         <section className="la-passage" aria-labelledby={`${id}-passage`}>
           {q.passage.title === undefined ? (
@@ -657,12 +659,14 @@ function Answering({ problem, here }: { readonly problem: Problem; readonly here
             </h3>
           )}
           <div className="ln-md" data-content lang={lang}>
-            <Markdown source={q.passage.text} copy={copy} />
+            <RichText source={q.passage.text} copy={copy} />
+            <QuestionFigures images={q.passage.images} passage />
           </div>
         </section>
       )}
       <div className="ln-md la-stem" data-content lang={lang}>
-        <Markdown source={statementBody(q.stem, problem.title)} copy={copy} />
+        <RichText source={statementBody(q.stem, problem.title)} copy={copy} />
+        <QuestionFigures images={q.images} />
       </div>
       <ChoiceField question={q} value={value} onChange={setValue} label={t(AP.answer)} checked={verdict === undefined ? null : { answer: check.variables ?? "", right }} disabled={check.isPending} />
       <div className="la-check">
@@ -707,7 +711,7 @@ function Answering({ problem, here }: { readonly problem: Problem; readonly here
       </div>
       <Explanation problem={problem} wrongs={wrongs} />
       {signedIn ? <Earlier problem={problem} submissions={submissions.data ?? []} /> : null}
-    </>
+    </RichSourcesProvider>
   );
 }
 
@@ -723,7 +727,7 @@ function Explanation({ problem, wrongs }: { readonly problem: Problem; readonly 
           {t(AP.explanation)}
         </h3>
         <div className="ln-md" data-content lang={langOf(problem.textLanguage)}>
-          <Markdown source={problem.editorial} copy={copy} />
+          <RichText source={problem.editorial} copy={copy} />
         </div>
       </section>
     );

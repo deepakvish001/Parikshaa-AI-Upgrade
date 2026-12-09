@@ -530,7 +530,7 @@ questions → quiz → revision card).
 | `course` | `cn, os, dbms, lld, ood, lang-c, lang-cpp, lang-python, lang-java, lang-javascript, sql, hld`, and (v1.1) `dsa`: the DSA + CP curriculum ([curriculum/DSA-CP.md](curriculum/DSA-CP.md)), whose lessons may teach without runnable code or a hands-on task (S0's first chapters) |
 | `est_minutes`, `outcomes`, `prerequisites`, `next` | 8–15 minutes, 1,200–2,500 words of body (below 800 fails, below 1,200 is a warning); a `dsa` lesson of S0–S5 about 2,500 (§7a) |
 | `sections` | In order, `kind` one of `why, concept, example, misconception, interview, summary, note`; must include `why` (first), `concept`, `misconception`, `interview` (with 2+ `qa`), `summary`; 5–20 sections |
-| `sections[].code` | `{lang, src, runnable, stdin?, expected_output?}`, at most 6 a section; every block with `expected_output` is run on the runner and must print exactly that. Language lessons (`lang-*`): at least one runnable example, every example runs |
+| `sections[].code` | `{lang, src, runnable, stdin?, expected_output?}`, at most 6 a section; every block with `expected_output` is run on the runner and must print exactly that. Language lessons (`lang-*`): at least one runnable example, every example runs. On Learn (lane 3D, 8 Dec 2026) a whole program gets a **Run** (a side tab with the editor, an input box and what it printed): C and C++ with a `main`, Java with `class Main` and its `main`, Python and JavaScript as they are; a fragment gets none. Its `stdin` is published after the code (and its caption) as an "Input:" block, before the "Output:" one, and starts the Run's input box |
 | `sections[].visual` | Diagrams (`mermaid`, `table`, `timeline`, ...) and dry runs, with `alt` (15+ characters) |
 | `quiz` | 3–10 inline MCQs with explanations |
 | `hands_on` | "Khud karo", at most 3: `{id, title, task, lang, starter, solution, tests, checker?}`; solution passes, starter compiles and fails; visible and hidden tests (3 at least). Required for language lessons (`lang-*`) |
@@ -744,15 +744,20 @@ message; the rest of the selection publishes.
 
 | Code | When | Until |
 |---|---|---|
-| `needs_platform` | The item has pictures (`media`, or MCQ `images` from the library) | P20b (pictures on Learn; milestone M2b) |
 | `needs_platform` | The item is `reserved: true` | P44 (the reserved pool) |
 | `premium_unsupported` | A `tier: premium` DSA, SQL or MCQ item: "premium problems are not locked yet: publish it as public, or wait for the problem lock (P40)" | P40 |
 | `premium_unsupported` | A `tier: premium` lesson with quiz questions or hands-on tasks (every lesson has a quiz): they would be published as practice problems any learner can open | P40 |
 | `placement_tier` | A premium lesson inside its track's free modules, or a public lesson after them. **Off today** (`PLACEMENT_TIER_ENFORCED`): `free_modules` is per stage bundle, so nothing is refused for placement | P38 (one `free_modules` for the whole track) |
 
-Translations and traced dry runs **publish** (launch preview, owner 30 Nov 2026: `V11_PUBLISH_READY.translations` and
-`traceVisuals` are on): Learn shows the base language, and a traced dry run's alt text in its place, until P19/P24
-and P20a.
+Translations, dry runs and pictures **publish** (launch preview, owner 30 Nov 2026: `V11_PUBLISH_READY.translations` and
+`traceVisuals`; pictures since lane 3A, 8 Dec 2026: `media`). A dry run Learn can draw (a traced one whose built doc
+matches the item, a lesson's hand-written `frames@1`) is written as a `content_visuals` row, and its `[[visual:id]]`
+marker stays in the text only where that row exists; any other is text, as below. Pictures are written as uses behind
+the lock of the text they are in (statement, editorial, lesson; a lesson's quiz and hands-on problems take the lesson's).
+Learn reads both with `embeds=1`; any other reader gets each marker as its alt text. **Pictures need picture storage:**
+a server without it (production until the `learn-media` bucket is set up, plan O28) refuses an item with a picture at
+intake ("this server keeps no pictures yet"); development and CI keep the bytes in the library's rows. Publish refuses
+an item whose picture was taken down (M2b) or left the library since its check, before anything of it is written.
 
 | Need | Fields | Until then |
 |---|---|---|
@@ -760,14 +765,14 @@ and P20a.
 | Per-item Plus lock | `tier: premium` | Lessons are locked by their place (after the site's free modules, its Plus setting); problems have no lock, so premium problems and premium lessons are refused at publish (above) until P40 |
 | A track's own free modules | manifest `tracks[].free_modules` | Kept for the placement rule (off); Learn uses the site's Plus setting until P38 |
 | Two languages on Learn | `translations`, `manifest.languages`, `tracks[].translations` | Kept with the item and the upload; Learn shows the base language until P19 (and the reading switch, P24) |
-| Traced dry runs | `visuals` with `trace@1` / `frames@1` | Kept; the harness and gate 12 come with P04, the player with P20a |
-| Per-language time limits | `limits.time_ms` | Store the largest as `limits.timeMs` |
+| Traced dry runs | `visuals` with `trace@1` / `frames@1` | Published as `content_visuals` rows with their markers (P20a, lane 3A); the console upload's worker builds a traced one as the content import's visuals command does. One that does not build is a warning: the item passes and shows the alt until the visuals command builds it |
+| Per-language time limits | `limits.time_ms` | Stored as `limits.timeMsByLanguage` (lane 2A), the largest as `limits.timeMs`; the judge takes the answer's language's (P35g) and Learn shows it beside the language (P35u) |
 | Static hint rungs 2–3 | `hints[1..]` | `hints[0]` goes to `hint`; the rest stay in `content_items` |
 | Brute, wrong solutions, generators, validator, test plan, structured constraints | DSA | Kept for the gates; tests materialised into `question.tests` |
 | Large tests in object storage | DSA `random_large`, `anti` | Inline in `question.tests`, each input and expected output ≤ 1 MiB until P37 (tests over 64 KB by hash from a private bucket, the runner up to 16 MiB; plan D25) |
 | Expected outputs from C++ | `expected_from: cpp` | Accepted and kept; the Python reference makes them until P35g |
-| Code tabs and visuals renderer | `[[code-tabs]]`, `[[visual:id]]` | Replace `[[code-tabs]]` with one fenced block per reference; replace a visual with its alt text; an authored dry run (`frames@1`) as its alt in italics and a numbered list of its step captions, a traced one (`trace@1`) as its alt only (plan 142p, 3 Dec 2026; before: a table of frames); `// viz:` and `# viz:` markers stripped from the code tabs, line numbers kept |
-| Pictures from a bundle, pictures on Learn | `media`, `[[img:key]]`, MCQ `images` | MCQ `images` fail gate 2 until P18; an item with pictures is refused at publish until P20b; picture checks at intake in P05 |
+| Code tabs and visuals renderer | `[[code-tabs]]`, `[[visual:id]]` | Replace `[[code-tabs]]` with one fenced block per reference; a dry run Learn draws keeps its `[[visual:id]]` (above); any other visual is text: an authored dry run (`frames@1`) as its alt in italics and a numbered list of its step captions, a traced one (`trace@1`) as its alt only (plan 142p, 3 Dec 2026; before: a table of frames); `// viz:` and `# viz:` markers stripped from the code tabs, line numbers kept |
+| Pictures from a bundle, pictures on Learn | `media`, `[[img:key]]`, MCQ `images` | Taken since lane 3A (P18, P20b): intake reads each file's header only and keeps the file with the upload; the worker phase encodes each new one into the library once (WebP, at most 1600 px a side, and an 800 px copy); publish writes its uses (an MCQ's `images` by hash, listed to Learn as `stem-<n>`). Learn lists and serves them (lane 3B, P23). The repository's import holds a stage folder to the bundle's picture limits a chapter folder at a time (300 pictures, 18 MB, 600 MP; a chapter over them fails alone) and keeps at most 128 MiB of new picture files per import (above it the import is refused whole: upload the chapters from the console); a console ZIP is one bundle. No picture storage: refused at intake (above) |
 | Glossary toggle | `glossary` | Kept with the item; the statement's "Shabdkosh" toggle comes with P46 |
 | Java starter fold | `// fold:start In` … `// fold:end` in a Java starter | Plain comments; the editor folds them from P46 |
 | Stages on Learn | manifest `tracks[].stages` | Kept with the upload's manifest; Learn takes its stages from the curriculum map until P38 |
@@ -778,7 +783,7 @@ and P20a.
 | Company claims | `tags.companies` | `prep_companies` + `prep_company_reports` (source `staff`) for verified ones only |
 | Project and LLD kata page, multi-file editor and runner | `project`, `system-design.kata` | Join files by the bundling rules (section 8) into one runner source |
 | HLD case page, rubric review | `system-design` (hld) | Estimates as `numeric` problems, concept checks as `mcq` problems |
-| Lesson sections as structured blocks | `lesson.sections` | Render to Markdown in `prep_lessons.body` |
+| Lesson sections as structured blocks | `lesson.sections` | Render to Markdown in `prep_lessons.body`: each code block, then its caption, its `stdin` as "Input:" (since lane 3D) and its `expected_output` as "Output:" |
 | Hands-on tasks after a lesson | `lesson.hands_on` | `practice_problems` placed after the lesson in its module |
 
 ## 13. Quick reference: limits

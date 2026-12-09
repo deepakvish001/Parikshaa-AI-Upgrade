@@ -14,6 +14,7 @@ import {
   buildTraceVisual,
   buildVisuals,
   builtVisualsOf,
+  currentVisuals,
   formatVisuals,
   harnessProgram,
   inputSimilarity,
@@ -22,6 +23,7 @@ import {
   storeSource,
   TRACE_GEN,
   traceVisualsOf,
+  visualFailuresOf,
   visualsCurrent,
   visualsExitCode,
   withVisuals,
@@ -429,6 +431,43 @@ describe("an item's built", () => {
     expect(builtVisualsOf(after)).toHaveLength(1);
     expect(visualsCurrent(item, after)).toBe(true);
     expect(visualsCurrent(dsa({ spec: { ...SPEC, frames: { min: 3, max: 11, sample: "spread" } } }), after)).toBe(false);
+  });
+
+  // Lane 3A: the upload's check builds an item's traced dry runs, and a new version that changes none of their inputs
+  // (a writer's new editorial) is not run again for the same refusal; the visuals command runs every one.
+  it("keeps what did not build, by its inputs: not run again for the same ones, run again for others", async () => {
+    const broken = dsa({ java: JAVA.replace("  // viz: fill", "") });
+    let runs = 0;
+    const counting: Run = (request) => {
+      runs++;
+      return local(request);
+    };
+    const first = await buildItemVisuals(broken, counting, { knownFailures: true });
+    expect(first.failed.map((f) => [f.id, f.gen, f.problems])).toEqual([["prefix-dry-run", TRACE_GEN, ["visual prefix-dry-run: step fill has no `// viz: fill` in the java reference"]]]);
+    const built = withVisuals({ tests: [] }, broken, first.visuals, first.failed);
+    expect(visualFailuresOf(built)).toEqual(first.failed);
+    // A new editorial: the same refusal, nothing run.
+    const again = await buildItemVisuals({ ...broken, editorial: "New words.\n\n[[visual:prefix-dry-run]]\n" }, counting, { built, knownFailures: true });
+    expect([again.problems, again.failed, runs]).toEqual([first.problems, first.failed, 0]);
+    // The visuals command does not read them; a fixed reference builds, and the failures go.
+    const fixed = await buildItemVisuals(dsa(), counting, { built, knownFailures: true });
+    expect([fixed.problems, fixed.failed, fixed.visuals.length]).toEqual([[], [], 1]);
+    expect(runs).toBe(2);
+    expect(visualFailuresOf(withVisuals(built, dsa(), fixed.visuals, fixed.failed))).toEqual([]);
+    expect((await buildItemVisuals(broken, counting, { built })).failed).toHaveLength(1);
+  });
+
+  it("gives the visuals whose doc is built for what the item holds now, a made sample read from a built whose tests are in storage too", async () => {
+    // A sample the gates made (no literal test): its input is the built's.
+    const item = { ...dsa(), test_plan: [{ group: "samples", hidden: false, gen: "readings", args: [[4]] }, ...dsa().test_plan.slice(1)] } as unknown as Item;
+    const sample = { id: "samples-1", group: "samples", hidden: false, input: "4\n3 1 4 1\n", expected: "9\n" };
+    const built = await buildItemVisuals(item, local, { built: { tests: [sample] } });
+    expect(built.problems).toEqual([]);
+    const stored = (samples: readonly unknown[]) => withVisuals({ storedTests: { sha256: "0".repeat(64), count: 3, hidden: 2, bytes: 100, samples } }, item, built.visuals);
+    expect(currentVisuals(item, stored([sample])).map((v) => v.id)).toEqual(["prefix-dry-run"]);
+    // Without the sample, or for another caption: none is current, and Learn shows the alt.
+    expect(currentVisuals(item, stored([]))).toEqual([]);
+    expect(currentVisuals({ ...item, translations: { "hi-Latn": { visuals: [{ ...HG, alt: "Naya alt." }] } } }, stored([sample]))).toEqual([]);
   });
 });
 

@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { bundleMediaProblems, collectMedia, libraryProblems, mediaRefProblems, placeOf, type MediaRuleContext } from "./content-media-refs.js";
+import { bundleMediaProblems, chapterMediaProblems, chapterOf, collectMedia, libraryProblems, mediaRefProblems, pictureFileBytes, placeOf, type MediaRuleContext } from "./content-media-refs.js";
 import { ruleProblems, type RuleReport } from "./content-rules.js";
 import { dsaItem, lessonItem, mcqItem } from "./testing/content-fixtures.js";
 import { LIBRARY_PICTURE, pictureMcq } from "./testing/content-v11-fixtures.js";
@@ -99,7 +99,7 @@ describe("mediaRefProblems", () => {
     expect(ruleProblems("mcq", pictureMcq("file"), { ...(await pictureBundle()), languages: ["en", "hi-Latn"] }).errors).toEqual([]);
   });
 
-  it("names the file for M1–M5: not found, outside, an SVG, animated, too large; warnings until P18, errors when they fail", async () => {
+  it("names the file for M1–M5: not found, outside, an SVG, animated, too large; errors since P18, warnings when they do not fail", async () => {
     const svg = Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>");
     const frame = (background: string) => sharp({ create: { width: 40, height: 30, channels: 3, background } }).png().toBuffer();
     const animated = await sharp([await frame("#ff0000"), await frame("#0000ff")], { join: { animated: true } }).gif().toBuffer();
@@ -111,8 +111,8 @@ describe("mediaRefProblems", () => {
       "media[opt-b]: media/next-figure-opt-b.png not found in the bundle",
       "media[opt-c]: media/next-figure-opt-c.png is animated: use a dry-run visual (step by step) or one still picture",
     ];
-    expect(run("mcq", item, bundle)).toEqual({ errors: [], warnings: expected });
-    expect(run("mcq", item, bundle, true)).toEqual({ errors: expected, warnings: [] });
+    expect(run("mcq", item, bundle)).toEqual({ errors: expected, warnings: [] });
+    expect(run("mcq", item, bundle, false)).toEqual({ errors: [], warnings: expected });
     // A path that leaves the bundle (the schema refuses "..", but a validator sees what it is given).
     const outside = { ...item, media: [{ key: "series", file: "../../etc/x.png", alt: "The series of four squares." }], options: ["A", "B", "C", "D"] };
     expect(run("mcq", outside, bundle, true).errors).toEqual(["media[series]: ../../etc/x.png is outside the bundle"]);
@@ -250,5 +250,41 @@ describe("bundleMediaProblems", () => {
     const same = new Map([...assets].map(([k], i) => [k, new Uint8Array([0x89, 0x50, 0x4e, 0x47, i % 2])]));
     same.set("dsa/unnamed.png", new Uint8Array([1, 2, 3]));
     expect(bundleMediaProblems(items, same)).toEqual([]);
+  });
+});
+
+describe("the repository import's picture limits, a chapter at a time", () => {
+  it("finds an item's chapter folder in a stage folder, and none outside one", () => {
+    expect(chapterOf("arrays-basics/problems/two-sum/item.json")).toBe("arrays-basics");
+    expect(chapterOf("arrays-basics/lessons/what-an-array-is/item.json")).toBe("arrays-basics");
+    expect(chapterOf("S1/arrays-basics/problems/two-sum/item.json")).toBe("S1/arrays-basics");
+    // A chapter folder zipped on its own, a single file, a folder of its own shape: one group.
+    expect(chapterOf("problems/two-sum/item.json")).toBe("");
+    expect(chapterOf("items[3]")).toBe("");
+    expect(chapterOf("dsa/p-1/item.json")).toBe("");
+  });
+
+  it("holds each chapter to the bundle's limits on its own, and counts each file's bytes once", () => {
+    // 160 pictures in each of two chapters: 320 in the folder, over 300 as one ZIP, under it a chapter at a time.
+    const chapter = (name: string, from: number, n: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        type: "dsa-problem" as const,
+        file: `${name}/problems/p-${from + i}/item.json`,
+        item: dsaItem({ media: [{ key: "grid", file: "media/grid.png", alt: "A five by five grid of numbers." }], statement: `${dsaItem().statement}\n\n[[img:grid]]` }),
+      }));
+    const a = chapter("ch-a", 0, 160);
+    const b = chapter("ch-b", 160, 160);
+    const assets = new Map([...a, ...b].map((it, i) => [it.file.replace("item.json", "media/grid.png"), new Uint8Array([0x89, 0x50, 0x4e, 0x47, i & 0xff, i >> 8])]));
+    expect(bundleMediaProblems([...a, ...b], assets)).toEqual([expect.stringMatching(/^the bundle has 320 pictures; at most 300/)]);
+    expect(chapterMediaProblems([...a, ...b], assets)).toEqual([]);
+    // A chapter over them on its own: that chapter, with its items, and no other.
+    const c = chapter("ch-c", 320, 301);
+    for (const [i, it] of c.entries()) assets.set(it.file.replace("item.json", "media/grid.png"), new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0xee, i & 0xff, i >> 8]));
+    const over = chapterMediaProblems([...a, ...c, ...b], assets);
+    expect(over.map((o) => [o.chapter, o.items.length, o.problems])).toEqual([["ch-c", 301, [expect.stringMatching(/^the chapter ch-c: the bundle has 301 pictures; at most 300/)]]]);
+    // The bytes an import would keep: each distinct file once.
+    expect(pictureFileBytes(a, assets)).toBe(160 * 6);
+    const twice = [...a.slice(0, 2), { ...a[0]!, file: "ch-a/problems/p-0/item.json" }];
+    expect(pictureFileBytes(twice, assets)).toBe(2 * 6);
   });
 });

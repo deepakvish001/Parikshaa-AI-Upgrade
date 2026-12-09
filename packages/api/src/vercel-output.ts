@@ -84,6 +84,10 @@ export function vercelConfig(apiOrigin: string, options: VercelConfigOptions = {
       { src: "^/(?!console(?:/|$)|practice/|api(?:/|$)).*$", headers: { "content-security-policy": pagePolicy("/") }, continue: true },
       // Built files carry a hash in their name: they never change.
       { src: "^/(?:console/)?assets/.*$", headers: { "cache-control": "public, max-age=31536000, immutable" }, continue: true },
+      // Learn's open pictures (plan P23, F3-A5): the one API answer the CDN may keep, as long as its own headers say: a
+      // day, deleted by its tag at a takedown, when the API has a purge set up (O34); else no-store, kept by nobody.
+      // A signed picture (/api/learn-media/s/…) is not this route's: it falls to the next one.
+      { src: "^/api/learn-media/([0-9a-f]{64}(?:-800)?\\.webp)$", dest: `${origin}/api/learn-media/$1`, transforms: edge, headers: { "x-vercel-enable-rewrite-caching": "1" } },
       // The API: JSON, PDFs, photos, the live stream, LTI and sign-in callbacks.
       { src: "^/api(/.*)?$", dest: `${origin}/api$1`, transforms: edge, headers: uncached },
       // The Android app's link to this site (docs/PLAY-STORE.md) is the API's to answer.

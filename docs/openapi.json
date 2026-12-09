@@ -22903,7 +22903,7 @@
         "tags": [
           "Practice"
         ],
-        "description": "With `textLang`, its texts in that language when it has them (code, tests and answers are the same in every language), and which language was served. Every lock holds in every language.",
+        "description": "With `textLang`, its texts in that language when it has them (code, tests and answers are the same in every language), and which language was served. Every lock holds in every language. With `embeds=1`, its Markdown keeps a marker for each visual and picture listed; without, each marker comes as its alt text.",
         "parameters": [
           {
             "schema": {
@@ -22927,6 +22927,19 @@
             "name": "textLang",
             "required": false,
             "description": "The reading language: en (English) or hi-Latn (Hinglish). Left out: each text in its own language, and the response as without it."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ]
+            },
+            "in": "query",
+            "name": "embeds",
+            "required": false,
+            "description": "1: the Markdown keeps a [[visual:<key>]] or [[img:<key>]] marker for each visual and picture listed, for a reader that draws them. Left out (or 0): every marker comes as its alt text."
           },
           {
             "schema": {
@@ -23757,7 +23770,7 @@
                       "description": "The question as a candidate sees it: no answer key, no hidden test."
                     },
                     "editorial": {
-                      "description": "Markdown; null until solved, or tried enough times, and never during a contest.",
+                      "description": "Markdown; null until solved, or tried enough times, and never during a contest. Its markers as `embeds` says.",
                       "type": [
                         "string",
                         "null"
@@ -23847,6 +23860,78 @@
                           "frames",
                           "hash",
                           "takenDown"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "media": {
+                      "readOnly": true,
+                      "description": "Its pictures, each behind the same lock as the text it is in: a statement's with the problem, an editorial's with the editorial, a lesson's with the lesson. One staff hid, or behind a shut lock, is not listed: its marker is its alt text. An MCQ's figures under its stem (`question.images[i]`, no marker) are listed too, key `stem-<i+1>`.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "description": "Its key in the Markdown: [[img:<key>]]."
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "The picture, at most 1600 px a side: /api/learn-media/<sha>.webp for one anyone may see, else a signed /api/learn-media/s/… address for this reader, good for 6 to 12 hours (read the page again for a new one)."
+                          },
+                          "width": {
+                            "type": "number"
+                          },
+                          "height": {
+                            "type": "number"
+                          },
+                          "small": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string"
+                                  },
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "url",
+                                  "width",
+                                  "height"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The 800 px copy, for srcset; null when the picture is 800 px or less."
+                          },
+                          "alt": {
+                            "type": "string",
+                            "description": "In the language served."
+                          },
+                          "caption": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "url",
+                          "width",
+                          "height",
+                          "small",
+                          "alt",
+                          "caption"
                         ],
                         "additionalProperties": false
                       }
@@ -23965,6 +24050,7 @@
                     "editorial",
                     "editorialLocked",
                     "visuals",
+                    "media",
                     "seo",
                     "acceptance",
                     "solvedBy",
@@ -25005,6 +25091,21 @@
                         "additionalProperties": false
                       }
                     },
+                    "stopped": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "failures",
+                            "wall"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Why the judge stopped before the last test: `failures` at the first failing test (the cases are the tests that ran; the rest are neither passed nor shown), `wall` once the submission's time budget ran out with every test before passed (the last case, a time limit, did not run). Null when every test ran, and for a choice or number."
+                    },
                     "submissionId": {
                       "type": "string"
                     },
@@ -25041,6 +25142,7 @@
                     "timeMs",
                     "memoryKb",
                     "cases",
+                    "stopped",
                     "submissionId",
                     "firstSolve"
                   ],
@@ -33906,6 +34008,150 @@
         }
       }
     },
+    "/learn-media/{name}": {
+      "get": {
+        "summary": "A picture anyone who can read its page may see",
+        "tags": [
+          "Learn media"
+        ],
+        "description": "The statement picture of a published, public problem, as its page lists it (`media[].url`). No session and no query string (any query string is a 404). Kept by the browser an hour, and by the CDN a day when the server can empty the CDN's copy at a takedown (else the CDN keeps none); `ETag` is the bytes' hash (`If-None-Match` → 304). Refused (unknown, hidden, taken down, not open): 404, kept by nobody.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "description": "`<sha256>.webp`, or `<sha256>-800.webp` for the 800 px copy (the picture itself when it has none)."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "304": {
+            "description": "Not modified: the copy whose ETag was sent is this one."
+          },
+          "404": {
+            "description": "Not a picture this address may show: one 404 for every reason, kept by nobody.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Not a picture this address may show: one 404 for every reason, kept by nobody."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/learn-media/s/{name}": {
+      "get": {
+        "summary": "A picture behind a lock, at the signed address its page gave",
+        "tags": [
+          "Learn media"
+        ],
+        "description": "A lesson's, an editorial's or a contest-only problem's picture, at the address its page lists (`media[].url`) once the lock that guards its text has said yes: `e` (expiry, Unix seconds), `u` (the reader it was minted for) and `s` (the signature). Good for 6 to 12 hours; read the page again for a new one. Kept privately by the browser until then, never by the CDN. 600 a minute for one reader. Refused (a bad or old signature, unknown, taken down): 404, kept by nobody.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "description": "`<sha256>.webp`, or `<sha256>-800.webp` for the 800 px copy (the picture itself when it has none)."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "304": {
+            "description": "Not modified: the copy whose ETag was sent is this one."
+          },
+          "404": {
+            "description": "Not a picture this address may show: one 404 for every reason, kept by nobody.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Not a picture this address may show: one 404 for every reason, kept by nobody."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A failed request. `error` is a stable code; `message` is for people.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A failed request. `error` is a stable code; `message` is for people."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/practice/{site}/placement": {
       "get": {
         "summary": "Eight placement questions: three easy, three medium, two hard, without their answers",
@@ -35650,7 +35896,7 @@
         "tags": [
           "Prep"
         ],
-        "description": "With `textLang`, its title, body and quiz in that language where they have one (an option keeps its position), and which language was served. A lesson that needs Plus is blanked in every language.",
+        "description": "With `textLang`, its title, body and quiz in that language where they have one (an option keeps its position), and which language was served. A lesson that needs Plus is blanked in every language. With `embeds=1`, its Markdown keeps a marker for each visual and picture listed; without, each marker comes as its alt text.",
         "parameters": [
           {
             "schema": {
@@ -35664,6 +35910,19 @@
             "name": "textLang",
             "required": false,
             "description": "The reading language: en (English) or hi-Latn (Hinglish). Left out: each text in its own language, and the response as without it."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ]
+            },
+            "in": "query",
+            "name": "embeds",
+            "required": false,
+            "description": "1: the Markdown keeps a [[visual:<key>]] or [[img:<key>]] marker for each visual and picture listed, for a reader that draws them. Left out (or 0): every marker comes as its alt text."
           },
           {
             "schema": {
@@ -35703,7 +35962,7 @@
                     },
                     "body": {
                       "type": "string",
-                      "description": "Markdown; empty while locked."
+                      "description": "Markdown; empty while locked. Its markers as `embeds` says."
                     },
                     "videoUrl": {
                       "type": [
@@ -36509,12 +36768,85 @@
                                 "additionalProperties": false
                               }
                             ]
+                          },
+                          "media": {
+                            "readOnly": true,
+                            "description": "The question's pictures, signed, open with the lesson.",
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "key": {
+                                  "type": "string",
+                                  "description": "Its key in the Markdown: [[img:<key>]]."
+                                },
+                                "url": {
+                                  "type": "string",
+                                  "description": "The picture, at most 1600 px a side: /api/learn-media/<sha>.webp for one anyone may see, else a signed /api/learn-media/s/… address for this reader, good for 6 to 12 hours (read the page again for a new one)."
+                                },
+                                "width": {
+                                  "type": "number"
+                                },
+                                "height": {
+                                  "type": "number"
+                                },
+                                "small": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "url": {
+                                          "type": "string"
+                                        },
+                                        "width": {
+                                          "type": "number"
+                                        },
+                                        "height": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "url",
+                                        "width",
+                                        "height"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "The 800 px copy, for srcset; null when the picture is 800 px or less."
+                                },
+                                "alt": {
+                                  "type": "string",
+                                  "description": "In the language served."
+                                },
+                                "caption": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "key",
+                                "url",
+                                "width",
+                                "height",
+                                "small",
+                                "alt",
+                                "caption"
+                              ],
+                              "additionalProperties": false
+                            }
                           }
                         },
                         "required": [
                           "slug",
                           "title",
-                          "question"
+                          "question",
+                          "media"
                         ],
                         "additionalProperties": false
                       }
@@ -36604,6 +36936,78 @@
                         "additionalProperties": false
                       }
                     },
+                    "media": {
+                      "readOnly": true,
+                      "description": "The lesson's pictures ([[img:<key>]] in its body), each at a signed address: a lesson's are never open (its Plus lock moves with the track). Empty while locked.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "description": "Its key in the Markdown: [[img:<key>]]."
+                          },
+                          "url": {
+                            "type": "string",
+                            "description": "The picture, at most 1600 px a side: /api/learn-media/<sha>.webp for one anyone may see, else a signed /api/learn-media/s/… address for this reader, good for 6 to 12 hours (read the page again for a new one)."
+                          },
+                          "width": {
+                            "type": "number"
+                          },
+                          "height": {
+                            "type": "number"
+                          },
+                          "small": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string"
+                                  },
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "url",
+                                  "width",
+                                  "height"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The 800 px copy, for srcset; null when the picture is 800 px or less."
+                          },
+                          "alt": {
+                            "type": "string",
+                            "description": "In the language served."
+                          },
+                          "caption": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "url",
+                          "width",
+                          "height",
+                          "small",
+                          "alt",
+                          "caption"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "seo": {
                       "anyOf": [
                         {
@@ -36669,6 +37073,7 @@
                     "locked",
                     "quiz",
                     "visuals",
+                    "media",
                     "seo"
                   ],
                   "additionalProperties": false

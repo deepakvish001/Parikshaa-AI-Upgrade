@@ -4,7 +4,8 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Lesson } from "../practice/client.ts";
-import { DSA, fakeApi, inTextLang, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
+import { DRY_RUN_FIXTURES } from "@parikshaa/brand/dryrun-fixtures";
+import { DSA, fakeApi, inTextLang, renderLearn, SESSION, SITE, visualDoc, visualOf, type FakeApi } from "./fake-api.tsx";
 import { ideaProblems, interviewLead, LL, rightOptions, safeVideo, SAVED_LESSONS, savedLessons } from "./LearnLesson.tsx";
 import { TEXT_KEY } from "./text-lang.ts";
 import { fill } from "./text.ts";
@@ -215,6 +216,83 @@ describe("the lesson reader", () => {
     at("/lessons/binary-search");
     renderLearn();
     await waitFor(() => expect(screen.getByText("This shows once the network is back.")).toBeInTheDocument());
+  });
+
+  it("draws its dry run in its section, read with its markers (embeds=1), and its quiz's pictures (P25a, P25b)", async () => {
+    const doc = DRY_RUN_FIXTURES.pair;
+    const run = visualOf("halving", doc);
+    // As the lesson view lists them (prep.ts): the lesson's pictures beside it, each quiz question's with it, under the
+    // question's own keys; a lesson picture may share a key with one of the quiz's and is never drawn in its place.
+    const own = { key: "range", url: `/api/learn-media/s/${"d".repeat(64)}.webp?e=1&u=l1&s=y`, width: 400, height: 200, small: null, alt: "The lesson's own range", caption: null };
+    const graph = { key: "range", url: `/api/learn-media/s/${"c".repeat(64)}.webp?e=1&u=l1&s=x`, width: 400, height: 200, small: null, alt: "A range halved", caption: null };
+    api.routes["GET /practice/demo/lessons/binary-search"] = () => ({
+      body: {
+        ...LESSON,
+        body: "## Halving\n\nWatch it.\n\n[[visual:halving]]\n\nThat is all.",
+        visuals: [run],
+        media: [own],
+        quiz: [{ slug: "pair-sum", title: "Pair", question: mcq("Which picture shows the range?\n\n[[img:range]]", ["[[img:range]]", "None"]), media: [graph] }],
+      },
+    });
+    api.routes["GET /practice/demo/lessons/binary-search/visuals/halving"] = visualDoc(run, doc);
+    at("/lessons/binary-search");
+    const { container } = renderLearn();
+    const article = await screen.findByRole("article", { name: LESSON.title });
+    expect(api.calls.find((c) => c.path === "/practice/demo/lessons/binary-search")).toBeDefined();
+    const dry = await within(article).findByRole("group", { name: /Two pointers on a = / }, { timeout: 4000 });
+    expect(dry).toBeInTheDocument();
+    expect(article).toHaveTextContent("That is all.");
+    expect(article.textContent).not.toContain("[[");
+    expect(api.calls.filter((c) => c.path.includes("/visuals/")).map((c) => c.path)).toEqual(["/practice/demo/lessons/binary-search/visuals/halving"]);
+    // The quiz: the stem's picture, and an option that is a picture, named by its alt.
+    const quiz = screen.getByRole("region", { name: en(LL.quiz) });
+    expect(within(quiz).getByRole("radio", { name: "A range halved" })).toBeInTheDocument();
+    const stem = await within(quiz).findByRole("button", { name: /Enlarge picture/ });
+    expect(within(stem).getByRole("img", { name: "A range halved" })).toHaveAttribute("src", graph.url);
+    expect(within(quiz).queryByRole("img", { name: own.alt })).toBeNull();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("draws a quiz question's figures under its stem (images[], no marker): its own listed one as a picture, one not listed as its alt", async () => {
+    const [mine, hidden] = ["d", "e"].map((c) => c.repeat(64));
+    // As the lesson view lists a quiz question's figure: with the question, its use `stem-1`, signed.
+    const figure = { key: "stem-1", url: `/api/learn-media/s/${mine}.webp?e=1&u=l1&s=y`, width: 400, height: 200, small: null, alt: "Bars of heights 3, 1, 2", caption: null };
+    const question = { ...mcq("Which bar is tallest?", ["The first", "The second"]), images: [{ media: mine, alt: "Bars of heights 3, 1, 2" }, { media: hidden, alt: "The same bars, sorted" }] } as unknown as Lesson["quiz"][number]["question"];
+    api.routes["GET /practice/demo/lessons/binary-search"] = () => ({
+      body: { ...LESSON, media: [], quiz: [{ slug: "bars", title: "Bars", question, media: [figure] }] },
+    });
+    at("/lessons/binary-search");
+    const { container } = renderLearn();
+    await screen.findByRole("article", { name: LESSON.title });
+    const quiz = screen.getByRole("region", { name: en(LL.quiz) });
+    const enlarge = await within(quiz).findByRole("button", { name: /Enlarge picture/ });
+    expect(within(enlarge).getByRole("img", { name: figure.alt })).toHaveAttribute("src", figure.url);
+    const alt = within(quiz).getByRole("figure", { name: "Picture" });
+    expect(alt).toHaveTextContent("The same bars, sorted");
+    expect(alt.closest(".ll-stem")).not.toBeNull();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("asks for the lesson with its markers kept (embeds=1) in the reading language", async () => {
+    at("/lessons/binary-search");
+    renderLearn();
+    await screen.findByRole("article", { name: LESSON.title });
+    const asked = (vi.mocked(fetch).mock.calls.map(([input]) => String(input)) as string[]).filter((u) => u.includes("/lessons/binary-search?"));
+    expect(asked).toEqual([`/api/practice/demo/lessons/binary-search?textLang=en&embeds=1`]);
+  });
+
+  // Lane 3D's "Run" (CodeRun.tsx) beside the lesson's code, wired here: for a whole program, as publishing writes a
+  // lesson's (its caption, the input it reads, its output), not for a fragment in the text.
+  it("puts a Run beside the lesson's whole programs (lane 3D), not its fragments, the text drawn plain till it comes", async () => {
+    const program = '#include <iostream>\nint main() { int n; std::cin >> n; std::cout << n * 2 << "\\n"; }';
+    const body = `${LESSON.body}\n\n\`\`\`cpp\n${program}\n\`\`\`\n\n*Doubles a number.*\n\nInput:\n\n\`\`\`text\n21\n\`\`\`\n\nOutput:\n\n\`\`\`text\n42\n\`\`\``;
+    api.routes["GET /practice/demo/lessons/binary-search"] = () => ({ body: { ...LESSON, body } });
+    at("/lessons/binary-search");
+    renderLearn();
+    const article = await screen.findByRole("article", { name: LESSON.title });
+    expect(await within(article).findAllByRole("button", { name: /Run this C\+\+ code/ })).toHaveLength(1);
+    expect(article.querySelector("pre")).toHaveTextContent("int mid");
+    expect(article).toHaveTextContent("int main()");
   });
 
   it("opens only http(s) videos", () => {
