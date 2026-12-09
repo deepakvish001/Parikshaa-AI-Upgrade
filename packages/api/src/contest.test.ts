@@ -3,7 +3,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { attemptId as toAttemptId, candidateId, examId as toExamId, orgId, type CodeQuestion, type CodeTest, type Exam } from "@parikshaa/core";
-import { RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult } from "@parikshaa/runner";
+import { MAX_TESTS, RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult } from "@parikshaa/runner";
 import { MemoryBlobs, PracticeStore, pgliteExecutor, type IdentityStore } from "@parikshaa/store";
 import type { EmailMessage } from "./delivery.js";
 import { InviteCodes } from "./invite-codes.js";
@@ -31,21 +31,25 @@ const asked: RunRequest[] = [];
 const mailed: EmailMessage[] = [];
 /** While true, the judge is down: every program is refused as a busy judge's would be. */
 let judgeDown = false;
+/** While true, every test passes whatever the source says (a rejudge that changes verdicts). */
+let allPass = false;
 /**
- * A runner that judges by what the source says: COMPILE_ERROR does not compile; WRONG_AT_<n> fails test n and every one
- * after it; anything else passes. It runs every test it is given, as Judge0 would: the service applies the stop rule.
+ * A runner that judges by what the source says: COMPILE_ERROR does not compile; WRONG_AT_<n> fails test n (the number in
+ * its id: s1, h2, …, sample-1; else its place) and every one after it; anything else passes. It runs every test it is given, as Judge0 would: the service applies the stop rule.
+ * It refuses what the real runner refuses (runner/src/server.ts): more than 100 tests without a stop rule's wallMs.
  */
 const runner: CodeRunner = {
   run: async (request: RunRequest): Promise<RunResult> => {
     if (judgeDown) throw new RunnerUnavailable("The judge is down");
+    if (request.tests.length > MAX_TESTS && request.stop?.wallMs === undefined) throw new RunnerUnavailable("The code runner answered 400: At most 100 tests, or 4000 with a stop rule's wallMs", 400);
     asked.push(request);
     if (request.source.includes("COMPILE_ERROR")) return { compiled: false, compileOutput: "error: expected ';'" };
-    const failAt = /WRONG_AT_(\d+)/.exec(request.source)?.[1];
+    const failAt = allPass ? undefined : /WRONG_AT_(\d+)/.exec(request.source)?.[1];
     return {
       compiled: true,
       tests: request.tests.map((t, i) => ({
         id: t.id,
-        status: failAt !== undefined && i + 1 >= Number(failAt) ? ("wrong_answer" as const) : ("passed" as const),
+        status: failAt !== undefined && (Number(/\d+$/.exec(t.id)?.[0] ?? i + 1) >= Number(failAt)) ? ("wrong_answer" as const) : ("passed" as const),
         timeMs: 123 + i,
         memoryKb: 5000 + i,
         stdout: `printed ${t.input}`,
@@ -200,13 +204,21 @@ describe("a proctored contest, from its draft to its published results", () => {
     expect(notReady.json()).toMatchObject({ error: "not_ready" });
     expect((notReady.json() as { missing: { item: string }[] }).missing.map((m) => m.item)).toContain("problems_checked");
 
-    // A reference on every test: B's 150 stored tests reach the runner, at each language's own time limit.
+    // A reference on every test: B's 150 stored tests reach the runner, at each language's own time limit, in requests of
+    // at most 100 (no stop rule: a check runs every test, and the runner takes more than 100 only with a wallMs).
     asked.length = 0;
-    const checkB = await ok<{ passed: number; total: number; checkedAt: string | null }>("POST", `/contests/${contestId}/problems/B/check`, owner, { language: "cpp", source: "int main() {}" });
+    const checkB = await ok<{ passed: number; total: number; checkedAt: string | null; cases: { number: number; status: string }[] }>("POST", `/contests/${contestId}/problems/B/check`, owner, { language: "cpp", source: "int main() {}" });
     expect(checkB).toMatchObject({ passed: 150, total: 150 });
     expect(checkB.checkedAt).not.toBeNull();
-    expect(asked.at(-1)!.tests).toHaveLength(150);
+    expect(asked.map((r) => r.tests.length)).toEqual([100, 50]);
+    expect(asked.flatMap((r) => r.tests.map((t) => t.id))).toEqual(Array.from({ length: 150 }, (_, i) => (i === 0 ? "s1" : `h${i + 1}`)));
+    expect(checkB.cases.map((c) => c.status)).toEqual(Array.from({ length: 150 }, () => "passed"));
     expect(asked.at(-1)!.limits?.timeMs).toBe(1000);
+    // A failure in the second part is found where it is.
+    const lateFail = await ok<{ passed: number; checkedAt: string | null; cases: { number: number; status: string }[] }>("POST", `/contests/${contestId}/problems/B/check`, owner, { language: "cpp", source: "WRONG_AT_140" });
+    expect(lateFail.passed).toBe(139);
+    expect(lateFail.cases.find((c) => c.status !== "passed")?.number).toBe(140);
+    expect(lateFail.checkedAt).toBeNull();
     await ok("POST", `/contests/${contestId}/problems/A/check`, owner, { language: "python", source: "print(1)" });
     expect(asked.at(-1)!.limits?.timeMs).toBe(3000);
     const failing = await ok<{ passed: number; checkedAt: string | null }>("POST", `/contests/${contestId}/problems/A/check`, owner, { language: "python", source: "WRONG_AT_3" });
@@ -589,7 +601,7 @@ describe("a proctored contest, from its draft to its published results", () => {
     await service.submitAttempt(access);
     asked.length = 0;
     expect(await service.grade(actor, id)).toBe(100);
-    // Read from storage: all 120 tests ran.
-    expect(asked.some((r) => r.tests.length === 120)).toBe(true);
+    // Read from storage: all 120 tests ran, in requests the runner takes (at most 100 without a stop rule's time).
+    expect(asked.map((r) => r.tests.length)).toEqual([100, 20]);
   });
 });

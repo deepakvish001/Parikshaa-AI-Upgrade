@@ -105,6 +105,16 @@ export interface RunRequest {
   readonly stop?: StopRule;
 }
 
+/**
+ * Most tests in one request: 100, as always; a request with a stop rule bounded by time (`stop.wallMs`, a contest's
+ * Submit, docs/learn/CONTEST.md §5.5) may have up to 4,000, since it stops when its time is spent (server.ts refuses
+ * anything else with 400). The API sends more than 100 without a wallMs in parts of at most 100 (service.ts).
+ */
+export const MAX_TESTS = 100;
+export const MAX_TESTS_WITH_WALL = 4000;
+/** The longest a stop rule's time may be: a minute and a half. */
+export const MAX_WALL_MS = 90_000;
+
 /** {@link RunRequest.stop}. */
 export interface StopRule {
   /** Stop once this many tests have failed. */

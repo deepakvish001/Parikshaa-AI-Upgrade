@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
 import { z } from "zod";
-import { execute, MAX_LIMITS, SlotUnclean, type RunRequest, type SandboxOptions, type Slot } from "./execute.js";
+import { execute, MAX_LIMITS, MAX_TESTS, MAX_TESTS_WITH_WALL, MAX_WALL_MS, SlotUnclean, type RunRequest, type SandboxOptions, type Slot } from "./execute.js";
 import { LANGUAGES } from "./languages.js";
 
 /**
@@ -21,14 +21,8 @@ import { LANGUAGES } from "./languages.js";
  * request that came one at a time, as an import's do.
  */
 
-/**
- * Most tests in one request: 100, as always; a request with a stop rule bounded by time (`stop.wallMs`, a contest's
- * Submit, docs/learn/CONTEST.md §5.5) may have up to 4,000, since it stops when its time is spent.
- */
-export const MAX_TESTS = 100;
-export const MAX_TESTS_WITH_WALL = 4000;
-/** The longest a stop rule's time may be: a minute and a half. */
-export const MAX_WALL_MS = 90_000;
+// The request's limits (execute.ts, where the API reads them too): 100 tests, or 4,000 with a stop rule's wallMs.
+export { MAX_TESTS, MAX_TESTS_WITH_WALL, MAX_WALL_MS };
 
 const runBody = z.object({
   language: z.enum(LANGUAGES),

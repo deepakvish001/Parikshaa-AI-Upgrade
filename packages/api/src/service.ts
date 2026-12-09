@@ -60,7 +60,7 @@ import type {
   UsageReport,
 } from "@parikshaa/store";
 import { AppendRefused, LedgerStore, candidateScope, staffScope } from "@parikshaa/store";
-import { RunnerUnavailable, stopApplied, type CodeRunner, type RunResult, type StopRule, type TestResult } from "@parikshaa/runner";
+import { MAX_TESTS, MAX_WALL_MS, RunnerUnavailable, stopApplied, type CodeRunner, type RunResult, type StopRule, type TestResult } from "@parikshaa/runner";
 import { assessReply, DEFAULT_MODEL, generateProbe, gradeWithRubric, measure, type EngineOptions, type ReportedUsage } from "@parikshaa/viva";
 import { can, type Actor, type Permission } from "./staff-auth.js";
 import { JudgeQueue, type JudgeOptions } from "./judge-queue.js";
@@ -246,6 +246,35 @@ export interface CandidatePart {
   readonly state: "done" | "current" | "upcoming";
   /** When the current part's own time is up; null for an untimed part. */
   readonly endsAt: Timestamp | null;
+}
+
+/**
+ * A stop rule the runner takes for `tests` tests (runner/src/server.ts): more than MAX_TESTS only with a time bound, so a
+ * rule without one is given the longest (a rule from stopRuleOf always has its own). None stays none: {@link inParts}.
+ */
+export function withinRunner(stop: StopRule | null, tests: number): StopRule | null {
+  if (stop === null || tests <= MAX_TESTS || stop.wallMs !== undefined) return stop;
+  return { ...stop, wallMs: MAX_WALL_MS };
+}
+
+/**
+ * Run `tests` through `run`, in parts of at most MAX_TESTS when there is no stop rule (a reference's check, grading: every
+ * test, however many; the runner refuses more than MAX_TESTS in one request without a stop rule's time). The parts' results
+ * in order, as one; a part that does not compile is the answer (every part compiles the same source).
+ */
+export async function inParts(
+  tests: readonly { id: string; input: string; expected: string }[],
+  stop: StopRule | null,
+  run: (part: readonly { id: string; input: string; expected: string }[]) => Promise<RunResult>,
+): Promise<RunResult> {
+  if (stop !== null || tests.length <= MAX_TESTS) return run(tests);
+  const results: TestResult[] = [];
+  for (let from = 0; from < tests.length; from += MAX_TESTS) {
+    const part = await run(tests.slice(from, from + MAX_TESTS));
+    if (!part.compiled) return part;
+    results.push(...part.tests);
+  }
+  return { compiled: true, tests: results };
 }
 
 export class ExamService {
@@ -1384,18 +1413,21 @@ export class ExamService {
   ): Promise<RunResult> {
     const prepared = runnable(question, answer);
     const checker = options.ownInput === true && prepared.checker.kind === "custom" ? { kind: "exact" as const } : prepared.checker;
-    const request = {
-      language: answer.language as never,
-      source: prepared.source,
-      tests,
-      checker,
-      ...(prepared.resultMarker === undefined ? {} : { resultMarker: prepared.resultMarker }),
-      ...(question.limits === undefined ? {} : { limits: limitsFor(question, answer.language) }),
-      ...(options.stop === undefined || options.stop === null ? {} : { stop: options.stop }),
-    };
-    if (this.#judge !== null) return this.#judge.run(request, "contest", options.key);
-    if (this.#runner === null) throw new RunnerUnavailable("No code runner is configured");
-    return this.#runner.run(request);
+    const stop = withinRunner(options.stop ?? null, tests.length);
+    return inParts(tests, stop, (part) => {
+      const request = {
+        language: answer.language as never,
+        source: prepared.source,
+        tests: part,
+        checker,
+        ...(prepared.resultMarker === undefined ? {} : { resultMarker: prepared.resultMarker }),
+        ...(question.limits === undefined ? {} : { limits: limitsFor(question, answer.language) }),
+        ...(stop === null ? {} : { stop }),
+      };
+      if (this.#judge !== null) return this.#judge.run(request, "contest", options.key);
+      if (this.#runner === null) throw new RunnerUnavailable("No code runner is configured");
+      return this.#runner.run(request);
+    });
   }
 
   #codeQuestion(exam: Exam, questionId: QuestionId, language: string): CodeQuestion {
@@ -1419,18 +1451,22 @@ export class ExamService {
     tests: readonly { id: string; input: string; expected: string }[],
     ownInput = false,
   ): Promise<RunResult> {
-    if (this.#runner === null) throw new RunnerUnavailable("No code runner is configured");
+    const runner = this.#runner;
+    if (runner === null) throw new RunnerUnavailable("No code runner is configured");
     const prepared = runnable(question, answer);
     const checker = ownInput && prepared.checker.kind === "custom" ? { kind: "exact" as const } : prepared.checker;
-    return this.#runner.run({
-      language: answer.language as never,
-      source: prepared.source,
-      tests,
-      checker,
-      ...(prepared.resultMarker === undefined ? {} : { resultMarker: prepared.resultMarker }),
-      // The language's own time limit where the question gives one (P35g): the runner's request holds no other.
-      ...(question.limits === undefined ? {} : { limits: limitsFor(question, answer.language) }),
-    });
+    // A question's stored tests may be more than one request takes (grading reads them all): sent in parts.
+    return inParts(tests, null, (part) =>
+      runner.run({
+        language: answer.language as never,
+        source: prepared.source,
+        tests: part,
+        checker,
+        ...(prepared.resultMarker === undefined ? {} : { resultMarker: prepared.resultMarker }),
+        // The language's own time limit where the question gives one (P35g): the runner's request holds no other.
+        ...(question.limits === undefined ? {} : { limits: limitsFor(question, answer.language) }),
+      }),
+    );
   }
 
   #summarise(question: CodeQuestion, result: RunResult): { score: number; passed: number; total: number } {
