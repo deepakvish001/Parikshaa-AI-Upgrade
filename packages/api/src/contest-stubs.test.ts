@@ -164,8 +164,11 @@ const PHONE_ROUTES = [
   { method: "POST", url: "/eye/me/events", body: { kinds: ["phone_backgrounded"] } },
 ] as const;
 
+/** Lane C1c's routes (contest-review-routes.ts, integrity-learner-routes.ts), tested in integrity-routes.test.ts; the CSVs are C5a's. */
+const builtByC1c = (url: string) => !url.endsWith(".csv") && (/\/(similarity|integrity)(\/|\?|$)/.test(url) || url === "/integrity/reviewers");
+
 /** A lane that builds a route takes it off this list. */
-const NOT_BUILT = { staff: STAFF_ROUTES, learner: LEARNER_ROUTES, attempt: ATTEMPT_ROUTES, phone: PHONE_ROUTES };
+const NOT_BUILT = { staff: STAFF_ROUTES.filter((r) => !builtByC1c(r.url)), learner: LEARNER_ROUTES.filter((r) => !builtByC1c(r.url)), attempt: ATTEMPT_ROUTES, phone: PHONE_ROUTES };
 
 const attemptToken = () =>
   new AttemptTokens(TOKEN_SECRET).issue({ orgId: orgId("org-a"), attemptId: attemptId("a1"), examId: examId("e1"), candidateId: candidateId("learner:l1") }, 3600);

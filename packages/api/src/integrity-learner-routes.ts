@@ -28,7 +28,7 @@ export const INTEGRITY_LIMITS = {
   appeal: { perSecond: 0.05, burst: 1 },
 } as const satisfies Record<string, RateLimit>;
 
-/** The route, its contract and its limit are final; what it does is lane C1c's (docs/learn/CONTEST.md §8.2). */
+/** Without the review's service (contest-wiring.ts), a route answers this. */
 const notBuilt = (reply: FastifyReply) =>
   reply.code(501).send({ error: "not_built", message: "Integrity cases are being built: this answers once lane C1c is done (docs/learn/CONTEST.md §8.2)." });
 
@@ -43,6 +43,7 @@ const tooMany = (reply: FastifyReply, retryAfterSeconds: number) =>
  */
 export function registerIntegrityLearnerRoutes(routes: Routes, deps: IntegrityLearnerRouteDeps): void {
   const { practice, bearer } = deps;
+  const integrity = deps.contests.integrity;
   const reads = new RateLimiter(INTEGRITY_LIMITS.read);
   const photos = new RateLimiter(INTEGRITY_LIMITS.evidence);
   const appeals = new RateLimiter(INTEGRITY_LIMITS.appeal);
@@ -77,8 +78,10 @@ export function registerIntegrityLearnerRoutes(routes: Routes, deps: IntegrityLe
       },
     },
     async (request, reply) => {
-      if ((await learnerOf(request, reply, reads)) === null) return;
-      return notBuilt(reply);
+      const learner = await learnerOf(request, reply, reads);
+      if (learner === null) return;
+      if (integrity === undefined) return notBuilt(reply);
+      return { cases: await integrity.forLearner(learner.orgId, learner.id) };
     },
   );
 
@@ -95,8 +98,10 @@ export function registerIntegrityLearnerRoutes(routes: Routes, deps: IntegrityLe
       },
     },
     async (request, reply) => {
-      if ((await learnerOf(request, reply, reads)) === null) return;
-      return notBuilt(reply);
+      const learner = await learnerOf(request, reply, reads);
+      if (learner === null) return;
+      if (integrity === undefined) return notBuilt(reply);
+      return integrity.learnerCase(learner.orgId, learner.id, request.params.caseId);
     },
   );
 
@@ -113,8 +118,13 @@ export function registerIntegrityLearnerRoutes(routes: Routes, deps: IntegrityLe
       },
     },
     async (request, reply) => {
-      if ((await learnerOf(request, reply, photos)) === null) return;
-      return notBuilt(reply);
+      const learner = await learnerOf(request, reply, photos);
+      if (learner === null) return;
+      if (integrity === undefined) return notBuilt(reply);
+      const photo = await integrity.evidenceImage(learner.orgId, learner.id, request.params.caseId, request.params.mediaId);
+      if (photo === null) return reply.code(404).send({ error: "not_found", message: "No such photo in this case" });
+      // Theirs alone, and it never changes: kept by their browser only, for a while.
+      return reply.header("content-type", photo.type).header("cache-control", "private, max-age=300").header("x-content-type-options", "nosniff").send(photo.image);
     },
   );
 
@@ -132,8 +142,10 @@ export function registerIntegrityLearnerRoutes(routes: Routes, deps: IntegrityLe
       },
     },
     async (request, reply) => {
-      if ((await learnerOf(request, reply, appeals)) === null) return;
-      return notBuilt(reply);
+      const learner = await learnerOf(request, reply, appeals);
+      if (learner === null) return;
+      if (integrity === undefined) return notBuilt(reply);
+      return integrity.appeal(learner.orgId, learner.id, request.params.caseId, request.body.body);
     },
   );
 }
