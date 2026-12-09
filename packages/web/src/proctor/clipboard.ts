@@ -11,8 +11,10 @@ import type { Report, Stop } from "./report.ts";
  * - `clipboard: "record"`: every paste goes through, reported `paste { chars, inside }`, and one from outside of
  *   {@link LARGE_PASTE} characters or more is also `large_paste { chars }`. Copies are reported `copy { chars }`.
  * - `clipboard: "block_outside"`: a paste from outside is refused (`paste_blocked { chars }`); one from inside goes
- *   through. Copying is allowed only from what the candidate writes (the editor, an input), so the statement cannot be
- *   copied out (`copy_blocked`), nor dragged out (`copy_blocked { drag: true }`).
+ *   through. Copying is allowed only from what the candidate writes (the editor, an input) and a sample marked
+ *   `data-proctor-copy`, and only when the whole selection is in one of them: a selection that starts in a sample and
+ *   runs on into the statement is refused too. So the statement cannot be copied out (`copy_blocked`), nor dragged out
+ *   (`copy_blocked { drag: true }`).
  * - Dropping text or a file from outside is refused (`drop_blocked`) when pastes from outside are, or keys are blocked;
  *   moving text by dragging inside the editor still works. A file dropped anywhere never opens in place of the contest.
  *
@@ -81,6 +83,19 @@ export function guardClipboard(root: HTMLElement, options: ClipboardOptions): St
   let copied: string | null = null;
   let draggingInside = false;
 
+  /**
+   * Whether a copy or a drag from `target` takes only the candidate's own text: the element is, and so is every range
+   * of the selection, whole (its common ancestor). In an input or a textarea the selection is the control's own.
+   */
+  const ownCopy = (target: EventTarget | null): boolean => {
+    if (!isOwn(target)) return false;
+    if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return true;
+    const selection = doc.getSelection();
+    if (selection === null) return true;
+    for (let i = 0; i < selection.rangeCount; i++) if (!isOwn(selection.getRangeAt(i).commonAncestorContainer)) return false;
+    return true;
+  };
+
   const refuse = (event: Event) => {
     event.preventDefault();
     event.stopPropagation();
@@ -103,7 +118,7 @@ export function guardClipboard(root: HTMLElement, options: ClipboardOptions): St
   // Before the editor: refuse a copy of anything but the candidate's own text, and keep the selection in case the
   // editor's own handler does not let the event reach the root again.
   const onCopyFirst = (event: ClipboardEvent) => {
-    if (mode === "block_outside" && !isOwn(event.target)) {
+    if (mode === "block_outside" && !ownCopy(event.target)) {
       refuse(event);
       report("copy_blocked");
       copied = null;
@@ -124,7 +139,7 @@ export function guardClipboard(root: HTMLElement, options: ClipboardOptions): St
 
   // Dragging the statement out of the page is copying it out: refused as a copy is.
   const onDragStart = (event: DragEvent) => {
-    if (mode === "block_outside" && !isOwn(event.target)) {
+    if (mode === "block_outside" && !ownCopy(event.target)) {
       event.preventDefault();
       report("copy_blocked", { drag: true });
       return;

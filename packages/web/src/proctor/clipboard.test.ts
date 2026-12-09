@@ -99,6 +99,37 @@ describe("block_outside", () => {
     stop();
   });
 
+  it("refuses a selection that starts in a sample and runs on into the statement, copied or dragged", () => {
+    document.getElementById("statement")!.insertAdjacentHTML("beforebegin", `<pre id="sample" data-proctor-copy="">3 1 -2 3</pre>`);
+    const sample = document.getElementById("sample")!;
+    const report = collect();
+    const stop = guardClipboard(root, { report, mode: "block_outside", blockDrop: true });
+    const select = (from: Node, fromAt: number, to: Node, toAt: number) => {
+      const range = document.createRange();
+      range.setStart(from, fromAt);
+      range.setEnd(to, toAt);
+      const selection = document.getSelection()!;
+      selection.removeAllRanges();
+      selection.addRange(range);
+    };
+    // From the sample into the statement: the statement would go out with it.
+    select(sample.firstChild!, 0, statement.firstChild!, 5);
+    const across = clip("copy");
+    sample.dispatchEvent(across);
+    expect(across.defaultPrevented).toBe(true);
+    const dragged = drag("dragstart");
+    sample.dispatchEvent(dragged);
+    expect(dragged.defaultPrevented).toBe(true);
+    // The sample alone may be copied.
+    select(sample.firstChild!, 0, sample.firstChild!, 3);
+    const alone = clip("copy");
+    sample.dispatchEvent(alone);
+    expect(alone.defaultPrevented).toBe(false);
+    expect(report.seen).toEqual([{ kind: "copy_blocked" }, { kind: "copy_blocked", detail: { drag: true } }, { kind: "copy", detail: { chars: 3 } }]);
+    document.getSelection()!.removeAllRanges();
+    stop();
+  });
+
   it("lets a sample's Copy button put text the custom input may take", () => {
     const report = collect();
     const registry = new CopyRegistry();

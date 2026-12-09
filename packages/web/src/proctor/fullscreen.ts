@@ -87,9 +87,23 @@ export function returnStep(state: FullscreenState, now: number): FullscreenStep 
   return { state: { ...state, inFullscreen: true, outSince: null }, events: [{ kind: "fullscreen_return", detail: { awayMs } }], submit: false };
 }
 
-/** The overlay's words: "Full screen left (2/5)", and whether the next exit submits the contest. */
-export function overlayOf(state: FullscreenState): { readonly show: boolean; readonly counted: number; readonly limit: number | null; readonly lastChance: boolean } {
-  return { show: !state.inFullscreen, counted: state.counted, limit: state.limit, lastChance: state.limit !== null && !state.submitted && state.counted === state.limit - 1 };
+/** What the full-screen overlay shows. */
+export interface FullscreenOverlay {
+  readonly show: boolean;
+  readonly counted: number;
+  readonly limit: number | null;
+  /** The next counted exit submits the contest. */
+  readonly lastChance: boolean;
+  /**
+   * The exits reached the limit: the contest is to be submitted. The page submits it (and again when the network is
+   * back, or after a reload, until the server says it is closed).
+   */
+  readonly submitted: boolean;
+}
+
+/** The overlay's words: "Full screen left (2/5)", whether the next exit submits the contest, and whether it is due. */
+export function overlayOf(state: FullscreenState): FullscreenOverlay {
+  return { show: !state.inFullscreen, counted: state.counted, limit: state.limit, lastChance: state.limit !== null && !state.submitted && state.counted === state.limit - 1, submitted: state.submitted };
 }
 
 // --- kept across a reload ---------------------------------------------------------------------------------------------
@@ -167,7 +181,11 @@ export interface FullscreenOptions {
   readonly storage?: Storage | null;
   /** Each change, for the overlay. */
   readonly onChange?: (state: FullscreenState) => void;
-  /** The exit that reaches the limit: submit the contest (the page posts it). */
+  /**
+   * The exit that reaches the limit: submit the contest (the page posts it). Called again on a load that finds the
+   * limit reached already: the last load may have closed before its submit reached the server (offline, or reloaded at
+   * once). A submit the server has already is refused as closed, which changes nothing.
+   */
   readonly onAutoSubmit?: () => void;
   readonly doc?: Document;
   readonly now?: () => number;
@@ -186,6 +204,8 @@ export function watchFullscreen(options: FullscreenOptions): FullscreenWatch {
   const memory = attemptId === null ? null : loadExits(storage, attemptId);
   const inNow = fullscreenElementOf(doc) !== null;
   let state = fullscreenState(options.limit, memory?.counted ?? 0, memory?.inFullscreen ?? inNow, now());
+  // The last load reached the limit: its submit may not have gone.
+  const owed = state.submitted;
   let base: { w: number; h: number } | null = null;
   let lastResize = -Infinity;
 
@@ -220,8 +240,13 @@ export function watchFullscreen(options: FullscreenOptions): FullscreenWatch {
   // A reload from full screen: the last load was in it, this one is not.
   if (memory?.inFullscreen === true && !inNow) apply(exitStep(state, now(), "reload"));
   else if (!state.inFullscreen && inNow) apply(returnStep(state, now()));
-  else options.onChange?.(state);
+  else {
+    // Remembered from the start: a reload before any change (in full screen since the lobby) is an exit too.
+    if (attemptId !== null) saveExits(storage, attemptId, { counted: state.counted, inFullscreen: state.inFullscreen });
+    options.onChange?.(state);
+  }
   if (inNow) base = viewport();
+  if (owed) options.onAutoSubmit?.();
 
   doc.addEventListener("fullscreenchange", onChange);
   win?.addEventListener("resize", onResize);

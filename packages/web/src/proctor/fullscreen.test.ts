@@ -128,6 +128,43 @@ describe("watching the browser's full screen", () => {
     expect(again.seen).toEqual([]);
   });
 
+  it("counts a reload made before any change, the page in full screen since the start", () => {
+    element = document.documentElement;
+    watchFullscreen({ report: collect(), limit: 5, attemptId: "a6", storage: localStorage }).stop();
+    expect(loadExits(localStorage, "a6")).toEqual({ counted: 0, inFullscreen: true });
+    element = null;
+    const report = collect();
+    watchFullscreen({ report, limit: 5, attemptId: "a6", storage: localStorage }).stop();
+    expect(report.seen).toEqual([{ kind: "fullscreen_exit", detail: { n: 1, reason: "reload" } }]);
+  });
+
+  it("asks again for the submit a reload finds owed, once per load, and says it is due", () => {
+    // The fifth exit was counted offline and the page reloaded before its submit reached the server.
+    const report = collect();
+    saveExits(localStorage, "a3", { counted: 5, inFullscreen: false });
+    const submitted = vi.fn();
+    const watch = watchFullscreen({ report, limit: 5, attemptId: "a3", storage: localStorage, onAutoSubmit: submitted });
+    expect(submitted).toHaveBeenCalledOnce();
+    expect(report.seen).toEqual([]);
+    expect(overlayOf(watch.state())).toMatchObject({ counted: 5, lastChance: false, submitted: true });
+    goIn();
+    goOut();
+    expect(submitted).toHaveBeenCalledOnce();
+    watch.stop();
+
+    // The reload itself reaches the limit: one submit, not two.
+    const last = vi.fn();
+    saveExits(localStorage, "a4", { counted: 4, inFullscreen: true });
+    element = null;
+    watchFullscreen({ report: collect(), limit: 5, attemptId: "a4", storage: localStorage, onAutoSubmit: last }).stop();
+    expect(last).toHaveBeenCalledOnce();
+    // Below the limit, nothing is owed.
+    const none = vi.fn();
+    saveExits(localStorage, "a5", { counted: 3, inFullscreen: false });
+    watchFullscreen({ report: collect(), limit: 5, attemptId: "a5", storage: localStorage, onAutoSubmit: none }).stop();
+    expect(none).not.toHaveBeenCalled();
+  });
+
   it("does not count a page that was never in full screen", () => {
     const report = collect();
     const watch = watchFullscreen({ report, limit: 5, attemptId: "a2", storage: localStorage });
