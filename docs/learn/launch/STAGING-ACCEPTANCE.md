@@ -106,6 +106,19 @@ Har run ki ek row (`staging-summary.md` ki pehli table wahi deti). Fail = nayi 1
 | 2026-12-08 06:40 UTC | bb39e27b | bb39e27b | FAIL 8/9 (XFF probe, owner ke VM logs) | pass 9/9 (+2 waiting) | pass 204/204 (wave 2) | not run (raat IST) | pass 4/4 (+2 waiting) | [48004036826](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48004036826) |
 | 2026-12-08 17:02 UTC | bb39e27b | bb39e27b | not run | not run | not run | FAIL 75/76 (S3 `passbook-commands` endless loop cpp: 502) | not run | [48113220890](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48113220890) |
 | 2026-12-08 17:33 UTC | bb39e27b | bb39e27b | not run | not run | not run | FAIL 76/77 (wahi 502, dohraya) | not run | [48118403399](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48118403399) |
+| 2026-12-09 04:06 UTC | 5180772a | 5180772a | FAIL 8/9 (XFF probe, wahi) | pass 9/9 (+2 waiting: visuals, pictures) | pass 204/204 | not run | pass 4/4 (+2 waiting) | [48225724260](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48225724260) (wave 3 deploy ke baad apne aap, visuals se pehle) |
+| 2026-12-09 05:17 UTC | 5180772a | 5180772a | FAIL 8/9 (XFF probe, wahi) | pass 10/10 (+1 waiting: pictures); visuals 112/112 | pass 204/204 (87 dry runs served = 87 players) | not run (raat IST) | pass 4/4 (+2 waiting) | [48234676772](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48234676772) (visuals write + reproject ke baad) |
+
+**9 Dec, wave 3 ka staging kram** (`content-import.yml` `main` `5180772a` par; Deploy API [48225298910](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48225298910) ne 0096 lagaya):
+visuals dry-run [48227282316](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48227282316) 1,672 items, 1,644 built, 28 FAIL (CONTENT-TODO Kaam 3; run "failure" isi wajah se) →
+write [48230099907](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48230099907) 1,644 built and stored, wahi 28 fail →
+write dobara [48233301699](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48233301699) 0 built, 1,644 kept →
+reproject dry-run [48233628817](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48233628817) editorials 1,644 of 1,672, lessons 116 of 120 (112 dry runs), 1,756 drawn, 0 edited/unfit/failed →
+only [48233903828](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48233903828) 1,760 of 1,760 rows likhe, 1,756 drawn →
+dry-run dobara [48234416241](https://github.com/deepakvish001/Parikshaa-AI-Upgrade/actions/runs/48234416241) 0 likhe jaayenge, 1,644 + 112 drawn.
+Sandbox se `STAGING_EXPECT_VISUALS=1` sweep (T1): 8/8 pass (+1 waiting: pictures), visuals 112/112. Workflow me
+`STAGING_EXPECT_VISUALS` ka input nahi; T1/T2 me har lesson visuals deta (koi `page.playerWaiting` nahi), to jaanch wahi sakht.
+T3 baaki (raat IST).
 
 ## 6. Owner test path (~20 min)
 
