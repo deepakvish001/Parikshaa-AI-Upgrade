@@ -1,5 +1,6 @@
-import type { Timestamp } from "@parikshaa/core";
+import type { OrgId, Timestamp } from "@parikshaa/core";
 import {
+  staffScope,
   CodeCounterStore,
   ContestEyeStore,
   ContestLiveStore,
@@ -26,6 +27,7 @@ import type { ResultsService } from "./results.js";
 import type { AttemptSessionLock } from "./server.js";
 import type { ExamService, ServiceOptions } from "./service.js";
 import type { TestSets } from "./test-sets.js";
+import { ContestClocks, ContestService } from "./contest.js";
 
 /**
  * Where a proctored contest's services are built (docs/learn/CONTEST.md §5.4, §8.2; lane C0b). testing/harness.ts and
@@ -62,9 +64,36 @@ export function contestStores(sql: SqlExecutor): ContestStores {
  * and every ExamService the harness and assemble.ts build has them.
  */
 export function examContestOptions(stores: ContestStores): Partial<ServiceOptions> {
-  void stores;
-  // C1a, once ServiceOptions has them: counters (stores.counters), contestClock, the judge's contest lane, tests.
-  return {};
+  // C1a: the durable counters, the contest's clock (one cache with the contest service's, clocksOf), and which exams are
+  // contests'. The judge's contest lane is the exam service's own queue on its runner; stored tests are bound in
+  // contestServices (ExamService.useTests), once the server has them.
+  const clocks = clocksOf(stores);
+  return {
+    counters: stores.counters,
+    contestClock: (orgId, examId) => clocks.clock(orgId, examId),
+    contestExams: (orgId) => stores.contests.examIds(staffScope(orgId)),
+  };
+}
+
+/** One clock cache per set of stores: the exam service's contestClock and the contest service share it (C1a). */
+const CLOCKS = new WeakMap<ContestStores, ContestClocks>();
+function clocksOf(stores: ContestStores): ContestClocks {
+  let clocks = CLOCKS.get(stores);
+  if (clocks === undefined) CLOCKS.set(stores, (clocks = new ContestClocks(stores.contests)));
+  return clocks;
+}
+
+/**
+ * A lane's store method that is still C0a's skeleton throws "is not built yet": until that lane lands, its part reads as
+ * nothing here (a contest's pauses, its devices), and every other error is thrown as it is.
+ */
+async function untilBuilt<T>(read: () => Promise<T>, otherwise: T): Promise<T> {
+  try {
+    return await read();
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("is not built yet")) return otherwise;
+    throw error;
+  }
 }
 
 /** Everything a contest's services are built from: its stores, and the services and senders it leans on. */
@@ -104,6 +133,7 @@ export interface ContestBase {
  */
 export interface ContestServices {
   // C1a: the contest, its board, and a learner's way in (contest.ts, contest-board.ts).
+  readonly contest?: ContestService;
   // C1b: the session lock, the beat, the wall, warnings, pauses and clarifications (contest-live.ts, contest-lock.ts).
   /** Asked on every attempt request (server.ts requireAttempt, §5.9). Absent: no lock, as for any exam. */
   readonly sessionLock?: AttemptSessionLock;
@@ -118,6 +148,34 @@ export function contestServices(base: ContestBase): ContestServices {
   void base;
   const services: { -readonly [K in keyof ContestServices]: ContestServices[K] } = {};
   // C1a:
+  base.exams.useTests(base.tests);
+  services.contest = new ContestService({
+    stores: base.stores,
+    exams: base.exams,
+    invitations: base.invitations,
+    invitationStore: base.invitationStore,
+    lab: base.lab,
+    practiceStore: base.practiceStore,
+    identity: base.identity,
+    privacy: base.privacy,
+    proctor: base.proctor,
+    mailer: base.mailer,
+    secret: base.secret,
+    publicUrl: base.publicUrl,
+    clocks: clocksOf(base.stores),
+    ...(base.now === undefined ? {} : { now: base.now }),
+    ...(base.newId === undefined ? {} : { newId: base.newId }),
+    warn: base.warn,
+    pauses: (orgId: OrgId, contestId: string) =>
+      untilBuilt(
+        async () =>
+          (await base.stores.live.pauses(staffScope(orgId), contestId))
+            .filter((p) => p.attemptId === null)
+            .map((p) => ({ startedAt: Date.parse(p.startedAt), endedAt: p.endedAt === null ? null : Date.parse(p.endedAt) })),
+        [],
+      ),
+    releaseDevices: (orgId: OrgId, attemptId: string, at: Date) => untilBuilt(async () => void (await base.stores.live.releaseDevices(staffScope(orgId), attemptId, at)), undefined),
+  });
   // C1b:
   // C1c:
   // C5a:
