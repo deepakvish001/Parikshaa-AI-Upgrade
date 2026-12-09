@@ -54,6 +54,27 @@ export function csv(table: Table): string {
   return `﻿${table.map((row) => row.map(csvCell).join(",")).join("\r\n")}\r\n`;
 }
 
+/** Rows made at a time before the server answers anyone else: a long table is made in pieces, never in one go. */
+export const ROWS_AT_A_TIME = 2_000;
+
+/** A turn for the server's other requests (a candidate's beat, a submission) in the middle of a long table. */
+export const breathe = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
+
+/** {@link csv}'s text, made {@link ROWS_AT_A_TIME} rows at a time with a turn for other requests between. */
+export async function csvText(table: Table): Promise<string> {
+  const parts: string[] = [];
+  for (let i = 0; i < table.length; i += ROWS_AT_A_TIME) {
+    if (i > 0) await breathe();
+    parts.push(
+      table
+        .slice(i, i + ROWS_AT_A_TIME)
+        .map((row) => row.map(csvCell).join(","))
+        .join("\r\n"),
+    );
+  }
+  return `\ufeff${parts.join("\r\n")}\r\n`;
+}
+
 const IST_PARTS = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Kolkata",
   year: "numeric",
@@ -65,7 +86,22 @@ const IST_PARTS = new Intl.DateTimeFormat("en-GB", {
   hourCycle: "h23",
 });
 
-const istParts = (ms: number): Record<string, string> => Object.fromEntries(IST_PARTS.formatToParts(new Date(ms)).map((p) => [p.type, p.value]));
+/** India has kept +05:30 all year since October 1945: from 1946 on, IST is UTC moved on, with no zone table to read. */
+const IST_OFFSET_MS = 19_800_000;
+const IST_FIXED_FROM = Date.UTC(1946, 0, 1);
+const IST_FIXED_TO = Date.UTC(9999, 0, 1);
+
+/**
+ * A time's IST parts. From 1946 on they are read off the UTC time moved on by 5:30, as the zone table gives them and
+ * many times faster (an events table of 200,000 rows is two times a row); before, from the zone table itself.
+ */
+const istParts = (ms: number): Record<string, string> => {
+  if (ms >= IST_FIXED_FROM && ms < IST_FIXED_TO) {
+    const iso = new Date(ms + IST_OFFSET_MS).toISOString();
+    return { year: iso.slice(0, 4), month: iso.slice(5, 7), day: iso.slice(8, 10), hour: iso.slice(11, 13), minute: iso.slice(14, 16), second: iso.slice(17, 19) };
+  }
+  return Object.fromEntries(IST_PARTS.formatToParts(new Date(ms)).map((p) => [p.type, p.value]));
+};
 
 const msOf = (value: string | number | Date | null | undefined): number | null => {
   if (value === null || value === undefined) return null;
@@ -477,11 +513,21 @@ const clientTime = (detail: ExportEvent["detail"]): string => {
 };
 
 /** Every event, by attempt and then the server's time: what the browser, the phone or the server observed. */
+const EVENT_COLUMNS: readonly Cell[] = ["Attempt id", "Display name", "At (IST, server)", "Kind", "Observed by", "Page's own time (IST)", "Detail", "Event id"];
+const eventRow = (e: ExportEvent, names: Names): Cell[] => [e.attemptId, names.candidate(e.attemptId), istTime(e.at), e.kind, e.source, clientTime(e.detail), flat(e.detail), e.id];
+
 export function eventsTable(events: readonly ExportEvent[], names: Names): Table {
-  return [
-    ["Attempt id", "Display name", "At (IST, server)", "Kind", "Observed by", "Page's own time (IST)", "Detail", "Event id"],
-    ...events.map((e): Cell[] => [e.attemptId, names.candidate(e.attemptId), istTime(e.at), e.kind, e.source, clientTime(e.detail), flat(e.detail), e.id]),
-  ];
+  return [EVENT_COLUMNS, ...events.map((e) => eventRow(e, names))];
+}
+
+/** {@link eventsTable}, made {@link ROWS_AT_A_TIME} rows at a time with a turn for other requests between. */
+export async function eventsTableInPieces(events: readonly ExportEvent[], names: Names): Promise<Table> {
+  const rows: (readonly Cell[])[] = [EVENT_COLUMNS];
+  for (let i = 0; i < events.length; i += ROWS_AT_A_TIME) {
+    if (i > 0) await breathe();
+    for (const e of events.slice(i, i + ROWS_AT_A_TIME)) rows.push(eventRow(e, names));
+  }
+  return rows;
 }
 
 // --- the audit (#45) ---------------------------------------------------------------------------------------------------------------

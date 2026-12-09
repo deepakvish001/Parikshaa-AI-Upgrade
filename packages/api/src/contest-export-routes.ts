@@ -1,6 +1,6 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
-import { csv } from "./contest-csv.js";
+import { csvText } from "./contest-csv.js";
 import type { TableName } from "./contest-downloads.js";
 import type { ContestServices } from "./contest-wiring.js";
 import * as C from "./contest-schemas.js";
@@ -25,7 +25,19 @@ const notBuilt = (reply: FastifyReply, message = "Proctored contests are being b
   reply.code(501).send({ error: "not_built", message });
 
 /** The board is lane C1a's (contest-board.ts): until it is given to the downloads, its files are not made. */
-const BOARD_LATER = "The board's download answers once the contest's board is built (docs/learn/CONTEST.md §8.2, lane C1a); every other download is ready.";
+const BOARD_LATER = "The board's download answers once the contest's board is built (docs/learn/CONTEST.md §8.2, lane C1a).";
+
+/**
+ * What a contest store says while it is still its lane's skeleton (store/src/contest-store.ts and its siblings, until
+ * lanes C1a-C1c land): the downloads are built, the records they read are not yet, and the answer is 501 not_built
+ * rather than a server error.
+ */
+const STORE_NOT_BUILT = /is not built yet \(docs\/learn\/CONTEST\.md §8\.2, lane (C\w+)\)/;
+
+const storeLater = (error: unknown): string | null => {
+  const lane = error instanceof Error ? STORE_NOT_BUILT.exec(error.message)?.[1] : undefined;
+  return lane === undefined ? null : `This download answers once the contest's records are built (docs/learn/CONTEST.md §8.2, lane ${lane}).`;
+};
 
 const CSV = "text/csv: UTF-8 with a byte-order mark, times in IST, every cell safe from spreadsheet formulas.";
 const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -65,7 +77,7 @@ const DOWNLOADS: readonly Download[] = [
   {
     path: "events.csv",
     summary: "Every proctoring event, as CSV",
-    description: "Up to 200,000 rows here; more answers 409 use_export_job (POST /contests/{contestId}/exports).",
+    description: "Up to 200,000 rows (and about 32 MB of events) here; more answers 409 use_export_job (POST /contests/{contestId}/exports).",
     type: CSV,
     permission: EVIDENCE,
     make: { table: "events" },
@@ -82,7 +94,7 @@ const DOWNLOADS: readonly Download[] = [
   {
     path: "data.zip",
     summary: "Every record, as CSVs in a ZIP",
-    description: "Streamed now: board, registrations, submissions, events, devices (the addresses and browsers as they were), warnings, pauses, clarifications, cases. Over 200 MB answers 409 use_export_job.",
+    description: "Streamed now: board, registrations, submissions, events, devices (the addresses and browsers as they were), warnings, pauses, clarifications, cases. Over 200 MB, or more events than events.csv takes, answers 409 use_export_job before any byte.",
     type: ZIP,
     permission: EVIDENCE,
     make: { archive: "data" },
@@ -126,23 +138,29 @@ export function registerContestExportRoutes(routes: Routes, deps: ContestExportR
         if (downloads === undefined) return notBuilt(reply);
         const { contestId } = request.params;
         const make = download.make;
-        if ("table" in make) {
-          if (make.table === "board" && !downloads.hasBoard) return notBuilt(reply, BOARD_LATER);
-          if (make.workbook === true) {
-            const { filename, bytes } = await downloads.boardWorkbook(actor, contestId);
-            return attachment(reply, `${filename}.xlsx`, XLSX).send(Buffer.from(bytes));
+        if ("table" in make && make.table === "board" && !downloads.hasBoard) return notBuilt(reply, BOARD_LATER);
+        try {
+          if ("table" in make) {
+            if (make.workbook === true) {
+              const { filename, bytes } = await downloads.boardWorkbook(actor, contestId);
+              return attachment(reply, `${filename}.xlsx`, XLSX).send(Buffer.from(bytes));
+            }
+            const { filename, table } = await downloads.table(actor, contestId, make.table);
+            return attachment(reply, `${filename}.csv`, "text/csv; charset=utf-8").send(await csvText(table));
           }
-          const { filename, table } = await downloads.table(actor, contestId, make.table);
-          return attachment(reply, `${filename}.csv`, "text/csv; charset=utf-8").send(csv(table));
+          if ("archive" in make) {
+            const { filename, stream } = await downloads.archive(actor, contestId, make.archive);
+            return attachment(reply, filename, ZIP).send(stream);
+          }
+          // The candidate's route has contestAttemptParams: an attempt id is there.
+          const attemptId = (request.params as { readonly attemptId?: string }).attemptId ?? "";
+          const { filename, bytes } = await downloads.report(actor, contestId, attemptId);
+          return attachment(reply, filename, PDF).send(Buffer.from(bytes));
+        } catch (error) {
+          const later = storeLater(error);
+          if (later === null) throw error;
+          return notBuilt(reply, later);
         }
-        if ("archive" in make) {
-          const { filename, stream } = await downloads.archive(actor, contestId, make.archive);
-          return attachment(reply, filename, ZIP).send(stream);
-        }
-        // The candidate's route has contestAttemptParams: an attempt id is there.
-        const attemptId = (request.params as { readonly attemptId?: string }).attemptId ?? "";
-        const { filename, bytes } = await downloads.report(actor, contestId, attemptId);
-        return attachment(reply, filename, PDF).send(Buffer.from(bytes));
       },
     );
   }

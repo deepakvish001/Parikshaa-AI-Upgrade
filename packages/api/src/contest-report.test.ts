@@ -1,10 +1,27 @@
+import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
+import sharp from "sharp";
 import { getDocumentProxy } from "unpdf";
 import { describe, expect, it } from "vitest";
 import { orgId, type AttemptId, type LedgerEntry } from "@parikshaa/core";
-import { Names } from "./contest-csv.js";
+import { ERASED } from "@parikshaa/store";
+import { Names, type ExportEvent } from "./contest-csv.js";
 import { codeOfSubmission, playbackOf, type ExportPhoto } from "./contest-downloads.js";
-import { drawContestReport, gatherReport, ledgerFacts, REPORT_PHOTO_BYTES, REPORT_PHOTOS, stripOf } from "./contest-report.js";
+import {
+  codeAllotment,
+  drawContestReport,
+  gatherReport,
+  ledgerFacts,
+  REPORT_BYTES,
+  REPORT_CODE_LINES,
+  REPORT_EVENTS,
+  REPORT_PHOTO_BYTES,
+  REPORT_PHOTOS,
+  stripOf,
+  timelineOf,
+  type ContestReportData,
+  type ReportSubmission,
+} from "./contest-report.js";
 import { contestRecord, CPP_SOURCE, exportFixture, registrations, submissions } from "./testing/contest-exports.js";
 
 /**
@@ -47,6 +64,67 @@ describe("the report's pieces", () => {
     expect(stripOf(Array.from({ length: 300 }, (_, i) => photo(`e${i}`, "snapshot", i, "event:blur")))).toHaveLength(REPORT_PHOTOS);
   });
 
+  it("samples the strip over the whole attempt: photos a page labels by the hundred in its first minute push nothing out", () => {
+    const second = (s: number) => new Date(Date.UTC(2026, 11, 8, 8, 0, s)).toISOString();
+    const flood: ExportPhoto[] = [];
+    // 60 webcam and 60 screen photos "an event took", all in the first minute.
+    for (let i = 0; i < 60; i++) {
+      flood.push({ id: `fw${i}`, kind: "snapshot", takenAt: second(i), trigger: "event:blur", bytes: 30_000 });
+      flood.push({ id: `fs${i}`, kind: "screen", takenAt: second(i), trigger: "event:blur", bytes: 30_000 });
+    }
+    // Then two hours of interval photos, one a minute, webcam and screen in turn.
+    for (let i = 0; i < 120; i++) flood.push(photo(`iv${i}`, i % 2 === 0 ? "snapshot" : "screen", i + 1));
+    const strip = stripOf(flood);
+    expect(strip.length).toBeLessThanOrEqual(REPORT_PHOTOS);
+    // Every ten minutes of the attempt has its webcam and its screen photo.
+    const slots = new Set(strip.filter((p) => p.id.startsWith("iv") || p.id.startsWith("f")).map((p) => `${p.kind}:${Math.floor(Date.parse(p.takenAt) / 600_000)}`));
+    for (let slot = 0; slot < 12; slot++)
+      for (const kind of ["snapshot", "screen"]) expect(slots.has(`${kind}:${Math.floor(Date.UTC(2026, 11, 8, 8, slot * 10) / 600_000)}`), `${kind} ${slot}`).toBe(true);
+    expect(strip.at(-1)!.takenAt >= new Date(Date.UTC(2026, 11, 8, 9, 50)).toISOString()).toBe(true);
+    // The flood keeps a few of each kind for its ten minutes, no more.
+    expect(strip.filter((p) => p.id.startsWith("fw")).length).toBeLessThanOrEqual(4);
+    expect(strip.filter((p) => p.id.startsWith("fs")).length).toBeLessThanOrEqual(4);
+    // Oldest first.
+    expect([...strip].sort((a, b) => a.takenAt.localeCompare(b.takenAt))).toEqual(strip);
+  });
+
+  it("thins a long timeline evenly by kind: a rare kind keeps every row, a flooded one its share, all in order", () => {
+    const events: ExportEvent[] = Array.from({ length: 10_000 }, (_, i) => ({
+      attemptId: "a1",
+      id: `e${i}`,
+      kind: i % 1000 === 7 ? "second_screen" : i % 3 === 0 ? "blur" : "code_run",
+      at: new Date(Date.UTC(2026, 11, 8, 8, 0, 0, i * 500)).toISOString(),
+      source: "page",
+      detail: null,
+    }));
+    expect(timelineOf(events.slice(0, 50))).toHaveLength(50);
+    const shown = timelineOf(events);
+    expect(shown).toHaveLength(REPORT_EVENTS);
+    expect(shown.filter((e) => e.kind === "second_screen")).toHaveLength(10);
+    const blur = shown.filter((e) => e.kind === "blur").length;
+    const run = shown.filter((e) => e.kind === "code_run").length;
+    expect(Math.abs(blur - run)).toBeLessThanOrEqual(1);
+    // In the server's order, and the flooded kind spread to the attempt's end.
+    expect(shown.map((e) => Number(e.id.slice(1)))).toEqual([...shown.map((e) => Number(e.id.slice(1)))].sort((a, b) => a - b));
+    expect(Number(shown.at(-1)!.id.slice(1))).toBeGreaterThan(9_900);
+  });
+
+  it("gives the code's room to each problem's last program and every accepted one first", () => {
+    const code = Array.from({ length: 300 }, (_, i) => `line ${i}`).join("\n");
+    const list: ReportSubmission[] = Array.from({ length: 40 }, (_, i) => ({
+      record: { ...submissions[0]!, id: `s${i}`, seq: i, letter: i < 20 ? "A" : "B", verdict: i === 3 ? "accepted" : "wrong_answer" },
+      code,
+    }));
+    const allotted = codeAllotment(list, 120);
+    const total = [...allotted.values()].reduce((sum, n) => sum + n, 0);
+    expect(total).toBe(REPORT_CODE_LINES);
+    // A's accepted (#4), A's last (#20) and B's last (#40) have all their lines.
+    for (const id of ["s3", "s19", "s39"]) expect(allotted.get(id)).toBe(300);
+    // The others share what is left, in order: the first ones whole, the last ones none.
+    expect(allotted.get("s0")).toBe(300);
+    expect(allotted.get("s38") ?? 0).toBe(0);
+  });
+
   it("reads the consent, the identity review, start, end, more time and a void from the ledger", () => {
     const a = "a1" as AttemptId;
     const ledger: LedgerEntry[] = [
@@ -73,13 +151,34 @@ describe("the report's pieces", () => {
     expect(facts.extensions).toEqual([{ at: 4, minutes: 10, reason: "Reopened: Power cut", by: "Inv" }]);
   });
 
-  it("finds a submission's program in the ledger by its hash, else by its time, else says it is not there", async () => {
+  it("finds a submission's program in the ledger by its hash, and never one with another hash, even at its time", async () => {
     const { source } = await exportFixture(ORG);
     const ledger = await source.ledger(ORG, "a1");
     expect(codeOfSubmission(ledger, submissions[1]!)).toBe(CPP_SOURCE);
-    expect(codeOfSubmission(ledger, { ...submissions[1]!, codeSha256: "0".repeat(64) })).toBe(CPP_SOURCE);
-    expect(codeOfSubmission(ledger, { ...submissions[1]!, codeSha256: "0".repeat(64), at: "2026-12-08T10:00:00.000Z" })).toBeNull();
+    // The same program committed at another time is still the program.
+    expect(codeOfSubmission(ledger, { ...submissions[1]!, at: "2026-12-08T10:00:00.000Z" })).toBe(CPP_SOURCE);
+    // At its time, but with another hash: not the program that was judged.
+    expect(codeOfSubmission(ledger, { ...submissions[1]!, codeSha256: "0".repeat(64) })).toBeNull();
     expect(codeOfSubmission([], submissions[0]!)).toBeNull();
+  });
+
+  it("says an erased candidate's program is not in the record, not that it was \"[erased]\"", async () => {
+    const { source } = await exportFixture(ORG);
+    // After erasure the ledger keeps the entries, each sealed answer opened as "[erased]".
+    const erased = (await source.ledger(ORG, "a1")).map((entry) =>
+      entry.event.type === "answer_submitted" ? { ...entry, event: { ...entry.event, response: { ...entry.event.response, answer: ERASED } } } : entry,
+    );
+    for (const s of submissions.filter((s) => s.attemptId === "a1")) expect(codeOfSubmission(erased, s), s.id).toBeNull();
+    // Even when the program was the word itself.
+    const word = { ...submissions[1]!, codeSha256: createHash("sha256").update(ERASED).digest("hex") };
+    expect(codeOfSubmission(erased, word)).toBeNull();
+
+    const names = new Names(registrations, await source.staff(ORG));
+    const data = await gatherReport({ ...source, ledger: async () => erased }, { orgId: ORG, contest: contestRecord, registration: registrations[0]!, names, issuedAt: 0 });
+    expect(data.submissions.map((s) => s.code)).toEqual([null, null]);
+    const text = await textOf(drawContestReport(data).bytes);
+    expect(text.match(/The program is not in the record/g)).toHaveLength(2);
+    expect(text).not.toContain("[erased]");
   });
 
   it("puts each question's editor changes together, skipping a batch that is not a list", () => {
@@ -137,6 +236,72 @@ describe("the report", () => {
     expect(text).toContain("No selfie was taken");
     expect(text).toContain("The program is not in the record");
   });
+
+  /** The fixture's report for a1, with an attempt as heavy as a page can make it. */
+  const heavy = async (): Promise<ContestReportData> => {
+    const { source } = await exportFixture(ORG);
+    const names = new Names(registrations, await source.staff(ORG));
+    const data = await gatherReport(source, { orgId: ORG, contest: contestRecord, registration: registrations[0]!, names, issuedAt: 0 });
+    // The largest detail a page may send (C1b: 8 keys of 32 letters, values of 80), on 10,000 events.
+    const detail: Record<string, string> = {};
+    for (let k = 0; k < 8; k++) detail[`${"k".repeat(31)}${k}`] = "v".repeat(80);
+    const events: ExportEvent[] = Array.from({ length: 10_000 }, (_, i) => ({
+      attemptId: "a1",
+      id: `e${i}`,
+      kind: i % 50 === 0 ? "blur" : "code_run",
+      at: new Date(Date.UTC(2026, 11, 8, 8, 0, 0, i * 700)).toISOString(),
+      source: "page",
+      detail,
+    }));
+    // 50 submissions on each of six problems, each of 450 long lines.
+    const code = Array.from({ length: 450 }, (_, i) => `int line${i} = ${i}; // ${"x".repeat(60)}`).join("\n");
+    const many: ReportSubmission[] = Array.from({ length: 300 }, (_, i) => ({ record: { ...submissions[0]!, id: `s${i}`, seq: i, letter: "ABCDEF"[i % 6]! }, code }));
+    return { ...data, events, submissions: many };
+  };
+
+  it("draws the heaviest attempt quickly and small, and says what is left to the exports", async () => {
+    const data = await heavy();
+    const started = performance.now();
+    const drawn = drawContestReport(data);
+    // It was a minute before: a timeline row cut one letter at a time, and every row and line drawn.
+    expect(performance.now() - started).toBeLessThan(8_000);
+    expect(drawn.bytes.length).toBeLessThan(2 * 1024 * 1024);
+    const text = await textOf(drawn.bytes);
+    expect(text).toContain(`Below: ${REPORT_EVENTS} of 10000 events`);
+    expect(text).toContain("blur 200");
+    expect(text).toContain("more lines in the code export");
+    expect(text).toContain("The program is in the code export");
+  }, 60_000);
+
+  it("keeps under 10 MB with its photos: the timeline and code stop where the room ends, and say so", async () => {
+    const data = await heavy();
+    // Photos of most of a megabyte each, all different, leave little room for the text.
+    const photos = await Promise.all(
+      Array.from({ length: 11 }, async (_, i) => ({
+        id: `big${i}`,
+        kind: "snapshot",
+        takenAt: new Date(Date.UTC(2026, 11, 8, 8, i * 10)).toISOString(),
+        trigger: "interval",
+        bytes: null,
+        image: new Uint8Array(
+          await sharp({ create: { width: 1000, height: 750, channels: 3, background: "#888", noise: { type: "gaussian", mean: 128 + i, sigma: 80 } } })
+            .jpeg({ quality: 97 })
+            .toBuffer(),
+        ),
+      })),
+    );
+    const photoBytes = photos.reduce((sum, p) => sum + p.image.length, 0);
+    expect(photoBytes).toBeGreaterThan(REPORT_BYTES - 1024 * 1024);
+    expect(photoBytes).toBeLessThan(REPORT_BYTES);
+    const drawn = drawContestReport({ ...data, photos });
+    expect(drawn.photos).toBe(11);
+    expect(drawn.bytes.length).toBeLessThan(REPORT_BYTES);
+    const text = await textOf(drawn.bytes);
+    expect(text.match(/The rest is in the ZIP exports/g)).toHaveLength(1);
+    expect(text).toMatch(/\d+ more submissions are in submissions\.csv and the code export/);
+    // What comes after still does: the pairs and the case.
+    expect(text).toContain("Two faces in the webcam");
+  }, 60_000);
 
   it("stops adding photos at its size, and says how many more there are", async () => {
     const { source } = await exportFixture(ORG);

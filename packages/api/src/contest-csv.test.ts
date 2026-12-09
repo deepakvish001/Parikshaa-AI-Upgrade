@@ -115,6 +115,34 @@ describe("IST", () => {
     expect(istTime(null)).toBe("");
     expect(istTime("not a time")).toBe("");
     expect(istFileTime("2026-12-08T08:31:05.000Z")).toBe("20261208-140105");
+    // Milliseconds are dropped, never rounded up.
+    expect(istTime("2026-12-08T08:31:05.999Z")).toBe("2026-12-08 14:01:05");
+  });
+});
+
+describe("IST without the zone table", () => {
+  it("gives what the zone table gives, from 1946 to far ahead, and uses the table before", () => {
+    const zone = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    });
+    const byTable = (ms: number) => {
+      const p = Object.fromEntries(zone.formatToParts(new Date(ms)).map((part) => [part.type, part.value]));
+      return `${p["year"]}-${p["month"]}-${p["day"]} ${p["hour"]}:${p["minute"]}:${p["second"]}`;
+    };
+    let seed = 11;
+    const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    const from = Date.UTC(1940, 0, 1);
+    const to = Date.UTC(2200, 0, 1);
+    const times = [Date.UTC(1946, 0, 1) - 1, Date.UTC(1946, 0, 1), Date.UTC(1945, 9, 14, 12), Date.UTC(2026, 11, 31, 18, 29, 59, 999), Date.UTC(2028, 1, 28, 18, 30)];
+    for (let i = 0; i < 2_000; i++) times.push(Math.floor(from + random() * (to - from)));
+    for (const ms of times) expect(istTime(ms), new Date(ms).toISOString()).toBe(byTable(ms));
   });
 });
 
