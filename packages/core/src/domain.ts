@@ -632,6 +632,23 @@ export type ExamEvent =
     }
   | {
       /**
+       * A parent or guardian agreed, by a one-time link sent to them, to a
+       * learner under 18 taking a proctored contest (DPDP Act, s.9; owner,
+       * 8 Dec 2026; docs/learn/CONTEST.md §12.2). Recorded when the lobby
+       * makes the attempt, before anything the candidate does. `noticeHash`
+       * is the SHA-256 of the guardian's notice exactly as shown to them;
+       * `channel` is how their link reached them. Their name and contact stay
+       * off the chain: they are personal data, erasable, kept with staff.
+       */
+      readonly type: "guardian_consent_given";
+      readonly attemptId: AttemptId;
+      readonly noticeVersion: number;
+      readonly noticeHash: string;
+      readonly channel: "email" | "phone";
+      readonly agreedAt: Timestamp;
+    }
+  | {
+      /**
        * The attempt's personal data was erased: its data key destroyed, so the
        * sealed answers, replies and identity in this chain can no longer be
        * read. The chain itself — and the scores — stay, and still verify.

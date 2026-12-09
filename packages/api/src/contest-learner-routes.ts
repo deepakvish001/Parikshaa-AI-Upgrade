@@ -8,6 +8,7 @@ import * as C from "./contest-schemas.js";
 import type { PracticeService } from "./practice.js";
 import { addressKey } from "./contest-access.js";
 import { RateLimiter, type RateLimit } from "./rate-limit.js";
+import type { ContestService } from "./contest.js";
 import * as S from "./schemas.js";
 
 type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, FastifyBaseLogger, ZodTypeProvider>;
@@ -68,7 +69,7 @@ export const CONTEST_LIMITS = {
 /** The system check's upload: bytes, read and thrown away. */
 export const CHECK_UPLOAD_BYTES = 512 * 1024;
 
-/** The route, its contract and its limit are final; what it does is lane C1a's (docs/learn/CONTEST.md §8.2). */
+/** The contest's service is not wired on this server: the route answers as C0b left it. */
 const notBuilt = (reply: FastifyReply) =>
   reply.code(501).send({ error: "not_built", message: "Proctored contests are being built: this answers once lane C1a is done (docs/learn/CONTEST.md §8.2)." });
 
@@ -86,6 +87,12 @@ const tooMany = (reply: FastifyReply, retryAfterSeconds: number) =>
  */
 export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearnerRouteDeps): void {
   const { practice, bearer, candidate } = deps;
+  /** The contest's service (lane C1a); absent, the route answers 501 not_built. */
+  const service = (reply: FastifyReply): ContestService | null => {
+    const contest = deps.contests.contest;
+    if (contest === undefined) void notBuilt(reply);
+    return contest ?? null;
+  };
   const limiters = Object.fromEntries(Object.entries(CONTEST_LIMITS).map(([name, limit]) => [name, new RateLimiter(limit)])) as Record<keyof typeof CONTEST_LIMITS, RateLimiter>;
   /** Spend one of `kind` for `key`; false (and a 429 sent) when there is none. */
   const allow = (reply: FastifyReply, kind: keyof typeof CONTEST_LIMITS, key: string): boolean => {
@@ -110,8 +117,11 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
       },
     },
     async (request, reply) => {
-      if ((await candidate(request, reply)) === null) return;
-      return notBuilt(reply);
+      const claims = await candidate(request, reply);
+      if (claims === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.attemptView(claims));
     },
   );
 
@@ -131,7 +141,9 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     async (request, reply) => {
       const claims = await candidate(request, reply);
       if (claims === null || !allow(reply, "run", claims.attemptId)) return;
-      return notBuilt(reply);
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.run(claims, request.body));
     },
   );
 
@@ -152,7 +164,9 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     async (request, reply) => {
       const claims = await candidate(request, reply);
       if (claims === null || !allow(reply, "submit", claims.attemptId)) return;
-      return notBuilt(reply);
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.submit(claims, request.body));
     },
   );
 
@@ -169,8 +183,11 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
       },
     },
     async (request, reply) => {
-      if ((await candidate(request, reply)) === null) return;
-      return notBuilt(reply);
+      const claims = await candidate(request, reply);
+      if (claims === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.ownSubmissions(claims, request.query.letter));
     },
   );
 
@@ -188,7 +205,9 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     async (request, reply) => {
       const claims = await candidate(request, reply);
       if (claims === null || !allow(reply, "board", `attempt:${claims.attemptId}`)) return;
-      return notBuilt(reply);
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.attemptBoard(claims, request.query.page ?? 1));
     },
   );
 
@@ -212,11 +231,12 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
    * A page anyone may open: one of `kind` for the signed-in learner, or, signed out, one of its per-address allowance.
    * False (and a 429 sent) when there is none.
    */
-  const allowOpen = async (request: FastifyRequest, reply: FastifyReply, kind: "browse" | "board"): Promise<boolean> => {
+  const allowOpen = async (request: FastifyRequest, reply: FastifyReply, kind: "browse" | "board"): Promise<{ readonly site: PracticeSite; readonly learner: Learner | null } | null> => {
     const site = await siteOf(request);
     const token = bearer(request);
     const learner = token === null ? null : await practice.learner(site, token);
-    return learner === null ? allow(reply, `${kind}Address`, addressKey(request.ip)) : allow(reply, kind, `learner:${learner.id}`);
+    const allowed = learner === null ? allow(reply, `${kind}Address`, addressKey(request.ip)) : allow(reply, kind, `learner:${learner.id}`);
+    return allowed ? { site, learner } : null;
   };
 
   routes.get(
@@ -232,8 +252,11 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
       },
     },
     async (request, reply) => {
-      if (!(await allowOpen(request, reply, "browse"))) return;
-      return notBuilt(reply);
+      const access = await allowOpen(request, reply, "browse");
+      if (access === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.learnerList(access));
     },
   );
 
@@ -251,8 +274,11 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
       },
     },
     async (request, reply) => {
-      if (!(await allowOpen(request, reply, "browse"))) return;
-      return notBuilt(reply);
+      const access = await allowOpen(request, reply, "browse");
+      if (access === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.brief(access, request.params.slug));
     },
   );
 
@@ -273,7 +299,9 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     async (request, reply) => {
       const learner = await learnerOf(request, reply);
       if (learner === null || !allow(reply, "register", learner.id)) return;
-      return notBuilt(reply);
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.code(201).send(await contests.register({ site: await siteOf(request), learner }, request.params.slug, request.body));
     },
   );
 
@@ -292,7 +320,10 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     async (request, reply) => {
       const learner = await learnerOf(request, reply);
       if (learner === null || !allow(reply, "register", learner.id)) return;
-      return notBuilt(reply);
+      const contests = service(reply);
+      if (contests === null) return;
+      await contests.withdraw({ site: await siteOf(request), learner }, request.params.slug);
+      return reply.code(204).send(null);
     },
   );
 
@@ -312,7 +343,10 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     async (request, reply) => {
       const learner = await learnerOf(request, reply);
       if (learner === null || !allow(reply, "check", learner.id)) return;
-      return notBuilt(reply);
+      const contests = service(reply);
+      if (contests === null) return;
+      await contests.saveCheck({ site: await siteOf(request), learner }, request.params.slug, request.body);
+      return reply.code(204).send(null);
     },
   );
 
@@ -337,7 +371,10 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
       async (request, reply) => {
         const learner = await learnerOf(request, reply);
         if (learner === null || !allow(reply, "upload", learner.id)) return;
-        return notBuilt(reply);
+        const contests = service(reply);
+        if (contests === null) return;
+        // The bytes are read, and thrown away, before this runs: how long they took is the request's time so far.
+        return reply.send({ ms: Math.max(0, Math.round(reply.elapsedTime)) });
       },
     );
   });
@@ -359,7 +396,12 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     async (request, reply) => {
       const learner = await learnerOf(request, reply);
       if (learner === null || !allow(reply, "enter", learner.id)) return;
-      return notBuilt(reply);
+      const contests = service(reply);
+      if (contests === null) return;
+      const userAgent = request.headers["user-agent"];
+      return reply.send(
+        await contests.enter({ site: await siteOf(request), learner }, request.params.slug, request.body, { ip: request.ip, userAgent: typeof userAgent === "string" ? userAgent : "" }),
+      );
     },
   );
 
@@ -377,8 +419,11 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
       },
     },
     async (request, reply) => {
-      if (!(await allowOpen(request, reply, "board"))) return;
-      return notBuilt(reply);
+      const access = await allowOpen(request, reply, "board");
+      if (access === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.learnerBoard(access, request.params.slug, request.query.page ?? 1));
     },
   );
 
@@ -397,7 +442,9 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     async (request, reply) => {
       const learner = await learnerOf(request, reply);
       if (learner === null || !allow(reply, "result", learner.id)) return;
-      return notBuilt(reply);
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.result({ site: await siteOf(request), learner }, request.params.slug));
     },
   );
 
@@ -424,7 +471,9 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     async (request, reply) => {
       const learner = await learnerOf(request, reply);
       if (learner === null || !allow(reply, "guardianView", learner.id)) return;
-      return notBuilt(reply);
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.guardianStatus({ site: await siteOf(request), learner }, request.params.slug));
     },
   );
 
@@ -445,7 +494,9 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     async (request, reply) => {
       const learner = await learnerOf(request, reply);
       if (learner === null || !allow(reply, "guardianAsk", learner.id)) return;
-      return notBuilt(reply);
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.code(201).send(await contests.askGuardian({ site: await siteOf(request), learner }, request.params.slug, request.body));
     },
   );
 
@@ -464,7 +515,9 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     async (request, reply) => {
       const learner = await learnerOf(request, reply);
       if (learner === null || !allow(reply, "guardianAsk", learner.id)) return;
-      return notBuilt(reply);
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.resendGuardian({ site: await siteOf(request), learner }, request.params.slug));
     },
   );
 
@@ -490,7 +543,9 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     },
     async (request, reply) => {
       if (!(await allowLink(request, reply))) return;
-      return notBuilt(reply);
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.guardianRequest(await siteOf(request), request.params.token));
     },
   );
 
@@ -510,7 +565,9 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     },
     async (request, reply) => {
       if (!(await allowLink(request, reply))) return;
-      return notBuilt(reply);
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.guardianAgree(await siteOf(request), request.params.token, request.body));
     },
   );
 
@@ -528,7 +585,9 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
     },
     async (request, reply) => {
       if (!(await allowLink(request, reply))) return;
-      return notBuilt(reply);
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.guardianRefuse(await siteOf(request), request.params.token));
     },
   );
 }

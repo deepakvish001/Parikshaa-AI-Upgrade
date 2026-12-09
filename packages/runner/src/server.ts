@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
 import { z } from "zod";
-import { execute, MAX_LIMITS, SlotUnclean, type RunRequest, type SandboxOptions, type Slot } from "./execute.js";
+import { execute, MAX_LIMITS, MAX_TESTS, MAX_TESTS_WITH_WALL, MAX_WALL_MS, SlotUnclean, type RunRequest, type SandboxOptions, type Slot } from "./execute.js";
 import { LANGUAGES } from "./languages.js";
 
 /**
@@ -21,6 +21,9 @@ import { LANGUAGES } from "./languages.js";
  * request that came one at a time, as an import's do.
  */
 
+// The request's limits (execute.ts, where the API reads them too): 100 tests, or 4,000 with a stop rule's wallMs.
+export { MAX_TESTS, MAX_TESTS_WITH_WALL, MAX_WALL_MS };
+
 const runBody = z.object({
   language: z.enum(LANGUAGES),
   source: z.string().max(256 * 1024),
@@ -32,7 +35,15 @@ const runBody = z.object({
         expected: z.string().max(1024 * 1024),
       }),
     )
-    .max(100),
+    .max(MAX_TESTS_WITH_WALL),
+  stop: z
+    .object({
+      afterFailures: z.number().int().min(1).max(MAX_TESTS_WITH_WALL).optional(),
+      groups: z.array(z.object({ from: z.number().int().min(1), to: z.number().int().min(1) })).max(50).optional(),
+      wallMs: z.number().int().min(100).max(MAX_WALL_MS).optional(),
+      timeLimits: z.number().int().min(1).max(MAX_TESTS_WITH_WALL).optional(),
+    })
+    .optional(),
   limits: z
     .object({
       timeMs: z.number().int().positive().max(MAX_LIMITS.timeMs).optional(),
@@ -51,12 +62,9 @@ const runBody = z.object({
     .optional(),
   resultMarker: z.string().min(4).max(64).optional(),
   fullOutput: z.boolean().optional(),
-  stop: z
-    .object({
-      afterFailures: z.number().int().positive().optional(),
-      wallMs: z.number().int().positive().max(10 * 60_000).optional(),
-    })
-    .optional(),
+}).refine((body) => body.tests.length <= MAX_TESTS || body.stop?.wallMs !== undefined, {
+  path: ["tests"],
+  message: `At most ${MAX_TESTS} tests, or ${MAX_TESTS_WITH_WALL} with a stop rule's wallMs`,
 });
 
 export interface RunnerServerOptions {
