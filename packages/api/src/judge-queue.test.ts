@@ -311,3 +311,93 @@ describe("the queue's settings from the environment (main.ts)", () => {
     expect(wholeNumberSetting({}, "X", 1)).toBeUndefined();
   });
 });
+
+describe("a proctored contest's lane (docs/learn/CONTEST.md §5.5)", () => {
+  it("takes turns by attempt, and runs one program of an attempt at a time", async () => {
+    const { runner, started, finish } = heldRunner();
+    const judge = new JudgeQueue(runner, { concurrency: 2 });
+    const send = (source: string, key: string) => void judge.run(program(source), "contest", key);
+    send("a1", "A");
+    send("a2", "A");
+    send("a3", "A");
+    send("b1", "B");
+    send("c1", "C");
+    await settle();
+    // A's second waits for its first, although a slot is free: B goes.
+    expect(started).toEqual(["a1", "b1"]);
+    finish("b1");
+    await settle();
+    expect(started).toEqual(["a1", "b1", "c1"]);
+    finish("a1");
+    await settle();
+    expect(started).toEqual(["a1", "b1", "c1", "a2"]);
+    send("b2", "B");
+    finish("c1");
+    await settle();
+    // A's third waits on A's second; B's comes in its turn.
+    expect(started).toEqual(["a1", "b1", "c1", "a2", "b2"]);
+    finish("a2");
+    await settle();
+    expect(started).toEqual(["a1", "b1", "c1", "a2", "b2", "a3"]);
+    expect(judge.stats().waiting.contest).toBe(0);
+  });
+
+  it("keeps a practice contest's programs, which have no key, in the order they came", async () => {
+    const { runner, started, finish } = heldRunner();
+    const judge = new JudgeQueue(runner, { concurrency: 1 });
+    void judge.run(program("x1"), "contest");
+    void judge.run(program("x2"), "contest");
+    void judge.run(program("x3"), "contest");
+    await settle();
+    finish("x1");
+    await settle();
+    finish("x2");
+    await settle();
+    expect(started).toEqual(["x1", "x2", "x3"]);
+  });
+
+  it("gives up on a keyed program that waited too long, and never runs it", async () => {
+    vi.useFakeTimers();
+    const { runner, started, finish } = heldRunner();
+    const judge = new JudgeQueue(runner, { concurrency: 1, waitMs: 1000 });
+    void judge.run(program("a1"), "contest", "A");
+    const second = judge.run(program("a2"), "contest", "A");
+    const refused = expect(second).rejects.toBeInstanceOf(JudgeBusy);
+    await vi.advanceTimersByTimeAsync(1001);
+    await refused;
+    finish("a1");
+    await vi.advanceTimersByTimeAsync(1);
+    expect(started).toEqual(["a1"]);
+    expect(judge.stats()).toMatchObject({ waiting: { contest: 0 }, refused: 1 });
+  });
+
+  it("does not slow anyone else down when one attempt submits programs that never end (the adversarial judge)", async () => {
+    // A fake runner: each program takes its time on a fake clock. The hostile attempt's run 30 s (a 100-test problem
+    // stopped by its wall budget), everyone else's 200 ms. JUDGE_CONCURRENCY 4.
+    vi.useFakeTimers();
+    const runner: CodeRunner = {
+      run: (request: RunRequest) => new Promise<RunResult>((resolve) => setTimeout(() => resolve({ compiled: true, tests: [] }), request.source === "sleep" ? 30_000 : 200)),
+    };
+    const verdictTimes = async (hostile: boolean): Promise<number[]> => {
+      const judge = new JudgeQueue(runner, { concurrency: 4, waitMs: 10 * 60_000 });
+      const times: number[] = [];
+      const start = Date.now();
+      if (hostile) for (let i = 0; i < 40; i++) void judge.run(program("sleep"), "contest", "hostile").catch(() => undefined);
+      for (let i = 0; i < 200; i++) {
+        const at = start + i * 100;
+        setTimeout(() => {
+          void judge.run(program(`ok-${i}`), "contest", `attempt-${i % 50}`).then(() => times.push(Date.now() - at));
+        }, i * 100);
+      }
+      await vi.advanceTimersByTimeAsync(30 * 60_000);
+      return times;
+    };
+    const p95 = (times: number[]) => [...times].sort((a, b) => a - b)[Math.floor(times.length * 0.95)]!;
+    const calm = await verdictTimes(false);
+    const attacked = await verdictTimes(true);
+    expect(calm).toHaveLength(200);
+    expect(attacked).toHaveLength(200);
+    // One slot of four held by the hostile attempt at a time: everyone else's p95 stays as it was.
+    expect(p95(attacked)).toBeLessThanOrEqual(p95(calm) + 400);
+  });
+});

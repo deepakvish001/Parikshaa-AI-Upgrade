@@ -24,6 +24,14 @@ import { RunnerUnavailable, type CodeRunner } from "@parikshaa/runner";
  * (one unless set: the runner's real slots may be fewer than this queue's
  * `concurrency`, and a program the queue has let go waits inside the runner).
  *
+ * A proctored contest's programs (docs/learn/CONTEST.md §5.5) come with a key,
+ * their attempt: inside the contest lane each key waits in a line of its own,
+ * the lines take turns (round robin), and a key has at most one program
+ * running at once. One candidate submitting `sleep(∞)` again and again then
+ * holds one slot at a time and waits their turn, never everyone's. Programs
+ * without a key (a practice contest's) each take a turn of their own, in the
+ * order they came, as before.
+ *
  * The queue is in this process. Several API servers each keep their own, so
  * the runner sees at most `concurrency` (and the content lane's own) from each.
  */
@@ -139,6 +147,74 @@ export class ContentLaneBusy extends RunnerUnavailable {
 interface Waiting {
   readonly start: () => void;
   timer: ReturnType<typeof setTimeout> | null;
+  /** The contest lane's key it waits under. */
+  key?: string;
+}
+
+/**
+ * The contest lane: a line per key, taking turns. `order` holds the keys with programs waiting, the next turn first; a
+ * key whose program is running is passed over until it finishes. A program without a key has a key of its own.
+ */
+class RoundRobin {
+  readonly #lines = new Map<string, Waiting[]>();
+  #order: string[] = [];
+  #size = 0;
+  /** Keys with a program running, and how many (more than one only for a program let go before keys counted). */
+  readonly running = new Map<string, number>();
+
+  get length(): number {
+    return this.#size;
+  }
+
+  push(key: string, waiting: Waiting): void {
+    waiting.key = key;
+    const line = this.#lines.get(key);
+    if (line === undefined) {
+      this.#lines.set(key, [waiting]);
+      this.#order.push(key);
+    } else line.push(waiting);
+    this.#size += 1;
+  }
+
+  /** Take a waiting program out (its wait ran out); false when it is not here. */
+  remove(waiting: Waiting): boolean {
+    const key = waiting.key;
+    if (key === undefined) return false;
+    const line = this.#lines.get(key);
+    const at = line?.indexOf(waiting) ?? -1;
+    if (line === undefined || at < 0) return false;
+    line.splice(at, 1);
+    this.#size -= 1;
+    if (line.length === 0) {
+      this.#lines.delete(key);
+      this.#order = this.#order.filter((k) => k !== key);
+    }
+    return true;
+  }
+
+  /** Whether a key may start now: none of its programs running. */
+  #free(key: string): boolean {
+    return (this.running.get(key) ?? 0) === 0;
+  }
+
+  /** Whether any waiting program may start now. */
+  get ready(): boolean {
+    return this.#order.some((key) => this.#free(key));
+  }
+
+  /** The next program whose turn it is, its key moved to the back of the turns; undefined when none may start. */
+  shift(): Waiting | undefined {
+    const at = this.#order.findIndex((key) => this.#free(key));
+    if (at < 0) return undefined;
+    const key = this.#order[at]!;
+    const line = this.#lines.get(key)!;
+    const waiting = line.shift()!;
+    this.#size -= 1;
+    this.#order.splice(at, 1);
+    if (line.length === 0) this.#lines.delete(key);
+    else this.#order.push(key);
+    return waiting;
+  }
 }
 
 export class JudgeQueue {
@@ -154,7 +230,10 @@ export class JudgeQueue {
   readonly #contentConcurrency: number;
   readonly #contentMaxWaiting: number;
   readonly #contentWaitMs: number;
-  readonly #lanes: Record<JudgeLane, Waiting[]> = { contest: [], practice: [], content: [] };
+  readonly #contest = new RoundRobin();
+  readonly #lanes: Record<"practice" | "content", Waiting[]> = { practice: [], content: [] };
+  /** Keys given to programs without one: each its own turn. */
+  #anonymous = 0;
   /** Slots in use on the learners' runner: theirs, and content's when it shares it. */
   #running = 0;
   #contentRunning = 0;
@@ -192,21 +271,31 @@ export class JudgeQueue {
     return {
       concurrency: this.#concurrency,
       running: this.#running,
-      waiting: { contest: this.#lanes.contest.length, practice: this.#lanes.practice.length, content: this.#lanes.content.length },
+      waiting: { contest: this.#contest.length, practice: this.#lanes.practice.length, content: this.#lanes.content.length },
       served: { ...this.#served },
       refused: this.#refused,
       content: { concurrency: this.#contentConcurrency, running: this.#contentRunning, ownRunner: this.#contentRunner !== null, refused: this.#contentRefused },
     };
   }
 
-  async run(request: Parameters<CodeRunner["run"]>[0], lane: JudgeLane): ReturnType<CodeRunner["run"]> {
+  /**
+   * Run a program in its lane, once it is its turn. `key` (the contest lane only): whose it is, an attempt; their
+   * programs take turns with everyone else's and run one at a time.
+   */
+  async run(request: Parameters<CodeRunner["run"]>[0], lane: JudgeLane, key?: string): ReturnType<CodeRunner["run"]> {
     if (lane === "content") return this.#runContent(request);
-    await this.#turn(lane);
+    const contestKey = lane === "contest" ? (key === undefined ? `\u0000${(this.#anonymous += 1)}` : `k:${key}`) : null;
+    await this.#turn(lane, contestKey);
     this.#served[lane] += 1;
     try {
       return await this.#runner.run(request);
     } finally {
       this.#running -= 1;
+      if (contestKey !== null) {
+        const left = (this.#contest.running.get(contestKey) ?? 1) - 1;
+        if (left > 0) this.#contest.running.set(contestKey, left);
+        else this.#contest.running.delete(contestKey);
+      }
       this.#next();
     }
   }
@@ -238,27 +327,50 @@ export class JudgeQueue {
 
   /** A learners' slot is free and nobody waits for one. */
   #free(): boolean {
-    return this.#running < this.#concurrency && this.#lanes.contest.length === 0 && this.#lanes.practice.length === 0;
+    return this.#running < this.#concurrency && this.#contest.length === 0 && this.#lanes.practice.length === 0;
   }
 
   /** The learners' queue holds as many as it may. */
   #full(): boolean {
-    return this.#lanes.contest.length + this.#lanes.practice.length >= this.#maxWaiting;
+    return this.#contest.length + this.#lanes.practice.length >= this.#maxWaiting;
   }
 
-  /** Resolves when it is this program's turn; the slot is taken by then. */
-  #turn(lane: "contest" | "practice"): Promise<void> {
-    if (this.#free()) {
+  /** Resolves when it is this program's turn; the slot is taken by then (and, in the contest lane, its key's turn). */
+  #turn(lane: "contest" | "practice", key: string | null): Promise<void> {
+    const keyFree = key === null || (this.#contest.running.get(key) ?? 0) === 0;
+    if (this.#free() && keyFree) {
       this.#running += 1;
+      if (key !== null) this.#contest.running.set(key, 1);
       return Promise.resolve();
     }
     if (this.#full()) {
       this.#refused += 1;
       return Promise.reject(new JudgeBusy("queue_full"));
     }
-    return this.#wait(lane, this.#waitMs, () => {
+    const refuse = () => {
       this.#refused += 1;
       return new JudgeBusy("waited_too_long");
+    };
+    // Only practice comes without a key here: a contest program always has one (its own, when the caller gave none).
+    return key === null ? this.#wait("practice", this.#waitMs, refuse) : this.#waitContest(key, refuse);
+  }
+
+  /** Wait in the contest lane under `key` until `#next` starts it, or give up after `waitMs`. */
+  #waitContest(key: string, refuse: () => Error): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+      const waiting: Waiting = {
+        start: () => {
+          if (waiting.timer !== null) clearTimeout(waiting.timer);
+          resolve();
+        },
+        timer: null,
+      };
+      waiting.timer = setTimeout(() => {
+        if (this.#contest.remove(waiting)) reject(refuse());
+      }, this.#waitMs);
+      this.#contest.push(key, waiting);
+      // A slot may be free while every program before it waits on its own key's: start what may start.
+      this.#next();
     });
   }
 
@@ -290,7 +402,7 @@ export class JudgeQueue {
   }
 
   /** Wait in a lane until `#next` starts it, or give up after `waitMs`. */
-  #wait(lane: JudgeLane, waitMs: number, refuse: () => Error): Promise<void> {
+  #wait(lane: "practice" | "content", waitMs: number, refuse: () => Error): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       const waiting: Waiting = {
         start: () => {
@@ -311,13 +423,15 @@ export class JudgeQueue {
   }
 
   #next(): void {
-    // Learners first: a contest's, with practice's share.
+    // Learners first: a contest's, in turns, with practice's share.
     while (this.#running < this.#concurrency) {
-      const practiceTurn = this.#lanes.practice.length > 0 && (this.#lanes.contest.length === 0 || this.#contestInRow >= CONTEST_SHARE);
-      const waiting = practiceTurn ? this.#lanes.practice.shift() : this.#lanes.contest.shift();
+      const contestReady = this.#contest.ready;
+      const practiceTurn = this.#lanes.practice.length > 0 && (!contestReady || this.#contestInRow >= CONTEST_SHARE);
+      const waiting = practiceTurn ? this.#lanes.practice.shift() : this.#contest.shift();
       if (waiting === undefined) break;
       this.#contestInRow = practiceTurn ? 0 : this.#contestInRow + 1;
       this.#running += 1;
+      if (waiting.key !== undefined) this.#contest.running.set(waiting.key, (this.#contest.running.get(waiting.key) ?? 0) + 1);
       waiting.start();
     }
     // Then content, in whatever room is left.
