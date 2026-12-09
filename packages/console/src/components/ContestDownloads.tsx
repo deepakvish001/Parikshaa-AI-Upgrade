@@ -126,7 +126,7 @@ const EVIDENCE: readonly FileRow[] = [
     file: "events.csv",
     title: "Proctoring events",
     what: "Every event the page, the phone or the server observed, at the server's time.",
-    size: () => "Up to 200,000 rows",
+    size: () => "Up to 200,000 rows or 32 MB",
   },
   { file: "audit.csv", title: "Audit", what: "Every staff action on the contest, its exam and its attempts.", size: () => "A row per action" },
   {
@@ -207,6 +207,8 @@ function Center({ api, contest, can }: ContestDownloadsProps) {
     }
   };
 
+  // Each file's button sits under its name, in the first column: on a phone the table scrolls sideways inside its box,
+  // and the first column is the one in view, so the page's one action (or why it is locked) never needs a scroll.
   const table = (label: string, list: readonly FileRow[], allowed: Allowed, needs: string) => (
     <div className="scroll" tabIndex={0} role="region" aria-label={label}>
       <table>
@@ -215,9 +217,6 @@ function Center({ api, contest, can }: ContestDownloadsProps) {
             <th scope="col">File</th>
             <th scope="col">What is in it</th>
             <th scope="col">Size</th>
-            <th scope="col">
-              <span className="visually-hidden">Download</span>
-            </th>
           </tr>
         </thead>
         <tbody>
@@ -226,22 +225,22 @@ function Center({ api, contest, can }: ContestDownloadsProps) {
               <td>
                 <strong>{row.title}</strong>
                 <div className="notice small mono">{row.file}</div>
+                <div className="row">
+                  <Gated
+                    allowed={allowed}
+                    needs={needs}
+                    className="secondary"
+                    disabled={busy !== null}
+                    aria-label={`Download ${row.title}`}
+                    onClick={() => void take(row)}
+                  >
+                    <Download aria-hidden="true" />
+                    {busy === row.file ? "Making…" : "Download"}
+                  </Gated>
+                </div>
               </td>
               <td>{row.what}</td>
               <td className="notice small">{row.size(contest)}</td>
-              <td className="row-end">
-                <Gated
-                  allowed={allowed}
-                  needs={needs}
-                  className="secondary"
-                  disabled={busy !== null}
-                  aria-label={`Download ${row.title}`}
-                  onClick={() => void take(row)}
-                >
-                  <Download aria-hidden="true" />
-                  {busy === row.file ? "Making…" : "Download"}
-                </Gated>
-              </td>
             </tr>
           ))}
         </tbody>

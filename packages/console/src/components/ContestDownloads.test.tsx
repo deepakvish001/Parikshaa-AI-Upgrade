@@ -86,6 +86,19 @@ describe("the downloads center", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("puts each file's button under its name, in the first column: the one a phone shows without scrolling the table", () => {
+    show(stubApi());
+    for (const region of ["Records", "Evidence"]) {
+      const rows = within(screen.getByRole("region", { name: region })).getAllByRole("row").slice(1);
+      expect(rows.length).toBeGreaterThan(3);
+      for (const row of rows) {
+        const [first, ...rest] = within(row).getAllByRole("cell");
+        expect(within(first!).getByRole("button", { name: /^Download / })).toBeInTheDocument();
+        for (const cell of rest) expect(within(cell).queryByRole("button")).toBeNull();
+      }
+    }
+  });
+
   it("downloads a file under the server's name, and says so", async () => {
     const api = stubApi();
     show(api);
