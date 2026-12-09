@@ -522,7 +522,7 @@ async function editorialOpen(page: Page, { dryRun = false }: { readonly dryRun?:
       },
     });
   });
-  if (dryRun) await page.route(new RegExp(`/api/practice/${MINE}/problems/${code}/visuals/${DRY_RUN_KEY}$`), (route) => route.fulfill({ json: dryRunDoc() }));
+  if (dryRun) await page.route(new RegExp(`/api/practice/${MINE}/problems/${code}/visuals/${DRY_RUN_KEY}(\\?.*)?$`), (route) => route.fulfill({ json: dryRunDoc() }));
 }
 
 for (const [width, theme, hinglish] of [
@@ -558,6 +558,8 @@ for (const [width, theme] of [
     test("the dry-run player in the editorial's step (lane 3C, P25a)", async ({ page }) => {
       await editorialOpen(page, { dryRun: true });
       await open(page, `/problems/${code}/editorial`, theme, true, MINE);
+      // The player mounts only once its place (figure.lv) comes near the screen (lane 3C's LazyVisual).
+      await page.getByRole("article").locator("figure.lv[data-visual]").scrollIntoViewIfNeeded();
       const player = page.getByRole("article").getByRole("group", { name: /Two pointers on a = / });
       await player.scrollIntoViewIfNeeded();
       await expect(player.getByText("Step 1 / 5")).toBeVisible();
