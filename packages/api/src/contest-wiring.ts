@@ -16,6 +16,7 @@ import {
   type ProctorStore,
   type SqlExecutor,
 } from "@parikshaa/store";
+import { ContestDownloads, storeExportSource } from "./contest-downloads.js";
 import type { Mailer, SmsSender } from "./delivery.js";
 import type { InvigilationService } from "./invigilation.js";
 import type { InvitationService } from "./invitation-service.js";
@@ -113,6 +114,8 @@ export interface ContestServices {
   readonly sessionLock?: AttemptSessionLock;
   // C1c: similarity, integrity cases, appeals, the reviewers' setting, erasure (contest-similarity.ts, integrity.ts).
   // C5a: the downloads made at once (contest-csv.ts, contest-report.ts, contest-zip.ts).
+  /** Every table as CSV, the board as a workbook, a candidate's PDF, and the code and data ZIPs (contest-downloads.ts). */
+  readonly downloads?: ContestDownloads;
   // C5b: the export jobs and their links (contest-export.ts).
   // C7: the phone's third eye (contest-eye.ts).
 }
@@ -124,7 +127,13 @@ export function contestServices(base: ContestBase): ContestServices {
   // C1a:
   // C1b:
   // C1c:
-  // C5a:
+  // C5a: the board is C1a's and the addresses as they were C1b's to give (ExportWiring); until they are, the board's
+  // files answer 501 and the addresses read "not available on this server".
+  services.downloads = new ContestDownloads({
+    source: storeExportSource(base),
+    audit: (actor, action, target, detail) => base.exams.recordAudit(actor, action, target, detail),
+    ...(base.now === undefined ? {} : { now: base.now }),
+  });
   // C5b:
   // C7:
   return services;

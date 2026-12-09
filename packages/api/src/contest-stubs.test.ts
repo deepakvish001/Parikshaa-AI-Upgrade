@@ -164,8 +164,11 @@ const PHONE_ROUTES = [
   { method: "POST", url: "/eye/me/events", body: { kinds: ["phone_backgrounded"] } },
 ] as const;
 
+/** Built by lane C5a: the downloads made at once (contest-export-routes.test.ts tests what they do). */
+const C5A_BUILT = /\/(board\.csv|board\.xlsx|registrations\.csv|submissions\.csv|similarity\.csv|integrity\.csv|clarifications\.csv|announcements\.csv|events\.csv|audit\.csv|code\.zip|data\.zip|report\.pdf)$/;
+
 /** A lane that builds a route takes it off this list. */
-const NOT_BUILT = { staff: STAFF_ROUTES, learner: LEARNER_ROUTES, attempt: ATTEMPT_ROUTES, phone: PHONE_ROUTES };
+const NOT_BUILT = { staff: STAFF_ROUTES.filter((route) => !(route.method === "GET" && C5A_BUILT.test(route.url))), learner: LEARNER_ROUTES, attempt: ATTEMPT_ROUTES, phone: PHONE_ROUTES };
 
 const attemptToken = () =>
   new AttemptTokens(TOKEN_SECRET).issue({ orgId: orgId("org-a"), attemptId: attemptId("a1"), examId: examId("e1"), candidateId: candidateId("learner:l1") }, 3600);

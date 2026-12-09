@@ -106,6 +106,7 @@ export const ACTIONS: Record<string, string> = {
   "drive.offer_sent": "made an offer",
   "drive.alerted": "told eligible students about a drive",
   "placement.report_exported": "downloaded the placement report",
+  "contest.exported": "downloaded a contest's records or evidence",
   "interview.scheduled": "scheduled an interview",
   "interview.cancelled": "cancelled an interview",
   "interview.scored": "scored an interview",
