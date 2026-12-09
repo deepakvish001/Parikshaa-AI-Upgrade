@@ -212,6 +212,10 @@ export interface LearnerAccess {
 
 const notFound = () => new ContestError(404, "not_found", "No such contest");
 
+/** A rated contest with a problem learners could have solved already (§5.2 #5). */
+const problemPublic = (letters: readonly string[]) =>
+  new ContestError(409, "problem_public", `${letters.join(", ")} ${letters.length === 1 ? "is" : "are"} published on Learn or in a practice contest: learners could have solved ${letters.length === 1 ? "it" : "them"} already. Use private problems, or make the contest unrated.`);
+
 // --- the contest's clock (§4.2) ------------------------------------------------------------------------------------------
 
 /**
@@ -386,6 +390,11 @@ export class ContestService {
     const policy = proctoring ?? exam.policy.proctoring ?? PROCTORING_PRESETS.strict;
     const merged: ContestSettings = { ...before, ...definedOf(rest), ...(proctoring === undefined ? {} : { preset: presetOf(proctoring) }) };
     refuseSettings(merged, policy);
+    // Made rated: its problems are asked again what addProblems asks of a rated contest's (§5.2 #5).
+    if (merged.rated && !before.rated) {
+      const letters = await this.#publicLetters(actor.orgId, await this.#contests.problems(this.#scope(actor), id));
+      if (letters.length > 0) throw problemPublic(letters);
+    }
     if (before.state === "scheduled" && Date.parse(merged.startsAt) !== Date.parse(before.startsAt) && this.#now() >= lobbyOpensAt(before)) {
       throw new ContestError(409, "lobby_open", "The lobby has opened: move the start with Postpone");
     }
@@ -584,11 +593,31 @@ export class ContestService {
 
   // --- staff: scheduling ------------------------------------------------------------------------------------------------------------
 
+  /**
+   * The letters whose practice problem is published on Learn, or in a practice contest: learners could have solved them
+   * already, so a rated contest does not take them (409 problem_public).
+   */
+  async #publicLetters(orgId: OrgId, problems: readonly ContestProblemRecord[]): Promise<string[]> {
+    const ids = problems.flatMap((p) => (p.sourceProblemId === null ? [] : [p.sourceProblemId]));
+    if (ids.length === 0) return [];
+    const [sources, practiceContests] = await Promise.all([this.#o.practiceStore.problemsByIds(practiceStaff(orgId), ids), this.#o.practiceStore.contests(practiceStaff(orgId))]);
+    const published = new Set(sources.filter((p) => p.published).map((p) => p.id));
+    const inContests = new Set(practiceContests.flatMap((c) => c.problemIds));
+    return problems.filter((p) => p.sourceProblemId !== null && (published.has(p.sourceProblemId) || inContests.has(p.sourceProblemId))).map((p) => p.letter);
+  }
+
   /** What scheduling needs, item by item (§2.2 step 6). */
   async #checklist(orgId: OrgId, contest: ContestRecord, problems: readonly ContestProblemRecord[], exam: Exam) {
     const items: { item: string; ok: boolean; message: string }[] = [];
     const add = (item: string, ok: boolean, message: string) => items.push({ item, ok, message });
     add("problems", problems.length > 0, problems.length > 0 ? `${problems.length} problem(s)` : "Add at least one problem");
+    // Asked again here: the contest may have been made rated, or a source published, since its problems were added.
+    const publicLetters = contest.rated ? await this.#publicLetters(orgId, problems) : [];
+    add(
+      "problems_private",
+      publicLetters.length === 0,
+      publicLetters.length === 0 ? (contest.rated ? "No problem is published on Learn or in a practice contest" : "Unrated: problems may be public") : `${publicLetters.join(", ")} published on Learn or in a practice contest: use private problems, or make the contest unrated`,
+    );
     const unchecked = problems.filter((p) => p.checkedAt === null).map((p) => p.letter);
     add("problems_checked", problems.length > 0 && unchecked.length === 0, unchecked.length === 0 ? "Every problem's reference passed every test" : `Check ${unchecked.join(", ")} with a reference solution`);
     const ahead = Date.parse(contest.startsAt) - this.#now() >= SCHEDULE_LEAD_MS;
@@ -617,6 +646,7 @@ export class ContestService {
     if (failed("privacy_notice")) throw new ContestError(409, "privacy_notice_missing", "Set the organisation's privacy notice first: entering asks agreement to it", { missing: checklist.filter((c) => !c.ok) });
     if (failed("reviewers")) throw new ContestError(409, "reviewers_missing", "Fewer people may decide cases than the organisation's number of reviewers", { missing: checklist.filter((c) => !c.ok) });
     if (failed("feedback")) throw new ContestError(422, "feedback_leaks_tests", "A rated contest does not tell every test's letter: choose another feedback");
+    if (failed("problems_private")) throw new ContestError(409, "problem_public", checklist.find((c) => c.item === "problems_private")!.message, { missing: checklist.filter((c) => !c.ok) });
     if (checklist.some((c) => !c.ok)) throw new ContestError(409, "not_ready", "The contest is not ready to schedule", { missing: checklist.filter((c) => !c.ok) });
     await this.#saveExam(actor.orgId, contest, { ...exam, policy: { ...exam.policy, durationMs: durationOf(contest) } });
     await this.#o.invitations.setWindowSystem(actor.orgId, contest.examId, windowOf(contest));
@@ -641,7 +671,11 @@ export class ContestService {
     return this.#view(actor.orgId, moved);
   }
 
-  /** Cancel before it starts (§5.2 #12); those registered are told. */
+  /**
+   * Cancel before it starts (§5.2 #12); those registered are told. Once its lobby has opened, the attempts made there are
+   * closed too: the clock never opens a cancelled contest's problems (clockOf) and its attempt routes refuse it, and each
+   * attempt is voided with the reason, its invitation revoked and its device released, so nothing of it stays live.
+   */
   async cancel(actor: Actor, id: string, reason: string) {
     this.#require(actor, "content:publish");
     const contest = await this.#get(actor, id);
@@ -650,9 +684,35 @@ export class ContestService {
     const moved = await this.#contests.move(this.#scope(actor), id, contest.state, "cancelled", actor.id, new Date(this.#now()), reason);
     if (moved === null) throw new ContestError(409, "stale", "The contest changed meanwhile");
     this.forgetClock(actor.orgId, contest.examId);
+    const closed = await this.#closeLobby(actor, moved, reason);
     const told = await this.#tell(actor.orgId, moved, `Cancelled: ${moved.title}`, `${moved.title} has been cancelled.\n\n${reason}`);
-    await this.#o.exams.recordAudit(actor, "contest.cancelled", id, { reason, told });
+    await this.#o.exams.recordAudit(actor, "contest.cancelled", id, { reason, told, attemptsVoided: closed.voided, notClosed: closed.failed });
     return this.#view(actor.orgId, moved);
+  }
+
+  /** A cancelled contest's lobby closed: its open attempts voided (reason given), devices released, invitations revoked. */
+  async #closeLobby(actor: Actor, contest: ContestRecord, reason: string): Promise<{ voided: number; failed: number }> {
+    const at = new Date(this.#now());
+    let voided = 0;
+    let failed = 0;
+    for (let page = 1; ; page++) {
+      const { rows } = await this.#contests.registrations(this.#scope(actor), contest.id, { page, size: 500 });
+      for (const r of rows) {
+        try {
+          if (r.attemptId !== null && r.attemptState === "in_progress") {
+            await this.#o.exams.voidAttempt(actor, toAttemptId(r.attemptId), `${contest.title} was cancelled: ${reason}`, { viaContest: true });
+            voided += 1;
+          }
+          if (r.attemptId !== null) await this.#o.releaseDevices?.(actor.orgId, r.attemptId, at);
+          if (r.invitationId !== null) await this.#o.invitations.revokeSystem(actor.orgId, r.invitationId);
+        } catch (error) {
+          failed += 1;
+          this.#o.warn?.(`A cancelled contest's attempt ${r.attemptId ?? r.id} was not closed: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
+      if (rows.length < 500) break;
+    }
+    return { voided, failed };
   }
 
   /**
@@ -832,7 +892,7 @@ export class ContestService {
     const scope = staffScope(orgId);
     const v = await this.#contests.boardVersion(scope, contest.id);
     const pauses = (await this.#o.pauses?.(orgId, contest.id)) ?? [];
-    const version = `${v.maxSeq}.${v.judged}.${v.voided}.${v.setAside}.${pauses.length}.${contest.updatedAt}`;
+    const version = `${v.maxSeq}.${v.judged}.${v.voided}.${v.setAside}.${v.verdicts}.${pauses.length}.${contest.updatedAt}`;
     return this.#boards.get(`${contest.id}:${frozenFrom ?? "live"}`, version, async () => {
       const [entrants, rows] = await Promise.all([this.#contests.entrants(scope, contest.id), this.#contests.boardRows(scope, contest.id)]);
       const attemptIds = entrants.filter((e) => e.setAside === null).map((e) => e.attemptId);
@@ -968,7 +1028,14 @@ export class ContestService {
       this.#boards.forget(`${contest.id}:`);
       return true;
     } catch (error) {
-      if (error instanceof RunnerUnavailable || error instanceof TestsUnavailable) return false;
+      if (error instanceof TestsUnavailable) {
+        // Its tests cannot be read: a judge's error (not counted on the board), left to a rejudge, never pending for ever (§5.5.1).
+        await this.#contests.setVerdict(scope, s.id, judgeErrorVerdict(new Date(this.#now())));
+        this.#boards.forget(`${contest.id}:`);
+        this.#o.warn?.(`A contest submission's tests could not be read (${contest.slug} ${s.letter}): ${error.message}`);
+        return true;
+      }
+      if (error instanceof RunnerUnavailable) return false;
       throw error;
     }
   }
@@ -1202,7 +1269,11 @@ export class ContestService {
     const learnerScope = this.#learnerScope(access);
     const before = await this.#contests.registration(learnerScope, contest.id, learner.id);
     if (before?.state === "disqualified") throw new ContestError(403, "disqualified", "You were disqualified from this contest");
-    if (before?.state === "registered" && before.displayName === name) return this.#mine(orgId, before);
+    // Once under 18, a registration stays so (§12.2): registering again as an adult would step round a guardian's refusal,
+    // or the consent still being asked. Staff can see the registration; the learner asks them if it was a mistake.
+    if (before !== null && !before.adultDeclared && body.adult) {
+      throw new ContestError(409, "age_locked", "You registered as under 18, so a parent or guardian agrees before the contest opens. If that was a mistake, ask the contest's organisers.");
+    }
     if (before === null && contest.capacity !== null) {
       const counts = await this.#contests.registrationCounts(staffScope(orgId), contest.id);
       if (counts.registered >= contest.capacity) throw new ContestError(409, "full", "The contest is full");
@@ -1219,6 +1290,8 @@ export class ContestService {
     };
     // Registered again with another age, rules or basis: the staff scope, after the checks above (0092's trigger).
     const same = before !== null && before.adultDeclared === draft.adultDeclared && before.birthYear === draft.birthYear && before.rulesVersion === draft.rulesVersion && before.eligibilityBasis === basis;
+    // Nothing changed: as it was. A change of age or year is saved, never answered as if it were.
+    if (before?.state === "registered" && before.displayName === name && same) return this.#mine(orgId, before);
     try {
       const saved = await this.#contests.register(before === null || same ? learnerScope : practiceStaff(orgId), draft);
       return this.#mine(orgId, saved);
@@ -1490,6 +1563,7 @@ export class ContestService {
     const scope = staffScope(claims.orgId);
     const contest = await this.#contests.byExam(scope, claims.examId);
     if (contest === null) throw new ContestError(404, "not_a_contest", "This attempt is not a proctored contest's");
+    if (contest.state === "cancelled") throw new ContestError(409, "contest_cancelled", `${contest.title} was cancelled: nothing of it opens`);
     return { contest, problems: await this.#contests.problems(scope, contest.id) };
   }
 
@@ -1640,7 +1714,14 @@ export class ContestService {
       });
       row = verdictRow(contest, problem, judged, new Date(this.#now()));
     } catch (error) {
-      if (error instanceof RunnerUnavailable || error instanceof TestsUnavailable) {
+      if (error instanceof TestsUnavailable) {
+        // The problem's tests cannot be read: a judge's error, not counted, and a rejudge's to fix (§5.5.1). Never left
+        // pending, which would hold every later Submit of the attempt (one in the judge at a time).
+        await this.#contests.setVerdict(scope, id, judgeErrorVerdict(new Date(this.#now())));
+        this.#o.warn?.(`A contest submission's tests could not be read (${contest.slug} ${problem.letter}): ${error.message}`);
+        return { ...base, verdict: "judge_error" as const, queued: false };
+      }
+      if (error instanceof RunnerUnavailable) {
         // In line: the sweep (lane C1b) or a rejudge judges it; its time is the submission's.
         return { ...base, verdict: "pending" as const, queued: true };
       }
@@ -1874,8 +1955,10 @@ export const testCount = (q: CodeQuestion): number => q.storedTests?.count ?? (q
 function clockOf(contest: ContestRecord): ContestClock {
   const startsAt = Date.parse(contest.startsAt);
   const pausedAt = contest.pausedAt === null ? null : Date.parse(contest.pausedAt);
-  // A pause from before the start holds the problems back until it ends (§5.6).
-  const revealAt = pausedAt !== null && pausedAt <= startsAt ? Number.MAX_SAFE_INTEGER : startsAt;
+  // A cancelled contest's problems never open, whoever was in its lobby (their private problems may be used again);
+  // nor a draft's. A pause from before the start holds them back until it ends (§5.6).
+  const closed = contest.state === "cancelled" || contest.state === "draft";
+  const revealAt = closed || (pausedAt !== null && pausedAt <= startsAt) ? Number.MAX_SAFE_INTEGER : startsAt;
   return { revealAt, paused: pausedAt !== null };
 }
 
@@ -2045,7 +2128,7 @@ function verdictRow(contest: ContestRecord, problem: ContestProblemRecord, judge
   const verdict = verdictOf({ compiled: true, statuses, total }, contest.scoring === "ioi") as Exclude<VerdictCode, "pending">;
   const failed = ran.find((t) => t.status !== "passed");
   const letters = statuses.map(verdictChar).join("");
-  const points = contest.scoring === "ioi" ? ioiPoints({ letter: problem.letter, points: problem.points, groups: problem.groups }, { verdict, score: problem.groups.length > 0 ? null : (problem.points * ran.filter((t) => t.status === "passed").length) / Math.max(1, total), verdicts: letters }) : null;
+  const points = contest.scoring === "ioi" ? ioiPoints({ letter: problem.letter, points: problem.points, groups: problem.groups }, { verdict, score: problem.groups.length > 0 ? null : weightedPoints(problem.points, judged.tests, ran), verdicts: letters }) : null;
   return {
     verdict,
     passed: ran.filter((t) => t.status === "passed").length,
@@ -2063,6 +2146,14 @@ function verdictRow(contest: ContestRecord, problem: ContestProblemRecord, judge
 }
 
 type VerdictRow = ReturnType<typeof verdictRow>;
+
+/** IOI without groups (§5.5.7): the points × the weight of the tests passed over every test's (core scoreTests); a test never run is not passed. */
+export function weightedPoints(points: number, tests: readonly { readonly id: string; readonly weight: number }[], ran: readonly { readonly id: string; readonly status: string }[]): number {
+  const passed = new Set(ran.filter((t) => t.status === "passed").map((t) => t.id));
+  const total = tests.reduce((sum, t) => sum + t.weight, 0);
+  if (total <= 0) return 0;
+  return (points * tests.filter((t) => passed.has(t.id)).reduce((sum, t) => sum + t.weight, 0)) / total;
+}
 
 /**
  * What a candidate is told of a verdict (§5.5 point 6): the verdict and counts; the first failure's number

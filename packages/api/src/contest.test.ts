@@ -6,6 +6,7 @@ import { attemptId as toAttemptId, candidateId, examId as toExamId, orgId, type 
 import { MAX_TESTS, RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult } from "@parikshaa/runner";
 import { MemoryBlobs, PracticeStore, pgliteExecutor, type IdentityStore } from "@parikshaa/store";
 import type { EmailMessage } from "./delivery.js";
+import { weightedPoints } from "./contest.js";
 import { InviteCodes } from "./invite-codes.js";
 import type { ExamService } from "./service.js";
 import type { Actor } from "./staff-auth.js";
@@ -87,6 +88,8 @@ describe("a proctored contest, from its draft to its published results", () => {
   let learnerA = "";
   let learnerB = "";
   let learnerC = "";
+  let learnerD = "";
+  let learnerE = "";
   let contestId = "";
   let examId = "";
   let attemptToken = "";
@@ -139,11 +142,15 @@ describe("a proctored contest, from its draft to its published results", () => {
       ["Asha", "asha@example.com"],
       ["Bala", "bala@example.com"],
       ["Chitra", "chitra@example.com"],
+      ["Dev", "dev@example.com"],
+      ["Esha", "esha@example.com"],
     ] as const) {
       const signup = await ok<{ token: string }>("POST", `${SITE}/signup`, null, { name, email, password: "a long enough password" }, 201);
       if (name === "Asha") learnerA = signup.token;
       else if (name === "Bala") learnerB = signup.token;
-      else learnerC = signup.token;
+      else if (name === "Chitra") learnerC = signup.token;
+      else if (name === "Dev") learnerD = signup.token;
+      else learnerE = signup.token;
     }
     await db.exec(`RESET ROLE`);
     await db.exec(`UPDATE learners SET email_verified_at = now()`);
@@ -158,6 +165,8 @@ describe("a proctored contest, from its draft to its published results", () => {
     problems["A"] = await add("two-sum-private", codeQuestion("two-sum-private", [sample(1), hidden(2), hidden(3)]), false);
     problems["B"] = await add("big-tests", codeQuestion("big-tests", null, "storedTests" in stored ? stored.storedTests : undefined), false);
     problems["P"] = await add("published-one", codeQuestion("published-one", [sample(1), hidden(2)]), true);
+    // Private when a contest takes it, published on Learn afterwards.
+    problems["L"] = await add("later-public", codeQuestion("later-public", [sample(1), hidden(2)]), false);
   });
 
   afterAll(async () => {
@@ -478,6 +487,36 @@ describe("a proctored contest, from its draft to its published results", () => {
     }
   });
 
+  it("tells a judge's error when a problem's stored tests cannot be read, and never holds the attempt's next Submit (§5.5.1)", async () => {
+    // A process that keeps no test set in memory, and B's stored tests changed under it: their hash no longer matches.
+    const third = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, runner, now: () => now, testBlobs: blobs, testCacheBytes: 0, mailer: { send: async (m) => void mailed.push(m) } });
+    const onThird = (method: string, url: string, token: string, body?: object) => third.app.inject({ method: method as "POST", url, headers: bearer(token), ...(body === undefined ? {} : { payload: body }) });
+    const kept = new Map(blobs.objects);
+    try {
+      for (const key of blobs.objects.keys()) blobs.objects.set(key, Buffer.from("not the tests that were kept"));
+      const broken = await onThird("POST", "/attempts/me/contest/submit", attemptToken, { letter: "B", language: "cpp", source: "int main() {}" });
+      expect(broken.statusCode, broken.payload).toBe(200);
+      expect(broken.json()).toMatchObject({ verdict: "judge_error", queued: false });
+      const brokenId = (broken.json() as { submissionId: string }).submissionId;
+      // A rejudge while they still cannot be read: a judge's error again, never left pending.
+      expect((await onThird("POST", `/contests/${contestId}/problems/B/rejudge`, owner, { reason: "Storage was down", submissionId: brokenId })).statusCode).toBe(202);
+      let verdict = "pending";
+      for (let i = 0; i < 50 && verdict === "pending"; i++) {
+        await new Promise((r) => setTimeout(r, 20));
+        verdict = (await ok<{ submissions: { submissionId: string; verdict: string }[] }>("GET", "/attempts/me/contest/submissions?letter=B", attemptToken)).submissions.find((s) => s.submissionId === brokenId)!.verdict;
+      }
+      expect(verdict).toBe("judge_error");
+      // Nothing is pending: the attempt's next Submit is judged, not refused with 409 judging.
+      for (const [key, bytes] of kept) blobs.objects.set(key, bytes);
+      const next = await onThird("POST", "/attempts/me/contest/submit", attemptToken, { letter: "B", language: "cpp", source: "COMPILE_ERROR" });
+      expect(next.statusCode, next.payload).toBe(200);
+      expect(next.json()).toMatchObject({ verdict: "compile_error" });
+    } finally {
+      for (const [key, bytes] of kept) blobs.objects.set(key, bytes);
+      await third.app.close();
+    }
+  });
+
   it("ranks the board: a solve at its minute and the penalty of the wrong try before it; compile errors cost nothing", async () => {
     const board = await ok<{ rows: { displayName: string; rank: number; solved: number; penalty: number; me: boolean }[]; mine: { rank: number } | null; frozen: boolean; rated: boolean }>(
       "GET",
@@ -513,6 +552,28 @@ describe("a proctored contest, from its draft to its published results", () => {
     expect(after.rows.map((r) => r.solved)).toEqual([0, 0]);
     const judge = await ok<{ pending: number }>("GET", `/contests/${contestId}/judge`, owner);
     expect(judge.pending).toBe(0);
+  });
+
+  it("moves the board's version on when a rejudge changes verdicts, so pages fetch it again (§5.8)", async () => {
+    type Board = { version: string; rows: { learnerEmail: string; solved: number }[] };
+    const before = await ok<Board>("GET", `/contests/${contestId}/board`, owner);
+    expect(before.rows.find((r) => r.learnerEmail === "asha@example.com")?.solved).toBe(0);
+    allPass = true;
+    try {
+      // The checker was wrong: Asha's wrong answers on A pass when judged again. Every count ends where it started.
+      expect(await ok("POST", `/contests/${contestId}/problems/A/rejudge`, owner, { reason: "The checker compared spaces" }, 202)).toMatchObject({ queued: 2 });
+      let after = before;
+      for (let i = 0; i < 100 && after.rows.find((r) => r.learnerEmail === "asha@example.com")?.solved !== 1; i++) {
+        await new Promise((r) => setTimeout(r, 20));
+        after = await ok<Board>("GET", `/contests/${contestId}/board`, owner);
+      }
+      for (let i = 0; i < 100 && (await ok<{ pending: number }>("GET", `/contests/${contestId}/judge`, owner)).pending > 0; i++) await new Promise((r) => setTimeout(r, 20));
+      after = await ok<Board>("GET", `/contests/${contestId}/board`, owner);
+      expect(after.rows.find((r) => r.learnerEmail === "asha@example.com")?.solved).toBe(1);
+      expect(after.version).not.toBe(before.version);
+    } finally {
+      allPass = false;
+    }
   });
 
   it("disqualifies at once, and publishes results only when every pair and the identities due are decided", async () => {
@@ -588,6 +649,84 @@ describe("a proctored contest, from its draft to its published results", () => {
     expect(cancelled).toMatchObject({ state: "cancelled", endReason: "Clashes with an exam" });
   });
 
+  it("closes a cancelled contest's lobby: nothing opens at the old start, its attempts are void and invitations revoked", async () => {
+    now = START - 3 * 60 * 60_000;
+    const T = START + 2 * 86_400_000;
+    const iso = (ms: number) => new Date(ms).toISOString();
+    const made = await ok<{ id: string; examId: string }>("POST", "/contests", owner, { slug: "weekly-3", title: "Weekly 3", startsAt: iso(T), endsAt: iso(T + 2 * 60 * 60_000), preset: "standard", languages: ["python"] }, 201);
+    await ok("POST", `/contests/${made.id}/problems`, owner, { problems: [{ problemId: problems["A"], letter: "A", points: 100 }] });
+    await ok("POST", `/contests/${made.id}/problems/A/check`, owner, { language: "python", source: "print(1)" });
+    await ok("POST", `/contests/${made.id}/schedule`, owner);
+    const registration = `${SITE}/proctored-contests/weekly-3/registration`;
+    const { rulesVersion } = await ok<{ rulesVersion: string }>("GET", `${SITE}/proctored-contests/weekly-3`, learnerD);
+    await ok("POST", registration, learnerD, { displayName: "Dev", adult: true, rulesVersion }, 201);
+
+    // Under 18, and the guardian said no: registering again as an adult does not step round it (§12.2).
+    await ok("POST", registration, learnerE, { displayName: "Esha", adult: false, birthYear: 2011, rulesVersion }, 201);
+    mailed.length = 0;
+    await ok("POST", `${SITE}/proctored-contests/weekly-3/guardian`, learnerE, { channel: "email", contact: "esha.parent@example.com", guardianName: "Ravi" }, 201);
+    const link = /\/contest\/guardian\/([A-Za-z0-9._~-]+)/.exec(mailed.at(-1)!.text)![1]!;
+    expect(await ok("POST", `${SITE}/guardian-consent/${link}/refuse`, null)).toMatchObject({ state: "refused" });
+    await refused("POST", registration, learnerE, { displayName: "Esha R", adult: true, rulesVersion }, 409, "age_locked");
+    await refused("POST", registration, learnerE, { displayName: "Esha", adult: true, rulesVersion }, 409, "age_locked");
+    // A change of year is saved, never answered as if it were.
+    expect(await ok("POST", registration, learnerE, { displayName: "Esha", adult: false, birthYear: 2010, rulesVersion }, 201)).toMatchObject({ adultDeclared: false, birthYear: 2010 });
+
+    // An invigilator's exam-side arrangement on the contest's exam gives no time past the contest's end (§5.6 rule 1).
+    const devId = (await asOwner<{ id: string }>(`SELECT id FROM learners WHERE email = 'dev@example.com'`))[0]!.id;
+    await ok("PUT", `/exams/${made.examId}/accommodations/learner:${devId}`, invigilator, { extraPercent: 100, scribe: false, largeText: false, note: "" });
+    now = T - 10 * 60_000;
+    const enter = `${SITE}/proctored-contests/weekly-3/enter`;
+    const asking = await call("POST", enter, learnerD, { deviceId: "device-dev-1", camera: false });
+    expect(asking.statusCode, asking.payload).toBe(409);
+    const notice = (asking.json() as { notice: { version: number; hash: string } }).notice;
+    const lobby = await ok<{ attemptToken: string; attemptId: string; endsAt: string }>("POST", enter, learnerD, {
+      deviceId: "device-dev-1",
+      camera: false,
+      consent: { noticeVersion: notice.version, noticeHash: notice.hash },
+    });
+    expect(lobby.endsAt).toBe(iso(T + 2 * 60 * 60_000));
+
+    // Cancelled in the lobby (a problem leaked, say): at the old start nothing of it opens, on any route.
+    expect(await ok("POST", `/contests/${made.id}/cancel`, owner, { reason: "A problem was seen before the start" })).toMatchObject({ state: "cancelled" });
+    now = T + 60_000;
+    await refused("GET", "/attempts/me/contest", lobby.attemptToken, undefined, 409, "contest_cancelled");
+    await refused("POST", "/attempts/me/contest/run", lobby.attemptToken, { letter: "A", language: "python", source: "print(1)" }, 409, "contest_cancelled");
+    await refused("POST", "/attempts/me/contest/submit", lobby.attemptToken, { letter: "A", language: "python", source: "print(1)" }, 409, "contest_cancelled");
+    expect((await call("GET", "/attempts/me", lobby.attemptToken)).payload).not.toContain("Solve two-sum-private.");
+    const realId = (await asOwner<{ question_id: string }>(`SELECT question_id FROM exam_contest_problems WHERE contest_id = $1 AND letter = 'A'`, [made.id]))[0]!.question_id;
+    expect((await call("PUT", `/attempts/me/drafts/${realId}`, lobby.attemptToken, { answer: "x" })).statusCode).not.toBe(200);
+    // Its attempt is void with the reason, and its invitation revoked: entering again opens nothing.
+    const chain = (await service.ledger(ownerActor(), toAttemptId(lobby.attemptId))).map((e) => e.event);
+    expect(chain.find((e) => e.type === "attempt_voided")).toMatchObject({ reason: "Weekly 3 was cancelled: A problem was seen before the start" });
+    const invitation = await asOwner<{ revoked_at: Date | null }>(`SELECT i.revoked_at FROM invitations i JOIN contest_registrations r ON r.invitation_id = i.id AND r.org_id = i.org_id WHERE r.attempt_id = $1`, [lobby.attemptId]);
+    expect(invitation[0]?.revoked_at).not.toBeNull();
+    await refused("POST", enter, learnerD, { deviceId: "device-dev-1", camera: false }, 404, "not_found");
+  });
+
+  it("keeps a rated contest's problems private: made rated, or a source published after it was added, it is refused", async () => {
+    now = START - 3 * 60 * 60_000;
+    const T = START + 3 * 86_400_000;
+    const times = { startsAt: new Date(T).toISOString(), endsAt: new Date(T + 2 * 60 * 60_000).toISOString(), preset: "standard", languages: ["python"] };
+    // Unrated, it may take a published problem; made rated, it may not.
+    const unrated = await ok<{ id: string }>("POST", "/contests", owner, { slug: "open-cup", title: "Open Cup", rated: false, ...times }, 201);
+    await ok("POST", `/contests/${unrated.id}/problems`, owner, { problems: [{ problemId: problems["P"], letter: "A", points: 100 }] });
+    const current = await ok<{ updatedAt: string }>("GET", `/contests/${unrated.id}`, owner);
+    const flipped = await call("PUT", `/contests/${unrated.id}`, owner, { seen: current.updatedAt, rated: true });
+    expect(flipped.statusCode, flipped.payload).toBe(409);
+    expect(flipped.json()).toMatchObject({ error: "problem_public", message: expect.stringMatching(/^A is published on Learn/) });
+    expect(await ok("GET", `/contests/${unrated.id}`, owner)).toMatchObject({ rated: false });
+
+    // Rated, with a private problem published on Learn after it was copied in: the checklist says so; scheduling refuses.
+    const rated = await ok<{ id: string }>("POST", "/contests", owner, { slug: "rated-cup", title: "Rated Cup", ...times }, 201);
+    await ok("POST", `/contests/${rated.id}/problems`, owner, { problems: [{ problemId: problems["L"], letter: "A", points: 100 }] });
+    await ok("POST", `/contests/${rated.id}/problems/A/check`, owner, { language: "python", source: "print(1)" });
+    expect((await ok<{ checklist: { item: string; ok: boolean }[] }>("GET", `/contests/${rated.id}`, owner)).checklist.find((c) => c.item === "problems_private")?.ok).toBe(true);
+    await asOwner(`UPDATE practice_problems SET published = true WHERE id = $1`, [problems["L"]]);
+    expect((await ok<{ checklist: { item: string; ok: boolean }[] }>("GET", `/contests/${rated.id}`, owner)).checklist.find((c) => c.item === "problems_private")?.ok).toBe(false);
+    await refused("POST", `/contests/${rated.id}/schedule`, owner, undefined, 409, "problem_public");
+  });
+
   it("grades a hiring exam's question with stored tests by those tests, never by sending it to a model (§5.4)", async () => {
     // The client is an empty object: a model call would throw. The question keeps its tests in storage only.
     const stored = await new TestSets({ blobs, inlineMax: 1024 }).keep(orgId("org-a"), [sample(1), ...Array.from({ length: 119 }, (_, i) => hidden(i + 2))]);
@@ -603,5 +742,20 @@ describe("a proctored contest, from its draft to its published results", () => {
     expect(await service.grade(actor, id)).toBe(100);
     // Read from storage: all 120 tests ran, in requests the runner takes (at most 100 without a stop rule's time).
     expect(asked.map((r) => r.tests.length)).toEqual([100, 20]);
+  });
+});
+
+describe("IOI without groups (§5.5.7)", () => {
+  it("scores by the tests' weights, a test never run counted as not passed", () => {
+    const tests = [
+      { id: "a", weight: 1 },
+      { id: "b", weight: 3 },
+      { id: "c", weight: 6 },
+    ];
+    expect(weightedPoints(100, tests, [{ id: "a", status: "passed" }, { id: "b", status: "passed" }, { id: "c", status: "wrong_answer" }])).toBe(40);
+    // Stopped by the wall before b and c ran: only a's weight.
+    expect(weightedPoints(100, tests, [{ id: "a", status: "passed" }])).toBe(10);
+    expect(weightedPoints(200, tests, [{ id: "c", status: "passed" }])).toBe(120);
+    expect(weightedPoints(100, [], [])).toBe(0);
   });
 });

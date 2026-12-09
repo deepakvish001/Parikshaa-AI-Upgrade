@@ -492,7 +492,9 @@ export class InvitationService {
         invitation.hardClose ? closes : null,
         exam,
         notice === null ? undefined : { noticeVersion: notice.version, noticeHash: notice.hash },
-        (await this.arrangements?.atStart(orgId, exam.id, invitation.candidateRef, exam.policy.durationMs)) ?? null,
+        // A contest's attempt takes no exam-side arrangement's time: past the contest's end a deadline moves only by the
+        // contest's own extension, with content:publish and two-step sign-in (§5.6 rule 1), never attempt:extend alone.
+        isContestExam(exam) ? null : ((await this.arrangements?.atStart(orgId, exam.id, invitation.candidateRef, exam.policy.durationMs)) ?? null),
       );
     }
 
