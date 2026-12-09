@@ -164,8 +164,33 @@ const PHONE_ROUTES = [
   { method: "POST", url: "/eye/me/events", body: { kinds: ["phone_backgrounded"] } },
 ] as const;
 
+/**
+ * Lane C1b's routes, built (contest-live-routes.test.ts tests what they do). Pausing, resuming, extending and ending
+ * the whole contest answer with the contest's own view (C1a's), so they stay 501 here until it is joined.
+ */
+const BUILT_C1B = new Set([
+  `GET ${CONTEST}/live`,
+  `POST ${CONTEST}/announcements`,
+  `POST ${ATT}/warnings`,
+  `POST ${ATT}/pause`,
+  `POST ${ATT}/resume`,
+  `POST ${ATT}/extend`,
+  `POST ${ATT}/reopen`,
+  `POST ${ATT}/void`,
+  `GET ${CONTEST}/candidates/a1`,
+  `GET ${CONTEST}/clarifications`,
+  `POST ${CONTEST}/clarifications/q1/answer`,
+  "POST /attempts/me/contest/beat",
+  "POST /attempts/me/contest/warnings/w1/ack",
+  "POST /attempts/me/screen-snapshots",
+  "POST /attempts/me/contest/clarifications",
+  "GET /attempts/me/contest/clarifications",
+]);
+const unbuilt = <R extends { readonly method: string; readonly url: string }>(routes: readonly R[]): readonly R[] =>
+  routes.filter((r) => !BUILT_C1B.has(`${r.method} ${r.url.replace(/\?.*$/, "")}`));
+
 /** A lane that builds a route takes it off this list. */
-const NOT_BUILT = { staff: STAFF_ROUTES, learner: LEARNER_ROUTES, attempt: ATTEMPT_ROUTES, phone: PHONE_ROUTES };
+const NOT_BUILT = { staff: unbuilt(STAFF_ROUTES), learner: LEARNER_ROUTES, attempt: unbuilt(ATTEMPT_ROUTES), phone: PHONE_ROUTES };
 
 const attemptToken = () =>
   new AttemptTokens(TOKEN_SECRET).issue({ orgId: orgId("org-a"), attemptId: attemptId("a1"), examId: examId("e1"), candidateId: candidateId("learner:l1") }, 3600);
@@ -286,7 +311,7 @@ describe("the proctored contest's routes, before their lanes build them", () => 
       expect(res.json(), `${method} ${url}`).toMatchObject({ error: "forbidden", message: "This account does not have contest:read" });
     }
     // Those §5.1 gives contest:read keep what their roles allow.
-    expect((await call("GET", `${CONTEST}/live`, tokens["invigilator"]!)).statusCode).toBe(501);
+    expect((await call("GET", `${CONTEST}/live`, tokens["invigilator"]!)).statusCode).toBe(404);
     expect((await call("POST", `${CONTEST}/pause`, tokens["invigilator"]!, reason)).statusCode).toBe(501);
     expect((await call("GET", `${CONTEST}/submissions/s1`, tokens["viewer"]!)).statusCode).toBe(501);
     expect((await call("PUT", `${CONTEST}/problems/A`, tokens["content_editor"]!, { points: 200 })).statusCode).toBe(501);
@@ -458,7 +483,8 @@ describe("the limits on what a page, a phone and a link may ask (§5.3)", () => 
     const beat = { deviceId, visible: true, focus: true, fullscreen: true, screenShare: false, cameraOn: false, face: null, eye: "none", online: true, queued: 0 };
     const codes: number[] = [];
     for (let i = 0; i < 4; i += 1) codes.push((await app.inject({ method: "POST", url: "/attempts/me/contest/beat", headers: bearer(token), payload: beat })).statusCode);
-    expect(codes).toEqual([501, 501, 501, 429]);
+    // Built (C1b): an attempt that is not a contest's has no beat.
+    expect(codes).toEqual([404, 404, 404, 429]);
   });
 });
 

@@ -19,9 +19,9 @@ const CONTESTS = ["Contests"];
 const SECURED = [{ staffAuth: [] }];
 const refusals = { 400: S.errorResponse, 401: S.errorResponse, 403: S.errorResponse, 404: S.errorResponse, 409: S.errorResponse, 422: S.errorResponse, 429: S.errorResponse } as const;
 
-/** The route, its permission and its contract are final; what it does is lane C1b's (docs/learn/CONTEST.md §8.2). */
+/** The live side is not wired, or (for a route that answers with the contest) the contest's own view is not joined yet. */
 const notBuilt = (reply: FastifyReply) =>
-  reply.code(501).send({ error: "not_built", message: "Proctored contests are being built: this route answers once lane C1b is done (docs/learn/CONTEST.md §8.2)." });
+  reply.code(501).send({ error: "not_built", message: "Proctored contests are being built: this route answers once its lanes are joined (docs/learn/CONTEST.md §8.2)." });
 
 /**
  * A contest while it runs, for invigilators (docs/learn/CONTEST.md §5.2 #15, #20-#27, #39, #81-#83): the live wall,
@@ -31,6 +31,8 @@ const notBuilt = (reply: FastifyReply) =>
  */
 export function registerContestLiveRoutes(routes: Routes, deps: ContestLiveRouteDeps): void {
   const { staff } = deps;
+  /** The live service, read per request: a test may join it after the server is built. */
+  const live = () => deps.contests.live;
 
   routes.get(
     "/contests/:contestId/live",
@@ -46,8 +48,12 @@ export function registerContestLiveRoutes(routes: Routes, deps: ContestLiveRoute
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "attempt:read")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "attempt:read");
+      if (actor === null) return;
+      const service = live();
+      if (service === undefined) return notBuilt(reply);
+      const { page, filter, sort } = request.query;
+      return reply.send(await service.wall(actor, request.params.contestId, { ...(page === undefined ? {} : { page }), ...(filter === undefined ? {} : { filter }), ...(sort === undefined ? {} : { sort }) }));
     },
   );
 
@@ -65,8 +71,11 @@ export function registerContestLiveRoutes(routes: Routes, deps: ContestLiveRoute
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "attempt:extend")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "attempt:extend");
+      if (actor === null) return;
+      const service = live();
+      if (service === undefined) return notBuilt(reply);
+      return reply.code(201).send(await service.announce(actor, request.params.contestId, request.body.message));
     },
   );
 
@@ -84,8 +93,12 @@ export function registerContestLiveRoutes(routes: Routes, deps: ContestLiveRoute
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "attempt:extend")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "attempt:extend");
+      if (actor === null) return;
+      const service = live();
+      if (service === undefined) return notBuilt(reply);
+      const { contestId, attemptId } = request.params;
+      return reply.code(201).send(await service.warn(actor, contestId, attemptId, request.body.preset ?? null, request.body.message));
     },
   );
 
@@ -107,8 +120,14 @@ export function registerContestLiveRoutes(routes: Routes, deps: ContestLiveRoute
         },
       },
       async (request, reply) => {
-        if ((await staff(request, reply, "attempt:extend")) === null) return;
-        return notBuilt(reply);
+        const actor = await staff(request, reply, "attempt:extend");
+        if (actor === null) return;
+        const service = live();
+        if (service === undefined || !service.viewable) return notBuilt(reply);
+        const { contestId } = request.params;
+        if (action === "pause") await service.pause(actor, contestId, request.body.reason);
+        else await service.resume(actor, contestId, request.body.reason);
+        return reply.send(await service.view(actor, contestId));
       },
     );
 
@@ -129,8 +148,14 @@ export function registerContestLiveRoutes(routes: Routes, deps: ContestLiveRoute
         },
       },
       async (request, reply) => {
-        if ((await staff(request, reply, "attempt:extend")) === null) return;
-        return notBuilt(reply);
+        const actor = await staff(request, reply, "attempt:extend");
+        if (actor === null) return;
+        const service = live();
+        if (service === undefined) return notBuilt(reply);
+        const { contestId, attemptId } = request.params;
+        if (action === "pause") await service.pauseAttempt(actor, contestId, attemptId, request.body.reason);
+        else await service.resumeAttempt(actor, contestId, attemptId, request.body.reason);
+        return reply.code(204).send(null);
       },
     );
   }
@@ -149,8 +174,12 @@ export function registerContestLiveRoutes(routes: Routes, deps: ContestLiveRoute
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "attempt:extend")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "attempt:extend");
+      if (actor === null) return;
+      const service = live();
+      if (service === undefined || !service.viewable) return notBuilt(reply);
+      await service.extend(actor, request.params.contestId, request.body.minutes, request.body.reason);
+      return reply.send(await service.view(actor, request.params.contestId));
     },
   );
 
@@ -169,8 +198,12 @@ export function registerContestLiveRoutes(routes: Routes, deps: ContestLiveRoute
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "attempt:extend")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "attempt:extend");
+      if (actor === null) return;
+      const service = live();
+      if (service === undefined) return notBuilt(reply);
+      const { contestId, attemptId } = request.params;
+      return reply.send(await service.extendAttempt(actor, contestId, attemptId, request.body.minutes, request.body.reason));
     },
   );
 
@@ -188,8 +221,12 @@ export function registerContestLiveRoutes(routes: Routes, deps: ContestLiveRoute
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "attempt:extend")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "attempt:extend");
+      if (actor === null) return;
+      const service = live();
+      if (service === undefined) return notBuilt(reply);
+      const { contestId, attemptId } = request.params;
+      return reply.send(await service.reopen(actor, contestId, attemptId, request.body.minutes, request.body.reason));
     },
   );
 
@@ -207,8 +244,12 @@ export function registerContestLiveRoutes(routes: Routes, deps: ContestLiveRoute
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "content:publish")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "content:publish");
+      if (actor === null) return;
+      const service = live();
+      if (service === undefined || !service.viewable) return notBuilt(reply);
+      await service.end(actor, request.params.contestId, request.body.reason);
+      return reply.send(await service.view(actor, request.params.contestId));
     },
   );
 
@@ -226,8 +267,13 @@ export function registerContestLiveRoutes(routes: Routes, deps: ContestLiveRoute
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "attempt:void")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "attempt:void");
+      if (actor === null) return;
+      const service = live();
+      if (service === undefined) return notBuilt(reply);
+      const { contestId, attemptId } = request.params;
+      await service.voidAttempt(actor, contestId, attemptId, request.body.reason);
+      return reply.code(204).send(null);
     },
   );
 
@@ -245,8 +291,11 @@ export function registerContestLiveRoutes(routes: Routes, deps: ContestLiveRoute
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "attempt:read")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "attempt:read");
+      if (actor === null) return;
+      const service = live();
+      if (service === undefined) return notBuilt(reply);
+      return reply.send(await service.candidate(actor, request.params.contestId, request.params.attemptId));
     },
   );
 
@@ -263,8 +312,12 @@ export function registerContestLiveRoutes(routes: Routes, deps: ContestLiveRoute
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "attempt:read")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "attempt:read");
+      if (actor === null) return;
+      const service = live();
+      if (service === undefined) return notBuilt(reply);
+      const open = request.query.open === undefined ? undefined : request.query.open === "true";
+      return reply.send(await service.clarifications(actor, request.params.contestId, open));
     },
   );
 
@@ -282,8 +335,12 @@ export function registerContestLiveRoutes(routes: Routes, deps: ContestLiveRoute
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "attempt:extend")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "attempt:extend");
+      if (actor === null) return;
+      const service = live();
+      if (service === undefined) return notBuilt(reply);
+      const { contestId, clarificationId } = request.params;
+      return reply.send(await service.answer(actor, contestId, clarificationId, request.body.answer, request.body.toAll));
     },
   );
 }
