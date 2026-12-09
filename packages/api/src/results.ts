@@ -21,7 +21,7 @@ import {
 import { staffScope, type IdentityStore, type Invitation, type InvitationStore, type LedgerStore, type OutboxItem, type ProctorStore, type RecheckStore, type Scope } from "@parikshaa/store";
 import type { Mailer } from "./delivery.js";
 import { identityState } from "./proctoring.js";
-import { AttemptError, Forbidden, type ExamService } from "./service.js";
+import { AttemptError, Forbidden, isContestExam, type ExamService } from "./service.js";
 import { can, type Actor } from "./staff-auth.js";
 import { xlsx, type Cell } from "./xlsx.js";
 
@@ -204,6 +204,9 @@ export class ResultsService {
     readonly channels: readonly ("email" | "whatsapp")[];
   }> {
     if (!can(actor, "attempt:review")) throw new Forbidden("attempt:review");
+    // A contest's results are published from Contests (ContestService.publishResults), never mailed from here (§5.4).
+    const exam = await this.#store.loadExam(staffScope(actor.orgId), examId);
+    if (exam !== null && isContestExam(exam)) throw new AttemptError("managed_by_contest", "This exam is a proctored contest's: publish its results from Contests");
     if (this.#mailer === null && !this.#whatsapp) {
       throw new AttemptError("invalid_state", "Neither email nor WhatsApp is set up on this server: results cannot be sent to candidates");
     }

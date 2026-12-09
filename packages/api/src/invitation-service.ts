@@ -14,7 +14,7 @@ import {
 import type { AttemptTokens } from "./auth.js";
 import { importCandidates, type CandidateProblem } from "./candidate-import.js";
 import type { InviteCodes } from "./invite-codes.js";
-import { AttemptError, Forbidden, type ExamService } from "./service.js";
+import { AttemptError, Forbidden, isContestExam, type ExamService } from "./service.js";
 import { can, type Actor, type Permission } from "./staff-auth.js";
 import { ConsentRequired, type Notice } from "./privacy.js";
 import { needsCamera } from "./proctoring.js";
@@ -89,15 +89,28 @@ export interface InvitationServiceOptions {
   readonly newId?: () => string;
   /**
    * The privacy notice an organisation's candidates must agree to before
-   * their attempt starts (ROADMAP §11), or null if it has not set one.
+   * their attempt starts (ROADMAP §11), or null if it has not set one. Given
+   * the exam: a proctored contest's entry brings its own notice instead
+   * (docs/learn/CONTEST.md §7.3; {@link RedeemOptions.notice}).
    */
-  readonly notice?: (orgId: OrgId) => Promise<Notice | null>;
+  readonly notice?: (orgId: OrgId, exam?: Exam) => Promise<Notice | null>;
   /** Lab mode: where an exam may be taken from, and whether it waits for its invigilator. */
   readonly lab?: LabService;
   /** Where a candidate sits on exam day, when the exam is held in rooms. */
   readonly seat?: (orgId: OrgId, examId: string, ref: string) => Promise<{ readonly centre: string; readonly room: string; readonly seat: string } | null>;
   /** Where an attempt was opened from, for spotting a proxy. Never stops a candidate. */
   readonly origin?: (orgId: OrgId, examId: string, attemptId: string, ref: string, ip: string, userAgent: string) => Promise<void>;
+}
+
+/** How a proctored contest's lobby redeems its learner's invitation (docs/learn/CONTEST.md §5.4). */
+export interface RedeemOptions {
+  /**
+   * The contest's own service, after its checks (registration, late entry, disqualified): without it a contest's
+   * invitation is refused (409 use_contest_entry), as the open redeem route would otherwise skip them.
+   */
+  readonly viaContest?: boolean;
+  /** The contest's notice, from its policy: consent commits to it (its hash), in place of the organisation's. */
+  readonly notice?: Notice | null;
 }
 
 export interface ImportPreview {
@@ -113,7 +126,7 @@ export class InvitationService {
   readonly #seat: NonNullable<InvitationServiceOptions["seat"]>;
   /** Arrangements for a candidate with a disability (CL62); late-bound. */
   arrangements: AccommodationService | null = null;
-  readonly #notice: (orgId: OrgId) => Promise<Notice | null>;
+  readonly #notice: (orgId: OrgId, exam?: Exam) => Promise<Notice | null>;
   readonly #lab: LabService | null;
   readonly #origin: NonNullable<InvitationServiceOptions["origin"]> | null;
   readonly #lead: number;
@@ -140,10 +153,19 @@ export class InvitationService {
     await this.#o.exams.recordAudit(actor, action, target, detail);
   }
 
-  async #examExists(orgId: OrgId, examId: string): Promise<void> {
-    if ((await this.#o.store.loadExam(staffScope(orgId), toExamId(examId))) === null) {
-      throw new AttemptError("not_found", `No such exam: ${examId}`);
+  /** The exam, which an exam-side change may not be made to when it is a contest's (409 managed_by_contest, §5.4). */
+  async #examExists(orgId: OrgId, examId: string, options: { readonly viaContest?: boolean } = {}): Promise<Exam> {
+    const exam = await this.#o.store.loadExam(staffScope(orgId), toExamId(examId));
+    if (exam === null) throw new AttemptError("not_found", `No such exam: ${examId}`);
+    if (isContestExam(exam) && options.viaContest !== true) {
+      throw new AttemptError("managed_by_contest", "This exam is a proctored contest's: its window and invitations are the contest's, set from Contests");
     }
+    return exam;
+  }
+
+  /** An invitation's exam may not be a contest's (resend, revoke). */
+  async #invitationExam(orgId: OrgId, invitation: Invitation): Promise<void> {
+    await this.#examExists(orgId, invitation.examId);
   }
 
   // --- the window -----------------------------------------------------------
@@ -164,26 +186,47 @@ export class InvitationService {
   ): Promise<{ readonly moved: number }> {
     const scope = this.#require(actor, "exam:write");
     await this.#examExists(actor.orgId, examId);
+    return this.#setWindow(scope, examId, window, options, (action, detail) => this.#audit(actor, action, examId, detail));
+  }
+
+  /**
+   * A proctored contest's window (docs/learn/CONTEST.md §5.4): set and moved by its contest's service after its own
+   * checks (scheduling, postponing, a pause given back, an extension), without exam:write, never told to anyone (a
+   * contest's invitations have no channel) and with no reminders. Audited by the contest's own entry.
+   */
+  async setWindowSystem(orgId: OrgId, examId: string, window: ExamWindow): Promise<{ readonly moved: number }> {
+    await this.#examExists(orgId, examId, { viaContest: true });
+    return this.#setWindow(staffScope(orgId), examId, window, { notify: false, reminders: false }, async () => undefined);
+  }
+
+  async #setWindow(
+    scope: ReturnType<typeof staffScope>,
+    examId: string,
+    window: ExamWindow,
+    options: { readonly notify?: boolean; readonly reminders?: boolean },
+    audit: (action: string, detail: Record<string, unknown>) => Promise<void>,
+  ): Promise<{ readonly moved: number }> {
     if (new Date(window.closesAt) <= new Date(window.opensAt)) {
       throw new AttemptError("invalid_state", "The window closes before it opens");
     }
     const previous = await this.#o.invitations.getWindow(scope, examId);
     if (previous === null) {
       await this.#o.invitations.setWindow(scope, examId, window);
-      await this.#audit(actor, "exam.window_set", examId, { ...window });
+      await audit("exam.window_set", { ...window });
       return { moved: 0 };
     }
     const retime = previous.opensAt !== window.opensAt || previous.closesAt !== window.closesAt;
     const notify = options.notify ?? true;
+    const reminders = options.reminders ?? true;
     const moved = await this.#o.invitations.moveWindow(scope, examId, previous, window, {
       retime,
       messages: (invitationId, channels) => [
         ...(notify ? channels.map((kind) => ({ kind, subject: { invitationId }, purpose: "rescheduled", sendAfter: new Date(this.#now()) })) : []),
-        ...this.#reminders(invitationId, window.opensAt, channels),
+        ...(reminders ? this.#reminders(invitationId, window.opensAt, channels) : []),
       ],
     });
     const change = retime ? { from: { opensAt: previous.opensAt, closesAt: previous.closesAt }, moved, notified: notify } : {};
-    await this.#audit(actor, "exam.window_set", examId, { ...window, ...change });
+    await audit("exam.window_set", { ...window, ...change });
     // The same times with only hard close changed: candidates follow it, but nobody moved.
     return { moved: retime ? moved : 0 };
   }
@@ -303,6 +346,34 @@ export class InvitationService {
     return { invited: invited.length, skipped: people.length - invited.length };
   }
 
+  /**
+   * A proctored contest's invitation for one Learn learner (docs/learn/CONTEST.md §5.4): made by the contest's lobby,
+   * without a person (no actor) and without a channel, so nothing is sent and nothing reminds. On the exam's window.
+   * The learner is the candidate: `learner:<id>`, with their name and address.
+   */
+  async inviteSystem(orgId: OrgId, examId: string, learner: { readonly id: string; readonly name: string; readonly email: string }): Promise<Invitation> {
+    const scope = staffScope(orgId);
+    await this.#examExists(orgId, examId, { viaContest: true });
+    const window = await this.#o.invitations.getWindow(scope, examId);
+    if (window === null) throw new AttemptError("invalid_state", "The contest has no window yet: it is scheduled first");
+    const draft: InvitationDraft = {
+      candidateRef: `learner:${learner.id}`,
+      name: learner.name,
+      email: learner.email,
+      phone: null,
+      opensAt: window.opensAt,
+      closesAt: window.closesAt,
+      hardClose: window.hardClose,
+    };
+    const [invitation] = await this.#o.invitations.invite(scope, examId, [draft], () => []);
+    return invitation!;
+  }
+
+  /** Revoke a contest's invitation (a disqualification), by its contest's service. */
+  async revokeSystem(orgId: OrgId, invitationId: string): Promise<boolean> {
+    return this.#o.invitations.revoke(staffScope(orgId), invitationId);
+  }
+
   list(actor: Actor, examId: string): Promise<readonly InvitationStatus[]> {
     return this.#o.invitations.list(this.#require(actor, "attempt:read"), examId, new Date(this.#now()));
   }
@@ -317,6 +388,7 @@ export class InvitationService {
     const scope = this.#require(actor, "attempt:start");
     const invitation = await this.#o.invitations.get(scope, invitationId);
     if (invitation === null || invitation.revoked) throw new AttemptError("not_found", "No such invitation");
+    await this.#invitationExam(actor.orgId, invitation);
     const drafts: OutboxDraft[] = channels
       .filter((c) => (c === "email" ? invitation.email !== null : invitation.phone !== null))
       .map((kind) => ({ kind, subject: { invitationId }, purpose: "invite", sendAfter: new Date(this.#now()) }));
@@ -326,6 +398,9 @@ export class InvitationService {
 
   async revoke(actor: Actor, invitationId: string): Promise<void> {
     const scope = this.#require(actor, "attempt:start");
+    const invitation = await this.#o.invitations.get(scope, invitationId);
+    if (invitation === null) throw new AttemptError("not_found", "No such invitation");
+    await this.#invitationExam(actor.orgId, invitation);
     if (!(await this.#o.invitations.revoke(scope, invitationId))) throw new AttemptError("not_found", "No such invitation");
     await this.#audit(actor, "invitations.revoked", invitationId);
   }
@@ -341,6 +416,8 @@ export class InvitationService {
    */
   async links(actor: Actor, examId: string): Promise<readonly (InvitationStatus & { readonly link: string })[]> {
     const scope = this.#require(actor, "attempt:start");
+    // A contest's codes are its lobby's, never handed out: a link would skip registration and the late-entry check.
+    await this.#examExists(actor.orgId, examId);
     const all = await this.#o.invitations.list(scope, examId);
     await this.#audit(actor, "invitations.links_exported", examId, { candidates: all.length });
     return all.filter((i) => !i.revoked).map((i) => ({ ...i, link: this.link(actor.orgId, i.id) }));
@@ -362,13 +439,14 @@ export class InvitationService {
    */
   async redeem(
     code: string,
-    consent?: { readonly noticeVersion: number },
+    consent?: { readonly noticeVersion: number; readonly noticeHash?: string },
     /** The candidate's page has the camera working, for a proctored exam. */
     camera?: boolean,
     /** Where the request came from, for an exam limited to a lab's network. */
     ip?: string,
     /** The browser's description of itself: with the address, a sign of one person sitting for several. */
     userAgent?: string,
+    options: RedeemOptions = {},
   ): Promise<{ token: string; attemptId: string; resumed: boolean }> {
     const named = this.#o.codes.verify(code);
     if (named === null) throw new InvalidInvitation();
@@ -386,10 +464,14 @@ export class InvitationService {
 
     const exam = await this.#o.store.loadExam(scope, toExamId(invitation.examId));
     if (exam === null) throw new InvalidInvitation();
+    // A contest's invitation opens only through its lobby, after the registration, late-entry and disqualification checks (§5.4).
+    if (isContestExam(exam) && options.viaContest !== true) throw new AttemptError("use_contest_entry", "This is a proctored contest: enter it from its own page");
 
     const starting = invitation.attemptId === null || !(await this.#o.store.hasStarted(scope, invitation.attemptId as AttemptId));
-    const notice = starting ? await this.#notice(orgId) : null;
-    if (notice !== null && consent?.noticeVersion !== notice.version) throw new ConsentRequired(notice);
+    const notice = !starting ? null : options.notice !== undefined ? options.notice : await this.#notice(orgId, exam);
+    // A consent commits to the notice shown: its version, and its hash where the page sends it (a contest's always does).
+    const agreed = notice !== null && consent?.noticeVersion === notice.version && (consent.noticeHash === undefined ? options.viaContest !== true : consent.noticeHash === notice.hash);
+    if (notice !== null && !agreed) throw new ConsentRequired(notice);
     const proctoring = exam.policy.proctoring;
     if (starting && proctoring !== undefined && needsCamera(proctoring) && camera !== true) throw new CameraRequired(proctoring);
 
@@ -446,7 +528,7 @@ export class InvitationService {
     if (exam === null) throw new InvalidInvitation();
     const started = invitation.attemptId !== null && (await this.#o.store.hasStarted(scope, invitation.attemptId as AttemptId));
     // What opening will ask for, so the page can ask it first: the same notice and camera redeem would refuse without.
-    const notice = started ? null : await this.#notice(toOrgId(named.orgId));
+    const notice = started ? null : await this.#notice(toOrgId(named.orgId), exam);
     const seat = await this.#seat(toOrgId(named.orgId), invitation.examId, invitation.candidateRef);
     const arrangements = (await this.arrangements?.forCandidate(toOrgId(named.orgId), invitation.examId, invitation.candidateRef, exam.policy.durationMs)) ?? null;
     return { ...briefingOf(exam, invitation, started), notice, seat, arrangements };
