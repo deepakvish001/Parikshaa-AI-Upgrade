@@ -232,11 +232,15 @@ const BUILT_C1B = new Set([
 /** Lane C1c's routes (contest-review-routes.ts, integrity-learner-routes.ts), tested in integrity-routes.test.ts; the CSVs are C5a's. */
 const builtByC1c = (url: string) => !url.endsWith(".csv") && (/\/(similarity|integrity)(\/|\?|$)/.test(url) || url === "/integrity/reviewers");
 
+/** Built by lane C5a: the downloads made at once (contest-export-routes.test.ts tests what they do). */
+const C5A_BUILT = /\/(board\.csv|board\.xlsx|registrations\.csv|submissions\.csv|similarity\.csv|integrity\.csv|clarifications\.csv|announcements\.csv|events\.csv|audit\.csv|code\.zip|data\.zip|report\.pdf)$/;
+
 /** Every lane's built routes: "METHOD url" (the url with or without its query), or a lane's own test of the route. */
 const BUILT = new Set<string>([...BUILT_C1A, ...BUILT_C1B]);
 const BUILT_BY: readonly ((route: { readonly method: string; readonly url: string }) => boolean)[] = [
   (route) => BUILT.has(`${route.method} ${route.url}`) || BUILT.has(`${route.method} ${route.url.replace(/\?.*$/, "")}`),
   (route) => builtByC1c(route.url),
+  (route) => route.method === "GET" && C5A_BUILT.test(route.url),
 ];
 const built = (route: { readonly method: string; readonly url: string }) => BUILT_BY.some((test) => test(route));
 

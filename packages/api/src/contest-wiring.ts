@@ -7,6 +7,7 @@ import {
   ContestStore,
   ExportJobStore,
   IntegrityStore,
+  InvigilationStore,
   type BlobStore,
   type DataKeys,
   type IdentityStore,
@@ -16,6 +17,7 @@ import {
   type ProctorStore,
   type SqlExecutor,
 } from "@parikshaa/store";
+import { ContestDownloads, storeExportSource } from "./contest-downloads.js";
 import type { Mailer, SmsSender } from "./delivery.js";
 import { IntegrityService, type IntegritySweepHook } from "./integrity.js";
 import type { InvigilationService } from "./invigilation.js";
@@ -50,6 +52,8 @@ export interface ContestStores {
   readonly integrity: IntegrityStore;
   readonly eye: ContestEyeStore;
   readonly exportJobs: ExportJobStore;
+  /** C5a: the exam's announcements (0008), which the downloads list as announcements.csv. */
+  readonly announcements: InvigilationStore;
 }
 
 export function contestStores(sql: SqlExecutor): ContestStores {
@@ -60,6 +64,7 @@ export function contestStores(sql: SqlExecutor): ContestStores {
     integrity: new IntegrityStore(sql),
     eye: new ContestEyeStore(sql),
     exportJobs: new ExportJobStore(sql),
+    announcements: new InvigilationStore(sql),
   };
 }
 
@@ -159,6 +164,8 @@ export interface ContestServices {
   /** Similarity, integrity cases from rule to appeal, a learner's own cases, the reviewers' setting, erasure (§5.10, §5.11, §7.5). */
   readonly integrity?: IntegrityService;
   // C5a: the downloads made at once (contest-csv.ts, contest-report.ts, contest-zip.ts).
+  /** Every table as CSV, the board as a workbook, a candidate's PDF, and the code and data ZIPs (contest-downloads.ts). */
+  readonly downloads?: ContestDownloads;
   // C5b: the export jobs and their links (contest-export.ts).
   // C7: the phone's third eye (contest-eye.ts).
 }
@@ -246,7 +253,13 @@ export function contestServices(base: ContestBase): ContestServices {
   // The review's part of the contest sweep (lane C1b's `sweep`, ContestSweep.use): rules while live and at the end,
   // similarity at the end, notices, final cases, erased learners. Read loosely so this stands before C1b's line does.
   (services as unknown as { readonly sweep?: { use(hook: IntegritySweepHook): unknown } }).sweep?.use(services.integrity.sweepHook());
-  // C5a:
+  // C5a: the board is C1a's and the addresses as they were C1b's to give (ExportWiring); until they are, the board's
+  // files answer 501 and the addresses read "not available on this server".
+  services.downloads = new ContestDownloads({
+    source: storeExportSource(base),
+    audit: (actor, action, target, detail) => base.exams.recordAudit(actor, action, target, detail),
+    ...(base.now === undefined ? {} : { now: base.now }),
+  });
   // C5b:
   // C7:
   return services;
