@@ -164,8 +164,14 @@ const PHONE_ROUTES = [
   { method: "POST", url: "/eye/me/events", body: { kinds: ["phone_backgrounded"] } },
 ] as const;
 
+/** Staff routes a lane has built, by their path: each lane adds its own line (and tests the routes in its own file). */
+const BUILT_STAFF: readonly RegExp[] = [
+  // C5b: the export jobs (contest-export-job-routes.test.ts).
+  /^\/contests\/[^/]+\/exports(\/|$)/,
+];
+
 /** A lane that builds a route takes it off this list. */
-const NOT_BUILT = { staff: STAFF_ROUTES, learner: LEARNER_ROUTES, attempt: ATTEMPT_ROUTES, phone: PHONE_ROUTES };
+const NOT_BUILT = { staff: STAFF_ROUTES.filter((route) => !BUILT_STAFF.some((built) => built.test(route.url))), learner: LEARNER_ROUTES, attempt: ATTEMPT_ROUTES, phone: PHONE_ROUTES };
 
 const attemptToken = () =>
   new AttemptTokens(TOKEN_SECRET).issue({ orgId: orgId("org-a"), attemptId: attemptId("a1"), examId: examId("e1"), candidateId: candidateId("learner:l1") }, 3600);
@@ -417,9 +423,10 @@ describe("the limits on what a page, a phone and a link may ask (§5.3)", () => 
     const token = "t".repeat(40);
     const first = await app.inject({ method: "GET", url: `/exports/${token}`, remoteAddress: "2001:db8:5:6::1" });
     const second = await app.inject({ method: "GET", url: `/exports/${token}`, remoteAddress: "2001:db8:5:6::2" });
-    expect([first.statusCode, second.statusCode]).toEqual([501, 429]);
+    // Built (lane C5b): a link that is not one is refused, 401, once the limit lets it through.
+    expect([first.statusCode, second.statusCode]).toEqual([401, 429]);
     expect(second.headers["retry-after"]).toBe("1");
-    expect((await app.inject({ method: "GET", url: `/exports/${token}`, remoteAddress: "2001:db8:5:7::1" })).statusCode).toBe(501);
+    expect((await app.inject({ method: "GET", url: `/exports/${token}`, remoteAddress: "2001:db8:5:7::1" })).statusCode).toBe(401);
   });
 
   it("counts the brief and the board per learner when signed in, so a lab behind one address is not refused", async () => {

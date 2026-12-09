@@ -225,6 +225,11 @@ export const ACTIONS: Record<string, string> = {
   "prep.story_rejected": "turned down a success story",
   "prep.company_logo": "changed a company's logo",
   "prep.lesson_quiz": "set a lesson's quiz",
+  // A contest's ZIPs made in the background (lane C5b); kept short, as this map is in the console's first load.
+  "contest.export_requested": "asked for a contest ZIP",
+  "contest.export_link": "made a contest ZIP link",
+  "contest.export_downloaded": "downloaded a contest ZIP",
+  "contest.export_revoked": "deleted a contest's ZIPs",
 };
 export const describeAction = (action: string) => ACTIONS[action] ?? action.replace(/[._]/g, " ");
 

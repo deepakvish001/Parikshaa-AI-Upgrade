@@ -1,6 +1,8 @@
+import { Readable } from "node:stream";
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
+import type { ExportJobRecord } from "@parikshaa/store";
 import type { ContestServices } from "./contest-wiring.js";
 import * as C from "./contest-schemas.js";
 import { addressKey } from "./contest-access.js";
@@ -27,9 +29,32 @@ export const EXPORT_REQUESTS = { perSecond: 1 / 60, burst: 1 };
 /** A download link is opened at most once a second from one address (§5.3). */
 export const EXPORT_LINK_GETS = { perSecond: 1, burst: 1 };
 
-/** The route, its permission and its contract are final; what it does is lane C5b's (docs/learn/CONTEST.md §8.2). */
+/** A server built without the contest's services (a test's own): the route is there, and says so. */
 const notBuilt = (reply: FastifyReply) =>
   reply.code(501).send({ error: "not_built", message: "Proctored contests are being built: this export answers once lane C5b is done (docs/learn/CONTEST.md §8.2)." });
+
+/** An export as the console reads it: never its object's key or its wrapped key. */
+const jobView = (job: ExportJobRecord) => ({
+  id: job.id,
+  contestId: job.contestId,
+  kind: job.kind,
+  attemptId: job.attemptId,
+  includeIdPhotos: job.includeIdPhotos,
+  part: job.part,
+  parts: job.parts,
+  state: job.state,
+  requestedBy: job.requestedBy,
+  requestedAt: job.requestedAt,
+  startedAt: job.startedAt,
+  finishedAt: job.finishedAt,
+  progress: job.progress,
+  bytes: job.bytes,
+  sha256: job.sha256,
+  expiresAt: job.expiresAt,
+  downloads: job.downloads,
+  maxDownloads: job.maxDownloads,
+  error: job.error,
+});
 
 const tooMany = (reply: FastifyReply, retryAfterSeconds: number) =>
   reply.code(429).header("retry-after", String(retryAfterSeconds)).send({ error: "rate_limited", message: `Too many requests; try again in ${retryAfterSeconds}s` });
@@ -42,6 +67,7 @@ const tooMany = (reply: FastifyReply, retryAfterSeconds: number) =>
  */
 export function registerContestExportJobRoutes(routes: Routes, deps: ContestExportJobRouteDeps): void {
   const { staff } = deps;
+  const exports = deps.contests.exports;
   const requests = new RateLimiter(EXPORT_REQUESTS);
   const linkGets = new RateLimiter(EXPORT_LINK_GETS);
 
@@ -64,7 +90,9 @@ export function registerContestExportJobRoutes(routes: Routes, deps: ContestExpo
       if (actor === null) return;
       const taken = requests.take(`${actor.orgId}:${actor.kind === "user" ? actor.id : "key"}:${request.params.contestId}`);
       if (!taken.ok) return tooMany(reply, taken.retryAfterSeconds);
-      return notBuilt(reply);
+      if (exports === undefined) return notBuilt(reply);
+      const job = await exports.request(actor, request.params.contestId, request.body);
+      return reply.code(202).send(jobView(job));
     },
   );
 
@@ -81,8 +109,10 @@ export function registerContestExportJobRoutes(routes: Routes, deps: ContestExpo
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, EVIDENCE)) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, EVIDENCE);
+      if (actor === null) return;
+      if (exports === undefined) return notBuilt(reply);
+      return { jobs: (await exports.list(actor, request.params.contestId)).map(jobView) };
     },
   );
 
@@ -98,8 +128,10 @@ export function registerContestExportJobRoutes(routes: Routes, deps: ContestExpo
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, EVIDENCE)) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, EVIDENCE);
+      if (actor === null) return;
+      if (exports === undefined) return notBuilt(reply);
+      return jobView(await exports.get(actor, request.params.contestId, request.params.jobId));
     },
   );
 
@@ -116,8 +148,10 @@ export function registerContestExportJobRoutes(routes: Routes, deps: ContestExpo
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, EVIDENCE)) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, EVIDENCE);
+      if (actor === null) return;
+      if (exports === undefined) return notBuilt(reply);
+      return exports.link(actor, request.params.contestId, request.params.jobId);
     },
   );
 
@@ -134,8 +168,11 @@ export function registerContestExportJobRoutes(routes: Routes, deps: ContestExpo
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, EVIDENCE)) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, EVIDENCE);
+      if (actor === null) return;
+      if (exports === undefined) return notBuilt(reply);
+      await exports.remove(actor, request.params.contestId, request.params.jobId);
+      return reply.code(204).send(null);
     },
   );
 
@@ -155,7 +192,20 @@ export function registerContestExportJobRoutes(routes: Routes, deps: ContestExpo
     async (request, reply) => {
       const taken = linkGets.take(addressKey(request.ip));
       if (!taken.ok) return tooMany(reply, taken.retryAfterSeconds);
-      return notBuilt(reply);
+      if (exports === undefined) return notBuilt(reply);
+      const download = await exports.download(request.params.token);
+      if ("status" in download) return reply.code(download.status).send({ error: download.error, message: download.message });
+      const body = Readable.from(download.body);
+      // A file that cannot be opened to its end is cut off: its length then says it is not whole.
+      body.on("error", (error) => request.log.error({ err: { type: error.name } }, "An export's download stopped"));
+      return reply
+        .header("content-type", "application/zip")
+        .header("content-length", String(download.bytes))
+        .header("content-disposition", `attachment; filename="${download.filename}"`)
+        .header("cache-control", "no-store")
+        .header("referrer-policy", "no-referrer")
+        .header("x-content-sha256", download.sha256)
+        .send(body);
     },
   );
 }

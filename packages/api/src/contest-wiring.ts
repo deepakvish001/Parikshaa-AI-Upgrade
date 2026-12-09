@@ -26,6 +26,9 @@ import type { ResultsService } from "./results.js";
 import type { AttemptSessionLock } from "./server.js";
 import type { ExamService, ServiceOptions } from "./service.js";
 import type { TestSets } from "./test-sets.js";
+// C5b: the export jobs.
+import { staffScope as exportScope } from "@parikshaa/store";
+import { ContestExports, exportJobSource } from "./contest-export.js";
 
 /**
  * Where a proctored contest's services are built (docs/learn/CONTEST.md §5.4, §8.2; lane C0b). testing/harness.ts and
@@ -110,6 +113,8 @@ export interface ContestServices {
   // C1c: similarity, integrity cases, appeals, the reviewers' setting, erasure (contest-similarity.ts, integrity.ts).
   // C5a: the downloads made at once (contest-csv.ts, contest-report.ts, contest-zip.ts).
   // C5b: the export jobs and their links (contest-export.ts).
+  /** Photos and everything else in ZIPs made in the background, sealed at rest, fetched by links of 15 minutes. */
+  readonly exports?: ContestExports;
   // C7: the phone's third eye (contest-eye.ts).
 }
 
@@ -122,6 +127,25 @@ export function contestServices(base: ContestBase): ContestServices {
   // C1c:
   // C5a:
   // C5b:
+  services.exports = new ContestExports({
+    jobs: base.stores.exportJobs,
+    source: exportJobSource(base.stores.exportJobs, base.proctor),
+    // Lane C5a's tables and each candidate's report, events and code (contest-csv.ts, contest-report.ts): until they
+    // are given here, the server makes photo (media) exports only, and says so.
+    files: null,
+    identity: base.identity,
+    audit: (orgId, entry) => base.ledger.appendAudit(exportScope(orgId), entry),
+    keys: base.keys,
+    blobs: base.blobs,
+    secret: base.secret,
+    publicUrl: base.publicUrl,
+    ...(base.now === undefined ? {} : { now: base.now }),
+    ...(base.newId === undefined ? {} : { newId: base.newId }),
+    // Where a part is sealed before it goes to the bucket: a disk with room for 2 GiB (EXPORT_TMP_DIR).
+    ...((process.env["EXPORT_TMP_DIR"] ?? "") === "" ? {} : { tmpDir: process.env["EXPORT_TMP_DIR"]! }),
+    runInBackground: base.blobs !== null,
+    warn: base.warn,
+  });
   // C7:
   return services;
 }
