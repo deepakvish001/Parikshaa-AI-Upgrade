@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { orgId } from "@parikshaa/core";
+import { PROCTORING_PRESETS, orgId } from "@parikshaa/core";
 import type { ProxyStore } from "@parikshaa/store";
 import { ContestError } from "./contest-errors.js";
 import type { ProctorService } from "./proctoring.js";
-import { ProxyService } from "./proxy.js";
+import { ProxyService, contestShaped } from "./proxy.js";
 import type { ResultsService } from "./results.js";
 import type { ExamService } from "./service.js";
 import type { Actor } from "./staff-auth.js";
@@ -15,9 +15,12 @@ import type { Actor } from "./staff-auth.js";
 
 const OWNER: Actor = { kind: "user", id: "u-1", orgId: orgId("org-a"), role: "owner", name: "Owner", email: "o@a.test", twoStep: true };
 
-function proxy(asked: string[]) {
+const PLAIN = { identity: true, snapshotEverySeconds: 60, browserEvents: true };
+
+function proxy(asked: string[], wired = true) {
   const view = async (_: Actor, attemptId: string) => ({
     examId: attemptId.startsWith("contest") ? "contest-exam" : "plain-exam",
+    policy: attemptId.startsWith("contest") ? PROCTORING_PRESETS.strict : PLAIN,
     identity: { selfie: { id: "m-1" }, id: null },
     snapshots: [],
   });
@@ -32,7 +35,7 @@ function proxy(asked: string[]) {
       },
     } as unknown as ExamService,
     secret: "s".repeat(40),
-    contestExam: async (_, examId) => examId === "contest-exam",
+    ...(wired ? { contestExam: async (_: unknown, examId: string) => examId === "contest-exam" } : {}),
   });
 }
 
@@ -43,6 +46,17 @@ describe("the AI photo comparison, for a contest", () => {
     await expect(service.check(OWNER, "contest-att")).rejects.toMatchObject({ status: 409, code: "not_for_contests" });
     await expect(service.checkAll(OWNER, "contest-exam", 10)).rejects.toBeInstanceOf(ContestError);
     expect(asked).toEqual([]);
+  });
+
+  it("fails closed: refuses a contest's attempt even when nobody told it which exams are contests", async () => {
+    const asked: string[] = [];
+    const unwired = proxy(asked, false);
+    await expect(unwired.check(OWNER, "contest-att")).rejects.toMatchObject({ status: 409, code: "not_for_contests" });
+    await expect(unwired.checkAll(OWNER, "contest-exam", 10)).rejects.toMatchObject({ code: "not_for_contests" });
+    expect(asked).toEqual([]);
+    for (const preset of ["standard", "strict", "maximum"] as const) expect(contestShaped(PROCTORING_PRESETS[preset]), preset).toBe(true);
+    expect(contestShaped(PLAIN)).toBe(false);
+    expect(contestShaped({ ...PLAIN, screenShare: true, audio: true })).toBe(false);
   });
 
   it("goes on as before for any other exam", async () => {

@@ -1,6 +1,6 @@
 import { createHash, createHmac } from "node:crypto";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { examId as toExamId, type AttemptId, type OrgId } from "@parikshaa/core";
+import { examId as toExamId, type AttemptId, type OrgId, type ProctoringPolicy } from "@parikshaa/core";
 import type { ProxyStore } from "@parikshaa/store";
 import { z } from "zod";
 import { ContestError } from "./contest-errors.js";
@@ -63,7 +63,10 @@ export class ProxyService {
     readonly secret: string;
     /** Whether the exam is held in a lab, where one network for everyone is expected. */
     readonly labbed?: (orgId: OrgId, examId: string) => Promise<boolean>;
-    /** Whether the exam is a proctored contest's, whose photos never go to the model (docs/learn/CONTEST.md §7.3). */
+    /**
+     * Whether the exam is a proctored contest's, whose photos never go to the model (docs/learn/CONTEST.md §7.3).
+     * Without it, an attempt whose proctoring has a contest's settings is refused all the same ({@link contestShaped}).
+     */
     readonly contestExam?: (orgId: OrgId, examId: string) => Promise<boolean>;
     readonly now?: () => number;
   }) {
@@ -139,6 +142,8 @@ export class ProxyService {
   async check(actor: Actor, attemptId: string): Promise<{ readonly flagged: boolean; readonly flags: readonly string[]; readonly summary: string }> {
     if (!can(actor, "attempt:read")) throw new Forbidden("attempt:read");
     const view = await this.#proctor.view(actor, attemptId as AttemptId);
+    // Fails closed: a policy with a contest's settings is refused even where nobody said which exams are contests.
+    if (view.policy !== null && contestShaped(view.policy)) throw notForContests();
     await this.#refuseContest(actor.orgId, view.examId);
     const { selfie, id } = view.identity;
     if (selfie === null) throw new AttemptError("invalid_state", "This attempt has no identity photos to compare");
@@ -199,8 +204,28 @@ export class ProxyService {
   }
 
   async #refuseContest(orgId: OrgId, examId: string): Promise<void> {
-    if (await this.#contestExam(orgId, examId)) {
-      throw new ContestError(409, "not_for_contests", "A proctored contest's photos are not compared by AI: a person reviews its identities");
-    }
+    if (await this.#contestExam(orgId, examId)) throw notForContests();
   }
+}
+
+const notForContests = () => new ContestError(409, "not_for_contests", "A proctored contest's photos are not compared by AI: a person reviews its identities");
+
+/**
+ * Whether a proctoring policy has any of the settings only a proctored contest's has (core domain.ts, "a proctored
+ * contest's": full screen, the clipboard, blocked keys, developer tools, the face check, screen pictures, one screen,
+ * one device, the phone). Every contest preset sets several; an exam's never does. The AI photo comparison refuses
+ * such an attempt whether or not it was told which exams are contests.
+ */
+export function contestShaped(policy: ProctoringPolicy): boolean {
+  return (
+    policy.fullscreen !== undefined ||
+    policy.clipboard !== undefined ||
+    policy.blockKeys !== undefined ||
+    policy.devtools !== undefined ||
+    policy.faceCheck !== undefined ||
+    (policy.screenSnapshotEverySeconds ?? null) !== null ||
+    policy.singleScreen !== undefined ||
+    policy.singleDevice !== undefined ||
+    (policy.thirdEye ?? null) !== null
+  );
 }
