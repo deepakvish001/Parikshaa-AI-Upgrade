@@ -20,7 +20,8 @@ import type { AttemptSessionLock } from "./server.js";
  * (device_cloned, for a person to look at); from the same Wi-Fi and the same browser version it is not seen at all.
  *
  * Every attempt that is not a contest's goes on at once (the exam's contest is looked up once a minute). Each process
- * keeps an attempt's active device for {@link FACTS_KEEP_MS}: between two processes a takeover is seen within that.
+ * keeps an attempt's active device, and the place the database last had it ask from, for {@link FACTS_KEEP_MS}: between
+ * two processes a takeover, or a request from the other place, is seen within that.
  */
 
 /** How long a process keeps an attempt's registration state and active device: a takeover elsewhere is seen within it. */
@@ -65,7 +66,10 @@ export class SessionLock implements AttemptSessionLock {
     string,
     { readonly registration: string | null; readonly activeHash: string | null; readonly devices: number; readonly released: readonly string[]; readonly at: number }
   >();
-  /** The place this process last saw each attempt's device at: only a change is written. */
+  /**
+   * Where the database has each attempt's device asking from, as this process last read it (with the lock's facts) or
+   * wrote it: a request from anywhere else is written, whichever process saw the one before (§5.9 step 4).
+   */
   readonly #seen = new Map<string, string>();
   readonly #cloned = new Map<string, number>();
 
@@ -99,9 +103,13 @@ export class SessionLock implements AttemptSessionLock {
     return contest;
   }
 
-  /** What a beat just read of an attempt in its own statement (§5.4): the next request within a few seconds need not read it. */
-  prime(attemptId: string, registration: string | null, activeHash: string): void {
+  /**
+   * What a beat just read and wrote of an attempt in its own statement (§5.4): the registration, the device in use, and
+   * the place it asked from, now the database's. The next request within a few seconds need not read them.
+   */
+  prime(attemptId: string, registration: string | null, activeHash: string, place: { readonly ipHmac: string; readonly uaHash: string }): void {
     this.#facts.set(attemptId, { registration, activeHash, devices: 1, released: [], at: this.#o.now() });
+    this.#seen.set(attemptId, `${place.ipHmac}/${place.uaHash}`);
   }
 
   /** Drop what this process keeps of an attempt: a takeover, a disqualification, a void here. */
@@ -163,7 +171,7 @@ export class SessionLock implements AttemptSessionLock {
    * The hook on every attempt request (server.ts requireAttempt, §5.9 step 3): an exam that is not a contest's goes on;
    * a disqualified registration is 403; a request from a device that is not the attempt's is 409 session_superseded.
    * The first device to ask, when none ever claimed the attempt, takes it. Where the request came from is noted when it
-   * changed since this process last saw it (step 4).
+   * is not where the database has the device (step 4), as read a few seconds ago or written since.
    */
   async check(claims: AttemptClaims, device: string | undefined, ip: string, userAgent: string | undefined): Promise<Refusal | null> {
     const contest = await this.contestOf(claims.orgId, claims.examId);
@@ -196,12 +204,23 @@ export class SessionLock implements AttemptSessionLock {
     if (kept !== undefined && now - kept.at < FACTS_KEEP_MS) return kept;
     const facts = await this.#o.live.lockFacts(staffScope(orgId), attemptId);
     const fresh = { ...facts, at: now };
-    if (this.#facts.size > 50_000) this.#facts.clear();
+    if (this.#facts.size > 50_000) {
+      this.#facts.clear();
+      this.#seen.clear();
+    }
     this.#facts.set(attemptId, fresh);
+    // The database's place, which another process may have moved: what this request is compared with from now on.
+    if (facts.activePlace === null) this.#seen.delete(attemptId);
+    else this.#seen.set(attemptId, `${facts.activePlace.ipHmac}/${facts.activePlace.uaHash}`);
     return fresh;
   }
 
-  /** Note where a request came from, when it changed since this process last saw the attempt (§5.9 step 4). */
+  /**
+   * Note where a request came from, when it is not where the database has the device (§5.9 step 4): the database's
+   * place as read with the lock's facts (at most {@link FACTS_KEEP_MS} old) or written here since. A copy served by
+   * another process than the original's is so seen within that: each process writes its own requests' place whenever
+   * the other moved it.
+   */
   async #note(orgId: OrgId, attemptId: string, hash: string, ip: string, userAgent: string | undefined): Promise<void> {
     const ipHmac = this.ipHmac(ip);
     const uaHash = this.uaHash(userAgent);

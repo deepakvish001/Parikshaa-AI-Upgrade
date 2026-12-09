@@ -104,7 +104,7 @@ describe("the session lock's device (§5.9)", () => {
       ["d1", "superseded"],
       ["d2", "active"],
     ]);
-    expect(await live.lockFacts(S, A)).toEqual({ registration: "registered", activeHash: D2.hash, devices: 2, released: [] });
+    expect(await live.lockFacts(S, A)).toEqual({ registration: "registered", activeHash: D2.hash, devices: 2, released: [], activePlace: { ipHmac: D2.ipHmac, uaHash: D2.uaHash } });
   });
 
   it("lets another device in quietly once the first has gone silent", async () => {
@@ -131,7 +131,7 @@ describe("the session lock's device (§5.9)", () => {
     expect(await live.devices(candidateScope(ORG, B), A)).toEqual([]);
     await expect(live.claimDevice(candidateScope(ORG, B), A, D2, true, 45_000)).rejects.toThrow();
     expect(await live.releaseDevices(S, A, T0)).toBe(1);
-    expect(await live.lockFacts(S, A)).toEqual({ registration: "registered", activeHash: null, devices: 1, released: [D1.hash] });
+    expect(await live.lockFacts(S, A)).toEqual({ registration: "registered", activeHash: null, devices: 1, released: [D1.hash], activePlace: null });
   });
 });
 

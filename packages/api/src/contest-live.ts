@@ -28,8 +28,8 @@ import type { AttemptClaims } from "./auth.js";
 import { ContestError } from "./contest-errors.js";
 import { deviceHash, type SessionLock } from "./contest-lock.js";
 import type * as C from "./contest-schemas.js";
-import type { ProctorService } from "./proctoring.js";
-import { AttemptError, deadlineOf, type CandidateAccess, type ExamService } from "./service.js";
+import { MAX_EVENT_ROWS, type ProctorService } from "./proctoring.js";
+import { AttemptError, MAX_EXTENSION_MINUTES, MIN_VOID_REASON, deadlineOf, type CandidateAccess, type ExamService } from "./service.js";
 import { can, refusalOf, type Actor } from "./staff-auth.js";
 
 /**
@@ -129,6 +129,11 @@ const FLAG_SIGNALS = [
 ];
 
 const MINUTE = 60_000;
+/**
+ * Events one candidate's drawer reads (§5.2 #39): every row kept. The page's and the phone's are each held to
+ * {@link MAX_EVENT_ROWS}; the server's own by their kinds' caps, a few hundred each.
+ */
+const DRAWER_EVENTS = 3 * MAX_EVENT_ROWS;
 
 type Status = z.infer<typeof C.beatBody>;
 
@@ -239,13 +244,13 @@ export class ContestLiveService {
       ...(body.letter === undefined || body.letter === null ? {} : { letter: body.letter }),
     };
     const hash = deviceHash(body.deviceId);
+    const place = { ipHmac: lock.ipHmac(ip), uaHash: lock.uaHash(userAgent) };
     const facts = await this.#o.live.beat(staffScope(claims.orgId), {
       attemptId: claims.attemptId,
       contestId: contest.id,
       deviceHash: hash,
       status,
-      ipHmac: lock.ipHmac(ip),
-      uaHash: lock.uaHash(userAgent),
+      ...place,
       at: new Date(now),
     });
     if (!facts.active) {
@@ -253,7 +258,7 @@ export class ContestLiveService {
       throw new ContestError(409, "session_superseded", "This contest is open on another device");
     }
     if (facts.registration === "disqualified") throw new ContestError(403, "disqualified", "This registration was disqualified: the contest is closed to it");
-    lock.prime(claims.attemptId, facts.registration, hash);
+    lock.prime(claims.attemptId, facts.registration, hash, place);
     if (facts.origin !== null && facts.origin.switched) await lock.recordOrigin(claims.orgId, claims.attemptId, hash, facts.origin, ip, userAgent);
     if (facts.offlineSince !== null) {
       await this.#o.proctoring.serverEvent(claims.orgId, claims.attemptId, "online", { gapMs: Math.max(0, now - Date.parse(facts.offlineSince)) }, { when: { key: "offline.server", open: true } });
@@ -452,7 +457,7 @@ export class ContestLiveService {
    */
   async pause(actor: Actor, contestId: string, reason: string): Promise<void> {
     const contest = await this.#contest(actor.orgId, contestId);
-    if (contest.state !== "scheduled" && contest.state !== "live") throw new ContestError(409, "not_running", "Only a contest still to run, or running, can be paused");
+    running(contest, "paused");
     await this.#startPause(actor, contestId, null, reason);
     this.#o.forgetClock(actor.orgId, contest.examId);
     await this.#o.exams.recordAudit(actor, "contest.paused", contestId, { reason });
@@ -462,10 +467,13 @@ export class ContestLiveService {
   /**
    * Resume the whole contest (§5.2 #22, §5.6): the minutes it was paused after the start are given back, rounded up to
    * whole minutes: the contest's end, its window's close and every open attempt's deadline move by them (each in its
-   * ledger as time_extended). Audited as contest.resumed.
+   * ledger as time_extended). Only while the contest is still to run or running: the sweep does not end a paused
+   * contest, nor close its attempts (§5.6), and ending it by hand ends its pauses. Audited as contest.resumed.
    */
   async resume(actor: Actor, contestId: string, reason: string): Promise<{ readonly minutes: number; readonly failed: readonly string[] }> {
     const contest = await this.#contest(actor.orgId, contestId);
+    running(contest, "resumed");
+    extensionReason(`Paused: ${reason}`);
     const ended = await this.#o.live.endPause(staffScope(actor.orgId), contestId, null, actor.name, new Date(this.#o.now()));
     if (ended === null) throw new ContestError(409, "not_paused", "The contest is not paused");
     this.#o.forgetClock(actor.orgId, contest.examId);
@@ -480,14 +488,21 @@ export class ContestLiveService {
   /** Give the whole contest more time (§5.2 #24): its end, its window and every open attempt. Audited as contest.extended. */
   async extend(actor: Actor, contestId: string, minutes: number, reason: string): Promise<{ readonly failed: readonly string[] }> {
     const contest = await this.#contest(actor.orgId, contestId);
-    if (contest.state !== "scheduled" && contest.state !== "live") throw new ContestError(409, "not_running", "Only a contest still to run, or running, can be given more time");
+    running(contest, "given more time");
+    // As each attempt's ledger takes it (ExamService.extendTime), before the contest's end or window moves: a refusal
+    // changes nothing, and a second try does not move the end twice.
+    extensionReason(reason);
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > MAX_EXTENSION_MINUTES) throw new AttemptError("invalid_extension", `Extend by 1 to ${MAX_EXTENSION_MINUTES} whole minutes`);
     const failed = await this.#extendAll(actor, contest, minutes, reason);
     await this.#o.exams.recordAudit(actor, "contest.extended", contestId, { minutes, reason, failed });
     this.#changed(actor.orgId, contestId);
     return { failed };
   }
 
-  /** The contest's end and window, then each open attempt: one that closed meanwhile is named, never stopping the rest. */
+  /**
+   * The contest's end and window, then each open attempt: one that closed meanwhile is named, never stopping the rest.
+   * The reason is checked by the caller, before this moves anything.
+   */
   async #extendAll(actor: Actor, contest: LiveContest, minutes: number, reason: string): Promise<readonly string[]> {
     const scope = staffScope(actor.orgId);
     const at = new Date(this.#o.now());
@@ -497,14 +512,25 @@ export class ContestLiveService {
     const failed: string[] = [];
     for (const attemptId of await this.#o.live.openAttempts(scope, contest.id)) {
       try {
-        await this.#o.exams.extendTime(actor, attemptId, minutes, reason);
+        await this.#giveTime(actor, attemptId, minutes, reason);
         this.#changed(actor.orgId, contest.id, attemptId);
-      } catch (error) {
-        if (error instanceof AttemptError && (error.code === "reason_required" || error.code === "invalid_extension")) throw error;
+      } catch {
         failed.push(attemptId);
       }
     }
     return failed;
+  }
+
+  /**
+   * Minutes owed to one attempt, in its ledger (time_extended): a pause longer than one extension may give
+   * ({@link MAX_EXTENSION_MINUTES}) is given back in as many as it takes, each with the same reason.
+   */
+  async #giveTime(actor: Actor, attemptId: string, minutes: number, reason: string): Promise<number> {
+    let expiresAt = 0;
+    for (let left = minutes; left > 0; left -= MAX_EXTENSION_MINUTES) {
+      expiresAt = await this.#o.exams.extendTime(actor, attemptId, Math.min(left, MAX_EXTENSION_MINUTES), reason);
+    }
+    return expiresAt;
   }
 
   /** The exam's window closes `ms` later, and every invitation not yet used with it (no message: contest invitations have no channel). */
@@ -527,6 +553,7 @@ export class ContestLiveService {
 
   /** Pause one candidate (§5.2 #23): their Run and Submit wait, their clock stops. Audited as contest.paused. */
   async pauseAttempt(actor: Actor, contestId: string, attemptId: string, reason: string): Promise<void> {
+    running(await this.#contest(actor.orgId, contestId), "paused");
     await this.#entrant(actor.orgId, contestId, attemptId);
     const { projection } = await this.#attempt(actor.orgId, attemptId);
     if (projection.attempt.state !== "in_progress") throw new ContestError(409, "not_open", "Only an open attempt can be paused");
@@ -538,10 +565,13 @@ export class ContestLiveService {
    * Resume one candidate (§5.2 #23, §5.6): their paused minutes come back to their own deadline (their ICPC minutes do
    * not change). Past the contest's end only with content:publish (§5.6 rule 1): anyone else's resume gives the minutes
    * up to the end, and the audit line says how many are still owed, for an owner to give (#25). The pause ends either
-   * way, so no candidate waits on an owner to be let go on. Audited as contest.resumed.
+   * way, so no candidate waits on an owner to be let go on. While the contest runs: the sweep closes no paused attempt
+   * (§5.6). Audited as contest.resumed.
    */
   async resumeAttempt(actor: Actor, contestId: string, attemptId: string, reason: string): Promise<void> {
     const contest = await this.#contest(actor.orgId, contestId);
+    running(contest, "resumed");
+    extensionReason(`Paused: ${reason}`);
     await this.#entrant(actor.orgId, contestId, attemptId);
     const open = (await this.#o.live.pauses(staffScope(actor.orgId), contestId)).find((p) => p.attemptId === attemptId && p.endedAt === null);
     if (open === undefined) throw new ContestError(409, "not_paused", "This candidate is not paused");
@@ -552,7 +582,7 @@ export class ContestLiveService {
     const room = Math.max(0, Math.floor((Date.parse(contest.endsAt) - deadline) / MINUTE));
     const given = projection.attempt.state !== "in_progress" ? 0 : owner ? due : Math.min(due, room);
     await this.#o.live.endPause(staffScope(actor.orgId), contestId, attemptId, actor.name, new Date(now));
-    if (given > 0) await this.#o.exams.extendTime(actor, attemptId, given, `Paused: ${reason}`);
+    if (given > 0) await this.#giveTime(actor, attemptId, given, `Paused: ${reason}`);
     await this.#o.exams.recordAudit(actor, "contest.resumed", attemptId, { contestId, reason, minutes: given, owed: projection.attempt.state === "in_progress" ? due - given : 0 });
     this.#changed(actor.orgId, contestId, attemptId);
   }
@@ -568,10 +598,12 @@ export class ContestLiveService {
 
   /**
    * Give one candidate more time (§5.2 #25): up to the contest's end with attempt:extend, past it with content:publish.
-   * In the attempt's ledger (time_extended) and audited by the exam service as attempt.extended, who and why.
+   * While the contest runs: once it has ended, what runs at the end (similarity, the integrity rules) has read its
+   * attempts. In the attempt's ledger (time_extended) and audited by the exam service as attempt.extended, who and why.
    */
   async extendAttempt(actor: Actor, contestId: string, attemptId: string, minutes: number, reason: string): Promise<{ readonly expiresAt: string }> {
     const contest = await this.#contest(actor.orgId, contestId);
+    running(contest, "given more time");
     await this.#entrant(actor.orgId, contestId, attemptId);
     const { deadline } = await this.#attempt(actor.orgId, attemptId);
     this.#pastTheEnd(actor, contest, deadline + minutes * MINUTE);
@@ -582,10 +614,12 @@ export class ContestLiveService {
 
   /**
    * Reopen an attempt submitted by itself (five exits from full screen) or by mistake (§5.2 #81), with the minutes it
-   * gets from now; past the contest's end only with content:publish. In its ledger; audited as contest.reopened.
+   * gets from now; past the contest's end only with content:publish. While the contest runs (§5.2 #81: before it is
+   * graded): an ended contest's attempts are closed for good. In its ledger; audited as contest.reopened.
    */
   async reopen(actor: Actor, contestId: string, attemptId: string, minutes: number, reason: string): Promise<{ readonly expiresAt: string }> {
     const contest = await this.#contest(actor.orgId, contestId);
+    running(contest, "reopened");
     await this.#entrant(actor.orgId, contestId, attemptId);
     this.#pastTheEnd(actor, contest, this.#o.now() + minutes * MINUTE);
     const expiresAt = await this.#o.exams.reopen(actor, attemptId, minutes, reason);
@@ -596,7 +630,7 @@ export class ContestLiveService {
 
   /**
    * End the contest now (§5.2 #26): every open attempt is submitted with what it had, the contest is ended by this
-   * person with their reason, and its window closes. Audited as contest.ended_early.
+   * person with their reason (its pauses still open end with it), and its window closes. Audited as contest.ended_early.
    */
   async end(actor: Actor, contestId: string, reason: string): Promise<void> {
     const contest = await this.#contest(actor.orgId, contestId);
@@ -656,7 +690,7 @@ export class ContestLiveService {
     const [attempt, media, events, counts, verdicts, devices, eye, warnings, pauses, clarifications, origins] = await Promise.all([
       this.#attempt(actor.orgId, attemptId),
       this.#o.proctor.media(scope, attemptId, undefined, 5_000),
-      this.#o.proctor.events(scope, attemptId, 10_000),
+      this.#o.proctor.events(scope, attemptId, DRAWER_EVENTS),
       this.#o.proctor.counts(scope, attemptId),
       this.#o.live.verdicts(scope, contestId, attemptId),
       this.#o.live.devices(scope, attemptId),
@@ -786,4 +820,21 @@ function mine(c: ClarificationRecord, attemptId: string): z.infer<typeof C.attem
     toAll: c.toAll,
     mine: own,
   };
+}
+
+/**
+ * Acts on the contest's clock and its candidates' time are for a contest still to run, or running (§5.6): once it has
+ * ended its attempts are closed for good, and what runs at the end (similarity, the integrity rules) has read them.
+ */
+function running(contest: LiveContest, what: string): void {
+  if (contest.state !== "scheduled" && contest.state !== "live") {
+    throw new ContestError(409, "not_running", `Only a contest still to run, or running, can be ${what}: this one is ${contest.state}`);
+  }
+}
+
+/** A reason each attempt's ledger takes (ExamService.extendTime): checked before anything moves. */
+function extensionReason(reason: string): void {
+  if (reason.trim().length < MIN_VOID_REASON) {
+    throw new AttemptError("reason_required", `More time needs a reason of at least ${MIN_VOID_REASON} characters; it is recorded in each attempt's ledger`);
+  }
 }

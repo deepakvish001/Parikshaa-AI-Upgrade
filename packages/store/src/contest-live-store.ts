@@ -218,6 +218,11 @@ export interface LockFacts {
    * stands (voided, submitted) rather than be told another device has it.
    */
   readonly released: readonly string[];
+  /**
+   * Where the device in use last asked from, as the database holds it (its address's HMAC and its browser's hash): the
+   * lock notes a request's place whenever it differs from this, whichever process saw the one before (§5.9 step 4).
+   */
+  readonly activePlace: { readonly ipHmac: string; readonly uaHash: string } | null;
 }
 
 /** The one statement of a beat (§5.4): the device and the attempt touched, and what the page is told back. */
@@ -609,7 +614,10 @@ export class ContestLiveStore {
 
   /**
    * Move a contest from one state to the next (§2.5), only from where it was read: null when it had moved already (by
-   * another process, or a person). `ended` records who ended it (null: the clock) and why.
+   * another process, or a person), or (`unlessPaused`, the sweep's) while any pause in it is open, the whole contest's or
+   * one attempt's (§5.6: a paused clock does not run out). `ended` records who ended it (null: the clock) and why.
+   * Ending or cancelling a contest ends every pause still open in it, by the same person (or "system"), in the same
+   * transaction: nothing waits on a resume that can no longer come.
    */
   async advance(
     scope: Scope,
@@ -618,6 +626,7 @@ export class ContestLiveStore {
     to: ContestState,
     at: Date,
     ended: { readonly by: string | null; readonly reason: string | null } | null = null,
+    options: { readonly unlessPaused?: boolean } = {},
   ): Promise<LiveContest | null> {
     return withScope(this.#sql, scope, async (tx) => {
       const rows = await tx.query<ContestRow>(
@@ -627,10 +636,19 @@ export class ContestLiveStore {
                 end_reason = CASE WHEN $6 THEN $8 ELSE end_reason END,
                 paused_at = CASE WHEN $4 IN ('ended', 'reviewing', 'published', 'cancelled') THEN NULL ELSE paused_at END
           WHERE org_id = $1 AND id = $2 AND state = $3
+            AND (NOT $9 OR NOT EXISTS (SELECT 1 FROM contest_pauses p WHERE p.org_id = $1 AND p.contest_id = $2 AND p.ended_at IS NULL))
         RETURNING ${CONTEST_COLUMNS}`,
-        [scope.orgId, contestId, from, to, at.toISOString(), ended !== null, ended?.by ?? null, ended?.reason ?? null],
+        [scope.orgId, contestId, from, to, at.toISOString(), ended !== null, ended?.by ?? null, ended?.reason ?? null, options.unlessPaused === true],
       );
-      return rows[0] === undefined ? null : toContest(rows[0]);
+      if (rows[0] === undefined) return null;
+      if (to === "ended" || to === "cancelled") {
+        await tx.query(
+          `UPDATE contest_pauses SET ended_at = GREATEST($3::timestamptz, started_at), ended_by = $4
+            WHERE org_id = $1 AND contest_id = $2 AND ended_at IS NULL`,
+          [scope.orgId, contestId, at.toISOString(), ended?.by ?? "system"],
+        );
+      }
+      return toContest(rows[0]);
     });
   }
 
@@ -792,18 +810,26 @@ export class ContestLiveStore {
   /** The lock's facts about an attempt (§5.9 step 3), in one read. */
   async lockFacts(scope: Scope, attemptId: string): Promise<LockFacts> {
     return withScope(this.#sql, scope, async (tx) => {
-      const rows = await tx.query<{ registration: LockFacts["registration"]; active: string | null; devices: string | number; released: string[] | null }>(
+      const rows = await tx.query<{
+        registration: LockFacts["registration"];
+        active: { hash: string; ip_hmac: string; ua_hash: string } | null;
+        devices: string | number;
+        released: string[] | null;
+      }>(
         `SELECT (SELECT state FROM contest_registrations WHERE org_id = $1 AND attempt_id = $2) AS registration,
-                (SELECT device_hash FROM contest_devices WHERE org_id = $1 AND attempt_id = $2 AND state = 'active') AS active,
+                (SELECT json_build_object('hash', device_hash, 'ip_hmac', ip_hmac, 'ua_hash', ua_hash) FROM contest_devices
+                  WHERE org_id = $1 AND attempt_id = $2 AND state = 'active') AS active,
                 (SELECT count(*) FROM contest_devices WHERE org_id = $1 AND attempt_id = $2) AS devices,
                 (SELECT array_agg(device_hash ORDER BY device_hash) FROM contest_devices WHERE org_id = $1 AND attempt_id = $2 AND state = 'released') AS released`,
         [scope.orgId, attemptId],
       );
+      const active = rows[0]?.active ?? null;
       return {
         registration: rows[0]?.registration ?? null,
-        activeHash: rows[0]?.active ?? null,
+        activeHash: active?.hash ?? null,
         devices: num(rows[0]?.devices),
         released: rows[0]?.released ?? [],
+        activePlace: active === null ? null : { ipHmac: active.ip_hmac, uaHash: active.ua_hash },
       };
     });
   }

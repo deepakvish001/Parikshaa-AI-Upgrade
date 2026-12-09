@@ -14,10 +14,10 @@ import {
   type IdentityStore,
   type SqlExecutor,
 } from "@parikshaa/store";
-import { AttemptTokens } from "./auth.js";
+import { AttemptTokens, type AttemptClaims } from "./auth.js";
 import { ContestLiveService, examControls, type ContestView } from "./contest-live.js";
 import { FACTS_KEEP_MS, SessionLock } from "./contest-lock.js";
-import { ContestSweep } from "./contest-sweep.js";
+import { ContestSweep, advisoryExclusive, type Exclusive } from "./contest-sweep.js";
 import type { ContestServices } from "./contest-wiring.js";
 import { ProctorService, typingBurst } from "./proctoring.js";
 import type { ExamService } from "./service.js";
@@ -64,6 +64,8 @@ let tok1 = "";
 let tok2 = "";
 let viewJoined = true;
 const warned: string[] = [];
+/** Every statement any store runs, the server's own included (the beat's budget, §5.4): counted while `counting.on`. */
+const counting = { on: false, statements: [] as string[] };
 
 /** The contest's services, joined after the server is built (its routes read them per request). */
 const holder: { -readonly [K in keyof ContestServices]: ContestServices[K] } = {};
@@ -129,7 +131,9 @@ beforeEach(async () => {
   warned.length = 0;
   for (const key of Object.keys(holder)) delete holder[key as keyof ContestServices];
   db = await freshDatabase();
-  sql = pgliteExecutor(db);
+  counting.on = false;
+  counting.statements = [];
+  sql = countedExecutor(pgliteExecutor(db));
   ({ app, identity, store, service } = await wire(sql, { client: {} as unknown as Anthropic, now: () => Date.now(), server: { contests: holder } }));
   const org = await addOrganisation(identity, "org-a", "NIT Trichy");
   await addStaff(identity, org, "owner@nit.test", "owner", "Olivia Owner");
@@ -186,6 +190,19 @@ afterEach(async () => {
 });
 
 const later = (ms: number) => vi.setSystemTime(Date.now() + ms);
+
+/** The database as every store and the server reach it, each statement noted while {@link counting} is on. */
+function countedExecutor(raw: SqlExecutor): SqlExecutor {
+  const note = (text: string) => {
+    if (counting.on) counting.statements.push(text.replace(/\s+/g, " ").trim());
+  };
+  const wrap = (x: SqlExecutor): SqlExecutor => ({
+    query: (text, params) => (note(text), x.query(text, params)),
+    exec: (text) => x.exec(text),
+    transaction: (fn, settings) => x.transaction((tx) => fn(wrap(tx)), settings),
+  });
+  return wrap(raw);
+}
 
 interface Asked {
   readonly device?: string | null;
@@ -287,6 +304,21 @@ describe("the session lock on every attempt request (§5.9)", () => {
     expect(Buffer.from(stored, "base64").toString("latin1")).not.toContain("203.0.113.50");
     await db.exec(`SET ROLE parikshaa_app`);
   });
+
+  it("sees the same device id used from two places by turns when another process serves the copy (§5.9 step 4)", async () => {
+    expect((await ask("POST", "/attempts/me/contest/beat", tok1, { body: beatOf() })).statusCode).toBe(200);
+    // The original's requests reach this process; the copy's (the same token and device id) reach another.
+    const elsewhere = new SessionLock({ live, proctoring: new ProctorService({ store, proctor, exams: service }), keys: new DataKeys(DATA_KEY), secret: TOKEN_SECRET });
+    const claims: AttemptClaims = { orgId: ORG, attemptId: A1, examId: E, candidateId: candidateId("learner:l-1") };
+    for (let i = 0; i < 4; i += 1) {
+      later(2_000);
+      expect((await ask("GET", "/attempts/me/announcements", tok1)).statusCode).toBe(200);
+      later(2_000);
+      expect(await elsewhere.check(claims, DEV1, "203.0.113.50", "Chrome/131")).toBeNull();
+    }
+    // Each process compares a request with where the database has the device, so the copy is seen within a few seconds.
+    expect(await kinds(A1)).toEqual(expect.arrayContaining(["network_changed*", "device_cloned*"]));
+  });
 });
 
 describe("the beat (§5.2 #68, §5.4)", () => {
@@ -324,21 +356,8 @@ describe("the beat (§5.2 #68, §5.4)", () => {
     expect(offline).toMatchObject({ n: 1, openSince: null, awayMs: 6 * MIN });
   });
 
-  it("stays within three statements a beat, the lock's read included (2,000 beats in 15 s, §5.4)", async () => {
-    let statements = 0;
-    const counting: SqlExecutor = {
-      query: (text, params) => {
-        statements += 1;
-        return sql.query(text, params);
-      },
-      exec: (text) => sql.exec(text),
-      transaction: (fn, settings) => sql.transaction((tx) => fn({ ...tx, query: (text, params) => ((statements += 1), tx.query(text, params)), exec: (t) => tx.exec(t), transaction: tx.transaction.bind(tx) }), settings),
-    };
-    const countedLive = new ContestLiveStore(counting);
-    const countedLock = new SessionLock({ live: countedLive, proctoring: new ProctorService({ store, proctor, exams: service }), keys: new DataKeys(DATA_KEY), secret: TOKEN_SECRET });
-    const countedService = new ContestLiveService({ live: countedLive, ledger: store, proctor, proctoring: new ProctorService({ store, proctor, exams: service }), invitations: new InvitationStore(sql), exams: examControls(service), lock: countedLock });
-    Object.assign(holder, { sessionLock: countedLock, lock: countedLock, live: countedService });
-    // Ten candidates: what is read once per contest every few seconds is shared between them, as between 2,000.
+  it("stays within three statements a beat, every store and the server's own reads counted (2,000 beats in 15 s, §5.4)", async () => {
+    // Ten candidates: what a process reads once per contest or exam every few seconds is shared between them, as between 2,000.
     const tokens = [tok1, tok2];
     for (let i = 3; i <= 10; i += 1) {
       const id = attemptId(`att-${i}`);
@@ -359,15 +378,29 @@ describe("the beat (§5.2 #68, §5.4)", () => {
     }
     const device = (i: number) => `tab-${String(i).padStart(10, "0")}`;
     for (const [i, token] of tokens.entries()) await ask("POST", "/attempts/me/contest/beat", token, { device: device(i), body: beatOf(device(i)) });
-    statements = 0;
+    counting.on = true;
     const rounds = 16;
     for (let round = 0; round < rounds; round += 1) {
       later(15_000);
       for (const [i, token] of tokens.entries()) expect((await ask("POST", "/attempts/me/contest/beat", token, { device: device(i), body: beatOf(device(i)) })).statusCode).toBe(200);
     }
-    // Each beat: its own statement and the lock's read. Shared: the contest's clock and totals every few seconds, and
-    // whether the exam is a contest's every minute. The attempt read whole (the exam service's) every eighth beat.
-    const perBeat = statements / (rounds * tokens.length);
+    counting.on = false;
+    const beats = rounds * tokens.length;
+    const count = (pattern: RegExp) => counting.statements.filter((t) => pattern.test(t)).length;
+    // Each beat's own: the lock's read (its 5 s copy is older by the next beat, §5.9) and the beat's one statement.
+    expect(count(/^SELECT \(SELECT state FROM contest_registrations/)).toBe(beats);
+    expect(count(/^WITH old AS/)).toBe(beats);
+    // The exam service's whole read of the attempt every eighth beat: its ledger, its key, the exam, and last seen.
+    const whole = count(/^SELECT seq, ts, event, preimage/);
+    expect(whole).toBe(beats / 8);
+    expect(count(/^SELECT wrapped_key FROM attempt_keys/) + count(/^SELECT definition FROM exams/) + count(/^UPDATE attempts SET last_seen_at/)).toBe(3 * whole);
+    // Shared by everyone in the contest, per process, however many there are: the contest's clock and totals (kept 5 s),
+    // the lab's settings and the exam's window (the lab hook on every attempt request, server.ts: kept 10 s), whether the
+    // exam is a contest's (kept a minute). A handful each round here; nothing a beat for 2,000.
+    const shared = counting.statements.length - 2 * beats - 4 * whole;
+    expect(shared).toBeLessThanOrEqual(5 * rounds);
+    // So: 2.5 a beat of its own, and the shared reads spread over the contest (ten candidates here: 0.4 more).
+    const perBeat = counting.statements.length / beats;
     expect(perBeat).toBeLessThanOrEqual(3);
   });
 });
@@ -543,6 +576,97 @@ describe("pauses, time and the end (§5.2 #22-#27, #81; §5.6)", () => {
     expect((await ask("GET", "/attempts/me", tok1, { device: DEV2 })).statusCode).toBe(409);
     expect((await ask("POST", "/attempts/me/contest/beat", tok1, { device: DEV2, body: beatOf(DEV2) })).statusCode).toBe(409);
   });
+
+  it("keeps a contest paused past its end live, closing nothing, and its resume gives every attempt the minutes back (§5.6)", async () => {
+    vi.setSystemTime(END - 5 * MIN);
+    await ask("POST", "/attempts/me/contest/beat", tok1, { body: beatOf() });
+    await ask("POST", "/attempts/me/contest/beat", tok2, { device: DEV2, body: beatOf(DEV2) });
+    expect((await staff("POST", "/contests/ct-1/pause", invigilator, { reason: "The judge is down" })).statusCode).toBe(200);
+    vi.setSystemTime(END + 5 * MIN);
+    expect(await sweep.tick()).toEqual({ moved: [], signals: 0, closed: 0 });
+    expect(await live.openAttempts(S, "ct-1")).toEqual([A1, A2]);
+    expect((await live.contest(S, "ct-1"))?.state).toBe("live");
+
+    const resumed = await staff("POST", "/contests/ct-1/resume", invigilator, { reason: "The judge is back" });
+    expect(resumed.statusCode, resumed.payload).toBe(200);
+    expect(resumed.json()).toMatchObject({ state: "live", endsAt: new Date(END + 10 * MIN).toISOString() });
+    expect(await deadlineOf(tok1)).toBe(new Date(END + 10 * MIN).toISOString());
+    expect(await deadlineOf(tok2, DEV2)).toBe(new Date(END + 10 * MIN).toISOString());
+    vi.setSystemTime(END + 11 * MIN);
+    expect(await sweep.tick()).toMatchObject({ moved: [{ contestId: "ct-1", to: "ended" }, { contestId: "ct-1", to: "reviewing" }], closed: 2 });
+  });
+
+  it("closes no candidate paused past their deadline, so that their resume can give the minutes back (§5.6)", async () => {
+    vi.setSystemTime(END - 5 * MIN);
+    await ask("POST", "/attempts/me/contest/beat", tok1, { body: beatOf() });
+    await ask("POST", "/attempts/me/contest/beat", tok2, { device: DEV2, body: beatOf(DEV2) });
+    expect((await staff("POST", "/contests/ct-1/attempts/att-1/pause", invigilator, { reason: "Power cut in their lab" })).statusCode).toBe(204);
+    vi.setSystemTime(END + 2 * MIN);
+    expect(await sweep.tick()).toMatchObject({ moved: [], closed: 1 });
+    expect(await live.openAttempts(S, "ct-1")).toEqual([A1]);
+    expect((await live.contest(S, "ct-1"))?.state).toBe("live");
+
+    // Past the contest's end, so an owner's (§5.6 rule 1): the seven minutes paused come back.
+    expect((await staff("POST", "/contests/ct-1/attempts/att-1/resume", owner, { reason: "Power is back" })).statusCode).toBe(204);
+    expect(await deadlineOf(tok1)).toBe(new Date(END + 7 * MIN).toISOString());
+    vi.setSystemTime(END + 8 * MIN);
+    expect((await sweep.tick()).moved).toEqual([
+      { contestId: "ct-1", to: "ended" },
+      { contestId: "ct-1", to: "reviewing" },
+    ]);
+  });
+
+  it("ends a contest's open pauses with it, and changes no one's time once it has ended", async () => {
+    await ask("POST", "/attempts/me/contest/beat", tok1, { body: beatOf() });
+    expect((await staff("POST", "/contests/ct-1/pause", invigilator, { reason: "The judge is down" })).statusCode).toBe(200);
+    expect((await staff("POST", "/contests/ct-1/end", owner, { reason: "The judge will not come back today" })).statusCode).toBe(200);
+    expect((await live.pauses(S, "ct-1")).map((p) => [p.endedAt, p.endedBy])).toEqual([[new Date(T0).toISOString(), "Olivia Owner"]]);
+    expect(await liveService.pausedFor(ORG, "ct-1", A1)).toBe(false);
+    const resumed = await staff("POST", "/contests/ct-1/resume", owner, { reason: "The judge is back" });
+    expect(resumed.statusCode).toBe(409);
+    expect(resumed.json()).toMatchObject({ error: "not_running" });
+
+    // Once its results are out, nothing reopens, extends, pauses or resumes an attempt of it, an owner's word included.
+    await db.exec(`RESET ROLE`);
+    await db.exec(`UPDATE exam_contests SET state = 'published'`);
+    await db.exec(`SET ROLE parikshaa_app`);
+    vi.setSystemTime(END + 3 * 60 * MIN);
+    for (const [url, body] of [
+      ["/contests/ct-1/attempts/att-2/reopen", { minutes: 30, reason: "Pressed Finish by mistake" }],
+      ["/contests/ct-1/attempts/att-1/extend", { minutes: 240, reason: "Laptop restarted, approved" }],
+      ["/contests/ct-1/attempts/att-1/pause", { reason: "Checking their desk" }],
+      ["/contests/ct-1/attempts/att-1/resume", { reason: "Desk is clear" }],
+    ] as const) {
+      const refused = await staff("POST", url, owner, body);
+      expect(refused.statusCode, url).toBe(409);
+      expect(refused.json()).toMatchObject({ error: "not_running" });
+    }
+  });
+
+  it("checks a whole contest's extension as each attempt's ledger would, before its end or window moves", async () => {
+    await ask("POST", "/attempts/me/contest/beat", tok1, { body: beatOf() });
+    const short = await staff("POST", "/contests/ct-1/extend", invigilator, { minutes: 10, reason: "Power cut" });
+    expect(short.statusCode).toBe(422);
+    expect(short.json()).toMatchObject({ error: "reason_required" });
+    expect((await live.contest(S, "ct-1"))?.endsAt).toBe(new Date(END).toISOString());
+    expect((await new InvitationStore(sql).getWindow(S, E))?.closesAt).toBe(new Date(END).toISOString());
+    expect(await deadlineOf(tok1)).toBe(new Date(END).toISOString());
+    const extended = await staff("POST", "/contests/ct-1/extend", invigilator, { minutes: 10, reason: "Power cut in lab 2" });
+    expect(extended.statusCode, extended.payload).toBe(200);
+    expect(await deadlineOf(tok1)).toBe(new Date(END + 10 * MIN).toISOString());
+  });
+
+  it("gives back a pause longer than one extension may give, in as many as it takes", async () => {
+    // A token that lasts the day (the attempt's own lasts its window and an hour).
+    const token = await new AttemptTokens(TOKEN_SECRET).issue({ orgId: ORG, attemptId: A1, examId: E, candidateId: candidateId("learner:l-1") }, 12 * 3600);
+    await ask("POST", "/attempts/me/contest/beat", token, { body: beatOf() });
+    expect((await staff("POST", "/contests/ct-1/pause", invigilator, { reason: "The building lost power" })).statusCode).toBe(200);
+    later(250 * MIN);
+    const resumed = await staff("POST", "/contests/ct-1/resume", invigilator, { reason: "Power is back" });
+    expect(resumed.statusCode, resumed.payload).toBe(200);
+    expect(resumed.json().endsAt).toBe(new Date(END + 250 * MIN).toISOString());
+    expect(await deadlineOf(token)).toBe(new Date(END + 250 * MIN).toISOString());
+  });
 });
 
 describe("what the page reports (§5.2 #74, §6.2)", () => {
@@ -711,6 +835,30 @@ describe("the sweep (§2.5, §5.4)", () => {
     expect((await sweep.tick()).moved).toEqual([]);
     later(MIN);
     expect((await sweep.tick()).moved).toEqual([{ contestId: "ct-1", to: "live" }]);
+  });
+
+  it("runs a tick in one process at a time, when given the lock (§5.4)", async () => {
+    const ran: string[] = [];
+    sweep.use({ name: "similarity", ended: async (_org, c) => void ran.push(c.id) });
+    vi.setSystemTime(END + MIN);
+    // Another process holds it: this one does nothing, what runs at the end included.
+    const held: Exclusive = async () => ({ ran: false });
+    expect(await sweep.tick(held)).toEqual({ moved: [], signals: 0, closed: 0 });
+    expect((await live.contest(S, "ct-1"))?.state).toBe("live");
+    expect(ran).toEqual([]);
+    const free: Exclusive = async (run) => ({ ran: true, value: await run() });
+    expect((await sweep.tick(free)).moved).toEqual([
+      { contestId: "ct-1", to: "ended" },
+      { contestId: "ct-1", to: "reviewing" },
+    ]);
+    expect(ran).toEqual(["ct-1"]);
+
+    // The lock itself: Postgres's, held by its own transaction while the tick runs, and let go when it ends.
+    expect(await advisoryExclusive(sql)(async () => 7)).toEqual({ ran: true, value: 7 });
+    const taken: SqlExecutor = { ...sql, transaction: (fn) => fn({ ...sql, query: async <Row>() => [{ got: false }] as Row[] }) };
+    let started = false;
+    expect(await advisoryExclusive(taken)(async () => void (started = true))).toEqual({ ran: false });
+    expect(started).toBe(false);
   });
 
   it("records the screen's pictures and the face check gone quiet, once per gap, and nothing while paused", async () => {
