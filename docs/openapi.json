@@ -180530,7 +180530,7 @@
         "tags": [
           "Contests"
         ],
-        "description": "everything, code, media (photos, in parts), data (the CSVs) or one candidate's. Photo IDs only with includeIdPhotos and a reason. One a minute per person and contest; three at a time in the organisation. Audited as contest.export_requested.",
+        "description": "everything, code, media (photos, in parts), data (the CSVs) or one candidate's. Photo IDs only with includeIdPhotos and a reason. One a minute per person and contest (a refused request does not count); three at a time in the organisation; 409 export_too_large when its photos would take more than 50 parts, said before anything is made. Audited as contest.export_requested.",
         "requestBody": {
           "required": true,
           "content": {
@@ -180929,7 +180929,7 @@
         "tags": [
           "Contests"
         ],
-        "description": "Each one's state, progress, size, expiry and downloads so far.",
+        "description": "Each one's state, progress, size, expiry and downloads so far, and the kinds this server makes.",
         "parameters": [
           {
             "schema": {
@@ -181122,10 +181122,26 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "kinds": {
+                      "readOnly": true,
+                      "description": "The kinds this server makes now: media alone until the contest's tables and reports are wired in; none without a bucket.",
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "everything",
+                          "code",
+                          "media",
+                          "data",
+                          "candidate"
+                        ]
+                      }
                     }
                   },
                   "required": [
-                    "jobs"
+                    "jobs",
+                    "kinds"
                   ],
                   "additionalProperties": false
                 }
@@ -182095,7 +182111,7 @@
         "tags": [
           "Contests"
         ],
-        "description": "The link is the proof, and is checked again at each download: its person must still have contest:export_evidence with two-step sign-in, the export must be ready (not revoked or expired), and at most three downloads are made of it (403 or 410 otherwise). Streamed and decrypted as it goes. Once a second from one address. Audited as contest.export_downloaded.",
+        "description": "The link is the proof, and is checked again at each download: its person must still have contest:export_evidence with two-step sign-in, the export must be ready (not revoked or expired), and at most three downloads are made of it (403 or 410 otherwise). Streamed and decrypted as it goes. A link that is not one is tried once a second from one address; one that is, once a second itself. HEAD answers 405 and counts nothing. Audited as contest.export_downloaded.",
         "parameters": [
           {
             "schema": {

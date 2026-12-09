@@ -35,6 +35,9 @@ import type { AttemptSessionLock } from "./server.js";
 import type { ExamService, ServiceOptions } from "./service.js";
 import type { TestSets } from "./test-sets.js";
 import { ContestClocks, ContestService } from "./contest.js";
+// C5b: the export jobs.
+import { staffScope as exportScope } from "@parikshaa/store";
+import { ContestExports, EXPORT_SWEEP_MS, exportJobSource, exportPartBytesFromEnv } from "./contest-export.js";
 
 /**
  * Where a proctored contest's services are built (docs/learn/CONTEST.md §5.4, §8.2; lane C0b). testing/harness.ts and
@@ -167,6 +170,8 @@ export interface ContestServices {
   /** Every table as CSV, the board as a workbook, a candidate's PDF, and the code and data ZIPs (contest-downloads.ts). */
   readonly downloads?: ContestDownloads;
   // C5b: the export jobs and their links (contest-export.ts).
+  /** Photos and everything else in ZIPs made in the background, sealed at rest, fetched by links of 15 minutes. */
+  readonly exports?: ContestExports;
   // C7: the phone's third eye (contest-eye.ts).
 }
 
@@ -261,6 +266,30 @@ export function contestServices(base: ContestBase): ContestServices {
     ...(base.now === undefined ? {} : { now: base.now }),
   });
   // C5b:
+  const exportPartBytes = exportPartBytesFromEnv(process.env);
+  services.exports = new ContestExports({
+    jobs: base.stores.exportJobs,
+    source: exportJobSource(base.stores.exportJobs, base.proctor),
+    // Lane C5a's tables and each candidate's report, events and code (contest-csv.ts, contest-report.ts): until they
+    // are given here, the server makes photo (media) exports only, and says so.
+    files: null,
+    identity: base.identity,
+    audit: (orgId, entry) => base.ledger.appendAudit(exportScope(orgId), entry),
+    keys: base.keys,
+    blobs: base.blobs,
+    secret: base.secret,
+    publicUrl: base.publicUrl,
+    ...(base.now === undefined ? {} : { now: base.now }),
+    ...(base.newId === undefined ? {} : { newId: base.newId }),
+    // Where a part is sealed before it goes to the bucket: a disk with room for 2 GiB (EXPORT_TMP_DIR).
+    ...((process.env["EXPORT_TMP_DIR"] ?? "") === "" ? {} : { tmpDir: process.env["EXPORT_TMP_DIR"]! }),
+    // A part's most (EXPORT_PART_MB): below the storage project's upload limit (Supabase's is 50 MB unless raised).
+    ...(exportPartBytes === undefined ? {} : { partLimitBytes: exportPartBytes }),
+    runInBackground: base.blobs !== null,
+    warn: base.warn,
+  });
+  // Exports past their seven days deleted, parts left behind revoked, and jobs a restart left waiting taken up again.
+  if (base.blobs !== null) services.exports.sweepEvery(EXPORT_SWEEP_MS);
   // C7:
   return services;
 }

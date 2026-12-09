@@ -2,7 +2,8 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId } from "@parikshaa/core";
-import { SupabaseStorage, storageFromEnv, testsStorageFromEnv } from "./storage.js";
+import { MemoryBlobs } from "@parikshaa/store";
+import { MemoryStreamingBlobs, StorageTooLarge, streamingOf, streams, SupabaseStorage, storageFromEnv, testsStorageFromEnv, UPLOAD_CHUNK_BYTES } from "./storage.js";
 import { TestSets } from "./test-sets.js";
 
 /**
@@ -25,6 +26,12 @@ let base: string;
 let seen: Seen[];
 let buckets: Map<string, { public: boolean }>;
 let objects: Map<string, Buffer>;
+/** Resumable uploads under way (TUS): where each goes, how long it is, what has come. */
+let uploads: Map<string, { object: string; length: number; parts: Buffer[]; offset: number }>;
+/** The next PATCH answers 500: before keeping its bytes ("before"), or after ("after", the answer lost on the way). */
+let failPatch: "before" | "after" | null;
+/** The project's upload limit, as Supabase's (50 MB unless raised): larger objects are refused, as Storage refuses them. */
+let uploadLimit: number;
 
 const body = async (req: IncomingMessage) => {
   const parts: Buffer[] = [];
@@ -36,6 +43,9 @@ beforeEach(async () => {
   seen = [];
   buckets = new Map();
   objects = new Map();
+  uploads = new Map();
+  failPatch = null;
+  uploadLimit = Number.POSITIVE_INFINITY;
   server = createServer(async (req, res) => {
     const url = req.url ?? "";
     seen.push({ method: req.method ?? "", url, apikey: req.headers["apikey"] as string | undefined, authorization: req.headers.authorization });
@@ -60,6 +70,45 @@ beforeEach(async () => {
     if (req.method === "GET" && (m = /^\/storage\/v1\/object\/authenticated\/(.+)$/.exec(url))) {
       const o = objects.get(decodeURIComponent(m[1]!));
       return o === undefined ? notFound() : res.writeHead(200, { "content-type": "application/octet-stream" }).end(o);
+    }
+    if (req.method === "POST" && url === "/storage/v1/upload/resumable") {
+      if (req.headers["tus-resumable"] !== "1.0.0") return send(412, { message: "Tus-Resumable" });
+      const meta = Object.fromEntries(
+        String(req.headers["upload-metadata"])
+          .split(",")
+          .map((pair) => {
+            const [name, value] = pair.split(" ") as [string, string];
+            return [name, Buffer.from(value, "base64").toString("utf8")];
+          }),
+      );
+      // tus answers 413 when the whole upload would pass the limit.
+      if (Number(req.headers["upload-length"]) > uploadLimit) return send(413, { message: "Maximum size exceeded" });
+      const id = `up-${uploads.size + 1}`;
+      uploads.set(id, { object: `${meta["bucketName"]}/${meta["objectName"]}`, length: Number(req.headers["upload-length"]), parts: [], offset: 0 });
+      return res.writeHead(201, { location: `/storage/v1/upload/resumable/${id}`, "tus-resumable": "1.0.0" }).end();
+    }
+    if ((m = /^\/storage\/v1\/upload\/resumable\/([^/]+)$/.exec(url))) {
+      const upload = uploads.get(m[1]!);
+      if (upload === undefined) return send(404, { message: "no upload" });
+      if (req.method === "HEAD") return res.writeHead(200, { "upload-offset": String(upload.offset), "upload-length": String(upload.length) }).end();
+      if (req.method !== "PATCH") return send(405, {});
+      if (req.headers["content-type"] !== "application/offset+octet-stream") return send(415, {});
+      if (Number(req.headers["upload-offset"]) !== upload.offset) return send(409, { message: "offset" });
+      const last = upload.offset + data.length === upload.length;
+      // Storage's resumable uploads take 6 MB pieces, only the last one shorter.
+      if (data.length !== UPLOAD_CHUNK_BYTES && !last) return send(400, { message: `piece of ${data.length}` });
+      if (failPatch === "before") {
+        failPatch = null;
+        return send(500, { message: "busy" });
+      }
+      upload.parts.push(data);
+      upload.offset += data.length;
+      if (upload.offset === upload.length) objects.set(upload.object, Buffer.concat(upload.parts));
+      if (failPatch === "after") {
+        failPatch = null;
+        return send(500, { message: "lost" });
+      }
+      return res.writeHead(204, { "upload-offset": String(upload.offset), "tus-resumable": "1.0.0" }).end();
     }
     if (req.method === "DELETE" && (m = /^\/storage\/v1\/object\/([^/]+)$/.exec(url))) {
       const { prefixes } = JSON.parse(data.toString()) as { prefixes: string[] };
@@ -116,6 +165,88 @@ describe("Supabase Storage", () => {
     await expect(new SupabaseStorage({ url: base, secretKey: SECRET, bucket: "open" }).ensureBucket()).rejects.toThrow(/is public/);
     await expect(new SupabaseStorage({ url: base, secretKey: "sb_secret_wrong", bucket: "b" }).put("k", Buffer.from("x"))).rejects.toThrow(/answered 401/);
     await expect(new SupabaseStorage({ url: "http://127.0.0.1:1", secretKey: SECRET, bucket: "b" }).get("k")).rejects.toThrow(/could not be reached/);
+  });
+
+  it("takes a large object as a stream in 6 MB pieces through a resumable upload, and gives it back as a stream (lane C5b)", async () => {
+    const storage = new SupabaseStorage({ url: base, secretKey: SECRET, bucket: "proctor-media" });
+    const big = Buffer.alloc(2 * UPLOAD_CHUNK_BYTES + 12_345);
+    for (let i = 0; i < big.length; i += 4096) big[i] = (i / 4096) % 251;
+    // The source gives odd pieces, which the upload cuts into 6 MB ones.
+    async function* source(bytes: Buffer) {
+      for (let at = 0; at < bytes.length; at += 777_777) yield bytes.subarray(at, Math.min(bytes.length, at + 777_777));
+    }
+    await storage.putStream("exports/org-a/ct-1/j-1-c1-part1.bin", source(big), big.length);
+    expect(objects.get("proctor-media/exports/org-a/ct-1/j-1-c1-part1.bin")?.equals(big)).toBe(true);
+    expect(seen.filter((s) => s.method === "PATCH")).toHaveLength(3);
+
+    const chunks: Buffer[] = [];
+    for await (const chunk of (await storage.getStream("exports/org-a/ct-1/j-1-c1-part1.bin"))!) chunks.push(Buffer.from(chunk));
+    expect(Buffer.concat(chunks).equals(big)).toBe(true);
+    expect(await storage.getStream("exports/org-a/nothing")).toBeNull();
+
+    // A small one goes whole, as put does.
+    await storage.putStream("small", source(Buffer.from("hello")), 5);
+    expect(objects.get("proctor-media/small")?.toString()).toBe("hello");
+    // A stream that gives other than it said is refused.
+    await expect(storage.putStream("short", source(Buffer.from("hel")), 5)).rejects.toThrow(/gave 3 bytes/);
+    await expect(storage.putStream("long", source(big), big.length - 1)).rejects.toThrow(/more than/);
+  });
+
+  it("says plainly when Storage refuses an object as larger than its upload limit, whole or resumable", async () => {
+    const storage = new SupabaseStorage({ url: base, secretKey: SECRET, bucket: "b" });
+    uploadLimit = UPLOAD_CHUNK_BYTES;
+    const big = Buffer.alloc(UPLOAD_CHUNK_BYTES + 10, 7);
+    async function* once() {
+      yield big;
+    }
+    const refused = await storage.putStream("big", once(), big.length).catch((error: unknown) => error);
+    expect(refused).toBeInstanceOf(StorageTooLarge);
+    expect(refused).toMatchObject({ bytes: big.length });
+    expect(seen.filter((s) => s.method === "PATCH")).toHaveLength(0);
+    // The standard upload says it as a 400 whose body carries 413.
+    const whole = new SupabaseStorage({
+      url: base,
+      secretKey: SECRET,
+      bucket: "b",
+      fetch: async () => new Response(JSON.stringify({ statusCode: "413", error: "Payload too large", message: "The object exceeded the maximum allowed size" }), { status: 400 }),
+    });
+    await expect(whole.put("k", Buffer.alloc(10))).rejects.toBeInstanceOf(StorageTooLarge);
+  });
+
+  it("goes on with a resumable upload from where Storage got to when a piece fails", async () => {
+    const storage = new SupabaseStorage({ url: base, secretKey: SECRET, bucket: "b" });
+    const big = Buffer.alloc(UPLOAD_CHUNK_BYTES + 10, 7);
+    async function* once() {
+      yield big;
+    }
+    failPatch = "before";
+    await storage.putStream("one", once(), big.length);
+    expect(objects.get("b/one")?.equals(big)).toBe(true);
+    // Kept, but the answer lost: Storage says where it got to, and the piece is not sent twice.
+    failPatch = "after";
+    await storage.putStream("two", once(), big.length);
+    expect(objects.get("b/two")?.equals(big)).toBe(true);
+    expect(seen.filter((s) => s.method === "PATCH")).toHaveLength(5);
+  });
+
+  it("streams a memory bucket too, in pieces that cut across a reader's frames, and wraps one that does not stream", async () => {
+    const memory = new MemoryStreamingBlobs();
+    expect(streams(memory)).toBe(true);
+    const bytes = Buffer.alloc(250_000, 3);
+    async function* once() {
+      yield bytes;
+    }
+    await memory.putStream("k", once(), bytes.length);
+    const sizes: number[] = [];
+    for await (const chunk of (await memory.getStream("k"))!) sizes.push(chunk.length);
+    expect(sizes).toEqual([100_003, 100_003, 49_994]);
+    const plain = new MemoryBlobs();
+    expect(streams(plain)).toBe(false);
+    const wrapped = streamingOf(plain);
+    await wrapped.putStream("k", once(), bytes.length);
+    expect(plain.objects.get("k")?.equals(bytes)).toBe(true);
+    expect(await wrapped.getStream("missing")).toBeNull();
+    await expect(wrapped.putStream("k", once(), 10)).rejects.toThrow(/more than/);
   });
 
   it("is configured from the environment, both values or neither", () => {

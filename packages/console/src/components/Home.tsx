@@ -259,6 +259,11 @@ export const ACTIONS: Record<string, string> = {
   "integrity.appeal_filed": "received a learner's appeal",
   "integrity.appeal_decided": "decided a learner's appeal",
   "integrity.reviewers_set": "changed how many reviewers a case takes",
+  // A contest's ZIPs made in the background (lane C5b); kept short, as this map is in the console's first load.
+  "contest.export_requested": "asked for a contest ZIP",
+  "contest.export_link": "made a contest ZIP link",
+  "contest.export_downloaded": "downloaded a contest ZIP",
+  "contest.export_revoked": "deleted a contest's ZIPs",
 };
 export const describeAction = (action: string) => ACTIONS[action] ?? action.replace(/[._]/g, " ");
 

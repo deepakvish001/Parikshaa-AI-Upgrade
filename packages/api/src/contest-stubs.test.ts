@@ -235,12 +235,19 @@ const builtByC1c = (url: string) => !url.endsWith(".csv") && (/\/(similarity|int
 /** Built by lane C5a: the downloads made at once (contest-export-routes.test.ts tests what they do). */
 const C5A_BUILT = /\/(board\.csv|board\.xlsx|registrations\.csv|submissions\.csv|similarity\.csv|integrity\.csv|clarifications\.csv|announcements\.csv|events\.csv|audit\.csv|code\.zip|data\.zip|report\.pdf)$/;
 
+/** Staff routes a lane has built, by their path: each lane adds its own line (and tests the routes in its own file). */
+const BUILT_STAFF: readonly RegExp[] = [
+  // C5b: the export jobs (contest-export-job-routes.test.ts).
+  /^\/contests\/[^/]+\/exports(\/|$)/,
+];
+
 /** Every lane's built routes: "METHOD url" (the url with or without its query), or a lane's own test of the route. */
 const BUILT = new Set<string>([...BUILT_C1A, ...BUILT_C1B]);
 const BUILT_BY: readonly ((route: { readonly method: string; readonly url: string }) => boolean)[] = [
   (route) => BUILT.has(`${route.method} ${route.url}`) || BUILT.has(`${route.method} ${route.url.replace(/\?.*$/, "")}`),
   (route) => builtByC1c(route.url),
   (route) => route.method === "GET" && C5A_BUILT.test(route.url),
+  (route) => BUILT_STAFF.some((b) => b.test(route.url)),
 ];
 const built = (route: { readonly method: string; readonly url: string }) => BUILT_BY.some((test) => test(route));
 
@@ -505,9 +512,10 @@ describe("the limits on what a page, a phone and a link may ask (§5.3)", () => 
     const token = "t".repeat(40);
     const first = await app.inject({ method: "GET", url: `/exports/${token}`, remoteAddress: "2001:db8:5:6::1" });
     const second = await app.inject({ method: "GET", url: `/exports/${token}`, remoteAddress: "2001:db8:5:6::2" });
-    expect([first.statusCode, second.statusCode]).toEqual([501, 429]);
+    // Built (lane C5b): a link that is not one is refused, 401, once the limit lets it through.
+    expect([first.statusCode, second.statusCode]).toEqual([401, 429]);
     expect(second.headers["retry-after"]).toBe("1");
-    expect((await app.inject({ method: "GET", url: `/exports/${token}`, remoteAddress: "2001:db8:5:7::1" })).statusCode).toBe(501);
+    expect((await app.inject({ method: "GET", url: `/exports/${token}`, remoteAddress: "2001:db8:5:7::1" })).statusCode).toBe(401);
   });
 
   it("counts the brief and the board per learner when signed in, so a lab behind one address is not refused", async () => {
