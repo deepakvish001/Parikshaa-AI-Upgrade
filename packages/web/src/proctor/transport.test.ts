@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SERVER_ONLY_EVENTS } from "@parikshaa/core/browser";
-import { fitsKeepalive, KEEPALIVE_BUDGET_BYTES, memoryTransport, type PageEvent, type ServerOnlyEvent } from "./transport.ts";
+import { ApiError } from "../api.ts";
+import { fitsKeepalive, KEEPALIVE_BUDGET_BYTES, memoryTransport, refusalOf, type PageEvent, type ServerOnlyEvent } from "./transport.ts";
 
 describe("a contest page's transport", () => {
   it("leaves out of what a page may send exactly what only the server observes", () => {
@@ -61,5 +62,16 @@ describe("a contest page's transport", () => {
     // @ts-expect-error screenSnapshot takes no send options
     await transport.screenSnapshot({ image: "jpeg", trigger: "interval" }, { keepalive: true });
     expect(transport.sent.every((s) => !("keepalive" in s) || s.type === "events")).toBe(true);
+  });
+
+  it("tells a refusal (not to be tried again) from a network that failed or a server that asks to wait", () => {
+    expect(refusalOf(new ApiError(409, "attempt_closed"))).toBe(409);
+    expect(refusalOf(new ApiError(400, "bad_detail"))).toBe(400);
+    expect(refusalOf(new ApiError(401, "unauthorized"))).toBe(401);
+    for (const wait of [408, 423, 425, 429, 500, 502, 503]) expect(refusalOf(new ApiError(wait, "later"))).toBeNull();
+    expect(refusalOf(new TypeError("Failed to fetch"))).toBeNull();
+    expect(refusalOf(new Error("offline"))).toBeNull();
+    expect(refusalOf(null)).toBeNull();
+    expect(refusalOf({ status: "409" })).toBeNull();
   });
 });

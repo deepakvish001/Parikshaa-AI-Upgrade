@@ -4,8 +4,8 @@ import type { Report, Stop } from "./report.ts";
  * Keys and menus a proctored contest refuses (docs/learn/CONTEST.md §6.2; lane C2), with `blockKeys` on:
  *
  * - the developer tools' keys (F12; Ctrl+Shift+I, J or C; on a Mac Cmd+Option+I, J or C): refused, `devtools_key`;
- * - view source, save and print (Ctrl or Cmd with U, S, P): refused, `key_blocked { key: "source" | "save" | "print" }`
- *   (the editor's Ctrl+U, undo of a selection, goes with it);
+ * - view source, save and print (Ctrl or Cmd with U, S, P; on a Mac also Cmd+Option+U): refused, `key_blocked { key:
+ *   "source" | "save" | "print" }` (the editor's Ctrl+U, undo of a selection, goes with it);
  * - the right-click menu: refused, `right_click`, at most one every {@link RIGHT_CLICK_EVERY_MS};
  * - printing from the browser's menu: cannot be refused, so `key_blocked { key: "print" }`, and the statement is not
  *   printed (the page marks it {@link HIDE_ON_PRINT}; the contest's stylesheet hides it in print);
@@ -31,6 +31,8 @@ export function keyVerdict(event: Pick<KeyboardEvent, "code" | "key" | "ctrlKey"
     if (command && event.shiftKey) return { kind: "devtools_key", combo: `${event.metaKey ? "Cmd" : "Ctrl"}+Shift+${letter}` };
     if (event.metaKey && event.altKey) return { kind: "devtools_key", combo: `Cmd+Option+${letter}` };
   }
+  // A Mac's view source.
+  if (letter === "U" && event.metaKey && event.altKey && !event.shiftKey) return { kind: "key_blocked", key: "source" };
   if (command && !event.shiftKey && !event.altKey) {
     if (letter === "U") return { kind: "key_blocked", key: "source" };
     if (letter === "S") return { kind: "key_blocked", key: "save" };

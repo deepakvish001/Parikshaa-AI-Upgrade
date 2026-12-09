@@ -20,6 +20,7 @@ describe("what a key is", () => {
 
   it("knows view source, save and print, and leaves the editor's keys alone", () => {
     expect(keyVerdict(key({ code: "KeyU", key: "u", ctrlKey: true }))).toEqual({ kind: "key_blocked", key: "source" });
+    expect(keyVerdict(key({ code: "KeyU", key: "¨", metaKey: true, altKey: true }))).toEqual({ kind: "key_blocked", key: "source" });
     expect(keyVerdict(key({ code: "KeyS", key: "s", metaKey: true }))).toEqual({ kind: "key_blocked", key: "save" });
     expect(keyVerdict(key({ code: "KeyP", key: "p", ctrlKey: true }))).toEqual({ kind: "key_blocked", key: "print" });
     for (const k of [

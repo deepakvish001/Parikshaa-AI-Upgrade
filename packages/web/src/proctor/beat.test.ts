@@ -44,6 +44,26 @@ describe("the beat", () => {
     beat.stop();
   });
 
+  it("is not offline when the server refuses a beat: it passes the refusal on", async () => {
+    const transport = memoryTransport();
+    const report = collect();
+    const refused: unknown[] = [];
+    const beat = startBeat({ transport, status: () => STATUS, report, onRefused: (error) => refused.push(error), win: null });
+    await vi.advanceTimersByTimeAsync(0);
+    // The contest was moved to another device.
+    const superseded = Object.assign(new Error("session_superseded (409)"), { status: 409 });
+    transport.fail = superseded;
+    await vi.advanceTimersByTimeAsync(BEAT_EVERY_MS * (OFFLINE_AFTER_FAILURES + 1));
+    expect(beat.online()).toBe(true);
+    expect(report.seen).toEqual([]);
+    expect(refused).toEqual([superseded, superseded, superseded]);
+    // A server that asks to wait (or fails) is no answer: that does count.
+    transport.fail = Object.assign(new Error("unavailable (503)"), { status: 503 });
+    await vi.advanceTimersByTimeAsync(BEAT_EVERY_MS * OFFLINE_AFTER_FAILURES);
+    expect(beat.online()).toBe(false);
+    beat.stop();
+  });
+
   it("goes offline when the browser says so, and beats as soon as it is back", async () => {
     const transport = memoryTransport();
     const report = collect();

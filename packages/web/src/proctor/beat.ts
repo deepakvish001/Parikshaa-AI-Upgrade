@@ -1,6 +1,6 @@
 import { BEAT_EVERY_MS } from "@parikshaa/core/browser";
 import type { BeatAnswer, BeatStatus } from "../contest/client.ts";
-import type { ProctorTransport } from "./transport.ts";
+import { refusalOf, type ProctorTransport } from "./transport.ts";
 import type { Report, Stop } from "./report.ts";
 
 /**
@@ -13,6 +13,10 @@ import type { Report, Stop } from "./report.ts";
  * reads is the server's, from the gap between beats it received, which a page cannot shorten.
  *
  * The server's clock comes with every answer, so the page can count down to the server's end, not its own clock's.
+ *
+ * A beat the server refuses (a 4xx answer: the contest moved to another device, the attempt is over) is no network
+ * failure, and does not make the page offline: the refusal goes to {@link BeatOptions.onRefused}, for the page to show
+ * what it means.
  */
 
 export const OFFLINE_AFTER_FAILURES = 2;
@@ -24,6 +28,8 @@ export interface BeatOptions {
   readonly report: Report;
   readonly onAnswer?: (answer: BeatAnswer) => void;
   readonly onOnline?: (online: boolean) => void;
+  /** The server refused the beat (its error, with the status): the page shows why (session_superseded, say). */
+  readonly onRefused?: (error: unknown) => void;
   readonly every?: number;
   readonly now?: () => number;
   readonly win?: Window | null;
@@ -74,8 +80,15 @@ export function startBeat(options: BeatOptions): Beat {
       if (Number.isFinite(server)) offset = server - (sentAt + now()) / 2;
       goOnline();
       options.onAnswer?.(answer);
-    } catch {
+    } catch (error) {
       if (stopped) return;
+      if (refusalOf(error) !== null) {
+        // The server answered: the network works.
+        failures = 0;
+        goOnline();
+        options.onRefused?.(error);
+        return;
+      }
       failures++;
       if (failures >= OFFLINE_AFTER_FAILURES) goOffline();
     } finally {

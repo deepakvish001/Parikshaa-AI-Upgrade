@@ -97,6 +97,49 @@ describe("the event queue", () => {
     queue.stop();
   });
 
+  it("drops what the server refuses, says why, and sends what follows", async () => {
+    const transport = memoryTransport();
+    const refused: unknown[] = [];
+    const queue = eventQueue({ transport, attemptId: "a1", storage: localStorage, onRefused: (error) => refused.push(error) });
+    queue.report("tab_hidden");
+    queue.report("tab_visible", { awayMs: 900 });
+    // The attempt was submitted: every send is refused from now.
+    const closed = Object.assign(new Error("attempt_closed (409)"), { status: 409 });
+    transport.fail = closed;
+    await vi.advanceTimersByTimeAsync(FLUSH_EVERY_MS);
+    expect(queue.size).toBe(0);
+    expect(loadQueue(localStorage, "a1")).toEqual([]);
+    // An urgent one refused is not kept either.
+    queue.report("devtools", { how: "size", dw: 300, dh: 0 });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(queue.size).toBe(0);
+    expect(refused).toEqual([closed, closed]);
+    // Asked to wait (rate limited, or the contest paused): they stay, to go later.
+    transport.fail = Object.assign(new Error("rate_limited (429)"), { status: 429 });
+    queue.report("blur", { awayMs: 1_600 });
+    await vi.advanceTimersByTimeAsync(FLUSH_EVERY_MS);
+    expect(queue.size).toBe(1);
+    transport.fail = false;
+    await vi.advanceTimersByTimeAsync(FLUSH_EVERY_MS);
+    expect(queue.size).toBe(0);
+    expect(transport.sent.flatMap((s) => (s.type === "events" ? s.events.map((e) => e.kind) : []))).toEqual(["blur"]);
+    queue.stop();
+  });
+
+  it("sends a batch refused as malformed one event at a time, so only the bad one is lost", async () => {
+    const inner = memoryTransport();
+    const refused: unknown[] = [];
+    const bad = Object.assign(new Error("bad_detail (400)"), { status: 400 });
+    const transport = { ...inner, events: async (events: readonly PageEvent[]) => (events.some((e) => e.detail?.["chars"] === 13) ? Promise.reject(bad) : inner.events(events)) };
+    const queue = eventQueue({ transport, attemptId: "a1", storage: localStorage, onRefused: (error) => refused.push(error) });
+    for (const chars of [11, 12, 13, 14]) queue.report("copy", { chars });
+    await vi.advanceTimersByTimeAsync(FLUSH_EVERY_MS);
+    expect(queue.size).toBe(0);
+    expect(inner.sent.flatMap((s) => (s.type === "events" ? s.events.map((e) => e.detail?.["chars"]) : []))).toEqual([11, 12, 14]);
+    expect(refused).toEqual([bad]);
+    queue.stop();
+  });
+
   it("keeps at most 500, dropping the commonest kinds first", () => {
     const events: PageEvent[] = [
       { kind: "devtools", clientAt: 0 },

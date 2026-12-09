@@ -29,7 +29,8 @@ import { startWebcam, type Webcam } from "./webcam.ts";
  *   face check, the shared screen and its pictures, a second screen, sound);
  * - "done": all stopped, the last events sent.
  *
- * Everything reported goes through `transport` (C0b's ProctorTransport, filled by the page's contest client), the
+ * Everything reported goes through `transport` (C0b's ProctorTransport, filled by the page's contest client; null
+ * until the page has one, and nothing runs), the
  * photos through a small in-memory queue for a network that comes and goes. The hook returns what the page's overlays
  * need (full screen left, the share or the camera stopped, a second screen, offline) and the actions behind their
  * buttons, which must be called from a click (a browser asks for full screen, a screen or a camera only then).
@@ -62,6 +63,11 @@ export interface StrictProctoringOptions {
   readonly onAutoSubmit?: () => void;
   /** Each beat's answer: the time, a pause, warnings, announcements, the board's version. */
   readonly onAnswer?: (answer: BeatAnswer) => void;
+  /**
+   * The server refused a beat, events or a photo (its error, with the status: `session_superseded` when the contest
+   * moved to another device, the attempt over): the page shows what it means. What was refused is not sent again.
+   */
+  readonly onRefused?: (error: unknown) => void;
   readonly storage?: Storage | null;
   /** Stand-ins, for tests. */
   readonly loadDetector?: () => Promise<FaceDetector>;
@@ -119,7 +125,7 @@ interface Session {
   shareOffSince: number | null;
 }
 
-export function useStrictProctoring(transport: ProctorTransport, policy: ProctoringPolicy | null, phase: ProctorPhase, options: StrictProctoringOptions): StrictProctoring {
+export function useStrictProctoring(transport: ProctorTransport | null, policy: ProctoringPolicy | null, phase: ProctorPhase, options: StrictProctoringOptions): StrictProctoring {
   const latest = useRef(options);
   latest.current = options;
   const session = useRef<Session | null>(null);
@@ -147,12 +153,13 @@ export function useStrictProctoring(transport: ProctorTransport, policy: Proctor
   }, [phase, key]);
 
   // The beat and the event queue: one of each from the lobby to the end, so nothing is sent twice in between.
-  const active = phase !== "done" && policy !== null;
+  const active = phase !== "done" && policy !== null && transport !== null;
   useEffect(() => {
-    if (!active) return;
+    if (!active || transport === null) return;
     const o = latest.current;
     const storage = o.storage === undefined ? (typeof localStorage === "undefined" ? null : localStorage) : o.storage;
-    const queue = eventQueue({ transport, attemptId, storage, onSize: setQueued });
+    const onRefused = (error: unknown) => latest.current.onRefused?.(error);
+    const queue = eventQueue({ transport, attemptId, storage, onSize: setQueued, onRefused });
     const s: Session = { storage, queue, beat: null, fullscreen: null, focus: null, webcam: null, screenPhotos: null, watchShare: noShare, shareOffSince: null };
     s.beat = startBeat({
       transport,
@@ -171,6 +178,7 @@ export function useStrictProctoring(transport: ProctorTransport, policy: Proctor
         letter: latest.current.letter ?? null,
       }),
       onAnswer: (answer) => latest.current.onAnswer?.(answer),
+      onRefused,
       onOnline: (on) => {
         live.current.online = on;
         setOnline(on);
@@ -188,12 +196,13 @@ export function useStrictProctoring(transport: ProctorTransport, policy: Proctor
   // The detectors, while the contest is live.
   useEffect(() => {
     const s = session.current;
-    if (phase !== "live" || policy === null || s === null) return;
+    if (phase !== "live" || policy === null || transport === null || s === null) return;
     const o = latest.current;
     const { storage, queue } = s;
     const report = queue.report;
     const stops: Stop[] = [];
     const shoot = (trigger: `event:${string}`) => s.screenPhotos?.shoot(trigger);
+    const onRefused = (error: unknown) => latest.current.onRefused?.(error);
 
     if (policy.fullscreen?.enforce === true) {
       s.fullscreen = watchFullscreen({
@@ -239,7 +248,7 @@ export function useStrictProctoring(transport: ProctorTransport, policy: Proctor
 
     // The webcam: photos at the interval, and for what the face check finds.
     if (policy.snapshotEverySeconds !== null || policy.faceCheck === true) {
-      const photos = photoQueue<string>((image) => transport.snapshot(image));
+      const photos = photoQueue<string>((image) => transport.snapshot(image), undefined, onRefused);
       const webcam = startWebcam({
         report,
         everySeconds: policy.snapshotEverySeconds,
@@ -288,7 +297,7 @@ export function useStrictProctoring(transport: ProctorTransport, policy: Proctor
 
     // The shared screen: its stopping, its pictures, a second screen.
     if (policy.screenShare === true) {
-      const screenSends = photoQueue<ScreenSnapshot>((shot) => transport.screenSnapshot(shot));
+      const screenSends = photoQueue<ScreenSnapshot>((shot) => transport.screenSnapshot(shot), undefined, onRefused);
       const every = policy.screenSnapshotEverySeconds ?? null;
       s.watchShare = (share: ScreenShare) => {
         live.current.screenShare = true;
@@ -320,7 +329,11 @@ export function useStrictProctoring(transport: ProctorTransport, policy: Proctor
         s.screenPhotos = null;
         s.watchShare = noShare;
       });
+    }
 
+    // A second screen: recorded with the screen shared (a hiring exam's secure mode too), or when the policy names
+    // one (`singleScreen`); with the share, a picture of the screen goes with it.
+    if (policy.screenShare === true || policy.singleScreen !== undefined) {
       let extended = extendedDisplay();
       setSecondScreen(extended);
       if (extended) {

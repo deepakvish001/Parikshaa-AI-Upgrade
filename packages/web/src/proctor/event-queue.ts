@@ -1,5 +1,5 @@
 import { URGENT_EVENTS } from "@parikshaa/core/browser";
-import { fitsKeepalive, type EventDetail, type PageEvent, type PageEventKind, type ProctorTransport } from "./transport.ts";
+import { fitsKeepalive, refusalOf, type EventDetail, type PageEvent, type PageEventKind, type ProctorTransport } from "./transport.ts";
 import type { Report } from "./report.ts";
 
 /**
@@ -14,6 +14,11 @@ import type { Report } from "./report.ts";
  * goes, or a reload, loses none: they go when the network is back, with their own times. When the page closes, what
  * fits a browser's keepalive budget (64 KiB) goes with keepalive, and is taken off the device: a keepalive request
  * outlives the page, and sending it again on the next load would count it twice.
+ *
+ * What the server refuses (a 4xx answer, transport.ts refusalOf: the attempt is over, or an event it will not take) is
+ * not kept to be tried again: it would be refused again and hold back every event after it. A batch refused as
+ * malformed (400, 422) is sent again one event at a time, so only the refused one is lost; each refusal is passed on
+ * ({@link EventQueueOptions.onRefused}), for the page to see why.
  */
 
 export const BATCH_SIZE = 50;
@@ -54,6 +59,8 @@ export interface EventQueueOptions {
   readonly now?: () => number;
   /** How many wait, when it changes. */
   readonly onSize?: (size: number) => void;
+  /** The server refused events, which are dropped: its answer, for the page (the attempt is over, say). */
+  readonly onRefused?: (error: unknown) => void;
   readonly win?: Window | null;
 }
 
@@ -96,15 +103,32 @@ export function eventQueue(options: EventQueueOptions): EventQueue {
     save();
   };
 
-  const flush = async () => {
-    if (sending || pending.length === 0) return;
-    sending = true;
-    const batch = pending.slice(0, BATCH_SIZE);
+  /** Sends a batch; false when the network failed (it waits on the device), true when it is done with. */
+  const send = async (batch: readonly PageEvent[]): Promise<boolean> => {
     try {
       await transport.events(batch);
       remove(batch);
-    } catch {
+      return true;
+    } catch (error) {
+      const status = refusalOf(error);
       // The network has gone: they wait, and the next flush tries again.
+      if (status === null) return false;
+      // One of them is malformed: find it, so the others still go.
+      if (batch.length > 1 && (status === 400 || status === 422)) {
+        for (const event of batch) if (!(await send([event]))) return false;
+        return true;
+      }
+      remove(batch);
+      options.onRefused?.(error);
+      return true;
+    }
+  };
+
+  const flush = async () => {
+    if (sending || pending.length === 0) return;
+    sending = true;
+    try {
+      await send(pending.slice(0, BATCH_SIZE));
     } finally {
       sending = false;
     }
@@ -113,7 +137,7 @@ export function eventQueue(options: EventQueueOptions): EventQueue {
   const report: Report = (kind: PageEventKind, detail?: EventDetail) => {
     const event: PageEvent = detail === undefined ? { kind, clientAt: now() } : { kind, clientAt: now(), detail };
     if (URGENT_EVENTS.has(kind) && !stopped) {
-      transport.events([event]).catch(() => putBack([event]));
+      transport.events([event]).catch((error: unknown) => (refusalOf(error) === null ? putBack([event]) : options.onRefused?.(error)));
       return;
     }
     pending = trimQueue([...pending, event]);

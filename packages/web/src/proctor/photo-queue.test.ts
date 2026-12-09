@@ -36,4 +36,22 @@ describe("photos waiting for the network", () => {
     await Promise.all([first, ...rest]);
     expect(delivered).toEqual([1, 3, 4]);
   });
+
+  it("drops a photo the server refuses, and sends the next", async () => {
+    const delivered: number[] = [];
+    const refused: unknown[] = [];
+    const tooLarge = Object.assign(new Error("too_large (413)"), { status: 413 });
+    const queue = photoQueue<number>(
+      async (n) => {
+        if (n === 2) throw tooLarge;
+        delivered.push(n);
+      },
+      PHOTO_QUEUE_SIZE,
+      (error) => refused.push(error),
+    );
+    for (let n = 1; n <= 3; n++) await queue.send(n);
+    expect(delivered).toEqual([1, 3]);
+    expect(queue.waiting).toBe(0);
+    expect(refused).toEqual([tooLarge]);
+  });
 });

@@ -81,6 +81,18 @@ describe("in the lobby", () => {
   });
 });
 
+describe("without a transport yet", () => {
+  it("runs nothing: no beat, no guard on the page", async () => {
+    const hook = renderHook(() => useStrictProctoring(null, PROCTORING_PRESETS.strict, "live", { attemptId: "a1", deviceId: "tab-1", storage: localStorage, loadDetector: async () => detector() }));
+    await act(() => vi.advanceTimersByTimeAsync(15_000));
+    const f12 = new KeyboardEvent("keydown", { bubbles: true, cancelable: true, code: "F12", key: "F12" });
+    document.body.dispatchEvent(f12);
+    expect(f12.defaultPrevented).toBe(false);
+    expect(hook.result.current).toMatchObject({ cameraOn: null, online: true, queued: 0 });
+    hook.unmount();
+  });
+});
+
 describe("while live, in Strict", () => {
   it("reports what the beat needs, and the camera and the face", async () => {
     // A camera's video with a frame ready, drawn on a canvas jsdom cannot paint.
@@ -195,6 +207,35 @@ describe("while live, in Maximum", () => {
     await act(() => vi.advanceTimersByTimeAsync(5_000));
     expect(kinds(transport.sent)).toEqual(expect.arrayContaining(["second_screen", "auto_submit"]));
     expect(transport.sent.some((s) => s.type === "screenSnapshot" && s.shot.trigger === "event:second_screen")).toBe(true);
+    hook.unmount();
+  });
+});
+
+describe("what the server refuses", () => {
+  it("goes to the page, and the page stays online", async () => {
+    const onRefused = vi.fn();
+    const { hook, transport } = mount(PROCTORING_PRESETS.standard, "live", { onRefused });
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    // The contest was moved to another device: the server refuses this one's beats and events.
+    const superseded = Object.assign(new Error("session_superseded (409)"), { status: 409 });
+    transport.fail = superseded;
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, cancelable: true, code: "F12", key: "F12" }));
+    await act(() => vi.advanceTimersByTimeAsync(45_000));
+    expect(onRefused).toHaveBeenCalledWith(superseded);
+    expect(hook.result.current).toMatchObject({ online: true, queued: 0 });
+    hook.unmount();
+  });
+});
+
+describe("a policy of the admin's own", () => {
+  it("records a second screen with no share asked for, when the policy names one", async () => {
+    extended = true;
+    const policy: ProctoringPolicy = { ...PROCTORING_PRESETS.standard, singleScreen: "flag" };
+    const { hook, transport } = mount(policy, "live");
+    await act(() => vi.advanceTimersByTimeAsync(5_000));
+    expect(hook.result.current).toMatchObject({ secondScreen: true, screenShared: null });
+    expect(kinds(transport.sent)).toContain("second_screen");
+    expect(transport.sent.some((s) => s.type === "screenSnapshot")).toBe(false);
     hook.unmount();
   });
 });
