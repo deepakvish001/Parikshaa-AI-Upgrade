@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { canonicalize, orgId as toOrgId, type AttemptId, type ExamEvent, type OrgId } from "@parikshaa/core";
+import { canonicalize, orgId as toOrgId, type AttemptId, type ExamEvent, type OrgId, type ProctoringPolicy, type Timestamp } from "@parikshaa/core";
 import {
   AppendRefused,
   staffScope,
@@ -87,6 +87,300 @@ export function noticeOf(settings: PrivacySettings): Notice {
   return { ...body, hash: createHash("sha256").update(canonicalize(body)).digest("hex") };
 }
 
+// --- a proctored contest's notice (docs/learn/CONTEST.md §7.3, §12.2; lane C1c) ---------------------------------------------
+
+/** The version of the contest's lines: hashed with them, so a consent commits to the wording it was shown. */
+export const PROCTOR_NOTICE_VERSION = 2;
+/** The guardian's notice's version (§12.2). */
+export const GUARDIAN_NOTICE_VERSION = 1;
+
+/** What heads a contest's `automatic` lines, as the page shows them. */
+export const AUTOMATIC_HEADING = { en: "In this contest, these things happen by themselves:", hi: "इस प्रतियोगिता में ये चीज़ें अपने आप होती हैं:" } as const;
+
+/** The contest's settings its notice depends on, besides its proctoring policy. */
+export interface NoticeContest {
+  /** Rated: a confirmed finding may reach the learner's public record. */
+  readonly rated: boolean;
+  /** Days after the results are published that photos are kept (exam_contests.media_keep_days). */
+  readonly mediaKeepDays: number;
+  /**
+   * The organisation's number of reviewers (integrity_min_reviewers, §12.1): 1, one person decides and checks a finding,
+   * and the notice says so; 2 or 3, a second person agrees. Not given: the notice says "reviewers", true either way.
+   */
+  readonly minReviewers?: number;
+}
+
+/** A contest's notice: the organisation's, and the lines its proctoring adds, English and Hindi. */
+export interface ContestNotice extends Notice {
+  readonly contest: {
+    readonly lines: readonly string[];
+    readonly automatic: readonly string[];
+    readonly hi: { readonly lines: readonly string[]; readonly automatic: readonly string[] };
+  };
+}
+
+/** The guardian's notice (§12.2): English, Hindi and Hinglish. */
+export interface GuardianNotice {
+  readonly version: number;
+  readonly hash: string;
+  readonly lines: readonly string[];
+  readonly hi: readonly string[];
+  readonly hiLatn: readonly string[];
+}
+
+type Lines = { readonly en: string; readonly hi: string };
+type GuardianLines = Lines & { readonly hiLatn: string };
+
+/** The microphone (policy.audio): its loudness is measured on the device; no sound is recorded or sent (core domain.ts). */
+const AUDIO: Lines = {
+  en: "Your microphone: how loud it is around you is measured on your own device. No sound is recorded or sent; only that speech or noise was heard, and when, is kept for a reviewer.",
+  hi: "आपका माइक्रोफ़ोन: आपके आस-पास कितनी आवाज़ है, यह आपके अपने डिवाइस पर मापा जाता है। कोई आवाज़ रिकॉर्ड या भेजी नहीं जाती; सिर्फ़ यह कि बोलना या शोर सुना गया, और कब, समीक्षक के लिए रखा जाता है।",
+};
+
+/** An erased account's contest data waits for the contest's review (§7.5; integrity-store erasableSql). */
+const ERASURE: Lines = {
+  en: "If you delete your account, your name goes at once. What this contest recorded of you is kept until its review ends (its results published and every finding about you decided), and never more than 180 days after the contest; then it is deleted.",
+  hi: "अगर आप अपना खाता मिटाते हैं, तो आपका नाम तुरंत हट जाता है। इस प्रतियोगिता में आपके बारे में जो दर्ज हुआ वह इसकी समीक्षा पूरी होने तक (परिणाम प्रकाशित और आपके बारे में हर निष्कर्ष तय) रखा जाता है, पर प्रतियोगिता के 180 दिन से ज़्यादा कभी नहीं; फिर उसे मिटा दिया जाता है।",
+};
+
+/** The rated contest's line on the public record, as the organisation's number of reviewers makes it true. */
+function recordLine(minReviewers: number | undefined): Lines {
+  if (minReviewers === 1) {
+    return {
+      en: "If the organisation's reviewer confirms that a rule was broken (it has one reviewer, who decides and checks a finding alone, and the record says it was a single review), you are told by email, and it stands after your appeal, heard no sooner than a day after you make it, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.",
+      hi: "अगर संस्था का समीक्षक पुष्टि करे कि नियम टूटा (उसके पास एक ही समीक्षक है, जो अकेले फ़ैसला करता और जाँचता है, और रिकॉर्ड पर लिखा होता है कि यह एक ही समीक्षक का फ़ैसला था), आपको ईमेल से बताया जाए, और आपकी अपील के बाद भी, जो आपके अपील करने के कम से कम एक दिन बाद सुनी जाती है, वह फ़ैसला बना रहे, तो वह आपके सार्वजनिक Parikshaa ईमानदारी रिकॉर्ड पर दिखेगा: कौन-सी प्रतियोगिता, कब, और क्या। उससे पहले कुछ भी प्रकाशित नहीं होता।",
+    };
+  }
+  if (minReviewers !== undefined && minReviewers >= 2) {
+    return {
+      en: "If a reviewer confirms that a rule was broken, a second reviewer agrees, you are told by email, and it stands after your appeal, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.",
+      hi: "अगर कोई समीक्षक पुष्टि करे कि नियम टूटा, दूसरा समीक्षक सहमत हो, आपको ईमेल से बताया जाए, और आपकी अपील के बाद भी वह फ़ैसला बना रहे, तो वह आपके सार्वजनिक Parikshaa ईमानदारी रिकॉर्ड पर दिखेगा: कौन-सी प्रतियोगिता, कब, और क्या। उससे पहले कुछ भी प्रकाशित नहीं होता।",
+    };
+  }
+  return {
+    en: "If reviewers confirm that a rule was broken, you are told by email, and it stands after your appeal, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.",
+    hi: "अगर समीक्षक पुष्टि करें कि नियम टूटा, आपको ईमेल से बताया जाए, और आपकी अपील के बाद भी वह फ़ैसला बना रहे, तो वह आपके सार्वजनिक Parikshaa ईमानदारी रिकॉर्ड पर दिखेगा: कौन-सी प्रतियोगिता, कब, और क्या। उससे पहले कुछ भी प्रकाशित नहीं होता।",
+  };
+}
+
+/** Whether a policy takes any photo or picture: of the candidate, the screen or the desk. */
+const takesPhotos = (p: ProctoringPolicy): boolean =>
+  p.identity || p.snapshotEverySeconds !== null || (p.screenShare === true && (p.screenSnapshotEverySeconds ?? null) !== null) || (p.thirdEye ?? null) !== null || p.faceCheck === true;
+
+/**
+ * The lines a contest's proctoring adds to the notice (§7.3): only what its policy turns on, so a consent commits to
+ * exactly what the candidate was told. `automatic`: what happens by itself, under {@link AUTOMATIC_HEADING}.
+ */
+export function contestLines(policy: ProctoringPolicy, contest: NoticeContest): { readonly lines: readonly Lines[]; readonly automatic: readonly Lines[] } {
+  const lines: Lines[] = [];
+  if (policy.screenShare === true && (policy.screenSnapshotEverySeconds ?? null) !== null) {
+    lines.push({
+      en: "Your whole screen, shared for the whole contest. A picture of it is taken every few minutes and when you leave this page. Close anything personal before you start.",
+      hi: "पूरी प्रतियोगिता के दौरान आपकी पूरी स्क्रीन साझा होगी। हर कुछ मिनट में, और जब आप यह पेज छोड़ें, उसकी एक तस्वीर ली जाती है। शुरू करने से पहले निजी चीज़ें बंद कर दें।",
+    });
+  }
+  if (policy.faceCheck === true) {
+    lines.push({
+      en: "Your camera's picture is checked on your own device for no face, more than one face, or a face turned away. When it finds one, a camera photo is taken and kept for a reviewer, with what it found and when.",
+      hi: "आपके कैमरे की तस्वीर आपके अपने डिवाइस पर जाँची जाती है: कोई चेहरा नहीं, एक से ज़्यादा चेहरे, या चेहरा दूसरी ओर। ऐसा मिलने पर कैमरे की एक फ़ोटो ली जाती है और समीक्षक के लिए रखी जाती है, साथ में क्या मिला और कब।",
+    });
+  }
+  const eye = policy.thirdEye ?? null;
+  if (eye !== null) {
+    const every = eye.everySeconds === 30 ? { en: "every half minute", hi: "हर आधे मिनट में" } : { en: `every ${eye.everySeconds} seconds`, hi: `हर ${eye.everySeconds} सेकंड में` };
+    lines.push({
+      en: `A second camera: your phone, placed to see your desk, screen and hands. It takes a photo ${every.en}, and four photos of the room before you start.`,
+      hi: `एक दूसरा कैमरा: आपका फ़ोन, जो आपकी मेज़, स्क्रीन और हाथ देख सके। यह ${every.hi} एक फ़ोटो लेता है, और शुरू करने से पहले कमरे की चार फ़ोटो।`,
+    });
+  }
+  if (policy.audio === true) lines.push(AUDIO);
+  if (policy.blockKeys === true || policy.clipboard === "block_outside" || policy.devtools === true) {
+    lines.push({
+      en: "Which keys and menus were blocked (copy, paste from outside, right-click, print, developer tools), and when.",
+      hi: "कौन-सी कुंजियाँ और मेनू रोके गए (कॉपी, बाहर से पेस्ट, राइट-क्लिक, प्रिंट, डेवलपर टूल), और कब।",
+    });
+  }
+  lines.push({
+    en: "Your network address and your browser's name, kept locked with your other data and shown only to the reviewers, so the contest runs on one device at a time and a reviewer can see where it was taken from.",
+    hi: "आपके नेटवर्क का पता और आपके ब्राउज़र का नाम, आपके बाकी डेटा के साथ ताले में रखा जाता है और सिर्फ़ समीक्षकों को दिखता है, ताकि प्रतियोगिता एक समय में एक ही डिवाइस पर चले और समीक्षक देख सके कि यह कहाँ से दी गई।",
+  });
+  lines.push({
+    en: "How your code was typed: a very large amount appearing at once is shown to a reviewer.",
+    hi: "आपका कोड कैसे टाइप हुआ: एक साथ बहुत सारा कोड आ जाए तो समीक्षक को दिखाया जाता है।",
+  });
+  if (contest.rated) lines.push(recordLine(contest.minReviewers));
+  if (takesPhotos(policy)) {
+    const n = contest.mediaKeepDays;
+    lines.push({
+      en: `Photos and screen pictures are deleted ${n} days after the results are published. Those a reviewer is still looking at are kept until the review ends, and never more than 180 days after the contest. Your scores and confirmed findings stay.`,
+      hi: `फ़ोटो और स्क्रीन की तस्वीरें परिणाम प्रकाशित होने के ${n} दिन बाद मिटा दी जाती हैं। जिन्हें समीक्षक अभी देख रहा है वे समीक्षा पूरी होने तक रहती हैं, पर प्रतियोगिता के 180 दिन से ज़्यादा नहीं। आपके अंक और पुष्ट निष्कर्ष बने रहते हैं।`,
+    });
+  }
+  lines.push(ERASURE);
+  const automatic: Lines[] = [];
+  const exits = policy.fullscreen?.autoSubmitAfter ?? null;
+  if (exits !== null) {
+    automatic.push({
+      en: `Automatic: if you leave full screen ${exits} times, your contest is submitted. An invigilator can reopen it.`,
+      hi: `अपने आप: अगर आप ${exits} बार फ़ुल स्क्रीन छोड़ते हैं, तो आपकी प्रतियोगिता जमा हो जाती है। निरीक्षक उसे फिर खोल सकता है।`,
+    });
+  }
+  if (policy.singleScreen === "require") {
+    automatic.push({
+      en: "Automatic: the contest does not start while a second screen or a virtual camera is connected.",
+      hi: "अपने आप: दूसरी स्क्रीन या वर्चुअल कैमरा जुड़ा हो तो प्रतियोगिता शुरू नहीं होती।",
+    });
+  }
+  return { lines, automatic };
+}
+
+/**
+ * The notice a contest's candidate agrees to in the lobby (§7.3): the organisation's (noticeOf) and the lines its
+ * proctoring adds, English and Hindi. Its hash covers all of it and {@link PROCTOR_NOTICE_VERSION}, so the same
+ * organisation's contests with different policies have different notices, and a change to a policy changes the hash.
+ */
+export function contestNoticeOf(settings: PrivacySettings, policy: ProctoringPolicy, contest: NoticeContest): ContestNotice {
+  const base = noticeOf(settings);
+  const { lines, automatic } = contestLines(policy, contest);
+  const extra = {
+    lines: lines.map((l) => l.en),
+    automatic: automatic.map((l) => l.en),
+    hi: { lines: lines.map((l) => l.hi), automatic: automatic.map((l) => l.hi) },
+  };
+  const { hash: _, ...body } = base;
+  const hashed = { ...body, contest: { ...extra, version: PROCTOR_NOTICE_VERSION, heading: AUTOMATIC_HEADING } };
+  return { ...base, contest: extra, hash: createHash("sha256").update(canonicalize(hashed)).digest("hex") };
+}
+
+/**
+ * The guardian's notice (§12.2): what their child's contest records and why their consent is asked, in English, Hindi
+ * and Hinglish, from the same policy. Under 18, a finding on the public record names the learner's username only.
+ */
+export function guardianNoticeOf(settings: PrivacySettings, policy: ProctoringPolicy, contest: NoticeContest): GuardianNotice {
+  const automatic = guardianAutomatic(policy);
+  const lines: GuardianLines[] = [
+    {
+      en: `Your child wants to take a proctored coding contest on Parikshaa, run by ${settings.controllerName}. They are under 18, so we ask for your consent first (Digital Personal Data Protection Act, 2023, section 9).`,
+      hi: `आपका बच्चा Parikshaa पर ${settings.controllerName} की एक निगरानी वाली कोडिंग प्रतियोगिता देना चाहता है। उसकी उम्र 18 से कम है, इसलिए हम पहले आपकी सहमति माँगते हैं (डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम, 2023, धारा 9)।`,
+      hiLatn: `Aapka bachcha Parikshaa par ${settings.controllerName} ka ek proctored coding contest dena chahta hai. Uski umar 18 se kam hai, isliye hum pehle aapki sahmati maangte hain (Digital Personal Data Protection Act, 2023, section 9).`,
+    },
+    automatic.length === 0
+      ? {
+          en: "While it runs, what their browser reports is recorded: leaving the page or full screen, copying and pasting, and how the code was typed, with the time of each. A person looks at these; only people decide anything, never a machine.",
+          hi: "प्रतियोगिता के दौरान उनका ब्राउज़र जो बताता है वह दर्ज होता है: पेज या फ़ुल स्क्रीन छोड़ना, कॉपी और पेस्ट, और कोड कैसे टाइप हुआ, हर एक के समय के साथ। इन्हें एक व्यक्ति देखता है; कोई भी फ़ैसला सिर्फ़ लोग करते हैं, कोई मशीन नहीं।",
+          hiLatn: "Contest ke dauraan unka browser jo batata hai woh record hota hai: page ya full screen chhodna, copy aur paste, aur code kaise type hua, har ek ke samay ke saath. Inhe ek insaan dekhta hai; faisla sirf log karte hain, koi machine nahi.",
+        }
+      : {
+          en: "While it runs, what their browser reports is recorded: leaving the page or full screen, copying and pasting, and how the code was typed, with the time of each. A person looks at these and decides about them; only the things said below happen by themselves.",
+          hi: "प्रतियोगिता के दौरान उनका ब्राउज़र जो बताता है वह दर्ज होता है: पेज या फ़ुल स्क्रीन छोड़ना, कॉपी और पेस्ट, और कोड कैसे टाइप हुआ, हर एक के समय के साथ। इन्हें एक व्यक्ति देखता है और उन पर फ़ैसला करता है; अपने आप सिर्फ़ वही होता है जो नीचे लिखा है।",
+          hiLatn: "Contest ke dauraan unka browser jo batata hai woh record hota hai: page ya full screen chhodna, copy aur paste, aur code kaise type hua, har ek ke samay ke saath. Inhe ek insaan dekhta hai aur unpar faisla karta hai; apne aap sirf wahi hota hai jo neeche likha hai.",
+        },
+    ...automatic,
+  ];
+  if (policy.identity) {
+    lines.push({
+      en: "Their camera, before they start: a photo of them and of a photo ID, for a person to check.",
+      hi: "शुरू करने से पहले उनका कैमरा: उनकी और एक फ़ोटो पहचान-पत्र की फ़ोटो, जिसे एक व्यक्ति जाँचता है।",
+      hiLatn: "Shuru karne se pehle unka camera: unki aur ek photo ID ki photo, jise ek insaan jaanchta hai.",
+    });
+  }
+  if (policy.snapshotEverySeconds !== null) {
+    lines.push({
+      en: "Their camera while they work: a photo every few minutes.",
+      hi: "काम करते समय उनका कैमरा: हर कुछ मिनट में एक फ़ोटो।",
+      hiLatn: "Kaam karte samay unka camera: har kuch minute me ek photo.",
+    });
+  }
+  if (policy.audio === true) {
+    lines.push({
+      en: "Their microphone: how loud it is around them is measured on their own device. No sound is recorded or sent; only that speech or noise was heard, and when.",
+      hi: "उनका माइक्रोफ़ोन: उनके आस-पास कितनी आवाज़ है, यह उनके अपने डिवाइस पर मापा जाता है। कोई आवाज़ रिकॉर्ड या भेजी नहीं जाती; सिर्फ़ यह कि बोलना या शोर सुना गया, और कब।",
+      hiLatn: "Unka microphone: unke aas-paas kitni awaaz hai, yeh unke apne device par maapa jaata hai. Koi awaaz record ya bheji nahi jaati; sirf yeh ki bolna ya shor suna gaya, aur kab.",
+    });
+  }
+  if (policy.faceCheck === true) {
+    lines.push({
+      en: "Their camera's picture is checked on their own device for no face, more than one face, or a face turned away; a photo is kept for a reviewer when it finds one.",
+      hi: "उनके कैमरे की तस्वीर उनके अपने डिवाइस पर जाँची जाती है: कोई चेहरा नहीं, एक से ज़्यादा चेहरे, या चेहरा दूसरी ओर; ऐसा मिलने पर समीक्षक के लिए एक फ़ोटो रखी जाती है।",
+      hiLatn: "Unke camera ki tasveer unke apne device par jaanchi jaati hai: koi chehra nahi, ek se zyada chehre, ya chehra doosri taraf; aisa milne par reviewer ke liye ek photo rakhi jaati hai.",
+    });
+  }
+  if (policy.screenShare === true && (policy.screenSnapshotEverySeconds ?? null) !== null) {
+    lines.push({
+      en: "Their whole screen is shared for the whole contest, and a picture of it is taken every few minutes.",
+      hi: "पूरी प्रतियोगिता के दौरान उनकी पूरी स्क्रीन साझा होती है, और हर कुछ मिनट में उसकी एक तस्वीर ली जाती है।",
+      hiLatn: "Poore contest ke dauraan unki poori screen share hoti hai, aur har kuch minute me uski ek tasveer li jaati hai.",
+    });
+  }
+  const eye = policy.thirdEye ?? null;
+  if (eye !== null) {
+    const s = eye.everySeconds;
+    lines.push({
+      en: `Their phone, placed on the desk as a second camera, takes a photo every ${s} seconds, and four of the room before they start.`,
+      hi: `मेज़ पर दूसरे कैमरे की तरह रखा उनका फ़ोन हर ${s} सेकंड में एक फ़ोटो लेता है, और शुरू करने से पहले कमरे की चार फ़ोटो।`,
+      hiLatn: `Mez par doosre camera ki tarah rakha unka phone har ${s} second me ek photo leta hai, aur shuru karne se pehle kamre ki chaar photo.`,
+    });
+  }
+  lines.push({
+    en: "Their network address and browser's name, kept locked and shown only to the reviewers.",
+    hi: "उनके नेटवर्क का पता और ब्राउज़र का नाम, ताले में रखा जाता है और सिर्फ़ समीक्षकों को दिखता है।",
+    hiLatn: "Unke network ka pata aur browser ka naam, taale me rakha jaata hai aur sirf reviewers ko dikhta hai.",
+  });
+  if (takesPhotos(policy)) {
+    const n = contest.mediaKeepDays;
+    lines.push({
+      en: `Photos are deleted ${n} days after the results are published, and never kept more than 180 days after the contest.`,
+      hi: `फ़ोटो परिणाम प्रकाशित होने के ${n} दिन बाद मिटा दी जाती हैं, और प्रतियोगिता के 180 दिन से ज़्यादा कभी नहीं रखी जातीं।`,
+      hiLatn: `Photos result publish hone ke ${n} din baad mita di jaati hain, aur contest ke 180 din se zyada kabhi nahi rakhi jaatin.`,
+    });
+  }
+  lines.push({
+    en: "If their account is deleted, what the contest recorded of them is kept until its review ends, and never more than 180 days after the contest; then it is deleted.",
+    hi: "अगर उनका खाता मिटाया जाता है, तो प्रतियोगिता में उनके बारे में जो दर्ज हुआ वह इसकी समीक्षा पूरी होने तक रखा जाता है, पर प्रतियोगिता के 180 दिन से ज़्यादा कभी नहीं; फिर उसे मिटा दिया जाता है।",
+    hiLatn: "Agar unka account mitaya jaata hai, to contest me unke baare me jo record hua woh iski review poori hone tak rakha jaata hai, par contest ke 180 din se zyada kabhi nahi; phir use mita diya jaata hai.",
+  });
+  if (contest.rated) {
+    lines.push({
+      en: "If reviewers confirm that a rule was broken and it stands after an appeal, it may be shown on their public Parikshaa record, under their username only, never their name.",
+      hi: "अगर समीक्षक पुष्टि करें कि नियम टूटा और अपील के बाद भी वह बना रहे, तो वह उनके सार्वजनिक Parikshaa रिकॉर्ड पर दिख सकता है, सिर्फ़ उनके यूज़रनेम से, उनके नाम से कभी नहीं।",
+      hiLatn: "Agar reviewers pakka karein ki niyam toota aur appeal ke baad bhi woh bana rahe, to woh unke public Parikshaa record par dikh sakta hai, sirf unke username se, unke naam se kabhi nahi.",
+    });
+  }
+  lines.push({
+    en: `You may withdraw this consent at any time by writing to the grievance officer, ${settings.grievanceName} (${settings.grievanceEmail}). Withdrawing stops the contest for them; it does not undo what was recorded before.`,
+    hi: `आप शिकायत अधिकारी, ${settings.grievanceName} (${settings.grievanceEmail}), को लिखकर यह सहमति कभी भी वापस ले सकते हैं। वापस लेने से उनकी प्रतियोगिता रुक जाती है; पहले जो दर्ज हो चुका है वह नहीं बदलता।`,
+    hiLatn: `Aap grievance officer, ${settings.grievanceName} (${settings.grievanceEmail}), ko likh kar ye sahmati kabhi bhi wapas le sakte hain. Wapas lene se unka contest ruk jaata hai; pehle jo record ho chuka hai woh nahi badalta.`,
+  });
+  lines.push({
+    en: "By agreeing, you confirm that you are their parent or legal guardian, and 18 or older.",
+    hi: "सहमति देकर आप पुष्टि करते हैं कि आप उनके माता-पिता या कानूनी अभिभावक हैं, और 18 वर्ष या उससे अधिक के हैं।",
+    hiLatn: "Sahmati de kar aap pakka karte hain ki aap unke mata-pita ya kanooni abhibhavak hain, aur 18 saal ya usse bade hain.",
+  });
+  const body = { version: GUARDIAN_NOTICE_VERSION, lines: lines.map((l) => l.en), hi: lines.map((l) => l.hi), hiLatn: lines.map((l) => l.hiLatn) };
+  return { ...body, hash: createHash("sha256").update(canonicalize(body)).digest("hex") };
+}
+
+/** What happens by itself in the guardian's words (the learner's notice says the same, under {@link AUTOMATIC_HEADING}). */
+function guardianAutomatic(policy: ProctoringPolicy): GuardianLines[] {
+  const out: GuardianLines[] = [];
+  const exits = policy.fullscreen?.autoSubmitAfter ?? null;
+  if (exits !== null) {
+    out.push({
+      en: `By itself: if they leave full screen ${exits} times, their contest is submitted. An invigilator can reopen it.`,
+      hi: `अपने आप: अगर वे ${exits} बार फ़ुल स्क्रीन छोड़ते हैं, तो उनकी प्रतियोगिता जमा हो जाती है। निरीक्षक उसे फिर खोल सकता है।`,
+      hiLatn: `Apne aap: agar woh ${exits} baar full screen chhodte hain, to unka contest submit ho jaata hai. Invigilator use phir khol sakta hai.`,
+    });
+  }
+  if (policy.singleScreen === "require") {
+    out.push({
+      en: "By itself: the contest does not start while a second screen or a virtual camera is connected.",
+      hi: "अपने आप: दूसरी स्क्रीन या वर्चुअल कैमरा जुड़ा हो तो प्रतियोगिता शुरू नहीं होती।",
+      hiLatn: "Apne aap: doosri screen ya virtual camera juda ho to contest shuru nahi hota.",
+    });
+  }
+  return out;
+}
+
 /** Thrown when an invitation is opened for the first time without agreeing to the current notice. */
 export class ConsentRequired extends Error {
   constructor(readonly notice: Notice) {
@@ -122,6 +416,11 @@ export interface CandidateData {
 }
 
 const MIN_TEXT = 2;
+/** Contest photos one call of the retention sweep deletes, and how long one organisation's go on in a sweep (§7.4). */
+const MEDIA_BATCH = 2_000;
+const MEDIA_SWEEP_MS = 60_000;
+/** An error's kind, never its message: a database's can quote a row. */
+const kindOf = (error: unknown): string => (error instanceof Error ? error.name : typeof error);
 
 export class PrivacyService {
   readonly #o: {
@@ -134,6 +433,7 @@ export class PrivacyService {
     readonly records: readonly RetainedRecords[];
     readonly tutor: PrepPlusStore | null;
     readonly now: () => number;
+    readonly warn: (line: string) => void;
   };
 
   constructor(options: {
@@ -148,8 +448,17 @@ export class PrivacyService {
     /** Where what Sahayak said is kept: deleted after `TUTOR_KEEP_DAYS`. */
     tutor?: PrepPlusStore | null;
     now?: () => number;
+    /** A sweep step that failed, for the operator (its kind only). */
+    warn?: (line: string) => void;
   }) {
-    this.#o = { ...options, proctor: options.proctor ?? null, records: options.records ?? [], tutor: options.tutor ?? null, now: options.now ?? (() => Date.now()) };
+    this.#o = {
+      ...options,
+      proctor: options.proctor ?? null,
+      records: options.records ?? [],
+      tutor: options.tutor ?? null,
+      now: options.now ?? (() => Date.now()),
+      warn: options.warn ?? ((line) => process.emitWarning(line)),
+    };
   }
 
   // --- settings ---------------------------------------------------------------
@@ -275,36 +584,64 @@ export class PrivacyService {
   /**
    * Erase every closed attempt whose organisation's retention period has run
    * out. Safe to run from every instance at once: an erasure takes the
-   * attempt's row lock and happens once.
+   * attempt's row lock and happens once. A step that fails, in one
+   * organisation or on one attempt, is reported (its kind, never its message,
+   * which can quote a row) and the sweep goes on with the next: one bad row
+   * never holds up everyone else's erasure.
    */
   async sweep(limit = 100): Promise<number> {
     let count = 0;
     for (const org of await this.#o.identity.organisationIds()) {
       const scope = staffScope(toOrgId(org));
-      const settings = this.#o.records.length === 0 ? null : await this.#o.privacy.get(scope);
-      if (settings !== null) {
-        const before = new Date(this.#o.now() - settings.retentionDays * 86_400_000);
-        for (const records of this.#o.records) {
-          const removed = await records.sweep(scope.orgId, before);
-          if (removed > 0) {
-            count += removed;
-            await this.#o.store.appendAudit(scope, { actorKind: "system", actorId: null, action: "records.erased", target: records.kind, detail: { reason: "retention", removed } });
-          }
+      try {
+        count += await this.#sweepOrg(scope, limit);
+      } catch (error) {
+        this.#o.warn(`retention sweep: organisation ${scope.orgId} failed (${kindOf(error)})`);
+      }
+    }
+    return count;
+  }
+
+  async #sweepOrg(scope: ReturnType<typeof staffScope>, limit: number): Promise<number> {
+    let count = 0;
+    const settings = this.#o.records.length === 0 ? null : await this.#o.privacy.get(scope);
+    if (settings !== null) {
+      const before = new Date(this.#o.now() - settings.retentionDays * 86_400_000);
+      for (const records of this.#o.records) {
+        const removed = await records.sweep(scope.orgId, before);
+        if (removed > 0) {
+          count += removed;
+          await this.#o.store.appendAudit(scope, { actorKind: "system", actorId: null, action: "records.erased", target: records.kind, detail: { reason: "retention", removed } });
         }
       }
-      for (const { attemptId, open } of await this.#o.store.dueForErasure(scope, this.#o.now(), limit)) {
+    }
+    // A proctored contest's photos past keeping (§7.4): earlier than the attempt's own erasure, and whatever the
+    // settings. A batch at a time, until none are left or the time given to it runs out: a large contest has hundreds of
+    // thousands, and the notice promises the day they go, not a week later.
+    const started = Date.now();
+    let photos = 0;
+    for (;;) {
+      const removed = await this.#o.store.dropContestMedia(scope, this.#o.now() as Timestamp, MEDIA_BATCH);
+      photos += removed;
+      if (removed < MEDIA_BATCH || Date.now() - started >= MEDIA_SWEEP_MS) break;
+    }
+    if (photos > 0) {
+      count += photos;
+      await this.#o.store.appendAudit(scope, { actorKind: "system", actorId: null, action: "contest.media_expired", target: scope.orgId, detail: { reason: "retention", removed: photos } });
+    }
+    for (const { attemptId, open } of await this.#o.store.dueForErasure(scope, this.#o.now(), limit)) {
+      try {
         // Abandoned without being submitted: closed as the next write would
         // have closed it, then erased like any other.
         if (open && !(await this.#o.exams.closeIfExpired(scope.orgId, attemptId))) continue;
-        try {
-          if (await this.#o.store.erase(scope, attemptId, "retention", { guard: closedOnly })) {
-            count += 1;
-            await this.#o.store.appendAudit(scope, { actorKind: "system", actorId: null, action: "attempt.erased", target: attemptId, detail: { reason: "retention" } });
-          }
-        } catch (error) {
-          // Reopened since it was found: it is not due any more.
-          if (!(error instanceof AppendRefused)) throw error;
+        if (await this.#o.store.erase(scope, attemptId, "retention", { guard: closedOnly })) {
+          count += 1;
+          await this.#o.store.appendAudit(scope, { actorKind: "system", actorId: null, action: "attempt.erased", target: attemptId, detail: { reason: "retention" } });
         }
+      } catch (error) {
+        // Reopened since it was found: it is not due any more.
+        if (error instanceof AppendRefused) continue;
+        this.#o.warn(`retention sweep: attempt ${attemptId} of ${scope.orgId} could not be erased (${kindOf(error)})`);
       }
     }
     return count;
@@ -339,7 +676,7 @@ const TIMELINE = new Set<ExamEvent["type"]>([
 ]);
 
 /** An erasure guard: only an attempt that has closed. One still being sat is the candidate's to finish first. */
-function closedOnly(events: readonly ExamEvent[]): string | null {
+export function closedOnly(events: readonly ExamEvent[]): string | null {
   let open = true;
   for (const e of events) {
     if (e.type === "attempt_submitted" || e.type === "attempt_graded" || e.type === "attempt_voided") open = false;

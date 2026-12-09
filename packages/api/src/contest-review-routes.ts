@@ -19,7 +19,7 @@ const CONTESTS = ["Contests"];
 const SECURED = [{ staffAuth: [] }];
 const refusals = { 400: S.errorResponse, 401: S.errorResponse, 403: S.errorResponse, 404: S.errorResponse, 409: S.errorResponse, 422: S.errorResponse, 429: S.errorResponse } as const;
 
-/** The route, its permission and its contract are final; what it does is lane C1c's (docs/learn/CONTEST.md §8.2). */
+/** Without the review's service (contest-wiring.ts), a route answers this. */
 const notBuilt = (reply: FastifyReply) =>
   reply.code(501).send({ error: "not_built", message: "Proctored contests are being built: this route answers once lane C1c is done (docs/learn/CONTEST.md §8.2)." });
 
@@ -31,6 +31,7 @@ const notBuilt = (reply: FastifyReply) =>
  */
 export function registerContestReviewRoutes(routes: Routes, deps: ContestReviewRouteDeps): void {
   const { staff } = deps;
+  const integrity = deps.contests.integrity;
 
   routes.get(
     "/contests/:contestId/similarity",
@@ -46,8 +47,11 @@ export function registerContestReviewRoutes(routes: Routes, deps: ContestReviewR
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "attempt:review")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "attempt:review");
+      if (actor === null) return;
+      if (integrity === undefined) return notBuilt(reply);
+      const filter = { ...(request.query.letter === undefined ? {} : { letter: request.query.letter }), ...(request.query.decision === undefined ? {} : { decision: request.query.decision }) };
+      return { pairs: await integrity.similarity(actor, request.params.contestId, filter) };
     },
   );
 
@@ -64,8 +68,10 @@ export function registerContestReviewRoutes(routes: Routes, deps: ContestReviewR
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "attempt:review")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "attempt:review");
+      if (actor === null) return;
+      if (integrity === undefined) return notBuilt(reply);
+      return integrity.runSimilarity(actor.orgId, request.params.contestId, actor);
     },
   );
 
@@ -90,7 +96,10 @@ export function registerContestReviewRoutes(routes: Routes, deps: ContestReviewR
       const also: Permission | null = decision === "case" ? "attempt:extend" : decision.startsWith("void_") ? "attempt:void" : null;
       const refusal = also === null ? null : refusalOf(actor, also);
       if (refusal !== null) return reply.code(403).send(refusal);
-      return notBuilt(reply);
+      if (integrity === undefined) return notBuilt(reply);
+      const { contestId, letter, a, b } = request.params;
+      await integrity.decidePair(actor, contestId, letter, a, b, decision, request.body.reason);
+      return reply.code(204).send(null);
     },
   );
 
@@ -108,8 +117,11 @@ export function registerContestReviewRoutes(routes: Routes, deps: ContestReviewR
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "attempt:review")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "attempt:review");
+      if (actor === null) return;
+      if (integrity === undefined) return notBuilt(reply);
+      const { state, kind, severity } = request.query;
+      return { cases: await integrity.cases(actor, request.params.contestId, { ...(state === undefined ? {} : { state }), ...(kind === undefined ? {} : { kind }), ...(severity === undefined ? {} : { severity }) }) };
     },
   );
 
@@ -127,8 +139,10 @@ export function registerContestReviewRoutes(routes: Routes, deps: ContestReviewR
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "attempt:extend")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "attempt:extend");
+      if (actor === null) return;
+      if (integrity === undefined) return notBuilt(reply);
+      return reply.code(201).send(await integrity.openManual(actor, request.params.contestId, request.body));
     },
   );
 
@@ -144,8 +158,10 @@ export function registerContestReviewRoutes(routes: Routes, deps: ContestReviewR
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "attempt:review")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "attempt:review");
+      if (actor === null) return;
+      if (integrity === undefined) return notBuilt(reply);
+      return integrity.get(actor, request.params.contestId, request.params.caseId);
     },
   );
 
@@ -163,8 +179,10 @@ export function registerContestReviewRoutes(routes: Routes, deps: ContestReviewR
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "integrity:decide")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "integrity:decide");
+      if (actor === null) return;
+      if (integrity === undefined) return notBuilt(reply);
+      return integrity.decide(actor, request.params.contestId, request.params.caseId, request.body.outcome, request.body.reason);
     },
   );
 
@@ -183,8 +201,10 @@ export function registerContestReviewRoutes(routes: Routes, deps: ContestReviewR
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "integrity:decide")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "integrity:decide");
+      if (actor === null) return;
+      if (integrity === undefined) return notBuilt(reply);
+      return integrity.countersign(actor, request.params.contestId, request.params.caseId, request.body.agree, request.body.reason);
     },
   );
 
@@ -203,8 +223,10 @@ export function registerContestReviewRoutes(routes: Routes, deps: ContestReviewR
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "integrity:decide")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "integrity:decide");
+      if (actor === null) return;
+      if (integrity === undefined) return notBuilt(reply);
+      return integrity.decideAppeal(actor, request.params.contestId, request.params.caseId, request.body.outcome, request.body.reason);
     },
   );
 
@@ -220,8 +242,10 @@ export function registerContestReviewRoutes(routes: Routes, deps: ContestReviewR
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "contest:read")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "contest:read");
+      if (actor === null) return;
+      if (integrity === undefined) return notBuilt(reply);
+      return integrity.reviewers(actor.orgId);
     },
   );
 
@@ -242,7 +266,8 @@ export function registerContestReviewRoutes(routes: Routes, deps: ContestReviewR
       if (actor === null) return;
       const refusal = refusalOf(actor, "integrity:decide");
       if (refusal !== null) return reply.code(403).send(refusal);
-      return notBuilt(reply);
+      if (integrity === undefined) return notBuilt(reply);
+      return integrity.setReviewers(actor, request.body.minReviewers);
     },
   );
 }

@@ -14,6 +14,7 @@ import {
   type QuestionId,
   type Timestamp,
 } from "@parikshaa/core";
+import { erasedNameSql } from "./integrity-store.js";
 import { enqueue } from "./outbox-store.js";
 import { isPersonal, openEvent, sealEvent, type DataKeys } from "./sealing.js";
 import type { SqlExecutor } from "./sql.js";
@@ -580,6 +581,7 @@ export class LedgerStore {
       await tx.query(`DELETE FROM code_timeline WHERE org_id = $1 AND attempt_id = $2`, [scope.orgId, attemptId]);
       await tx.query(`DELETE FROM attempt_origins WHERE org_id = $1 AND attempt_id = $2`, [scope.orgId, attemptId]);
       await tx.query(`DELETE FROM identity_checks WHERE org_id = $1 AND attempt_id = $2`, [scope.orgId, attemptId]);
+      await this.#eraseContestRows(tx, scope, attemptId, at);
       await tx.query(
         `UPDATE attempts SET candidate_id = 'erased', erased_at = $3, erasure_reason = $4 WHERE org_id = $1 AND id = $2`,
         [scope.orgId, attemptId, at, reason],
@@ -598,6 +600,89 @@ export class LedgerStore {
         );
       }
       return true;
+    });
+  }
+
+  /**
+   * A proctored contest's rows of an erased attempt (docs/learn/CONTEST.md §7.5), in the erasure's transaction: its
+   * devices (the sealed address and browser with them), its phone links, the warnings sent to it and the questions it
+   * asked, the counts of its events; its registration's name becomes "Deleted #<the end of its id>" (a name nobody can
+   * choose, so the erasure never meets the names' unique index: integrity-store erasedNameSql); and every export
+   * of its contest not yet gone is revoked, its objects queued for deletion, since they held this attempt's data. The
+   * scores stay: its submissions' verdicts, without the code (sealed in the ledger, now unreadable).
+   */
+  async #eraseContestRows(tx: SqlExecutor, scope: Scope, attemptId: AttemptId, at: string): Promise<void> {
+    const params = [scope.orgId, attemptId];
+    await tx.query(`DELETE FROM contest_devices WHERE org_id = $1 AND attempt_id = $2`, params);
+    await tx.query(`DELETE FROM contest_eye_links WHERE org_id = $1 AND attempt_id = $2`, params);
+    await tx.query(`DELETE FROM contest_warnings WHERE org_id = $1 AND attempt_id = $2`, params);
+    await tx.query(`DELETE FROM contest_clarifications WHERE org_id = $1 AND attempt_id = $2`, params);
+    await tx.query(`DELETE FROM proctor_event_counts WHERE org_id = $1 AND attempt_id = $2`, params);
+    const contests = await tx.query<{ contest_id: string }>(
+      `UPDATE contest_registrations SET display_name = ${erasedNameSql("contest_registrations")}
+        WHERE org_id = $1 AND attempt_id = $2 RETURNING contest_id`,
+      params,
+    );
+    if (contests.length === 0) return;
+    const revoked = await tx.query<{ object_key: string | null }>(
+      `UPDATE contest_export_jobs SET state = 'revoked', finished_at = coalesce(finished_at, $3::timestamptz),
+              error = 'Revoked: a candidate in it was erased'
+        WHERE org_id = $1 AND contest_id = ANY($2::text[]) AND state IN ('queued', 'running', 'ready')
+        RETURNING object_key`,
+      [scope.orgId, contests.map((c) => c.contest_id), at],
+    );
+    const objects = revoked.flatMap((r) => (r.object_key === null ? [] : [r.object_key]));
+    if (objects.length > 0) {
+      await tx.query(
+        `INSERT INTO media_trash (org_id, object_key) SELECT $1, k FROM unnest($2::text[]) AS k ON CONFLICT DO NOTHING`,
+        [scope.orgId, objects],
+      );
+    }
+  }
+
+  /**
+   * A proctored contest's photos past keeping (docs/learn/CONTEST.md §7.4), in one organisation: every photo of a
+   * contest whose results were published more than its `media_keep_days` ago, or whose end is more than 180 days
+   * past, except those a case still rests on (open, confirmed or appealed and not yet final, or final less than 30
+   * days ago), and never past that case's own evidence_until. Their rows go, their objects are queued for deletion,
+   * and with them the address and browser kept sealed for the reviewers. Returns how many photos went.
+   */
+  async dropContestMedia(scope: Scope, now: Timestamp, limit = 2_000): Promise<number> {
+    return this.#scoped(scope, async (tx) => {
+      const at = new Date(now).toISOString();
+      const due = `
+        SELECT r.attempt_id FROM contest_registrations r JOIN exam_contests c ON c.org_id = r.org_id AND c.id = r.contest_id
+         WHERE r.org_id = $1 AND r.attempt_id IS NOT NULL
+           AND ((c.results_published_at IS NOT NULL AND c.results_published_at + make_interval(days => c.media_keep_days) <= $2::timestamptz)
+                OR c.ends_at + interval '180 days' <= $2::timestamptz)`;
+      const held = (media: string) => `
+        EXISTS (SELECT 1 FROM integrity_cases k, jsonb_array_elements(k.evidence) e
+                 WHERE k.org_id = ${media}.org_id AND k.attempt_id = ${media}.attempt_id
+                   AND e->>'type' = 'media' AND e->>'id' = ${media}.id
+                   AND k.state <> 'cleared' AND k.evidence_until > $2::timestamptz
+                   AND (k.final_at IS NULL OR k.final_at + interval '30 days' > $2::timestamptz))`;
+      const gone = await tx.query<{ id: string; object_key: string | null }>(
+        `DELETE FROM proctor_media m
+          WHERE m.org_id = $1 AND (m.org_id, m.id) IN (
+                SELECT p.org_id, p.id FROM proctor_media p
+                 WHERE p.org_id = $1 AND p.attempt_id IN (${due}) AND NOT ${held("p")}
+                 ORDER BY p.taken_at LIMIT $3)
+          RETURNING m.id, m.object_key`,
+        [scope.orgId, at, limit],
+      );
+      const objects = gone.flatMap((g) => (g.object_key === null ? [] : [g.object_key]));
+      if (objects.length > 0) {
+        await tx.query(`INSERT INTO media_trash (org_id, object_key) SELECT $1, k FROM unnest($2::text[]) AS k ON CONFLICT DO NOTHING`, [scope.orgId, objects]);
+      }
+      await tx.query(
+        `UPDATE contest_devices d SET origin_sealed = NULL
+          WHERE d.org_id = $1 AND d.origin_sealed IS NOT NULL AND d.attempt_id IN (${due})
+            AND NOT EXISTS (SELECT 1 FROM integrity_cases k
+                             WHERE k.org_id = d.org_id AND k.attempt_id = d.attempt_id AND k.state <> 'cleared' AND k.evidence_until > $2::timestamptz
+                               AND (k.final_at IS NULL OR k.final_at + interval '30 days' > $2::timestamptz))`,
+        [scope.orgId, at],
+      );
+      return gone.length;
     });
   }
 

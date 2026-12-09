@@ -17,6 +17,7 @@ import {
   type SqlExecutor,
 } from "@parikshaa/store";
 import type { Mailer, SmsSender } from "./delivery.js";
+import { IntegrityService, type IntegritySweepHook } from "./integrity.js";
 import type { InvigilationService } from "./invigilation.js";
 import { judgeSettingsFromEnv, type JudgeOptions } from "./judge-queue.js";
 import type { InvitationService } from "./invitation-service.js";
@@ -155,6 +156,8 @@ export interface ContestServices {
    */
   readonly contestView?: ContestViewer;
   // C1c: similarity, integrity cases, appeals, the reviewers' setting, erasure (contest-similarity.ts, integrity.ts).
+  /** Similarity, integrity cases from rule to appeal, a learner's own cases, the reviewers' setting, erasure (§5.10, §5.11, §7.5). */
+  readonly integrity?: IntegrityService;
   // C5a: the downloads made at once (contest-csv.ts, contest-report.ts, contest-zip.ts).
   // C5b: the export jobs and their links (contest-export.ts).
   // C7: the phone's third eye (contest-eye.ts).
@@ -227,6 +230,22 @@ export function contestServices(base: ContestBase): ContestServices {
     ...(base.now === undefined ? {} : { now: base.now }),
   });
   // C1c:
+  services.integrity = new IntegrityService({
+    store: base.stores.integrity,
+    ledger: base.ledger,
+    proctor: base.proctor,
+    practice: base.practiceStore,
+    identity: base.identity,
+    mailer: base.mailer,
+    audit: (actor, action, target, detail) => base.exams.recordAudit(actor, action, target, detail),
+    publicUrl: base.publicUrl,
+    ...(base.now === undefined ? {} : { now: base.now }),
+    ...(base.newId === undefined ? {} : { newId: base.newId }),
+    warn: base.warn,
+  });
+  // The review's part of the contest sweep (lane C1b's `sweep`, ContestSweep.use): rules while live and at the end,
+  // similarity at the end, notices, final cases, erased learners. Read loosely so this stands before C1b's line does.
+  (services as unknown as { readonly sweep?: { use(hook: IntegritySweepHook): unknown } }).sweep?.use(services.integrity.sweepHook());
   // C5a:
   // C5b:
   // C7:
