@@ -153,10 +153,7 @@ const ATTEMPT_ROUTES: readonly { readonly method: "GET" | "POST" | "DELETE"; rea
   { method: "POST", url: "/attempts/me/screen-snapshots", body: { image: "x".repeat(200), trigger: "event:blur" } },
   { method: "POST", url: "/attempts/me/contest/clarifications", body: { letter: "A", question: "Can n be 1?" } },
   { method: "GET", url: "/attempts/me/contest/clarifications" },
-  { method: "POST", url: "/attempts/me/eye-link" },
-  { method: "GET", url: "/attempts/me/eye" },
-  { method: "POST", url: "/attempts/me/eye/confirm", body: { yes: true } },
-  { method: "DELETE", url: "/attempts/me/eye" },
+  // The laptop's side of the phone camera (#75, #76, #86, #87) is built: contest-eye-routes.test.ts (lane C7).
 ];
 
 const PHONE_ROUTES = [
@@ -164,8 +161,8 @@ const PHONE_ROUTES = [
   { method: "POST", url: "/eye/me/events", body: { kinds: ["phone_backgrounded"] } },
 ] as const;
 
-/** A lane that builds a route takes it off this list. */
-const NOT_BUILT = { staff: STAFF_ROUTES, learner: LEARNER_ROUTES, attempt: ATTEMPT_ROUTES, phone: PHONE_ROUTES };
+/** A lane that builds a route takes it off this list. The phone's are built (lane C7). */
+const NOT_BUILT = { staff: STAFF_ROUTES, learner: LEARNER_ROUTES, attempt: ATTEMPT_ROUTES };
 
 const attemptToken = () =>
   new AttemptTokens(TOKEN_SECRET).issue({ orgId: orgId("org-a"), attemptId: attemptId("a1"), examId: examId("e1"), candidateId: candidateId("learner:l1") }, 3600);
@@ -349,11 +346,11 @@ describe("the proctored contest's routes, before their lanes build them", () => 
   });
 
   it("asks the phone's token on its routes; the claim is open, its code the proof", async () => {
-    for (const route of NOT_BUILT.phone) {
+    for (const route of PHONE_ROUTES) {
       expect((await call(route.method, route.url, null, route.body)).statusCode, route.url).toBe(401);
-      expect((await call(route.method, route.url, "an-eye-token", route.body)).statusCode, route.url).toBe(501);
+      expect((await call(route.method, route.url, "an-eye-token", route.body)).json(), route.url).toMatchObject({ error: "invalid_eye_token" });
     }
-    expect((await call("POST", "/eye/PRKS-ABCDEFGHJK/claim", null, { deviceId: "phone-12345" })).statusCode).toBe(501);
+    expect((await call("POST", "/eye/PRKS-ABCDEFGHJK/claim", null, { deviceId: "phone-12345" })).json()).toMatchObject({ error: "invalid_code" });
     // Only the phone's three kinds of event.
     expect((await call("POST", "/eye/me/events", "an-eye-token", { kinds: ["tab_hidden"] })).statusCode).toBe(400);
   });
@@ -392,10 +389,11 @@ describe("the limits on what a page, a phone and a link may ask (§5.3)", () => 
     vi.useFakeTimers({ toFake: ["Date"] });
     const codes: number[] = [];
     for (let i = 0; i < 62; i += 1) codes.push((await claim(`PRKS-ABCDEFG${String(i).padStart(3, "0")}`, "198.51.100.7")).statusCode);
-    expect(codes.filter((c) => c === 501).length).toBe(60);
+    // A made-up code is refused as one (404 invalid_code), until the address has had its allowance.
+    expect(codes.filter((c) => c === 404).length).toBe(60);
     expect(codes.slice(60)).toEqual([429, 429]);
     // Another address is not held up by it.
-    expect((await claim("PRKS-ABCDEFGHJK", "203.0.113.200")).statusCode).toBe(501);
+    expect((await claim("PRKS-ABCDEFGHJK", "203.0.113.200")).statusCode).toBe(404);
   });
 
   it("counts a phone's claims from one IPv6 /64 as one address, and one organisation's codes apart from another's", async () => {
@@ -403,14 +401,14 @@ describe("the limits on what a page, a phone and a link may ask (§5.3)", () => 
     // One host rotating through its /64 is one address.
     const rotating: number[] = [];
     for (let i = 1; i <= 61; i += 1) rotating.push((await claim(`ABCD-ABCDEFG${String(i).padStart(3, "0")}`, `2001:db8:1:2::${i.toString(16)}`)).statusCode);
-    expect(rotating.filter((c) => c === 501).length).toBe(60);
+    expect(rotating.filter((c) => c === 404).length).toBe(60);
     expect(rotating[60]).toBe(429);
     // A flood of one organisation's codes from many addresses shuts out that organisation's claims only.
     for (let n = 0; n < 2; n += 1) {
       for (let i = 0; i < 50; i += 1) await claim(`ABCD-FLOOD${n}${String(i).padStart(3, "0")}`, `2001:db8:9:${n + 10}::1`);
     }
     expect((await claim("ABCD-ABCDEFGHJK", "203.0.113.201")).statusCode).toBe(429);
-    expect((await claim("PRKS-ABCDEFGHJK", "203.0.113.202")).statusCode).toBe(501);
+    expect((await claim("PRKS-ABCDEFGHJK", "203.0.113.202")).statusCode).toBe(404);
   });
 
   it("opens an export's link once a second from one address, an IPv6 /64 as one", async () => {

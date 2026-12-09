@@ -15,6 +15,7 @@ import {
   type ProctorStore,
   type SqlExecutor,
 } from "@parikshaa/store";
+import { EyeService } from "./contest-eye.js";
 import type { Mailer, SmsSender } from "./delivery.js";
 import type { InvigilationService } from "./invigilation.js";
 import type { InvitationService } from "./invitation-service.js";
@@ -111,6 +112,8 @@ export interface ContestServices {
   // C5a: the downloads made at once (contest-csv.ts, contest-report.ts, contest-zip.ts).
   // C5b: the export jobs and their links (contest-export.ts).
   // C7: the phone's third eye (contest-eye.ts).
+  /** The phone's pairing, photos and events, and the check for a phone gone quiet (`sweep`, for C1b's sweep to call). */
+  readonly eye?: EyeService;
 }
 
 /** The contest's services, built once from {@link ContestBase}. Each lane sets its own under its line. */
@@ -123,5 +126,13 @@ export function contestServices(base: ContestBase): ContestServices {
   // C5a:
   // C5b:
   // C7:
+  services.eye = new EyeService({
+    store: base.stores.eye.sealingWith(base.keys, base.blobs),
+    exams: base.exams,
+    ledger: base.ledger,
+    secret: base.secret,
+    publicUrl: base.publicUrl,
+    ...(base.now === undefined ? {} : { now: base.now }),
+  });
   return services;
 }

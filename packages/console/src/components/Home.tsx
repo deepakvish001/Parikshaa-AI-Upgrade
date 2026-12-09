@@ -225,6 +225,10 @@ export const ACTIONS: Record<string, string> = {
   "prep.story_rejected": "turned down a success story",
   "prep.company_logo": "changed a company's logo",
   "prep.lesson_quiz": "set a lesson's quiz",
+  // A proctored contest's phone camera, as the candidate answered on the laptop (lane C7, docs/learn/CONTEST.md §6.6).
+  "contest.eye_paired": "recorded a candidate's yes to their phone camera",
+  "contest.eye_refused": "recorded a candidate's no to a phone",
+  "contest.eye_changed": "recorded a candidate changing phones",
 };
 export const describeAction = (action: string) => ACTIONS[action] ?? action.replace(/[._]/g, " ");
 
