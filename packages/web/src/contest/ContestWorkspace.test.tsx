@@ -17,6 +17,14 @@ import { attempt as attemptOf, board, fakeApi, setWidth, SITE, SLUG, violations,
  * a computer only. axe finding nothing serious.
  */
 
+// The editor as a plain text area: what reaches the workspace is the same (the text, on each change), and a test can
+// type and paste into it.
+vi.mock("../components/CodeEditor.tsx", () => ({
+  CodeEditor: ({ value, label, disabled, onChange }: { value: string; label: string; disabled: boolean; onChange: (v: string) => void }) => (
+    <textarea aria-label={label} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} />
+  ),
+}));
+
 const VERDICT: ContestVerdict = {
   submissionId: "s1",
   letter: "A",
@@ -47,7 +55,10 @@ function proctorOf(extra: Partial<ProctorView> = {}): ProctorView {
     restartCamera: vi.fn(async () => true),
     expectExit: vi.fn(),
     allowPaste: vi.fn(),
-    report: vi.fn(),
+    report: vi.fn(async () => undefined),
+    flush: vi.fn(async () => true),
+    leave: vi.fn(async () => 1),
+    closed: vi.fn(),
     ...extra,
   };
 }
@@ -71,9 +82,10 @@ interface Shown {
   readonly attempt?: ContestAttempt;
   readonly proctor?: ProctorView;
   readonly policy?: ProctoringPolicy;
+  readonly autoSubmit?: "no" | "busy" | "waiting";
 }
 
-function show({ attempt = attemptOf(), proctor = proctorOf(), policy = PROCTORING_PRESETS.strict }: Shown = {}) {
+function show({ attempt = attemptOf(), proctor = proctorOf(), policy = PROCTORING_PRESETS.strict, autoSubmit }: Shown = {}) {
   const client = new ContestClient(SITE, { attempt: () => "attempt-token", device: () => "tab-1234abcd" });
   const done = { finished: vi.fn(), left: vi.fn(), errors: [] as unknown[] };
   const view = render(
@@ -91,6 +103,7 @@ function show({ attempt = attemptOf(), proctor = proctorOf(), policy = PROCTORIN
           onLetter={() => undefined}
           onLeave={done.left}
           onFinished={done.finished}
+          {...(autoSubmit === undefined ? {} : { autoSubmit })}
         />
       </ContestProvider>,
     ),
@@ -243,14 +256,72 @@ describe("the live workspace", () => {
     await waitFor(() => expect(view.finished).toHaveBeenCalled());
   });
 
-  it("asks before leaving, and says the clock keeps running", async () => {
+  it("asks before leaving, says the clock keeps running and that leaving counts, and never marks it expected", async () => {
     routes();
-    const view = show();
+    const proctor = proctorOf();
+    const view = show({ proctor, policy: PROCTORING_PRESETS.standard });
     await userEvent.click(await screen.findByRole("link", { name: "Leave the contest" }));
     const dialog = screen.getByRole("dialog", { name: "Leave the contest?" });
     expect(within(dialog).getByText(/The clock keeps running/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Leaving counts as an exit from full screen, and is recorded/)).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole("button", { name: "Leave" }));
-    expect(view.left).toHaveBeenCalled();
+    await waitFor(() => expect(view.left).toHaveBeenCalled());
+    expect(proctor.expectExit).not.toHaveBeenCalled();
+  });
+
+  it("says when leaving would submit the contest", async () => {
+    routes();
+    show({ proctor: proctorOf({ exits: 4 }), policy: PROCTORING_PRESETS.maximum });
+    await userEvent.click(await screen.findByRole("link", { name: "Leave the contest" }));
+    expect(within(screen.getByRole("dialog", { name: "Leave the contest?" })).getByText(/Leaving now submits your contest/)).toBeInTheDocument();
+  });
+
+  it("asks before Back takes the learner out of the contest, and stays on the page", async () => {
+    routes();
+    const view = show();
+    await screen.findByText("A.py");
+    await act(async () => window.dispatchEvent(new PopStateEvent("popstate")));
+    expect(await screen.findByRole("dialog", { name: "Leave the contest?" })).toBeInTheDocument();
+    expect(window.location.pathname).toBe(`/practice/${SITE}/contest/${SLUG}/live`);
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Leave the contest?" })).getByRole("button", { name: "Stay" }));
+    expect(view.left).not.toHaveBeenCalled();
+  });
+
+  it("marks a paste in the editor as a paste, so the server never reads it as typing", async () => {
+    let sent: { ops: { ins: string; paste?: boolean; reset?: boolean }[] } | null = null;
+    routes({
+      "POST /attempts/me/code/q_AAAAAAAAAAAAAAAAAAAAAA/timeline": (_u, body) => {
+        sent = body as typeof sent;
+        return { status: 202, body: { ok: true } };
+      },
+    });
+    const view = show();
+    const editor = await screen.findByRole("textbox", { name: "Code for problem A" });
+    await userEvent.click(editor);
+    await userEvent.paste("x".repeat(200));
+    // Typing after the paste's moment is typing again.
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    await userEvent.type(editor, "y");
+    view.unmount();
+    await waitFor(() => expect(sent).not.toBeNull());
+    const ops = sent!.ops;
+    expect(ops.find((o) => o.ins.length === 200)).toMatchObject({ paste: true });
+    expect(ops.find((o) => o.ins === "y")?.paste).toBeUndefined();
+  });
+
+  it("keeps the learner's code when the language changes, and changes only an untouched starter", async () => {
+    routes();
+    show();
+    const editor = await screen.findByRole("textbox", { name: "Code for problem A" });
+    const language = screen.getByRole("combobox", { name: "Language" });
+    // Untouched: the starter follows the language.
+    await userEvent.selectOptions(language, "cpp");
+    expect(screen.getByRole("textbox", { name: "Code for problem A" })).toHaveValue("int main() {}\n");
+    await userEvent.clear(editor);
+    await userEvent.type(editor, "print(42)");
+    await userEvent.selectOptions(language, "python");
+    expect(screen.getByRole("textbox", { name: "Code for problem A" })).toHaveValue("print(42)");
+    expect(screen.getByText("A.py")).toBeInTheDocument();
   });
 });
 
@@ -273,12 +344,33 @@ describe("what covers the workspace", () => {
     expect(await screen.findByText("The next exit submits your contest.")).toBeInTheDocument();
   });
 
-  it("submits by itself at the limit, saying why", async () => {
-    routes({ "POST /attempts/me/submit": () => ({ body: { ok: true } }) });
-    const proctor = proctorOf({ fullscreen: false, exits: 5 });
-    const view = show({ proctor, policy: PROCTORING_PRESETS.maximum });
+  it("is covered while the contest submits itself at the limit, and says when it waits for the network", async () => {
+    routes();
+    show({ proctor: proctorOf({ fullscreen: false, exits: 5 }), policy: PROCTORING_PRESETS.maximum, autoSubmit: "waiting" });
+    const overlay = await screen.findByRole("alertdialog", { name: "Your contest is being submitted" });
+    expect(within(overlay).getByText(/tries again by itself/)).toBeInTheDocument();
+    expect(document.querySelector(".ct-ws")).toHaveAttribute("inert");
+  });
+
+  it("sends the events that wait before it finishes", async () => {
+    const order: string[] = [];
+    routes({
+      "POST /attempts/me/submit": () => {
+        order.push("submit");
+        return { body: { ok: true } };
+      },
+    });
+    const proctor = proctorOf({
+      flush: vi.fn(async () => {
+        order.push("flush");
+        return true;
+      }),
+    });
+    const view = show({ proctor });
+    await userEvent.click(await screen.findByRole("button", { name: "Finish" }));
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Finish the contest?" })).getByRole("button", { name: "Finish now" }));
     await waitFor(() => expect(view.finished).toHaveBeenCalled());
-    expect(proctor.report).toHaveBeenCalledWith([expect.objectContaining({ kind: "auto_submit", detail: { reason: "fullscreen_exits", n: 5 } })]);
+    expect(order).toEqual(["flush", "submit"]);
   });
 
   it("asks to share the screen again when it stopped", async () => {

@@ -4,12 +4,12 @@ import { Dialog } from "@parikshaa/brand/ui";
 import { ApiError } from "../api.ts";
 import type { ProctorTransport } from "../proctor/transport.ts";
 import { ContestClient, type ContestBrief, type ContestNotice } from "./client.ts";
-import { contestKey, useContest } from "./context.tsx";
+import { attemptSessionKey, contestKey, useContest } from "./context.tsx";
 import { ContestWorkspace, preloadEditor } from "./ContestWorkspace.tsx";
 import { ConsentStep, DevicesStep, EyeStep, GuardianStep, IdentityStep, LobbyFrame, RulesStep, type Step } from "./Lobby.tsx";
-import { SupersededScreen } from "./overlays.tsx";
+import { AutoSubmitOverlay, SupersededScreen } from "./overlays.tsx";
 import { codeOf, Failed, Frame, Loading } from "./parts.tsx";
-import { contestTransport, needsCamera, noMedia, usePageProctor } from "./proctor-seam.ts";
+import { contestTransport, needsCamera, noMedia, seamGaps, usePageProctor } from "./proctor-seam.ts";
 import { serverNow, syncClock, useServerNow, whenOf } from "./time.ts";
 
 /**
@@ -40,14 +40,23 @@ export function deviceIdOf(slug: string): string {
 interface Session {
   readonly token: string;
   readonly attemptId: string;
+  /** Whose it is: the registration the brief gave when it was entered. Another learner on this tab never gets it. */
+  readonly registrationId: string;
 }
 
-const sessionKey = (slug: string) => `parikshaa.contest.${slug}.attempt`;
-
-function loadSession(slug: string): Session | null {
+/**
+ * The attempt this tab entered, if it is this learner's: a learner who signed in on a shared computer after another
+ * (who did not sign out, or whose tab was reused) starts from their own registration, never the other's attempt.
+ */
+function loadSession(slug: string, registrationId: string | null): Session | null {
   try {
-    const kept = JSON.parse(sessionStorage.getItem(sessionKey(slug)) ?? "null") as Session | null;
-    return kept !== null && typeof kept.token === "string" && typeof kept.attemptId === "string" ? kept : null;
+    const kept = JSON.parse(sessionStorage.getItem(attemptSessionKey(slug)) ?? "null") as Session | null;
+    if (kept === null || typeof kept.token !== "string" || typeof kept.attemptId !== "string") return null;
+    if (registrationId === null || kept.registrationId !== registrationId) {
+      sessionStorage.removeItem(attemptSessionKey(slug));
+      return null;
+    }
+    return kept;
   } catch {
     return null;
   }
@@ -55,8 +64,8 @@ function loadSession(slug: string): Session | null {
 
 function keepSession(slug: string, session: Session | null): void {
   try {
-    if (session === null) sessionStorage.removeItem(sessionKey(slug));
-    else sessionStorage.setItem(sessionKey(slug), JSON.stringify(session));
+    if (session === null) sessionStorage.removeItem(attemptSessionKey(slug));
+    else sessionStorage.setItem(attemptSessionKey(slug), JSON.stringify(session));
   } catch {
     // This page only.
   }
@@ -104,7 +113,7 @@ export function ContestLive({ slug }: { readonly slug: string }) {
   return <LiveBody slug={slug} brief={brief.data} />;
 }
 
-function Blocked({ title, body, slug }: { readonly title: string; readonly body: string; readonly slug: string }) {
+function Blocked({ title, body, slug, action }: { readonly title: string; readonly body: string; readonly slug: string; readonly action?: { readonly path: string; readonly label: string } }) {
   const { href, follow } = useContest();
   return (
     <Frame>
@@ -112,7 +121,12 @@ function Blocked({ title, body, slug }: { readonly title: string; readonly body:
         <h1 className="kit-state-title">{title}</h1>
         <p className="kit-state-body">{body}</p>
         <div className="kit-state-actions">
-          <a className="ct-btn ct-btn-pri" href={href(`contest/${slug}`)} onClick={follow(`contest/${slug}`)}>
+          {action === undefined ? null : (
+            <a className="ct-btn ct-btn-pri" href={href(action.path)} onClick={follow(action.path)}>
+              {action.label}
+            </a>
+          )}
+          <a className={action === undefined ? "ct-btn ct-btn-pri" : "ct-btn"} href={href(`contest/${slug}`)} onClick={follow(`contest/${slug}`)}>
             Back to the contest's page
           </a>
         </div>
@@ -121,12 +135,16 @@ function Blocked({ title, body, slug }: { readonly title: string; readonly body:
   );
 }
 
+/** "a, b and c". */
+const listOf = (items: readonly string[]): string => (items.length < 2 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)!}`);
+
 function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: ContestBrief }) {
   const { site, client, token, baseUrl, navigate } = useContest();
   const queryClient = useQueryClient();
   const deviceId = useMemo(() => deviceIdOf(slug), [slug]);
   useEffect(preloadEditor, []);
-  const [session, setSessionState] = useState<Session | null>(() => loadSession(slug));
+  const registration = brief.registration;
+  const [session, setSessionState] = useState<Session | null>(() => loadSession(slug, registration?.id ?? null));
   const sessionRef = useRef(session);
   sessionRef.current = session;
   const setSession = useCallback(
@@ -159,6 +177,11 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
   const [takingBack, setTakingBack] = useState<"no" | "busy" | "failed">("no");
   const [shut, setShut] = useState<"disqualified" | "void" | null>(null);
   const [letter, setLetter] = useState<string | null>(null);
+  // Once the workspace has opened, it stays: a camera or share that stops, a phone that goes quiet, is the workspace's
+  // own overlay or band (and reported), never a way back to the lobby, where leaving full screen would not count.
+  const [wasLive, setWasLive] = useState(false);
+  const [autoSubmit, setAutoSubmit] = useState<"no" | "busy" | "waiting">("no");
+  const flushCode = useRef<(() => Promise<void>) | null>(null);
 
   /** A refusal of any attempt request that changes the page: another device, disqualified, a token gone. */
   const onAttemptError = useCallback(
@@ -171,6 +194,9 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
     [setSession],
   );
 
+  // What this page cannot proctor of the contest (proctor-seam.ts): such a contest does not open here, and nothing of
+  // its attempt is asked for or sent.
+  const gaps = useMemo(() => seamGaps(brief.proctoring), [brief.proctoring]);
   const attempt = useQuery({
     queryKey: contestKey(site, "attempt", slug, session?.attemptId ?? null),
     queryFn: async () => {
@@ -183,12 +209,12 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
         throw error;
       }
     },
-    enabled: session !== null,
+    enabled: session !== null && gaps.length === 0,
   });
   const view = attempt.data;
 
   const transport = useMemo<ProctorTransport | null>(() => {
-    if (session === null) return null;
+    if (session === null || gaps.length > 0) return null;
     const inner = contestTransport(attemptClient);
     const watch = <T,>(p: Promise<T>): Promise<T> =>
       p.catch((error: unknown) => {
@@ -196,22 +222,25 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
         throw error;
       });
     return { events: (e, o) => watch(inner.events(e, o)), snapshot: (i) => watch(inner.snapshot(i)), screenSnapshot: (s) => watch(inner.screenSnapshot(s)), beat: (s) => watch(inner.beat(s)) };
-  }, [session, attemptClient, onAttemptError]);
+  }, [session, attemptClient, onAttemptError, gaps]);
 
   const policy = brief.proctoring;
   const mediaReady = (!needsCamera(policy) || media.camera !== null) && (policy.screenShare !== true || media.screen !== null) && (policy.audio !== true || media.mic !== null);
   const started = view?.started === true;
   const finished = view !== undefined && (view.state === "submitted" || view.state === "graded");
-  const guardian = brief.registration?.guardian ?? null;
+  const guardian = registration?.guardian ?? null;
   const steps: Step[] = [];
-  if (guardian?.required === true) steps.push({ id: "guardian", label: "Guardian's consent", done: guardian.state === "given" || guardianDone || session !== null });
-  steps.push({ id: "consent", label: "Consent", done: session !== null || consent !== null });
-  steps.push({ id: "devices", label: "Devices", done: session !== null && mediaReady && devicesDone });
-  if (policy.identity === true) steps.push({ id: "identity", label: "Who you are", done: view?.identityCaptured === true });
-  if (policy.thirdEye != null) steps.push({ id: "phone", label: "Phone camera", done: eyeDone || view?.eye?.state === "paired" });
+  if (guardian?.required === true) steps.push({ id: "guardian", label: "Guardian's consent", done: wasLive || guardian.state === "given" || guardianDone || session !== null });
+  steps.push({ id: "consent", label: "Consent", done: wasLive || session !== null || consent !== null });
+  steps.push({ id: "devices", label: "Devices", done: wasLive || (session !== null && mediaReady && devicesDone) });
+  if (policy.identity === true) steps.push({ id: "identity", label: "Who you are", done: wasLive || view?.identityCaptured === true });
+  if (policy.thirdEye != null) steps.push({ id: "phone", label: "Phone camera", done: wasLive || eyeDone || view?.eye?.state === "paired" });
   steps.push({ id: "rules", label: "Rules and start", done: false });
   const current = steps.find((s) => !s.done)?.id ?? "rules";
   const inWorkspace = current === "rules" && started && goLive && !finished;
+  useEffect(() => {
+    if (inWorkspace) setWasLive(true);
+  }, [inWorkspace]);
 
   const proctor = usePageProctor({
     transport,
@@ -221,7 +250,49 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
     deviceId,
     letter,
     eye: view?.eye == null ? "none" : view.eye.state === "paired" || view.eye.state === "claimed" || view.eye.state === "lost" ? view.eye.state : "none",
+    attemptId: session?.attemptId ?? null,
   });
+
+  // At the limit of exits from full screen the contest is submitted (§6.3): reported, the code's edits and the events
+  // that wait sent first (the server refuses them once it is submitted), then the submit, tried again until it goes or
+  // the server says it is closed (it counts the same exits, and may have closed it first). Here, not in the workspace,
+  // so a reload that finds the limit reached (in the lobby) submits too.
+  const limit = policy.fullscreen?.autoSubmitAfter ?? null;
+  const autoDue = limit !== null && session !== null && gaps.length === 0 && proctor.exits >= limit && !finished && shut === null;
+  useEffect(() => {
+    if (!autoDue) return;
+    let stopped = false;
+    void (async () => {
+      setAutoSubmit("busy");
+      await proctor.report([{ kind: "auto_submit", clientAt: Date.now(), detail: { reason: "fullscreen_exits", n: proctor.exits } }]);
+      await flushCode.current?.().catch(() => undefined);
+      await proctor.flush();
+      for (let tries = 0; !stopped; tries += 1) {
+        try {
+          await attemptClient.finish();
+          break;
+        } catch (error) {
+          if (codeOf(error) === "attempt_closed") break;
+          onAttemptError(error);
+          if (stopped) return;
+          setAutoSubmit("waiting");
+          await new Promise((resolve) => setTimeout(resolve, Math.min(30_000, 2_000 * 2 ** tries)));
+          await proctor.flush();
+        }
+      }
+      if (stopped) return;
+      proctor.closed();
+      void queryClient.invalidateQueries({ queryKey: contestKey(site) });
+      if (document.fullscreenElement != null) void document.exitFullscreen?.().catch(() => undefined);
+      navigate(`contest/${slug}/result`, { replace: true });
+    })();
+    return () => {
+      stopped = true;
+      setAutoSubmit("no");
+    };
+    // Once each time it falls due.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoDue]);
 
   // What the beat says changes the page: the start reached, a pause, a postponement, the attempt submitted.
   const beat = proctor.beat;
@@ -245,10 +316,13 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
 
   useEffect(() => {
     if (finished) {
+      proctor.closed();
       if (document.fullscreenElement != null) void document.exitFullscreen?.().catch(() => undefined);
       navigate(`contest/${slug}/result`, { replace: true });
     }
     if (view?.state === "void") setShut("void");
+    // When the attempt's state changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished, view?.state, navigate, slug]);
 
   const enter = async (takeover = false) => {
@@ -256,11 +330,13 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
     setEnterProblem(null);
     try {
       const entered = await client.enter(slug, { deviceId, camera: media.camera !== null, ...(consent === null ? {} : { consent }), ...(takeover ? { takeover: true } : {}) });
-      setSession({ token: entered.attemptToken, attemptId: entered.attemptId });
+      setSession({ token: entered.attemptToken, attemptId: entered.attemptId, registrationId: registration?.id ?? "" });
       setDevicesDone(true);
       setInUse(null);
       setSuperseded(false);
       await queryClient.invalidateQueries({ queryKey: contestKey(site, "attempt", slug) });
+      // The brief now says the lobby made the attempt (`entered`): the way back from the contest's page.
+      void queryClient.invalidateQueries({ queryKey: contestKey(site, "brief", slug) });
       return true;
     } catch (error) {
       const code = codeOf(error);
@@ -281,12 +357,26 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
     setTakingBack((await enter(true)) ? "no" : "failed");
   };
 
-  if (shut === "disqualified" || brief.registration?.state === "disqualified") return <Blocked slug={slug} title="You were disqualified from this contest" body="The reason was sent to you by email. If you think it is wrong, reply to that email." />;
+  if (shut === "disqualified" || registration?.state === "disqualified") return <Blocked slug={slug} title="You were disqualified from this contest" body="The reason was sent to you by email. If you think it is wrong, reply to that email." />;
   if (shut === "void") return <Blocked slug={slug} title="This attempt was voided" body="An invigilator voided it, with a reason sent to you by email." />;
-  if (session === null && Date.parse(brief.lobbyOpensAt) > serverNow())
-    return <Blocked slug={slug} title="The lobby is not open yet" body={`It opens ${whenOf(brief.lobbyOpensAt)}, before the contest starts ${whenOf(brief.startsAt)}.`} />;
-  if (session === null && Date.parse(brief.lateEntryUntil) <= serverNow()) return <Blocked slug={slug} title="Late entry has closed" body="The contest can no longer be entered." />;
-  if (brief.registration?.state !== "registered" && session === null) return <Blocked slug={slug} title="You are not registered" body="Register on the contest's page first, while registration is open." />;
+  if (gaps.length > 0)
+    return (
+      <Blocked
+        slug={slug}
+        title="This contest cannot be taken on this site yet"
+        body={`Its proctoring asks for ${listOf(gaps)}, which this site cannot do yet. Rather than record you as missing them, it does not open. Nothing about you was recorded here; tell the contest's organisers.`}
+      />
+    );
+  if (session === null) {
+    // Judged on the server's time (the brief's Date header set it); the server decides again when the lobby enters.
+    const entered = registration?.entered === true;
+    if (Date.parse(brief.lobbyOpensAt) > serverNow()) return <Blocked slug={slug} title="The lobby is not open yet" body={`It opens ${whenOf(brief.lobbyOpensAt)}, before the contest starts ${whenOf(brief.startsAt)}.`} />;
+    // One who entered may always come back to their attempt (§5.7); a new one only until late entry closes.
+    if (!entered && Date.parse(brief.lateEntryUntil) <= serverNow()) return <Blocked slug={slug} title="Late entry has closed" body="The contest can no longer be entered." />;
+    if (registration?.state !== "registered") return <Blocked slug={slug} title="You are not registered" body="Register on the contest's page first, while registration is open." />;
+    if (!entered && registration.checkedAt === null)
+      return <Blocked slug={slug} title="Run the system check first" body="It is needed before the lobby: it checks this computer's browser, camera, screen and network for this contest. It takes a minute." action={{ path: `contest/${slug}/check`, label: "Run the system check" }} />;
+  }
 
   const superseding = superseded ? <SupersededScreen onTakeover={() => void takeBack()} busy={takingBack === "busy"} failed={takingBack === "failed"} /> : null;
 
@@ -303,11 +393,17 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
           onRefresh={() => void attempt.refetch()}
           onAttemptError={onAttemptError}
           onLetter={setLetter}
-          onLeave={() => {
+          onLeave={async () => {
+            // Counted and reported before the page goes; at the limit, the automatic submit takes over instead.
+            const n = await proctor.leave();
+            if (limit !== null && n >= limit) return;
             if (document.fullscreenElement != null) void document.exitFullscreen?.().catch(() => undefined);
             navigate(`contest/${slug}`);
           }}
+          autoSubmit={autoSubmit}
+          flushCode={flushCode}
           onFinished={() => {
+            proctor.closed();
             void queryClient.invalidateQueries({ queryKey: contestKey(site) });
             navigate(`contest/${slug}/result`, { replace: true });
           }}
@@ -318,7 +414,7 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
 
   return (
     <>
-      <div inert={superseded || undefined}>
+      <div inert={superseded || autoDue || undefined}>
         <LobbyFrame title={brief.title} revealAt={view?.revealAt ?? brief.startsAt} steps={steps} current={current}>
           {session !== null && attempt.isError && !superseded ? (
             <Failed error={attempt.error} onRetry={() => void attempt.refetch()} what="your attempt" safe="Your place in the contest is kept." />
@@ -378,6 +474,7 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
           </div>
         </Dialog>
       )}
+      {autoDue ? <AutoSubmitOverlay waiting={autoSubmit === "waiting"} /> : null}
       {superseding}
     </>
   );

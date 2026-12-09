@@ -2,11 +2,14 @@ import { act, render, renderHook, screen, waitFor } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PROCTORING_PRESETS } from "@parikshaa/core/browser";
-import { memoryTransport } from "../proctor/transport.ts";
+import { ApiError } from "../api.ts";
+import type { Camera } from "../camera.ts";
+import { memoryTransport, type ProctorTransport } from "../proctor/transport.ts";
+import type { ScreenShare } from "../screen.ts";
 import { ContestClient, type EyeState } from "./client.ts";
-import { ContestProvider } from "./context.tsx";
+import { ContestProvider, forgetAttempts } from "./context.tsx";
 import { EyeStep, QrCode } from "./Lobby.tsx";
-import { contestTransport, noMedia, usePageProctor } from "./proctor-seam.ts";
+import { contestTransport, noMedia, queueKey, seamGaps, usePageProctor, type ProctorOptions } from "./proctor-seam.ts";
 import { calendarOf, clockOf, lengthOf, leftInWords, rangeOf, whenOf } from "./time.ts";
 import { fakeApi, SITE, wrap } from "./testing.tsx";
 
@@ -57,7 +60,7 @@ describe("the page's own minimum", () => {
 
   it("counts an exit from full screen, but not one the page expected, and reports both", async () => {
     const transport = memoryTransport();
-    const { result } = renderHook(() => usePageProctor({ transport, policy: PROCTORING_PRESETS.maximum, media: noMedia(), phase: "live", deviceId: "tab-1", letter: "A", eye: "none" }));
+    const { result } = renderHook(() => usePageProctor({ transport, policy: PROCTORING_PRESETS.maximum, media: noMedia(), phase: "live", deviceId: "tab-1", letter: "A", eye: "none", attemptId: null }));
     act(() => change(document.documentElement));
     act(() => change(null));
     expect(result.current.exits).toBe(1);
@@ -77,7 +80,7 @@ describe("the page's own minimum", () => {
   it("beats every 15 s with what it sees, keeps the answer, and is offline after two beats fail", async () => {
     vi.useFakeTimers();
     const transport = memoryTransport();
-    const { result } = renderHook(() => usePageProctor({ transport, policy: PROCTORING_PRESETS.standard, media: noMedia(), phase: "lobby", deviceId: "tab-1", letter: null, eye: "none" }));
+    const { result } = renderHook(() => usePageProctor({ transport, policy: PROCTORING_PRESETS.standard, media: noMedia(), phase: "lobby", deviceId: "tab-1", letter: null, eye: "none", attemptId: null }));
     await act(async () => undefined);
     expect(transport.sent.filter((s) => s.type === "beat")).toHaveLength(1);
     expect(result.current.beat?.state).toBe("in_progress");
@@ -93,10 +96,142 @@ describe("the page's own minimum", () => {
   });
 
   it("sends nothing before the attempt exists", () => {
-    const { result } = renderHook(() => usePageProctor({ transport: null, policy: PROCTORING_PRESETS.strict, media: noMedia(), phase: "lobby", deviceId: "tab-1", letter: null, eye: "none" }));
+    const { result } = renderHook(() => usePageProctor({ transport: null, policy: PROCTORING_PRESETS.strict, media: noMedia(), phase: "lobby", deviceId: "tab-1", letter: null, eye: "none", attemptId: null }));
     expect(result.current.beat).toBeNull();
     expect(result.current.screenShare).toBe("off");
     expect(result.current.camera).toBe("off");
+  });
+});
+
+describe("what the page keeps on the device, and what it reports", () => {
+  let element: Element | null = null;
+  const change = (to: Element | null) => {
+    element = to;
+    document.dispatchEvent(new Event("fullscreenchange"));
+  };
+  const events = (transport: ReturnType<typeof memoryTransport>) => transport.sent.flatMap((s) => (s.type === "events" ? s.events : [])).map((e) => [e.kind, e.detail ?? null]);
+  const options = (transport: ProctorTransport | null, extra: Partial<ProctorOptions> = {}): ProctorOptions => ({
+    transport,
+    policy: { ...PROCTORING_PRESETS.standard, fullscreen: { enforce: true, autoSubmitAfter: 5 } },
+    media: noMedia(),
+    phase: "live",
+    deviceId: "tab-1",
+    letter: "A",
+    eye: "none",
+    attemptId: "at1",
+    ...extra,
+  });
+  beforeEach(() => {
+    element = null;
+    Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => element });
+    localStorage.clear();
+  });
+
+  it("keeps the exits counted across a reload, and counts a reload from full screen as an exit", async () => {
+    const transport = memoryTransport();
+    act(() => change(document.documentElement));
+    const first = renderHook(() => usePageProctor(options(transport)));
+    act(() => change(null));
+    act(() => change(document.documentElement));
+    expect(first.result.current.exits).toBe(1);
+    first.unmount();
+    // The page loads again, out of full screen: the last load was in it.
+    element = null;
+    const again = renderHook(() => usePageProctor(options(transport, { phase: "lobby" })));
+    await waitFor(() => expect(again.result.current.exits).toBe(2));
+    await waitFor(() => expect(events(transport)).toContainEqual(["fullscreen_exit", { n: 2, how: "reload" }]));
+    // Only once: a third load finds it remembered out of full screen.
+    again.unmount();
+    const third = renderHook(() => usePageProctor(options(transport, { phase: "lobby" })));
+    expect(third.result.current.exits).toBe(2);
+    expect(events(transport).filter(([kind]) => kind === "fullscreen_exit")).toHaveLength(2);
+  });
+
+  it("counts leaving the workspace as an exit, reported before the page goes, and never twice", async () => {
+    const transport = memoryTransport();
+    act(() => change(document.documentElement));
+    const { result } = renderHook(() => usePageProctor(options(transport)));
+    let n = 0;
+    await act(async () => {
+      n = await result.current.leave();
+    });
+    expect(n).toBe(1);
+    expect(events(transport)).toEqual([["fullscreen_exit", { n: 1, how: "leave" }]]);
+    // The page then leaves full screen itself: already counted.
+    act(() => change(null));
+    expect(result.current.exits).toBe(1);
+    expect(events(transport)).toHaveLength(1);
+    expect(JSON.parse(localStorage.getItem("parikshaa.contest.at1.fullscreen")!)).toEqual({ counted: 1, inFullscreen: false });
+  });
+
+  it("lets the count go once the attempt is submitted, and counts nothing after", async () => {
+    const transport = memoryTransport();
+    act(() => change(document.documentElement));
+    const { result } = renderHook(() => usePageProctor(options(transport)));
+    act(() => change(null));
+    act(() => change(document.documentElement));
+    expect(JSON.parse(localStorage.getItem("parikshaa.contest.at1.fullscreen")!)).toEqual({ counted: 1, inFullscreen: true });
+    act(() => result.current.closed());
+    act(() => change(null));
+    expect(JSON.parse(localStorage.getItem("parikshaa.contest.at1.fullscreen")!)).toEqual({ counted: 0, inFullscreen: false });
+    await waitFor(() => expect(events(transport).filter(([kind]) => kind === "fullscreen_exit")).toHaveLength(1));
+  });
+
+  it("keeps on the device what the network did not take, and sends it with its own time when it can", async () => {
+    const transport = memoryTransport();
+    act(() => change(document.documentElement));
+    const { result } = renderHook(() => usePageProctor(options(transport)));
+    transport.fail = true;
+    act(() => change(null));
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(queueKey("at1")) ?? "[]")).toHaveLength(1));
+    const kept = JSON.parse(localStorage.getItem(queueKey("at1"))!) as { kind: string; clientAt: number }[];
+    transport.fail = false;
+    let all = false;
+    await act(async () => {
+      all = await result.current.flush();
+    });
+    expect(all).toBe(true);
+    expect(localStorage.getItem(queueKey("at1"))).toBeNull();
+    const went = transport.sent.flatMap((s) => (s.type === "events" ? s.events : []));
+    expect(went).toEqual([expect.objectContaining({ kind: "fullscreen_exit", clientAt: kept[0]!.clientAt, detail: { n: 1 } })]);
+  });
+
+  it("drops what the server refused, rather than send it again", async () => {
+    const refused: ProctorTransport = { ...memoryTransport(), events: async () => Promise.reject(new ApiError(409, "invalid_state")) };
+    const { result } = renderHook(() => usePageProctor(options(refused)));
+    await act(async () => result.current.report([{ kind: "auto_submit", clientAt: 1, detail: { reason: "fullscreen_exits", n: 5 } }]));
+    expect(localStorage.getItem(queueKey("at1"))).toBeNull();
+  });
+
+  it("reports the share and the camera stopping while live", async () => {
+    const transport = memoryTransport();
+    const stop: { screen: () => void; camera: () => void } = { screen: () => undefined, camera: () => undefined };
+    const screenShare: ScreenShare = { onEnded: (l) => (stop.screen = l), stop: () => undefined };
+    const cam = { stream: {} as MediaStream, capture: () => "", onEnded: (l: () => void) => (stop.camera = l), stop: () => undefined } as Camera;
+    const policy = { ...PROCTORING_PRESETS.standard, screenShare: true, identity: true };
+    const { result } = renderHook(() => usePageProctor(options(transport, { policy, media: { camera: cam, screen: screenShare, mic: null } })));
+    expect(result.current.screenShare).toBe("on");
+    act(() => stop.screen());
+    act(() => stop.camera());
+    expect(result.current.screenShare).toBe("off");
+    expect(result.current.camera).toBe("off");
+    await waitFor(() => expect(events(transport).map(([kind]) => kind)).toEqual(["screen_share_off", "camera_off"]));
+  });
+
+  it("does not open a contest whose proctoring it cannot do: photos, screen pictures, the face, a paste guard", () => {
+    expect(seamGaps(PROCTORING_PRESETS.standard)).toEqual([]);
+    expect(seamGaps(PROCTORING_PRESETS.strict)).toEqual(["webcam photos", "pictures of the shared screen", "the face check", "refusing pastes from outside the page"]);
+    expect(seamGaps({ ...PROCTORING_PRESETS.standard, screenShare: true })).toEqual([]);
+  });
+
+  it("forgets every attempt this tab entered when the learner signs out", () => {
+    sessionStorage.setItem("parikshaa.contest.weekly-13.attempt", "{}");
+    sessionStorage.setItem("parikshaa.contest.weekly-14.attempt", "{}");
+    sessionStorage.setItem("parikshaa.contest.weekly-13.device", "tab-1234abcd");
+    forgetAttempts();
+    expect(sessionStorage.getItem("parikshaa.contest.weekly-13.attempt")).toBeNull();
+    expect(sessionStorage.getItem("parikshaa.contest.weekly-14.attempt")).toBeNull();
+    expect(sessionStorage.getItem("parikshaa.contest.weekly-13.device")).toBe("tab-1234abcd");
   });
 });
 
@@ -137,6 +272,59 @@ describe("the phone step", () => {
     expect(api.calls.find((c) => c.path.endsWith("/eye/confirm"))?.body).toEqual({ yes: true });
     await userEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(done).toHaveBeenCalled();
+  });
+});
+
+describe("the phone step, from a reload or a phone gone quiet", () => {
+  const eyeLink = { code: "PRKS-ABCDEFGHJK", url: "https://parikshaa.test/eye", expiresAt: new Date(Date.now() + 300_000).toISOString(), qr: { size: 3, modules: ["101", "010", "101"] } };
+  const stateOf = (state: EyeState["state"]): EyeState => ({ state, phoneLabel: null, lastPhotoAt: null, required: true, claimedAt: null, confirmedAt: null, expiresAt: eyeLink.expiresAt });
+  const show = () =>
+    render(
+      wrap(
+        <ContestProvider site={SITE}>
+          <EyeStep client={new ContestClient(SITE, { attempt: () => "attempt-token", device: () => "tab-1" })} onDone={() => undefined} />
+        </ContestProvider>,
+      ),
+    );
+
+  it("makes a new code after a reload while it waited: the code is shown only when made", async () => {
+    let state = stateOf("waiting");
+    const api = fakeApi({
+      "GET /attempts/me/eye": () => ({ body: state }),
+      "POST /attempts/me/eye-link": () => {
+        state = stateOf("waiting");
+        return { body: eyeLink };
+      },
+    });
+    show();
+    expect(await screen.findByRole("img", { name: "QR code, hidden until you show it" })).toBeInTheDocument();
+    expect(api.calls.filter((c) => c.path === "/attempts/me/eye-link")).toHaveLength(1);
+  });
+
+  it("offers a new code when making one failed, and another phone when the paired one went quiet", async () => {
+    let fail = true;
+    let state = stateOf("none");
+    fakeApi({
+      "GET /attempts/me/eye": () => ({ body: state }),
+      "POST /attempts/me/eye-link": () => (fail ? { status: 503, body: { error: "unavailable" } } : { body: eyeLink }),
+      "DELETE /attempts/me/eye": () => {
+        state = stateOf("none");
+        return { status: 204 };
+      },
+    });
+    const view = show();
+    await userEvent.click(await screen.findByRole("button", { name: "Make a new code" }));
+    expect(screen.getAllByText(/Could not make a code/).length).toBeGreaterThan(0);
+    fail = false;
+    await userEvent.click(screen.getByRole("button", { name: "Make a new code" }));
+    expect(await screen.findByRole("img", { name: "QR code, hidden until you show it" })).toBeInTheDocument();
+    view.unmount();
+
+    state = { ...stateOf("lost"), lastPhotoAt: new Date(Date.now() - 90_000).toISOString() };
+    show();
+    expect(await screen.findByText(/The phone lost contact/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Change phone" }));
+    expect(await screen.findByRole("img", { name: "QR code, hidden until you show it" })).toBeInTheDocument();
   });
 });
 

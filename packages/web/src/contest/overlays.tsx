@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { Camera, Maximize, Megaphone, Monitor, MonitorUp, Pause, Smartphone, TriangleAlert } from "lucide-react";
+import { Camera, Maximize, Megaphone, Monitor, MonitorUp, Pause, Send, Smartphone, TriangleAlert } from "lucide-react";
 import type { CandidateWarning } from "./client.ts";
 import { cx } from "./parts.tsx";
 import "./contest-live.css";
@@ -53,6 +53,19 @@ export function FullscreenOverlay({ exits, limit, onReturn, refused }: { readonl
       <p>The contest is taken in full screen. Every exit is recorded for a reviewer; the clock is still running.</p>
       {last ? <p className="ct-t-red"><b>The next exit submits your contest.</b> An invigilator can reopen it, with a reason.</p> : null}
       {refused === true ? <p className="ct-t-red">The browser did not go full screen. Press the button again, or press F11.</p> : null}
+    </Overlay>
+  );
+}
+
+/**
+ * The exits from full screen reached the contest's limit (§6.3): the contest is being submitted, and nothing else can
+ * be done. Without a network it waits, and tries again until it goes; an invigilator can reopen it.
+ */
+export function AutoSubmitOverlay({ waiting }: { readonly waiting: boolean }) {
+  return (
+    <Overlay icon={<Send />} tone="red" title="Your contest is being submitted">
+      <p>You left full screen as many times as this contest allows, so it is submitted now. Your last submission on each problem stands. An invigilator can reopen it, with a reason.</p>
+      {waiting ? <p className="ct-t-red">It has not reached Parikshaa yet: it tries again by itself. Keep this page open and check the network.</p> : null}
     </Overlay>
   );
 }

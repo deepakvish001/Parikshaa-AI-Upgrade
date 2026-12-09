@@ -13,13 +13,15 @@ import { at, attempt, board, brief, fakeApi, NOTICE, REGISTERED, renderApp, SESS
  * the lobby before it opens; a phone. axe finding nothing serious.
  */
 
+/** What stops a stream, as the browser's "Stop sharing" or an unplugged camera would: each listener the page gave. */
+const ended = vi.hoisted(() => ({ camera: [] as (() => void)[], screen: [] as (() => void)[] }));
 vi.mock("../camera.ts", () => ({
   CameraUnavailable: class extends Error {},
-  openCamera: vi.fn(async () => ({ stream: {} as MediaStream, capture: () => "x".repeat(200), onEnded: () => undefined, stop: () => undefined })),
+  openCamera: vi.fn(async () => ({ stream: {} as MediaStream, capture: () => "x".repeat(200), onEnded: (l: () => void) => ended.camera.push(l), stop: () => undefined })),
 }));
 vi.mock("../screen.ts", () => ({
   ScreenShareUnavailable: class extends Error {},
-  shareScreen: vi.fn(async () => ({ onEnded: () => undefined, stop: () => undefined })),
+  shareScreen: vi.fn(async () => ({ onEnded: (l: () => void) => ended.screen.push(l), stop: () => undefined })),
   extendedDisplay: () => false,
   onDisplaysChange: () => () => undefined,
 }));
@@ -35,11 +37,20 @@ const BRIEF = `GET /practice/${SITE}/proctored-contests/${SLUG}`;
 const ENTER = `POST /practice/${SITE}/proctored-contests/${SLUG}/enter`;
 const ATTEMPT = "GET /attempts/me/contest";
 
+/** Strict as far as this page can proctor it (proctor-seam.ts seamGaps): the camera for the photo ID, the screen. */
+const STRICTISH = { ...PROCTORING_PRESETS.strict, snapshotEverySeconds: null, screenSnapshotEverySeconds: null, faceCheck: false, clipboard: "record" as const };
+/** Registered, the system check run. */
+const CHECKED = { ...REGISTERED, checkedAt: new Date().toISOString(), checkOk: true };
+/** The attempt this tab entered, kept as the page keeps it. */
+const keep = (token = "attempt-token") => sessionStorage.setItem(`parikshaa.contest.${SLUG}.attempt`, JSON.stringify({ token, attemptId: "at1", registrationId: REGISTERED.id }));
+const proctorEvents = () => api.calls.filter((c) => c.path === "/attempts/me/proctor-events").flatMap((c) => (c.body as { events: { kind: string; detail?: unknown }[] }).events);
+
 /** A contest whose lobby is open: it starts in ten minutes. */
 function lobbyBrief(extra: Partial<ContestBrief> = {}): ContestBrief {
   const now = Date.now();
   return brief({
-    registration: REGISTERED,
+    proctoring: STRICTISH,
+    registration: CHECKED,
     startsAt: new Date(now + 10 * 60_000).toISOString(),
     endsAt: new Date(now + 100 * 60_000).toISOString(),
     lobbyOpensAt: new Date(now - 20 * 60_000).toISOString(),
@@ -69,6 +80,8 @@ function routes(b: ContestBrief, extra: Parameters<typeof fakeApi>[0] = {}) {
     "GET /attempts/me/contest/board": () => ({ body: board() }),
     "GET /attempts/me/contest/clarifications": () => ({ body: { clarifications: [] } }),
     "GET /attempts/me/announcements": () => ({ body: { announcements: [] } }),
+    "POST /attempts/me/proctor-events": () => ({ status: 202, body: { ok: true } }),
+    "GET /attempts/me": () => ({ body: { drafts: [], answers: [] } }),
     ...extra,
   });
 }
@@ -79,6 +92,10 @@ function fakeFullscreen() {
   Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => element });
   document.documentElement.requestFullscreen = vi.fn(async () => {
     element = document.documentElement;
+    document.dispatchEvent(new Event("fullscreenchange"));
+  });
+  document.exitFullscreen = vi.fn(async () => {
+    element = null;
     document.dispatchEvent(new Event("fullscreenchange"));
   });
   return {
@@ -92,6 +109,8 @@ function fakeFullscreen() {
 beforeEach(() => {
   started = false;
   identity = true;
+  ended.camera.length = 0;
+  ended.screen.length = 0;
   localStorage.clear();
   sessionStorage.clear();
   localStorage.setItem(SESSION_KEY, "pl_good");
@@ -151,7 +170,7 @@ describe("the lobby", () => {
     const full = fakeFullscreen();
     const b = lobbyBrief({ proctoring: PROCTORING_PRESETS.standard, preset: "standard", startsAt: new Date(Date.now() + 1500).toISOString() });
     routes(b);
-    sessionStorage.setItem(`parikshaa.contest.${SLUG}.attempt`, JSON.stringify({ token: "attempt-token", attemptId: "at1" }));
+    keep();
     renderApp();
     // A reload: the attempt is kept, so the notice is not asked again; the devices step only goes on.
     await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
@@ -216,7 +235,7 @@ describe("the lobby", () => {
     const b = lobbyBrief({
       proctoring: PROCTORING_PRESETS.standard,
       preset: "standard",
-      registration: { ...REGISTERED, adultDeclared: false, birthYear: 2010, guardian: { required: true, state: "none", channel: null, contactMasked: null, guardianName: null, codeExpiresAt: null, sendsLeft: 5, triesLeft: 5, decidedAt: null } },
+      registration: { ...CHECKED, adultDeclared: false, birthYear: 2010, guardian: { required: true, state: "none", channel: null, contactMasked: null, guardianName: null, codeExpiresAt: null, sendsLeft: 5, triesLeft: 5, decidedAt: null } },
     });
     let state: "none" | "pending" | "given" = "none";
     const view = (s: typeof state) => ({ required: true, state: s, channel: "email", contactMasked: "m***@example.com", guardianName: "Meena", codeExpiresAt: new Date(Date.now() + 86_400_000).toISOString(), sendsLeft: 4, triesLeft: 5, decidedAt: null, notice: null });
@@ -255,7 +274,7 @@ describe("the lobby", () => {
         return { body: { attemptToken: "attempt-token-2", attemptId: "at1", resumed: true, revealAt: b.startsAt, endsAt: b.endsAt } };
       },
     });
-    sessionStorage.setItem(`parikshaa.contest.${SLUG}.attempt`, JSON.stringify({ token: "attempt-token", attemptId: "at1" }));
+    keep();
     renderApp();
     const screenOver = await screen.findByRole("alertdialog", { name: "This contest is open on another device" });
     await userEvent.click(within(screenOver).getByRole("button", { name: "Bring it back here" }));
@@ -277,5 +296,128 @@ describe("the lobby", () => {
     fakeApi();
     renderApp();
     expect(await screen.findByRole("heading", { name: "Sign in to enter the contest" })).toBeInTheDocument();
+  });
+});
+
+describe("coming back, and who may", () => {
+  it("lets a learner who entered come back to their attempt after late entry closed, and no one else", async () => {
+    const now = Date.now();
+    const times = { startsAt: new Date(now - 40 * 60_000).toISOString(), lateEntryUntil: new Date(now - 25 * 60_000).toISOString(), lobbyOpensAt: new Date(now - 70 * 60_000).toISOString(), endsAt: new Date(now + 50 * 60_000).toISOString() };
+    routes(lobbyBrief({ proctoring: PROCTORING_PRESETS.standard, preset: "standard", ...times }));
+    const first = renderApp();
+    expect(await screen.findByRole("heading", { name: "Late entry has closed" })).toBeInTheDocument();
+    first.unmount();
+
+    // The tab closed and opened again: nothing kept on it, the attempt made before.
+    routes(lobbyBrief({ proctoring: PROCTORING_PRESETS.standard, preset: "standard", ...times, registration: { ...CHECKED, entered: true } }), {
+      [ENTER]: () => ({ body: { attemptToken: "attempt-token", attemptId: "at1", resumed: true, revealAt: times.startsAt, endsAt: times.endsAt } }),
+    });
+    renderApp();
+    await userEvent.click(await screen.findByRole("checkbox", { name: /I have read the notice/ }));
+    await userEvent.click(screen.getByRole("button", { name: "I agree" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    expect(await screen.findByRole("heading", { name: "The contest has started" })).toBeInTheDocument();
+    expect(api.calls.filter((c) => c.path.endsWith("/enter"))).toHaveLength(1);
+  });
+
+  it("never hands one learner's kept attempt to another who signs in on the same tab", async () => {
+    sessionStorage.setItem(`parikshaa.contest.${SLUG}.attempt`, JSON.stringify({ token: "someone-elses", attemptId: "at9", registrationId: "r-other" }));
+    routes(lobbyBrief({ proctoring: PROCTORING_PRESETS.standard, preset: "standard" }));
+    renderApp();
+    expect(await screen.findByRole("checkbox", { name: /I have read the notice/ })).toBeInTheDocument();
+    expect(api.calls.some((c) => c.auth === "Bearer someone-elses")).toBe(false);
+    expect(sessionStorage.getItem(`parikshaa.contest.${SLUG}.attempt`)).toBeNull();
+  });
+
+  it("asks for the system check before the lobby", async () => {
+    routes(lobbyBrief({ proctoring: PROCTORING_PRESETS.standard, preset: "standard", registration: REGISTERED }));
+    renderApp();
+    expect(await screen.findByRole("heading", { name: "Run the system check first" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Run the system check" })).toHaveAttribute("href", `/practice/${SITE}/contest/${SLUG}/check`);
+  });
+
+  it("does not open a contest whose proctoring this site cannot do yet, and sends nothing", async () => {
+    routes(lobbyBrief({ proctoring: PROCTORING_PRESETS.strict }));
+    keep();
+    renderApp();
+    expect(await screen.findByRole("heading", { name: "This contest cannot be taken on this site yet" })).toBeInTheDocument();
+    expect(screen.getByText(/webcam photos, pictures of the shared screen, the face check and refusing pastes from outside the page/)).toBeInTheDocument();
+    expect(api.calls.some((c) => c.path.startsWith("/attempts/me"))).toBe(false);
+  });
+});
+
+describe("the live contest's ways out", () => {
+  /** Into the workspace from a kept attempt: the devices, then full screen and the start. */
+  async function toWorkspace(proctoring: ContestBrief["proctoring"], extra: Parameters<typeof fakeApi>[0] = {}) {
+    const full = fakeFullscreen();
+    started = true;
+    routes(lobbyBrief({ proctoring, preset: "custom" }), extra);
+    keep();
+    renderApp();
+    expect(await screen.findByRole("heading", { name: "Turn on your devices" })).toBeInTheDocument();
+    for (const name of ["Camera", "Share your entire screen"]) {
+      const item = screen.queryByText(name)?.closest("li");
+      if (item != null) {
+        await userEvent.click(within(item).getByRole("button", { name: "Turn on" }));
+        expect(await within(item).findByText("On")).toBeInTheDocument();
+      }
+    }
+    await userEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Go full screen and start" }));
+    expect(await screen.findByRole("heading", { name: "A. Pair with target sum A" })).toBeInTheDocument();
+    return full;
+  }
+
+  it("keeps the workspace when the camera or the share stops: its overlay, the stop reported, and exits still counted", async () => {
+    const full = await toWorkspace({ ...PROCTORING_PRESETS.standard, screenShare: true, identity: true });
+    act(() => ended.camera.forEach((l) => l()));
+    expect(await screen.findByRole("alertdialog", { name: "The camera stopped" })).toBeInTheDocument();
+    act(() => ended.screen.forEach((l) => l()));
+    expect(await screen.findByRole("alertdialog", { name: "Screen share stopped" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Turn on your devices" })).not.toBeInTheDocument();
+    expect(document.querySelector(".ct-ws")).toHaveAttribute("inert");
+    await waitFor(() => expect(proctorEvents().map((e) => e.kind)).toEqual(["camera_off", "screen_share_off"]));
+    await act(async () => full.leave());
+    expect(await screen.findByRole("alertdialog", { name: "Full screen left (1)" })).toBeInTheDocument();
+    await waitFor(() => expect(proctorEvents().at(-1)).toMatchObject({ kind: "fullscreen_exit", detail: { n: 1 } }));
+  });
+
+  it("counts leaving the contest as an exit from full screen, reported before the page goes, once", async () => {
+    await toWorkspace(PROCTORING_PRESETS.standard);
+    await userEvent.click(screen.getByRole("link", { name: "Leave the contest" }));
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Leave the contest?" })).getByRole("button", { name: "Leave" }));
+    await waitFor(() => expect(window.location.pathname).toBe(`/practice/${SITE}/contest/${SLUG}`));
+    expect(proctorEvents()).toEqual([{ kind: "fullscreen_exit", clientAt: expect.any(Number), detail: { n: 1, how: "leave" } }]);
+    expect(JSON.parse(localStorage.getItem("parikshaa.contest.at1.fullscreen")!)).toEqual({ counted: 1, inFullscreen: false });
+  });
+
+  it("counts a reload from full screen as an exit, and goes on from the count kept", async () => {
+    localStorage.setItem("parikshaa.contest.at1.fullscreen", JSON.stringify({ counted: 1, inFullscreen: true }));
+    routes(lobbyBrief({ proctoring: PROCTORING_PRESETS.standard, preset: "standard" }));
+    keep();
+    renderApp();
+    await waitFor(() => expect(proctorEvents()).toEqual([{ kind: "fullscreen_exit", clientAt: expect.any(Number), detail: { n: 2, how: "reload" } }]));
+  });
+
+  it("at the limit, submits by itself, its events first, and tries again until it goes", async () => {
+    localStorage.setItem("parikshaa.contest.at1.fullscreen", JSON.stringify({ counted: 2, inFullscreen: false }));
+    let submits = 0;
+    routes(lobbyBrief({ proctoring: { ...PROCTORING_PRESETS.standard, fullscreen: { enforce: true, autoSubmitAfter: 2 } }, preset: "custom" }), {
+      "POST /attempts/me/submit": () => {
+        submits += 1;
+        return submits === 1 ? { status: 503, body: { error: "unavailable" } } : { body: { ok: true } };
+      },
+    });
+    keep();
+    renderApp();
+    const overlay = await screen.findByRole("alertdialog", { name: "Your contest is being submitted" });
+    expect(await within(overlay).findByText(/tries again by itself/)).toBeInTheDocument();
+    await waitFor(() => expect(window.location.pathname).toBe(`/practice/${SITE}/contest/${SLUG}/result`), { timeout: 10_000 });
+    expect(submits).toBe(2);
+    const paths = api.calls.map((c) => c.path);
+    expect(paths.indexOf("/attempts/me/proctor-events")).toBeLessThan(paths.indexOf("/attempts/me/submit"));
+    expect(proctorEvents()).toContainEqual({ kind: "auto_submit", clientAt: expect.any(Number), detail: { reason: "fullscreen_exits", n: 2 } });
+    // Submitted: the count kept is let go, so a reopened attempt is not submitted again at once.
+    expect(JSON.parse(localStorage.getItem("parikshaa.contest.at1.fullscreen")!)).toEqual({ counted: 0, inFullscreen: false });
   });
 });

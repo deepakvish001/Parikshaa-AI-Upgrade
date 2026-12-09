@@ -12,7 +12,7 @@ import type { AttemptProblem, CandidateWarning, Clarification, ContestAttempt, C
 import { BoardView } from "./ContestBoard.tsx";
 import { contestKey, useContest } from "./context.tsx";
 import { ComputerOnly, LOBBY_MIN_WIDTH } from "./Lobby.tsx";
-import { CameraOffOverlay, EyeLostBanner, FullscreenOverlay, PausedOverlay, SecondScreenOverlay, ShareStoppedOverlay, WarningDialog } from "./overlays.tsx";
+import { AutoSubmitOverlay, CameraOffOverlay, EyeLostBanner, FullscreenOverlay, PausedOverlay, SecondScreenOverlay, ShareStoppedOverlay, WarningDialog } from "./overlays.tsx";
 import { Badge, codeOf, count, cx } from "./parts.tsx";
 import type { ProctorView } from "./proctor-seam.ts";
 import { clockOf, leftInWords, timeOf, useServerNow } from "./time.ts";
@@ -57,8 +57,16 @@ export interface WorkspaceProps {
   readonly onRefresh: () => void;
   readonly onAttemptError: (error: unknown) => void;
   readonly onLetter: (letter: string) => void;
-  readonly onLeave: () => void;
+  /** Leave for the contest's page (the proctoring has counted it first, ContestLive.tsx). */
+  readonly onLeave: () => Promise<void> | void;
   readonly onFinished: () => void;
+  /**
+   * The exits from full screen reached the contest's limit, and ContestLive submits it: "busy" while it goes, "waiting"
+   * while it waits for the network to try again. The workspace is covered meanwhile.
+   */
+  readonly autoSubmit?: "no" | "busy" | "waiting";
+  /** Filled by the workspace: send the code's edits that wait, before an automatic submit. */
+  readonly flushCode?: { current: (() => Promise<void>) | null };
 }
 
 /** A verdict as a learner reads it. */
@@ -133,6 +141,18 @@ function saveKept(attemptId: string, letter: string, kept: Kept): void {
 
 const FIRST_KEY = "parikshaa.contest.workspace-seen";
 
+/** A change this soon after a paste in the editor is the paste's (CodeAnswer's window). */
+const PASTE_MS = 300;
+
+/**
+ * The code after the language changes: the new language's starter only where the learner has written nothing (the
+ * editor empty, or the old language's starter as it was); anything they wrote stays, as in Learn and the exam.
+ */
+function switchedSource(question: CandidateCodeQuestion, code: Kept, language: string): string {
+  const untouched = code.source.trim() === "" || code.source === starterIn(question, code.language);
+  return untouched ? starterIn(question, language) : code.source;
+}
+
 /** Why Run or Submit was refused, in the learner's words. */
 function refusalOf(error: unknown): string {
   const code = codeOf(error);
@@ -151,7 +171,7 @@ function refusalOf(error: unknown): string {
   );
 }
 
-export function ContestWorkspace({ slug, client, attempt, policy, proctor, blocked, onRefresh, onAttemptError, onLetter, onLeave, onFinished }: WorkspaceProps) {
+export function ContestWorkspace({ slug, client, attempt, policy, proctor, blocked, onRefresh, onAttemptError, onLetter, onLeave, onFinished, autoSubmit = "no", flushCode }: WorkspaceProps) {
   const { site, theme } = useContest();
   const queryClient = useQueryClient();
   const narrow = useMedia(`(max-width: ${LOBBY_MIN_WIDTH - 1}px)`);
@@ -200,19 +220,25 @@ export function ContestWorkspace({ slug, client, attempt, policy, proctor, block
   const code = codes[letter] ?? (question === undefined ? { language: "python", source: "" } : loadKept(attempt.attemptId, letter, question, languages));
   const timeline = useMemo(() => new TimelineSender((questionId, ops) => client.timeline(questionId, ops)), [client]);
   const lastText = useRef<Record<string, string>>({});
+  // When a paste last reached the editor: the change it makes is marked so, as the exam's editor does (CodeAnswer), so
+  // the server never reads pasted text as typing faster than a person types (§6.2, typing_burst).
+  const pastedAt = useRef(0);
   const draftTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   useEffect(() => {
     const timer = setInterval(() => void timeline.flush(), 5000);
+    if (flushCode !== undefined) flushCode.current = () => timeline.flush();
     return () => {
       clearInterval(timer);
+      if (flushCode !== undefined) flushCode.current = null;
       void timeline.flush();
     };
-  }, [timeline]);
+  }, [timeline, flushCode]);
   const edit = (next: Kept) => {
     if (question === undefined) return;
     const before = lastText.current[letter] ?? code.source;
-    const op = next.language !== code.language ? { t: Date.now(), at: 0, del: 0, ins: next.source, reset: true } : diffOp(before, next.source, Date.now());
-    if (op !== null) timeline.record(question.id, op);
+    const now = Date.now();
+    const op = next.language !== code.language ? { t: now, at: 0, del: 0, ins: next.source, reset: true } : diffOp(before, next.source, now);
+    if (op !== null) timeline.record(question.id, op.reset !== true && now - pastedAt.current < PASTE_MS ? { ...op, paste: true } : op);
     lastText.current[letter] = next.source;
     setCodes((was) => ({ ...was, [letter]: next }));
     saveKept(attempt.attemptId, letter, next);
@@ -319,29 +345,41 @@ export function ContestWorkspace({ slug, client, attempt, policy, proctor, block
 
   // --- finishing ---------------------------------------------------------------------------------------------------
   const [finishing, setFinishing] = useState<"no" | "ask" | "busy" | "failed">("no");
-  const [leaving, setLeaving] = useState(false);
-  const finish = async (automatic: boolean) => {
+  const [leaving, setLeaving] = useState<"no" | "ask" | "busy">("no");
+  const finish = async () => {
     setFinishing("busy");
     await timeline.flush();
+    // The server refuses events on a submitted attempt: what waits goes first.
+    await proctor.flush();
     try {
       await client.finish();
       onFinished();
     } catch (error) {
       onAttemptError(error);
       if (codeOf(error) === "attempt_closed") onFinished();
-      else setFinishing(automatic ? "no" : "failed");
+      else setFinishing("failed");
     }
   };
+  // The automatic submit at the limit is ContestLive's (it also runs in the lobby, after a reload).
   const limit = policy.fullscreen?.autoSubmitAfter ?? null;
-  const autoSent = useRef(false);
+  const leave = async () => {
+    setLeaving("busy");
+    await timeline.flush();
+    await onLeave();
+    setLeaving("no");
+  };
+
+  // Back, while the contest runs, asks as Leave does: the page stays until the learner says so (§6.3).
   useEffect(() => {
-    if (limit === null || proctor.exits < limit || autoSent.current) return;
-    autoSent.current = true;
-    proctor.report([{ kind: "auto_submit", clientAt: Date.now(), detail: { reason: "fullscreen_exits", n: proctor.exits } }]);
-    void finish(true);
-    // When the count reaches the limit.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [proctor.exits, limit]);
+    const here = window.location.href;
+    window.history.pushState(window.history.state, "", here);
+    const onPop = () => {
+      window.history.pushState(window.history.state, "", here);
+      setLeaving((was) => (was === "no" ? "ask" : was));
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
   const timeUp = left <= 0;
   useEffect(() => {
     if (timeUp) {
@@ -357,6 +395,7 @@ export function ContestWorkspace({ slug, client, attempt, policy, proctor, block
   const outOfFullscreen = policy.fullscreen?.enforce === true && !proctor.fullscreen;
   const overlay: ReactNode =
     blocked ? null
+    : autoSubmit !== "no" ? <AutoSubmitOverlay waiting={autoSubmit === "waiting"} />
     : paused ? <PausedOverlay />
     : outOfFullscreen ? (
       <FullscreenOverlay
@@ -371,7 +410,7 @@ export function ContestWorkspace({ slug, client, attempt, policy, proctor, block
     : policy.singleScreen === "require" && proctor.secondScreen ? <SecondScreenOverlay />
     : unread !== null ? <WarningDialog warning={unread} busy={acking} onAck={() => void ack(unread)} />
     : null;
-  const covered = blocked || overlay !== null || finishing === "ask" || leaving || timeUp;
+  const covered = blocked || overlay !== null || finishing !== "no" || leaving !== "no" || timeUp;
 
   // --- panes ---------------------------------------------------------------------------------------------------------
   const { open, toggle } = usePanes<PaneId>({ list: true, stmt: true, code: true, ai: false });
@@ -413,7 +452,7 @@ export function ContestWorkspace({ slug, client, attempt, policy, proctor, block
         <FocusBar
           back={{ href: `/practice/${site}/contest/${slug}`, label: "Leave the contest", onNavigate: (event) => {
             event.preventDefault();
-            setLeaving(true);
+            setLeaving("ask");
           } }}
           title={attempt.contest.title}
           sub={sub}
@@ -500,7 +539,7 @@ export function ContestWorkspace({ slug, client, attempt, policy, proctor, block
                     </span>
                     <label className="ct-lang">
                       <span className="ct-sr">Language</span>
-                      <select value={code.language} onChange={(e) => question !== undefined && edit({ language: e.target.value, source: codes[letter]?.language === e.target.value ? code.source : starterIn(question, e.target.value) })}>
+                      <select value={code.language} onChange={(e) => question !== undefined && edit({ language: e.target.value, source: switchedSource(question, code, e.target.value) })}>
                         {languages.map((l) => (
                           <option key={l} value={l}>
                             {LANGUAGE_NAMES[l] ?? l}
@@ -509,7 +548,7 @@ export function ContestWorkspace({ slug, client, attempt, policy, proctor, block
                       </select>
                     </label>
                   </PaneHead>
-                  <div className="ct-editor" data-content>
+                  <div className="ct-editor" data-content onPasteCapture={() => (pastedAt.current = Date.now())}>
                     <Suspense fallback={<p className="ct-pad ct-muted">Loading the editor…</p>}>
                       <CodeEditor
                         value={code.source}
@@ -603,7 +642,7 @@ export function ContestWorkspace({ slug, client, attempt, policy, proctor, block
         />
       </div>
       {overlay}
-      {timeUp ? (
+      {autoSubmit !== "no" ? null : timeUp ? (
         <Dialog label="Time is up" onClose={onFinished} dismissable={false} className="ct-dialog">
           <h2 className="ct-card-title">Time is up</h2>
           <p>The contest has ended for you. Your last submission on each problem stands.</p>
@@ -630,29 +669,30 @@ export function ContestWorkspace({ slug, client, attempt, policy, proctor, block
             <button type="button" className="ct-btn" disabled={finishing === "busy"} onClick={() => setFinishing("no")}>
               Keep going
             </button>
-            <button type="button" className="ct-btn ct-btn-danger" disabled={finishing === "busy"} onClick={() => void finish(false)}>
+            <button type="button" className="ct-btn ct-btn-danger" disabled={finishing === "busy"} onClick={() => void finish()}>
               Finish now
             </button>
           </div>
         </Dialog>
-      ) : leaving ? (
-        <Dialog label="Leave the contest?" onClose={() => setLeaving(false)} className="ct-dialog">
+      ) : leaving !== "no" ? (
+        <Dialog label="Leave the contest?" onClose={() => setLeaving("no")} dismissable={leaving !== "busy"} className="ct-dialog">
           <h2 className="ct-card-title">Leave the contest?</h2>
-          <p>The clock keeps running while you are away, and leaving is recorded. You can come back while it runs.</p>
+          <p>
+            The clock keeps running while you are away.
+            {policy.fullscreen?.enforce === true && !outOfFullscreen ? " Leaving counts as an exit from full screen, and is recorded." : ""} You can come back while it
+            runs.
+          </p>
+          {limit !== null && policy.fullscreen?.enforce === true && !outOfFullscreen && proctor.exits >= limit - 1 ? (
+            <p className="ct-t-red">
+              <b>Leaving now submits your contest:</b> it would be exit {limit} of {limit}.
+            </p>
+          ) : null}
           <div className="ct-dialog-actions">
-            <button type="button" className="ct-btn ct-btn-pri" onClick={() => setLeaving(false)}>
+            <button type="button" className="ct-btn ct-btn-pri" disabled={leaving === "busy"} onClick={() => setLeaving("no")}>
               Stay
             </button>
-            <button
-              type="button"
-              className="ct-btn"
-              onClick={() => {
-                proctor.expectExit("leaving");
-                void timeline.flush();
-                onLeave();
-              }}
-            >
-              Leave
+            <button type="button" className="ct-btn" disabled={leaving === "busy"} onClick={() => void leave()}>
+              {leaving === "busy" ? "Leaving…" : "Leave"}
             </button>
           </div>
         </Dialog>
