@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId } from "@parikshaa/core";
 import { MemoryBlobs } from "@parikshaa/store";
-import { MemoryStreamingBlobs, streamingOf, streams, SupabaseStorage, storageFromEnv, testsStorageFromEnv, UPLOAD_CHUNK_BYTES } from "./storage.js";
+import { MemoryStreamingBlobs, StorageTooLarge, streamingOf, streams, SupabaseStorage, storageFromEnv, testsStorageFromEnv, UPLOAD_CHUNK_BYTES } from "./storage.js";
 import { TestSets } from "./test-sets.js";
 
 /**
@@ -30,6 +30,8 @@ let objects: Map<string, Buffer>;
 let uploads: Map<string, { object: string; length: number; parts: Buffer[]; offset: number }>;
 /** The next PATCH answers 500: before keeping its bytes ("before"), or after ("after", the answer lost on the way). */
 let failPatch: "before" | "after" | null;
+/** The project's upload limit, as Supabase's (50 MB unless raised): larger objects are refused, as Storage refuses them. */
+let uploadLimit: number;
 
 const body = async (req: IncomingMessage) => {
   const parts: Buffer[] = [];
@@ -43,6 +45,7 @@ beforeEach(async () => {
   objects = new Map();
   uploads = new Map();
   failPatch = null;
+  uploadLimit = Number.POSITIVE_INFINITY;
   server = createServer(async (req, res) => {
     const url = req.url ?? "";
     seen.push({ method: req.method ?? "", url, apikey: req.headers["apikey"] as string | undefined, authorization: req.headers.authorization });
@@ -78,6 +81,8 @@ beforeEach(async () => {
             return [name, Buffer.from(value, "base64").toString("utf8")];
           }),
       );
+      // tus answers 413 when the whole upload would pass the limit.
+      if (Number(req.headers["upload-length"]) > uploadLimit) return send(413, { message: "Maximum size exceeded" });
       const id = `up-${uploads.size + 1}`;
       uploads.set(id, { object: `${meta["bucketName"]}/${meta["objectName"]}`, length: Number(req.headers["upload-length"]), parts: [], offset: 0 });
       return res.writeHead(201, { location: `/storage/v1/upload/resumable/${id}`, "tus-resumable": "1.0.0" }).end();
@@ -185,6 +190,27 @@ describe("Supabase Storage", () => {
     // A stream that gives other than it said is refused.
     await expect(storage.putStream("short", source(Buffer.from("hel")), 5)).rejects.toThrow(/gave 3 bytes/);
     await expect(storage.putStream("long", source(big), big.length - 1)).rejects.toThrow(/more than/);
+  });
+
+  it("says plainly when Storage refuses an object as larger than its upload limit, whole or resumable", async () => {
+    const storage = new SupabaseStorage({ url: base, secretKey: SECRET, bucket: "b" });
+    uploadLimit = UPLOAD_CHUNK_BYTES;
+    const big = Buffer.alloc(UPLOAD_CHUNK_BYTES + 10, 7);
+    async function* once() {
+      yield big;
+    }
+    const refused = await storage.putStream("big", once(), big.length).catch((error: unknown) => error);
+    expect(refused).toBeInstanceOf(StorageTooLarge);
+    expect(refused).toMatchObject({ bytes: big.length });
+    expect(seen.filter((s) => s.method === "PATCH")).toHaveLength(0);
+    // The standard upload says it as a 400 whose body carries 413.
+    const whole = new SupabaseStorage({
+      url: base,
+      secretKey: SECRET,
+      bucket: "b",
+      fetch: async () => new Response(JSON.stringify({ statusCode: "413", error: "Payload too large", message: "The object exceeded the maximum allowed size" }), { status: 400 }),
+    });
+    await expect(whole.put("k", Buffer.alloc(10))).rejects.toBeInstanceOf(StorageTooLarge);
   });
 
   it("goes on with a resumable upload from where Storage got to when a piece fails", async () => {

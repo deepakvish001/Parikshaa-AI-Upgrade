@@ -90,6 +90,30 @@ export function streamingOf(blobs: BlobStore): StreamingBlobs {
   };
 }
 
+/**
+ * Storage refused an object as larger than it takes: Supabase's upload limit is 50 MB unless the project sets it
+ * higher (Storage settings; not on the Free plan), and a bucket may set its own. The operator raises it, or makes the
+ * objects smaller (a contest export's parts: EXPORT_PART_MB).
+ */
+export class StorageTooLarge extends Error {
+  constructor(readonly bytes: number) {
+    super(`Storage refused an object of ${bytes} bytes as larger than its upload limit`);
+    this.name = "StorageTooLarge";
+  }
+}
+
+/** Storage says "too large" as a 413, or as a 400 whose body carries 413. */
+function isTooLarge(status: number, body: string): boolean {
+  if (status === 413) return true;
+  if (status !== 400) return false;
+  try {
+    const parsed = JSON.parse(body) as { statusCode?: string | number; error?: string };
+    return String(parsed.statusCode) === "413" || /payload too large|maximum size/i.test(parsed.error ?? "");
+  } catch {
+    return false;
+  }
+}
+
 /** Storage's resumable uploads (TUS) take an object in pieces of exactly 6 MB, the last one shorter. */
 export const UPLOAD_CHUNK_BYTES = 6 * 1024 * 1024;
 
@@ -163,7 +187,10 @@ export class SupabaseStorage implements StreamingBlobs {
       headers: { "content-type": "application/octet-stream", "x-upsert": "true" },
       body: new Uint8Array(bytes),
     });
-    if (!response.ok) throw new Error(`Storage answered ${response.status} when keeping an object`);
+    if (!response.ok) {
+      if (isTooLarge(response.status, await response.text().catch(() => ""))) throw new StorageTooLarge(bytes.length);
+      throw new Error(`Storage answered ${response.status} when keeping an object`);
+    }
   }
 
   async get(key: string): Promise<Buffer | null> {
@@ -206,8 +233,9 @@ export class SupabaseStorage implements StreamingBlobs {
         "x-upsert": "true",
       },
     });
-    await created.text().catch(() => "");
+    const refusal = await created.text().catch(() => "");
     const location = created.headers.get("location");
+    if (isTooLarge(created.status, refusal)) throw new StorageTooLarge(length);
     if (created.status !== 201 || location === null) throw new Error(`Storage answered ${created.status} when starting an upload`);
     const upload = new URL(location, `${this.#base}/`).toString();
     let offset = 0;
@@ -230,11 +258,13 @@ export class SupabaseStorage implements StreamingBlobs {
           headers: { "tus-resumable": "1.0.0", "upload-offset": String(at), "content-type": "application/offset+octet-stream" },
           body: new Uint8Array(piece.subarray(at - offset)),
         });
-        await sent.text().catch(() => "");
+        const said = await sent.text().catch(() => "");
+        if (isTooLarge(sent.status, said)) throw new StorageTooLarge(end);
         const now = Number(sent.headers.get("upload-offset"));
         if (sent.status === 204 && now === end) return end;
         last = `Storage answered ${sent.status} at ${at} of an upload`;
       } catch (error) {
+        if (error instanceof StorageTooLarge) throw error;
         last = error instanceof Error ? error.message : String(error);
       }
       // Where did it get to? Go on from there, within this piece.
