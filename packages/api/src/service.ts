@@ -1,4 +1,5 @@
 import type Anthropic from "@anthropic-ai/sdk";
+import { createHash } from "node:crypto";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 import {
@@ -11,6 +12,9 @@ import {
   languagesOf,
   limitsFor,
   scoreTests,
+  sampleTests,
+  hasTests,
+  type CodeTest,
   type CodeAnswer,
   type CodeQuestion,
   paperOf,
@@ -47,6 +51,7 @@ import {
 import type {
   AttemptSummary,
   AuditRecord,
+  CodeCounterStore,
   Dashboard,
   Draft,
   ExamSummary,
@@ -55,9 +60,11 @@ import type {
   UsageReport,
 } from "@parikshaa/store";
 import { AppendRefused, LedgerStore, candidateScope, staffScope } from "@parikshaa/store";
-import { RunnerUnavailable, type CodeRunner, type RunResult, type TestResult } from "@parikshaa/runner";
+import { RunnerUnavailable, stopApplied, type CodeRunner, type RunResult, type StopRule, type TestResult } from "@parikshaa/runner";
 import { assessReply, DEFAULT_MODEL, generateProbe, gradeWithRubric, measure, type EngineOptions, type ReportedUsage } from "@parikshaa/viva";
 import { can, type Actor, type Permission } from "./staff-auth.js";
+import { JudgeQueue, type JudgeOptions } from "./judge-queue.js";
+import type { TestSets } from "./test-sets.js";
 
 /**
  * The orchestration layer: everything the HTTP routes do, minus HTTP.
@@ -92,7 +99,16 @@ export class AttemptError extends Error {
       | "no_tests"
       | "language_not_offered"
       | "too_many_runs"
-      | "assist_unavailable",
+      | "assist_unavailable"
+      // A proctored contest's (docs/learn/CONTEST.md §5.2, §5.4; contest-errors.ts CONTEST_ATTEMPT_STATUS):
+      | "use_contest_route"
+      | "contest_not_started"
+      | "contest_paused"
+      | "managed_by_contest"
+      | "use_contest_entry"
+      | "judging"
+      | "judge_budget_spent"
+      | "not_for_contests",
     message: string,
   ) {
     super(message);
@@ -147,6 +163,46 @@ export interface ServiceOptions {
   readonly departments?: (actor: Actor) => Promise<{ readonly visible: (examId: string) => boolean; readonly of: (examId: string) => string | null }>;
   /** Whether a paper is with its reviewer or approved, and so locked against change (CL60). */
   readonly locked?: (orgId: OrgId, examId: string) => Promise<string | null>;
+  /**
+   * A proctored contest's (docs/learn/CONTEST.md §5.4, §5.5; contest-wiring.ts examContestOptions). The judge's queue,
+   * whose contest lane takes a contest's programs in turns by attempt. Absent with a runner: a queue of its own on it,
+   * with `judgeOptions` (JUDGE_CONCURRENCY...), for contests alone.
+   */
+  readonly judge?: JudgeQueue;
+  readonly judgeOptions?: JudgeOptions;
+  /** Where a problem's stored tests are read from (storedTests): a contest's Submit, and grading. */
+  readonly tests?: TestSets;
+  /** Run and Submit counts that hold across API processes, for contest attempts (attempt_code_counters). */
+  readonly counters?: CodeCounterStore;
+  /**
+   * When a contest exam's problems open, and whether it is paused: the contest's own row says (exam_contests.starts_at),
+   * never the exam. Null: no contest for the exam. Absent: no contest is gated (a server without contests).
+   */
+  readonly contestClock?: (orgId: OrgId, examId: string) => Promise<ContestClock | null>;
+  /** The organisation's exams that are contests', kept out of the exam list. */
+  readonly contestExams?: (orgId: OrgId) => Promise<ReadonlySet<string>>;
+}
+
+/** {@link ServiceOptions.contestClock}: `revealAt` is the contest's start (or never yet, paused before it). */
+export interface ContestClock {
+  readonly revealAt: Timestamp;
+  readonly paused: boolean;
+}
+
+/** An exam that is a proctored contest's: run from the Contests section alone (§5.4). */
+export const isContestExam = (exam: Pick<Exam, "policy">): boolean => exam.policy.mode === "contest";
+
+/** Exam-side changes a contest's own service makes: its permission checked first, a person still named (§5.4). */
+export interface ViaContest {
+  readonly viaContest?: boolean;
+}
+
+/** What a contest's Submit or check ran (§5.5): the tests, what the runner said, and how long it took. */
+export interface ContestJudgement {
+  readonly tests: readonly CodeTest[];
+  readonly result: RunResult;
+  /** The tests' own time added up: the attempt's judge budget counts it. */
+  readonly runnerMs: number;
 }
 
 /** What starting an attempt costs. `consume` is idempotent per attempt; `refund` undoes it for a start that failed. */
@@ -210,8 +266,18 @@ export class ExamService {
   readonly #meter: Meter | null;
   readonly #locked: ((orgId: OrgId, examId: string) => Promise<string | null>) | null;
   readonly #departments: ServiceOptions["departments"] | null;
+  readonly #judge: JudgeQueue | null;
+  #tests: TestSets | null;
+  readonly #counters: CodeCounterStore | null;
+  readonly #contestClock: ServiceOptions["contestClock"] | null;
+  readonly #contestExams: ServiceOptions["contestExams"] | null;
 
   constructor(options: ServiceOptions) {
+    this.#judge = options.judge ?? (options.runner === undefined ? null : new JudgeQueue(options.runner, options.judgeOptions));
+    this.#tests = options.tests ?? null;
+    this.#counters = options.counters ?? null;
+    this.#contestClock = options.contestClock ?? null;
+    this.#contestExams = options.contestExams ?? null;
     this.#meter = options.meter ?? null;
     this.#locked = options.locked ?? null;
     this.#departments = options.departments ?? null;
@@ -238,6 +304,40 @@ export class ExamService {
   #require(actor: Actor, permission: Permission): Scope {
     if (!can(actor, permission)) throw new Forbidden(permission);
     return staffScope(actor.orgId);
+  }
+
+  /** Refuse an exam-side change to a contest's exam: it is run from the Contests section (409 managed_by_contest). */
+  #refuseIfContest(exam: Pick<Exam, "policy"> | null, options: ViaContest = {}): void {
+    if (exam !== null && isContestExam(exam) && options.viaContest !== true) {
+      throw new AttemptError("managed_by_contest", "This exam is a proctored contest's: change it from Contests");
+    }
+  }
+
+  /** A contest attempt's own routes do this (§5.2): the exam's code, answer, assistant and probe routes refuse it. */
+  #refuseContestRoute(context: AttemptContext): void {
+    if (isContestExam(context.definition)) throw new AttemptError("use_contest_route", "This is a proctored contest: use the contest's own Run and Submit");
+  }
+
+  /**
+   * Whether a contest exam's problems are open: from its start, and not while a pause from before it holds them back
+   * (§5.7). True for any other exam, and where the server has no contests.
+   */
+  async #started(orgId: OrgId, exam: Exam): Promise<boolean> {
+    if (!isContestExam(exam) || this.#contestClock === null || this.#contestClock === undefined) return true;
+    const clock = await this.#contestClock(orgId, exam.id);
+    return clock !== null && this.#now() >= clock.revealAt;
+  }
+
+  /** Before the start every route that names a question answers the same, whatever the id (§5.7). */
+  async #refuseBeforeStart(orgId: OrgId, exam: Exam): Promise<void> {
+    if (!(await this.#started(orgId, exam))) throw new AttemptError("contest_not_started", "The contest has not started: its problems open at the start");
+  }
+
+  /** While a contest is paused, nothing is run or submitted (423 contest_paused). */
+  async #refuseWhilePaused(orgId: OrgId, exam: Exam): Promise<void> {
+    if (!isContestExam(exam) || this.#contestClock === null || this.#contestClock === undefined) return;
+    const clock = await this.#contestClock(orgId, exam.id);
+    if (clock?.paused === true) throw new AttemptError("contest_paused", "The contest is paused: an invigilator stopped the clock, and it will be given back");
   }
 
   async #audit(
@@ -327,7 +427,10 @@ export class ExamService {
   async candidateState(access: CandidateAccess): Promise<CandidateState> {
     const scope = candidateOf(access);
     const context = await this.#context(scope, access.attemptId);
-    const { projection, exam } = context;
+    const { projection } = context;
+    // A contest's problems are nobody's before its start: not even their number (§5.7).
+    const hidden = !(await this.#started(access.orgId, context.definition));
+    const exam = hidden ? { ...context.exam, questions: [], sections: [] } : context.exam;
     const open = projection.vivas.find((v) => v.exchange === null);
     const committed = new Map(projection.attempt.responses.map((r) => [r.questionId, r.answer]));
 
@@ -392,6 +495,8 @@ export class ExamService {
    */
   async createExam(actor: Actor, exam: Exam): Promise<void> {
     const scope = this.#require(actor, "exam:write");
+    this.#refuseIfContest(exam);
+    this.#refuseIfContest(await this.#store.loadExam(scope, exam.id));
     const validation = validateExam(exam);
     if (!validation.ok) {
       throw new ExamInvalidError(validation.problems);
@@ -425,12 +530,16 @@ export class ExamService {
    */
   async archiveExam(actor: Actor, id: ExamId, archived: boolean): Promise<void> {
     const scope = this.#require(actor, "exam:write");
+    this.#refuseIfContest(await this.#store.loadExam(scope, id));
     if (!(await this.#store.setExamArchived(scope, id, archived, new Date(this.#now())))) throw new AttemptError("not_found", `No such exam: ${id}`);
     await this.#audit(actor, archived ? "exam.archived" : "exam.restored", id, {});
   }
 
   async listExams(actor: Actor): Promise<readonly (ExamSummary & { readonly department?: string | null })[]> {
-    const exams = await this.#store.listExams(this.#require(actor, "exam:read"));
+    const listed = await this.#store.listExams(this.#require(actor, "exam:read"));
+    // A contest's exam is in Contests, not here (§2.2).
+    const contests = this.#contestExams === null || this.#contestExams === undefined ? null : await this.#contestExams(actor.orgId);
+    const exams = contests === null ? listed : listed.filter((e) => !contests.has(e.id));
     if (this.#departments === null || this.#departments === undefined) return exams;
     const { visible, of } = await this.#departments(actor);
     return exams.filter((e) => visible(e.id)).map((e) => ({ ...e, department: of(e.id) }));
@@ -677,6 +786,7 @@ export class ExamService {
     const scope = candidateOf(access);
     const id = access.attemptId;
     const context = await this.#context(scope, id);
+    this.#refuseContestRoute(context);
     if (context.projection.attempt.state !== "in_progress") {
       throw new AttemptError("invalid_state", `Attempt ${id} is ${context.projection.attempt.state}`);
     }
@@ -729,6 +839,7 @@ export class ExamService {
     const scope = this.#require(actor, "attempt:start");
     const exam = await this.#store.loadExam(scope, examId);
     if (exam === null) throw new AttemptError("not_found", `No such exam: ${examId}`);
+    this.#refuseIfContest(exam);
 
     const id = this.#newId() as AttemptId;
     await this.#meter?.consume(actor.orgId, id);
@@ -827,16 +938,22 @@ export class ExamService {
   // --- candidate: writing ---------------------------------------------------
 
   async submitAnswer(access: CandidateAccess, questionId: QuestionId, answer: string): Promise<void> {
-    const { scope, id, context } = await this.#commit(access, questionId, answer);
+    const { scope, id, context } = await this.#commit(access, questionId, answer, { refuseContest: true });
     const question = context.exam.questions.find((q) => q.id === questionId);
     if (question?.kind === "code") await this.#testOnCommit(scope, id, question, answer);
   }
 
   /** Record an answer, once every rule about when and where it may be given allows it. */
-  async #commit(access: CandidateAccess, questionId: QuestionId, answer: string): Promise<{ scope: Scope; id: AttemptId; context: AttemptContext }> {
+  async #commit(
+    access: CandidateAccess,
+    questionId: QuestionId,
+    answer: string,
+    options: { readonly refuseContest?: boolean; readonly submittedAt?: Timestamp; readonly loaded?: AttemptContext } = {},
+  ): Promise<{ scope: Scope; id: AttemptId; context: AttemptContext }> {
     const scope = candidateOf(access);
     const id = access.attemptId;
-    const context = await this.#context(scope, id);
+    const context = options.loaded ?? (await this.#context(scope, id));
+    if (options.refuseContest === true) this.#refuseContestRoute(context);
     if (context.projection.attempt.state !== "in_progress") {
       throw new AttemptError("invalid_state", `Attempt ${id} is ${context.projection.attempt.state}`);
     }
@@ -852,7 +969,7 @@ export class ExamService {
       if (work.notes.length > MAX_TAKE_HOME_NOTES) throw new AttemptError("invalid_state", "Your notes are too long");
     }
 
-    const submittedAt = this.#now();
+    const submittedAt = options.submittedAt ?? this.#now();
     await this.#appendWhileOpen(scope, id, {
       type: "answer_submitted",
       attemptId: id,
@@ -883,6 +1000,7 @@ export class ExamService {
     const scope = candidateOf(access);
     const id = access.attemptId;
     const context = await this.#context(scope, id);
+    this.#refuseContestRoute(context);
     if (context.projection.attempt.state !== "in_progress") {
       throw new AttemptError("invalid_state", `Attempt ${id} is ${context.projection.attempt.state}`);
     }
@@ -937,6 +1055,7 @@ export class ExamService {
     const scope = candidateOf(access);
     const id = access.attemptId;
     const context = await this.#context(scope, id);
+    this.#refuseContestRoute(context);
     const question = this.#codeQuestion(context.exam, questionId, answer.language);
 
     const key = `${id}\u0000${questionId}`;
@@ -946,7 +1065,7 @@ export class ExamService {
     }
 
     const encoded = encodeCodeAnswer(answer);
-    await this.#commit(access, questionId, encoded);
+    await this.#commit(access, questionId, encoded, { loaded: context });
     this.#submits.set(key, submits);
 
     const tests = question.tests ?? [];
@@ -996,6 +1115,7 @@ export class ExamService {
   async codeSubmissions(access: CandidateAccess, questionId: QuestionId): Promise<readonly CodeSubmission[]> {
     const scope = candidateOf(access);
     const context = await this.#context(scope, access.attemptId);
+    this.#refuseContestRoute(context);
     const question = context.exam.questions.find((q) => q.id === questionId);
     if (question === undefined) throw new AttemptError("unknown_question", `Question ${questionId} is not on this exam`);
     if (question.kind !== "code") throw new AttemptError("not_code", `Question ${questionId} is not a code question`);
@@ -1058,6 +1178,226 @@ export class ExamService {
     };
   }
 
+  // --- a proctored contest's code (docs/learn/CONTEST.md §5.4, §5.5) -----------------------------------------------
+
+  /** Where stored tests are read from, bound once the server has them (contest-wiring.ts): a Submit's, and grading's. */
+  useTests(tests: TestSets): void {
+    this.#tests = tests;
+  }
+
+  /** The contest lane's queue as it stands, for the judge's page (§5.2 #19); null without a runner. */
+  judgeStats(): ReturnType<JudgeQueue["stats"]> | null {
+    return this.#judge?.stats() ?? null;
+  }
+
+  /**
+   * A contest attempt as its contest's service reads it: the paper (problems only once started), where the attempt
+   * stands and its deadline. Refuses an attempt that is not a contest's.
+   */
+  async contestAttempt(access: CandidateAccess): Promise<{
+    readonly exam: Exam;
+    readonly started: boolean;
+    readonly state: AttemptProjection["attempt"]["state"];
+    readonly startedAt: Timestamp;
+    readonly deadline: Timestamp;
+    readonly identityCaptured: boolean;
+    readonly voidReason: string | null;
+    readonly guardianConsent: AttemptProjection["guardianConsent"];
+  }> {
+    const context = await this.#context(candidateOf(access), access.attemptId);
+    if (!isContestExam(context.definition)) throw new AttemptError("invalid_state", "This attempt is not a proctored contest's");
+    const { projection } = context;
+    return {
+      exam: context.exam,
+      started: await this.#started(access.orgId, context.definition),
+      state: projection.attempt.state,
+      startedAt: projection.attempt.startedAt,
+      deadline: deadlineOf(projection, context.exam),
+      identityCaptured: projection.identity !== null,
+      voidReason: projection.voidReason,
+      guardianConsent: projection.guardianConsent,
+    };
+  }
+
+  /** The checks every contest Run and Submit makes, in the order a page meets them (§5.2, §5.6, §5.7). */
+  async #contestCode(access: CandidateAccess, questionId: QuestionId, language: string): Promise<{ context: AttemptContext; question: CodeQuestion }> {
+    const scope = candidateOf(access);
+    const context = await this.#context(scope, access.attemptId);
+    if (!isContestExam(context.definition)) throw new AttemptError("invalid_state", "This attempt is not a proctored contest's");
+    await this.#refuseBeforeStart(access.orgId, context.definition);
+    if (context.projection.attempt.state !== "in_progress") {
+      throw new AttemptError("invalid_state", `Attempt ${access.attemptId} is ${context.projection.attempt.state}`);
+    }
+    await this.#refuseWhilePaused(access.orgId, context.definition);
+    const question = this.#codeQuestion(context.exam, questionId, language);
+    await this.#refuseIfExpired(scope, access.attemptId, context);
+    return { context, question };
+  }
+
+  /**
+   * A contest's Run: on the samples (from the row: Run never reads storage) or on the candidate's own input, in the
+   * judge's contest lane by attempt, counted in the database (MAX_RUNS_PER_QUESTION). Nothing is recorded.
+   */
+  async contestRun(access: CandidateAccess, questionId: QuestionId, answer: CodeAnswer, input?: string): Promise<CandidateRun> {
+    const { question } = await this.#contestCode(access, questionId, answer.language);
+    if (this.#counters !== null) {
+      const runs = await this.#counters.bump(candidateOf(access), access.attemptId, questionId, "runs", MAX_RUNS_PER_QUESTION);
+      if (runs === null) throw new AttemptError("too_many_runs", `At most ${MAX_RUNS_PER_QUESTION} runs per problem`);
+    }
+    const tests =
+      input !== undefined
+        ? [{ id: "custom", input, expected: "" }]
+        : sampleTests(question).map((t, i) => ({ id: `sample-${i + 1}`, input: t.input, expected: t.expected }));
+    const result = await this.#runContest(question, answer, tests, { key: access.attemptId, ownInput: input !== undefined });
+    if (!result.compiled) return { compiled: false, compileOutput: result.compileOutput };
+    return {
+      compiled: true,
+      results: result.tests.map((r, i) => ({
+        input: tests[i]!.input,
+        expectedOutput: input !== undefined ? null : tests[i]!.expected,
+        status: input !== undefined ? (r.status === "passed" || r.status === "wrong_answer" || r.status === "checker_error" ? "ran" : r.status) : r.status,
+        stdout: r.stdout,
+        result: r.result ?? null,
+        stderr: r.stderr,
+        timeMs: r.timeMs,
+        memoryKb: r.memoryKb,
+        checkerMessage: input !== undefined ? null : (r.checkerMessage ?? null),
+      })),
+    };
+  }
+
+  /**
+   * Commit a contest's Submit to the attempt's ledger (answer_submitted, at `submittedAt`: what the board counts, however
+   * long the judge's queue), after the contest's checks and its most submissions a problem, counted in the database
+   * (429 too_many_runs past it). Judging is {@link judgeContest}'s, by the contest's service (§5.5).
+   */
+  async commitContestCode(
+    access: CandidateAccess,
+    questionId: QuestionId,
+    answer: CodeAnswer,
+    options: { readonly submittedAt: Timestamp; readonly maxSubmits: number },
+  ): Promise<{ readonly question: CodeQuestion; readonly examId: ExamId }> {
+    const { context, question } = await this.#contestCode(access, questionId, answer.language);
+    if (this.#counters !== null) {
+      const submits = await this.#counters.bump(candidateOf(access), access.attemptId, questionId, "submits", options.maxSubmits);
+      if (submits === null) throw new AttemptError("too_many_runs", `At most ${options.maxSubmits} submissions per problem`);
+    }
+    await this.#commit(access, questionId, encodeCodeAnswer(answer), { loaded: context, submittedAt: options.submittedAt });
+    return { question, examId: context.definition.id };
+  }
+
+  /**
+   * Judge a contest's code (a Submit, a rejudge, a reference's check) on every test of its question, stored ones read
+   * from storage, in the judge's contest lane under `key`, stopping as `stop` says (§5.5). With a runner that ignores
+   * the rule (Judge0 runs every test at once), the same rule is applied to what it gave back, so a verdict never
+   * depends on the backend. TestsUnavailable and RunnerUnavailable (JudgeBusy among them) are the caller's to handle.
+   */
+  async judgeContest(orgId: OrgId, examId: ExamId, questionId: QuestionId, answer: CodeAnswer, options: { readonly key: string; readonly stop: StopRule | null }): Promise<ContestJudgement> {
+    const definition = await this.#store.loadExam(staffScope(orgId), examId);
+    if (definition === null) throw new AttemptError("not_found", `No such exam: ${examId}`);
+    const question = this.#codeQuestion(definition, questionId, answer.language);
+    return this.judgeQuestion(orgId, question, answer, options);
+  }
+
+  /** {@link judgeContest} for a question in hand (a problem being checked before it is in any exam). */
+  async judgeQuestion(orgId: OrgId, question: CodeQuestion, answer: CodeAnswer, options: { readonly key: string; readonly stop: StopRule | null }): Promise<ContestJudgement> {
+    const tests = await this.#testsOf(orgId, question);
+    if (tests.length === 0) throw new AttemptError("no_tests", "This problem has no tests");
+    const raw = await this.#runContest(question, answer, tests.map((t) => ({ id: t.id, input: t.input, expected: t.expected })), { key: options.key, stop: options.stop });
+    let result: RunResult = raw;
+    if (raw.compiled && options.stop !== null && raw.tests.length === tests.length && raw.stoppedEarly === undefined) {
+      // A runner without the rule ran them all: keep what the rule would have run.
+      const byId = new Map(raw.tests.map((t) => [t.id, t]));
+      const ordered = tests.map((t) => byId.get(t.id)).filter((t): t is TestResult => t !== undefined);
+      const applied = stopApplied(ordered, options.stop);
+      result = { compiled: true, tests: applied.ran.map((r) => r.result), stoppedEarly: applied.stoppedEarly };
+    }
+    const runnerMs = result.compiled ? result.tests.reduce((ms, t) => ms + Math.max(0, t.timeMs), 0) : 0;
+    return { tests, result, runnerMs };
+  }
+
+  /**
+   * The code of a contest submission, from the attempt's ledger (staff's scope): the answer committed at `submittedAt`
+   * whose source has the submission's SHA-256, so two committed in the same millisecond are never taken for each other.
+   */
+  async contestSource(orgId: OrgId, attemptId: AttemptId, questionId: QuestionId, submittedAt: Timestamp, codeSha256?: string): Promise<CodeAnswer | null> {
+    const context = await this.#context(staffScope(orgId), attemptId);
+    const question = context.exam.questions.find((q) => q.id === questionId);
+    if (question === undefined || question.kind !== "code") return null;
+    for (const e of context.entries) {
+      if (e.event.type !== "answer_submitted" || e.event.response.questionId !== questionId || e.event.response.submittedAt !== submittedAt) continue;
+      const answer = decodeCodeAnswer(e.event.response.answer, question);
+      if (codeSha256 === undefined || createHash("sha256").update(answer.source).digest("hex") === codeSha256) return answer;
+    }
+    return null;
+  }
+
+  /**
+   * Store a contest's exam (contest mode), as its contest's service asks after its own permission checks (§5.4). A
+   * draft's may have no problems yet; anything else is checked as every exam is. ExamFrozen once someone has entered.
+   */
+  async saveContestExam(orgId: OrgId, exam: Exam, options: { readonly draft?: boolean } = {}): Promise<void> {
+    if (!isContestExam(exam)) throw new AttemptError("invalid_state", "A contest's exam is in contest mode");
+    const validation = validateExam(exam);
+    const problems = options.draft === true ? (validation.ok ? [] : validation.problems.filter((p) => p.path !== "questions")) : validation.ok ? [] : validation.problems;
+    if (problems.length > 0) throw new ExamInvalidError(problems);
+    await this.#store.createExam(staffScope(orgId), exam);
+  }
+
+  /** A contest's exam, answer key and all (the contest's service, after its own checks). */
+  contestExam(orgId: OrgId, examId: ExamId): Promise<Exam | null> {
+    return this.#store.loadExam(staffScope(orgId), examId);
+  }
+
+  /**
+   * Put a guardian's consent for a learner under 18 on their contest attempt's ledger (§12.2), once, before anything the
+   * candidate does: the lobby calls it as it makes the attempt, and again on every entry until it is there (a start
+   * that died between the two is finished by the next). False when it was there already or the attempt went on.
+   */
+  async recordGuardianConsent(
+    orgId: OrgId,
+    attemptId: AttemptId,
+    consent: { readonly noticeVersion: number; readonly noticeHash: string; readonly channel: "email" | "phone"; readonly agreedAt: Timestamp },
+  ): Promise<boolean> {
+    try {
+      await this.#store.append(staffScope(orgId), attemptId, { type: "guardian_consent_given", attemptId, ...consent }, {
+        guard: (events) =>
+          events.some((e) => e.type === "guardian_consent_given")
+            ? "recorded already"
+            : events.some((e) => e.type !== "attempt_started" && e.type !== "consent_given" && e.type !== "identity_captured" && e.type !== "time_extended")
+              ? "the attempt has gone on"
+              : null,
+      });
+      return true;
+    } catch (error) {
+      if (error instanceof AppendRefused) return false;
+      throw error;
+    }
+  }
+
+  /** Run in the judge's contest lane (or straight on the runner where there is no queue), under `key`. */
+  async #runContest(
+    question: CodeQuestion,
+    answer: CodeAnswer,
+    tests: readonly { id: string; input: string; expected: string }[],
+    options: { readonly key: string; readonly ownInput?: boolean; readonly stop?: StopRule | null },
+  ): Promise<RunResult> {
+    const prepared = runnable(question, answer);
+    const checker = options.ownInput === true && prepared.checker.kind === "custom" ? { kind: "exact" as const } : prepared.checker;
+    const request = {
+      language: answer.language as never,
+      source: prepared.source,
+      tests,
+      checker,
+      ...(prepared.resultMarker === undefined ? {} : { resultMarker: prepared.resultMarker }),
+      ...(question.limits === undefined ? {} : { limits: limitsFor(question, answer.language) }),
+      ...(options.stop === undefined || options.stop === null ? {} : { stop: options.stop }),
+    };
+    if (this.#judge !== null) return this.#judge.run(request, "contest", options.key);
+    if (this.#runner === null) throw new RunnerUnavailable("No code runner is configured");
+    return this.#runner.run(request);
+  }
+
   #codeQuestion(exam: Exam, questionId: QuestionId, language: string): CodeQuestion {
     const question = exam.questions.find((q) => q.id === questionId);
     if (question === undefined) throw new AttemptError("unknown_question", `Question ${questionId} is not on this exam`);
@@ -1098,10 +1438,19 @@ export class ExamService {
     return { score: scoreTests(question, passed), passed: passed.size, total: (question.tests ?? []).length };
   }
 
-  /** Every test of a code question, scored. */
-  async #runAllTests(question: CodeQuestion, answer: string): Promise<{ score: number; passed: number; total: number }> {
-    const result = await this.#run(question, decodeCodeAnswer(answer, question), question.tests ?? []);
-    return this.#summarise(question, result);
+  /** Every test of a code question, scored: stored ones read from storage when the question keeps them there. */
+  async #runAllTests(question: CodeQuestion, answer: string, orgId?: OrgId): Promise<{ score: number; passed: number; total: number }> {
+    const tests = orgId === undefined ? (question.tests ?? []) : await this.#testsOf(orgId, question);
+    const result = await this.#run(question, decodeCodeAnswer(answer, question), tests);
+    const passed = new Set(result.compiled ? result.tests.filter((r) => r.status === "passed").map((r) => r.id) : []);
+    return { score: scoreTests({ ...question, tests }, passed), passed: passed.size, total: tests.length };
+  }
+
+  /** A question's every test: inline, or its stored set (RunnerUnavailable-free: TestsUnavailable when it cannot be had). */
+  async #testsOf(orgId: OrgId, question: CodeQuestion): Promise<readonly CodeTest[]> {
+    if (question.storedTests === undefined) return question.tests ?? [];
+    if (this.#tests === null) throw new RunnerUnavailable("This question's tests are kept in storage, and this server has no test storage set up");
+    return this.#tests.testsOf(orgId, question);
   }
 
   /**
@@ -1166,6 +1515,8 @@ export class ExamService {
     const scope = candidateOf(access);
     const id = access.attemptId;
     const context = await this.#context(scope, id);
+    // Before a contest's start the same answer for any id, right or wrong: no oracle for its question ids (§5.7).
+    await this.#refuseBeforeStart(access.orgId, context.definition);
     if (context.projection.attempt.state !== "in_progress") {
       throw new AttemptError("invalid_state", `Attempt ${id} is ${context.projection.attempt.state}`);
     }
@@ -1240,6 +1591,7 @@ export class ExamService {
     const scope = candidateOf(access);
     const id = access.attemptId;
     const context = await this.#context(scope, id);
+    this.#refuseContestRoute(context);
     const { projection, exam } = context;
     await this.#refuseIfExpired(scope, id, context);
 
@@ -1293,6 +1645,7 @@ export class ExamService {
     const scope = candidateOf(access);
     const id = access.attemptId;
     const context = await this.#context(scope, id);
+    this.#refuseContestRoute(context);
     const viva = context.projection.vivas.find((v) => v.probe.id === probeId);
     if (viva === undefined) throw new AttemptError("unknown_probe", `No probe ${probeId}`);
     if (viva.exchange !== null) {
@@ -1324,6 +1677,7 @@ export class ExamService {
     const scope = candidateOf(access);
     const id = access.attemptId;
     const context = await this.#context(scope, id);
+    this.#refuseContestRoute(context);
     if (context.projection.attempt.state !== "in_progress") {
       throw new AttemptError("invalid_state", `Attempt ${id} is ${context.projection.attempt.state}`);
     }
@@ -1418,8 +1772,8 @@ export class ExamService {
    * authenticated user, and an appeal needs to know whose decision it is
    * contesting.
    */
-  async voidAttempt(actor: Actor, id: AttemptId, reason: string): Promise<void> {
-    const scope = this.#require(actor, "attempt:void");
+  async voidAttempt(actor: Actor, id: AttemptId, reason: string, options: ViaContest = {}): Promise<void> {
+    const scope = options.viaContest === true ? staffScope(actor.orgId) : this.#require(actor, "attempt:void");
     if (actor.kind !== "user") throw new Forbidden("attempt:void");
 
     const trimmed = reason.trim();
@@ -1430,7 +1784,8 @@ export class ExamService {
       );
     }
 
-    const { projection } = await this.#context(scope, id);
+    const { projection, definition } = await this.#context(scope, id);
+    this.#refuseIfContest(definition, options);
     if (projection.attempt.state === "void") {
       throw new AttemptError("invalid_state", `Attempt ${id} is already void`);
     }
@@ -1453,8 +1808,8 @@ export class ExamService {
    * — including after its window has passed but before anything closed it,
    * which is exactly the laptop-died-at-the-end case.
    */
-  async extendTime(actor: Actor, id: AttemptId, minutes: number, reason: string): Promise<Timestamp> {
-    const scope = this.#require(actor, "attempt:extend");
+  async extendTime(actor: Actor, id: AttemptId, minutes: number, reason: string, options: ViaContest = {}): Promise<Timestamp> {
+    const scope = options.viaContest === true ? staffScope(actor.orgId) : this.#require(actor, "attempt:extend");
     if (actor.kind !== "user") throw new Forbidden("attempt:extend");
 
     const trimmed = reason.trim();
@@ -1468,7 +1823,8 @@ export class ExamService {
       throw new AttemptError("invalid_extension", `Extend by 1 to ${MAX_EXTENSION_MINUTES} whole minutes`);
     }
 
-    const { projection, exam } = await this.#context(scope, id);
+    const { projection, exam, definition } = await this.#context(scope, id);
+    this.#refuseIfContest(definition, options);
     if (projection.attempt.state !== "in_progress") {
       throw new AttemptError("invalid_state", `Attempt ${id} is ${projection.attempt.state}; only an open attempt can be extended`);
     }
@@ -1496,15 +1852,17 @@ export class ExamService {
     examId: ExamId,
     minutes: number,
     reason: string,
+    options: ViaContest = {},
   ): Promise<{ extended: number; failed: { attemptId: string; message: string }[] }> {
-    this.#require(actor, "attempt:extend");
+    const scope = options.viaContest === true ? staffScope(actor.orgId) : this.#require(actor, "attempt:extend");
     if (actor.kind !== "user") throw new Forbidden("attempt:extend");
-    const open = (await this.listAttempts(actor, examId)).filter((a) => a.state === "in_progress");
+    this.#refuseIfContest(await this.#store.loadExam(scope, examId), options);
+    const open = (await this.#store.listAttempts(scope, examId)).filter((a) => a.state === "in_progress");
     const failed: { attemptId: string; message: string }[] = [];
     let extended = 0;
     for (const attempt of open) {
       try {
-        await this.extendTime(actor, attempt.id, minutes, reason);
+        await this.extendTime(actor, attempt.id, minutes, reason, options);
         extended++;
       } catch (error) {
         // A reason or a length that is refused is refused for every one of them: say so once.
@@ -1526,8 +1884,8 @@ export class ExamService {
    * grading or setting aside: a mark or a decision already made is not undone
    * by giving the paper back.
    */
-  async reopen(actor: Actor, id: AttemptId, minutes: number, reason: string): Promise<Timestamp> {
-    const scope = this.#require(actor, "attempt:extend");
+  async reopen(actor: Actor, id: AttemptId, minutes: number, reason: string, options: ViaContest = {}): Promise<Timestamp> {
+    const scope = options.viaContest === true ? staffScope(actor.orgId) : this.#require(actor, "attempt:extend");
     if (actor.kind !== "user") throw new Forbidden("attempt:extend");
     const trimmed = reason.trim();
     if (trimmed.length < MIN_VOID_REASON) {
@@ -1537,7 +1895,8 @@ export class ExamService {
       throw new AttemptError("invalid_extension", `Reopen for 1 to ${MAX_EXTENSION_MINUTES} whole minutes`);
     }
 
-    const { projection, exam } = await this.#context(scope, id);
+    const { projection, exam, definition } = await this.#context(scope, id);
+    this.#refuseIfContest(definition, options);
     if (projection.attempt.state !== "submitted") {
       throw new AttemptError("invalid_state", `Attempt ${id} is ${projection.attempt.state}; only a submitted attempt, not yet graded, can be reopened`);
     }
@@ -1574,7 +1933,9 @@ export class ExamService {
    */
   async grade(actor: Actor, id: AttemptId): Promise<number> {
     const scope = this.#require(actor, "attempt:grade");
-    const { projection, exam } = await this.#context(scope, id);
+    const { projection, exam, definition } = await this.#context(scope, id);
+    // A contest's result is its board (ContestService.publishResults): never graded, never its tests sent to a model.
+    this.#refuseIfContest(definition);
     if (projection.attempt.state !== "submitted") {
       throw new AttemptError("invalid_state", `Attempt ${id} is ${projection.attempt.state}`);
     }
@@ -1588,8 +1949,8 @@ export class ExamService {
       return question === undefined ? [] : [{ question, response }];
     });
 
-    const byTests = (q: (typeof answered)[number]["question"]): q is CodeQuestion =>
-      q.kind === "code" && (q.tests ?? []).length > 0;
+    // Stored tests count: a question whose tests are in storage is scored by them, never sent to a model (§5.4).
+    const byTests = (q: (typeof answered)[number]["question"]): q is CodeQuestion => q.kind === "code" && hasTests(q);
 
     const needsModel = answered.some(
       ({ question, response }) => !byTests(question) && scoreDeterministic(question, response.answer) === null,
@@ -1604,7 +1965,7 @@ export class ExamService {
         // the answer was committed at the close of the window).
         let result = projection.codeScores.get(question.id);
         if (result === undefined) {
-          result = await this.#runAllTests(question, response.answer);
+          result = await this.#runAllTests(question, response.answer, actor.orgId);
           tested.push({ type: "code_tested", attemptId: id, questionId: question.id, ...result });
         }
         scores.push({ questionId: question.id, score: result.score, maxScore: question.maxScore, method: "tests", reasoning: null });
@@ -1680,7 +2041,8 @@ export class ExamService {
     examId: ExamId,
     options: { readonly limit?: number; readonly concurrency?: number } = {},
   ): Promise<{ graded: number; failed: { attemptId: string; message: string }[]; remaining: number }> {
-    this.#require(actor, "attempt:grade");
+    const scope = this.#require(actor, "attempt:grade");
+    this.#refuseIfContest(await this.#store.loadExam(scope, examId));
     const submitted = (await this.listAttempts(actor, examId)).filter((a) => a.state === "submitted");
     const batch = submitted.slice(0, options.limit ?? 20);
     const failed: { attemptId: string; message: string }[] = [];

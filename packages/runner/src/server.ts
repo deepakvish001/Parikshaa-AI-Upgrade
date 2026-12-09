@@ -21,6 +21,15 @@ import { LANGUAGES } from "./languages.js";
  * request that came one at a time, as an import's do.
  */
 
+/**
+ * Most tests in one request: 100, as always; a request with a stop rule bounded by time (`stop.wallMs`, a contest's
+ * Submit, docs/learn/CONTEST.md §5.5) may have up to 4,000, since it stops when its time is spent.
+ */
+export const MAX_TESTS = 100;
+export const MAX_TESTS_WITH_WALL = 4000;
+/** The longest a stop rule's time may be: a minute and a half. */
+export const MAX_WALL_MS = 90_000;
+
 const runBody = z.object({
   language: z.enum(LANGUAGES),
   source: z.string().max(256 * 1024),
@@ -32,7 +41,15 @@ const runBody = z.object({
         expected: z.string().max(1024 * 1024),
       }),
     )
-    .max(100),
+    .max(MAX_TESTS_WITH_WALL),
+  stop: z
+    .object({
+      afterFailures: z.number().int().min(1).max(MAX_TESTS_WITH_WALL).optional(),
+      groups: z.array(z.object({ from: z.number().int().min(1), to: z.number().int().min(1) })).max(50).optional(),
+      wallMs: z.number().int().min(100).max(MAX_WALL_MS).optional(),
+      timeLimits: z.number().int().min(1).max(MAX_TESTS_WITH_WALL).optional(),
+    })
+    .optional(),
   limits: z
     .object({
       timeMs: z.number().int().positive().max(MAX_LIMITS.timeMs).optional(),
@@ -51,6 +68,9 @@ const runBody = z.object({
     .optional(),
   resultMarker: z.string().min(4).max(64).optional(),
   fullOutput: z.boolean().optional(),
+}).refine((body) => body.tests.length <= MAX_TESTS || body.stop?.wallMs !== undefined, {
+  path: ["tests"],
+  message: `At most ${MAX_TESTS} tests, or ${MAX_TESTS_WITH_WALL} with a stop rule's wallMs`,
 });
 
 export interface RunnerServerOptions {

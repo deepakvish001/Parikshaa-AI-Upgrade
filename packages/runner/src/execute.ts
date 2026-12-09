@@ -97,6 +97,94 @@ export interface RunRequest {
    * as a test's input.
    */
   readonly fullOutput?: boolean;
+  /**
+   * When to stop running tests (docs/learn/CONTEST.md §5.5, a contest's Submit): after so many failures (ICPC: the
+   * first), past the rest of an IOI group once one of its tests fails, after a second time limit, or once the tests
+   * together have taken `wallMs`. Tests not run have no result. Absent: every test runs, as before.
+   */
+  readonly stop?: StopRule;
+}
+
+/** {@link RunRequest.stop}. */
+export interface StopRule {
+  /** Stop once this many tests have failed. */
+  readonly afterFailures?: number;
+  /** IOI groups, 1-based ranges of the tests in order: a group's first failure skips the rest of that group. */
+  readonly groups?: readonly { readonly from: number; readonly to: number }[];
+  /** Stop before a test once the tests so far took this long, in milliseconds. */
+  readonly wallMs?: number;
+  /** Stop once this many tests ran out of time (2 unless set). */
+  readonly timeLimits?: number;
+}
+
+/** What a stop rule says before each test: run it, skip it (the rest of a failed group), or stop. */
+export type StopStep = "run" | "skip" | "stop";
+
+/**
+ * A {@link StopRule} as the tests run: the runner asks {@link StopTracker.next} before each test and tells
+ * {@link StopTracker.record} what it found. The API uses the same rule on what a runner without it (Judge0) gave back.
+ */
+export class StopTracker {
+  readonly #rule: StopRule;
+  readonly #started: number;
+  readonly #now: () => number;
+  #failures = 0;
+  #timeLimits = 0;
+  #skipThrough = -1;
+  #done = false;
+  /** Whether a test was left unrun: stopped, or skipped. */
+  stoppedEarly = false;
+
+  constructor(rule: StopRule, now: () => number = () => performance.now()) {
+    this.#rule = rule;
+    this.#now = now;
+    this.#started = now();
+  }
+
+  /** Before the 0-based test `index`. */
+  next(index: number): StopStep {
+    if (this.#done) return this.#stop();
+    if (this.#rule.wallMs !== undefined && this.#now() - this.#started >= this.#rule.wallMs) return this.#stop();
+    if (index <= this.#skipThrough) {
+      this.stoppedEarly = true;
+      return "skip";
+    }
+    return "run";
+  }
+
+  /** What the 0-based test `index` was found to be. */
+  record(index: number, status: TestStatus): void {
+    if (status === "passed") return;
+    this.#failures += 1;
+    if (status === "time_limit") this.#timeLimits += 1;
+    if (this.#rule.afterFailures !== undefined && this.#failures >= this.#rule.afterFailures) this.#done = true;
+    if (this.#timeLimits >= (this.#rule.timeLimits ?? 2)) this.#done = true;
+    const group = this.#rule.groups?.find((g) => index + 1 >= g.from && index + 1 <= g.to);
+    if (group !== undefined) this.#skipThrough = Math.max(this.#skipThrough, group.to - 1);
+  }
+
+  #stop(): "stop" {
+    this.stoppedEarly = true;
+    return "stop";
+  }
+}
+
+/**
+ * The tests a stop rule would have run, of results a runner gave for every test (Judge0 runs them all at once): the
+ * same rule, its time aside. Each result keeps its place by `index`.
+ */
+export function stopApplied<T extends { readonly status: TestStatus }>(results: readonly T[], rule: StopRule): { readonly ran: readonly { readonly index: number; readonly result: T }[]; readonly stoppedEarly: boolean } {
+  const { wallMs: _wall, ...untimed } = rule;
+  const tracker = new StopTracker(untimed, () => 0);
+  const ran: { index: number; result: T }[] = [];
+  for (let index = 0; index < results.length; index++) {
+    const step = tracker.next(index);
+    if (step === "stop") break;
+    if (step === "skip") continue;
+    ran.push({ index, result: results[index]! });
+    tracker.record(index, results[index]!.status);
+  }
+  return { ran, stoppedEarly: tracker.stoppedEarly || ran.length < results.length };
 }
 
 export type TestStatus =
@@ -126,7 +214,13 @@ export interface TestResult {
 
 export type RunResult =
   | { readonly compiled: false; readonly compileOutput: string }
-  | { readonly compiled: true; readonly tests: readonly TestResult[] };
+  | {
+      readonly compiled: true;
+      /** The tests that ran, in order; with a stop rule, some may not have. */
+      readonly tests: readonly TestResult[];
+      /** A stop rule left tests unrun. */
+      readonly stoppedEarly?: boolean;
+    };
 
 /** Who a run executes as, when the runner has root to drop from. */
 export interface Slot {
@@ -764,9 +858,11 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
       // main, which would read as an invalid memory access. A DSA learner's
       // oversized global array is the commonest way past the memory limit.
       const note = `Not run: the program's global and static arrays need ${megabytes(fixedKb)} MB before it starts, and the memory limit is ${limits.memoryMb} MB.\n`;
+      const failing = request.stop === undefined ? request.tests : stopApplied(request.tests.map(() => ({ status: "memory_limit" as const })), request.stop).ran.map((r) => request.tests[r.index]!);
       return {
         compiled: true,
-        tests: request.tests.map((test) => ({
+        ...(request.stop === undefined ? {} : { stoppedEarly: failing.length < request.tests.length }),
+        tests: failing.map((test) => ({
           id: test.id,
           status: "memory_limit" as const,
           timeMs: 0,
@@ -778,7 +874,11 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
       };
     }
     const tests: TestResult[] = [];
-    for (const test of request.tests) {
+    const stop = request.stop === undefined ? null : new StopTracker(request.stop);
+    for (const [index, test] of request.tests.entries()) {
+      const step = stop?.next(index) ?? "run";
+      if (step === "stop") break;
+      if (step === "skip") continue;
       const outcome = await contained(spec.run(limits.memoryMb), {
         cwd: dir,
         stdin: test.input,
@@ -811,8 +911,9 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
         ...(marker === undefined ? {} : { result: result === null ? null : truncate(result) }),
         ...(checkerMessage === undefined || checkerMessage === "" ? {} : { checkerMessage: truncate(checkerMessage, 1024) }),
       });
+      stop?.record(index, status);
     }
-    return { compiled: true, tests };
+    return stop === null ? { compiled: true, tests } : { compiled: true, tests, stoppedEarly: stop.stoppedEarly };
   } finally {
     await sweep(options.slot);
     await rm(dir, { recursive: true, force: true });

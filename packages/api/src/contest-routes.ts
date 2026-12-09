@@ -5,6 +5,7 @@ import type { ContestServices } from "./contest-wiring.js";
 import * as C from "./contest-schemas.js";
 import * as S from "./schemas.js";
 import { refusalOf, type Actor, type Permission } from "./staff-auth.js";
+import type { ContestService } from "./contest.js";
 
 type Routes = FastifyInstance<RawServerDefault, RawRequestDefaultExpression, RawReplyDefaultExpression, FastifyBaseLogger, ZodTypeProvider>;
 
@@ -19,7 +20,7 @@ const CONTESTS = ["Contests"];
 const SECURED = [{ staffAuth: [] }];
 const refusals = { 400: S.errorResponse, 401: S.errorResponse, 403: S.errorResponse, 404: S.errorResponse, 409: S.errorResponse, 422: S.errorResponse, 429: S.errorResponse } as const;
 
-/** The route, its permission and its contract are final; what it does is lane C1a's (docs/learn/CONTEST.md §8.2). */
+/** The contest's service is not wired on this server: the route answers as C0b left it. */
 const notBuilt = (reply: FastifyReply) =>
   reply.code(501).send({ error: "not_built", message: "Proctored contests are being built: this route answers once lane C1a is done (docs/learn/CONTEST.md §8.2)." });
 
@@ -31,6 +32,12 @@ const notBuilt = (reply: FastifyReply) =>
  */
 export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): void {
   const { staff } = deps;
+  /** The contest's service (lane C1a); absent, the route answers 501 not_built. */
+  const service = (reply: FastifyReply): ContestService | null => {
+    const contest = deps.contests.contest;
+    if (contest === undefined) void notBuilt(reply);
+    return contest ?? null;
+  };
 
   routes.get(
     "/contests",
@@ -45,8 +52,11 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "contest:read")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "contest:read");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.list(actor, request.query));
     },
   );
 
@@ -64,8 +74,11 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "content:edit")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "content:edit");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.code(201).send(await contests.create(actor, request.body as never));
     },
   );
 
@@ -82,8 +95,11 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "contest:read")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "contest:read");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.get(actor, request.params.contestId));
     },
   );
 
@@ -103,8 +119,11 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "content:edit")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "content:edit");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.update(actor, request.params.contestId, request.body as never, request.ip));
     },
   );
 
@@ -127,7 +146,9 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       if (actor === null) return;
       const refusal = refusalOf(actor, "content:read");
       if (refusal !== null) return reply.code(403).send(refusal);
-      return notBuilt(reply);
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.addProblems(actor, request.params.contestId, request.body.problems));
     },
   );
 
@@ -145,8 +166,11 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "content:edit")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "content:edit");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.setProblem(actor, request.params.contestId, request.params.letter, request.body));
     },
   );
 
@@ -163,8 +187,12 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "content:edit")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "content:edit");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      await contests.removeProblem(actor, request.params.contestId, request.params.letter);
+      return reply.code(204).send(null);
     },
   );
 
@@ -182,8 +210,11 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "content:read")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "content:read");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.checkProblem(actor, request.params.contestId, request.params.letter, request.body));
     },
   );
 
@@ -201,8 +232,11 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "content:publish")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "content:publish");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.code(202).send(await contests.rejudge(actor, request.params.contestId, request.params.letter, request.body));
     },
   );
 
@@ -220,8 +254,11 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "content:publish")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "content:publish");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.schedule(actor, request.params.contestId));
     },
   );
 
@@ -238,8 +275,11 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "content:publish")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "content:publish");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.unschedule(actor, request.params.contestId));
     },
   );
 
@@ -257,8 +297,11 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "content:publish")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "content:publish");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.cancel(actor, request.params.contestId, request.body.reason));
     },
   );
 
@@ -277,8 +320,11 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "content:publish")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "content:publish");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.postpone(actor, request.params.contestId, request.body.minutes, request.body.reason));
     },
   );
 
@@ -296,8 +342,11 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "contest:read")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "contest:read");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.registrations(actor, request.params.contestId, request.query));
     },
   );
 
@@ -315,8 +364,12 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "attempt:void")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "attempt:void");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      await contests.disqualify(actor, request.params.contestId, request.params.registrationId, request.body.reason);
+      return reply.code(204).send(null);
     },
   );
 
@@ -334,8 +387,11 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "contest:read")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "contest:read");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.staffBoard(actor, request.params.contestId, request.query.page ?? 1));
     },
   );
 
@@ -353,8 +409,11 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "attempt:review")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "attempt:review");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.submissions(actor, request.params.contestId, request.query));
     },
   );
 
@@ -370,8 +429,11 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "attempt:review")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "attempt:review");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.submission(actor, request.params.contestId, request.params.submissionId));
     },
   );
 
@@ -389,8 +451,12 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "attempt:void")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "attempt:void");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      await contests.voidSubmission(actor, request.params.contestId, request.params.submissionId, request.body.reason);
+      return reply.code(204).send(null);
     },
   );
 
@@ -407,8 +473,11 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "contest:read")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "contest:read");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.judgeStats(actor, request.params.contestId));
     },
   );
 
@@ -426,8 +495,11 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
       },
     },
     async (request, reply) => {
-      if ((await staff(request, reply, "content:publish")) === null) return;
-      return notBuilt(reply);
+      const actor = await staff(request, reply, "content:publish");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.publishResults(actor, request.params.contestId));
     },
   );
 }

@@ -164,8 +164,58 @@ const PHONE_ROUTES = [
   { method: "POST", url: "/eye/me/events", body: { kinds: ["phone_backgrounded"] } },
 ] as const;
 
+/** Built by lane C1a (contest-routes.ts, contest-learner-routes.ts; tested in contest.test.ts): "METHOD url-prefix". */
+const BUILT_C1A: readonly string[] = [
+  "GET /contests",
+  "POST /contests",
+  `GET ${CONTEST}`,
+  `PUT ${CONTEST}`,
+  `POST ${CONTEST}/problems`,
+  `PUT ${CONTEST}/problems/A`,
+  `DELETE ${CONTEST}/problems/A`,
+  `POST ${CONTEST}/problems/A/check`,
+  `POST ${CONTEST}/problems/A/rejudge`,
+  `POST ${CONTEST}/schedule`,
+  `POST ${CONTEST}/unschedule`,
+  `POST ${CONTEST}/cancel`,
+  `POST ${CONTEST}/postpone`,
+  `GET ${CONTEST}/registrations`,
+  `POST ${CONTEST}/registrations/r1/disqualify`,
+  `GET ${CONTEST}/board`,
+  `GET ${CONTEST}/submissions`,
+  `GET ${CONTEST}/submissions/s1`,
+  `POST ${CONTEST}/submissions/s1/void`,
+  `GET ${CONTEST}/judge`,
+  `POST ${CONTEST}/results/publish`,
+  `GET ${SITE}/proctored-contests`,
+  `GET ${BRIEF}`,
+  `POST ${BRIEF}/registration`,
+  `DELETE ${BRIEF}/registration`,
+  `POST ${BRIEF}/check`,
+  `POST ${BRIEF}/enter`,
+  `GET ${BRIEF}/board`,
+  `GET ${BRIEF}/result`,
+  `GET ${BRIEF}/guardian`,
+  `POST ${BRIEF}/guardian`,
+  `POST ${BRIEF}/guardian/resend`,
+  `GET ${SITE}/guardian-consent/${GUARDIAN_LINK}`,
+  `POST ${SITE}/guardian-consent/${GUARDIAN_LINK}/agree`,
+  `POST ${SITE}/guardian-consent/${GUARDIAN_LINK}/refuse`,
+  "GET /attempts/me/contest",
+  "POST /attempts/me/contest/run",
+  "POST /attempts/me/contest/submit",
+  "GET /attempts/me/contest/submissions?letter=A",
+  "GET /attempts/me/contest/board",
+];
+const built = (route: { readonly method: string; readonly url: string }) => BUILT_C1A.includes(`${route.method} ${route.url}`);
+
 /** A lane that builds a route takes it off this list. */
-const NOT_BUILT = { staff: STAFF_ROUTES, learner: LEARNER_ROUTES, attempt: ATTEMPT_ROUTES, phone: PHONE_ROUTES };
+const NOT_BUILT = {
+  staff: STAFF_ROUTES.filter((r) => !built(r)),
+  learner: LEARNER_ROUTES.filter((r) => !built(r)),
+  attempt: ATTEMPT_ROUTES.filter((r) => !built(r)),
+  phone: PHONE_ROUTES,
+};
 
 const attemptToken = () =>
   new AttemptTokens(TOKEN_SECRET).issue({ orgId: orgId("org-a"), attemptId: attemptId("a1"), examId: examId("e1"), candidateId: candidateId("learner:l1") }, 3600);
@@ -288,8 +338,9 @@ describe("the proctored contest's routes, before their lanes build them", () => 
     // Those §5.1 gives contest:read keep what their roles allow.
     expect((await call("GET", `${CONTEST}/live`, tokens["invigilator"]!)).statusCode).toBe(501);
     expect((await call("POST", `${CONTEST}/pause`, tokens["invigilator"]!, reason)).statusCode).toBe(501);
-    expect((await call("GET", `${CONTEST}/submissions/s1`, tokens["viewer"]!)).statusCode).toBe(501);
-    expect((await call("PUT", `${CONTEST}/problems/A`, tokens["content_editor"]!, { points: 200 })).statusCode).toBe(501);
+    // Built by lane C1a: past the permission, there is no contest c1.
+    expect((await call("GET", `${CONTEST}/submissions/s1`, tokens["viewer"]!)).statusCode).toBe(404);
+    expect((await call("PUT", `${CONTEST}/problems/A`, tokens["content_editor"]!, { points: 200 })).statusCode).toBe(404);
   });
 
   it("refuses all_verdicts on a rated contest: each letter is a little of a hidden test's input (§5.5)", async () => {
@@ -298,8 +349,9 @@ describe("the proctored contest's routes, before their lanes build them", () => 
     expect(rated.statusCode, rated.payload).toBe(400);
     expect(rated.payload).toContain("feedback_leaks_tests");
     expect((await call("POST", "/contests", tokens["owner"]!, { ...draft, feedback: "all_verdicts", rated: true })).statusCode).toBe(400);
-    expect((await call("POST", "/contests", tokens["owner"]!, { ...draft, feedback: "all_verdicts", rated: false })).statusCode).toBe(501);
-    expect((await call("POST", "/contests", tokens["owner"]!, { ...draft, feedback: "first_failure" })).statusCode).toBe(501);
+    // Built by lane C1a: an unrated one, and a rated one telling the first failure, are made.
+    expect((await call("POST", "/contests", tokens["owner"]!, { ...draft, slug: "weekly-unrated", feedback: "all_verdicts", rated: false })).statusCode).toBe(201);
+    expect((await call("POST", "/contests", tokens["owner"]!, { ...draft, slug: "weekly-rated", feedback: "first_failure" })).statusCode).toBe(201);
   });
 
   it("asks an owner who may decide cases to set the number of reviewers", async () => {
@@ -332,7 +384,8 @@ describe("the proctored contest's routes, before their lanes build them", () => 
       expect(res.statusCode, `${route.method} ${route.url} ${res.payload}`).toBe(501);
     }
     const upload = await app.inject({ method: "POST", url: `${BRIEF}/check/upload`, headers: { ...bearer(learner), "content-type": "application/octet-stream" }, payload: Buffer.alloc(64 * 1024, 7) });
-    expect(upload.statusCode, upload.payload).toBe(501);
+    // Built by lane C1a: how long the bytes took.
+    expect(upload.statusCode, upload.payload).toBe(200);
     const tooBig = await app.inject({ method: "POST", url: `${BRIEF}/check/upload`, headers: { ...bearer(learner), "content-type": "application/octet-stream" }, payload: Buffer.alloc(600 * 1024, 7) });
     expect(tooBig.statusCode).toBe(413);
     expect((await call("GET", "/practice/nowhere/proctored-contests", null)).statusCode).toBe(404);
@@ -440,17 +493,18 @@ describe("the limits on what a page, a phone and a link may ask (§5.3)", () => 
     const get = (url: string, token: string | null, remoteAddress = lab) => app.inject({ method: "GET", url, headers: token === null ? {} : bearer(token), remoteAddress });
     const codes: number[] = [];
     for (const token of learners) for (const url of [BRIEF, BRIEF, `${SITE}/proctored-contests`, `${BRIEF}/board`, `${BRIEF}/board`]) codes.push((await get(url, token)).statusCode);
-    expect(codes.every((c) => c === 501)).toBe(true);
+    // Past the limits (built by lane C1a: no such contest here, 404; the list, 200).
+    expect(codes.every((c) => c !== 429)).toBe(true);
     // Their result and where a guardian stands are counted apart.
     const mine: number[] = [];
     for (const url of [`${BRIEF}/result`, `${BRIEF}/guardian`, `${BRIEF}/result`, `${BRIEF}/guardian`]) mine.push((await get(url, learners[0]!)).statusCode);
-    expect(mine).toEqual([501, 501, 501, 501]);
+    expect(mine.every((c) => c !== 429)).toBe(true);
     // Signed out, the address has an allowance of its own, an IPv6 /64 as one address.
     const signedOut: number[] = [];
     for (let i = 1; i <= 61; i += 1) signedOut.push((await get(BRIEF, null, `2001:db8:7:8::${i.toString(16)}`)).statusCode);
-    expect(signedOut.filter((c) => c === 501).length).toBe(60);
+    expect(signedOut.filter((c) => c !== 429).length).toBe(60);
     expect(signedOut[60]).toBe(429);
-    expect((await get(BRIEF, learners[1]!, "2001:db8:7:8::99")).statusCode).toBe(501);
+    expect((await get(BRIEF, learners[1]!, "2001:db8:7:8::99")).statusCode).not.toBe(429);
   });
 
   it("takes a beat every five seconds, three at once", async () => {
