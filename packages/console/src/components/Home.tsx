@@ -264,6 +264,10 @@ export const ACTIONS: Record<string, string> = {
   "contest.export_link": "made a contest ZIP link",
   "contest.export_downloaded": "downloaded a contest ZIP",
   "contest.export_revoked": "deleted a contest's ZIPs",
+  // A proctored contest's phone camera, as the candidate answered on the laptop (lane C7, docs/learn/CONTEST.md §6.6).
+  "contest.eye_paired": "recorded a candidate's yes to their phone camera",
+  "contest.eye_refused": "recorded a candidate's no to a phone",
+  "contest.eye_changed": "recorded a candidate changing phones",
 };
 export const describeAction = (action: string) => ACTIONS[action] ?? action.replace(/[._]/g, " ");
 

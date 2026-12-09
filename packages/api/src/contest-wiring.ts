@@ -18,6 +18,7 @@ import {
   type SqlExecutor,
 } from "@parikshaa/store";
 import { ContestDownloads, storeExportSource } from "./contest-downloads.js";
+import { EyeService } from "./contest-eye.js";
 import type { Mailer, SmsSender } from "./delivery.js";
 import { IntegrityService, type IntegritySweepHook } from "./integrity.js";
 import type { InvigilationService } from "./invigilation.js";
@@ -173,6 +174,8 @@ export interface ContestServices {
   /** Photos and everything else in ZIPs made in the background, sealed at rest, fetched by links of 15 minutes. */
   readonly exports?: ContestExports;
   // C7: the phone's third eye (contest-eye.ts).
+  /** The phone's pairing, photos and events, and the check for a phone gone quiet (`sweep`, for C1b's sweep to call). */
+  readonly eye?: EyeService;
 }
 
 /** The contest's services, built once from {@link ContestBase}. Each lane sets its own under its line. */
@@ -291,5 +294,13 @@ export function contestServices(base: ContestBase): ContestServices {
   // Exports past their seven days deleted, parts left behind revoked, and jobs a restart left waiting taken up again.
   if (base.blobs !== null) services.exports.sweepEvery(EXPORT_SWEEP_MS);
   // C7:
+  services.eye = new EyeService({
+    store: base.stores.eye.sealingWith(base.keys, base.blobs),
+    exams: base.exams,
+    ledger: base.ledger,
+    secret: base.secret,
+    publicUrl: base.publicUrl,
+    ...(base.now === undefined ? {} : { now: base.now }),
+  });
   return services;
 }
