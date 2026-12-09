@@ -24,6 +24,36 @@ export const MAX_NOTIFY_TRIES = 3;
 /** What an appeal's body becomes when the learner's account is erased: the case stays, their words go. */
 export const ERASED_APPEAL = "Erased with the learner's account.";
 
+/**
+ * The name an erased learner's registration takes (§7.5), as SQL on a row of contest_registrations: "Deleted #" and the
+ * last 12 characters of its random id. "#" is not a character a learner may put in a name (core displayNameProblem), so
+ * it can never be a name someone chose, and two erased registrations of one contest do not share one either; the
+ * registrations' unique index on the name (0092) therefore never refuses an erasure.
+ */
+export const erasedNameSql = (row: string): string => `'Deleted #' || right(${row}.id, 12)`;
+
+/**
+ * Whether a contest attempt of a learner whose account was erased may be erased now (§7.5, after review): its
+ * contest's results are published and no case or pair that rests on it is still undecided (an open or appealed case,
+ * a confirmed one not yet final, of it or naming one of its submissions; a pending pair with one of them), or its
+ * evidence has run out (the contest's end + 180 days). Until then a throwaway account deleted mid-contest cannot take
+ * its code out of the similarity run, or its events and photos away from a reviewer. SQL on a row `r` of
+ * contest_registrations joined to its contest `c`; `$now` is the parameter holding the time.
+ */
+export const erasableSql = (now: string): string => `
+  (c.ends_at + interval '180 days' <= ${now}::timestamptz
+   OR (c.results_published_at IS NOT NULL
+       AND NOT EXISTS (SELECT 1 FROM integrity_cases k
+                        WHERE k.org_id = r.org_id AND k.contest_id = r.contest_id
+                          AND (k.state IN ('open', 'appealed') OR (k.state = 'confirmed' AND k.final_at IS NULL))
+                          AND (k.attempt_id = r.attempt_id
+                               OR EXISTS (SELECT 1 FROM jsonb_array_elements(k.evidence) e
+                                            JOIN contest_submissions s ON s.org_id = k.org_id AND s.id = e->>'id'
+                                           WHERE e->>'type' = 'submission' AND s.attempt_id = r.attempt_id)))
+       AND NOT EXISTS (SELECT 1 FROM contest_similarity p
+                         JOIN contest_submissions s ON s.org_id = p.org_id AND s.id IN (p.a_submission, p.b_submission)
+                        WHERE p.org_id = r.org_id AND p.contest_id = r.contest_id AND p.decision = 'pending' AND s.attempt_id = r.attempt_id)))`;
+
 export interface CaseDraft {
   readonly id: string;
   readonly contestId: string | null;
@@ -361,6 +391,14 @@ const toPair = (r: PairRow): PairRecord => ({
 
 const evidenceKey = (e: CaseEvidence) => `${e.type}:${e.id}`;
 
+/** A case's summary with one more observation after it ("; "), once; at most 300 characters, cut with "…". */
+export function addedSummary(before: string, more: string): string {
+  const text = more.trim();
+  if (text === "" || before.includes(text)) return before;
+  const both = `${before}; ${text}`;
+  return both.length <= 300 ? both : `${both.slice(0, 299)}…`;
+}
+
 /** Evidence of a case and more of it, each piece once, in time order; at most {@link MAX_EVIDENCE}, the first and the latest. */
 export function mergeEvidence(before: readonly CaseEvidence[], more: readonly CaseEvidence[]): readonly CaseEvidence[] {
   const seen = new Map<string, CaseEvidence>();
@@ -390,7 +428,7 @@ export class IntegrityStore {
 
   /**
    * Open a case, or add evidence to the open one of its attempt and kind (a high severity replaces a warn, with its
-   * rule and summary). When the kind's latest case is decided already, new evidence (a piece no earlier round held, a
+   * rule; a rule's summary is replaced by its latest, a person's or a pair's observation is added to it). When the kind's latest case is decided already, new evidence (a piece no earlier round held, a
    * higher severity, or a person opening it) makes the next round's case; a decided case never changes, and a rule that
    * finds nothing new opens nothing. `opened`: whether a new case was made.
    */
@@ -407,7 +445,9 @@ export class IntegrityStore {
         const raise = latest.severity === "warn" && draft.severity === "high";
         const keep = latest.severity === "high" && draft.severity === "warn";
         const same = evidence.length === latest.evidence.length && evidence.every((e, i) => evidenceKey(e) === evidenceKey(latest.evidence[i]!));
-        const summary = keep ? latest.summary : draft.summary.slice(0, 300);
+        // A rule's summary is its latest count; a person's or a pair's observation is added to the one before, never
+        // put in its place (two invigilators' notes on one attempt, two pairs sent to a case).
+        const summary = draft.origin === "rule" ? (keep ? latest.summary : draft.summary.slice(0, 300)) : addedSummary(latest.summary, draft.summary);
         if (same && !raise && summary === latest.summary) return { record: latest, opened: false };
         const updated = await tx.query<CaseRow>(
           `UPDATE integrity_cases SET evidence = $3::jsonb, severity = $4, rule = $5, summary = $6
@@ -551,13 +591,32 @@ export class IntegrityStore {
     });
   }
 
-  /** Countersigned cases whose learner has not been told yet, and whose email has not failed {@link MAX_NOTIFY_TRIES} times, oldest first. */
+  /**
+   * A notice that can never go by email (the learner's account or the organisation's site is gone): its tries are
+   * spent at once, so it leaves the queue and staff's list says the notice did not reach them. Returns whether it changed.
+   */
+  notifyGaveUp(scope: Scope, id: string): Promise<boolean> {
+    return inScope(this.#sql, scope, async (tx) => {
+      const rows = await tx.query<{ id: string }>(
+        `UPDATE integrity_cases SET notify_tries = $3 WHERE org_id = $1 AND id = $2 AND notified_at IS NULL AND notify_tries < $3 RETURNING id`,
+        [scope.orgId, id, MAX_NOTIFY_TRIES],
+      );
+      return rows.length > 0;
+    });
+  }
+
+  /**
+   * Countersigned cases whose learner has not been told yet, and whose email has not failed {@link MAX_NOTIFY_TRIES}
+   * times, fewest tries first, then oldest. A case whose learner's account is gone (learner_id NULL) is never in it:
+   * nobody can be emailed, so it would sit at the head of the queue for good.
+   */
   unnotified(scope: Scope, limit: number): Promise<readonly CaseRecord[]> {
     return inScope(this.#sql, scope, async (tx) => {
       const rows = await tx.query<CaseRow>(
         `SELECT ${CASE_COLUMNS} FROM integrity_cases
           WHERE org_id = $1 AND countersigned_at IS NOT NULL AND notified_at IS NULL AND state = 'confirmed' AND notify_tries < $2
-          ORDER BY countersigned_at ASC, id ASC LIMIT $3`,
+            AND learner_id IS NOT NULL
+          ORDER BY notify_tries ASC, countersigned_at ASC, id ASC LIMIT $3`,
         [scope.orgId, MAX_NOTIFY_TRIES, limit],
       );
       return rows.map(toCase);
@@ -614,15 +673,15 @@ export class IntegrityStore {
 
   /**
    * A learner's account erased, in every contest of the organisation (§7.5; ContestStore.forgetLearner's contract, kept
-   * here by the lane that erases): each registration's name becomes "Deleted <the end of its id>", registrations that
+   * here by the lane that erases): each registration's name becomes {@link erasedNameSql}'s, registrations that
    * never reached an attempt included, and every guardian consent of theirs loses its contact and the guardian's name,
    * a pending one revoked with its code. Returns how many rows changed.
    */
   forgetRegistrations(scope: Scope, learnerId: string, at: Date): Promise<number> {
     return inScope(this.#sql, scope, async (tx) => {
       const names = await tx.query<{ id: string }>(
-        `UPDATE contest_registrations SET display_name = 'Deleted ' || right(id, 6)
-          WHERE org_id = $1 AND learner_id = $2 AND display_name <> 'Deleted ' || right(id, 6) RETURNING id`,
+        `UPDATE contest_registrations SET display_name = ${erasedNameSql("contest_registrations")}
+          WHERE org_id = $1 AND learner_id = $2 AND display_name <> ${erasedNameSql("contest_registrations")} RETURNING id`,
         [scope.orgId, learnerId],
       );
       const guardians = await tx.query<{ id: string }>(
@@ -948,6 +1007,17 @@ export class IntegrityStore {
     });
   }
 
+  /** A contest's submissions still waiting for the judge (not voided): similarity at the end waits for them. */
+  pendingSubmissions(scope: Scope, contestId: string): Promise<number> {
+    return inScope(this.#sql, scope, async (tx) => {
+      const rows = await tx.query<{ n: number | string }>(
+        `SELECT count(*) AS n FROM contest_submissions WHERE org_id = $1 AND contest_id = $2 AND voided_at IS NULL AND verdict = 'pending'`,
+        [scope.orgId, contestId],
+      );
+      return Number(rows[0]?.n ?? 0);
+    });
+  }
+
   /** The two sides of pairs, by submission id, with the name each entrant chose. */
   sides(scope: Scope, contestId: string, submissionIds: readonly string[]): Promise<ReadonlyMap<string, PairSide>> {
     return inScope(this.#sql, scope, async (tx) => {
@@ -1080,35 +1150,43 @@ export class IntegrityStore {
   }
 
   /**
-   * Learners whose account was erased and who still have a contest's data in this organisation: an attempt not erased,
-   * a registration still named, or a case still naming them (§7.5: the sweep reaches them without the account's own
-   * deletion knowing of contests).
+   * Learners whose account was erased and who have a contest's data in this organisation that can go now: a
+   * registration still named, a guardian's contact still kept, a case still naming them, or an attempt not erased that
+   * {@link erasableSql} lets go (§7.5: the sweep reaches them without the account's own deletion knowing of contests).
+   * A learner whose attempts wait for their contest's review is not in it until then, so they cannot fill the batch.
    */
-  erasedLearners(scope: Scope, limit: number): Promise<readonly string[]> {
+  erasedLearners(scope: Scope, limit: number, now: Date): Promise<readonly string[]> {
     return inScope(this.#sql, scope, async (tx) => {
       const rows = await tx.query<{ id: string }>(
         `SELECT l.id FROM learners l
           WHERE l.org_id = $1 AND l.erased_at IS NOT NULL
-            AND (EXISTS (SELECT 1 FROM contest_registrations r LEFT JOIN attempts a ON a.org_id = r.org_id AND a.id = r.attempt_id
-                          WHERE r.org_id = l.org_id AND r.learner_id = l.id
-                            AND (r.display_name <> 'Deleted ' || right(r.id, 6) OR (a.id IS NOT NULL AND a.erased_at IS NULL)))
-                 OR EXISTS (SELECT 1 FROM integrity_cases c WHERE c.org_id = l.org_id AND c.learner_id = l.id))
+            AND (EXISTS (SELECT 1 FROM contest_registrations r WHERE r.org_id = l.org_id AND r.learner_id = l.id AND r.display_name <> ${erasedNameSql("r")})
+                 OR EXISTS (SELECT 1 FROM contest_registrations r
+                              JOIN exam_contests c ON c.org_id = r.org_id AND c.id = r.contest_id
+                              JOIN attempts a ON a.org_id = r.org_id AND a.id = r.attempt_id
+                             WHERE r.org_id = l.org_id AND r.learner_id = l.id AND a.erased_at IS NULL AND ${erasableSql("$3")})
+                 OR EXISTS (SELECT 1 FROM contest_guardian_consents g
+                             WHERE g.org_id = l.org_id AND g.learner_id = l.id AND (g.contact <> '' OR g.guardian_name <> '' OR g.code_hash IS NOT NULL OR g.state = 'pending'))
+                 OR EXISTS (SELECT 1 FROM integrity_cases k WHERE k.org_id = l.org_id AND k.learner_id = l.id))
           ORDER BY l.erased_at, l.id LIMIT $2`,
-        [scope.orgId, limit],
+        [scope.orgId, limit, now.toISOString()],
       );
       return rows.map((r) => r.id);
     });
   }
 
-  /** A learner's contest attempts not yet erased. */
-  attemptsOfLearner(scope: Scope, learnerId: string): Promise<readonly string[]> {
+  /** A learner's contest attempts not yet erased, and whether each may be erased now ({@link erasableSql}). */
+  attemptsOfLearner(scope: Scope, learnerId: string, now: Date): Promise<readonly { readonly attemptId: string; readonly erasable: boolean }[]> {
     return inScope(this.#sql, scope, async (tx) => {
-      const rows = await tx.query<{ attempt_id: string }>(
-        `SELECT r.attempt_id FROM contest_registrations r JOIN attempts a ON a.org_id = r.org_id AND a.id = r.attempt_id
+      const rows = await tx.query<{ attempt_id: string; erasable: boolean }>(
+        `SELECT r.attempt_id, ${erasableSql("$3")} AS erasable
+           FROM contest_registrations r
+           JOIN exam_contests c ON c.org_id = r.org_id AND c.id = r.contest_id
+           JOIN attempts a ON a.org_id = r.org_id AND a.id = r.attempt_id
           WHERE r.org_id = $1 AND r.learner_id = $2 AND a.erased_at IS NULL ORDER BY r.attempt_id`,
-        [scope.orgId, learnerId],
+        [scope.orgId, learnerId, now.toISOString()],
       );
-      return rows.map((r) => r.attempt_id);
+      return rows.map((r) => ({ attemptId: r.attempt_id, erasable: r.erasable === true }));
     });
   }
 }

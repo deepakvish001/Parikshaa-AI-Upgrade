@@ -177,6 +177,21 @@ describe("IntegrityStore: cases", () => {
     expect(signed!.history).toHaveLength(1);
   });
 
+  it("keeps notices nobody can be sent out of the queue, and gives one up at once when nobody can get it", async () => {
+    const gone = await countersigned({ attemptId: "att-2", learnerId: "l-2" });
+    await store.forgetLearner(S, "l-2");
+    const tried = await countersigned({ kind: "voice" });
+    expect(await store.notifyFailed(S, tried.id)).toBe(1);
+    const fresh = await countersigned({ kind: "devtools" });
+    // The erased learner's case is not in it at all; fewer tries first.
+    expect((await store.unnotified(S, 10)).map((c) => c.id)).toEqual([fresh.id, tried.id]);
+    expect(gone.id).not.toBe(fresh.id);
+    expect(await store.notifyGaveUp(S, fresh.id)).toBe(true);
+    expect(await store.notifyGaveUp(S, fresh.id)).toBe(false);
+    expect((await store.unnotified(S, 10)).map((c) => c.id)).toEqual([tried.id]);
+    expect(await store.get(S, fresh.id)).toMatchObject({ notifyTries: 3, notifiedAt: null });
+  });
+
   it("is told once, its appeal days counted from then; final only once told and the deadline passed with no appeal", async () => {
     const c = await countersigned();
     expect(await store.unnotified(S, 10)).toEqual([expect.objectContaining({ id: c.id })]);
@@ -355,10 +370,52 @@ describe("IntegrityStore: what a review reads", () => {
     await db.exec(`SET ROLE parikshaa_app`);
     expect(await store.forgetRegistrations(S, "l-3", at(500))).toBe(2);
     const rows = await raw(`SELECT display_name FROM contest_registrations WHERE id = 'reg-000003'`);
-    expect(rows).toEqual([{ display_name: "Deleted 000003" }]);
+    expect(rows).toEqual([{ display_name: "Deleted #reg-000003" }]);
     const guardian = await raw(`SELECT contact, guardian_name, code_hash, state FROM contest_guardian_consents WHERE id = 'g-1'`);
     expect(guardian).toEqual([{ contact: "", guardian_name: "", code_hash: null, state: "revoked" }]);
     expect(await store.forgetRegistrations(S, "l-3", at(501))).toBe(0);
+  });
+});
+
+describe("IntegrityStore: when an erased learner's contest attempt may go", () => {
+  beforeEach(async () => {
+    await db.exec(`RESET ROLE`);
+    await db.exec(`DELETE FROM integrity_appeals; DELETE FROM integrity_cases; DELETE FROM contest_similarity;
+                   UPDATE exam_contests SET results_published_at = NULL, ends_at = '2026-12-20T12:00:00Z';
+                   UPDATE learners SET erased_at = NULL;`);
+    await db.exec(`SET ROLE parikshaa_app`);
+  });
+
+  const erasable = async (when: Date) => Object.fromEntries((await store.attemptsOfLearner(S, "l-2", when)).map((a) => [a.attemptId, a.erasable]));
+
+  it("waits for the results, for every case and pair that rests on it, and never past 180 days after the contest", async () => {
+    const now = at(600);
+    expect(await erasable(now)).toEqual({ "att-2": false });
+    await raw(`UPDATE exam_contests SET results_published_at = '2026-12-21T10:00:00Z'`);
+    expect(await erasable(now)).toEqual({ "att-2": true });
+
+    // A pending pair with one of its submissions; then an open case on another attempt naming one of them.
+    await store.upsertPairs(S, "ct-1", [{ letter: "A", a: "sub-a", b: "sub-b", similarity: 0.9, shared: 20, kind: "copy" }], now);
+    expect(await erasable(now)).toEqual({ "att-2": false });
+    await store.decidePair(S, "ct-1", "sub-a", "sub-b", "case", "u-1", "Look at both.", now);
+    const { record } = await store.open(S, draft({ kind: "similarity", severity: "high", origin: "similarity", evidence: [{ type: "submission", id: "sub-b", at: "2026-12-20T10:40:00.000Z" }] }));
+    expect(await erasable(now)).toEqual({ "att-2": false });
+    await store.decide(S, record.id, "clear", "u-1", "Both wrote the textbook answer.", now);
+    expect(await erasable(now)).toEqual({ "att-2": true });
+
+    // Its own case confirmed and not final: waits; 180 days after the contest, it goes whatever is left.
+    await countersigned({ attemptId: "att-2", learnerId: "l-2", kind: "voice" });
+    expect(await erasable(now)).toEqual({ "att-2": false });
+    expect(await erasable(new Date(Date.parse("2026-12-20T12:00:00Z") + 180 * 86_400_000))).toEqual({ "att-2": true });
+  });
+
+  it("names an erased learner for the sweep only when there is something to do now", async () => {
+    await raw(`UPDATE learners SET erased_at = now() WHERE id = 'l-2'`);
+    await raw(`UPDATE contest_registrations SET display_name = 'Deleted #reg-000002' WHERE id = 'reg-000002'`);
+    expect(await store.erasedLearners(S, 10, at(600))).toEqual([]);
+    await raw(`UPDATE exam_contests SET results_published_at = '2026-12-21T10:00:00Z'`);
+    expect(await store.erasedLearners(S, 10, at(600))).toEqual(["l-2"]);
+    await raw(`UPDATE contest_registrations SET display_name = 'Coder Two' WHERE id = 'reg-000002'`);
   });
 });
 

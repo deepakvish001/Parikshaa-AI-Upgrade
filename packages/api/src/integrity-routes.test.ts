@@ -192,6 +192,11 @@ describe("a contest's review, over HTTP", () => {
     const run = await call("POST", `${CONTEST}/similarity/run`, tokens["rev-a"]!);
     expect(run.statusCode, run.payload).toBe(200);
     expect(run.json()).toEqual({ pairs: 1, added: 1 });
+    // A person asks at most once a minute (the sweep runs it at the end anyway); pairs found before keep their decisions.
+    const again = await call("POST", `${CONTEST}/similarity/run`, tokens["rev-a"]!);
+    expect(again.statusCode).toBe(429);
+    expect(again.json()).toMatchObject({ error: "too_often" });
+    clock += 60_000;
     expect((await call("POST", `${CONTEST}/similarity/run`, tokens["rev-a"]!)).json()).toEqual({ pairs: 1, added: 0 });
 
     const list = await call("GET", `${CONTEST}/similarity?letter=A`, tokens["viewer"]!);

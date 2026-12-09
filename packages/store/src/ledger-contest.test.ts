@@ -1,6 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { attemptId, candidateId, examId, orgId, type Timestamp } from "@parikshaa/core";
+import { attemptId, candidateId, displayNameProblem, examId, orgId, type Timestamp } from "@parikshaa/core";
 import { LedgerStore, staffScope } from "./ledger-store.js";
 import { migrate } from "./migrate.js";
 import { DataKeys } from "./sealing.js";
@@ -9,7 +9,7 @@ import { pgliteExecutor, type SqlExecutor } from "./sql.js";
 /**
  * What erasing an attempt and keeping a contest's photos do to a proctored contest's rows (docs/learn/CONTEST.md §7.4,
  * §7.5, §9.5 #21; lane C1c): the device, the phone link, the warnings, the questions and the counts go with the
- * attempt, the registration's name becomes "Deleted …" and the contest's exports are revoked; photos go once the
+ * attempt, the registration's name becomes "Deleted #…" and the contest's exports are revoked; photos go once the
  * contest's keeping days are past, except those a case still rests on, and never past 180 days after the contest.
  */
 
@@ -25,7 +25,7 @@ let ledger: LedgerStore;
 let clock = ENDS;
 
 /** As the database's owner, past row-level security, to set up and to look. */
-async function raw<Row>(text: string): Promise<Row[]> {
+async function raw<Row = Record<string, unknown>>(text: string): Promise<Row[]> {
   await db.exec(`RESET ROLE`);
   try {
     return (await db.query<Row>(text)).rows;
@@ -80,7 +80,7 @@ describe("erasing a contest attempt", () => {
       expect(await raw(`SELECT attempt_id FROM ${table} WHERE attempt_id = 'att-1'`), table).toEqual([]);
     }
     expect(await raw(`SELECT id, display_name FROM contest_registrations ORDER BY id`)).toEqual([
-      { id: "reg-abc123", display_name: "Deleted abc123" },
+      { id: "reg-abc123", display_name: "Deleted #reg-abc123" },
       { id: "reg-def456", display_name: "Coder Two" },
     ]);
     // The other entrant keeps theirs; the score stays.
@@ -91,6 +91,28 @@ describe("erasing a contest attempt", () => {
       { id: "job-2", state: "failed" },
     ]);
     expect(await raw(`SELECT object_key FROM media_trash`)).toEqual([{ object_key: "exports/org-a/ct-1/job-1-part1.bin" }]);
+  });
+
+  it("never meets another entrant's name: the erased name is one nobody may choose, and ids end differently", async () => {
+    // Another entrant named after the old scheme's name for att-1 ('Deleted ' and the id's last six), and a third whose
+    // id ends like att-1's in its last six characters.
+    await raw(`UPDATE contest_registrations SET display_name = 'Deleted abc123' WHERE id = 'reg-def456'`);
+    await raw(`INSERT INTO learners (id, org_id, email, name, password_hash) VALUES ('l-3', 'org-a', 'three@x.in', 'Three', 'x')`);
+    await ledger.createAttempt(S, attemptId("att-3"), examId("exam-1"), candidateId("learner:att-3"));
+    await ledger.append(S, attemptId("att-3"), { type: "attempt_started", attemptId: attemptId("att-3"), examId: examId("exam-1"), candidateId: candidateId("learner:att-3") });
+    await ledger.append(S, attemptId("att-3"), { type: "attempt_submitted", attemptId: attemptId("att-3") });
+    await raw(`INSERT INTO contest_registrations (org_id, id, contest_id, learner_id, display_name, adult_declared, rules_version, eligibility_basis, invitation_id, attempt_id)
+               VALUES ('org-a', 'other-reg-abc123', 'ct-1', 'l-3', 'Coder Three', true, '${HASH}', 'open', 'inv-3', 'att-3')`);
+    expect(await ledger.erase(S, attemptId("att-1"), "retention")).toBe(true);
+    expect(await ledger.erase(S, attemptId("att-3"), "retention")).toBe(true);
+    const names = await raw<{ id: string; display_name: string }>(`SELECT id, display_name FROM contest_registrations ORDER BY id`);
+    expect(names).toEqual([
+      { id: "other-reg-abc123", display_name: "Deleted #r-reg-abc123" },
+      { id: "reg-abc123", display_name: "Deleted #reg-abc123" },
+      { id: "reg-def456", display_name: "Deleted abc123" },
+    ]);
+    // "#" is not a name's character: no learner can register as an erased one.
+    for (const { display_name } of names.filter((n) => n.display_name.includes("#"))) expect(displayNameProblem(display_name)).not.toBeNull();
   });
 
   it("leaves an attempt that is not a contest's as erasure always did", async () => {
