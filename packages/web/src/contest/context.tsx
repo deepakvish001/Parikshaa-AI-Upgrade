@@ -1,0 +1,185 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { loadToken, PracticeClient, saveToken, type Learner } from "../practice/client.ts";
+import { ContestClient } from "./client.ts";
+import { contestHref, takeHandOff } from "./routes.ts";
+
+/**
+ * What every contest page shares (docs/learn/CONTEST.md §3.1): the site, the learner's session (kept where the
+ * practice site keeps it, so signing in here signs in to Learn too, and back), the contest client, the page's own
+ * address and a way to move between pages without a reload, and the theme (dark unless the learner chose paper, as
+ * Learn: DESIGN-SYSTEM §3).
+ */
+
+export interface ContestScope {
+  readonly site: string;
+  readonly baseUrl: string;
+  /** The learner's session (`pl_…`); null signed out. */
+  readonly token: string | null;
+  readonly signedIn: boolean;
+  /** The contest's routes, as this learner. */
+  readonly client: ContestClient;
+  /** The practice site's own: signing in and up, who is signed in. */
+  readonly practice: PracticeClient;
+  signIn(token: string): void;
+  signOut(): void;
+  /** The address now. */
+  readonly pathname: string;
+  readonly search: string;
+  /** Go to a page of the site: `contest/<slug>`. */
+  navigate(path: string, options?: { readonly replace?: boolean }): void;
+  href(path: string): string;
+  /** For a link: a plain click moves without a reload; a new tab still works. */
+  follow(path: string): (event: ReactMouseEvent<HTMLAnchorElement>) => void;
+  readonly theme: "dark" | "light";
+  setTheme(theme: "dark" | "light"): void;
+}
+
+const Scope = createContext<ContestScope | null>(null);
+
+export function useContest(): ContestScope {
+  const scope = useContext(Scope);
+  if (scope === null) throw new Error("useContest outside ContestProvider");
+  return scope;
+}
+
+/** Whether a contest scope is already around (ContestList inside Learn's shell brings its own otherwise). */
+export const useHasContest = (): boolean => useContext(Scope) !== null;
+
+/** Learn's key, so the theme chosen in Learn is the contest's too. */
+const THEME_KEY = "parikshaa.learn.theme";
+
+function storedTheme(): "dark" | "light" {
+  try {
+    return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
+}
+
+function useAddress(): { readonly pathname: string; readonly search: string } {
+  const read = () => ({ pathname: window.location.pathname, search: window.location.search });
+  const [address, setAddress] = useState(read);
+  useEffect(() => {
+    const onPop = () => setAddress(read());
+    window.addEventListener("popstate", onPop);
+    window.addEventListener("parikshaa:contest-navigate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("parikshaa:contest-navigate", onPop);
+    };
+  }, []);
+  return address;
+}
+
+export function ContestProvider({ site, baseUrl = "/api", embedded = false, children }: { readonly site: string; readonly baseUrl?: string; readonly embedded?: boolean; readonly children: ReactNode }) {
+  const queryClient = useQueryClient();
+  const [token, setToken] = useState<string | null>(() => {
+    // Google's sign-in, come back to the site's root for us (routes.ts): keep it as the practice site does.
+    const back = embedded ? null : takeHandOff(site);
+    if (back?.session != null) saveToken(site, back.session);
+    return back?.session ?? loadToken(site);
+  });
+  const [theme, setThemeState] = useState(storedTheme);
+  const { pathname, search } = useAddress();
+
+  useEffect(() => {
+    if (embedded) return;
+    const root = document.documentElement;
+    root.setAttribute("data-theme", theme);
+    return () => root.removeAttribute("data-theme");
+  }, [theme, embedded]);
+
+  const setTheme = useCallback((next: "dark" | "light") => {
+    setThemeState(next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {
+      // This page only.
+    }
+  }, []);
+
+  const signIn = useCallback(
+    (next: string) => {
+      saveToken(site, next);
+      setToken(next);
+      void queryClient.invalidateQueries({ queryKey: ["contest", site] });
+    },
+    [queryClient, site],
+  );
+  const signOut = useCallback(() => {
+    saveToken(site, null);
+    setToken(null);
+    queryClient.removeQueries({ queryKey: ["contest", site] });
+  }, [queryClient, site]);
+
+  const navigate = useCallback(
+    (path: string, options: { readonly replace?: boolean } = {}) => {
+      const to = contestHref(site, path);
+      if (options.replace === true) window.history.replaceState(null, "", to);
+      else window.history.pushState(null, "", to);
+      window.dispatchEvent(new Event("parikshaa:contest-navigate"));
+      window.scrollTo?.(0, 0);
+    },
+    [site],
+  );
+
+  const value = useMemo<ContestScope>(() => {
+    const client = new ContestClient(site, { learner: () => token }, baseUrl);
+    const practice = new PracticeClient(site, token, baseUrl);
+    return {
+      site,
+      baseUrl,
+      token,
+      signedIn: token !== null,
+      client,
+      practice,
+      signIn,
+      signOut,
+      pathname,
+      search,
+      navigate,
+      href: (path) => contestHref(site, path),
+      follow: (path) => (event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        navigate(path);
+      },
+      theme,
+      setTheme,
+    };
+  }, [site, baseUrl, token, signIn, signOut, pathname, search, navigate, theme, setTheme]);
+  return <Scope.Provider value={value}>{children}</Scope.Provider>;
+}
+
+/** A query's key under this site's contest data: signing out drops them all. */
+export const contestKey = (site: string, ...parts: readonly unknown[]) => ["contest", site, ...parts] as const;
+
+/** Who is signed in: null signed out, or when the session has ended (the page then offers sign-in again). */
+export function useMe(): { readonly me: Learner | null; readonly loading: boolean } {
+  const { site, practice, token } = useContest();
+  const query = useQuery({ queryKey: contestKey(site, "me", token), queryFn: () => practice.me(), enabled: token !== null, staleTime: 60_000 });
+  return { me: query.data ?? null, loading: token !== null && query.isPending };
+}
+
+/** Whether the browser says it is online, following it as it changes. */
+export function useOnline(): boolean {
+  const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine !== false);
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
+  }, []);
+  return online;
+}
+
+/** A reference to quote to support for a failure: the time, and the server's code where there is one. */
+export function referenceOf(error: unknown): string {
+  const code = typeof error === "object" && error !== null && "code" in error && typeof (error as { code: unknown }).code === "string" ? (error as { code: string }).code : "network";
+  return `Reference ${code} · ${new Date().toISOString().slice(0, 19).replace("T", " ")} UTC`;
+}
