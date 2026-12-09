@@ -32,9 +32,9 @@ export interface ProctoringRouteDeps {
 const TAG = ["Proctoring"];
 const CANDIDATE = ["Candidate"];
 const SECURED = [{ staffAuth: [] }];
-const refusals = { 401: S.errorResponse, 403: S.errorResponse, 404: S.errorResponse, 409: S.errorResponse, 410: S.errorResponse, 422: S.errorResponse, 429: S.errorResponse } as const;
+const refusals = { 400: S.errorResponse, 401: S.errorResponse, 403: S.errorResponse, 404: S.errorResponse, 409: S.errorResponse, 410: S.errorResponse, 422: S.errorResponse, 429: S.errorResponse } as const;
 
-const media = z.object({ id: z.string(), kind: z.enum(["selfie", "id", "snapshot"]), takenAt: z.string(), sha256: z.string() });
+const media = z.object({ id: z.string(), kind: z.enum(["selfie", "id", "snapshot", "screen", "phone", "room"]), takenAt: z.string(), sha256: z.string() });
 const base64Image = z.string().min(100).describe("A JPEG or PNG, base64 (a data: URL prefix is accepted).");
 
 export function registerProctoringRoutes(routes: Routes, deps: ProctoringRouteDeps): void {
@@ -68,15 +68,23 @@ export function registerProctoringRoutes(routes: Routes, deps: ProctoringRouteDe
       schema: {
         tags: CANDIDATE,
         summary: "A webcam photo, at the exam's interval",
+        description: "A contest's page also sends one for an event it saw (no face, more than one), naming it as the trigger; at most 60 of those.",
         security: [{ attemptToken: [] }],
-        body: z.object({ image: base64Image }),
+        body: z.object({
+          image: base64Image,
+          trigger: z.string().regex(/^(interval|event:[a-z_]{1,32})$/, "interval, or event:<kind>").optional().describe("What took it: the interval (when absent), or an event."),
+          eventId: z.string().min(1).max(100).optional().describe("The event it was taken for."),
+        }),
         response: { 202: z.object({ ok: z.literal(true) }), ...refusals },
       },
     },
     async (request, reply) => {
       const claims = await candidate(request, reply);
       if (claims === null) return;
-      await proctor.snapshot(claims, request.body.image);
+      await proctor.snapshot(claims, request.body.image, {
+        ...(request.body.trigger === undefined ? {} : { trigger: request.body.trigger }),
+        ...(request.body.eventId === undefined ? {} : { eventId: request.body.eventId }),
+      });
       return reply.code(202).send({ ok: true });
     },
   );
@@ -87,9 +95,27 @@ export function registerProctoringRoutes(routes: Routes, deps: ProctoringRouteDe
       schema: {
         tags: CANDIDATE,
         summary: "What the browser reported: the tab hidden, full screen left, a copy or paste, the camera stopping",
-        description: "Timed on arrival, by the server.",
+        description:
+          "Timed on arrival, by the server. A kind alone, or (a proctored contest's page) with the page's own clock and a few small facts: the page's time is kept as detail.clientAt, and detail.skew when it is over a minute from the server's. Every event is counted for the integrity rules; past its kind's cap it is counted but not kept. A kind only the server observes is refused (400 server_only).",
         security: [{ attemptToken: [] }],
-        body: z.object({ events: z.array(z.string()).min(1).max(50) }),
+        body: z.object({
+          events: z
+            .array(
+              z.union([
+                z.string().min(1).max(40),
+                z.object({
+                  kind: z.string().min(1).max(40),
+                  clientAt: z.number().optional().describe("The page's clock when it happened, ms since 1970: kept as detail only."),
+                  detail: z
+                    .record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()]))
+                    .optional()
+                    .describe("At most 8 small facts: names of letters, digits and '_', text of at most 80 characters."),
+                }),
+              ]),
+            )
+            .min(1)
+            .max(50),
+        }),
         response: { 202: z.object({ ok: z.literal(true) }), ...refusals },
       },
     },
@@ -204,7 +230,7 @@ export function registerProctoringRoutes(routes: Routes, deps: ProctoringRouteDe
       schema: {
         tags: TAG,
         summary: "One proctoring photo, as an image",
-        description: "Opened from its seal and checked against its hash. Not cached.",
+        description: "Opened from its seal and checked against its hash. A photo never changes: kept privately by the browser for five minutes, so the live wall does not fetch it again every few seconds.",
         security: SECURED,
         params: z.object({ attemptId: z.string().min(1), mediaId: z.string().min(1) }),
       },
@@ -213,7 +239,7 @@ export function registerProctoringRoutes(routes: Routes, deps: ProctoringRouteDe
       const actor = await staff(request, reply, "attempt:read");
       if (actor === null) return;
       const { image, type } = await proctor.photo(actor, attemptId(request.params.attemptId), request.params.mediaId);
-      return reply.header("cache-control", "no-store").type(type).send(image);
+      return reply.header("cache-control", "private, max-age=300").type(type).send(image);
     },
   );
 
