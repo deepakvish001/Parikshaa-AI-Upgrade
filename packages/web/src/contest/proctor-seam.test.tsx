@@ -206,7 +206,7 @@ describe("what the page keeps on the device, and what it reports", () => {
   it("reports the share and the camera stopping while live", async () => {
     const transport = memoryTransport();
     const stop: { screen: () => void; camera: () => void } = { screen: () => undefined, camera: () => undefined };
-    const screenShare: ScreenShare = { onEnded: (l) => (stop.screen = l), stop: () => undefined };
+    const screenShare: ScreenShare = { stream: {} as MediaStream, onEnded: (l) => (stop.screen = l), stop: () => undefined };
     const cam = { stream: {} as MediaStream, capture: () => "", onEnded: (l: () => void) => (stop.camera = l), stop: () => undefined } as Camera;
     const policy = { ...PROCTORING_PRESETS.standard, screenShare: true, identity: true };
     const { result } = renderHook(() => usePageProctor(options(transport, { policy, media: { camera: cam, screen: screenShare, mic: null } })));

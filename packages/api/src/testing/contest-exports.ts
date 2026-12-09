@@ -116,6 +116,9 @@ const registration = (over: Partial<StaffRegistrationRecord>): StaffRegistration
   disqualifiedReason: null,
   learnerName: "Asha Rao",
   learnerEmail: "asha@example.test",
+  attemptState: null,
+  device: null,
+  guardianState: null,
   ...over,
 });
 
