@@ -24,10 +24,11 @@ import "./eye.css";
  * the contest laptop shows (`/eye/<code>`). It asks for the back camera, pairs with the code, takes four photos of the
  * room, shows how to place the phone, then sends a photo of the desk at the contest's interval with the screen kept
  * awake. Built for a phone first (390 and 320 px); English, as the contest's pages are. The candidate confirms the
- * phone on the laptop; until they do, its photos wait there and count for nothing.
+ * phone on the laptop first: until they do the server keeps none of its photos, so the page asks for that yes and the
+ * room photo is taken again after it.
  */
 
-type Problem = "denied" | "no_camera" | "offline" | "busy";
+type Problem = "denied" | "no_camera" | "offline" | "busy" | "unconfirmed";
 type Ended = EyeEnd | "invalid";
 
 /** The phone's battery, where its browser tells (Chrome on Android does; Safari does not). */
@@ -85,6 +86,7 @@ const PROBLEM: Readonly<Record<Problem, string>> = {
   no_camera: "This browser cannot use the camera. Open the link in Chrome or Safari.",
   offline: "Could not reach Parikshaa. Check this phone's connection, then try again.",
   busy: "Too many tries just now. Wait a minute, then try again.",
+  unconfirmed: "On the laptop, say yes: this phone is yours. Then take this photo again.",
 };
 
 function useDeps(given: Partial<EyeDeps> | undefined, token: () => string | null): EyeDeps {
@@ -131,6 +133,8 @@ export default function EyeApp({ deps: given }: { readonly deps?: Partial<EyeDep
 
   const sender = useMemo(() => new PhotoSender((photo) => deps.client.eyePhoto(photo)), [deps]);
   const unsent = useRef<PhoneEvent[]>([]);
+  /** The camera's track is muted (another app has the camera, the system paused it): its picture is a stale frame. */
+  const muted = useRef(false);
   const report = useCallback(
     (kind: PhoneEvent) => {
       const kinds = [...unsent.current, kind].slice(-20);
@@ -162,8 +166,15 @@ export default function EyeApp({ deps: given }: { readonly deps?: Partial<EyeDep
     void Promise.resolve(video.play?.()).catch(() => undefined);
     const track = stream.getVideoTracks()[0];
     if (track === undefined) return;
-    const off = () => report("phone_camera_off");
-    const on = () => report("phone_camera_on");
+    muted.current = track.muted === true;
+    const off = () => {
+      muted.current = true;
+      report("phone_camera_off");
+    };
+    const on = () => {
+      muted.current = false;
+      report("phone_camera_on");
+    };
     const gone = () => {
       report("phone_camera_off");
       setStream(null);
@@ -191,7 +202,7 @@ export default function EyeApp({ deps: given }: { readonly deps?: Partial<EyeDep
     };
     const up = () => {
       setOnline(true);
-      void sender.flush().then((r) => (r === "sent" || r === "held" ? setWaiting(sender.waiting) : stop(r)));
+      void sender.flush().then((r) => (r === "sent" || r === "held" || r === "pending" ? setWaiting(sender.waiting) : stop(r)));
     };
     const down = () => setOnline(false);
     const tick = setInterval(() => setNow(deps.now()), 1000);
@@ -206,14 +217,20 @@ export default function EyeApp({ deps: given }: { readonly deps?: Partial<EyeDep
     };
   }, [sending, sender, report, stop, deps]);
 
+  /** Take a photo and send it: whether it went or waits to go; "pending" when the candidate has not said yes yet. */
   const shoot = useCallback(
-    async (kind: "phone" | "room"): Promise<boolean> => {
+    async (kind: "phone" | "room"): Promise<boolean | "pending"> => {
       const video = videoRef.current;
+      // A muted camera shows its last frame: no photo, rather than the same one again (the server sees the gap).
+      if (kind === "phone" && muted.current) return false;
       const image = video === null ? null : deps.capture(video, kind === "room" ? ROOM_SIDE : DESK_SIDE, kind === "room" ? ROOM_MAX_CHARS : DESK_MAX_CHARS);
       if (image === null) return false;
-      const result = await sender.send({ image, kind, clientAt: deps.now() });
+      const photo = { image, kind, clientAt: deps.now() };
+      const result = await sender.send(photo);
+      if (result === "pending" && kind === "room") sender.discard(photo);
       setWaiting(sender.waiting);
       if (result === "sent") setLastPhotoAt(deps.now());
+      if (result === "pending") return kind === "room" ? "pending" : true;
       if (result !== "sent" && result !== "held") {
         stop(result);
         return false;
@@ -302,7 +319,10 @@ export default function EyeApp({ deps: given }: { readonly deps?: Partial<EyeDep
   const roomShot = async () => {
     if (session === null) return;
     setBusy(true);
-    if (await shoot("room")) setSession({ ...session, roomDone: session.roomDone + 1 });
+    setProblem(null);
+    const shot = await shoot("room");
+    if (shot === "pending") setProblem("unconfirmed");
+    else if (shot) setSession({ ...session, roomDone: session.roomDone + 1 });
     setBusy(false);
   };
 
@@ -369,7 +389,7 @@ export default function EyeApp({ deps: given }: { readonly deps?: Partial<EyeDep
           <p>
             Hold the phone up and take four photos, turning a quarter each time. Photo {n} of {ROOM_SHOTS}: the wall {TURNS[session.roomDone]}.
           </p>
-          <p className="eye-muted">On the laptop, say yes when it asks whether this phone is yours.</p>
+          <p className="eye-muted">First, on the laptop, say yes when it asks whether this phone is yours: photos are taken only after that.</p>
           <button type="button" className="eye-main" onClick={() => void roomShot()} disabled={busy}>
             {busy ? "Sending…" : `Take photo ${n} of ${ROOM_SHOTS}`}
           </button>

@@ -126,6 +126,38 @@ describe("the phone's page", () => {
     expect(screen.queryByLabelText("What the phone's camera sees")).toBeNull();
   });
 
+  it("asks for the laptop's yes before the room, and takes the photo again after it", async () => {
+    const { client, photos } = setUp();
+    client.eyePhoto.mockRejectedValueOnce(new ApiError(409, "eye_pending"));
+    click(/Allow camera and pair/);
+    fireEvent.click(await screen.findByRole("button", { name: "Take photo 1 of 4" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("On the laptop, say yes: this phone is yours. Then take this photo again.");
+    // Still the first photo, and nothing waiting to go: the server keeps none before the yes.
+    expect(screen.getByRole("button", { name: "Take photo 1 of 4" })).toBeEnabled();
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(await violations()).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Take photo 1 of 4" }));
+    expect(await screen.findByRole("button", { name: "Take photo 2 of 4" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(photos.map((p) => p.kind)).toEqual(["room"]);
+  });
+
+  it("sends no desk photo while the camera is muted: its picture is a stale frame", async () => {
+    const storage = memory();
+    saveSession(storage, { code: CODE, ...CLAIM, everySeconds: 1, roomDone: 4, placed: true });
+    const { track, photos, events } = setUp({ storage });
+    click(/Turn the camera on/);
+    await screen.findByRole("heading", { name: "Watching your desk" });
+    await waitFor(() => expect(photos.length).toBeGreaterThanOrEqual(1));
+    track.dispatchEvent(new Event("mute"));
+    await waitFor(() => expect(events).toContain("phone_camera_off"));
+    const before = photos.length;
+    await new Promise((r) => setTimeout(r, 2_200));
+    expect(photos.length).toBe(before);
+    track.dispatchEvent(new Event("unmute"));
+    await waitFor(() => expect(photos.length).toBeGreaterThan(before), { timeout: 3000 });
+  });
+
   it("skips the room when earlier phones have photographed it as often as a contest keeps", async () => {
     const { client } = setUp();
     client.eyePhoto.mockRejectedValue(new ApiError(409, "room_photos_full"));

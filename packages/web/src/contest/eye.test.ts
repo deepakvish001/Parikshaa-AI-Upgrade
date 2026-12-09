@@ -49,6 +49,8 @@ describe("a refusal from the server", () => {
     expect(endOf(new ApiError(413, "photo_too_large"))).toBe("dropped");
     // Earlier phones scanned the room as often as a contest keeps: this one skips the room and goes on.
     expect(endOf(new ApiError(409, "room_photos_full"))).toBe("dropped");
+    // The candidate has not said yes on the laptop: the server keeps nothing yet.
+    expect(endOf(new ApiError(409, "eye_pending"))).toBe("pending");
     expect(endOf(new ApiError(429, "rate_limited"))).toBeNull();
     expect(endOf(new ApiError(503, "unavailable"))).toBeNull();
     expect(endOf(new TypeError("Failed to fetch"))).toBeNull();
@@ -69,6 +71,24 @@ describe("sending photos", () => {
     expect(await sender.flush()).toBe("sent");
     expect(sent).toEqual([3, 4, 5, 6, 7]);
     expect(sender.waiting).toBe(0);
+  });
+
+  it("holds photos until the candidate's yes, and lets go of one it will take again", async () => {
+    let yes = false;
+    const sent: number[] = [];
+    const sender = new PhotoSender(async (p) => {
+      if (!yes) throw new ApiError(409, "eye_pending");
+      sent.push(p.clientAt);
+    });
+    const room = photo(1);
+    expect(await sender.send(room)).toBe("pending");
+    sender.discard(room);
+    expect(sender.waiting).toBe(0);
+    expect(await sender.send(photo(2))).toBe("pending");
+    expect(sender.waiting).toBe(1);
+    yes = true;
+    expect(await sender.send(photo(3))).toBe("sent");
+    expect(sent).toEqual([2, 3]);
   });
 
   it("stops for good on a refusal that means it, and skips a photo the server will never take", async () => {

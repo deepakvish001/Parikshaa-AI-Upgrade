@@ -78,10 +78,15 @@ export function saveSession(storage: KeyValue, session: EyeSession | null): void
 /** Why the phone stopped for good: the attempt or contest closed, the phone was let go, its link ended, all photos sent. */
 export type EyeEnd = "closed" | "unlinked" | "expired" | "full";
 
-/** What a refusal from the phone's routes means for it; null: try again later (offline, busy, the server's own error). */
-export function endOf(error: unknown): EyeEnd | "dropped" | null {
+/**
+ * What a refusal from the phone's routes means for it; null: try again later (offline, busy, the server's own error);
+ * "pending": the candidate has not said on the laptop that this phone is theirs, and the server keeps no photo until
+ * they do.
+ */
+export function endOf(error: unknown): EyeEnd | "dropped" | "pending" | null {
   if (!(error instanceof ApiError)) return null;
   if (error.status === 401) return "expired";
+  if (error.code === "eye_pending") return "pending";
   if (error.code === "attempt_closed") return "closed";
   if (error.code === "eye_unlinked" || error.code === "no_phone_camera") return "unlinked";
   if (error.code === "too_many_photos") return "full";
@@ -117,21 +122,31 @@ export class PhotoSender {
     return this.#held.length;
   }
 
-  /** Send this photo after any held: "sent", "held" (it waits with them), or why the phone must stop. */
-  async send(photo: PhonePhoto): Promise<"sent" | "held" | EyeEnd> {
+  /**
+   * Send this photo after any held: "sent", "held" (it waits with them), "pending" (it waits for the candidate's yes),
+   * or why the phone must stop.
+   */
+  async send(photo: PhonePhoto): Promise<"sent" | "held" | "pending" | EyeEnd> {
     this.#held.push(photo);
     while (this.#held.length > this.#max) this.#held.shift();
     return this.flush();
   }
 
+  /** Stop holding this photo (a room photo the candidate takes again once they have said yes). */
+  discard(photo: PhonePhoto): void {
+    const at = this.#held.indexOf(photo);
+    if (at >= 0) this.#held.splice(at, 1);
+  }
+
   /** Send what is held, oldest first, until one cannot go. */
-  async flush(): Promise<"sent" | "held" | EyeEnd> {
+  async flush(): Promise<"sent" | "held" | "pending" | EyeEnd> {
     while (this.#held.length > 0) {
       try {
         await this.#send(this.#held[0]!);
       } catch (error) {
         const end = endOf(error);
         if (end === null) return "held";
+        if (end === "pending") return "pending";
         if (end !== "dropped") {
           this.#held.length = 0;
           return end;
