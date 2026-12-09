@@ -103,6 +103,11 @@ export interface NoticeContest {
   readonly rated: boolean;
   /** Days after the results are published that photos are kept (exam_contests.media_keep_days). */
   readonly mediaKeepDays: number;
+  /**
+   * The organisation's number of reviewers (integrity_min_reviewers, §12.1): 1, one person decides and checks a finding,
+   * and the notice says so; 2 or 3, a second person agrees. Not given: the notice says "reviewers", true either way.
+   */
+  readonly minReviewers?: number;
 }
 
 /** A contest's notice: the organisation's, and the lines its proctoring adds, English and Hindi. */
@@ -125,6 +130,38 @@ export interface GuardianNotice {
 
 type Lines = { readonly en: string; readonly hi: string };
 type GuardianLines = Lines & { readonly hiLatn: string };
+
+/** The microphone (policy.audio): its loudness is measured on the device; no sound is recorded or sent (core domain.ts). */
+const AUDIO: Lines = {
+  en: "Your microphone: how loud it is around you is measured on your own device. No sound is recorded or sent; only that speech or noise was heard, and when, is kept for a reviewer.",
+  hi: "आपका माइक्रोफ़ोन: आपके आस-पास कितनी आवाज़ है, यह आपके अपने डिवाइस पर मापा जाता है। कोई आवाज़ रिकॉर्ड या भेजी नहीं जाती; सिर्फ़ यह कि बोलना या शोर सुना गया, और कब, समीक्षक के लिए रखा जाता है।",
+};
+
+/** An erased account's contest data waits for the contest's review (§7.5; integrity-store erasableSql). */
+const ERASURE: Lines = {
+  en: "If you delete your account, your name goes at once. What this contest recorded of you is kept until its review ends (its results published and every finding about you decided), and never more than 180 days after the contest; then it is deleted.",
+  hi: "अगर आप अपना खाता मिटाते हैं, तो आपका नाम तुरंत हट जाता है। इस प्रतियोगिता में आपके बारे में जो दर्ज हुआ वह इसकी समीक्षा पूरी होने तक (परिणाम प्रकाशित और आपके बारे में हर निष्कर्ष तय) रखा जाता है, पर प्रतियोगिता के 180 दिन से ज़्यादा कभी नहीं; फिर उसे मिटा दिया जाता है।",
+};
+
+/** The rated contest's line on the public record, as the organisation's number of reviewers makes it true. */
+function recordLine(minReviewers: number | undefined): Lines {
+  if (minReviewers === 1) {
+    return {
+      en: "If the organisation's reviewer confirms that a rule was broken (it has one reviewer, who decides and checks a finding alone, and the record says it was a single review), you are told by email, and it stands after your appeal, heard no sooner than a day after you make it, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.",
+      hi: "अगर संस्था का समीक्षक पुष्टि करे कि नियम टूटा (उसके पास एक ही समीक्षक है, जो अकेले फ़ैसला करता और जाँचता है, और रिकॉर्ड पर लिखा होता है कि यह एक ही समीक्षक का फ़ैसला था), आपको ईमेल से बताया जाए, और आपकी अपील के बाद भी, जो आपके अपील करने के कम से कम एक दिन बाद सुनी जाती है, वह फ़ैसला बना रहे, तो वह आपके सार्वजनिक Parikshaa ईमानदारी रिकॉर्ड पर दिखेगा: कौन-सी प्रतियोगिता, कब, और क्या। उससे पहले कुछ भी प्रकाशित नहीं होता।",
+    };
+  }
+  if (minReviewers !== undefined && minReviewers >= 2) {
+    return {
+      en: "If a reviewer confirms that a rule was broken, a second reviewer agrees, you are told by email, and it stands after your appeal, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.",
+      hi: "अगर कोई समीक्षक पुष्टि करे कि नियम टूटा, दूसरा समीक्षक सहमत हो, आपको ईमेल से बताया जाए, और आपकी अपील के बाद भी वह फ़ैसला बना रहे, तो वह आपके सार्वजनिक Parikshaa ईमानदारी रिकॉर्ड पर दिखेगा: कौन-सी प्रतियोगिता, कब, और क्या। उससे पहले कुछ भी प्रकाशित नहीं होता।",
+    };
+  }
+  return {
+    en: "If reviewers confirm that a rule was broken, you are told by email, and it stands after your appeal, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.",
+    hi: "अगर समीक्षक पुष्टि करें कि नियम टूटा, आपको ईमेल से बताया जाए, और आपकी अपील के बाद भी वह फ़ैसला बना रहे, तो वह आपके सार्वजनिक Parikshaa ईमानदारी रिकॉर्ड पर दिखेगा: कौन-सी प्रतियोगिता, कब, और क्या। उससे पहले कुछ भी प्रकाशित नहीं होता।",
+  };
+}
 
 /** Whether a policy takes any photo or picture: of the candidate, the screen or the desk. */
 const takesPhotos = (p: ProctoringPolicy): boolean =>
@@ -156,6 +193,7 @@ export function contestLines(policy: ProctoringPolicy, contest: NoticeContest): 
       hi: `एक दूसरा कैमरा: आपका फ़ोन, जो आपकी मेज़, स्क्रीन और हाथ देख सके। यह ${every.hi} एक फ़ोटो लेता है, और शुरू करने से पहले कमरे की चार फ़ोटो।`,
     });
   }
+  if (policy.audio === true) lines.push(AUDIO);
   if (policy.blockKeys === true || policy.clipboard === "block_outside" || policy.devtools === true) {
     lines.push({
       en: "Which keys and menus were blocked (copy, paste from outside, right-click, print, developer tools), and when.",
@@ -170,12 +208,7 @@ export function contestLines(policy: ProctoringPolicy, contest: NoticeContest): 
     en: "How your code was typed: a very large amount appearing at once is shown to a reviewer.",
     hi: "आपका कोड कैसे टाइप हुआ: एक साथ बहुत सारा कोड आ जाए तो समीक्षक को दिखाया जाता है।",
   });
-  if (contest.rated) {
-    lines.push({
-      en: "If a reviewer confirms that a rule was broken, a second reviewer agrees, you are told by email, and it stands after your appeal, it is shown on your public Parikshaa integrity record: which contest, when, and what. Nothing is published before that.",
-      hi: "अगर कोई समीक्षक पुष्टि करे कि नियम टूटा, दूसरा समीक्षक सहमत हो, आपको ईमेल से बताया जाए, और आपकी अपील के बाद भी वह फ़ैसला बना रहे, तो वह आपके सार्वजनिक Parikshaa ईमानदारी रिकॉर्ड पर दिखेगा: कौन-सी प्रतियोगिता, कब, और क्या। उससे पहले कुछ भी प्रकाशित नहीं होता।",
-    });
-  }
+  if (contest.rated) lines.push(recordLine(contest.minReviewers));
   if (takesPhotos(policy)) {
     const n = contest.mediaKeepDays;
     lines.push({
@@ -183,6 +216,7 @@ export function contestLines(policy: ProctoringPolicy, contest: NoticeContest): 
       hi: `फ़ोटो और स्क्रीन की तस्वीरें परिणाम प्रकाशित होने के ${n} दिन बाद मिटा दी जाती हैं। जिन्हें समीक्षक अभी देख रहा है वे समीक्षा पूरी होने तक रहती हैं, पर प्रतियोगिता के 180 दिन से ज़्यादा नहीं। आपके अंक और पुष्ट निष्कर्ष बने रहते हैं।`,
     });
   }
+  lines.push(ERASURE);
   const automatic: Lines[] = [];
   const exits = policy.fullscreen?.autoSubmitAfter ?? null;
   if (exits !== null) {
@@ -223,23 +257,45 @@ export function contestNoticeOf(settings: PrivacySettings, policy: ProctoringPol
  * and Hinglish, from the same policy. Under 18, a finding on the public record names the learner's username only.
  */
 export function guardianNoticeOf(settings: PrivacySettings, policy: ProctoringPolicy, contest: NoticeContest): GuardianNotice {
+  const automatic = guardianAutomatic(policy);
   const lines: GuardianLines[] = [
     {
       en: `Your child wants to take a proctored coding contest on Parikshaa, run by ${settings.controllerName}. They are under 18, so we ask for your consent first (Digital Personal Data Protection Act, 2023, section 9).`,
       hi: `आपका बच्चा Parikshaa पर ${settings.controllerName} की एक निगरानी वाली कोडिंग प्रतियोगिता देना चाहता है। उसकी उम्र 18 से कम है, इसलिए हम पहले आपकी सहमति माँगते हैं (डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम, 2023, धारा 9)।`,
       hiLatn: `Aapka bachcha Parikshaa par ${settings.controllerName} ka ek proctored coding contest dena chahta hai. Uski umar 18 se kam hai, isliye hum pehle aapki sahmati maangte hain (Digital Personal Data Protection Act, 2023, section 9).`,
     },
-    {
-      en: "While it runs, what their browser reports is recorded: leaving the page or full screen, copying and pasting, and how the code was typed, with the time of each. A person looks at these; only people decide anything, never a machine.",
-      hi: "प्रतियोगिता के दौरान उनका ब्राउज़र जो बताता है वह दर्ज होता है: पेज या फ़ुल स्क्रीन छोड़ना, कॉपी और पेस्ट, और कोड कैसे टाइप हुआ, हर एक के समय के साथ। इन्हें एक व्यक्ति देखता है; कोई भी फ़ैसला सिर्फ़ लोग करते हैं, कोई मशीन नहीं।",
-      hiLatn: "Contest ke dauraan unka browser jo batata hai woh record hota hai: page ya full screen chhodna, copy aur paste, aur code kaise type hua, har ek ke samay ke saath. Inhe ek insaan dekhta hai; faisla sirf log karte hain, koi machine nahi.",
-    },
+    automatic.length === 0
+      ? {
+          en: "While it runs, what their browser reports is recorded: leaving the page or full screen, copying and pasting, and how the code was typed, with the time of each. A person looks at these; only people decide anything, never a machine.",
+          hi: "प्रतियोगिता के दौरान उनका ब्राउज़र जो बताता है वह दर्ज होता है: पेज या फ़ुल स्क्रीन छोड़ना, कॉपी और पेस्ट, और कोड कैसे टाइप हुआ, हर एक के समय के साथ। इन्हें एक व्यक्ति देखता है; कोई भी फ़ैसला सिर्फ़ लोग करते हैं, कोई मशीन नहीं।",
+          hiLatn: "Contest ke dauraan unka browser jo batata hai woh record hota hai: page ya full screen chhodna, copy aur paste, aur code kaise type hua, har ek ke samay ke saath. Inhe ek insaan dekhta hai; faisla sirf log karte hain, koi machine nahi.",
+        }
+      : {
+          en: "While it runs, what their browser reports is recorded: leaving the page or full screen, copying and pasting, and how the code was typed, with the time of each. A person looks at these and decides about them; only the things said below happen by themselves.",
+          hi: "प्रतियोगिता के दौरान उनका ब्राउज़र जो बताता है वह दर्ज होता है: पेज या फ़ुल स्क्रीन छोड़ना, कॉपी और पेस्ट, और कोड कैसे टाइप हुआ, हर एक के समय के साथ। इन्हें एक व्यक्ति देखता है और उन पर फ़ैसला करता है; अपने आप सिर्फ़ वही होता है जो नीचे लिखा है।",
+          hiLatn: "Contest ke dauraan unka browser jo batata hai woh record hota hai: page ya full screen chhodna, copy aur paste, aur code kaise type hua, har ek ke samay ke saath. Inhe ek insaan dekhta hai aur unpar faisla karta hai; apne aap sirf wahi hota hai jo neeche likha hai.",
+        },
+    ...automatic,
   ];
-  if (policy.identity || policy.snapshotEverySeconds !== null) {
+  if (policy.identity) {
     lines.push({
-      en: "Their camera: a photo of them and of a photo ID before they start, and a photo every few minutes while they work.",
-      hi: "उनका कैमरा: शुरू करने से पहले उनकी और एक फ़ोटो पहचान-पत्र की फ़ोटो, और काम करते समय हर कुछ मिनट में एक फ़ोटो।",
-      hiLatn: "Unka camera: shuru karne se pehle unki aur ek photo ID ki photo, aur kaam karte samay har kuch minute me ek photo.",
+      en: "Their camera, before they start: a photo of them and of a photo ID, for a person to check.",
+      hi: "शुरू करने से पहले उनका कैमरा: उनकी और एक फ़ोटो पहचान-पत्र की फ़ोटो, जिसे एक व्यक्ति जाँचता है।",
+      hiLatn: "Shuru karne se pehle unka camera: unki aur ek photo ID ki photo, jise ek insaan jaanchta hai.",
+    });
+  }
+  if (policy.snapshotEverySeconds !== null) {
+    lines.push({
+      en: "Their camera while they work: a photo every few minutes.",
+      hi: "काम करते समय उनका कैमरा: हर कुछ मिनट में एक फ़ोटो।",
+      hiLatn: "Kaam karte samay unka camera: har kuch minute me ek photo.",
+    });
+  }
+  if (policy.audio === true) {
+    lines.push({
+      en: "Their microphone: how loud it is around them is measured on their own device. No sound is recorded or sent; only that speech or noise was heard, and when.",
+      hi: "उनका माइक्रोफ़ोन: उनके आस-पास कितनी आवाज़ है, यह उनके अपने डिवाइस पर मापा जाता है। कोई आवाज़ रिकॉर्ड या भेजी नहीं जाती; सिर्फ़ यह कि बोलना या शोर सुना गया, और कब।",
+      hiLatn: "Unka microphone: unke aas-paas kitni awaaz hai, yeh unke apne device par maapa jaata hai. Koi awaaz record ya bheji nahi jaati; sirf yeh ki bolna ya shor suna gaya, aur kab.",
     });
   }
   if (policy.faceCheck === true) {
@@ -278,6 +334,11 @@ export function guardianNoticeOf(settings: PrivacySettings, policy: ProctoringPo
       hiLatn: `Photos result publish hone ke ${n} din baad mita di jaati hain, aur contest ke 180 din se zyada kabhi nahi rakhi jaatin.`,
     });
   }
+  lines.push({
+    en: "If their account is deleted, what the contest recorded of them is kept until its review ends, and never more than 180 days after the contest; then it is deleted.",
+    hi: "अगर उनका खाता मिटाया जाता है, तो प्रतियोगिता में उनके बारे में जो दर्ज हुआ वह इसकी समीक्षा पूरी होने तक रखा जाता है, पर प्रतियोगिता के 180 दिन से ज़्यादा कभी नहीं; फिर उसे मिटा दिया जाता है।",
+    hiLatn: "Agar unka account mitaya jaata hai, to contest me unke baare me jo record hua woh iski review poori hone tak rakha jaata hai, par contest ke 180 din se zyada kabhi nahi; phir use mita diya jaata hai.",
+  });
   if (contest.rated) {
     lines.push({
       en: "If reviewers confirm that a rule was broken and it stands after an appeal, it may be shown on their public Parikshaa record, under their username only, never their name.",
@@ -297,6 +358,27 @@ export function guardianNoticeOf(settings: PrivacySettings, policy: ProctoringPo
   });
   const body = { version: GUARDIAN_NOTICE_VERSION, lines: lines.map((l) => l.en), hi: lines.map((l) => l.hi), hiLatn: lines.map((l) => l.hiLatn) };
   return { ...body, hash: createHash("sha256").update(canonicalize(body)).digest("hex") };
+}
+
+/** What happens by itself in the guardian's words (the learner's notice says the same, under {@link AUTOMATIC_HEADING}). */
+function guardianAutomatic(policy: ProctoringPolicy): GuardianLines[] {
+  const out: GuardianLines[] = [];
+  const exits = policy.fullscreen?.autoSubmitAfter ?? null;
+  if (exits !== null) {
+    out.push({
+      en: `By itself: if they leave full screen ${exits} times, their contest is submitted. An invigilator can reopen it.`,
+      hi: `अपने आप: अगर वे ${exits} बार फ़ुल स्क्रीन छोड़ते हैं, तो उनकी प्रतियोगिता जमा हो जाती है। निरीक्षक उसे फिर खोल सकता है।`,
+      hiLatn: `Apne aap: agar woh ${exits} baar full screen chhodte hain, to unka contest submit ho jaata hai. Invigilator use phir khol sakta hai.`,
+    });
+  }
+  if (policy.singleScreen === "require") {
+    out.push({
+      en: "By itself: the contest does not start while a second screen or a virtual camera is connected.",
+      hi: "अपने आप: दूसरी स्क्रीन या वर्चुअल कैमरा जुड़ा हो तो प्रतियोगिता शुरू नहीं होती।",
+      hiLatn: "Apne aap: doosri screen ya virtual camera juda ho to contest shuru nahi hota.",
+    });
+  }
+  return out;
 }
 
 /** Thrown when an invitation is opened for the first time without agreeing to the current notice. */
@@ -334,6 +416,11 @@ export interface CandidateData {
 }
 
 const MIN_TEXT = 2;
+/** Contest photos one call of the retention sweep deletes, and how long one organisation's go on in a sweep (§7.4). */
+const MEDIA_BATCH = 2_000;
+const MEDIA_SWEEP_MS = 60_000;
+/** An error's kind, never its message: a database's can quote a row. */
+const kindOf = (error: unknown): string => (error instanceof Error ? error.name : typeof error);
 
 export class PrivacyService {
   readonly #o: {
@@ -346,6 +433,7 @@ export class PrivacyService {
     readonly records: readonly RetainedRecords[];
     readonly tutor: PrepPlusStore | null;
     readonly now: () => number;
+    readonly warn: (line: string) => void;
   };
 
   constructor(options: {
@@ -360,8 +448,17 @@ export class PrivacyService {
     /** Where what Sahayak said is kept: deleted after `TUTOR_KEEP_DAYS`. */
     tutor?: PrepPlusStore | null;
     now?: () => number;
+    /** A sweep step that failed, for the operator (its kind only). */
+    warn?: (line: string) => void;
   }) {
-    this.#o = { ...options, proctor: options.proctor ?? null, records: options.records ?? [], tutor: options.tutor ?? null, now: options.now ?? (() => Date.now()) };
+    this.#o = {
+      ...options,
+      proctor: options.proctor ?? null,
+      records: options.records ?? [],
+      tutor: options.tutor ?? null,
+      now: options.now ?? (() => Date.now()),
+      warn: options.warn ?? ((line) => process.emitWarning(line)),
+    };
   }
 
   // --- settings ---------------------------------------------------------------
@@ -487,42 +584,64 @@ export class PrivacyService {
   /**
    * Erase every closed attempt whose organisation's retention period has run
    * out. Safe to run from every instance at once: an erasure takes the
-   * attempt's row lock and happens once.
+   * attempt's row lock and happens once. A step that fails, in one
+   * organisation or on one attempt, is reported (its kind, never its message,
+   * which can quote a row) and the sweep goes on with the next: one bad row
+   * never holds up everyone else's erasure.
    */
   async sweep(limit = 100): Promise<number> {
     let count = 0;
     for (const org of await this.#o.identity.organisationIds()) {
       const scope = staffScope(toOrgId(org));
-      const settings = this.#o.records.length === 0 ? null : await this.#o.privacy.get(scope);
-      if (settings !== null) {
-        const before = new Date(this.#o.now() - settings.retentionDays * 86_400_000);
-        for (const records of this.#o.records) {
-          const removed = await records.sweep(scope.orgId, before);
-          if (removed > 0) {
-            count += removed;
-            await this.#o.store.appendAudit(scope, { actorKind: "system", actorId: null, action: "records.erased", target: records.kind, detail: { reason: "retention", removed } });
-          }
+      try {
+        count += await this.#sweepOrg(scope, limit);
+      } catch (error) {
+        this.#o.warn(`retention sweep: organisation ${scope.orgId} failed (${kindOf(error)})`);
+      }
+    }
+    return count;
+  }
+
+  async #sweepOrg(scope: ReturnType<typeof staffScope>, limit: number): Promise<number> {
+    let count = 0;
+    const settings = this.#o.records.length === 0 ? null : await this.#o.privacy.get(scope);
+    if (settings !== null) {
+      const before = new Date(this.#o.now() - settings.retentionDays * 86_400_000);
+      for (const records of this.#o.records) {
+        const removed = await records.sweep(scope.orgId, before);
+        if (removed > 0) {
+          count += removed;
+          await this.#o.store.appendAudit(scope, { actorKind: "system", actorId: null, action: "records.erased", target: records.kind, detail: { reason: "retention", removed } });
         }
       }
-      // A proctored contest's photos past keeping (§7.4): earlier than the attempt's own erasure, and whatever the settings.
-      const photos = await this.#o.store.dropContestMedia(scope, this.#o.now() as Timestamp);
-      if (photos > 0) {
-        count += photos;
-        await this.#o.store.appendAudit(scope, { actorKind: "system", actorId: null, action: "contest.media_expired", target: scope.orgId, detail: { reason: "retention", removed: photos } });
-      }
-      for (const { attemptId, open } of await this.#o.store.dueForErasure(scope, this.#o.now(), limit)) {
+    }
+    // A proctored contest's photos past keeping (§7.4): earlier than the attempt's own erasure, and whatever the
+    // settings. A batch at a time, until none are left or the time given to it runs out: a large contest has hundreds of
+    // thousands, and the notice promises the day they go, not a week later.
+    const started = Date.now();
+    let photos = 0;
+    for (;;) {
+      const removed = await this.#o.store.dropContestMedia(scope, this.#o.now() as Timestamp, MEDIA_BATCH);
+      photos += removed;
+      if (removed < MEDIA_BATCH || Date.now() - started >= MEDIA_SWEEP_MS) break;
+    }
+    if (photos > 0) {
+      count += photos;
+      await this.#o.store.appendAudit(scope, { actorKind: "system", actorId: null, action: "contest.media_expired", target: scope.orgId, detail: { reason: "retention", removed: photos } });
+    }
+    for (const { attemptId, open } of await this.#o.store.dueForErasure(scope, this.#o.now(), limit)) {
+      try {
         // Abandoned without being submitted: closed as the next write would
         // have closed it, then erased like any other.
         if (open && !(await this.#o.exams.closeIfExpired(scope.orgId, attemptId))) continue;
-        try {
-          if (await this.#o.store.erase(scope, attemptId, "retention", { guard: closedOnly })) {
-            count += 1;
-            await this.#o.store.appendAudit(scope, { actorKind: "system", actorId: null, action: "attempt.erased", target: attemptId, detail: { reason: "retention" } });
-          }
-        } catch (error) {
-          // Reopened since it was found: it is not due any more.
-          if (!(error instanceof AppendRefused)) throw error;
+        if (await this.#o.store.erase(scope, attemptId, "retention", { guard: closedOnly })) {
+          count += 1;
+          await this.#o.store.appendAudit(scope, { actorKind: "system", actorId: null, action: "attempt.erased", target: attemptId, detail: { reason: "retention" } });
         }
+      } catch (error) {
+        // Reopened since it was found: it is not due any more.
+        if (error instanceof AppendRefused) continue;
+        this.#o.warn(`retention sweep: attempt ${attemptId} of ${scope.orgId} could not be erased (${kindOf(error)})`);
       }
     }
     return count;
