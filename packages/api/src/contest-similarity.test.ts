@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fingerprintsOf, similarPairs } from "@parikshaa/core";
-import { COMMON_FLOOR, contestPairs, contestPrints, type ContestCode } from "./contest-similarity.js";
+import { COMMON_FLOOR, GROUP_MIN_PRINTS, PROBE_LIMIT, contestPairs, contestPairsAsync, contestPrints, type ContestCode } from "./contest-similarity.js";
 
 /**
  * Contest-wide similarity (docs/learn/CONTEST.md §5.11, §9.5 #17; lane C1c): copies found through the index among many
@@ -129,6 +129,106 @@ describe("contestPairs", () => {
     const late = code({ attemptId: "att-late", verdict: "wrong_answer", source: answer, seq: clean.seq + 100 });
     const pairsLate = contestPairs([...crowd, clean, late]);
     expect(pairsLate).toEqual([expect.objectContaining({ kind: "copy" })]);
+  });
+
+  it("finds a solution handed round a group, however many share it, and reports it as one star from the first to have it", () => {
+    for (const ring of [2, 3, 4, 5, 10]) {
+      const honest = Array.from({ length: 30 }, (_, i) => code({ attemptId: `h-${ring}-${i}`, source: program(1000 + i) }));
+      const leaked = program(9999);
+      const members = Array.from({ length: ring }, (_, i) => code({ attemptId: `ring-${ring}-${i}`, source: i % 2 === 1 ? disguised(leaked) : leaked }));
+      const pairs = contestPairs([...honest, ...members]);
+      const ids = new Set(members.map((m) => m.id));
+      const inRing = pairs.filter((p) => ids.has(p.a) && ids.has(p.b));
+      // Everyone in it is named, each once beside the first; nothing among the honest.
+      expect(new Set(inRing.flatMap((p) => [p.a, p.b])), `ring of ${ring}`).toEqual(ids);
+      expect(inRing, `ring of ${ring}`).toHaveLength(ring - 1);
+      if (ring >= 3) for (const p of inRing) expect([p.a, p.b]).toContain(members[0]!.id);
+      expect(pairs.filter((p) => !ids.has(p.a) || !ids.has(p.b))).toEqual([]);
+    }
+  });
+
+  it("finds a hundred sharing one solution among two thousand, and does not take it for a template", () => {
+    const honest = Array.from({ length: 1_900 }, (_, i) => code({ attemptId: `h-${i}`, source: program(100_000 + i, 30) }));
+    const leaked = program(999_999, 30);
+    const members = Array.from({ length: 100 }, (_, i) => code({ attemptId: `ring-${i}`, source: i % 2 === 1 ? disguised(leaked) : leaked }));
+    const pairs = contestPairs([...honest, ...members]);
+    const ids = new Set(members.map((m) => m.id));
+    expect(pairs.filter((p) => ids.has(p.a) && ids.has(p.b))).toHaveLength(99);
+    expect(pairs).toHaveLength(99);
+  });
+
+  it("leaves a problem's usual answer alone: a template filled in with the obvious answer, and a long one most hand in", () => {
+    // A college's template, used by 25 of 60 in both problems: in A, all 25 write the obvious line into it. What they
+    // also write in B is their template, not A's answer, so the 25 make no group, and the template is filtered as ever.
+    const college = (inside: string) => `#include <bits/stdc++.h>
+#define ll long long
+#define pb push_back
+#define all(x) (x).begin(), (x).end()
+using namespace std;
+const int MOD = 1e9 + 7;
+void solve() {
+  ll n, m; cin >> n >> m; vector<ll> a(n); for (auto &x : a) cin >> x; sort(all(a)); map<ll, int> cnt; for (auto x : a) cnt[x]++;
+${inside}
+}
+int main() { ios::sync_with_stdio(0); cin.tie(0); int t = 1; cin >> t; while (t--) solve(); return 0; }`;
+    const codes: ContestCode[] = [];
+    for (let i = 0; i < 60; i++) {
+      const theirs = i < 25;
+      codes.push(code({ attemptId: `u-${i}`, letter: "A", source: theirs ? college('  cout << n + m << "\\n";') : program(50_000 + i, 3) }));
+      codes.push(code({ attemptId: `u-${i}`, letter: "B", source: theirs ? college(body(51_000 + i, 20)) : program(52_000 + i) }));
+    }
+    expect(contestPairs(codes)).toEqual([]);
+
+    // Long: thirty of forty hand in one answer word for word (the textbook's): the problem's usual answer, not a leak.
+    const textbook = program(31_337);
+    const most = Array.from({ length: 40 }, (_, i) => code({ attemptId: `t-${i}`, source: i < 30 ? textbook : program(40_000 + i) }));
+    expect(contestPairs(most)).toEqual([]);
+  });
+
+  it("still finds a leaked answer in a problem when its entrants share a template across problems", () => {
+    const leaked = body(77_777, 40);
+    const codes: ContestCode[] = [];
+    for (let i = 0; i < 40; i++) {
+      const inRing = i < 6;
+      codes.push(code({ attemptId: `r-${i}`, letter: "A", source: program(60_000 + i) }));
+      codes.push(code({ attemptId: `r-${i}`, letter: "C", source: `${TEMPLATE_HEAD}\n${inRing ? leaked : body(61_000 + i, 40)}\n${TEMPLATE_TAIL}` }));
+    }
+    const ring = new Set(codes.filter((c) => c.letter === "C" && Number(c.attemptId.slice(2)) < 6).map((c) => c.id));
+    const pairs = contestPairs(codes);
+    expect(pairs.filter((p) => p.letter === "C" && ring.has(p.a) && ring.has(p.b))).toHaveLength(5);
+    expect(pairs.filter((p) => !ring.has(p.a) || !ring.has(p.b))).toEqual([]);
+  });
+
+  it("finds a probe behind junk sent after it, and in answers too slow or crashing, not only wrong ones", () => {
+    const answer = program(6000);
+    const crowd = Array.from({ length: 10 }, (_, i) => code({ attemptId: `pj-${i}`, source: program(6100 + i) }));
+    const tries = [1, 2, 3].map((n) => code({ attemptId: "alt", verdict: "wrong_answer", source: `${answer}\n  // try ${n}` }));
+    const junk = [1, 2, 3].map((n) => code({ attemptId: "alt", verdict: "wrong_answer", source: `int main() { return ${n}; }` }));
+    const clean = code({ attemptId: "main", source: disguised(answer) });
+    expect(contestPairs([...crowd, ...tries, ...junk, clean]).map((p) => p.kind)).toEqual(["probe"]);
+
+    const slow = [1, 2].map((n) => code({ attemptId: "alt-2", verdict: n === 1 ? "time_limit" : "runtime_error", source: `${answer}\n  // try ${n}` }));
+    const broken = code({ attemptId: "alt-2", verdict: "compile_error", source: "x" });
+    const clean2 = code({ attemptId: "main-2", source: disguised(answer) });
+    expect(contestPairs([...crowd, ...slow, broken, clean2])).toEqual([expect.objectContaining({ kind: "probe", b: clean2.id })]);
+    expect(PROBE_LIMIT).toBe(50);
+  });
+
+  it("compares C with C++: the same C code handed in as either is one language", () => {
+    const c = `#include <stdio.h>\nint main(){ int n; scanf("%d",&n); long long s=0; for(int i=0;i<n;i++){ int x; scanf("%d",&x); if(x%2==0) s+=x*3; else s-=x/2; while(s>1000){ s-=7; } } for(int j=0;j<n;j++){ s = s*31 % 1000003; if (s < 0) s = -s; } printf("%lld\\n", s); return 0; }`;
+    const crowd = Array.from({ length: 10 }, (_, i) => code({ attemptId: `cc-${i}`, source: program(7100 + i) }));
+    const original = code({ attemptId: "orig", source: c, language: "c" });
+    const copy = code({ attemptId: "copy", source: c, language: "cpp" });
+    expect(contestPairs([...crowd, original, copy])).toEqual([expect.objectContaining({ a: original.id, b: copy.id, similarity: 1 })]);
+  });
+
+  it("gives the server's other work its turn while it runs, and finds the same pairs", async () => {
+    const codes = Array.from({ length: 300 }, (_, i) => code({ attemptId: `y-${i}`, source: program(80_000 + i) }));
+    codes.push(code({ attemptId: "y-copy", source: disguised(codes[5]!.source) }));
+    let pauses = 0;
+    const pairs = await contestPairsAsync(codes, () => null, async () => void (pauses += 1));
+    expect(pauses).toBeGreaterThan(5);
+    expect(pairs).toEqual(contestPairs(codes));
   });
 
   it("puts pairs made after the contest's end first", () => {
