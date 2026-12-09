@@ -74,9 +74,9 @@ describe("content permissions (F4 §3.8)", () => {
     for (const [role, permissions] of Object.entries(expected)) expect(contentOf(key(role as ApiKeyRole)), role).toEqual(permissions);
   });
 
-  it("give the two new roles nothing of exams or hiring", () => {
-    expect(permissionsOf(user("content_editor"))).toEqual(["content:read", "content:edit"]);
-    expect(permissionsOf(user("content_reviewer"))).toEqual(["content:read", "content:review", "content:publish", "content:delete", "content:export"]);
+  it("give the two new roles nothing of exams or hiring (contests are Learn content's: CONTEST.md §5.1)", () => {
+    expect(permissionsOf(user("content_editor"))).toEqual(["content:read", "content:edit", "contest:read"]);
+    expect(permissionsOf(user("content_reviewer"))).toEqual(["content:read", "content:review", "content:publish", "content:delete", "content:export", "contest:read", "contest:export"]);
   });
 
   it("take Learn content away from the exam write permission: a recruiter keeps exams, loses content (VS6)", () => {
@@ -85,11 +85,13 @@ describe("content permissions (F4 §3.8)", () => {
   });
 
   it("refuse publishing, review, delete and export without two-step sign-in, saying so (D32)", () => {
-    expect([...NEEDS_TWO_FACTOR]).toEqual(["content:review", "content:publish", "content:delete", "content:export"]);
+    expect([...NEEDS_TWO_FACTOR]).toEqual(["content:review", "content:publish", "content:delete", "content:export", "contest:export", "contest:export_evidence", "integrity:decide"]);
     for (const role of ["owner", "content_reviewer"] as const) {
       const without = user(role, { totpEnabled: false, twoStep: false });
       expect(contentOf(without), role).toEqual(role === "owner" ? ["content:read", "content:edit"] : ["content:read"]);
-      expect(waitingOnTwoFactor(without), role).toEqual(CONTENT.slice(2));
+      expect(waitingOnTwoFactor(without), role).toEqual(
+        role === "owner" ? [...CONTENT.slice(2), "contest:export", "contest:export_evidence", "integrity:decide"] : [...CONTENT.slice(2), "contest:export"],
+      );
       expect(refusalOf(without, "content:publish")).toEqual({ error: "two_factor_required", message: TWO_FACTOR_MESSAGE });
     }
     // An absent flag reads as off: fail closed.
@@ -102,7 +104,7 @@ describe("content permissions (F4 §3.8)", () => {
     const enrolled = user("content_reviewer", { totpEnabled: true, twoStep: false });
     expect(can(enrolled, "content:publish")).toBe(false);
     expect(refusalOf(enrolled, "content:publish")).toEqual({ error: "two_factor_required", message: SIGN_IN_AGAIN_MESSAGE });
-    expect(waitingOnTwoFactor(enrolled)).toEqual(CONTENT.slice(2));
+    expect(waitingOnTwoFactor(enrolled)).toEqual([...CONTENT.slice(2), "contest:export"]);
   });
 
   it("name the role, not the second factor, to someone whose role could never publish", () => {
@@ -218,7 +220,7 @@ describe("the content routes and the older Learn writes", () => {
     const potd = await call("PUT", tokens["content_reviewer"]!, "/practice-admin/potd/2026-12-01", { problemId: null });
     expect(potd.json().error).toBe("two_factor_required");
     const me = await call("GET", tokens["content_reviewer"]!, "/auth/me");
-    expect(me.json().waitingOnTwoFactor).toEqual(["content:review", "content:publish", "content:delete", "content:export"]);
+    expect(me.json().waitingOnTwoFactor).toEqual(["content:review", "content:publish", "content:delete", "content:export", "contest:export"]);
 
     await enrolTotp(app, tokens["content_reviewer"]!);
     expect((await publish()).statusCode).toBe(404);
@@ -277,7 +279,7 @@ describe("the content routes and the older Learn writes", () => {
     const me = (await call("GET", owner, "/auth/me")).json() as { permissions: string[]; waitingOnTwoFactor: string[] };
     expect(me.permissions).toEqual(expect.arrayContaining(["content:read", "content:edit"]));
     expect(me.permissions).not.toContain("content:publish");
-    expect(me.waitingOnTwoFactor).toEqual(["content:review", "content:publish", "content:delete", "content:export"]);
+    expect(me.waitingOnTwoFactor).toEqual(["content:review", "content:publish", "content:delete", "content:export", "contest:export", "contest:export_evidence", "integrity:decide"]);
   });
 
   it("let the owner show a lesson an editor wrote", async () => {

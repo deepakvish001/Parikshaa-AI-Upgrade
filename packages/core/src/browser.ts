@@ -25,6 +25,8 @@ export * from "./scoring.js";
 export * from "./timeline.js";
 export * from "./text-language.js";
 export * from "./content-markers.js";
+export * from "./contest.js";
+export * from "./integrity.js";
 // Dry-run documents: their types only. The code is on `@parikshaa/core/visual` (see visuals.ts), so it reaches a
 // client in the player's lazy chunk, not in its entry.
 export type * from "./visual.js";

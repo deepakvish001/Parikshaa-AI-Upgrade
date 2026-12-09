@@ -236,10 +236,16 @@ export async function checkScorecard(code: string, baseUrl = "/api"): Promise<Sc
 export class ParikshaaClient {
   readonly #baseUrl: string;
   readonly #token: string;
+  readonly #extraHeaders: Readonly<Record<string, string>>;
 
-  constructor(token: string, baseUrl = "/api") {
+  /**
+   * `extraHeaders` go with every request: a proctored contest's page sends its tab's device id
+   * (`x-parikshaa-device`, docs/learn/CONTEST.md §5.9) with each, the exam's own attempt routes included.
+   */
+  constructor(token: string, baseUrl = "/api", extraHeaders: Readonly<Record<string, string>> = {}) {
     this.#token = token;
     this.#baseUrl = baseUrl.replace(/\/$/, "");
+    this.#extraHeaders = extraHeaders;
   }
 
   /**
@@ -249,6 +255,7 @@ export class ParikshaaClient {
    */
   #headers(hasBody: boolean): Record<string, string> {
     return {
+      ...this.#extraHeaders,
       authorization: `Bearer ${this.#token}`,
       ...(hasBody ? { "content-type": "application/json" } : {}),
     };
@@ -415,7 +422,7 @@ export class ParikshaaClient {
 
   async streamProbe(handlers: ProbeHandlers, signal?: AbortSignal): Promise<void> {
     const response = await fetch(`${this.#baseUrl}/attempts/me/probe`, {
-      headers: { authorization: `Bearer ${this.#token}` },
+      headers: this.#headers(false),
       ...(signal === undefined ? {} : { signal }),
     });
 

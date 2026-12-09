@@ -10,6 +10,7 @@ import {
   GraduationCap,
   School,
   TrendingUp,
+  Trophy,
   BriefcaseBusiness,
   KeyRound,
   KeySquare,
@@ -70,6 +71,8 @@ const InterviewsPanel = lazy(() => import("./components/Interviews.tsx").then((m
 const PlacementPanel = lazy(() => import("./components/Placement.tsx").then((m) => ({ default: m.PlacementPanel })));
 const JobTestDrawer = lazy(() => import("./components/JobTest.tsx").then((m) => ({ default: m.JobTestDrawer })));
 const PracticePanel = lazy(() => import("./components/Practice.tsx").then((m) => ({ default: m.PracticePanel })));
+/** Proctored contests (docs/learn/CONTEST.md §3.3): their own chunk, with their client. */
+const ContestsPanel = lazy(() => import("./components/Contests.tsx").then((m) => ({ default: m.ContestsPanel })));
 
 type View =
   | { readonly name: "home" }
@@ -81,6 +84,7 @@ type View =
   | { readonly name: "review"; readonly examId: string; readonly attemptId: string }
   | { readonly name: "bank" }
   | { readonly name: "practice" }
+  | { readonly name: "contests" }
   | { readonly name: "insights" }
   | { readonly name: "placement" }
   | { readonly name: "interviews" }
@@ -470,6 +474,8 @@ function Console({
     { view: { name: "classes" }, label: "Classes", permission: "exam:read", group: "assess", icon: School },
     // Learn content has its own permissions (P06): its writers and reviewers see the practice site, and nothing of the exams.
     { view: { name: "practice" }, label: "Practice", permission: "content:read", group: "assess", icon: GraduationCap },
+    // Proctored contests (CONTEST.md §5.1): whoever may see one; what each may do there is the section's to show.
+    { view: { name: "contests" }, label: "Contests", permission: "contest:read", group: "assess", icon: Trophy },
     { view: { name: "staff" }, label: "Staff", permission: "staff:manage", group: "org", icon: Users },
     { view: { name: "keys" }, label: "API keys", permission: "apikey:manage", group: "org", icon: KeySquare },
     { view: { name: "usage" }, label: "Spend", permission: "usage:read", group: "org", icon: Gauge },
@@ -1004,6 +1010,11 @@ function Console({
                 />
               </Suspense>
             ) : null}
+            {view.name === "contests" ? (
+              <Suspense fallback={<SkeletonRows rows={5} columns={5} label="Loading contests…" />}>
+                <ContestsPanel client={client} />
+              </Suspense>
+            ) : null}
             {view.name === "staff" && me.data !== undefined ? <StaffPanel client={client} selfId={me.data.id} /> : null}
             {view.name === "keys" ? <ApiKeysPanel client={client} /> : null}
             {view.name === "usage" ? <UsagePanel client={client} canSetCap={can("org:manage")} /> : null}
@@ -1092,6 +1103,7 @@ const SECTION_OF: Record<View["name"], View["name"]> = {
   report: "exams",
   bank: "bank",
   practice: "practice",
+  contests: "contests",
   insights: "insights",
   placement: "placement",
   interviews: "interviews",
@@ -1135,6 +1147,8 @@ function pageTitle(view: View, examTitle: (id: string) => string): string {
       return "Question bank";
     case "practice":
       return "Practice";
+    case "contests":
+      return "Contests";
     case "insights":
       return "Insights";
     case "placement":
@@ -1190,6 +1204,7 @@ const PAGE_NOTE: Record<View["name"], string> = {
   report: "One candidate's result, sections, standing and answers, with the follow-ups apart. Ready to print or save as a PDF.",
   bank: "Questions filed by topic and difficulty, to draw exams from. Import from a spreadsheet or a Word paper.",
   practice: "A practice site for your learners: problems from the bank, contests, and their progress. Nothing there is an exam.",
+  contests: "Proctored coding contests: set one up, watch it live, review what proctoring recorded, publish the results, and download every detail.",
   insights: "Candidates across every test, lined up by roll number, and the questions worth a second look.",
   placement: "Your students, entered once, and every company's drive: who is eligible, the test, each round and the offers.",
   interviews: "Interviews with a video call and a shared code editor: watch the candidate type, keep notes, score it.",
