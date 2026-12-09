@@ -74,7 +74,8 @@ export function minutesAt(at: number, settings: Pick<BoardSettings, "startsAt" |
   let paused = 0;
   for (const p of settings.pauses) {
     const end = Math.min(p.endedAt ?? at, at);
-    if (end > p.startedAt) paused += end - Math.max(p.startedAt, settings.startsAt);
+    // Only the part after the start: a pause that ended before it takes nothing off (§5.6 allows pauses before the start).
+    paused += Math.max(0, end - Math.max(p.startedAt, settings.startsAt));
   }
   return Math.max(0, Math.floor((at - settings.startsAt - Math.max(0, paused)) / 60_000));
 }
@@ -300,16 +301,21 @@ export function standings(input: {
 
 /**
  * A viewer's own live row placed among a frozen board's others (§5.8: one's own row is always live): the board computed
- * once for everyone frozen, and the viewer's row computed live and given the rank it would have among them.
+ * once for everyone frozen, the viewer's frozen row taken out, their live row put where it ranks, and every rank given
+ * again over that list with the same tie rule as {@link standings} (1, 2, 2, 4). O(n) on a list already in order.
  */
 export function withLiveRow(frozen: readonly Standing[], live: Standing, scoring: ContestScoring): Standing[] {
   const others = frozen.filter((s) => s.attemptId !== live.attemptId);
   let at = others.findIndex((s) => compareRows(scoring, live, s) < 0);
   if (at < 0) at = others.length;
-  const tieBefore = at > 0 && compareRows(scoring, others[at - 1]!, live) === 0;
-  const rank = tieBefore ? others[at - 1]!.rank : at + 1;
-  const after = others.slice(at).map((s) => (compareRows(scoring, live, s) === 0 ? s : { ...s, rank: s.rank + (s.rank >= rank ? 1 : 0) }));
-  return [...others.slice(0, at), { ...live, rank }, ...after];
+  const merged = [...others.slice(0, at), live, ...others.slice(at)];
+  const out: Standing[] = [];
+  merged.forEach((row, i) => {
+    const before = out[i - 1];
+    const rank = before !== undefined && compareRows(scoring, merged[i - 1]!, row) === 0 ? before.rank : i + 1;
+    out.push(row.rank === rank ? row : { ...row, rank });
+  });
+  return out;
 }
 
 /** The live row of one attempt: what {@link withLiveRow} places. */

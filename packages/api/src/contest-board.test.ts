@@ -54,6 +54,12 @@ describe("the ICPC board", () => {
     expect(minutesAt(at(25), settings)).toBe(20);
     expect(minutesAt(at(10), settings)).toBe(10);
     expect(minutesAt(at(40), { ...settings, pauses: [{ startedAt: at(35), endedAt: null }] })).toBe(35);
+    // A pause that ended before the start takes nothing off, and leaves a later one whole (§5.6).
+    const before = { ...ICPC, pauses: [{ startedAt: at(-10), endedAt: at(-5) }, { startedAt: at(20), endedAt: at(30) }] };
+    expect(minutesAt(at(40), before)).toBe(30);
+    expect(minutesAt(at(10), before)).toBe(10);
+    // One that began before the start counts from the start.
+    expect(minutesAt(at(40), { ...ICPC, pauses: [{ startedAt: at(-10), endedAt: at(5) }] })).toBe(35);
   });
 
   it("freezes others' tries in the last minutes as '?', and keeps a viewer's own row live", () => {
@@ -76,6 +82,48 @@ describe("the ICPC board", () => {
     ]);
     // The staff's board is never frozen.
     expect(standings({ problems: AB, settings: ICPC, attemptIds: ["a", "b", "c"], rows }).map((s) => s.attemptId)).toEqual(["a", "b", "c"]);
+  });
+
+  it("gives everyone below a viewer on a frozen board the rank they have, ties included", () => {
+    const rows = [sub("x", "A", 10, "accepted"), sub("x", "B", 20, "accepted"), sub("v", "A", 30, "accepted"), sub("y", "A", 40, "wrong_answer")];
+    const frozenFrom = at(90);
+    const frozen = standings({ problems: AB, settings: ICPC, attemptIds: ["x", "v", "y"], rows, frozenFrom });
+    // Nothing in the freeze: the viewer sits strictly between two others, and nobody moves.
+    const stays = withLiveRow(frozen, liveRow({ problems: AB, settings: ICPC, attemptId: "v", rows }), "icpc");
+    expect(stays.map((s) => [s.attemptId, s.rank])).toEqual([
+      ["x", 1],
+      ["v", 2],
+      ["y", 3],
+    ]);
+    const tie = [sub("x", "A", 10, "accepted"), sub("v", "A", 95, "accepted"), sub("y", "A", 10, "accepted"), sub("z", "B", 3, "wrong_answer")];
+    const frozenTie = standings({ problems: AB, settings: ICPC, attemptIds: ["x", "v", "y", "z"], rows: tie, frozenFrom });
+    // Ties keep one rank and the next skips: x and y tie at 1, v live is 3rd, z last at 4 (never 5).
+    expect(withLiveRow(frozenTie, liveRow({ problems: AB, settings: ICPC, attemptId: "v", rows: tie }), "icpc").map((s) => [s.attemptId, s.rank])).toEqual([
+      ["x", 1],
+      ["y", 1],
+      ["v", 3],
+      ["z", 4],
+    ]);
+  });
+
+  it("puts a viewer who moves up in the freeze above those they pass", () => {
+    const rows = [sub("x", "A", 10, "accepted"), sub("x", "B", 20, "accepted"), sub("v", "A", 5, "accepted"), sub("y", "A", 40, "wrong_answer"), sub("v", "B", 91, "accepted")];
+    const frozenFrom = at(90);
+    const frozen = standings({ problems: AB, settings: ICPC, attemptIds: ["x", "v", "y"], rows, frozenFrom });
+    expect(frozen.map((s) => [s.attemptId, s.rank])).toEqual([
+      ["x", 1],
+      ["v", 2],
+      ["y", 3],
+    ]);
+    // Live, v has 2 solved with 5 + 91 = 96 against x's 30: still second. With x's B wrong instead, v is first.
+    const xWrong = rows.map((r) => (r.attemptId === "x" && r.letter === "B" ? { ...r, verdict: "wrong_answer" as const } : r));
+    const frozenWrong = standings({ problems: AB, settings: ICPC, attemptIds: ["x", "v", "y"], rows: xWrong, frozenFrom });
+    const up = withLiveRow(frozenWrong, liveRow({ problems: AB, settings: ICPC, attemptId: "v", rows: xWrong }), "icpc");
+    expect(up.map((s) => [s.attemptId, s.rank, s.solved])).toEqual([
+      ["v", 1, 2],
+      ["x", 2, 1],
+      ["y", 3, 0],
+    ]);
   });
 
   it("leaves out attempts set aside: a void attempt's or a disqualified learner's submissions do not count", () => {
