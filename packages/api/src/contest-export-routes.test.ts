@@ -41,6 +41,8 @@ describe("a contest's downloads", () => {
   let app: FastifyInstance;
   let noBoard: FastifyInstance;
   let tight: FastifyInstance;
+  let fewEvents: FastifyInstance;
+  let skeletons: FastifyInstance;
   const tokens: Record<string, string> = {};
   const audited: Audited[] = [];
   const audit = async (actor: { readonly id: string }, action: string, target: string, detail: Record<string, unknown>) => {
@@ -85,6 +87,15 @@ describe("a contest's downloads", () => {
         },
       })
     ).app;
+    // One whose events are past their rows (the fixture has four), the archives' bytes roomy.
+    fewEvents = (
+      await wire(pgliteExecutor(db), {
+        client: {} as unknown as Anthropic,
+        server: { contests: { downloads: new ContestDownloads({ source: (await exportFixture("org-a")).source, audit, maxEventRows: 3 }) } },
+      })
+    ).app;
+    // And the server as it is wired on this branch: the downloads built, the contest's stores still their lanes' skeletons.
+    skeletons = (await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic })).app;
   });
 
   beforeEach(() => {
@@ -95,6 +106,8 @@ describe("a contest's downloads", () => {
     await app.close();
     await noBoard.close();
     await tight.close();
+    await fewEvents.close();
+    await skeletons.close();
     await db.close();
   });
 
@@ -268,6 +281,27 @@ describe("a contest's downloads", () => {
       expect(res.statusCode, file).toBe(409);
       expect(res.json()).toMatchObject({ error: "use_export_job" });
     }
+    expect(audited).toHaveLength(0);
+  });
+
+  it("sends data.zip to the export job for its events alone, as events.csv, and makes the code ZIP", async () => {
+    for (const file of ["events.csv", "data.zip"]) {
+      const res = await get(`${CONTEST}/${file}`, tokens["owner"]!, fewEvents);
+      expect(res.statusCode, file).toBe(409);
+      expect(res.json()).toMatchObject({ error: "use_export_job" });
+    }
+    expect((await get(`${CONTEST}/code.zip`, tokens["owner"]!, fewEvents)).statusCode).toBe(200);
+  });
+
+  it("answers 501 not_built, not a server error, while the contest's stores are their lanes' skeletons", async () => {
+    for (const file of [...RECORDS, ...EVIDENCE]) {
+      const res = await get(`${CONTEST}/${file}`, tokens["owner"]!, skeletons);
+      expect(res.statusCode, file).toBe(501);
+      expect(res.json(), file).toMatchObject({ error: "not_built" });
+    }
+    expect((await get(`${CONTEST}/registrations.csv`, tokens["owner"]!, skeletons)).json().message).toContain("lane C1a");
+    // The permission is still asked first.
+    expect((await get(`${CONTEST}/events.csv`, tokens["content_reviewer"]!, skeletons)).statusCode).toBe(403);
     expect(audited).toHaveLength(0);
   });
 });

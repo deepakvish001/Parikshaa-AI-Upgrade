@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { orgId } from "@parikshaa/core";
-import { NoDataKey, type AuditRecord, type ContestSubmissionRecord, type StaffRegistrationRecord } from "@parikshaa/store";
+import { ERASED, NoDataKey, type AuditRecord, type ContestSubmissionRecord, type StaffRegistrationRecord } from "@parikshaa/store";
 import { ContestError } from "./contest-errors.js";
-import { strFromU8 } from "fflate";
+import { strFromU8, unzipSync } from "fflate";
 import { AUDIT_SCAN, ContestDownloads, contestExportFiles, storeExportSource } from "./contest-downloads.js";
 import type { ContestBase } from "./contest-wiring.js";
 import type { Actor } from "./staff-auth.js";
@@ -153,6 +153,70 @@ describe("the service", () => {
     release();
     await first;
     await expect(downloads.archive(owner, "c1", "data")).resolves.toMatchObject({ filename: "contest-dec-open-data.zip" });
+  });
+
+  /** The fixture with forty candidates who entered, each with `perAttempt` events, and a count of the attempts read. */
+  const crowded = async (perAttempt: number, detail: Record<string, string> | null = null) => {
+    const { source } = await exportFixture(ORG);
+    const many: StaffRegistrationRecord[] = Array.from({ length: 40 }, (_, i) => ({ ...registrations[0]!, id: `r${i}`, attemptId: `a${i}`, displayName: `C${i}` }));
+    const read: string[] = [];
+    const events = async (_o: unknown, attemptId: string) => {
+      read.push(attemptId);
+      return Array.from({ length: perAttempt }, (_, i) => ({ attemptId, id: `${attemptId}-${i}`, kind: "blur", at: "2026-12-08T08:00:00.000Z", source: "page", detail }));
+    };
+    return { source: { ...source, registrations: async () => many, events }, read };
+  };
+
+  it("refuses data.zip past the events' rows as soon as it reads them, not after reading every attempt", async () => {
+    const { source, read } = await crowded(10);
+    const downloads = new ContestDownloads({ source, audit: async () => undefined, maxEventRows: 50 });
+    // events.csv and data.zip carry the same events, and are refused alike.
+    await expect(downloads.table(owner, "c1", "events")).rejects.toMatchObject({ status: 409, code: "use_export_job" });
+    read.length = 0;
+    await expect(downloads.archive(owner, "c1", "data")).rejects.toMatchObject({ status: 409, code: "use_export_job", message: expect.stringContaining("data.zip") });
+    // Eight attempts are read at a time: 80 events are past 50, and the other 32 attempts are never read.
+    expect(read).toHaveLength(8);
+    // The code export reads no events.
+    await expect(downloads.archive(owner, "c1", "code")).resolves.toMatchObject({ filename: "contest-dec-open-code.zip" });
+  });
+
+  it("refuses events whose details a page filled to the limit sooner, by their bytes", async () => {
+    const detail: Record<string, string> = {};
+    for (let k = 0; k < 8; k++) detail[`${"k".repeat(31)}${k}`] = "v".repeat(80);
+    const { source, read } = await crowded(100, detail);
+    const downloads = new ContestDownloads({ source, audit: async () => undefined, maxEventBytes: 500_000 });
+    // 4,000 events are far below 200,000 rows, but about 4 MB.
+    await expect(downloads.table(owner, "c1", "events")).rejects.toMatchObject({ status: 409, code: "use_export_job" });
+    expect(read).toHaveLength(8);
+    await expect(downloads.archive(owner, "c1", "data")).rejects.toMatchObject({ status: 409, code: "use_export_job" });
+    // Within the bytes, both are made.
+    const roomy = new ContestDownloads({ source, audit: async () => undefined });
+    expect((await roomy.table(owner, "c1", "events")).table).toHaveLength(4_001);
+    await expect(roomy.archive(owner, "c1", "data")).resolves.toBeDefined();
+  });
+
+  it("refuses an archive at its bytes while the tables are made, before reading the events", async () => {
+    const { source, read } = await crowded(10);
+    const downloads = new ContestDownloads({ source, audit: async () => undefined, maxArchiveBytes: 2_000 });
+    await expect(downloads.archive(owner, "c1", "data")).rejects.toMatchObject({ status: 409, code: "use_export_job" });
+    expect(read).toHaveLength(0);
+  });
+
+  it("lists an erased candidate's programs as not in the record, and writes none of them", async () => {
+    const { source } = await exportFixture(ORG);
+    const erased = async (o: typeof ORG, attemptId: string) =>
+      (await source.ledger(o, attemptId)).map((entry) =>
+        entry.event.type === "answer_submitted" ? { ...entry, event: { ...entry.event, response: { ...entry.event.response, answer: ERASED } } } : entry,
+      );
+    const downloads = new ContestDownloads({ source: { ...source, ledger: erased }, audit: async () => undefined, now: () => Date.UTC(2026, 11, 9) });
+    const { stream } = await downloads.archive(owner, "c1", "code");
+    const parts: Buffer[] = [];
+    for await (const part of stream) parts.push(part as Buffer);
+    const files = unzipSync(new Uint8Array(Buffer.concat(parts)));
+    expect(Object.keys(files).filter((path) => path.includes("/code/"))).toEqual([]);
+    const readme = strFromU8(files["README.txt"]!);
+    for (const id of ["s1", "s2", "s3"]) expect(readme, id).toContain(`(${id}): the program is not in the record`);
+    expect(Object.values(files).some((bytes) => strFromU8(bytes) === ERASED)).toBe(false);
   });
 
   it("asks the permission itself, for any caller that is not a route", async () => {

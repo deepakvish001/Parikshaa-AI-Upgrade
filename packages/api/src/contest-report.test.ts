@@ -1,7 +1,9 @@
+import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { getDocumentProxy } from "unpdf";
 import { describe, expect, it } from "vitest";
 import { orgId, type AttemptId, type LedgerEntry } from "@parikshaa/core";
+import { ERASED } from "@parikshaa/store";
 import { Names } from "./contest-csv.js";
 import { codeOfSubmission, playbackOf, type ExportPhoto } from "./contest-downloads.js";
 import { drawContestReport, gatherReport, ledgerFacts, REPORT_PHOTO_BYTES, REPORT_PHOTOS, stripOf } from "./contest-report.js";
@@ -73,13 +75,34 @@ describe("the report's pieces", () => {
     expect(facts.extensions).toEqual([{ at: 4, minutes: 10, reason: "Reopened: Power cut", by: "Inv" }]);
   });
 
-  it("finds a submission's program in the ledger by its hash, else by its time, else says it is not there", async () => {
+  it("finds a submission's program in the ledger by its hash, and never one with another hash, even at its time", async () => {
     const { source } = await exportFixture(ORG);
     const ledger = await source.ledger(ORG, "a1");
     expect(codeOfSubmission(ledger, submissions[1]!)).toBe(CPP_SOURCE);
-    expect(codeOfSubmission(ledger, { ...submissions[1]!, codeSha256: "0".repeat(64) })).toBe(CPP_SOURCE);
-    expect(codeOfSubmission(ledger, { ...submissions[1]!, codeSha256: "0".repeat(64), at: "2026-12-08T10:00:00.000Z" })).toBeNull();
+    // The same program committed at another time is still the program.
+    expect(codeOfSubmission(ledger, { ...submissions[1]!, at: "2026-12-08T10:00:00.000Z" })).toBe(CPP_SOURCE);
+    // At its time, but with another hash: not the program that was judged.
+    expect(codeOfSubmission(ledger, { ...submissions[1]!, codeSha256: "0".repeat(64) })).toBeNull();
     expect(codeOfSubmission([], submissions[0]!)).toBeNull();
+  });
+
+  it("says an erased candidate's program is not in the record, not that it was \"[erased]\"", async () => {
+    const { source } = await exportFixture(ORG);
+    // After erasure the ledger keeps the entries, each sealed answer opened as "[erased]".
+    const erased = (await source.ledger(ORG, "a1")).map((entry) =>
+      entry.event.type === "answer_submitted" ? { ...entry, event: { ...entry.event, response: { ...entry.event.response, answer: ERASED } } } : entry,
+    );
+    for (const s of submissions.filter((s) => s.attemptId === "a1")) expect(codeOfSubmission(erased, s), s.id).toBeNull();
+    // Even when the program was the word itself.
+    const word = { ...submissions[1]!, codeSha256: createHash("sha256").update(ERASED).digest("hex") };
+    expect(codeOfSubmission(erased, word)).toBeNull();
+
+    const names = new Names(registrations, await source.staff(ORG));
+    const data = await gatherReport({ ...source, ledger: async () => erased }, { orgId: ORG, contest: contestRecord, registration: registrations[0]!, names, issuedAt: 0 });
+    expect(data.submissions.map((s) => s.code)).toEqual([null, null]);
+    const text = await textOf(drawContestReport(data).bytes);
+    expect(text.match(/The program is not in the record/g)).toHaveLength(2);
+    expect(text).not.toContain("[erased]");
   });
 
   it("puts each question's editor changes together, skipping a batch that is not a list", () => {

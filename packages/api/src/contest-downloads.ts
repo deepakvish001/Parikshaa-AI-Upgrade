@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { Readable } from "node:stream";
 import type { AttemptId, LedgerEntry, OrgId, TimelineOp } from "@parikshaa/core";
 import {
+  ERASED,
   NoDataKey,
   staffScope,
   type Announcement,
@@ -24,10 +25,13 @@ import {
   boardTable,
   clarificationsTable,
   concernsContest,
+  breathe,
   contestLine,
   csv,
+  csvText,
   devicesTable,
   eventsTable,
+  eventsTableInPieces,
   integrityTable,
   Names,
   pausesTable,
@@ -258,24 +262,25 @@ function decodeAnswer(answer: string, fallbackLanguage: string): { readonly lang
 }
 
 /**
- * A submission's program, from the attempt's ledger (contest_submissions keeps only its SHA-256): the answer to its
- * question whose code (or whole answer) hashes to it, or else the one submitted at its time. Null when neither is
- * there (erased, or not committed).
+ * A submission's program, from the attempt's ledger (contest_submissions keeps only its SHA-256): an answer to its
+ * question whose code (or, in the older form, whole answer) hashes to it, the one committed at its time first. A
+ * program is only ever the one that was judged: an answer with another hash is never taken for it, even at the same
+ * time. Null when none is there: erased (the ledger keeps "[erased]" in its place), or never committed.
  */
 export function codeOfSubmission(
   ledger: readonly LedgerEntry[],
   submission: Pick<ContestSubmissionRecord, "questionId" | "codeSha256" | "at" | "language">,
 ): string | null {
-  const answers = ledger.flatMap((entry) =>
-    entry.event.type === "answer_submitted" && entry.event.response.questionId === submission.questionId ? [entry.event.response] : [],
-  );
-  for (const response of answers) {
-    const { source } = decodeAnswer(response.answer, submission.language);
-    if (sha256(source) === submission.codeSha256 || sha256(response.answer) === submission.codeSha256) return source;
-  }
   const at = Date.parse(submission.at);
-  const same = answers.find((r) => r.submittedAt === at);
-  return same === undefined ? null : decodeAnswer(same.answer, submission.language).source;
+  let found: string | null = null;
+  for (const { event } of ledger) {
+    if (event.type !== "answer_submitted" || event.response.questionId !== submission.questionId || event.response.answer === ERASED) continue;
+    const { source } = decodeAnswer(event.response.answer, submission.language);
+    if (sha256(source) !== submission.codeSha256 && sha256(event.response.answer) !== submission.codeSha256) continue;
+    if (event.response.submittedAt === at) return source;
+    found ??= source;
+  }
+  return found;
 }
 
 /** Each question's editor changes, in the order they came. */
@@ -300,6 +305,12 @@ export function playbackOf(batches: readonly { readonly questionId: string; read
 
 /** At most this many events in events.csv made at once (§5.2 #44); more is the export job's. */
 export const MAX_EVENT_ROWS = 200_000;
+/**
+ * At most this many bytes of events (near enough, as {@link eventBytes} counts them) read for events.csv or data.zip
+ * made at once. 200,000 rows of ordinary events are about 25 MB; a page that fills every detail to its limit is sent
+ * to the export job sooner, before the server holds hundreds of megabytes for it.
+ */
+export const MAX_EVENT_BYTES = 32 * 1024 * 1024;
 /** At most this many bytes (before compression) in a ZIP made at once (§5.12); more is the export job's. */
 export const MAX_ARCHIVE_BYTES = 200 * 1024 * 1024;
 /** Events read per attempt: above the 10,000 rows §5.3 lets an attempt keep. */
@@ -319,12 +330,38 @@ const tooMany = (what: string) =>
     `${what} is too large to make at once: ask for it as an export (POST /contests/{contestId}/exports), which is made in the background.`,
   );
 
-/** Every event of these attempts, attempt by attempt; refused past `max` rows. */
-async function readEvents(source: ContestExportSource, orgId: OrgId, attempts: readonly string[], max = Number.POSITIVE_INFINITY): Promise<ExportEvent[]> {
+/** How many events a download made at once may read, and what it is called when it may not. */
+export interface EventLimit {
+  readonly rows: number;
+  readonly bytes: number;
+  readonly what: string;
+}
+
+const NO_EVENT_LIMIT: EventLimit = { rows: Number.POSITIVE_INFINITY, bytes: Number.POSITIVE_INFINITY, what: "" };
+
+/** An event's size in a CSV row, near enough, without writing it: its detail's keys and values, and the rest of the row. */
+export function eventBytes(e: ExportEvent): number {
+  let bytes = 120 + e.attemptId.length + e.kind.length + e.source.length + e.id.length;
+  if (e.detail !== null)
+    for (const [key, value] of Object.entries(e.detail))
+      bytes += key.length + 3 + (typeof value === "string" ? value.length : value === null || typeof value !== "object" ? 24 : JSON.stringify(value).length);
+  return bytes;
+}
+
+/**
+ * Every event of these attempts, a few attempts at a time; refused (409 use_export_job) as soon as they pass the
+ * limit's rows or bytes, before the rest are read.
+ */
+async function readEvents(source: ContestExportSource, orgId: OrgId, attempts: readonly string[], limit: EventLimit = NO_EVENT_LIMIT): Promise<ExportEvent[]> {
   const events: ExportEvent[] = [];
+  let bytes = 0;
   for (const group of groups(attempts, READ_TOGETHER)) {
-    for (const own of await Promise.all(group.map((attemptId) => source.events(orgId, attemptId, EVENTS_PER_ATTEMPT)))) events.push(...own);
-    if (events.length > max) throw tooMany("events.csv");
+    for (const own of await Promise.all(group.map((attemptId) => source.events(orgId, attemptId, EVENTS_PER_ATTEMPT))))
+      for (const e of own) {
+        events.push(e);
+        bytes += eventBytes(e);
+      }
+    if (events.length > limit.rows || bytes > limit.bytes) throw tooMany(limit.what);
   }
   return events;
 }
@@ -368,27 +405,55 @@ async function readContest(source: ContestExportSource, orgId: OrgId, contest: C
   return { contest, registrations, names: new Names(registrations, staff), submissions };
 }
 
+/** How large an archive made at once may grow, and its name: it is refused as soon as it would pass them, not after. */
+export interface ArchiveLimits {
+  readonly what: string;
+  readonly bytes: number;
+  readonly eventRows: number;
+  readonly eventBytes: number;
+}
+
 /**
  * The tables at an archive's top (§5.12): `records` for the code export (problems, board, registrations, submissions,
  * similarity), `all` for the data export and the job's everything (those, and events, runs, devices with the addresses
  * as they were, warnings, pauses, clarifications, announcements, cases and the audit). What cannot be made is said in
- * `missing`.
+ * `missing`. With `limits` (an archive made at once) the events stop being read past theirs, and the tables past the
+ * archive's bytes, with 409 use_export_job; each table is made in pieces, with turns for other requests between.
  */
-export async function tableFiles(source: ContestExportSource, orgId: OrgId, reading: Reading, set: "records" | "all", missing: string[]): Promise<ZipEntry[]> {
+export async function tableFiles(
+  source: ContestExportSource,
+  orgId: OrgId,
+  reading: Reading,
+  set: "records" | "all",
+  missing: string[],
+  limits?: ArchiveLimits,
+): Promise<ZipEntry[]> {
   const { contest, registrations, names, submissions } = reading;
   const [problems, pairs] = await Promise.all([source.problems(orgId, contest.id), source.pairs(orgId, contest.id)]);
-  const files: ZipEntry[] = [textEntry("problems.csv", csv(problemsTable(problems)))];
+  const files: ZipEntry[] = [];
+  let bytes = 0;
+  const add = async (path: string, table: Table) => {
+    const entry = textEntry(path, await csvText(table));
+    bytes += entry.data.length;
+    if (limits !== undefined && bytes > limits.bytes) throw tooMany(limits.what);
+    files.push(entry);
+    await breathe();
+  };
+  await add("problems.csv", problemsTable(problems));
   if (source.board === null) missing.push("scoreboard.csv: the board cannot be made on this server yet");
-  else files.push(textEntry("scoreboard.csv", csv(boardTable(await source.board(orgId, contest.id)))));
-  files.push(
-    textEntry("registrations.csv", csv(registrationsTable(registrations, names))),
-    textEntry("submissions.csv", csv(submissionsTable(submissions, names))),
-    textEntry("similarity.csv", csv(similarityTable(pairs, submissions, names))),
-  );
+  else await add("scoreboard.csv", boardTable(await source.board(orgId, contest.id)));
+  await add("registrations.csv", registrationsTable(registrations, names));
+  await add("submissions.csv", submissionsTable(submissions, names));
+  await add("similarity.csv", similarityTable(pairs, submissions, names));
   if (set === "records") return files;
 
   const attempts = names.attempts;
-  const events = await readEvents(source, orgId, attempts);
+  const events = await readEvents(
+    source,
+    orgId,
+    attempts,
+    limits === undefined ? NO_EVENT_LIMIT : { rows: limits.eventRows, bytes: Math.min(limits.eventBytes, limits.bytes - bytes), what: limits.what },
+  );
   const devices: AttemptDevices[] = [];
   const warnings: WarningRecord[] = [];
   for (const group of groups(attempts, READ_TOGETHER)) {
@@ -408,25 +473,21 @@ export async function tableFiles(source: ContestExportSource, orgId: OrgId, read
     source.clarifications(orgId, contest.id),
     source.announcements(orgId, contest.examId),
   ]);
-  files.push(
-    textEntry("events.csv", csv(eventsTable(events, names))),
-    textEntry(
-      "runs.csv",
-      csv(
-        eventsTable(
-          events.filter((e) => e.kind === "code_run"),
-          names,
-        ),
-      ),
+  await add("events.csv", await eventsTableInPieces(events, names));
+  await add(
+    "runs.csv",
+    await eventsTableInPieces(
+      events.filter((e) => e.kind === "code_run"),
+      names,
     ),
-    textEntry("devices.csv", csv(devicesTable(devices, names))),
-    textEntry("warnings.csv", csv(warningsTable(warnings, names))),
-    textEntry("pauses.csv", csv(pausesTable(pauses, names))),
-    textEntry("clarifications.csv", csv(clarificationsTable(clarifications, names))),
-    textEntry("announcements.csv", csv(announcementsTable(announcements))),
-    textEntry("integrity-cases.csv", csv(integrityTable(cases, names))),
-    textEntry("audit.csv", csv(await auditLinesOf(source, orgId, contest, registrations, names))),
   );
+  await add("devices.csv", devicesTable(devices, names));
+  await add("warnings.csv", warningsTable(warnings, names));
+  await add("pauses.csv", pausesTable(pauses, names));
+  await add("clarifications.csv", clarificationsTable(clarifications, names));
+  await add("announcements.csv", announcementsTable(announcements));
+  await add("integrity-cases.csv", integrityTable(cases, names));
+  await add("audit.csv", await auditLinesOf(source, orgId, contest, registrations, names));
   return files;
 }
 
@@ -490,6 +551,7 @@ export interface ContestDownloadsOptions {
   readonly audit: (actor: Actor, action: string, target: string, detail: Record<string, unknown>) => Promise<void>;
   readonly now?: () => number;
   readonly maxEventRows?: number;
+  readonly maxEventBytes?: number;
   readonly maxArchiveBytes?: number;
 }
 
@@ -518,7 +580,11 @@ export class ContestDownloads {
   readonly #busy = new Set<string>();
 
   constructor(options: ContestDownloadsOptions) {
-    this.#o = { now: () => Date.now(), maxEventRows: MAX_EVENT_ROWS, maxArchiveBytes: MAX_ARCHIVE_BYTES, ...options };
+    this.#o = { now: () => Date.now(), maxEventRows: MAX_EVENT_ROWS, maxEventBytes: MAX_EVENT_BYTES, maxArchiveBytes: MAX_ARCHIVE_BYTES, ...options };
+  }
+
+  #limits(what: string): ArchiveLimits {
+    return { what, bytes: this.#o.maxArchiveBytes, eventRows: this.#o.maxEventRows, eventBytes: this.#o.maxEventBytes };
   }
 
   /** Whether the board can be made yet: it is lane C1a's to give. */
@@ -598,7 +664,10 @@ export class ContestDownloads {
       case "announcements":
         return announcementsTable(await source.announcements(orgId, contest.examId));
       case "events":
-        return eventsTable(await readEvents(source, orgId, names.attempts, this.#o.maxEventRows), names);
+        return eventsTableInPieces(
+          await readEvents(source, orgId, names.attempts, { rows: this.#o.maxEventRows, bytes: this.#o.maxEventBytes, what: "events.csv" }),
+          names,
+        );
       case "audit":
         return auditLinesOf(source, orgId, contest, registrations, names);
     }
@@ -653,7 +722,7 @@ export class ContestDownloads {
     const { source } = this.#o;
     const missing: string[] = [];
     const reading = await readContest(source, orgId, contest);
-    const files = await tableFiles(source, orgId, reading, "records", missing);
+    const files = await tableFiles(source, orgId, reading, "records", missing, this.#limits("code.zip"));
     const letterOf = new Map((await source.problems(orgId, contest.id)).map((p) => [p.questionId, p.letter]));
     const byAttempt = new Map<string, ContestSubmissionRecord[]>();
     for (const s of reading.submissions) {
@@ -687,7 +756,7 @@ export class ContestDownloads {
     const { source } = this.#o;
     const missing: string[] = [];
     const reading = await readContest(source, orgId, contest);
-    const files = await tableFiles(source, orgId, reading, "all", missing);
+    const files = await tableFiles(source, orgId, reading, "all", missing, this.#limits("data.zip"));
     const entered = reading.registrations.filter((r) => r.attemptId !== null);
     return {
       files,
