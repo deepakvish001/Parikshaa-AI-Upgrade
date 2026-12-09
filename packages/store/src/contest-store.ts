@@ -1310,19 +1310,17 @@ export class ContestStore {
   }
 
   /**
-   * What the board counts, made before `until` (a freeze) or all (§5.8): neither voided submissions, nor those of a
-   * void attempt or a disqualified registration.
+   * The contest's submissions the board reads, made before `until` (a freeze) or all (§5.8): every one not voided, in
+   * seq order. Whose count is {@link entrants}' to say (a void attempt or a disqualified registration is set aside
+   * there), and the board (contest-board.ts standings) keeps only the attempts it is given. No join here: a join on the
+   * registrations' lifecycle (a subquery on the ledger per row) could be planned as a nested loop on a contest the
+   * statistics did not know yet, and took 20 s with 2,000 entrants (C1a review, real Postgres 16).
    */
   async boardRows(scope: Scope, contestId: string, until: Date | null = null): Promise<readonly ContestBoardRow[]> {
     const rows = await run(this.#sql, scope, (tx) =>
       tx.query(
-        `WITH counted AS (
-           SELECT r.attempt_id FROM contest_registrations r
-            WHERE r.org_id = $1 AND r.contest_id = $2 AND r.attempt_id IS NOT NULL AND r.state <> 'disqualified'
-              AND coalesce(${lifecycleSql("r.org_id", "r.attempt_id")}, '') <> 'attempt_voided'
-         )
-         SELECT s.attempt_id, s.letter, s.seq, s.at, s.verdict, s.score, s.verdicts
-           FROM contest_submissions s JOIN counted c ON c.attempt_id = s.attempt_id
+        `SELECT s.attempt_id, s.letter, s.seq, s.at, s.verdict, s.score, s.verdicts
+           FROM contest_submissions s
           WHERE s.org_id = $1 AND s.contest_id = $2 AND s.voided_at IS NULL AND ($3::timestamptz IS NULL OR s.at < $3)
           ORDER BY s.seq`,
         [scope.orgId, contestId, until],
@@ -1376,20 +1374,22 @@ export class ContestStore {
   }
 
   /**
-   * What a board cache's key is made of (§5.8): the latest seq, how many are judged and voided, and how many
-   * registrations are disqualified. Any change to the board moves one of them on.
+   * What a board cache's key is made of (§5.8): the latest seq, how many are judged and voided, how many registrations
+   * are disqualified, and a digest of every submission's verdict and score. Any change to the board moves one of them
+   * on: a rejudge that changes verdicts leaves every count where it was (pending, then judged again), but not the digest.
    */
-  async boardVersion(scope: Scope, contestId: string): Promise<{ readonly maxSeq: number; readonly voided: number; readonly judged: number; readonly setAside: number }> {
+  async boardVersion(scope: Scope, contestId: string): Promise<{ readonly maxSeq: number; readonly voided: number; readonly judged: number; readonly setAside: number; readonly verdicts: number }> {
     const [row] = await run(this.#sql, scope, (tx) =>
       tx.query(
         `SELECT coalesce(max(seq), 0) AS max_seq, count(*) FILTER (WHERE voided_at IS NOT NULL) AS voided,
                 count(*) FILTER (WHERE verdict <> 'pending') AS judged,
+                coalesce(sum(hashtext(seq::text || ':' || verdict || ':' || coalesce(score::text, '') || ':' || coalesce(verdicts, ''))), 0) AS verdicts,
                 (SELECT count(*) FROM contest_registrations r WHERE r.org_id = $1 AND r.contest_id = $2 AND r.state = 'disqualified') AS set_aside
            FROM contest_submissions WHERE org_id = $1 AND contest_id = $2`,
         [scope.orgId, contestId],
       ),
     );
-    return { maxSeq: num(row!["max_seq"]), voided: num(row!["voided"]), judged: num(row!["judged"]), setAside: num(row!["set_aside"]) };
+    return { maxSeq: num(row!["max_seq"]), voided: num(row!["voided"]), judged: num(row!["judged"]), setAside: num(row!["set_aside"]), verdicts: num(row!["verdicts"]) };
   }
 
   async voidSubmission(scope: Scope, id: string, by: string, reason: string, at: Date): Promise<boolean> {

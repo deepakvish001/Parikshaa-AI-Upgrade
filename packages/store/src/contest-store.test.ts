@@ -263,6 +263,30 @@ describe("ContestStore: registrations", () => {
 });
 
 describe("ContestStore: submissions and the board", () => {
+  it("reads 2,000 entrants' 20,000 submissions for the board at once, on tables the planner has no statistics for", async () => {
+    // The board's rows once joined the registrations' lifecycle (a ledger subquery a row): on a table not analysed yet the
+    // planner chose a nested loop, 20-27 s on Postgres 16 and 24 s here (C1a review). Now one scan of the contest's rows.
+    await make("ct-big", "big-cup");
+    const N = 2000;
+    await db.exec(`RESET ROLE`);
+    await db.exec(`
+      INSERT INTO learners (id, org_id, email, name, password_hash) SELECT 'bl-' || g, 'org-a', 'bl' || g || '@x.in', 'L' || g, 'x' FROM generate_series(1, ${N}) g;
+      INSERT INTO attempts (org_id, id, exam_id, candidate_id) SELECT 'org-a', 'batt-' || g, 'exam-1', 'learner:bl-' || g FROM generate_series(1, ${N}) g;
+      INSERT INTO contest_registrations (org_id, id, contest_id, learner_id, display_name, adult_declared, rules_version, eligibility_basis, attempt_id, invitation_id)
+        SELECT 'org-a', 'br-' || g, 'ct-big', 'bl-' || g, 'Name ' || g, true, '${HASH}', 'open', 'batt-' || g, 'binv-' || g FROM generate_series(1, ${N}) g;
+      INSERT INTO contest_submissions (org_id, id, contest_id, attempt_id, letter, question_id, at, language, code_sha256, verdict, judged_at)
+        SELECT 'org-a', 'bs-' || g || '-' || k, 'ct-big', 'batt-' || g, 'A', 'q', now(), 'cpp', '${HASH}', 'wrong_answer', now() FROM generate_series(1, ${N}) g, generate_series(1, 10) k;
+    `);
+    await db.exec(`SET ROLE parikshaa_app`);
+    const started = performance.now();
+    const [rows, entrants] = await Promise.all([contests.boardRows(staffScope(A), "ct-big"), contests.entrants(staffScope(A), "ct-big")]);
+    const took = performance.now() - started;
+    expect(rows).toHaveLength(N * 10);
+    expect(entrants).toHaveLength(N);
+    // Measured 0.3 s on PGlite; room for a machine busy with other suites.
+    expect(took).toBeLessThan(8_000);
+  }, 120_000);
+
   it("keeps one submission of an attempt in the judge, its verdict, and what the board counts", async () => {
     await make();
     await register("l-1", "Coder One");
@@ -302,9 +326,21 @@ describe("ContestStore: submissions and the board", () => {
     const version = await contests.boardVersion(staffScope(A), "ct-1");
     expect(version).toMatchObject({ judged: 2, voided: 0, setAside: 0 });
 
+    // A rejudge that changes a verdict leaves every count as it was, but not the version's digest (§5.8: clients refetch).
+    expect(await contests.requeue(staffScope(A), "s-2")).toBe(true);
+    await contests.setVerdict(staffScope(A), "s-2", verdict({ verdict: "wrong_answer", passed: 1, verdicts: "AW", firstFailed: 2 }));
+    const rejudged = await contests.boardVersion(staffScope(A), "ct-1");
+    expect({ ...rejudged, verdicts: 0 }).toEqual({ ...version, verdicts: 0 });
+    expect(rejudged.verdicts).not.toBe(version.verdicts);
+    await contests.requeue(staffScope(A), "s-2");
+    await contests.setVerdict(staffScope(A), "s-2", verdict({ verdict: "accepted", passed: 3, verdicts: "AAA", firstFailed: null, stoppedEarly: false, runnerMs: 60 }));
+    expect(await contests.boardVersion(staffScope(A), "ct-1")).toEqual(version);
+
     expect(await contests.voidSubmission(staffScope(A), "s-1", "u-rev", "Copied", new Date())).toBe(true);
     await contests.disqualify(staffScope(A), "r-l-2", "u-rev", "Proxy", new Date());
-    expect((await contests.boardRows(staffScope(A), "ct-1")).map((r) => r.attemptId + r.verdict)).toEqual(["att-1accepted"]);
+    // A voided submission is gone from the rows; a disqualified learner's are set aside by entrants (the board keeps
+    // only the attempts it is given), never by a join here.
+    expect((await contests.boardRows(staffScope(A), "ct-1")).map((r) => r.attemptId + r.verdict)).toEqual(["att-2pending", "att-1accepted"]);
     expect(await contests.boardVersion(staffScope(A), "ct-1")).toMatchObject({ voided: 1, setAside: 1 });
     expect((await contests.entrants(staffScope(A), "ct-1")).map((e) => [e.displayName, e.setAside, e.setAsideReason])).toEqual([
       ["Coder One", null, null],
