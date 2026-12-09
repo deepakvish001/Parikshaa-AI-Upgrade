@@ -10,7 +10,7 @@ Code uses symbols you rarely type in chat. Find them on your keyboard now:
 | `" "` | double quotes | around text to print |
 | `\|` and `&` | bar and ampersand | "or" and "and" in S1 |
 
-On most keyboards `{` is **Shift + [**, `<` is **Shift + ,** and `|` is **Shift + \**.
+On most keyboards `{` is **Shift + [**, `<` is **Shift + ,** and `|` is **Shift + `\`**.
 
 The Studio editor helps you:
 

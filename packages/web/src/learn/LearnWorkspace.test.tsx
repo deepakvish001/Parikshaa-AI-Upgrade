@@ -4,7 +4,8 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Problem, Verdict } from "../practice/client.ts";
-import { bilingual, fakeApi, PLUS_SOON, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
+import { DRY_RUN_FIXTURES } from "@parikshaa/brand/dryrun-fixtures";
+import { bilingual, fakeApi, PLUS_SOON, renderLearn, SESSION, SITE, visualDoc, visualOf, type FakeApi } from "./fake-api.tsx";
 import { LW, statementBody, verdictWord } from "./LearnWorkspace.tsx";
 import { T } from "./text.ts";
 
@@ -243,6 +244,25 @@ describe("the problem workspace", () => {
     expect(within(result()).queryByRole("generic", { name: en(LW.expected) })).toBeNull();
   });
 
+  it("says why the judge stopped early: at the first failing test, or a hidden test not run when the time budget ran out", async () => {
+    // Stopped at the failing 2nd of 39: the rest did not run.
+    submitted = { ...verdict("wrong_answer", [testCase(1, "passed", true), testCase(2, "wrong_answer", false)]), total: 39, stopped: "failures" };
+    await workspace();
+    await userEvent.click(screen.getByRole("button", { name: en(LW.submit) }));
+    expect(await within(result()).findByRole("list", { name: "1 of 39 tests pass" })).toBeInTheDocument();
+    expect(within(result()).getByText(en(LW.stoppedFailures))).toBeInTheDocument();
+    expect(within(result()).queryByText(en(LW.stoppedWall))).toBeNull();
+
+    // The budget ran out before the 6th, a hidden test: the time limit there says why, though the test is hidden.
+    const ran = [1, 2, 3, 4, 5].map((n) => testCase(n, "passed", n <= 2));
+    submitted = { ...verdict("time_limit", [...ran, testCase(6, "time_limit", false, { timeMs: 0 })]), total: 39, stopped: "wall" };
+    await userEvent.click(screen.getByRole("button", { name: en(LW.submit) }));
+    expect(await within(result()).findByText(en(LW.stoppedWall))).toBeInTheDocument();
+    expect(within(result()).getByText(en(LW.time_limit))).toBeInTheDocument();
+    expect(within(result()).queryByText(en(LW.hiddenNote))).toBeNull();
+    expect(within(result()).queryByText(en(LW.stoppedFailures))).toBeNull();
+  });
+
   it("says a compile error on Submit, and an accepted one with its coins and the editorial", async () => {
     submitted = { ...verdict("compile_error", []), compileOutput: "SyntaxError: invalid syntax" };
     await workspace();
@@ -339,6 +359,59 @@ describe("the problem workspace", () => {
     expect(JSON.parse(localStorage.getItem(DRAFT)!)).toEqual({ language: "cpp", source: "int main() {}\n" });
     await userEvent.selectOptions(screen.getByRole("combobox", { name: en(LW.language) }), "python");
     expect(JSON.parse(localStorage.getItem(DRAFT)!)).toEqual({ language: "python", source: "# read n, then a, then target\n" });
+  });
+
+  it("shows the time limit of the language in the Code pane (P35u): its own, else the problem's", async () => {
+    api.routes["GET /practice/demo/problems/pair-sum"] = () => ({
+      body: { ...PAIR, question: { ...PAIR.question, languages: ["python", "cpp", "java"], limits: { timeMs: 2000, memoryMb: 256, timeMsByLanguage: { cpp: 1000, python: 3000 } } } },
+    });
+    const { container } = renderLearn();
+    const tl = async (ms: number) => expect(await screen.findByText(`Time limit per test in this language: ${ms} ms`)).toBeInTheDocument();
+    await tl(3000);
+    expect(screen.getByText("TL 3000 ms")).toHaveAttribute("aria-hidden", "true");
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: en(LW.language) }), "cpp");
+    await tl(1000);
+    // A language without its own time: the problem's.
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: en(LW.language) }), "java");
+    await tl(2000);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("shows no time limit for a problem that sets none", async () => {
+    await workspace();
+    expect(screen.queryByText(/^TL /)).toBeNull();
+  });
+
+  it("the Editorial tab plays its dry runs, the line following the Code pane's language (P25a); a locked editorial reads none", async () => {
+    const doc = DRY_RUN_FIXTURES.pair;
+    const run = visualOf("pair-dry-run", doc);
+    let open = false;
+    api.routes["GET /practice/demo/problems/pair-sum"] = () => ({
+      body: open
+        ? { ...PAIR, status: "solved", editorialLocked: false, editorial: "Sort first.\n\n## Watch\n\n[[visual:pair-dry-run]]\n\n## Code\n\nTwo **pointers**.", visuals: [run] }
+        : { ...PAIR, visuals: [] },
+    });
+    api.routes["GET /practice/demo/problems/pair-sum/visuals/pair-dry-run"] = visualDoc(run, doc);
+    await workspace();
+    await userEvent.click(screen.getByRole("tab", { name: en(LW.tabEditorial) }));
+    expect(await screen.findByText(/opens once you solve this problem/)).toBeInTheDocument();
+    expect(api.calls.filter((c) => c.path.includes("/visuals/"))).toEqual([]);
+    cleanup();
+
+    open = true;
+    await workspace();
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: en(LW.language) }), "cpp");
+    await userEvent.click(screen.getByRole("tab", { name: en(LW.tabEditorial) }));
+    const panel = await screen.findByRole("tabpanel", { name: en(LW.tabEditorial) });
+    const watch = await within(panel).findByRole("region", { name: "Watch it run" });
+    const dry = await within(watch).findByRole("group", { name: /Two pointers on a = / }, { timeout: 4000 });
+    await userEvent.click(within(dry).getByRole("button", { name: /Code/ }));
+    expect(within(dry).getByLabelText("C++ code")).toHaveTextContent("long long sum = (long long)a[L] + a[R];");
+    // The learner turns to Python: the player's line follows.
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: en(LW.language) }), "python");
+    await waitFor(() => expect(within(dry).getByLabelText("Python code")).toBeInTheDocument());
+    expect(api.calls.filter((c) => c.path.includes("/visuals/")).map((c) => c.path)).toEqual(["/practice/demo/problems/pair-sum/visuals/pair-dry-run"]);
+    expect(await violations(panel)).toEqual([]);
   });
 
   it("opens the next hint and says when credits run short", async () => {

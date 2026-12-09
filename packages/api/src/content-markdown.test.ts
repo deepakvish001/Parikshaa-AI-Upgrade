@@ -25,10 +25,10 @@ function sourceOf(text: string, from: string, to: string): string {
 
 /**
  * The renderer's inline reading as one pattern (the one in `inlinePieces`'s
- * comment): code, bold, italic, a picture's marker, a link, a power. It
- * backtracks, so it is the reference here, not the reader.
+ * comment): an escape, code, bold, italic, a picture's marker, a link, a
+ * power. It backtracks, so it is the reference here, not the reader.
  */
-const INLINE = /(`+)([\s\S]*?[^`])\1(?!`)|\*\*([^*]+)\*\*|__([^_]+)__|\*([^*\s][^*]*)\*|(?<![\w])_([^_\s][^_]*)_(?![\w])|\[\[img:([a-z0-9-]{1,40})\]\]|\[([^\]]+)\]\(([^)\s]+)\)|(\S+?)\^(\(-?[\w.]+\)|-?\w+(?:\.\d+)?)/g;
+const INLINE = /\\([`*_[\]()<>#!|])|(`+)([\s\S]*?[^`])\2(?!`)|\*\*((?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^*\\])+)\*\*|__((?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^_\\])+)__|\*((?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^*\s\\])(?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^*\\])*)\*|(?<![\w])_((?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^_\s\\])(?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^_\\])*)_(?![\w])|\[\[img:([a-z0-9-]{1,40})\]\]|\[((?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^\]\\])+)\]\(([^)\s]+)\)|(\S+?)\^(\(-?[\w.]+\)|-?\w+(?:\.\d+)?)/g;
 
 /** A table row's cells as the renderer read them with patterns (plan 142s), until 0D measured a row of backticks taking minutes. */
 function regexCells(line: string, n = 0, plain = false): string[] {
@@ -54,7 +54,8 @@ function regexPieces(s: string): InlinePiece[] {
   return [...s.matchAll(INLINE)].map((m): InlinePiece => {
     const start = m.index ?? 0;
     const end = start + m[0].length;
-    const [, , code, strong1, strong2, em1, em2, key, label, href, base] = m;
+    const [, escaped, , code, strong1, strong2, em1, em2, key, label, href, base] = m;
+    if (escaped !== undefined) return { kind: "escape", start, end };
     if (code !== undefined) return { kind: "code", start, end };
     if (strong1 !== undefined || strong2 !== undefined) return { kind: "strong", start, end, inner: (strong1 ?? strong2)! };
     if (em1 !== undefined || em2 !== undefined) return { kind: "em", start, end, inner: (em1 ?? em2)! };
@@ -109,11 +110,11 @@ describe("the renderer's reading, kept in step", () => {
     );
     // inline() itself: what it reads again inside a piece. If it changes, inlineLinks() must change with it.
     const inline = sourceOf(RENDERER, "export function inline(", "\n}\n");
-    expect(createHash("sha256").update(inline).digest("hex"), "inline() in packages/brand/src/markdown.tsx changed: make inlineLinks() read the same, then update this hash").toBe("478b9980e2ebc9a93258a22e49bd14e975821aca6d908a806dcc5e07b433dfc6");
+    expect(createHash("sha256").update(inline).digest("hex"), "inline() in packages/brand/src/markdown.tsx changed: make inlineLinks() read the same, then update this hash").toBe("b49b7b720e758534a4faa26ea903fccad827c8aeb5f5a725fada981f94557b77");
   });
 
   it("finds the pieces the pattern finds, on random text made of the characters that matter", () => {
-    const alphabet = ["`", "``", "*", "**", "_", "__", "[", "]", "(", ")", "^", "-", ".", " ", "a", "b", "1", "2", "x_y", "https://h.io/p", "\n", "\t", "(-1.5)", "[[img:", "]]", "pic-1", "[[img:a]]", "\u2028"];
+    const alphabet = ["`", "``", "*", "**", "_", "__", "[", "]", "(", ")", "^", "-", ".", " ", "a", "b", "1", "2", "x_y", "https://h.io/p", "\n", "\t", "(-1.5)", "[[img:", "]]", "pic-1", "[[img:a]]", "\u2028", "\\", "\\*", "\\_", "\\`", "\\[", "\\]", "\\(", "\\|"];
     const next = random(20261201);
     for (let n = 0; n < 30_000; n++) {
       const parts = Math.floor(next() * 24);
@@ -132,6 +133,9 @@ describe("the renderer's reading, kept in step", () => {
       "Padho [ye`dekho](https://example.org/x) aur `n` likho.",
       "x^(-1.5) and a[x](https://example.org/p)^2 and [[visual:walk]] and [[code-tabs]]",
       "A picture [[img:fork-table]] in text, [[img:Bad_Key]] that is none, and [[img:a]](https://example.org/q) then x[[img:b]]^2.",
+      // Escapes (withMarkerAlt's alts, plan D8) open and close nothing; a backslash before anything else is itself.
+      "\\[not a link\\](https://example.org/n) but [a \\] in a label](https://example.org/l), *a \\* b*, _x\\_y_, `code \\` and O\\(n^2\\)",
+      'Escape sequences: \\n, \\t, \\" and \\\\ stay; **Shift + \\** is no bold now; C:\\\\[x\\] and \\\\`a`.',
     ]) {
       expect(inlinePieces(s), s).toEqual(regexPieces(s));
       expect(inlineLinks(s), s).toEqual(regexLinks(s));
@@ -166,6 +170,12 @@ describe("the renderer's reading, kept in step", () => {
       "``a`".repeat(50_000),
       `| ${ticks} | b |\n|---|---|\n| ${ticks} | ${"`|".repeat(20_000)} |`,
       "[[img:".repeat(40_000),
+      "\\".repeat(200_000),
+      "\\*".repeat(100_000),
+      `*${"a\\*".repeat(60_000)}`,
+      `**${"\\*".repeat(60_000)}`,
+      `_${"\\_ ".repeat(60_000)}`,
+      `[${"\\]".repeat(60_000)}`,
       `${"> ".repeat(100_000)}[a](https://example.org/deep)`,
       "> a\n".repeat(100_000),
     ]) {

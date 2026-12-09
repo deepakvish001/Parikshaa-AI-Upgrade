@@ -16,7 +16,11 @@ import type { KnownCode } from "./code-view.tsx";
  * languages as code tabs (numbered and toned; a lone block too where the page
  * asks, `codeLines`; drawn by the code view, a chunk of its own: `loadCodeView`),
  * and the `[[visual:id]]` and `[[img:key]]` markers, which the page draws
- * through `embeds` (without them, they stay text).
+ * through `embeds` (without them, they stay text). Beside each fenced block a
+ * page may put something of its own for that code (`codeAction`: a lesson's
+ * Run), next to the copy button. Outside code, a backslash
+ * before one of `` ` * _ [ ] ( ) < > # ! | `` makes it plain text (`ESCAPABLE`):
+ * how an alt spliced in for a marker (`withMarkerAlt`, plan D8) stays text.
  *
  * Every reader here takes time in proportion to its text: no pattern that can
  * backtrack over a long line (a run of 8,000 backticks once took over a minute).
@@ -191,6 +195,7 @@ function calloutOf(text: string): { readonly kind: Callout | null; readonly name
 
 /** A piece of inline Markdown: where it is, what it is, and what is read again inside it. */
 export type InlinePiece =
+  | { readonly kind: "escape"; readonly start: number; readonly end: number }
   | { readonly kind: "code"; readonly start: number; readonly end: number }
   | { readonly kind: "power"; readonly start: number; readonly end: number; readonly caret: number }
   | { readonly kind: "strong" | "em"; readonly start: number; readonly end: number; readonly inner: string }
@@ -201,6 +206,16 @@ const SPACE = /\s/;
 const isSpace = (c: string | undefined) => c !== undefined && SPACE.test(c);
 const isWord = (c: string | undefined) => c !== undefined && /[A-Za-z0-9_]/.test(c);
 const isDigit = (c: string | undefined) => c !== undefined && c >= "0" && c <= "9";
+
+/**
+ * What a backslash before it makes plain text, outside code: the characters plan D8 escapes in an alt spliced into
+ * Markdown, but the backslash itself. Not CommonMark's every ASCII punctuation: lessons about escape sequences write
+ * `\\`, `\"` and `\n` outside code and mean them as written, so a backslash before anything else is itself.
+ */
+const ESCAPABLE = /[`*_[\]()<>#!|]/;
+const isEscapable = (c: string | undefined) => c !== undefined && ESCAPABLE.test(c);
+/** Whether `s[i]` is escaped. A backslash never is (it is not ESCAPABLE), so the one before is all there is to look at. */
+const isEscaped = (s: string, i: number) => s[i - 1] === "\\" && isEscapable(s[i]);
 
 /**
  * The first index at or after `from` where `test` holds, else the length: one
@@ -292,17 +307,19 @@ const IMG = /\[\[img:([a-z0-9-]{1,40})\]\]/y;
 
 /**
  * Inline Markdown's pieces, in order, in time linear in the text: what
- * `text.matchAll()` gives with /(`+)([\s\S]*?[^`])\1(?!`)|\*\*([^*]+)\*\*|__([^_]+)__|\*([^*\s][^*]*)\*|(?<![\w])_([^_\s][^_]*)_(?![\w])|\[\[img:([a-z0-9-]{1,40})\]\]|\[([^\]]+)\]\(([^)\s]+)\)|(\S+?)\^(\(-?[\w.]+\)|-?\w+(?:\.\d+)?)/g
- * (code first, so nothing inside a code span is read as anything else; then
- * bold, italic, a picture's marker, links and powers), which backtracks.
- * At each position the alternatives are tried in that order; the first that
- * matches is taken and the next search starts where it ends.
+ * `text.matchAll()` gives with /\\([`*_[\]()<>#!|])|(`+)([\s\S]*?[^`])\2(?!`)|\*\*((?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^*\\])+)\*\*|__((?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^_\\])+)__|\*((?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^*\s\\])(?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^*\\])*)\*|(?<![\w])_((?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^_\s\\])(?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^_\\])*)_(?![\w])|\[\[img:([a-z0-9-]{1,40})\]\]|\[((?:\\(?:[`*_[\]()<>#!|]|(?![`*_[\]()<>#!|]))|[^\]\\])+)\]\(([^)\s]+)\)|(\S+?)\^(\(-?[\w.]+\)|-?\w+(?:\.\d+)?)/g
+ * (an escape first: a backslash and an ESCAPABLE character, which is then
+ * text, and opens or closes nothing; then code, so nothing inside a code span
+ * is read as anything else, its backslashes included; then bold, italic, a
+ * picture's marker, links and powers), which backtracks. At each position the
+ * alternatives are tried in that order; the first that matches is taken and
+ * the next search starts where it ends. A link's address is read as written.
  */
 export function inlinePieces(s: string): InlinePiece[] {
   const n = s.length;
-  const nextStar = finder(s, (i) => s[i] === "*");
-  const nextUnderscore = finder(s, (i) => s[i] === "_");
-  const nextClose = finder(s, (i) => s[i] === "]");
+  const nextStar = finder(s, (i) => s[i] === "*" && !isEscaped(s, i));
+  const nextUnderscore = finder(s, (i) => s[i] === "_" && !isEscaped(s, i));
+  const nextClose = finder(s, (i) => s[i] === "]" && !isEscaped(s, i));
   const nextHrefEnd = finder(s, (i) => s[i] === ")" || isSpace(s[i]));
   const nextSpace = finder(s, (i) => isSpace(s[i]));
   const nextCaret = finder(s, (i) => s[i] === "^" && powerEnd(s, i + 1) !== -1);
@@ -314,7 +331,9 @@ export function inlinePieces(s: string): InlinePiece[] {
   while (p < n) {
     const c = s[p]!;
     let piece: InlinePiece | null = null;
-    if (c === "`") {
+    if (c === "\\") {
+      if (isEscapable(s[p + 1])) piece = { kind: "escape", start: p, end: p + 2 };
+    } else if (c === "`") {
       const end = p < noCodeUntil ? -1 : codeEnd(s, runs, p, n, false);
       if (end !== -1) piece = { kind: "code", start: p, end };
       else if (p >= noCodeUntil) for (noCodeUntil = p; s[noCodeUntil] === "`"; ) noCodeUntil++;
@@ -361,6 +380,9 @@ export function inlinePieces(s: string): InlinePiece[] {
 }
 
 // End of the reading.
+
+/** Text as it reads once each escape (`\*`, `\_`, `\(` …) is the character it escapes: what a power's base and a label shown as text hold. */
+const unescaped = (text: string) => text.replace(/\\([`*_[\]()<>#!|])/g, "$1");
 
 const SAFE_LINK = /^https?:\/\//i;
 
@@ -419,7 +441,8 @@ export function inline(text: string, key = "i", embeds?: Embeds | undefined): Re
   for (const piece of inlinePieces(text)) {
     if (piece.start > last) nodes.push(text.slice(last, piece.start));
     const k = `${key}-${n++}`;
-    if (piece.kind === "code") {
+    if (piece.kind === "escape") nodes.push(text[piece.start + 1]!);
+    else if (piece.kind === "code") {
       // The closing run of backticks is as long as the opening one: the code is what lies between them.
       let close = piece.end;
       while (text[close - 1] === "`") close--;
@@ -432,7 +455,7 @@ export function inline(text: string, key = "i", embeds?: Embeds | undefined): Re
       const href = linkHref(piece.href);
       nodes.push(
         href === null ? (
-          piece.label
+          unescaped(piece.label)
         ) : (
           <a key={k} href={href} target="_blank" rel="noopener noreferrer">
             {inline(piece.label, k, embeds)}
@@ -442,7 +465,7 @@ export function inline(text: string, key = "i", embeds?: Embeds | undefined): Re
     } else if (piece.kind === "power") {
       nodes.push(
         <Fragment key={k}>
-          {text.slice(piece.start, piece.caret)}
+          {unescaped(text.slice(piece.start, piece.caret))}
           <sup>{text.slice(piece.caret + 1, piece.end).replace(/^\((.*)\)$/, "$1")}</sup>
         </Fragment>,
       );
@@ -535,11 +558,50 @@ function useCodeView(): CodeView | undefined {
 
 type Code = Extract<Block, { kind: "code" }>;
 
-/** A fenced block: its language as written, and its code. */
-interface CodeText {
+/**
+ * A fenced block: its language as written (`cpp`, `c++`, `py`, `text`, or none), and its code; for `codeAction`, the
+ * input its program reads too, where the text gives it just after the block (`inputAfter`, as a lesson does).
+ */
+export interface CodeText {
   readonly language: string;
   readonly text: string;
+  readonly input?: string | undefined;
 }
+
+/**
+ * What a page puts beside a fenced block for its code, next to the copy button
+ * (STAGING-FINISH 3D: a lesson's Run); null (or nothing) where it puts nothing,
+ * and the block is drawn as it is without one. In a set of code tabs it is
+ * asked for the chosen tab's code; until the code view is here, for each block.
+ */
+export type CodeAction = (code: CodeText) => ReactNode;
+
+/** What the page puts beside this code (`codeAction`), or null where it puts nothing. */
+function acted(codeAction: CodeAction | undefined, { language, text, input }: CodeText): ReactNode {
+  const action = codeAction?.(input === undefined ? { language, text } : { language, text, input });
+  return action === undefined || action === null || typeof action === "boolean" ? null : action;
+}
+
+const INPUT_LABEL = "Input:";
+
+/**
+ * The input a block's program reads, where the text gives it as a lesson does (content-publish.ts `lessonBody`, after
+ * the code and its caption, before its output): from the block at `at` (just after the code), past at most one
+ * paragraph (the caption), a paragraph that says "Input:" and then a block of text (`text`, or no language). A page's
+ * `codeAction` starts a run from it (a lesson's Run); undefined where the text gives none.
+ */
+function inputAfter(list: readonly Block[], at: number): string | undefined {
+  const label = (b: Block | undefined) => b?.kind === "paragraph" && b.text.trim() === INPUT_LABEL;
+  const from = list[at]?.kind === "paragraph" && !label(list[at]) ? at + 1 : at;
+  const given = list[from + 1];
+  return label(list[from]) && given?.kind === "code" && /^(text)?$/i.test(given.language) ? given.text : undefined;
+}
+
+/** A block with the input the text gives for it (`inputAfter`), where it gives one and the page acts on code. */
+const withInput = (code: CodeText, list: readonly Block[], after: number, r: Reading): CodeText => {
+  const input = r.codeAction === undefined ? undefined : inputAfter(list, after);
+  return input === undefined ? code : { language: code.language, text: code.text, input };
+};
 
 /** What the code view takes: a block whose language the highlighter knows, with that language's family and name; else null. */
 function known({ language, text }: CodeText): KnownCode | null {
@@ -568,23 +630,52 @@ function CodeBlock({ text, language, lines }: CodeText & { readonly lines: boole
   return code === null ? <PlainCode text={text} language={language} /> : <NumberedCode code={code} />;
 }
 
-/** A code block with a button that copies it, for reading a solution rather than sitting a test. */
-function CopyableCode({ text, language, lines, copy }: CodeText & { readonly lines: boolean; readonly copy: Copy }) {
+/**
+ * A code block with buttons beside it: one that copies it, for reading a
+ * solution rather than sitting a test, in its corner; with the page's own for
+ * this code (`action`, a lesson's Run), the two in a bar over it, as code tabs
+ * have, after the code's language: on a phone the corner holds one button and
+ * no more without hiding the code's first line.
+ */
+function CopyableCode({ text, language, lines, copy, action = null }: CodeText & { readonly lines: boolean; readonly copy?: Copy | undefined; readonly action?: ReactNode }) {
+  if (action === null) {
+    return (
+      <div className="md-code-wrap">
+        <CodeBlock text={text} language={language} lines={lines} />
+        {copy === undefined ? null : <CopyButton text={text} copy={copy} />}
+      </div>
+    );
+  }
   return (
-    <div className="md-code-wrap">
+    <div className="md-tabs md-code-box">
+      <div className="md-tabs-bar">
+        <span className="md-code-name">{languageName(language)}</span>
+        {action}
+        {copy === undefined ? null : <CopyButton text={text} copy={copy} />}
+      </div>
       <CodeBlock text={text} language={language} lines={lines} />
-      <CopyButton text={text} copy={copy} />
     </div>
   );
 }
 
+/** A block alone: with its buttons where the page gives any (`copy`, `codeAction`), else as it is. */
+function LoneCode({ code, lines, copy, codeAction }: { readonly code: CodeText; readonly lines: boolean; readonly copy?: Copy | undefined; readonly codeAction?: CodeAction | undefined }) {
+  const action = acted(codeAction, code);
+  return copy === undefined && action === null ? <CodeBlock text={code.text} language={code.language} lines={lines} /> : <CopyableCode text={code.text} language={code.language} lines={lines} copy={copy} action={action} />;
+}
+
 /** The same code in several languages as tabs (the code view's); until the code view is here, each block as a block. */
-function CodeTabs({ code, copy, label }: { readonly code: readonly KnownCode[]; readonly copy?: Copy | undefined; readonly label: string }) {
+function CodeTabs({ code, copy, label, codeAction }: { readonly code: readonly KnownCode[]; readonly copy?: Copy | undefined; readonly label: string; readonly codeAction?: CodeAction | undefined }) {
   const view = useCodeView();
-  if (view === undefined) {
-    return code.map((c, i) => (copy === undefined ? <PlainCode key={i} text={c.text} language={c.language} /> : <CopyableCode key={i} text={c.text} language={c.language} lines={false} copy={copy} />));
-  }
-  return <view.CodeTabs code={code} label={label} copyButton={copy === undefined ? undefined : (text) => <CopyButton text={text} copy={copy} />} />;
+  if (view === undefined) return code.map((c, i) => <LoneCode key={i} code={c} lines={false} copy={copy} codeAction={codeAction} />);
+  return (
+    <view.CodeTabs
+      code={code}
+      label={label}
+      copyButton={copy === undefined ? undefined : (text) => <CopyButton text={text} copy={copy} />}
+      action={codeAction === undefined ? undefined : (c) => acted(codeAction, c)}
+    />
+  );
 }
 
 /**
@@ -693,6 +784,7 @@ function Step({ item, n, k, embeds }: { readonly item: string; readonly n: numbe
 
 interface Reading {
   readonly copy?: Copy | undefined;
+  readonly codeAction?: CodeAction | undefined;
   readonly codeLines: boolean;
   readonly headingBase: number;
   readonly embeds?: Embeds | undefined;
@@ -731,18 +823,18 @@ function draw(list: readonly Block[], r: Reading, depth: number, prefix: string,
           run.push(code);
         }
         if (run.length < 2) {
-          if (r.copy !== undefined) out.push(<CopyableCode key={key} text={block.text} language={block.language} lines={r.codeLines} copy={r.copy} />);
-          else out.push(<CodeBlock key={key} text={block.text} language={block.language} lines={r.codeLines} />);
+          out.push(<LoneCode key={key} code={withInput(block, list, i + 1, r)} lines={r.codeLines} copy={r.copy} codeAction={r.codeAction} />);
           break;
         }
+        // The block after the run: a block alone at the run's end is the one the text may give the input of.
+        const after = i + run.length;
         let at = i;
         for (const set of codeSets(run)) {
           // A set's key is its first block's place, as a block's is.
           const k = `${prefix}${at}`;
           const first = set[0]!;
-          if (set.length > 1) out.push(<CodeTabs key={k} code={set} copy={r.copy} label={r.words.code} />);
-          else if (r.copy !== undefined) out.push(<CopyableCode key={k} text={first.text} language={first.language} lines={r.codeLines} copy={r.copy} />);
-          else out.push(<CodeBlock key={k} text={first.text} language={first.language} lines={r.codeLines} />);
+          if (set.length > 1) out.push(<CodeTabs key={k} code={set} copy={r.copy} label={r.words.code} codeAction={r.codeAction} />);
+          else out.push(<LoneCode key={k} code={at + 1 === after ? withInput(first, list, after, r) : first} lines={r.codeLines} copy={r.copy} codeAction={r.codeAction} />);
           at += set.length;
         }
         i += run.length - 1;
@@ -812,11 +904,17 @@ export interface MarkdownProps {
    */
   readonly codeLines?: boolean;
   readonly embeds?: Embeds;
+  /**
+   * What the page puts beside each fenced block for its code, next to the copy
+   * button (a lesson's Run), told the input the text gives for it where it gives
+   * one (`CodeText.input`); a block it gives nothing for is drawn as without.
+   */
+  readonly codeAction?: CodeAction | undefined;
   readonly words?: Partial<MarkdownWords>;
 }
 
-export function Markdown({ source, className, copy, headingBase = 3, codeLines = false, embeds, words }: MarkdownProps) {
+export function Markdown({ source, className, copy, headingBase = 3, codeLines = false, embeds, codeAction, words }: MarkdownProps) {
   const all = blocks(source);
-  const reading: Reading = { copy, codeLines, headingBase, embeds, words: { ...WORDS, ...words }, tables: countTables(all, 0), next: 0 };
+  const reading: Reading = { copy, codeAction, codeLines, headingBase, embeds, words: { ...WORDS, ...words }, tables: countTables(all, 0), next: 0 };
   return <div className={className === undefined ? "markdown" : `markdown ${className}`}>{draw(all, reading, 0, "b")}</div>;
 }

@@ -6,14 +6,18 @@ import {
   type ContentSeo,
   type ContentStore,
   type LiveChild,
+  type LiveMediaUse,
   type LiveTextItem,
+  type LiveVisual,
+  type MediaUseInput,
   type PracticeStore,
   type PrepStore,
   type Translations,
+  type VisualInput,
 } from "@parikshaa/store";
 import type { z } from "zod";
 import type { Built } from "./content-gates.js";
-import { overlaysOf, pageSeo, project, TEXT_FORMATS, trackSpecs, trackTexts, type ProblemProjection, type RowTexts, type TextFormat } from "./content-publish.js";
+import { liveDrawn, overlaysOf, pageSeo, project, TEXT_FORMATS, trackSpecs, trackTexts, type ProblemProjection, type RowTexts, type TextFormat } from "./content-publish.js";
 
 /**
  * Write the live rows' text again as publishing writes it now (plan 142p,
@@ -37,17 +41,32 @@ import { overlaysOf, pageSeo, project, TEXT_FORMATS, trackSpecs, trackTexts, typ
  *   (`timeMsByLanguage`, plan P35g; lane 2A): the S0-S5 rows have only the
  *   largest. Nothing else of the question;
  * - the row's search fields (`seo`, migration 0090), as the item gives them;
+ * - the dry runs Learn draws (lane 3A, `visualsOf`): a DSA problem's traced
+ *   ones whose doc its kept built holds for what it holds now (the visuals
+ *   command builds them: content-visuals.ts), a lesson's hand-written ones;
+ *   their `content_visuals` rows and the markers in the text, in the same
+ *   write (a row published before lane 3A has each as text, and none). A
+ *   live dry run of this very version whose doc is no longer built for what
+ *   the item holds now (a new trace harness: until the visuals command
+ *   builds it again) is kept as it is, its row and its marker (`liveDrawn`);
+ * - the row's picture uses (`content_media_uses`, plan P20b), as publishing
+ *   writes them: in a guarded write of their own, before the rest, so a
+ *   picture refused (taken down since) costs the row nothing else, and a
+ *   publish whose picture write failed is mended here;
  * - a lesson's quiz and hands-on problems' `translations` (their editorials
  *   are the quiz's explanation and the task's solution as written, which
- *   this changes in no language: their own text is never written).
+ *   this changes in no language: their own text is never written), and
+ *   their picture uses, each in a guarded write.
  * Then each track a stored manifest declares (`ContentStore.latestManifests`):
  * its and its modules' texts in other languages (`trackTexts`). Nothing else:
  * never a question's tests or stored tests or anything but its limits, a
  * built, a title.
  *
  * Only a row that still holds what a publish wrote is written: its text as
- * publishing writes it now, or as it wrote it before (`TEXT_FORMATS`: from plan
- * 142p until lane 1A, and before 142p), exactly; a quiz or hands-on problem
+ * publishing writes it now (with its live dry runs kept, or without them), or
+ * as it wrote it before (`TEXT_FORMATS`: from lane
+ * 1A until lane 3A, from plan 142p until lane 1A, and before 142p), exactly; a
+ * quiz or hands-on problem
  * whose title, stem and editorial are as the publish wrote them. A row holding
  * none was edited on the site (the console's PUT of a problem or a lesson does
  * not lock a content-managed row until P10), or published by an older server:
@@ -96,6 +115,17 @@ export interface ReprojectCounts {
   readonly limits: number;
   /** Of `differ`, not `edited`: the search fields differ (`seo`, migration 0090). */
   readonly seo: number;
+  /** Of `differ`, not `edited`: the dry runs Learn draws differ from the rows `content_visuals` holds (a row published before lane 3A has none). */
+  readonly visuals: number;
+  /** The dry runs Learn draws for the rows read (`visualsOf`, and those kept): the `content_visuals` rows they hold once written. */
+  readonly visualRows: number;
+  /**
+   * Of `visualRows`: live dry runs kept as they are, their doc no longer built for what the item holds now (a new trace
+   * harness): the visuals command builds them again, and the next run writes them.
+   */
+  readonly visualsKept: number;
+  /** Of `differ`, not `edited`: the picture uses differ from what publishing writes now (`content_media_uses`, plan P20b). */
+  readonly media: number;
   /** Written again. */
   readonly rewritten: number;
   /** Left: the row changed between the read and the write (a publish, a staff edit). The next run takes it again. */
@@ -146,7 +176,7 @@ export interface ReprojectReport {
 }
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
-const counts = (): Mutable<ReprojectCounts> => ({ rows: 0, differ: 0, text: 0, translations: 0, limits: 0, seo: 0, rewritten: 0, changed: 0, edited: 0, unfit: 0 });
+const counts = (): Mutable<ReprojectCounts> => ({ rows: 0, differ: 0, text: 0, translations: 0, limits: 0, seo: 0, visuals: 0, visualRows: 0, visualsKept: 0, media: 0, rewritten: 0, changed: 0, edited: 0, unfit: 0 });
 
 /** JSON with every object's keys in order: two values with the same content give the same text, as jsonb keeps them in its own order. */
 function canonical(value: unknown): string {
@@ -162,13 +192,15 @@ function canonical(value: unknown): string {
   return JSON.stringify(value ?? null);
 }
 
-/** The text publishing writes for the item in a format: a problem's editorial, a lesson's body. Null for what Learn has no page for. */
-function textIn(live: LiveTextItem, built: Built, format: TextFormat): string | null {
-  const projected = project(live.type, live.item, built, format);
+/** A projection's text: a problem's editorial, a lesson's body. Null for what Learn has no page for. */
+function textOfProjection(projected: ReturnType<typeof project>): string | null {
   if (projected.kind === "problem") return projected.problem.editorial;
   if (projected.kind === "lesson") return projected.lesson.body;
   return null;
 }
+
+/** The text publishing writes for the item in a format. */
+const textIn = (live: LiveTextItem, built: Built, format: TextFormat): string | null => textOfProjection(project(live.type, live.item, built, format));
 
 /** What publishing writes for an item now: its text, its texts in other languages, and a lesson's quiz and hands-on problems as Learn shows them. */
 interface Wanted {
@@ -181,24 +213,66 @@ interface Wanted {
   readonly limits: CodeLimits | undefined;
   /** Its search fields as publishing writes them now (null: none). */
   readonly seo: ContentSeo | null;
+  /** The dry runs Learn draws, as publishing writes them now: the text marks each, and each is a `content_visuals` row. */
+  readonly visuals: readonly VisualInput[];
+  /** The live row's dry runs kept as they are (`liveDrawn`): the text marks each too, and each row stays. */
+  readonly kept: ReadonlySet<string>;
+  /** Its picture uses, as publishing writes them; and a lesson's quiz and hands-on problems', by slug. */
+  readonly media: readonly MediaUseInput[];
+  readonly childMedia: Readonly<Record<string, readonly MediaUseInput[]>>;
 }
 
-function wanted(live: LiveTextItem): Wanted | null {
-  // Only what the text needs of the built: an MCQ's values, a problem's visible tests (their explanations).
+function wanted(live: LiveTextItem, rows: readonly LiveVisual[]): Wanted | null {
+  // Only what the text needs of the built: an MCQ's values, a problem's visible tests (their explanations), a DSA
+  // problem's traced dry runs, the pictures by key.
   const built = (live.built ?? {}) as Built;
-  const text = textIn(live, built, "now");
-  const texts = text === null ? null : overlaysOf(live.type, live.item, built);
-  if (text === null || texts === null) return null;
-  const projected = project(live.type, live.item, built);
+  const plain = project(live.type, live.item, built);
+  const kept = plain.kind === "none" ? new Set<string>() : liveDrawn(live.type, live.item, plain.visuals, rows, { slug: live.slug, version: live.version });
+  const projected = kept.size === 0 ? plain : project(live.type, live.item, built, "now", kept);
+  const text = textOfProjection(projected);
+  const texts = text === null ? null : overlaysOf(live.type, live.item, built, "now", kept);
+  if (text === null || texts === null || projected.kind === "none") return null;
   const question = projected.kind === "problem" ? projected.problem.question : null;
+  // A text a publish wrote: as it writes it now, with the live dry runs kept or (their rows written since) without.
+  const now = kept.size === 0 ? [text] : [text, textOfProjection(plain) ?? ""];
   return {
     text,
-    published: TEXT_FORMATS.map((f) => (f === "now" ? text : (textIn(live, built, f) ?? ""))),
+    published: [...now, ...TEXT_FORMATS.filter((f) => f !== "now").map((f) => textIn(live, built, f) ?? "")],
     texts,
     children: projected.kind === "lesson" ? [...projected.quiz, ...projected.handsOn] : [],
     limits: question?.kind === "code" ? question.limits : undefined,
     seo: pageSeo(live.type, live.item),
+    visuals: projected.visuals,
+    kept,
+    media: projected.media.uses,
+    childMedia: projected.media.children,
   };
+}
+
+/** A picture's use as `content_media_uses` keeps it, and the item and version it is from: equal for the uses a write would leave as they are. */
+const mediaRowKey = (u: MediaUseInput | LiveMediaUse, item: { readonly slug: string; readonly version: number }) =>
+  canonical({ key: u.key, sha256: u.sha256, lockedWith: u.lockedWith, tier: u.tier, alt: u.alt, caption: u.caption ?? {}, item });
+
+/** Whether a row's picture uses are not the ones publishing writes for `item` now. */
+function mediaDiffer(want: readonly MediaUseInput[], held: readonly LiveMediaUse[], item: { readonly slug: string; readonly version: number }): boolean {
+  const wanted = want.map((u) => mediaRowKey(u, item)).sort();
+  const live = held.map((u) => mediaRowKey(u, { slug: u.itemSlug, version: u.itemVersion })).sort();
+  return wanted.join("\n") !== live.join("\n");
+}
+
+/**
+ * A visual's row as `content_visuals` keeps it, but its doc (its hash stands for it), and the item and version it is
+ * from: equal for the rows a write would leave as they are (`VisualStore.replaceFor`).
+ */
+const visualRowKey = (v: VisualInput | LiveVisual, item: { readonly slug: string; readonly version: number }) =>
+  canonical({ key: v.key, kind: v.kind, source: v.source, lockedWith: v.lockedWith, alt: v.alt, size: v.size, hash: v.hash, bytes: v.bytes, frames: v.frames, item });
+
+/** Whether the live rows' visuals are not the ones the item's text marks now. */
+function visualsDiffer(live: LiveTextItem, want: readonly VisualInput[], rows: readonly LiveVisual[]): boolean {
+  const item = { slug: live.slug, version: live.version };
+  const wanted = want.map((v) => visualRowKey(v, item)).sort();
+  const held = rows.map((v) => visualRowKey(v, { slug: v.itemSlug, version: v.itemVersion })).sort();
+  return wanted.join("\n") !== held.join("\n");
 }
 
 /** Whether a lesson's quiz or hands-on problem still holds what its publish wrote (its title, stem and editorial). */
@@ -258,7 +332,7 @@ export async function reprojectLive(options: {
       }
       let want: Wanted | null;
       try {
-        want = wanted(live);
+        want = wanted(live, live.row.visuals);
       } catch (error) {
         failed++;
         log(`${orgId}: ${what} v${live.version} could not be projected (${(error as Error).message}); left`);
@@ -269,12 +343,19 @@ export async function reprojectLive(options: {
       const c = live.namespace === "lesson" ? lessons : problems;
       c.rows++;
       const field = live.namespace === "lesson" ? "body" : "editorial";
+      const item = { slug: live.slug, version: live.version };
       const textDiffers = want.text !== row.text;
       const translationsDiffer = canonical(row.translations) !== canonical(want.texts.main);
       const limitsDiffer = want.limits !== undefined && canonical(row.limits) !== canonical(want.limits);
       const seoDiffers = canonical(row.seo) !== canonical(want.seo);
+      // A kept dry run's row stays as it is: only the others are compared.
+      const visualRowsDiffer = visualsDiffer(live, want.visuals, row.visuals.filter((v) => !want.kept.has(v.key)));
+      const usesDiffer = mediaDiffer(want.media, row.media, item);
+      const restDiffers = textDiffers || translationsDiffer || limitsDiffer || seoDiffers || visualRowsDiffer;
       const published = want.published.includes(row.text);
-      if (!textDiffers && !translationsDiffer && !limitsDiffer && !seoDiffers) {
+      c.visualRows += want.visuals.length + want.kept.size;
+      c.visualsKept += want.kept.size;
+      if (!restDiffers && !usesDiffer) {
         // As publishing writes it: its quiz and hands-on problems below may still want theirs.
       } else if (!published && !force) {
         c.differ++;
@@ -282,7 +363,7 @@ export async function reprojectLive(options: {
         log(`${orgId}: ${what} v${live.version}: its ${field} is not as a publish wrote it (edited on the site, or published by an older server); left, its texts in other languages with it`);
       } else {
         c.differ++;
-        const refused = liveTextRefusal({ namespace: live.namespace, textLanguage: row.textLanguage, fit: row.fit }, want.texts.main);
+        const refused = restDiffers ? liveTextRefusal({ namespace: live.namespace, textLanguage: row.textLanguage, fit: row.fit }, want.texts.main) : null;
         if (refused !== null) {
           c.unfit++;
           log(`${orgId}: ${what} v${live.version}: the row would refuse its texts in other languages (${refused}); left, its ${field} with it`);
@@ -291,34 +372,55 @@ export async function reprojectLive(options: {
           if (translationsDiffer) c.translations++;
           if (limitsDiffer) c.limits++;
           if (seoDiffers) c.seo++;
+          if (visualRowsDiffer) c.visuals++;
+          if (usesDiffer) c.media++;
           if (!dryRun) {
-            const write = {
-              namespace: live.namespace,
-              id: row.id,
-              seen: row.seen,
-              ...(textDiffers ? { text: want.text } : {}),
-              translations: want.texts.main,
-              ...(limitsDiffer && want.limits !== undefined ? { limits: want.limits } : {}),
-              ...(seoDiffers ? { seo: want.seo } : {}),
-            };
-            const wrote = await guarded(() => content.setLiveText(orgId, write), `${what} v${live.version}`);
-            if (wrote === true) {
-              c.rewritten++;
-              const parts = [
-                ...(textDiffers ? [`${field} (${row.text.length} to ${want.text.length} characters)`] : []),
-                ...(translationsDiffer ? [`texts in ${Object.keys(want.texts.main).join(", ") || "no other language"}`] : []),
-                ...(limitsDiffer ? ["time limits"] : []),
-                ...(seoDiffers ? ["search fields"] : []),
-              ];
-              log(`${orgId}: ${what} v${live.version}: ${parts.join(" and ")} written again${published ? "" : ", over text a publish did not write (--force)"}`);
-            } else if (wrote === false) {
+            const parts: string[] = [];
+            let changedMeanwhile = false;
+            // The pictures first, in a write of their own that leaves the row's `updated_at` as it is: a picture refused
+            // (taken down since) costs the row its pictures alone.
+            if (usesDiffer) {
+              const wrote = await guarded(() => content.setLiveText(orgId, { namespace: live.namespace, id: row.id, seen: row.seen, media: { item, list: want.media } }), `${what} v${live.version}'s pictures`);
+              if (wrote === true) parts.push(`pictures (${want.media.length}, ${row.media.length} before)`);
+              else if (wrote === false) changedMeanwhile = true;
+            }
+            if (restDiffers && !changedMeanwhile) {
+              // The markers and their rows in one write: a text never marks a dry run that has no row.
+              const write = {
+                namespace: live.namespace,
+                id: row.id,
+                seen: row.seen,
+                ...(textDiffers ? { text: want.text } : {}),
+                translations: want.texts.main,
+                ...(limitsDiffer && want.limits !== undefined ? { limits: want.limits } : {}),
+                ...(seoDiffers ? { seo: want.seo } : {}),
+                ...(visualRowsDiffer ? { visuals: { item, list: want.visuals, keep: [...want.kept] } } : {}),
+              };
+              const wrote = await guarded(() => content.setLiveText(orgId, write), `${what} v${live.version}`);
+              if (wrote === true) {
+                parts.push(
+                  ...(textDiffers ? [`${field} (${row.text.length} to ${want.text.length} characters)`] : []),
+                  ...(translationsDiffer ? [`texts in ${Object.keys(want.texts.main).join(", ") || "no other language"}`] : []),
+                  ...(limitsDiffer ? ["time limits"] : []),
+                  ...(seoDiffers ? ["search fields"] : []),
+                  ...(visualRowsDiffer ? [`dry runs (${want.visuals.length + want.kept.size} drawn, ${row.visuals.length} before)`] : []),
+                );
+              } else if (wrote === false) changedMeanwhile = true;
+            }
+            if (changedMeanwhile) {
               c.changed++;
               log(`${orgId}: ${what} changed while its text was being written again; left for the next run`);
+            } else if (parts.length > 0) {
+              c.rewritten++;
+              log(`${orgId}: ${what} v${live.version}: ${parts.join(" and ")} written again${published ? "" : ", over text a publish did not write (--force)"}`);
             }
           }
         }
       }
-      // A lesson's quiz and hands-on problems: their texts in other languages, where they still show what the publish wrote.
+      // A lesson's quiz and hands-on problems: their texts in other languages and their pictures, where they still show
+      // what the publish wrote. A problem's pictures as publishing writes them: for a lesson with pictures; one without
+      // any now loses those a version before left.
+      const pictured = want.media.length > 0 || Object.values(want.childMedia).some((u) => u.length > 0);
       for (const p of want.children) {
         const kid = live.children.find((k) => k.slug === p.slug);
         if (kid === undefined) {
@@ -328,27 +430,42 @@ export async function reprojectLive(options: {
         }
         children.rows++;
         const overlay = want.texts.children[p.slug] ?? {};
-        if (canonical(kid.translations) === canonical(overlay)) continue;
+        const kidItem = { slug: p.slug, version: live.version };
+        const uses = want.childMedia[p.slug] ?? [];
+        const textsDiffer = canonical(kid.translations) !== canonical(overlay);
+        const kidUsesDiffer = (pictured || kid.media.length > 0) && mediaDiffer(uses, kid.media, kidItem);
+        if (!textsDiffer && !kidUsesDiffer) continue;
         children.differ++;
         if (!asPublished(kid, p) && !force) {
           children.edited++;
           log(`${orgId}: ${what}'s problem ${p.slug}: its text is not as a publish wrote it (edited on the site); left`);
           continue;
         }
-        const refused = liveTextRefusal({ namespace: "problem", textLanguage: kid.textLanguage, fit: kid.fit }, overlay);
+        const refused = textsDiffer ? liveTextRefusal({ namespace: "problem", textLanguage: kid.textLanguage, fit: kid.fit }, overlay) : null;
         if (refused !== null) {
           children.unfit++;
           log(`${orgId}: ${what}'s problem ${p.slug}: the row would refuse its texts in other languages (${refused}); left`);
           continue;
         }
-        children.translations++;
+        if (textsDiffer) children.translations++;
+        if (kidUsesDiffer) children.media++;
         if (dryRun) continue;
-        const wrote = await guarded(() => content.setLiveText(orgId, { namespace: "problem", id: kid.id, seen: kid.seen, translations: overlay }), `${what}'s problem ${p.slug}`);
-        if (wrote === true) children.rewritten++;
-        else if (wrote === false) {
+        let wroteAny = false;
+        let changedMeanwhile = false;
+        if (kidUsesDiffer) {
+          const wrote = await guarded(() => content.setLiveText(orgId, { namespace: "problem", id: kid.id, seen: kid.seen, media: { item: kidItem, list: uses } }), `${what}'s problem ${p.slug}'s pictures`);
+          if (wrote === true) wroteAny = true;
+          else if (wrote === false) changedMeanwhile = true;
+        }
+        if (textsDiffer && !changedMeanwhile) {
+          const wrote = await guarded(() => content.setLiveText(orgId, { namespace: "problem", id: kid.id, seen: kid.seen, translations: overlay }), `${what}'s problem ${p.slug}`);
+          if (wrote === true) wroteAny = true;
+          else if (wrote === false) changedMeanwhile = true;
+        }
+        if (changedMeanwhile) {
           children.changed++;
           log(`${orgId}: ${what}'s problem ${p.slug} changed while its texts were being written again; left for the next run`);
-        }
+        } else if (wroteAny) children.rewritten++;
       }
     }
     if (page.next === null) break;
@@ -409,11 +526,14 @@ export function formatReproject(orgId: OrgId, r: ReprojectReport): string {
   const edited = (c: ReprojectCounts) =>
     (c.edited > 0 ? `; ${c.edited} not as a publish wrote them, left (listed above)` : "") +
     (c.unfit > 0 ? `; ${c.unfit} whose row would refuse their texts in other languages (a question edited on the site), left (listed above)` : "");
-  const parts = (c: ReprojectCounts) => `${c.text} text, ${c.translations} texts in other languages, ${c.limits} time limits, ${c.seo} search fields`;
+  const parts = (c: ReprojectCounts) => `${c.text} text, ${c.translations} texts in other languages, ${c.limits} time limits, ${c.seo} search fields, ${c.visuals} dry runs, ${c.media} pictures`;
+  const drawn = (c: ReprojectCounts) =>
+    (c.visualRows > 0 ? `; ${c.visualRows} dry runs drawn` : "") +
+    (c.visualsKept > 0 ? ` (${c.visualsKept} kept as they are, their doc not built for what the item holds now: run the visuals command, then this again)` : "");
   const line = (what: string, c: ReprojectCounts) =>
     r.dryRun
-      ? `  ${what}: ${c.differ - c.edited - c.unfit} of ${c.rows} would be written again (${parts(c)})${edited(c)}`
-      : `  ${what}: ${c.rewritten} written again (${parts(c)}), ${c.changed} changed meanwhile (run again), of ${c.rows}; ${c.rows - c.differ} already as publishing writes them${edited(c)}`;
+      ? `  ${what}: ${c.differ - c.edited - c.unfit} of ${c.rows} would be written again (${parts(c)})${edited(c)}${drawn(c)}`
+      : `  ${what}: ${c.rewritten} written again (${parts(c)}), ${c.changed} changed meanwhile (run again), of ${c.rows}; ${c.rows - c.differ} already as publishing writes them${edited(c)}${drawn(c)}`;
   const t = r.tracks;
   return [
     `${orgId}: ${r.dryRun ? "dry run, nothing changed" : "the live rows' text written again as publishing writes it now"}`,

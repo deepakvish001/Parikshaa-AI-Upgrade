@@ -8,6 +8,7 @@ import { STALE_MS } from "./content-uploads.js";
 import { CloudWhatsApp, Msg91Sender, SmtpMailer } from "./delivery.js";
 import { bankFromEnv, supplierFromEnv } from "./gst.js";
 import { judgeSettingsFromEnv } from "./judge-queue.js";
+import { mediaPurgeFromEnv } from "./media-routes.js";
 import { webPushSender } from "./push.js";
 import { androidAppFromEnv } from "./android-app.js";
 import { RazorpayGateway } from "./razorpay.js";
@@ -132,6 +133,10 @@ async function main(): Promise<void> {
     process.stderr.write("No test storage (SUPABASE_URL, SUPABASE_SECRET_KEY): content items with tests over 64 KiB will fail their check, and problems whose tests are stored cannot be judged\n");
   }
   const testsCacheMb = Number.parseInt(process.env["TESTS_CACHE_MB"] || "256", 10);
+  // Learn's open pictures are kept by the CDN only when a takedown can empty its copy: VERCEL_PURGE_TOKEN with
+  // VERCEL_PROJECT_ID (and VERCEL_ORG_ID for a team's project; plan O34). Without, every picture comes from the API.
+  const learnMediaPurge = mediaPurgeFromEnv(process.env);
+  if (learnMediaPurge === null) process.stderr.write("No CDN purge (VERCEL_PURGE_TOKEN, VERCEL_PROJECT_ID): Learn's pictures are not kept by the CDN\n");
 
   const { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, contentUploads } = assemble({
     blobs,
@@ -139,6 +144,7 @@ async function main(): Promise<void> {
     requireTestStorage,
     // The judge's cache of stored test sets, in MiB of their JSON (TESTS_CACHE_MB, 256 unless set).
     testsCacheBytes: (Number.isFinite(testsCacheMb) && testsCacheMb >= 0 ? testsCacheMb : 256) * 1024 * 1024,
+    learnMediaPurge,
     // Parikshaa's own operators, by address: they see and open every organisation (docs/STAGING.md).
     operators: (process.env["PARIKSHAA_OPERATORS"] ?? "").split(","),
     // Parikshaa's grievance officer for Hire, named in every apply notice (S8).

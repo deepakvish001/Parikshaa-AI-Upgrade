@@ -199,13 +199,13 @@ export type CodeChecker =
 
 /** How long and how much memory a program may take on each test. */
 export interface CodeLimits {
-  /** Per test; the judge's for every language (the largest of `timeMsByLanguage`, for a published content item). */
+  /** Per test; the judge's for a language without its own in `timeMsByLanguage` (for a published content item, the largest of them). */
   readonly timeMs?: number;
   readonly memoryMb?: number;
   /**
    * Each language's own time limit per test (plan P35g: a content item's `limits.time_ms`, one for each language it
-   * offers), what Learn shows for the language a learner chose (P35u). Only languages the question offers. `timeMs`
-   * stays the largest, which the judge uses until it reads these.
+   * offers): what the judge runs that language with (`limitsFor`, code.ts) and Learn shows for the language a learner
+   * chose (P35u). Only languages the question offers. `timeMs` stays the largest.
    */
   readonly timeMsByLanguage?: Readonly<Record<string, number>>;
 }

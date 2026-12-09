@@ -470,8 +470,10 @@ describe("the projection", () => {
     // why, concept and example stay plain, the concept's code outside any callout.
     for (const heading of ["Why it matters", "The idea", "An example"]) expect(section(heading)).not.toContain("> [!");
     expect(section("The idea")).toContain("```python\nprint(\"hello, parikshaa\")\n```");
-    // The earlier formats wrote none: only re-projecting asks for them.
-    for (const format of TEXT_FORMATS.slice(1)) expect(lessonBody(item, format)).not.toContain("> [!");
+    // The formats before lane 1A wrote none: only re-projecting asks for them. Lane 3A's earlier one wrote the same,
+    // with no visual drawn.
+    for (const format of TEXT_FORMATS.filter((f) => f === "142p" || f === "before-142p")) expect(lessonBody(item, format)).not.toContain("> [!");
+    expect(lessonBody(item, "before-3a")).toBe(body);
     expect(lessonBody(item, "142p")).toBe(body.replace(/^> \[![A-Z]+\]\n/gm, "").replace(/^>(?: |$)/gm, ""));
   });
 

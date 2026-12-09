@@ -31,6 +31,7 @@ import {
   type TrackSummary,
   type TrackView,
   type TutorHistory,
+  type VisualDoc,
 } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { screenById } from "./screens.ts";
@@ -327,14 +328,35 @@ export const useTracks = (): UseQueryResult<readonly TrackSummary[]> => useReadi
 export const useTrack = (slug: string | null): UseQueryResult<TrackView> =>
   useReading(["track", slug], (client, reading) => client.track(slug ?? "", reading), { session: false, enabled: slug !== null });
 
-/** A lesson in the reading language: its Markdown, video link, quiz (without answers) and whether the learner has done it (K2-4). Open to anyone. */
-export const useLesson = (slug: string): UseQueryResult<Lesson> => useReading(["lesson", slug], (client, reading) => client.lesson(slug, reading), { session: false });
+/**
+ * A lesson in the reading language: its Markdown, video link, quiz (without answers) and whether the learner has done it
+ * (K2-4). Read with its `[[visual:]]` and `[[img:]]` markers kept (`embeds=1`, P25a): Learn draws them (visuals.tsx).
+ * Open to anyone.
+ */
+export const useLesson = (slug: string): UseQueryResult<Lesson> => useReading(["lesson", slug], (client, reading) => client.lesson(slug, { ...reading, embeds: true }), { session: false });
 
 /** The site's problems, each with the learner's standing (K2-4), titled in the reading language. The API gives them all at once. Open to anyone. */
 export const useProblems = (): UseQueryResult<readonly ProblemSummary[]> => useReading(["problems"], (client, reading) => client.problems(reading), { session: false });
 
-/** One problem (K2-5) in the reading language: its statement, samples and starters, the editorial once it opens, and the learner's standing. Open to anyone. */
-export const useProblem = (slug: string): UseQueryResult<Problem> => useReading(["problem", slug], (client, reading) => client.problem(slug, undefined, reading), { session: false });
+/**
+ * One problem (K2-5) in the reading language: its statement, samples and starters, the editorial once it opens, and the
+ * learner's standing. With its markers kept (`embeds=1`), as a lesson. Open to anyone.
+ */
+export const useProblem = (slug: string): UseQueryResult<Problem> => useReading(["problem", slug], (client, reading) => client.problem(slug, undefined, { ...reading, embeds: true }), { session: false });
+
+/** Whose dry run: a problem's (its editorial's) or a lesson's. */
+export interface VisualOwner {
+  readonly kind: "problem" | "lesson";
+  readonly slug: string;
+}
+
+/**
+ * One dry run's doc (P25a), read only when `enabled` (the player is near the screen). Keyed by its hash: a new hash is
+ * a new doc, and a doc never changes under its hash, so it is read once and kept for the page's life. The API opens it
+ * by the same lock as the text that names it (the editorial's, or the lesson's).
+ */
+export const useVisual = (owner: VisualOwner, key: string, hash: string, enabled: boolean): UseQueryResult<VisualDoc> =>
+  useLearnQuery(["visual", owner.kind, owner.slug, key, hash], (client) => (owner.kind === "problem" ? client.problemVisual(owner.slug, key) : client.lessonVisual(owner.slug, key)), { session: false, enabled, staleTime: Infinity });
 
 /** What Sahayak has said to the learner about a problem, and the next hint with its cost (K2-5's hints); signed in only. */
 export const useTutor = (slug: string, enabled = true): UseQueryResult<TutorHistory> => useLearnQuery(["prep", "tutor", slug], (client) => client.tutor(slug), { enabled });

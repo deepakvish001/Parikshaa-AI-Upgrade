@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { DRY_RUN_KEY, DRY_RUN_SUMMARY, dryRunDoc } from "../tests/dry-run-doc.js";
 import { BIG_COUNTRIES, istDay, seedLearnAptitude, seedLearnDay, seedLearnLaunch, seedLearnSql } from "../tests/learn-day.js";
 
 /**
@@ -499,17 +500,29 @@ const EDITORIAL_HG = EDITORIAL_EN.replace("## Problem", "## Samasya")
   .replace("### Questions about the input", "### Input ke baare me sawaal")
   .replace("### Questions about the output", "### Output ke baare me sawaal");
 
-/** The code problem's read, its editorial open and swapped for the fixture, in the reading language asked for. */
-async function editorialOpen(page: Page) {
+/**
+ * The code problem's read, its editorial open and swapped for the fixture, in the reading language asked for; with
+ * `dryRun`, its dry run (tests/dry-run-doc.ts) in step 3, listed and served as lane 3A's publish will (P25a).
+ */
+async function editorialOpen(page: Page, { dryRun = false }: { readonly dryRun?: boolean } = {}) {
+  const run = (md: string) => (dryRun ? md.replace("### Brute force", `[[visual:${DRY_RUN_KEY}]]\n\n### Brute force`) : md);
   await page.route(new RegExp(`/api/practice/${MINE}/problems/${code}(\\?.*)?$`), async (route) => {
     const response = await route.fetch();
     const hinglish = new URL(route.request().url()).searchParams.get("textLang") === "hi-Latn";
     const body = (await response.json()) as Record<string, unknown>;
     await route.fulfill({
       response,
-      json: { ...body, editorial: hinglish ? EDITORIAL_HG : EDITORIAL_EN, editorialLocked: false, textLanguage: hinglish ? "hi-Latn" : "en", textLanguages: ["en", "hi-Latn"] },
+      json: {
+        ...body,
+        editorial: run(hinglish ? EDITORIAL_HG : EDITORIAL_EN),
+        editorialLocked: false,
+        textLanguage: hinglish ? "hi-Latn" : "en",
+        textLanguages: ["en", "hi-Latn"],
+        ...(dryRun ? { visuals: [DRY_RUN_SUMMARY] } : {}),
+      },
     });
   });
+  if (dryRun) await page.route(new RegExp(`/api/practice/${MINE}/problems/${code}/visuals/${DRY_RUN_KEY}(\\?.*)?$`), (route) => route.fulfill({ json: dryRunDoc() }));
 }
 
 for (const [width, theme, hinglish] of [
@@ -530,6 +543,28 @@ for (const [width, theme, hinglish] of [
       await expect(page.getByRole("article").getByRole("tab", { name: "Java" })).toBeVisible();
       await page.mouse.move(0, 0);
       await expect(page).toHaveScreenshot(`learn-editorial-${width}-${theme}${hinglish ? "-hg" : ""}.png`, { fullPage: true, mask: masks(page) });
+    });
+  });
+}
+
+// Mock parity (STAGING-FINISH §9): the mock's editorial-player-320-dark, and the same player at a laptop's width.
+for (const [width, theme] of [
+  [320, "dark"],
+  [1440, "dark"],
+] as const) {
+  test.describe(`learn · editorial · dry run · ${width} · ${theme}`, () => {
+    test.use({ viewport: { width, height: width === 1440 ? 900 : 844 }, colorScheme: theme, serviceWorkers: "block" });
+
+    test("the dry-run player in the editorial's step (lane 3C, P25a)", async ({ page }) => {
+      await editorialOpen(page, { dryRun: true });
+      await open(page, `/problems/${code}/editorial`, theme, true, MINE);
+      // The player mounts only once its place (figure.lv) comes near the screen (lane 3C's LazyVisual).
+      await page.getByRole("article").locator("figure.lv[data-visual]").scrollIntoViewIfNeeded();
+      const player = page.getByRole("article").getByRole("group", { name: /Two pointers on a = / });
+      await player.scrollIntoViewIfNeeded();
+      await expect(player.getByText("Step 1 / 5")).toBeVisible();
+      await page.mouse.move(0, 0);
+      await expect(player).toHaveScreenshot(`learn-editorial-player-${width}-${theme}.png`);
     });
   });
 }

@@ -6,6 +6,7 @@ import {
   encodeCodeAnswer,
   hasTests,
   languagesOf,
+  limitsFor,
   runnable,
   sampleTests,
   scoreDeterministic,
@@ -17,7 +18,7 @@ import {
   type Question,
   type TextLanguage,
 } from "@parikshaa/core";
-import { isLanguage, RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult } from "@parikshaa/runner";
+import { isLanguage, RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult, type StopReason, type StopRule } from "@parikshaa/runner";
 import {
   practiceLearner,
   practiceStaff,
@@ -33,7 +34,25 @@ import {
   type QuestionBank,
   type Submission,
 } from "@parikshaa/store";
-import { localizeProblem, seoOf, TitleCache, titleIn, titleLanguages, VisualDocs, type VisualAnswer, type VisualView } from "./content-view.js";
+import {
+  localizeProblem,
+  NO_EMBEDS,
+  problemMediaAccess,
+  questionFigures,
+  questionTexts,
+  seoOf,
+  servedMarkdown,
+  servedQuestion,
+  TitleCache,
+  titleIn,
+  titleLanguages,
+  VisualDocs,
+  type LearnMedia,
+  type MediaView,
+  type PageMedia,
+  type VisualAnswer,
+  type VisualView,
+} from "./content-view.js";
 import { CONTENT_LANE_DEFAULTS, JudgeQueue, type JudgeLane, type JudgeOptions } from "./judge-queue.js";
 import { editorialPrograms } from "./editorial-code.js";
 import { isEmailAddress } from "./linear-text.js";
@@ -156,6 +175,11 @@ export interface ProblemListItem {
 /** How a learner asks to read a problem, a lesson or a list (plan P21): `textLang`, or unset for each row's own language. */
 export interface ReadingOptions {
   readonly textLang?: TextLanguage | undefined;
+  /**
+   * Keep the `[[visual:…]]` and `[[img:…]]` markers of what the page lists (`embeds=1`, plan D9, F2-A13): for a reader
+   * that draws them (Learn v2). Unset, each marker comes as its alt text, so no other reader ever shows one.
+   */
+  readonly embeds?: boolean | undefined;
 }
 
 export interface ProblemView {
@@ -169,6 +193,8 @@ export interface ProblemView {
   readonly editorialLocked: boolean;
   /** The editorial's dry runs and other visuals (plan P22): only while the editorial is open, else none. */
   readonly visuals: readonly VisualView[];
+  /** Its pictures (plan P23), each behind the lock of the text it is in: the statement's always, the editorial's with it. */
+  readonly media: readonly MediaView[];
   /** The page's search fields; null when it has none. */
   readonly seo: PageSeo | null;
   readonly acceptance: number | null;
@@ -193,6 +219,28 @@ export interface OwnCode {
 /** A lesson's code runs with these, whatever it is (lane 2C): 2 seconds and 256 MB, as a beginner's program needs. */
 export const OWN_CODE_LIMITS = { timeMs: 2_000, memoryMb: 256 } as const;
 
+/**
+ * One Submit's budget on the runner, wall clock from when the runner takes it, its compile included (the runner's
+ * `StopRule.wallMs`): a test starts only while its whole time limit still fits, so the runner's part of the request ends
+ * within it (but for a stopped program's last second of grace and a custom checker). The proxy in front of the API
+ * answers 502 for a request that runs too long: it did for an endless loop over S3 passbook-commands' 39 tests at 3 s
+ * each (about 120 s; staging T3, 8 Dec 2026), and not for 39 at 1 s (about 45 s); its own limit is not known closer
+ * than that, so the budget stays at what was answered. Each test still has its own time limit; this bounds a program
+ * that passes each one just inside it. How long right programs take against it: tracker Faisle "Practice Submit kab
+ * tak jaanche" (the reference solutions of the problems with the most tests, run here), and staging's T3, which times
+ * them on the VM (judge.staging.ts). Not in it: the time a submission waits in the judge's queue (judge-queue.ts, up to
+ * `waitMs`) or for a slot in the runner.
+ */
+export const SUBMIT_WALL_MS = 45_000;
+
+/**
+ * How the practice judge's Submit stops (runner `StopRule`): at the first failing test, whose verdict is the
+ * submission's, as before; and before a test whose time limit no longer fits `SUBMIT_WALL_MS`, that test then a time
+ * limit (the verdict's `stopped` says why). Run (on the examples or the learner's own input) runs every test it has;
+ * an exam's code and a content upload's gates never stop early (they score or need every test).
+ */
+export const SUBMIT_STOP: StopRule = { afterFailures: 1, wallMs: SUBMIT_WALL_MS };
+
 export interface Verdict {
   readonly status: string;
   readonly passed: number;
@@ -212,6 +260,12 @@ export interface Verdict {
     readonly result: string | null;
     readonly stderr: string | null;
   }[];
+  /**
+   * Why the judge stopped before the last test (`SUBMIT_STOP`): `failures` at the first failing test (the cases are
+   * the tests that ran, the rest neither passed nor shown); `wall` once the submission's budget ran out, every test
+   * before passed (the last case, a time limit, did not run). Null when every test ran, and for a choice or number.
+   */
+  readonly stopped: StopReason | null;
   readonly submissionId: string;
   readonly firstSolve: boolean;
 }
@@ -340,10 +394,24 @@ export class PracticeService {
   readonly #titles: TitleCache;
   /** The editorials' dry runs, read once their editorial is open (content-view.ts). */
   readonly #visuals: VisualDocs;
+  /**
+   * Learn's pictures (plan P23): a page's list behind its locks, and what media-routes.ts serves them with. Null: none
+   * listed, and each picture's marker is served as nothing.
+   */
+  readonly media: LearnMedia | null;
 
-  constructor(options: { store: PracticeStore; bank: QuestionBank; runner?: CodeRunner | null; judge?: JudgeOptions; now?: () => number; tests?: TestSets }) {
+  constructor(options: {
+    store: PracticeStore;
+    bank: QuestionBank;
+    runner?: CodeRunner | null;
+    judge?: JudgeOptions;
+    now?: () => number;
+    tests?: TestSets;
+    media?: LearnMedia | null;
+  }) {
     this.#store = options.store;
     this.#visuals = new VisualDocs(options.store.visuals);
+    this.media = options.media ?? null;
     this.#titles = new TitleCache({
       stamp: (orgId) => this.#store.problemTitleStamp(practiceLearner(orgId, null)),
       titles: (orgId) => this.#store.problemTitles(practiceLearner(orgId, null)),
@@ -513,17 +581,27 @@ export class PracticeService {
     const s = stats.find((x) => x.problemId === problem.id);
     const running = this.#running(contest);
     const editorialOpen = this.#editorialOpen(problem, contest, mine);
-    // The editorial's dry runs open with it (F2-A1): none listed while it is shut.
-    const visuals = editorialOpen ? await this.#visuals.list(site.orgId, { kind: "problem", id: problem.id }) : [];
+    const editorial = editorialOpen ? problem.editorial : null;
+    const question = candidateQuestion(problem.question);
+    const lang = localized?.served ?? problem.textLanguage ?? "en";
+    // The editorial's dry runs and pictures open with it (F2-A1, F3 §3.5): none listed while it is shut. The
+    // statement's pictures come with the problem.
+    const [visuals, media] = await Promise.all([
+      editorialOpen ? this.#visuals.list(site.orgId, { kind: "problem", id: problem.id }) : [],
+      this.#pictures(site, problem, [...questionTexts(question), editorial], questionFigures(question), problemMediaAccess(problem, editorialOpen), learner, lang),
+    ]);
+    // Last, after every lock (D9): the markers of what is listed for a reader that draws them, else each one's alt.
+    const served = (md: string) => servedMarkdown(md, { visuals, media }, lang, reading.embeds === true);
     return {
       slug: problem.slug,
       title: problem.title,
       difficulty: problem.difficulty,
       tags: problem.tags,
-      question: candidateQuestion(problem.question),
-      editorial: editorialOpen ? problem.editorial : null,
+      question: servedQuestion(question, served),
+      editorial: editorial === null ? null : served(editorial),
       editorialLocked: problem.editorial.trim() !== "" && !editorialOpen,
       visuals,
+      media: media.list,
       seo: seoOf(found.problem),
       acceptance: s === undefined || s.submissions === 0 ? null : s.accepted / s.submissions,
       solvedBy: s?.solvedBy ?? 0,
@@ -531,6 +609,19 @@ export class PracticeService {
       contest: running && contest !== null ? { slug: contest.slug, title: contest.title, endsAt: contest.endsAt } : null,
       ...(localized === null ? {} : { textLanguage: localized.served, textLanguages: localized.available }),
     };
+  }
+
+  /** A problem's pictures on its page (content-view.ts `LearnMedia.page`); none without pictures set up. */
+  #pictures(
+    site: PracticeSite,
+    problem: PracticeProblem,
+    texts: readonly (string | null)[],
+    figures: readonly string[],
+    access: ReturnType<typeof problemMediaAccess>,
+    learner: Learner | null,
+    lang: TextLanguage,
+  ): Promise<PageMedia> {
+    return this.media === null ? Promise.resolve(NO_EMBEDS.media) : this.media.page(site.orgId, { kind: "problem", id: problem.id }, texts, access, learner?.id ?? null, lang, figures);
   }
 
   /** The learner's submissions of a problem, newest first (500 at most); none for a visitor who has not signed in. */
@@ -618,16 +709,18 @@ export class PracticeService {
     return this.#judge.run(request, lane);
   }
 
-  async #run(question: CodeQuestion, answer: CodeAnswer, tests: readonly { id: string; input: string; expected: string }[], lane: JudgeLane, ownInput = false): Promise<RunResult> {
+  async #run(question: CodeQuestion, answer: CodeAnswer, tests: readonly { id: string; input: string; expected: string }[], lane: JudgeLane, options: { readonly ownInput?: boolean; readonly stop?: StopRule } = {}): Promise<RunResult> {
     if (this.#judge === null || !this.#judging) throw new RunnerUnavailable("No code runner is configured");
     const prepared = runnable(question, answer);
     return this.#judge.run({
       language: answer.language as never,
       source: prepared.source,
       tests,
-      checker: ownInput && prepared.checker.kind === "custom" ? { kind: "exact" } : prepared.checker,
+      checker: options.ownInput === true && prepared.checker.kind === "custom" ? { kind: "exact" } : prepared.checker,
       ...(prepared.resultMarker === undefined ? {} : { resultMarker: prepared.resultMarker }),
-      ...(question.limits === undefined ? {} : { limits: question.limits }),
+      // The language's own time limit where the question gives one (P35g): the runner's request holds no other.
+      ...(question.limits === undefined ? {} : { limits: limitsFor(question, answer.language) }),
+      ...(options.stop === undefined ? {} : { stop: options.stop }),
     }, lane);
   }
 
@@ -644,7 +737,7 @@ export class PracticeService {
     const samples = sampleTests(question);
     const tests =
       input !== undefined ? [{ id: "custom", input, expected: "" }] : samples.map((t, i) => ({ id: `sample-${i + 1}`, input: t.input, expected: t.expected }));
-    const result = await this.#run(question, answer, tests, this.#lane(contest), input !== undefined);
+    const result = await this.#run(question, answer, tests, this.#lane(contest), { ownInput: input !== undefined });
     if (!result.compiled) return { compiled: false as const, compileOutput: result.compileOutput };
     return {
       compiled: true as const,
@@ -725,13 +818,14 @@ export class PracticeService {
       }
       const tests = await this.#tests.testsOf(site.orgId, question);
       if (tests.length === 0) throw new PracticeError("not_practicable", "This problem has no tests to check an answer against");
-      const result = await this.#run(question, code, tests, running === null ? "practice" : "contest");
+      // Stopped at the first failing test, or once the tests together take SUBMIT_WALL_MS (SUBMIT_STOP).
+      const result = await this.#run(question, code, tests, running === null ? "practice" : "contest", { stop: SUBMIT_STOP });
       verdict = this.#codeVerdict(tests, result);
     } else if (question.kind === "mcq" || question.kind === "numeric") {
       stored = answer;
       const score = scoreDeterministic(question, answer);
       const passed = score !== null && score.score >= question.maxScore;
-      verdict = { status: passed ? "passed" : "wrong_answer", passed: passed ? 1 : 0, total: 1, compileOutput: null, timeMs: null, memoryKb: null, cases: [] };
+      verdict = { status: passed ? "passed" : "wrong_answer", passed: passed ? 1 : 0, total: 1, compileOutput: null, timeMs: null, memoryKb: null, cases: [], stopped: null };
     } else {
       throw new PracticeError("not_practicable", "This problem cannot be checked automatically");
     }
@@ -753,10 +847,15 @@ export class PracticeService {
 
   #codeVerdict(tests: NonNullable<CodeQuestion["tests"]>, result: RunResult): Omit<Verdict, "submissionId" | "firstSolve"> {
     if (!result.compiled) {
-      return { status: "compile_error", passed: 0, total: tests.length, compileOutput: result.compileOutput, timeMs: null, memoryKb: null, cases: [] };
+      return { status: "compile_error", passed: 0, total: tests.length, compileOutput: result.compileOutput, timeMs: null, memoryKb: null, cases: [], stopped: null };
     }
     const byId = new Map(result.tests.map((r) => [r.id, r]));
-    const cases = tests.map((test, i) => {
+    // A run the judge stopped early (SUBMIT_STOP) has results for the tests it ran, from the first: those are the cases,
+    // and the tests after them are neither passed nor shown. One stopped by its wall budget with every test so far
+    // passed is a time limit at the next test, which did not run: the verdict's `stopped` says why, for a hidden test
+    // too (the note below is only where the test is shown, for pages that read no `stopped`).
+    const ran = result.stopped === undefined ? tests : tests.filter((test) => byId.has(test.id));
+    const cases = ran.map((test, i) => {
       const outcome = byId.get(test.id);
       return {
         number: i + 1,
@@ -772,15 +871,32 @@ export class PracticeService {
         stderr: test.hidden ? null : (outcome?.stderr ?? ""),
       };
     });
+    const next = tests[cases.length];
+    if (result.stopped === "wall" && next !== undefined && cases.every((c) => c.status === "passed")) {
+      const note = `Not run: the ${SUBMIT_WALL_MS / 1000} s the judge gives one submission (its compile too) ran out before this test could run inside its limit. Each test before it passed within its own limit; a faster program passes.\n`;
+      cases.push({
+        number: cases.length + 1,
+        visible: !next.hidden,
+        status: "time_limit",
+        timeMs: 0,
+        memoryKb: null,
+        input: next.hidden ? null : next.input,
+        expectedOutput: next.hidden ? null : next.expected,
+        stdout: next.hidden ? null : "",
+        result: null,
+        stderr: next.hidden ? null : note,
+      });
+    }
     const failing = cases.find((c) => c.status !== "passed");
     return {
       status: failing?.status ?? "passed",
       passed: cases.filter((c) => c.status === "passed").length,
-      total: cases.length,
+      total: tests.length,
       compileOutput: null,
       timeMs: Math.max(0, ...cases.map((c) => c.timeMs)),
       memoryKb: cases.some((c) => c.memoryKb !== null) ? Math.max(...cases.map((c) => c.memoryKb ?? 0)) : null,
       cases,
+      stopped: result.stopped ?? null,
     };
   }
 
@@ -1080,14 +1196,24 @@ export class PracticeService {
     };
     if (!SLUG.test(next.slug)) throw new PracticeError("invalid", "An address is lowercase letters, digits and dashes");
     if (patch.editorial !== undefined && patch.editorial !== current.editorial) await this.#checkEditorial(orgId, current.question, patch.editorial);
+    let saved: PracticeProblem | null;
     try {
-      const saved = await this.#store.updateProblem(orgId, id, next);
-      if (saved === null) throw new PracticeError("not_found", "No such problem");
-      return saved;
+      saved = await this.#store.updateProblem(orgId, id, next);
     } catch (error) {
       if ((error as Error).name === "SlugTaken") throw new PracticeError("slug_taken", "Another problem uses that address");
       throw error;
     }
+    if (saved === null) throw new PracticeError("not_found", "No such problem");
+    // Unpublished: its statement's pictures are open no more (0082's content_media_open), so the CDN's copies go too.
+    if (current.published && !saved.published) await this.#picturesTakenDown(orgId, id);
+    return saved;
+  }
+
+  /** A problem's pictures that may no longer be open: their CDN copies emptied (content-view.ts `LearnMedia.takenDown`). */
+  async #picturesTakenDown(orgId: OrgId, problemId: string): Promise<void> {
+    if (this.media === null) return;
+    const uses = await this.media.store.usesFor(orgId, { kind: "problem", id: problemId });
+    await this.media.takenDown(uses.map((use) => use.sha256));
   }
 
   async staffContests(orgId: OrgId) {

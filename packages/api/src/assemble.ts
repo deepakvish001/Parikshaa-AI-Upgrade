@@ -5,7 +5,8 @@ import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions } from "./judge-queue.js";
 import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
 import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, ContentStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+import { MediaEncoder } from "./content-media-encode.js";
 import { ContentUploads } from "./content-uploads.js";
 import { TestSets } from "./test-sets.js";
 import { LabService } from "./lab.js";
@@ -38,6 +39,7 @@ import type { BankDetails, Supplier } from "./gst.js";
 import type { PaymentGateway } from "./razorpay.js";
 import { ResultsService } from "./results.js";
 import { PracticeService } from "./practice.js";
+import { LearnMedia, type MediaPurge } from "./content-view.js";
 import { PrepService } from "./prep.js";
 import { PrepEngage } from "./prep-engage.js";
 import { PrepCampus } from "./prep-campus.js";
@@ -119,8 +121,21 @@ export interface AssembleOptions {
   readonly testBlobs?: BlobStore | null;
   /** Production: a large test set is never kept in the database (NODE_ENV=production). */
   readonly requireTestStorage?: boolean;
+  /**
+   * The bucket for Learn's pictures (Supabase Storage, `learn-media`; plan P11). Absent: their bytes go in the
+   * library's rows, in development and CI only: where `requireMediaStorage` (else `requireTestStorage`, production),
+   * an upload with a picture is refused until the bucket is set up (the owner's O28). The uploads write to it and the
+   * learner's picture routes read from it: both must be given this one store.
+   */
+  readonly learnMediaBlobs?: BlobStore | null;
+  readonly requireMediaStorage?: boolean;
   /** The judge's cache of stored test sets, in bytes (256 MiB unless set). */
   readonly testsCacheBytes?: number;
+  /**
+   * Empties the CDN's copies of Learn's open pictures at a takedown (media-routes.ts `mediaPurgeFromEnv`, plan O34).
+   * Absent or null: the CDN keeps no picture, so nothing taken down is served from it.
+   */
+  readonly learnMediaPurge?: MediaPurge | null;
   /** Parikshaa's operators by address (PARIKSHAA_OPERATORS): the operator panel is theirs alone. */
   readonly operators?: readonly string[];
   /** Parikshaa's grievance officer, named in Hire's notice (S8). Absent or null: Hire takes no applications. */
@@ -304,7 +319,12 @@ export function assemble(o: AssembleOptions): {
   const practiceStore = new PracticeStore(o.sql);
   // One set of stored tests for the judge and the content worker: one cache, one bucket.
   const testSets = new TestSets({ blobs: o.testBlobs ?? null, requireStorage: o.requireTestStorage ?? false, ...(o.testsCacheBytes === undefined ? {} : { cacheBytes: o.testsCacheBytes }) });
-  const practice = new PracticeService({ store: practiceStore, bank, tests: testSets, ...(o.runner === undefined ? {} : { runner: o.runner }), ...(o.judge === undefined ? {} : { judge: o.judge }) });
+  // Learn's pictures (plan P23): a page's list behind its locks, and the two picture routes. They read the same bucket
+  // the uploads write (`learnMediaBlobs`). None yet: bytes stay in their rows (development, CI) until the learn-media
+  // bucket is set up (plan O28). The CDN keeps open ones only with a purge (O34).
+  const learnMediaBlobs = o.learnMediaBlobs ?? null;
+  const learnPictures = LearnMedia.on(o.sql, { serverSecret: o.secret, blobs: learnMediaBlobs, purge: o.learnMediaPurge ?? null, warn: (line) => app.log.warn(line) });
+  const practice = new PracticeService({ store: practiceStore, bank, tests: testSets, media: learnPictures, ...(o.runner === undefined ? {} : { runner: o.runner }), ...(o.judge === undefined ? {} : { judge: o.judge }) });
   const prepCampus = new PrepCampus({ store: new PrepCampusStore(o.sql), plus: new PrepPlusStore(o.sql) });
   const practiceIdentity = new PracticeIdentity({
     store: practiceStore,
@@ -322,7 +342,7 @@ export function assemble(o: AssembleOptions): {
   const people = (orgId: Parameters<PrepCommunity["people"]>[0], ids: readonly string[]) => prepCommunity.people(orgId, ids);
   practice.usePeople(people);
   practice.useCompanies((site, learner) => prepCommunity.problemCompanies(site, learner));
-  const prepService = new PrepService({ practice: practiceStore, store: prepStore, plus: prepPlus, companyProblems: (site, learner) => prepCommunity.targetProblems(site, learner), planLate: (site, learner, plan) => prepEngage.queueLate(site, learner, plan), warn: (line) => app.log.warn(line) });
+  const prepService = new PrepService({ practice: practiceStore, store: prepStore, plus: prepPlus, companyProblems: (site, learner) => prepCommunity.targetProblems(site, learner), planLate: (site, learner, plan) => prepEngage.queueLate(site, learner, plan), warn: (line) => app.log.warn(line), media: learnPictures });
   prepService.usePeople(people);
   const prepEngage = new PrepEngage({
     store: new PrepEngageStore(o.sql),
@@ -346,10 +366,13 @@ export function assemble(o: AssembleOptions): {
     secret: o.secret,
     labbed: async (orgId, examId) => (await labStore.get(staffScope(orgId), examId)).networks.length > 0,
   });
+  // Learn's pictures (plan P18): the library, its bucket or (development, CI) its rows, and the encoder's child process.
+  const mediaInRows = !(o.requireMediaStorage ?? o.requireTestStorage ?? false);
   const contentUploads = new ContentUploads({
     store: new ContentStore(o.sql),
     practice: practiceStore,
     prep: prepStore,
+    media: learnMediaBlobs !== null || mediaInRows ? { store: new ContentMediaStore(o.sql), blobs: learnMediaBlobs, encoder: new MediaEncoder() } : null,
     // The judge's content lane (P16): behind learners, on the own runner, as many items at once as it runs.
     run: practice.contentJudging ? (request) => practice.judgeRun(request, "content") : null,
     inFlight: practice.contentConcurrency,
