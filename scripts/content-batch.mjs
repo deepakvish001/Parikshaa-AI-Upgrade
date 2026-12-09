@@ -2060,13 +2060,17 @@ function cmdInputs(flags, ctx) {
 // ---------------------------------------------------------------------------------------------------------------
 // The API: the official SDK, created only when a command needs it; the key stays with the SDK.
 
-export const hasKey = (env = process.env) => Boolean(env.ANTHROPIC_API_KEY || env.ANTHROPIC_AUTH_TOKEN);
+// Cloud sessions do not pass the SDK's own variable into the sandbox (it would steer the session itself), so the
+// owner's key can also arrive as CONTENT_BATCH_API_KEY; that one wins when both are set.
+export const BATCH_KEY_VAR = "CONTENT_BATCH_API_KEY";
+export const hasKey = (env = process.env) => Boolean(env[BATCH_KEY_VAR] || env.ANTHROPIC_API_KEY || env.ANTHROPIC_AUTH_TOKEN);
 
 async function apiClient(ctx) {
   if (ctx.client !== undefined) return ctx.client;
-  if (!hasKey(ctx.env)) throw new UsageError("no API key in this environment (the variable the SDK reads): nothing was sent. The owner sets it in the environment's settings; never paste it in chat or in a file.");
+  const env = ctx.env ?? process.env;
+  if (!hasKey(env)) throw new UsageError(`no API key in this environment (${BATCH_KEY_VAR}, or the variable the SDK reads): nothing was sent. The owner sets it in the environment's settings; never paste it in chat or in a file.`);
   const { default: Anthropic } = await import("@anthropic-ai/sdk");
-  ctx.client = new Anthropic();
+  ctx.client = env[BATCH_KEY_VAR] ? new Anthropic({ apiKey: env[BATCH_KEY_VAR] }) : new Anthropic();
   return ctx.client;
 }
 
