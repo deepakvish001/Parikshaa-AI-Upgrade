@@ -22,6 +22,8 @@ import { appUrl, DATA_KEY, resetDatabase, SECRET } from "./database.js";
  *   E2E_RUNNER=simulated   run nothing, take E2E_RUNNER_MS (default 400) a program:
  *                          for the contest load run
  *   JUDGE_CONCURRENCY, JUDGE_QUEUE_MAX, JUDGE_WAIT_MS   the judge's queue, as in production
+ *   E2E_CONTEST_SWEEP_MS   how often a proctored contest's sweep runs (main.ts: every 15 s), default 2000:
+ *                          a browser test cannot wait 15 s for each step of a contest's clock; 0 for never
  */
 const port = Number.parseInt(process.env["PORT"] ?? "4173", 10);
 if (process.env["E2E_RESET"] !== "0") await resetDatabase(hashPassword);
@@ -59,7 +61,7 @@ function simulatedRunner(ms: number): CodeRunner {
 const judgeNumber = (name: string) => (process.env[name] === undefined ? undefined : Number.parseInt(process.env[name]!, 10));
 
 const sql = connect(appUrl, { max: Number.parseInt(process.env["DATABASE_POOL_MAX"] ?? "20", 10) });
-const { app } = assemble({
+const { app, contests } = assemble({
   sql,
   client: fakeModel({ latencyMs: Number.parseInt(process.env["E2E_MODEL_LATENCY_MS"] ?? "300", 10) }).client,
   // Sahayak's AI open, on the scripted model above, as the API's own harness has it: each Learn spec says through its
@@ -106,6 +108,14 @@ const { app } = assemble({
 // earlier test to the next; a server that hangs up first (Fastify's 72)
 // can do it just as a page's request arrives, which then never answers.
 app.server.keepAliveTimeout = 120_000;
+// A proctored contest's clock and the server's own signals (main.ts runs the same tick): one process here, so no lock.
+const sweepEvery = Number.parseInt(process.env["E2E_CONTEST_SWEEP_MS"] ?? "2000", 10);
+const contestSweep = contests.sweep;
+if (contestSweep !== undefined && sweepEvery > 0) {
+  setInterval(() => {
+    contestSweep.tick().catch((error: unknown) => process.stderr.write(`contest sweep failed: ${error instanceof Error ? error.message : String(error)}\n`));
+  }, sweepEvery).unref();
+}
 await app.listen({ port, host: "127.0.0.1" });
 process.stdout.write(`e2e server on http://localhost:${port}\n`);
 
