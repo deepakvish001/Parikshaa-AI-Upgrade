@@ -810,7 +810,7 @@ function Page({ route, path, launch }: { readonly route: string | null; readonly
       <Empty
         icon={<screen.icon />}
         title={t(screen.desc)}
-        body={t(T.step2)}
+        body={t(T.opensSoon)}
         action={
           <ScreenLink to="aaj" className="ln-btn ln-btn-ghost">
             {t(T.toToday)}
