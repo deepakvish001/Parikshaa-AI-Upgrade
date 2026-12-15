@@ -8,7 +8,7 @@ screens ka poora likha hua note hai, taaki agla session bina images ke bhi jaane
 hubahu layout nahi. Content me TUF ka koi text ya test nahi (LEARN-HANDOFF §1, niyam 9). Screenshots repo me nahi rakhe (unme ek
 asli user ka naam aur ek shikshak ka chehra hai). Hamara design ka sach [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) hi rahega.
 
-Aage ke images aayein to isi file ke ant me naya set (jaise "Set 3") jodo. Set 2b (screens 21–40) neeche hai.
+Aage ke images aayein to isi file ke ant me naya set (jaise "Set 3") jodo. Set 2b (screens 21–40) aur Set 2c (41–51) neeche hain.
 
 ## 1. Saare screens ka dhaancha (app shell)
 
@@ -258,3 +258,106 @@ yahan nahi likhe.
 10. Bug report + "outage status" card (bharosa).
 11. Public profile: heatmap (bahar ke coding sites ke saath), topic-wise ginti, projects; Hire v2 ke candidate profile se jodo.
 12. Pricing page (jab paid aaye): credit ka saaf hisaab, Free vs Paid category tabs.
+
+# Set 2c (owner ke agle 11 screenshots, 15 Dec 2026, screens 41–51)
+
+Niyam upar wala hi. User ka email, login ke IP, jagah aur coordinates, referral link, Hall of Fame ke chehre aur naam yahan
+nahi likhe.
+
+## 19. Bahar ka landing page (screen 41, poora lamba page)
+
+Upar se neeche:
+1. Top nav (logo, Dashboard, Sheets/Courses, Upgrade/Extend, Hall of Fame, avatar).
+2. **Hero:** chhota label (one-stop learning platform), bada headline "interview paas hai?", ek line ("apna personal plan
+   lo"), do button (primary "start learning", secondary "explore plus"). Neeche 4 jhuke hue (tilted) product cards ki
+   jhalak: aapka goal, customise plan, progress, weekly sprints (product ka hi UI, chhota karke).
+3. **Social proof patti:** haath se likhe jaisa "X learners signed up" + "pichhle Y saal me", dayen YouTube / X / LinkedIn
+   followers ki ginti.
+4. **"Learn from sheets used by 1.9M+ learners":** filter tabs (sab, beginner, interview, ...), sheets ki list (icon, naam,
+   "Learn" button) do column me.
+5. **"The best way to learn":** asli problem workspace ka screenshot jaisa demo (problem + editor + test cases).
+6. **"Practice what they actually ask":** company tabs (Amazon, Google, ...), 30/60/90 din chips, us company ke sawaalon ki
+   list ka demo.
+7. **"Free to learn. Plus to be ready":** wahi Free vs Plus category table (set 2b §17).
+8. **Testimonials:** quote cards ki row (avatar, naam, company, ek line + "read more"), phir video stories ke lambe (portrait)
+   cards (chehra, bada title, company).
+9. **"A little note before you begin":** founder ka chhota khat (paragraph, ek italic sawaal) + dayen polaroid jaisi photo +
+   social icons.
+10. **FAQs:** bayen category list, dayen sawaal accordion; upar phone/email.
+11. **Ant ka CTA:** "Head over to Prep Hub" + do button.
+12. Footer (set 2b §17 wala) + bahut bada halka wordmark.
+- **Seekh:** landing par product ka asli UI hi demo hai (screenshot nahi, chalta hua jaisa); "kya poochha jaata hai" company
+  ke hisaab se; founder ka imaandar note bharosa banata hai.
+
+## 20. Prephub → Core CS tab (screen 42)
+
+- Headline: "doosre 40–50 topic chhoote hain, hum 150–300 gehre jaate", neeche "sirf interview nahi, asli engineer".
+- Timeline steps: "Start with DBMS" (card: 23 modules · 147 topics · 18 quizzes · 60 hrs, "Explore →"); "Learn SQL, then
+  practise it" (SQL course 21 modules · 65.7 hrs; SQL 75 sheet 75 questions · 13 hrs); "Then the systems side" (OS 14 modules
+  · 28.1 hrs; CN 14 modules · 24.9 hrs); neeche "Practise more on our own platform" + search topics.
+- **Seekh:** har course card par modules · topics · quizzes · ghante ek line me; kram ka naam hi seekhne ka kram batata hai.
+
+## 21. "Choose your learning experience" modal (screen 43)
+
+- Upar chip (course naam), title, ek line. Do bade option cards, har ek me us mode ke layout ka chhota wireframe:
+  1. **Sheet:** syllabus dekho aur chuno; ticks: search/filter, notes aur progress.
+  2. **Zen mode** (+Plus tag, "Recommended" ribbon): ek focused workspace me approach se code tak; ticks: video + explanation +
+     coding ek jagah, agla lesson/problem tayyar. Chuna hua: peela radio + border.
+- Neeche "Remember my choice" checkbox, "Cancel", primary "Open in Zen mode"; chhoti line: "har sheet par lagega, Account
+  Preferences se badlo".
+- **Seekh:** ek hi content ke do roop (list vs focus), choice yaad rakhna aur settings se badalna.
+
+## 22. Account pages (screens 44–48)
+
+- **Account Overview:** "Current Plan" + "Active" tag; card me naam + email, plan naam (purana naam bracket me), "Valid
+  until ⏳ Lifetime", "Upgrade Now ↗". **Purchase History** table: Purchase, Date, Type, Status (Active hara), Invoice
+  (download). **Danger zone:** "Delete your account" card: laal button, "data hamesha ke liye mitega, wapas nahi".
+- **AI Credits:** title + ek line, dayen balance box "0 /25,000". "Credit history" table (Date & time, Feature, Credits, jaise
+  "Wallet +25,000"), "How AI credits works" link. "Top up": 3 chhote cards (credits ginti + ₹ keemat).
+- **Preferences:** "Prephub Mode" dropdown (Ask Every Time / Sheet / Zen), toggles: Hide Question Difficulty Tags, Hide
+  Company Tags. AI section (mascot + "AI features credits use karte"): toggle "Generate Notes for Every Submission",
+  "AI tutor personalize karo (2 minute)" + "Personalize >". **Editor:** Default Language, Editor Theme, Tab Size, Font
+  Family (dropdowns).
+- **Login History:** upar info patti ("subscription khatam hone ke 7 din baad history mitti hai"). Table: Device (+ "Current"
+  tag), Login time (bada samay + chhoti tareekh), Sign-in method (OTP / Google), Location (pin + shahar), IP address,
+  Coordinates, Reason (Current session / Signed out (new login) / No sign-out recorded). Ek hi device par ek login niti
+  dikhti hai.
+- **Connected apps:** info patti ("apps username aur progress dekh sakte, password kabhi nahi"), khaali haalat.
+- **Seekh:** user ko apna data, purchase, AI kharcha aur logins saaf dikhna; danger zone alag; editor ki pasand settings me.
+  Hamare DPDP/privacy wale kaam (data dekho, mitao) aur contest ke "ek device" niyam se mel khata.
+
+## 23. Troubleshoot page (screen 49)
+
+- Bada title "Troubleshoot an issue", ek line, bada search ("issue ya error message khojo").
+- "Browse by Category": 6 tiles (icon + naam): Referrals, Roadmap, Upgrade, Notes, Multi-Device, TroubleShooting; chuna hua
+  neeli border. Neeche us category ke sawaal accordion.
+- Neeche "Still facing the issue?" card: "Report a bug ↗" link + "Chat with support" (WhatsApp) button.
+- **Seekh:** madad ka pehla raasta khud-seva (search + category), phir bug report, phir insaan.
+
+## 24. Referral / affiliate (screen 50)
+
+- Title "Invite Friends. Get Rewarded" (aakhri hissa neela), ek line. "15% Cash Reward" card (peela heading). Note card:
+  GST hata kar 15% ka udaharan hisaab ke saath.
+- "Your earnings": Total Amount Earned, Pending Amount; "payout ke liye bank details jodo" + "Add bank details". Note: payout
+  dost ki kharid ke 15 din baad.
+- "Earning History" khaali haalat (wallet illustration, "No earnings yet").
+- Dayen: "Your referral link" (copy button), "Our affiliates earned ₹X Lakhs in total", "How affiliate works" 3 step
+  (link share → dost plan le → cash payout).
+- **Seekh:** reward ka hisaab udaharan ke saath, payout ki shart saaf. Hamare liye abhi nahi (launch free, faisla 4).
+
+## 25. Hall of Fame (screen 51)
+
+- Hero card: "Hall of Fame me aao", "apni achievement share karo aur goodies lo", "Submit your achievement" button; dayen
+  company logos ki patti ("+71 more").
+- "Company" filter dropdown. 4 column grid: har card ek bada portrait photo, neeche company naam/logo + "↗" (kahani ka link).
+- **Seekh:** placement ki asli kahaniyan company ke filter ke saath; submit ka form. Hamare liye: placements / TPO ke saath
+  (consent zaroori, chehre bina ijazat nahi).
+
+## 26. Set 2c ke sujhaav (owner ki haan ke baad hi)
+
+13. Landing page par product ka asli UI demo, company ke hisaab se "kya poochha" section, founder note.
+14. Course cards par modules · topics · quizzes · ghante.
+15. "List ya Focus mode" ka chunav, yaad rakho + settings se badlo.
+16. Account: purchases, AI kharcha, login history (contest ke device niyam ke saath), connected apps, danger zone.
+17. Help center: search + categories → bug report → insaan.
+18. Hall of Fame / placement stories (consent ke saath), TPO kaam se jodo.
