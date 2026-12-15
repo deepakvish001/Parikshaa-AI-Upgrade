@@ -54,7 +54,7 @@ export const T = {
   oldSite: ["Current practice site", "Abhi wali practice site", "मौजूदा प्रैक्टिस साइट"],
   account: ["Your account", "Aapka account", "आपका खाता"],
   breadcrumb: ["You are here", "Aap yahan ho", "आप यहाँ हैं"],
-  step2: ["Step 2 connects this to real data.", "Kadam 2 me asli data se judega.", "कदम 2 में असली डेटा से जुड़ेगा।"],
+  opensSoon: ["This part opens soon. Until then, Today has your next step.", "Ye hissa jaldi khulega. Tab tak Aaj par aapka agla kadam hai.", "यह हिस्सा जल्द खुलेगा। तब तक आज पर आपका अगला कदम है।"],
   toToday: ["Go to Today", "Aaj par jao", "आज पर जाएँ"],
   notHereTitle: ["This page is not in Learn v2 yet", "Ye page Learn v2 me abhi nahi", "यह पेज अभी Learn v2 में नहीं"],
   notHereBody: ["Open it on the current practice site.", "Ise abhi wali practice site par kholo.", "इसे मौजूदा प्रैक्टिस साइट पर खोलें।"],
