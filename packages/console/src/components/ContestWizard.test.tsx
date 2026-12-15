@@ -167,6 +167,27 @@ describe("a draft", () => {
     expect(api.update.mock.calls[0]![1]).toMatchObject({ preset: "custom", proctoring: { fullscreen: { enforce: true, autoSubmitAfter: 5 } } });
   });
 
+  it("offers Custom as a level of its own: start from a level or from none, then choose each check", async () => {
+    const api = fakeApi();
+    renderWith(<ContestWizard rules={RULES} api={api} client={fakeClient()} can={canFor("owner")} contestId="c1" onClose={vi.fn()} />);
+    await step("Basics");
+    await userEvent.click(screen.getByRole("button", { name: "Proctoring" }));
+    const levels = await screen.findByRole("radiogroup", { name: "Level" });
+    expect(within(levels).getAllByRole("radio")).toHaveLength(4);
+    await userEvent.click(within(levels).getByRole("radio", { name: /^Custom/ }));
+    expect(within(levels).getByRole("radio", { name: /^Custom/ })).toBeChecked();
+    const start = screen.getByRole("group", { name: "Start custom from" });
+    await userEvent.click(within(start).getByRole("button", { name: "No checks" }));
+    // Still Custom, and every check reads Off.
+    expect(within(levels).getByRole("radio", { name: /^Custom/ })).toBeChecked();
+    expect(within(screen.getByRole("list", { name: "Checks chosen" })).queryByText("Required")).toBeNull();
+    await userEvent.click(screen.getByLabelText("Ask for full screen"));
+    await userEvent.selectOptions(screen.getByLabelText("Submit at exits from full screen"), "2");
+    await userEvent.click(screen.getByRole("button", { name: "Save draft" }));
+    await waitFor(() => expect(api.update).toHaveBeenCalled());
+    expect(api.update.mock.calls[0]![1]).toMatchObject({ preset: "custom", proctoring: { identity: false, browserEvents: false, fullscreen: { enforce: true, autoSubmitAfter: 2 } } });
+  });
+
   it("checks the lab networks and does not go on with one that is not an address", async () => {
     const api = fakeApi();
     renderWith(<ContestWizard rules={RULES} api={api} client={fakeClient()} can={canFor("owner")} contestId="c1" onClose={vi.fn()} />);

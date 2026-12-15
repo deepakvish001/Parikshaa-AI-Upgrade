@@ -794,11 +794,52 @@ function Rules({ form: f, set, problems: p }: { form: Form; set: Setter; problem
 }
 
 const SECONDS = [null, 30, 60, 120, 300] as const;
+/** Exits from full screen that submit: the server takes 2 to 20 (core `proctoringProblems`). */
+const AUTO_SUBMIT_AT = [2, 3, 5, 10, 15, 20] as const;
+/** Custom's starting points below Standard: the browser recorded and nothing asked of the candidate, or nothing at all. */
+const RECORD_ONLY: ProctoringPolicy = {
+  identity: false,
+  snapshotEverySeconds: null,
+  browserEvents: true,
+  screenShare: false,
+  audio: false,
+  fullscreen: { enforce: false, autoSubmitAfter: null },
+  clipboard: "record",
+  blockKeys: false,
+  devtools: false,
+  faceCheck: false,
+  screenSnapshotEverySeconds: null,
+  singleDevice: false,
+  thirdEye: null,
+};
+const NO_PROCTORING: ProctoringPolicy = { ...RECORD_ONLY, browserEvents: false };
+
+/** Each check of a policy, as Required (asked of the candidate or enforced), Recorded (kept for a person), or Off. */
+export function customSummary(p: ProctoringPolicy): readonly (readonly [string, "Required" | "Recorded" | "Off"])[] {
+  const on = (v: boolean, as: "Required" | "Recorded") => (v ? as : "Off");
+  return [
+    ["Photo ID", on(p.identity, "Required")],
+    ["Camera photos", on(p.snapshotEverySeconds !== null, "Recorded")],
+    ["Face check", on(p.faceCheck === true, "Recorded")],
+    ["Talking", on(p.audio === true, "Recorded")],
+    ["Whole screen shared", on(p.screenShare === true, "Required")],
+    ["Full screen", on(p.fullscreen?.enforce === true, "Required")],
+    ["Tabs, copies and pastes", on(p.browserEvents, "Recorded")],
+    ["Pastes from outside", p.clipboard === "block_outside" ? "Required" : "Off"],
+    ["Keys refused", on(p.blockKeys === true, "Required")],
+    ["Developer tools", on(p.devtools === true, "Recorded")],
+    ["One device", on(p.singleDevice === true, "Required")],
+    ["Phone camera", on((p.thirdEye ?? null) !== null, "Recorded")],
+  ];
+}
 const every = (s: number | null) => (s === null ? "None" : s < 60 ? `Every ${s} seconds` : `Every ${s / 60} minute${s === 60 ? "" : "s"}`);
 
 function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: Form; set: Setter; problems: Problems; rules: ContestRules; minReviewers: number | undefined }) {
   const policy = f.proctoring;
   const preset = rules.presetOf(policy);
+  // Custom is chosen, not only fallen into: once chosen it stays, even when the checks happen to match a level.
+  const [chosen, setChosen] = useState(preset === "custom");
+  const custom = chosen || preset === "custom";
   const put = (next: Partial<ProctoringPolicy>) => set("proctoring", { ...policy, ...next });
   const check = (id: string, label: string, value: boolean, onChange: (v: boolean) => void, note?: string, disabled = false) => (
     <div className="ct-toggle">
@@ -819,9 +860,19 @@ function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: 
         <div className="ct-presets" role="radiogroup" aria-label="Level">
           {(["standard", "strict", "maximum"] as const).map((name) => {
             const off = name === "maximum" && !THIRD_EYE_READY;
+            const on = !custom && preset === name;
             return (
-              <label key={name} className={`ct-preset${preset === name ? " on" : ""}${off ? " off" : ""}`}>
-                <input type="radio" name="ct-preset" checked={preset === name} disabled={off} onChange={() => set("proctoring", rules.presets[name])} />
+              <label key={name} className={`ct-preset${on ? " on" : ""}${off ? " off" : ""}`}>
+                <input
+                  type="radio"
+                  name="ct-preset"
+                  checked={on}
+                  disabled={off}
+                  onChange={() => {
+                    setChosen(false);
+                    set("proctoring", rules.presets[name]);
+                  }}
+                />
                 <strong>
                   {PRESET_WORDS[name]}
                   {off ? <span className="pill">Soon</span> : null}
@@ -830,8 +881,38 @@ function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: 
               </label>
             );
           })}
+          <label className={`ct-preset${custom ? " on" : ""}`}>
+            <input type="radio" name="ct-preset" checked={custom} onChange={() => setChosen(true)} />
+            <strong>Custom</strong>
+            <span className="notice small">Choose each check yourself: camera, screen, browser and phone, one by one.</span>
+          </label>
         </div>
-        {preset === "custom" ? <p className="notice small">Custom: changed from a level, field by field.</p> : null}
+        {custom ? (
+          <div className="ct-custom" role="group" aria-label="Start custom from">
+            <p className="notice small">Custom: changed from a level, field by field.</p>
+            <p className="notice small">Start from a level&apos;s checks or from none, then turn each one on or off below.</p>
+            <div className="row">
+              {(["standard", "strict"] as const).map((name) => (
+                <button key={name} type="button" className="secondary" onClick={() => set("proctoring", rules.presets[name])}>
+                  {PRESET_WORDS[name]}&apos;s checks
+                </button>
+              ))}
+              <button type="button" className="secondary" onClick={() => set("proctoring", RECORD_ONLY)}>
+                Only record the browser
+              </button>
+              <button type="button" className="secondary" onClick={() => set("proctoring", NO_PROCTORING)}>
+                No checks
+              </button>
+            </div>
+            <ul className="ct-custom-sum" aria-label="Checks chosen">
+              {customSummary(policy).map(([what, state]) => (
+                <li key={what}>
+                  {what}: <span className={`pill${state === "Off" ? "" : state === "Required" ? " attention" : " ok"}`}>{state}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </fieldset>
       <div className="ct-toggle-groups">
         <fieldset>
@@ -898,7 +979,7 @@ function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: 
               onChange={(e) => put({ fullscreen: { enforce: true, autoSubmitAfter: e.target.value === "null" ? null : Number(e.target.value) } })}
             >
               <option value="null">Never</option>
-              {[3, 5, 10].map((n) => (
+              {AUTO_SUBMIT_AT.map((n) => (
                 <option key={n} value={String(n)}>
                   At {n} exits
                 </option>
