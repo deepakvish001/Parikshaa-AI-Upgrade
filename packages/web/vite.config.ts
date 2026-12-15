@@ -43,8 +43,9 @@ export default defineConfig(({ command }) => ({
           // Core's source in one chunk of its own (docs/learn/CONTEST.md §6.8, lane C3). The entry takes core's browser
           // barrel, and the lazy contest and workspace chunks take a few of its values (contest.ts, code.ts): without
           // this group, rolldown cuts the entry into nine pieces rather than share core's modules across those chunks.
-          // The visual core stays the dry-run player's own (src/learn/chunks.test.ts).
-          groups: [{ name: "core", test: (id: string) => /packages[\\/]core[\\/]src[\\/]/.test(id) && !/[\\/]visuals\.ts$/.test(id) }],
+          // The visual core (visual.ts, visual-layout.ts, visuals.ts) stays the dry-run player's own, loaded only with a
+          // dry run (src/learn/chunks.test.ts): in this group it would put about 7 KB on every page's first load.
+          groups: [{ name: "core", test: (id: string) => /packages[\\/]core[\\/]src[\\/]/.test(id) && !/[\\/]visual(?:s|-layout)?\.ts$/.test(id) }],
         },
       },
     },

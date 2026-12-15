@@ -2,7 +2,8 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { Dashboard } from "../api.ts";
-import { describeAction, Home } from "./Home.tsx";
+import { describeAction, loadActionWords } from "./action-words.ts";
+import { Home } from "./Home.tsx";
 import { PageFrame } from "./kit.tsx";
 
 const NOW = Date.parse("2026-10-01T06:00:00Z"); // 11:30 IST
@@ -116,7 +117,8 @@ describe("the activity feed", () => {
     expect(onExam).toHaveBeenCalledWith("now");
   });
 
-  it("says what an action was in words", () => {
+  it("says what an action was in words", async () => {
+    await loadActionWords();
     expect(describeAction("exam.window_set")).toBe("set when an exam is open");
     expect(describeAction("something.new_here")).toBe("something new here");
   });
