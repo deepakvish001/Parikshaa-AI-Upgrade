@@ -1,0 +1,113 @@
+name: Staging admin
+# A few fixed admin commands on the API's machine, run inside the running API
+# container (owner, 15 Dec 2026): hide or show a starter pack (practice-pack-cli),
+# or make a contest's draft from existing problems (contest-seed-cli). Nothing
+# else can be run from here: every input is checked against a strict pattern.
+#
+# Actions → Staging admin → Run workflow (from main).
+
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: What to run
+        type: choice
+        options: [pack-hide, pack-show, contest-seed]
+      site:
+        description: Practice site
+        default: demo
+      pack:
+        description: "pack-hide / pack-show: the starter pack"
+        default: cs-fundamentals
+      as:
+        description: "contest-seed: a staff email of the site's organisation (owner or content role)"
+        default: ""
+      slug:
+        description: "contest-seed: contest slug, e.g. dsa-cup-1"
+        default: ""
+      title:
+        description: "contest-seed: title"
+        default: ""
+      starts_at:
+        description: "contest-seed: start, ISO with offset, e.g. 2026-12-16T18:00:00+05:30"
+        default: ""
+      minutes:
+        description: "contest-seed: length in minutes"
+        default: "90"
+      problems:
+        description: "contest-seed: problem slugs, comma separated"
+        default: ""
+      emails:
+        description: "contest-seed: optional invite list, comma separated"
+        default: ""
+      preset:
+        description: "contest-seed: standard or strict"
+        default: standard
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-api-staging
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: staging
+    env:
+      VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+      VM_HOST: ${{ vars.VM_HOST }}
+      VM_USER: ${{ vars.VM_USER }}
+      VM_KNOWN_HOSTS: ${{ vars.VM_KNOWN_HOSTS }}
+      COMMAND: ${{ inputs.command }}
+      SITE: ${{ inputs.site }}
+      PACK: ${{ inputs.pack }}
+      AS: ${{ inputs.as }}
+      SLUG: ${{ inputs.slug }}
+      TITLE: ${{ inputs.title }}
+      STARTS_AT: ${{ inputs.starts_at }}
+      MINUTES: ${{ inputs.minutes }}
+      PROBLEMS: ${{ inputs.problems }}
+      EMAILS: ${{ inputs.emails }}
+      PRESET: ${{ inputs.preset }}
+    steps:
+      - name: From main only
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run this from main."
+          exit 1
+
+      - name: Run on the machine
+        run: |
+          set -euo pipefail
+          die() { echo "::error::$1"; exit 1; }
+          [[ "$VM_USER" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || die "VM_USER must be a user name."
+          [[ "$VM_HOST" =~ ^[A-Za-z0-9.:-]+$ ]] || die "VM_HOST must be a host name or address."
+          [[ "$SITE" =~ ^[a-z0-9-]{1,40}$ ]] || die "site: letters, digits, dashes."
+          case "$COMMAND" in
+            pack-hide|pack-show)
+              [[ "$PACK" =~ ^[a-z0-9-]{1,40}$ ]] || die "pack: letters, digits, dashes."
+              flag="--hide"; [[ "$COMMAND" == pack-show ]] && flag="--show"
+              cli="practice-pack-cli.js --site '$SITE' --pack '$PACK' $flag"
+              ;;
+            contest-seed)
+              [[ "$AS" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$ ]] || die "as: an email."
+              [[ "$SLUG" =~ ^[a-z0-9-]{3,60}$ ]] || die "slug: letters, digits, dashes."
+              [[ "$TITLE" =~ ^[A-Za-z0-9\ .,:()\&-]{3,80}$ ]] || die "title: letters, digits, spaces and . , : ( ) & -"
+              [[ "$STARTS_AT" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?([+-][0-9]{2}:[0-9]{2}|Z)$ ]] || die "starts_at: ISO time with offset."
+              [[ "$MINUTES" =~ ^[0-9]{2,3}$ ]] || die "minutes: a number."
+              [[ "$PROBLEMS" =~ ^[a-z0-9-]+(,[a-z0-9-]+){0,9}$ ]] || die "problems: slugs, comma separated."
+              [[ -z "$EMAILS" || "$EMAILS" =~ ^[A-Za-z0-9._%+@,-]+$ ]] || die "emails: comma separated addresses."
+              [[ "$PRESET" =~ ^(standard|strict)$ ]] || die "preset: standard or strict."
+              cli="contest-seed-cli.js --site '$SITE' --as '$AS' --slug '$SLUG' --title '$TITLE' --starts-at '$STARTS_AT' --minutes '$MINUTES' --problems '$PROBLEMS' --preset '$PRESET'"
+              [[ -n "$EMAILS" ]] && cli="$cli --emails '$EMAILS'"
+              ;;
+            *) die "Unknown command." ;;
+          esac
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VM_SSH_KEY" >~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$VM_KNOWN_HOSTS" >~/.ssh/known_hosts
+          remote="set -e; cd ~/parikshaa; sudo docker compose --env-file /etc/parikshaa.env -f docker-compose.yml -f deploy/vm/external-db.yml exec -T api node packages/api/dist/$cli </dev/null"
+          ssh -i ~/.ssh/id_deploy -o BatchMode=yes "$VM_USER@$VM_HOST" "$remote"
