@@ -547,6 +547,8 @@ export async function wire(
     publicUrl: PUBLIC_URL,
     ...(options.now === undefined ? {} : { now: options.now }),
     ...(options.newId === undefined ? {} : { newId: options.newId }),
+    // A test reads the board right after the verdict it waited for: computed again at once (5 s still the bound).
+    boardChangedMs: 0,
     warn: (line) => app.log.warn(line),
   });
   const app = buildServer({

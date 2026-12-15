@@ -25,6 +25,7 @@ import {
 } from "@parikshaa/store";
 import type { z } from "zod";
 import type { AttemptClaims } from "./auth.js";
+import { BoardCache } from "./contest-board.js";
 import { ContestError } from "./contest-errors.js";
 import { deviceHash, type SessionLock } from "./contest-lock.js";
 import type * as C from "./contest-schemas.js";
@@ -147,11 +148,13 @@ interface KeptAttempt {
 
 export class ContestLiveService {
   readonly #o: Required<ContestLiveOptions>;
-  readonly #contests = new Map<string, { readonly contest: LiveContest; readonly totals: Awaited<ReturnType<ContestLiveStore["totals"]>>; readonly at: number }>();
+  /** Each contest's clock and totals, read once however many beats ask (single flight), kept {@link CONTEST_KEEP_MS}. */
+  readonly #contests: BoardCache<{ readonly contest: LiveContest; readonly totals: Awaited<ReturnType<ContestLiveStore["totals"]>>; readonly at: number }>;
   readonly #attempts = new Map<string, KeptAttempt>();
 
   constructor(options: ContestLiveOptions) {
     this.#o = { now: () => Date.now(), newId: () => randomUUID(), views: () => null, forgetClock: () => undefined, ...options };
+    this.#contests = new BoardCache({ keepMs: CONTEST_KEEP_MS, maxEntries: 1_000, now: () => this.#o.now() });
   }
 
   /** Whether pausing, resuming, extending and ending can answer with the contest's view. */
@@ -167,23 +170,22 @@ export class ContestLiveService {
     return contest;
   }
 
-  /** The contest's clock and totals, kept a few seconds per process (§5.4); a pause, a resume or an extension here drops it. */
-  async #kept(orgId: OrgId, contestId: string) {
-    const key = `${orgId}/${contestId}`;
-    const now = this.#o.now();
-    const kept = this.#contests.get(key);
-    if (kept !== undefined && now - kept.at < CONTEST_KEEP_MS) return kept;
-    const contest = await this.#contest(orgId, contestId);
-    const totals = await this.#o.live.totals(staffScope(orgId), contestId, contest.examId);
-    const fresh = { contest, totals, at: now };
-    if (this.#contests.size > 1_000) this.#contests.clear();
-    this.#contests.set(key, fresh);
-    return fresh;
+  /**
+   * The contest's clock and totals, kept a few seconds per process (§5.4); a pause, a resume or an extension here drops
+   * it. Read once for every beat that asks while it is read (2,000 beats every few seconds).
+   */
+  #kept(orgId: OrgId, contestId: string) {
+    return this.#contests.get(`${orgId}/${contestId}/`, async () => {
+      const at = this.#o.now();
+      const contest = await this.#contest(orgId, contestId);
+      const totals = await this.#o.live.totals(staffScope(orgId), contestId, contest.examId);
+      return { contest, totals, at };
+    });
   }
 
   /** Drop what this process keeps of a contest and its attempts: they changed here. */
   #changed(orgId: OrgId, contestId: string, attemptId?: string): void {
-    this.#contests.delete(`${orgId}/${contestId}`);
+    this.#contests.forget(`${orgId}/${contestId}/`);
     if (attemptId !== undefined) {
       this.#attempts.delete(attemptId);
       this.#o.proctoring.forget(attemptId);

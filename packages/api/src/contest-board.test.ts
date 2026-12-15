@@ -194,17 +194,93 @@ describe("the board's cost", () => {
 });
 
 describe("BoardCache", () => {
-  it("serves a board while it is fresh and its version the same, and computes again otherwise", async () => {
+  it("serves a board while it is fresh, whatever changed elsewhere, and computes it again once 5 s old", async () => {
     let now = 0;
     const cache = new BoardCache<number>({ now: () => now });
     let computed = 0;
     const compute = async () => ++computed;
-    expect(await cache.get("c1:public", "v1", compute)).toBe(1);
-    expect(await cache.get("c1:public", "v1", compute)).toBe(1);
-    expect(await cache.get("c1:public", "v2", compute)).toBe(2);
+    expect(await cache.get("c1:live", compute)).toBe(1);
+    now = 4_999;
+    expect(await cache.get("c1:live", compute)).toBe(1);
     now = 5_000;
-    expect(await cache.get("c1:public", "v2", compute)).toBe(3);
+    expect(await cache.get("c1:live", compute)).toBe(2);
     cache.forget("c1:");
-    expect(await cache.get("c1:public", "v2", compute)).toBe(4);
+    expect(await cache.get("c1:live", compute)).toBe(3);
+    // Another contest's board is its own.
+    expect(await cache.get("c2:live", compute)).toBe(4);
+  });
+
+  it("after a verdict here, computes again once a second, not once a request", async () => {
+    let now = 0;
+    const cache = new BoardCache<number>({ now: () => now });
+    let computed = 0;
+    const compute = async () => ++computed;
+    expect(await cache.get("c1:live", compute)).toBe(1);
+    for (let i = 0; i < 25; i += 1) {
+      cache.changed("c1:");
+      now += 40;
+      expect(await cache.get("c1:live", compute)).toBe(now < 1_000 ? 1 : 2);
+    }
+    expect(computed).toBe(2);
+  });
+
+  it("computes once however many ask at once (single flight), and tries again after a failure", async () => {
+    const cache = new BoardCache<number>();
+    let computed = 0;
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const slow = async () => {
+      computed += 1;
+      await gate;
+      return computed;
+    };
+    const asks = Array.from({ length: 200 }, () => cache.get("c1:live", slow));
+    release();
+    expect(new Set(await Promise.all(asks))).toEqual(new Set([1]));
+    expect(computed).toBe(1);
+
+    const failing = new BoardCache<number>();
+    let tries = 0;
+    await expect(failing.get("c1:live", async () => Promise.reject(new Error(`try ${++tries}`)))).rejects.toThrow("try 1");
+    expect(await failing.get("c1:live", async () => ++tries)).toBe(2);
+  });
+
+  it("does not keep a board computed before it was forgotten, and keeps one computed across a verdict as changed", async () => {
+    let now = 0;
+    const cache = new BoardCache<string>({ now: () => now });
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const before = cache.get("c1:live", async () => {
+      await gate;
+      return "before the void";
+    });
+    cache.forget("c1:");
+    release();
+    expect(await before).toBe("before the void");
+    expect(await cache.get("c1:live", async () => "after")).toBe("after");
+
+    let open!: () => void;
+    const held = new Promise<void>((r) => (open = r));
+    const fresh = cache.fresh("c1:live", async () => {
+      await held;
+      return "during a verdict";
+    });
+    cache.changed("c1:");
+    open();
+    expect(await fresh).toBe("during a verdict");
+    now = 999;
+    expect(await cache.get("c1:live", async () => "again")).toBe("during a verdict");
+    now = 1_000;
+    expect(await cache.get("c1:live", async () => "again")).toBe("again");
+  });
+
+  it("keeps at most maxEntries boards, and none long after their time (a frozen view leaves the live one)", async () => {
+    let now = 0;
+    const cache = new BoardCache<number>({ now: () => now, maxEntries: 3, dropMs: 60_000 });
+    for (let i = 0; i < 10; i += 1) await cache.get(`c${i}:live`, async () => i);
+    expect(cache.size).toBe(3);
+    now = 61_000;
+    await cache.get("c1:frozen", async () => 1);
+    expect(cache.size).toBe(1);
   });
 });

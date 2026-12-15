@@ -330,32 +330,103 @@ export function liveRow(input: {
 }
 
 /**
- * Boards kept for a few seconds (§5.8: never more than 5 s old), per contest and view, under a version that moves on
- * with any change to the board; an older version is never served.
+ * Boards kept for a few seconds per contest and view (§5.8: never more than 5 s old), computed once however many ask.
+ * (contest-live.ts keeps the beat's contest clock and totals in one too.)
+ *
+ * - **Fresh for `keepMs`:** a kept board is served until it is `keepMs` old, whatever happened since in another process
+ *   (each process keeps its own; the bound holds for all of them).
+ * - **Changed here:** a verdict judged in this process marks the contest's boards {@link changed}: they are computed
+ *   again once `changedMs` old, so a busy contest (25 verdicts a second at 2,000 candidates) computes its board at most
+ *   once a `changedMs`, not once a request. {@link forget} drops them at once (a void, a disqualification, publishing).
+ * - **One computation at a time:** while a board is computed, everyone who asks for it waits for that one (single
+ *   flight); a failed computation is not kept, and the next ask tries again.
+ * - **Bounded:** at most `maxEntries` boards, the least recently used dropped first, and none older than `dropMs`
+ *   kept: a frozen board's view (its key holds the freeze) leaves the live one to age out.
  */
 export class BoardCache<T> {
   readonly #keepMs: number;
+  readonly #changedMs: number;
+  readonly #dropMs: number;
+  readonly #maxEntries: number;
   readonly #now: () => number;
-  readonly #entries = new Map<string, { readonly version: string; readonly at: number; readonly value: Promise<T> }>();
+  readonly #entries = new Map<string, { readonly at: number; readonly value: Promise<T>; changed: boolean }>();
+  readonly #computing = new Map<string, Promise<T>>();
+  /** Moved on by {@link forget} and {@link changed}: a computation that began before either is not kept as fresh. */
+  #forgets = 0;
+  #changes = 0;
 
-  constructor(options: { readonly keepMs?: number; readonly now?: () => number } = {}) {
+  constructor(options: { readonly keepMs?: number; readonly changedMs?: number; readonly dropMs?: number; readonly maxEntries?: number; readonly now?: () => number } = {}) {
     this.#keepMs = options.keepMs ?? 5_000;
+    this.#changedMs = Math.min(options.changedMs ?? 1_000, this.#keepMs);
+    this.#dropMs = Math.max(options.dropMs ?? 60_000, this.#keepMs);
+    this.#maxEntries = Math.max(1, options.maxEntries ?? 256);
     this.#now = options.now ?? (() => Date.now());
   }
 
-  /** The board for `key` at `version`, computed once while it is fresh. */
-  get(key: string, version: string, compute: () => Promise<T>): Promise<T> {
-    const hit = this.#entries.get(key);
+  /** The board for `key`: the kept one while it is fresh, else the one being computed, else computed now. */
+  get(key: string, compute: () => Promise<T>): Promise<T> {
     const now = this.#now();
-    if (hit !== undefined && hit.version === version && now - hit.at < this.#keepMs) return hit.value;
+    const hit = this.#entries.get(key);
+    if (hit !== undefined) {
+      const age = now - hit.at;
+      if (age < (hit.changed ? this.#changedMs : this.#keepMs)) {
+        // Most recently used last, for the bound.
+        this.#entries.delete(key);
+        this.#entries.set(key, hit);
+        return hit.value;
+      }
+    }
+    const running = this.#computing.get(key);
+    if (running !== undefined) return running;
+    return this.#compute(key, compute, now);
+  }
+
+  /** Computed now, whatever is kept (results published, the downloads' board), and kept for the others. */
+  fresh(key: string, compute: () => Promise<T>): Promise<T> {
+    return this.#compute(key, compute, this.#now());
+  }
+
+  #compute(key: string, compute: () => Promise<T>, at: number): Promise<T> {
+    const forgets = this.#forgets;
+    const changes = this.#changes;
     const value = compute();
-    this.#entries.set(key, { version, at: now, value });
-    value.catch(() => this.#entries.delete(key));
+    this.#computing.set(key, value);
+    value.then(
+      () => {
+        if (this.#computing.get(key) === value) this.#computing.delete(key);
+        // Forgotten meanwhile: what it read may be from before; whoever waited has it, no one else is given it.
+        if (this.#forgets !== forgets) return;
+        this.#entries.delete(key);
+        this.#entries.set(key, { at, value, changed: this.#changes !== changes });
+        this.#trim(this.#now());
+      },
+      () => {
+        if (this.#computing.get(key) === value) this.#computing.delete(key);
+      },
+    );
     return value;
   }
 
-  /** Forget a contest's boards (a void, a disqualification, results published). */
+  #trim(now: number): void {
+    for (const [key, entry] of this.#entries) if (now - entry.at >= this.#dropMs) this.#entries.delete(key);
+    while (this.#entries.size > this.#maxEntries) this.#entries.delete(this.#entries.keys().next().value as string);
+  }
+
+  /** Something on these boards changed in this process (a verdict): computed again once `changedMs` old. */
+  changed(prefix: string): void {
+    this.#changes += 1;
+    for (const [key, entry] of this.#entries) if (key.startsWith(prefix)) entry.changed = true;
+  }
+
+  /** Forget these boards at once (a void, a disqualification, results published); one being computed is not kept. */
   forget(prefix: string): void {
+    this.#forgets += 1;
     for (const key of this.#entries.keys()) if (key.startsWith(prefix)) this.#entries.delete(key);
+    for (const key of this.#computing.keys()) if (key.startsWith(prefix)) this.#computing.delete(key);
+  }
+
+  /** How many boards are kept (for tests and the bound). */
+  get size(): number {
+    return this.#entries.size;
   }
 }

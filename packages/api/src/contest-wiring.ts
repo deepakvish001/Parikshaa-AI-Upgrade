@@ -127,6 +127,8 @@ export interface ContestBase {
   readonly publicUrl: string;
   readonly now?: () => Timestamp;
   readonly newId?: () => string;
+  /** How soon a board is computed again after a verdict here (ContestServiceOptions.boardChangedMs); tests give 0. */
+  readonly boardChangedMs?: number;
   /** For what a sweep or a job should tell the operator. */
   readonly warn: (line: string) => void;
 }
@@ -191,6 +193,7 @@ export function contestServices(base: ContestBase): ContestServices {
     clocks: clocksOf(base.stores),
     ...(base.now === undefined ? {} : { now: base.now }),
     ...(base.newId === undefined ? {} : { newId: base.newId }),
+    ...(base.boardChangedMs === undefined ? {} : { boardChangedMs: base.boardChangedMs }),
     warn: base.warn,
     // C1c: the notice says what this contest's policy records, what happens by itself, and how many people review.
     notice: async (orgId, policy, contest) =>

@@ -184,6 +184,11 @@ export interface ContestServiceOptions {
   readonly newId?: () => string;
   /** The contest's notice from its policy (lane C1c's contestNoticeOf); {@link plainContestNotice} of the organisation's until then. */
   readonly notice?: (orgId: OrgId, policy: ProctoringPolicy, contest: ContestRecord) => Promise<ContestNotice | null>;
+  /**
+   * How soon a board is computed again after a verdict judged in this process (ms; {@link BoardCache}'s `changedMs`,
+   * default 1 s). Tests that read the board right after a verdict give 0.
+   */
+  readonly boardChangedMs?: number;
   /** Whole-contest pauses (lane C1b's contest_pauses), for the board's minutes. None until given. */
   readonly pauses?: (orgId: OrgId, contestId: string) => Promise<readonly { readonly startedAt: number; readonly endedAt: number | null }[]>;
   /** The session lock's claim on entering (lane C1b, §5.9); null: claimed. Absent: no lock. */
@@ -214,6 +219,16 @@ export interface ContestServiceOptions {
   /** The contests' clocks, shared with the exam service's contestClock (contest-wiring.ts): one cache, one forget. */
   readonly clocks?: ContestClocks;
   readonly warn?: (line: string) => void;
+}
+
+/** A contest's board as {@link BoardCache} keeps it: the standings, and what its pages read beside them. */
+interface BoardView {
+  readonly standings: Standing[];
+  readonly version: string;
+  readonly problems: readonly ContestProblemRecord[];
+  /** Display names by attempt, set-aside attempts included. */
+  readonly names: ReadonlyMap<string, string>;
+  readonly pauses: readonly { readonly startedAt: number; readonly endedAt: number | null }[];
 }
 
 /** A learner as the contest's learner routes know them. */
@@ -269,7 +284,7 @@ export class ContestService {
   readonly #now: () => Timestamp;
   readonly #newId: () => string;
   readonly #codes: InviteCodes;
-  readonly #boards = new BoardCache<{ readonly standings: Standing[]; readonly version: string }>();
+  readonly #boards: BoardCache<BoardView>;
   readonly #clocks: ContestClocks;
   readonly #budget: number;
   /**
@@ -286,6 +301,7 @@ export class ContestService {
     this.#codes = new InviteCodes(options.secret);
     this.#budget = options.runnerBudgetMs ?? CONTEST_RUNNER_BUDGET_MS;
     this.#clocks = options.clocks ?? new ContestClocks(options.stores.contests, this.#now);
+    this.#boards = new BoardCache<BoardView>(options.boardChangedMs === undefined ? {} : { changedMs: options.boardChangedMs });
   }
 
   get #contests() {
@@ -858,15 +874,15 @@ export class ContestService {
   async exportBoard(orgId: OrgId, id: string) {
     const contest = await this.#contests.get(staffScope(orgId), id);
     if (contest === null) throw notFound();
-    const { total: _total, version: _version, ...board } = await this.#wholeBoard(orgId, contest);
+    const { total: _total, version: _version, ...board } = await this.#wholeBoard(orgId, contest, true);
     return board;
   }
 
-  async #wholeBoard(orgId: OrgId, contest: ContestRecord) {
+  async #wholeBoard(orgId: OrgId, contest: ContestRecord, fresh = false) {
     const id = contest.id;
     const scope = staffScope(orgId);
-    const [entrants, problems] = await Promise.all([this.#contests.entrants(scope, id), this.#contests.problems(scope, id)]);
-    const { standings: board, version } = await this.#board(orgId, contest, problems, null);
+    const entrants = await this.#contests.entrants(scope, id);
+    const { standings: board, version, problems } = await this.#board(orgId, contest, null, fresh);
     const byAttempt = new Map(entrants.map((e) => [e.attemptId, e]));
     const afterEnd = await this.#contests.afterEndCounts(scope, id);
     const counted = board.map((s) => {
@@ -915,20 +931,33 @@ export class ContestService {
     };
   }
 
-  /** A contest's board, everyone's standing (set-aside attempts left out), frozen from `frozenFrom` for all but the viewer. */
-  async #board(orgId: OrgId, contest: ContestRecord, problems: readonly ContestProblemRecord[], frozenFrom: number | null) {
-    const scope = staffScope(orgId);
-    const v = await this.#contests.boardVersion(scope, contest.id);
-    const pauses = (await this.#o.pauses?.(orgId, contest.id)) ?? [];
-    const version = `${v.maxSeq}.${v.judged}.${v.voided}.${v.setAside}.${v.verdicts}.${pauses.length}.${contest.updatedAt}`;
-    return this.#boards.get(`${contest.id}:${frozenFrom ?? "live"}`, version, async () => {
-      const [entrants, rows] = await Promise.all([this.#contests.entrants(scope, contest.id), this.#contests.boardRows(scope, contest.id)]);
+  /**
+   * A contest's board, everyone's standing (set-aside attempts left out), frozen from `frozenFrom` for all but the
+   * viewer, with what its pages need beside it (the problems, the names, the pauses). Kept per contest and view by
+   * {@link BoardCache}: computed once however many candidates ask, at most once a second while verdicts come in here,
+   * never more than 5 s old (§5.8). `fresh`: computed now (publishing, the downloads).
+   */
+  async #board(orgId: OrgId, contest: ContestRecord, frozenFrom: number | null, fresh = false): Promise<BoardView> {
+    const key = `${contest.id}:${frozenFrom ?? "live"}:${contest.updatedAt}`;
+    const compute = async (): Promise<BoardView> => {
+      const scope = staffScope(orgId);
+      const [v, pauses, problems, entrants, rows] = await Promise.all([
+        this.#contests.boardVersion(scope, contest.id),
+        this.#o.pauses?.(orgId, contest.id) ?? Promise.resolve([]),
+        this.#contests.problems(scope, contest.id),
+        this.#contests.entrants(scope, contest.id),
+        this.#contests.boardRows(scope, contest.id),
+      ]);
       const attemptIds = entrants.filter((e) => e.setAside === null).map((e) => e.attemptId);
       return {
         standings: standings({ problems: boardProblems(problems), settings: boardSettings(contest, pauses), attemptIds, rows: rows.map(boardSubmission), frozenFrom }),
-        version,
+        version: `${v.maxSeq}.${v.judged}.${v.voided}.${v.setAside}.${v.verdicts}.${pauses.length}.${contest.updatedAt}`,
+        problems,
+        names: new Map(entrants.map((e) => [e.attemptId, e.displayName])),
+        pauses,
       };
-    });
+    };
+    return fresh ? this.#boards.fresh(key, compute) : this.#boards.get(key, compute);
   }
 
   async submissions(actor: Actor, id: string, filter: { readonly after?: number | undefined; readonly letter?: string | undefined; readonly attemptId?: string | undefined; readonly limit?: number | undefined }) {
@@ -1020,7 +1049,7 @@ export class ContestService {
             left += 1; // another of the attempt's is in the judge: its verdict stays as it was
             continue;
           }
-          this.#boards.forget(`${id}:`);
+          this.#boards.changed(`${id}:`);
           if (!(await this.judgePending(actor.orgId, contest, s, { full: options.full === true }))) left += 1;
         } catch (error) {
           left += 1;
@@ -1053,13 +1082,13 @@ export class ContestService {
         stop: options.full === true ? { wallMs: SUBMIT_WALL_MS } : stopRuleOf(contest, problem, question, code.language, testCount(question)),
       });
       await this.#contests.setVerdict(scope, s.id, verdictRow(contest, problem, judged, new Date(this.#now())));
-      this.#boards.forget(`${contest.id}:`);
+      this.#boards.changed(`${contest.id}:`);
       return true;
     } catch (error) {
       if (error instanceof TestsUnavailable) {
         // Its tests cannot be read: a judge's error (not counted on the board), left to a rejudge, never pending for ever (§5.5.1).
         await this.#contests.setVerdict(scope, s.id, judgeErrorVerdict(new Date(this.#now())));
-        this.#boards.forget(`${contest.id}:`);
+        this.#boards.changed(`${contest.id}:`);
         this.#o.warn?.(`A contest submission's tests could not be read (${contest.slug} ${s.letter}): ${error.message}`);
         return true;
       }
@@ -1091,8 +1120,7 @@ export class ContestService {
     const pending = await this.#contests.pendingPairs(scope, id);
     if (pending > 0) throw new ContestError(409, "pairs_pending", `${pending} similarity pair(s) wait for a decision`, { pending });
     if (contest.rated) {
-      const problems = await this.#contests.problems(scope, id);
-      const { standings: board } = await this.#board(actor.orgId, contest, problems, null);
+      const { standings: board } = await this.#board(actor.orgId, contest, null, true);
       const top = board.filter((s) => s.rank <= contest.identityReviewTop).map((s) => s.attemptId);
       const waiting = this.#o.identitiesPending !== undefined ? await this.#o.identitiesPending(actor.orgId, id, top) : await this.#identitiesWaiting(scope, id, top);
       if (waiting.length > 0) throw new ContestError(409, "identities_pending", `${waiting.length} identity review(s) are due before results are published`, { attemptIds: waiting.slice(0, 200) });
@@ -1623,7 +1651,7 @@ export class ContestService {
     const counts = await this.#o.stores.counters.counts(staffScope(claims.orgId), claims.attemptId);
     const view = candidateView(attempt.exam);
     const questions = new Map(view.questions.map((q) => [q.id as string, q]));
-    const board = await this.#publicStandings(claims.orgId, contest, problems, claims.attemptId);
+    const board = await this.#publicStandings(claims.orgId, contest, claims.attemptId);
     const own = board.rows.find((s) => s.attemptId === claims.attemptId) ?? null;
     return {
       attemptId: claims.attemptId,
@@ -1766,7 +1794,7 @@ export class ContestService {
       throw error;
     }
     await this.#contests.setVerdict(scope, id, row);
-    this.#boards.forget(`${contest.id}:`);
+    this.#boards.changed(`${contest.id}:`);
     return { ...base, verdict: row.verdict, ...told(contest, problem, row, judged), queued: false };
   }
 
@@ -1798,22 +1826,20 @@ export class ContestService {
     return from;
   }
 
-  async #publicStandings(orgId: OrgId, contest: ContestRecord, problems: readonly ContestProblemRecord[], viewer: string | null) {
+  async #publicStandings(orgId: OrgId, contest: ContestRecord, viewer: string | null) {
     const frozenFrom = this.#freeze(contest);
-    const { standings: board, version } = await this.#board(orgId, contest, problems, frozenFrom);
-    if (frozenFrom === null || viewer === null || !board.some((s) => s.attemptId === viewer)) return { rows: board, frozen: frozenFrom !== null, frozenFrom, version };
+    const view = await this.#board(orgId, contest, frozenFrom);
+    const { standings: board, version } = view;
+    if (frozenFrom === null || viewer === null || !board.some((s) => s.attemptId === viewer)) return { view, rows: board, frozen: frozenFrom !== null, frozenFrom, version };
     // The viewer's own rows only: a frozen board is read by every candidate each few seconds.
     const rows = (await this.#contests.attemptSubmissions(staffScope(orgId), viewer)).filter((s) => s.contestId === contest.id && s.voidedAt === null).map(boardSubmission);
-    const pauses = (await this.#o.pauses?.(orgId, contest.id)) ?? [];
-    const live = liveRow({ problems: boardProblems(problems), settings: boardSettings(contest, pauses), attemptId: viewer, rows });
-    return { rows: withLiveRow(board, live, contest.scoring), frozen: true, frozenFrom, version: `${version}.${viewer}` };
+    const live = liveRow({ problems: boardProblems(view.problems), settings: boardSettings(contest, view.pauses), attemptId: viewer, rows });
+    return { view, rows: withLiveRow(board, live, contest.scoring), frozen: true, frozenFrom, version: `${version}.${viewer}` };
   }
 
   async #publicBoard(orgId: OrgId, contest: ContestRecord, viewer: string | null, page: number) {
-    const scope = staffScope(orgId);
-    const [problems, entrants] = await Promise.all([this.#contests.problems(scope, contest.id), this.#contests.entrants(scope, contest.id)]);
-    const names = new Map(entrants.map((e) => [e.attemptId, e.displayName]));
-    const board = await this.#publicStandings(orgId, contest, problems, viewer);
+    const board = await this.#publicStandings(orgId, contest, viewer);
+    const { names, problems } = board.view;
     const row = (s: Standing) => ({ rank: s.rank, displayName: names.get(s.attemptId) ?? "", solved: s.solved, penalty: s.penalty, score: s.score, cells: s.cells, me: s.attemptId === viewer });
     const mine = viewer === null ? null : (board.rows.find((s) => s.attemptId === viewer) ?? null);
     return {
@@ -1851,7 +1877,7 @@ export class ContestService {
     const registration = await this.#contests.registration(this.#learnerScope(access), contest.id, learner.id);
     if (registration === null || registration.attemptId === null) throw new ContestError(404, "not_entered", "You did not take this contest");
     const problems = await this.#contests.problems(scope, contest.id);
-    const board = await this.#publicStandings(orgId, contest, problems, registration.attemptId);
+    const board = await this.#publicStandings(orgId, contest, registration.attemptId);
     const own = board.rows.find((s) => s.attemptId === registration.attemptId) ?? null;
     const cases = await this.#contests.casesOf(scope, registration.attemptId);
     return {
