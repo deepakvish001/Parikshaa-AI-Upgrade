@@ -148,6 +148,7 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "practice.site_saved": "saved the practice site",
   "practice.site_opened": "opened the practice site",
   "practice.sign_in_saved": "changed how learners sign in",
+  "practice.learner_email_confirmed": "confirmed a learner's email by hand",
   "practice.problem_published": "published a practice problem",
   "practice.problem_edited": "edited a practice problem",
   "practice.contest_scheduled": "scheduled a contest",
