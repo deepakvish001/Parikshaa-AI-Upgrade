@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CalendarClock, Pencil, Plus, Trophy, Users } from "lucide-react";
+import { ArrowLeft, CalendarClock, Mail, Pencil, Plus, Trophy, Users } from "lucide-react";
 import { Tabs, useToast } from "@parikshaa/brand/ui";
 import type { ConsoleClient } from "../api.ts";
 import { ContestApi, type Contest, type ContestState, type ContestSummary, type RegistrationState, type StaffRegistration } from "../contest-api.ts";
@@ -428,6 +428,21 @@ function Overview({ api, contest, can, onTab, onEdit }: { api: ContestApi; conte
     onSuccess: (next, step) => settle(next, step === "schedule" ? "Scheduled: registration is open" : "Back to a draft"),
     onError: (e) => setRefusal(e),
   });
+  const [invited, setInvited] = useState<string | null>(null);
+  const invite = useMutation({
+    mutationFn: () => api.sendInvites(contest.id),
+    onMutate: () => setRefusal(null),
+    onSuccess: (r) => {
+      const said = !r.mailer
+        ? "This server sends no email: nobody was mailed. Each address still sees the contest in Learn once signed in."
+        : (r.queued ?? 0) > 0
+          ? `${r.queued} invitations are being sent. The audit log records how many went.`
+          : `Invitations sent ${r.sent}, failed ${r.failed}.`;
+      setInvited(said);
+      toast(said, r.mailer && r.failed === 0 ? "success" : "info");
+    },
+    onError: (e) => setRefusal(e),
+  });
   const c = contest.registrations;
   const missing = contest.checklist.filter((i) => !i.ok);
   const publishButton = (label: string, step: ContestStep, icon?: ReactNode, danger = false) =>
@@ -457,6 +472,13 @@ function Overview({ api, contest, can, onTab, onEdit }: { api: ContestApi; conte
   }
   if (contest.state === "scheduled") {
     actions.push(publishButton("Postpone…", "postpone", <CalendarClock aria-hidden="true" />));
+    if (contest.eligibility.kind === "list" && can.publish !== "no")
+      actions.push(
+        <Gate key="invites" allowed={can.publish} needs={NEEDS.publish} className="secondary" disabled={invite.isPending} onClick={() => invite.mutate()}>
+          <Mail aria-hidden="true" />
+          {invite.isPending ? "Sending…" : "Send invitations again"}
+        </Gate>,
+      );
     if (c.registered === 0) actions.push(publishButton("Back to draft", "unschedule"));
     actions.push(publishButton("Cancel…", "cancel", undefined, true));
   }
@@ -498,6 +520,11 @@ function Overview({ api, contest, can, onTab, onEdit }: { api: ContestApi; conte
           </Banner>
         )}
         {shownActions.length === 0 ? null : <div className="row ct-actions">{shownActions}</div>}
+        {contest.state === "scheduled" && contest.eligibility.kind === "list" ? (
+          <p className="notice small" aria-live="polite">
+            {invited ?? `Only the ${plural(contest.eligibility.emails.length, "address", "addresses")} on its list see it: each was emailed an invitation when it was scheduled, and sees it in Learn once signed in with that address, mailed or not.`}
+          </p>
+        ) : null}
         {refusal === null ? null : <ScheduleRefusal error={refusal} minReviewers={contest.minReviewers} />}
       </section>
 

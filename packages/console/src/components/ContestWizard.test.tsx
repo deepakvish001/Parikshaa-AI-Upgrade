@@ -92,7 +92,7 @@ describe("a new contest", () => {
     await userEvent.click(screen.getByRole("button", { name: /Next: Problems/ }));
     await waitFor(() => expect(api.create).toHaveBeenCalledTimes(1));
     const draft = api.create.mock.calls[0]![0] as Record<string, unknown>;
-    expect(draft).toMatchObject({ slug: "weekly-round-1", title: "Weekly Round 1", startsAt: "2027-01-10T10:00:00+05:30", preset: "strict", rated: true, lobbyMinutes: 30 });
+    expect(draft).toMatchObject({ slug: "weekly-round-1", title: "Weekly Round 1", startsAt: "2027-01-10T10:00:00+05:30", preset: "strict", rated: false, lobbyMinutes: 30 });
     expect(Date.parse(draft["endsAt"] as string)).toBe(Date.parse("2027-01-10T12:00:00+05:30"));
     expect(await step("Problems")).toBeInTheDocument();
   });
@@ -167,6 +167,27 @@ describe("a draft", () => {
     expect(api.update.mock.calls[0]![1]).toMatchObject({ preset: "custom", proctoring: { fullscreen: { enforce: true, autoSubmitAfter: 5 } } });
   });
 
+  it("offers Custom as a level of its own: start from a level or from none, then choose each check", async () => {
+    const api = fakeApi();
+    renderWith(<ContestWizard rules={RULES} api={api} client={fakeClient()} can={canFor("owner")} contestId="c1" onClose={vi.fn()} />);
+    await step("Basics");
+    await userEvent.click(screen.getByRole("button", { name: "Proctoring" }));
+    const levels = await screen.findByRole("radiogroup", { name: "Level" });
+    expect(within(levels).getAllByRole("radio")).toHaveLength(4);
+    await userEvent.click(within(levels).getByRole("radio", { name: /^Custom/ }));
+    expect(within(levels).getByRole("radio", { name: /^Custom/ })).toBeChecked();
+    const start = screen.getByRole("group", { name: "Start custom from" });
+    await userEvent.click(within(start).getByRole("button", { name: "No checks" }));
+    // Still Custom, and every check reads Off.
+    expect(within(levels).getByRole("radio", { name: /^Custom/ })).toBeChecked();
+    expect(within(screen.getByRole("list", { name: "Checks chosen" })).queryByText("Required")).toBeNull();
+    await userEvent.click(screen.getByLabelText("Ask for full screen"));
+    await userEvent.selectOptions(screen.getByLabelText("Submit at exits from full screen"), "2");
+    await userEvent.click(screen.getByRole("button", { name: "Save draft" }));
+    await waitFor(() => expect(api.update).toHaveBeenCalled());
+    expect(api.update.mock.calls[0]![1]).toMatchObject({ preset: "custom", proctoring: { identity: false, browserEvents: false, fullscreen: { enforce: true, autoSubmitAfter: 2 } } });
+  });
+
   it("checks the lab networks and does not go on with one that is not an address", async () => {
     const api = fakeApi();
     renderWith(<ContestWizard rules={RULES} api={api} client={fakeClient()} can={canFor("owner")} contestId="c1" onClose={vi.fn()} />);
@@ -191,10 +212,28 @@ describe("a draft", () => {
     expect(screen.getByRole("checkbox", { name: "18 and over only" })).not.toBeChecked();
   });
 
-  it("adds problems from the private pool; a published one only to an unrated contest", async () => {
-    const problem = (id: string, title: string, published: boolean) => ({ id, slug: id, title, published, difficulty: "medium" }) as unknown as PracticeProblem;
+  it("adds coding problems from the private pool; a published one only to an unrated contest", async () => {
+    const problem = (id: string, title: string, published: boolean, extra: Partial<PracticeProblem> = {}) =>
+      ({
+        id,
+        slug: id,
+        title,
+        published,
+        difficulty: "medium",
+        tags: ["arrays"],
+        submissions: 4,
+        solvedBy: 2,
+        question: { kind: "code", language: "python", languages: ["python", "cpp"], tests: [{}, {}, {}], limits: { timeMs: 2000, memoryMb: 256 } },
+        ...extra,
+      }) as unknown as PracticeProblem;
     const client = fakeClient({
-      practiceProblems: async () => [problem("p1", "Two Sum", false), problem("p3", "Hidden Gem", false), problem("p4", "Famous One", true), problem("p5", "Weekly One", false)],
+      practiceProblems: async () => [
+        problem("p1", "Two Sum", false),
+        problem("p3", "Hidden Gem", false, { difficulty: "hard", tags: ["graphs"] }),
+        problem("p4", "Famous One", true),
+        problem("p5", "Weekly One", false),
+        problem("p6", "What is a process", true, { question: { kind: "mcq" } as never }),
+      ],
       practiceContests: async () => [{ id: "pc1", problemIds: ["p5"] } as unknown as PracticeContest],
     });
     const api = fakeApi();
@@ -202,12 +241,60 @@ describe("a draft", () => {
     await step("Basics");
     await userEvent.click(screen.getByRole("button", { name: "Problems" }));
     const pool = await screen.findByRole("region", { name: "Add problems" });
+    // Already in the contest, and a theory MCQ: neither is offered.
     expect(within(pool).queryByText("Two Sum")).toBeNull();
+    expect(within(pool).queryByText("What is a process")).toBeNull();
     expect(await within(pool).findByRole("checkbox", { name: "Famous One" })).toBeDisabled();
     expect(within(pool).getByRole("checkbox", { name: "Weekly One" })).toBeDisabled();
-    await userEvent.click(within(pool).getByRole("checkbox", { name: "Hidden Gem" }));
+    // Each row says its level, tags, languages, tests and limits.
+    const gem = within(pool).getByRole("checkbox", { name: "Hidden Gem" }).closest("li")!;
+    expect(within(gem).getByText("Hard")).toBeInTheDocument();
+    expect(within(gem).getByText("graphs")).toBeInTheDocument();
+    expect(gem).toHaveTextContent("Python, C++ · 3 tests · 2000 ms · 256 MB");
+    // Level chips narrow the list.
+    await userEvent.click(within(pool).getByText("Easy"));
+    expect(within(pool).queryByRole("checkbox", { name: "Hidden Gem" })).toBeNull();
+    await userEvent.click(within(pool).getByText("Hard"));
+    // The row's text is the click target, not only the box.
+    await userEvent.click(within(pool).getByText("Hidden Gem"));
     await userEvent.click(within(pool).getByRole("button", { name: "Add 1 problem" }));
     await waitFor(() => expect(api.addProblems).toHaveBeenCalledWith("c1", [{ problemId: "p3", letter: "C", points: 100 }]));
+  });
+
+  it("lets a fresh draft (unrated by default) tick and add a published coding problem; one with no tests stays off", async () => {
+    const coding = (id: string, title: string, tests: number) =>
+      ({ id, slug: id, title, published: true, difficulty: "easy", tags: ["arrays"], submissions: 0, solvedBy: 0, question: { kind: "code", language: "python", tests: Array.from({ length: tests }, () => ({})) } }) as unknown as PracticeProblem;
+    const fresh = { ...contest(), rated: false, problems: [] };
+    const api = fakeApi({ create: async () => fresh, get: async () => fresh });
+    renderWith(<ContestWizard rules={RULES} api={api} client={fakeClient({ practiceProblems: async () => [coding("p7", "Two Pointers", 4), coding("p8", "Untested One", 0)] })} can={canFor("owner")} contestId={null} onClose={vi.fn()} />);
+    await step("Basics");
+    await userEvent.type(screen.getByLabelText("Title"), "Owner Round");
+    fireEvent.change(screen.getByLabelText("Starts (IST)"), { target: { value: "2027-01-10T10:00" } });
+    await userEvent.click(screen.getByRole("button", { name: /Next: Problems/ }));
+    await waitFor(() => expect(api.create).toHaveBeenCalledWith(expect.objectContaining({ rated: false })));
+    const pool = await screen.findByRole("region", { name: "Add problems" });
+    expect(await within(pool).findByRole("checkbox", { name: "Untested One" })).toBeDisabled();
+    expect(within(pool).getByText(/It has no tests yet/)).toBeInTheDocument();
+    await userEvent.click(within(pool).getByText("Two Pointers"));
+    await userEvent.click(within(pool).getByRole("button", { name: "Add 1 problem" }));
+    await waitFor(() => expect(api.addProblems).toHaveBeenCalledWith(fresh.id, [{ problemId: "p7", letter: "A", points: 100 }]));
+  });
+
+  it("lets an unrated contest take a published coding problem, and shows a refusal in a banner", async () => {
+    const famous = { id: "p4", slug: "famous-one", title: "Famous One", published: true, difficulty: "easy", tags: ["hashing"], submissions: 0, solvedBy: 0, question: { kind: "code", language: "python", tests: [{}] } } as unknown as PracticeProblem;
+    const api = fakeApi({
+      get: async () => ({ ...contest(), rated: false }),
+      addProblems: async () => {
+        throw new Error("boom");
+      },
+    });
+    renderWith(<ContestWizard rules={RULES} api={api} client={fakeClient({ practiceProblems: async () => [famous] })} can={canFor("owner")} contestId="c1" onClose={vi.fn()} />);
+    await step("Basics");
+    await userEvent.click(screen.getByRole("button", { name: "Problems" }));
+    const pool = await screen.findByRole("region", { name: "Add problems" });
+    await userEvent.click(await within(pool).findByRole("checkbox", { name: "Famous One" }));
+    await userEvent.click(within(pool).getByRole("button", { name: "Add 1 problem" }));
+    expect(await within(pool).findByText("Not added")).toBeInTheDocument();
   });
 
   it("checks a problem against a reference solution", async () => {

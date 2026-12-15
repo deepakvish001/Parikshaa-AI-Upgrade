@@ -267,7 +267,7 @@ export function registerContestLearnerRoutes(routes: Routes, deps: ContestLearne
         tags: PRACTICE,
         summary: "A contest's brief: when, its rules, what will be observed, and registering",
         description:
-          "Problems by letter and points (titles once it starts); the rules and their SHA-256 to register with; each signal its proctoring records; the notice the lobby asks agreement to; whether this learner may take it (never the list or domains); their registration.",
+          "Problems by letter and points (titles once it starts); the rules and their SHA-256 to register with; each signal its proctoring records; the notice the lobby asks agreement to; whether this learner may take it (never the list or domains); their registration. A contest for a list, domains or a class shows only to a signed-in learner with a confirmed email it admits (or who registered): 403 invited_only signed out, 403 email_not_verified unconfirmed, 404 not_found to anyone else (every route of the contest alike).",
         security: LEARNER_OPTIONAL,
         params: C.learnerContestParams,
         response: { 200: C.learnerContestBriefResponse, ...refusals },

@@ -165,6 +165,13 @@ describe("a contest's brief", () => {
     expect(screen.queryByLabelText("Name on the scoreboard")).not.toBeInTheDocument();
   });
 
+  it("shows nothing of an invited-only contest to someone signed out: only to sign in with the invited address", async () => {
+    fakeApi({ [BRIEF]: () => ({ status: 403, body: { error: "invited_only", message: "x" } }) });
+    renderApp();
+    expect(await screen.findByRole("heading", { name: "This contest is for invited learners" })).toBeInTheDocument();
+    expect(screen.getByText(/Sign in with the email address your invitation came to/)).toBeInTheDocument();
+  });
+
   it("asks to confirm the email first", async () => {
     localStorage.setItem(SESSION_KEY, "pl_good");
     const api = fakeApi({

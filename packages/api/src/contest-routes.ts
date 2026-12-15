@@ -263,6 +263,28 @@ export function registerContestRoutes(routes: Routes, deps: ContestRouteDeps): v
   );
 
   routes.post(
+    "/contests/:contestId/invites",
+    {
+      schema: {
+        tags: CONTESTS,
+        summary: "Send a list-contest's invitations again",
+        description:
+          "Emails every address on a scheduled contest's list its invitation (the contest, its time in IST, its link), best effort. Scheduling sends them once, and an address added later is sent its own. A list of more than 50 is mailed after the answer (queued). At most once every 10 minutes per contest: 429 invites_too_soon. The contest shows in Learn to each address once signed in with that address confirmed, mailed or not. 409 invalid_state unless scheduled, not_a_list for another rule. Audited as contest.invited.",
+        security: SECURED,
+        params: C.contestParams,
+        response: { 200: C.invitesResponse, ...refusals },
+      },
+    },
+    async (request, reply) => {
+      const actor = await staff(request, reply, "content:publish");
+      if (actor === null) return;
+      const contests = service(reply);
+      if (contests === null) return;
+      return reply.send(await contests.sendInvites(actor, request.params.contestId));
+    },
+  );
+
+  routes.post(
     "/contests/:contestId/unschedule",
     {
       schema: {

@@ -33,6 +33,8 @@ export function ContestBrief({ slug }: { readonly slug: string }) {
       ) : query.isError ? (
         codeOf(query.error) === "not_found" ? (
           <NotFound />
+        ) : codeOf(query.error) === "invited_only" || codeOf(query.error) === "email_not_verified" ? (
+          <InvitedOnly verify={codeOf(query.error) === "email_not_verified"} />
         ) : (
           <Failed error={query.error} onRetry={() => void query.refetch()} what="the contest" />
         )
@@ -40,6 +42,20 @@ export function ContestBrief({ slug }: { readonly slug: string }) {
         <BriefBody brief={query.data} />
       )}
     </Frame>
+  );
+}
+
+/** A contest for invited learners: signed out, sign in with the invited address; not yet confirmed, confirm it. Nothing else of it shows. */
+function InvitedOnly({ verify }: { readonly verify: boolean }) {
+  const { search } = useContest();
+  return (
+    <div className="kit-state">
+      <h1 className="kit-state-title">This contest is for invited learners</h1>
+      <p className="kit-state-body">
+        {verify ? "It shows once your email address is confirmed." : "Sign in with the email address your invitation came to. It is the same account as Learn."}
+      </p>
+      {verify ? <VerifyFirst /> : <SignInCard failed={new URLSearchParams(search).has("signin_error")} />}
+    </div>
   );
 }
 
