@@ -54,7 +54,7 @@ import { ThemeSwitch, useTheme, type Theme } from "./components/ThemeSwitch.tsx"
 import { useConsoleLanguage } from "./language.ts";
 import { OrgSignInPanel, TwoFactorPanel } from "./components/Security.tsx";
 // A type only: the content kit itself loads with the practice chunk (F4-A11).
-import type { Allowed } from "./components/content-kit.tsx";
+import type { Allowed } from "./components/admin-kit.tsx";
 import { remembered, SignIn } from "./components/SignIn.tsx";
 
 /** The practice site's admin is opened by few, so it loads when opened. */

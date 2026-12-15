@@ -15,6 +15,8 @@ import { EmptyState, SkeletonRows } from "./kit.tsx";
 import { Gate, NEEDS, showingNote, TwoStepBanner, type Allowed, type ContentCan } from "./content-kit.tsx";
 import { CoinStore, Companies, Experiences, StarterPacks, Stories } from "./CommunityAdmin.tsx";
 import { Lessons, PlusAdmin, ProblemOfTheDay, Tracks, TutorEvals } from "./PrepAdmin.tsx";
+// Learn's button, card and eyebrow, in this lazy chunk only (TUF-PARITY-PLAN §3 Step 2).
+import "./learn-kit.css";
 
 // Coupons and sales are a manager's, and seldom opened: a chunk of their own.
 const Sales = lazy(() => import("./Sales.tsx").then((m) => ({ default: m.Sales })));

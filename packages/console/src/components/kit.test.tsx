@@ -550,6 +550,49 @@ describe("kit.css", () => {
     expect(unknown).toEqual([]);
   });
 
+  describe("one button, card and eyebrow for Learn and the console (TUF-PARITY-PLAN §3 Step 2)", () => {
+    const pkgs = join(brandSrc, "../..");
+    const file = (path: string) => readFileSync(join(pkgs, path), "utf8");
+    const rule = (css: string, selector: string) => {
+      const at = css.indexOf(`\n${selector} {`);
+      return at < 0 ? null : css.slice(at, css.indexOf("}", at));
+    };
+
+    it("draws .ln-btn, .ln-card and .ln-eyebrow in kit.css and nowhere else", () => {
+      for (const selector of [".ln-btn", ".ln-btn-ai", ".ln-btn-ghost", ".ln-btn-sm", ".ln-btn-lg", ".ln-card", ".ln-card-h", ".ln-eyebrow"]) {
+        expect(rule(kit, selector), selector).not.toBeNull();
+        expect(rule(file("web/src/learn/learn.css"), selector), `web learn.css still draws ${selector}`).toBeNull();
+      }
+    });
+
+    it("sizes .ln-btn and the console's base button from the same --btn-* tokens", () => {
+      const tokens = read("tokens.css");
+      for (const name of ["--btn-h", "--btn-px", "--btn-h-sm", "--btn-h-lg", "--btn-h-touch"]) expect(tokens).toMatch(new RegExp(`${name}:\\s*\\d+px;`));
+      const btn = rule(kit, ".ln-btn")!;
+      expect(btn).toContain("height: var(--btn-h);");
+      expect(btn).toContain("padding: 0 var(--btn-px);");
+      expect(btn).toContain("border-radius: var(--r-sm);");
+      const console = file("console/src/styles.css");
+      const base = console.slice(console.indexOf("\nbutton,\n.button {"), console.indexOf("}", console.indexOf("\nbutton,\n.button {")));
+      expect(base).toContain("min-height: var(--btn-h);");
+      expect(base).toContain("padding: 0 var(--btn-px);");
+      expect(base).toContain("border-radius: var(--r-sm);");
+      expect(read("base.css")).toContain("min-height: var(--btn-h);");
+    });
+
+    it("loads the kit in the console only from the lazy Learn admin chunk", () => {
+      // The console's first CSS is budgeted at 20 KB gzipped; kit.css and learn.css stay out of it.
+      for (const eager of ["console/src/main.tsx", "console/src/App.tsx", "console/src/styles.css"]) {
+        expect(file(eager), eager).not.toMatch(/brand\/(kit|learn)\.css|learn-kit\.css/);
+      }
+      expect(file("console/src/components/Practice.tsx")).toContain('import "./learn-kit.css";');
+      expect(file("console/src/App.tsx")).toMatch(/lazy\(\(\) => import\("\.\/components\/Practice\.tsx"\)/);
+      const learnKit = file("console/src/components/learn-kit.css");
+      expect(learnKit).toContain('@import "@parikshaa/brand/learn.css";');
+      expect(learnKit).toContain('@import "@parikshaa/brand/kit.css";');
+    });
+  });
+
   it("turns animation and transition off for reduced motion", () => {
     const reduced = kit.slice(kit.indexOf("@media (prefers-reduced-motion: reduce)"));
     expect(reduced).toContain("animation: none");
