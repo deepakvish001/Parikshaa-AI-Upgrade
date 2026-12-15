@@ -87,11 +87,13 @@ describe("Learn's announcements (0098): the console", () => {
 });
 
 describe("Learn's announcements (0098): the banner", () => {
-  it("shows none until one is live, then the latest started, to its audience, cached for visitors only", async () => {
+  it("shows none until one is live, then the latest started, to its audience, kept a short while in a visitor's own browser only", async () => {
     let res = await call("GET", null, `${S}/announcement`);
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ announcement: null });
-    expect(res.headers["cache-control"]).toBe(`public, max-age=${ANNOUNCEMENT_CACHE_MS / 1000}`);
+    // Never public: a CDN that ignores Vary would answer a signed-in learner with this signed-out copy.
+    expect(res.headers["cache-control"]).toBe(`private, max-age=${ANNOUNCEMENT_CACHE_MS / 1000}`);
+    expect(res.headers["cache-control"]).not.toContain("public");
     expect(res.headers["vary"]).toBe("authorization");
     expect((await call("GET", null, "/practice/nope/announcement")).statusCode).toBe(404);
 
@@ -141,7 +143,7 @@ describe("LearnAnnouncements' cache", () => {
       current: async () => {
         reads++;
         if (fail) throw new Error("down");
-        return [{ ...draft(), id: "a", version: 1, updatedBy: "x", updatedAt: "2026-12-01T00:00:00.000Z", endsAt: "2026-12-15T10:00:40.000Z" }];
+        return [{ ...draft(), id: "a", version: 1, updatedBy: "x", updatedAt: "2026-12-01T00:00:00.000Z", createdAt: "2026-12-01T00:00:00.000Z", endsAt: "2026-12-15T10:00:40.000Z" }];
       },
     } as unknown as LearnAnnouncementStore;
     const service = new LearnAnnouncements({ store, now: () => now });

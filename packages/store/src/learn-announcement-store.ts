@@ -27,9 +27,10 @@ interface Row {
   readonly version: number;
   readonly updated_by: string;
   readonly updated_at: string | Date;
+  readonly created_at: string | Date;
 }
 
-const COLUMNS = "id, text, link, starts_at, ends_at, audience, dismissible, enabled, version, updated_by, updated_at";
+const COLUMNS = "id, text, link, starts_at, ends_at, audience, dismissible, enabled, version, updated_by, updated_at, created_at";
 const json = (value: unknown): unknown => (typeof value === "string" ? (JSON.parse(value) as unknown) : value);
 const iso = (value: string | Date | null) => (value === null ? null : new Date(value).toISOString());
 
@@ -45,6 +46,7 @@ const toAnnouncement = (r: Row): Announcement => ({
   version: r.version,
   updatedBy: r.updated_by,
   updatedAt: new Date(r.updated_at).toISOString(),
+  createdAt: new Date(r.created_at).toISOString(),
 });
 
 const values = (d: AnnouncementDraft) => [JSON.stringify(d.text), d.link === null ? null : JSON.stringify(d.link), d.startsAt, d.endsAt, d.audience, d.dismissible, d.enabled];
@@ -86,15 +88,24 @@ export class LearnAnnouncementStore {
     return Number(rows[0]?.n ?? 0);
   }
 
-  async create(orgId: OrgId, draft: AnnouncementDraft, by: string): Promise<Announcement> {
-    const rows = await this.#scoped(practiceStaff(orgId), (tx) =>
-      tx.query<Row>(
+  /**
+   * Written; null when the organisation already has `limit` (counted in the same transaction, one save per
+   * organisation at a time, so two saves at the same moment cannot pass it).
+   */
+  async create(orgId: OrgId, draft: AnnouncementDraft, by: string, limit = Number.POSITIVE_INFINITY): Promise<Announcement | null> {
+    const rows = await this.#scoped(practiceStaff(orgId), async (tx) => {
+      if (Number.isFinite(limit)) {
+        await tx.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`learn-announcements:${orgId}`]);
+        const [had] = await tx.query<{ n: number | string }>(`SELECT count(*) AS n FROM learn_announcements WHERE org_id = $1`, [orgId]);
+        if (Number(had?.n ?? 0) >= limit) return [];
+      }
+      return tx.query<Row>(
         `INSERT INTO learn_announcements (org_id, id, text, link, starts_at, ends_at, audience, dismissible, enabled, updated_by)
          VALUES ($1, $2, $3::jsonb, $4::jsonb, $5, $6, $7, $8, $9, $10) RETURNING ${COLUMNS}`,
         [orgId, this.#newId(), ...values(draft), by],
-      ),
-    );
-    return toAnnouncement(rows[0]!);
+      );
+    });
+    return rows[0] === undefined ? null : toAnnouncement(rows[0]);
   }
 
   /** The announcement as it was before this save and as saved; null when there is no such announcement. */

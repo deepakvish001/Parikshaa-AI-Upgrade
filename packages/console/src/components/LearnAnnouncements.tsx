@@ -20,7 +20,8 @@ import { EmptyState, SkeletonRows } from "./kit.tsx";
  * Learn's announcements (migration 0098, TUF-PARITY-PLAN §2 item 4): one quiet line at the top of Learn's pages.
  * Written in English (required), Hinglish and Hindi (flagged while missing; Learn shows English in their place),
  * shown between a start and an end, to everyone or signed-in learners only, closable or not. When several are live,
- * Learn shows the one that started last. Learners see a change within a minute. An author's (`exam:write`); every
+ * Learn shows the one that started last (one with no start: from when it was written, so fixing its words later does
+ * not move it ahead). Learners see a change within a minute. An author's (`exam:write`); every
  * save is in the audit log.
  */
 
@@ -29,8 +30,32 @@ const LANG_NAME: Readonly<Record<AnnouncementLang, string>> = { en: "English", h
 const PHASE_NAME: Readonly<Record<AnnouncementPhase, string>> = { off: "Off", scheduled: "Scheduled", live: "Live", ended: "Ended" };
 const PHASE_TONE: Readonly<Record<AnnouncementPhase, string>> = { off: "pill", scheduled: "pill", live: "pill tone-ok", ended: "pill" };
 
-const failure = (error: unknown, fallback: string) =>
-  error instanceof ConsoleError ? (error.code === "stale" ? "Someone else saved this announcement since you opened it. Close it, open it again, and make your change." : (error.detail ?? fallback)) : fallback;
+const isStale = (error: unknown) => error instanceof ConsoleError && error.code === "stale";
+const STALE = "Someone else saved this announcement since you opened it. Their version is now in the form: make your change again and save.";
+const failure = (error: unknown, fallback: string) => (isStale(error) ? STALE : error instanceof ConsoleError ? (error.detail ?? fallback) : fallback);
+
+const FIELD: Readonly<Record<string, string>> = { text: "the words", "link.label": "the link's words" };
+const LANG_OF: Readonly<Record<string, string>> = { en: "English", hg: "Hinglish", hi: "Hindi" };
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** A problem from announcementProblems ("text.en: English is required") as a plain sentence for the form. */
+export function plainProblem(problem: string): string {
+  const words = /^(text|link\.label)\.(en|hg|hi): (.*)$/.exec(problem);
+  if (words !== null) {
+    const [, field, lang, rest] = words as unknown as [string, string, string, string];
+    const what = FIELD[field]!;
+    const language = LANG_OF[lang]!;
+    if (rest === "English is required") return `Write ${what} in English.`;
+    const most = /^at most (\d+) characters$/.exec(rest);
+    if (most !== null) return `${capital(what)} in ${language} can be at most ${most[1]} characters.`;
+    if (rest === "one line of plain text") return `${capital(what)} in ${language} must be one line of plain text.`;
+  }
+  if (problem.startsWith("link.href:")) return "The link address must start with / (a page on this site) or with https://.";
+  if (problem === "endsAt: after it starts") return "The end must be after the start.";
+  if (problem.startsWith("startsAt:")) return "The start is not a time.";
+  if (problem.startsWith("endsAt:")) return "The end is not a time.";
+  return problem;
+}
 
 /** An ISO time as a `datetime-local` value, in this browser's time zone. */
 export function toLocalInput(iso: string | null): string {
@@ -92,7 +117,8 @@ export function LearnAnnouncements({ client, canWrite }: { readonly client: Cons
         </div>
         <p className="notice">
           One line at the top of Learn's pages. Write it in English; Hinglish and Hindi can follow, and Learn shows English until they do. When several are live, Learn
-          shows the one that started last. Learners see a change within a minute.
+          shows the one that started last (one with no start counts from when it was written, so fixing its words later does not move it ahead). Learners
+          see a change within a minute.
         </p>
         {said === null ? null : (
           <p className="notice" role="status">
@@ -237,20 +263,38 @@ function Words({ legend, value, max, onChange, multiline }: { readonly legend: s
 function AnnouncementEditor({ client, editing, onClose }: { readonly client: ConsoleClient; readonly editing: "new" | Announcement; readonly onClose: (said: string | null) => void }) {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<AnnouncementDraft>(editing === "new" ? EMPTY_ANNOUNCEMENT : draftOf(editing));
+  // The version this form was read at; a stale save reloads the saved one (words and version) into the form.
+  const [version, setVersion] = useState(editing === "new" ? 0 : editing.version);
+  // Problems are shown once a field has been left, not the moment the form opens.
+  const [touched, setTouched] = useState(false);
   const save = useMutation({
-    mutationFn: (next: AnnouncementDraft) => (editing === "new" ? client.createLearnAnnouncement(next) : client.saveLearnAnnouncement(editing.id, next, editing.version)),
+    mutationFn: (next: AnnouncementDraft) => (editing === "new" ? client.createLearnAnnouncement(next) : client.saveLearnAnnouncement(editing.id, next, version)),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: KEY });
       onClose("Saved. Learners see it within a minute.");
     },
+    onError: async (error) => {
+      if (!isStale(error) || editing === "new") return;
+      await queryClient.invalidateQueries({ queryKey: KEY });
+      const fresh = queryClient.getQueryData<readonly Announcement[]>(KEY)?.find((a) => a.id === editing.id);
+      if (fresh !== undefined) {
+        setDraft(draftOf(fresh));
+        setVersion(fresh.version);
+      }
+    },
   });
-  const problems = announcementProblems(draft);
+  const cancel = () => {
+    void queryClient.invalidateQueries({ queryKey: KEY });
+    onClose(null);
+  };
+  const problems = announcementProblems(draft).map(plainProblem);
   const missing = missingLanguages(draft);
   const name = editing === "new" ? "New announcement" : "Change announcement";
   return (
     <form
       className="card"
       aria-label={name}
+      onBlur={() => setTouched(true)}
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         save.mutate(draft);
@@ -303,7 +347,7 @@ function AnnouncementEditor({ client, editing, onClose }: { readonly client: Con
         <label className="check">
           <input type="checkbox" checked={draft.enabled} onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })} /> On (off keeps it here, shown to no one)
         </label>
-        {problems.length > 0 ? (
+        {touched && problems.length > 0 ? (
           <div role="alert">
             <ul className="error">
               {problems.map((p) => (
@@ -321,7 +365,7 @@ function AnnouncementEditor({ client, editing, onClose }: { readonly client: Con
           <button type="submit" disabled={problems.length > 0}>
             Save announcement
           </button>
-          <button type="button" className="secondary" onClick={() => onClose(null)}>
+          <button type="button" className="secondary" onClick={cancel}>
             Cancel
           </button>
         </div>

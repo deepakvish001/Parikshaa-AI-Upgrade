@@ -5,7 +5,7 @@ import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
 import type { Announcement, AnnouncementDraft } from "@parikshaa/core/browser";
 import { ConsoleError, type ConsoleClient } from "../api.ts";
-import { LearnAnnouncements, toLocalInput } from "./LearnAnnouncements.tsx";
+import { LearnAnnouncements, plainProblem, toLocalInput } from "./LearnAnnouncements.tsx";
 
 /** The console's "Announcements" (migration 0098), against a stub of its client. axe as in BulkUpload.test.tsx. */
 
@@ -31,6 +31,7 @@ const saved = (id: string, change: Partial<Announcement> = {}): Announcement => 
   version: 1,
   updatedBy: "Ravi",
   updatedAt: "2026-12-01T00:00:00.000Z",
+  createdAt: "2026-12-01T00:00:00.000Z",
   ...change,
 });
 
@@ -53,6 +54,10 @@ function stub(start: Announcement[] = []) {
     deleteLearnAnnouncement: vi.fn(async (id: string) => {
       items = items.filter((a) => a.id !== id);
     }),
+    /** Someone else saves it, from another console. */
+    elsewhere(id: string, change: Partial<Announcement>) {
+      items = items.map((a) => (a.id === id ? { ...a, ...change, version: a.version + 1 } : a));
+    },
   };
 }
 
@@ -73,7 +78,12 @@ describe("Announcements", () => {
     await userEvent.click(screen.getAllByRole("button", { name: "New announcement" })[0]!);
     const form = screen.getByRole("form", { name: "New announcement" });
     expect(within(form).getByRole("button", { name: "Save announcement" })).toBeDisabled();
-    expect(within(form).getByRole("alert")).toHaveTextContent("text.en: English is required");
+    // Nothing is called wrong before the author has done anything; leaving a field empty says so, in a sentence.
+    expect(within(form).queryByRole("alert")).toBeNull();
+    await userEvent.click(within(form).getByLabelText("Words, English (required)"));
+    await userEvent.tab();
+    expect(within(form).getByRole("alert")).toHaveTextContent("Write the words in English.");
+    expect(within(form).getByRole("alert")).not.toHaveTextContent("text.en");
 
     await userEvent.type(within(form).getByLabelText("Words, English (required)"), "Contest on Sunday at 8");
     expect(within(form).getByText("Missing: Hinglish, Hindi")).toBeInTheDocument();
@@ -134,6 +144,42 @@ describe("Announcements", () => {
     await userEvent.click(await screen.findByRole("button", { name: 'Change "Next week"' }));
     await userEvent.click(screen.getByRole("button", { name: "Save announcement" }));
     expect(await screen.findByText(/Someone else saved this announcement/)).toBeInTheDocument();
+  });
+
+  it("after someone else saved, loads their version into the form so the next save goes through; Cancel and reopen does too", async () => {
+    const client = stub([saved("a", { text: { en: "Old words", hg: "", hi: "" } })]);
+    show(client);
+    await userEvent.click(await screen.findByRole("button", { name: 'Change "Old words"' }));
+    client.elsewhere("a", { text: { en: "Their words", hg: "", hi: "" } });
+    let form = screen.getByRole("form", { name: "Change announcement" });
+    await userEvent.type(within(form).getByLabelText("Words, Hinglish"), "Mere shabd");
+    await userEvent.click(within(form).getByRole("button", { name: "Save announcement" }));
+    expect(await screen.findByText(/Their version is now in the form/)).toBeInTheDocument();
+    await waitFor(() => expect(within(form).getByLabelText("Words, English (required)")).toHaveValue("Their words"));
+    await userEvent.type(within(form).getByLabelText("Words, Hinglish"), "Mere shabd");
+    await userEvent.click(within(form).getByRole("button", { name: "Save announcement" }));
+    expect(await screen.findByText("Saved. Learners see it within a minute.")).toBeInTheDocument();
+    expect(client.saveLearnAnnouncement.mock.calls.map((c) => c[2])).toEqual([1, 2]);
+
+    // Stale again, then Cancel and open it afresh: the list was read again, so the save goes through.
+    await userEvent.click(screen.getByRole("button", { name: 'Change "Their words"' }));
+    client.elsewhere("a", { enabled: false });
+    form = screen.getByRole("form", { name: "Change announcement" });
+    await userEvent.click(within(form).getByRole("button", { name: "Save announcement" }));
+    expect(await screen.findByText(/Someone else saved this announcement/)).toBeInTheDocument();
+    await userEvent.click(within(form).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(client.learnAnnouncements.mock.calls.length).toBeGreaterThanOrEqual(5));
+    await userEvent.click(await screen.findByRole("button", { name: 'Change "Their words"' }));
+    await userEvent.click(screen.getByRole("button", { name: "Save announcement" }));
+    expect(await screen.findByText("Saved. Learners see it within a minute.")).toBeInTheDocument();
+    expect(client.saveLearnAnnouncement.mock.calls.at(-1)![2]).toBe(4);
+  });
+
+  it("says each problem as a plain sentence", () => {
+    expect(plainProblem("text.en: English is required")).toBe("Write the words in English.");
+    expect(plainProblem("link.label.hg: at most 40 characters")).toBe("The link's words in Hinglish can be at most 40 characters.");
+    expect(plainProblem("link.href: an address on this site (/…) or https://…")).toBe("The link address must start with / (a page on this site) or with https://.");
+    expect(plainProblem("endsAt: after it starts")).toBe("The end must be after the start.");
   });
 
   it("deletes after asking", async () => {

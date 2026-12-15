@@ -51,6 +51,7 @@ export const announcementSchema = z.object({
   version: z.number().describe("A save names the version it read."),
   updatedBy: z.string(),
   updatedAt: z.string(),
+  createdAt: z.string().describe("When it was written; one with no start counts from here."),
 });
 
 /** Checked whole by the service (announcementProblems), so a bad one is a 422 with every problem named. */
@@ -67,7 +68,7 @@ export function registerLearnAnnouncementRoutes(routes: Routes, deps: LearnAnnou
       schema: {
         tags: PRACTICE,
         summary: "The announcement Learn shows now, if any",
-        description: `Open. Signed out: those for everyone, kept by browsers and CDNs up to ${ANNOUNCEMENT_CACHE_MS / 1000} s. Signed in: also those for signed-in learners, without the ones this learner closed; not kept.`,
+        description: `Open. Signed out: those for everyone, kept by the visitor's own browser up to ${ANNOUNCEMENT_CACHE_MS / 1000} s (never by a shared cache or CDN, which may ignore Vary: authorization). Signed in: also those for signed-in learners, without the ones this learner closed; not kept.`,
         security: OPEN,
         params: siteParams,
         response: { 200: z.object({ announcement: live.nullable() }), ...refusals },
@@ -78,8 +79,10 @@ export function registerLearnAnnouncementRoutes(routes: Routes, deps: LearnAnnou
       request.orgId = site.orgId;
       const token = bearer(request);
       const learner = token === null ? null : await practice.learner(site, token);
+      // private, never public: a CDN that ignores Vary would hand a signed-in learner the signed-out copy. The server's
+      // own short copy (ANNOUNCEMENT_CACHE_MS) carries the load; Vary keeps the browser's copy apart once they sign in.
       reply.header("vary", "authorization");
-      reply.header("cache-control", learner === null && token === null ? `public, max-age=${ANNOUNCEMENT_CACHE_MS / 1000}` : "private, no-store");
+      reply.header("cache-control", learner === null && token === null ? `private, max-age=${ANNOUNCEMENT_CACHE_MS / 1000}` : "private, no-store");
       return reply.send({ announcement: await announcements.live(site.orgId, learner?.id ?? null) });
     },
   );

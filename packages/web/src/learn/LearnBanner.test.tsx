@@ -111,6 +111,20 @@ describe("Learn's announcement", () => {
     expect(out).toHaveAttribute("rel", "noopener noreferrer");
   });
 
+  it("keeps any address on this site in this tab: Learn's home without a trailing slash goes inside Learn", async () => {
+    say({ ...NOTE, link: { href: `/practice/${SITE}`, label: { en: "Home", hg: "", hi: "" } } });
+    const { unmount } = renderLearn(SITE, { launch: true });
+    const home = within(await banner()).getByRole("link", { name: "Home" });
+    expect(home).not.toHaveAttribute("target");
+    await userEvent.click(home);
+    expect(window.location.pathname).toBe(`/practice/${SITE}/`);
+    unmount();
+    api = fakeApi();
+    say({ ...NOTE, link: { href: "/help/contest-rules", label: { en: "Rules", hg: "", hi: "" } } });
+    renderLearn(SITE, { launch: true });
+    expect(within(await banner()).getByRole("link", { name: "Rules" })).not.toHaveAttribute("target");
+  });
+
   it("has no close button when staff keep it open, and goes once its end has passed", async () => {
     say({ ...NOTE, link: null, dismissible: false });
     const { unmount } = renderLearn(SITE, { launch: true });

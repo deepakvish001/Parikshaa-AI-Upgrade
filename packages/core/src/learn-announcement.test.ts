@@ -14,7 +14,7 @@ import {
 /** Learn's announcements (migration 0098): what staff may save, and which one Learn shows. */
 
 const draft = (change: Partial<AnnouncementDraft> = {}): AnnouncementDraft => ({ ...EMPTY_ANNOUNCEMENT, text: { en: "Contest on Sunday", hg: "Sunday ko contest", hi: "रविवार को contest" }, ...change });
-const saved = (id: string, change: Partial<Announcement> = {}): Announcement => ({ ...draft(), id, version: 1, updatedBy: "Ravi", updatedAt: "2026-12-01T00:00:00.000Z", ...change });
+const saved = (id: string, change: Partial<Announcement> = {}): Announcement => ({ ...draft(), id, version: 1, updatedBy: "Ravi", updatedAt: "2026-12-01T00:00:00.000Z", createdAt: "2026-12-01T00:00:00.000Z", ...change });
 const NOW = Date.parse("2026-12-15T10:00:00.000Z");
 
 describe("announcementProblems", () => {
@@ -52,7 +52,7 @@ describe("announcementProblems", () => {
     const withHref = (href: string) => announcementProblems(draft({ link: { href, label: { en: "Open", hg: "", hi: "" } } }));
     expect(withHref("/practice/nit/contests")).toEqual([]);
     expect(withHref("https://example.com/a?b=1")).toEqual([]);
-    for (const bad of ["//evil.test/x", "http://example.com", "data:text/html,x", "contests", "/a b"]) expect(withHref(bad)).not.toEqual([]);
+    for (const bad of ["//evil.test/x", "http://example.com", "data:text/html,x", "contests", "/a b", "/\\evil.test/x", "/\\\\evil.test"]) expect(withHref(bad)).not.toEqual([]);
   });
 });
 
@@ -87,6 +87,12 @@ describe("the rest", () => {
     expect(liveAnnouncement(all, NOW, false, new Set(["a"]))).toBeNull();
     // One staff did not let learners close stays.
     expect(liveAnnouncement([saved("e", { dismissible: false })], NOW, false, new Set(["e"]))?.id).toBe("e");
+  });
+
+  it("counts one with no start from when it was written, so fixing an older one's words does not move it ahead", () => {
+    const older = saved("old", { createdAt: "2026-12-01T00:00:00.000Z", updatedAt: "2026-12-15T09:00:00.000Z" });
+    const newer = saved("new", { createdAt: "2026-12-10T00:00:00.000Z", updatedAt: "2026-12-10T00:00:00.000Z" });
+    expect(liveAnnouncement([older, newer], NOW, false, new Set())?.id).toBe("new");
   });
 
   it("reads in the language asked, else English", () => {

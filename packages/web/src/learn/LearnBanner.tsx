@@ -66,12 +66,16 @@ export function LearnBanner() {
 
   const { words, lang } = announcementIn(a.text, textLang === "hi-Latn" ? "hg" : "en");
   const label = a.link === null ? null : announcementIn(a.link.label, lang);
-  const prefix = `/practice/${site}/`;
-  const inLearn = a.link !== null && a.link.href.startsWith(prefix);
+  // Any address on this site (`/…`) opens in this tab; only one inside Learn (`/practice/<site>` with or without
+  // more) is followed without a page load. An https address opens apart.
+  const href = a.link?.href ?? "";
+  const home = `/practice/${site}`;
+  const onSite = href.startsWith("/");
+  const inLearn = href === home || href.startsWith(`${home}/`);
   const follow = (event: MouseEvent<HTMLAnchorElement>) => {
     if (!inLearn || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
-    go(a.link!.href.slice(prefix.length));
+    go(href.slice(home.length).replace(/^\//, ""));
   };
   return (
     <aside className="ln-notice ln-notice-info ln-banner" aria-label={t(T.announcement)}>
@@ -81,7 +85,7 @@ export function LearnBanner() {
         {a.link === null || label === null ? null : (
           <>
             {" "}
-            <a href={a.link.href} lang={READ_AS[label.lang]} onClick={follow} {...(inLearn ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
+            <a href={a.link.href} lang={READ_AS[label.lang]} onClick={follow} {...(onSite ? {} : { target: "_blank", rel: "noopener noreferrer" })}>
               {label.words}
             </a>
           </>

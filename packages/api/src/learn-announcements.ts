@@ -60,8 +60,8 @@ export class LearnAnnouncements {
 
   async create(orgId: OrgId, input: unknown, by: string): Promise<Announcement> {
     const draft = checked(input);
-    if ((await this.#store.count(orgId)) >= ANNOUNCEMENT_LIMITS.perSite) throw new PracticeError("limit_reached", `At most ${ANNOUNCEMENT_LIMITS.perSite} announcements; delete an old one first`);
-    const made = await this.#store.create(orgId, draft, by);
+    const made = await this.#store.create(orgId, draft, by, ANNOUNCEMENT_LIMITS.perSite);
+    if (made === null) throw new PracticeError("limit_reached", `At most ${ANNOUNCEMENT_LIMITS.perSite} announcements; delete an old one first`);
     this.#cache.delete(orgId);
     return made;
   }

@@ -44,6 +44,15 @@ describe("migration 0098: Learn's announcements", () => {
     expect(await store.list(practiceLearner(A, "l-1"))).toHaveLength(1);
     expect(await store.list(practiceStaff(B))).toEqual([]);
     expect(await store.count(A)).toBe(1);
+    expect(made?.createdAt).toMatch(/^\d{4}-\d\d-\d\dT/);
+  });
+
+  it("writes none past the limit, counted in the same save, other organisations apart", async () => {
+    expect(await store.create(A, draft(), "Ravi", 2)).not.toBeNull();
+    const both = await Promise.all([store.create(A, draft(), "Ravi", 2), store.create(A, draft(), "Ravi", 2)]);
+    expect(both.filter((a) => a !== null)).toHaveLength(1);
+    expect(await store.count(A)).toBe(2);
+    expect(await store.create(B, draft(), "Ravi", 2)).not.toBeNull();
   });
 
   it("gives only those on and not over as current", async () => {
@@ -59,6 +68,7 @@ describe("migration 0098: Learn's announcements", () => {
     const saved = await store.update(A, "an-1", draft({ audience: "signed_in" }), "Asha", 1);
     expect(saved?.before.audience).toBe("all");
     expect(saved?.after).toMatchObject({ audience: "signed_in", version: 2, updatedBy: "Asha" });
+    expect(saved?.after.createdAt).toBe(saved?.before.createdAt);
     await expect(store.update(A, "an-1", draft(), "Ravi", 1)).rejects.toBeInstanceOf(AnnouncementChanged);
     expect(await store.update(A, "an-9", draft(), "Ravi", 1)).toBeNull();
     expect(await store.update(B, "an-1", draft(), "Ravi", 2)).toBeNull();

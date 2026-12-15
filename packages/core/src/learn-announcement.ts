@@ -50,6 +50,8 @@ export interface Announcement extends AnnouncementDraft {
   readonly version: number;
   readonly updatedBy: string;
   readonly updatedAt: string;
+  /** When it was written; one with no start counts from here, so a later fix to its words does not move it ahead. */
+  readonly createdAt: string;
 }
 
 /** What Learn is sent: no who-saved-it, no schedule beyond its end. */
@@ -84,8 +86,9 @@ export const EMPTY_ANNOUNCEMENT: AnnouncementDraft = {
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const isTime = (value: unknown): value is string => typeof value === "string" && value.length <= 40 && !Number.isNaN(Date.parse(value));
 const hasControl = (value: string) => /[\u0000-\u0008\u000b-\u001f\u007f]/.test(value);
-// Only a path on this site or https: never javascript:, data: or a protocol-relative `//host`.
-const isHref = (value: string) => (/^\/(?!\/)[^\s]*$/.test(value) || /^https:\/\/[^\s/]+[^\s]*$/.test(value)) && value.length <= ANNOUNCEMENT_LIMITS.href;
+// Only a path on this site or https: never javascript:, data: or a protocol-relative `//host` (nor `/\\host`, which
+// browsers read as `//host`).
+const isHref = (value: string) => (/^\/(?![/\\])[^\s]*$/.test(value) || /^https:\/\/[^\s/]+[^\s]*$/.test(value)) && value.length <= ANNOUNCEMENT_LIMITS.href;
 
 function textProblems(field: string, value: unknown, max: number): string[] {
   if (!isRecord(value)) return [`${field}: English, Hinglish and Hindi`];
@@ -155,10 +158,10 @@ export function announcementPhase(a: Pick<AnnouncementDraft, "enabled" | "starts
 
 /**
  * The one Learn shows: live at `now`, for this learner (signed in or not), not closed by them; of those, the one
- * that started last (one with no start counts from its last save). Null when none.
+ * that started last (one with no start counts from when it was written, not its last save). Null when none.
  */
 export function liveAnnouncement(all: readonly Announcement[], now: number, signedIn: boolean, dismissed: ReadonlySet<string>): Announcement | null {
-  const startOf = (a: Announcement) => (a.startsAt === null ? Date.parse(a.updatedAt) : Date.parse(a.startsAt));
+  const startOf = (a: Announcement) => (a.startsAt === null ? Date.parse(a.createdAt) : Date.parse(a.startsAt));
   let best: Announcement | null = null;
   for (const a of all) {
     if (announcementPhase(a, now) !== "live") continue;
