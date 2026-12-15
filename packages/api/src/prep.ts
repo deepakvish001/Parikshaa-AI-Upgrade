@@ -1,6 +1,6 @@
 import { fitsRole, ROLE_SLUGS, type PrepRole } from "./prep-roles.js";
 import { randomBytes } from "node:crypto";
-import { candidateQuestion, scoreDeterministic, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { candidateQuestion, DEFAULT_LEARN_CONFIG, scoreDeterministic, type LearnConfig, type OrgId, type TextLanguage } from "@parikshaa/core";
 import {
   practiceLearner,
   practiceStaff,
@@ -56,7 +56,11 @@ import type { PrepPlus } from "./prep-plus.js";
  * the server alone, each under a key that makes paying it twice a no-op.
  */
 
-/** What each thing pays. Milestones are outside the daily cap. */
+/**
+ * What each thing pays, by default: a site's own rules are Learn's settings (0097, core learn-config.ts, whose
+ * DEFAULT_COINS equal these; prep.test.ts keeps them so). Milestones are outside the daily cap; the streak ladder
+ * stays here until the rewards migration (0101).
+ */
 export const COINS = {
   checkin: 1,
   solve: { easy: 10, medium: 15, hard: 20 } as Record<Difficulty, number>,
@@ -74,7 +78,7 @@ export const COINS = {
   ]),
 } as const;
 export const DAILY_COIN_CAP = 300;
-/** Days off a learner may take in a calendar month without breaking their streak. */
+/** Days off a learner may take in a calendar month without breaking their streak, by default (Learn's settings, 0097). */
 export const FREEZES_PER_MONTH = 2;
 /** A sprint's quiz is passed at this share right, in percent; below it, what was missed comes back as revision. */
 export const QUIZ_PASS_PERCENT = 70;
@@ -180,6 +184,8 @@ export class PrepService {
   readonly #visuals: VisualDocs;
   /** Learn's pictures (plan P23), listed once the lesson is open to the learner; null: none, each marker its alt. */
   readonly #media: LearnMedia | null;
+  /** Learn's settings (0097), read for the site's rules. */
+  readonly #learnConfig: (orgId: OrgId) => Promise<LearnConfig>;
 
   constructor(options: {
     practice: PracticeStore;
@@ -194,9 +200,12 @@ export class PrepService {
     now?: () => number;
     /** Learn's pictures (content-view.ts); the same as the practice service's. */
     media?: LearnMedia | null;
+    /** Learn's settings (0097): the freezes a month and the coins each step pays. Absent: the defaults (COINS, FREEZES_PER_MONTH). */
+    settings?: (orgId: OrgId) => Promise<LearnConfig>;
   }) {
     this.#practice = options.practice;
     this.#media = options.media ?? null;
+    this.#learnConfig = options.settings ?? (async () => DEFAULT_LEARN_CONFIG);
     this.#store = options.store;
     this.#plus = options.plus ?? null;
     this.#companyProblems = options.companyProblems ?? (async () => []);
@@ -231,6 +240,11 @@ export class PrepService {
       });
     }
     return new Set([...paid].filter((id) => !free.has(id)));
+  }
+
+  /** The site's streak and coin rules (Learn's settings, 0097). */
+  #rules(site: PracticeSite): Promise<LearnConfig> {
+    return this.#learnConfig(site.orgId);
   }
 
   /** A study plan needs Plus when the site sells it. */
@@ -570,7 +584,7 @@ export class PrepService {
     const first = await this.#store.markLessonDone(scope, lesson.id, new Date(this.#now()));
     await this.#store.completeItem(scope, lesson.id, new Date(this.#now()));
     if (!first) return NONE;
-    const rewards = [await this.#pay(site, learner, "lesson", COINS.lesson, `lesson:${lesson.id}`)];
+    const rewards = [await this.#pay(site, learner, "lesson", (await this.#rules(site)).coins.lesson, `lesson:${lesson.id}`)];
     rewards.push(...(await this.#milestones(site, learner)));
     return merge(rewards);
   }
@@ -582,7 +596,7 @@ export class PrepService {
     if (!MILESTONES.includes(rule)) {
       const start = Date.parse(`${this.#today()}T00:00:00+05:30`);
       const earned = await this.#store.earnedSince(site.orgId, learner.id, new Date(start), MILESTONES);
-      pay = Math.min(amount, Math.max(0, DAILY_COIN_CAP - earned));
+      pay = Math.min(amount, Math.max(0, (await this.#rules(site)).coins.dailyCap - earned));
       if (pay === 0) return NONE;
     }
     return (await this.#store.award(site.orgId, learner.id, { rule, amount: pay, key }, new Date(this.#now()))) ? { coins: pay, reasons: [rule] } : NONE;
@@ -591,14 +605,15 @@ export class PrepService {
   /** Modules and tracks finished, and streaks reached, each paid once. */
   async #milestones(site: PracticeSite, learner: Learner): Promise<Reward[]> {
     const state = await this.#state(site, learner);
+    const { coins } = await this.#rules(site);
     const rewards: Reward[] = [];
     for (const track of state.tracks) {
       const modules = this.#items(track, state);
       for (const [i, m] of modules.entries()) {
-        if (m.items.length > 0 && m.items.every((x) => x.status === "done")) rewards.push(await this.#pay(site, learner, "module", COINS.module, `module:${track.modules[i]!.id}`));
+        if (m.items.length > 0 && m.items.every((x) => x.status === "done")) rewards.push(await this.#pay(site, learner, "module", coins.module, `module:${track.modules[i]!.id}`));
       }
       const all = modules.flatMap((m) => m.items);
-      if (all.length > 0 && all.every((x) => x.status === "done")) rewards.push(await this.#pay(site, learner, "track", COINS.track, `track:${track.id}`));
+      if (all.length > 0 && all.every((x) => x.status === "done")) rewards.push(await this.#pay(site, learner, "track", coins.track, `track:${track.id}`));
     }
     const { current } = this.#streak(state);
     for (const [days, amount] of COINS.streak) if (current >= days) rewards.push(await this.#pay(site, learner, "streak", amount, `streak:${days}`));
@@ -626,10 +641,12 @@ export class PrepService {
     await this.#store.addCard(scope, problem.id, addDays(today, 1));
     // Solved after the tutor gave the worked solution: half the coins.
     const shown = this.#plus !== null && (await this.#plus.store.tutorHistory(scope, { problemId: problem.id })).some((e) => e.mode === "hint" && (e.hintLevel ?? 0) >= 4);
-    const solve = shown ? Math.floor(COINS.solve[problem.difficulty] / 2) : COINS.solve[problem.difficulty];
+    const { coins } = await this.#rules(site);
+    const full = { easy: coins.solveEasy, medium: coins.solveMedium, hard: coins.solveHard }[problem.difficulty];
+    const solve = shown ? Math.floor(full / 2) : full;
     const rewards = [await this.#pay(site, learner, shown ? "solve_after_solution" : "solve", solve, `solve:${problem.id}`)];
     const [potd] = await this.#store.potd(scope, today, today);
-    if (potd?.problemId === problem.id) rewards.push(await this.#pay(site, learner, "potd", COINS.potd, `potd:${today}`));
+    if (potd?.problemId === problem.id) rewards.push(await this.#pay(site, learner, "potd", coins.potd, `potd:${today}`));
     rewards.push(...(await this.#milestones(site, learner)));
     return merge(rewards);
   }
@@ -638,7 +655,8 @@ export class PrepService {
 
   async home(site: PracticeSite, learner: Learner) {
     const today = this.#today();
-    const checkin = await this.#pay(site, learner, "checkin", COINS.checkin, `checkin:${today}`);
+    const rules = await this.#rules(site);
+    const checkin = await this.#pay(site, learner, "checkin", rules.coins.checkin, `checkin:${today}`);
     const scope = practiceLearner(site.orgId, learner.id);
     const [state, coins, cards, potd, focus] = await Promise.all([
       this.#state(site, learner),
@@ -671,7 +689,7 @@ export class PrepService {
       continue: active ?? continuing[0] ?? null,
       solved: state.solved.size,
       frozenToday: state.frozen.has(today),
-      freezesLeft: Math.max(0, FREEZES_PER_MONTH - [...state.frozen].filter((d) => d.slice(0, 7) === today.slice(0, 7)).length),
+      freezesLeft: Math.max(0, rules.freezesPerMonth - [...state.frozen].filter((d) => d.slice(0, 7) === today.slice(0, 7)).length),
     };
   }
 
@@ -702,8 +720,9 @@ export class PrepService {
     const today = this.#today();
     const taken = await this.#store.freezes(scope);
     const thisMonth = taken.filter((d) => d.slice(0, 7) === today.slice(0, 7));
+    const { freezesPerMonth } = await this.#rules(site);
     if (!taken.includes(today)) {
-      if (thisMonth.length >= FREEZES_PER_MONTH) throw new PracticeError("limit_reached", `A month has ${FREEZES_PER_MONTH} days off; this month's are taken`);
+      if (thisMonth.length >= freezesPerMonth) throw new PracticeError("limit_reached", freezesPerMonth === 0 ? "This site gives no days off" : `A month has ${freezesPerMonth} days off; this month's are taken`);
       await this.#store.freeze(scope, today);
     }
     let moved = 0;
@@ -715,7 +734,7 @@ export class PrepService {
       moved = moves.length;
     }
     const used = thisMonth.length + (taken.includes(today) ? 0 : 1);
-    return { day: today, freezesLeft: Math.max(0, FREEZES_PER_MONTH - used), moved };
+    return { day: today, freezesLeft: Math.max(0, freezesPerMonth - used), moved };
   }
 
   // --- the end of a sprint ----------------------------------------------------------------------
@@ -802,7 +821,7 @@ export class PrepService {
         revise++;
       }
     }
-    const reward = passed ? await this.#pay(site, learner, "quiz", COINS.quiz, `quiz:${plan.id}:${sprint}`) : NONE;
+    const reward = passed ? await this.#pay(site, learner, "quiz", (await this.#rules(site)).coins.quiz, `quiz:${plan.id}:${sprint}`) : NONE;
     return { score, total: asked.length, passed, wrong: wrong.map((p) => p.slug), revise, reward };
   }
 
@@ -1340,7 +1359,7 @@ export class PrepService {
 
   async coins(site: PracticeSite, learner: Learner) {
     const { balance, history } = await this.#store.coins(practiceLearner(site.orgId, learner.id), 100);
-    return { balance, dailyCap: DAILY_COIN_CAP, history: history.map(({ rule, amount, createdAt }) => ({ rule, amount, at: createdAt })) };
+    return { balance, dailyCap: (await this.#rules(site)).coins.dailyCap, history: history.map(({ rule, amount, createdAt }) => ({ rule, amount, at: createdAt })) };
   }
 
   /** Where titles and usernames come from (Prep's ratings and profiles), once that service exists. */
