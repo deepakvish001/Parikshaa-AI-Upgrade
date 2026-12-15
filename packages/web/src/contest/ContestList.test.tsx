@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ContestList } from "./ContestList.tsx";
-import { at, CARD, fakeApi, renderApp, SESSION_KEY, setWidth, SITE, violations, wrap } from "./testing.tsx";
+import { at, CARD, fakeApi, renderApp, SESSION_KEY, setWidth, SITE, SLUG, violations, wrap } from "./testing.tsx";
 
 /**
  * L1, the list (CONTEST.md §3.1): upcoming, live and past contests as cards with the time in IST, the length and
@@ -88,6 +88,14 @@ describe("the list of contests", () => {
     expect(screen.queryByRole("navigation", { name: "Contest pages" })).not.toBeInTheDocument();
     // Learn's shell keeps its own theme.
     expect(document.documentElement.getAttribute("data-theme")).toBeNull();
+    // A card's link is a load of the contest's address, not a move inside Learn: only a load brings the contest app.
+    const link = screen.getByRole("link", { name: "Weekly Round 13" });
+    expect(link).toHaveAttribute("href", `/practice/${SITE}/contest/${SLUG}`);
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+    link.addEventListener("click", (e) => e.preventDefault(), { once: true });
+    const before = window.location.pathname;
+    link.dispatchEvent(click);
+    expect(window.location.pathname).toBe(before);
   });
 
   it.each([1440, 390, 320])("has nothing axe finds serious at %i px, in both themes", async (width) => {

@@ -10,6 +10,7 @@ import {
   type CompanyCard,
   type CompanyTarget,
   type ContestSummary,
+  type ProctoredContestCard,
   type Credits,
   type Home,
   type Learner,
@@ -241,6 +242,10 @@ export const useTargets = (): UseQueryResult<readonly CompanyTarget[]> => useLea
 
 /** The site's contests: upcoming, running and past. Open to anyone. */
 export const useContests = (): UseQueryResult<readonly ContestSummary[]> => useLearnQuery(["contests"], (client) => client.contests(), { session: false });
+
+/** The site's proctored contests, with the learner's registration in each (Aaj's next contest, CONTEST.md §8.4 #4). */
+export const useProctoredContests = (): UseQueryResult<readonly ProctoredContestCard[]> =>
+  useLearnQuery(["proctored-contests"], (client) => client.proctoredContests(), { staleTime: 60_000 });
 
 /** A problem's submissions by this learner, newest first; nothing is read without a problem. */
 export const useSubmissions = (slug: string | null): UseQueryResult<readonly Submission[]> =>

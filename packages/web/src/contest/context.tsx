@@ -117,12 +117,19 @@ export function ContestProvider({ site, baseUrl = "/api", embedded = false, chil
   const navigate = useCallback(
     (path: string, options: { readonly replace?: boolean } = {}) => {
       const to = contestHref(site, path);
+      // Inside Learn's shell (the list, §8.4 #1) the contest app is not mounted: PracticeRoot chose Learn at load, and
+      // only a load of the contest's address brings the contest app.
+      if (embedded) {
+        if (options.replace === true) window.location.replace(to);
+        else window.location.assign(to);
+        return;
+      }
       if (options.replace === true) window.history.replaceState(null, "", to);
       else window.history.pushState(null, "", to);
       window.dispatchEvent(new Event("parikshaa:contest-navigate"));
       window.scrollTo?.(0, 0);
     },
-    [site],
+    [site, embedded],
   );
 
   const value = useMemo<ContestScope>(() => {
@@ -142,14 +149,15 @@ export function ContestProvider({ site, baseUrl = "/api", embedded = false, chil
       navigate,
       href: (path) => contestHref(site, path),
       follow: (path) => (event) => {
-        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        // Embedded, the link's own load opens the contest app (navigate above).
+        if (embedded || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         navigate(path);
       },
       theme,
       setTheme,
     };
-  }, [site, baseUrl, token, signIn, signOut, pathname, search, navigate, theme, setTheme]);
+  }, [site, baseUrl, token, signIn, signOut, pathname, search, navigate, theme, setTheme, embedded]);
   return <Scope.Provider value={value}>{children}</Scope.Provider>;
 }
 
