@@ -8,7 +8,7 @@ screens ka poora likha hua note hai, taaki agla session bina images ke bhi jaane
 hubahu layout nahi. Content me TUF ka koi text ya test nahi (LEARN-HANDOFF §1, niyam 9). Screenshots repo me nahi rakhe (unme ek
 asli user ka naam aur ek shikshak ka chehra hai). Hamara design ka sach [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) hi rahega.
 
-Aage ke images aayein to isi file ke ant me naya set (jaise "Set 3") jodo. Set 2b (screens 21–40) aur Set 2c (41–51) neeche hain.
+Aage ke images aayein to isi file ke ant me naya set (jaise "Set 3") jodo. Set 2b (screens 21–40), Set 2c (41–51) aur Set 2d (Planly ki screen recording) neeche hain.
 
 ## 1. Saare screens ka dhaancha (app shell)
 
@@ -361,3 +361,60 @@ Upar se neeche:
 16. Account: purchases, AI kharcha, login history (contest ke device niyam ke saath), connected apps, danger zone.
 17. Help center: search + categories → bug report → insaan.
 18. Hall of Fame / placement stories (consent ke saath), TPO kaam se jodo.
+
+# Set 2d (owner ki screen recording, 15 Dec 2026, 76 second)
+
+Recording me awaaz nahi. Shuru me Blogs page, phir Planly ka landing (bina login), jisme **7 step ka apne aap chalne wala
+demo** hai. Har step par dayen panel me pehle ek italic tagline aati hai (fade), phir us step ka chhota animated UI; bayen
+stepper me active step safed ho jaata aur neeli dot line par neeche sarakti hai. Ye kram chakkar me dobara shuru hota hai.
+
+## 27. Blogs page aur bina-login shell (recording ka shuru)
+
+- Blogs: upar search ("tags, categories..."), "Share +", filter chips (All, Interview), "Featured blogs" aur "Latest blogs"
+  list (tag chips, title, 2 line ka saar, views · padhne ke minute), dayen ek promo banner.
+- Bina login sidebar: neeche "Contact support", "See plans and pricing", "Log in / Sign up"; top bar dayen search, aag, "+ Plus"
+  button. Sidebar me "My Space" ke andar items band (dhoosar) dikhte.
+
+## 28. Planly demo ke 7 step, frame dar frame
+
+1. **About you** (tagline: "batao aap kaun ho, plan aapke aas-paas banega"): wahi 4 sawaal pills me; cursor khud ek-ek jawab
+   chunta dikhta (Software Engineer → 0–2 saal → FAANG/product → India), mascot kone me.
+2. **Understanding your goals** (tagline: "aapke jawab saaf disha bante"): card "Creating your *personalized* roadmap",
+   "Getting ready...", mascot laptop par; 5 kadam ki checklist jo ek-ek karke neele tick hoti: Understanding your goals →
+   Estimating preparation time → Arranging the topics (chal raha, highlighted row) → Organising into sprints → Crafting your
+   plan. Phir **"Your personalised roadmap is ready"** card: plan ka naam (SDE Interview Preparation), chaar khaane (Start
+   date, End date, Total sprints, Duration 90 days), "Go to Dashboard >".
+3. **Personalised weekly sprints** (tagline: "bada lakshya halka lagta, ek sprint ek baar"): 5 sprint rows: "Sprint N" pill +
+   topic (Arrays/Strings/Hashing; Sorting & Binary Search; Linked Lists, Stacks & Queues; Trees & BST; Graphs & DP), status
+   tag (Completed / In progress / Upcoming), "Est. 12h–18h", chevron.
+4. **Solve & Practice**: Sprint 1 khulta: Day 1 (Est. 2h 15m, "Today" tag, neela →) ke andar 4 task (concept seekho, problem,
+   problem, "edge cases dekho aur notes save karo"), har ek ke minute; Day 2–7 ki rows (Day 3 = "Day off"), neeche "Wrap up your
+   sprint" + "Complete sprint" button, aur "Day 7 poora karo to personalised wrap-up banega".
+5. **Track your time** (tagline: "kam andaaza, zyada imaandar padhai ka samay"): problem workspace ke upar patti: "Task 2 / 4"
+   dropdown, "Day · 4h 20m", chalta timer (18:03 → 18:05), pause, star. Dropdown khulne par "Today's task": pehla kaata hua
+   (22m), doosra "In progress" (18m), baaki do aage. Editor me 2 tabs, C++, Run, Submit.
+6. **Progress tracker** (tagline: "chhoti jeet milkar asli pragati"): "Sprint 3 · Day 4" card, "1 / 4 topics", 4 task har ek ke
+   minute, pehla hara tick; phir sab hare. Phir tagline "har task dikhne wali raftaar" aur **plan dashboard**: plan naam,
+   "Started on · Currently on Sprint 3", "View your plan"; OVERALL PROGRESS gol ring 46% (Sprints 2/6, Topics 68/148, Time 41h
+   35m / 90h); SPRINT PROGRESS (Day 1–3 tick, Day 4 aaj, 5–7 aage, sprint badalne ke teer); TODAY'S TASK list (Est. minute);
+   TODAY'S PROGRESS (Tasks 0/4, Time spent, Scheduled 2h, Progress %); neeche "Est. completion" tareekh + "Continue where you
+   left off >".
+7. **Missed a Day/Task?** (tagline: "din chhoota? Planly sambhalne me madad karta"): card me do button: **"Adjust plan"** aur
+   **"Take a break"** (cursor dono par jaata); neeche "Sprints completed 2 of 6" aur "Est. completion 30 Aug 2026".
+
+- Puri demo ke neeche "Create my plan →" aur "3 minute se kam" hamesha dikhta.
+
+## 29. Recording se seekh
+
+- Feature ko **khud chalta hua demo** dikhata hai: user ko padhna nahi padta, har step 5–8 second me samajh aata.
+- Plan = goals → sprints (hafte) → din → task (minute), aur har star par andaaza + status. Din chhoote to "plan badlo" ya
+  "break lo", aur khatam hone ki tareekh khud aage-peeche.
+- Practice ke andar hi plan ka timer aur "aaj ke task" ka dropdown, taaki plan aur padhai ek jagah rahein.
+
+## 30. Set 2d ke sujhaav (owner ki haan ke baad hi)
+
+19. Hamare Learn track/plan ke liye sprint → din → task dhaancha, har star par andaaza aur status; din chhootne par "plan
+    adjust" ya "break".
+20. Plan ka dashboard: overall ring, sprint ke din, aaj ke task, aaj ki pragati, khatam hone ki tareekh, "jahan chhoda".
+21. Workspace me "Task x / y" + aaj ka timer.
+22. Naye feature ki landing par apne aap chalne wala chhota demo (asli UI, nakli data).
