@@ -22,6 +22,8 @@ const Campus = lazy(() => import("./Campus.tsx").then((m) => ({ default: m.Campu
 const Analytics = lazy(() => import("./PrepAnalytics.tsx").then((m) => ({ default: m.PrepAnalyticsPanel })));
 // The bulk content upload (plan row 141, part B): a few times a term.
 const BulkUpload = lazy(() => import("./BulkUpload.tsx").then((m) => ({ default: m.BulkUpload })));
+// Learn's settings (migration 0097): which screens learners see, and the streak and coin rules. Set now and then.
+const LearnSettings = lazy(() => import("./LearnSettings.tsx").then((m) => ({ default: m.LearnSettings })));
 
 /**
  * A practice site (ROADMAP §15): the organisation's problems at
@@ -32,6 +34,7 @@ const BulkUpload = lazy(() => import("./BulkUpload.tsx").then((m) => ({ default:
 
 type Tab =
   | "site"
+  | "learn"
   | "analytics"
   | "problems"
   | "tracks"
@@ -73,6 +76,7 @@ const CONTENT_TABS: ReadonlySet<Tab> = new Set(["problems", "tracks", "lessons",
 export function PracticePanel({ client, can, onProctoredContests }: { client: ConsoleClient; can: PracticeCan; onProctoredContests?: () => void }) {
   const all: [Tab, string][] = [
     ["site", "Site"],
+    ["learn", "Learn settings"],
     ["analytics", "Analytics"],
     ["problems", "Problems"],
     ["tracks", "Tracks"],
@@ -108,6 +112,11 @@ export function PracticePanel({ client, can, onProctoredContests }: { client: Co
           <SiteSettings client={client} canManage={can.manage} />
           {can.manage ? <SignInSettings client={client} /> : null}
         </>
+      ) : null}
+      {tab === "learn" ? (
+        <Suspense fallback={<p className="notice">Loading…</p>}>
+          <LearnSettings client={client} canManage={can.manage} />
+        </Suspense>
       ) : null}
       {tab === "problems" ? <Problems client={client} can={can.content} canBank={can.bank} canLink={can.read} canReview={can.review === true} /> : null}
       {tab === "tracks" ? (
