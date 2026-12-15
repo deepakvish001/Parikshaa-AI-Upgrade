@@ -451,6 +451,15 @@ export class ContestService {
       this.forgetClock(actor.orgId, after.examId);
     }
     await this.#o.exams.recordAudit(actor, "contest.changed", id, { before: settingsOf(before), after: settingsOf(after) });
+    // Addresses added to a scheduled contest's list are invited now, each once: those already on it were at scheduling.
+    if (after.state === "scheduled" && after.eligibility.kind === "list") {
+      const had = new Set(before.eligibility.kind === "list" ? before.eligibility.emails.map(normalEmail) : []);
+      const added = after.eligibility.emails.filter((e) => !had.has(normalEmail(e)));
+      if (added.length > 0) {
+        const invited = await this.#invite(actor.orgId, after, added);
+        await this.#o.exams.recordAudit(actor, "contest.invited", id, { added: added.length, invited: invited.sent, notInvited: invited.failed });
+      }
+    }
     return this.#view(actor.orgId, after);
   }
 
@@ -681,7 +690,8 @@ export class ContestService {
     const moved = await this.#contests.move(this.#scope(actor), id, "draft", "scheduled", actor.id, new Date(this.#now()));
     if (moved === null) throw new ContestError(409, "stale", "The contest changed while it was being scheduled");
     this.forgetClock(actor.orgId, contest.examId);
-    await this.#o.exams.recordAudit(actor, "contest.scheduled", id, { startsAt: moved.startsAt, endsAt: moved.endsAt });
+    const invited = moved.eligibility.kind === "list" ? await this.#invite(actor.orgId, moved, moved.eligibility.emails) : null;
+    await this.#o.exams.recordAudit(actor, "contest.scheduled", id, { startsAt: moved.startsAt, endsAt: moved.endsAt, ...(invited === null ? {} : { invited: invited.sent, notInvited: invited.failed }) });
     return this.#view(actor.orgId, moved);
   }
 
@@ -768,6 +778,50 @@ export class ContestService {
     const told = await this.#tell(actor.orgId, moved, `New time: ${moved.title}`, `${moved.title} now starts at ${ist(moved.startsAt)} (IST), ${minutes} minutes later.\n\n${reason}`);
     await this.#o.exams.recordAudit(actor, "contest.postponed", id, { minutes, reason, startsAt: moved.startsAt, extended: extended.extended, notExtended: extended.failed.length, told });
     return this.#view(actor.orgId, moved);
+  }
+
+  /**
+   * Invite a scheduled list-contest's addresses again (the console's Send again): every address on its list, mailed once
+   * each (best effort). The contest shows in Learn to each of them once they sign in with that address, mailed or not.
+   */
+  async sendInvites(actor: Actor, id: string): Promise<{ readonly sent: number; readonly failed: number; readonly mailer: boolean }> {
+    this.#require(actor, "content:publish");
+    const contest = await this.#get(actor, id);
+    if (contest.state !== "scheduled") throw new ContestError(409, "invalid_state", `Invitations go out for a scheduled contest; this one is ${contest.state}`);
+    if (contest.eligibility.kind !== "list") throw new ContestError(409, "not_a_list", "Only a contest for a list of addresses sends invitations");
+    const invited = await this.#invite(actor.orgId, contest, contest.eligibility.emails);
+    await this.#o.exams.recordAudit(actor, "contest.invited", id, { again: true, invited: invited.sent, notInvited: invited.failed });
+    return invited;
+  }
+
+  /**
+   * Email each address its invitation: the contest, its time in IST and its link on the organisation's practice site.
+   * Best effort: a failed address is counted and warned of, never fatal. Each address once (no duplicates in a list).
+   */
+  async #invite(orgId: OrgId, contest: ContestRecord, emails: readonly string[]): Promise<{ sent: number; failed: number; mailer: boolean }> {
+    const mailer = this.#o.mailer;
+    if (mailer === null) return { sent: 0, failed: 0, mailer: false };
+    const site = await this.#o.practiceStore.siteOf(orgId);
+    const base = this.#o.publicUrl.replace(/\/$/, "");
+    const link = site === null ? base : `${base}/practice/${encodeURIComponent(site.slug)}/contest/${encodeURIComponent(contest.slug)}`;
+    const text = [
+      `You are invited to ${contest.title}.`,
+      `It starts at ${ist(contest.startsAt)} (IST) and ends at ${ist(contest.endsAt)} (IST).`,
+      `Sign in with this email address to see it in your contests and register:\n${link}`,
+      "If you did not expect this, you can ignore this email.",
+    ].join("\n\n");
+    let sent = 0;
+    let failed = 0;
+    for (const to of [...new Map(emails.map((e) => [normalEmail(e), e.trim()])).values()]) {
+      try {
+        await mailer.send(emailOf(to, `Invitation: ${contest.title}`, text));
+        sent += 1;
+      } catch (error) {
+        failed += 1;
+        this.#o.warn?.(`A contest invitation failed: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+    return { sent, failed, mailer: true };
   }
 
   /** Email those registered (best effort: the contest's page says the same). How many were told. */
@@ -1212,7 +1266,10 @@ export class ContestService {
 
   async learnerList(access: LearnerAccess) {
     const orgId = access.site.orgId;
-    const listed = await this.#contests.learnerList(this.#learnerScope(access), LIST_LIMIT);
+    // A contest for a list of addresses, some domains or a class shows to a signed-in learner it lets in, even when its
+    // invitation email never came; the rule's lists stay in the database (contest-store learnerList).
+    const who = access.learner === null ? null : { email: access.learner.email, classIds: await this.#contests.classIdsOf(staffScope(orgId), access.learner.email) };
+    const listed = await this.#contests.learnerList(this.#learnerScope(access), LIST_LIMIT, who);
     const counts = await this.#contests.counts(staffScope(orgId), listed.map((c) => c.id));
     const mine = access.learner === null ? new Map<string, RegistrationRecord>() : await this.#contests.registrationsOf(this.#learnerScope(access), access.learner.id);
     return {
@@ -2132,6 +2189,9 @@ export function maskContact(channel: "email" | "phone", contact: string): string
 /** HMAC-SHA256 under a key derived from the server's key for this use alone, hex. */
 const createHmacHex = (key: string, text: string): string =>
   createHmac("sha256", createHmac("sha256", key).update("parikshaa-guardian-links").digest()).update(text).digest("hex");
+
+/** An address as a list compares it: trimmed, without case. */
+const normalEmail = (email: string): string => email.trim().toLowerCase();
 
 /** A plain email: its text, and the same as HTML, each paragraph escaped. */
 function emailOf(to: string, subject: string, text: string) {

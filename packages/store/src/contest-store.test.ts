@@ -133,6 +133,23 @@ describe("ContestStore: the contest", () => {
     expect(cancelled).toMatchObject({ state: "cancelled", endedBy: "u-owner", endReason: "Not needed" });
   });
 
+  it("lists an open contest when listed, and a ruled one, listed or not, only to those its rule lets in", async () => {
+    const at = new Date();
+    await db.exec(`RESET ROLE; INSERT INTO exams (org_id, id, title, definition) VALUES ('org-a', 'exam-3', 'C', '{}'), ('org-a', 'exam-4', 'D', '{}'), ('org-a', 'exam-5', 'E', '{}'); SET ROLE parikshaa_app;`);
+    await make("ct-1", "open-listed", "exam-1", { eligibility: { kind: "open" } });
+    await make("ct-2", "open-unlisted", "exam-2", { eligibility: { kind: "open" }, visibility: "unlisted" });
+    await make("ct-3", "invited-unlisted", "exam-3", { eligibility: { kind: "list", emails: [" Asha@Mail.com "] }, visibility: "unlisted" });
+    await make("ct-4", "college-only", "exam-4", { eligibility: { kind: "domains", domains: ["@college.edu.in"] } });
+    await make("ct-5", "class-only", "exam-5", { eligibility: { kind: "class", classId: "cls-1" } });
+    for (const id of ["ct-1", "ct-2", "ct-3", "ct-4", "ct-5"]) await contests.move(staffScope(A), id, "draft", "scheduled", "u", at);
+    const learner = practiceLearner(A, "l-1");
+    const slugs = async (who: { email: string; classIds: string[] } | null) => (await contests.learnerList(learner, 10, who)).map((c) => c.slug).sort();
+    expect(await slugs(null)).toEqual(["open-listed"]);
+    expect(await slugs({ email: "asha@mail.com", classIds: [] })).toEqual(["invited-unlisted", "open-listed"]);
+    expect(await slugs({ email: "ravi@college.edu.in", classIds: ["cls-1"] })).toEqual(["class-only", "college-only", "open-listed"]);
+    expect(await slugs({ email: "ravi@sub.college.edu.in", classIds: [] })).toEqual(["open-listed"]);
+  });
+
   it("shows a learner a scheduled, listed contest, never a draft, and never its list of addresses", async () => {
     await make();
     await make("ct-2", "november-cup", "exam-2", { startsAt: "2026-11-20T10:00:00.000Z", endsAt: "2026-11-20T12:00:00.000Z" });
@@ -148,8 +165,13 @@ describe("ContestStore: the contest", () => {
     const seen = await contests.bySlug(learner, "december-cup");
     expect(seen).toMatchObject({ slug: "december-cup", eligibilityKind: "list" });
     expect(JSON.stringify(seen)).not.toContain("one@college.edu.in");
-    expect((await contests.learnerList(learner, 10)).map((c) => c.slug)).toEqual(["december-cup", "november-cup"]);
-    expect(await contests.learnerList(practiceLearner(B, null), 10)).toEqual([]);
+    // Both are for a list of addresses: shown to an address on it (any case), to nobody else, never signed out.
+    const one = { email: "One@College.edu.in", classIds: [] };
+    expect((await contests.learnerList(learner, 10, one)).map((c) => c.slug)).toEqual(["december-cup", "november-cup"]);
+    expect(JSON.stringify(await contests.learnerList(learner, 10, one))).not.toContain("one@college.edu.in");
+    expect(await contests.learnerList(learner, 10, { email: "two@college.edu.in", classIds: [] })).toEqual([]);
+    expect(await contests.learnerList(practiceLearner(A, null), 10)).toEqual([]);
+    expect(await contests.learnerList(practiceLearner(B, null), 10, one)).toEqual([]);
 
     const summaries = await contests.summaries(staffScope(A));
     expect(summaries.map((s) => [s.id, s.problems, s.registered, s.openCases])).toEqual([

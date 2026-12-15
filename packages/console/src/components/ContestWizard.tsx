@@ -1087,7 +1087,12 @@ function Eligibility({ client, form: f, set, problems: p }: { client: ConsoleCli
         </Field>
       ) : null}
       {f.eligibility === "list" ? (
-        <Field id="ct-emails" label="Addresses" note={`One a line, or pasted from a spreadsheet's column. ${plural(lines(f.emails).length, "address", "addresses")}.`} problem={p["emails"]}>
+        <Field
+          id="ct-emails"
+          label="Addresses"
+          note={`One a line, or pasted from a spreadsheet's column. ${plural(lines(f.emails).length, "address", "addresses")}. Only these may take it and see it: when it is scheduled each is emailed an invitation (one added later gets its own), and sees it in Learn's contests once signed in with that address, even if the email never arrives. Listed or unlisted, nobody else sees it.`}
+          problem={p["emails"]}
+        >
           {(a) => <textarea {...a} value={f.emails} onChange={(e) => set("emails", e.target.value)} />}
         </Field>
       ) : null}

@@ -642,17 +642,32 @@ export class ContestStore {
     return row === undefined ? null : learnerContestOf(row);
   }
 
-  /** The listed contests a learner sees: live and upcoming first (soonest first), then past ones (latest first), at most `limit`. */
-  async learnerList(scope: PracticeScope, limit: number): Promise<readonly LearnerContestRecord[]> {
+  /**
+   * The contests a learner sees: live and upcoming first (soonest first), then past ones (latest first), at most `limit`.
+   * An open contest when listed. One with a rule (a list of addresses, domains, a class) only to a signed-in learner
+   * the rule lets in (`who`: their address and classes), whether listed or not, so an invited learner finds it in
+   * Learn even when the invitation email never came; to nobody else, and never while signed out. The rule's lists are
+   * compared here, in the database, and never read out (§4.1): the learner's columns carry only the rule's kind.
+   */
+  async learnerList(scope: PracticeScope, limit: number, who: { readonly email: string; readonly classIds: readonly string[] } | null = null): Promise<readonly LearnerContestRecord[]> {
     const rows = await run(this.#sql, scope, (tx) =>
       tx.query(
         `SELECT ${LEARNER_COLUMNS} FROM exam_contests
-          WHERE org_id = $1 AND visibility = 'listed' AND state NOT IN ('draft', 'cancelled')
+          WHERE org_id = $1 AND state NOT IN ('draft', 'cancelled')
+            AND (
+              (coalesce(eligibility->>'kind', 'open') = 'open' AND visibility = 'listed')
+              OR ($3::text IS NOT NULL AND eligibility->>'kind' = 'list'
+                  AND EXISTS (SELECT 1 FROM jsonb_array_elements_text(eligibility->'emails') e WHERE lower(btrim(e)) = lower(btrim($3::text))))
+              OR ($3::text IS NOT NULL AND eligibility->>'kind' = 'domains'
+                  AND EXISTS (SELECT 1 FROM jsonb_array_elements_text(eligibility->'domains') d
+                               WHERE lower(regexp_replace(btrim(d), '^@', '')) = lower(btrim(substring($3::text from '[^@]*$')))))
+              OR ($3::text IS NOT NULL AND eligibility->>'kind' = 'class' AND eligibility->>'classId' = ANY($4::text[]))
+            )
           ORDER BY (state IN ('scheduled', 'live')) DESC,
                    CASE WHEN state IN ('scheduled', 'live') THEN starts_at END ASC,
                    starts_at DESC, id
           LIMIT $2`,
-        [scope.orgId, Math.max(1, Math.floor(limit))],
+        [scope.orgId, Math.max(1, Math.floor(limit)), who?.email ?? null, [...(who?.classIds ?? [])]],
       ),
     );
     return rows.map(learnerContestOf);
