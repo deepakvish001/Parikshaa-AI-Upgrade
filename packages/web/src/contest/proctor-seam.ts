@@ -15,25 +15,19 @@ import { syncClock } from "./time.ts";
  * {@link ProctorView}: whether the page is in full screen and how many exits counted, whether the screen share and
  * camera still run, a second screen, the network, and the server's last beat.
  *
- * The detectors themselves are lane C2's (`proctor/*`, `useStrictProctoring`). Until they are wired in, the contest
- * page runs {@link usePageProctor}: the least the pages cannot do without (full screen and its overlay, the share and
- * the camera stopping, the beat every 15 s that carries warnings, pauses and the board's version back). Its events are
- * full screen's (exits, returns; leaving the workspace, a reload and the automatic submit among them), the share's and
- * the camera's stopping and starting, and the network's, so what the overlay counts is what the server counts (core
- * `countedExit`). The exits counted are kept on the device under the attempt, and an event the network did not take
- * waits there too until it goes (§6.7), with the keys and shapes lane C2 uses. It takes no photo, no picture of the
- * screen and no look at the face, and guards no paste: a contest that asks for one of those does not open here
- * ({@link seamGaps}). Wiring C2 means returning a ProctorView from `useStrictProctoring` and calling it in
- * ContestLive.tsx in place of this one, and dropping the `seamGaps` block there: nothing else on the pages changes.
+ * The detectors themselves are lane C2's (`proctor/*`, `useStrictProctoring`); the contest page runs them through
+ * {@link useContestProctor}, which gives the pages the {@link ProctorView} they read: `fullscreen` is the negation of
+ * strict.fullscreen?.show, `exits` = strict.fullscreen?.counted, `screenShare` and `camera` from strict.screenShared and
+ * strict.cameraOn ("not_needed" when the policy asks for neither), `secondScreen` and `online` as they are, `beat` = the
+ * last answer its `onAnswer` gave, `reshare` = strict.shareAgain() resolving to null, `restartCamera`, `expectExit`,
+ * `allowPaste` = strict.noteCopy, `report(events)` = strict.report(kind, detail) for each, `flush` = strict.flush.
+ * `leave` and `closed` are its own: leaving full screen the way a learner does, so C2's watch counts it, and letting the
+ * exits kept on the device go once the attempt is submitted. Its `onAutoSubmit` is left out: ContestLive submits at the
+ * limit itself. Only what the contest's policy asks for runs.
  *
- * Lane C2's `useStrictProctoring(transport, policy, phase, options)` gives the same facts by other names; the view is
- * then: `fullscreen` = !(strict.fullscreen?.show ?? false), `exits` = strict.fullscreen?.counted ?? 0, `screenShare` =
- * strict.screenShared === null ? "not_needed" : on/off, `camera` likewise from strict.cameraOn, `secondScreen` and
- * `online` as they are, `beat` = the last answer its `onAnswer` gave, `reshare` = strict.shareAgain() resolving to
- * null, `restartCamera` = strict.restartCamera, `expectExit` as it is, `allowPaste` = strict.noteCopy, `report(events)`
- * = strict.report(kind, detail) for each, `flush` = strict.flush. `leave` and `closed` have no match there yet: its
- * full-screen watch counts a leaving on the next load instead (its memory says full screen, the page is out of it), and
- * keeps the count after a submit. Its `onAutoSubmit` is left out: ContestLive submits at the limit itself.
+ * {@link usePageProctor} is the page's own minimum from before C2 was joined (full screen and its overlay, the share and
+ * the camera stopping, the beat): kept for its tests and as the shape the view was first written against. The exits
+ * counted are kept on the device under the attempt, with the keys and shapes lane C2 uses.
  *
  * Everything here is the page's own report, which a changed browser could forge; the server keeps its own observations
  * apart, and a person weighs all of it.
@@ -192,7 +186,7 @@ const localStore = (): Storage | null => {
   }
 };
 
-/** The page's own minimum, until lane C2's detectors are wired (see the module's note). */
+/** The page's own minimum from before lane C2's detectors were joined (see the module's note); the page runs {@link useContestProctor}. */
 export function usePageProctor({ transport, policy, media, phase, deviceId, letter, eye, attemptId, storage: given }: ProctorOptions): ProctorView {
   const storage = given === undefined ? localStore() : given;
   const counted = useRef<number | null>(null);
@@ -513,8 +507,8 @@ export function usePageProctor({ transport, policy, media, phase, deviceId, lett
 }
 
 /**
- * The system check's face test (§2.1 step 3): load the face model and count the faces in the camera's picture. Lane
- * C2's face-model.ts fills it when wired; until then the check says it is not available on this site yet.
+ * The system check's face test (§2.1 step 3): load the face model and count the faces in the camera's picture (lane
+ * C2's face-model.ts, through proctor/face.ts). Null would make the check say it is not available on this site.
  */
 export type FaceProbe = (video: HTMLVideoElement) => Promise<{ readonly loaded: boolean; readonly faces: number }>;
 /** Lane C2's probe (proctor/face.ts): the face model loads only when it is called (its chunk is lazy). */

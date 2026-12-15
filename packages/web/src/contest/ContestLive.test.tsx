@@ -43,7 +43,7 @@ const BRIEF = `GET /practice/${SITE}/proctored-contests/${SLUG}`;
 const ENTER = `POST /practice/${SITE}/proctored-contests/${SLUG}/enter`;
 const ATTEMPT = "GET /attempts/me/contest";
 
-/** Strict as far as this page can proctor it (proctor-seam.ts seamGaps): the camera for the photo ID, the screen. */
+/** Strict without the photos, screen pictures, face check and paste guard (those are lane C2's, tested in proctor/*): the camera for the photo ID, the screen. */
 const STRICTISH = { ...PROCTORING_PRESETS.strict, snapshotEverySeconds: null, screenSnapshotEverySeconds: null, faceCheck: false, clipboard: "record" as const };
 /** Registered, the system check run. */
 const CHECKED = { ...REGISTERED, checkedAt: new Date().toISOString(), checkOk: true };
