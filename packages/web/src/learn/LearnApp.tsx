@@ -38,6 +38,8 @@ const Workspace = lazy(() => import("./LearnWorkspace.tsx").then((m) => ({ defau
 const EditorialPage = lazy(() => import("./LearnEditorial.tsx").then((m) => ({ default: m.EditorialPage })));
 // The courses (courses.ts): the Courses page, a course's page and Aaj in launch mode, one chunk.
 const Courses = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.Courses })));
+// Learn's announcement (migration 0098): the quiet line above the page, with its CSS; nothing shows until it comes.
+const LearnBanner = lazy(() => import("./LearnBanner.tsx").then((m) => ({ default: m.LearnBanner })));
 const Course = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.Course })));
 const LaunchToday = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.LaunchToday })));
 // A screen marked "Soon" (rare, so off the shell's chunk): with the courses, where its way home usually leads.
@@ -391,6 +393,9 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
             <div className="ln-page" key={route ?? "none"}>
               {noticeLine}
               <VerifyBanner />
+              <Suspense fallback={null}>
+                <LearnBanner />
+              </Suspense>
               {waiting ? <Loading /> : <Page route={route} path={path} config={config} />}
             </div>
             {rail === null ? null : (

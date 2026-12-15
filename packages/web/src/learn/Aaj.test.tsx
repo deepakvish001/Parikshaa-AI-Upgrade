@@ -270,8 +270,8 @@ describe("Aaj's other states", () => {
     const nav = screen.getByRole("navigation", { name: "Learn menu" });
     expect(within(nav).getByRole("link", { name: /Sign in/ })).toHaveAttribute("href", "/practice/demo/signin");
     await act(async () => undefined);
-    // Open to anyone: the contests, and whether AI is on (its "Soon").
-    expect(api.calls.filter((c) => c.path !== "/practice/demo/contests" && c.path !== "/practice/demo/plus")).toEqual([]);
+    // Open to anyone: the contests, whether AI is on (its "Soon"), and the announcement (asked without a session).
+    expect(api.calls.filter((c) => c.path !== "/practice/demo/contests" && c.path !== "/practice/demo/plus" && !(c.path === "/practice/demo/announcement" && c.auth === null))).toEqual([]);
     expect(await violations(container)).toEqual([]);
   });
 

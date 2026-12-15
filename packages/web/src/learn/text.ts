@@ -46,6 +46,8 @@ export const T = {
   askSahayak: ["Ask Sahayak", "Sahayak kholo", "सहायक खोलें"],
   sahayak: ["Sahayak", "Sahayak", "सहायक"],
   close: ["Close", "Band karo", "बंद करें"],
+  announcement: ["Announcement", "Announcement", "घोषणा"],
+  closeAnnouncement: ["Close this announcement", "Ye announcement band karo", "यह घोषणा बंद करें"],
   more: ["More", "Aur", "और"],
   options: ["More options", "Aur vikalp", "और विकल्प"],
   menu: ["Menu", "Menu", "मेन्यू"],
