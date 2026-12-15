@@ -1,6 +1,7 @@
+import { randomInt } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { hashPassword } from "@parikshaa/api/passwords";
-import { confirmEmail, ContestApi, moveStart, seedContest, SUM_SOLUTION, SUM_WRONG, type SeededContest } from "../src/contest-seed.js";
+import { confirmEmail, ContestApi, moveStart, registerCandidate, seedContest, seedLearners, SUM_SOLUTION, SUM_WRONG, type SeededContest } from "../src/contest-seed.js";
 import { consentDevicesIdentity, contestLaunch, fakeScreenShare, writeCode } from "./contest-support.js";
 
 /**
@@ -35,6 +36,29 @@ async function attemptOf(page: Page, slug: string): Promise<{ attemptId: string;
   return { attemptId: session.attemptId, token: session.token, device };
 }
 
+/** An address no other test claims (198.18.0.0/15, kept for benchmarks), for a request the server limits per address. */
+const ownAddress = (): string => `198.${18 + randomInt(2)}.${randomInt(256)}.${1 + randomInt(254)}`;
+
+/** Keys a Submit's answer may have (contest-schemas.ts contestVerdictResponse): nothing more of a hidden test. */
+const VERDICT_KEYS = new Set(["submissionId", "letter", "at", "verdict", "queued", "passed", "total", "firstFailed", "score", "groups", "statuses", "samples", "maxTimeBucket", "maxMemoryBucket", "penaltyMinutes", "compileOutput", "submitsLeft"]);
+
+/**
+ * What the browser was told of a Submit that failed on a hidden test (§9.5 #3): the samples only with their input and
+ * output (sumProblem's sample, "2 3"), and of the hidden tests their number and the rounded buckets, never an input, an
+ * expected output, the program's output, or a test's own time and memory.
+ */
+function hiddenTestsStayHidden(verdict: Record<string, unknown>): void {
+  expect(Object.keys(verdict).filter((k) => !VERDICT_KEYS.has(k))).toEqual([]);
+  const samples = (verdict["samples"] ?? []) as { number: number; input: string }[];
+  expect(samples.map((s) => [s.number, s.input])).toEqual([[1, "2 3\n"]]);
+  const rest = JSON.stringify({ ...verdict, samples: undefined });
+  for (const leak of ["4 5", "10 20", '"9\\n"', '"30\\n"', '"0\\n"', "input", "expected", "stdout", "timeMs", "memoryKb"]) expect(rest).not.toContain(leak);
+  for (const bucket of ["maxTimeBucket", "maxMemoryBucket"] as const) {
+    const value = verdict[bucket];
+    if (typeof value === "number") expect(value % (bucket === "maxTimeBucket" ? 100 : 4)).toBe(0);
+  }
+}
+
 test("a learner, signed out, registers, checks, enters the lobby, solves under proctoring and finishes", async ({ page, baseURL }) => {
   const contest = await seedContest(api(baseURL), hashPassword, { proctoring: { fullscreen: { enforce: true, autoSubmitAfter: 3 } } });
   await fakeScreenShare(page);
@@ -46,6 +70,9 @@ test("a learner, signed out, registers, checks, enters the lobby, solves under p
   await expect(page.getByText("Sign in to register. It is the same account as Learn.")).toBeVisible();
   // Never "cheating impossible" (§9.5 #26).
   await expect(page.locator("body")).not.toContainText(/impossible/i);
+  // The sign-up from an address of its own (the e2e server takes X-Forwarded-For from this machine): the practice
+  // sign-up allows 20 an address, and every other spec signs up from this one.
+  await page.route(`**/api/practice/${contest.site}/signup`, (route) => route.continue({ headers: { ...route.request().headers(), "x-forwarded-for": ownAddress() } }));
   await page.getByRole("radio", { name: "Create account" }).click();
   await page.getByLabel("Your name").fill("Asha Rao");
   await page.getByLabel("Email").fill(email);
@@ -73,12 +100,12 @@ test("a learner, signed out, registers, checks, enters the lobby, solves under p
     await checks.getByRole("listitem").filter({ hasText: name }).getByRole("button", { name: "Test" }).click();
     await expect(checks.getByRole("img", { name: `${name}: passed` })).toBeVisible({ timeout: 30_000 });
   }
-  // The face model runs on the camera's preview. Found by this spec (15 Dec 2026), SystemCheck.tsx testCamera: the
-  // first Test reads `preview.current` before the preview is on the page, so the face rows stay "Not yet"; Test again
-  // opens a new camera but the preview keeps the stopped one (its effect runs on `cameraOn` only), so the face is never
-  // seen there. The fixture's face is found by the same model on the camera's own picture (probed while writing this
-  // spec, score 0.83), and the workspace's face check is asserted on the server below. Until lane C3 fixes the check,
-  // this spec presses Test again for the model to load and takes either answer for the face; then the result is saved.
+  // The face model runs on the camera's preview. Open bug in lane C3's SystemCheck.tsx testCamera (found by this spec,
+  // 15 Dec 2026), held by the expected failure at the end of this file: the first Test reads `preview.current` before
+  // the preview is on the page, so the face rows stay "Not yet"; Test again opens a new camera but the preview keeps the
+  // stopped one (its effect runs on `cameraOn` only). Here, so the rest of the flow runs, Test again loads the model and
+  // the face's row takes either answer; the workspace's face check is asserted on the server below. When C3's fix lands,
+  // that test passes unexpectedly: then remove the re-click and require "Your face is seen: passed" here.
   const faceRow = checks.getByRole("listitem").filter({ hasText: "Your face is seen" });
   if (await faceRow.getByText("Not yet").isVisible()) await checks.getByRole("listitem").filter({ hasText: "Camera" }).getByRole("button", { name: "Test again" }).click();
   await expect(checks.getByRole("img", { name: "Face check loads: passed" })).toBeVisible({ timeout: 60_000 });
@@ -127,9 +154,17 @@ test("a learner, signed out, registers, checks, enters the lobby, solves under p
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await page.getByRole("tab", { name: "Result" }).click();
   await expect(page.getByRole("region", { name: "Run" })).toContainText("Example 1: passed", { timeout: 30_000 });
+  const submitted = page.waitForResponse((r) => r.url().endsWith("/api/attempts/me/contest/submit") && r.request().method() === "POST");
   await page.getByRole("button", { name: "Submit", exact: true }).click();
-  await expect(page.getByRole("region", { name: "Last submission" })).toContainText("Wrong answer on test 2", { timeout: 30_000 });
-  await expect(page.getByRole("region", { name: "Last submission" })).not.toContainText("10 20");
+  const last = page.getByRole("region", { name: "Last submission" });
+  await expect(last).toContainText("Wrong answer on test 2", { timeout: 30_000 });
+  // Test 2 is hidden-1 (input "4 5", expected "9"; the program printed "0"), and the judge stopped there. Neither the
+  // page nor the answer it read says what that test holds (§9.5 #3): its number, the letters, the rounded buckets.
+  const verdict = (await (await submitted).json()) as Record<string, unknown>;
+  hiddenTestsStayHidden(verdict);
+  expect(verdict["firstFailed"] ?? 2).toBe(2);
+  for (const text of ["4 5", "10 20", "Expected", "Your output"]) await expect(last).not.toContainText(text);
+  await expect(last.getByText(/^9$|^0$/)).toHaveCount(0);
 
   // A paste from outside the page is refused (§9.5 #10): the editor keeps what was typed.
   const editor = page.getByRole("textbox", { name: "Code for problem A" });
@@ -185,10 +220,8 @@ test("a learner, signed out, registers, checks, enters the lobby, solves under p
 test("Google's sign-in comes back to the contest's brief, not Learn's home (§2.1 step 2)", async ({ page, baseURL }) => {
   const contest = await seedContest(api(baseURL), hashPassword, { preset: "standard" });
   // The account Google would have made, and the session it hands back in the address's fragment.
-  const learner = new ContestApi(api(baseURL));
-  const email = `bala.${contest.slug}@college.test`;
-  const { token } = await learner.json<{ token: string }>("POST", `/practice/${contest.site}/signup`, { name: "Bala", email, password: "a long enough password" }, 201);
-  await confirmEmail(contest.org, email);
+  // Made in the database, not by the sign-up route, which allows 20 an address and the whole suite signs up from here.
+  const { token } = (await seedLearners(contest.org, 1, `Bala${contest.slug.slice(-6)}`, hashPassword))[0]!;
   const brief = `/practice/${contest.site}/contest/${contest.slug}`;
   // What the contest's "Continue with Google" keeps before it leaves (routes.ts keepReturn).
   await page.goto(brief);
@@ -197,4 +230,25 @@ test("Google's sign-in comes back to the contest's brief, not Learn's home (§2.
   await expect(page).toHaveURL(new RegExp(`${brief}$`));
   await expect(page.getByRole("form", { name: "Register for the contest" })).toBeVisible();
   expect(await page.evaluate(() => window.location.hash)).toBe("");
+});
+
+// Open bug in lane C3's SystemCheck.tsx (testCamera): the first Test of the camera skips the face model, since the
+// preview it reads is only put on the page by that same Test. Kept as an expected failure so the gap stays in sight;
+// once fixed, Playwright reports this test as passing unexpectedly: remove `test.fail` and the learner test's re-click.
+test("the system check's first camera Test runs the face model on the preview and sees the face (open: C3 testCamera)", async ({ page, baseURL }) => {
+  test.fail(true, "SystemCheck.tsx testCamera reads preview.current before the <video> is rendered (lane C3)");
+  test.setTimeout(120_000);
+  const contest = await seedContest(api(baseURL), hashPassword, { preset: "strict" });
+  const { token } = (await seedLearners(contest.org, 1, `Face${contest.slug.slice(-6)}`, hashPassword))[0]!;
+  await registerCandidate(contest, new ContestApi(api(baseURL), token), "Chitra F");
+  await page.goto(`/practice/${contest.site}#session=${encodeURIComponent(token)}`);
+  await expect.poll(() => page.evaluate(() => window.location.hash)).toBe("");
+  await page.goto(`/practice/${contest.site}/contest/${contest.slug}/check`);
+  const checks = page.getByRole("list", { name: "Checks" });
+  await checks.getByRole("listitem").filter({ hasText: "Camera" }).getByRole("button", { name: "Test" }).click();
+  // These hold today: only the face's rows below fail.
+  await expect(checks.getByRole("img", { name: "Camera: passed" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByLabel("Your camera's picture")).toBeVisible();
+  await expect(checks.getByRole("img", { name: "Face check loads: passed" })).toBeVisible({ timeout: 60_000 });
+  await expect(checks.getByRole("img", { name: "Your face is seen: passed" })).toBeVisible({ timeout: 30_000 });
 });

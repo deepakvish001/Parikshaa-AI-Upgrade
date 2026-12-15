@@ -106,6 +106,10 @@ const { app, contests } = assemble({
   server: {
     // Every browser's tests sign up from this one address.
     signupLimit: { perSecond: 1, burst: 100 },
+    // As if one proxy of ours stood in front (server.ts trustHops: only from this machine): a test whose page must
+    // come from an address of its own says so with X-Forwarded-For (the practice sign-up's limit, 20 an address, is
+    // fixed in practice-routes.ts and the whole suite signs up from here). Without the header, the socket's address.
+    trustProxy: 1,
     // Firefox under Playwright now and then never finishes a new tab's first
     // navigation to a page sending Cross-Origin-Opener-Policy — each time a
     // different test, always that first goto, never in Chromium or WebKit.
