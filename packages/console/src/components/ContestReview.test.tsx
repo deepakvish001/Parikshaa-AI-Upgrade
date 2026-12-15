@@ -235,15 +235,21 @@ describe("identities and reviewers", () => {
     expect(identityStatus({ ...asked, identity: { ...asked.identity, id: null } })).toBe("not_taken");
   });
 
-  it("tells a reviewer who records the decision, in place of a form that would be refused", async () => {
-    review("reviewer", fakeApi(), "identities", {}, fakeClient({ proctoring: async () => proctoringView() }));
-    const section = await screen.findByRole("region", { name: "Identities to review" });
-    expect(within(section).getByText("Recording whether the photos match: Needs: Owner. Anyone who can open this may look.")).toBeInTheDocument();
-    await userEvent.click(within(section).getByRole("button", { name: "Review the identity of ravi_k" }));
-    const drawer = await screen.findByRole("dialog", { name: "Identity of ravi_k" });
-    await within(drawer).findByRole("img", { name: "Photo ID held by ravi_k" });
-    expect(within(drawer).getByText("Ravi Kumar")).toBeInTheDocument();
-    expect(within(drawer).queryByRole("form", { name: "Decide on the identity photos" })).toBeNull();
+  it("lets a reviewer record the decision, and tells an invigilator who records it, in place of a form that would be refused", async () => {
+    const opened = async (role: "reviewer" | "invigilator") => {
+      const { view } = review(role, fakeApi(), "identities", {}, fakeClient({ proctoring: async () => proctoringView() }));
+      const section = await screen.findByRole("region", { name: "Identities to review" });
+      const note = section.querySelector(".ct-identity-who")?.textContent ?? null;
+      await userEvent.click(within(section).getByRole("button", { name: "Review the identity of ravi_k" }));
+      const drawer = await screen.findByRole("dialog", { name: "Identity of ravi_k" });
+      await within(drawer).findByRole("img", { name: "Photo ID held by ravi_k" });
+      expect(within(drawer).getByText("Ravi Kumar")).toBeInTheDocument();
+      const form = within(drawer).queryByRole("form", { name: "Decide on the identity photos" }) !== null;
+      view.unmount();
+      return { note, form };
+    };
+    expect(await opened("reviewer")).toEqual({ note: null, form: true });
+    expect(await opened("invigilator")).toEqual({ note: "Recording whether the photos match: Needs: Reviewer or Owner. Anyone who can open this may look.", form: false });
   });
 
   it("lets an owner record it, and reads the account's name of a high case below the board's top", async () => {

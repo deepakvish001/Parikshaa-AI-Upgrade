@@ -99,9 +99,10 @@ describe("a candidate (A6)", () => {
     };
     expect(await decides("owner")).toEqual({ form: true, note: null });
     expect(await decides("owner", { oneStep: true })).toEqual({ form: false, note: "Recording whether the photos match: Needs two-step sign-in." });
-    expect(await decides("invigilator")).toEqual({ form: false, note: "Recording whether the photos match: Needs: Owner. Anyone who can open this may look." });
-    // The route asks attempt:extend, which a Reviewer does not have: the page says who may, not a form that fails.
-    expect(await decides("reviewer")).toEqual({ form: false, note: "Recording whether the photos match: Needs: Owner. Anyone who can open this may look." });
+    expect(await decides("invigilator")).toEqual({ form: false, note: "Recording whether the photos match: Needs: Reviewer or Owner. Anyone who can open this may look." });
+    // On a contest's attempt the route asks integrity:decide (with two-step sign-in), as a case's decision does.
+    expect(await decides("reviewer")).toEqual({ form: true, note: null });
+    expect(await decides("reviewer", { oneStep: true })).toEqual({ form: false, note: "Recording whether the photos match: Needs two-step sign-in." });
   });
 
   it("asks for the candidate's report, behind two-step sign-in", async () => {

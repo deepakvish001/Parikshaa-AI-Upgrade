@@ -770,6 +770,23 @@ describe("what the page reports (§5.2 #74, §6.2)", () => {
     expect((await staff("GET", "/attempts/att-plain/proctoring", key)).statusCode).toBe(200);
   });
 
+  it("leaves a contest attempt's identity to a reviewer signed in in two steps, never to an invigilator (§2.3, §2.4)", async () => {
+    const captured = await ask("POST", "/attempts/me/identity", tok1, { body: { selfie: jpeg(1), id: jpeg(2) } });
+    expect(captured.statusCode, captured.payload).toBeLessThan(300);
+    const decide = (token: string) => staff("POST", "/attempts/att-1/identity/review", token, { outcome: "verified", reason: "Face matches the college ID." });
+    // The invigilator watches and warns; on any other exam their attempt:extend decides this.
+    const asInvigilator = await decide(invigilator);
+    expect(asInvigilator.statusCode).toBe(403);
+    expect(asInvigilator.json()).toMatchObject({ error: "forbidden" });
+    const once = await decide(reviewer);
+    expect(once.statusCode).toBe(403);
+    expect(once.json()).toMatchObject({ error: "two_factor_required" });
+    await enrolTotp(app, reviewer);
+    const decided = await decide(reviewer);
+    expect(decided.statusCode, decided.payload).toBe(200);
+    expect((await staff("GET", "/attempts/att-1/proctoring", reviewer)).json().identity.review).toMatchObject({ outcome: "verified", decidedBy: "Rita Reviewer" });
+  });
+
   it("calls the same webcam picture three times running frozen_camera, and a photo after the server's camera_off ends it", async () => {
     await ask("POST", "/attempts/me/contest/beat", tok1, { body: beatOf() });
     later(4 * MIN + 1_000);

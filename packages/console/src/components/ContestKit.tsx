@@ -227,18 +227,16 @@ export const NEEDS = {
   decide: "Reviewer or Owner",
   export: "Content reviewer, Reviewer or Owner",
   evidence: "Reviewer or Owner",
-  identity: "Owner",
+  identity: "Reviewer or Owner",
 } as const;
 export const TWO_STEP = "Needs two-step sign-in";
 
 /**
  * Whether this account records if a candidate's identity photos match their account (§2.4). Results wait on these
  * decisions (409 identities_pending), so they are a reviewer's, never an invigilator's (§2.3), and taken like a case's
- * decision, with two-step sign-in. The route they go through (POST /attempts/:id/identity/review) asks attempt:extend
- * today, which the Reviewer role does not have: until it takes integrity:decide, only an Owner, who has both, may.
+ * decision, with two-step sign-in: on a contest's attempt POST /attempts/:id/identity/review asks integrity:decide.
  */
 export function identityDecider(can: ContestCan): Allowed {
-  if (!can.intervene || can.decide === "no") return "no";
   return can.decide;
 }
 

@@ -575,6 +575,19 @@ export class ProctorService {
    * by a person, never an API key, who sees contests (contest:read). Its photos, events and typing leave no other way,
    * one attempt at a time included. Any other exam's attempt is attempt:read's, as before.
    */
+  /** Whether an attempt sits a proctored contest's exam (cached: an attempt sits one exam for good). */
+  async #isContest(actor: Actor, attemptId: AttemptId): Promise<boolean> {
+    const key = `${actor.orgId}/${attemptId}`;
+    let examId: string | null = this.#examOf.get(key) ?? null;
+    if (examId === null) {
+      examId = await this.#o.proctor.examOf(staffScope(actor.orgId), attemptId);
+      if (examId === null) return false;
+      if (this.#examOf.size > 50_000) this.#examOf.clear();
+      this.#examOf.set(key, examId);
+    }
+    return (await this.#exam(actor.orgId, examId))?.policy.mode === "contest";
+  }
+
   async #contestRule(actor: Actor, attemptId: AttemptId): Promise<void> {
     const key = `${actor.orgId}/${attemptId}`;
     let examId: string | null = this.#examOf.get(key) ?? null;
@@ -669,9 +682,17 @@ export class ProctorService {
     return { image: opened.image, type: png ? "image/png" : "image/jpeg" };
   }
 
-  /** A person's decision on the identity photos, with their name and reason in the ledger. */
+  /**
+   * A person's decision on the identity photos, with their name and reason in the ledger. On a proctored contest's
+   * attempt it is a reviewer's (CONTEST.md §2.3, §2.4): `integrity:decide`, a person signed in in two steps, never an
+   * invigilator, whose `attempt:extend` decides it on any other exam.
+   */
   async reviewIdentity(actor: Actor, attemptId: AttemptId, outcome: "verified" | "rejected", reason: string): Promise<void> {
-    if (!can(actor, "attempt:extend")) throw new Forbidden("attempt:extend");
+    if (await this.#isContest(actor, attemptId)) {
+      if (actor.kind !== "user") throw new ContestError(403, PEOPLE_RUN_CONTESTS.error, PEOPLE_RUN_CONTESTS.message);
+      const refusal = refusalOf(actor, "integrity:decide");
+      if (refusal !== null) throw new ContestError(403, refusal.error, refusal.message);
+    } else if (!can(actor, "attempt:extend")) throw new Forbidden("attempt:extend");
     const trimmed = reason.trim();
     if (trimmed.length < 5) throw new AttemptError("reason_required", "Say what you compared, in a few words");
     const scope = staffScope(actor.orgId);

@@ -252,7 +252,8 @@ export function registerProctoringRoutes(routes: Routes, deps: ProctoringRouteDe
       schema: {
         tags: TAG,
         summary: "Decide on the identity photos",
-        description: "A signed-in person's decision, with a reason, recorded in the ledger with their name. Before grading; a later decision corrects an earlier one.",
+        description:
+          "A signed-in person's decision, with a reason, recorded in the ledger with their name. Before grading; a later decision corrects an earlier one. Needs attempt:extend; on a proctored contest's attempt, integrity:decide with two-step sign-in instead.",
         security: SECURED,
         params: S.attemptParams,
         body: z.object({ outcome: z.enum(["verified", "rejected"]), reason: z.string().min(1).max(500) }),
@@ -260,7 +261,8 @@ export function registerProctoringRoutes(routes: Routes, deps: ProctoringRouteDe
       },
     },
     async (request, reply) => {
-      const actor = await staff(request, reply, "attempt:extend");
+      // Which permission decides depends on the attempt (a contest's takes integrity:decide): the service checks it.
+      const actor = await staff(request, reply, "attempt:read");
       if (actor === null) return;
       await proctor.reviewIdentity(actor, attemptId(request.params.attemptId), request.body.outcome, request.body.reason);
       return reply.send({ ok: true });
