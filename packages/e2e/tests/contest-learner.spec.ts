@@ -240,12 +240,11 @@ test("the system check's first camera Test runs the face model on the preview an
   await expect(page.getByLabel("Your camera's picture")).toBeVisible();
   await expect(checks.getByRole("img", { name: "Face check loads: passed" })).toBeVisible({ timeout: 60_000 });
   await expect(checks.getByRole("img", { name: "Your face is seen: passed" })).toBeVisible({ timeout: 30_000 });
-  // Test again opens a new camera, and the preview and the face model show and read that one: a live picture.
+  // Test again opens a new camera (the first one stopped), and the preview and the face model show and read that one.
   await checks.getByRole("listitem").filter({ hasText: "Camera" }).getByRole("button", { name: "Test again" }).click();
+  const preview = page.getByLabel("Your camera's picture");
+  await expect
+    .poll(() => preview.evaluate((v: HTMLVideoElement) => (v.srcObject as MediaStream | null)?.getVideoTracks()[0]?.readyState ?? null), { timeout: 30_000 })
+    .toBe("live");
   await expect(checks.getByRole("img", { name: "Your face is seen: passed" })).toBeVisible({ timeout: 60_000 });
-  const live = await page.getByLabel("Your camera's picture").evaluate((v: HTMLVideoElement) => {
-    const stream = v.srcObject as MediaStream | null;
-    return stream?.getVideoTracks()[0]?.readyState ?? null;
-  });
-  expect(live).toBe("live");
 });
