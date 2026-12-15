@@ -179,6 +179,16 @@ describe("a contest (A3)", () => {
     await waitFor(() => expect(api.postpone).toHaveBeenCalledWith("c1", 45, "Judge moving to bigger machines"));
   });
 
+  it("sends a list-contest's invitations again, and says how many went", async () => {
+    const scheduled = contest({ state: "scheduled", eligibility: { kind: "list", emails: ["a@x.in", "b@x.in"] } });
+    const api = fakeApi({ get: async () => scheduled, list: async () => [summary(scheduled)], sendInvites: async () => ({ sent: 2, failed: 0, mailer: true }) });
+    await openContest("owner", api);
+    expect(screen.getByText(/Only the 2 addresses on its list see it/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Send invitations again" }));
+    await waitFor(() => expect(api.sendInvites).toHaveBeenCalledWith("c1"));
+    expect((await screen.findAllByText("Invitations sent 2, failed 0.")).length).toBeGreaterThan(0);
+  });
+
   it("ends a live contest early only with a reason", async () => {
     const live = contest({ state: "live" });
     const api = fakeApi({ get: async () => live, list: async () => [summary(live)] });

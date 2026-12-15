@@ -60,6 +60,7 @@ async function callEverything(api: ContestApi): Promise<void> {
     () => api.rejudge(c, "A", { reason: "The checker was fixed" }),
     () => api.schedule(c),
     () => api.unschedule(c),
+    () => api.sendInvites(c),
     () => api.cancel(c, "Clashes with exams"),
     () => api.postpone(c, 30, "The judge is being moved"),
     () => api.registrations(c, { page: 2, state: "registered" }),

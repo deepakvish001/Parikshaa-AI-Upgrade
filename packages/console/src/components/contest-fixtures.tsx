@@ -444,6 +444,7 @@ export function fakeApi(overrides: Partial<Record<keyof ContestApi, (...args: ne
     rejudge: async () => ({ queued: 3 }),
     schedule: async () => ({ ...c, state: "scheduled" }),
     unschedule: async () => c,
+    sendInvites: async () => ({ sent: 0, failed: 0, mailer: true, queued: 0 }),
     cancel: async () => ({ ...c, state: "cancelled" }),
     postpone: async () => c,
     registrations: async () => registrations,
