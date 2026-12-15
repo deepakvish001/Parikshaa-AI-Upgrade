@@ -52,6 +52,42 @@ describe("migration 0097: Learn's settings", () => {
     expect((await store.get(practiceStaff(A)))?.config).toEqual({ launch: false });
   });
 
+  it("refuses the second of two first saves that both read none saved, rather than saving it as version 2", async () => {
+    // PGlite has one connection, so the race is staged inside the save: right after the save reads "none saved yet"
+    // (version 0, which `FOR UPDATE` cannot lock), another editor's first save lands.
+    let raced = false;
+    const racing: SqlExecutor = {
+      ...sql,
+      query: (text, params) => sql.query(text, params),
+      exec: (text) => sql.exec(text),
+      transaction: (fn, settings) =>
+        sql.transaction(
+          (tx) =>
+            fn({
+              ...tx,
+              exec: (text) => tx.exec(text),
+              transaction: tx.transaction.bind(tx),
+              query: async <Row,>(text: string, params?: readonly unknown[]) => {
+                const rows = await tx.query<Row>(text, params);
+                if (!raced && text.startsWith("SELECT version")) {
+                  raced = true;
+                  await tx.query(`INSERT INTO learn_settings (org_id, config, version, updated_by) VALUES ('org-a', '{"launch":false}'::jsonb, 1, 'Ravi')`);
+                }
+                return rows;
+              },
+            }),
+          settings,
+        ),
+    };
+    const save = new LearnSettingsStore(racing).save(A, { launch: true }, "Asha", 0);
+    await expect(save).rejects.toBeInstanceOf(LearnSettingsChanged);
+    await expect(save).rejects.toMatchObject({ current: 1 });
+    // Without a version (an unconditional save) the same race still saves, as the next version.
+    raced = false;
+    await db.exec("RESET ROLE; DELETE FROM learn_settings; SET ROLE parikshaa_app");
+    expect(await new LearnSettingsStore(racing).save(A, { launch: true }, "Asha")).toMatchObject({ version: 2, updatedBy: "Asha" });
+  });
+
   it("lets only the organisation's staff write, and only an object", async () => {
     const write = (org: string, actor: string, value = "{}") => sql.transaction((tx) => tx.query(`INSERT INTO learn_settings (org_id, config, updated_by) VALUES ('org-a', $1::jsonb, 'x')`, [value]), scope(org, actor));
     await expect(write("org-a", "learner")).rejects.toThrow();

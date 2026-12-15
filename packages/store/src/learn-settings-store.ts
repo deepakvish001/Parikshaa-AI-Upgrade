@@ -64,19 +64,26 @@ export class LearnSettingsStore {
   /**
    * Saves the setting, in the staff scope. `expected`: the version the editor read (0 for none saved yet); another
    * gives LearnSettingsChanged and saves nothing. Left out, the save is unconditional.
+   *
+   * `FOR UPDATE` locks nothing while no row exists, so the upsert checks the version again itself: two first saves
+   * that both read 0 race on the insert, and the one that loses finds version 1 in the `DO UPDATE`'s condition,
+   * changes nothing and returns no row, which is LearnSettingsChanged rather than a silent version 2.
    */
   async save(orgId: OrgId, config: unknown, by: string, expected?: number): Promise<StoredLearnSettings> {
     const scope: PracticeScope = { orgId, actor: "staff" };
     return this.#scoped(scope, async (tx) => {
-      const current = (await tx.query<{ version: number }>(`SELECT version FROM learn_settings WHERE org_id = $1 FOR UPDATE`, [orgId]))[0]?.version ?? 0;
+      const versionNow = async () => (await tx.query<{ version: number }>(`SELECT version FROM learn_settings WHERE org_id = $1 FOR UPDATE`, [orgId]))[0]?.version ?? 0;
+      const current = await versionNow();
       if (expected !== undefined && expected !== current) throw new LearnSettingsChanged(current);
       const rows = await tx.query<Row>(
         `INSERT INTO learn_settings (org_id, config, version, updated_by) VALUES ($1, $2::jsonb, 1, $3)
          ON CONFLICT (org_id) DO UPDATE SET config = EXCLUDED.config, version = learn_settings.version + 1, updated_by = EXCLUDED.updated_by, updated_at = now()
+         WHERE $4::int IS NULL OR learn_settings.version = $4::int
          RETURNING config, version, updated_by, updated_at`,
-        [orgId, JSON.stringify(config), by],
+        [orgId, JSON.stringify(config), by, expected ?? null],
       );
-      return toStored(rows[0]!);
+      if (rows[0] === undefined) throw new LearnSettingsChanged(await versionNow());
+      return toStored(rows[0]);
     });
   }
 }
