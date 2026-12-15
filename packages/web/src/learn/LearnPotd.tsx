@@ -3,7 +3,7 @@ import { Empty } from "@parikshaa/brand/kit";
 import type { Difficulty, PotdDay, PotdView } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, useHome, useLearnData, useOnline, usePotd, waitingForNetwork } from "./data.tsx";
-import { ArrowRight, Flame, icon } from "./icons.tsx";
+import { ArrowRight, Flame, icon, Snowflake } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
 import { A, fill, type LearnLang } from "./text.ts";
 import "./learn-potd.css";
@@ -77,23 +77,6 @@ const X = icon(
   <>
     <path d="M18 6 6 18" />
     <path d="m6 6 12 12" />
-  </>,
-);
-const Snowflake = icon(
-  "snowflake",
-  <>
-    <path d="m10 20-1.25-2.5L6 18" />
-    <path d="M10 4 8.75 6.5 6 6" />
-    <path d="m14 20 1.25-2.5L18 18" />
-    <path d="m14 4 1.25 2.5L18 6" />
-    <path d="m17 21-3-6h-4" />
-    <path d="m17 3-3 6 1.5 3" />
-    <path d="M2 12h6.5L10 9" />
-    <path d="m20 10-1.5 2 1.5 2" />
-    <path d="M22 12h-6.5L14 15" />
-    <path d="m4 10 1.5 2L4 14" />
-    <path d="m7 21 3-6-1.5-3" />
-    <path d="m7 3 3 6h4" />
   </>,
 );
 const ChevronLeft = icon("chevron-left", <path d="m15 18-6-6 6-6" />);

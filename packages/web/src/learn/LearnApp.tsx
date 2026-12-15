@@ -4,7 +4,6 @@ import { CornerDownLeft, Ellipsis, House, LayoutGrid, Library, LogOut, MailWarni
 import { LogoMark } from "@parikshaa/brand/react";
 import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
-import { AajBody, AajRail } from "./Aaj.tsx";
 import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type SahayakAbout } from "./context.tsx";
 import { DEFAULT_LEARN_CONFIG, type LearnConfig } from "@parikshaa/core/browser";
 import { LearnDataProvider, Loading, SignedOut, SoonTag, useAiSoon, useLearnConfig, useLearnData, useMe, useSignInOptions } from "./data.tsx";
@@ -16,6 +15,9 @@ import { A, AI, D, fill, T, useLearnLang } from "./text.ts";
 import "./learn.css";
 
 // Screens with more to them than the day come in chunks of their own (K2-2), so Aaj stays light.
+// Aaj, the learner's own day, is the full app's (launch mode's Aaj is the course's, LaunchToday): off the shell's chunk.
+const AajBody = lazy(() => import("./Aaj.tsx").then((m) => ({ default: m.AajBody })));
+const AajRail = lazy(() => import("./Aaj.tsx").then((m) => ({ default: m.AajRail })));
 const AccountPage = lazy(() => import("./LearnAccount.tsx").then((m) => ({ default: m.AccountPage })));
 const Onboarding = lazy(() => import("./LearnPlan.tsx").then((m) => ({ default: m.Onboarding })));
 const MeraPlan = lazy(() => import("./LearnPlan.tsx").then((m) => ({ default: m.MeraPlan })));
@@ -38,6 +40,8 @@ const EditorialPage = lazy(() => import("./LearnEditorial.tsx").then((m) => ({ d
 const Courses = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.Courses })));
 const Course = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.Course })));
 const LaunchToday = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.LaunchToday })));
+// A screen marked "Soon" (rare, so off the shell's chunk): with the courses, where its way home usually leads.
+const SoonPage = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.SoonPage })));
 // Sahayak's panel (K2-6): its own chunk, loaded when the pane first opens.
 const SahayakPanel = lazy(() => import("./LearnSahayak.tsx").then((m) => ({ default: m.SahayakPanel })));
 // The proctored contests (docs/learn/CONTEST.md §8.4 #1): the contest app's list, drawn inside this shell. Launch mode
@@ -297,7 +301,12 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
     [site, lang, t, theme, setTheme, launch, go, setTitle],
   );
   // Aaj's rail is the learner's own week; signed out there is none, and in launch mode Aaj is the course's, without one.
-  const rail = route === "aaj" && signedIn && !launch ? <AajRail /> : null;
+  const rail =
+    route === "aaj" && signedIn && !launch ? (
+      <Suspense fallback={null}>
+        <AajRail />
+      </Suspense>
+    ) : null;
   const noticeLine = <NoticeLine notice={notice} onDismiss={() => setNotice(null)} />;
 
   const focus = route === null ? null : FOCUS.exec(route);
@@ -778,38 +787,27 @@ function VerifyBanner() {
   );
 }
 
-/** A screen Learn's settings mark "Soon": its name, that it is coming, and the way home. */
-function SoonPage({ id, home }: { readonly id: string; readonly home: string }) {
-  const { t } = useLearn();
-  const screen = screenById(id)!;
-  const to = screenById(home);
-  return (
-    <div className="ln-placeholder">
-      <h1 className="ln-page-h1">{t(screen.title)}</h1>
-      <Empty
-        title={t(T.soonTitle)}
-        body={t(T.soonBody)}
-        action={
-          to === undefined ? undefined : (
-            <ScreenLink to={to.id} className="ln-btn ln-btn-pri">
-              {t(to.title)}
-            </ScreenLink>
-          )
-        }
-      />
-    </div>
-  );
-}
-
 function Page({ route, path, config }: { readonly route: string | null; readonly path: string; readonly config: LearnConfig }) {
   const { t } = useLearn();
   const { signedIn } = useLearnData();
   const launch = config.launch;
   // Learn's settings: a screen marked "Soon" says it is coming; one that needs a learner asks a visitor to sign in.
   const setting = route === null ? undefined : screenSetting(config, screenOfRoute(route)?.id);
-  if (setting?.state === "soon") return <SoonPage id={setting.id} home={homeOf(config)} />;
+  if (setting?.state === "soon") {
+    return (
+      <Suspense fallback={<Loading />}>
+        <SoonPage id={setting.id} home={homeOf(config)} />
+      </Suspense>
+    );
+  }
   if (setting?.signIn === true && !signedIn) return <SignedOut title={t(screenById(setting.id)!.title)} />;
-  if (route === "aaj" && !launch) return <AajBody />;
+  if (route === "aaj" && !launch) {
+    return (
+      <Suspense fallback={<Loading />}>
+        <AajBody />
+      </Suspense>
+    );
+  }
   if (route === "aaj" || route === "course" || route === "courses") {
     return <Suspense fallback={<Loading />}>{route === "aaj" ? <LaunchToday /> : route === "course" ? <Course id={null} /> : <Courses />}</Suspense>;
   }
