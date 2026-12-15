@@ -232,7 +232,7 @@ const REQUEST: GuardianRequest = {
 describe("a guardian's page (§12.2)", () => {
   it("says whose request, shows the notice in three languages, and agrees only once they say they are the guardian", async () => {
     localStorage.clear();
-    const token = "gc_01JF3.k9Qe2Lr7Xw-Tz4Vb8Np6Ys1";
+    const token = "gc_test.guardian-link-token";
     at(`contest/guardian/${token}`);
     const api = fakeApi({
       [`GET /practice/${SITE}/guardian-consent/${token}`]: () => ({ body: REQUEST }),

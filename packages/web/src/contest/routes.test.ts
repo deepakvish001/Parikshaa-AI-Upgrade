@@ -21,7 +21,7 @@ describe("a contest's addresses", () => {
     expect(contestRouteOf("demo", "/practice/demo/contest/weekly-13/board")).toEqual({ screen: "board", slug: "weekly-13" });
     expect(contestRouteOf("demo", "/practice/demo/contest/weekly-13/result")).toEqual({ screen: "result", slug: "weekly-13" });
     expect(contestRouteOf("demo", "/practice/demo/contest/weekly-13/integrity/case_9X")).toEqual({ screen: "case", slug: "weekly-13", caseId: "case_9X" });
-    expect(contestRouteOf("demo", "/practice/demo/contest/guardian/gc_01JF3.k9Qe2Lr7Xw-Tz4Vb8Np6Ys1")).toEqual({ screen: "guardian", token: "gc_01JF3.k9Qe2Lr7Xw-Tz4Vb8Np6Ys1" });
+    expect(contestRouteOf("demo", "/practice/demo/contest/guardian/gc_test.guardian-link-token")).toEqual({ screen: "guardian", token: "gc_test.guardian-link-token" });
     // A contest may still be called "guardian".
     expect(contestRouteOf("demo", "/practice/demo/contest/guardian")).toEqual({ screen: "brief", slug: "guardian" });
     expect(contestRouteOf("demo", "/practice/demo/contest/guardian/live")).toEqual({ screen: "live", slug: "guardian" });
