@@ -147,6 +147,7 @@ export const ACTIONS: Readonly<Record<string, string>> = {
   "lti.platform_updated": "changed an LMS connection",
   "practice.site_saved": "saved the practice site",
   "practice.site_opened": "opened the practice site",
+  "learn.settings_saved": "changed Learn's settings",
   "practice.sign_in_saved": "changed how learners sign in",
   "practice.problem_published": "published a practice problem",
   "practice.problem_edited": "edited a practice problem",
