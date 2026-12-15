@@ -245,8 +245,12 @@ test("a lesson's dry run in its section, its doc from the lesson, on a phone on 
   const article = page.getByRole("article", { name: lesson.title });
   await expect(article.getByText("Then read on.")).toBeVisible();
   const player = article.getByRole("group", { name: /Two pointers on a = / });
-  await player.scrollIntoViewIfNeeded();
-  await expect(player).toBeVisible();
+  // The lazy player can swap its element while it mounts; Firefox then finds the first one detached (CI, 15 Dec
+  // 2026). Scroll again until the one that stays is in view.
+  await expect(async () => {
+    await player.scrollIntoViewIfNeeded({ timeout: 2_000 });
+    await expect(player).toBeVisible({ timeout: 1_000 });
+  }).toPass();
   expect(docs).toHaveLength(1);
   await expect(article).not.toContainText("[[visual:");
   await fits(page);
