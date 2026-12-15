@@ -191,10 +191,28 @@ describe("a draft", () => {
     expect(screen.getByRole("checkbox", { name: "18 and over only" })).not.toBeChecked();
   });
 
-  it("adds problems from the private pool; a published one only to an unrated contest", async () => {
-    const problem = (id: string, title: string, published: boolean) => ({ id, slug: id, title, published, difficulty: "medium" }) as unknown as PracticeProblem;
+  it("adds coding problems from the private pool; a published one only to an unrated contest", async () => {
+    const problem = (id: string, title: string, published: boolean, extra: Partial<PracticeProblem> = {}) =>
+      ({
+        id,
+        slug: id,
+        title,
+        published,
+        difficulty: "medium",
+        tags: ["arrays"],
+        submissions: 4,
+        solvedBy: 2,
+        question: { kind: "code", language: "python", languages: ["python", "cpp"], tests: [{}, {}, {}], limits: { timeMs: 2000, memoryMb: 256 } },
+        ...extra,
+      }) as unknown as PracticeProblem;
     const client = fakeClient({
-      practiceProblems: async () => [problem("p1", "Two Sum", false), problem("p3", "Hidden Gem", false), problem("p4", "Famous One", true), problem("p5", "Weekly One", false)],
+      practiceProblems: async () => [
+        problem("p1", "Two Sum", false),
+        problem("p3", "Hidden Gem", false, { difficulty: "hard", tags: ["graphs"] }),
+        problem("p4", "Famous One", true),
+        problem("p5", "Weekly One", false),
+        problem("p6", "What is a process", true, { question: { kind: "mcq" } as never }),
+      ],
       practiceContests: async () => [{ id: "pc1", problemIds: ["p5"] } as unknown as PracticeContest],
     });
     const api = fakeApi();
@@ -202,12 +220,41 @@ describe("a draft", () => {
     await step("Basics");
     await userEvent.click(screen.getByRole("button", { name: "Problems" }));
     const pool = await screen.findByRole("region", { name: "Add problems" });
+    // Already in the contest, and a theory MCQ: neither is offered.
     expect(within(pool).queryByText("Two Sum")).toBeNull();
+    expect(within(pool).queryByText("What is a process")).toBeNull();
     expect(await within(pool).findByRole("checkbox", { name: "Famous One" })).toBeDisabled();
     expect(within(pool).getByRole("checkbox", { name: "Weekly One" })).toBeDisabled();
-    await userEvent.click(within(pool).getByRole("checkbox", { name: "Hidden Gem" }));
+    // Each row says its level, tags, languages, tests and limits.
+    const gem = within(pool).getByRole("checkbox", { name: "Hidden Gem" }).closest("li")!;
+    expect(within(gem).getByText("Hard")).toBeInTheDocument();
+    expect(within(gem).getByText("graphs")).toBeInTheDocument();
+    expect(gem).toHaveTextContent("Python, C++ · 3 tests · 2000 ms · 256 MB");
+    // Level chips narrow the list.
+    await userEvent.click(within(pool).getByText("Easy"));
+    expect(within(pool).queryByRole("checkbox", { name: "Hidden Gem" })).toBeNull();
+    await userEvent.click(within(pool).getByText("Hard"));
+    // The row's text is the click target, not only the box.
+    await userEvent.click(within(pool).getByText("Hidden Gem"));
     await userEvent.click(within(pool).getByRole("button", { name: "Add 1 problem" }));
     await waitFor(() => expect(api.addProblems).toHaveBeenCalledWith("c1", [{ problemId: "p3", letter: "C", points: 100 }]));
+  });
+
+  it("lets an unrated contest take a published coding problem, and shows a refusal in a banner", async () => {
+    const famous = { id: "p4", slug: "famous-one", title: "Famous One", published: true, difficulty: "easy", tags: ["hashing"], submissions: 0, solvedBy: 0, question: { kind: "code", language: "python" } } as unknown as PracticeProblem;
+    const api = fakeApi({
+      get: async () => ({ ...contest(), rated: false }),
+      addProblems: async () => {
+        throw new Error("boom");
+      },
+    });
+    renderWith(<ContestWizard rules={RULES} api={api} client={fakeClient({ practiceProblems: async () => [famous] })} can={canFor("owner")} contestId="c1" onClose={vi.fn()} />);
+    await step("Basics");
+    await userEvent.click(screen.getByRole("button", { name: "Problems" }));
+    const pool = await screen.findByRole("region", { name: "Add problems" });
+    await userEvent.click(await within(pool).findByRole("checkbox", { name: "Famous One" }));
+    await userEvent.click(within(pool).getByRole("button", { name: "Add 1 problem" }));
+    expect(await within(pool).findByText("Not added")).toBeInTheDocument();
   });
 
   it("checks a problem against a reference solution", async () => {
