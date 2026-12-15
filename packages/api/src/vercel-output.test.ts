@@ -28,12 +28,13 @@ function route(routes: readonly VercelRoute[], path: string, files: ReadonlySet<
     if (m === null) continue;
     Object.assign(headers, r.headers ?? {});
     if (r.continue === true) continue;
+    if (r.status !== undefined) return { headers, dest: null, status: r.status };
     return { headers, dest: r.dest!.replace("$1", m[1] ?? ""), afterFiles: filesystem };
   }
   return { headers, dest: null };
 }
 
-const FILES = new Set(["/index.html", "/assets/app-1a2b.js", "/sw.js", "/console/index.html", "/console/assets/console-9f.js"]);
+const FILES = new Set(["/index.html", "/assets/app-1a2b.js", "/sw.js", "/console/index.html", "/console/assets/console-9f.js", "/proctor-model/tiny_face_detector_model.bin"]);
 
 describe("the Vercel routes", () => {
   const { routes } = vercelConfig(API);
@@ -87,6 +88,13 @@ describe("the Vercel routes", () => {
     expect(route(routes, "/practice/nit", FILES).headers["content-security-policy"]).toContain("https://*.razorpay.com");
     expect(route(routes, "/console/assets/console-9f.js", FILES).headers["cache-control"]).toBe("public, max-age=31536000, immutable");
     expect(route(routes, "/index.html", FILES).headers["cache-control"]).toBeUndefined();
+  });
+
+  it("serve the face check's model as files kept a year, and a missing one as a 404, never the page's shell", () => {
+    const found = route(routes, "/proctor-model/tiny_face_detector_model.bin", FILES);
+    expect(found.dest).toBe("/proctor-model/tiny_face_detector_model.bin");
+    expect(found.headers["cache-control"]).toBe("public, max-age=31536000, immutable");
+    expect(route(routes, "/proctor-model/no-such-weights.bin", FILES)).toMatchObject({ dest: null, status: 404 });
   });
 
   it("keep staging out of search engines on every response, pages, files and the API alike, and leave production indexed", () => {

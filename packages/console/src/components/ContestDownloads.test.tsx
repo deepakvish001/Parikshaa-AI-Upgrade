@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
@@ -39,13 +40,20 @@ function stubApi(options: { readonly file?: (name: string) => Promise<Blob>; rea
     file: vi.fn(async (_contestId: string, name: string) => (options.file === undefined ? new Blob(["x"]) : options.file(name))),
     candidateReport: vi.fn(async () => new Blob(["%PDF"])),
     registrations: vi.fn(async (_id: string, o: { page?: number } = {}) => pages[(o.page ?? 1) - 1]!),
+    // Lane C5b's ZIPs made in the background, listed under the files (ContestExportJobs).
+    exports: vi.fn(async () => []),
   } as unknown as ContestApi & { file: ReturnType<typeof vi.fn>; candidateReport: ReturnType<typeof vi.fn>; registrations: ReturnType<typeof vi.fn> };
 }
 
 const ALL: DownloadsCan = { export: "yes", evidence: "yes" };
 
 function show(api: ContestApi, can: DownloadsCan = ALL) {
-  return render(<ContestDownloads api={api} contest={contest} can={can} />);
+  const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={queries}>
+      <ContestDownloads api={api} contest={contest} can={can} />
+    </QueryClientProvider>,
+  );
 }
 
 let saved: string[] = [];

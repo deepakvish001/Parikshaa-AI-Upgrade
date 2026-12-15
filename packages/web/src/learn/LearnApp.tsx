@@ -39,6 +39,14 @@ const Course = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.
 const LaunchToday = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.LaunchToday })));
 // Sahayak's panel (K2-6): its own chunk, loaded when the pane first opens.
 const SahayakPanel = lazy(() => import("./LearnSahayak.tsx").then((m) => ({ default: m.SahayakPanel })));
+// The proctored contests (docs/learn/CONTEST.md §8.4 #1): the contest app's list, drawn inside this shell. Launch mode
+// does not show the screen (LAUNCH_SCREENS, §8.4 #2: the owner's yes first); a contest is reached by its own link.
+const ContestList = lazy(() => import("../contest/ContestList.tsx").then((m) => ({ default: m.ContestList })));
+
+function ProctoredContests() {
+  const { site } = useLearnData();
+  return <ContestList site={site} embedded />;
+}
 const LAZY: Readonly<Record<string, () => ReactNode>> = {
   plan: () => <MeraPlan />,
   revision: () => <Revision />,
@@ -49,6 +57,7 @@ const LAZY: Readonly<Record<string, () => ReactNode>> = {
   sql: () => <Problems sql />,
   aptitude: () => <Aptitude topic={null} />,
   potd: () => <Potd />,
+  contests: () => <ProctoredContests />,
 };
 
 /**

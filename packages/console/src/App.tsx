@@ -998,6 +998,7 @@ function Console({
               <Suspense fallback={<SkeletonRows rows={5} columns={3} label="Loading the practice site…" />}>
                 <PracticePanel
                   client={client}
+                  {...(can("contest:read") ? { onProctoredContests: () => go({ name: "contests" }) } : {})}
                   can={{
                     manage: can("org:manage"),
                     write: can("exam:write"),

@@ -8,6 +8,7 @@ import { openCamera, type Camera as CameraStream } from "../camera.ts";
 import { extendedDisplay, shareScreen, ScreenShareUnavailable } from "../screen.ts";
 import type { ContestBrief, ContestClient, ContestNotice, EyeLink, EyeState } from "./client.ts";
 import { contestKey, useContest } from "./context.tsx";
+import { qrPath } from "./eye.ts";
 import { NoticeText } from "./Notice.tsx";
 import { codeOf, cx } from "./parts.tsx";
 import { needsCamera, type ContestMedia } from "./proctor-seam.ts";
@@ -382,7 +383,8 @@ export function IdentityStep({ client, camera, onDone }: { readonly client: Cont
 /** A QR code drawn from the server's modules ("1" dark), as one path: no library on the page (§5.2 #75). */
 export function QrCode({ modules, label }: { readonly modules: readonly string[]; readonly label: string }) {
   const size = modules.length;
-  const path = modules.map((row, y) => [...row].map((cell, x) => (cell === "1" ? `M${x + 4} ${y + 4}h1v1h-1z` : "")).join("")).join("");
+  // Lane C7's drawing (eye.ts qrPath): a run of dark modules is one rectangle, inside the quiet zone of 4.
+  const path = qrPath(modules);
   return (
     <svg className="ct-qr" viewBox={`0 0 ${size + 8} ${size + 8}`} role="img" aria-label={label} shapeRendering="crispEdges">
       <rect width={size + 8} height={size + 8} className="ct-qr-bg" />
@@ -406,8 +408,10 @@ export function EyeStep({ client, onDone }: { readonly client: ContestClient; re
     try {
       setLink(await client.eyeLink());
       setState(await client.eye());
-    } catch {
-      setProblem("Could not make a code. Try again in a moment.");
+    } catch (error) {
+      // A phone already linked (claimed, paired or lost): its state shows; the learner confirms it or changes phone.
+      if (codeOf(error) === "eye_in_use") setState(await client.eye().catch(() => null));
+      else setProblem("Could not make a code. Try again in a moment.");
     }
     setBusy(false);
   };
@@ -441,8 +445,11 @@ export function EyeStep({ client, onDone }: { readonly client: ContestClient; re
       const next = await client.confirmEye(yes);
       setState(next);
       if (!yes) await newLink();
-    } catch {
-      setProblem("That did not reach Parikshaa. Try again.");
+    } catch (error) {
+      if (codeOf(error) === "no_phone_waiting") {
+        setProblem("No phone is waiting to be confirmed: open the link on your phone first.");
+        setState(await client.eye().catch(() => null));
+      } else setProblem("That did not reach Parikshaa. Try again.");
     }
     setBusy(false);
   };

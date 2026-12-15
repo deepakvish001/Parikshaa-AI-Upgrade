@@ -3,7 +3,9 @@ import { BEAT_EVERY_MS, type ProctoringPolicy } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
 import { openCamera, type Camera } from "../camera.ts";
 import { extendedDisplay, onDisplaysChange, shareScreen, type ScreenShare } from "../screen.ts";
-import type { PageEvent, ProctorTransport, SendOptions } from "../proctor/transport.ts";
+import { probeFace } from "../proctor/face.ts";
+import type { PageEvent, ProctorTransport, SendOptions, SnapshotOptions } from "../proctor/transport.ts";
+import { useStrictProctoring } from "../proctor/useStrictProctoring.ts";
 import type { BeatAnswer, BeatStatus, ContestClient, ScreenSnapshot } from "./client.ts";
 import { syncClock } from "./time.ts";
 
@@ -110,7 +112,7 @@ export interface ProctorOptions {
 export function contestTransport(client: ContestClient): ProctorTransport {
   return {
     events: (events: readonly PageEvent[], options: SendOptions = {}) => client.proctorEvents(events, options),
-    snapshot: (image: string) => client.snapshot(image),
+    snapshot: (image: string, options: SnapshotOptions = {}) => client.snapshot(image, options.trigger),
     screenSnapshot: (shot: ScreenSnapshot) => client.screenSnapshot(shot),
     beat: async (status: BeatStatus) => {
       const sent = Date.now();
@@ -119,21 +121,6 @@ export function contestTransport(client: ContestClient): ProctorTransport {
       return answer;
     },
   };
-}
-
-/**
- * What this page cannot do of a policy, in the learner's words: the parts lane C2's detectors bring. A contest that
- * asks for any of them does not open on this page (ContestLive.tsx): with no webcam photos, no screen pictures and no
- * word of the face, the server's sweep would record the camera, the screen and the face check as missing for every
- * learner, and the notice would promise a paste guard that is not there. Empty once C2 is wired in its place.
- */
-export function seamGaps(policy: ProctoringPolicy): readonly string[] {
-  const gaps: string[] = [];
-  if ((policy.snapshotEverySeconds ?? null) !== null) gaps.push("webcam photos");
-  if (policy.screenShare === true && (policy.screenSnapshotEverySeconds ?? null) !== null) gaps.push("pictures of the shared screen");
-  if (policy.faceCheck === true) gaps.push("the face check");
-  if (policy.clipboard === "block_outside") gaps.push("refusing pastes from outside the page");
-  return gaps;
 }
 
 /** How long after `expectExit` an exit is the page's own (§6.2: the share picker, a permission prompt). */
@@ -530,7 +517,8 @@ export function usePageProctor({ transport, policy, media, phase, deviceId, lett
  * C2's face-model.ts fills it when wired; until then the check says it is not available on this site yet.
  */
 export type FaceProbe = (video: HTMLVideoElement) => Promise<{ readonly loaded: boolean; readonly faces: number }>;
-export const faceProbe: FaceProbe | null = null;
+/** Lane C2's probe (proctor/face.ts): the face model loads only when it is called (its chunk is lazy). */
+export const faceProbe: FaceProbe | null = (video) => probeFace(video);
 
 /** Whether a policy keeps the camera on (a photo ID, photos, the face check). */
 export const needsCamera = (policy: ProctoringPolicy): boolean => policy.identity === true || (policy.snapshotEverySeconds ?? null) !== null || policy.faceCheck === true;
@@ -548,5 +536,90 @@ function statusNow(deviceId: string, screenShare: ProctorView["screenShare"], ca
     online,
     queued,
     letter,
+  };
+}
+
+/** What the contest's page tells the proctoring beyond {@link ProctorOptions}. */
+export interface ContestProctorOptions extends ProctorOptions {
+  /** The server refused a beat, events or a photo: `session_superseded`, `disqualified`, a token gone (ContestLive). */
+  readonly onRefused?: (error: unknown) => void;
+}
+
+/**
+ * The contest page's proctoring: lane C2's detectors (`useStrictProctoring`: full screen, focus, clipboard, keys,
+ * developer tools, the webcam's photos and face check, the shared screen and its pictures, a second screen, sound, the
+ * beat and the event queue), as the {@link ProctorView} the pages read. Only what the contest's policy asks for runs.
+ *
+ * Two acts are the page's own here. `leave` leaves full screen the way a learner would, so C2's watch counts and
+ * reports it, and sends what waits before the page goes. `closed` lets the exits kept on the device go once the attempt
+ * is submitted, so an attempt an invigilator reopens starts from the server's count, not from the last load's. The
+ * automatic submit at the limit stays ContestLive's, as it was with {@link usePageProctor}.
+ */
+export function useContestProctor(options: ContestProctorOptions): ProctorView {
+  const { transport, policy, media, phase, deviceId, letter, eye, attemptId, onRefused } = options;
+  const storage = options.storage === undefined ? localStore() : options.storage;
+  const [beat, setBeat] = useState<BeatAnswer | null>(null);
+  const strict = useStrictProctoring(attemptId === null ? null : transport, policy, phase, {
+    attemptId: attemptId ?? "",
+    deviceId,
+    camera: media.camera,
+    share: media.screen,
+    letter,
+    eye,
+    storage,
+    onAnswer: setBeat,
+    ...(onRefused === undefined ? {} : { onRefused }),
+  });
+  const latest = useRef(strict);
+  latest.current = strict;
+  const [, setKept] = useState(0);
+  // A reload from full screen is an exit (§6.3). C2's watch runs only in the live workspace, which the learner enters
+  // again from full screen: it would see the page in it and count nothing. So the load counts it here, once, and keeps
+  // the count where C2's watch reads it (out of full screen now).
+  const enforced = policy.fullscreen?.enforce === true;
+  useEffect(() => {
+    if (!enforced || attemptId === null || transport === null) return;
+    const memory = loadExits(storage, attemptId);
+    if (memory === null || !memory.inFullscreen || inFullscreen()) return;
+    const n = memory.counted + 1;
+    saveExits(storage, attemptId, { counted: n, inFullscreen: false });
+    latest.current.report("fullscreen_exit", { n, how: "reload" });
+    setKept(n);
+  }, [enforced, attemptId, transport, storage]);
+  const report = useCallback(async (events: readonly PageEvent[]) => {
+    for (const e of events) latest.current.report(e.kind, e.detail);
+    await latest.current.flush();
+  }, []);
+  const leave = useCallback(async () => {
+    const before = latest.current.fullscreen?.counted ?? 0;
+    // Out of full screen as a learner leaves it: C2's watch counts it, never expected, and reports it.
+    const wasIn = inFullscreen();
+    if (wasIn) await document.exitFullscreen?.().catch(() => undefined);
+    await Promise.race([latest.current.flush(), new Promise((resolve) => setTimeout(resolve, LEAVE_MS))]);
+    return wasIn ? Math.max(before + 1, latest.current.fullscreen?.counted ?? 0) : before;
+  }, []);
+  const closed = useCallback(() => {
+    if (attemptId !== null) saveExits(storage, attemptId, { counted: 0, inFullscreen: false });
+  }, [attemptId, storage]);
+  // Outside the live workspace C2's watch is not running: the exits a reload kept still count (a reload in the lobby
+  // that finds the limit reached submits too).
+  const kept = strict.fullscreen === null && attemptId !== null ? (loadExits(storage, attemptId)?.counted ?? 0) : 0;
+  return {
+    fullscreen: !(strict.fullscreen?.show ?? false),
+    exits: strict.fullscreen?.counted ?? kept,
+    screenShare: strict.screenShared === null ? "not_needed" : strict.screenShared ? "on" : "off",
+    camera: strict.cameraOn === null ? "not_needed" : strict.cameraOn ? "on" : "off",
+    secondScreen: strict.secondScreen,
+    online: strict.online,
+    beat,
+    enterFullscreen: strict.enterFullscreen,
+    reshare: async () => (await strict.shareAgain()) === null,
+    restartCamera: strict.restartCamera,
+    expectExit: strict.expectExit,
+    allowPaste: strict.noteCopy,
+    report,
+    flush: strict.flush,
+    leave,
+    closed,
   };
 }

@@ -17,11 +17,17 @@ import { at, attempt, board, brief, fakeApi, NOTICE, REGISTERED, renderApp, SESS
 const ended = vi.hoisted(() => ({ camera: [] as (() => void)[], screen: [] as (() => void)[] }));
 vi.mock("../camera.ts", () => ({
   CameraUnavailable: class extends Error {},
-  openCamera: vi.fn(async () => ({ stream: {} as MediaStream, capture: () => "x".repeat(200), onEnded: (l: () => void) => ended.camera.push(l), stop: () => undefined })),
+  openCamera: vi.fn(async () => ({
+    stream: { getVideoTracks: () => [{ label: "Integrated Webcam", readyState: "live" }] } as unknown as MediaStream,
+    capture: () => "x".repeat(200),
+    onEnded: (l: () => void) => ended.camera.push(l),
+    stop: () => undefined,
+  })),
 }));
 vi.mock("../screen.ts", () => ({
   ScreenShareUnavailable: class extends Error {},
-  shareScreen: vi.fn(async () => ({ onEnded: (l: () => void) => ended.screen.push(l), stop: () => undefined })),
+  shareScreen: vi.fn(async () => ({ stream: { getVideoTracks: () => [{ readyState: "live" }] } as unknown as MediaStream, onEnded: (l: () => void) => ended.screen.push(l), stop: () => undefined })),
+  currentShare: () => null,
   extendedDisplay: () => false,
   onDisplaysChange: () => () => undefined,
 }));
@@ -336,13 +342,12 @@ describe("coming back, and who may", () => {
     expect(screen.getByRole("link", { name: "Run the system check" })).toHaveAttribute("href", `/practice/${SITE}/contest/${SLUG}/check`);
   });
 
-  it("does not open a contest whose proctoring this site cannot do yet, and sends nothing", async () => {
+  it("opens a Strict contest: lane C2's detectors take its photos, screen pictures, face check and paste guard", async () => {
     routes(lobbyBrief({ proctoring: PROCTORING_PRESETS.strict }));
     keep();
     renderApp();
-    expect(await screen.findByRole("heading", { name: "This contest cannot be taken on this site yet" })).toBeInTheDocument();
-    expect(screen.getByText(/webcam photos, pictures of the shared screen, the face check and refusing pastes from outside the page/)).toBeInTheDocument();
-    expect(api.calls.some((c) => c.path.startsWith("/attempts/me"))).toBe(false);
+    expect(await screen.findByRole("heading", { name: "Turn on your devices" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "This contest cannot be taken on this site yet" })).not.toBeInTheDocument();
   });
 });
 
@@ -369,7 +374,8 @@ describe("the live contest's ways out", () => {
   }
 
   it("keeps the workspace when the camera or the share stops: its overlay, the stop reported, and exits still counted", async () => {
-    const full = await toWorkspace({ ...PROCTORING_PRESETS.standard, screenShare: true, identity: true });
+    // The camera watched live for its photos (C2's webcam), the screen shared.
+    const full = await toWorkspace({ ...PROCTORING_PRESETS.standard, screenShare: true, identity: true, snapshotEverySeconds: 600 });
     act(() => ended.camera.forEach((l) => l()));
     expect(await screen.findByRole("alertdialog", { name: "The camera stopped" })).toBeInTheDocument();
     act(() => ended.screen.forEach((l) => l()));
@@ -387,7 +393,7 @@ describe("the live contest's ways out", () => {
     await userEvent.click(screen.getByRole("link", { name: "Leave the contest" }));
     await userEvent.click(within(screen.getByRole("dialog", { name: "Leave the contest?" })).getByRole("button", { name: "Leave" }));
     await waitFor(() => expect(window.location.pathname).toBe(`/practice/${SITE}/contest/${SLUG}`));
-    expect(proctorEvents()).toEqual([{ kind: "fullscreen_exit", clientAt: expect.any(Number), detail: { n: 1, how: "leave" } }]);
+    expect(proctorEvents().filter((e) => e.kind === "fullscreen_exit")).toEqual([{ kind: "fullscreen_exit", clientAt: expect.any(Number), detail: { n: 1 } }]);
     expect(JSON.parse(localStorage.getItem("parikshaa.contest.at1.fullscreen")!)).toEqual({ counted: 1, inFullscreen: false });
   });
 
