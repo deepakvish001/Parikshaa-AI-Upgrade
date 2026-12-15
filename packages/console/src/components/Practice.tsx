@@ -70,7 +70,7 @@ const failure = (error: unknown, fallback: string) =>
 // Contests too: scheduling one puts its problems in front of learners (P06).
 const CONTENT_TABS: ReadonlySet<Tab> = new Set(["problems", "tracks", "lessons", "upload", "potd", "contests"]);
 
-export function PracticePanel({ client, can }: { client: ConsoleClient; can: PracticeCan }) {
+export function PracticePanel({ client, can, onProctoredContests }: { client: ConsoleClient; can: PracticeCan; onProctoredContests?: () => void }) {
   const all: [Tab, string][] = [
     ["site", "Site"],
     ["analytics", "Analytics"],
@@ -148,7 +148,7 @@ export function PracticePanel({ client, can }: { client: ConsoleClient; can: Pra
       {tab === "experiences" ? <Experiences client={client} canWrite={can.write} /> : null}
       {tab === "stories" ? <Stories client={client} canWrite={can.write} /> : null}
       {tab === "store" ? <CoinStore client={client} canManage={can.manage} /> : null}
-      {tab === "contests" ? <Contests client={client} can={can.content} /> : null}
+      {tab === "contests" ? <Contests client={client} can={can.content} {...(onProctoredContests === undefined ? {} : { onProctoredContests })} /> : null}
       {tab === "learners" ? <Learners client={client} /> : null}
       {tab === "discussion" ? <Discussion client={client} canWrite={can.write} /> : null}
     </>
@@ -723,7 +723,7 @@ const when = (iso: string) => new Intl.DateTimeFormat("en-IN", { dateStyle: "med
  * problems in front of learners when it starts, hidden ones included, so it
  * takes `content:publish` and two-step sign-in, as the problem of the day does.
  */
-function Contests({ client, can }: { client: ConsoleClient; can: ContentCan }) {
+function Contests({ client, can, onProctoredContests }: { client: ConsoleClient; can: ContentCan; onProctoredContests?: () => void }) {
   const contests = useQuery({ queryKey: ["practice", "contests"], queryFn: () => client.practiceContests() });
   const problems = useQuery({ queryKey: ["practice", "problems"], queryFn: () => client.practiceProblems() });
   const [editing, setEditing] = useState<PracticeContest | "new" | null>(null);
@@ -748,6 +748,15 @@ function Contests({ client, can }: { client: ConsoleClient; can: ContentCan }) {
           A contest's problems are shown only once it starts, and are ranked the ICPC way: problems solved, then minutes to each solve plus 20 for every wrong try
           before it. A problem hidden from the problem set can be set in a contest, to be seen there first: scheduling one is publishing.
         </p>
+        {onProctoredContests === undefined ? null : (
+          <p className="notice">
+            These are practice contests, with no proctoring. A proctored contest (full screen, camera, the live wall, integrity review) is set up in{" "}
+            <button type="button" className="link" onClick={onProctoredContests}>
+              Proctored contests → Contests
+            </button>
+            .
+          </p>
+        )}
         {(contests.data ?? []).length === 0 ? (
           <EmptyState icon={Trophy} compact>
             Contests you schedule appear here, with who took part.

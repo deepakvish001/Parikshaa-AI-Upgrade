@@ -21,7 +21,8 @@ import {
 import { staffScope, type IdentityStore, type Invitation, type InvitationStore, type LedgerStore, type OutboxItem, type ProctorStore, type RecheckStore, type Scope } from "@parikshaa/store";
 import type { Mailer } from "./delivery.js";
 import { identityState } from "./proctoring.js";
-import { AttemptError, Forbidden, type ExamService } from "./service.js";
+import { AttemptError, Forbidden, isContestExam, type ExamService } from "./service.js";
+import { contestReadRule } from "./contest-access.js";
 import { can, type Actor } from "./staff-auth.js";
 import { xlsx, type Cell } from "./xlsx.js";
 
@@ -36,6 +37,11 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (c) => ({ "&": "
  * provenance evidence; exporting them is audited, since they leave the system.
  */
 
+
+/** A contest's results, reports and links are files that leave from the contest's own Downloads (§5.1, §6): 409. */
+function refuseContestFile(definition: Pick<Exam, "policy">): void {
+  if (isContestExam(definition)) throw new AttemptError("managed_by_contest", "This exam is a proctored contest's: download its results and reports from Contests");
+}
 export interface ResultRow extends AttemptResult {
   readonly ref: string;
   readonly name: string;
@@ -178,6 +184,7 @@ export class ResultsService {
     if (this.#identity === null || this.#mailer === null) throw new AttemptError("invalid_state", "Email is not set up on this server: download the results instead");
     const definition = await this.#store.loadExam(staffScope(actor.orgId), examId);
     if (definition === null) throw new AttemptError("not_found", `No such exam: ${examId}`);
+    refuseContestFile(definition);
     const now = new Date(this.#now());
     await this.#identity.queueStaffEmail(actor.orgId, "results_file", { userId: actor.id, examId }, `results:${actor.id}:${examId}:${now.getTime()}`, now);
     return { to: actor.email };
@@ -204,6 +211,9 @@ export class ResultsService {
     readonly channels: readonly ("email" | "whatsapp")[];
   }> {
     if (!can(actor, "attempt:review")) throw new Forbidden("attempt:review");
+    // A contest's results are published from Contests (ContestService.publishResults), never mailed from here (§5.4).
+    const exam = await this.#store.loadExam(staffScope(actor.orgId), examId);
+    if (exam !== null && isContestExam(exam)) throw new AttemptError("managed_by_contest", "This exam is a proctored contest's: publish its results from Contests");
     if (this.#mailer === null && !this.#whatsapp) {
       throw new AttemptError("invalid_state", "Neither email nor WhatsApp is set up on this server: results cannot be sent to candidates");
     }
@@ -290,6 +300,7 @@ export class ResultsService {
     const scope = staffScope(actor.orgId);
     const definition = await this.#store.loadExam(scope, examId);
     if (definition === null) throw new AttemptError("not_found", `No such exam: ${examId}`);
+    contestReadRule(actor, definition);
 
     const [chains, invited] = await Promise.all([
       this.#store.loadExamLedgers(scope, examId),
@@ -316,6 +327,7 @@ export class ResultsService {
   async table(actor: Actor, examId: ExamId): Promise<{ title: string; rows: Cell[][] }> {
     const { exam, rows } = await this.results(actor, examId);
     const definition = (await this.#store.loadExam(staffScope(actor.orgId), examId))!;
+    refuseContestFile(definition);
     const questions = allQuestions(definition);
     const cutoff = definition.policy.cutoff !== undefined;
     const header: Cell[] = [
@@ -368,6 +380,7 @@ export class ResultsService {
     const scope = staffScope(actor.orgId);
     const definition = await this.#store.loadExam(scope, examId);
     if (definition === null) throw new AttemptError("not_found", `No such exam: ${examId}`);
+    contestReadRule(actor, definition);
     const [chains, invited] = await Promise.all([this.#store.loadExamLedgers(scope, examId), this.#invitations.list(scope, examId)]);
     const byAttempt = new Map<string, Invitation>(invited.filter((i) => i.attemptId !== null).map((i) => [i.attemptId!, i]));
 
@@ -418,17 +431,25 @@ export class ResultsService {
   /** One candidate's report: grade, answers, and — separately — the follow-ups. */
   async report(actor: Actor, attemptId: AttemptId): Promise<CandidateReport> {
     if (!can(actor, "attempt:review")) throw new Forbidden("attempt:review");
-    return this.reportFor(actor.orgId, attemptId);
+    return this.#report(actor.orgId, attemptId, (definition) => contestReadRule(actor, definition));
   }
 
-  /** The same report, for a caller that has already established it may read it (a shared report link). */
-  async reportFor(orgId: OrgId, attemptId: AttemptId): Promise<CandidateReport> {
+  /**
+   * The same report, for a caller that has already established it may read it (a shared report link, the PDF). Never
+   * a proctored contest's: its report is a file that leaves with a person, from the contest's Downloads (§5.1, §6).
+   */
+  reportFor(orgId: OrgId, attemptId: AttemptId): Promise<CandidateReport> {
+    return this.#report(orgId, attemptId, refuseContestFile);
+  }
+
+  async #report(orgId: OrgId, attemptId: AttemptId, rule: (definition: Exam) => void): Promise<CandidateReport> {
     const scope = staffScope(orgId);
     const entries = await this.#store.load(scope, attemptId);
     const first = entries[0];
     if (first === undefined || first.event.type !== "attempt_started") throw new AttemptError("not_found", `No attempt ${attemptId}`);
     const definition = await this.#store.loadExam(scope, first.event.examId);
     if (definition === null) throw new AttemptError("not_found", "The attempt's exam is missing");
+    rule(definition);
 
     const paper = paperOf(definition, first.event.questionIds);
     const folded = foldAttempt(entries, { exam: paper });

@@ -39,6 +39,14 @@ const Course = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.
 const LaunchToday = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.LaunchToday })));
 // Sahayak's panel (K2-6): its own chunk, loaded when the pane first opens.
 const SahayakPanel = lazy(() => import("./LearnSahayak.tsx").then((m) => ({ default: m.SahayakPanel })));
+// The proctored contests (docs/learn/CONTEST.md §8.4 #1): the contest app's list, drawn inside this shell. Launch mode
+// shows it too (LAUNCH_SCREENS, §8.4 #2; owner, 15 Dec 2026); a contest's own pages (`contest/…`) are the contest app's.
+const ContestList = lazy(() => import("../contest/ContestList.tsx").then((m) => ({ default: m.ContestList })));
+
+function ProctoredContests() {
+  const { site } = useLearnData();
+  return <ContestList site={site} embedded />;
+}
 const LAZY: Readonly<Record<string, () => ReactNode>> = {
   plan: () => <MeraPlan />,
   revision: () => <Revision />,
@@ -49,6 +57,7 @@ const LAZY: Readonly<Record<string, () => ReactNode>> = {
   sql: () => <Problems sql />,
   aptitude: () => <Aptitude topic={null} />,
   potd: () => <Potd />,
+  contests: () => <ProctoredContests />,
 };
 
 /**
@@ -88,7 +97,8 @@ const LAZY: Readonly<Record<string, () => ReactNode>> = {
  * Courses (`courses`) is the Courses page and `course/<course>` a course's
  * page (courses.ts), under Courses in the side bar, the tabs and the crumbs.
  * In launch mode (launch.ts, on unless `?learn_full=1`) the side bar, the
- * tabs, the "Aur" sheet and Ctrl+K offer only Aaj and Courses; Aaj shows the
+ * "Aur" sheet and Ctrl+K offer only Aaj, Courses and Contests (the phone's
+ * tabs Aaj, Courses and Sahayak, Contests in the menu's sheet); Aaj shows the
  * course this device follows, and a hidden screen's address opens the
  * Courses page in its place. An address Learn does not have says so in
  * either mode.

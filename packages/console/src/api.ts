@@ -1170,7 +1170,7 @@ export class ConsoleClient {
     return `${baseUrl.replace(/\/$/, "")}/auth/sso/${encodeURIComponent(orgId.trim())}/start${query}`;
   }
 
-  async #request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  async #request<T>(path: string, init: RequestInit = {}, emptyOk = false): Promise<T> {
     const response = await fetch(`${this.#baseUrl}${path}`, {
       ...init,
       headers: {
@@ -1183,6 +1183,8 @@ export class ConsoleClient {
         error?: string;
         message?: string;
         problems?: (ExamProblem | { row: number; message: string } | { question: number; written: number | null; message: string })[];
+        /** A contest not ready to schedule: what is missing, item by item (CONTEST.md §5.2 #10). */
+        missing?: { item: string; ok: boolean; message: string }[];
       };
       const problems = body.problems ?? [];
       throw new ConsoleError(
@@ -1197,12 +1199,33 @@ export class ConsoleClient {
               path: p.question === 0 ? "the file" : `question ${p.question}${p.written === null || p.written === p.question ? "" : ` (numbered ${p.written})`}`,
               message: p.message,
             })),
+          ...(body.missing ?? []).filter((m) => !m.ok).map((m) => ({ path: m.item, message: m.message })),
         ],
         body.message,
         problems.filter((p): p is { row: number; message: string } => "row" in p),
       );
     }
+    // A route that answers 204 has no body to read.
+    if (emptyOk && response.status === 204) return undefined as T;
     return (await response.json()) as T;
+  }
+
+  /**
+   * A request by its path, for a section's own client (contest-api.ts): the session, JSON and refusals as every call
+   * here; a 204 answers undefined.
+   */
+  request<T>(path: string, init: RequestInit = {}): Promise<T> {
+    return this.#request<T>(path, init, true);
+  }
+
+  /** A file to save, by its path: a refusal throws as every call here does, with the server's code and message. */
+  async download(path: string): Promise<Blob> {
+    const response = await fetch(`${this.#baseUrl}${path}`, { headers: { authorization: `Bearer ${this.#token}` } });
+    if (!response.ok) {
+      const body = (await response.json().catch(() => ({}))) as { error?: string; message?: string };
+      throw new ConsoleError(response.status, body.error ?? "request_failed", [], body.message);
+    }
+    return response.blob();
   }
 
   // --- the session ------------------------------------------------------------

@@ -2,7 +2,7 @@
 // @vitest-environment node
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ACTIONS } from "./Home.tsx";
+import { ACTIONS } from "./actions.ts";
 
 /**
  * The audit log and Home say what happened in words. Every action the API

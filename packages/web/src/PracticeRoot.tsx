@@ -1,4 +1,5 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useState } from "react";
+import { handOffPending, isContestPath } from "./contest/routes.ts";
 
 /**
  * A practice site (ROADMAP §15) lives at /practice/<site>. It is loaded only
@@ -6,10 +7,24 @@ import { Suspense, lazy } from "react";
  * `learn_v2` on (learn/flag.ts) the site shows Learn v2's shell instead, from
  * a chunk of its own with its own styles, so neither the exam pages nor
  * today's practice pages carry any of it.
+ *
+ * A proctored contest's pages (`/practice/<site>/contest…`, a guardian's page
+ * among them; docs/learn/CONTEST.md §3.1) are an app of their own, whichever shell
+ * the site shows, chosen before either loads. So is the site's root when
+ * Google's sign-in comes back for the contest app (contest/routes.ts): it
+ * keeps the session and returns to the contest's page before Learn's shell,
+ * which would land on Aaj, ever mounts.
  */
 const PracticeApp = lazy(() => import("./practice/PracticeApp.tsx").then((m) => ({ default: m.PracticeApp })));
 const LearnApp = lazy(() => import("./learn/LearnApp.tsx").then((m) => ({ default: m.LearnApp })));
+const ContestApp = lazy(() => import("./contest/ContestApp.tsx").then((m) => ({ default: m.ContestApp })));
 
 export function PracticeRoot({ site, learnV2 }: { readonly site: string; readonly learnV2: boolean }) {
-  return <Suspense fallback={null}>{learnV2 ? <LearnApp site={site} /> : <PracticeApp site={site} />}</Suspense>;
+  // Chosen once, at load: the contest app moves between its own pages by itself.
+  const [contest] = useState(() => isContestPath(site, window.location.pathname) || handOffPending(site));
+  return (
+    <Suspense fallback={null}>
+      {contest ? <ContestApp site={site} /> : learnV2 ? <LearnApp site={site} /> : <PracticeApp site={site} />}
+    </Suspense>
+  );
 }

@@ -2,7 +2,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
-import { Dialog, TabPanel, Tabs, ToastProvider, Tooltip, useToast } from "@parikshaa/brand/ui";
+import { Dialog, Drawer, TabPanel, Tabs, ToastProvider, Tooltip, useToast } from "@parikshaa/brand/ui";
+import { ReasonDialog } from "./ContestKit.tsx";
 
 /** The shared pieces behave as their WAI-ARIA patterns say, wherever they are used. */
 
@@ -46,6 +47,73 @@ describe("Dialog", () => {
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(opener).toHaveFocus();
+  });
+});
+
+/** A drawer whose button opens a reason dialog, and the step takes that button away (as voiding a submission does). */
+function NestedHarness({ removeLater = false }: { readonly removeLater?: boolean }) {
+  const [drawer, setDrawer] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [voided, setVoided] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setDrawer(true)}>
+        Open the submission
+      </button>
+      {drawer ? (
+        <Drawer label="Submission" onClose={() => setDrawer(false)}>
+          <p>Submission #3</p>
+          {voided ? <p>Void</p> : (
+            <button type="button" onClick={() => setAsking(true)}>
+              Void this submission…
+            </button>
+          )}
+          {asking ? (
+            <ReasonDialog
+              title="Void submission #3"
+              confirm="Void it"
+              danger
+              onSubmit={async () => {
+                if (removeLater) setTimeout(() => setVoided(true), 20);
+                else setVoided(true);
+              }}
+              onClose={() => setAsking(false)}
+            />
+          ) : null}
+        </Drawer>
+      ) : null}
+    </>
+  );
+}
+
+describe("a reason dialog on a drawer (the console's contests)", () => {
+  it.each([
+    ["taken away with the dialog", false],
+    ["taken away a moment later", true],
+  ])("when the step takes its button away (%s), Escape still closes the drawer under it", async (_case, removeLater) => {
+    render(<NestedHarness removeLater={removeLater} />);
+    await userEvent.click(screen.getByRole("button", { name: "Open the submission" }));
+    await userEvent.click(screen.getByRole("button", { name: "Void this submission…" }));
+    await userEvent.type(screen.getByLabelText("Reason"), "Copied from the editorial");
+    await userEvent.click(screen.getByRole("button", { name: "Void it" }));
+    expect(screen.queryByRole("dialog", { name: "Void submission #3" })).toBeNull();
+    expect(await screen.findByText("Void")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Void this submission…" })).toBeNull();
+    if (!removeLater) expect(screen.getByRole("dialog", { name: "Submission" })).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("button", { name: "Open the submission" })).toHaveFocus();
+  });
+
+  it("Escape on the reason dialog closes it alone, and focus goes back to its button in the drawer", async () => {
+    render(<NestedHarness />);
+    await userEvent.click(screen.getByRole("button", { name: "Open the submission" }));
+    await userEvent.click(screen.getByRole("button", { name: "Void this submission…" }));
+    await userEvent.keyboard("{Escape}");
+    expect(screen.getByRole("dialog", { name: "Submission" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Void this submission…" })).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
 

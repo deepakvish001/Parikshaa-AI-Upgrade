@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, ScrollText, UserX, Users } from "lucide-react";
 import { useToast } from "@parikshaa/brand/ui";
 import { ConsoleError, type ApiKeyRole, type ConsoleClient, type StaffRole } from "../api.ts";
-import { describeAction } from "./Home.tsx";
+import { useActionWords } from "./action-words.ts";
 import { Banner, EmptyState, FigureStrip, RowMenu, SecretField, SettingsGroup, SkeletonRows } from "./kit.tsx";
 
 /**
@@ -464,6 +464,7 @@ export function UsagePanel({ client, canSetCap }: { client: ConsoleClient; canSe
  * and what it was.
  */
 export function AuditPanel({ client }: { client: ConsoleClient }) {
+  const describeAction = useActionWords();
   const audit = useQuery({ queryKey: ["audit"], queryFn: () => client.audit() });
   // Names for the people behind the ids, where this account may read the staff list.
   const staff = useQuery({ queryKey: ["staff"], queryFn: () => client.listStaff(), retry: false });

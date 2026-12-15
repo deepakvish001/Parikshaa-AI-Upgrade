@@ -138,3 +138,20 @@ describe("the runner service", () => {
     expect((await second).statusCode).toBe(200);
   });
 });
+
+describe("the runner service's stop rule", () => {
+  const headers = { authorization: `Bearer ${TOKEN}` };
+  const many = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `t${i}`, input: "", expected: "1" }));
+
+  it("takes more than 100 tests only with a time to stop at, and passes the rule on", async () => {
+    let seen: RunRequest | undefined;
+    const app = buildRunnerServer({ token: TOKEN, workRoot: "/tmp", slots: [], run: async (r) => ((seen = r), ok) });
+    expect((await app.inject({ method: "POST", url: "/run", headers, payload: { ...request, tests: many(101) } })).statusCode).toBe(400);
+    expect((await app.inject({ method: "POST", url: "/run", headers, payload: { ...request, tests: many(101), stop: { afterFailures: 1 } } })).statusCode).toBe(400);
+    const payload = { ...request, tests: many(1000), stop: { afterFailures: 1, groups: [{ from: 1, to: 500 }], wallMs: 20_000 } };
+    expect((await app.inject({ method: "POST", url: "/run", headers, payload })).statusCode).toBe(200);
+    expect(seen?.stop).toEqual(payload.stop);
+    expect(seen?.tests.length).toBe(1000);
+    expect((await app.inject({ method: "POST", url: "/run", headers, payload: { ...payload, stop: { wallMs: 600_000 } } })).statusCode).toBe(400);
+  });
+});

@@ -30,6 +30,7 @@ import { buildIntegrations } from "./integrations.js";
 import type { AtsBaseUrls } from "./ats.js";
 import type { SafeHttpOptions } from "./safe-http.js";
 import { InvigilationService } from "./invigilation.js";
+import { contestServices, contestStores, examContestOptions, type ContestServices } from "./contest-wiring.js";
 import { InviteCodes } from "./invite-codes.js";
 import { InvitationService } from "./invitation-service.js";
 import { PrivacyService } from "./privacy.js";
@@ -161,6 +162,8 @@ export function assemble(o: AssembleOptions): {
   candidates: Candidates;
   /** The content upload's worker, for the sweep that takes up items left waiting (P16). */
   contentUploads: ContentUploads;
+  /** A proctored contest's services: main.ts runs `contests.sweep` every 15 s (contest-wiring.ts). */
+  contests: ContestServices;
 } {
   const keys = new DataKeys(o.dataKey);
   const proctorStore = new ProctorStore(o.sql, keys, { blobs: o.blobs ?? null });
@@ -172,6 +175,8 @@ export function assemble(o: AssembleOptions): {
   // A paper with its reviewer, or approved, is locked (CL60): bound late, as the review service audits through the exam service.
   let examReviews: ExamReviewService | undefined;
   let departments: DepartmentService | undefined;
+  // A proctored contest's tables, and what the exam service is given for contest mode (contest-wiring.ts).
+  const contestStoreSet = contestStores(o.sql);
   const service = new ExamService({
     departments: (actor) => departments!.scope(actor),
     store,
@@ -180,6 +185,7 @@ export function assemble(o: AssembleOptions): {
     locked: (org, exam) => examReviews?.locked(org, exam) ?? Promise.resolve(null),
     ...(o.runner === undefined ? {} : { runner: o.runner }),
     meter: { consume: (org, attempt) => billing!.consume(org, attempt), refund: (org, attempt) => billing!.refund(org, attempt) },
+    ...examContestOptions(contestStoreSet, o.judge),
   });
   const billingStore = new BillingStore(o.sql);
   billing = new BillingService({
@@ -365,6 +371,8 @@ export function assemble(o: AssembleOptions): {
     exams: service,
     secret: o.secret,
     labbed: async (orgId, examId) => (await labStore.get(staffScope(orgId), examId)).networks.length > 0,
+    // A proctored contest's photos never go to AI photo compare (409 not_for_contests, docs/learn/CONTEST.md §9.3).
+    contestExam: async (orgId, examId) => (await contestStoreSet.integrity.contestOfExam(staffScope(orgId), examId)) !== null,
   });
   // Learn's pictures (plan P18): the library, its bucket or (development, CI) its rows, and the encoder's child process.
   const mediaInRows = !(o.requireMediaStorage ?? o.requireTestStorage ?? false);
@@ -380,6 +388,37 @@ export function assemble(o: AssembleOptions): {
     onError: (error) => app.log.error({ err: error }, "The content upload's worker stopped"),
     log: (line) => app.log.warn(`The content upload's worker: ${line}`),
   });
+  const invigilation = new InvigilationService({
+    store,
+    invitations: invitationStore,
+    invigilation: new InvigilationStore(o.sql),
+    exams: service,
+    proctor: proctorStore,
+  });
+  const contests = contestServices({
+    stores: contestStoreSet,
+    exams: service,
+    ledger: store,
+    identity,
+    invitations,
+    invitationStore,
+    lab,
+    proctor: proctorStore,
+    proctoring: proctorService,
+    invigilation,
+    privacy,
+    results,
+    practice,
+    practiceStore,
+    tests: testSets,
+    mailer: o.mailer ?? null,
+    sms: o.sms ?? null,
+    blobs: o.blobs ?? null,
+    keys,
+    secret: o.secret,
+    publicUrl: o.publicUrl,
+    warn: (line) => app.log.warn(line),
+  });
   const app = buildServer({
     service,
     invitations,
@@ -388,13 +427,7 @@ export function assemble(o: AssembleOptions): {
     greenhouse: integrations.greenhouse,
     ats: integrations.ats,
     lti: integrations.lti,
-    invigilation: new InvigilationService({
-      store,
-      invitations: invitationStore,
-      invigilation: new InvigilationStore(o.sql),
-      exams: service,
-      proctor: proctorStore,
-    }),
+    invigilation,
     privacy,
     billing,
     proctor: proctorService,
@@ -436,6 +469,7 @@ export function assemble(o: AssembleOptions): {
     prepEngage,
     prepCampus,
     prepPlus: { plus: prepPlus, tutor: new Sahayak({ client: o.client, ...(o.tutorModel === undefined ? {} : { model: o.tutorModel }), ...(o.tutorSoon === undefined ? {} : { soon: o.tutorSoon }), practice: practiceStore, prep: prepStore, plus: prepPlus, lessonOpen: async (site, learner, slug) => !(await prepService.lesson(site, slug, learner)).locked }) },
+    contests,
     ...o.server,
   });
 
@@ -474,5 +508,5 @@ export function assemble(o: AssembleOptions): {
     return deleted;
   };
 
-  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, contentUploads };
+  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, contentUploads, contests };
 }

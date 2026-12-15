@@ -14,5 +14,7 @@ export * from "./similarity.js";
 export * from "./timeline.js";
 export * from "./text-language.js";
 export * from "./content-markers.js";
+export * from "./contest.js";
+export * from "./integrity.js";
 export * from "./visual.js";
 export * from "./visual-layout.js";

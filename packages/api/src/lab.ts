@@ -1,8 +1,8 @@
 import { BlockList, isIP } from "node:net";
-import { examId as toExamId, type OrgId } from "@parikshaa/core";
+import { examId as toExamId, type Exam, type OrgId } from "@parikshaa/core";
 import { candidateScope, staffScope, type InvitationStore, type LabSettings, type LabStore, type LedgerStore } from "@parikshaa/store";
 import type { AttemptId } from "@parikshaa/core";
-import { AttemptError, Forbidden, type ExamService } from "./service.js";
+import { AttemptError, Forbidden, isContestExam, type ExamService } from "./service.js";
 import { can, type Actor } from "./staff-auth.js";
 
 /**
@@ -92,7 +92,23 @@ export class LabService {
 
   async set(actor: Actor, examId: string, settings: { readonly networks: readonly string[]; readonly startTogether: boolean }, ip: string): Promise<LabView> {
     if (!can(actor, "exam:write")) throw new Forbidden("exam:write");
+    const exam = await this.#exists(actor.orgId, examId);
+    // A contest's lab is set from Contests (§5.4: LabService.setSystem), with the contest's own permission.
+    if (isContestExam(exam)) throw new AttemptError("managed_by_contest", "This exam is a proctored contest's: set its lab networks from Contests");
+    return this.#save(actor, examId, settings, ip);
+  }
+
+  /**
+   * A contest's lab networks and start together (docs/learn/CONTEST.md §2.2, §5.4), as its contest's service sets them
+   * after its own permission check (content:edit on a draft, content:publish once scheduled): the same checks as
+   * {@link set}, your own address among them, without exam:write.
+   */
+  async setSystem(actor: Actor, examId: string, settings: { readonly networks: readonly string[]; readonly startTogether: boolean }, ip: string): Promise<LabView> {
     await this.#exists(actor.orgId, examId);
+    return this.#save(actor, examId, settings, ip);
+  }
+
+  async #save(actor: Actor, examId: string, settings: { readonly networks: readonly string[]; readonly startTogether: boolean }, ip: string): Promise<LabView> {
     const networks = [...new Set(settings.networks.map((n) => n.trim()).filter((n) => n !== ""))];
     const problem = networks.map(networkProblem).find((p) => p !== null);
     if (problem !== undefined) throw new AttemptError("invalid_state", problem);
@@ -104,6 +120,12 @@ export class LabService {
     this.#cache.delete(`${actor.orgId}:${examId}`);
     await this.#exams.recordAudit(actor, "exam.lab_set", examId, { networks, startTogether: settings.startTogether });
     return { ...saved, yourAddress: plain(ip) };
+  }
+
+  /** An exam's lab networks and start together, for its contest's page (no permission: its service asks first). */
+  async settingsOf(orgId: OrgId, examId: string): Promise<{ readonly networks: readonly string[]; readonly startTogether: boolean }> {
+    const settings = await this.#lab.get(staffScope(orgId), examId);
+    return { networks: settings.networks, startTogether: settings.startTogether };
   }
 
   /** Let everyone waiting begin. */
@@ -142,7 +164,9 @@ export class LabService {
     return entry;
   }
 
-  async #exists(orgId: OrgId, examId: string): Promise<void> {
-    if ((await this.#store.loadExam(staffScope(orgId), toExamId(examId))) === null) throw new AttemptError("not_found", `No such exam: ${examId}`);
+  async #exists(orgId: OrgId, examId: string): Promise<Exam> {
+    const exam = await this.#store.loadExam(staffScope(orgId), toExamId(examId));
+    if (exam === null) throw new AttemptError("not_found", `No such exam: ${examId}`);
+    return exam;
   }
 }

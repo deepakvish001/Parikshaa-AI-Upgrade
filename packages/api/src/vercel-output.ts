@@ -30,6 +30,8 @@ export interface VercelRoute {
   readonly transforms?: readonly VercelTransform[];
   readonly continue?: boolean;
   readonly handle?: "filesystem";
+  /** Answer with this status (a 404 for a file that is not there). */
+  readonly status?: number;
 }
 
 /**
@@ -84,6 +86,8 @@ export function vercelConfig(apiOrigin: string, options: VercelConfigOptions = {
       { src: "^/(?!console(?:/|$)|practice/|api(?:/|$)).*$", headers: { "content-security-policy": pagePolicy("/") }, continue: true },
       // Built files carry a hash in their name: they never change.
       { src: "^/(?:console/)?assets/.*$", headers: { "cache-control": "public, max-age=31536000, immutable" }, continue: true },
+      // The face check's model (docs/learn/CONTEST.md §6.4): copied from the exact pinned @vladmandic/face-api at each build.
+      { src: "^/proctor-model/.*$", headers: { "cache-control": "public, max-age=31536000, immutable" }, continue: true },
       // Learn's open pictures (plan P23, F3-A5): the one API answer the CDN may keep, as long as its own headers say: a
       // day, deleted by its tag at a takedown, when the API has a purge set up (O34); else no-store, kept by nobody.
       // A signed picture (/api/learn-media/s/…) is not this route's: it falls to the next one.
@@ -93,6 +97,8 @@ export function vercelConfig(apiOrigin: string, options: VercelConfigOptions = {
       // The Android app's link to this site (docs/PLAY-STORE.md) is the API's to answer.
       { src: "^/\\.well-known/assetlinks\\.json$", dest: `${origin}/.well-known/assetlinks.json`, transforms: edge, headers: uncached },
       { handle: "filesystem" },
+      // A missing weights file is a 404, never the page's shell read as a model.
+      { src: "^/proctor-model/.*$", status: 404 },
       // A deep link or a reload gets its client's shell, as from the API.
       { src: "^/console(?:/.*)?$", dest: "/console/index.html" },
       { src: "^/.*$", dest: "/index.html" },
