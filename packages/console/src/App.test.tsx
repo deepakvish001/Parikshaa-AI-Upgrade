@@ -1114,6 +1114,30 @@ describe("administration", () => {
     const tabs = await screen.findByRole("tablist", { name: "Commerce" });
     expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Plus", "Coupons and sales", "Campus", "Coin store"]);
     expect(screen.getByRole("heading", { level: 1, name: "Commerce" })).toBeInTheDocument();
+    expect(screen.getByText("Plus, coupons and sales, campus seats and the coin store.")).toBeInTheDocument();
+    expect(screen.queryByText(/A practice site for your learners/)).toBeNull();
+  });
+
+  it("names a Learn group's tabs, and its tab strip, in Hindi on request", async () => {
+    const user = userEvent.setup();
+    renderApp(<App client={stubClient({ me: vi.fn(async () => who("owner", ["exam:read", "attempt:read", "org:manage", "content:read"])) })} />);
+    const nav = await screen.findByRole("navigation", { name: "Account" });
+    await within(nav).findByRole("button", { name: "Commerce" });
+    await user.click(screen.getByRole("button", { name: "कंसोल हिन्दी में दिखाएँ" }));
+    await user.click(await within(nav).findByRole("button", { name: "बिक्री" }));
+    const tabs = await screen.findByRole("tablist", { name: "बिक्री" });
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Plus", "कूपन और सेल", "कैंपस", "कॉइन स्टोर"]);
+    expect(screen.getByText("Plus, कूपन और सेल, कैंपस की सीटें और कॉइन स्टोर।")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show the console in English" }));
+  });
+
+  it("keeps an invigilator's proctored contests under Assess, with no Learn heading over them", async () => {
+    renderApp(<App client={stubClient({ me: vi.fn(async () => who("invigilator", ["exam:read", "attempt:start", "attempt:read", "contest:read"])) })} />);
+    const nav = await screen.findByRole("navigation", { name: "Account" });
+    await within(nav).findByRole("button", { name: "Contests" });
+    expect(within(nav).queryByText("Learn")).toBeNull();
+    expect(within(nav).getByText("Assess")).toBeInTheDocument();
+    expect(within(nav).queryByRole("button", { name: "Content" })).toBeNull();
   });
 
   /** An owner on the problem of the day, whose publishing waits on something `me` names. */

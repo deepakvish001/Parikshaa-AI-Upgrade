@@ -465,6 +465,7 @@ function Console({
   useCommandKey(useCallback(() => setSearching(true), []));
   const actionFailure = [grade.error, assess.error, voidAttempt.error].find((e) => e !== null);
 
+  const learnSeen = can("content:read") && LEARN_GROUPS.some((g) => groupTabs(g.id, learnCan).length > 0);
   const tabs: readonly {
     readonly view: View;
     readonly label: string;
@@ -482,8 +483,10 @@ function Console({
     // The practice site's admin, grouped as ADMIN-PANEL §2 (learn-nav.ts). Learn content has its own
     // permissions (P06): its writers and reviewers see these, and nothing of the exams; a group shows
     // when one of its pages is theirs. Proctored contests (CONTEST.md §5.1) keep their own page.
+    // The proctored contests sit under Learn only beside a Learn page this person sees; an
+    // invigilator or viewer, with contest:read and no content:read, keeps them under Assess.
     ...LEARN_GROUPS.flatMap((g) => [
-      ...(g.id === "contests" ? [{ view: { name: "contests" } as View, label: "Contests", permission: "contest:read", group: "learn" as const, icon: Trophy }] : []),
+      ...(g.id === "contests" ? [{ view: { name: "contests" } as View, label: "Contests", permission: "contest:read", group: learnSeen ? ("learn" as const) : ("assess" as const), icon: Trophy }] : []),
       ...(groupTabs(g.id, learnCan).length === 0
         ? []
         : [{ view: { name: "practice", group: g.id } as View, label: g.label, permission: "content:read", group: "learn" as const, icon: LEARN_ICON[g.id] }]),
@@ -715,7 +718,7 @@ function Console({
 
         <main className="content">
           {me.data?.emailVerified === false && me.data.email !== null && emailVerified !== "done" ? <ConfirmEmail client={client} email={me.data.email} /> : null}
-          <PageFrame title={t(pageTitle(view, examTitle))} note={t(PAGE_NOTE[view.name])}>
+          <PageFrame title={t(pageTitle(view, examTitle))} note={t(view.name === "practice" && view.group !== undefined ? PRACTICE_NOTE[view.group] : PAGE_NOTE[view.name])}>
             {view.name === "home" ? (
               <Home
                 dashboard={dashboard.data}
@@ -1015,6 +1018,7 @@ function Console({
                 <PracticePanel
                   key={view.group}
                   client={client}
+                  t={t}
                   {...(view.group === undefined ? {} : { group: view.group })}
                   {...(can("contest:read") ? { onProctoredContests: () => go({ name: "contests" }) } : {})}
                   can={{
@@ -1217,6 +1221,18 @@ function pageTitle(view: View, examTitle: (id: string) => string): string {
 const PAGE_FALLBACK = { candidates: "Schedule and invite", results: "Results and exports", live: "Live sitting" } as const;
 
 /** One line under each page's title: what the page is for. */
+/** Each Learn group's own note (learn-nav.ts), under its title. */
+const PRACTICE_NOTE: Record<LearnGroup, string> = {
+  content: "Problems, tracks, lessons and the problem of the day: drafted, reviewed, then published to learners.",
+  learners: "Who is learning on your site, and how far each has got.",
+  commerce: "Plus, coupons and sales, campus seats and the coin store.",
+  community: "Discussion, interview experiences, companies and success stories.",
+  contests: "Practice contests on your site: open to every learner, not proctored.",
+  ai: "How well Sahayak, the AI tutor, answers: scored against set cases.",
+  analytics: "From sign-up to purchase on your site, who comes back, and each day's numbers.",
+  system: "Your site's address, its welcome, who may sign up, and how they sign in.",
+};
+
 /** Breadcrumb labels for the pages not in the sidebar's permission-gated list. */
 const OTHER_PAGES: Partial<Record<View["name"], string>> = { home: "Home", gallery: "Design system", account: "Account" };
 
