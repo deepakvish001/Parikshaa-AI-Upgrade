@@ -110,7 +110,7 @@ Har rang ke saath `-text`, `-soft`, `-line` (jaise `--pen-soft`) dono theme me. 
 
 - Radius: 6 (chip), 8 (button, input), 12 (card, `.ln-card` bhi), 14–18 (bade panel, modal). Code me sirf `--r-*`/`--radius-*`
   (`tokens.css`); px/rem/% sirf wahan, gol ke liye `50%`.
-- Button 36 px (sm 30, lg 44), 600; primary bhara, secondary dhaar wala, ghost sirf hover par; dabane par 1 px neeche. Naap `--btn-*` tokens (`tokens.css`) se; `.ln-btn`, `.ln-card`, `.ln-eyebrow` sirf `brand/src/kit.css` me, aur console ka base `button` bhi yahi naap leta (TP0 Lane B).
+- Button 36 px (sm 30, lg 44), 600; primary bhara, secondary dhaar wala, ghost sirf hover par. Naap `--btn-*` tokens (`tokens.css`) se; `.ln-btn`, `.ln-card`, `.ln-eyebrow` sirf `brand/src/kit.css` me, aur console ka base `button` bhi yahi naap leta (TP0 Lane B).
 - Input 38 px, dhaar `--line-2`, focus par 2 px neela ring + 2 px gap.
 - **Phone / touch par** har control kam se kam **40 × 40 px** (button 40, icon button 40, chip/tab/menu row 40); switch aur
   checkbox kam se kam 24 px. List me akele link ko upar-neeche 4 px jagah; vakya ke andar wale link waise hi.

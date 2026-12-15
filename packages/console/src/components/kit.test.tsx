@@ -1,5 +1,5 @@
 /// <reference types="node" />
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
@@ -561,8 +561,32 @@ describe("kit.css", () => {
     it("draws .ln-btn, .ln-card and .ln-eyebrow in kit.css and nowhere else", () => {
       for (const selector of [".ln-btn", ".ln-btn-ai", ".ln-btn-ghost", ".ln-btn-sm", ".ln-btn-lg", ".ln-card", ".ln-card-h", ".ln-eyebrow"]) {
         expect(rule(kit, selector), selector).not.toBeNull();
-        expect(rule(file("web/src/learn/learn.css"), selector), `web learn.css still draws ${selector}`).toBeNull();
       }
+      // A selector that draws one of them on its own, alone, grouped (".a,\n.ln-btn,\n") or with a state
+      // (":hover", ":is(...)"), outside kit.css. A page may still place one inside its own block (".lp-acts .ln-btn").
+      const draws = /(^|[,{}])\s*\.ln-(btn|card|eyebrow)(-[a-z]+)?(\s*[,{]|:(hover|active|focus|focus-visible|disabled|is|not|where)\b)/m;
+      const learnDir = join(pkgs, "web/src/learn");
+      const others = [
+        "web/src/learn/learn.css",
+        "web/src/contest/contest.css",
+        ...readdirSync(learnDir).filter((name) => /^learn-.*\.css$/.test(name)).map((name) => `web/src/learn/${name}`),
+      ];
+      expect(others.length).toBeGreaterThan(3);
+      for (const path of others) {
+        const css = file(path).replace(/\/\*[\s\S]*?\*\//g, "");
+        expect(css.match(draws)?.[0] ?? null, `${path} still draws a kit class`).toBeNull();
+      }
+    });
+
+    it("grows the console's base button on the same media query as .ln-btn", () => {
+      const query = (css: string, needle: string) => {
+        const at = css.indexOf(needle);
+        const open = css.lastIndexOf("@media", at);
+        return css.slice(open, css.indexOf("{", open)).trim();
+      };
+      const kitQuery = query(kit, "  .ln-btn,\n  .ln-btn-sm {\n    height: auto;");
+      expect(kitQuery).toBe("@media (max-width: 860px), (pointer: coarse)");
+      expect(query(file("console/src/styles.css"), "min-height: var(--btn-h-touch);")).toBe(kitQuery);
     });
 
     it("sizes .ln-btn and the console's base button from the same --btn-* tokens", () => {
@@ -572,8 +596,9 @@ describe("kit.css", () => {
       expect(btn).toContain("height: var(--btn-h);");
       expect(btn).toContain("padding: 0 var(--btn-px);");
       expect(btn).toContain("border-radius: var(--r-sm);");
-      const console = file("console/src/styles.css");
-      const base = console.slice(console.indexOf("\nbutton,\n.button {"), console.indexOf("}", console.indexOf("\nbutton,\n.button {")));
+      const consoleCss = file("console/src/styles.css");
+      const at = consoleCss.indexOf("\nbutton,\n.button {");
+      const base = consoleCss.slice(at, consoleCss.indexOf("}", at));
       expect(base).toContain("min-height: var(--btn-h);");
       expect(base).toContain("padding: 0 var(--btn-px);");
       expect(base).toContain("border-radius: var(--r-sm);");
