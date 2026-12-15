@@ -1,4 +1,4 @@
-import type { Exam, ExamProblem, Question, TimelineOp } from "@parikshaa/core/browser";
+import type { Announcement as LearnAnnouncement, AnnouncementDraft, Exam, ExamProblem, LearnConfig, Question, TimelineOp } from "@parikshaa/core/browser";
 
 export interface ExamSummary {
   readonly id: string;
@@ -1436,6 +1436,34 @@ export class ConsoleClient {
     return this.#request("/practice-admin/site", { method: "PUT", body: JSON.stringify(site) });
   }
 
+  /** Learn's settings (migration 0097): screens on, off or Soon, order, sign-in, and the streak and coin rules. */
+  learnSettings(): Promise<LearnSettingsView> {
+    return this.#request("/practice-admin/learn-config");
+  }
+
+  /** An owner's: the whole setting, with the version it was read at (409 `stale` when someone saved since). */
+  saveLearnSettings(config: LearnConfig, version: number): Promise<LearnSettingsView> {
+    return this.#request("/practice-admin/learn-config", { method: "PUT", body: JSON.stringify({ config, version }) });
+  }
+
+  /** Learn's announcements (migration 0098), newest saved first. */
+  async learnAnnouncements(): Promise<readonly LearnAnnouncement[]> {
+    return (await this.#request<{ announcements: LearnAnnouncement[] }>("/practice-admin/announcements")).announcements;
+  }
+
+  createLearnAnnouncement(announcement: AnnouncementDraft): Promise<LearnAnnouncement> {
+    return this.#request("/practice-admin/announcements", { method: "POST", body: JSON.stringify({ announcement }) });
+  }
+
+  /** The whole announcement, with the version it was read at (409 `stale` when someone saved since). */
+  saveLearnAnnouncement(id: string, announcement: AnnouncementDraft, version: number): Promise<LearnAnnouncement> {
+    return this.#request(`/practice-admin/announcements/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify({ announcement, version }) });
+  }
+
+  async deleteLearnAnnouncement(id: string): Promise<void> {
+    await this.#request(`/practice-admin/announcements/${encodeURIComponent(id)}`, { method: "DELETE" }, true);
+  }
+
   async practiceProblems(): Promise<readonly PracticeProblem[]> {
     return (await this.#request<{ problems: PracticeProblem[] }>("/practice-admin/problems")).problems;
   }
@@ -2572,6 +2600,14 @@ export interface BillingOrder {
 }
 
 // --- practice sites (ROADMAP §15) ---------------------------------------------------
+
+export interface LearnSettingsView {
+  readonly config: LearnConfig;
+  /** 0: never saved, the default. */
+  readonly version: number;
+  readonly updatedAt: string | null;
+  readonly updatedBy: string | null;
+}
 
 export interface PracticeSiteSettings {
   readonly slug: string;

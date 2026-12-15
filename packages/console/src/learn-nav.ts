@@ -11,6 +11,8 @@
 
 export type PracticeTab =
   | "site"
+  | "learn"
+  | "announcements"
   | "analytics"
   | "problems"
   | "tracks"
@@ -68,7 +70,15 @@ export const LEARN_GROUPS: readonly { readonly id: LearnGroup; readonly label: s
   { id: "contests", label: "Practice contests", tabs: [["contests", "Contests"]] },
   { id: "ai", label: "AI", tabs: [["evals", "Sahayak evals"]] },
   { id: "analytics", label: "Analytics", tabs: [["analytics", "Analytics"]] },
-  { id: "system", label: "Site settings", tabs: [["site", "Site"]] },
+  {
+    id: "system",
+    label: "Site settings",
+    tabs: [
+      ["site", "Site"],
+      ["learn", "Learn settings"],
+      ["announcements", "Announcements"],
+    ],
+  },
 ];
 
 // Contests too: scheduling one puts its problems in front of learners (P06).

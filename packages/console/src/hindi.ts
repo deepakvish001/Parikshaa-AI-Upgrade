@@ -38,6 +38,8 @@ export const HINDI: Readonly<Record<string, string>> = {
   "Success stories": "सफलता की कहानियाँ",
   "Sahayak evals": "सहायक की जाँच",
   Site: "साइट",
+  "Learn settings": "Learn सेटिंग्स",
+  Announcements: "घोषणाएँ",
   "Problems, tracks, lessons and the problem of the day: drafted, reviewed, then published to learners.":
     "प्रश्न, ट्रैक, पाठ और आज का प्रश्न: पहले ड्राफ़्ट, फिर जाँच, फिर सीखने वालों के लिए प्रकाशित।",
   "Who is learning on your site, and how far each has got.": "आपकी साइट पर कौन सीख रहा है, और हर कोई कितना आगे पहुँचा है।",
@@ -46,7 +48,8 @@ export const HINDI: Readonly<Record<string, string>> = {
   "Practice contests on your site: open to every learner, not proctored.": "आपकी साइट की अभ्यास प्रतियोगिताएँ: हर सीखने वाले के लिए खुली, बिना निगरानी के।",
   "How well Sahayak, the AI tutor, answers: scored against set cases.": "सहायक, AI ट्यूटर, कितना सही जवाब देता है: तय मामलों पर अंक।",
   "From sign-up to purchase on your site, who comes back, and each day's numbers.": "आपकी साइट पर साइन-अप से ख़रीद तक, कौन लौटता है, और हर दिन के आँकड़े।",
-  "Your site's address, its welcome, who may sign up, and how they sign in.": "आपकी साइट का पता, उसका स्वागत संदेश, कौन जुड़ सकता है, और वे कैसे साइन इन करते हैं।",
+  "Your site's address, its welcome, who may sign up, how they sign in, Learn's screens and the banner above its pages.":
+    "आपकी साइट का पता, उसका स्वागत संदेश, कौन जुड़ सकता है, वे कैसे साइन इन करते हैं, Learn की स्क्रीनें और उसके पेजों के ऊपर की सूचना।",
   Staff: "स्टाफ़",
   "API keys": "API कुंजियाँ",
   Spend: "ख़र्च",

@@ -25,6 +25,10 @@ const Campus = lazy(() => import("./Campus.tsx").then((m) => ({ default: m.Campu
 const Analytics = lazy(() => import("./PrepAnalytics.tsx").then((m) => ({ default: m.PrepAnalyticsPanel })));
 // The bulk content upload (plan row 141, part B): a few times a term.
 const BulkUpload = lazy(() => import("./BulkUpload.tsx").then((m) => ({ default: m.BulkUpload })));
+// Learn's settings (migration 0097): which screens learners see, and the streak and coin rules. Set now and then.
+const LearnSettings = lazy(() => import("./LearnSettings.tsx").then((m) => ({ default: m.LearnSettings })));
+// Learn's announcements (migration 0098): the line at the top of Learn's pages, in three languages. Beside the settings.
+const LearnAnnouncements = lazy(() => import("./LearnAnnouncements.tsx").then((m) => ({ default: m.LearnAnnouncements })));
 
 /**
  * A practice site (ROADMAP §15): the organisation's problems at
@@ -54,7 +58,7 @@ const failure = (error: unknown, fallback: string) =>
   error instanceof ConsoleError ? (error.detail ?? (error.problems[0]?.message ?? fallback)) : fallback;
 
 // Every page in one strip, where no group is chosen (the panel on its own, in tests and the gallery).
-const ALL: readonly Tab[] = ["site", "analytics", "problems", "tracks", "lessons", "upload", "potd", "plus", "evals", "sales", "campus", "companies", "experiences", "stories", "store", "contests", "learners", "discussion"];
+const ALL: readonly Tab[] = ["site", "learn", "announcements", "analytics", "problems", "tracks", "lessons", "upload", "potd", "plus", "evals", "sales", "campus", "companies", "experiences", "stories", "store", "contests", "learners", "discussion"];
 const LABEL = new Map(LEARN_GROUPS.flatMap((g) => g.tabs));
 
 /**
@@ -95,6 +99,16 @@ export function PracticePanel({
           <SiteSettings client={client} canManage={can.manage} />
           {can.manage ? <SignInSettings client={client} /> : null}
         </>
+      ) : null}
+      {tab === "learn" ? (
+        <Suspense fallback={<p className="notice">Loading…</p>}>
+          <LearnSettings client={client} canManage={can.manage} />
+        </Suspense>
+      ) : null}
+      {tab === "announcements" ? (
+        <Suspense fallback={<p className="notice">Loading…</p>}>
+          <LearnAnnouncements client={client} canWrite={can.write} />
+        </Suspense>
       ) : null}
       {tab === "problems" ? <Problems client={client} can={can.content} canBank={can.bank} canLink={can.read} canReview={can.review === true} /> : null}
       {tab === "tracks" ? (

@@ -46,6 +46,8 @@ export const T = {
   askSahayak: ["Ask Sahayak", "Sahayak kholo", "सहायक खोलें"],
   sahayak: ["Sahayak", "Sahayak", "सहायक"],
   close: ["Close", "Band karo", "बंद करें"],
+  announcement: ["Announcement", "Announcement", "घोषणा"],
+  closeAnnouncement: ["Close this announcement", "Ye announcement band karo", "यह घोषणा बंद करें"],
   more: ["More", "Aur", "और"],
   options: ["More options", "Aur vikalp", "और विकल्प"],
   menu: ["Menu", "Menu", "मेन्यू"],
@@ -66,6 +68,9 @@ export const T = {
   signedIn: ["Signed in", "Sign in ho", "साइन इन हैं"],
   phoneNav: ["Main tabs", "Mukhya tabs", "मुख्य टैब"],
   rail: ["Beside the page", "Page ke saath", "पेज के साथ"],
+  // A screen Learn's settings mark "Soon" (launch.ts): its page (its mark is AI.soon's word).
+  soonTitle: ["Coming soon", "Jald aa raha hai", "जल्द आ रहा है"],
+  soonBody: ["This part of Learn opens soon. Until then, carry on from here.", "Learn ka ye hissa jald khulega. Tab tak yahan se aage badho.", "लर्न का यह हिस्सा जल्द खुलेगा। तब तक यहाँ से आगे बढ़ें।"],
 } as const satisfies Record<string, Tri>;
 
 /**

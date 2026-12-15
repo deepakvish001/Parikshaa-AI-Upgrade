@@ -1230,7 +1230,7 @@ const PRACTICE_NOTE: Record<LearnGroup, string> = {
   contests: "Practice contests on your site: open to every learner, not proctored.",
   ai: "How well Sahayak, the AI tutor, answers: scored against set cases.",
   analytics: "From sign-up to purchase on your site, who comes back, and each day's numbers.",
-  system: "Your site's address, its welcome, who may sign up, and how they sign in.",
+  system: "Your site's address, its welcome, who may sign up, how they sign in, Learn's screens and the banner above its pages.",
 };
 
 /** Breadcrumb labels for the pages not in the sidebar's permission-gated list. */

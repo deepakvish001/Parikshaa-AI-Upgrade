@@ -19,7 +19,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Bookmark, BookOpen, BriefcaseBusiness, Building2, CodeXml, ListChecks, MessagesSquare, Target, Users, type LearnIcon } from "./icons.tsx";
-import { LAUNCH_SCREENS } from "./launch.ts";
+import type { LearnConfig } from "@parikshaa/core/browser";
 
 /**
  * Learn v2's screens in the learner's side bar: the mock's registry
@@ -46,6 +46,8 @@ export interface LearnScreen {
   readonly desc: Tri;
   /** The screen whose side-bar entry, tab and crumb a child screen marks (a course's page is under Courses). */
   readonly under?: string;
+  /** Marked "Soon" in Learn's settings (navScreens): shown with the mark, and its page says it is coming. */
+  readonly soon?: boolean;
 }
 
 /** The side bar's groups, in order. Aaj's group has no heading of its own. */
@@ -108,8 +110,16 @@ export const COURSE_SCREEN: LearnScreen = {
 
 export const screenById = (id: string): LearnScreen | undefined => (id === COURSE_SCREEN.id ? COURSE_SCREEN : LEARN_SCREENS.find((screen) => screen.id === id));
 
-/** The screens the side bar, the phone's "Aur" sheet and Ctrl+K offer: in launch mode only the launch screens (launch.ts), else every one in LEARN_SCREENS. */
-export const navScreens = (launch: boolean): readonly LearnScreen[] => (launch ? LAUNCH_SCREENS.flatMap((id) => screenById(id) ?? []) : LEARN_SCREENS);
+/**
+ * The screens the side bar, the phone's "Aur" sheet and Ctrl+K offer: those Learn's settings have on or "Soon"
+ * (launch.ts), in the settings' order (the side bar keeps its groups). Every screen, in LEARN_SCREENS' order, for
+ * the full app's settings.
+ */
+export const navScreens = (config: LearnConfig): readonly LearnScreen[] =>
+  config.screens.flatMap((setting) => {
+    const screen = setting.state === "off" ? undefined : LEARN_SCREENS.find((s) => s.id === setting.id);
+    return screen === undefined ? [] : [setting.state === "soon" ? { ...screen, soon: true } : screen];
+  });
 
 /** A lesson (K2-4): not in the side bar, it opens from the sheet, Aaj or a note; it belongs to Seekho. */
 export const LESSON_SCREEN: LearnScreen = {
