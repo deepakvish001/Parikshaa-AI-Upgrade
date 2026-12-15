@@ -12,6 +12,7 @@ import type { ExamService } from "./service.js";
 import type { Actor } from "./staff-auth.js";
 import { TestSets } from "./test-sets.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, TOKEN_SECRET, wire } from "./testing/harness.js";
+import { getDocumentProxy } from "unpdf";
 
 /**
  * A proctored contest from the console's draft to the published results (docs/learn/CONTEST.md §2, §5, §9.5; lane
@@ -598,6 +599,24 @@ describe("a proctored contest, from its draft to its published results", () => {
     } finally {
       allPass = false;
     }
+  });
+
+  it("downloads the whole board and a candidate's report with the address they came from, through the joined lanes' stores", async () => {
+    // Lane C5a's files read lane C1a's board and lane C1b's sealed addresses (contest-wiring.ts ExportWiring).
+    const csv = await call("GET", `/contests/${contestId}/board.csv`, owner);
+    expect(csv.statusCode, csv.payload).toBe(200);
+    expect(csv.payload).toContain("asha@example.com");
+    expect(csv.payload).toContain("chitra@example.com");
+    const xlsx = await call("GET", `/contests/${contestId}/board.xlsx`, owner);
+    expect(xlsx.statusCode, xlsx.payload).toBe(200);
+    const pdf = await call("GET", `/contests/${contestId}/candidates/${attemptId}/report.pdf`, owner);
+    expect(pdf.statusCode, pdf.payload.slice(0, 200)).toBe(200);
+    const doc = await getDocumentProxy(new Uint8Array(pdf.rawPayload), { stopAtErrors: false });
+    let text = "";
+    for (let i = 1; i <= doc.numPages; i++) text += `${(await (await doc.getPage(i)).getTextContent()).items.map((item) => ("str" in item ? item.str : "")).join(" ")}\n`;
+    // The address the learner's device entered from, as the lock kept it sealed (app.inject's own).
+    expect(text).toContain("127.0.0.1");
+    expect(text).not.toMatch(/cannot be read on this server/);
   });
 
   it("disqualifies at once, and publishes results only when every pair and the identities due are decided", async () => {
