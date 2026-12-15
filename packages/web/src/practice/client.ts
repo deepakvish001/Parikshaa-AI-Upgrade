@@ -1,5 +1,6 @@
 import type { CandidateQuestion } from "@parikshaa/core/browser";
 import { ApiError, type RunOutcome, type SubmitOutcome } from "../api.ts";
+import type { ContestCard } from "../contest/client.ts";
 import { keepQueued, ownerOf, queuedAnswers, queuedOffline } from "./offline-queue.ts";
 
 /**
@@ -228,6 +229,9 @@ export interface ContestSummary {
   readonly problems: number;
   readonly state: ContestState;
 }
+
+/** A proctored contest as the site's list gives it (contest/client.ts ContestCard), the fields Learn reads. */
+export type ProctoredContestCard = Pick<ContestCard, "slug" | "title" | "state" | "startsAt" | "endsAt" | "mine">;
 
 export interface Contest {
   readonly slug: string;
@@ -484,6 +488,14 @@ export class PracticeClient {
 
   contest(slug: string): Promise<Contest> {
     return this.#request(`/contests/${encodeURIComponent(slug)}`);
+  }
+
+  /**
+   * The site's proctored contests (docs/learn/CONTEST.md §3.1, the contest app's list), each with this learner's
+   * registration when signed in: Learn's Aaj shows the next one they registered for (§8.4 #4).
+   */
+  async proctoredContests(): Promise<readonly ProctoredContestCard[]> {
+    return (await this.#request<{ contests: ProctoredContestCard[] }>("/proctored-contests")).contests;
   }
 
   // --- prep (ROADMAP §16) ------------------------------------------------------------------

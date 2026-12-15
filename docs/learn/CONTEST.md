@@ -1902,3 +1902,46 @@ Jo poori tarah nahi maani, aur kyun:
    (ask/resend/try/refuse, `ContestStore` ke guardian methods, ledger event `guardian_consent_given` + `verify` ka
    switch), C1c notice ka guardian version (Hinglish bhi) + erasure, C3 lobby ka step. `integrity_min_reviewers`: C1c
    API, C4 console setting; Parikshaa org par 1 karna coordinator ka data step (deploy ke baad).
+4. **Learn launch mode me Contests (15 Dec 2026, "Abhi dikhao"):** `LAUNCH_SCREENS` = Aaj, Courses, Contests (§8.4 #2);
+   phone ke tabs teen hi, Contests menu ki sheet me; e2e `learn-launch.spec.ts` nav jaanchta (§8.4 #12).
+
+## 13. Lanes jodne ke baad (15 Dec 2026, coordinator)
+
+9 lanes (C1a–C7) `claude/contest-integrate` me jude. Jahan bana hua code upar ke spec se alag hai, wo yahan; spec ki
+baaki baatein waisi hi. Faisle wali baatein tracker [Faisle](../PREP-TRACKER.md#faisle-blueprint-section-21) me bhi.
+
+1. **§2.2 step 6:** checklist me `problems_private` bhi: rated contest ka koi problem published nahi (schedule par
+   dobara jaanch, 409 `problem_public`). Nayi refusals: `contest_cancelled`, `age_locked`, `problem_public` (sab 409).
+2. **§2.3 / §2.4:** contest attempt par identity photos ka faisla `integrity:decide` + 2FA (Reviewer ya Owner);
+   `POST /attempts/:id/identity/review` baaki exams par `attempt:extend` hi maangta.
+3. **§5.4:** beat ka budget "apne ~2.5 statements + saajhe reads"; test har store ka har statement ginta (≤ 3).
+4. **§5.8:** `ContestStore.boardRows` contest ki har unvoided submission deta; kaun alag hai wo `entrants` batata,
+   `standings()` sirf diye attempts rakhta (join nahi).
+5. **§5.9 / sweep:** `main.ts` sweep har 15 s chalata, `advisoryExclusive` (transaction-level advisory lock, Postgres
+   pool par; PGlite par kabhi nahi). Typing burst timeline upload par jaanchta, sweep me nahi.
+6. **§5.11:** 5% template niyam ki jagah leaked ring (90%+ ek jaise poore jawab, 40+ prints, ek holder; 3+ ka star);
+   50%+ (20+ log) wala hi aam jawab. Probe har non-accepted jawab (50 tak); C aur C++ ek parivaar. Contest khatam par
+   submissions judge me hon to integrity hook 30 min tak 409 `judging` (contest `ended` hi rehta).
+7. **§6.2 / §6.3:** page ki proctoring C2 ka `useStrictProctoring` hai, `proctor-seam.ts` `useContestProctor` ke
+   raaste; reload par full screen se bahar ek baar gina, Leave C2 ki watch ginti, submit ke baad device ki ginti saaf.
+8. **§6.6:** "haan" se pehle phone ki photo server rakhta hi nahi (409 `eye_pending`), phone haan ke baad room photo
+   dobara leta; bina phone wala attempt 5 min purana hone par hi `third_eye_lost`.
+9. **§6.8:** `ContestList-*.css` 8.5 (contest.css brand CSS laata); lobby + workspace chunk ka naam `ContestLive-*`;
+   core ka source `core-*.js` (vite `codeSplitting` group, visual core bahar); console ke audit shabd `actions-*.js`
+   me, index 185.1/187 KB.
+10. **§7.3:** notice me mic ki line, reviewer ginti (`integrity_min_reviewers`) ke hisaab se record ki line, aur
+    erasure review ke baad wali line.
+11. **§7.5 (owner ki haan baaki):** account delete par naam, guardian contact aur case ke naam turant; attempt ka
+    record results publish hone aur koi khula/appeal wala case ya pending jodi na hone tak, ya contest ke 180 din baad.
+12. **§8.4:** #1, #3, #4, #8, #9, #10 ho gaye (Learn me contests screen launch mode ke bahar, Aaj par registered
+    contest, console Practice → Contests ka link, practice guard, erasure seam); #2 aur #12 15 Dec ko (owner ki haan,
+    §12 #4); #7 me kuch nahi chahiye (pages pehle se network-first, contest API `KEPT` me nahi); #5, #6, #13 baad me.
+13. **§5.1 purane routes par bhi:** contest ka exam ya attempt jis bhi staff route me `:examId` / `:attemptId` ho
+    (report, results, attempts, similarity, review, exam khud apne hidden tests ke saath, invitations, live, seats,
+    marking, scorecard…), server.ts ka staff gate route ki apni permission ke baad wahi niyam lagata: API key kabhi nahi,
+    insaan ko `contest:read` chahiye (403, `ExamService.contestRuleFor` → `contest-access.ts` `contestReadRule`).
+    Results/report ki files (`results.csv`/`.xlsx`, results email, `report.pdf`, report link) contest par 409
+    `managed_by_contest`: wo Contests → Downloads se jaati hain.
+14. **Baaki (C6 aur baad):** e2e + 2,000 load, asli browsers me proctoring, visual baselines; practice aur contest ki
+    ek saajhi judge queue; C5a adapter ka `forJob` (2,000 ka code ZIP < 2 min naapna); `EVENT_NEEDS` core me (page
+    aur server ek table); event ka client id jise server dedupe kare.

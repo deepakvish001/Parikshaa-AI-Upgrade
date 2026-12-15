@@ -98,38 +98,134 @@ export interface RunRequest {
    */
   readonly fullOutput?: boolean;
   /**
-   * When to stop before the last test (`StopRule`): a verdict needs only the
-   * first test that fails. Absent: every test runs, as a content upload's
-   * gates and an exam's partial marks need.
+   * When to stop before the last test (`StopRule`): a contest's Submit (docs/learn/CONTEST.md §5.5) and the practice
+   * judge's Submit, whose verdict needs only the first test that fails. Tests not run have no result. Absent: every
+   * test runs, as a content upload's gates and an exam's partial marks need.
    */
   readonly stop?: StopRule;
 }
 
 /**
- * When a run stops judging before its last test (the practice judge's Submit;
- * docs/learn/CONTEST.md §5.5, whose lane C1a adds IOI groups). A program that
- * loops forever otherwise takes every test's whole time limit: 39 tests of 3 s
- * outlived the proxy in front of the API, and the learner got a 502, not a
- * verdict (staging T3, 8 Dec 2026). The tests not run have no result; the run
- * says why it stopped (`stopped`).
+ * Most tests in one request: 100, as always; a request with a stop rule bounded by time (`stop.wallMs`, a contest's
+ * Submit, docs/learn/CONTEST.md §5.5) may have up to 4,000, since it stops when its time is spent (server.ts refuses
+ * anything else with 400). The API sends more than 100 without a wallMs in parts of at most 100 (service.ts).
+ */
+export const MAX_TESTS = 100;
+export const MAX_TESTS_WITH_WALL = 4000;
+/** The longest a stop rule's time may be: a minute and a half. */
+export const MAX_WALL_MS = 90_000;
+
+/**
+ * When a run stops judging before its last test (the practice judge's Submit and a contest's, docs/learn/CONTEST.md
+ * §5.5). A program that loops forever otherwise takes every test's whole time limit: 39 tests of 3 s outlived the
+ * proxy in front of the API, and the learner got a 502, not a verdict (staging T3, 8 Dec 2026). The tests not run
+ * have no result; the run says why it stopped (`stopped`) and that it left tests unrun (`stoppedEarly`).
  */
 export interface StopRule {
   /** Stop once this many tests have failed (1: at the first, as ICPC judges). */
   readonly afterFailures?: number;
+  /** IOI groups, 1-based ranges of the tests in order: a group's first failure skips the rest of that group. */
+  readonly groups?: readonly { readonly from: number; readonly to: number }[];
   /**
-   * The run's budget, wall clock from the moment the runner takes the request
-   * (the compile included). A test starts only while its whole time limit
-   * still fits in what is left, so a program each of whose tests passes just
-   * inside its limit cannot hold the judge (and the learner's request) for
-   * tests × limit: the run ends within `wallMs`, but for the first test (which
-   * always runs), the moment a stopped program takes to end, and a custom
-   * checker's own time. Time spent waiting for a slot is not in it.
+   * The run's budget, wall clock from the moment the runner takes the request (the compile included). A test starts
+   * only while its whole time limit still fits in what is left, so a program each of whose tests passes just inside
+   * its limit cannot hold the judge (and the learner's request) for tests × limit: the run ends within `wallMs`, but
+   * for the first test (which always runs), the moment a stopped program takes to end, and a custom checker's own
+   * time. Time spent waiting for a slot is not in it.
    */
   readonly wallMs?: number;
+  /** Stop once this many tests ran out of time (2 unless set). */
+  readonly timeLimits?: number;
 }
 
-/** Why a run stopped before its last test: as many tests failed as `stop.afterFailures` allows, or `stop.wallMs` ran out. */
+/**
+ * Why a run stopped before its last test: as many tests failed as `stop.afterFailures` (or ran out of time as
+ * `stop.timeLimits`) allows, or `stop.wallMs` ran out. Tests skipped in a failed IOI group are not a stop.
+ */
 export type StopReason = "failures" | "wall";
+
+/** What a stop rule says before each test: run it, skip it (the rest of a failed group), or stop. */
+export type StopStep = "run" | "skip" | "stop";
+
+/**
+ * A {@link StopRule} as the tests run: the runner asks {@link StopTracker.next} before each test and tells
+ * {@link StopTracker.record} what it found. The API uses the same rule on what a runner without it (Judge0) gave back.
+ */
+export class StopTracker {
+  readonly #rule: StopRule;
+  readonly #started: number;
+  readonly #now: () => number;
+  /** The time a test may take: it starts only if that still ends inside `wallMs`. */
+  readonly #testMs: number;
+  #failures = 0;
+  #timeLimits = 0;
+  #skipThrough = -1;
+  #done = false;
+  /** Whether a test was left unrun: stopped, or skipped. */
+  stoppedEarly = false;
+  /** Why the run stopped before its last test, once it has. */
+  stopped: StopReason | undefined;
+
+  /**
+   * `now` in milliseconds; `started` is when `wallMs` counts from (the runner's taking of the request), now unless
+   * given; `testMs` is each test's time limit.
+   */
+  constructor(rule: StopRule, now: () => number = () => performance.now(), options: { readonly started?: number; readonly testMs?: number } = {}) {
+    this.#rule = rule;
+    this.#now = now;
+    this.#started = options.started ?? now();
+    this.#testMs = options.testMs ?? 0;
+  }
+
+  /** Before the 0-based test `index`. The first test always runs. */
+  next(index: number): StopStep {
+    if (this.#done) return this.#stop("failures");
+    if (index > 0 && this.#rule.wallMs !== undefined) {
+      const spent = this.#now() - this.#started;
+      if (spent >= this.#rule.wallMs || spent + this.#testMs > this.#rule.wallMs) return this.#stop("wall");
+    }
+    if (index <= this.#skipThrough) {
+      this.stoppedEarly = true;
+      return "skip";
+    }
+    return "run";
+  }
+
+  /** What the 0-based test `index` was found to be. */
+  record(index: number, status: TestStatus): void {
+    if (status === "passed") return;
+    this.#failures += 1;
+    if (status === "time_limit") this.#timeLimits += 1;
+    if (this.#rule.afterFailures !== undefined && this.#failures >= this.#rule.afterFailures) this.#done = true;
+    if (this.#timeLimits >= (this.#rule.timeLimits ?? 2)) this.#done = true;
+    const group = this.#rule.groups?.find((g) => index + 1 >= g.from && index + 1 <= g.to);
+    if (group !== undefined) this.#skipThrough = Math.max(this.#skipThrough, group.to - 1);
+  }
+
+  #stop(reason: StopReason): "stop" {
+    this.stoppedEarly = true;
+    this.stopped = reason;
+    return "stop";
+  }
+}
+
+/**
+ * The tests a stop rule would have run, of results a runner gave for every test (Judge0 runs them all at once): the
+ * same rule, its time aside. Each result keeps its place by `index`.
+ */
+export function stopApplied<T extends { readonly status: TestStatus }>(results: readonly T[], rule: StopRule): { readonly ran: readonly { readonly index: number; readonly result: T }[]; readonly stoppedEarly: boolean } {
+  const { wallMs: _wall, ...untimed } = rule;
+  const tracker = new StopTracker(untimed, () => 0);
+  const ran: { index: number; result: T }[] = [];
+  for (let index = 0; index < results.length; index++) {
+    const step = tracker.next(index);
+    if (step === "stop") break;
+    if (step === "skip") continue;
+    ran.push({ index, result: results[index]! });
+    tracker.record(index, results[index]!.status);
+  }
+  return { ran, stoppedEarly: tracker.stoppedEarly || ran.length < results.length };
+}
 
 export type TestStatus =
   | "passed"
@@ -158,8 +254,15 @@ export interface TestResult {
 
 export type RunResult =
   | { readonly compiled: false; readonly compileOutput: string }
-  /** `tests`: one result for each test run, in order. `stopped`: present only when the request's `stop` ended the run before its last test. */
-  | { readonly compiled: true; readonly tests: readonly TestResult[]; readonly stopped?: StopReason };
+  | {
+      readonly compiled: true;
+      /** The tests that ran, in order; with a stop rule, some may not have. */
+      readonly tests: readonly TestResult[];
+      /** Present only when the request's `stop` ended the run before its last test: why. */
+      readonly stopped?: StopReason;
+      /** With a stop rule: whether it left tests unrun (stopped, or skipped in a failed IOI group). */
+      readonly stoppedEarly?: boolean;
+    };
 
 /** Who a run executes as, when the runner has root to drop from. */
 export interface Slot {
@@ -799,9 +902,12 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
       // main, which would read as an invalid memory access. A DSA learner's
       // oversized global array is the commonest way past the memory limit.
       const note = `Not run: the program's global and static arrays need ${megabytes(fixedKb)} MB before it starts, and the memory limit is ${limits.memoryMb} MB.\n`;
+      const failing = request.stop === undefined ? request.tests : stopApplied(request.tests.map(() => ({ status: "memory_limit" as const })), request.stop).ran.map((r) => request.tests[r.index]!);
       return {
         compiled: true,
-        tests: request.tests.map((test) => ({
+        ...(request.stop === undefined ? {} : { stoppedEarly: failing.length < request.tests.length }),
+        ...(failing.length < request.tests.length ? { stopped: "failures" as const } : {}),
+        tests: failing.map((test) => ({
           id: test.id,
           status: "memory_limit" as const,
           timeMs: 0,
@@ -813,21 +919,12 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
       };
     }
     const tests: TestResult[] = [];
-    const stop = request.stop;
-    let failures = 0;
-    let stopped: StopReason | undefined;
-    for (const test of request.tests) {
-      if (tests.length > 0 && stop !== undefined) {
-        if (stop.afterFailures !== undefined && failures >= stop.afterFailures) {
-          stopped = "failures";
-          break;
-        }
-        // The next test may take its whole limit: it starts only if that still ends inside the budget.
-        if (stop.wallMs !== undefined && Number((process.hrtime.bigint() - began) / 1_000_000n) + limits.timeMs > stop.wallMs) {
-          stopped = "wall";
-          break;
-        }
-      }
+    const ms = (): number => Number(process.hrtime.bigint() / 1_000_000n);
+    const stop = request.stop === undefined ? null : new StopTracker(request.stop, ms, { started: Number(began / 1_000_000n), testMs: limits.timeMs });
+    for (const [index, test] of request.tests.entries()) {
+      const step = stop?.next(index) ?? "run";
+      if (step === "stop") break;
+      if (step === "skip") continue;
       const outcome = await contained(spec.run(limits.memoryMb), {
         cwd: dir,
         stdin: test.input,
@@ -860,9 +957,10 @@ export async function execute(request: RunRequest, options: SandboxOptions): Pro
         ...(marker === undefined ? {} : { result: result === null ? null : truncate(result) }),
         ...(checkerMessage === undefined || checkerMessage === "" ? {} : { checkerMessage: truncate(checkerMessage, 1024) }),
       });
-      if (status !== "passed") failures += 1;
+      stop?.record(index, status);
     }
-    return stopped === undefined ? { compiled: true, tests } : { compiled: true, tests, stopped };
+    if (stop === null) return { compiled: true, tests };
+    return { compiled: true, tests, stoppedEarly: stop.stoppedEarly, ...(stop.stopped === undefined ? {} : { stopped: stop.stopped }) };
   } finally {
     await sweep(options.slot);
     await rm(dir, { recursive: true, force: true });

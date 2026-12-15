@@ -109,7 +109,9 @@ export class PracticeError extends Error {
       | "too_large"
       | "busy"
       /** A paid-plan feature not open yet (Sahayak's AI while `TUTOR_COMING_SOON`): 403, and nothing is spent. */
-      | "coming_soon",
+      | "coming_soon"
+      /** The problem is in a proctored contest running now (docs/learn/CONTEST.md §8.4 #9): 403 until it ends. */
+      | "in_live_contest",
     message: string,
   ) {
     super(message);
@@ -493,8 +495,31 @@ export class PracticeService {
     await this.#store.revokeSession(digest(bearer));
   }
 
+  /**
+   * What else a deleted account takes with it, set once the services that keep it are built (contest-wiring.ts: a
+   * proctored contest's names and guardians' contacts at once, its attempts once their review no longer rests on them,
+   * docs/learn/CONTEST.md §7.5). A failure here leaves the account deleted: the contest's sweep finds erased learners
+   * on its own and finishes the work.
+   */
+  erasedLearner: ((orgId: OrgId, learnerId: string) => Promise<unknown>) | null = null;
+
+  /**
+   * The problems a proctored contest running now was made from, set by contest-wiring.ts: while it runs, practice's
+   * Run and Submit on them answer 403 in_live_contest, a published problem of an unrated contest too, so nobody tries
+   * a contest's problem with practice's judge beside it (docs/learn/CONTEST.md §8.4 #9). Null: no such contests.
+   */
+  liveContestProblems: ((orgId: OrgId) => Promise<ReadonlySet<string>>) | null = null;
+
+  async #refuseInLiveContest(orgId: OrgId, problemId: string): Promise<void> {
+    if (this.liveContestProblems === null) return;
+    if ((await this.liveContestProblems(orgId)).has(problemId)) {
+      throw new PracticeError("in_live_contest", "This problem is in a proctored contest running now: try it again once the contest ends");
+    }
+  }
+
   async deleteAccount(learner: Learner): Promise<void> {
     await this.#store.eraseLearner(learner.orgId, learner.id);
+    await this.erasedLearner?.(learner.orgId, learner.id).catch(() => undefined);
   }
 
   // --- problems -----------------------------------------------------------------------------
@@ -731,6 +756,7 @@ export class PracticeService {
   /** Run on the examples, or on the learner's own input. Records nothing. */
   async run(site: PracticeSite, learner: Learner, slug: string, answer: CodeAnswer, input?: string, contestSlug?: string) {
     const { problem, contest } = await this.#find(site, slug, contestSlug);
+    await this.#refuseInLiveContest(site.orgId, problem.id);
     const question = this.#code(problem, answer.language);
     this.#limit(this.#runs, learner.id);
     // The visible tests, from the row: Run never reads storage.
@@ -796,6 +822,7 @@ export class PracticeService {
     // A contest's submission counts from when it came in, not from when the judge got to it.
     const receivedAt = new Date(this.#now());
     const { problem, contest } = await this.#find(site, slug, contestSlug);
+    await this.#refuseInLiveContest(site.orgId, problem.id);
     const running = contest !== null && stateOf(contest, receivedAt.getTime()) === "running" ? contest : null;
     this.#limit(this.#submits, learner.id);
     const scope = practiceLearner(site.orgId, learner.id);

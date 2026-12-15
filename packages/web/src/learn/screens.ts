@@ -76,7 +76,7 @@ export const LEARN_SCREENS: readonly LearnScreen[] = [
   s({ id: "aptitude", group: "practice", icon: Brain, title: ["Aptitude", "Aptitude", "एप्टीट्यूड"], desc: ["Quant, logical, verbal, mocks", "Quant, logical, verbal, mocks", "मात्रात्मक, तार्किक"] }),
   s({ id: "potd", group: "practice", icon: CalendarCheck, title: ["Problem of the day", "Aaj ka problem", "आज का प्रश्न"], desc: ["One problem a day, streak calendar", "Roz ek problem, streak", "रोज़ एक प्रश्न"] }),
   s({ id: "ai-drill", group: "practice", icon: Bug, title: ["Catch the AI", "Galat AI pakdo", "गलत AI पकड़ो"], desc: ["Five-minute daily drill on AI code that is almost right", "Roz 5 minute: lagbhag sahi AI code me galti pakdo", "रोज़ 5 मिनट का ड्रिल"] }),
-  s({ id: "contests", group: "practice", icon: Trophy, title: ["Contests", "Contests", "प्रतियोगिताएँ"], desc: ["Upcoming, past, rating", "Aane wale, pichhle, rating", "आगामी, पिछली"] }),
+  s({ id: "contests", group: "practice", icon: Trophy, title: ["Contests", "Contests", "प्रतियोगिताएँ"], desc: ["Proctored contests, rating", "Proctored contests, rating", "निगरानी वाली प्रतियोगिताएँ, रेटिंग"] }),
   // career
   s({ id: "companies", group: "career", icon: Building2, title: ["Companies", "Companies", "कंपनियाँ"], desc: ["Prep by company, with sources", "Company ke hisaab se taiyari", "कंपनी के हिसाब से"] }),
   s({ id: "experiences", group: "career", icon: MessagesSquare, title: ["Interview experiences", "Interview experiences", "इंटरव्यू अनुभव"], desc: ["Round-by-round, checked", "Round-dar-round", "राउंड दर राउंड"] }),

@@ -1,13 +1,21 @@
 /**
  * Secure mode's screen share (docs/LAUNCH-PLAN.md, F1 Hire). The candidate
  * shares their whole screen for the sitting so that it is plain nothing else
- * is open beside the test. Nothing of the screen is captured, drawn or sent:
- * the share is held open, and only its stopping is reported. Kept to this one
- * module so the rest of the page never calls `getDisplayMedia`, and tests can
- * stand in for it.
+ * is open beside the test. In a hiring exam nothing of the screen is captured,
+ * drawn or sent: the share is held open, and only its stopping is reported.
+ * A proctored contest's Strict and Maximum presets (docs/learn/CONTEST.md
+ * §6.5) also take a picture of the shared screen every few minutes and when
+ * the candidate leaves the page (proctor/screen-snapshots.ts, from `stream`),
+ * and the contest's notice says so. Kept to this one module so the rest of the
+ * page never calls `getDisplayMedia`, and tests can stand in for it.
  */
 
 export interface ScreenShare {
+  /**
+   * The shared screen's stream: read only by a contest's screen pictures, and
+   * only when its policy takes them (`screenSnapshotEverySeconds`).
+   */
+  readonly stream: MediaStream;
   /** Called once if sharing stops: the browser's "Stop sharing" button, or the screen going away. */
   onEnded(listener: () => void): void;
   stop(): void;
@@ -51,6 +59,7 @@ export async function shareScreen(): Promise<ScreenShare> {
     throw new ScreenShareUnavailable("window");
   }
   const share: ScreenShare = {
+    stream,
     onEnded(listener) {
       track?.addEventListener(
         "ended",

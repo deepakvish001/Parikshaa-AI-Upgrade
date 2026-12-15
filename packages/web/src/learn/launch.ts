@@ -6,7 +6,9 @@ import type { FlagStore } from "./flag.ts";
  * (courses.ts; owner, 1 Dec 2026: C++, Java, DSA and CP, each in one
  * language, and two whole tracks, all views of the one DSA + competitive
  * programming track, docs/content/curriculum/DSA-CP.md) and what working
- * through them needs. Every other screen stays in the code and in
+ * through them needs, and the proctored contests' list (owner, 15 Dec 2026:
+ * "Abhi dikhao"; a contest's own pages, `contest/…`, are the contest app's,
+ * docs/learn/CONTEST.md §3.1, and open in either mode). Every other screen stays in the code and in
  * LEARN_SCREENS; it is only left out of the side bar, the phone's tabs, the
  * "Aur" sheet and Ctrl+K, and its address opens the Courses page instead. An
  * address Learn does not have (the reminder email's unsubscribe link, a
@@ -25,8 +27,11 @@ export const LAUNCH_MODE = true;
 /** The launch track every course is a view of: the curriculum's (dsa-cp.json `id`, every stage bundle's `tracks[].slug`). */
 export const LAUNCH_TRACK = "dsa-cp";
 
-/** The screens in the side bar, the tabs and Ctrl+K while launch mode is on, in their order. */
-export const LAUNCH_SCREENS: readonly string[] = ["aaj", "courses"];
+/**
+ * The screens in the side bar, the "Aur" sheet and Ctrl+K while launch mode is on, in their order. The phone's
+ * tabs stay Aaj, Courses and Sahayak (LearnApp's BottomTabs): Contests is in the menu's sheet.
+ */
+export const LAUNCH_SCREENS: readonly string[] = ["aaj", "courses", "contests"];
 
 /** Where launch mode sends an address it does not show: the Courses page. */
 export const LAUNCH_HOME = "courses";

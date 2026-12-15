@@ -93,8 +93,9 @@ describe("Learn's chunks (vite manifest)", () => {
 
   it("the web entry stays whole: no Learn module splits it (the content markers come from @parikshaa/core/markers)", () => {
     // A Learn chunk importing a module of core's browser barrel that the entry does not use split the entry into a
-    // dozen chunks (rolldown, measured 8 Dec 2026); the entry's own static imports are only these.
+    // dozen chunks (rolldown, measured 8 Dec 2026); the entry's own static imports are only these, core's source in
+    // its one chunk (vite.config.ts codeSplitting group "core", which the contest chunks share with it).
     const names = (manifest["index.html"]!.imports ?? []).map((k) => manifest[k]!.name ?? k);
-    expect(names).toEqual(["jsx-runtime", "createLucideIcon"]);
+    expect([...names].sort()).toEqual(["core", "createLucideIcon", "jsx-runtime"]);
   });
 });

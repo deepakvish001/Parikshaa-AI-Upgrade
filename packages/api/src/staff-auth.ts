@@ -98,9 +98,18 @@ export type Permission =
   | "content:review"
   | "content:publish"
   | "content:delete"
-  | "content:export";
+  | "content:export"
+  // Proctored contests (docs/learn/CONTEST.md §5.1): see them and their live wall; download the board, registrations
+  // and other records; download the evidence (photos, events, addresses, code, reports); decide integrity cases and
+  // similarity pairs. A contest's setup, schedule and results are the content permissions; its watching, warning and
+  // voiding the attempt ones.
+  | "contest:read"
+  | "contest:export"
+  | "contest:export_evidence"
+  | "integrity:decide";
 
 const CONTENT_ALL: readonly Permission[] = ["content:read", "content:edit", "content:review", "content:publish", "content:delete", "content:export"];
+const CONTEST_ALL: readonly Permission[] = ["contest:read", "contest:export", "contest:export_evidence", "integrity:decide"];
 
 const EVERYTHING: readonly Permission[] = [
   "exam:read",
@@ -123,14 +132,16 @@ const EVERYTHING: readonly Permission[] = [
   "hire:decide",
   "hire:offer",
   ...CONTENT_ALL,
+  ...CONTEST_ALL,
 ];
 
 const HIRE_ALL: readonly Permission[] = ["hire:manage", "hire:review", "hire:decide", "hire:offer"];
 
 const GRANTS: Record<StaffRole, ReadonlySet<Permission>> = {
   owner: new Set(EVERYTHING),
-  author: new Set(["exam:read", "exam:read_key", "exam:write", "attempt:start", "attempt:read", ...HIRE_ALL, "content:read", "content:edit"]),
-  invigilator: new Set(["exam:read", "attempt:start", "attempt:read", "attempt:extend"]),
+  author: new Set(["exam:read", "exam:read_key", "exam:write", "attempt:start", "attempt:read", ...HIRE_ALL, "content:read", "content:edit", "contest:read"]),
+  // Watches a contest's wall, warns, pauses and answers; never voids or decides (CONTEST.md §2.3).
+  invigilator: new Set(["exam:read", "attempt:start", "attempt:read", "attempt:extend", "contest:read"]),
   reviewer: new Set([
     "exam:read",
     "exam:read_key",
@@ -143,8 +154,10 @@ const GRANTS: Record<StaffRole, ReadonlySet<Permission>> = {
     "hire:decide",
     // An exam marker reads Learn content as it read the exam keys; it publishes nothing (F4 §3.8).
     "content:read",
+    // Decides a contest's integrity cases and similarity pairs, and downloads its evidence (CONTEST.md §2.4).
+    ...CONTEST_ALL,
   ]),
-  viewer: new Set(["exam:read", "attempt:read", "attempt:review", "hire:review"]),
+  viewer: new Set(["exam:read", "attempt:read", "attempt:review", "hire:review", "contest:read"]),
   // Runs hiring end to end, the tests it sends included (P3).
   recruiter: new Set(["exam:read", "exam:write", "attempt:start", "attempt:read", "attempt:review", "attempt:extend", ...HIRE_ALL]),
   // Reviews and decides on the jobs they manage, which Hire checks job by job;
@@ -152,8 +165,10 @@ const GRANTS: Record<StaffRole, ReadonlySet<Permission>> = {
   hiring_manager: new Set(["hire:review", "hire:decide"]),
   // Learn's writers and its gatekeepers (F4 §3.8, ADMIN-PANEL §1 "Editor" and
   // "Reviewer"): nothing of exams or hiring.
-  content_editor: new Set(["content:read", "content:edit"]),
-  content_reviewer: new Set(["content:read", "content:review", "content:publish", "content:delete", "content:export"]),
+  // A contest's setup is Learn content's (CONTEST.md §5.1): they see contests, and a content reviewer, who schedules
+  // and publishes them, downloads their records; never the evidence, which their role does not see.
+  content_editor: new Set(["content:read", "content:edit", "contest:read"]),
+  content_reviewer: new Set(["content:read", "content:review", "content:publish", "content:delete", "content:export", "contest:read", "contest:export"]),
 };
 
 /**
@@ -171,6 +186,10 @@ const PERSON_ONLY: ReadonlySet<Permission> = new Set([
   "content:publish",
   "content:delete",
   "content:export",
+  // A contest's records and evidence leave with a person, and its cases are a person's to decide (CONTEST.md §5.1).
+  "contest:export",
+  "contest:export_evidence",
+  "integrity:decide",
 ]);
 
 /**
@@ -186,11 +205,22 @@ const KEY_CONTENT: ReadonlySet<Permission> = new Set(["content:edit"]);
  * that put content in front of learners, take it down, approve it, or carry
  * the bank away.
  */
-export const NEEDS_TWO_FACTOR: ReadonlySet<Permission> = new Set(["content:review", "content:publish", "content:delete", "content:export"]);
+export const NEEDS_TWO_FACTOR: ReadonlySet<Permission> = new Set([
+  "content:review",
+  "content:publish",
+  "content:delete",
+  "content:export",
+  // Carrying a contest's records or evidence away, and deciding a case that may reach a public record (CONTEST.md §5.1).
+  "contest:export",
+  "contest:export_evidence",
+  "integrity:decide",
+]);
 
 /** What the role allows, before the rules about people, addresses and second factors. */
 const roleGrants = (actor: Actor, permission: Permission): boolean => {
-  if (actor.kind === "api_key" && permission.startsWith("content:")) return actor.role === "content_editor" && KEY_CONTENT.has(permission);
+  // A content_editor key uploads bundles and nothing else, contests included (D31).
+  if (actor.kind === "api_key" && actor.role === "content_editor") return KEY_CONTENT.has(permission);
+  if (actor.kind === "api_key" && permission.startsWith("content:")) return false;
   return GRANTS[actor.role].has(permission);
 };
 
@@ -246,7 +276,18 @@ export function refusalOf(actor: Actor, permission: Permission): Refusal | null 
  * publishing a job and making an offer the Hire ones (S7); putting Learn
  * content in front of learners, taking it down and exporting the bank (F4 §3.8).
  */
-export const UNTIL_VERIFIED: ReadonlySet<Permission> = new Set(["attempt:start", "staff:manage", "apikey:manage", "hire:manage", "hire:offer", "content:publish", "content:delete", "content:export"]);
+export const UNTIL_VERIFIED: ReadonlySet<Permission> = new Set([
+  "attempt:start",
+  "staff:manage",
+  "apikey:manage",
+  "hire:manage",
+  "hire:offer",
+  "content:publish",
+  "content:delete",
+  "content:export",
+  "contest:export",
+  "contest:export_evidence",
+]);
 
 /** Everything an actor may do, for a client deciding what to show. */
 export const permissionsOf = (actor: Actor): readonly Permission[] => EVERYTHING.filter((p) => can(actor, p));

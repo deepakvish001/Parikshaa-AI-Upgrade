@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PracticeRoot } from "./PracticeRoot.tsx";
 
 /**
@@ -7,7 +7,7 @@ import { PracticeRoot } from "./PracticeRoot.tsx";
  * Learn's chunk is never fetched; with it on, Learn's shell takes its place.
  * The two apps are stand-ins here: each has tests of its own.
  */
-const loaded = vi.hoisted(() => ({ practice: 0, learn: 0 }));
+const loaded = vi.hoisted(() => ({ practice: 0, learn: 0, contest: 0 }));
 
 vi.mock("./practice/PracticeApp.tsx", () => {
   loaded.practice += 1;
@@ -16,6 +16,15 @@ vi.mock("./practice/PracticeApp.tsx", () => {
 vi.mock("./learn/LearnApp.tsx", () => {
   loaded.learn += 1;
   return { LearnApp: ({ site }: { site: string }) => <p>learn shell for {site}</p> };
+});
+vi.mock("./contest/ContestApp.tsx", () => {
+  loaded.contest += 1;
+  return { ContestApp: ({ site }: { site: string }) => <p>contest app for {site}</p> };
+});
+
+afterEach(() => {
+  sessionStorage.clear();
+  window.history.replaceState(null, "", "/");
 });
 
 describe("a practice site's root", () => {
@@ -31,5 +40,27 @@ describe("a practice site's root", () => {
     expect(await screen.findByText("learn shell for demo")).toBeInTheDocument();
     expect(screen.queryByText(/practice app/)).not.toBeInTheDocument();
     expect(loaded.learn).toBe(1);
+  });
+
+  it("is the contest app at a proctored contest's address, whichever shell the site shows, and Learn is never loaded", async () => {
+    window.history.replaceState(null, "", "/practice/demo/contest/weekly-13");
+    const learnBefore = loaded.learn;
+    render(<PracticeRoot site="demo" learnV2 />);
+    expect(await screen.findByText("contest app for demo")).toBeInTheDocument();
+    expect(screen.queryByText(/learn shell/)).not.toBeInTheDocument();
+    expect(loaded.learn).toBe(learnBefore);
+  });
+
+  it("is the contest app at the site's root when Google's sign-in comes back for it", async () => {
+    sessionStorage.setItem("parikshaa.contest.demo.return", "/practice/demo/contest/weekly-13");
+    window.history.replaceState(null, "", "/practice/demo#session=pl_fresh");
+    render(<PracticeRoot site="demo" learnV2 />);
+    expect(await screen.findByText("contest app for demo")).toBeInTheDocument();
+  });
+
+  it("is Learn at the site's root when the session came back for Learn", async () => {
+    window.history.replaceState(null, "", "/practice/demo#session=pl_fresh");
+    render(<PracticeRoot site="demo" learnV2 />);
+    expect(await screen.findByText("learn shell for demo")).toBeInTheDocument();
   });
 });

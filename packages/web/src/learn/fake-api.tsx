@@ -188,6 +188,7 @@ export function fakeApi(): FakeApi {
       "GET /practice/demo/home": () => ({ body: HOME }),
       "GET /practice/demo/companies/targets": () => ({ body: { targets: [{ slug: "infosys", name: "Infosys", readiness: { solved: 31, of: 50, percent: 62 } }] } }),
       "GET /practice/demo/contests": () => ({ body: { contests: CONTESTS } }),
+      "GET /practice/demo/proctored-contests": () => ({ body: { contests: [] } }),
       "GET /practice/demo/problems/pair-sum/submissions": () => ({ body: { submissions: [WRONG] } }),
       "GET /practice/demo/revise": () => ({ body: REVISION }),
       "GET /practice/demo/lists": () => ({ body: { lists: LISTS } }),

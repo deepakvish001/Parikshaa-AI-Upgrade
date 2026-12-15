@@ -165,6 +165,17 @@ describe("Learn v2's shell", () => {
     expect(await screen.findByRole("heading", { level: 1, name: /Good evening/ })).toBeInTheDocument();
   });
 
+  it("draws the proctored contests in the contests screen, inside the shell (CONTEST.md §8.4 #1)", async () => {
+    at(`/practice/${SITE}/contests`);
+    const { container } = renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: "Proctored contests" })).toBeInTheDocument();
+    expect(await screen.findByText("No contest is coming up yet")).toBeInTheDocument();
+    // In Learn's shell: its menu stays, and the contest app's own frame does not come.
+    expect(sideNav()).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Contest pages" })).not.toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
   it("says when an address is not in Learn yet, and links to it on the current site", () => {
     at(`/practice/${SITE}/contests/weekly-12`);
     renderLearn();

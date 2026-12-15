@@ -1,9 +1,9 @@
 import { BookOpen, CalendarRange, Check, CircleX, Feather, NotebookPen, Play, RotateCcw, Snowflake, Trophy } from "lucide-react";
 import type { ReactNode } from "react";
 import { Meter, Ring } from "@parikshaa/brand/kit";
-import type { ContestSummary, Difficulty, Home, PlanTask, Submission } from "../practice/client.ts";
+import type { ContestSummary, Difficulty, Home, PlanTask, ProctoredContestCard, Submission } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { Failed, Loading, Offline, SignedOut, SoonTag, useContests, useHome, useLearnData, useOnline, useSubmissions, useTargets, waitingForNetwork } from "./data.tsx";
+import { Failed, Loading, Offline, SignedOut, SoonTag, useContests, useHome, useLearnData, useOnline, useProctoredContests, useSubmissions, useTargets, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, CodeXml, Flame, Sparkles, Timer } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
 import { A, fill, type LearnLang } from "./text.ts";
@@ -73,6 +73,12 @@ const STATUS_WORD: Record<string, Tri> = {
 export function failing(submissions: readonly Submission[] | undefined): Submission | null {
   const latest = submissions?.[0];
   return latest === undefined || latest.status === "passed" ? null : latest;
+}
+
+/** The proctored contest to show: one the learner registered for, live first, else the next to start. */
+export function nextRegistered(cards: readonly ProctoredContestCard[] | undefined): ProctoredContestCard | null {
+  const mine = (cards ?? []).filter((c) => c.mine?.state === "registered" && (c.state === "scheduled" || c.state === "live"));
+  return mine.find((c) => c.state === "live") ?? [...mine].sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0] ?? null;
 }
 
 /** The contest to show: one running, else the next to start. */
@@ -341,7 +347,7 @@ function Then({ tasks, all }: { readonly tasks: readonly PlanTask[]; readonly al
 
 /* ---------------- the rail ---------------- */
 
-function Agenda({ icon, title, sub, to, action }: { readonly icon: ReactNode; readonly title: string; readonly sub: ReactNode; readonly to?: string; readonly action?: string }) {
+function Agenda({ icon, title, sub, to, href, action }: { readonly icon: ReactNode; readonly title: string; readonly sub: ReactNode; readonly to?: string; readonly href?: string; readonly action?: string }) {
   return (
     <li>
       {icon}
@@ -349,7 +355,12 @@ function Agenda({ icon, title, sub, to, action }: { readonly icon: ReactNode; re
         <b>{title}</b>
         <span className="ln-faint">{sub}</span>
       </span>
-      {to === undefined || action === undefined ? null : (
+      {action === undefined ? null : href !== undefined ? (
+        // A page outside Learn's shell (a proctored contest is its own app): a load of its address.
+        <a href={href} className="ln-btn ln-btn-sm" aria-label={`${action}: ${title}`}>
+          {action}
+        </a>
+      ) : to === undefined ? null : (
         <ScreenLink to={to} className="ln-btn ln-btn-sm" label={`${action}: ${title}`}>
           {action}
         </ScreenLink>
@@ -364,11 +375,15 @@ export function AajRail() {
   const home = useHome();
   const targets = useTargets();
   const contests = useContests();
+  const proctored = useProctoredContests();
+  const { site } = useLearnData();
   if (home.data === undefined) return null;
   const h = home.data;
   const target = targets.data?.[0];
   const sprint = h.plan?.sprints.find((s) => s.sprint === h.plan?.sprint);
-  const contest = nextContest(contests.data);
+  // A proctored contest the learner registered for comes first (CONTEST.md §8.4 #4); else the practice contest.
+  const registered = nextRegistered(proctored.data);
+  const contest = registered === null ? nextContest(contests.data) : null;
   return (
     <>
       <section className="ln-card ln-card-pad" aria-labelledby="ln-week-title">
@@ -420,17 +435,27 @@ export function AajRail() {
               }
             />
           )}
+          {registered === null ? null : (
+            <Agenda
+              icon={<Trophy aria-hidden="true" />}
+              title={registered.title}
+              sub={registered.state === "live" ? t(A.live) : <span className="ln-dated">{when(registered.startsAt, lang)}</span>}
+              href={`/practice/${site}/contest/${encodeURIComponent(registered.slug)}`}
+              action={t(A.openContest)}
+            />
+          )}
           {contest === null ? null : (
             <Agenda
               icon={<Trophy aria-hidden="true" />}
               title={contest.title}
               sub={contest.state === "running" ? t(A.live) : <span className="ln-dated">{when(contest.startsAt, lang)}</span>}
-              to="contests"
+              // A practice contest's page is the practice site's (the contests screen lists the proctored ones).
+              href={`/practice/${site}/contests/${encodeURIComponent(contest.slug)}?learn_v2=0`}
               action={t(A.openContest)}
             />
           )}
         </ul>
-        {h.potd === null && h.dueCards === 0 && sprint === undefined && contest === null ? <p className="ln-rail-none ln-faint">{t(A.nothingAhead)}</p> : null}
+        {h.potd === null && h.dueCards === 0 && sprint === undefined && contest === null && registered === null ? <p className="ln-rail-none ln-faint">{t(A.nothingAhead)}</p> : null}
       </section>
     </>
   );
