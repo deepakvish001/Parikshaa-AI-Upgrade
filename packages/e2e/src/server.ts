@@ -47,9 +47,24 @@ const runner: CodeRunner | undefined =
  * them. What a real runner can do at once is the judge's concurrency.
  */
 function simulatedRunner(ms: number): CodeRunner {
+  const pause = (n: number) => new Promise((r) => setTimeout(r, n));
   return {
     run: async (request) => {
-      await new Promise((r) => setTimeout(r, ms * (0.5 + Math.random())));
+      // A program that never ends (the proctored contest's load run, CONTEST.md §8.2 C6): each test it reaches takes
+      // its whole time limit, as a real `sleep` would, until the request's stop rule ends the run (a contest's Submit
+      // stops at its first failure, or two time limits, or its wall time); without one, every test.
+      if (request.source.includes("SLEEP_FOREVER")) {
+        const limit = request.limits?.timeMs ?? 2_000;
+        const stop = request.stop;
+        const reached =
+          stop === undefined
+            ? request.tests.length
+            : Math.max(1, Math.min(request.tests.length, stop.afterFailures ?? Infinity, stop.timeLimits ?? 2, stop.wallMs === undefined ? Infinity : Math.ceil(stop.wallMs / limit)));
+        await pause(limit * reached);
+        const ran = request.tests.slice(0, reached).map((t) => ({ id: t.id, status: "time_limit" as const, timeMs: limit, memoryKb: 9000, stdout: "", stderr: "" }));
+        return reached < request.tests.length ? { compiled: true, tests: ran, stopped: "failures", stoppedEarly: true } : { compiled: true, tests: ran };
+      }
+      await pause(ms * (0.5 + Math.random()));
       const wrong = request.source.includes("WRONG");
       return {
         compiled: true,
