@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { hashPassword } from "@parikshaa/api";
 import { connect } from "@parikshaa/store";
 import { ContestApi, DEVICE_HEADER, jpegOf, moveStart, PASSED_CHECK, seedContest, seedLearners, type SeededContest } from "./contest-seed.js";
@@ -17,7 +17,12 @@ import { startServer } from "./harness.js";
  * simulated runner holds it for its time limit) over and over until the judge's budget for them is spent: the judge must
  * stay fair to everyone else (§9.5 #6). The judge is the simulated runner, `runnerMs` a program, `concurrency` at once.
  *
- *   npm run contest-exam-load -w @parikshaa/e2e -- [candidates=2000] [minutes=5] [runnerMs=400] [concurrency=32] [slow=20]
+ *   npm run contest-exam-load -w @parikshaa/e2e -- [candidates=2000] [minutes=5] [runnerMs=400] [concurrency=32] [slow=20] [phases=both]
+ *
+ * `phases=both` (the default, when there are slow attempts) runs the contest twice, each on a fresh database and server:
+ * first without the slow attempts, then with them, and compares everyone else's verdict p95 (§9.5 #6: the slow attempts
+ * may add at most {@link SLOW_TOLERANCE} of it, and a second). `phases=one` runs only the second. For a diagnosis,
+ * CONTEST_LOAD_BOARD=off leaves out the candidates' looks at the board (`GET board`).
  *
  * Reports latency per route, every error, the verdict's time from Submit to its answer (the page waits for it, or polls
  * its list while the judge is busy), and how many bytes of photos arrived a second; checks the database at the end. One
@@ -31,6 +36,12 @@ const minutes = Number.parseFloat(process.argv[3] ?? "5");
 const runnerMs = Number.parseInt(process.argv[4] ?? "400", 10);
 const concurrency = Number.parseInt(process.argv[5] ?? "32", 10);
 const slowCount = Math.min(count, Number.parseInt(process.argv[6] ?? "20", 10));
+const phases = process.argv[7] === "one" || slowCount === 0 ? "one" : "both";
+const lookAtBoard = process.env["CONTEST_LOAD_BOARD"] !== "off";
+/** How much the slow attempts may add to everyone else's verdict p95 (§9.5 #6), over a second's noise. */
+const SLOW_TOLERANCE = 0.25;
+/** The contest's targets (CONTEST.md §8.2 C6). */
+const TARGETS = { beatP95: 300, photoP95: 800, verdictP95: 10_000 } as const;
 const PORT = Number.parseInt(process.env["E2E_LOAD_PORT"] ?? "4212", 10);
 
 const BEAT_MS = 15_000;
@@ -46,13 +57,15 @@ const jitter = (ms: number) => ms * (0.5 + Math.random());
 
 interface Sample {
   readonly route: string;
+  /** When it was sent (performance.now()). */
+  readonly at: number;
   readonly ms: number;
   readonly status: number;
   readonly code: string | null;
 }
-const samples: Sample[] = [];
+let samples: Sample[] = [];
 /** Submit to verdict, by kind of attempt: what the candidate waits for. */
-const verdicts: { readonly slow: boolean; readonly ms: number; readonly verdict: string }[] = [];
+let verdicts: { readonly slow: boolean; readonly ms: number; readonly verdict: string }[] = [];
 let photoBytes = 0;
 
 /** A request timed and recorded; refusals are kept with their code. */
@@ -68,10 +81,10 @@ async function timed<T>(route: string, request: () => Promise<Response>): Promis
       body = null;
     }
     const code = res.ok ? null : ((body as { error?: string } | null)?.error ?? null);
-    samples.push({ route, ms: performance.now() - started, status: res.status, code });
+    samples.push({ route, at: started, ms: performance.now() - started, status: res.status, code });
     return { status: res.status, body: res.ok ? (body as T) : null, code };
   } catch {
-    samples.push({ route, ms: performance.now() - started, status: 0, code: "network" });
+    samples.push({ route, at: started, ms: performance.now() - started, status: 0, code: "network" });
     return { status: 0, body: null, code: "network" };
   }
 }
@@ -239,7 +252,7 @@ async function compete(seat: Seat, letters: readonly string[], endsAt: number, o
       if (Date.now() >= endsAt - 500) return;
       await submit(seat, letter, source, endsAt);
     }
-    if (Date.now() >= nextBoard) {
+    if (lookAtBoard && Date.now() >= nextBoard) {
       await timed("GET board", () => a.call("GET", "/attempts/me/contest/board"));
       nextBoard = Date.now() + jitter(20_000);
     }
@@ -256,8 +269,32 @@ async function pool<T>(items: readonly T[], limit: number, work: (item: T) => Pr
   );
 }
 
-async function main() {
-  process.stdout.write(`contest exam load: ${count} candidates (${slowCount} with a program that never ends) in a ${minutes}-minute Strict contest, judge ${concurrency} at once at ~${runnerMs} ms a program\n`);
+/** The API process's resident memory, in MB (Linux), or null. */
+async function rssMb(pid: number | undefined): Promise<number | null> {
+  if (pid === undefined) return null;
+  const status = await readFile(`/proc/${pid}/status`, "utf8").catch(() => "");
+  const kb = /VmRSS:\s+(\d+)/.exec(status)?.[1];
+  return kb === undefined ? null : Math.round(Number(kb) / 1024);
+}
+
+interface Phase {
+  readonly slow: number;
+  readonly text: string;
+  readonly errors: number;
+  readonly entered: number;
+  readonly beatP95: number;
+  readonly photoP95: number;
+  /** Everyone else's verdict, Submit to answer. */
+  readonly verdictP50: number;
+  readonly verdictP95: number;
+}
+
+/** One contest, from an empty database and a fresh server: the lobby, then `minutes` of contest with `slow` slow attempts. */
+async function phase(slow: number): Promise<Phase> {
+  samples = [];
+  verdicts = [];
+  photoBytes = 0;
+  process.stdout.write(`\n${count} candidates (${slow} with a program that never ends) in a ${minutes}-minute Strict contest, judge ${concurrency} at once at ~${runnerMs} ms a program${lookAtBoard ? "" : ", no looks at the board"}\n`);
   await resetDatabase(hashPassword);
   const server = await startServer({
     port: PORT,
@@ -280,7 +317,7 @@ async function main() {
     process.stdout.write(`seeded ${count} learners in ${((Date.now() - seeded) / 1000).toFixed(1)}s\n`);
     const anyone = new ContestApi(server.base, learners[0]!.token);
     const brief = await anyone.json<{ rulesVersion: string; notice: { version: number; hash: string } | null }>("GET", `/practice/${contest.site}/proctored-contests/${contest.slug}`);
-    const seats: Seat[] = learners.map((l, i) => ({ n: i + 1, slow: i < slowCount, learner: new ContestApi(server.base, l.token), attempt: null, deviceId: `load-${i + 1}-${contest.slug}`, revealAt: 0 }));
+    const seats: Seat[] = learners.map((l, i) => ({ n: i + 1, slow: i < slow, learner: new ContestApi(server.base, l.token), attempt: null, deviceId: `load-${i + 1}-${contest.slug}`, revealAt: 0 }));
 
     // The lobby, 100 pages at a time.
     const lobbyStarted = Date.now();
@@ -295,6 +332,7 @@ async function main() {
     // The start, 45 s away: beats and photos from the lobby on.
     await moveStart(contest, 45_000);
     const startsAt = Date.now() + 45_000;
+    const startsAtPerf = performance.now() + 45_000;
     const endsAt = startsAt + minutes * 60_000;
     const inside = seats.filter((s) => s.attempt !== null);
     const letters = contest.problems.map((p) => p.letter);
@@ -310,6 +348,7 @@ async function main() {
         await pause(5_000);
       }
     })();
+    const rssBefore = await rssMb(server.process.pid);
     const started = Date.now();
     await Promise.all(
       inside.map(async (seat) => {
@@ -318,6 +357,7 @@ async function main() {
       }),
     );
     const ranFor = (Date.now() - started) / 1000;
+    const rssAfter = await rssMb(server.process.pid);
     watching = false;
     await watch;
     const judge = await contest.owner.json<unknown>("GET", `/contests/${contest.contestId}/judge`).catch(() => null);
@@ -338,22 +378,53 @@ async function main() {
     const errors = samples.filter(isError).length;
     const beatP95 = p95Of("POST beat", lobbyEnd);
     const photoP95 = Math.max(p95Of("POST webcam photo", lobbyEnd), p95Of("POST screen picture", lobbyEnd));
+    const verdictP95 = percentile(normal, 95);
+    // What the judge was asked for at the start, against what it can do: every program sent (runs and submits) in the
+    // contest's first 30 s, a second, and the judge's `concurrency` at ~`runnerMs` each.
+    const programs = samples.filter((x) => (x.route === "POST run" || x.route.startsWith("POST submit")) && x.at >= startsAtPerf && x.at < startsAtPerf + 30_000).length;
     const text = [
       report(`The lobby: ${entered} of ${count} entered in ${(lobbyMs / 1000).toFixed(0)}s, 100 pages at a time`, 0, lobbyEnd),
       report(`The contest: ${samples.length - lobbyEnd} requests in ${ranFor.toFixed(0)}s (${((samples.length - lobbyEnd) / ranFor).toFixed(0)} req/s on average)`, lobbyEnd, samples.length),
-      `\nverdict, Submit to answer (${normal.length} submissions): p50 ${Math.round(percentile(normal, 50))} ms, p95 ${Math.round(percentile(normal, 95))} ms, p99 ${Math.round(percentile(normal, 99))} ms, max ${Math.round(percentile(normal, 100))} ms`,
-      `never-ending programs: ${slowCount} attempts, ${slowVerdicts.length} judged (${[...new Set(slowVerdicts.map((v) => v.verdict))].join(", ") || "none"}), each verdict p50 ${Math.round(percentile(slowVerdicts.map((v) => v.ms).sort((x, y) => x - y), 50))} ms`,
+      `\nverdict, Submit to answer (${normal.length} submissions${slow > 0 ? ", the slow attempts' left out" : ""}): p50 ${Math.round(percentile(normal, 50))} ms, p95 ${Math.round(verdictP95)} ms, p99 ${Math.round(percentile(normal, 99))} ms, max ${Math.round(percentile(normal, 100))} ms`,
+      slow === 0
+        ? "never-ending programs: none in this phase"
+        : `never-ending programs: ${slow} attempts, ${slowVerdicts.length} judged (${[...new Set(slowVerdicts.map((v) => v.verdict))].join(", ") || "none"}), each verdict p50 ${Math.round(percentile(slowVerdicts.map((v) => v.ms).sort((x, y) => x - y), 50))} ms`,
+      `the judge at the start: ${(programs / 30).toFixed(0)} programs a second sent in the contest's first 30 s; it does about ${((concurrency * 1000) / runnerMs).toFixed(0)} a second (${concurrency} at once at ~${runnerMs} ms)`,
       `photos in: ${(photoBytes / 1_048_576).toFixed(1)} MB, ${(photoBytes / 1_048_576 / ((Date.now() - lobbyStarted) / 1000)).toFixed(2)} MB/s from the lobby to the end`,
       `judge: ${concurrency} at once; at the busiest ${peaks.running} running and ${peaks.waiting} waiting; at the end ${JSON.stringify(judge)}`,
+      `API process memory: ${rssBefore ?? "?"} MB at the start, ${rssAfter ?? "?"} MB at the end`,
       `database: ${db!.attempts} attempts, ${db!.submissions} submissions (${db!.judged} judged), ${db!.snapshots} webcam photos, ${db!.screens} screen pictures`,
-      `\ntargets (CONTEST.md §8.2 C6): errors ${errors} (0), beat p95 ${Math.round(beatP95)} ms (< 300), photo p95 ${Math.round(photoP95)} ms (< 800), verdict p95 ${Math.round(percentile(normal, 95))} ms (< 10000 at 32 at once)`,
+      `\ntargets (CONTEST.md §8.2 C6): errors ${errors} (0), beat p95 ${Math.round(beatP95)} ms (< ${TARGETS.beatP95}), photo p95 ${Math.round(photoP95)} ms (< ${TARGETS.photoP95}), verdict p95 ${Math.round(verdictP95)} ms (< ${TARGETS.verdictP95} at 32 at once)`,
     ].join("\n");
     process.stdout.write(`${text}\n`);
-    await writeFile(`contest-exam-${count}.txt`, `${new Date().toISOString()}\nnpm run contest-exam-load -- ${count} ${minutes} ${runnerMs} ${concurrency} ${slowCount}\n${text}\n`);
-    process.exitCode = errors === 0 && entered === count && beatP95 < 300 && photoP95 < 800 ? 0 : 1;
+    return { slow, text, errors, entered, beatP95, photoP95, verdictP50: percentile(normal, 50), verdictP95 };
   } finally {
     await server.stop();
   }
+}
+
+async function main() {
+  const runs: Phase[] = [];
+  if (phases === "both") runs.push(await phase(0));
+  runs.push(await phase(slowCount));
+  const last = runs[runs.length - 1]!;
+  const met = (p: Phase) => p.errors === 0 && p.entered === count && p.beatP95 < TARGETS.beatP95 && p.photoP95 < TARGETS.photoP95 && p.verdictP95 < TARGETS.verdictP95;
+  const lines = runs.map((p, i) => `\n== Phase ${i + 1} of ${runs.length}: ${p.slow === 0 ? "no slow attempts" : `${p.slow} slow attempts`} ==\n${p.text}`);
+  let fair = true;
+  if (runs.length === 2) {
+    const [base, withSlow] = runs as [Phase, Phase];
+    const allowed = base.verdictP95 * (1 + SLOW_TOLERANCE) + 1_000;
+    fair = withSlow.verdictP95 <= allowed;
+    lines.push(
+      `\nthe slow attempts and everyone else (§9.5 #6): verdict p50 ${Math.round(base.verdictP50)} → ${Math.round(withSlow.verdictP50)} ms, p95 ${Math.round(base.verdictP95)} → ${Math.round(withSlow.verdictP95)} ms ` +
+        `(${base.verdictP95 > 0 ? `${withSlow.verdictP95 >= base.verdictP95 ? "+" : ""}${Math.round(((withSlow.verdictP95 - base.verdictP95) / base.verdictP95) * 100)}%` : "-"}); allowed up to ${Math.round(allowed)} ms (+${SLOW_TOLERANCE * 100}% and 1 s): ${fair ? "within" : "NOT within"}`,
+    );
+  }
+  lines.push(`\nall targets met: ${runs.every(met) && fair ? "yes" : "no"}`);
+  const text = lines.join("\n");
+  process.stdout.write(`${text}\n`);
+  await writeFile(`contest-exam-${count}.txt`, `${new Date().toISOString()}\nnpm run contest-exam-load -- ${count} ${minutes} ${runnerMs} ${concurrency} ${slowCount} ${phases}${lookAtBoard ? "" : " (CONTEST_LOAD_BOARD=off)"}\n${text}\n`);
+  process.exitCode = runs.every(met) && fair && last.entered === count ? 0 : 1;
 }
 
 await main();
