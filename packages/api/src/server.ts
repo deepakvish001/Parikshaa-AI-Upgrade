@@ -51,6 +51,8 @@ import { registerPrepPlusRoutes } from "./prep-plus-routes.js";
 import { registerPrepEngageRoutes } from "./prep-engage-routes.js";
 import type { LearnSettings } from "./learn-settings.js";
 import { registerLearnSettingsRoutes } from "./learn-settings-routes.js";
+import type { LearnAnnouncements } from "./learn-announcements.js";
+import { registerLearnAnnouncementRoutes } from "./learn-announcement-routes.js";
 import { registerPrepCampusRoutes } from "./prep-campus-routes.js";
 import type { PrepCampus } from "./prep-campus.js";
 import type { PrepEngage } from "./prep-engage.js";
@@ -195,6 +197,8 @@ export interface ServerOptions {
   readonly prepEngage?: PrepEngage;
   /** Learn's settings (migration 0097): screens on, off or Soon, streak and coin rules. Needs `practice`. */
   readonly learnSettings?: LearnSettings;
+  /** Learn's announcements (migration 0098): the banner, closed per learner, written in the console. Needs `practice`. */
+  readonly learnAnnouncements?: LearnAnnouncements;
   readonly prepCampus?: PrepCampus;
   /** Companies, interview experiences, the coin store and ratings (ROADMAP §16). Needs `practice`. */
   readonly prepCommunity?: PrepCommunity;
@@ -1532,6 +1536,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       if (options.prepPlus !== undefined) registerPrepPlusRoutes(routes, { practice: options.practice, ...options.prepPlus, service, staff, bearer });
       if (options.prepEngage !== undefined) registerPrepEngageRoutes(routes, { practice: options.practice, engage: options.prepEngage, staff, bearer });
       if (options.learnSettings !== undefined) registerLearnSettingsRoutes(routes, { practice: options.practice, settings: options.learnSettings, service, staff });
+      if (options.learnAnnouncements !== undefined) registerLearnAnnouncementRoutes(routes, { practice: options.practice, announcements: options.learnAnnouncements, service, staff, bearer });
       if (options.prepCampus !== undefined) registerPrepCampusRoutes(routes, { campus: options.prepCampus, service, staff });
       if (options.prepCommunity !== undefined) registerPrepCommunityRoutes(routes, { practice: options.practice, community: options.prepCommunity, packs: options.starterPacks, service, staff, bearer });
       if (options.contentUploads !== undefined) registerContentRoutes(routes, { uploads: options.contentUploads, service, staff });

@@ -26,6 +26,7 @@ import {
   PracticeStore,
   PrepStore,
   LearnSettingsStore,
+  LearnAnnouncementStore,
   PrepCommunityStore,
   PrepPlusStore,
   PrepEngageStore,
@@ -91,6 +92,7 @@ import { PracticeService } from "../practice.js";
 import { LearnMedia } from "../content-view.js";
 import { PrepService } from "../prep.js";
 import { LearnSettings } from "../learn-settings.js";
+import { LearnAnnouncements } from "../learn-announcements.js";
 import { PrepPlus } from "../prep-plus.js";
 import { PrepCommunity } from "../prep-community.js";
 import { PrepEngage } from "../prep-engage.js";
@@ -628,6 +630,7 @@ export async function wire(
     prepCommunity,
     prepEngage,
     learnSettings,
+    learnAnnouncements: new LearnAnnouncements({ store: new LearnAnnouncementStore(sql) }),
     prepCampus,
     prepPlus: {
       plus: prepPlus,
