@@ -571,6 +571,10 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       return null;
     }
     if (await limited(reply, "organisation", actor.orgId)) return null;
+    // A route that names an exam or an attempt reaches a proctored contest's only for a person who may see contests
+    // (CONTEST.md §5.1): never a key, never a recruiter. ContestError 403 through the error handler.
+    const params = request.params as { readonly examId?: unknown; readonly attemptId?: unknown } | undefined;
+    if (params !== undefined && params !== null && (params.examId !== undefined || params.attemptId !== undefined)) await service.contestRuleFor(actor, params);
     return actor;
   };
 

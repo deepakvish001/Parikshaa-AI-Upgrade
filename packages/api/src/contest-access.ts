@@ -1,5 +1,7 @@
 import { isIPv4, isIPv6 } from "node:net";
 import type { FastifyReply, FastifyRequest } from "fastify";
+import type { Exam } from "@parikshaa/core";
+import { ContestError } from "./contest-errors.js";
 import { refusalOf, type Actor, type Permission, type Refusal } from "./staff-auth.js";
 
 /**
@@ -40,6 +42,19 @@ export function contestStaff(staff: StaffGate): StaffGate {
     }
     return actor;
   };
+}
+
+/**
+ * The same two rules where an older staff route reaches a contest's exam or attempt (§5.1): its report, results,
+ * attempts, similarity, review and the exam itself with its hidden tests. A contest's ids reach a key or a recruiter
+ * through ordinary channels (an audit entry, a webhook, a registration list), so the rule goes with the contest's data,
+ * not only with its own routes. ContestError 403 when the actor may not; nothing for any other exam.
+ */
+export function contestReadRule(actor: Actor, exam: Pick<Exam, "policy"> | null): void {
+  if (exam === null || exam.policy.mode !== "contest") return;
+  if (actor.kind !== "user") throw new ContestError(403, PEOPLE_RUN_CONTESTS.error, PEOPLE_RUN_CONTESTS.message);
+  const refusal = refusalOf(actor, "contest:read");
+  if (refusal !== null) throw new ContestError(403, refusal.error, refusal.message);
 }
 
 /**

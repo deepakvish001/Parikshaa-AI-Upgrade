@@ -340,6 +340,14 @@ export class LedgerStore {
     });
   }
 
+  /** The exam an attempt sits; null for no such attempt in the scope's organisation. */
+  async examOfAttempt(scope: Scope, attemptId: AttemptId): Promise<ExamId | null> {
+    return this.#scoped(scope, async (tx) => {
+      const rows = await tx.query<{ exam_id: string }>(`SELECT exam_id FROM attempts WHERE org_id = $1 AND id = $2`, [scope.orgId, attemptId]);
+      return (rows[0]?.exam_id ?? null) as ExamId | null;
+    });
+  }
+
   async createAttempt(scope: Scope, id: AttemptId, examId: ExamId, candidateId: CandidateId): Promise<void> {
     await this.#scoped(scope, async (tx) => {
       await tx.query(`INSERT INTO attempts (org_id, id, exam_id, candidate_id) VALUES ($1, $2, $3, $4)`, [

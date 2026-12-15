@@ -86,6 +86,7 @@ describe("a proctored contest, from its draft to its published results", () => {
   let owner = "";
   let ownerOneStep = "";
   let invigilator = "";
+  let recruiter = "";
   let learnerA = "";
   let learnerB = "";
   let learnerC = "";
@@ -150,11 +151,13 @@ describe("a proctored contest, from its draft to its published results", () => {
     await addStaff(identity, org, "owner@nit.test", "owner");
     await addStaff(identity, org, "owner2@nit.test", "owner");
     await addStaff(identity, org, "invigilator@nit.test", "invigilator");
+    await addStaff(identity, org, "recruiter@nit.test", "recruiter");
     await db.exec(`UPDATE organisations SET integrity_min_reviewers = 1 WHERE id = 'org-a'`);
     await db.exec(`SET ROLE parikshaa_app`);
     owner = await signIn(app, "owner@nit.test");
     ownerOneStep = await signIn(app, "owner2@nit.test");
     invigilator = await signIn(app, "invigilator@nit.test");
+    recruiter = await signIn(app, "recruiter@nit.test");
     await enrolTotp(app, owner, now);
     await ok("PUT", "/practice-admin/site", owner, { slug: "nit-practice", title: "NIT Practice", welcome: "", open: true });
     await ok("PUT", "/privacy", owner, { controllerName: "NIT Trichy", grievanceName: "Grievance Officer", grievanceEmail: "grievance@nit.test", purpose: "To run proctored contests fairly.", retentionDays: 365 });
@@ -447,6 +450,60 @@ describe("a proctored contest, from its draft to its published results", () => {
       ["A", "wrong_answer"],
     ]);
     expect(JSON.stringify(own)).not.toContain("timesMs");
+  });
+
+  it("keeps the contest's report, results, attempts, similarity and exam from a key and a recruiter on the exam's older routes too (§5.1)", async () => {
+    const keyOf = async (role: string) => (await ok<{ secret: string }>("POST", "/api-keys", owner, { name: `${role} key`, role }, 201)).secret;
+    const reviewerKey = await keyOf("reviewer");
+    const recruiterKey = await keyOf("recruiter");
+    const reads = [
+      `/attempts/${attemptId}/report`,
+      `/attempts/${attemptId}/review`,
+      `/exams/${examId}/results`,
+      `/exams/${examId}/results.csv`,
+      `/exams/${examId}/attempts`,
+      `/exams/${examId}/similarity`,
+      `/exams/${examId}`,
+      // Every other staff route that names the exam or the attempt: the staff gate's rule, not each route's.
+      `/exams/${examId}/invitations`,
+      `/exams/${examId}/live`,
+      `/exams/${examId}/seats`,
+      `/exams/${examId}/marking`,
+      `/exams/${examId}/proxy-report`,
+      `/exams/${examId}/window`,
+      `/attempts/${attemptId}/proctoring`,
+      `/attempts/${attemptId}/scorecard.pdf`,
+    ];
+    for (const [who, token] of [
+      ["recruiter", recruiter],
+      ["reviewer key", reviewerKey],
+      ["recruiter key", recruiterKey],
+      ["viewer key", await keyOf("viewer")],
+    ] as const) {
+      for (const url of reads) {
+        const res = await call("GET", url, token);
+        expect(res.statusCode, `${who} GET ${url} ${res.payload}`).toBe(403);
+        for (const leak of ["asha@example.com", "WRONG_AT", "HIDDEN-INPUT", "Asha"]) expect(res.payload, `${who} GET ${url}`).not.toContain(leak);
+      }
+    }
+    // A key is told why: a contest is people's, in the console.
+    const keyed = await call("GET", `/attempts/${attemptId}/report`, reviewerKey);
+    expect(keyed.json()).toMatchObject({ error: "forbidden", message: expect.stringContaining("run by people in the console") });
+
+    // A person who sees contests reads them in the console; the files that leave go from Contests, Downloads.
+    const report = await ok<{ candidate: { email: string | null } }>("GET", `/attempts/${attemptId}/report`, owner);
+    expect(report.candidate.email).toBe("asha@example.com");
+    await ok("GET", `/attempts/${attemptId}/review`, owner);
+    await ok("GET", `/exams/${examId}/attempts`, owner);
+    await ok("GET", `/exams/${examId}/similarity`, owner);
+    const invited = await ok<{ invitations: { email: string | null }[] }>("GET", `/exams/${examId}/invitations`, owner);
+    expect(invited.invitations.map((i) => i.email)).toContain("asha@example.com");
+    // An invigilator sees contests: the live view and the seats are theirs.
+    await ok("GET", `/exams/${examId}/live`, invigilator);
+    await refused("GET", `/exams/${examId}/results.csv`, owner, undefined, 409, "managed_by_contest");
+    await refused("GET", `/exams/${examId}/results.xlsx`, owner, undefined, 409, "managed_by_contest");
+    await refused("GET", `/attempts/${attemptId}/report.pdf`, owner, undefined, 409, "managed_by_contest");
+    await refused("POST", `/attempts/${attemptId}/report-link`, owner, { days: 7 }, 409, "managed_by_contest");
   });
 
   it("counts Submits in the database, one count for every API process; a busy judge leaves one waiting; Runs share the judge budget", async () => {

@@ -29,7 +29,7 @@ import {
   type ProctorEventKind,
   type ProctorStore,
 } from "@parikshaa/store";
-import { PEOPLE_RUN_CONTESTS } from "./contest-access.js";
+import { contestReadRule, PEOPLE_RUN_CONTESTS } from "./contest-access.js";
 import { ContestError } from "./contest-errors.js";
 import { AttemptError, Forbidden, type CandidateAccess, type ExamService } from "./service.js";
 import { can, refusalOf, type Actor } from "./staff-auth.js";
@@ -598,10 +598,7 @@ export class ProctorService {
       if (this.#examOf.size > 50_000) this.#examOf.clear();
       this.#examOf.set(key, examId);
     }
-    if ((await this.#exam(actor.orgId, examId))?.policy.mode !== "contest") return;
-    if (actor.kind !== "user") throw new ContestError(403, PEOPLE_RUN_CONTESTS.error, PEOPLE_RUN_CONTESTS.message);
-    const refusal = refusalOf(actor, "contest:read");
-    if (refusal !== null) throw new ContestError(403, refusal.error, refusal.message);
+    contestReadRule(actor, await this.#exam(actor.orgId, examId));
   }
 
   async view(actor: Actor, attemptId: AttemptId): Promise<ProctoringView> {

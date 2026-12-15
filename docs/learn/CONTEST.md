@@ -1934,6 +1934,12 @@ baaki baatein waisi hi. Faisle wali baatein tracker [Faisle](../PREP-TRACKER.md#
 12. **§8.4:** #1, #3, #4, #8, #9, #10 ho gaye (Learn me contests screen launch mode ke bahar, Aaj par registered
     contest, console Practice → Contests ka link, practice guard, erasure seam); #2 owner ki haan par; #7 me kuch nahi
     chahiye (pages pehle se network-first, contest API `KEPT` me nahi); #5, #6, #13 baad me; #12 jab screen dikhe.
-13. **Baaki (C6 aur baad):** e2e + 2,000 load, asli browsers me proctoring, visual baselines; practice aur contest ki
+13. **§5.1 purane routes par bhi:** contest ka exam ya attempt jis bhi staff route me `:examId` / `:attemptId` ho
+    (report, results, attempts, similarity, review, exam khud apne hidden tests ke saath, invitations, live, seats,
+    marking, scorecard…), server.ts ka staff gate route ki apni permission ke baad wahi niyam lagata: API key kabhi nahi,
+    insaan ko `contest:read` chahiye (403, `ExamService.contestRuleFor` → `contest-access.ts` `contestReadRule`).
+    Results/report ki files (`results.csv`/`.xlsx`, results email, `report.pdf`, report link) contest par 409
+    `managed_by_contest`: wo Contests → Downloads se jaati hain.
+14. **Baaki (C6 aur baad):** e2e + 2,000 load, asli browsers me proctoring, visual baselines; practice aur contest ki
     ek saajhi judge queue; C5a adapter ka `forJob` (2,000 ka code ZIP < 2 min naapna); `EVENT_NEEDS` core me (page
     aur server ek table); event ka client id jise server dedupe kare.

@@ -62,7 +62,8 @@ import type {
 import { AppendRefused, LedgerStore, candidateScope, staffScope } from "@parikshaa/store";
 import { MAX_TESTS, MAX_WALL_MS, RunnerUnavailable, stopApplied, type CodeRunner, type RunResult, type StopRule, type TestResult } from "@parikshaa/runner";
 import { assessReply, DEFAULT_MODEL, generateProbe, gradeWithRubric, measure, type EngineOptions, type ReportedUsage } from "@parikshaa/viva";
-import { can, type Actor, type Permission } from "./staff-auth.js";
+import { contestReadRule } from "./contest-access.js";
+import { can, refusalOf, type Actor, type Permission } from "./staff-auth.js";
 import { JudgeQueue, type JudgeOptions } from "./judge-queue.js";
 import type { TestSets } from "./test-sets.js";
 
@@ -300,6 +301,8 @@ export class ExamService {
   readonly #counters: CodeCounterStore | null;
   readonly #contestClock: ServiceOptions["contestClock"] | null;
   readonly #contestExams: ServiceOptions["contestExams"] | null;
+  /** Which exam each attempt sits, for the staff gate's contest rule: an attempt sits one exam for good. */
+  readonly #examOfAttempt = new Map<string, ExamId>();
 
   constructor(options: ServiceOptions) {
     this.#judge = options.judge ?? (options.runner === undefined ? null : new JudgeQueue(options.runner, options.judgeOptions));
@@ -574,26 +577,55 @@ export class ExamService {
     return exams.filter((e) => visible(e.id)).map((e) => ({ ...e, department: of(e.id) }));
   }
 
-  /** The exam in full, answer key included. */
+  /**
+   * The contest rule (contest-access.ts, §5.1) on any staff route that names an exam or an attempt: server.ts's staff
+   * gate asks it once the route's own permission holds, so an older exam route (invitations, the live view, seats,
+   * marking, scorecards…) gives a contest's names, emails, code and tests only to a person who may see contests. A person
+   * with `contest:read` passes without a lookup; a key or another role costs one lookup of the exam.
+   */
+  async contestRuleFor(actor: Actor, ids: { readonly examId?: unknown; readonly attemptId?: unknown }): Promise<void> {
+    if (actor.kind === "user" && refusalOf(actor, "contest:read") === null) return;
+    const scope = staffScope(actor.orgId);
+    let id: ExamId | null = typeof ids.examId === "string" && ids.examId !== "" ? (ids.examId as ExamId) : null;
+    if (id === null && typeof ids.attemptId === "string" && ids.attemptId !== "" && ids.attemptId !== "me") {
+      const key = `${actor.orgId}/${ids.attemptId}`;
+      id = this.#examOfAttempt.get(key) ?? (await this.#store.examOfAttempt(scope, ids.attemptId as AttemptId));
+      if (id !== null) {
+        if (this.#examOfAttempt.size > 50_000) this.#examOfAttempt.clear();
+        this.#examOfAttempt.set(key, id);
+      }
+    }
+    if (id === null) return;
+    contestReadRule(actor, await this.#store.loadExam(scope, id));
+  }
+
+  /** The exam in full, answer key included; a contest's only to a person who may see contests (§5.1). */
   async loadExam(actor: Actor, id: ExamId): Promise<Exam> {
     const exam = await this.#store.loadExam(this.#require(actor, "exam:read_key"), id);
     if (exam === null) throw new AttemptError("not_found", `No such exam: ${id}`);
+    contestReadRule(actor, exam);
     return exam;
   }
 
-  listAttempts(actor: Actor, examId: ExamId): Promise<readonly AttemptSummary[]> {
-    return this.#store.listAttempts(this.#require(actor, "attempt:read"), examId);
+  async listAttempts(actor: Actor, examId: ExamId): Promise<readonly AttemptSummary[]> {
+    const scope = this.#require(actor, "attempt:read");
+    contestReadRule(actor, await this.#store.loadExam(scope, examId));
+    return this.#store.listAttempts(scope, examId);
   }
 
   // --- staff: attempts ------------------------------------------------------
 
   async ledger(actor: Actor, id: AttemptId): Promise<readonly LedgerEntry[]> {
-    return (await this.#context(this.#require(actor, "attempt:review"), id)).record;
+    const context = await this.#context(this.#require(actor, "attempt:review"), id);
+    contestReadRule(actor, context.definition);
+    return context.record;
   }
 
   /** Fold the attempt for review. */
   async projection(actor: Actor, id: AttemptId): Promise<AttemptProjection> {
-    return (await this.#context(this.#require(actor, "attempt:review"), id)).projection;
+    const context = await this.#context(this.#require(actor, "attempt:review"), id);
+    contestReadRule(actor, context.definition);
+    return context.projection;
   }
 
   /** Load, find the exam, and fold — or fail loudly if the chain does not make sense. */
