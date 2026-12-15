@@ -1,7 +1,8 @@
 name: Staging admin
 # A few fixed admin commands on the API's machine, run inside the running API
 # container (owner, 15 Dec 2026): hide or show a starter pack (practice-pack-cli),
-# or make a contest's draft from existing problems (contest-seed-cli). Nothing
+# make a contest's draft from existing problems (contest-seed-cli), or confirm a
+# learner's email by hand while staging has no SMTP_URL (learner-email-cli). Nothing
 # else can be run from here: every input is checked against a strict pattern.
 #
 # Actions → Staging admin → Run workflow (from main).
@@ -12,7 +13,7 @@ on:
       command:
         description: What to run
         type: choice
-        options: [pack-hide, pack-show, contest-seed]
+        options: [pack-hide, pack-show, contest-seed, confirm-email]
       site:
         description: Practice site
         default: demo
@@ -43,6 +44,9 @@ on:
       preset:
         description: "contest-seed: standard or strict"
         default: standard
+      learner_email:
+        description: "confirm-email: the learner's sign-in email on the site (they sign up first)"
+        default: ""
 
 permissions:
   contents: read
@@ -72,6 +76,7 @@ jobs:
       PROBLEMS: ${{ inputs.problems }}
       EMAILS: ${{ inputs.emails }}
       PRESET: ${{ inputs.preset }}
+      LEARNER_EMAIL: ${{ inputs.learner_email }}
     steps:
       - name: From main only
         if: github.ref != 'refs/heads/main'
@@ -103,6 +108,10 @@ jobs:
               [[ "$PRESET" =~ ^(standard|strict)$ ]] || die "preset: standard or strict."
               cli="contest-seed-cli.js --site '$SITE' --as '$AS' --slug '$SLUG' --title '$TITLE' --starts-at '$STARTS_AT' --minutes '$MINUTES' --problems '$PROBLEMS' --preset '$PRESET'"
               [[ -n "$EMAILS" ]] && cli="$cli --emails '$EMAILS'"
+              ;;
+            confirm-email)
+              [[ "$LEARNER_EMAIL" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$ ]] || die "learner_email: an email."
+              cli="learner-email-cli.js --site '$SITE' --email '$LEARNER_EMAIL' --confirm"
               ;;
             *) die "Unknown command." ;;
           esac
