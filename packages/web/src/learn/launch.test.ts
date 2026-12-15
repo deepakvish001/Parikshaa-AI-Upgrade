@@ -56,8 +56,8 @@ describe("?learn_full", () => {
 });
 
 describe("the addresses", () => {
-  it("shows Aaj, Courses, a course, a lesson, a problem's workspace and its editorial, and signing in and up", () => {
-    for (const route of ["aaj", "courses", "course", "course/cpp", "course/track-java", "lessons/what-is-a-program", "problems/hello-name", "problems/hello-name/editorial", "signin", "signup"]) {
+  it("shows Aaj, Courses, Contests, a course, a lesson, a problem's workspace and its editorial, and signing in and up", () => {
+    for (const route of ["aaj", "courses", "contests", "course", "course/cpp", "course/track-java", "lessons/what-is-a-program", "problems/hello-name", "problems/hello-name/editorial", "signin", "signup"]) {
       expect(launchShows(route), route).toBe(true);
       expect(launchRoute(route)).toBe(route);
     }
@@ -65,8 +65,9 @@ describe("the addresses", () => {
 
   it("sends every other screen, their sub-addresses and onboarding to the Courses page", () => {
     expect(LAUNCH_HOME).toBe("courses");
-    const hidden = LEARN_SCREENS.map((s) => s.id).filter((id) => id !== "aaj" && id !== "courses");
-    expect(hidden).toEqual(expect.arrayContaining(["plan", "roadmap", "ai-track", "sheet", "sql", "aptitude", "potd", "ai-drill", "contests", "companies", "experiences", "build", "interview", "revision", "daily", "lists", "notes", "profile"]));
+    const hidden = LEARN_SCREENS.map((s) => s.id).filter((id) => !LAUNCH_SCREENS.includes(id));
+    expect(hidden).not.toContain("contests");
+    expect(hidden).toEqual(expect.arrayContaining(["plan", "roadmap", "ai-track", "practice", "sheet", "sql", "aptitude", "potd", "ai-drill", "companies", "experiences", "build", "interview", "revision", "daily", "lists", "notes", "profile"]));
     for (const route of [...hidden, "onboarding", "sheet/dsa", "aptitude/percentages", "aptitude/misses", "problems/hello-name/notes"]) {
       expect(launchShows(route), route).toBe(false);
       expect(launchRoute(route)).toBe("courses");
@@ -82,9 +83,9 @@ describe("the addresses", () => {
 });
 
 describe("the screens it offers", () => {
-  it("are Aaj and Courses, in that order; the full app's list is every screen, without a course's page", () => {
-    expect(LAUNCH_SCREENS).toEqual(["aaj", "courses"]);
-    expect(navScreens(true).map((s) => s.id)).toEqual(["aaj", "courses"]);
+  it("are Aaj, Courses and Contests (owner, 15 Dec 2026), in that order; the full app's list is every screen, without a course's page", () => {
+    expect(LAUNCH_SCREENS).toEqual(["aaj", "courses", "contests"]);
+    expect(navScreens(true).map((s) => s.id)).toEqual(["aaj", "courses", "contests"]);
     expect(navScreens(false)).toBe(LEARN_SCREENS);
     expect(LEARN_SCREENS.some((s) => s.id === "course")).toBe(false);
   });

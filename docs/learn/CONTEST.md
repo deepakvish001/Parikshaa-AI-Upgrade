@@ -1902,6 +1902,8 @@ Jo poori tarah nahi maani, aur kyun:
    (ask/resend/try/refuse, `ContestStore` ke guardian methods, ledger event `guardian_consent_given` + `verify` ka
    switch), C1c notice ka guardian version (Hinglish bhi) + erasure, C3 lobby ka step. `integrity_min_reviewers`: C1c
    API, C4 console setting; Parikshaa org par 1 karna coordinator ka data step (deploy ke baad).
+4. **Learn launch mode me Contests (15 Dec 2026, "Abhi dikhao"):** `LAUNCH_SCREENS` = Aaj, Courses, Contests (§8.4 #2);
+   phone ke tabs teen hi, Contests menu ki sheet me; e2e `learn-launch.spec.ts` nav jaanchta (§8.4 #12).
 
 ## 13. Lanes jodne ke baad (15 Dec 2026, coordinator)
 
@@ -1932,8 +1934,8 @@ baaki baatein waisi hi. Faisle wali baatein tracker [Faisle](../PREP-TRACKER.md#
 11. **§7.5 (owner ki haan baaki):** account delete par naam, guardian contact aur case ke naam turant; attempt ka
     record results publish hone aur koi khula/appeal wala case ya pending jodi na hone tak, ya contest ke 180 din baad.
 12. **§8.4:** #1, #3, #4, #8, #9, #10 ho gaye (Learn me contests screen launch mode ke bahar, Aaj par registered
-    contest, console Practice → Contests ka link, practice guard, erasure seam); #2 owner ki haan par; #7 me kuch nahi
-    chahiye (pages pehle se network-first, contest API `KEPT` me nahi); #5, #6, #13 baad me; #12 jab screen dikhe.
+    contest, console Practice → Contests ka link, practice guard, erasure seam); #2 aur #12 15 Dec ko (owner ki haan,
+    §12 #4); #7 me kuch nahi chahiye (pages pehle se network-first, contest API `KEPT` me nahi); #5, #6, #13 baad me.
 13. **§5.1 purane routes par bhi:** contest ka exam ya attempt jis bhi staff route me `:examId` / `:attemptId` ho
     (report, results, attempts, similarity, review, exam khud apne hidden tests ke saath, invitations, live, seats,
     marking, scorecard…), server.ts ka staff gate route ki apni permission ke baad wahi niyam lagata: API key kabhi nahi,

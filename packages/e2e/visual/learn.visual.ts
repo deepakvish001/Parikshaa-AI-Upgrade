@@ -26,8 +26,9 @@ import { BIG_COUNTRIES, istDay, seedLearnAptitude, seedLearnDay, seedLearnLaunch
  * (`parikshaa.learn.theme`, set before the page loads), not the browser's.
  * All of these open the full app (`learn_full=1`), except the launch preview's
  * (launch.ts; courses.ts, 1 Dec 2026): Aaj on the default course, the Courses
- * page and C++, DSA and CP at 1440 dark and light and at 390 dark, and C++
- * from zero at 1440 dark, on a site of their own. Learn's words are English
+ * page and C++, DSA and CP at 1440 dark and light and at 390 dark, C++
+ * from zero at 1440 dark, and the proctored contests' list (shown in launch
+ * mode since 15 Dec 2026) at 1440 dark, on a site of their own. Learn's words are English
  * only (tracker row 142u).
  */
 
@@ -392,6 +393,15 @@ test.describe("learn · launch · 390 · dark", () => {
   test("a whole track: C++, DSA and CP", async ({ page }) => {
     await openLaunch(page, "/course/track-cpp", "dark");
     await expect(page).toHaveScreenshot("learn-launch-course-390-dark.png", { fullPage: true, mask: masks(page) });
+  });
+});
+
+test.describe("learn · launch · 1440 · dark · contests", () => {
+  test.use({ viewport: { width: 1440, height: 900 }, colorScheme: "dark" });
+
+  test("the proctored contests' list (owner, 15 Dec 2026)", async ({ page }) => {
+    await openLaunch(page, "/contests", "dark", "No contest is coming up yet");
+    await expect(page).toHaveScreenshot("learn-launch-contests-1440-dark.png", { fullPage: true, mask: masks(page) });
   });
 });
 

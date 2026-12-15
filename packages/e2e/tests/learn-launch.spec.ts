@@ -5,7 +5,8 @@ import { seedLaunchImport, seedLearnLaunch } from "./learn-day.js";
 /**
  * Learn's launch mode (packages/web/src/learn/launch.ts and courses.ts;
  * owner, 30 Nov and 1 Dec 2026) on the real API, flag `learn_v2` on and
- * nothing else asked: a learner sees only Aaj and Courses. Aaj is the course
+ * nothing else asked: a learner sees only Aaj, Courses and Contests (the
+ * proctored contests' list; owner, 15 Dec 2026). Aaj is the course
  * this device follows (C++, DSA and CP to begin with: where they are, the
  * next thing, the module's chapters, every stage); the Courses page shows
  * only the courses with something published (S0 and S1 here: the two tracks
@@ -13,7 +14,7 @@ import { seedLaunchImport, seedLearnLaunch } from "./learn-day.js";
  * out in its own stages and language (S1's module, made first, after S0's
  * two), its lessons show its language's code only and its problems open in
  * it; what is done in one course is done in the others. A hidden screen's
- * address opens the Courses page, and `?learn_full=1` shows the full app. At
+ * address opens the Courses page, Contests' its list, and `?learn_full=1` shows the full app. At
  * a laptop's width and a phone's, dark and on paper, axe finds nothing
  * serious or critical. Its images are in learn.visual.ts.
  */
@@ -63,8 +64,16 @@ for (const [name, viewport] of [
       const tabs = page.getByRole("navigation", { name: "Main tabs" });
       await expect(tabs.getByRole("link")).toHaveText(["Today", "Courses"]);
       for (const tab of await tabs.locator("a, button").all()) expect((await tab.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(40);
+      // Three tabs; Contests is in the menu's sheet.
+      await page.getByRole("button", { name: "Menu" }).click();
+      const sheet = page.getByRole("dialog", { name: "More" });
+      await expect(sheet.getByRole("link")).toHaveText(["Today", "Courses", "Contests"]);
+      await sheet.getByRole("button", { name: "Close" }).click();
+      await expect(sheet).toHaveCount(0);
     } else {
-      await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("listitem")).toHaveCount(2);
+      const menu = page.getByRole("navigation", { name: "Learn menu" });
+      await expect(menu.getByRole("listitem")).toHaveCount(3);
+      await expect(menu.getByRole("link", { name: "Contests" })).toHaveAttribute("href", `/practice/${SITE}/contests`);
     }
     expect(await seriousOrCritical(page)).toEqual([]);
 
@@ -142,11 +151,17 @@ test("Java from zero is the mirror, with what was done in the other courses done
   await expect(page.getByRole("combobox", { name: "Language" })).toHaveValue("java");
 });
 
-test("a hidden screen's address opens the Courses page; /course goes on to a course; ?learn_full=1 shows every screen and is kept, ?learn_full=0 goes back", async ({ page }) => {
+test("a hidden screen's address opens the Courses page; Contests opens its list; /course goes on to a course; ?learn_full=1 shows every screen and is kept, ?learn_full=0 goes back", async ({ page }) => {
   await signIn(page);
   await page.goto(`/practice/${SITE}/plan?learn_v2=1`);
   await expect(page.getByRole("heading", { level: 1, name: "Learn anything you'll be asked." })).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/practice/${SITE}/courses\\?learn_v2=1$`));
+
+  // The proctored contests' list, shown in launch mode (owner, 15 Dec 2026), at its own address.
+  await page.goto(`/practice/${SITE}/contests`);
+  await expect(page.getByRole("heading", { level: 1, name: "Proctored contests" })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/practice/${SITE}/contests$`));
+  await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: "Contests" })).toHaveAttribute("aria-current", "page");
 
   await page.goto(`/practice/${SITE}/course`);
   await expect(page.getByRole("heading", { level: 1, name: "C++, DSA and CP" })).toBeVisible();
@@ -160,13 +175,13 @@ test("a hidden screen's address opens the Courses page; /course goes on to a cou
 
   await page.goto(`/practice/${SITE}/sheet?learn_full=0`);
   await expect(page).toHaveURL(new RegExp(`/practice/${SITE}/courses\\?learn_full=0$`));
-  await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("listitem")).toHaveCount(2);
+  await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("listitem")).toHaveCount(3);
 });
 
 /**
  * The whole path once, on the real content: content/launch/S0 put on a site
  * by the import CLI the "Content import (VM)" workflow runs (seedLaunchImport),
- * then Learn in launch mode on it. Only Aaj and Courses are offered; S0 makes
+ * then Learn in launch mode on it. Only Aaj, Courses and Contests are offered; S0 makes
  * the two tracks and C++ and Java from zero live; C++ from zero lists S0's
  * two modules and its five chapters (each lesson with its problems in C++),
  * the later stages are on their way, a lesson shows C++'s code and sections
@@ -184,12 +199,12 @@ test.describe("content/launch/S0, imported as staging imports it", () => {
     imported = await seedLaunchImport(request, { org: site, site, stage: "S0", learner: { name: "Ravi Sharma", email: `ravi@${site}.test` } });
   });
 
-  test("Learn offers only Aaj and Courses; C++ from zero and Java from zero list S0's chapters in their language, a lesson and a problem open in it", async ({ page }) => {
+  test("Learn offers only Aaj, Courses and Contests; C++ from zero and Java from zero list S0's chapters in their language, a lesson and a problem open in it", async ({ page }) => {
     expect(imported.report).toMatch(/^S0: (\d+) items: \1 passed, 0 skipped \(same version\), 0 failed; \1 live$/m);
     await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [`parikshaa.practice.${site}.session`, imported.session]);
     await page.goto(`/practice/${site}?learn_v2=1`);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Ravi");
-    await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("listitem")).toHaveCount(2);
+    await expect(page.getByRole("navigation", { name: "Learn menu" }).getByRole("listitem")).toHaveCount(3);
 
     await page.getByRole("navigation", { name: "Learn menu" }).getByRole("link", { name: "Courses" }).click();
     await expect(page).toHaveURL(new RegExp(`/practice/${site}/courses$`));
