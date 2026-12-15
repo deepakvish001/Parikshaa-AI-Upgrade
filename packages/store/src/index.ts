@@ -52,3 +52,4 @@ export * from "./integrity-store.js";
 export * from "./code-counter-store.js";
 export * from "./export-job-store.js";
 export * from "./learn-settings-store.js";
+export * from "./learn-announcement-store.js";
