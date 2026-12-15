@@ -13,7 +13,7 @@ import { C, CS } from "./LearnCourse.tsx";
 import { LW } from "./LearnWorkspace.tsx";
 import { LEARN_SCREENS } from "./screens.ts";
 import { chooseTextLang, TEXT_KEY } from "./text-lang.ts";
-import { A, D, T } from "./text.ts";
+import { A, AI, D, T } from "./text.ts";
 
 /**
  * Learn's courses in launch mode (courses.ts, launch.ts) against a fake of
@@ -692,7 +692,7 @@ describe("Learn's settings (migration 0097): what the site's staff turned on", (
     at("/sheet");
     const { container } = renderLearn(SITE, { launch: "switch" });
     expect(await screen.findByRole("heading", { name: en(T.soonTitle) })).toBeInTheDocument();
-    expect(within(nav()).getByRole("link", { name: `DSA sheet ${en(T.soon)}` })).toHaveAttribute("aria-current", "page");
+    expect(within(nav()).getByRole("link", { name: `DSA sheet ${en(AI.soon)}` })).toHaveAttribute("aria-current", "page");
     expect(within(screen.getByRole("main")).getByRole("link", { name: "Courses" })).toHaveAttribute("href", `/practice/${SITE}/courses`);
     expect(window.location.pathname).toBe(`/practice/${SITE}/sheet`);
     expect(await violations(container)).toEqual([]);
@@ -705,6 +705,56 @@ describe("Learn's settings (migration 0097): what the site's staff turned on", (
     renderLearn(SITE, { launch: "switch" });
     expect(await screen.findByRole("link", { name: en(D.signIn) })).toHaveAttribute("href", expect.stringContaining("/signin"));
     expect(screen.queryByRole("heading", { level: 1, name: "Proctored contests" })).not.toBeInTheDocument();
+  });
+
+  it("on a phone, the tabs follow them: a tab whose screen is off is left out, one marked Soon says so", async () => {
+    media(phone);
+    const tabs = () => within(screen.getByRole("navigation", { name: en(T.phoneNav) }));
+    serve([setting("aaj", "on"), setting("courses", "soon"), setting("contests", "on")]);
+    const soon = renderLearn(SITE, { launch: "switch" });
+    expect(await tabs().findByRole("link", { name: `${en(T.tabCourses)} ${en(AI.soon)}` })).toHaveAttribute("href", `/practice/${SITE}/courses`);
+    soon.unmount();
+
+    localStorage.removeItem(`parikshaa.learn.config.${SITE}`);
+    serve([setting("aaj", "on"), setting("courses", "off"), setting("contests", "on")]);
+    at("/aaj");
+    renderLearn(SITE, { launch: "switch" });
+    await waitFor(() => expect(tabs().queryByRole("link", { name: en(T.tabCourses) })).toBeNull());
+    expect(tabs().getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([`/practice/${SITE}/aaj`]);
+    expect(tabs().getByRole("link", { name: en(T.tabToday) })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("are the same for every learner: signing out neither reads them again nor drops a screen they offer", async () => {
+    serve([setting("aaj", "on"), setting("plan", "on"), setting("courses", "on"), setting("contests", "on")]);
+    renderLearn(SITE, { launch: "switch" });
+    await waitFor(() => expect(hrefs()).toContain(`/practice/${SITE}/plan`));
+    const reads = () => api.calls.filter((c) => c.path === "/practice/demo/learn-config").length;
+    expect(reads()).toBe(1);
+    await userEvent.click(screen.getByRole("button", { name: "More options" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: en(D.signOut) }));
+    await waitFor(() => expect(localStorage.getItem(SESSION)).toBeNull());
+    // Signed out on the sign-in page; back to a screen, the side bar still offers the plan, from the same answer.
+    act(() => {
+      window.history.pushState(null, "", `/practice/${SITE}/plan`);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(hrefs()).toContain(`/practice/${SITE}/plan`);
+    expect(reads()).toBe(1);
+  });
+
+  it("this device's last copy is offered at once on the next visit, while the site's answer is on its way", async () => {
+    serve([setting("aaj", "on"), setting("plan", "on"), setting("courses", "on"), setting("contests", "on")]);
+    const first = renderLearn(SITE, { launch: "switch" });
+    await waitFor(() => expect(localStorage.getItem(`parikshaa.learn.config.${SITE}`)).toContain('"plan"'));
+    first.unmount();
+
+    api.routes["GET /practice/demo/learn-config"] = () => new Promise(() => undefined);
+    at("/plan");
+    renderLearn(SITE, { launch: "switch" });
+    expect(hrefs()).toEqual(["aaj", "plan", "courses", "contests"].map((id) => `/practice/${SITE}/${id}`));
+    await act(async () => undefined);
+    // The kept copy is not the site's answer: the plan is not shown or sent home until that comes.
+    expect(window.location.pathname).toBe(`/practice/${SITE}/plan`);
   });
 
   it("?learn_full=1 still shows every screen, without reading the settings", () => {

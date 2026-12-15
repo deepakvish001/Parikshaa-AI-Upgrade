@@ -58,7 +58,7 @@ import type { PrepPlus } from "./prep-plus.js";
 
 /**
  * What each thing pays, by default: a site's own rules are Learn's settings (0097, core learn-config.ts, whose
- * DEFAULT_COINS equal these; prep.test.ts keeps them so). Milestones are outside the daily cap; the streak ladder
+ * DEFAULT_COINS equal these; learn-settings.test.ts keeps them so). Milestones are outside the daily cap; the streak ladder
  * stays here until the rewards migration (0101).
  */
 export const COINS = {

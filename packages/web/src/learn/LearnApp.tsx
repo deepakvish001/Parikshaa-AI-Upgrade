@@ -11,7 +11,7 @@ import { LearnDataProvider, Loading, SignedOut, SoonTag, useAiSoon, useLearnConf
 import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
 import { COURSE_IDS, courseFromAddress, FULL_CONFIG, homeOf, LAUNCH_HOME, launchRoute, launchShows, learnFullOn, placeQuery, screenSetting } from "./launch.ts";
-import { EDITORIAL_ROUTE, LEARN_GROUPS, LEARN_SCREENS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen } from "./screens.ts";
+import { EDITORIAL_ROUTE, LEARN_GROUPS, LEARN_SCREENS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen, type Tri } from "./screens.ts";
 import { A, AI, D, fill, T, useLearnLang } from "./text.ts";
 import "./learn.css";
 
@@ -97,9 +97,11 @@ const LAZY: Readonly<Record<string, () => ReactNode>> = {
  *
  * Courses (`courses`) is the Courses page and `course/<course>` a course's
  * page (courses.ts), under Courses in the side bar, the tabs and the crumbs.
- * In launch mode (launch.ts, on unless `?learn_full=1`) the side bar, the
- * "Aur" sheet and Ctrl+K offer only Aaj, Courses and Contests (the phone's
- * tabs Aaj, Courses and Sahayak, Contests in the menu's sheet); Aaj shows the
+ * The site's Learn settings (launch.ts, `GET …/learn-config`; `?learn_full=1`
+ * shows everything on a device) decide which screens the side bar, the phone's
+ * tabs, the "Aur" sheet and Ctrl+K offer, in what order, and which say "Soon".
+ * Their default is launch mode: Aaj, Courses and Contests (the phone's tabs
+ * Aaj, Courses and Sahayak, Contests in the menu's sheet); Aaj shows the
  * course this device follows, and a hidden screen's address opens the
  * Courses page in its place. An address Learn does not have says so in
  * either mode.
@@ -390,7 +392,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
           </main>
         </div>
         {ai ? <SahayakPane phone={phone} about={about ?? here} onClose={() => setAi(false)} /> : null}
-        {phone ? <BottomTabs route={place} launch={launch} ai={ai} toggleAi={() => setAi((open) => !open)} more={more} openMore={() => setMore(true)} /> : null}
+        {phone ? <BottomTabs route={place} launch={launch} nav={nav} ai={ai} toggleAi={() => setAi((open) => !open)} more={more} openMore={() => setMore(true)} /> : null}
         {more ? <MoreSheet route={place} nav={nav} onClose={() => setMore(false)} /> : null}
         {search ? <SearchDialog nav={nav} onClose={() => setSearch(false)} /> : null}
       </div>
@@ -482,7 +484,7 @@ function SideNav({
                       {screen.soon === true ? (
                         <>
                           {" "}
-                          <span className={mini ? "ln-sr" : "ln-soon"}>{t(T.soon)}</span>
+                          <span className={mini ? "ln-sr" : "ln-soon"}>{t(AI.soon)}</span>
                         </>
                       ) : null}
                     </ScreenLink>
@@ -911,6 +913,7 @@ function SahayakPane({ phone, about, onClose }: { readonly phone: boolean; reado
 function BottomTabs({
   route,
   launch,
+  nav,
   ai,
   toggleAi,
   more,
@@ -918,6 +921,8 @@ function BottomTabs({
 }: {
   readonly route: string | null;
   readonly launch: boolean;
+  /** The screens Learn's settings offer (navScreens): a tab whose screen they turn off is left out, and one marked Soon says so. */
+  readonly nav: readonly LearnScreen[];
   readonly ai: boolean;
   readonly toggleAi: () => void;
   readonly more: boolean;
@@ -925,41 +930,53 @@ function BottomTabs({
 }) {
   const { t } = useLearn();
   const tab = route === null ? null : tabOf(route);
-  const item = (to: string, on: boolean, icon: ReactNode, label: string) => (
-    <ScreenLink to={to} className={`ln-tab${on ? " ln-on" : ""}`} current={route === to}>
-      {icon}
-      <span>{label}</span>
-    </ScreenLink>
-  );
-  const sahayak = (
-    <button type="button" className={`ln-tab${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai}>
-      <Sparkles aria-hidden="true" />
-      <span className="ln-soon-pair">
-        {t(T.sahayak)}
-        <SoonTag />
-      </span>
-    </button>
-  );
-  // Launch mode: Aaj, Courses and Sahayak; the top bar's menu still opens the "Aur" sheet.
-  if (launch) {
-    return (
-      <nav className="ln-tabs ln-tabs-3" aria-label={t(T.phoneNav)}>
-        {item("aaj", tab === "aaj", <House aria-hidden="true" />, t(T.tabToday))}
-        {item("courses", tab === "learn", <Library aria-hidden="true" />, t(T.tabCourses))}
-        {sahayak}
-      </nav>
-    );
-  }
+  // Launch mode: Aaj, Courses and Sahayak (the top bar's menu still opens the "Aur" sheet); else Learn and Practice
+  // too, each opening its group's first screen on when its own screen is off, and "Aur".
+  const tabs: readonly (readonly [string, "aaj" | "learn" | "practice", ReactNode, Tri])[] = launch
+    ? [
+        ["aaj", "aaj", <House aria-hidden="true" />, T.tabToday],
+        ["courses", "learn", <Library aria-hidden="true" />, T.tabCourses],
+      ]
+    : [
+        ["aaj", "aaj", <House aria-hidden="true" />, T.tabToday],
+        ["courses", "learn", <Library aria-hidden="true" />, T.tabLearn],
+        ["practice", "practice", <Target aria-hidden="true" />, T.tabPractice],
+      ];
+  const items = tabs.flatMap(([id, of, icon, label]) => {
+    const screen = nav.find((s) => s.id === id) ?? (launch || of === "aaj" ? undefined : nav.find((s) => s.group === of));
+    if (screen === undefined) return [];
+    return [
+      <ScreenLink key={of} to={screen.id} className={`ln-tab${tab === of ? " ln-on" : ""}`} current={route === screen.id}>
+        {icon}
+        <span className={screen.soon === true ? "ln-soon-pair" : undefined}>
+          {t(label)}
+          {screen.soon === true ? (
+            <>
+              {" "}
+              <span className="ln-soon">{t(AI.soon)}</span>
+            </>
+          ) : null}
+        </span>
+      </ScreenLink>,
+    ];
+  });
+  const count = items.length + (launch ? 1 : 2);
   return (
-    <nav className="ln-tabs" aria-label={t(T.phoneNav)}>
-      {item("aaj", tab === "aaj", <House aria-hidden="true" />, t(T.tabToday))}
-      {item("courses", tab === "learn", <Library aria-hidden="true" />, t(T.tabLearn))}
-      {item("practice", tab === "practice", <Target aria-hidden="true" />, t(T.tabPractice))}
-      {sahayak}
-      <button type="button" className={`ln-tab${more ? " ln-on" : ""}`} onClick={openMore} aria-haspopup="dialog" aria-expanded={more}>
-        <LayoutGrid aria-hidden="true" />
-        <span>{t(T.more)}</span>
+    <nav className={`ln-tabs${launch ? " ln-tabs-3" : ""}`} aria-label={t(T.phoneNav)} style={{ gridTemplateColumns: `repeat(${count}, minmax(min-content, 1fr))` }}>
+      {items}
+      <button type="button" className={`ln-tab${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai}>
+        <Sparkles aria-hidden="true" />
+        <span className="ln-soon-pair">
+          {t(T.sahayak)}
+          <SoonTag />
+        </span>
       </button>
+      {launch ? null : (
+        <button type="button" className={`ln-tab${more ? " ln-on" : ""}`} onClick={openMore} aria-haspopup="dialog" aria-expanded={more}>
+          <LayoutGrid aria-hidden="true" />
+          <span>{t(T.more)}</span>
+        </button>
+      )}
     </nav>
   );
 }
@@ -991,7 +1008,7 @@ function MoreSheet({ route, nav, onClose }: { readonly route: string | null; rea
                   <ScreenLink to={screen.id} className="ln-sheet-item" current={route === screen.id} onFollow={onClose}>
                     <screen.icon aria-hidden="true" />
                     <span>{t(screen.title)}</span>
-                    {screen.soon === true ? <span className="ln-soon">{t(T.soon)}</span> : null}
+                    {screen.soon === true ? <span className="ln-soon">{t(AI.soon)}</span> : null}
                   </ScreenLink>
                 </li>
               ))}

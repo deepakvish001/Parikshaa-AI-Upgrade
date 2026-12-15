@@ -176,7 +176,8 @@ export function LearnDataProvider({ site, baseUrl = "/api", children }: { readon
   const signOut = useCallback(async () => {
     await client.signOut().catch(() => undefined);
     forget();
-    queryClient.removeQueries({ queryKey: ["practice", site] });
+    // Everything the learner read goes, but not the site's Learn settings, which are the same for everyone.
+    queryClient.removeQueries({ queryKey: ["practice", site], predicate: (query) => query.queryKey[2] !== "learn-config" });
   }, [client, forget, queryClient, site]);
   const value = useMemo<LearnData>(() => ({ site, client, token, signedIn: token !== null, arrived, signIn, signOut, forget }), [site, client, token, arrived, signIn, signOut, forget]);
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
@@ -258,19 +259,45 @@ export const useSite = (enabled = true): UseQueryResult<Site> => useLearnQuery([
 /** The API's answer for an address it does not have: a closed or missing site, or a missing thing on one. */
 export const isNotFound = (error: unknown): boolean => error instanceof ApiError && error.status === 404 && error.code === "not_found";
 
-/** How learners may sign in here (Google or not), and whether an address must be confirmed first. Open to anyone. */
-/**
- * Learn's settings (launch.ts; migration 0097), read once a while (the API lets them be kept 30 s). Until they come,
- * and when they cannot (the API down, no network, an API from before them), the default: exactly launch mode as it
- * was before the setting. `settled`: the answer is in, or will not come now; until then a page the default hides
- * waits rather than being sent home.
- */
-export function useLearnConfig(enabled = true): { readonly config: LearnConfig; readonly settled: boolean } {
-  const query = useLearnQuery(["learn-config"], (client) => client.learnConfig(), { session: false, enabled, staleTime: 30_000 });
-  const config = useMemo(() => (query.data === undefined ? DEFAULT_LEARN_CONFIG : normalizeLearnConfig(query.data)), [query.data]);
-  return { config, settled: query.data !== undefined || query.isError || query.fetchStatus === "paused" };
+/** Where this device keeps the last settings it read for a site, to offer the same screens at once on the next visit. */
+const configKey = (site: string) => `parikshaa.learn.config.${site}`;
+
+function keptConfig(site: string): LearnConfig | undefined {
+  try {
+    const kept = localStorage.getItem(configKey(site));
+    return kept === null ? undefined : normalizeLearnConfig(JSON.parse(kept) as unknown);
+  } catch {
+    return undefined;
+  }
 }
 
+/**
+ * Learn's settings (launch.ts; migration 0097), read once a while (the API lets them be kept 30 s). They are the
+ * same for every learner, so their key has no session: signing in or out keeps them. Until they come, the last ones
+ * this device read for the site (so the side bar does not jump; offline they stay), else the default: exactly launch
+ * mode as it was before the setting; and the default when the API answers with an error (down, or from before them).
+ * `settled`: the site's answer is in, or will not come now (the kept copy does not count); until then a page the
+ * shown settings hide waits rather than being sent home.
+ */
+export function useLearnConfig(enabled = true): { readonly config: LearnConfig; readonly settled: boolean } {
+  const { site, client } = useLearnData();
+  const [kept] = useState(() => keptConfig(site));
+  const query = useQuery({ queryKey: learnKey(site, "learn-config"), queryFn: () => client.learnConfig(), enabled, staleTime: 30_000, placeholderData: kept });
+  const real = query.isPlaceholderData ? undefined : query.data;
+  const shown = real ?? (query.isError ? undefined : query.data);
+  const config = useMemo(() => (shown === undefined ? DEFAULT_LEARN_CONFIG : normalizeLearnConfig(shown)), [shown]);
+  useEffect(() => {
+    if (real === undefined) return;
+    try {
+      localStorage.setItem(configKey(site), JSON.stringify(normalizeLearnConfig(real)));
+    } catch {
+      // Not kept: the next visit starts from the default.
+    }
+  }, [real, site]);
+  return { config, settled: real !== undefined || query.isError || query.fetchStatus === "paused" };
+}
+
+/** How learners may sign in here (Google or not), and whether an address must be confirmed first. Open to anyone. */
 export const useSignInOptions = (enabled = true): UseQueryResult<SignInOptions> => useLearnQuery(["sign-in-options"], (client) => client.signInOptions(), { session: false, enabled });
 
 /** The learner's running plan; null when there is none. */
