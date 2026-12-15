@@ -49,11 +49,12 @@ async function giveReason(page: Page, title: string | RegExp, reason: string, co
 }
 
 /**
- * Close a dialog or drawer with Escape, from inside it: once a reason dialog on top of it has closed, the focus is on
- * the page, where Escape reaches no dialog.
+ * Close a dialog or drawer with Escape as a person does, from wherever the focus is: after a reason dialog on top of it
+ * has closed, or the button that opened it has gone, Escape still reaches it.
  */
 async function dismiss(dialog: Locator): Promise<void> {
-  if (await dialog.isVisible()) await dialog.press("Escape");
+  await expect(dialog).toBeVisible();
+  await dialog.page().keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 }
 
@@ -178,8 +179,8 @@ test("organisers schedule, watch, warn, set aside, end, review, decide, hear an 
   await giveReason(page, /^Void submission #\d+$/, "Judged on a test the organisers have since corrected", "Void it");
   await expect(page.getByText(/^Submission #\d+ void$/)).toBeVisible();
   await expect(submission.getByText(/^Void since /)).toBeVisible();
-  await submission.getByRole("button", { name: "Close", exact: true }).click();
-  await expect(submission).toBeHidden();
+  // Its Void button is gone with the step: Escape still closes the dialog under the reason's.
+  await dismiss(submission);
 
   // The end, early, from the contest's page: every open attempt is submitted at once.
   await tab(page, "Overview").click();
