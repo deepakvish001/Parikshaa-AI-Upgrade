@@ -17,6 +17,7 @@ import { CoinStore, Companies, Experiences, StarterPacks, Stories } from "./Comm
 import { Lessons, PlusAdmin, ProblemOfTheDay, Tracks, TutorEvals } from "./PrepAdmin.tsx";
 // Learn's button, card and eyebrow, in this lazy chunk only (TUF-PARITY-PLAN §3 Step 2).
 import "./learn-kit.css";
+import { CONTENT_TABS, groupTabs, LEARN_GROUPS, tabAllowed, type LearnGroup, type PracticeTab, type PracticeTabCan } from "../learn-nav.ts";
 
 // Coupons and sales are a manager's, and seldom opened: a chunk of their own.
 const Sales = lazy(() => import("./Sales.tsx").then((m) => ({ default: m.Sales })));
@@ -32,24 +33,7 @@ const BulkUpload = lazy(() => import("./BulkUpload.tsx").then((m) => ({ default:
  * nothing published.
  */
 
-type Tab =
-  | "site"
-  | "analytics"
-  | "problems"
-  | "tracks"
-  | "lessons"
-  | "upload"
-  | "potd"
-  | "plus"
-  | "sales"
-  | "campus"
-  | "companies"
-  | "experiences"
-  | "stories"
-  | "store"
-  | "contests"
-  | "learners"
-  | "discussion";
+type Tab = PracticeTab;
 
 export interface PracticeCan {
   readonly manage: boolean;
@@ -69,41 +53,39 @@ export interface PracticeCan {
 const failure = (error: unknown, fallback: string) =>
   error instanceof ConsoleError ? (error.detail ?? (error.problems[0]?.message ?? fallback)) : fallback;
 
-// Contests too: scheduling one puts its problems in front of learners (P06).
-const CONTENT_TABS: ReadonlySet<Tab> = new Set(["problems", "tracks", "lessons", "upload", "potd", "contests"]);
+// Every page in one strip, where no group is chosen (the panel on its own, in tests and the gallery).
+const ALL: readonly Tab[] = ["site", "analytics", "problems", "tracks", "lessons", "upload", "potd", "plus", "evals", "sales", "campus", "companies", "experiences", "stories", "store", "contests", "learners", "discussion"];
+const LABEL = new Map(LEARN_GROUPS.flatMap((g) => g.tabs));
 
-export function PracticePanel({ client, can, onProctoredContests }: { client: ConsoleClient; can: PracticeCan; onProctoredContests?: () => void }) {
-  const all: [Tab, string][] = [
-    ["site", "Site"],
-    ["analytics", "Analytics"],
-    ["problems", "Problems"],
-    ["tracks", "Tracks"],
-    ["lessons", "Lessons"],
-    ["upload", "Bulk upload"],
-    ["potd", "Problem of the day"],
-    ["plus", "Plus"],
-    ...(can.manage ? ([["sales", "Coupons and sales"]] as [Tab, string][]) : []),
-    ["campus", "Campus"],
-    ["companies", "Companies"],
-    ["experiences", "Experiences"],
-    ["stories", "Success stories"],
-    ["store", "Coin store"],
-    ["contests", "Contests"],
-    ...(can.readLearners ? ([["learners", "Learners"]] as [Tab, string][]) : []),
-    ["discussion", "Discussion"],
-  ];
-  // Learn content's pages for whoever may read it; the site's others for whoever reads the exams' side.
-  const tabs = all.filter(([name]) => (CONTENT_TABS.has(name) ? can.content.read : name === "learners" || can.read));
+/**
+ * One group of the site's pages (learn-nav.ts: the sidebar's Learn items), its
+ * pages as tabs; with no group, all of them.
+ */
+export function PracticePanel({
+  client,
+  can,
+  group,
+  onProctoredContests,
+}: {
+  client: ConsoleClient;
+  can: PracticeCan;
+  group?: LearnGroup;
+  onProctoredContests?: () => void;
+}) {
+  const allowed: PracticeTabCan = { content: can.content.read, read: can.read, manage: can.manage, learners: can.readLearners };
+  const tabs = group === undefined ? ALL.filter((name) => tabAllowed(name, allowed)).map((name): readonly [Tab, string] => [name, LABEL.get(name)!]) : groupTabs(group, allowed);
   const [tab, setTab] = useState<Tab>(tabs[0]?.[0] ?? "site");
   return (
     <>
-      <div className="tabs" role="tablist" aria-label="Practice">
-        {tabs.map(([name, label]) => (
-          <button key={name} type="button" role="tab" aria-selected={tab === name} className={tab === name ? "tab on" : "tab"} onClick={() => setTab(name)}>
-            {label}
-          </button>
-        ))}
-      </div>
+      {group !== undefined && tabs.length < 2 ? null : (
+        <div className="tabs" role="tablist" aria-label={group === undefined ? "Practice" : (LEARN_GROUPS.find((g) => g.id === group)?.label ?? "Practice")}>
+          {tabs.map(([name, label]) => (
+            <button key={name} type="button" role="tab" aria-selected={tab === name} className={tab === name ? "tab on" : "tab"} onClick={() => setTab(name)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       {CONTENT_TABS.has(tab) ? <TwoStepBanner can={can.content} /> : null}
       {tab === "site" ? (
         <>
@@ -125,12 +107,8 @@ export function PracticePanel({ client, can, onProctoredContests }: { client: Co
         </Suspense>
       ) : null}
       {tab === "potd" ? <ProblemOfTheDay client={client} can={can.content} /> : null}
-      {tab === "plus" ? (
-        <>
-          <PlusAdmin client={client} canManage={can.manage} />
-          <TutorEvals client={client} />
-        </>
-      ) : null}
+      {tab === "plus" ? <PlusAdmin client={client} canManage={can.manage} /> : null}
+      {tab === "evals" ? <TutorEvals client={client} /> : null}
       {tab === "analytics" ? (
         <Suspense fallback={<p className="notice">Loading…</p>}>
           <Analytics client={client} />

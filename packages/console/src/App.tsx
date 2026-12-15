@@ -7,7 +7,11 @@ import {
   ChevronRight,
   ClipboardList,
   Gauge,
-  GraduationCap,
+  BookOpen,
+  MessageSquare,
+  Settings,
+  ShoppingBag,
+  Cpu,
   School,
   TrendingUp,
   Trophy,
@@ -56,6 +60,7 @@ import { OrgSignInPanel, TwoFactorPanel } from "./components/Security.tsx";
 // A type only: the content kit itself loads with the practice chunk (F4-A11).
 import type { Allowed } from "./components/admin-kit.tsx";
 import { remembered, SignIn } from "./components/SignIn.tsx";
+import { groupTabs, LEARN_GROUPS, type LearnGroup } from "./learn-nav.ts";
 
 /** The practice site's admin is opened by few, so it loads when opened. */
 /** The tour, taken once or twice by each account, likewise. */
@@ -83,7 +88,7 @@ type View =
   | { readonly name: "questions"; readonly examId: string }
   | { readonly name: "review"; readonly examId: string; readonly attemptId: string }
   | { readonly name: "bank" }
-  | { readonly name: "practice" }
+  | { readonly name: "practice"; readonly group?: LearnGroup }
   | { readonly name: "contests" }
   | { readonly name: "insights" }
   | { readonly name: "placement" }
@@ -257,6 +262,8 @@ function Console({
     if (cameBySso && me.data !== undefined) remembered.setSsoOrg({ id: me.data.organisation.id, name: me.data.organisation.name });
   }, [cameBySso, me.data]);
   const can = (permission: string) => me.data?.permissions.includes(permission) ?? false;
+  // Who sees which of the practice site's pages (learn-nav.ts), as the panel itself decides.
+  const learnCan = { content: can("content:read"), read: can("exam:read"), manage: can("org:manage"), learners: can("attempt:read") };
   // A Learn-content step (P06): given; waiting on a confirmed address, or on
   // two-step sign-in (D32): turning it on, or signing in again with it when it
   // is on but this session never used it; or not this role's.
@@ -462,7 +469,7 @@ function Console({
     readonly view: View;
     readonly label: string;
     readonly permission: string;
-    readonly group: "assess" | "org";
+    readonly group: "assess" | "learn" | "org";
     readonly icon: LucideIcon;
   }[] = [
     { view: { name: "bank" }, label: "Question bank", permission: "exam:read_key", group: "assess", icon: Library },
@@ -472,10 +479,15 @@ function Console({
     { view: { name: "interviews" }, label: "Interviews", permission: "attempt:review", group: "assess", icon: Video },
     { view: { name: "ai-interviews" }, label: "AI interviews", permission: "attempt:review", group: "assess", icon: Bot },
     { view: { name: "classes" }, label: "Classes", permission: "exam:read", group: "assess", icon: School },
-    // Learn content has its own permissions (P06): its writers and reviewers see the practice site, and nothing of the exams.
-    { view: { name: "practice" }, label: "Practice", permission: "content:read", group: "assess", icon: GraduationCap },
-    // Proctored contests (CONTEST.md §5.1): whoever may see one; what each may do there is the section's to show.
-    { view: { name: "contests" }, label: "Contests", permission: "contest:read", group: "assess", icon: Trophy },
+    // The practice site's admin, grouped as ADMIN-PANEL §2 (learn-nav.ts). Learn content has its own
+    // permissions (P06): its writers and reviewers see these, and nothing of the exams; a group shows
+    // when one of its pages is theirs. Proctored contests (CONTEST.md §5.1) keep their own page.
+    ...LEARN_GROUPS.flatMap((g) => [
+      ...(g.id === "contests" ? [{ view: { name: "contests" } as View, label: "Contests", permission: "contest:read", group: "learn" as const, icon: Trophy }] : []),
+      ...(groupTabs(g.id, learnCan).length === 0
+        ? []
+        : [{ view: { name: "practice", group: g.id } as View, label: g.label, permission: "content:read", group: "learn" as const, icon: LEARN_ICON[g.id] }]),
+    ]),
     { view: { name: "staff" }, label: "Staff", permission: "staff:manage", group: "org", icon: Users },
     { view: { name: "keys" }, label: "API keys", permission: "apikey:manage", group: "org", icon: KeySquare },
     { view: { name: "usage" }, label: "Spend", permission: "usage:read", group: "org", icon: Gauge },
@@ -487,6 +499,8 @@ function Console({
   ];
 
   const section = SECTION_OF[view.name];
+  /** The sidebar entry a view is under: for the practice site, its group's too. */
+  const isSection = (target: View) => section === target.name && (target.name !== "practice" || (view.name === "practice" && view.group === target.group));
   // An exam with unsaved changes asks before it is left.
   const [editorDirty, setEditorDirty] = useState(false);
   const [leaving, setLeaving] = useState<View | null>(null);
@@ -502,8 +516,8 @@ function Console({
     <button
       key={label}
       type="button"
-      className={`nav-item${section === target.name ? " active" : ""}`}
-      aria-current={section === target.name ? "page" : undefined}
+      className={`nav-item${isSection(target) ? " active" : ""}`}
+      aria-current={isSection(target) ? "page" : undefined}
       data-tour={target.name}
       onClick={() => go(target)}
     >
@@ -569,6 +583,8 @@ function Console({
             <p className="nav-group">{t("Assess")}</p>
             {navItem({ name: "exams" }, "Exams", ClipboardList)}
             {visible.filter((tab) => tab.group === "assess").map((tab) => navItem(tab.view, tab.label, tab.icon))}
+            {visible.some((tab) => tab.group === "learn") ? <p className="nav-group">{t("Learn")}</p> : null}
+            {visible.filter((tab) => tab.group === "learn").map((tab) => navItem(tab.view, tab.label, tab.icon))}
             {visible.some((tab) => tab.group === "org") ? <p className="nav-group">{t("Organisation")}</p> : null}
             {visible.filter((tab) => tab.group === "org").map((tab) => navItem(tab.view, tab.label, tab.icon))}
             {me.data?.operator === true ? (
@@ -609,7 +625,7 @@ function Console({
                 Exams
               </button>
             ) : (
-              <span>{visible.find((tab) => tab.view.name === section)?.label ?? OTHER_PAGES[section] ?? ""}</span>
+              <span>{t(visible.find((tab) => isSection(tab.view))?.label ?? OTHER_PAGES[section] ?? "")}</span>
             )}
             {onExam ? (
               <>
@@ -997,7 +1013,9 @@ function Console({
             {view.name === "practice" ? (
               <Suspense fallback={<SkeletonRows rows={5} columns={3} label="Loading the practice site…" />}>
                 <PracticePanel
+                  key={view.group}
                   client={client}
+                  {...(view.group === undefined ? {} : { group: view.group })}
                   {...(can("contest:read") ? { onProctoredContests: () => go({ name: "contests" }) } : {})}
                   can={{
                     manage: can("org:manage"),
@@ -1089,6 +1107,17 @@ function Console({
   );
 }
 
+const LEARN_ICON: Record<LearnGroup, LucideIcon> = {
+  content: BookOpen,
+  learners: Users,
+  commerce: ShoppingBag,
+  community: MessageSquare,
+  contests: Trophy,
+  ai: Cpu,
+  analytics: TrendingUp,
+  system: Settings,
+};
+
 /** Which sidebar entry a view belongs under. */
 const SECTION_OF: Record<View["name"], View["name"]> = {
   home: "home",
@@ -1147,7 +1176,7 @@ function pageTitle(view: View, examTitle: (id: string) => string): string {
     case "bank":
       return "Question bank";
     case "practice":
-      return "Practice";
+      return LEARN_GROUPS.find((g) => g.id === view.group)?.label ?? "Practice";
     case "contests":
       return "Contests";
     case "insights":
