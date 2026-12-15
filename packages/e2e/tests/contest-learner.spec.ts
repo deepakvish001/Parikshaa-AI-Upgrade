@@ -100,17 +100,10 @@ test("a learner, signed out, registers, checks, enters the lobby, solves under p
     await checks.getByRole("listitem").filter({ hasText: name }).getByRole("button", { name: "Test" }).click();
     await expect(checks.getByRole("img", { name: `${name}: passed` })).toBeVisible({ timeout: 30_000 });
   }
-  // The face model runs on the camera's preview. Open bug in lane C3's SystemCheck.tsx testCamera (found by this spec,
-  // 15 Dec 2026), held by the expected failure at the end of this file: the first Test reads `preview.current` before
-  // the preview is on the page, so the face rows stay "Not yet"; Test again opens a new camera but the preview keeps the
-  // stopped one (its effect runs on `cameraOn` only). Here, so the rest of the flow runs, Test again loads the model and
-  // the face's row takes either answer; the workspace's face check is asserted on the server below. When C3's fix lands,
-  // that test passes unexpectedly: then remove the re-click and require "Your face is seen: passed" here.
-  const faceRow = checks.getByRole("listitem").filter({ hasText: "Your face is seen" });
-  if (await faceRow.getByText("Not yet").isVisible()) await checks.getByRole("listitem").filter({ hasText: "Camera" }).getByRole("button", { name: "Test again" }).click();
+  // The face model runs on the camera's preview, from the first Test (the fixture's one face is seen).
   await expect(checks.getByRole("img", { name: "Face check loads: passed" })).toBeVisible({ timeout: 60_000 });
-  await expect(checks.getByRole("img", { name: /^Your face is seen: (passed|failed)$/ })).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByText(/^(All set\. The result is saved with your registration\.|Saved\. Fix what failed, then test again before the lobby\.)$/)).toBeVisible({ timeout: 30_000 });
+  await expect(checks.getByRole("img", { name: "Your face is seen: passed" })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText("All set. The result is saved with your registration.")).toBeVisible({ timeout: 30_000 });
   await page.getByRole("link", { name: "Back to the contest" }).click();
 
   // L4: the lobby is open (the contest starts in ten minutes).
@@ -232,11 +225,8 @@ test("Google's sign-in comes back to the contest's brief, not Learn's home (§2.
   expect(await page.evaluate(() => window.location.hash)).toBe("");
 });
 
-// Open bug in lane C3's SystemCheck.tsx (testCamera): the first Test of the camera skips the face model, since the
-// preview it reads is only put on the page by that same Test. Kept as an expected failure so the gap stays in sight;
-// once fixed, Playwright reports this test as passing unexpectedly: remove `test.fail` and the learner test's re-click.
-test("the system check's first camera Test runs the face model on the preview and sees the face (open: C3 testCamera)", async ({ page, baseURL }) => {
-  test.fail(true, "SystemCheck.tsx testCamera reads preview.current before the <video> is rendered (lane C3)");
+// The first camera Test runs the face model on the preview that same Test shows, and Test again reads the new camera.
+test("the system check's first camera Test runs the face model on the preview and sees the face", async ({ page, baseURL }) => {
   test.setTimeout(120_000);
   const contest = await seedContest(api(baseURL), hashPassword, { preset: "strict" });
   const { token } = (await seedLearners(contest.org, 1, `Face${contest.slug.slice(-6)}`, hashPassword))[0]!;
@@ -246,9 +236,16 @@ test("the system check's first camera Test runs the face model on the preview an
   await page.goto(`/practice/${contest.site}/contest/${contest.slug}/check`);
   const checks = page.getByRole("list", { name: "Checks" });
   await checks.getByRole("listitem").filter({ hasText: "Camera" }).getByRole("button", { name: "Test" }).click();
-  // These hold today: only the face's rows below fail.
   await expect(checks.getByRole("img", { name: "Camera: passed" })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByLabel("Your camera's picture")).toBeVisible();
   await expect(checks.getByRole("img", { name: "Face check loads: passed" })).toBeVisible({ timeout: 60_000 });
   await expect(checks.getByRole("img", { name: "Your face is seen: passed" })).toBeVisible({ timeout: 30_000 });
+  // Test again opens a new camera, and the preview and the face model show and read that one: a live picture.
+  await checks.getByRole("listitem").filter({ hasText: "Camera" }).getByRole("button", { name: "Test again" }).click();
+  await expect(checks.getByRole("img", { name: "Your face is seen: passed" })).toBeVisible({ timeout: 60_000 });
+  const live = await page.getByLabel("Your camera's picture").evaluate((v: HTMLVideoElement) => {
+    const stream = v.srcObject as MediaStream | null;
+    return stream?.getVideoTracks()[0]?.readyState ?? null;
+  });
+  expect(live).toBe("live");
 });

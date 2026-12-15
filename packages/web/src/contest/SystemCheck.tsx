@@ -144,6 +144,8 @@ function CheckBody({ slug, title, policy, signedIn }: { readonly slug: string; r
     }
   };
 
+  // The preview is always on the page (hidden until the first Test), so each Test puts its own stream on it and the
+  // face model reads that picture once it has a frame: the first Test included, and a new camera on Test again.
   const testCamera = async () => {
     set("camera", "running");
     try {
@@ -151,9 +153,11 @@ function CheckBody({ slug, title, policy, signedIn }: { readonly slug: string; r
       camera.current = await openCamera();
       setCameraOn(true);
       set("camera", "pass");
-      if (faceProbe !== null && preview.current !== null) {
+      const video = preview.current;
+      if (video !== null) await showStream(video, camera.current.stream);
+      if (faceProbe !== null && video !== null) {
         set("face_model", "running");
-        const found = await faceProbe(preview.current).catch(() => null);
+        const found = await faceProbe(video).catch(() => null);
         set("face_model", found?.loaded === true ? "pass" : "fail");
         set("face_seen", found?.faces === 1 ? "pass" : "fail", found === null ? undefined : `${found.faces} face${found.faces === 1 ? "" : "s"} seen`);
       }
@@ -161,12 +165,6 @@ function CheckBody({ slug, title, policy, signedIn }: { readonly slug: string; r
       set("camera", "fail");
     }
   };
-  useEffect(() => {
-    if (cameraOn && preview.current !== null && camera.current !== null) {
-      preview.current.srcObject = camera.current.stream;
-      void preview.current.play?.()?.catch(() => undefined);
-    }
-  }, [cameraOn]);
 
   const testMic = async () => {
     set("microphone", "running");
@@ -256,7 +254,8 @@ function CheckBody({ slug, title, policy, signedIn }: { readonly slug: string; r
         <aside className="ct-card ct-previews" aria-label="What is seen">
           {needsCamera(policy) ? (
             <figure className="ct-preview">
-              {cameraOn ? <video ref={preview} muted playsInline aria-label="Your camera's picture" /> : <span className="ct-preview-empty">Press Test beside Camera to see yourself here.</span>}
+              <video ref={preview} muted playsInline hidden={!cameraOn} aria-label="Your camera's picture" />
+              {cameraOn ? null : <span className="ct-preview-empty">Press Test beside Camera to see yourself here.</span>}
               <figcaption>Camera: this is what is seen</figcaption>
             </figure>
           ) : (
@@ -285,6 +284,25 @@ function CheckBody({ slug, title, policy, signedIn }: { readonly slug: string; r
       </div>
     </div>
   );
+}
+
+/** How long the preview may take to show its first frame before the face model reads it anyway. */
+export const FIRST_FRAME_MS = 3_000;
+
+/** Puts a camera's stream on the preview and waits for its first frame (or {@link FIRST_FRAME_MS}). */
+export async function showStream(video: HTMLVideoElement, stream: MediaStream, waitMs = FIRST_FRAME_MS): Promise<void> {
+  video.srcObject = stream;
+  void video.play?.()?.catch(() => undefined);
+  if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) return;
+  await new Promise<void>((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      video.removeEventListener("loadeddata", done);
+      resolve();
+    };
+    const timer = setTimeout(done, waitMs);
+    video.addEventListener("loadeddata", done);
+  });
 }
 
 function StatusMark({ status, name }: { readonly status: Status; readonly name: string }) {
