@@ -8,7 +8,7 @@ screens ka poora likha hua note hai, taaki agla session bina images ke bhi jaane
 hubahu layout nahi. Content me TUF ka koi text ya test nahi (LEARN-HANDOFF §1, niyam 9). Screenshots repo me nahi rakhe (unme ek
 asli user ka naam aur ek shikshak ka chehra hai). Hamara design ka sach [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) hi rahega.
 
-Aage ke images aayein to isi file me "Set 3" jaisa naya section jodo.
+Aage ke images aayein to isi file ke ant me naya set (jaise "Set 3") jodo. Set 2b (screens 21–40) neeche hai.
 
 ## 1. Saare screens ka dhaancha (app shell)
 
@@ -140,3 +140,121 @@ Kuch bhi banane se pehle tracker "Plan" me entry aur owner ki haan. Sambhavit ch
 4. Practice list par company / pattern / frequency ke nazariye aur random problem.
 5. Aptitude topic ka kram: theory → cheat sheet → practice sets → mock, set ke shuru me instructions card.
 6. Lesson player me TOC + padhne ka % + lesson ki avadhi.
+
+# Set 2b (owner ke agle 20 screenshots, 15 Dec 2026, screens 21–40)
+
+Isi din owner ne aur 20 bheje. Niyam upar wala hi. Leaderboard me dikhe logon ke naam/handle, user ka naam aur TUF ke phone/email
+yahan nahi likhe.
+
+## 11. Sidebar ka poora roop (screens 22–30)
+
+- "ADDITIONAL" khula: **Achievements** (trophy icon), **Dev Tools** (khulta: **IDE**).
+- "MY SPACE" khula: **NoteSpace**, **All Lists**, **CodeSpace**, **Buganizer** (bug), **My Drops** (posts).
+- Active item: halka bhara rounded background; sub-items ke bayen patli tree line.
+
+## 12. Planly: personal plan ka wizard (screens 21, 36–40)
+
+- **Landing (screen 21):** headline "goals ke hisaab se roadmap" (aakhri shabd neela), neeche ek line: kuch sawaal, phir
+  goals, level, subjects aur roz ke samay par daily plan. Dayen upar avatars + "68.5K+ plans created". Bada card: bayen
+  vertical stepper (About you → Understanding your goals → Personalised weekly sprints → Solve & Practice → Track your time
+  → Progress tracker → Missed a Day/Task?), active step upar safed + neela dot, baaki dhoosar dashed line par; dayen us step
+  ka live preview (About you ke sawaal). Neeche dayen "Create my plan →" + ghadi "Takes less than 3 minutes".
+- **Step 1 "About you" (screen 36):** 4 zaroori sawaal (laal *), har ek ke jawab pill buttons (chuna hua neela bhara):
+  1. role: SDE Intern / Software Engineer; 2. experience: 0–2 / 2–5 / 5+ saal; 3. kis tarah ke interview: Startups / FAANG /
+  All Product Based / Open to all; 4. region: India / US-Europe-Others. Upar dayen "Discard my plan" aur "Close".
+  **Neeche sticky bar:** patli progress bar, "Step 1 of 5", "Draft saved", dayen "Continue >".
+- **Step 2 "Build your preparation" (screen 37):** "Recommended Subjects": har subject ek card, checkbox (pehle se tick):
+  DSA, OOPs, DBMS, Operating Systems, Computer Networks; har card me "What's your current level?" ke radio options (DSA:
+  Start from zero / Foundations / Pattern Mastery / Quick Revision; baaki: Learn from fundamentals ya Learn in depth /
+  Interview preparation), chevron se band. Neeche chhota note "humne chune, aap badal sakte ho". "Other additional subjects":
+  "+ LLD" button. Ek info card (neela heading): fresher ke liye basic system design aa sakta hai, abhi cover nahi, 6–12 mahine
+  me aayega (seedhi imaandari). Footer: "< Previous", "Continue" (level na chuna ho to dhoosar/band).
+- **Step 3 "Review your roadmap" (screens 38–40):** upar banner (bijli icon): "hamne X ghante ki padhai planned ki", dayen
+  "Already covered some topics? Remove them >". Subjects accordion, har ek ke saath "Est. 183h 27m" jaisa andaaza. Khulne par
+  subject → module → lesson tak tree, har row par samay aur ek delete/remove icon (jo pehle aata ho use hatao). **Dayen "Ask
+  <AI>" panel:** mascot, "is syllabus ko badalne ko kaho, jaise graphs hatao, SQL joins jodo", input box (Shift+Enter nayi
+  line, @ mention, send), upar history icon. Footer wahi (Step 3 of 5, Draft saved).
+- **Seekh:** plan banane ke 5 step me **har step par draft apne aap save**, sawaal pills me (type nahi karna), subject + level
+  matrix, ghanton ka andaaza, "jo aata hai hatao", aur AI se plan chat me badalna. Hamare Learn ke track/plan ke liye seedha
+  kaam ka namoona.
+
+## 13. Achievements: Leaderboard / Badges / Rewards (screens 22–24)
+
+- **Leaderboard tab:** "Top 3 streaks across the community": 3D podium (1 beech me ooncha, 2 bayen, 3 dayen; purple upar ki
+  satah, bade ank), har ek ke upar avatar (rank badge, pehle par crown), naam, aag + streak ginti. Dayen table: RANK (#4…#10),
+  LEARNERS (avatar/initials, naam, @handle), STREAKS (aag + ginti). Neeche apni row alag patti me: "–" rank, naam + "You"
+  tag, 0; neeche line "leaderboard me aane ke liye 2 din ki streak chahiye". Pagination (10 per page, 1104 pages).
+- **Badges tab:** "Look how far you've come" + "★ 0 Badges earned" pill. Chaar lambe cards: Streak / Problem Solving / Subject
+  Completion / POTD Badges, har ek me "· 0 Badges earned", ek line, dayen dhoosar (band) badge shield ("7 STREAK", "50
+  PROBLEMS", sheet ka logo, "50 POTD") + "Yet to start" + "→".
+- **Rewards tab:** upar disclaimer (fraud/misuse par order reject), "Streak milestones" + dayen "? About Reward". Wahi saanp
+  wala raasta (modal wala) bada: 7, 30, 50, 100 → 365 (hoodie + 2 shield), 270, 180 (T-shirt + 1 shield) → 500, 600, 700, 800
+  → 1000+, 1000, 900; har card par shield + badge ki tasveer aur "1 Shield + Badge"; line par lock icons, 180/365 par gift icon.
+- **Seekh:** community leaderboard me apni jagah hamesha dikhe, aur dakhile ki saaf shart. Badges ki shreniyaan alag cards me
+  "yet to start" ke saath (khaali haalat bhi prerna de).
+
+## 14. Dev Tools: IDE (screen 25)
+
+- Editor tabs ("Code 1 ×", "+"), dayen settings aur fullscreen. Bhasha dropdown (C++), icons: reset, format, copy, aur neela
+  "▶ Run". Hello world ka shuruaati code.
+- Dayen do panel: **Input** ("Enter input…", upload, copy, reset) aur **Output** (download, copy); khaali haalat: terminal
+  icon + "Ready to Run" + ek line.
+- Neeche status bar: UTF-8, Spaces: 4, Ln 1, Col 1, 7 lines; dayen download, open folder, save, share.
+- **Seekh:** alag khula IDE jisme input/output panel aur status bar; code save karke CodeSpace me jaata hai.
+
+## 15. My Space ke khaali pages (screens 26–30)
+
+- **NoteSpace:** beech me badi 3D folder tasveer, "\"NoteSpace\" is empty.", "problem par save kiye notes yahan dikhenge".
+- **All Lists:** illustration, "No List yet", "problems ki list banao", do button: "+ Add List" (neela) aur "✦ Smart List"
+  (outline, AI se list).
+- **CodeSpace:** title + "saved code, apne tarike se", dayen "New Folder"; khaali: folder tasveer, "IDE se code yahan save
+  karo", "Open IDE" button.
+- **Buganizer:** "Welcome, <naam>" + "apne issues track karo", "Report Bug +" button; khaali: bug wali illustration, "No Bug
+  reported yet". Dayen "Production Outages" card ("abhi koi outage nahi, sab stable"), "Still facing an issue?" →
+  "Troubleshooting ↗", "Need urgent help?" ke saath phone, email, WhatsApp.
+- **My Drops:** "You haven't created any posts yet." (user ke posts).
+- **Seekh:** har khaali page par ek tasveer, ek line ka kaaran aur ek seedha agla kadam (button). Bugs ke liye user ka apna
+  tracker + live outage status, bharosa badhata hai.
+
+## 16. Public profile (screen 31)
+
+- Alag top nav: Dashboard, Sheets / Courses, Upgrade / Extend, dayen Hall of Fame + avatar.
+- Cover banner (edit icon), bada gol avatar (initials, neeli ring, edit), naam + @handle + "Other" tag, "On <site> since Dec
+  2025 | 2 profile views", "Edit Profile" button.
+- **Consistency:** "3 platforms connected", "12 Months" dropdown; filter pills All / apna site / do bahar ke coding sites;
+  GitHub jaisa heatmap (Mar–Dec), neeche 4 ginti: Contributions · 12 mos, Active days, Best streak, Contests; "Less ▢▢▢ More".
+- **Badges:** "★ 0 Badges earned", 4 khaane (Streak / Problem solving / Subject / POTD) har ek me dhoosar shield.
+- **Featured Projects:** dashed khaali card, "+ Add projects".
+- Dayen: Recap card, DSA progress donut (Basic/Core/Pro), Topic-wise problems solved (Arrays, Binary Search, … × 0, "View
+  all"), Skills, Work Experience, Education (sab dashed khaali "+"), **Coding Profiles** (bahar ke sites, har ek "Synced" hara),
+  Social Links, Other Links.
+- **Seekh:** profile = portfolio: heatmap me bahar ke platform bhi jod kar ek jagah consistency, topic-wise ginti, projects,
+  experience. Hamare "public profile + resume" vichaar ke liye (aur Hire v2 me candidate profile se juda).
+
+## 17. Plan / pricing page (screens 32–35)
+
+- "Your active plan": plan naam + "Lifetime" tag, Paid ₹, Purchased tareekh, "Upgrade credit" (peela), chhoti line "aapne
+  diya vs aaj ki keemat, jo zyada wo lete hain".
+- "Upgrade your plan" (dayen "Lifetime plans only. Your credit is ₹…"): bada plan card (keemat, kata hua MRP, "40% off" tag,
+  credit ghata kar "You pay today", button) + "How your credit works" card (3 kadam + "You paid" / "Today's price" box).
+- "Discover what more you get" (collapsible), **"Compare all plans"** table: 3 plan column, groups: SUBJECTS (DSA, DBMS+SQL,
+  OS, CN, Aptitude, OOPs, LLD), PRACTICE (premium problems, company questions 30/60/90 din, planner), COMING SOON (har ek ke
+  saath quarter), credits aur updates. Tick / cross.
+- **"Free vs Plus" tabbed table:** bayen category tabs (Video Solutions, Personalised plan, Learn with clarity, Learning
+  Experience, Practise; har ek ke neeche "x features"), beech me rows (feature naam), Free aur Plus column (Plus column ubhra
+  hua peele label ke saath), neeche "Start for free" aur "Get Plus". Bayen neeche bada "4,000+ video solutions".
+- "Request a callback" form: naam, +91 phone, "I am confused about…" textarea, button.
+- Footer: 4 column links (Learn, Practice, Features, Company & Support), app store "coming soon" badges, social icons,
+  policies (Privacy, Terms, Cancellation & Refund), neeche bada halka brand wordmark.
+- **Seekh:** upgrade par purani payment ka credit saaf hisaab se; features ko category tabs me tod kar Free vs Paid. Hamara
+  faisla 4 (launch free, paid features "Coming soon") isse takrata nahi; aage pricing page ke liye namoona.
+
+## 18. Set 2b ke sujhaav (owner ki haan ke baad hi)
+
+7. Planly jaisa plan wizard: 5 step, har step draft save, pills me sawaal, subject × level, ghanton ka andaaza, "jo aata hai
+   hatao", AI chat se plan badlo.
+8. Achievements page: leaderboard me apni jagah + dakhile ki shart, badges ki shreniyaan, streak milestones.
+9. My Space: notes, lists (smart list), saved code ke folders; sab khaali pages par ek seedha agla kadam.
+10. Bug report + "outage status" card (bharosa).
+11. Public profile: heatmap (bahar ke coding sites ke saath), topic-wise ginti, projects; Hire v2 ke candidate profile se jodo.
+12. Pricing page (jab paid aaye): credit ka saaf hisaab, Free vs Paid category tabs.
