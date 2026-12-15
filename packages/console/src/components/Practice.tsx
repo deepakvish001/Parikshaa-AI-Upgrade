@@ -24,6 +24,8 @@ const Analytics = lazy(() => import("./PrepAnalytics.tsx").then((m) => ({ defaul
 const BulkUpload = lazy(() => import("./BulkUpload.tsx").then((m) => ({ default: m.BulkUpload })));
 // Learn's settings (migration 0097): which screens learners see, and the streak and coin rules. Set now and then.
 const LearnSettings = lazy(() => import("./LearnSettings.tsx").then((m) => ({ default: m.LearnSettings })));
+// Learn's announcements (migration 0098): the line at the top of Learn's pages, in three languages. Beside the settings.
+const LearnAnnouncements = lazy(() => import("./LearnAnnouncements.tsx").then((m) => ({ default: m.LearnAnnouncements })));
 
 /**
  * A practice site (ROADMAP §15): the organisation's problems at
@@ -35,6 +37,7 @@ const LearnSettings = lazy(() => import("./LearnSettings.tsx").then((m) => ({ de
 type Tab =
   | "site"
   | "learn"
+  | "announcements"
   | "analytics"
   | "problems"
   | "tracks"
@@ -77,6 +80,7 @@ export function PracticePanel({ client, can, onProctoredContests }: { client: Co
   const all: [Tab, string][] = [
     ["site", "Site"],
     ["learn", "Learn settings"],
+    ["announcements", "Announcements"],
     ["analytics", "Analytics"],
     ["problems", "Problems"],
     ["tracks", "Tracks"],
@@ -116,6 +120,11 @@ export function PracticePanel({ client, can, onProctoredContests }: { client: Co
       {tab === "learn" ? (
         <Suspense fallback={<p className="notice">Loading…</p>}>
           <LearnSettings client={client} canManage={can.manage} />
+        </Suspense>
+      ) : null}
+      {tab === "announcements" ? (
+        <Suspense fallback={<p className="notice">Loading…</p>}>
+          <LearnAnnouncements client={client} canWrite={can.write} />
         </Suspense>
       ) : null}
       {tab === "problems" ? <Problems client={client} can={can.content} canBank={can.bank} canLink={can.read} canReview={can.review === true} /> : null}
