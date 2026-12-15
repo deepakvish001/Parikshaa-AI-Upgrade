@@ -433,7 +433,11 @@ function Overview({ api, contest, can, onTab, onEdit }: { api: ContestApi; conte
     mutationFn: () => api.sendInvites(contest.id),
     onMutate: () => setRefusal(null),
     onSuccess: (r) => {
-      const said = !r.mailer ? "This server sends no email: nobody was mailed. Each address still sees the contest in Learn once signed in." : `Invitations sent ${r.sent}, failed ${r.failed}.`;
+      const said = !r.mailer
+        ? "This server sends no email: nobody was mailed. Each address still sees the contest in Learn once signed in."
+        : (r.queued ?? 0) > 0
+          ? `${r.queued} invitations are being sent. The audit log records how many went.`
+          : `Invitations sent ${r.sent}, failed ${r.failed}.`;
       setInvited(said);
       toast(said, r.mailer && r.failed === 0 ? "success" : "info");
     },

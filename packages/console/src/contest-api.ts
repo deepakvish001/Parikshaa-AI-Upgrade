@@ -668,8 +668,8 @@ export class ContestApi {
     return this.#post(this.#path(contestId, "/schedule"));
   }
 
-  /** A scheduled list-contest's invitations, emailed again to every address on its list (409 invalid_state, not_a_list). */
-  sendInvites(contestId: string): Promise<{ readonly sent: number; readonly failed: number; readonly mailer: boolean }> {
+  /** A scheduled list-contest's invitations, emailed again to every address on its list (409 invalid_state, not_a_list; 429 invites_too_soon within 10 minutes). */
+  sendInvites(contestId: string): Promise<{ readonly sent: number; readonly failed: number; readonly mailer: boolean; readonly queued?: number }> {
     return this.#post(this.#path(contestId, "/invites"));
   }
 

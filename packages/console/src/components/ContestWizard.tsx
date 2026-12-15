@@ -104,7 +104,8 @@ const blankForm = (rules: ContestRules): Form => ({
   slug: "",
   description: "",
   visibility: "listed",
-  rated: true,
+  // Unrated by default: the practice bank's coding problems are mostly published, and only an unrated contest takes those.
+  rated: false,
   startsAt: "",
   length: "120",
   lobbyMinutes: "30",
@@ -1540,7 +1541,14 @@ function Pool({ api, client, contest, unsavedRated, onChange }: { api: ContestAp
             </option>
           ))}
         </select>
-        <select aria-label="Which problems" value={show} onChange={(e) => setShow(e.target.value as "all" | "private")}>
+        <select
+          aria-label="Which problems"
+          value={show}
+          onChange={(e) => {
+            setShow(e.target.value as "all" | "private");
+            setPages(1);
+          }}
+        >
           <option value="all">Published and private</option>
           <option value="private">Private pool only</option>
         </select>
@@ -1567,7 +1575,7 @@ function Pool({ api, client, contest, unsavedRated, onChange }: { api: ContestAp
         {picked.length === 0 ? "" : ` ${plural(picked.length, "problem")} chosen.`}
       </p>
       {shown.length === 0 ? (
-        <p className="notice">No coding problem to add{words === "" && level === "" && tag === "" ? "" : " with these filters"}.</p>
+        <p className="notice">No coding problem to add{words === "" && level === "" && tag === "" && show === "all" ? "" : " with these filters"}.</p>
       ) : (
         <ul className="ct-pool-list">
           {shown.map((p) => {
@@ -1575,13 +1583,14 @@ function Pool({ api, client, contest, unsavedRated, onChange }: { api: ContestAp
             const isPublic = p.published || inContest.has(p.id);
             const why = p.published ? "Published" : inContest.has(p.id) ? "In a practice contest" : "Private";
             const blocked = rated && isPublic;
+            const untested = facts.tests === 0;
             const checked = picked.includes(p.id);
             const full = !checked && picked.length >= room;
             const titleId = `ct-pool-${p.id}`;
             return (
-              <li key={p.id} className={`ct-pool-row${blocked ? " blocked" : ""}${checked ? " picked" : ""}`}>
+              <li key={p.id} className={`ct-pool-row${blocked || untested ? " blocked" : ""}${checked ? " picked" : ""}`}>
                 <label className="ct-pool-hit">
-                  <input type="checkbox" aria-labelledby={titleId} checked={checked} disabled={blocked || full} onChange={(e) => toggle(p.id, e.target.checked)} />
+                  <input type="checkbox" aria-labelledby={titleId} checked={checked} disabled={blocked || untested || full} onChange={(e) => toggle(p.id, e.target.checked)} />
                   <span className="ct-pool-main">
                     <span className="ct-pool-title">
                       <strong id={titleId}>{p.title}</strong> <span className="mono notice small">{p.slug}</span>
@@ -1601,6 +1610,7 @@ function Pool({ api, client, contest, unsavedRated, onChange }: { api: ContestAp
                       {facts.memoryMb === null ? "" : ` · ${facts.memoryMb} MB`} · solved by {p.solvedBy} of {plural(p.submissions, "submission")}
                     </span>
                     {blocked ? <span className="notice small">Only in an unrated contest: learners could have solved it already. Untick Rated in Basics and save to use it.</span> : null}
+                    {untested ? <span className="notice small">It has no tests yet, so it cannot be judged. Add tests under Practice → Problems first.</span> : null}
                     {full ? <span className="notice small">A contest holds 26 problems at most.</span> : null}
                   </span>
                 </label>

@@ -332,7 +332,12 @@ list (`learnerList`) me open contest sirf listed hone par; list/domain/class wal
 us signed-in learner ko jise rule andar le: milan SQL me (`jsonb_array_elements_text`, bina case), list bahar nahi
 jaati. Schedule par list ke har address ko invite email (title, IST samay, `/practice/<site>/contest/<slug>`), baad me
 jode address ko ek baar, `POST /contests/:id/invites` se dobara (content:publish, audit `contest.invited`); email na
-aaye tab bhi Learn me dikhta. `exam_contest_problems` par
+aaye tab bhi Learn me dikhta. Review ke baad (15 Dec): sirf **confirmed** email ginta (password signup se koi bhi
+invited address le sakta); link (slug) se bhi brief, board, result wagaira sirf usi ko jise rule andar le (ya jisne
+register kiya): signed out 403 `invited_only` (page: invited email se sign in), unconfirmed 403 `email_not_verified`,
+baaki sab 404. Scheduled contest ki `eligibility` aur `visibility` badalna content:publish (2FA) maangta. 50 se zyada
+address background me 10-10 karke jaate (`queued`), "Send again" ek contest par 10 minute me ek baar (429
+`invites_too_soon`). `exam_contest_problems` par
 learner/candidate koi policy nahi (service letters + points staff scope se deta). Grants: `SELECT, INSERT, UPDATE`
 (+ `DELETE` problems par).
 

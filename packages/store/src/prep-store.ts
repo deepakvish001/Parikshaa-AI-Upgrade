@@ -409,11 +409,11 @@ export class PrepStore {
 
   // --- tracks --------------------------------------------------------------------------
 
-  /** Every track the scope may read, with its modules; with `withTranslations`, their languages and texts in other languages too (plan P09). */
   /**
    * Show or hide a track and everything in it at once: the track, its lessons and its problems (a starter pack taken
-   * back, such as cs-fundamentals' theory MCQs). Nothing is deleted: learners' submissions, progress and comments stay,
-   * and the same call with `published: true` brings it all back. Null when the site has no track by that address.
+   * back, such as cs-fundamentals' theory MCQs). Nothing is deleted: learners' submissions, progress and comments stay.
+   * `published: true` publishes every item in the track, so it is not an exact undo for items staff had unpublished by
+   * hand before hiding (nothing records which). Null when the site has no track by that address.
    */
   async setTrackContentPublished(orgId: OrgId, trackSlug: string, published: boolean): Promise<{ readonly problems: number; readonly lessons: number } | null> {
     return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
@@ -431,6 +431,7 @@ export class PrepStore {
     });
   }
 
+  /** Every track the scope may read, with its modules; with `withTranslations`, their languages and texts in other languages too (plan P09). */
   async tracks(scope: PracticeScope, options: { readonly withTranslations?: boolean } = {}): Promise<readonly Track[]> {
     const texts = options.withTranslations === true;
     return scoped(this.#sql, scope, async (tx) => {

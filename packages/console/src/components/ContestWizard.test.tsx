@@ -92,7 +92,7 @@ describe("a new contest", () => {
     await userEvent.click(screen.getByRole("button", { name: /Next: Problems/ }));
     await waitFor(() => expect(api.create).toHaveBeenCalledTimes(1));
     const draft = api.create.mock.calls[0]![0] as Record<string, unknown>;
-    expect(draft).toMatchObject({ slug: "weekly-round-1", title: "Weekly Round 1", startsAt: "2027-01-10T10:00:00+05:30", preset: "strict", rated: true, lobbyMinutes: 30 });
+    expect(draft).toMatchObject({ slug: "weekly-round-1", title: "Weekly Round 1", startsAt: "2027-01-10T10:00:00+05:30", preset: "strict", rated: false, lobbyMinutes: 30 });
     expect(Date.parse(draft["endsAt"] as string)).toBe(Date.parse("2027-01-10T12:00:00+05:30"));
     expect(await step("Problems")).toBeInTheDocument();
   });
@@ -261,8 +261,27 @@ describe("a draft", () => {
     await waitFor(() => expect(api.addProblems).toHaveBeenCalledWith("c1", [{ problemId: "p3", letter: "C", points: 100 }]));
   });
 
+  it("lets a fresh draft (unrated by default) tick and add a published coding problem; one with no tests stays off", async () => {
+    const coding = (id: string, title: string, tests: number) =>
+      ({ id, slug: id, title, published: true, difficulty: "easy", tags: ["arrays"], submissions: 0, solvedBy: 0, question: { kind: "code", language: "python", tests: Array.from({ length: tests }, () => ({})) } }) as unknown as PracticeProblem;
+    const fresh = { ...contest(), rated: false, problems: [] };
+    const api = fakeApi({ create: async () => fresh, get: async () => fresh });
+    renderWith(<ContestWizard rules={RULES} api={api} client={fakeClient({ practiceProblems: async () => [coding("p7", "Two Pointers", 4), coding("p8", "Untested One", 0)] })} can={canFor("owner")} contestId={null} onClose={vi.fn()} />);
+    await step("Basics");
+    await userEvent.type(screen.getByLabelText("Title"), "Owner Round");
+    fireEvent.change(screen.getByLabelText("Starts (IST)"), { target: { value: "2027-01-10T10:00" } });
+    await userEvent.click(screen.getByRole("button", { name: /Next: Problems/ }));
+    await waitFor(() => expect(api.create).toHaveBeenCalledWith(expect.objectContaining({ rated: false })));
+    const pool = await screen.findByRole("region", { name: "Add problems" });
+    expect(await within(pool).findByRole("checkbox", { name: "Untested One" })).toBeDisabled();
+    expect(within(pool).getByText(/It has no tests yet/)).toBeInTheDocument();
+    await userEvent.click(within(pool).getByText("Two Pointers"));
+    await userEvent.click(within(pool).getByRole("button", { name: "Add 1 problem" }));
+    await waitFor(() => expect(api.addProblems).toHaveBeenCalledWith(fresh.id, [{ problemId: "p7", letter: "A", points: 100 }]));
+  });
+
   it("lets an unrated contest take a published coding problem, and shows a refusal in a banner", async () => {
-    const famous = { id: "p4", slug: "famous-one", title: "Famous One", published: true, difficulty: "easy", tags: ["hashing"], submissions: 0, solvedBy: 0, question: { kind: "code", language: "python" } } as unknown as PracticeProblem;
+    const famous = { id: "p4", slug: "famous-one", title: "Famous One", published: true, difficulty: "easy", tags: ["hashing"], submissions: 0, solvedBy: 0, question: { kind: "code", language: "python", tests: [{}] } } as unknown as PracticeProblem;
     const api = fakeApi({
       get: async () => ({ ...contest(), rated: false }),
       addProblems: async () => {

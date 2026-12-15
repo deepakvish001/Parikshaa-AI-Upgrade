@@ -7,7 +7,10 @@ import { connect, PracticeStore, PrepStore } from "@parikshaa/store";
  * owner took back on 15 Dec 2026 (only coding problems and the chapters' own MCQs stay on Learn):
  *
  *   node packages/api/dist/practice-pack-cli.js --site demo --pack cs-fundamentals --hide
- *   node packages/api/dist/practice-pack-cli.js --site demo --pack cs-fundamentals --show   # undo
+ *   node packages/api/dist/practice-pack-cli.js --site demo --pack cs-fundamentals --show
+ *
+ * --show is not an exact undo: it publishes every lesson and problem in the track, including any staff had unpublished
+ * by hand before --hide (nothing records which those were). Unpublish those again under Practice afterwards.
  *
  * On the API's machine (staging: the VM, once Deploy API (VM) has shipped this commit), inside the running API's
  * container with its own DATABASE_URL (the runtime role: row-level security applies), as content-import-vm.sh does:
@@ -41,6 +44,7 @@ try {
   const done = await new PrepStore(sql).setTrackContentPublished(found.orgId, pack, values.show);
   if (done === null) fail(`Site ${site} has no track ${pack}: nothing changed`);
   process.stdout.write(`${values.show ? "shown" : "hidden"}: track ${pack}, ${done!.lessons} lessons, ${done!.problems} problems on ${site}\n`);
+  if (values.show) process.stdout.write("Every lesson and problem in the track is now published, including any unpublished by hand before: unpublish those again under Practice.\n");
 } catch (error) {
   fail(error instanceof Error ? error.message : String(error));
 } finally {

@@ -322,6 +322,7 @@ export const invitesResponse = z.object({
   sent: z.number().int().describe("Invitations the mailer took."),
   failed: z.number().int().describe("Addresses whose invitation failed; the contest still shows to them in Learn once they sign in."),
   mailer: z.boolean().describe("Whether this server sends email at all; false: nothing was sent."),
+  queued: z.number().int().describe("A long list is mailed after the answer: how many invitations are still on their way (0 for a short list)."),
 });
 
 export const reasonBody = z.object({ reason });
