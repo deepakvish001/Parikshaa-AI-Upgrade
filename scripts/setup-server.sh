@@ -327,6 +327,8 @@ if ! command -v runsc >/dev/null; then
   apt-get update -q
   apt-get install -y -q runsc
 fi
+# Docker starts at boot, so the containers (restart: unless-stopped) come back after a reboot.
+systemctl enable docker containerd >/dev/null 2>&1 || true
 if ! docker info --format '{{json .Runtimes}}' | grep -q runsc; then
   runsc install
   systemctl restart docker
