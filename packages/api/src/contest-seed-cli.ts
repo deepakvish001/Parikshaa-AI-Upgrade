@@ -13,13 +13,15 @@ import { testsStorageFromEnv } from "./storage.js";
  * as A, B, ... and each checked against the dsa-starter pack's reference. It stops at the draft: a person with two-step
  * sign-in schedules it in the console (Contests → the contest → Schedule), which nothing here can do.
  *
- *   node dist/contest-seed-cli.js --site demo --as owner@parikshaa.org \
+ *   node packages/api/dist/contest-seed-cli.js --site demo --as owner@parikshaa.org \
  *     --slug dsa-cup-1 --title "DSA Cup 1" --starts-at 2026-12-16T14:30:00+05:30 --minutes 90 \
  *     --problems range-sum-queries,pairs-with-target-sum,longest-window-under-budget,subarrays-summing-to-k,count-inversions \
  *     [--emails a@x.in,b@y.in] [--preset standard|strict] [--languages python,cpp,java]
  *
- * On the API's machine, in the API's image with its environment (the runtime role's DATABASE_URL, the runner, the
- * test bucket and the keys main.ts reads): `docker compose run --rm api node dist/contest-seed-cli.js ...`. `--as` is
+ * On the API's machine, inside the running API's container with its environment (the runtime role's DATABASE_URL, the
+ * runner, the test bucket and the keys main.ts reads): `cd ~/parikshaa && sudo docker compose --env-file
+ * /etc/parikshaa.env -f docker-compose.yml -f deploy/vm/external-db.yml exec -T api node
+ * packages/api/dist/contest-seed-cli.js ...`. `--as` is
  * a staff member of the site's organisation who may set up contests (owner or content role): the audit log records
  * them as the one who made it.
  */

@@ -327,7 +327,12 @@ CREATE TABLE exam_contest_problems (
 RLS: dono par staff. Learner: `exam_contests` par SELECT jab `parikshaa.actor = 'learner' AND state <> 'draft'
 AND state <> 'cancelled'` (listing). Staff aur learner ek hi DB role se aate, isliye column grant se `eligibility` nahi
 chhup sakti: `ContestStore` ki learner queries column ki seedhi list padhti (`eligibility` kabhi nahi), brief sirf
-`{ kind, eligible }` deta, aur test: list ka koi email kisi Practice response me nahi. `exam_contest_problems` par
+`{ kind, eligible }` deta, aur test: list ka koi email kisi Practice response me nahi. **15 Dec 2026 (owner):** learner
+list (`learnerList`) me open contest sirf listed hone par; list/domain/class wala contest, listed ho ya unlisted, sirf
+us signed-in learner ko jise rule andar le: milan SQL me (`jsonb_array_elements_text`, bina case), list bahar nahi
+jaati. Schedule par list ke har address ko invite email (title, IST samay, `/practice/<site>/contest/<slug>`), baad me
+jode address ko ek baar, `POST /contests/:id/invites` se dobara (content:publish, audit `contest.invited`); email na
+aaye tab bhi Learn me dikhta. `exam_contest_problems` par
 learner/candidate koi policy nahi (service letters + points staff scope se deta). Grants: `SELECT, INSERT, UPDATE`
 (+ `DELETE` problems par).
 

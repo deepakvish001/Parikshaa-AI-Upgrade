@@ -30,7 +30,7 @@ import type { PrepService } from "./prep.js";
 /**
  * The packs a site is offered: the API's list and the names it takes. Only coding packs: the owner took the theory
  * MCQs back (15 Dec 2026, tracker "Faisle"), so cs-fundamentals waits in PENDING_PACKS, and a site that took it hides
- * it with `practice-pack-cli --pack cs-fundamentals --hide` (nothing deleted; `--show` brings it back).
+ * it with `practice-pack-cli.js --pack cs-fundamentals --hide` (nothing deleted; `--show` brings it back).
  */
 export const PACKS = ["sql-starter", "dsa-starter"] as const;
 export type PackName = (typeof PACKS)[number];

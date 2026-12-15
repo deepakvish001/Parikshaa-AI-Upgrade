@@ -6,11 +6,14 @@ import { connect, PracticeStore, PrepStore } from "@parikshaa/store";
  * deleted (learners' submissions, progress and comments stay). For the theory MCQs of `cs-fundamentals`, which the
  * owner took back on 15 Dec 2026 (only coding problems and the chapters' own MCQs stay on Learn):
  *
- *   node dist/practice-pack-cli.js --site demo --pack cs-fundamentals --hide
- *   node dist/practice-pack-cli.js --site demo --pack cs-fundamentals --show   # undo
+ *   node packages/api/dist/practice-pack-cli.js --site demo --pack cs-fundamentals --hide
+ *   node packages/api/dist/practice-pack-cli.js --site demo --pack cs-fundamentals --show   # undo
  *
- * On the API's machine, with the runtime role's DATABASE_URL (row-level security applies), as
- * scripts/content-import-vm.sh runs the other CLIs: `docker compose run --rm api node dist/practice-pack-cli.js ...`.
+ * On the API's machine (staging: the VM, once Deploy API (VM) has shipped this commit), inside the running API's
+ * container with its own DATABASE_URL (the runtime role: row-level security applies), as content-import-vm.sh does:
+ *
+ *   cd ~/parikshaa && sudo docker compose --env-file /etc/parikshaa.env -f docker-compose.yml -f deploy/vm/external-db.yml \
+ *     exec -T api node packages/api/dist/practice-pack-cli.js --site demo --pack cs-fundamentals --hide
  */
 
 const { values } = parseArgs({
