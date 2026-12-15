@@ -77,8 +77,16 @@ describe("unslop guardrail", () => {
   });
 
   it("draws no radial glow outside the mock", () => {
-    const hits = declarations(/^(background|background-image|--[\w-]+)$/).filter((h) => /radial-gradient\(/.test(h.value));
+    // Any property: a background, a mask, a border image or a token.
+    const hits = declarations(/^[\w-]+$/).filter((h) => /radial-gradient\(/.test(h.value));
     expect(show(hits.filter((h) => !GLOW_ALLOWED.has(`${h.file}|${h.selector}`)))).toEqual([]);
+  });
+
+  it("draws no glow with a shadow: a blurred shadow with no offset", () => {
+    // `0 0 0 3px` (a focus ring, no blur) is fine; `0 0 12px` (blur, no offset) is a glow.
+    const glow = /(^|,)\s*(inset\s+)?0(px)?\s+0(px)?\s+(?!0(px|r?em)?(?![\w.]))\d*\.?\d+(px|r?em)\b/;
+    const hits = declarations(/^(box-shadow|text-shadow|--[\w-]*shadow[\w-]*)$/).filter((h) => glow.test(h.value) && !FROZEN(h.file));
+    expect(show(hits)).toEqual([]);
   });
 
   it("blurs nothing behind a surface outside the mock", () => {
@@ -100,7 +108,10 @@ describe("unslop guardrail", () => {
 
   it("rounds corners only from the radius scale", () => {
     // The scale itself is written in px in tokens.css; nothing else is.
-    const hits = declarations(/radius$/).filter((h) => !h.property.startsWith("--") && /(^|[\s(,])(?!0px)\d*\.?\d+px/.test(h.value));
+    // Only 0, 50% (a circle) and var(--radius-*/--r-*) are written outside it: no px, rem, em or other %.
+    const hits = declarations(/radius$/).filter(
+      (h) => !h.property.startsWith("--") && /(^|[\s(,])(?!0(px|r?em|%)?(?![\w.%]))(?!50%)\d*\.?\d+(px|r?em|%)/.test(h.value),
+    );
     expect(show(hits)).toEqual([]);
   });
 

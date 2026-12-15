@@ -15,13 +15,15 @@ import { COURSE_SCREEN, EDITORIAL_SCREEN, LEARN_GROUPS, LEARN_SCREENS, LESSON_SC
 const BANNED = /\b(planly|note\s*space|code\s*space|buganizer|prep\s*hub|zen(\s*mode)?|shields?)\b/i;
 
 const packages = fileURLToPath(new URL("../../../", import.meta.url));
-const roots = ["web/src/learn", "web/src/practice", "brand/src", "console/src"].map((dir) => join(packages, dir));
+// The whole web app (its locale catalogues and the frozen contest screens too: reading them changes nothing),
+// the shared kit, the console, and the API, whose messages, notifications and emails reach a learner.
+const roots = ["web/src", "brand/src", "console/src", "api/src"].map((dir) => join(packages, dir));
 
 function sources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) return entry.name === "node_modules" ? [] : sources(path);
-    return /\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [path] : [];
+    return /\.(tsx?|json)$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [path] : [];
   });
 }
 
@@ -42,7 +44,7 @@ describe("feature names", () => {
     expect(bad).toEqual([]);
   });
 
-  it("puts no competitor's feature name in a learner string or a console label", () => {
+  it("puts no competitor's feature name in a learner string, a locale catalogue, a console label or an API message", () => {
     const files = roots.flatMap(sources);
     expect(files.length).toBeGreaterThan(50);
     const hits = files.flatMap((file) =>
