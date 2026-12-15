@@ -27,8 +27,12 @@ import type { PrepService } from "./prep.js";
  * it adds is the site's own afterwards, to change or hide like anything else.
  */
 
-/** The packs a site is offered: the API's list and the names it takes. */
-export const PACKS = ["cs-fundamentals", "sql-starter", "dsa-starter"] as const;
+/**
+ * The packs a site is offered: the API's list and the names it takes. Only coding packs: the owner took the theory
+ * MCQs back (15 Dec 2026, tracker "Faisle"), so cs-fundamentals waits in PENDING_PACKS, and a site that took it hides
+ * it with `practice-pack-cli --pack cs-fundamentals --hide` (nothing deleted; `--show` brings it back).
+ */
+export const PACKS = ["sql-starter", "dsa-starter"] as const;
 export type PackName = (typeof PACKS)[number];
 
 /**
@@ -36,7 +40,7 @@ export type PackName = (typeof PACKS)[number];
  * their content (F6; tracker "Faisle", 10 Nov 2026): the API neither lists nor
  * takes them. Approval moves a name into PACKS (then `npm run openapi`).
  */
-export const PENDING_PACKS = ["aptitude-starter"] as const;
+export const PENDING_PACKS = ["cs-fundamentals", "aptitude-starter"] as const;
 export type PendingPack = (typeof PENDING_PACKS)[number];
 type AnyPack = PackName | PendingPack;
 
@@ -229,12 +233,15 @@ export class StarterPacks {
     const has = (name: AnyPack) => tracks.some((t) => t.slug === TRACK[name].slug);
     const csCount = CS_FUNDAMENTALS.subjects.reduce((n, s) => n + s.topics.reduce((m, t) => m + t.questions.length, 0), 0);
     const offered: PackSummary[] = [
-      { name: "cs-fundamentals", ...pick(TRACK["cs-fundamentals"]), lessons: csLessons(CS_FUNDAMENTALS).length, problems: csCount, imported: has("cs-fundamentals") },
       { name: "sql-starter", ...pick(TRACK["sql-starter"]), lessons: 0, problems: SQL_STARTER.problems.length, imported: has("sql-starter") },
       { name: "dsa-starter", ...pick(TRACK["dsa-starter"]), lessons: 0, problems: DSA_STARTER.problems.length, imported: has("dsa-starter") },
     ];
     if (!this.#pending) return offered;
-    return [...offered, { name: "aptitude-starter", ...pick(TRACK["aptitude-starter"]), lessons: 0, problems: APTITUDE_STARTER.questions.length, imported: has("aptitude-starter") }];
+    return [
+      ...offered,
+      { name: "cs-fundamentals", ...pick(TRACK["cs-fundamentals"]), lessons: csLessons(CS_FUNDAMENTALS).length, problems: csCount, imported: has("cs-fundamentals") },
+      { name: "aptitude-starter", ...pick(TRACK["aptitude-starter"]), lessons: 0, problems: APTITUDE_STARTER.questions.length, imported: has("aptitude-starter") },
+    ];
   }
 
   /** Take a pack in. Refused if it is in already, or not offered yet; problems whose address is taken get the next free one. */

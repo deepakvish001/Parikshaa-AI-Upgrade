@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { examId, validateExam, type OrgId } from "@parikshaa/core";
-import { pgliteExecutor } from "@parikshaa/store";
+import { pgliteExecutor, PrepStore } from "@parikshaa/store";
 import { APTITUDE_STARTER } from "./content/aptitude-starter.js";
 import { project } from "./content-publish.js";
 import { aptitudeQuestion, PENDING_PACKS, type StarterPacks } from "./starter-packs.js";
@@ -102,6 +102,27 @@ describe("taking the aptitude pack in", () => {
     await expect(packs.import(org, "aptitude-starter")).rejects.toMatchObject({ code: "not_found" });
     expect((await call("GET", null, "/practice/nit-practice/tracks/aptitude-starter")).statusCode).toBe(404);
   });
+
+  it("hides a site's CS fundamentals (theory MCQs, lessons, track) without deleting them, and shows them again", async () => {
+    await setUp(true);
+    expect(PENDING_PACKS).toContain("cs-fundamentals");
+    expect(await packs.import(org, "cs-fundamentals")).toMatchObject({ track: "cs-fundamentals", problems: 80 });
+    const track = (await call("GET", null, "/practice/nit-practice/tracks/cs-fundamentals")).json();
+    const lesson = track.modules[0].items[0].slug as string;
+    const problem = track.modules[0].items[1].slug as string;
+    const mcqs = async () => ((await call("GET", null, "/practice/nit-practice/problems")).json().problems as { kind: string }[]).filter((p) => p.kind === "mcq").length;
+    expect(await mcqs()).toBe(80);
+    const prep = new PrepStore(pgliteExecutor(db));
+    expect(await prep.setTrackContentPublished(org, "cs-fundamentals", false)).toEqual({ problems: 80, lessons: 36 });
+    expect((await call("GET", null, "/practice/nit-practice/tracks/cs-fundamentals")).statusCode).toBe(404);
+    expect((await call("GET", null, `/practice/nit-practice/lessons/${lesson}`)).statusCode).toBe(404);
+    expect((await call("GET", null, `/practice/nit-practice/problems/${problem}`)).statusCode).toBe(404);
+    expect(await mcqs()).toBe(0);
+    // Reversible: nothing was deleted.
+    expect(await prep.setTrackContentPublished(org, "cs-fundamentals", true)).toEqual({ problems: 80, lessons: 36 });
+    expect(await mcqs()).toBe(80);
+    expect(await prep.setTrackContentPublished(org, "no-such-track", false)).toBeNull();
+  }, 120_000);
 
   it("once offered, adds a track by section whose questions a learner answers, the explanation opening on a right answer", async () => {
     await setUp(true);

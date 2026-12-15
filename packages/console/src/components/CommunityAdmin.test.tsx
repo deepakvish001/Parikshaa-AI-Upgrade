@@ -82,7 +82,7 @@ describe("starter packs", () => {
     let imported = false;
     const client = {
       starterPacks: vi.fn(async () => [
-        { name: "cs-fundamentals", title: "CS fundamentals", description: "OS, DBMS, CN.", lessons: 36, problems: 80, imported: true },
+        { name: "dsa-starter", title: "DSA", description: "Patterns.", lessons: 0, problems: 40, imported: true },
         { name: "sql-starter", title: "SQL", description: "Queries that run.", lessons: 0, problems: 8, imported },
       ]),
       importStarterPack: vi.fn(async () => {
@@ -92,8 +92,8 @@ describe("starter packs", () => {
     };
     const user = userEvent.setup();
     show(<StarterPacks client={client as unknown as ConsoleClient} can={{ read: true, edit: "yes", publish: "yes" }} />);
-    expect(await screen.findByText("(36 lessons, 80 problems)")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Add CS fundamentals" })).toBeNull();
+    expect(await screen.findByText("(40 problems)")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Add DSA" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Add SQL" }));
     await waitFor(() => expect(client.importStarterPack).toHaveBeenCalledWith("sql-starter"));
     expect(await screen.findByText("Added 8 problems, and the track.")).toBeTruthy();
