@@ -1,0 +1,158 @@
+2026-12-15T07:42:13.639Z
+npm run contest-exam-load -- 2000 5 400 32 20 both
+
+== Phase 1 of 2: no slow attempts ==
+
+The lobby: 2000 of 2000 entered in 28s, 100 pages at a time
+route                                     count  errors     p50     p95     p99     max
+POST registration                          2000       0     236     318     402     453
+POST check                                 2000       0     159     198     214     272
+POST enter                                 2000       0     756     942     995    1136
+POST identity                              2000       0     249     329     402     430
+
+The contest: 67662 requests in 373s (181 req/s on average)
+route                                     count  errors     p50     p95     p99     max
+POST beat                                 31525       0    5485   19572   23327   25777
+POST webcam photo                          9186       0   17353   26753   29916   30158
+POST submit                                7833       0   35659   43514   45225   46953
+POST run                                   5984       0   18029   27524   30188   33976
+GET board                                  5723       0   15031   22349   25243   25837
+POST screen picture                        5411       0   12020   19629   22374   25729
+GET attempt (start)                        2000       0      19     338     385     429
+
+verdict, Submit to answer (7833 submissions): p50 35659 ms, p95 43514 ms, p99 45225 ms, max 46953 ms
+never-ending programs: none in this phase
+the judge at the start: 107 programs a second sent in the contest's first 30 s; it does about 80 a second (32 at once at ~400 ms)
+photos in: 933.6 MB, 2.28 MB/s from the lobby to the end
+judge: 32 at once; at the busiest 32 running and 1315 waiting; at the end {"concurrency":32,"running":0,"waiting":{"contest":0,"practice":0,"content":0},"served":{"contest":13820,"practice":0,"content":0},"refused":0,"pending":0,"oldestPendingAt":null,"submissionsPerSecond":6.67,"verdictP95Ms":27975}
+API process memory: 370 MB at the start, 1630 MB at the end
+database: 2000 attempts, 7833 submissions (7833 judged), 9186 webcam photos, 5411 screen pictures
+
+targets (CONTEST.md §8.2 C6): errors 0 (0), beat p95 19572 ms (< 300), photo p95 26753 ms (< 800), verdict p95 43514 ms (< 10000 at 32 at once)
+
+== Phase 2 of 2: 20 slow attempts ==
+
+The lobby: 2000 of 2000 entered in 29s, 100 pages at a time
+route                                     count  errors     p50     p95     p99     max
+POST registration                          2000       0     230     328     520     574
+POST check                                 2000       0     155     213     241     465
+POST enter                                 2000       0     789     936     972    1000
+POST identity                              2000       0     244     319     346     365
+
+The contest: 69562 requests in 367s (189 req/s on average)
+route                                     count  errors     p50     p95     p99     max
+POST beat                                 32714       0    4496   19556   24425   26729
+POST webcam photo                          9553       0   16167   26267   29685   32009
+POST submit                                7829       0   33733   40610   42637   48041
+POST run                                   5940       0   17136   25263   27931   34398
+GET board                                  5815       0   14261   21671   22933   26652
+POST screen picture                        5529       0    9998   19601   22193   26138
+GET attempt (start)                        2000       0    4761    5721    5874    6013
+POST submit (never ends)                    182       0   35149   42106   44497   45317
+
+verdict, Submit to answer (7829 submissions, the slow attempts' left out): p50 33733 ms, p95 40610 ms, p99 42637 ms, max 48041 ms
+never-ending programs: 20 attempts, 182 judged (time_limit), each verdict p50 35149 ms
+the judge at the start: 94 programs a second sent in the contest's first 30 s; it does about 80 a second (32 at once at ~400 ms)
+photos in: 955.9 MB, 2.36 MB/s from the lobby to the end
+judge: 32 at once; at the busiest 32 running and 1349 waiting; at the end {"concurrency":32,"running":0,"waiting":{"contest":0,"practice":0,"content":0},"served":{"contest":13954,"practice":0,"content":0},"refused":0,"pending":0,"oldestPendingAt":null,"submissionsPerSecond":6.67,"verdictP95Ms":27318}
+API process memory: 273 MB at the start, 1455 MB at the end
+database: 2000 attempts, 8011 submissions (8011 judged), 9553 webcam photos, 5529 screen pictures
+
+targets (CONTEST.md §8.2 C6): errors 0 (0), beat p95 19556 ms (< 300), photo p95 26267 ms (< 800), verdict p95 40610 ms (< 10000 at 32 at once)
+
+the slow attempts and everyone else (§9.5 #6): verdict p50 35659 → 33733 ms, p95 43514 → 40610 ms (-7%); allowed up to 55393 ms (+25% and 1 s): within
+
+all targets met: no
+
+
+######## Diagnosis: the same run without the candidates looking at the board (CONTEST_LOAD_BOARD=off) ########
+
+2026-12-15T07:55:13.474Z
+npm run contest-exam-load -- 2000 5 400 32 20 both (CONTEST_LOAD_BOARD=off)
+
+== Phase 1 of 2: no slow attempts ==
+
+The lobby: 2000 of 2000 entered in 22s, 100 pages at a time
+route                                     count  errors     p50     p95     p99     max
+POST registration                          2000       0     167     286     421     476
+POST check                                 2000       0     116     171     190     312
+POST enter                                 2000       0     563     771     872     973
+POST identity                              2000       0     179     301     316     338
+
+The contest: 79173 requests in 345s (229 req/s on average)
+route                                     count  errors     p50     p95     p99     max
+POST beat                                 45978       0       5      21      51     374
+POST webcam photo                         11488       0       8      36     128     533
+POST submit                                7956       0   15965   16606   16794   16966
+POST run                                   6000       0   15744   16376   16615   16922
+POST screen picture                        5751       0       8      27      97     411
+GET attempt (start)                        2000       0      52     274     331     352
+
+verdict, Submit to answer (7956 submissions): p50 15965 ms, p95 16606 ms, p99 16794 ms, max 16966 ms
+never-ending programs: none in this phase
+the judge at the start: 108 programs a second sent in the contest's first 30 s; it does about 80 a second (32 at once at ~400 ms)
+photos in: 1027.4 MB, 2.73 MB/s from the lobby to the end
+judge: 32 at once; at the busiest 32 running and 1317 waiting; at the end {"concurrency":32,"running":0,"waiting":{"contest":0,"practice":0,"content":0},"served":{"contest":13959,"practice":0,"content":0},"refused":0,"pending":0,"oldestPendingAt":null,"submissionsPerSecond":6.67,"verdictP95Ms":15463}
+API process memory: 388 MB at the start, 472 MB at the end
+database: 2000 attempts, 7956 submissions (7956 judged), 11488 webcam photos, 5751 screen pictures
+
+targets (CONTEST.md §8.2 C6): errors 0 (0), beat p95 21 ms (< 300), photo p95 36 ms (< 800), verdict p95 16606 ms (< 10000 at 32 at once)
+
+== Phase 2 of 2: 20 slow attempts ==
+
+The lobby: 2000 of 2000 entered in 19s, 100 pages at a time
+route                                     count  errors     p50     p95     p99     max
+POST registration                          2000       0     156     218     541     598
+POST check                                 2000       0      99     152     169     472
+POST enter                                 2000       0     516     688     729     789
+POST identity                              2000       0     163     214     225     235
+
+The contest: 79685 requests in 350s (228 req/s on average)
+route                                     count  errors     p50     p95     p99     max
+POST beat                                 45960       0       5      36     111     435
+POST webcam photo                         11513       0       8      79     442     752
+POST submit                                7950       0   17183   18299   18465   18640
+POST run                                   5940       0   16933   17626   18149   18587
+POST screen picture                        5745       0       7      53     313     612
+GET attempt (start)                        2000       0     458     773     839     888
+POST submit (never ends)                    577       0    2029   19147   19859   19990
+
+verdict, Submit to answer (7950 submissions, the slow attempts' left out): p50 17183 ms, p95 18299 ms, p99 18465 ms, max 18640 ms
+never-ending programs: 20 attempts, 577 judged (time_limit), each verdict p50 2029 ms
+the judge at the start: 106 programs a second sent in the contest's first 30 s; it does about 80 a second (32 at once at ~400 ms)
+photos in: 1027.4 MB, 2.70 MB/s from the lobby to the end
+judge: 32 at once; at the busiest 32 running and 1384 waiting; at the end {"concurrency":32,"running":0,"waiting":{"contest":0,"practice":0,"content":0},"served":{"contest":14470,"practice":0,"content":0},"refused":0,"pending":0,"oldestPendingAt":null,"submissionsPerSecond":6.67,"verdictP95Ms":15826}
+API process memory: 339 MB at the start, 386 MB at the end
+database: 2000 attempts, 8527 submissions (8527 judged), 11513 webcam photos, 5745 screen pictures
+
+targets (CONTEST.md §8.2 C6): errors 0 (0), beat p95 36 ms (< 300), photo p95 79 ms (< 800), verdict p95 18299 ms (< 10000 at 32 at once)
+
+the slow attempts and everyone else (§9.5 #6): verdict p50 15965 → 17183 ms, p95 16606 → 18299 ms (+10%); allowed up to 21758 ms (+25% and 1 s): within
+
+all targets met: no
+
+Notes (lane C6, 15 Dec 2026; rewritten after review)
+- Result: NOT met. The run above with the board (the spec's pattern, contest-load.ts's) has 0 errors, every candidate
+  in, every submission judged and every photo stored, but beat p95 19.6 s (< 300 ms), photo p95 26.8 s (< 800 ms) and
+  verdict p95 40-44 s (< 10 s). §9.5 #25 is not passed; row 143k stays 🟡.
+- Beats and photos: the cause is the learner board, not the machine or the event loop as such. Without the board's
+  `GET board` (about 6,000 of 70,000 requests), the same machine meets both targets: beat p95 21-36 ms, photo p95
+  36-79 ms, and the API process stays at 340-470 MB instead of growing to 1.5-1.6 GB. Why: contest.ts #board's cache
+  version (`${maxSeq}.${judged}.${voided}.${setAside}.${verdicts}...`) moves with every verdict (about 25 a second
+  here), so BoardCache (contest-board.ts, §5.8 "never more than 5 s old") almost never hits; every GET board runs
+  boardVersion, entrants and boardRows for 2,000 people and recomputes the standings, several at once, each holding
+  its own copy. A bigger database pool did not help (reviewer's run, DATABASE_POOL_MAX=80: beat p95 11.1 s).
+  For lane C1a / the coordinator (not C6's files): serve a cached board for up to 5 s whatever its version (the §5.8
+  bound), and let only one recomputation per contest and view run at a time (the others wait for it); then rerun this.
+- Verdict: the judge's queue, set by the arrival pattern. In the contest's first 30 s the candidates send about
+  95-108 programs a second (2,000 Runs and the first Submits, 10 s and 8 s apart, jittered); the simulated judge does
+  about 80 a second (32 at once at ~400 ms). About 1,300 wait at the busiest, so the p95 is ~16-18 s even without the
+  board (the judge's own verdictP95Ms says the same). With this pattern, < 10 s at 32 at once is not reachable on this
+  runner: the owner or the spec has to choose a more realistic arrival (people read a problem for minutes, not 10 s),
+  more judge slots, or a different target. Measured on the real runner on staging only after that.
+- The slow attempts (§9.5 #6): 20 attempts sending a never-ending program over and over. Without the board, everyone
+  else's verdict p95 went 16.6 s → 18.3 s (+10%), within the stated tolerance (+25% and 1 s); their 577 programs held
+  a slot 2 s each, about 12% of the judge's time. With the board, the comparison is lost in the saturation (43.5 s →
+  40.6 s): it is read from the run without the board.
+- Next: the board cache fix (C1a), a decision on the arrival pattern or the verdict target (owner), then this run again,
+  and against staging (several API instances, the real runner).
