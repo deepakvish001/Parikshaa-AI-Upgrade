@@ -27,6 +27,17 @@ export const SESSION_KEY = `parikshaa.practice.${SITE}.session`;
 export const SLUG = "weekly-13";
 /** "Now" in these tests: a Sunday evening in IST, an hour before the contest. */
 export const NOW = Date.parse("2026-12-13T13:30:00.000Z");
+/**
+ * The day the brief's tests were written, four days before the contest: a page that counts down in days, a lobby still
+ * to open. A test that reads the countdown sets the page's clock here ({@link useTestClock}), so it does not depend on
+ * the day the suite runs (these failed once 13 Dec 2026 had passed).
+ */
+export const WRITTEN = NOW - 4 * 86_400_000;
+
+/** The page's `Date` starts at `start` and runs on in real time; timers stay real (userEvent and the queries use them). */
+export function useTestClock(start: number = WRITTEN): void {
+  vi.useFakeTimers({ now: start, toFake: ["Date"], shouldAdvanceTime: true });
+}
 
 export type Handler = (url: URL, body: unknown, headers: Record<string, string>) => { status?: number; body?: unknown } | Promise<{ status?: number; body?: unknown }>;
 export interface FakeApi {

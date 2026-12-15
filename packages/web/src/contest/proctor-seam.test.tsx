@@ -9,7 +9,7 @@ import type { ScreenShare } from "../screen.ts";
 import { ContestClient, type EyeState } from "./client.ts";
 import { ContestProvider, forgetAttempts } from "./context.tsx";
 import { EyeStep, QrCode } from "./Lobby.tsx";
-import { contestTransport, noMedia, queueKey, seamGaps, usePageProctor, type ProctorOptions } from "./proctor-seam.ts";
+import { contestTransport, noMedia, queueKey, useContestProctor, usePageProctor, type ProctorOptions } from "./proctor-seam.ts";
 import { calendarOf, clockOf, lengthOf, leftInWords, rangeOf, whenOf } from "./time.ts";
 import { fakeApi, SITE, wrap } from "./testing.tsx";
 
@@ -218,10 +218,17 @@ describe("what the page keeps on the device, and what it reports", () => {
     await waitFor(() => expect(events(transport).map(([kind]) => kind)).toEqual(["screen_share_off", "camera_off"]));
   });
 
-  it("does not open a contest whose proctoring it cannot do: photos, screen pictures, the face, a paste guard", () => {
-    expect(seamGaps(PROCTORING_PRESETS.standard)).toEqual([]);
-    expect(seamGaps(PROCTORING_PRESETS.strict)).toEqual(["webcam photos", "pictures of the shared screen", "the face check", "refusing pastes from outside the page"]);
-    expect(seamGaps({ ...PROCTORING_PRESETS.standard, screenShare: true })).toEqual([]);
+  it("runs lane C2's proctoring as the page's view: what it sends, the exits a reload kept, and closed lets them go", async () => {
+    const transport = memoryTransport();
+    localStorage.setItem("parikshaa.contest.at9.fullscreen", JSON.stringify({ counted: 2, inFullscreen: false }));
+    const { result } = renderHook(() => useContestProctor({ ...options(transport, { policy: PROCTORING_PRESETS.strict }), attemptId: "at9", phase: "lobby" }));
+    // In the lobby nothing of the workspace runs: no overlay, the share and camera are the lobby's, the exits kept count.
+    expect(result.current).toMatchObject({ fullscreen: true, exits: 2, screenShare: "not_needed", camera: "not_needed", secondScreen: false });
+    // What the page reports goes through C2's queue, as the policy records it.
+    await act(async () => result.current.report([{ kind: "fullscreen_exit", clientAt: Date.now(), detail: { n: 3, how: "leave" } }]));
+    await waitFor(() => expect(transport.sent.some((s) => s.type === "events" && s.events.some((e) => e.kind === "fullscreen_exit"))).toBe(true));
+    act(() => result.current.closed());
+    expect(JSON.parse(localStorage.getItem("parikshaa.contest.at9.fullscreen")!)).toEqual({ counted: 0, inFullscreen: false });
   });
 
   it("forgets every attempt this tab entered when the learner signs out", () => {

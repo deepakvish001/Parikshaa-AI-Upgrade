@@ -27,12 +27,11 @@ import { Checklist, ContestStateBadge, failureText, Gate, ist, lengthOf, NEEDS, 
  * IST. The proctoring step starts from a level and lets each field change; it shows what the candidate's notice will
  * say and what will happen by itself, so nothing proctoring does comes as a surprise to anyone.
  *
- * The phone camera (Maximum) is "soon" until its lane ships (§8.1): a contest is set up on Standard or Strict, or a
- * custom mix without the phone.
+ * The phone camera (Maximum, lane C7) is on since the lanes were joined (§8.1): Standard, Strict, Maximum, or a mix.
  */
 
-/** The phone as a second camera (lane C7): off in the wizard until it ships. */
-export const THIRD_EYE_READY = false;
+/** The phone as a second camera (lane C7): on now that it ships; false shows Maximum and the phone as "Soon". */
+export const THIRD_EYE_READY = true;
 
 const STEPS = [
   { id: "basics", label: "Basics" },

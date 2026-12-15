@@ -1,6 +1,6 @@
 import type { CandidateQuestion, ProctoringPolicy, TimelineOp } from "@parikshaa/core/browser";
 import { ApiError, type Announcement, type RunOutcome } from "../api.ts";
-import { fitsKeepalive, type PageEvent } from "../proctor/transport.ts";
+import { fitsKeepalive, type PageEvent, type SnapshotTrigger } from "../proctor/transport.ts";
 import { syncClockFromHeader } from "./time.ts";
 
 /**
@@ -785,9 +785,9 @@ export class ContestClient {
     return this.#none("/attempts/me/proctor-events", { as: "attempt", body, keepalive: options.keepalive === true });
   }
 
-  /** A webcam photo: a JPEG, base64. */
-  snapshot(image: string): Promise<void> {
-    return this.#none("/attempts/me/snapshots", { as: "attempt", body: { image } });
+  /** A webcam photo: a JPEG, base64; `trigger` is what took it (the interval when absent, or `event:<kind>`). */
+  snapshot(image: string, trigger?: SnapshotTrigger): Promise<void> {
+    return this.#none("/attempts/me/snapshots", { as: "attempt", body: trigger === undefined ? { image } : { image, trigger } });
   }
 
   /** The selfie and the photo ID, from the lobby (§2.1 step 4c). */

@@ -3,6 +3,7 @@ import { Download, FileText, KeyRound, LockKeyhole, Mail } from "lucide-react";
 import { ConsoleError } from "../api.ts";
 import type { Contest, ContestApi, ContestFile, StaffRegistration } from "../contest-api.ts";
 import type { Allowed } from "./content-kit.tsx";
+import { ContestExportJobs } from "./ContestExportJobs.tsx";
 import { Banner, EmptyState } from "./kit.tsx";
 
 /**
@@ -270,6 +271,7 @@ function Center({ api, contest, can }: ContestDownloadsProps) {
       {table("Evidence", EVIDENCE, can.evidence, NEEDS.evidence)}
       <CandidateReport api={api} contest={contest} allowed={can.evidence} />
       <p className="notice small">Photos (webcam, screen, phone, room) come in a ZIP made in the background, as do files too large for these.</p>
+      <ContestExportJobs api={api} contestId={contest.id} allowed={can.evidence} />
     </section>
   );
 }

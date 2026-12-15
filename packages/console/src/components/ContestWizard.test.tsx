@@ -136,7 +136,8 @@ describe("a draft", () => {
     await step("Proctoring");
     const levels = screen.getByRole("radiogroup", { name: "Level" });
     expect(within(levels).getByRole("radio", { name: /^Strict/ })).toBeChecked();
-    expect(within(levels).getByRole("radio", { name: /Maximum/ })).toBeDisabled();
+    // The phone camera ships (lane C7): Maximum may be chosen.
+    expect(within(levels).getByRole("radio", { name: /Maximum/ })).toBeEnabled();
     const told = screen.getByRole("region", { name: "What the candidate is told" });
     expect(within(told).getByText(/Your whole screen, shared for the whole contest/)).toBeInTheDocument();
 

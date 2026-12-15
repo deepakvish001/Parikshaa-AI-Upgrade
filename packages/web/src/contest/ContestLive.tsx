@@ -9,7 +9,7 @@ import { ContestWorkspace, preloadEditor } from "./ContestWorkspace.tsx";
 import { ConsentStep, DevicesStep, EyeStep, GuardianStep, IdentityStep, LobbyFrame, RulesStep, type Step } from "./Lobby.tsx";
 import { AutoSubmitOverlay, SupersededScreen } from "./overlays.tsx";
 import { codeOf, Failed, Frame, Loading } from "./parts.tsx";
-import { contestTransport, needsCamera, noMedia, seamGaps, usePageProctor } from "./proctor-seam.ts";
+import { contestTransport, needsCamera, noMedia, useContestProctor } from "./proctor-seam.ts";
 import { serverNow, syncClock, useServerNow, whenOf } from "./time.ts";
 
 /**
@@ -136,7 +136,6 @@ function Blocked({ title, body, slug, action }: { readonly title: string; readon
 }
 
 /** "a, b and c". */
-const listOf = (items: readonly string[]): string => (items.length < 2 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)!}`);
 
 function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: ContestBrief }) {
   const { site, client, token, baseUrl, navigate } = useContest();
@@ -194,9 +193,6 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
     [setSession],
   );
 
-  // What this page cannot proctor of the contest (proctor-seam.ts): such a contest does not open here, and nothing of
-  // its attempt is asked for or sent.
-  const gaps = useMemo(() => seamGaps(brief.proctoring), [brief.proctoring]);
   const attempt = useQuery({
     queryKey: contestKey(site, "attempt", slug, session?.attemptId ?? null),
     queryFn: async () => {
@@ -209,20 +205,20 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
         throw error;
       }
     },
-    enabled: session !== null && gaps.length === 0,
+    enabled: session !== null,
   });
   const view = attempt.data;
 
   const transport = useMemo<ProctorTransport | null>(() => {
-    if (session === null || gaps.length > 0) return null;
+    if (session === null) return null;
     const inner = contestTransport(attemptClient);
     const watch = <T,>(p: Promise<T>): Promise<T> =>
       p.catch((error: unknown) => {
         onAttemptError(error);
         throw error;
       });
-    return { events: (e, o) => watch(inner.events(e, o)), snapshot: (i) => watch(inner.snapshot(i)), screenSnapshot: (s) => watch(inner.screenSnapshot(s)), beat: (s) => watch(inner.beat(s)) };
-  }, [session, attemptClient, onAttemptError, gaps]);
+    return { events: (e, o) => watch(inner.events(e, o)), snapshot: (i, o) => watch(inner.snapshot(i, o)), screenSnapshot: (s) => watch(inner.screenSnapshot(s)), beat: (s) => watch(inner.beat(s)) };
+  }, [session, attemptClient, onAttemptError]);
 
   const policy = brief.proctoring;
   const mediaReady = (!needsCamera(policy) || media.camera !== null) && (policy.screenShare !== true || media.screen !== null) && (policy.audio !== true || media.mic !== null);
@@ -242,7 +238,9 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
     if (inWorkspace) setWasLive(true);
   }, [inWorkspace]);
 
-  const proctor = usePageProctor({
+  // Lane C2's detectors, as the policy asks (proctor-seam.ts useContestProctor).
+  const proctor = useContestProctor({
+    onRefused: onAttemptError,
     transport,
     policy,
     media,
@@ -258,7 +256,7 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
   // the server says it is closed (it counts the same exits, and may have closed it first). Here, not in the workspace,
   // so a reload that finds the limit reached (in the lobby) submits too.
   const limit = policy.fullscreen?.autoSubmitAfter ?? null;
-  const autoDue = limit !== null && session !== null && gaps.length === 0 && proctor.exits >= limit && !finished && shut === null;
+  const autoDue = limit !== null && session !== null && proctor.exits >= limit && !finished && shut === null;
   useEffect(() => {
     if (!autoDue) return;
     let stopped = false;
@@ -359,14 +357,6 @@ function LiveBody({ slug, brief }: { readonly slug: string; readonly brief: Cont
 
   if (shut === "disqualified" || registration?.state === "disqualified") return <Blocked slug={slug} title="You were disqualified from this contest" body="The reason was sent to you by email. If you think it is wrong, reply to that email." />;
   if (shut === "void") return <Blocked slug={slug} title="This attempt was voided" body="An invigilator voided it, with a reason sent to you by email." />;
-  if (gaps.length > 0)
-    return (
-      <Blocked
-        slug={slug}
-        title="This contest cannot be taken on this site yet"
-        body={`Its proctoring asks for ${listOf(gaps)}, which this site cannot do yet. Rather than record you as missing them, it does not open. Nothing about you was recorded here; tell the contest's organisers.`}
-      />
-    );
   if (session === null) {
     // Judged on the server's time (the brief's Date header set it); the server decides again when the lobby enters.
     const entered = registration?.entered === true;

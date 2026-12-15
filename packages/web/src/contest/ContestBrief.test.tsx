@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { returnKey } from "./routes.ts";
-import { at, brief, fakeApi, NOTICE, REGISTERED, renderApp, SESSION_KEY, setWidth, SITE, SLUG, violations } from "./testing.tsx";
+import { at, brief, fakeApi, NOTICE, REGISTERED, renderApp, SESSION_KEY, setWidth, SITE, SLUG, useTestClock, violations } from "./testing.tsx";
 
 /**
  * L2, a contest's brief and registration (CONTEST.md §2.1 step 2): signed out, the sign-in card, and Google's sign-in
@@ -16,6 +16,8 @@ const BRIEF = `GET /practice/${SITE}/proctored-contests/${SLUG}`;
 const REGISTER = `POST /practice/${SITE}/proctored-contests/${SLUG}/registration`;
 
 beforeEach(() => {
+  // The brief counts down to the fixture's contest (13 Dec 2026): read on the day the tests were written, not today.
+  useTestClock();
   localStorage.clear();
   sessionStorage.clear();
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
@@ -23,6 +25,7 @@ beforeEach(() => {
   at(`contest/${SLUG}`);
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
