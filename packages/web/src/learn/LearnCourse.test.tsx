@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TrackItem, TrackView } from "../practice/client.ts";
 import { chaptersOf, courseKey, courseOf } from "./courses.ts";
 import { bilingual, fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
+import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
 import { LAUNCH_SCREENS, LEARN_FULL_KEY } from "./launch.ts";
 import { LAUNCH_STAGES } from "./launch-course.ts";
 import { C, CS } from "./LearnCourse.tsx";
@@ -650,5 +651,67 @@ describe("the shell in launch mode", () => {
     at("?learn_full=0");
     renderLearn(SITE, { launch: "switch" });
     expect(within(nav()).getAllByRole("listitem")).toHaveLength(LAUNCH_SCREENS.length);
+  });
+});
+
+describe("Learn's settings (migration 0097): what the site's staff turned on", () => {
+  const nav = () => screen.getByRole("navigation", { name: en(T.nav) });
+  const hrefs = () => within(nav()).getAllByRole("listitem").map((li) => within(li).getByRole("link").getAttribute("href"));
+  const setting = (id: string, state: "on" | "off" | "soon", signIn = false) => ({ id, state, signIn });
+  const serve = (screens: readonly { id: string; state: string; signIn: boolean }[]) => {
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: { ...DEFAULT_LEARN_CONFIG, screens: [...screens, ...DEFAULT_LEARN_CONFIG.screens.filter((s) => !screens.some((x) => x.id === s.id))] } });
+  };
+
+  it("with the API out of reach, is the default: Aaj, Courses and Contests, and a hidden screen opens Courses", async () => {
+    api.routes["GET /practice/demo/learn-config"] = () => ({ status: 503, body: { error: "unavailable" } });
+    at("/plan");
+    renderLearn(SITE, { launch: "switch" });
+    await waitFor(() => expect(window.location.pathname).toBe(`/practice/${SITE}/courses`));
+    expect(hrefs()).toEqual(LAUNCH_SCREENS.map((id) => `/practice/${SITE}/${id}`));
+    expect(api.calls.some((c) => c.path === "/practice/demo/learn-config")).toBe(true);
+  });
+
+  it("offline, is the default too", async () => {
+    onlineManager.setOnline(false);
+    renderLearn(SITE, { launch: "switch" });
+    expect(hrefs()).toEqual(LAUNCH_SCREENS.map((id) => `/practice/${SITE}/${id}`));
+  });
+
+  it("a screen turned on is offered in the settings' order and opens; the default's are where they were", async () => {
+    serve([setting("aaj", "on"), setting("plan", "on"), setting("courses", "on"), setting("contests", "on")]);
+    at("/plan");
+    renderLearn(SITE, { launch: "switch" });
+    await waitFor(() => expect(hrefs()).toContain(`/practice/${SITE}/plan`));
+    expect(hrefs()).toEqual(["aaj", "plan", "courses", "contests"].map((id) => `/practice/${SITE}/${id}`));
+    // Read before deciding: the plan was not sent to Courses while the settings were on their way.
+    expect(window.location.pathname).toBe(`/practice/${SITE}/plan`);
+  });
+
+  it("a screen marked Soon is offered with the mark, and its page says it is coming, with the way home", async () => {
+    serve([setting("aaj", "on"), setting("courses", "on"), setting("sheet", "soon")]);
+    at("/sheet");
+    const { container } = renderLearn(SITE, { launch: "switch" });
+    expect(await screen.findByRole("heading", { name: en(T.soonTitle) })).toBeInTheDocument();
+    expect(within(nav()).getByRole("link", { name: `DSA sheet ${en(T.soon)}` })).toHaveAttribute("aria-current", "page");
+    expect(within(screen.getByRole("main")).getByRole("link", { name: "Courses" })).toHaveAttribute("href", `/practice/${SITE}/courses`);
+    expect(window.location.pathname).toBe(`/practice/${SITE}/sheet`);
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("a screen that needs a learner asks a visitor to sign in", async () => {
+    localStorage.removeItem(SESSION);
+    serve([setting("aaj", "on"), setting("courses", "on"), setting("contests", "on", true)]);
+    at("/contests");
+    renderLearn(SITE, { launch: "switch" });
+    expect(await screen.findByRole("link", { name: en(D.signIn) })).toHaveAttribute("href", expect.stringContaining("/signin"));
+    expect(screen.queryByRole("heading", { level: 1, name: "Proctored contests" })).not.toBeInTheDocument();
+  });
+
+  it("?learn_full=1 still shows every screen, without reading the settings", () => {
+    serve([setting("aaj", "on")]);
+    at("?learn_full=1");
+    renderLearn(SITE, { launch: "switch" });
+    expect(within(nav()).getAllByRole("listitem")).toHaveLength(LEARN_SCREENS.length);
+    expect(api.calls.some((c) => c.path === "/practice/demo/learn-config")).toBe(false);
   });
 });

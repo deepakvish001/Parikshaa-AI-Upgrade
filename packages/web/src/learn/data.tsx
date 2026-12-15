@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient, type QueryObserverPlaceholderResult, type UseQueryResult } from "@tanstack/react-query";
 import { ErrorState, OfflineBanner, Skeleton, Empty, type SkeletonShape } from "@parikshaa/brand/kit";
+import { DEFAULT_LEARN_CONFIG, normalizeLearnConfig, type LearnConfig } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
 import {
   loadToken,
@@ -258,6 +259,18 @@ export const useSite = (enabled = true): UseQueryResult<Site> => useLearnQuery([
 export const isNotFound = (error: unknown): boolean => error instanceof ApiError && error.status === 404 && error.code === "not_found";
 
 /** How learners may sign in here (Google or not), and whether an address must be confirmed first. Open to anyone. */
+/**
+ * Learn's settings (launch.ts; migration 0097), read once a while (the API lets them be kept 30 s). Until they come,
+ * and when they cannot (the API down, no network, an API from before them), the default: exactly launch mode as it
+ * was before the setting. `settled`: the answer is in, or will not come now; until then a page the default hides
+ * waits rather than being sent home.
+ */
+export function useLearnConfig(enabled = true): { readonly config: LearnConfig; readonly settled: boolean } {
+  const query = useLearnQuery(["learn-config"], (client) => client.learnConfig(), { session: false, enabled, staleTime: 30_000 });
+  const config = useMemo(() => (query.data === undefined ? DEFAULT_LEARN_CONFIG : normalizeLearnConfig(query.data)), [query.data]);
+  return { config, settled: query.data !== undefined || query.isError || query.fetchStatus === "paused" };
+}
+
 export const useSignInOptions = (enabled = true): UseQueryResult<SignInOptions> => useLearnQuery(["sign-in-options"], (client) => client.signInOptions(), { session: false, enabled });
 
 /** The learner's running plan; null when there is none. */

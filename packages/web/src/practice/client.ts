@@ -358,6 +358,11 @@ export class PracticeClient {
     return this.#request("");
   }
 
+  /** Learn's settings (migration 0097): screens on, off or Soon, streak and coin rules. Open; as stored, unchecked (normalizeLearnConfig reads it). */
+  learnConfig(): Promise<unknown> {
+    return this.#request("/learn-config");
+  }
+
   signInOptions(): Promise<SignInOptions> {
     return this.#request("/sign-in-options");
   }

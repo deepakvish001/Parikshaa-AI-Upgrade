@@ -6,10 +6,11 @@ import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { AajBody, AajRail } from "./Aaj.tsx";
 import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type SahayakAbout } from "./context.tsx";
-import { LearnDataProvider, Loading, SoonTag, useAiSoon, useLearnData, useMe, useSignInOptions } from "./data.tsx";
+import { DEFAULT_LEARN_CONFIG, type LearnConfig } from "@parikshaa/core/browser";
+import { LearnDataProvider, Loading, SignedOut, SoonTag, useAiSoon, useLearnConfig, useLearnData, useMe, useSignInOptions } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
-import { COURSE_IDS, courseFromAddress, LAUNCH_HOME, launchModeOn, launchRoute, placeQuery } from "./launch.ts";
+import { COURSE_IDS, courseFromAddress, FULL_CONFIG, homeOf, LAUNCH_HOME, launchRoute, launchShows, learnFullOn, placeQuery, screenSetting } from "./launch.ts";
 import { EDITORIAL_ROUTE, LEARN_GROUPS, LEARN_SCREENS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen } from "./screens.ts";
 import { A, AI, D, fill, T, useLearnLang } from "./text.ts";
 import "./learn.css";
@@ -149,12 +150,15 @@ export function routeOf(site: string, pathname: string): string | null {
   return screenById(rest) === undefined && !isBare(rest) ? null : rest;
 }
 
-/** `launch` decides launch mode for tests; left out, the switch and this device's `learn_full` choice do (launch.ts). */
+/**
+ * `launch` decides for tests: true the default settings (launch mode), false the full app. Left out, this device's
+ * `learn_full` choice and the site's Learn settings do (launch.ts, `GET …/learn-config`).
+ */
 export function LearnApp({ site, launch }: { readonly site: string; readonly launch?: boolean }) {
-  const [inLaunch] = useState(() => launch ?? launchModeOn(window.location.search, deviceStore()));
+  const [forced] = useState<LearnConfig | null>(() => (launch === undefined ? (learnFullOn(window.location.search, deviceStore()) ? FULL_CONFIG : null) : launch ? DEFAULT_LEARN_CONFIG : FULL_CONFIG));
   return (
     <LearnDataProvider site={site}>
-      <Shell site={site} launch={inLaunch} />
+      <Shell site={site} forced={forced} />
     </LearnDataProvider>
   );
 }
@@ -169,19 +173,26 @@ function openingPath(site: string, arrived: ReturnType<typeof useLearnData>["arr
   return window.location.pathname;
 }
 
-function Shell({ site, launch }: { readonly site: string; readonly launch: boolean }) {
+function Shell({ site, forced }: { readonly site: string; readonly forced: LearnConfig | null }) {
   const { lang, t } = useLearnLang();
   const [theme, setTheme] = useLearnTheme();
   const { signedIn, arrived, client } = useLearnData();
+  const read = useLearnConfig(forced === null);
+  const config = forced ?? read.config;
+  const settled = forced !== null || read.settled;
+  const launch = config.launch;
+  const nav = useMemo(() => navScreens(config), [config]);
   const [path, setPath] = useState(() => openingPath(site, arrived, signedIn));
   const asked = routeOf(site, path);
-  // Launch mode shows the course in place of a screen it hides, and the address says so (no step left behind).
-  const route = launch ? launchRoute(asked) : asked;
+  // The settings show the home screen in place of a screen they hide, and the address says so (no step left behind);
+  // until they are read, a screen the default hides waits (`waiting`) rather than being sent home.
+  const waiting = !settled && asked !== null && !launchShows(asked, config);
+  const route = settled ? launchRoute(asked, config) : asked;
   useEffect(() => {
-    if (route === asked || route === null) return;
+    if (!settled || route === asked || route === null) return;
     window.history.replaceState(null, "", `/practice/${site}/${route}${window.location.search}`);
     setPath(window.location.pathname);
-  }, [route, asked, site]);
+  }, [route, asked, site, settled]);
   const [notice, setNotice] = useState<Notice | null>(() => (arrived.signinError !== null && !signedIn ? { tone: "error", text: t(D.googleFailed) } : null));
   // A confirmation link: followed once, and the outcome said.
   useEffect(() => {
@@ -362,14 +373,14 @@ function Shell({ site, launch }: { readonly site: string; readonly launch: boole
         >
           {t(T.skip)}
         </a>
-        {phone ? null : <SideNav route={place} launch={launch} mini={mini} narrow={narrow} setMini={setChosenMini} ai={ai} toggleAi={() => setAi((open) => !open)} openSearch={() => setSearch(true)} />}
+        {phone ? null : <SideNav route={place} launch={launch} nav={nav} mini={mini} narrow={narrow} setMini={setChosenMini} ai={ai} toggleAi={() => setAi((open) => !open)} openSearch={() => setSearch(true)} />}
         <div className="ln-col">
           <TopBar screen={screen} title={title} phone={phone} ai={ai} toggleAi={() => setAi((open) => !open)} openMore={() => setMore(true)} openSearch={() => setSearch(true)} />
           <main id="ln-main" ref={main} tabIndex={-1} className={`ln-main${rail === null ? "" : " ln-has-rail"}`}>
             <div className="ln-page" key={route ?? "none"}>
               {noticeLine}
               <VerifyBanner />
-              <Page route={route} path={path} launch={launch} />
+              {waiting ? <Loading /> : <Page route={route} path={path} config={config} />}
             </div>
             {rail === null ? null : (
               <aside className="ln-rail" aria-label={t(T.rail)}>
@@ -380,8 +391,8 @@ function Shell({ site, launch }: { readonly site: string; readonly launch: boole
         </div>
         {ai ? <SahayakPane phone={phone} about={about ?? here} onClose={() => setAi(false)} /> : null}
         {phone ? <BottomTabs route={place} launch={launch} ai={ai} toggleAi={() => setAi((open) => !open)} more={more} openMore={() => setMore(true)} /> : null}
-        {more ? <MoreSheet route={place} launch={launch} onClose={() => setMore(false)} /> : null}
-        {search ? <SearchDialog launch={launch} onClose={() => setSearch(false)} /> : null}
+        {more ? <MoreSheet route={place} nav={nav} onClose={() => setMore(false)} /> : null}
+        {search ? <SearchDialog nav={nav} onClose={() => setSearch(false)} /> : null}
       </div>
     </LearnProvider>
   );
@@ -392,6 +403,7 @@ function Shell({ site, launch }: { readonly site: string; readonly launch: boole
 function SideNav({
   route,
   launch,
+  nav,
   mini,
   narrow,
   setMini,
@@ -401,6 +413,8 @@ function SideNav({
 }: {
   readonly route: string | null;
   readonly launch: boolean;
+  /** The screens to offer (navScreens). */
+  readonly nav: readonly LearnScreen[];
   readonly mini: boolean;
   readonly narrow: boolean;
   readonly setMini: (mini: boolean) => void;
@@ -443,7 +457,7 @@ function SideNav({
       <div className="ln-side-nav">
         {LEARN_GROUPS.map((group) => {
           const labelId = `${id}-${group.id}`;
-          const screens = navScreens(launch).filter((screen) => screen.group === group.id);
+          const screens = nav.filter((screen) => screen.group === group.id);
           if (screens.length === 0) return null;
           return (
             <div className="ln-side-group" key={group.id}>
@@ -465,6 +479,12 @@ function SideNav({
                     <ScreenLink to={screen.id} className="ln-side-item" current={route === screen.id} {...(mini ? { title: t(screen.title) } : {})}>
                       <screen.icon aria-hidden="true" />
                       {name(t(screen.title))}
+                      {screen.soon === true ? (
+                        <>
+                          {" "}
+                          <span className={mini ? "ln-sr" : "ln-soon"}>{t(T.soon)}</span>
+                        </>
+                      ) : null}
                     </ScreenLink>
                   </li>
                 ))}
@@ -756,8 +776,37 @@ function VerifyBanner() {
   );
 }
 
-function Page({ route, path, launch }: { readonly route: string | null; readonly path: string; readonly launch: boolean }) {
+/** A screen Learn's settings mark "Soon": its name, that it is coming, and the way home. */
+function SoonPage({ id, home }: { readonly id: string; readonly home: string }) {
   const { t } = useLearn();
+  const screen = screenById(id)!;
+  const to = screenById(home);
+  return (
+    <div className="ln-placeholder">
+      <h1 className="ln-page-h1">{t(screen.title)}</h1>
+      <Empty
+        title={t(T.soonTitle)}
+        body={t(T.soonBody)}
+        action={
+          to === undefined ? undefined : (
+            <ScreenLink to={to.id} className="ln-btn ln-btn-pri">
+              {t(to.title)}
+            </ScreenLink>
+          )
+        }
+      />
+    </div>
+  );
+}
+
+function Page({ route, path, config }: { readonly route: string | null; readonly path: string; readonly config: LearnConfig }) {
+  const { t } = useLearn();
+  const { signedIn } = useLearnData();
+  const launch = config.launch;
+  // Learn's settings: a screen marked "Soon" says it is coming; one that needs a learner asks a visitor to sign in.
+  const setting = route === null ? undefined : screenSetting(config, screenOfRoute(route)?.id);
+  if (setting?.state === "soon") return <SoonPage id={setting.id} home={homeOf(config)} />;
+  if (setting?.signIn === true && !signedIn) return <SignedOut title={t(screenById(setting.id)!.title)} />;
   if (route === "aaj" && !launch) return <AajBody />;
   if (route === "aaj" || route === "course" || route === "courses") {
     return <Suspense fallback={<Loading />}>{route === "aaj" ? <LaunchToday /> : route === "course" ? <Course id={null} /> : <Courses />}</Suspense>;
@@ -915,8 +964,8 @@ function BottomTabs({
   );
 }
 
-/** "Aur" on a phone: every screen (in launch mode, the launch screens), by group. */
-function MoreSheet({ route, launch, onClose }: { readonly route: string | null; readonly launch: boolean; readonly onClose: () => void }) {
+/** "Aur" on a phone: every screen Learn's settings offer (navScreens), by group. */
+function MoreSheet({ route, nav, onClose }: { readonly route: string | null; readonly nav: readonly LearnScreen[]; readonly onClose: () => void }) {
   const { t } = useLearn();
   const id = useId();
   return (
@@ -929,7 +978,7 @@ function MoreSheet({ route, launch, onClose }: { readonly route: string | null; 
         </button>
       </div>
       {LEARN_GROUPS.map((group) => {
-        const screens = navScreens(launch).filter((screen) => screen.group === group.id);
+        const screens = nav.filter((screen) => screen.group === group.id);
         if (screens.length === 0) return null;
         return (
           <section key={group.id} className="ln-sheet-group" aria-labelledby={`${id}-${group.id}`}>
@@ -942,6 +991,7 @@ function MoreSheet({ route, launch, onClose }: { readonly route: string | null; 
                   <ScreenLink to={screen.id} className="ln-sheet-item" current={route === screen.id} onFollow={onClose}>
                     <screen.icon aria-hidden="true" />
                     <span>{t(screen.title)}</span>
+                    {screen.soon === true ? <span className="ln-soon">{t(T.soon)}</span> : null}
                   </ScreenLink>
                 </li>
               ))}
@@ -962,13 +1012,13 @@ export function findScreens(query: string, t: (tri: LearnScreen["title"]) => str
   return among.filter((screen) => [...screen.title, t(screen.desc), screen.id].some((text) => text.toLowerCase().includes(q)));
 }
 
-function SearchDialog({ launch, onClose }: { readonly launch: boolean; readonly onClose: () => void }) {
+function SearchDialog({ nav, onClose }: { readonly nav: readonly LearnScreen[]; readonly onClose: () => void }) {
   const { t, go } = useLearn();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
-  const items = findScreens(query, t, navScreens(launch));
+  const items = findScreens(query, t, nav);
   const chosen = items[Math.min(active, items.length - 1)];
   const choose = (screen: LearnScreen) => {
     onClose();
