@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
 import type { ConsoleClient, PracticeComment, PracticeContest, PracticeProblem, PracticeSiteSettings } from "../api.ts";
 import { PracticePanel, type PracticeCan } from "./Practice.tsx";
 
@@ -241,7 +242,7 @@ describe("the practice panel", () => {
     const client = stub();
     show(client, editor);
     const tabs = screen.getAllByRole("tab").map((t) => t.textContent);
-    expect(tabs).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Contests"]);
+    expect(tabs).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog", "Contests"]);
     expect(screen.getByRole("tab", { name: "Problems" })).toHaveAttribute("aria-selected", "true");
     // No bank to copy from, and no site settings asked for.
     expect(await screen.findByText("Stable sort")).toBeInTheDocument();
@@ -351,5 +352,44 @@ describe("finishing the site (ROADMAP §15)", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Problems" }));
     await screen.findByText("Sum of a list");
     expect(screen.queryByRole("button", { name: /Similar code/ })).toBeNull();
+  });
+});
+
+describe("TP1's content pages (S0c stubs)", () => {
+  const withSettings = (peerSolutions: "on" | "off") =>
+    Object.assign(stub(), { learnSettings: vi.fn(async () => ({ config: { ...DEFAULT_LEARN_CONFIG, peerSolutions }, version: 1, updatedAt: null, updatedBy: null })) });
+  const showGroup = (client: ReturnType<typeof stub>, can: PracticeCan = all) =>
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <PracticePanel client={client as unknown as ConsoleClient} can={can} group="content" />
+      </QueryClientProvider>,
+    );
+
+  it("adds Content and Catalog to the content group, each opening its own page; peer solutions only while learners may list them", async () => {
+    const client = withSettings("off");
+    showGroup(client);
+    const tabs = screen.getByRole("tablist", { name: "Content" });
+    await waitFor(() => expect(client.learnSettings).toHaveBeenCalled());
+    expect(within(tabs).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Problems", "Tracks", "Lessons", "Bulk upload", "Problem of the day", "Content", "Catalog"]);
+    await userEvent.click(within(tabs).getByRole("tab", { name: "Content" }));
+    expect(await screen.findByText(/The content manager opens soon/)).toBeInTheDocument();
+    await userEvent.click(within(tabs).getByRole("tab", { name: "Catalog" }));
+    expect(await screen.findByText(/The catalog builder opens soon/)).toBeInTheDocument();
+  });
+
+  it("shows Peer solutions once Learn's settings have them on, and never the picture library before it is set up", async () => {
+    showGroup(withSettings("on"));
+    const tab = await screen.findByRole("tab", { name: "Peer solutions" });
+    expect(screen.queryByRole("tab", { name: "Pictures" })).toBeNull();
+    await userEvent.click(tab);
+    expect(await screen.findByText("Peer-solution moderation opens soon.")).toBeInTheDocument();
+  });
+
+  it("does not ask for Learn's settings without the site's pages, and then leaves Peer solutions out", async () => {
+    const client = withSettings("on");
+    showGroup(client, editor);
+    expect(await screen.findByRole("tab", { name: "Catalog" })).toBeInTheDocument();
+    expect(client.learnSettings).not.toHaveBeenCalled();
+    expect(screen.queryByRole("tab", { name: "Peer solutions" })).toBeNull();
   });
 });

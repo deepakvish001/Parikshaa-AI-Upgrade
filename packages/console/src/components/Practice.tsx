@@ -17,7 +17,8 @@ import { CoinStore, Companies, Experiences, StarterPacks, Stories } from "./Comm
 import { Lessons, PlusAdmin, ProblemOfTheDay, Tracks, TutorEvals } from "./PrepAdmin.tsx";
 // Learn's button, card and eyebrow, in this lazy chunk only (TUF-PARITY-PLAN §3 Step 2).
 import "./learn-kit.css";
-import { CONTENT_TABS, groupTabs, LEARN_GROUPS, tabAllowed, type LearnGroup, type PracticeTab, type PracticeTabCan } from "../learn-nav.ts";
+import { CONTENT_TABS, groupTabs, LEARN_GROUPS, tabAllowed, tabShown, type LearnGroup, type PracticeTab, type PracticeTabCan, type PracticeTabShown } from "../learn-nav.ts";
+import type { ContentRef } from "./Content.tsx";
 
 // Coupons and sales are a manager's, and seldom opened: a chunk of their own.
 const Sales = lazy(() => import("./Sales.tsx").then((m) => ({ default: m.Sales })));
@@ -29,6 +30,24 @@ const BulkUpload = lazy(() => import("./BulkUpload.tsx").then((m) => ({ default:
 const LearnSettings = lazy(() => import("./LearnSettings.tsx").then((m) => ({ default: m.LearnSettings })));
 // Learn's announcements (migration 0098): the line at the top of Learn's pages, in three languages. Beside the settings.
 const LearnAnnouncements = lazy(() => import("./LearnAnnouncements.tsx").then((m) => ({ default: m.LearnAnnouncements })));
+// TP1 (0099, 0100): the catalog builder, the content manager (a list, an item, its editor), the picture library and
+// peer-solution moderation, each a chunk of its own, loaded when its tab opens.
+const Catalog = lazy(() => import("./Catalog.tsx").then((m) => ({ default: m.Catalog })));
+const Content = lazy(() => import("./Content.tsx").then((m) => ({ default: m.Content })));
+const ContentItem = lazy(() => import("./ContentItem.tsx").then((m) => ({ default: m.ContentItem })));
+const ContentEditor = lazy(() => import("./ContentEditor.tsx").then((m) => ({ default: m.ContentEditor })));
+const MediaLibrary = lazy(() => import("./MediaLibrary.tsx").then((m) => ({ default: m.MediaLibrary })));
+const PeerSolutions = lazy(() => import("./PeerSolutions.tsx").then((m) => ({ default: m.PeerSolutions })));
+// ---- TP1 L1 ----
+// ---- end L1 ----
+// ---- TP1 L5a ----
+// ---- end L5a ----
+// ---- TP1 L5b ----
+// ---- end L5b ----
+// ---- TP1 L6 ----
+// ---- end L6 ----
+// ---- TP1 L7 ----
+// ---- end L7 ----
 
 /**
  * A practice site (ROADMAP §15): the organisation's problems at
@@ -58,7 +77,10 @@ const failure = (error: unknown, fallback: string) =>
   error instanceof ConsoleError ? (error.detail ?? (error.problems[0]?.message ?? fallback)) : fallback;
 
 // Every page in one strip, where no group is chosen (the panel on its own, in tests and the gallery).
-const ALL: readonly Tab[] = ["site", "learn", "announcements", "analytics", "problems", "tracks", "lessons", "upload", "potd", "plus", "evals", "sales", "campus", "companies", "experiences", "stories", "store", "contests", "learners", "discussion"];
+const ALL: readonly Tab[] = ["site", "learn", "announcements", "analytics", "problems", "tracks", "lessons", "upload", "potd", "items", "catalog", "pictures", "solutions", "plus", "evals", "sales", "campus", "companies", "experiences", "stories", "store", "contests", "learners", "discussion"];
+
+/** Where the content manager's tab is: its list, an item, or an item's editor (`item` null: a new one). */
+type ContentAt = null | { readonly view: "item"; readonly item: ContentRef } | { readonly view: "edit"; readonly item: ContentRef | null };
 const LABEL = new Map(LEARN_GROUPS.flatMap((g) => g.tabs));
 
 /**
@@ -77,8 +99,16 @@ export function PracticePanel({
   onProctoredContests?: () => void;
 }) {
   const allowed: PracticeTabCan = { content: can.content.read, read: can.read, manage: can.manage, learners: can.readLearners };
-  const tabs = group === undefined ? ALL.filter((name) => tabAllowed(name, allowed)).map((name): readonly [Tab, string] => [name, LABEL.get(name)!]) : groupTabs(group, allowed);
+  // Peer solutions show while Learn's settings let learners list them (read with the site's other pages); the picture
+  // library once the server has pictures set up (lane L7 finds that out).
+  const settings = useQuery({ queryKey: ["practice", "learn-settings"], queryFn: () => client.learnSettings(), enabled: can.read && (group === undefined || group === "content") });
+  const shown: PracticeTabShown = { pictures: false, solutions: settings.data?.config.peerSolutions === "on" };
+  const tabs =
+    group === undefined
+      ? ALL.filter((name) => tabAllowed(name, allowed) && tabShown(name, shown)).map((name): readonly [Tab, string] => [name, LABEL.get(name)!])
+      : groupTabs(group, allowed, shown);
   const [tab, setTab] = useState<Tab>(tabs[0]?.[0] ?? "site");
+  const [content, setContent] = useState<ContentAt>(null);
   return (
     <>
       {group !== undefined && tabs.length < 2 ? null : (
@@ -121,6 +151,32 @@ export function PracticePanel({
         </Suspense>
       ) : null}
       {tab === "potd" ? <ProblemOfTheDay client={client} can={can.content} /> : null}
+      {tab === "items" ? (
+        <Suspense fallback={<p className="notice">Loading…</p>}>
+          {content === null ? (
+            <Content client={client} can={can.content} onOpen={(item) => setContent({ view: "item", item })} />
+          ) : content.view === "item" ? (
+            <ContentItem client={client} can={can.content} item={content.item} onEdit={() => setContent({ view: "edit", item: content.item })} onBack={() => setContent(null)} />
+          ) : (
+            <ContentEditor client={client} can={can.content} item={content.item} onDone={() => setContent(content.item === null ? null : { view: "item", item: content.item })} />
+          )}
+        </Suspense>
+      ) : null}
+      {tab === "catalog" ? (
+        <Suspense fallback={<p className="notice">Loading…</p>}>
+          <Catalog client={client} can={can.content} />
+        </Suspense>
+      ) : null}
+      {tab === "pictures" ? (
+        <Suspense fallback={<p className="notice">Loading…</p>}>
+          <MediaLibrary client={client} can={can.content} />
+        </Suspense>
+      ) : null}
+      {tab === "solutions" ? (
+        <Suspense fallback={<p className="notice">Loading…</p>}>
+          <PeerSolutions client={client} can={can.content} />
+        </Suspense>
+      ) : null}
       {tab === "plus" ? <PlusAdmin client={client} canManage={can.manage} /> : null}
       {tab === "evals" ? <TutorEvals client={client} /> : null}
       {tab === "analytics" ? (
