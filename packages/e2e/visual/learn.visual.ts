@@ -140,11 +140,11 @@ async function open(page: Page, path: string, theme: "light" | "dark", signedIn 
   if (path === "/onboarding") await expect(page.getByRole("button", { name: /^DSA for placements/ })).toBeVisible();
   // A problem's workspace (not its editorial's own page, which has no editor: lane 2F checks that page itself).
   if (path.startsWith("/problems/") && !path.endsWith("/editorial")) {
-    // The editor's own chunk, and the hint (in the problem pane, a hidden tab on a phone).
+    // The editor's own chunk, and the problem's extras' (in the problem pane, a hidden tab on a phone): since TP1 L4b
+    // the author's hints come with the problem, free, and the statement ends with its foot (likes; the stopwatch in
+    // the focus bar reads 0:00 under the fixed clock).
     await expect(page.locator(".cm-content")).toContainText(site === SQL ? "SELECT" : "n = int(input())");
-    // Hint 1 is a button when its author wrote it (free); otherwise, while Sahayak's AI is coming soon (142t),
-    // the ladder shows "Hint 1 · Coming soon in paid plan" as text.
-    await expect(page.locator(".lw-hint-next, .lw-hint-soon")).toHaveCount(1);
+    await expect(page.locator(".lw-foot")).toHaveCount(1);
   }
   await page.waitForLoadState("networkidle");
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset["theme"])).toBe(theme);
