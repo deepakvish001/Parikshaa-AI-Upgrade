@@ -70,20 +70,44 @@ describe("popular topics", () => {
     { tag: "dp", problems: 30, solvedSince: 120 },
     { tag: "hash-map", problems: 12, solvedSince: 40 },
     { tag: "graphs", problems: 0, solvedSince: 0 },
-    ...Array.from({ length: 10 }, (_, i) => ({ tag: `t${i}`, problems: 1, solvedSince: 0 })),
+    // The rest of the patterns, by one of their words each.
+    ...["two-pointers", "window", "binary-search", "prefix-sum", "stack", "heap", "sorting", "greedy", "trees", "math"].map((tag) => ({ tag, problems: 1, solvedSince: 0 })),
   ];
 
-  it("names a tag by the pattern that holds it, else by its words", () => {
+  it("names a tag by the pattern that holds it; a tag no pattern holds is not a topic", () => {
     expect(topicLabel("dp", DEFAULT_LEARN_CONFIG)).toBe("Dynamic programming");
-    expect(topicLabel("bit-tricks", DEFAULT_LEARN_CONFIG)).toBe("Bit tricks");
+    expect(topicLabel("bit-tricks", DEFAULT_LEARN_CONFIG)).toBeNull();
   });
 
-  it("with no list from staff: the eight most practised with problems, solvers through the floor, each linking to practice", () => {
+  it("with no list from staff: the eight most practised patterns with problems, solvers through the floor, each linking to practice", () => {
     const topics = popularTopics(counts, DEFAULT_LEARN_CONFIG);
     expect(topics).toHaveLength(8);
     expect(topics[0]).toEqual({ tag: "dp", label: "Dynamic programming", problems: 30, lessons: null, minutes: null, solvedLast30d: 120, path: "practice?topic=dp" });
     expect(topics[1]).toMatchObject({ tag: "hash-map", label: "Hashing and counting", solvedLast30d: null });
     expect(topics.map((t) => t.tag)).not.toContain("graphs");
+  });
+
+  it("ranks only real topics: never a stage, a subject or a bundle's fine labels, and each pattern once", () => {
+    // The tags of the imported launch bundles (content/launch/S0, S1): stage and subject first, then fine labels.
+    const bundle: readonly TopicCount[] = [
+      { tag: "s0", problems: 74, solvedSince: 300 },
+      { tag: "output", problems: 48, solvedSince: 200 },
+      { tag: "dsa", problems: 42, solvedSince: 180 },
+      { tag: "print-exact-format", problems: 41, solvedSince: 170 },
+      { tag: "strings", problems: 20, solvedSince: 90 },
+      { tag: "debugging", problems: 18, solvedSince: 80 },
+      { tag: "hello-world", problems: 10, solvedSince: 60 },
+      { tag: "string", problems: 6, solvedSince: 30 },
+      { tag: "sorting", problems: 4, solvedSince: 20 },
+      { tag: "off-by-one", problems: 12, solvedSince: 10 },
+    ];
+    expect(popularTopics(bundle, { ...DEFAULT_LEARN_CONFIG, socialProofFloor: 1 }).map((t) => [t.tag, t.label, t.path])).toEqual([
+      ["strings", "Strings", "practice?topic=strings"],
+      ["sorting", "Sorting", "practice?topic=sorting"],
+    ]);
+    // Staff's patterns decide what counts: a pattern for debugging makes it a topic.
+    const debugging = { ...DEFAULT_LEARN_CONFIG, patterns: [...DEFAULT_LEARN_CONFIG.patterns, { name: "Debugging", words: ["debugging", "off-by-one"] }] };
+    expect(popularTopics(bundle, debugging).map((t) => t.label)).toEqual(["Strings", "Debugging", "Sorting"]);
   });
 
   it("with a list from staff: their order and words, leaving out a topic with no problems", () => {
@@ -131,8 +155,8 @@ describe("GET /counts and /topics", () => {
     const site = await app.inject({ method: "PUT", url: "/practice-admin/site", headers: bearer(owner), payload: { slug: "nit-practice", title: "NIT Practice", welcome: "", open: true } });
     expect(site.statusCode, site.payload).toBe(200);
     for (const [stem, tags] of [
-      ["Two sum", ["Arrays", "Hash map"]],
-      ["Max subarray", ["arrays", "dp"]],
+      ["Two sum", ["S0", "Arrays", "Hash map"]],
+      ["Max subarray", ["s0", "arrays", "dp"]],
     ] as const) {
       const q = await app.inject({ method: "POST", url: "/bank", headers: bearer(owner), payload: { question: { kind: "mcq", stem, maxScore: 1, rubric: [], options: ["a", "b"], correctIndex: 1 }, difficulty: "easy", tags } });
       expect(q.statusCode, q.payload).toBe(201);
@@ -153,13 +177,13 @@ describe("GET /counts and /topics", () => {
   });
 
   it("serves the most practised topics with a practice link, and staff's own list in their order", async () => {
-    const computed = (await app.inject({ method: "GET", url: `${S}/topics` })).json() as { topics: { tag: string; problems: number; path: string }[] };
-    expect(computed.topics.map((t) => [t.tag, t.problems])).toEqual([
-      ["arrays", 2],
-      ["dp", 1],
-      ["hash-map", 1],
+    const computed = (await app.inject({ method: "GET", url: `${S}/topics` })).json() as { topics: { tag: string; label: string; problems: number; path: string }[] };
+    // The stage ("s0") and a tag no pattern holds ("arrays") are not topics, however many problems carry them.
+    expect(computed.topics.map((t) => [t.tag, t.label, t.problems])).toEqual([
+      ["dp", "Dynamic programming", 1],
+      ["hash-map", "Hashing and counting", 1],
     ]);
-    expect(computed.topics[0]?.path).toBe("practice?topic=arrays");
+    expect(computed.topics[0]?.path).toBe("practice?topic=dp");
     const config = { ...DEFAULT_LEARN_CONFIG, socialProofFloor: 1, popularTopics: [{ tag: "dp", label: "DP first" }] };
     const saved = await app.inject({ method: "PUT", url: "/practice-admin/learn-config", headers: bearer(owner), payload: { config, version: 0 } });
     expect(saved.statusCode, saved.payload).toBe(200);

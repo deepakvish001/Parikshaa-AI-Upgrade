@@ -9,9 +9,10 @@ import type { LearnCounts, LearnCountsStore, PracticeSite, TopicCount } from "@p
  * The raw numbers are read once per COUNTS_CACHE_MS per organisation (a failed read is not kept); the floor is
  * applied on every answer, so a floor staff change shows at once. Topics: staff's list (learn-config
  * `popularTopics`) in their order, each with its published problems (one with none is left out: it would open an
- * empty list); with no list, the TOPICS_SHOWN tags most practised in TOPIC_WINDOW_DAYS, named by the pattern whose
- * words hold the tag (learn-config `patterns`), else by the tag itself. Lessons and minutes per topic wait for the
- * catalog to tag them (null).
+ * empty list); with no list, the TOPICS_SHOWN patterns most practised in TOPIC_WINDOW_DAYS (learn-config `patterns`,
+ * which staff edit), each named by the pattern and opening its most practised tag word. Only a tag a pattern holds
+ * can rank: a problem's tags also carry its stage ("s0"), its subject and fine bundle labels ("print-exact-format"),
+ * which are not topics. Lessons and minutes per topic wait for the catalog to tag them (null).
  */
 
 /** The counts are kept this long per organisation. */
@@ -94,12 +95,9 @@ export class LearnHome {
   }
 }
 
-/** A tag as Learn names it with no label from staff: the pattern whose words hold it, else its words ("hash-map": "Hash map"). */
-export function topicLabel(tag: string, config: Pick<LearnConfig, "patterns">): string {
-  const pattern = config.patterns.find((p) => p.words.includes(tag));
-  if (pattern !== undefined) return pattern.name;
-  const words = tag.replace(/-/g, " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
+/** A tag as Learn names it with no label from staff: the pattern whose words hold it; null when no pattern does (not a topic). */
+export function topicLabel(tag: string, config: Pick<LearnConfig, "patterns">): string | null {
+  return config.patterns.find((p) => p.words.includes(tag))?.name ?? null;
 }
 
 /** The dashboard's topics from the raw counts (most practised first) and the setting; see LearnHome. */
@@ -120,8 +118,15 @@ export function popularTopics(counts: readonly TopicCount[], config: Pick<LearnC
       return count === undefined || count.problems === 0 ? [] : [view(count, topic.label)];
     });
   }
-  return counts
-    .filter((c) => c.problems > 0)
-    .slice(0, TOPICS_SHOWN)
-    .map((c) => view(c, topicLabel(c.tag, config)));
+  // Most practised first (the store's order): each pattern once, by its most practised word.
+  const seen = new Set<string>();
+  const picked: PopularTopicView[] = [];
+  for (const count of counts) {
+    if (picked.length === TOPICS_SHOWN) break;
+    const label = count.problems > 0 ? topicLabel(count.tag, config) : null;
+    if (label === null || seen.has(label)) continue;
+    seen.add(label);
+    picked.push(view(count, label));
+  }
+  return picked;
 }
