@@ -108,6 +108,13 @@ export const CLOCK_KEEP_MS = 5_000;
 export const BOARD_PAGE = 100;
 /** The learner's list, at most. */
 const LIST_LIMIT = 100;
+/** Invitations: a list up to INVITE_NOW is mailed before the request answers, a longer one after; INVITE_BATCH at a time; sent again by hand at most once per INVITE_GAP_MS. */
+const INVITE_NOW = 50;
+const INVITE_BATCH = 10;
+const INVITE_GAP_MS = 10 * 60_000;
+
+/** What sending a contest's invitations did: `queued` were still on their way when the request answered. */
+export type InvitesSent = { readonly sent: number; readonly failed: number; readonly mailer: boolean; readonly queued: number };
 /** The attempts whose runs' time one process keeps (a number each): a few contests' worth. */
 const RUN_MS_KEPT = 20_000;
 /** A guardian's link works this long (§12.2). */
@@ -286,6 +293,8 @@ export class ContestService {
   readonly #codes: InviteCodes;
   readonly #boards: BoardCache<BoardView>;
   readonly #clocks: ContestClocks;
+  /** When each contest's invitations were last sent again by hand (`orgId:contestId`), for INVITE_GAP_MS. */
+  readonly #invitedAt = new Map<string, number>();
   readonly #budget: number;
   /**
    * Runs' runner time per attempt, in this process (§5.3): a Run leaves no row (attempt_code_counters keeps counts, not
@@ -398,7 +407,7 @@ export class ContestService {
   }
 
   /**
-   * Change a contest (§5.2 #4). Once scheduled its times, scoring and lab need content:publish; once its lobby has opened
+   * Change a contest (§5.2 #4). Once scheduled its times, scoring, lab, eligibility and visibility need content:publish; once its lobby has opened
    * (an attempt exists) nothing that changes its exam may change (409 exam_frozen).
    */
   async update(actor: Actor, id: string, patch: ContestPatchInput, ip: string) {
@@ -409,7 +418,7 @@ export class ContestService {
     const sensitive =
       labNetworks !== undefined ||
       startTogether !== undefined ||
-      (["startsAt", "endsAt", "lobbyMinutes", "lateEntryMinutes", "registrationOpensAt", "registrationClosesAt", "scoring", "penaltyMinutes", "wrongPenaltyPoints", "freezeMinutes", "rated", "feedback", "maxSubmitsPerProblem", "languages"] as const).some(
+      (["startsAt", "endsAt", "lobbyMinutes", "lateEntryMinutes", "registrationOpensAt", "registrationClosesAt", "scoring", "penaltyMinutes", "wrongPenaltyPoints", "freezeMinutes", "rated", "feedback", "maxSubmitsPerProblem", "languages", "eligibility", "visibility"] as const).some(
         (k) => rest[k] !== undefined,
       ) ||
       proctoring !== undefined;
@@ -451,6 +460,14 @@ export class ContestService {
       this.forgetClock(actor.orgId, after.examId);
     }
     await this.#o.exams.recordAudit(actor, "contest.changed", id, { before: settingsOf(before), after: settingsOf(after) });
+    // Addresses added to a scheduled contest's list are invited now, each once: those already on it were at scheduling.
+    if (after.state === "scheduled" && after.eligibility.kind === "list") {
+      const had = new Set(before.eligibility.kind === "list" ? before.eligibility.emails.map(normalEmail) : []);
+      const added = after.eligibility.emails.filter((e) => !had.has(normalEmail(e)));
+      if (added.length > 0) {
+        await this.#invite(actor, after, added, { added: added.length });
+      }
+    }
     return this.#view(actor.orgId, after);
   }
 
@@ -682,6 +699,7 @@ export class ContestService {
     if (moved === null) throw new ContestError(409, "stale", "The contest changed while it was being scheduled");
     this.forgetClock(actor.orgId, contest.examId);
     await this.#o.exams.recordAudit(actor, "contest.scheduled", id, { startsAt: moved.startsAt, endsAt: moved.endsAt });
+    if (moved.eligibility.kind === "list") await this.#invite(actor, moved, moved.eligibility.emails, { scheduled: true });
     return this.#view(actor.orgId, moved);
   }
 
@@ -768,6 +786,79 @@ export class ContestService {
     const told = await this.#tell(actor.orgId, moved, `New time: ${moved.title}`, `${moved.title} now starts at ${ist(moved.startsAt)} (IST), ${minutes} minutes later.\n\n${reason}`);
     await this.#o.exams.recordAudit(actor, "contest.postponed", id, { minutes, reason, startsAt: moved.startsAt, extended: extended.extended, notExtended: extended.failed.length, told });
     return this.#view(actor.orgId, moved);
+  }
+
+  /**
+   * Invite a scheduled list-contest's addresses again (the console's Send again): every address on its list, mailed once
+   * each (best effort). The contest shows in Learn to each of them once they sign in with that address, mailed or not.
+   */
+  async sendInvites(actor: Actor, id: string): Promise<InvitesSent> {
+    this.#require(actor, "content:publish");
+    const contest = await this.#get(actor, id);
+    if (contest.state !== "scheduled") throw new ContestError(409, "invalid_state", `Invitations go out for a scheduled contest; this one is ${contest.state}`);
+    if (contest.eligibility.kind !== "list") throw new ContestError(409, "not_a_list", "Only a contest for a list of addresses sends invitations");
+    // Once per contest every INVITE_GAP_MS: repeated clicks do not mail the whole list again and again.
+    const key = `${actor.orgId}:${id}`;
+    const last = this.#invitedAt.get(key);
+    const now = this.#now();
+    if (last !== undefined && now - last < INVITE_GAP_MS) {
+      const minutes = Math.ceil((INVITE_GAP_MS - (now - last)) / 60_000);
+      throw new ContestError(429, "invites_too_soon", `Invitations were sent a moment ago: try again in ${minutes} minute${minutes === 1 ? "" : "s"}`, { retryAfterMinutes: minutes });
+    }
+    this.#invitedAt.set(key, now);
+    return this.#invite(actor, contest, contest.eligibility.emails, { again: true });
+  }
+
+  /**
+   * Email each address its invitation (audited as contest.invited when done). A short list is sent before this returns;
+   * a long one (over INVITE_NOW addresses) is sent after, in the background, so a schedule or a save never waits on
+   * thousands of emails: `queued` says how many are on their way.
+   */
+  async #invite(actor: Actor, contest: ContestRecord, emails: readonly string[], detail: Readonly<Record<string, unknown>>): Promise<InvitesSent> {
+    if (this.#o.mailer === null) return { sent: 0, failed: 0, mailer: false, queued: 0 };
+    const unique = [...new Map(emails.map((e) => [normalEmail(e), e.trim()])).values()];
+    const send = async () => {
+      const done = await this.#mailInvites(actor.orgId, contest, unique);
+      await this.#o.exams.recordAudit(actor, "contest.invited", contest.id, { ...detail, invited: done.sent, notInvited: done.failed });
+      return done;
+    };
+    if (unique.length <= INVITE_NOW) return { ...(await send()), mailer: true, queued: 0 };
+    void send().catch((error: unknown) => this.#o.warn?.(`Sending a contest's invitations failed: ${error instanceof Error ? error.message : String(error)}`));
+    return { sent: 0, failed: 0, mailer: true, queued: unique.length };
+  }
+
+  /**
+   * Email each address its invitation: the contest, its time in IST and its link on the organisation's practice site.
+   * Best effort: a failed address is counted and warned of, never fatal. INVITE_BATCH at a time.
+   */
+  async #mailInvites(orgId: OrgId, contest: ContestRecord, emails: readonly string[]): Promise<{ sent: number; failed: number }> {
+    const mailer = this.#o.mailer;
+    if (mailer === null) return { sent: 0, failed: 0 };
+    const site = await this.#o.practiceStore.siteOf(orgId);
+    const base = this.#o.publicUrl.replace(/\/$/, "");
+    const link = site === null ? base : `${base}/practice/${encodeURIComponent(site.slug)}/contest/${encodeURIComponent(contest.slug)}`;
+    const text = [
+      `You are invited to ${contest.title}.`,
+      `It starts at ${ist(contest.startsAt)} (IST) and ends at ${ist(contest.endsAt)} (IST).`,
+      `Sign in with this email address to see it in your contests and register:\n${link}`,
+      "If you did not expect this, you can ignore this email.",
+    ].join("\n\n");
+    let sent = 0;
+    let failed = 0;
+    for (let i = 0; i < emails.length; i += INVITE_BATCH) {
+      await Promise.all(
+        emails.slice(i, i + INVITE_BATCH).map(async (to) => {
+          try {
+            await mailer.send(emailOf(to, `Invitation: ${contest.title}`, text));
+            sent += 1;
+          } catch (error) {
+            failed += 1;
+            this.#o.warn?.(`A contest invitation failed: ${error instanceof Error ? error.message : String(error)}`);
+          }
+        }),
+      );
+    }
+    return { sent, failed };
   }
 
   /** Email those registered (best effort: the contest's page says the same). How many were told. */
@@ -1201,18 +1292,36 @@ export class ContestService {
     return practiceLearner(access.site.orgId, access.learner?.id ?? null);
   }
 
-  /** The contest a learner reaches by its slug (never a draft or a cancelled one), with its full row from staff's scope. */
+  /**
+   * The contest a learner reaches by its slug (never a draft or a cancelled one), with its full row from staff's scope.
+   * A contest for a list of addresses, some domains or a class shows only to a signed-in learner with a confirmed email
+   * the rule lets in (or who registered while it did): signed out, the page asks them to sign in with the invited address;
+   * email not confirmed, to confirm it; anyone else finds no contest at that address (404), its title and times included.
+   */
   async #bySlug(access: LearnerAccess, slug: string): Promise<ContestRecord> {
     const seen = await this.#contests.bySlug(this.#learnerScope(access), slug);
     if (seen === null) throw notFound();
     const contest = await this.#contests.get(staffScope(access.site.orgId), seen.id);
     if (contest === null) throw notFound();
+    if (contest.eligibility.kind !== "open") {
+      const learner = access.learner;
+      if (learner === null) throw new ContestError(403, "invited_only", "This contest is for invited learners: sign in with the email address you were invited with");
+      if (!learner.emailVerified) throw new ContestError(403, "email_not_verified", "Confirm your email address first: open the link we sent you");
+      if ((await this.#eligibility(access.site.orgId, contest.eligibility, learner)) === null) {
+        const registered = await this.#contests.registration(this.#learnerScope(access), contest.id, learner.id);
+        if (registered === null) throw notFound();
+      }
+    }
     return contest;
   }
 
   async learnerList(access: LearnerAccess) {
     const orgId = access.site.orgId;
-    const listed = await this.#contests.learnerList(this.#learnerScope(access), LIST_LIMIT);
+    // A contest for a list of addresses, some domains or a class shows to a signed-in learner it lets in, even when its
+    // invitation email never came; the rule's lists stay in the database (contest-store learnerList).
+    // Only a confirmed address counts: anyone can sign up with an invited address without owning it.
+    const who = access.learner === null || !access.learner.emailVerified ? null : { email: access.learner.email, classIds: await this.#contests.classIdsOf(staffScope(orgId), access.learner.email) };
+    const listed = await this.#contests.learnerList(this.#learnerScope(access), LIST_LIMIT, who);
     const counts = await this.#contests.counts(staffScope(orgId), listed.map((c) => c.id));
     const mine = access.learner === null ? new Map<string, RegistrationRecord>() : await this.#contests.registrationsOf(this.#learnerScope(access), access.learner.id);
     return {
@@ -1288,7 +1397,7 @@ export class ContestService {
       rulesVersion: rulesVersionOf(rules),
       signals: signalsOf(policy),
       notice: await this.#noticeOf(orgId, contest, policy),
-      eligibility: { kind: contest.eligibility.kind, eligible: access.learner === null ? null : (await this.#eligibility(orgId, contest.eligibility, access.learner)) !== null },
+      eligibility: { kind: contest.eligibility.kind, eligible: access.learner === null ? null : access.learner.emailVerified && (await this.#eligibility(orgId, contest.eligibility, access.learner)) !== null },
       adultsOnly: contest.adultsOnly,
       capacity: contest.capacity,
       registered: counts.registered,
@@ -2132,6 +2241,9 @@ export function maskContact(channel: "email" | "phone", contact: string): string
 /** HMAC-SHA256 under a key derived from the server's key for this use alone, hex. */
 const createHmacHex = (key: string, text: string): string =>
   createHmac("sha256", createHmac("sha256", key).update("parikshaa-guardian-links").digest()).update(text).digest("hex");
+
+/** An address as a list compares it: trimmed, without case. */
+const normalEmail = (email: string): string => email.trim().toLowerCase();
 
 /** A plain email: its text, and the same as HTML, each paragraph escaped. */
 function emailOf(to: string, subject: string, text: string) {

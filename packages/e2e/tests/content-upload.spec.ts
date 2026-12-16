@@ -60,7 +60,7 @@ test("a bundle uploaded in the console is checked on the runner, published by a 
 
   // Two-step sign-in is on: the console asks for a code after the password.
   await consoleSignIn(page, site, site.recoveryCode);
-  await page.getByRole("navigation", { name: "Account" }).getByRole("button", { name: "Practice", exact: true }).click();
+  await page.getByRole("navigation", { name: "Account" }).getByRole("button", { name: "Content", exact: true }).click();
   await page.getByRole("tab", { name: "Bulk upload", exact: true }).click();
   await expect(page.getByRole("region", { name: "Uploads" })).toContainText("No bundles uploaded yet");
 

@@ -1,9 +1,9 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Search } from "lucide-react";
 import { Dialog, useToast } from "@parikshaa/brand/ui";
-import type { ProctoringPolicy } from "@parikshaa/core/browser";
-import type { ConsoleClient } from "../api.ts";
+import type { ProctoringPolicy, Question } from "@parikshaa/core/browser";
+import type { ConsoleClient, Difficulty, PracticeProblem } from "../api.ts";
 import type {
   Contest,
   ContestApi,
@@ -104,7 +104,8 @@ const blankForm = (rules: ContestRules): Form => ({
   slug: "",
   description: "",
   visibility: "listed",
-  rated: true,
+  // Unrated by default: the practice bank's coding problems are mostly published, and only an unrated contest takes those.
+  rated: false,
   startsAt: "",
   length: "120",
   lobbyMinutes: "30",
@@ -794,11 +795,52 @@ function Rules({ form: f, set, problems: p }: { form: Form; set: Setter; problem
 }
 
 const SECONDS = [null, 30, 60, 120, 300] as const;
+/** Exits from full screen that submit: the server takes 2 to 20 (core `proctoringProblems`). */
+const AUTO_SUBMIT_AT = [2, 3, 5, 10, 15, 20] as const;
+/** Custom's starting points below Standard: the browser recorded and nothing asked of the candidate, or nothing at all. */
+const RECORD_ONLY: ProctoringPolicy = {
+  identity: false,
+  snapshotEverySeconds: null,
+  browserEvents: true,
+  screenShare: false,
+  audio: false,
+  fullscreen: { enforce: false, autoSubmitAfter: null },
+  clipboard: "record",
+  blockKeys: false,
+  devtools: false,
+  faceCheck: false,
+  screenSnapshotEverySeconds: null,
+  singleDevice: false,
+  thirdEye: null,
+};
+const NO_PROCTORING: ProctoringPolicy = { ...RECORD_ONLY, browserEvents: false };
+
+/** Each check of a policy, as Required (asked of the candidate or enforced), Recorded (kept for a person), or Off. */
+export function customSummary(p: ProctoringPolicy): readonly (readonly [string, "Required" | "Recorded" | "Off"])[] {
+  const on = (v: boolean, as: "Required" | "Recorded") => (v ? as : "Off");
+  return [
+    ["Photo ID", on(p.identity, "Required")],
+    ["Camera photos", on(p.snapshotEverySeconds !== null, "Recorded")],
+    ["Face check", on(p.faceCheck === true, "Recorded")],
+    ["Talking", on(p.audio === true, "Recorded")],
+    ["Whole screen shared", on(p.screenShare === true, "Required")],
+    ["Full screen", on(p.fullscreen?.enforce === true, "Required")],
+    ["Tabs, copies and pastes", on(p.browserEvents, "Recorded")],
+    ["Pastes from outside", p.clipboard === "block_outside" ? "Required" : "Off"],
+    ["Keys refused", on(p.blockKeys === true, "Required")],
+    ["Developer tools", on(p.devtools === true, "Recorded")],
+    ["One device", on(p.singleDevice === true, "Required")],
+    ["Phone camera", on((p.thirdEye ?? null) !== null, "Recorded")],
+  ];
+}
 const every = (s: number | null) => (s === null ? "None" : s < 60 ? `Every ${s} seconds` : `Every ${s / 60} minute${s === 60 ? "" : "s"}`);
 
 function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: Form; set: Setter; problems: Problems; rules: ContestRules; minReviewers: number | undefined }) {
   const policy = f.proctoring;
   const preset = rules.presetOf(policy);
+  // Custom is chosen, not only fallen into: once chosen it stays, even when the checks happen to match a level.
+  const [chosen, setChosen] = useState(preset === "custom");
+  const custom = chosen || preset === "custom";
   const put = (next: Partial<ProctoringPolicy>) => set("proctoring", { ...policy, ...next });
   const check = (id: string, label: string, value: boolean, onChange: (v: boolean) => void, note?: string, disabled = false) => (
     <div className="ct-toggle">
@@ -819,9 +861,19 @@ function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: 
         <div className="ct-presets" role="radiogroup" aria-label="Level">
           {(["standard", "strict", "maximum"] as const).map((name) => {
             const off = name === "maximum" && !THIRD_EYE_READY;
+            const on = !custom && preset === name;
             return (
-              <label key={name} className={`ct-preset${preset === name ? " on" : ""}${off ? " off" : ""}`}>
-                <input type="radio" name="ct-preset" checked={preset === name} disabled={off} onChange={() => set("proctoring", rules.presets[name])} />
+              <label key={name} className={`ct-preset${on ? " on" : ""}${off ? " off" : ""}`}>
+                <input
+                  type="radio"
+                  name="ct-preset"
+                  checked={on}
+                  disabled={off}
+                  onChange={() => {
+                    setChosen(false);
+                    set("proctoring", rules.presets[name]);
+                  }}
+                />
                 <strong>
                   {PRESET_WORDS[name]}
                   {off ? <span className="pill">Soon</span> : null}
@@ -830,8 +882,38 @@ function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: 
               </label>
             );
           })}
+          <label className={`ct-preset${custom ? " on" : ""}`}>
+            <input type="radio" name="ct-preset" checked={custom} onChange={() => setChosen(true)} />
+            <strong>Custom</strong>
+            <span className="notice small">Choose each check yourself: camera, screen, browser and phone, one by one.</span>
+          </label>
         </div>
-        {preset === "custom" ? <p className="notice small">Custom: changed from a level, field by field.</p> : null}
+        {custom ? (
+          <div className="ct-custom" role="group" aria-label="Start custom from">
+            <p className="notice small">Custom: changed from a level, field by field.</p>
+            <p className="notice small">Start from a level&apos;s checks or from none, then turn each one on or off below.</p>
+            <div className="row">
+              {(["standard", "strict"] as const).map((name) => (
+                <button key={name} type="button" className="secondary" onClick={() => set("proctoring", rules.presets[name])}>
+                  {PRESET_WORDS[name]}&apos;s checks
+                </button>
+              ))}
+              <button type="button" className="secondary" onClick={() => set("proctoring", RECORD_ONLY)}>
+                Only record the browser
+              </button>
+              <button type="button" className="secondary" onClick={() => set("proctoring", NO_PROCTORING)}>
+                No checks
+              </button>
+            </div>
+            <ul className="ct-custom-sum" aria-label="Checks chosen">
+              {customSummary(policy).map(([what, state]) => (
+                <li key={what}>
+                  {what}: <span className={`pill${state === "Off" ? "" : state === "Required" ? " attention" : " ok"}`}>{state}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </fieldset>
       <div className="ct-toggle-groups">
         <fieldset>
@@ -898,7 +980,7 @@ function Proctoring({ form: f, set, problems: p, rules, minReviewers }: { form: 
               onChange={(e) => put({ fullscreen: { enforce: true, autoSubmitAfter: e.target.value === "null" ? null : Number(e.target.value) } })}
             >
               <option value="null">Never</option>
-              {[3, 5, 10].map((n) => (
+              {AUTO_SUBMIT_AT.map((n) => (
                 <option key={n} value={String(n)}>
                   At {n} exits
                 </option>
@@ -1006,7 +1088,12 @@ function Eligibility({ client, form: f, set, problems: p }: { client: ConsoleCli
         </Field>
       ) : null}
       {f.eligibility === "list" ? (
-        <Field id="ct-emails" label="Addresses" note={`One a line, or pasted from a spreadsheet's column. ${plural(lines(f.emails).length, "address", "addresses")}.`} problem={p["emails"]}>
+        <Field
+          id="ct-emails"
+          label="Addresses"
+          note={`One a line, or pasted from a spreadsheet's column. ${plural(lines(f.emails).length, "address", "addresses")}. Only these may take it and see it: when it is scheduled each is emailed an invitation (one added later gets its own), and sees it in Learn's contests once signed in with that address, even if the email never arrives. Listed or unlisted, nobody else sees it.`}
+          problem={p["emails"]}
+        >
           {(a) => <textarea {...a} value={f.emails} onChange={(e) => set("emails", e.target.value)} />}
         </Field>
       ) : null}
@@ -1142,7 +1229,7 @@ function ProblemsStep({
           <ProblemRow key={p.letter} api={api} contest={contest} problem={p} can={can} rules={rules} readOnly={readOnly} onChange={onChange} />
         ))}
       </ul>
-      {readOnly || !can.readContent ? null : <Pool api={api} client={client} contest={contest} rated={rated} onChange={onChange} />}
+      {readOnly || !can.readContent ? null : <Pool api={api} client={client} contest={contest} unsavedRated={rated} onChange={onChange} />}
     </>
   );
 }
@@ -1347,12 +1434,34 @@ function CheckPanel({ api, contest, letter }: { api: ContestApi; contest: Contes
   );
 }
 
-/** The practice bank, with what may go into this contest marked (§1.1): published or contest problems only when unrated. */
-function Pool({ api, client, contest, rated, onChange }: { api: ContestApi; client: ConsoleClient; contest: Contest; rated: boolean; onChange: (c: Contest) => void }) {
+const POOL_PAGE = 50;
+const LEVEL_WORDS: Readonly<Record<Difficulty, string>> = { easy: "Easy", medium: "Medium", hard: "Hard" };
+const LANGUAGE_WORDS: Readonly<Record<string, string>> = { cpp: "C++", c: "C", java: "Java", python: "Python", javascript: "JavaScript", typescript: "TypeScript", go: "Go", rust: "Rust", sql: "SQL", csharp: "C#", kotlin: "Kotlin" };
+
+/** A coding question's facts, for the picker: languages, how many tests, its limits. */
+export function poolFacts(p: PracticeProblem): { languages: readonly string[]; tests: number; timeMs: number | null; memoryMb: number | null } | null {
+  const q = p.question as Question | undefined;
+  if (q === undefined || q.kind !== "code") return null;
+  const tests = q.tests?.length ?? q.storedTests?.count ?? 0;
+  return { languages: q.languages ?? [q.language], tests, timeMs: q.limits?.timeMs ?? null, memoryMb: q.limits?.memoryMb ?? null };
+}
+
+/**
+ * The practice bank's coding problems, with what may go into this contest marked (§1.1): published or contest problems
+ * only when unrated. Rated is the saved contest's, as the server checks it. Every coding problem can be found: by title,
+ * slug or tag, by level and by tag, a page at a time. A row is the whole click target, and a row that cannot be added
+ * says why.
+ */
+function Pool({ api, client, contest, unsavedRated, onChange }: { api: ContestApi; client: ConsoleClient; contest: Contest; unsavedRated: boolean; onChange: (c: Contest) => void }) {
   const toast = useToast();
+  const rated = contest.rated;
   const problems = useQuery({ queryKey: ["practice", "problems"], queryFn: () => client.practiceProblems() });
   const contests = useQuery({ queryKey: ["practice", "contests"], queryFn: () => client.practiceContests() });
   const [find, setFind] = useState("");
+  const [level, setLevel] = useState<Difficulty | "">("");
+  const [tag, setTag] = useState("");
+  const [show, setShow] = useState<"all" | "private">("all");
+  const [pages, setPages] = useState(1);
   const [picked, setPicked] = useState<readonly string[]>([]);
   const add = useMutation({
     mutationFn: () => {
@@ -1368,6 +1477,8 @@ function Pool({ api, client, contest, rated, onChange }: { api: ContestApi; clie
       onChange(next);
     },
   });
+  const coding = useMemo(() => (problems.data ?? []).filter((p) => poolFacts(p) !== null), [problems.data]);
+  const tags = useMemo(() => [...new Set(coding.flatMap((p) => p.tags))].sort((a, b) => a.localeCompare(b)), [coding]);
   if (problems.isPending || contests.isPending) return <SkeletonRows rows={3} columns={3} label="Loading the practice problems…" />;
   if (problems.error !== null)
     return (
@@ -1378,48 +1489,156 @@ function Pool({ api, client, contest, rated, onChange }: { api: ContestApi; clie
   const inContest = new Set((contests.data ?? []).flatMap((c) => c.problemIds));
   const already = new Set(contest.problems.map((p) => p.sourceProblemId).filter((x): x is string => x !== null));
   const room = 26 - contest.problems.length;
-  const shown = problems.data.filter((p) => !already.has(p.id) && (find.trim() === "" || p.title.toLowerCase().includes(find.trim().toLowerCase()))).slice(0, 60);
+  const words = find.trim().toLowerCase();
+  const matching = coding.filter(
+    (p) =>
+      !already.has(p.id) &&
+      (level === "" || p.difficulty === level) &&
+      (tag === "" || p.tags.includes(tag)) &&
+      (show === "all" || !(p.published || inContest.has(p.id))) &&
+      (words === "" || p.title.toLowerCase().includes(words) || p.slug.toLowerCase().includes(words) || p.tags.some((t) => t.toLowerCase().includes(words))),
+  );
+  const shown = matching.slice(0, pages * POOL_PAGE);
+  const toggle = (id: string, on: boolean) => setPicked(on ? [...picked, id] : picked.filter((x) => x !== id));
   return (
     <section className="ct-pool" aria-label="Add problems">
       <h3>Add problems</h3>
-      <div className="row">
-        <label className="inline search" htmlFor="ct-pool-find">
-          Find
+      <p className="notice">
+        {plural(coding.length, "coding problem")} in the practice bank. {rated ? "This contest is rated: only private problems can go in, since learners could have solved a published one already." : "This contest is unrated: any coding problem can go in."}
+      </p>
+      {unsavedRated !== rated ? (
+        <Banner tone="warning" title="Rated is changed but not saved">
+          Save the draft first. Problems are checked against the saved setting: {rated ? "rated" : "unrated"}.
+        </Banner>
+      ) : null}
+      <div className="filter-toolbar" role="group" aria-label="Filter problems">
+        <label className="search">
+          <Search aria-hidden="true" />
+          <input
+            id="ct-pool-find"
+            type="search"
+            aria-label="Find"
+            value={find}
+            onChange={(e) => {
+              setFind(e.target.value);
+              setPages(1);
+            }}
+            placeholder="Title, slug or tag"
+          />
         </label>
-        <input id="ct-pool-find" value={find} onChange={(e) => setFind(e.target.value)} placeholder="A problem's title" />
+        <select
+          aria-label="Tag"
+          value={tag}
+          onChange={(e) => {
+            setTag(e.target.value);
+            setPages(1);
+          }}
+        >
+          <option value="">Any tag</option>
+          {tags.map((t) => (
+            <option key={t} value={t}>
+              {t}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Which problems"
+          value={show}
+          onChange={(e) => {
+            setShow(e.target.value as "all" | "private");
+            setPages(1);
+          }}
+        >
+          <option value="all">Published and private</option>
+          <option value="private">Private pool only</option>
+        </select>
       </div>
+      <div className="row" role="radiogroup" aria-label="Level">
+        {(["", "easy", "medium", "hard"] as const).map((d) => (
+          <label key={d} className={`ct-level-chip${level === d ? " on" : ""}`}>
+            <input
+              type="radio"
+              name="ct-pool-level"
+              className="visually-hidden"
+              checked={level === d}
+              onChange={() => {
+                setLevel(d);
+                setPages(1);
+              }}
+            />
+            {d === "" ? "Any level" : LEVEL_WORDS[d]}
+          </label>
+        ))}
+      </div>
+      <p className="notice small" aria-live="polite">
+        {matching.length === 0 ? "" : `Showing ${shown.length} of ${plural(matching.length, "problem")}.`}
+        {picked.length === 0 ? "" : ` ${plural(picked.length, "problem")} chosen.`}
+      </p>
       {shown.length === 0 ? (
-        <p className="notice">No practice problem to add{find === "" ? "" : " by that title"}.</p>
+        <p className="notice">No coding problem to add{words === "" && level === "" && tag === "" && show === "all" ? "" : " with these filters"}.</p>
       ) : (
         <ul className="ct-pool-list">
           {shown.map((p) => {
+            const facts = poolFacts(p)!;
             const isPublic = p.published || inContest.has(p.id);
-            const why = p.published ? "Shown to learners" : inContest.has(p.id) ? "In a practice contest" : "Private pool";
+            const why = p.published ? "Published" : inContest.has(p.id) ? "In a practice contest" : "Private";
             const blocked = rated && isPublic;
+            const untested = facts.tests === 0;
             const checked = picked.includes(p.id);
+            const full = !checked && picked.length >= room;
+            const titleId = `ct-pool-${p.id}`;
             return (
-              <li key={p.id} className={blocked ? "blocked" : undefined}>
-                <label className="inline">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    disabled={blocked || (!checked && picked.length >= room)}
-                    onChange={(e) => setPicked(e.target.checked ? [...picked, p.id] : picked.filter((x) => x !== p.id))}
-                  />{" "}
-                  {p.title}
+              <li key={p.id} className={`ct-pool-row${blocked || untested ? " blocked" : ""}${checked ? " picked" : ""}`}>
+                <label className="ct-pool-hit">
+                  <input type="checkbox" aria-labelledby={titleId} checked={checked} disabled={blocked || untested || full} onChange={(e) => toggle(p.id, e.target.checked)} />
+                  <span className="ct-pool-main">
+                    <span className="ct-pool-title">
+                      <strong id={titleId}>{p.title}</strong> <span className="mono notice small">{p.slug}</span>
+                    </span>
+                    <span className="ct-pool-facts">
+                      <span className={`pill ct-level ${p.difficulty}`}>{LEVEL_WORDS[p.difficulty]}</span>
+                      <span className={`pill${isPublic ? " attention" : " ok"}`}>{why}</span>
+                      {p.tags.slice(0, 5).map((t) => (
+                        <span key={t} className="pill">
+                          {t}
+                        </span>
+                      ))}
+                    </span>
+                    <span className="notice small">
+                      {facts.languages.map((l) => LANGUAGE_WORDS[l] ?? l).join(", ")} · {plural(facts.tests, "test")}
+                      {facts.timeMs === null ? "" : ` · ${facts.timeMs} ms`}
+                      {facts.memoryMb === null ? "" : ` · ${facts.memoryMb} MB`} · solved by {p.solvedBy} of {plural(p.submissions, "submission")}
+                    </span>
+                    {blocked ? <span className="notice small">Only in an unrated contest: learners could have solved it already. Untick Rated in Basics and save to use it.</span> : null}
+                    {untested ? <span className="notice small">It has no tests yet, so it cannot be judged. Add tests under Practice → Problems first.</span> : null}
+                    {full ? <span className="notice small">A contest holds 26 problems at most.</span> : null}
+                  </span>
                 </label>
-                <span className={`pill${isPublic ? " attention" : " ok"}`}>{why}</span>
-                <span className="notice small">{p.difficulty}</span>
-                {blocked ? <span className="notice small">Only in an unrated contest: learners could have solved it already.</span> : null}
               </li>
             );
           })}
         </ul>
       )}
-      <button type="button" disabled={picked.length === 0 || add.isPending} onClick={() => add.mutate()}>
-        Add {picked.length === 0 ? "problems" : plural(picked.length, "problem")}
-      </button>
-      {add.error === null ? null : <p className="error">{failureText(add.error)}</p>}
+      {shown.length < matching.length ? (
+        <button type="button" className="quiet" onClick={() => setPages(pages + 1)}>
+          Show {Math.min(POOL_PAGE, matching.length - shown.length)} more
+        </button>
+      ) : null}
+      <div className="row">
+        <button type="button" disabled={picked.length === 0 || add.isPending} onClick={() => add.mutate()}>
+          {add.isPending ? "Adding…" : `Add ${picked.length === 0 ? "problems" : plural(picked.length, "problem")}`}
+        </button>
+        {picked.length === 0 ? null : (
+          <button type="button" className="quiet" onClick={() => setPicked([])}>
+            Clear choice
+          </button>
+        )}
+      </div>
+      {add.error === null ? null : (
+        <Banner tone="danger" title="Not added">
+          {failureText(add.error)}
+        </Banner>
+      )}
     </section>
   );
 }

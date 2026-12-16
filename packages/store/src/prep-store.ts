@@ -409,6 +409,28 @@ export class PrepStore {
 
   // --- tracks --------------------------------------------------------------------------
 
+  /**
+   * Show or hide a track and everything in it at once: the track, its lessons and its problems (a starter pack taken
+   * back, such as cs-fundamentals' theory MCQs). Nothing is deleted: learners' submissions, progress and comments stay.
+   * `published: true` publishes every item in the track, so it is not an exact undo for items staff had unpublished by
+   * hand before hiding (nothing records which). Null when the site has no track by that address.
+   */
+  async setTrackContentPublished(orgId: OrgId, trackSlug: string, published: boolean): Promise<{ readonly problems: number; readonly lessons: number } | null> {
+    return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
+      const [track] = await tx.query<{ id: string }>(`UPDATE prep_tracks SET published = $3, updated_at = now() WHERE org_id = $1 AND slug = $2 RETURNING id`, [orgId, trackSlug, published]);
+      if (track === undefined) return null;
+      const items = await tx.query<{ problem_id: string | null; lesson_id: string | null }>(
+        `SELECT i.problem_id, i.lesson_id FROM prep_items i JOIN prep_modules m ON m.org_id = i.org_id AND m.id = i.module_id WHERE i.org_id = $1 AND m.track_id = $2`,
+        [orgId, track.id],
+      );
+      const problemIds = [...new Set(items.flatMap((i) => (i.problem_id === null ? [] : [i.problem_id])))];
+      const lessonIds = [...new Set(items.flatMap((i) => (i.lesson_id === null ? [] : [i.lesson_id])))];
+      const problems = problemIds.length === 0 ? [] : await tx.query(`UPDATE practice_problems SET published = $3, updated_at = now() WHERE org_id = $1 AND id = ANY($2::text[]) RETURNING id`, [orgId, problemIds, published]);
+      const lessons = lessonIds.length === 0 ? [] : await tx.query(`UPDATE prep_lessons SET published = $3, updated_at = now() WHERE org_id = $1 AND id = ANY($2::text[]) RETURNING id`, [orgId, lessonIds, published]);
+      return { problems: problems.length, lessons: lessons.length };
+    });
+  }
+
   /** Every track the scope may read, with its modules; with `withTranslations`, their languages and texts in other languages too (plan P09). */
   async tracks(scope: PracticeScope, options: { readonly withTranslations?: boolean } = {}): Promise<readonly Track[]> {
     const texts = options.withTranslations === true;

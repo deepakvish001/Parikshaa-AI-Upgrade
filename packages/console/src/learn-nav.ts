@@ -1,0 +1,107 @@
+/**
+ * The practice site's admin in the console's nav, grouped as
+ * docs/learn/ADMIN-PANEL.md §2 has it (TUF-PARITY-PLAN §4, TP0 Lane C). Each
+ * group is one sidebar item; its pages are the tabs inside it. Review queue,
+ * Factory and Notifications have no page yet, so they are not in the nav: an
+ * empty entry would only say "later". Dashboard is the console's Home; the
+ * proctored contests keep their own page.
+ *
+ * Small on purpose: the shell loads it with the console's first download.
+ */
+
+export type PracticeTab =
+  | "site"
+  | "learn"
+  | "announcements"
+  | "analytics"
+  | "problems"
+  | "tracks"
+  | "lessons"
+  | "upload"
+  | "potd"
+  | "plus"
+  | "evals"
+  | "sales"
+  | "campus"
+  | "companies"
+  | "experiences"
+  | "stories"
+  | "store"
+  | "contests"
+  | "learners"
+  | "discussion";
+
+export type LearnGroup = "content" | "learners" | "commerce" | "community" | "contests" | "ai" | "analytics" | "system";
+
+/** The sidebar's Learn items, in ADMIN-PANEL §2's order: each with its tabs, labelled as the tab strip shows them. */
+export const LEARN_GROUPS: readonly { readonly id: LearnGroup; readonly label: string; readonly tabs: readonly (readonly [PracticeTab, string])[] }[] = [
+  {
+    id: "content",
+    label: "Content",
+    tabs: [
+      ["problems", "Problems"],
+      ["tracks", "Tracks"],
+      ["lessons", "Lessons"],
+      ["upload", "Bulk upload"],
+      ["potd", "Problem of the day"],
+    ],
+  },
+  { id: "learners", label: "Learners", tabs: [["learners", "Learners"]] },
+  {
+    id: "commerce",
+    label: "Commerce",
+    tabs: [
+      ["plus", "Plus"],
+      ["sales", "Coupons and sales"],
+      ["campus", "Campus"],
+      ["store", "Coin store"],
+    ],
+  },
+  {
+    id: "community",
+    label: "Community",
+    tabs: [
+      ["discussion", "Discussion"],
+      ["experiences", "Experiences"],
+      ["companies", "Companies"],
+      ["stories", "Success stories"],
+    ],
+  },
+  { id: "contests", label: "Practice contests", tabs: [["contests", "Contests"]] },
+  { id: "ai", label: "AI", tabs: [["evals", "Sahayak evals"]] },
+  { id: "analytics", label: "Analytics", tabs: [["analytics", "Analytics"]] },
+  {
+    id: "system",
+    label: "Site settings",
+    tabs: [
+      ["site", "Site"],
+      ["learn", "Learn settings"],
+      ["announcements", "Announcements"],
+    ],
+  },
+];
+
+// Contests too: scheduling one puts its problems in front of learners (P06).
+export const CONTENT_TABS: ReadonlySet<PracticeTab> = new Set(["problems", "tracks", "lessons", "upload", "potd", "contests"]);
+
+export interface PracticeTabCan {
+  /** Learn content (`content:read`). */
+  readonly content: boolean;
+  /** The site's other pages (`exam:read`). */
+  readonly read: boolean;
+  /** Coupons and sales (`org:manage`). */
+  readonly manage: boolean;
+  /** Learners' progress (`attempt:read`). */
+  readonly learners: boolean;
+}
+
+/** Whether a tab is anyone's to see: Learn content's for its readers, the site's others for whoever reads the exams' side. */
+export function tabAllowed(tab: PracticeTab, can: PracticeTabCan): boolean {
+  if (CONTENT_TABS.has(tab)) return can.content;
+  if (tab === "learners") return can.learners;
+  return can.read && (tab !== "sales" || can.manage);
+}
+
+/** A group's tabs this person may see. */
+export const groupTabs = (group: LearnGroup, can: PracticeTabCan) =>
+  (LEARN_GROUPS.find((g) => g.id === group)?.tabs ?? []).filter(([tab]) => tabAllowed(tab, can));

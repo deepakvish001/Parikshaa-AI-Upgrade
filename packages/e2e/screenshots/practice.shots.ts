@@ -375,27 +375,33 @@ test("a practice site: problems, the workspace, a contest, progress and the cons
 
   // --- the console ---------------------------------------------------------------------------------
   await consoleSignIn(page, runner, runner.recoveryCodes[0]!);
-  await page.getByRole("navigation", { name: "Account" }).getByRole("button", { name: "Practice", exact: true }).click();
+  // The site's pages sit in the sidebar's Learn groups (console learn-nav.ts).
+  const nav = page.getByRole("navigation", { name: "Account" });
+  const group = (name: string) => nav.getByRole("button", { name, exact: true }).click();
+  await group("Site settings");
   await expect(page.getByRole("region", { name: "Practice site" })).toContainText("/practice/nit-practice");
   await shoot(page, "console-24-practice-site", { fullPage: false });
+  await group("Content");
   await page.getByRole("tab", { name: "Problems" }).click();
   await expect(page.getByRole("region", { name: "Published problems" })).toContainText("Merge Intervals");
   await shoot(page, "console-25-practice-problems");
-  await page.getByRole("tab", { name: "Contests" }).click();
+  await group("Practice contests");
   await expect(page.getByRole("region", { name: "Contests" })).toContainText("Weekly Contest 12");
+  await group("Community");
   await page.getByRole("tab", { name: "Discussion" }).click();
   await expect(page.getByRole("region", { name: "Discussion" })).toContainText("Is it fine to sort");
   await shoot(page, "console-26-practice-discussion", { fullPage: false });
   // Prep, as the institution runs it.
-  for (const [tab, name] of [
-    ["Tracks", "console-35-prep-tracks"],
-    ["Lessons", "console-36-prep-lessons"],
-    ["Problem of the day", "console-37-prep-problem-of-the-day"],
-    ["Plus", "console-38-prep-plus"],
-    ["Companies", "console-39-prep-companies"],
-    ["Experiences", "console-40-prep-experiences"],
-    ["Coin store", "console-41-prep-coin-store"],
+  for (const [inGroup, tab, name] of [
+    ["Content", "Tracks", "console-35-prep-tracks"],
+    ["Content", "Lessons", "console-36-prep-lessons"],
+    ["Content", "Problem of the day", "console-37-prep-problem-of-the-day"],
+    ["Commerce", "Plus", "console-38-prep-plus"],
+    ["Community", "Companies", "console-39-prep-companies"],
+    ["Community", "Experiences", "console-40-prep-experiences"],
+    ["Commerce", "Coin store", "console-41-prep-coin-store"],
   ] as const) {
+    await group(inGroup);
     await page.getByRole("tab", { name: tab, exact: true }).click();
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(300);

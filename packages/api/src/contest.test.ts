@@ -872,6 +872,83 @@ describe("a proctored contest, from its draft to its published results", () => {
     }
   });
 
+  it("invites a list's addresses once each, and shows the contest in Learn only to them, mailed or not", async () => {
+    now = START - 3 * 60 * 60_000;
+    const T = START + 5 * 86_400_000;
+    const iso = (ms: number) => new Date(ms).toISOString();
+    const made = await ok<{ id: string; updatedAt: string }>(
+      "POST",
+      "/contests",
+      owner,
+      {
+        slug: "invite-cup",
+        title: "Invite Cup",
+        rated: false,
+        visibility: "unlisted",
+        eligibility: { kind: "list", emails: ["ASHA@example.com", "zoya@example.com"] },
+        startsAt: iso(T),
+        endsAt: iso(T + 2 * 60 * 60_000),
+        preset: "standard",
+        languages: ["python"],
+      },
+      201,
+    );
+    await ok("POST", `/contests/${made.id}/problems`, owner, { problems: [{ problemId: problems["P"], letter: "A", points: 100 }] });
+    await ok("POST", `/contests/${made.id}/problems/A/check`, owner, { language: "python", source: "print(1)" });
+    const slugs = async (token: string | null) => (await ok<{ contests: { slug: string }[] }>("GET", `${SITE}/proctored-contests`, token)).contests.map((c) => c.slug);
+    // A draft shows to nobody.
+    expect(await slugs(learnerA)).not.toContain("invite-cup");
+    mailed.length = 0;
+    await ok("POST", `/contests/${made.id}/schedule`, owner);
+    expect(mailed.map((m) => m.to).sort()).toEqual(["ASHA@example.com", "zoya@example.com"]);
+    expect(mailed[0]!.subject).toBe("Invitation: Invite Cup");
+    expect(mailed[0]!.text).toContain(`${SITE}/contest/invite-cup`);
+    expect(mailed[0]!.text).toContain("(IST)");
+    // Unlisted, yet Asha (on the list, in another case) finds it in Learn; Bala and a signed-out visitor do not.
+    expect(await slugs(learnerA)).toContain("invite-cup");
+    expect(await slugs(learnerB)).not.toContain("invite-cup");
+    expect(await slugs(null)).not.toContain("invite-cup");
+    const list = await call("GET", `${SITE}/proctored-contests`, learnerA);
+    expect(list.payload).not.toContain("zoya@example.com");
+    // The link alone shows nothing: signed out, the page asks for the invited address; Bala (signed in, not on the list)
+    // finds no contest there, nor its scoreboard; Asha reads the brief.
+    await refused("GET", `${SITE}/proctored-contests/invite-cup`, null, undefined, 403, "invited_only");
+    await refused("GET", `${SITE}/proctored-contests/invite-cup`, learnerB, undefined, 404, "not_found");
+    await refused("GET", `${SITE}/proctored-contests/invite-cup/board`, learnerB, undefined, 404, "not_found");
+    expect(await ok<{ eligibility: { eligible: boolean } }>("GET", `${SITE}/proctored-contests/invite-cup`, learnerA)).toMatchObject({ title: "Invite Cup", eligibility: { eligible: true } });
+    // An address on the list counts only once confirmed: anyone can sign up with it without owning it. (A breath first:
+    // a learner may browse 2 pages a second, in bursts of 4.)
+    await new Promise((r) => setTimeout(r, 1_600));
+    await asOwner(`UPDATE learners SET email_verified_at = NULL WHERE email = 'asha@example.com'`);
+    try {
+      expect(await slugs(learnerA)).not.toContain("invite-cup");
+      await refused("GET", `${SITE}/proctored-contests/invite-cup`, learnerA, undefined, 403, "email_not_verified");
+    } finally {
+      await asOwner(`UPDATE learners SET email_verified_at = now() WHERE email = 'asha@example.com'`);
+    }
+    // Once scheduled, the list (who is mailed and who sees it) changes only with content:publish: two-step sign-in.
+    const before = await ok<{ updatedAt: string }>("GET", `/contests/${made.id}`, owner);
+    await refused("PUT", `/contests/${made.id}`, ownerOneStep, { seen: before.updatedAt, eligibility: { kind: "list", emails: ["asha@example.com", "mallory@example.com"] } }, 403, "two_factor_required");
+    await refused("PUT", `/contests/${made.id}`, ownerOneStep, { seen: before.updatedAt, visibility: "listed" }, 403, "two_factor_required");
+    // Bala added later: only Bala is mailed.
+    mailed.length = 0;
+    const current = await ok<{ updatedAt: string }>("GET", `/contests/${made.id}`, owner);
+    await ok("PUT", `/contests/${made.id}`, owner, { seen: current.updatedAt, eligibility: { kind: "list", emails: ["asha@example.com", "zoya@example.com", "bala@example.com"] } });
+    expect(mailed.map((m) => m.to)).toEqual(["bala@example.com"]);
+    expect(await slugs(learnerB)).toContain("invite-cup");
+    // Send again: everyone on the list, once each; again within 10 minutes is refused, after them it goes.
+    mailed.length = 0;
+    expect(await ok("POST", `/contests/${made.id}/invites`, owner)).toEqual({ sent: 3, failed: 0, mailer: true, queued: 0 });
+    expect(mailed).toHaveLength(3);
+    await refused("POST", `/contests/${made.id}/invites`, owner, undefined, 429, "invites_too_soon");
+    expect(mailed).toHaveLength(3);
+    now += 10 * 60_000;
+    expect(await ok("POST", `/contests/${made.id}/invites`, owner)).toMatchObject({ sent: 3 });
+    await refused("POST", `/contests/${made.id}/invites`, ownerOneStep, undefined, 403, "two_factor_required");
+    await ok("POST", `/contests/${made.id}/cancel`, owner, { reason: "Only a test" });
+    await refused("POST", `/contests/${made.id}/invites`, owner, undefined, 409, "invalid_state");
+  });
+
   it("grades a hiring exam's question with stored tests by those tests, never by sending it to a model (§5.4)", async () => {
     // The client is an empty object: a model call would throw. The question keeps its tests in storage only.
     const stored = await new TestSets({ blobs, inlineMax: 1024 }).keep(orgId("org-a"), [sample(1), ...Array.from({ length: 119 }, (_, i) => hidden(i + 2))]);
