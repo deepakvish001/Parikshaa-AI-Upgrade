@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { CatalogFaq, SheetItem, SheetLevelView, SheetOpening, SheetSection, SheetView } from "@parikshaa/core/browser";
 import { Donut, Empty, Meter, Seg } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
@@ -7,7 +7,6 @@ import { Menu, TabPanel, Tabs } from "@parikshaa/brand/ui";
 import type { TrackView } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, useCatalog, useLearnConfig, useLearnData, useLists, useNotes, useOnline, usePlan, useSheet, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
-import { ViewChooser } from "./focus-mode.tsx";
 import { ArrowRight, Bookmark, BookOpen, CodeXml, icon, ListChecks, Lock, Search, Target, Users } from "./icons.tsx";
 import { screenSetting } from "./launch.ts";
 import { keepView, keptView, markAsked, shouldAsk, type LearnView } from "./learn-mode.ts";
@@ -17,6 +16,9 @@ import { fill } from "./text.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf, type TextLang } from "./text-lang.ts";
 import "./learn-sheet.css";
+
+// "Choose how you learn" shows at most once per sheet (and from the ⋯ menu), so it loads only when asked: its own chunk.
+const ViewChooser = lazy(() => import("./focus-mode.tsx").then((m) => ({ default: m.ViewChooser })));
 
 /**
  * A sheet (TP1 L2b: #32-#38; the mock's `SheetBody`, docs/learn/mock-v3/app/src/screens/practice.tsx): a curated
@@ -891,7 +893,11 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
 
       {hasAbout ? <About model={model} headingRef={aboutRef} /> : null}
 
-      {asking ? <ViewChooser suggested={model.opening} onChoose={choose} onClose={closeChooser} /> : null}
+      {asking ? (
+        <Suspense fallback={null}>
+          <ViewChooser suggested={model.opening} onChoose={choose} onClose={closeChooser} />
+        </Suspense>
+      ) : null}
     </div>
   );
 }
