@@ -1030,7 +1030,12 @@ function Console({
                     readLearners: can("attempt:read"),
                     review: can("attempt:review"),
                     bank: can("exam:read_key"),
-                    content: { read: can("content:read"), edit: contentStep("content:edit"), publish: contentStep("content:publish") },
+                    content: {
+                      read: can("content:read"),
+                      edit: contentStep("content:edit"),
+                      publish: contentStep("content:publish"),
+                      review: contentStep("content:review"),
+                    },
                   }}
                 />
               </Suspense>

@@ -47,6 +47,8 @@ const PeerSolutions = lazy(() => import("./PeerSolutions.tsx").then((m) => ({ de
 // ---- TP1 L6 ----
 // ---- end L6 ----
 // ---- TP1 L7 ----
+/** Whether the picture library's tab shows: once pictures are set up on the server (P28). Lane L7 finds that out; until then, never. */
+const usePicturesShown = (_client: ConsoleClient): boolean => false;
 // ---- end L7 ----
 
 /**
@@ -98,11 +100,22 @@ export function PracticePanel({
   group?: LearnGroup;
   onProctoredContests?: () => void;
 }) {
-  const allowed: PracticeTabCan = { content: can.content.read, read: can.read, manage: can.manage, learners: can.readLearners };
-  // Peer solutions show while Learn's settings let learners list them (read with the site's other pages); the picture
-  // library once the server has pictures set up (lane L7 finds that out).
-  const settings = useQuery({ queryKey: ["practice", "learn-settings"], queryFn: () => client.learnSettings(), enabled: can.read && (group === undefined || group === "content") });
-  const shown: PracticeTabShown = { pictures: false, solutions: settings.data?.config.peerSolutions === "on" };
+  const allowed: PracticeTabCan = {
+    content: can.content.read,
+    read: can.read,
+    manage: can.manage,
+    learners: can.readLearners,
+    review: (can.content.review ?? "no") !== "no",
+  };
+  // Peer solutions show to their moderators while Learn's settings let learners list them. Those settings are read with
+  // the site's other pages (`exam:read`); a moderator without them sees the tab, and the page says when listing is off
+  // (the solutions API answers 403 `off`). The picture library shows once the server has pictures set up (lane L7).
+  const settings = useQuery({
+    queryKey: ["practice", "learn-settings"],
+    queryFn: () => client.learnSettings(),
+    enabled: can.read && allowed.review === true && (group === undefined || group === "content"),
+  });
+  const shown: PracticeTabShown = { pictures: usePicturesShown(client), solutions: can.read ? settings.data?.config.peerSolutions === "on" : true };
   const tabs =
     group === undefined
       ? ALL.filter((name) => tabAllowed(name, allowed) && tabShown(name, shown)).map((name): readonly [Tab, string] => [name, LABEL.get(name)!])
@@ -154,11 +167,19 @@ export function PracticePanel({
       {tab === "items" ? (
         <Suspense fallback={<p className="notice">Loading…</p>}>
           {content === null ? (
-            <Content client={client} can={can.content} onOpen={(item) => setContent({ view: "item", item })} />
+            <Content client={client} can={can.content} onOpen={(item) => setContent({ view: "item", item })} onNew={() => setContent({ view: "edit", item: null })} />
           ) : content.view === "item" ? (
             <ContentItem client={client} can={can.content} item={content.item} onEdit={() => setContent({ view: "edit", item: content.item })} onBack={() => setContent(null)} />
           ) : (
-            <ContentEditor client={client} can={can.content} item={content.item} onDone={() => setContent(content.item === null ? null : { view: "item", item: content.item })} />
+            <ContentEditor
+              client={client}
+              can={can.content}
+              item={content.item}
+              onDone={(saved) => {
+                const item = saved ?? content.item;
+                setContent(item === null ? null : { view: "item", item });
+              }}
+            />
           )}
         </Suspense>
       ) : null}

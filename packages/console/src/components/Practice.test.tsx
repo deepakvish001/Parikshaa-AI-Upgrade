@@ -113,7 +113,7 @@ function stub() {
 }
 
 /** An owner with two-step sign-in. */
-const all: PracticeCan = { manage: true, write: true, read: true, readLearners: true, bank: true, content: { read: true, edit: "yes", publish: "yes" } };
+const all: PracticeCan = { manage: true, write: true, read: true, readLearners: true, bank: true, content: { read: true, edit: "yes", publish: "yes", review: "yes" } };
 /** A content editor (P06): Learn content's drafts, nothing of the exams. */
 const editor: PracticeCan = { manage: false, write: false, read: false, readLearners: false, bank: false, content: { read: true, edit: "yes", publish: "no" } };
 
@@ -385,11 +385,23 @@ describe("TP1's content pages (S0c stubs)", () => {
     expect(await screen.findByText("Peer-solution moderation opens soon.")).toBeInTheDocument();
   });
 
-  it("does not ask for Learn's settings without the site's pages, and then leaves Peer solutions out", async () => {
+  it("leaves Peer solutions out for a content role that may not moderate, and does not ask for Learn's settings for it", async () => {
     const client = withSettings("on");
     showGroup(client, editor);
     expect(await screen.findByRole("tab", { name: "Catalog" })).toBeInTheDocument();
     expect(client.learnSettings).not.toHaveBeenCalled();
     expect(screen.queryByRole("tab", { name: "Peer solutions" })).toBeNull();
+    // Nor for one who reads the site's pages too, with listing on.
+    const reader = withSettings("on");
+    showGroup(reader, { ...all, content: { read: true, edit: "yes", publish: "yes" } });
+    await screen.findAllByRole("tab", { name: "Catalog" });
+    expect(screen.queryByRole("tab", { name: "Peer solutions" })).toBeNull();
+  });
+
+  it("shows Peer solutions to a moderator who cannot read Learn's settings, without asking for them", async () => {
+    const client = withSettings("off");
+    showGroup(client, { ...editor, content: { ...editor.content, review: "two-step" } });
+    expect(await screen.findByRole("tab", { name: "Peer solutions" })).toBeInTheDocument();
+    expect(client.learnSettings).not.toHaveBeenCalled();
   });
 });

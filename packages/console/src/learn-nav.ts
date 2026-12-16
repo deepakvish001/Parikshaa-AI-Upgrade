@@ -114,10 +114,13 @@ export interface PracticeTabCan {
   readonly manage: boolean;
   /** Learners' progress (`attempt:read`). */
   readonly learners: boolean;
+  /** Moderate what learners share, peer solutions among it (`content:review`). Absent: as `content`. */
+  readonly review?: boolean;
 }
 
 /** Whether a tab is anyone's to see: Learn content's for its readers, the site's others for whoever reads the exams' side. */
 export function tabAllowed(tab: PracticeTab, can: PracticeTabCan): boolean {
+  if (tab === "solutions") return can.content && (can.review ?? true);
   if (CONTENT_TABS.has(tab)) return can.content;
   if (tab === "learners") return can.learners;
   return can.read && (tab !== "sales" || can.manage);
