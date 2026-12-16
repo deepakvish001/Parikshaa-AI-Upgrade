@@ -325,6 +325,24 @@ describe("a catalog sheet (0099)", () => {
     expect(asked).not.toBeInTheDocument();
   });
 
+  it("back on the sheet after choosing Focus mode, the list stays (no second jump that would trap Back)", async () => {
+    at("/sheet/dsa-cp");
+    const first = renderLearn();
+    const chooser = await screen.findByRole("dialog", { name: FM.title });
+    await userEvent.click(within(chooser).getByRole("checkbox", { name: FM.remember }));
+    await userEvent.click(within(chooser).getByRole("button", { name: new RegExp(`^${FM.focus}`) }));
+    expect(window.location.pathname).toBe(`/practice/${SITE}/problems/exact-output`);
+    first.unmount();
+
+    // Same tab, sessionStorage kept: the learner pressed Back to the sheet.
+    at("/sheet/dsa-cp");
+    renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: SHEET.title })).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(window.location.pathname).toBe(`/practice/${SITE}/sheet/dsa-cp`);
+    expect(screen.queryByRole("dialog", { name: FM.title })).not.toBeInTheDocument();
+  });
+
   it("asks once per sheet when the choice is not kept; Start focus mode opens the next item", async () => {
     const { unmount } = await openList();
     await userEvent.click(screen.getByRole("button", { name: SH.startFocus }));

@@ -512,9 +512,20 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
   // ---- Focus mode ----
   // A catalog sheet's own order (`?seq=`); a track's is the order its items already go by (`?track=`).
   const focusPath = (item: Pick<SheetItem, "kind" | "slug">) => (model.catalog ? sheetStepPath(item, model.slug, model.track) : itemPath(item, model.track));
+  // This tab has already gone into Focus mode from this sheet: coming back (Back, or the list link) stays on the list.
+  const focusOpenedKey = `parikshaa.learn.${site}.focus-opened.${model.slug}`;
+  const markFocusOpened = () => {
+    try {
+      sessionStorage.setItem(focusOpenedKey, "1");
+    } catch {
+      // Storage blocked: the kept view simply asks nothing more of this tab.
+    }
+  };
   const startFocus = () => {
     const first = next ?? items[0];
-    if (first !== undefined) go(focusPath(first));
+    if (first === undefined) return;
+    markFocusOpened();
+    go(focusPath(first));
   };
   const [asking, setAsking] = useState(() => model.catalog && items.length > 0 && shouldAsk(site, model.slug));
   const choose = (view: LearnView, remember: boolean) => {
@@ -534,10 +545,9 @@ function SheetPage({ model, others }: { readonly model: SheetModel; readonly oth
   // A kept Focus mode opens the next item once per visit of the browser tab; back on the sheet, it stays the list.
   useEffect(() => {
     if (!model.catalog || next === null || keptView(site) !== "focus") return;
-    const key = `parikshaa.learn.${site}.focus-opened.${model.slug}`;
     try {
-      if (sessionStorage.getItem(key) !== null) return;
-      sessionStorage.setItem(key, "1");
+      if (sessionStorage.getItem(focusOpenedKey) !== null) return;
+      sessionStorage.setItem(focusOpenedKey, "1");
     } catch {
       return;
     }
