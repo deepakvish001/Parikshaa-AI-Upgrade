@@ -3,6 +3,7 @@ import { render } from "@testing-library/react";
 import { vi } from "vitest";
 import type { ContestSummary, Home, Note, PlanTask, PlusOverview, ProblemList, Revision, Submission, TextLanguage, TrackView, VisualSummary } from "../practice/client.ts";
 import { LearnApp } from "./LearnApp.tsx";
+import { LAUNCH_COURSE_ROUTES } from "./fixtures-courses.ts";
 import { CATALOG, CATALOG_HG, COUNTS_BELOW, COURSE_DETAIL, HUB, PREDICT_ANSWER, PROBLEM_EXTRAS, PROBLEM_EXTRAS_HG, PROGRESS, SEARCH, SHEET, SOLUTIONS, TOPICS } from "./fixtures-tp1.ts";
 
 /**
@@ -220,6 +221,9 @@ export function fakeApi(): FakeApi {
       "GET /practice/demo/topics": () => ({ body: { topics: TOPICS } }),
       "GET /practice/demo/progress": () => ({ body: PROGRESS }),
       // ---- TP1 L2a ----
+      // Every launch course's page with its stages (fixtures-courses.ts), as a site with no catalog of its own serves
+      // them: a lesson, a problem or an editorial read in a course (`?course=`) lays the course out from it.
+      ...LAUNCH_COURSE_ROUTES,
       // ---- end L2a ----
       // ---- TP1 L2b ----
       // ---- end L2b ----

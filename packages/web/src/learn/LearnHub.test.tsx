@@ -1,0 +1,266 @@
+import { onlineManager } from "@tanstack/react-query";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { CourseCard, HubView, SheetCard, StepView } from "@parikshaa/core/browser";
+import { C } from "./course-parts.tsx";
+import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
+import { launchHub } from "./fixtures-courses.ts";
+import { CATALOG, COURSE_CPP, HUB, SHEET_CARD } from "./fixtures-tp1.ts";
+import { HB, stepStates } from "./LearnHub.tsx";
+import { D } from "./text.ts";
+
+/**
+ * Roadmaps (LearnHub.tsx, TP1 L2a) against the fake API's catalog: a hub's headline with its real counts only, its
+ * roadmaps as tabs (arrow keys, the address keeping the tab), each roadmap's timeline (where the learner is, in words
+ * as well as colour), its cards (courses and sheets as on the Courses page, "Coming soon" ones, topic, company and
+ * link widgets), every state (first visit, empty, loading, failed, offline, no such hub, no site), signed out, and a
+ * phone; axe finding nothing.
+ */
+
+async function violations(container: Element): Promise<string[]> {
+  const result = await axe.run(container, {
+    runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"] },
+    rules: { "color-contrast": { enabled: false }, "target-size": { enabled: false } },
+    resultTypes: ["violations"],
+  });
+  return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+}
+
+const en = (tri: readonly [string]) => tri[0];
+const at = (path: string) => window.history.replaceState(null, "", `/practice/${SITE}${path}`);
+const media = (matches: (query: string) => boolean) => {
+  window.matchMedia = vi.fn((query: string) => ({ matches: matches(query), media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as unknown as typeof window.matchMedia;
+};
+const phone = (query: string) => query === "(max-width: 860px)" || query === "(max-width: 1180px)";
+
+const done = <T extends CourseCard | SheetCard>(card: T): T => ({ ...card, progress: { done: card.stats.lessons + card.stats.problems, total: card.stats.lessons + card.stats.problems } });
+const fresh = <T extends CourseCard | SheetCard>(card: T): T => ({ ...card, progress: { done: 0, total: 10 } });
+const step = (id: string, cards: StepView["cards"], extra: Partial<StepView> = {}): StepView => ({ id, title: `Step ${id}`, subtitle: "", optional: false, badge: null, cards, ...extra });
+
+/** A hub with two roadmaps; the route answers the one asked (`?roadmap=`), else the first, and 404 for another. */
+function twoRoadmaps(api: FakeApi): void {
+  const roadmaps = [
+    { slug: "dsa", title: "DSA" },
+    { slug: "core-cs", title: "Core CS" },
+  ];
+  const timelines: Record<string, NonNullable<HubView["roadmap"]>> = {
+    dsa: { slug: "dsa", title: "DSA", subtitle: "From arrays to graphs.", steps: [step("a", [COURSE_CPP])] },
+    "core-cs": { slug: "core-cs", title: "Core CS", subtitle: "Operating systems, databases, networks.", steps: [step("os", [SHEET_CARD], { title: "Start with operating systems" })] },
+  };
+  api.routes["GET /practice/demo/catalog/hubs/learn"] = (url) => {
+    const asked = url.searchParams.get("roadmap") ?? "dsa";
+    const roadmap = timelines[asked];
+    return roadmap === undefined ? { status: 404, body: { error: "not_found" } } : { body: { ...HUB, roadmaps, roadmap } };
+  };
+}
+
+let api: FakeApi;
+beforeEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+  at("/roadmap");
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+  media(() => false);
+  localStorage.setItem(SESSION, "pl_good");
+  api = fakeApi();
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  onlineManager.setOnline(true);
+  // @ts-expect-error jsdom has none; each test sets its own.
+  delete window.matchMedia;
+});
+
+const steps = () => within(screen.getByRole("list", { name: en(HB.steps) })).getAllByRole("listitem").filter((li) => li.classList.contains("lh-step"));
+
+describe("where the learner is on a roadmap", () => {
+  it("is done where every live course and sheet of a step is, here at the first other step with something to open, next after", () => {
+    const soon = { ...COURSE_CPP, live: false };
+    expect(stepStates([step("a", [done(COURSE_CPP)]), step("b", [COURSE_CPP]), step("c", [SHEET_CARD])])).toEqual(["done", "now", "next"]);
+    // A step with nothing to open (only "soon" cards or widgets) or an optional one is never "here".
+    expect(stepStates([step("a", [soon]), step("b", [{ kind: "widget", widget: { type: "companies" } }]), step("c", [SHEET_CARD], { optional: true }), step("d", [COURSE_CPP])])).toEqual(["next", "next", "next", "now"]);
+    // Signed out (no progress): nothing is done.
+    expect(stepStates([step("a", [{ ...COURSE_CPP, progress: null }])])).toEqual(["now"]);
+    expect(stepStates([])).toEqual([]);
+  });
+});
+
+describe("a hub", () => {
+  it("shows its headline with the real counts only, its timeline, where the learner is, and its cards and widgets", async () => {
+    const { container } = renderLearn(SITE);
+    const h1 = await screen.findByRole("heading", { level: 1, name: HUB.hub.title });
+    expect(h1).toHaveAttribute("data-content");
+    expect(h1).toHaveAttribute("lang", "en");
+    expect(screen.getByText(HUB.hub.subtitle)).toBeInTheDocument();
+    // Counts: the problems and lessons the API gives; no learners (below the floor), never a made-up number.
+    expect(screen.getByRole("list", { name: en(C.countsLabel) })).toHaveTextContent("180 problems60 lessons");
+    expect(screen.queryByText(/learners/)).not.toBeInTheDocument();
+    // One roadmap: no tabs.
+    expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
+    const list = steps();
+    expect(list).toHaveLength(3);
+    // The first step is where the learner is, in words; the others are next.
+    expect(list[0]).toHaveAttribute("aria-current", "step");
+    expect(within(list[0]!).getByText(en(HB.here))).toBeInTheDocument();
+    expect(within(list[0]!).getByRole("heading", { level: 2 })).toHaveTextContent("Step 1: Start with a language");
+    expect(list[1]).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("list", { name: en(HB.legend) })).toHaveTextContent("DoneYou are hereNextOptional");
+    // A course with something published is a link to it, with its size and the learner's progress.
+    const cpp = within(list[0]!).getByRole("link", { name: /^C\+\+ from zero/ });
+    expect(cpp).toHaveAttribute("href", `/practice/${SITE}/course/cpp`);
+    expect(cpp).toHaveTextContent("1 module · 2 lessons · 3 problems · 1 quiz · 2 h");
+    expect(cpp).toHaveTextContent("60%");
+    // One with nothing yet: "Coming soon", and no link.
+    expect(within(list[1]!).queryByRole("link", { name: /DSA in C\+\+/ })).not.toBeInTheDocument();
+    expect(within(list[1]!).getByRole("heading", { level: 3, name: "DSA in C++" }).closest(".lc-course-card")).toHaveTextContent(en(C.soonCard));
+    // The sheet opens the sheet; the topics open the practice list on each.
+    expect(within(list[1]!).getByRole("link", { name: /^DSA and CP sheet/ })).toHaveAttribute("href", `/practice/${SITE}/sheet/dsa-cp`);
+    const topics = within(list[1]!).getByRole("region", { name: en(HB.topics) });
+    expect(within(topics).getByRole("link", { name: "dp" })).toHaveAttribute("href", `/practice/${SITE}/practice?topic=dp`);
+    // The last step: optional and Plus, said in words; its link widget opens a Learn address.
+    expect(within(list[2]!).getAllByText(en(HB.optional)).length).toBeGreaterThan(0);
+    expect(within(list[2]!).getByText(en(HB.plus))).toBeInTheDocument();
+    expect(within(list[2]!).getByRole("link", { name: /See contests/ })).toHaveAttribute("href", `/practice/${SITE}/contests`);
+    // Started already: no first-visit card.
+    expect(screen.queryByRole("region", { name: en(HB.firstLabel) })).not.toBeInTheDocument();
+    expect(document.title).toBe("Roadmaps · Parikshaa Learn");
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("is the launch hub on a site with no catalog of its own: four steps of the launch courses", async () => {
+    api.routes["GET /practice/demo/catalog/hubs/learn"] = () => ({ body: launchHub(null, true, { learners: 1240, problems: null, lessons: 284 }) });
+    renderLearn(SITE);
+    await screen.findByRole("heading", { level: 1, name: "Courses" });
+    expect(steps().map((li) => li.querySelector("h2")?.textContent)).toEqual(["Step 1: Start with a language", "Step 2: Learn DSA", "Step 3: Compete", "Step 4: Everything in one"]);
+    expect(screen.getByRole("list", { name: en(C.countsLabel) })).toHaveTextContent("1,240 learners284 lessons");
+    // Nothing published on the track: every card is coming soon, the first visit is explained.
+    expect(screen.queryAllByRole("link", { name: /from zero|DSA in|CP in/ })).toEqual([]);
+    expect(screen.getByRole("region", { name: en(HB.firstLabel) })).toHaveTextContent(en(HB.firstTitle));
+  });
+
+  it("marks a step whose courses are all done, and the next one as where the learner is", async () => {
+    api.routes["GET /practice/demo/catalog/hubs/learn"] = () => ({ body: { ...HUB, roadmap: { ...HUB.roadmap!, steps: [step("a", [done(COURSE_CPP)]), step("b", [fresh(SHEET_CARD)])] } } });
+    renderLearn(SITE);
+    await screen.findByRole("heading", { level: 1, name: HUB.hub.title });
+    const [first, second] = steps();
+    expect(first).toHaveClass("lh-is-done");
+    expect(within(first!).getByText(en(HB.done))).toBeInTheDocument();
+    expect(second).toHaveAttribute("aria-current", "step");
+    expect(within(second!).getByRole("link", { name: /^DSA and CP sheet/ })).toHaveTextContent(en(C.openSheet));
+  });
+
+  it("switches its roadmaps as tabs with the arrow keys, keeping the tab in the address", async () => {
+    twoRoadmaps(api);
+    const { container } = renderLearn(SITE);
+    await screen.findByRole("heading", { level: 1, name: HUB.hub.title });
+    const tabs = within(screen.getByRole("tablist", { name: en(HB.tabs) })).getAllByRole("tab");
+    expect(tabs.map((tab) => [tab.textContent, tab.getAttribute("aria-selected"), tab.tabIndex])).toEqual([
+      ["DSA", "true", 0],
+      ["Core CS", "false", -1],
+    ]);
+    expect(screen.getByRole("tabpanel", { name: "DSA" })).toBeInTheDocument();
+    tabs[0]!.focus();
+    fireEvent.keyDown(tabs[0]!, { key: "ArrowRight" });
+    expect(await screen.findByRole("heading", { level: 2, name: /Start with operating systems/ })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Core CS" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Core CS" })).toHaveFocus();
+    expect(window.location.search).toBe("?roadmap=core-cs");
+    expect(screen.getByRole("tabpanel", { name: "Core CS" })).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+    fireEvent.keyDown(screen.getByRole("tab", { name: "Core CS" }), { key: "Home" });
+    await waitFor(() => expect(screen.getByRole("tab", { name: "DSA" })).toHaveAttribute("aria-selected", "true"));
+    await userEvent.click(screen.getByRole("tab", { name: "Core CS" }));
+    await waitFor(() => expect(window.location.search).toBe("?roadmap=core-cs"));
+  });
+
+  it("opens the tab its address names, and the first for a roadmap the hub does not have", async () => {
+    twoRoadmaps(api);
+    at("/roadmap/learn?roadmap=core-cs");
+    const first = renderLearn(SITE);
+    expect(await screen.findByRole("heading", { level: 2, name: /Start with operating systems/ })).toBeInTheDocument();
+    first.unmount();
+    at("/roadmap/learn?roadmap=gone");
+    renderLearn(SITE);
+    await waitFor(() => expect(screen.getByRole("tab", { name: "DSA" })).toHaveAttribute("aria-selected", "true"));
+    expect(window.location.search).toBe("");
+  });
+
+  it("signed out: the hub without progress or where the learner is, and the way to sign in that comes back here", async () => {
+    localStorage.removeItem(SESSION);
+    renderLearn(SITE);
+    await screen.findByRole("heading", { level: 1, name: HUB.hub.title });
+    expect(screen.getByText(en(HB.signedOut))).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: en(C.signIn) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=roadmap`);
+    expect(screen.queryByText(en(HB.here))).not.toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: en(HB.legend) })).not.toBeInTheDocument();
+    expect(steps()[0]).not.toHaveAttribute("aria-current");
+  });
+
+  it("on a phone: the same timeline, its cards one under another", async () => {
+    media(phone);
+    twoRoadmaps(api);
+    const { container } = renderLearn(SITE);
+    await screen.findByRole("heading", { level: 1, name: HUB.hub.title });
+    expect(screen.getByRole("tablist", { name: en(HB.tabs) })).toBeInTheDocument();
+    expect(steps()).toHaveLength(1);
+    expect(await violations(container)).toEqual([]);
+  });
+});
+
+describe("a hub's states", () => {
+  it("a roadmap with no steps yet says it is on its way", async () => {
+    api.routes["GET /practice/demo/catalog/hubs/learn"] = () => ({ body: { ...HUB, roadmap: { ...HUB.roadmap!, steps: [] } } });
+    const { container } = renderLearn(SITE);
+    expect(await screen.findByRole("heading", { level: 2, name: en(HB.emptyTitle) })).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("the bare address opens the catalog's first hub; a catalog with none says roadmaps are on their way", async () => {
+    const first = renderLearn(SITE);
+    expect(await screen.findByRole("heading", { level: 1, name: HUB.hub.title })).toBeInTheDocument();
+    expect(api.calls.some((c) => c.path === "/practice/demo/catalog/hubs/learn")).toBe(true);
+    first.unmount();
+    api.routes["GET /practice/demo/catalog"] = () => ({ body: { ...CATALOG, hubs: [] } });
+    localStorage.removeItem(`parikshaa.learn.catalog.${SITE}`);
+    renderLearn(SITE);
+    expect(await screen.findByRole("heading", { level: 2, name: en(HB.noneTitle) })).toBeInTheDocument();
+  });
+
+  it("an address that is no hub says so and links to the roadmaps", async () => {
+    at("/roadmap/nope");
+    renderLearn(SITE);
+    expect(await screen.findByRole("heading", { level: 2, name: en(HB.noHubTitle) })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: en(HB.toRoadmaps) })).toHaveAttribute("href", `/practice/${SITE}/roadmap`);
+  });
+
+  it("on a site that is closed or not there: says so", async () => {
+    at("/roadmap/learn");
+    delete api.routes["GET /practice/demo/catalog/hubs/learn"];
+    delete api.routes["GET /practice/demo"];
+    renderLearn(SITE);
+    expect(await screen.findByRole("heading", { level: 2, name: en(D.siteMissingTitle) })).toBeInTheDocument();
+  });
+
+  it("while loading, when it fails, and offline with nothing yet", async () => {
+    at("/roadmap/learn");
+    api.routes["GET /practice/demo/catalog/hubs/learn"] = () => new Promise(() => undefined);
+    const loading = renderLearn(SITE);
+    expect(await screen.findByRole("heading", { level: 1, name: "Roadmaps" })).toBeInTheDocument();
+    expect(screen.getByText(en(D.loading))).toBeInTheDocument();
+    loading.unmount();
+
+    api.routes["GET /practice/demo/catalog/hubs/learn"] = () => ({ status: 500, body: { error: "internal" } });
+    const failed = renderLearn(SITE);
+    expect(await screen.findByText(en(D.failedTitle))).toBeInTheDocument();
+    api.routes["GET /practice/demo/catalog/hubs/learn"] = () => ({ body: HUB });
+    await userEvent.click(screen.getByRole("button", { name: en(D.retry) }));
+    expect(await screen.findByRole("heading", { level: 1, name: HUB.hub.title })).toBeInTheDocument();
+    failed.unmount();
+
+    onlineManager.setOnline(false);
+    renderLearn(SITE);
+    expect(await screen.findByText(en(D.offlineWait))).toBeInTheDocument();
+  });
+});

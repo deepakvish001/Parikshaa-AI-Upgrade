@@ -121,3 +121,18 @@ export const LAUNCH_CATALOG: BuiltInCatalog = {
   ],
   langOnly: {"cpp-interview-deep-dive":"cpp","java-interview-deep-dive":"java","java-for-cpp-learners":"java","cpp-for-java-learners":"cpp"},
 };
+
+/**
+ * The built-in courses' slugs and code languages, in order: what Learn's shell checks a `?course=` against before it
+ * has read the site's catalog (web catalog-id.ts), small enough to load without the catalog itself.
+ */
+export const LAUNCH_COURSES: readonly { readonly slug: string; readonly codeLang: CatalogCodeLang | null }[] = [
+  { slug: "track-cpp", codeLang: "cpp" },
+  { slug: "track-java", codeLang: "java" },
+  { slug: "cpp", codeLang: "cpp" },
+  { slug: "java", codeLang: "java" },
+  { slug: "dsa-cpp", codeLang: "cpp" },
+  { slug: "dsa-java", codeLang: "java" },
+  { slug: "cp-cpp", codeLang: "cpp" },
+  { slug: "cp-java", codeLang: "java" },
+];

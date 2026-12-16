@@ -1,10 +1,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { COVER_MOTIFS, COVER_TONES } from "@parikshaa/core/browser";
 import type { TrackItem, TrackView } from "../practice/client.ts";
+import { spansTrack } from "./catalog.ts";
 import {
-  COURSES,
+  chapterPlaces,
   courseById,
+  courseFromCard,
+  courseFromDetail,
   courseKey,
   courseModules,
   courseOf,
@@ -13,26 +17,23 @@ import {
   forLanguage,
   inLanguage,
   itemPath,
-  LANGUAGE_CHAPTERS,
   liveCourses,
   pickCourse,
-  plannedChapters,
   rememberCourse,
   rememberedCourse,
-  stagesOf,
+  type CourseDef,
 } from "./courses.ts";
+import { COURSE_SLUGS, courseCard, courseDetail, STAGES } from "./fixtures-courses.ts";
 import type { FlagStore } from "./flag.ts";
-import { COURSE_IDS, courseFromAddress, LAUNCH_TRACK, langOfCourse } from "./launch.ts";
-import { LAUNCH_STAGES } from "./launch-course.ts";
+import { courseFromAddress, LAUNCH_TRACK, langOfCourse } from "./launch.ts";
 
 /**
- * Learn's eight courses (courses.ts; owner, 1 Dec 2026): their definitions
- * against the owner's split and the curriculum, how each lays the one track
- * out (its stages, its language, the chapters written in one language), a
- * lesson's code in one language, and the course a device follows.
+ * Learn's courses (courses.ts; TP1 L2a: from the catalog): a course as the catalog's card and page give it, how each
+ * lays the one track out (its stages, its language, the chapters written in one language), a lesson's code in one
+ * language, and the course a device follows. The courses are the built-in launch catalog's eight, as the API serves
+ * them to a site with no catalog of its own (fixtures-courses.ts).
  */
 
-const ROOT = join(__dirname, "../../../..");
 const FIVE = ["c", "cpp", "java", "javascript", "python"];
 
 const lesson = (slug: string, title: string, status: TrackItem["status"] = null): TrackItem => ({ kind: "lesson", slug, title, difficulty: null, estMinutes: 40, status, locked: false, languages: [] });
@@ -73,75 +74,75 @@ const TRACK: TrackView = {
   ],
 };
 
-const def = (id: string) => courseById(id)!;
+const DETAILS = COURSE_SLUGS.map((slug) => courseDetail(slug));
+/** A launch course with its stages, as catalog.ts makes it from the course's page and the catalog's other courses. */
+const def = (id: string): CourseDef => {
+  const detail = DETAILS.find((d) => d.slug === id)!;
+  return courseFromDetail(detail, spansTrack(detail, DETAILS));
+};
+/** The courses as Aaj's read lists them (course-parts.tsx `useCourse`): the catalog's cards on the track, each with its stages. */
+const listed = (view: TrackView): TrackView & { readonly courses: readonly CourseDef[] } => ({ ...view, courses: COURSE_SLUGS.map((slug) => ({ ...def(slug), live: courseCard(slug, view).live })) });
 const slugs = (view: ReturnType<typeof courseOf>) => [...view.stages.flatMap((s) => s.modules), ...view.other].flatMap((m) => m.chapters.flatMap((c) => [...(c.lesson === null ? [] : [c.lesson]), ...c.problems])).map((x) => x.slug);
 
-describe("the courses", () => {
-  it("are eight, each with its own address, named for its language", () => {
-    expect(COURSES.map((c) => c.id)).toEqual(["track-cpp", "track-java", "cpp", "java", "dsa-cpp", "dsa-java", "cp-cpp", "cp-java"]);
-    expect(new Set(COURSES.map((c) => c.id)).size).toBe(8);
-    for (const c of COURSES) {
-      expect(langOfCourse(c.id), c.id).toBe(c.lang);
-      expect(courseFromAddress(`?course=${c.id}`), c.id).toBe(c.id);
-      expect(c.track).toBe(LAUNCH_TRACK);
-    }
+describe("a course from the catalog", () => {
+  it("is the catalog's card: its slug, track, chip, one code language, range, words and cover; no stages until its page", () => {
+    const card = courseCard("dsa-java", TRACK);
+    const course = courseFromCard(card);
+    expect(course).toMatchObject({ id: "dsa-java", track: LAUNCH_TRACK, kind: "dsa", lang: "java", from: "S4", to: "S8", title: ["DSA in Java"], tone: "teal", motif: "dots", label: "DSA · Java", default: false, live: true });
+    expect(course.stats).toEqual(card.stats);
+    expect(course.stages).toEqual([]);
+    // A language Learn does not filter code by is every language; a course filled by hand has no range.
+    expect(courseFromCard({ ...card, codeLang: "python", from: null, to: null })).toMatchObject({ lang: null, from: null, to: null });
+    expect(courseFromCard({ ...card, track: null }).track).toBe(LAUNCH_TRACK);
+  });
+
+  it("gets its stages from its page: each section's stage and title, the chapters it plans in the course's language", () => {
+    const cpp = def("cpp");
+    expect(cpp.stages.map((s) => s.id)).toEqual(["S0", "S1", "S2", "S3"]);
+    expect(cpp.stages[0]!.title).toEqual(["Getting started: from zero to your first program"]);
+    expect(cpp.stages[0]!.chapters).toEqual(STAGES[0]!.chapters);
+    expect(def("track-java").stages).toHaveLength(13);
+    const s8 = STAGES.find((s) => s.id === "S8")!;
+    expect(def("dsa-cpp").stages[4]!.chapters).not.toContain("java-interview-deep-dive");
+    expect(def("dsa-cpp").stages[4]!.chapters).toHaveLength(s8.chapters.length - 2);
+    expect(def("dsa-java").stages[4]!.chapters).toHaveLength(s8.chapters.length - 1);
+    expect(def("cpp").langOnly).toEqual({ "cpp-interview-deep-dive": "cpp", "java-interview-deep-dive": "java", "java-for-cpp-learners": "java", "cpp-for-java-learners": "cpp" });
+    // A section of no stage (a course filled by hand) is numbered.
+    const manual = courseFromDetail({ ...courseDetail("cpp"), sections: [{ id: "a", stage: null, title: "Warm-up", plannedChapters: [], modules: [] }] }, true);
+    expect(manual.stages).toEqual([{ id: "1", title: ["Warm-up"], chapters: [] }]);
+    expect(chapterPlaces(cpp.stages).get("what-is-a-program")).toEqual({ stage: 0, at: 1 });
+  });
+
+  it("spans its track when every other course of the track starts and ends on one of its stages: only the tracks", () => {
+    expect(COURSE_SLUGS.filter((slug) => def(slug).everyStage)).toEqual(["track-cpp", "track-java"]);
+    // With the track's only course, or one filled by hand, it is its own whole.
+    expect(spansTrack(DETAILS[2]!, [DETAILS[2]!])).toBe(true);
+    expect(spansTrack({ ...DETAILS[2]!, from: null, to: null }, DETAILS)).toBe(true);
+    // The catalog not read yet: no course with a range spans.
+    expect(spansTrack(DETAILS[0]!, undefined)).toBe(false);
+    // Another track's courses do not count.
+    expect(spansTrack(DETAILS[2]!, DETAILS.map((d) => ({ ...d, track: "sql" })))).toBe(true);
+  });
+
+  it("is named in an address by a slug of its shape, its language read from it until the catalog is read", () => {
+    for (const slug of COURSE_SLUGS) expect(courseFromAddress(`?course=${slug}`), slug).toBe(slug);
     for (const bad of ["?course=", "?course=../x", "?course=Cpp", "?course=a%20b", "", "?track=dsa-cp"]) expect(courseFromAddress(bad), bad).toBeNull();
+    expect(COURSE_SLUGS.map(langOfCourse)).toEqual(COURSE_SLUGS.map((slug) => def(slug).lang));
     expect(langOfCourse("python")).toBeNull();
     expect(langOfCourse(null)).toBeNull();
-    // The shell's own list, for a problem's way back without loading the courses, is the same.
-    expect(COURSE_IDS).toEqual(COURSES.map((c) => c.id));
   });
 
-  it("are the owner's split of the stages: the languages S0–S3, DSA S4–S8, CP S9–S12, the tracks all thirteen", () => {
-    const ids = LAUNCH_STAGES.map((s) => s.id);
-    for (const c of COURSES) {
-      expect(ids, c.id).toContain(c.from);
-      expect(ids, c.id).toContain(c.to);
-      expect(ids.indexOf(c.from), c.id).toBeLessThanOrEqual(ids.indexOf(c.to));
-    }
-    const split = Object.fromEntries(COURSES.map((c) => [c.id, `${c.from}-${c.to}`]));
-    expect(split).toEqual({ "track-cpp": "S0-S12", "track-java": "S0-S12", cpp: "S0-S3", java: "S0-S3", "dsa-cpp": "S4-S8", "dsa-java": "S4-S8", "cp-cpp": "S9-S12", "cp-java": "S9-S12" });
-    expect(stagesOf(def("cpp")).map((s) => s.id)).toEqual(["S0", "S1", "S2", "S3"]);
-    expect(stagesOf(def("track-java"))).toHaveLength(13);
-  });
-
-  it("have every title and line in English with no Devanagari, and a cover the CSS draws", () => {
-    for (const c of COURSES) {
-      for (const tri of [c.title, c.sub]) {
-        expect(tri, c.id).toHaveLength(1);
-        expect(tri[0].trim(), c.id).not.toBe("");
-        expect(tri[0], c.id).not.toMatch(/[\u0900-\u097F]/);
-      }
-      expect(["pen", "teal", "coin", "ai"], c.id).toContain(c.tone);
-      expect(["grid", "dots"], c.id).toContain(c.motif);
-      expect(c.motif, c.id).toBe(c.lang === "cpp" ? "grid" : "dots");
-    }
+  it("draws every cover the catalog may name: each tone and motif has its CSS", () => {
     const css = readFileSync(join(__dirname, "learn-course.css"), "utf8");
-    for (const c of COURSES) {
-      if (c.tone !== "pen") expect(css, c.tone).toContain(`.lc-tone-${c.tone}`);
-      expect(css, c.motif).toContain(`.lc-m-${c.motif}`);
-    }
-    expect(courseById(DEFAULT_COURSE)).toBeDefined();
+    for (const tone of COVER_TONES) if (tone !== "pen") expect(css, tone).toContain(`.lc-tone-${tone}`);
+    for (const motif of COVER_MOTIFS) expect(css, motif).toContain(`.lc-m-${motif}`);
   });
 
-  it("keep each chapter written in one language to that language's courses: the curriculum's own", () => {
-    interface Curriculum {
-      readonly levels: readonly { readonly modules: readonly { readonly chapters: readonly { slug: string; cpp_notes?: string; java_notes?: string }[] }[] }[];
-    }
-    const curriculum = JSON.parse(readFileSync(join(ROOT, "docs/content/curriculum/dsa-cp.json"), "utf8")) as Curriculum;
-    const one: Record<string, string> = {};
-    for (const chapter of curriculum.levels.flatMap((l) => l.modules.flatMap((m) => m.chapters))) {
-      for (const notes of [chapter.cpp_notes, chapter.java_notes]) {
-        const match = /^Ye (poora )?chapter (C\+\+|Java) ka hai/.exec(notes ?? "");
-        if (match !== null) one[chapter.slug] = match[2] === "C++" ? "cpp" : "java";
-      }
-    }
-    expect(LANGUAGE_CHAPTERS).toEqual(one);
-    const s8 = LAUNCH_STAGES.find((s) => s.id === "S8")!;
-    expect(plannedChapters(s8, "cpp")).not.toContain("java-interview-deep-dive");
-    expect(plannedChapters(s8, "cpp")).toHaveLength(s8.chapters.length - 2);
-    expect(plannedChapters(s8, "java")).toHaveLength(s8.chapters.length - 1);
-    expect(plannedChapters(s8, null)).toEqual(s8.chapters);
+  it("falls back, for Aaj on a site with no course at all, to a course with nothing in it", () => {
+    const none = courseById(DEFAULT_COURSE)!;
+    expect(none).toMatchObject({ stages: [], live: false });
+    expect(courseOf(TRACK, none).total).toBe(0);
+    expect(courseById("cpp")).toBeUndefined();
   });
 });
 
@@ -177,7 +178,7 @@ describe("a course, from the track", () => {
     expect(dsa.stages.map((s) => s.stage.id)).toEqual(["S4", "S5", "S6", "S7", "S8"]);
     expect(dsa.stages.flatMap((s) => s.modules.map((m) => m.title))).toEqual(["Prefix sums"]);
     expect(dsa.stages[4]!.state).toBe("soon");
-    expect(dsa.stages[4]!.planned).toBe(plannedChapters(LAUNCH_STAGES[8]!, "cpp").length);
+    expect(dsa.stages[4]!.planned).toBe(def("dsa-cpp").stages[4]!.chapters.length);
     const java = courseOf(TRACK, def("dsa-java"));
     expect(java.stages.flatMap((s) => s.modules.map((m) => m.title))).toEqual(["Prefix sums", "Language deep dives"]);
     expect([java.stages[4]!.state, java.stages[4]!.chapters, java.stages[4]!.planned]).toEqual(["partial", 1, 22]);
@@ -194,15 +195,14 @@ describe("a course, from the track", () => {
     expect(track.total).toBe(14);
   });
 
-  it("with no course is the whole track in both languages, as before", () => {
+  it("with no course is the whole track in every language, every module after no stage", () => {
     const all = courseOf(TRACK);
     expect(all).toEqual(courseOf(TRACK, null));
     expect(all.course).toBeNull();
-    expect(all.stages.map((s) => s.stage.id)).toEqual(LAUNCH_STAGES.map((s) => s.id));
+    expect(all.stages).toEqual([]);
     expect(slugs(all)).toEqual(expect.arrayContaining(["hello-braces-cpp", "hello-braces-java", "java-interview-deep-dive"]));
-    expect([all.stages[0]!.done, all.stages[0]!.total, all.stages[0]!.planned]).toEqual([5, 10, 5]);
     expect(all.total).toBe(17);
-    expect(courseModules(TRACK, null).map((m) => [m.title, m.stage])).toEqual([
+    expect(courseModules(TRACK, def("track-java")).map((m) => [m.title, m.stage])).toEqual([
       ["How to learn", 0],
       ["First program and first mistakes", 0],
       ["Storing, reading and calculating data", 1],
@@ -221,11 +221,14 @@ describe("a course, from the track", () => {
     }
   });
 
-  it("is what the Courses page lists: only the courses with items, in order; none without a track", () => {
-    expect(liveCourses(TRACK).map((c) => c.course.id)).toEqual(["track-cpp", "track-java", "cpp", "java", "dsa-cpp", "dsa-java"]);
-    expect(liveCourses({ ...TRACK, modules: TRACK.modules.slice(0, 3) }).map((c) => c.course.id)).toEqual(["track-cpp", "track-java", "cpp", "java"]);
+  it("is what Aaj picks from: only the courses the catalog says are live, in its order, each laid out; none without a track", () => {
+    expect(liveCourses(listed(TRACK)).map((c) => c.course.id)).toEqual(["track-cpp", "track-java", "cpp", "java", "dsa-cpp", "dsa-java"]);
+    const early = { ...TRACK, modules: TRACK.modules.slice(0, 3) };
+    expect(liveCourses(listed(early)).map((c) => c.course.id)).toEqual(["track-cpp", "track-java", "cpp", "java"]);
+    expect(liveCourses(listed(TRACK)).find((c) => c.course.id === "cpp")?.view.total).toBe(11);
     expect(liveCourses(null)).toEqual([]);
-    expect(liveCourses({ ...TRACK, modules: [] })).toEqual([]);
+    expect(liveCourses(listed({ ...TRACK, modules: [] }))).toEqual([]);
+    expect(liveCourses(TRACK)).toEqual([]);
   });
 
   it("keeps a course's own modules for a lesson's contents, and counts an item from a server without languages in every language", () => {
@@ -244,6 +247,7 @@ describe("a course, from the track", () => {
     expect(itemPath({ kind: "problem", slug: "hello-name" }, "dsa-java")).toBe("problems/hello-name?course=dsa-java");
     expect(itemPath({ kind: "lesson", slug: "what-is-a-program" }, null)).toBe("lessons/what-is-a-program?track=dsa-cp");
     expect(itemPath({ kind: "problem", slug: "hello-name" }, null)).toBe("problems/hello-name");
+    expect(itemPath({ kind: "lesson", slug: "select-basics" }, "sql-zero", "sql")).toBe("lessons/select-basics?track=sql&course=sql-zero");
   });
 });
 
@@ -253,7 +257,7 @@ describe("the course a device follows", () => {
     return { data, getItem: (key) => data[key] ?? null, setItem: (key, value) => void (data[key] = value) };
   };
 
-  it("is kept per site, and only a course's id is read back", () => {
+  it("is kept per site, and only what could be a course's slug is read back", () => {
     const store = memory();
     expect(rememberedCourse(store, "demo")).toBeNull();
     rememberCourse(store, "demo", "java");
@@ -261,7 +265,10 @@ describe("the course a device follows", () => {
     expect(courseKey("demo")).toBe("parikshaa.learn.demo.course");
     expect(rememberedCourse(store, "demo")).toBe("java");
     expect(rememberedCourse(store, "other")).toBeNull();
+    // A slug of a course's shape is read back (the catalog says whether it still is one); anything else is not.
     store.data[courseKey("demo")] = "python";
+    expect(rememberedCourse(store, "demo")).toBe("python");
+    store.data[courseKey("demo")] = "../Java";
     expect(rememberedCourse(store, "demo")).toBeNull();
   });
 
@@ -281,11 +288,11 @@ describe("the course a device follows", () => {
   });
 
   it("is the one last opened if it is live, else the default, else the first live one, else none", () => {
-    const live = liveCourses(TRACK).map((c) => c.course);
+    const live = liveCourses(listed(TRACK)).map((c) => c.course);
     expect(pickCourse("java", live)?.id).toBe("java");
-    expect(pickCourse("cp-cpp", live)?.id).toBe(DEFAULT_COURSE);
-    expect(pickCourse(null, live)?.id).toBe(DEFAULT_COURSE);
-    expect(pickCourse(null, live.filter((c) => c.id !== DEFAULT_COURSE))?.id).toBe("track-java");
+    expect(pickCourse("cp-cpp", live)?.id).toBe("track-cpp");
+    expect(pickCourse(null, live)?.id).toBe("track-cpp");
+    expect(pickCourse(null, live.filter((c) => !c.default))?.id).toBe("track-java");
     expect(pickCourse("java", [])).toBeNull();
   });
 });
