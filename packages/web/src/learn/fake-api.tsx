@@ -3,6 +3,7 @@ import { render } from "@testing-library/react";
 import { vi } from "vitest";
 import type { ContestSummary, Home, Note, PlanTask, PlusOverview, ProblemList, Revision, Submission, TextLanguage, TrackView, VisualSummary } from "../practice/client.ts";
 import { LearnApp } from "./LearnApp.tsx";
+import { CATALOG, CATALOG_HG, COUNTS_BELOW, COURSE_DETAIL, HUB, PREDICT_ANSWER, PROBLEM_EXTRAS, PROBLEM_EXTRAS_HG, PROGRESS, SEARCH, SHEET, SOLUTIONS, TOPICS } from "./fixtures-tp1.ts";
 
 /**
  * For Learn's tests: a fake of the practice site's API that answers and
@@ -198,6 +199,35 @@ export function fakeApi(): FakeApi {
       "GET /practice/demo/credits": () => ({ body: { balance: 85, history: [] } }),
       // Learn's announcement (0098): none, unless a test sets one.
       "GET /practice/demo/announcement": () => ({ body: { announcement: null } }),
+      // TP1 (fixtures-tp1.ts): the catalog, a problem with every extra, search, counts below the floor, topics,
+      // progress by subject, peer solutions. A test sets its own where it needs another answer.
+      "GET /practice/demo/catalog": bilingual(CATALOG, CATALOG_HG),
+      "GET /practice/demo/catalog/hubs/learn": bilingual(HUB),
+      "GET /practice/demo/catalog/courses/track-cpp": bilingual(COURSE_DETAIL),
+      "GET /practice/demo/catalog/sheets/dsa-cp": bilingual(SHEET),
+      "GET /practice/demo/problems/two-sum": bilingual(PROBLEM_EXTRAS, PROBLEM_EXTRAS_HG),
+      "POST /practice/demo/problems/two-sum/predict": () => ({ body: { correct: false, ...PREDICT_ANSWER } }),
+      "PUT /practice/demo/problems/two-sum/reaction": () => ({ body: { up: 121, mine: 1 } }),
+      "GET /practice/demo/problems/two-sum/solutions": () => ({ body: SOLUTIONS }),
+      "GET /practice/demo/search": (url) => {
+        const q = (url.searchParams.get("q") ?? "").trim();
+        return q === "" ? { status: 400, body: { error: "invalid_query" } } : { body: { ...SEARCH, q } };
+      },
+      "GET /practice/demo/counts": () => ({ body: COUNTS_BELOW }),
+      "GET /practice/demo/topics": () => ({ body: { topics: TOPICS } }),
+      "GET /practice/demo/progress": () => ({ body: PROGRESS }),
+      // ---- TP1 L2a ----
+      // ---- end L2a ----
+      // ---- TP1 L2b ----
+      // ---- end L2b ----
+      // ---- TP1 L3 ----
+      // ---- end L3 ----
+      // ---- TP1 L4b ----
+      // ---- end L4b ----
+      // ---- TP1 L5a ----
+      // ---- end L5a ----
+      // ---- TP1 L5b ----
+      // ---- end L5b ----
     },
   };
   vi.stubGlobal(

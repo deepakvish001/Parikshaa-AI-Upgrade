@@ -1,7 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useQuery, useQueryClient, type QueryObserverPlaceholderResult, type UseQueryResult } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryObserverPlaceholderResult, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { ErrorState, OfflineBanner, Skeleton, Empty, type SkeletonShape } from "@parikshaa/brand/kit";
-import { DEFAULT_LEARN_CONFIG, normalizeLearnConfig, type LearnConfig } from "@parikshaa/core/browser";
+import {
+  DEFAULT_LEARN_CONFIG,
+  normalizeLearnConfig,
+  type CatalogIndex,
+  type CourseDetail,
+  type HubView,
+  type LearnConfig,
+  type SearchResults,
+  type SearchType,
+  type SheetView,
+} from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
 import {
   loadToken,
@@ -19,6 +29,12 @@ import {
   type Note,
   type NoteBook,
   type Lesson,
+  type PeerSolutionPage,
+  type PopularTopic,
+  type PredictResult,
+  type Progress,
+  type PublicCounts,
+  type ReactionView,
   type Plan,
   type PlusOverview,
   type PotdView,
@@ -454,6 +470,96 @@ export const useNotes = (): UseQueryResult<readonly Note[]> => useLearnQuery(["n
 
 /** A track's notes, module by module, to print; nothing is read without a track. */
 export const useNoteBook = (track: string | null): UseQueryResult<NoteBook> => useLearnQuery(["note-book", track], (client) => client.noteBook(track ?? ""), { enabled: track !== null });
+
+// --- TP1 (migrations 0099, 0100; docs/learn/launch/tp1/TP1-PLAN.md §3 S0b) ------------------------------------------
+
+/** Learn's catalog: hubs, every course and sheet (list the `live` ones), the default course; in the reading language. Open. */
+export const useCatalog = (): UseQueryResult<CatalogIndex> => useReading(["catalog"], (client, reading) => client.catalog(reading), { session: false });
+
+/** A hub's tabs and one roadmap's timeline (`roadmap`: a tab, else the first); nothing is read without a hub. Open. */
+export const useHub = (slug: string | null, roadmap?: string): UseQueryResult<HubView> =>
+  useReading(["catalog-hub", slug, roadmap ?? null], (client, reading) => client.hub(slug ?? "", roadmap, reading), { session: false, enabled: slug !== null });
+
+/** A course's card, About, FAQ and sections (its items: `useTrack`); nothing is read without a course. Open. */
+export const useCourseDetail = (slug: string | null): UseQueryResult<CourseDetail> =>
+  useReading(["catalog-course", slug], (client, reading) => client.courseDetail(slug ?? "", reading), { session: false, enabled: slug !== null });
+
+/** A sheet's sections, sub-sections and items by level, with the learner's next; nothing is read without a sheet. Open. */
+export const useSheet = (slug: string | null): UseQueryResult<SheetView> =>
+  useReading(["catalog-sheet", slug], (client, reading) => client.sheet(slug ?? "", reading), { session: false, enabled: slug !== null });
+
+/** How long a search waits after the last key before it asks. */
+export const SEARCH_DEBOUNCE_MS = 200;
+
+/** A value that follows `value` once it has not changed for `ms`. */
+export function useDebounced<T>(value: T, ms: number): T {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), ms);
+    return () => clearTimeout(timer);
+  }, [value, ms]);
+  return settled;
+}
+
+/**
+ * Learn's search (Ctrl/⌘+K): asked SEARCH_DEBOUNCE_MS after the last key, the last answer kept on show while the next
+ * comes; nothing is asked for an empty query (the dialog then lists screens). Open.
+ */
+export function useSearch(q: string, types: readonly SearchType[] = []): UseQueryResult<SearchResults> {
+  const { site, client, token } = useLearnData();
+  const settled = useDebounced(q.trim(), SEARCH_DEBOUNCE_MS);
+  return useQuery({
+    queryKey: learnKey(site, "search", settled, types.join(","), token),
+    queryFn: () => client.search(settled, types),
+    enabled: settled.length > 0,
+    staleTime: 30_000,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Learn's public counts, each null below the site's floor (never made up); kept 5 minutes. Open. */
+export const useCounts = (): UseQueryResult<PublicCounts> => useLearnQuery(["counts"], (client) => client.counts(), { session: false, staleTime: 5 * 60_000 });
+
+/** The dashboard's popular topics; kept 5 minutes. Open. */
+export const useTopics = (): UseQueryResult<readonly PopularTopic[]> => useLearnQuery(["topics"], (client) => client.topics(), { session: false, staleTime: 5 * 60_000 });
+
+/** The learner's progress: solved and available by level, and by subject (the donut); signed in only. */
+export const useProgress = (): UseQueryResult<Progress> => useLearnQuery(["progress"], (client) => client.progress());
+
+/** Other learners' accepted solutions of a problem (a page; `before` for the next); only once `enabled` (the tab is open). */
+export const useSolutions = (slug: string, before?: string, enabled = true): UseQueryResult<PeerSolutionPage> =>
+  useLearnQuery(["solutions", slug, before ?? null], (client) => client.solutions(slug, before === undefined ? {} : { before }), { session: false, enabled });
+
+/** Like, dislike or take it back; the page's counts are read again after. */
+export function useReaction(kind: "problem" | "lesson", slug: string): UseMutationResult<ReactionView, Error, -1 | 0 | 1> {
+  const { site, client } = useLearnData();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (value: -1 | 0 | 1) => client.react(kind, slug, value),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: learnKey(site, kind, slug) });
+    },
+  });
+}
+
+/** Check a predict-the-output answer; records nothing. */
+export function usePredict(slug: string): UseMutationResult<PredictResult, Error, number> {
+  const { client } = useLearnData();
+  return useMutation({ mutationFn: (choice: number) => client.predict(slug, choice) });
+}
+
+// ---- TP1 L2a ----
+// ---- end L2a ----
+// ---- TP1 L2b ----
+// ---- end L2b ----
+// ---- TP1 L3 ----
+// ---- end L3 ----
+// ---- TP1 L4b ----
+// ---- end L4b ----
+// ---- TP1 L5a ----
+// ---- end L5a ----
+// ---- TP1 L5b ----
+// ---- end L5b ----
 
 /** Whether the browser says it is online, kept up to date. */
 export function useOnline(): boolean {
