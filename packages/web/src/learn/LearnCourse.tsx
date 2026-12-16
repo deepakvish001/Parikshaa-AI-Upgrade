@@ -59,82 +59,66 @@ import "./learn-course.css";
  */
 
 export const C = {
-  eyebrow: ["Course", "Course", "कोर्स"],
-  counts: [
-    "{stages} stages · {lessons} lessons and {problems} problems so far; more come stage by stage.",
-    "{stages} stage · abhi {lessons} lessons aur {problems} problems; baaki stage-dar-stage aayenge.",
-    "{stages} चरण · अभी {lessons} पाठ और {problems} प्रश्न; बाकी चरण-दर-चरण आएँगे।",
-  ],
-  progress: ["{done} of {items} done", "{items} me se {done} ho gaye", "{items} में से {done} पूरे"],
-  courseProgress: ["Course progress", "Course ki pragati", "कोर्स की प्रगति"],
-  partProgress: ["{title}: {done} of {total} done", "{title}: {total} me se {done}", "{title}: {total} में से {done}"],
-  stages: ["Stages", "Stages", "चरण"],
-  stage: ["Stage {id}", "Stage {id}", "चरण {id}"],
-  soon: ["Coming soon", "Jald aa raha", "जल्द आ रहा"],
-  partial: ["{n} of {m} chapters are here; the rest are on their way.", "{m} me se {n} chapters aa gaye; baaki raaste me hain.", "{m} में से {n} अध्याय आ गए; बाकी रास्ते में हैं।"],
-  done: ["Done", "Poora", "पूरा"],
-  lesson: ["Lesson", "Lesson", "पाठ"],
-  problem: ["Problem", "Problem", "प्रश्न"],
-  practice: ["Practice", "Abhyas", "अभ्यास"],
-  problems: ["Problems", "Problems", "प्रश्न"],
-  minutes: ["{n} min", "{n} min", "{n} मिनट"],
-  stDone: ["Done", "Ho gaya", "पूरा"],
-  stTried: ["Tried, not solved yet", "Koshish ki, abhi solve nahi", "कोशिश की, अभी हल नहीं"],
-  stLocked: ["Needs Plus", "Plus chahiye", "प्लस चाहिए"],
-  stOpen: ["Not started", "Shuru nahi kiya", "शुरू नहीं किया"],
-  next: ["Up next", "Agla kaam", "अगला काम"],
-  readLesson: ["Read the lesson", "Lesson padho", "पाठ पढ़ें"],
-  solveProblem: ["Solve the problem", "Problem solve karo", "प्रश्न हल करें"],
-  allDone: ["Every chapter here is done. The next stage comes soon.", "Yahan ka har chapter ho gaya. Agla stage jald aayega.", "यहाँ का हर अध्याय हो गया। अगला चरण जल्द आएगा।"],
-  signedOut: [
-    "You are not signed in, so the course shows without your progress.",
-    "Aap sign in nahi hain, isliye course aapki pragati ke bina dikh raha hai.",
-    "आप साइन इन नहीं हैं, इसलिए कोर्स आपकी प्रगति के बिना दिख रहा है।",
-  ],
-  signIn: ["Sign in to keep your progress", "Pragati rakhne ke liye sign in karo", "प्रगति रखने के लिए साइन इन करें"],
-  emptyTitle: ["The course is on its way", "Course raaste me hai", "कोर्स रास्ते में है"],
-  emptyBody: ["Its first chapters show here as soon as they are published.", "Pehle chapters publish hote hi yahan dikhenge.", "पहले अध्याय प्रकाशित होते ही यहाँ दिखेंगे।"],
-  more: ["More in this course", "Is course me aur", "इस कोर्स में और"],
-  noCourseTitle: ["No course at this address", "Is pate par koi course nahi", "इस पते पर कोई कोर्स नहीं"],
-  noCourseBody: ["Every course is on the Courses page.", "Har course Courses page par hai.", "हर कोर्स कोर्स पेज पर है।"],
-  seeCourses: ["See every course", "Saare courses dekho", "सारे कोर्स देखें"],
+  eyebrow: ["Course"],
+  counts: ["{stages} stages · {lessons} lessons and {problems} problems so far; more come stage by stage."],
+  progress: ["{done} of {items} done"],
+  courseProgress: ["Course progress"],
+  partProgress: ["{title}: {done} of {total} done"],
+  stages: ["Stages"],
+  stage: ["Stage {id}"],
+  soon: ["Coming soon"],
+  partial: ["{n} of {m} chapters are here; the rest are on their way."],
+  done: ["Done"],
+  lesson: ["Lesson"],
+  problem: ["Problem"],
+  practice: ["Practice"],
+  problems: ["Problems"],
+  minutes: ["{n} min"],
+  stDone: ["Done"],
+  stTried: ["Tried, not solved yet"],
+  stLocked: ["Needs Plus"],
+  stOpen: ["Not started"],
+  next: ["Up next"],
+  readLesson: ["Read the lesson"],
+  solveProblem: ["Solve the problem"],
+  allDone: ["Every chapter here is done. The next stage comes soon."],
+  signedOut: ["You are not signed in, so the course shows without your progress."],
+  signIn: ["Sign in to keep your progress"],
+  emptyTitle: ["The course is on its way"],
+  emptyBody: ["Its first chapters show here as soon as they are published."],
+  more: ["More in this course"],
+  noCourseTitle: ["No course at this address"],
+  noCourseBody: ["Every course is on the Courses page."],
+  seeCourses: ["See every course"],
   // Aaj in launch mode
-  where: ["Continue · {where}", "Jaari rakho · {where}", "जारी रखें · {where}"],
-  startHere: ["Start here · {where}", "Yahan se shuru karo · {where}", "यहाँ से शुरू करें · {where}"],
-  start: ["Start", "Shuru karo", "शुरू करें"],
-  resume: ["Continue", "Jaari rakho", "जारी रखें"],
-  soFar: ["{done} of {items} done so far.", "Ab tak {items} me se {done} ho gaye.", "अब तक {items} में से {done} पूरे।"],
-  yourCourseIs: ["Your course: {course}", "Aapka course: {course}", "आपका कोर्स: {course}"],
-  change: ["Change course", "Course badlo", "कोर्स बदलें"],
-  openCourse: ["Open the whole course", "Poora course kholo", "पूरा कोर्स खोलें"],
-  chaptersOf: ["Chapters in {module}", "{module} ke chapters", "{module} के अध्याय"],
-  chapterProblems: ["{done} of {n} problems", "{n} me se {done} problems", "{n} में से {done} प्रश्न"],
+  where: ["Continue · {where}"],
+  startHere: ["Start here · {where}"],
+  start: ["Start"],
+  resume: ["Continue"],
+  soFar: ["{done} of {items} done so far."],
+  yourCourseIs: ["Your course: {course}"],
+  change: ["Change course"],
+  openCourse: ["Open the whole course"],
+  chaptersOf: ["Chapters in {module}"],
+  chapterProblems: ["{done} of {n} problems"],
 } as const satisfies Record<string, Tri>;
 
 /** The Courses page's words. */
 export const CS = {
-  eyebrow: ["Courses", "Courses", "कोर्स"],
-  title: ["Learn anything you'll be asked.", "Jo bhi poocha jaayega, seekho.", "जो भी पूछा जाएगा, सीखो।"],
-  sub: [
-    "Every course is part of one path, in the language you choose. A chapter you finish counts in every course that has it.",
-    "Har course ek hi raaste ka hissa hai, aapki chuni bhasha me. Jo chapter poora karo, wo har us course me gina jaata hai jisme wo hai.",
-    "हर कोर्स एक ही रास्ते का हिस्सा है, आपकी चुनी भाषा में। जो अध्याय पूरा करें, वह हर उस कोर्स में गिना जाता है जिसमें वह है।",
-  ],
-  signedOut: [
-    "You are not signed in, so the courses show without your progress.",
-    "Aap sign in nahi hain, isliye courses aapki pragati ke bina dikh rahe hain.",
-    "आप साइन इन नहीं हैं, इसलिए कोर्स आपकी प्रगति के बिना दिख रहे हैं।",
-  ],
-  filter: ["Show courses", "Courses dikhao", "कोर्स दिखाएँ"],
-  all: ["All", "Sab", "सभी"],
-  meta: ["{lessons} lessons · {problems} problems", "{lessons} lessons · {problems} problems", "{lessons} पाठ · {problems} प्रश्न"],
-  range: ["Stages {from}–{to}", "Stage {from}–{to}", "चरण {from}–{to}"],
-  partial: ["{n} of {m} stages here so far", "{m} me se {n} stage abhi aaye", "{m} में से {n} चरण अभी आए"],
-  start: ["Start", "Shuru karo", "शुरू करें"],
-  emptyTitle: ["Courses are on their way", "Courses raaste me hain", "कोर्स रास्ते में हैं"],
-  emptyBody: ["Each course shows here as soon as its first chapters are published.", "Har course apne pehle chapters publish hote hi yahan dikhega.", "हर कोर्स अपने पहले अध्याय प्रकाशित होते ही यहाँ दिखेगा।"],
-  none: ["No course here for this filter yet.", "Is filter me abhi koi course nahi.", "इस फ़िल्टर में अभी कोई कोर्स नहीं।"],
-  showAll: ["Show all", "Sab dikhao", "सब दिखाएँ"],
+  eyebrow: ["Courses"],
+  title: ["Learn anything you'll be asked."],
+  sub: ["Every course is part of one path, in the language you choose. A chapter you finish counts in every course that has it."],
+  signedOut: ["You are not signed in, so the courses show without your progress."],
+  filter: ["Show courses"],
+  all: ["All"],
+  meta: ["{lessons} lessons · {problems} problems"],
+  range: ["Stages {from}–{to}"],
+  partial: ["{n} of {m} stages here so far"],
+  start: ["Start"],
+  emptyTitle: ["Courses are on their way"],
+  emptyBody: ["Each course shows here as soon as its first chapters are published."],
+  none: ["No course here for this filter yet."],
+  showAll: ["Show all"],
 } as const satisfies Record<string, Tri>;
 
 const LEVEL_WORD: Record<Difficulty, Tri> = { easy: A.easy, medium: A.medium, hard: A.hard };
@@ -671,7 +655,7 @@ export function LaunchToday() {
 }
 
 function Today({ course, laid }: { readonly course: CourseDef; readonly laid: ReturnType<typeof courseOf> }) {
-  const { t, lang } = useLearn();
+  const { t } = useLearn();
   const { signedIn } = useLearnData();
   const me = useMe();
   const online = useOnline();
@@ -688,7 +672,7 @@ function Today({ course, laid }: { readonly course: CourseDef; readonly laid: Re
       <div className="ln-aaj-head">
         <div className="ln-grow">
           <p className="ln-eyebrow">
-            <span className="ln-dated">{longDay(today, lang)}</span>
+            <span className="ln-dated">{longDay(today)}</span>
           </p>
           <h1 className="ln-aaj-h1">
             {signedIn && name !== null ? fill(t(greeting(new Date().getHours())), { name }) : t(screenById("aaj")!.title)}

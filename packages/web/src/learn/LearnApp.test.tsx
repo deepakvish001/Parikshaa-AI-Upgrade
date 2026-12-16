@@ -53,7 +53,7 @@ const phone = (query: string) => query === "(max-width: 860px)" || query === "(m
 
 const SITE = "demo";
 const at = (path: string) => window.history.replaceState(null, "", path);
-const en = (tri: readonly [string, string, string]) => tri[0];
+const en = (tri: readonly [string]) => tri[0];
 
 beforeEach(() => {
   localStorage.clear();
@@ -92,18 +92,16 @@ describe("addresses", () => {
 });
 
 describe("the words", () => {
-  it("has every shell text and every screen in English, Hinglish and Hindi", () => {
+  it("has every shell text and every screen in English only, with no Devanagari (owner, 16 Dec 2026)", () => {
     for (const tri of [...Object.values(T), ...LEARN_GROUPS.map((g) => g.name), ...LEARN_SCREENS.flatMap((s) => [s.title, s.desc])]) {
-      expect(tri).toHaveLength(3);
-      for (const text of tri) expect(text.trim()).not.toBe("");
+      expect(tri).toHaveLength(1);
+      expect(tri[0].trim()).not.toBe("");
+      expect(tri[0]).not.toMatch(/[\u0900-\u097F]/);
     }
-    // Hindi is written in Devanagari wherever it is not a name (SQL, Pramaan's own word is Hindi already).
-    expect(T.search[2]).toMatch(/[ऀ-ॿ]/);
   });
 
-  it("picks a Tri's text by language; Learn's own is English (tracker row 142u)", () => {
-    expect(pick("en", T.more)).toBe("More");
-    expect(pick("hi", T.more)).toBe("और");
+  it("reads a Tri's English text (tracker row 142u)", () => {
+    expect(pick(T.more)).toBe("More");
   });
 });
 
@@ -272,9 +270,9 @@ describe("Learn v2's shell", () => {
     expect(within(dialog).queryByRole("listbox")).not.toBeInTheDocument();
     expect(within(dialog).getAllByText("Nothing found").length).toBeGreaterThan(0);
 
-    // Any of the three languages finds a screen.
+    // A word of a screen's description finds it too.
     await userEvent.clear(box);
-    await userEvent.type(box, "दोहराई");
+    await userEvent.type(box, "mistake notebook");
     expect(within(dialog).getAllByRole("option")).toHaveLength(1);
 
     await userEvent.clear(box);
@@ -305,12 +303,11 @@ describe("Learn v2's shell", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("finds screens by any language's name, the shown description, or the address", () => {
-    const t = (tri: readonly [string, string, string]) => tri[1];
-    expect(findScreens("", t)).toHaveLength(LEARN_SCREENS.length);
-    expect(findScreens("ai-drill", t).map((s) => s.id)).toEqual(["ai-drill"]);
-    expect(findScreens("  CONTESTS ", t).map((s) => s.id)).toEqual(["contests"]);
-    expect(findScreens("प्रमाण", t).map((s) => s.id)).toEqual(["pramaan"]);
+  it("finds screens by the shown name, the shown description, or the address", () => {
+    expect(findScreens("", en)).toHaveLength(LEARN_SCREENS.length);
+    expect(findScreens("ai-drill", en).map((s) => s.id)).toEqual(["ai-drill"]);
+    expect(findScreens("  CONTESTS ", en).map((s) => s.id)).toEqual(["contests"]);
+    expect(findScreens("skill certificates", en).map((s) => s.id)).toEqual(["pramaan"]);
   });
 
   it("speaks English only: no language in the ⋯ menu, and the app's language does not reach Learn (tracker row 142u)", async () => {

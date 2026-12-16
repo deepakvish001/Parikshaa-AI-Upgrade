@@ -20,10 +20,10 @@ import "./text-lang.css";
  */
 
 export const TL = {
-  label: ["Reading language", "Padhne ki bhasha", "पढ़ने की भाषा"],
-  en: ["English", "English", "English"],
-  hg: ["Hinglish", "Hinglish", "Hinglish"],
-  onlyEn: ["This is in English only for now.", "Ye abhi sirf English me hai.", "यह अभी केवल अंग्रेज़ी में है।"],
+  label: ["Reading language"],
+  en: ["English"],
+  hg: ["Hinglish"],
+  onlyEn: ["This is in English only for now."],
 } as const satisfies Record<string, Tri>;
 
 const BOTH: readonly TextLang[] = ["en", "hi-Latn"];

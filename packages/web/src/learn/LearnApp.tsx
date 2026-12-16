@@ -1025,11 +1025,11 @@ function MoreSheet({ route, nav, onClose }: { readonly route: string | null; rea
 
 /* ---------------- search (Ctrl+K) ---------------- */
 
-/** The screens (of `among`, every one by default) whose name (in any of the three languages), description or address has the words typed. */
+/** The screens (of `among`, every one by default) whose name, description or address has the words typed. */
 export function findScreens(query: string, t: (tri: LearnScreen["title"]) => string, among: readonly LearnScreen[] = LEARN_SCREENS): readonly LearnScreen[] {
   const q = query.trim().toLowerCase();
   if (q === "") return among;
-  return among.filter((screen) => [...screen.title, t(screen.desc), screen.id].some((text) => text.toLowerCase().includes(q)));
+  return among.filter((screen) => [t(screen.title), t(screen.desc), screen.id].some((text) => text.toLowerCase().includes(q)));
 }
 
 function SearchDialog({ nav, onClose }: { readonly nav: readonly LearnScreen[]; readonly onClose: () => void }) {

@@ -100,14 +100,6 @@ export const shownIn = (want: TextLang, placeholder: boolean): TextLang => (plac
 
 /** Said above the page when a switch's language did not load and the page went back to the one it had (data.tsx). */
 export const TEXT_MISSED: Readonly<Record<TextLang, Tri>> = {
-  "hi-Latn": [
-    "Hinglish did not load, so this stays in English. Try again in a moment.",
-    "Hinglish load nahi hui, isliye ye English me hi hai. Thodi der me phir koshish karo.",
-    "हिंग्लिश लोड नहीं हुई, इसलिए यह अंग्रेज़ी में ही है। थोड़ी देर में फिर कोशिश करें।",
-  ],
-  en: [
-    "English did not load, so this stays in Hinglish. Try again in a moment.",
-    "English load nahi hui, isliye ye Hinglish me hi hai. Thodi der me phir koshish karo.",
-    "अंग्रेज़ी लोड नहीं हुई, इसलिए यह हिंग्लिश में ही है। थोड़ी देर में फिर कोशिश करें।",
-  ],
+  "hi-Latn": ["Hinglish did not load, so this stays in English. Try again in a moment."],
+  en: ["English did not load, so this stays in Hinglish. Try again in a moment."],
 };

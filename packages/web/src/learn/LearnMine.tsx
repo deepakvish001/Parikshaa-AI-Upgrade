@@ -9,7 +9,7 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, SignedOut, useLearnData, useLists, useNoteBook, useNotes, useOnline, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Bookmark, icon, Search } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
-import { A, fill, type LearnLang } from "./text.ts";
+import { A, fill } from "./text.ts";
 import "./learn-mine.css";
 
 /**
@@ -36,94 +36,66 @@ import "./learn-mine.css";
 
 export const M = {
   // lists
-  listsTitle: ["Your own sheets.", "Aapki apni sheets.", "आपकी अपनी शीट।"],
-  listsSub: [
-    "Bookmarks, and lists you make: for a company's test, a weak topic, a Sunday's revision.",
-    "Bookmarks, aur aapki banayi lists: kisi company ke test ke liye, kamzor topic, Sunday ki revision.",
-    "बुकमार्क, और आपकी बनाई सूचियाँ: किसी कंपनी के टेस्ट के लिए, कमज़ोर विषय, रविवार की दोहराई।",
-  ],
-  yourLists: ["Your lists", "Aapki lists", "आपकी सूचियाँ"],
-  newList: ["New list", "Nayi list", "नई सूची"],
-  bookmarks: ["Bookmarks", "Bookmarks", "बुकमार्क"],
-  problems: ["{n} problems", "{n} problems", "{n} प्रश्न"],
-  problemOne: ["1 problem", "1 problem", "1 प्रश्न"],
-  solvedOf: ["{solved} of {n} solved", "{n} me se {solved} solve", "{n} में से {solved} हल"],
-  emptyList: ["Nothing saved yet", "Abhi kuch save nahi", "अभी कुछ सहेजा नहीं"],
-  emptyListBody: [
-    "Save a problem from its page with the bookmark, and it shows here.",
-    "Problem ke page par bookmark dabao, wo yahan dikhega.",
-    "प्रश्न के पेज पर बुकमार्क दबाएँ, वह यहाँ दिखेगा।",
-  ],
-  solved: ["Solved", "Solve ho gaya", "हल हो गया"],
-  notSolved: ["Not solved yet", "Abhi solve nahi", "अभी हल नहीं"],
-  remove: ["Take {title} out of {list}", "{title} ko {list} se hatao", "{title} को {list} से हटाएँ"],
-  removed: ["{title} is out of {list}.", "{title} {list} se hat gaya.", "{title} {list} से हट गया।"],
-  name: ["Name", "Naam", "नाम"],
-  nameHint: ["Letters, digits and spaces, up to 60.", "Akshar, ank aur space, 60 tak.", "अक्षर, अंक और स्पेस, 60 तक।"],
-  taken: ["You have a list by this name.", "Is naam ki list pehle se hai.", "इस नाम की सूची पहले से है।"],
-  pick: ["Problems to put in it", "Isme kaun se problems", "इसमें कौन-से प्रश्न"],
-  pickHint: [
-    "A list starts with at least one problem; add more from a problem's page.",
-    "List kam se kam ek problem se banti hai; aur problems unke page se jodo.",
-    "सूची कम से कम एक प्रश्न से बनती है; और प्रश्न उनके पेज से जोड़ें।",
-  ],
-  noSaved: [
-    "A list starts from your saved problems: save one first, with the bookmark on its page.",
-    "Nayi list aapke save kiye problems se banti hai: pehle kisi problem ke page par bookmark dabao.",
-    "नई सूची आपके सहेजे प्रश्नों से बनती है: पहले किसी प्रश्न के पेज पर बुकमार्क दबाएँ।",
-  ],
-  create: ["Make the list", "List banao", "सूची बनाएँ"],
-  cancel: ["Cancel", "Rehne do", "रद्द करें"],
-  created: ["List made: {name}.", "List ban gayi: {name}.", "सूची बन गई: {name}।"],
-  listsSignIn: ["Sign in to see your lists", "Apni lists dekhne ke liye sign in karo", "अपनी सूचियाँ देखने के लिए साइन इन करें"],
+  listsTitle: ["Your own sheets."],
+  listsSub: ["Bookmarks, and lists you make: for a company's test, a weak topic, a Sunday's revision."],
+  yourLists: ["Your lists"],
+  newList: ["New list"],
+  bookmarks: ["Bookmarks"],
+  problems: ["{n} problems"],
+  problemOne: ["1 problem"],
+  solvedOf: ["{solved} of {n} solved"],
+  emptyList: ["Nothing saved yet"],
+  emptyListBody: ["Save a problem from its page with the bookmark, and it shows here."],
+  solved: ["Solved"],
+  notSolved: ["Not solved yet"],
+  remove: ["Take {title} out of {list}"],
+  removed: ["{title} is out of {list}."],
+  name: ["Name"],
+  nameHint: ["Letters, digits and spaces, up to 60."],
+  taken: ["You have a list by this name."],
+  pick: ["Problems to put in it"],
+  pickHint: ["A list starts with at least one problem; add more from a problem's page."],
+  noSaved: ["A list starts from your saved problems: save one first, with the bookmark on its page."],
+  create: ["Make the list"],
+  cancel: ["Cancel"],
+  created: ["List made: {name}."],
+  listsSignIn: ["Sign in to see your lists"],
   // notes
-  notesTitle: ["Notes in your own words.", "Apne shabdon me notes.", "अपने शब्दों में नोट्स।"],
-  notesSub: [
-    "On a problem, a lesson or any topic. A note on a problem also comes back with it in revision.",
-    "Problem, lesson ya kisi bhi topic par. Problem ka note revision me usi ke saath aata hai.",
-    "प्रश्न, पाठ या किसी भी विषय पर। प्रश्न का नोट दोहराई में उसी के साथ आता है।",
-  ],
-  search: ["Search notes", "Notes khojo", "नोट्स खोजें"],
-  newNote: ["New note on a topic", "Kisi topic par naya note", "किसी विषय पर नया नोट"],
-  topic: ["Topic", "Topic", "विषय"],
-  topicHint: ["For example: Overflow checklist", "Jaise: Overflow checklist", "जैसे: Overflow checklist"],
-  write: ["Write", "Likho", "लिखें"],
-  kProblem: ["Problem", "Problem", "प्रश्न"],
-  kLesson: ["Lesson", "Lesson", "पाठ"],
-  kTopic: ["Topic", "Topic", "विषय"],
-  edited: ["Edited {date}", "{date} ko badla", "{date} को बदला"],
-  edit: ["Edit", "Badlo", "बदलें"],
-  save: ["Save", "Save karo", "सहेजें"],
-  saved: ["Note saved.", "Note save ho gaya.", "नोट सहेज लिया।"],
-  body: ["Your note", "Aapka note", "आपका नोट"],
-  bodyHint: [
-    "Markdown works: **bold**, `code`, lists, and code blocks between ``` lines.",
-    "Markdown chalta hai: **bold**, `code`, lists, aur ``` lines ke beech code.",
-    "Markdown चलता है: **bold**, `code`, सूचियाँ, और ``` पंक्तियों के बीच कोड।",
-  ],
-  del: ["Delete note", "Note mitao", "नोट मिटाएँ"],
-  delAsk: ["Delete “{title}”? It cannot be brought back.", "“{title}” mitayen? Ye wapas nahi aayega.", "“{title}” मिटाएँ? यह वापस नहीं आएगा।"],
-  deleted: ["Note deleted.", "Note mit gaya.", "नोट मिट गया।"],
-  linked: ["Linked", "Jude hue", "जुड़े"],
-  openProblem: ["Open the problem", "Problem kholo", "प्रश्न खोलें"],
-  openLesson: ["Open the lesson", "Lesson kholo", "पाठ खोलें"],
-  revisionCard: ["Revision", "Revision", "दोहराई"],
-  noNotes: ["No notes yet", "Abhi koi note nahi", "अभी कोई नोट नहीं"],
-  noNotesBody: [
-    "Write one on a topic here, or on a problem or a lesson from its page.",
-    "Yahan kisi topic par likho, ya problem/lesson ke page se.",
-    "यहाँ किसी विषय पर लिखें, या प्रश्न/पाठ के पेज से।",
-  ],
-  noMatch: ["No note has these words.", "In shabdon wala koi note nahi.", "इन शब्दों वाला कोई नोट नहीं।"],
-  notesSignIn: ["Sign in to see your notes", "Apne notes dekhne ke liye sign in karo", "अपने नोट्स देखने के लिए साइन इन करें"],
-  book: ["A track's notes on one page", "Track ke saare notes ek page par", "ट्रैक के सारे नोट्स एक पेज पर"],
-  bookHint: ["To print, or to save as a PDF.", "Print ke liye, ya PDF save karne ke liye.", "प्रिंट के लिए, या PDF सहेजने के लिए।"],
-  track: ["Track", "Track", "ट्रैक"],
-  bookGo: ["Open", "Kholo", "खोलें"],
-  print: ["Print or save as PDF", "Print ya PDF save karo", "प्रिंट या PDF सहेजें"],
-  bookBack: ["Back to notes", "Notes par wapas", "नोट्स पर वापस"],
-  bookEmpty: ["No notes on this track yet.", "Is track par abhi koi note nahi.", "इस ट्रैक पर अभी कोई नोट नहीं।"],
-  topicNotes: ["Topic notes", "Topic notes", "विषय नोट्स"],
+  notesTitle: ["Notes in your own words."],
+  notesSub: ["On a problem, a lesson or any topic. A note on a problem also comes back with it in revision."],
+  search: ["Search notes"],
+  newNote: ["New note on a topic"],
+  topic: ["Topic"],
+  topicHint: ["For example: Overflow checklist"],
+  write: ["Write"],
+  kProblem: ["Problem"],
+  kLesson: ["Lesson"],
+  kTopic: ["Topic"],
+  edited: ["Edited {date}"],
+  edit: ["Edit"],
+  save: ["Save"],
+  saved: ["Note saved."],
+  body: ["Your note"],
+  bodyHint: ["Markdown works: **bold**, `code`, lists, and code blocks between ``` lines."],
+  del: ["Delete note"],
+  delAsk: ["Delete “{title}”? It cannot be brought back."],
+  deleted: ["Note deleted."],
+  linked: ["Linked"],
+  openProblem: ["Open the problem"],
+  openLesson: ["Open the lesson"],
+  revisionCard: ["Revision"],
+  noNotes: ["No notes yet"],
+  noNotesBody: ["Write one on a topic here, or on a problem or a lesson from its page."],
+  noMatch: ["No note has these words."],
+  notesSignIn: ["Sign in to see your notes"],
+  book: ["A track's notes on one page"],
+  bookHint: ["To print, or to save as a PDF."],
+  track: ["Track"],
+  bookGo: ["Open"],
+  print: ["Print or save as PDF"],
+  bookBack: ["Back to notes"],
+  bookEmpty: ["No notes on this track yet."],
+  topicNotes: ["Topic notes"],
 } as const satisfies Record<string, Tri>;
 
 // Today's practice pages import these two from lucide-react; drawn here, no chunk of theirs moves (icons.tsx).
@@ -152,11 +124,9 @@ const TONES = ["pen", "red", "tick", "coin"] as const;
 export const LIST_NAME = /^[\p{L}\p{N} _\-'&()]{1,60}$/u;
 const BOOKMARKS = "Bookmarks";
 
-const LOCALE: Record<LearnLang, string> = { en: "en-IN", hg: "en-IN", hi: "hi-IN" };
 /** A date in the learner's words, kept apart so the page's images can hold it still (`.ln-dated`). */
 function Dated({ at }: { readonly at: string }) {
-  const { lang } = useLearn();
-  return <span className="ln-dated">{new Intl.DateTimeFormat(LOCALE[lang], { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(at))}</span>;
+  return <span className="ln-dated">{new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(at))}</span>;
 }
 
 /** The heading where the page cannot show: signed out, loading, failed. */

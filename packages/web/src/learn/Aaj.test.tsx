@@ -25,7 +25,7 @@ async function violations(container: Element): Promise<string[]> {
 }
 
 let api: FakeApi;
-const en = (tri: readonly [string, string, string]) => tri[0];
+const en = (tri: readonly [string]) => tri[0];
 const day = () => screen.findByRole("region", { name: "Pair with target sum" });
 const rail = () => screen.getByRole("complementary", { name: "Beside the page" });
 
@@ -57,9 +57,7 @@ describe("Aaj's arithmetic", () => {
     expect(greeting(9)).toBe(A.morning);
     expect(greeting(14)).toBe(A.afternoon);
     expect(greeting(19)).toBe(A.evening);
-    expect(longDay("2026-10-27", "hg")).toBe("Mangalvaar, 27 October");
-    expect(longDay("2026-10-27", "en")).toBe("Tuesday, 27 October");
-    expect(longDay("2026-10-27", "hi")).toBe("मंगलवार, 27 अक्टूबर");
+    expect(longDay("2026-10-27")).toBe("Tuesday, 27 October");
   });
 
   it("sends each task to where it is done", () => {

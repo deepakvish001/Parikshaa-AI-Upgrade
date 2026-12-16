@@ -5,7 +5,7 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, useHome, useLearnData, useOnline, usePotd, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Flame, icon, Snowflake } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
-import { A, fill, type LearnLang } from "./text.ts";
+import { A, fill } from "./text.ts";
 import "./learn-potd.css";
 
 /**
@@ -28,48 +28,39 @@ import "./learn-potd.css";
  */
 
 export const PD = {
-  eyebrow: ["Problem of the day", "Aaj ka problem", "आज का प्रश्न"],
-  solve: ["Solve now", "Abhi solve karo", "अभी हल करें"],
-  solvedToday: ["Solved today", "Aaj solve kiya", "आज हल किया"],
-  solvedLater: ["Solved, not on its day", "Solve kiya, us din nahi", "हल किया, उस दिन नहीं"],
-  open: ["Open it again", "Phir kholo", "फिर खोलें"],
-  ends: ["A new one comes at midnight, India time.", "Naya problem raat 12 baje (IST) aata hai.", "नया प्रश्न रात 12 बजे (IST) आता है।"],
-  noneToday: ["No problem of the day today", "Aaj koi problem of the day nahi", "आज कोई दिन का प्रश्न नहीं"],
-  noneTodayBody: ["The site's team sets one a day. Until then, the sheet has your next problem.", "Site ki team roz ek rakhti hai. Tab tak sheet me aapka agla problem hai.", "साइट की टीम रोज़ एक रखती है। तब तक शीट में आपका अगला प्रश्न है।"],
-  toSheet: ["Open the sheet", "Sheet kholo", "शीट खोलें"],
-  streak: ["Current streak", "Abhi ki streak", "अभी की स्ट्रीक"],
-  days: ["{n} days", "{n} din", "{n} दिन"],
-  oneDay: ["1 day", "1 din", "1 दिन"],
-  freezes: ["{n} days off left this month", "Is mahine {n} chhutti baaki", "इस महीने {n} छुट्टी बाकी"],
-  best: ["Longest streak", "Sabse lambi streak", "सबसे लंबी स्ट्रीक"],
-  month: ["This month", "Is mahine", "इस महीने"],
-  monthSolved: ["{n} of {total} solved on their day", "{total} me se {n} usi din solve", "{total} में से {n} उसी दिन हल"],
-  calendar: ["Calendar", "Calendar", "कैलेंडर"],
-  prevMonth: ["Previous month", "Pichhla mahina", "पिछला महीना"],
-  nextMonth: ["Next month", "Agla mahina", "अगला महीना"],
-  dOk: ["solved on the day", "usi din solve", "उसी दिन हल"],
-  dLate: ["solved later", "baad me solve", "बाद में हल"],
-  dMiss: ["missed", "chhoot gaya", "छूट गया"],
-  dOff: ["day off", "chhutti", "छुट्टी"],
-  dToday: ["today", "aaj", "आज"],
-  dFuture: ["still to come", "abhi aana hai", "अभी आना है"],
-  dNone: ["no problem that day", "us din problem nahi", "उस दिन प्रश्न नहीं"],
-  legend: ["What the days mean", "Dino ka matlab", "दिनों का मतलब"],
-  signedOut: [
-    "You are not signed in, so the calendar shows without what you solved.",
-    "Aap sign in nahi hain, isliye calendar aapke solve kiye bina dikh raha hai.",
-    "आप साइन इन नहीं हैं, इसलिए कैलेंडर आपके हल किए बिना दिख रहा है।",
-  ],
-  signIn: ["Sign in", "Sign in karo", "साइन इन करें"],
+  eyebrow: ["Problem of the day"],
+  solve: ["Solve now"],
+  solvedToday: ["Solved today"],
+  solvedLater: ["Solved, not on its day"],
+  open: ["Open it again"],
+  ends: ["A new one comes at midnight, India time."],
+  noneToday: ["No problem of the day today"],
+  noneTodayBody: ["The site's team sets one a day. Until then, the sheet has your next problem."],
+  toSheet: ["Open the sheet"],
+  streak: ["Current streak"],
+  days: ["{n} days"],
+  oneDay: ["1 day"],
+  freezes: ["{n} days off left this month"],
+  best: ["Longest streak"],
+  month: ["This month"],
+  monthSolved: ["{n} of {total} solved on their day"],
+  calendar: ["Calendar"],
+  prevMonth: ["Previous month"],
+  nextMonth: ["Next month"],
+  dOk: ["solved on the day"],
+  dLate: ["solved later"],
+  dMiss: ["missed"],
+  dOff: ["day off"],
+  dToday: ["today"],
+  dFuture: ["still to come"],
+  dNone: ["no problem that day"],
+  legend: ["What the days mean"],
+  signedOut: ["You are not signed in, so the calendar shows without what you solved."],
+  signIn: ["Sign in"],
 } as const satisfies Record<string, Tri>;
 
 const LEVEL_WORD: Record<Difficulty, Tri> = { easy: A.easy, medium: A.medium, hard: A.hard };
-const LOCALE: Record<LearnLang, string> = { en: "en-IN", hg: "en-IN", hi: "hi-IN" };
-const WEEK: Record<LearnLang, readonly string[]> = {
-  en: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-  hg: ["Som", "Mangal", "Budh", "Guru", "Shukra", "Shani", "Ravi"],
-  hi: ["सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि", "रवि"],
-};
+const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 
 const Check = icon("check", <path d="M20 6 9 17l-5-5" />);
 const X = icon(
@@ -154,7 +145,7 @@ export function Potd() {
 }
 
 function PotdPage({ view, month, setMonth, loading }: { readonly view: PotdView; readonly month: string; readonly setMonth: (month: string) => void; readonly loading: boolean }) {
-  const { t, lang } = useLearn();
+  const { t } = useLearn();
   const { signedIn } = useLearnData();
   const online = useOnline();
   const home = useHome();
@@ -164,8 +155,8 @@ function PotdPage({ view, month, setMonth, loading }: { readonly view: PotdView;
   const byDay = new Map(view.calendar.map((d) => [d.day, d]));
   const off = new Set(view.daysOff);
   const onDay = view.calendar.filter((d) => d.solvedThatDay).length;
-  const longDate = (day: string) => new Intl.DateTimeFormat(LOCALE[lang], { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
-  const monthName = new Intl.DateTimeFormat(LOCALE[lang], { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${month}-01T00:00:00Z`));
+  const longDate = (day: string) => new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
+  const monthName = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${month}-01T00:00:00Z`));
   const h = home.data;
   return (
     <div className="ln-stack lpd-page">
@@ -263,7 +254,7 @@ function PotdPage({ view, month, setMonth, loading }: { readonly view: PotdView;
         <table className="lpd-grid" aria-labelledby={`${id}-month`}>
           <thead>
             <tr>
-              {WEEK[lang].map((d) => (
+              {WEEK.map((d) => (
                 <th key={d} scope="col">
                   {d}
                 </th>

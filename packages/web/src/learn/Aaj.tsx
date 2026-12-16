@@ -6,7 +6,7 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, SignedOut, SoonTag, useContests, useHome, useLearnData, useOnline, useProctoredContests, useSubmissions, useTargets, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, CodeXml, Flame, Snowflake, Sparkles, Timer } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
-import { A, fill, type LearnLang } from "./text.ts";
+import { A, fill } from "./text.ts";
 
 /**
  * Aaj, roop A "Ek kaam" (DESIGN-SYSTEM §7a; the mock's `AajBody` and
@@ -29,17 +29,12 @@ export const daysBetween = (from: string, to: string): number => dayNumber(to) -
 /** The day in India of an instant. */
 export const istDay = (iso: string): string => new Date(Date.parse(iso) + 5.5 * 3_600_000).toISOString().slice(0, 10);
 
-const HINGLISH_DAYS = ["Ravivaar", "Somvaar", "Mangalvaar", "Budhvaar", "Guruvaar", "Shukravaar", "Shanivaar"] as const;
-const LOCALE: Record<LearnLang, string> = { en: "en-IN", hg: "en-IN", hi: "hi-IN" };
-
-/** "Tuesday, 27 October", "Mangalvaar, 27 October", "मंगलवार, 27 अक्टूबर". */
-export function longDay(day: string, lang: LearnLang): string {
-  const at = new Date(`${day}T00:00:00Z`);
-  if (lang === "hg") return `${HINGLISH_DAYS[at.getUTCDay()]!}, ${new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", timeZone: "UTC" }).format(at)}`;
-  return new Intl.DateTimeFormat(LOCALE[lang], { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(at);
+/** "Tuesday, 27 October". */
+export function longDay(day: string): string {
+  return new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
 }
-const shortDay = (day: string, lang: LearnLang) => new Intl.DateTimeFormat(LOCALE[lang], { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
-const when = (iso: string, lang: LearnLang) => new Intl.DateTimeFormat(LOCALE[lang], { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date(iso));
+const shortDay = (day: string) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
+const when = (iso: string) => new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(new Date(iso));
 
 /** The greeting for the learner's own hour. */
 export const greeting = (hour: number): Tri => (hour < 12 ? A.morning : hour < 17 ? A.afternoon : A.evening);
@@ -137,7 +132,7 @@ export function AajBody() {
 }
 
 function Day({ home, offline }: { readonly home: Home; readonly offline: boolean }) {
-  const { t, lang } = useLearn();
+  const { t } = useLearn();
   const plan = home.plan;
   const tasks = plan?.today ?? [];
   const left = tasks.filter((task) => !task.done);
@@ -156,7 +151,7 @@ function Day({ home, offline }: { readonly home: Home; readonly offline: boolean
       <div className="ln-aaj-head">
         <div className="ln-grow">
           <p className="ln-eyebrow">
-            <span className="ln-dated">{longDay(home.today, lang)}</span>
+            <span className="ln-dated">{longDay(home.today)}</span>
             {started === null ? null : <> · {fill(t(A.dayOf), { n: Math.max(1, daysBetween(started, home.today) + 1), of: Math.max(1, daysBetween(started, plan!.deadline) + 1) })}</>}
           </p>
           <h1 className="ln-aaj-h1">
@@ -212,7 +207,7 @@ function meta(task: PlanTask, t: (tri: Tri) => string): string {
 }
 
 function Now({ task, at, tasks }: { readonly task: PlanTask; readonly at: number; readonly tasks: readonly PlanTask[] }) {
-  const { t, lang, openSahayak } = useLearn();
+  const { t, openSahayak } = useLearn();
   const submissions = useSubmissions(task.link?.kind === "problem" ? task.link.slug : null);
   const failed = failing(submissions.data);
   const tried = (submissions.data?.length ?? 0) > 0;
@@ -236,7 +231,7 @@ function Now({ task, at, tasks }: { readonly task: PlanTask; readonly at: number
               </span>
             )}
             <span>{meta(task, t)}</span>
-            {task.movedFrom === null ? null : <span className="ln-faint ln-dated">{fill(t(A.moved), { date: shortDay(task.movedFrom, lang) })}</span>}
+            {task.movedFrom === null ? null : <span className="ln-faint ln-dated">{fill(t(A.moved), { date: shortDay(task.movedFrom) })}</span>}
           </p>
         </div>
         <div className="ln-now-act">
@@ -294,7 +289,7 @@ function NoPlan() {
 }
 
 function Then({ tasks, all }: { readonly tasks: readonly PlanTask[]; readonly all: readonly PlanTask[] }) {
-  const { t, lang } = useLearn();
+  const { t } = useLearn();
   const done = all.filter((task) => task.done).length;
   if (tasks.length === 0) return null;
   return (
@@ -316,7 +311,7 @@ function Then({ tasks, all }: { readonly tasks: readonly PlanTask[]; readonly al
                 {task.movedFrom === null ? null : (
                   <>
                     {" · "}
-                    <span className="ln-dated">{fill(t(A.moved), { date: shortDay(task.movedFrom, lang) })}</span>
+                    <span className="ln-dated">{fill(t(A.moved), { date: shortDay(task.movedFrom) })}</span>
                   </>
                 )}
               </span>
@@ -371,7 +366,7 @@ function Agenda({ icon, title, sub, to, href, action }: { readonly icon: ReactNo
 
 /** Beside Aaj, for a signed-in learner: the week (readiness, streak) and what is coming up. Quiet while the day loads or fails. */
 export function AajRail() {
-  const { t, lang } = useLearn();
+  const { t } = useLearn();
   const home = useHome();
   const targets = useTargets();
   const contests = useContests();
@@ -430,7 +425,7 @@ export function AajRail() {
               title={fill(t(A.sprintTest), { n: sprint.sprint })}
               sub={
                 <>
-                  <span className="ln-dated">{shortDay(sprint.to, lang)}</span> · {fill(t(A.sprintBody), { done: sprint.done, tasks: sprint.tasks })}
+                  <span className="ln-dated">{shortDay(sprint.to)}</span> · {fill(t(A.sprintBody), { done: sprint.done, tasks: sprint.tasks })}
                 </>
               }
             />
@@ -439,7 +434,7 @@ export function AajRail() {
             <Agenda
               icon={<Trophy aria-hidden="true" />}
               title={registered.title}
-              sub={registered.state === "live" ? t(A.live) : <span className="ln-dated">{when(registered.startsAt, lang)}</span>}
+              sub={registered.state === "live" ? t(A.live) : <span className="ln-dated">{when(registered.startsAt)}</span>}
               href={`/practice/${site}/contest/${encodeURIComponent(registered.slug)}`}
               action={t(A.openContest)}
             />
@@ -448,7 +443,7 @@ export function AajRail() {
             <Agenda
               icon={<Trophy aria-hidden="true" />}
               title={contest.title}
-              sub={contest.state === "running" ? t(A.live) : <span className="ln-dated">{when(contest.startsAt, lang)}</span>}
+              sub={contest.state === "running" ? t(A.live) : <span className="ln-dated">{when(contest.startsAt)}</span>}
               // A practice contest's page is the practice site's (the contests screen lists the proctored ones).
               href={`/practice/${site}/contests/${encodeURIComponent(contest.slug)}?learn_v2=0`}
               action={t(A.openContest)}

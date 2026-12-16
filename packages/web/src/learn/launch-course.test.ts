@@ -21,19 +21,20 @@ const ROOT = join(__dirname, "../../../..");
 const curriculum = JSON.parse(readFileSync(join(ROOT, "docs/content/curriculum/dsa-cp.json"), "utf8")) as Curriculum;
 
 describe("the launch course's stages", () => {
-  it("are the curriculum's: its ids, Hinglish titles, module counts and chapters, in order (run node scripts/learn-launch-course.mjs)", () => {
+  it("are the curriculum's: its ids, module counts and chapters, in order (run node scripts/learn-launch-course.mjs)", () => {
     expect(curriculum.id).toBe(LAUNCH_TRACK);
     expect(
-      LAUNCH_STAGES.map((s) => ({ id: s.id, hg: s.title[1], modules: s.modules, chapters: s.chapters })),
-    ).toEqual(curriculum.levels.map((l) => ({ id: l.id, hg: l.title, modules: l.modules.length, chapters: l.modules.flatMap((m) => m.chapters.map((c) => c.slug)) })));
+      LAUNCH_STAGES.map((s) => ({ id: s.id, modules: s.modules, chapters: s.chapters })),
+    ).toEqual(curriculum.levels.map((l) => ({ id: l.id, modules: l.modules.length, chapters: l.modules.flatMap((m) => m.chapters.map((c) => c.slug)) })));
     expect(LAUNCH_STAGES).toHaveLength(curriculum.totals.stages);
     expect(LAUNCH_STAGES.reduce((n, s) => n + s.modules, 0)).toBe(curriculum.totals.modules);
     expect(LAUNCH_STAGES.reduce((n, s) => n + s.chapters.length, 0)).toBe(curriculum.totals.chapters);
   });
 
-  it("have a title in each of Learn's three languages, and no chapter in two places", () => {
-    for (const s of LAUNCH_STAGES) for (const title of s.title) expect(title.trim(), s.id).not.toBe("");
-    for (const s of LAUNCH_STAGES) expect(s.title[2], s.id).toMatch(/[ऀ-ॿ]/);
+  it("have an English title with no Devanagari (Learn's chrome is English only), and no chapter in two places", () => {
+    for (const s of LAUNCH_STAGES) expect(s.title).toHaveLength(1);
+    for (const s of LAUNCH_STAGES) expect(s.title[0].trim(), s.id).not.toBe("");
+    for (const s of LAUNCH_STAGES) expect(s.title[0], s.id).not.toMatch(/[\u0900-\u097F]/);
     const slugs = LAUNCH_STAGES.flatMap((s) => s.chapters);
     expect(new Set(slugs).size).toBe(slugs.length);
   });

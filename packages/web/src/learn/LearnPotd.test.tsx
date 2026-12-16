@@ -24,7 +24,7 @@ async function violations(container: Element): Promise<string[]> {
   return result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }
 
-const en = (tri: readonly [string, string, string]) => tri[0];
+const en = (tri: readonly [string]) => tri[0];
 const at = (path: string) => window.history.replaceState(null, "", `/practice/${SITE}${path}`);
 const day = (d: string, slug: string, title: string, solved: boolean, solvedThatDay: boolean) => ({ day: d, slug, title, difficulty: "medium" as const, solved, solvedThatDay });
 

@@ -105,11 +105,12 @@ describe("the courses", () => {
     expect(stagesOf(def("track-java"))).toHaveLength(13);
   });
 
-  it("have every title and line in all three languages, Hindi in Devanagari, and a cover the CSS draws", () => {
+  it("have every title and line in English with no Devanagari, and a cover the CSS draws", () => {
     for (const c of COURSES) {
       for (const tri of [c.title, c.sub]) {
-        for (const text of tri) expect(text.trim(), c.id).not.toBe("");
-        expect(tri[2], c.id).toMatch(/[ऀ-ॿ]/);
+        expect(tri, c.id).toHaveLength(1);
+        expect(tri[0].trim(), c.id).not.toBe("");
+        expect(tri[0], c.id).not.toMatch(/[\u0900-\u097F]/);
       }
       expect(["pen", "teal", "coin", "ai"], c.id).toContain(c.tone);
       expect(["grid", "dots"], c.id).toContain(c.motif);
