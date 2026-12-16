@@ -9,7 +9,8 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { forLanguage, type CodeLang } from "./code-language.ts";
 import { Failed, Loading, Offline, SoonTag, useProblem, useTrack, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, BookOpen, CodeXml, icon, Lightbulb, ListChecks, Lock, Sparkles } from "./icons.tsx";
-import { courseFromAddress, langOfCourse, LAUNCH_TRACK } from "./launch.ts";
+import { codeLangOf, trackOf, useCourseDef } from "./catalog.ts";
+import { courseFromAddress } from "./launch.ts";
 import { editorialPath, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf, servedIn, useTextLang } from "./text-lang.ts";
@@ -278,7 +279,7 @@ const LEVEL: Readonly<Record<Difficulty, Tri>> = { easy: A.easy, medium: A.mediu
 function useCourse(): { readonly course: string | null; readonly lang: CodeLang | null; readonly query: string } {
   return useState(() => {
     const course = courseFromAddress();
-    return { course, lang: langOfCourse(course), query: course === null ? "" : `?course=${encodeURIComponent(course)}` };
+    return { course, lang: codeLangOf(course), query: course === null ? "" : `?course=${encodeURIComponent(course)}` };
   })[0];
 }
 
@@ -654,17 +655,19 @@ function Toc({ doc, la, onGo, narrow = false }: { readonly doc: EditorialDoc; re
 }
 
 /** Where a module's items open: a lesson in the reader with its track, a problem in its workspace; each in the course read in. */
-const lessonPath = (slug: string, query: string) => `lessons/${encodeURIComponent(slug)}?track=${LAUNCH_TRACK}${query === "" ? "" : `&${query.slice(1)}`}`;
+const lessonPath = (slug: string, track: string, query: string) => `lessons/${encodeURIComponent(slug)}?track=${track}${query === "" ? "" : `&${query.slice(1)}`}`;
 
 /**
- * The rail's way on, from the launch track (`GET /tracks/dsa-cp`, which the course pages read too): the problems of
+ * The rail's way on, from the course's track (catalog.ts `trackOf`; the launch track, `GET /tracks/dsa-cp`, which the course pages read too): the problems of
  * the module this one is in, the ones not yet done first, and that module's lesson (the last one before this problem,
  * else its first). Nothing when the problem is not in the track, or the track does not load.
  */
 function Around({ problem, query }: { readonly problem: Problem; readonly query: string }) {
   const { t } = useLearn();
   const { textLang } = useTextLang();
-  const track = useTrack(LAUNCH_TRACK);
+  const { course } = useCourse();
+  const trackSlug = trackOf(useCourseDef(course));
+  const track = useTrack(trackSlug);
   const module = track.data?.modules.find((m) => m.items.some((i) => i.kind === "problem" && i.slug === problem.slug));
   if (module === undefined) return null;
   const at = module.items.findIndex((i) => i.kind === "problem" && i.slug === problem.slug);
@@ -702,7 +705,7 @@ function Around({ problem, query }: { readonly problem: Problem; readonly query:
               {lesson.title}
             </span>
           </h2>
-          <ScreenLink to={lessonPath(lesson.slug, query)} className="ln-btn ln-btn-sm" label={`${t(LE.read)}: ${lesson.title}`}>
+          <ScreenLink to={lessonPath(lesson.slug, trackSlug, query)} className="ln-btn ln-btn-sm" label={`${t(LE.read)}: ${lesson.title}`}>
             {t(LE.read)}
           </ScreenLink>
         </section>

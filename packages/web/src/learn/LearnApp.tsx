@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { CornerDownLeft, Ellipsis, House, LayoutGrid, Library, LogOut, MailWarning, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Sun, Undo2, UserRound, X } from "lucide-react";
+import { Ellipsis, House, LayoutGrid, Library, LogOut, MailWarning, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Sun, Undo2, UserRound, X } from "lucide-react";
 import { LogoMark } from "@parikshaa/brand/react";
 import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
@@ -9,9 +9,12 @@ import { DEFAULT_LEARN_CONFIG, type LearnConfig } from "@parikshaa/core/browser"
 import { LearnDataProvider, Loading, SignedOut, SoonTag, useAiSoon, useLearnConfig, useLearnData, useMe, useSignInOptions } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
-import { COURSE_IDS, courseFromAddress, FULL_CONFIG, homeOf, LAUNCH_HOME, launchRoute, launchShows, learnFullOn, placeQuery, screenSetting } from "./launch.ts";
-import { EDITORIAL_ROUTE, LEARN_GROUPS, LEARN_SCREENS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen, type Tri } from "./screens.ts";
+import { courseIdValid } from "./catalog.ts";
+import { courseFromAddress, FULL_CONFIG, homeOf, LAUNCH_HOME, launchRoute, launchShows, learnFullOn, placeQuery, screenSetting } from "./launch.ts";
+import { EDITORIAL_ROUTE, LEARN_GROUPS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen, type Tri } from "./screens.ts";
+import { SearchDialog } from "./search.tsx";
 import { A, AI, D, fill, T, useLearnLang } from "./text.ts";
+import { TopStreak } from "./top-streak.tsx";
 import "./learn.css";
 
 // Screens with more to them than the day come in chunks of their own (K2-2), so Aaj stays light.
@@ -36,18 +39,32 @@ const Aptitude = lazy(() => import("./LearnAptitude.tsx").then((m) => ({ default
 const Workspace = lazy(() => import("./LearnWorkspace.tsx").then((m) => ({ default: m.Workspace })));
 // A problem's editorial on a page of its own (lane 2F), in the shell; the workspace's tab loads its short form from the same chunk.
 const EditorialPage = lazy(() => import("./LearnEditorial.tsx").then((m) => ({ default: m.EditorialPage })));
-// The courses (courses.ts): the Courses page, a course's page and Aaj in launch mode, one chunk.
+// The courses (courses.ts): the Courses page and a course's page, one chunk; Aaj in launch mode its own (TP1 S0c).
 const Courses = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.Courses })));
 // Learn's announcement (migration 0098): the quiet line above the page, with its CSS; nothing shows until it comes.
 const LearnBanner = lazy(() => import("./LearnBanner.tsx").then((m) => ({ default: m.LearnBanner })));
 const Course = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.Course })));
-const LaunchToday = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.LaunchToday })));
+const LaunchToday = lazy(() => import("./LearnToday.tsx").then((m) => ({ default: m.LaunchToday })));
 // A screen marked "Soon" (rare, so off the shell's chunk): with the courses, where its way home usually leads.
 const SoonPage = lazy(() => import("./LearnCourse.tsx").then((m) => ({ default: m.SoonPage })));
 // Sahayak's panel (K2-6): its own chunk, loaded when the pane first opens.
 const SahayakPanel = lazy(() => import("./LearnSahayak.tsx").then((m) => ({ default: m.SahayakPanel })));
 // The proctored contests (docs/learn/CONTEST.md §8.4 #1): the contest app's list, drawn inside this shell. Launch mode
 // shows it too (LAUNCH_SCREENS, §8.4 #2; owner, 15 Dec 2026); a contest's own pages (`contest/…`) are the contest app's.
+// Roadmaps (TP1): the hub, the timeline of a roadmap's steps and their cards (LearnHub.tsx; lane L2a).
+const Hub = lazy(() => import("./LearnHub.tsx").then((m) => ({ default: m.Hub })));
+// ---- TP1 L2a ----
+// ---- end L2a ----
+// ---- TP1 L2b ----
+// ---- end L2b ----
+// ---- TP1 L3 ----
+// ---- end L3 ----
+// ---- TP1 L4b ----
+// ---- end L4b ----
+// ---- TP1 L5a ----
+// ---- end L5a ----
+// ---- TP1 L5b ----
+// ---- end L5b ----
 const ContestList = lazy(() => import("../contest/ContestList.tsx").then((m) => ({ default: m.ContestList })));
 
 function ProctoredContests() {
@@ -65,6 +82,7 @@ const LAZY: Readonly<Record<string, () => ReactNode>> = {
   aptitude: () => <Aptitude topic={null} />,
   potd: () => <Potd />,
   contests: () => <ProctoredContests />,
+  roadmap: () => <Hub hub={null} />,
 };
 
 /**
@@ -315,7 +333,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
   if (focus !== null) {
     // Back from a problem: where the learner came from; opened straight from a link in a course (`?course=`), that course.
     const inCourse = courseFromAddress();
-    const back = from ?? (inCourse !== null && COURSE_IDS.includes(inCourse) ? `course/${inCourse}` : launch ? LAUNCH_HOME : "practice");
+    const back = from ?? (courseIdValid(inCourse) ? `course/${inCourse}` : launch ? LAUNCH_HOME : "practice");
     return (
       <LearnProvider value={state}>
         <div className="ln-app ln-focus" lang="en">
@@ -627,6 +645,7 @@ function TopBar({
           <Search aria-hidden="true" />
         </button>
       ) : null}
+      <TopStreak />
       <MoreMenu />
       {phone ? null : (
         <button type="button" className={`ln-btn ln-btn-ai${ai ? " ln-on" : ""}`} onClick={toggleAi} aria-pressed={ai} aria-keyshortcuts="Control+J">
@@ -829,6 +848,8 @@ function Page({ route, path, config }: { readonly route: string | null; readonly
           <Aptitude key={sub[2]} topic={sub[2]!} />
         ) : sub[1] === "course" ? (
           <Course key={sub[2]} id={sub[2]!} />
+        ) : sub[1] === "roadmap" ? (
+          <Hub key={sub[2]} hub={sub[2]!} />
         ) : (
           <Sheet key={sub[2]} track={sub[2]!} />
         )}
@@ -1019,100 +1040,6 @@ function MoreSheet({ route, nav, onClose }: { readonly route: string | null; rea
           </section>
         );
       })}
-    </Dialog>
-  );
-}
-
-/* ---------------- search (Ctrl+K) ---------------- */
-
-/** The screens (of `among`, every one by default) whose name, description or address has the words typed. */
-export function findScreens(query: string, t: (tri: LearnScreen["title"]) => string, among: readonly LearnScreen[] = LEARN_SCREENS): readonly LearnScreen[] {
-  const q = query.trim().toLowerCase();
-  if (q === "") return among;
-  return among.filter((screen) => [t(screen.title), t(screen.desc), screen.id].some((text) => text.toLowerCase().includes(q)));
-}
-
-function SearchDialog({ nav, onClose }: { readonly nav: readonly LearnScreen[]; readonly onClose: () => void }) {
-  const { t, go } = useLearn();
-  const [query, setQuery] = useState("");
-  const [active, setActive] = useState(0);
-  const input = useRef<HTMLInputElement>(null);
-  const listId = useId();
-  const items = findScreens(query, t, nav);
-  const chosen = items[Math.min(active, items.length - 1)];
-  const choose = (screen: LearnScreen) => {
-    onClose();
-    go(screen.id);
-  };
-  const onKey = (event: ReactKeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      if (items.length === 0) return;
-      setActive((at) => (event.key === "ArrowDown" ? (at + 1) % items.length : (at - 1 + items.length) % items.length));
-    } else if (event.key === "Enter" && chosen !== undefined) {
-      event.preventDefault();
-      choose(chosen);
-    }
-  };
-  return (
-    <Dialog label={t(T.searchDialog)} onClose={onClose} variant="top" className="ln-cmd" initialFocus={input}>
-      <div className="ln-cmd-in">
-        <Search aria-hidden="true" />
-        <input
-          ref={input}
-          type="text"
-          role="combobox"
-          aria-label={t(T.searchField)}
-          aria-expanded={items.length > 0}
-          aria-controls={items.length > 0 ? listId : undefined}
-          aria-autocomplete="list"
-          aria-activedescendant={chosen === undefined ? undefined : `${listId}-${chosen.id}`}
-          placeholder={t(T.searchHint)}
-          autoComplete="off"
-          spellCheck={false}
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setActive(0);
-          }}
-          onKeyDown={onKey}
-        />
-        <kbd className="ln-kbd" aria-hidden="true">
-          Esc
-        </kbd>
-      </div>
-      <div className="ln-cmd-label" aria-hidden="true">
-        {t(T.goTo)}
-      </div>
-      {items.length === 0 ? (
-        <p className="ln-cmd-none">{t(T.nothing)}</p>
-      ) : (
-        <ul className="ln-cmd-list" id={listId} role="listbox" aria-label={t(T.goTo)}>
-          {items.map((screen) => (
-            <li
-              key={screen.id}
-              id={`${listId}-${screen.id}`}
-              role="option"
-              aria-selected={screen === chosen}
-              className="ln-cmd-item"
-              onMouseEnter={() => setActive(items.indexOf(screen))}
-              onClick={() => choose(screen)}
-            >
-              <span className="ln-cmd-ic" aria-hidden="true">
-                <screen.icon />
-              </span>
-              <span className="ln-grow">
-                <b>{t(screen.title)}</b>
-                <span className="ln-faint"> · {t(screen.desc)}</span>
-              </span>
-              {screen === chosen ? <CornerDownLeft aria-hidden="true" className="ln-faint" /> : null}
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="ln-sr" aria-live="polite">
-        {items.length === 0 ? t(T.nothing) : t(T.found).replace("{n}", String(items.length))}
-      </p>
     </Dialog>
   );
 }

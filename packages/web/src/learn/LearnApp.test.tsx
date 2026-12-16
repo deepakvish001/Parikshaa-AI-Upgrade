@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeApi, PLUS_SOON, renderLearn, SESSION } from "./fake-api.tsx";
-import { findScreens, routeOf } from "./LearnApp.tsx";
+import { routeOf } from "./LearnApp.tsx";
+import { findScreens } from "./search.tsx";
 import { LEARN_GROUPS, LEARN_SCREENS } from "./screens.ts";
 import { D, T, pick } from "./text.ts";
 
@@ -88,6 +89,8 @@ describe("addresses", () => {
     expect(routeOf(SITE, "/practice/demo/problems/two-sum")).toBe("problems/two-sum");
     expect(routeOf(SITE, "/practice/demo/contests/weekly-12")).toBeNull();
     expect(routeOf(SITE, "/practice/demo-2/sql")).toBeNull();
+    // A hub of the catalog (TP1): `roadmap/<hub>`, under Roadmaps.
+    expect(routeOf(SITE, "/practice/demo/roadmap/learn")).toBe("roadmap/learn");
   });
 });
 
@@ -147,7 +150,8 @@ describe("Learn v2's shell", () => {
     renderLearn();
     await userEvent.click(within(sideNav()).getByRole("link", { name: "Roadmaps" }));
     expect(window.location.pathname).toBe(`/practice/${SITE}/roadmap`);
-    expect(screen.getByRole("heading", { level: 1, name: "Roadmaps" })).toBeInTheDocument();
+    // Roadmaps is the hub's own chunk (LearnHub.tsx; TP1), a placeholder until lane L2a.
+    expect(await screen.findByRole("heading", { level: 1, name: "Roadmaps" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Role roadmap you can follow" })).toBeInTheDocument();
     expect(screen.getByText("This part opens soon. Until then, Today has your next step.")).toBeInTheDocument();
     expect(screen.queryByText(/Step 2 connects/)).toBeNull();
@@ -162,6 +166,13 @@ describe("Learn v2's shell", () => {
 
     await userEvent.click(screen.getByRole("link", { name: en(T.toToday) }));
     expect(await screen.findByRole("heading", { level: 1, name: /Good evening/ })).toBeInTheDocument();
+  });
+
+  it("opens a hub's address (TP1) under Roadmaps", async () => {
+    at(`/practice/${SITE}/roadmap/learn`);
+    renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: "Roadmaps" })).toBeInTheDocument();
+    expect(within(sideNav()).getByRole("link", { name: "Roadmaps" })).toHaveAttribute("aria-current", "page");
   });
 
   it("draws the proctored contests in the contests screen, inside the shell (CONTEST.md §8.4 #1)", async () => {

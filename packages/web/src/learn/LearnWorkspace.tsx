@@ -11,7 +11,8 @@ import { ScreenLink, useLearn, type SahayakAbout } from "./context.tsx";
 import { Failed, Loading, Offline, SoonTag, useAiSoon, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
 import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2 } from "./icons.tsx";
 import { forLanguage, type CodeLang } from "./code-language.ts";
-import { courseFromAddress, langOfCourse } from "./launch.ts";
+import { codeLangOf } from "./catalog.ts";
+import { courseFromAddress } from "./launch.ts";
 import { PROBLEM_SCREEN, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
@@ -286,7 +287,7 @@ function saveDraft(site: string, slug: string, value: string): void {
  * it, and its editorial shows that language's code only (`forLanguage`). The
  * picker still offers every language the problem has.
  */
-const useCourseLang = (): CodeLang | null => useState(() => langOfCourse(courseFromAddress()))[0];
+const useCourseLang = (): CodeLang | null => useState(() => codeLangOf(courseFromAddress()))[0];
 
 /** Where signing in comes back to: the problem, in the course it was opened in. */
 const problemNext = (slug: string): string => {

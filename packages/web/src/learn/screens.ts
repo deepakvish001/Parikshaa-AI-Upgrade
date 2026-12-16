@@ -157,8 +157,8 @@ export const EDITORIAL_ROUTE = /^problems\/([a-z0-9][a-z0-9-]{0,120})\/editorial
 /** Where a problem's editorial opens, with the query a page is read in (`?course=`). */
 export const editorialPath = (slug: string, query = ""): string => `problems/${slug}/editorial${query}`;
 
-/** Addresses below a screen: `sheet/<track>` and `lessons/<lesson>` (K2-4), `problems/<problem>` (K2-5), `aptitude/<topic>` and `aptitude/misses` (K2-8), `course/<course>` (courses.ts). */
-export const SUB_ROUTE = /^(sheet|lessons|problems|aptitude|course)\/([a-z0-9][a-z0-9-]{0,120})$/;
+/** Addresses below a screen: `sheet/<track>` and `lessons/<lesson>` (K2-4), `problems/<problem>` (K2-5), `aptitude/<topic>` and `aptitude/misses` (K2-8), `course/<course>` (courses.ts), `roadmap/<hub>` (TP1). */
+export const SUB_ROUTE = /^(sheet|lessons|problems|aptitude|course|roadmap)\/([a-z0-9][a-z0-9-]{0,120})$/;
 
 /** The screen a route belongs to: its own, the sheet's for `sheet/<track>` (aptitude's for `aptitude/<topic>`, a course's page for `course/<course>`), a lesson's for `lessons/<slug>`, the workspace for `problems/<slug>`, the editorial's for `problems/<slug>/editorial`. */
 export function screenOfRoute(route: string | null): LearnScreen | undefined {
@@ -174,3 +174,17 @@ export const tabOf = (id: string): "aaj" | "learn" | "practice" | null => {
   const group = screenById(id)?.group;
   return id === "aaj" ? "aaj" : group === "learn" ? "learn" : group === "practice" ? "practice" : null;
 };
+
+// TP1 lanes: each lane's screen helpers in its own block (TP1-PLAN §0.8).
+// ---- TP1 L2a ----
+// ---- end L2a ----
+// ---- TP1 L2b ----
+// ---- end L2b ----
+// ---- TP1 L3 ----
+// ---- end L3 ----
+// ---- TP1 L4b ----
+// ---- end L4b ----
+// ---- TP1 L5a ----
+// ---- end L5a ----
+// ---- TP1 L5b ----
+// ---- end L5b ----

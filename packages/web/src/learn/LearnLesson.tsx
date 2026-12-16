@@ -5,10 +5,11 @@ import { Markdown } from "@parikshaa/brand/markdown";
 import { ApiError } from "../api.ts";
 import type { Lesson, QuizResult, TrackItem, TrackView } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
-import { courseById, courseTrack, forLanguage, inLanguageQuiz, type CodeLang } from "./courses.ts";
+import { trackOf, useCourseDef, type CourseDef } from "./catalog.ts";
+import { courseTrack, forLanguage, inLanguageQuiz, type CodeLang } from "./courses.ts";
 import { Failed, Loading, Offline, SoonTag, useLearnData, useLearnQuery, useLesson, useOnline, usePlan, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Bookmark, BookOpen, icon, Lightbulb, Lock, Sparkles, Target } from "./icons.tsx";
-import { courseFromAddress, LAUNCH_HOME, LAUNCH_TRACK } from "./launch.ts";
+import { courseFromAddress, LAUNCH_HOME } from "./launch.ts";
 import { LESSON_SCREEN, screenById, type Tri } from "./screens.ts";
 import { D, fill } from "./text.ts";
 import { langOf, useTextLang } from "./text-lang.ts";
@@ -302,15 +303,15 @@ export function LessonReader({ slug }: { readonly slug: string }) {
   return <Reader lesson={lesson.data} refetch={lesson.refetch} />;
 }
 
-/** The track this lesson is read in: the sheet's from the address, else (in launch mode) the launch course, else the plan's, else the site's only one. */
-function useTrackOf(): string | null {
+/** The track this lesson is read in: the sheet's from the address, else (in launch mode) its course's (the launch track without one), else the plan's, else the site's only one. */
+function useTrackOf(course: CourseDef | null): string | null {
   const { launch = false } = useLearn();
   const { signedIn } = useLearnData();
   const [fromAddress] = useState(trackFromAddress);
   const plan = usePlan();
   const tracks = useTracks();
   if (fromAddress !== null) return fromAddress;
-  if (launch) return LAUNCH_TRACK;
+  if (launch) return trackOf(course);
   const planned = signedIn ? (plan.data?.track.slug ?? null) : null;
   if (planned !== null) return planned;
   return tracks.data?.length === 1 ? tracks.data[0]!.slug : null;
@@ -382,11 +383,11 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
   }, [lesson.slug, lesson.title, lesson.locked, setHere]);
   const online = useOnline();
   const paper = useRef<HTMLElement>(null);
-  const trackSlug = useTrackOf();
-  const track = useTrack(trackSlug);
   // Read in a course: its language only, and its own contents and neighbours.
   const [courseId] = useState(courseFromAddress);
-  const course = courseById(courseId) ?? null;
+  const course = useCourseDef(courseId) ?? null;
+  const trackSlug = useTrackOf(course);
+  const track = useTrack(trackSlug);
   const inCourse = course?.id ?? null;
   const body = useMemo(() => forLanguage(lesson.body, course?.lang ?? null), [lesson.body, course]);
   const lead = useMemo(() => (lesson.locked ? null : interviewLead(body)), [body, lesson.locked]);
