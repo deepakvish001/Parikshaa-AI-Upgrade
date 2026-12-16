@@ -54,7 +54,7 @@ import {
 } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { screenById } from "./screens.ts";
-import { chooseTextLang, TEXT_MISSED, textChoice, useTextLang, type TextLang } from "./text-lang.ts";
+import { chooseTextLang, primeReadingOn, readingOn, setReadingOn, TEXT_MISSED, textChoice, useTextLang, type TextLang } from "./text-lang.ts";
 import { AI, D } from "./text.ts";
 
 /**
@@ -558,6 +558,19 @@ export function usePredict(slug: string): UseMutationResult<PredictResult, Error
 // ---- TP1 L2b ----
 // ---- end L2b ----
 // ---- TP1 L3 ----
+/**
+ * Read the site's `reading.hinglish` (learn-config, admin) into the reading-language store (text-lang.ts), and follow
+ * it: off, every content read on the page asks for English and no switch shows. Returns whether Hinglish is on.
+ * Taken in during the render (`primeReadingOn`), so a content read drawn after it asks in English the first time;
+ * told to the rest of the page in an effect. Here, not in TextLang.tsx, so the shell can call it once without that chunk.
+ */
+export function useReadingGate(): boolean {
+  const { config } = useLearnConfig();
+  const on = readingOn(config);
+  primeReadingOn(on);
+  useEffect(() => setReadingOn(on), [on]);
+  return on;
+}
 // ---- end L3 ----
 // ---- TP1 L4b ----
 // ---- end L4b ----

@@ -807,6 +807,19 @@ describe("three panes: the contents, the lesson with its video and foot, and \"O
     expect(vi.mocked(fetch).mock.calls.map(([url]) => String(url)).filter((u) => u.includes("/lessons/binary-search?")).at(-1)).toContain("textLang=en");
   });
 
+  it("with Hinglish off kept from the last visit, asks for the lesson in English the first time", async () => {
+    const off = { ...DEFAULT_LEARN_CONFIG, reading: { hinglish: false } };
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: off });
+    localStorage.setItem("parikshaa.learn.config.demo", JSON.stringify(off));
+    localStorage.setItem(TEXT_KEY, "hi-Latn");
+    at("/lessons/binary-search?track=dsa");
+    renderLearn();
+    await screen.findByRole("heading", { level: 1, name: LESSON.title });
+    const asked = vi.mocked(fetch).mock.calls.map(([url]) => String(url)).filter((u) => u.includes("/lessons/binary-search?"));
+    expect(asked.length).toBeGreaterThan(0);
+    expect(asked.filter((u) => u.includes("textLang=hi-Latn"))).toEqual([]);
+  });
+
   it("shows no contents, sections or foot of its own while locked", async () => {
     api.routes["GET /practice/demo/lessons/binary-search"] = () => ({ body: { ...SECTIONS, body: "", locked: true, quiz: [] } });
     at("/lessons/binary-search?track=dsa");

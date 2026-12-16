@@ -1,10 +1,10 @@
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Languages } from "lucide-react";
 import { PHONE_QUERY, Seg, useMedia } from "@parikshaa/brand/kit";
 import { useLearn } from "./context.tsx";
-import { useLearnConfig } from "./data.tsx";
+import { useReadingGate } from "./data.tsx";
 import type { Tri } from "./screens.ts";
-import { langOf, readingOn, setReadingOn, useReadingOn, useTextLang, type TextLang } from "./text-lang.ts";
+import { langOf, useTextLang, type TextLang } from "./text-lang.ts";
 import "./text-lang.css";
 
 /**
@@ -20,8 +20,8 @@ import "./text-lang.css";
  * - The `lang` of the content itself is the screen's to set (`langOf`), on the content only, never on a wrapper with
  *   Learn's own words in it.
  * - The site may turn Hinglish off (learn-config `reading.hinglish`, TP1 L3): then neither the switch nor the note
- *   shows, and onboarding does not ask (`ReadingChoice`). `useReadingGate` reads the setting into the store
- *   (text-lang.ts `setReadingOn`); a screen with content calls it (the shell once, for every screen).
+ *   shows, and onboarding does not ask (`ReadingChoice`). `useReadingGate` (data.tsx) reads the setting into the store
+ *   (text-lang.ts); the switch and the note call it themselves, the lesson before its reads, the shell once for all.
  */
 
 export const TL = {
@@ -52,7 +52,8 @@ export function TextLangSwitch({
   const { t } = useLearn();
   const { textLang, setTextLang } = useTextLang();
   const phone = useMedia(PHONE_QUERY);
-  const on = useReadingOn();
+  // Any screen with a switch follows the site's settings itself, whether or not the shell has read them yet.
+  const on = useReadingGate();
   if (languages === undefined || !on) return null;
   if (!BOTH.every((lang) => languages.includes(lang))) return <OneLangNote served={served ?? languages[0] ?? "en"} {...(className === undefined ? {} : { className })} />;
   const short = compact ?? phone;
@@ -96,7 +97,7 @@ export function OneLangNote({ served = "en", className }: { readonly served?: Te
   const { t } = useLearn();
   const { textLang, chosen } = useTextLang();
   // English only on this site: nothing to say about a language.
-  if (!useReadingOn()) return null;
+  if (!useReadingGate()) return null;
   return (
     <span className={`tl-one${className === undefined ? "" : ` ${className}`}`}>
       <span className="ln-badge tl-only" lang={langOf(served)}>
@@ -107,16 +108,8 @@ export function OneLangNote({ served = "en", className }: { readonly served?: Te
   );
 }
 
-/**
- * Read the site's `reading.hinglish` into the reading-language store (text-lang.ts), and follow it: off, every content
- * read on the page asks for English and no switch shows. Returns whether Hinglish is on.
- */
-export function useReadingGate(): boolean {
-  const { config } = useLearnConfig();
-  const on = readingOn(config);
-  useEffect(() => setReadingOn(on), [on]);
-  return on;
-}
+/** The gate lives in data.tsx (the shell's chunk); the screens with content take it from here. */
+export { useReadingGate };
 
 /** What asks for a reading language (onboarding's question): drawn only while the site has Hinglish on. */
 export function ReadingChoice({ className, children }: { readonly className?: string; readonly children: ReactNode }) {

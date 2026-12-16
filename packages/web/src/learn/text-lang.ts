@@ -37,11 +37,26 @@ const listeners = new Set<() => void>();
 /** Whether the site's settings let content be read in Hinglish (learn-config `reading.hinglish`). */
 export const readingOn = (config: Pick<LearnConfig, "reading">): boolean => config.reading.hinglish;
 
+/** Set by `primeReadingOn` and not yet told to the readers already drawn. */
+let untold = false;
+
 /** Follow the site's settings: off, content is read in English and no switch shows; every reader on the page follows. */
 export function setReadingOn(on: boolean): void {
+  if (hinglishOff === !on && !untold) return;
+  hinglishOff = !on;
+  untold = false;
+  for (const listener of listeners) listener();
+}
+
+/**
+ * Take the site's settings in during a render, without telling anyone (React does not allow that mid-render): a
+ * content read drawn after it in the same render (data.tsx) already asks in the right language, rather than asking
+ * once in the stored Hinglish and again in English. `setReadingOn` in an effect then tells the readers drawn before.
+ */
+export function primeReadingOn(on: boolean): void {
   if (hinglishOff === !on) return;
   hinglishOff = !on;
-  for (const listener of listeners) listener();
+  untold = true;
 }
 
 const isReadingOn = (): boolean => !hinglishOff;
