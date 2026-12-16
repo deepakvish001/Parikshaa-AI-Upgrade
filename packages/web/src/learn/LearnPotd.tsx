@@ -1,11 +1,13 @@
 import { useId, useState, type ReactNode } from "react";
 import { Empty } from "@parikshaa/brand/kit";
-import type { Difficulty, PotdDay, PotdView } from "../practice/client.ts";
+import type { PotdDay, PotdView } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, Loading, Offline, useHome, useLearnData, useOnline, usePotd, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Flame, icon, Snowflake } from "./icons.tsx";
 import { screenById, type Tri } from "./screens.ts";
-import { A, fill } from "./text.ts";
+import { useShownConfig } from "./dash.ts";
+import { PotdCountdown } from "./potd-card.tsx";
+import { fill } from "./text.ts";
 import "./learn-potd.css";
 
 /**
@@ -22,9 +24,10 @@ import "./learn-potd.css";
  * day with a problem links to it (on the current site until K2-5). The month
  * goes back and forward, never past this one.
  *
- * Not shown (no backend yet): the mock's countdown boxes (the day ends at
- * midnight in India, said in words), how many solved it today, and the coins
- * the problem of the day has paid in all.
+ * Today's problem says the time left until midnight in India (TP1 L5a,
+ * potd-card.tsx: in hours and minutes, never ticking seconds) and its level in
+ * the site's words (learn-config `levelNames`). Not shown (no backend yet):
+ * how many solved it today, and the coins the problem of the day has paid in all.
  */
 
 export const PD = {
@@ -59,7 +62,6 @@ export const PD = {
   signIn: ["Sign in"],
 } as const satisfies Record<string, Tri>;
 
-const LEVEL_WORD: Record<Difficulty, Tri> = { easy: A.easy, medium: A.medium, hard: A.hard };
 const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 
 const Check = icon("check", <path d="M20 6 9 17l-5-5" />);
@@ -158,6 +160,7 @@ function PotdPage({ view, month, setMonth, loading }: { readonly view: PotdView;
   const longDate = (day: string) => new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
   const monthName = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${month}-01T00:00:00Z`));
   const h = home.data;
+  const { levelNames } = useShownConfig();
   return (
     <div className="ln-stack lpd-page">
       {online ? null : <Offline />}
@@ -189,13 +192,14 @@ function PotdPage({ view, month, setMonth, loading }: { readonly view: PotdView;
               {today.title}
             </h1>
             <div className="lpd-tags">
-              <span className={`lpd-lvl lpd-lv-${today.difficulty}`}>{t(LEVEL_WORD[today.difficulty])}</span>
+              <span className={`lpd-lvl lpd-lv-${today.difficulty}`}>{levelNames[today.difficulty]}</span>
               {today.solvedThatDay ? (
                 <span className="ln-badge ln-tone-tick">
                   <Check aria-hidden="true" />
                   {t(PD.solvedToday)}
                 </span>
               ) : null}
+              <PotdCountdown />
             </div>
             <p className="ln-faint">{t(PD.ends)}</p>
           </div>

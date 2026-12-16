@@ -568,6 +568,9 @@ describe("Aaj in launch mode", () => {
     expect(within(chapters).getByRole("link", { name: "Errors are friends" })).toHaveAttribute("href", `/practice/${SITE}/lessons/errors-are-friends?track=dsa-cp&course=track-cpp`);
     expect(within(chapters).getByText("1 of 3 problems")).toBeInTheDocument();
     const course = screen.getByRole("region", { name: "Your course: C++, DSA and CP" });
+    const title = within(course).getByText("C++, DSA and CP");
+    expect(title).toHaveAttribute("data-content");
+    expect(title).toHaveAttribute("lang", "en");
     expect(within(course).getAllByRole("listitem")).toHaveLength(STAGES.length);
     expect(within(course).getByRole("progressbar", { name: /^S0 .*: 4 of 9 done$/ })).toBeInTheDocument();
     expect(within(course).getByRole("link", { name: /Open the whole course/ })).toHaveAttribute("href", `/practice/${SITE}/course/track-cpp`);

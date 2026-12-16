@@ -1,18 +1,27 @@
 import type { ReactNode } from "react";
 import { Empty, Meter } from "@parikshaa/brand/kit";
-import { greeting, istDay, longDay } from "./Aaj.tsx";
+import { greeting, greetingLine, istDay, longDay } from "./Aaj.tsx";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { C, Before, isDone, LEVEL_WORD, SignedOutLine, Standing, useCourse, whereOf } from "./course-parts.tsx";
 import { courseById, courseOf, DEFAULT_COURSE, itemPath, liveCourses, pickCourse, rememberedCourse, type CourseDef, type CourseModule, type CourseNext } from "./courses.ts";
 import { Offline, useLearnData, useMe, useOnline } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
+import { useShownConfig } from "./dash.ts";
 import { ArrowRight } from "./icons.tsx";
+import { LevelDonut } from "./level-donut.tsx";
+import { PinnedCards } from "./pinned-cards.tsx";
+import { PopularTopics } from "./popular-topics.tsx";
+import { TodayPotdCard } from "./potd-card.tsx";
+import { PromoCards } from "./promo-card.tsx";
 import { COURSE_SCREEN, screenById } from "./screens.ts";
 import { fill } from "./text.ts";
+import { langOf } from "./text-lang.ts";
 
 /**
- * Aaj in launch mode (moved from LearnCourse.tsx in TP1 S0c, unchanged): on the course this device follows, where
- * the learner is, the next lesson or problem, the chapters of the module at hand and every stage's progress.
+ * Aaj in launch mode (moved from LearnCourse.tsx in TP1 S0c): on the course this device follows, where the learner
+ * is, the next lesson or problem, the chapters of the module at hand and every stage's progress; then the pinned
+ * courses and the popular topics (TP1 L5a). Beside it (launch mode has no shell rail), a column of its own: the
+ * problem of the day, the learner's levels and staff's promos, each shown only while the settings allow it.
  */
 
 export function LaunchToday() {
@@ -25,7 +34,26 @@ export function LaunchToday() {
   return <Today course={course} laid={live.find((l) => l.course === course)?.view ?? courseOf(read.view, course)} />;
 }
 
+/** The course's day, the dashboard's cards under it, and the side column (TP1 L5a). */
 function Today({ course, laid }: { readonly course: CourseDef; readonly laid: ReturnType<typeof courseOf> }) {
+  const config = useShownConfig();
+  return (
+    <div className="ld-today">
+      <div className="ln-stack ld-today-main">
+        <CourseDay course={course} laid={laid} />
+        <PinnedCards config={config} />
+        <PopularTopics config={config} />
+      </div>
+      <div className="ld-today-side">
+        <TodayPotdCard config={config} />
+        <LevelDonut config={config} />
+        <PromoCards config={config} />
+      </div>
+    </div>
+  );
+}
+
+function CourseDay({ course, laid }: { readonly course: CourseDef; readonly laid: ReturnType<typeof courseOf> }) {
   const { t } = useLearn();
   const { signedIn } = useLearnData();
   const me = useMe();
@@ -36,6 +64,7 @@ function Today({ course, laid }: { readonly course: CourseDef; readonly laid: Re
   const module = next?.module ?? stage?.modules.at(-1) ?? null;
   const name = me.data?.name.split(" ")[0] ?? null;
   const today = istDay(new Date().toISOString());
+  const hour = new Date().getHours();
   const started = laid.done > 0;
   return (
     <div className="ln-stack lc-today">
@@ -46,7 +75,7 @@ function Today({ course, laid }: { readonly course: CourseDef; readonly laid: Re
             <span className="ln-dated">{longDay(today)}</span>
           </p>
           <h1 className="ln-aaj-h1">
-            {signedIn && name !== null ? fill(t(greeting(new Date().getHours())), { name }) : t(screenById("aaj")!.title)}
+            {signedIn && name !== null ? fill(greeting(hour), { name }) : t(screenById("aaj")!.title)}
             {signedIn && laid.total > 0 ? (
               <>
                 {" "}
@@ -54,6 +83,7 @@ function Today({ course, laid }: { readonly course: CourseDef; readonly laid: Re
               </>
             ) : null}
           </h1>
+          {signedIn && name !== null && greetingLine(hour) !== null ? <p className="ln-faint ld-late">{greetingLine(hour)}</p> : null}
         </div>
       </div>
 
@@ -97,7 +127,7 @@ function Today({ course, laid }: { readonly course: CourseDef; readonly laid: Re
       <section className="ln-card" aria-labelledby="lc-your-course">
         <div className="ln-card-h">
           <h2 className="ln-h3" id="lc-your-course">
-            {fill(t(C.yourCourseIs), { course: t(course.title) })}
+            <CourseIs course={course} />
           </h2>
           <span className="ln-faint">{fill(t(C.progress), { done: laid.done, items: laid.total })}</span>
         </div>
@@ -161,5 +191,20 @@ function ChaptersCard({ module, next, at, track }: { readonly module: CourseModu
         })}
       </ol>
     </section>
+  );
+}
+
+/** "Your course: <title>", the title marked as content in the language the catalog served it in. */
+function CourseIs({ course }: { readonly course: CourseDef }) {
+  const { t } = useLearn();
+  const [before, after = ""] = t(C.yourCourseIs).split("{course}");
+  return (
+    <>
+      {before}
+      <span data-content lang={langOf(course.textLanguage === "hi-Latn" ? "hi-Latn" : "en")}>
+        {t(course.title)}
+      </span>
+      {after}
+    </>
   );
 }

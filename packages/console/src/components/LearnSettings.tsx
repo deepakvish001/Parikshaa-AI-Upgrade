@@ -1,16 +1,19 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { LEARN_CONFIG_LIMITS, learnConfigProblems, type CoinRules, type LearnConfig, type LearnScreenId, type LevelNames, type PeerSolutionState, type ScreenState } from "@parikshaa/core/browser";
 import { ConsoleError, type ConsoleClient } from "../api.ts";
 import { SkeletonRows } from "./kit.tsx";
 
+// The promo, topic and pattern lists (TP1 L5a): their own chunk, loaded when the settings are.
+const LearnLists = lazy(() => import("./LearnPromos.tsx").then((m) => ({ default: m.LearnLists })));
+
 /**
  * Learn settings (migration 0097, TUF-PARITY-PLAN §4 TP0 lane D): which of Learn's screens a learner sees (on, off
  * or Soon), in what order, which need a signed-in learner, and the launch shell; and the streak, coin and
  * social-proof rules; and (TP1) whether content reads in Hinglish too, the difficulties' names, the video hosts played
- * inside Learn, peer solutions and the address "Report a mistake" writes to (the promo, topic and pattern lists are
- * lane L5a's). Read by every learner's Learn from `GET /practice/<site>/learn-config` (kept up to 30 s).
+ * inside Learn, peer solutions and the address "Report a mistake" writes to; and the promo cards, popular topics and
+ * patterns (LearnPromos.tsx). Read by every learner's Learn from `GET /practice/<site>/learn-config` (kept up to 30 s).
  * An owner's to change (org:manage); every save is in the audit log with what changed.
  */
 
@@ -41,6 +44,9 @@ const SCREENS: Readonly<Record<LearnScreenId, readonly [name: string, group: str
   notes: ["Notes", "Mine"],
   community: ["Community", "Mine"],
 };
+
+/** The screens' names alone, for the promo cards' screen choice. */
+const SCREEN_NAMES = Object.fromEntries(Object.entries(SCREENS).map(([id, [name]]) => [id, name])) as Readonly<Record<LearnScreenId, string>>;
 
 const STATE_NAME: Readonly<Record<ScreenState, string>> = { on: "On", soon: "Soon", off: "Off" };
 
@@ -284,6 +290,10 @@ export function LearnSettings({ client, canManage }: { readonly client: ConsoleC
             listed solution later.
           </p>
         </section>
+
+        <Suspense fallback={<SkeletonRows rows={3} columns={3} label="Loading the promo cards, topics and patterns…" />}>
+          <LearnLists draft={draft} setDraft={setDraft} screens={SCREEN_NAMES} />
+        </Suspense>
 
         <section className="card" aria-label="Save Learn's settings">
           {problems.length > 0 ? (

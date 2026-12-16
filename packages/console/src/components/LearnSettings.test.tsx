@@ -5,6 +5,7 @@ import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_LEARN_CONFIG, type LearnConfig } from "@parikshaa/core/browser";
 import { ConsoleError, type ConsoleClient, type LearnSettingsView } from "../api.ts";
+import { promoHidden, screenOfAddress } from "./LearnPromos.tsx";
 import { LearnSettings } from "./LearnSettings.tsx";
 
 /** The console's "Learn settings" (migration 0097), against a stub of its client. */
@@ -134,5 +135,123 @@ describe("Learn settings", () => {
     expect(within(alert).getByText("levelNames: three different names")).toBeInTheDocument();
     expect(within(alert).getByText("supportEmail: an email address, or none")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save Learn settings" })).toBeDisabled();
+  });
+
+  it("(TP1 L5a) adds a promo card on a screen with a count, previews it, orders and removes cards, and saves them", async () => {
+    const client = stub();
+    const { container } = show(client);
+    const promos = await screen.findByRole("region", { name: "Promo cards" });
+    const p = within(promos);
+    expect(p.getByText("No cards. Today shows none.")).toBeInTheDocument();
+    await userEvent.click(p.getByRole("button", { name: "Add a card" }));
+    await userEvent.click(p.getByRole("button", { name: "Add a card" }));
+    const first = p.getByRole("group", { name: "Card 1: New card" });
+    const f = within(first);
+    await userEvent.click(f.getByLabelText("Shown"));
+    await userEvent.clear(f.getByLabelText("Title"));
+    await userEvent.type(f.getByLabelText("Title"), "Make a plan that fits your days");
+    await userEvent.type(f.getByLabelText("Words"), "Pick a deadline.");
+    await userEvent.selectOptions(f.getByLabelText("Count"), "plans");
+    // The plan screen is off by default: the card says learners will not see it.
+    expect(f.getByText("My plan is not on, so learners do not see this card.")).toBeInTheDocument();
+    await userEvent.type(f.getByLabelText("Button"), "Build my plan");
+    // A button without where it opens is not saved.
+    expect(within(screen.getByRole("alert")).getByText(/promos\[0\]\.cta\.to/)).toBeInTheDocument();
+    await userEvent.type(f.getByLabelText("Button opens (a Learn address)"), "plan");
+    const preview = f.getByRole("group", { name: "Preview of card 1" });
+    expect(preview).toHaveTextContent("Make a plan that fits your days");
+    expect(preview).toHaveTextContent("N plans made (once N reaches the floor)");
+    expect(preview).toHaveTextContent("Build my plan →");
+    await userEvent.click(p.getByRole("button", { name: "Move card 2 up" }));
+    expect(p.getAllByRole("group").filter((g) => g.tagName === "FIELDSET").map((g) => g.querySelector("legend")?.textContent)).toEqual(["Card 1: New card", "Card 2: Make a plan that fits your days"]);
+    await userEvent.click(p.getByRole("button", { name: "Remove card 1" }));
+    expect(await axe.run(container, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"] }, rules: { "color-contrast": { enabled: false }, "target-size": { enabled: false } } }).then((r) => r.violations.map((v) => v.id))).toEqual([]);
+    await userEvent.click(screen.getByRole("button", { name: "Save Learn settings" }));
+    await waitFor(() => expect(client.saveLearnSettings).toHaveBeenCalledTimes(1));
+    const [config] = client.saveLearnSettings.mock.calls[0]!;
+    expect(config.promos).toEqual([
+      { id: "card-1", enabled: true, screen: "plan", title: "Make a plan that fits your days", body: "Pick a deadline.", cta: { label: "Build my plan", to: "plan" }, count: "plans" },
+    ]);
+  });
+
+  it("(TP1 L5a) warns when the screen the button opens is off, as Learn then hides the card", async () => {
+    show(stub());
+    const promos = await screen.findByRole("region", { name: "Promo cards" });
+    const p = within(promos);
+    await userEvent.click(p.getByRole("button", { name: "Add a card" }));
+    const f = within(p.getByRole("group", { name: "Card 1: New card" }));
+    await userEvent.selectOptions(f.getByLabelText("Screen"), "aaj");
+    expect(f.queryByText(/is not on, so learners do not see this card/)).toBeNull();
+    await userEvent.type(f.getByLabelText("Button"), "Make your plan");
+    await userEvent.type(f.getByLabelText("Button opens (a Learn address)"), "plan");
+    expect(f.getByText("My plan (where the button goes) is not on, so learners do not see this card.")).toBeInTheDocument();
+    await userEvent.clear(f.getByLabelText("Button opens (a Learn address)"));
+    await userEvent.type(f.getByLabelText("Button opens (a Learn address)"), "problems/two-sum");
+    expect(f.queryByText(/so learners do not see this card/)).toBeNull();
+  });
+
+  it("(TP1 L5a) reads a button's address the way Learn does", () => {
+    expect(screenOfAddress("practice?topic=dp")).toBe("practice");
+    expect(screenOfAddress("course/cpp")).toBe("courses");
+    expect(screenOfAddress("problems/two-sum")).toBe("");
+    const screens = Object.fromEntries(DEFAULT_LEARN_CONFIG.screens.map((s) => [s.id, s.id])) as Parameters<typeof promoHidden>[1];
+    const on = (id: string) => id === "aaj" || id === "practice";
+    const card = { id: "c", enabled: true, screen: "aaj" as const, title: "T", body: "", count: null };
+    expect(promoHidden({ ...card, cta: { label: "Go", to: "practice?topic=dp" } }, screens, on)).toEqual([]);
+    expect(promoHidden({ ...card, cta: { label: "Go", to: "nowhere" } }, screens, on)).toEqual(['The button opens "nowhere", which is not a Learn screen, so learners do not see this card.']);
+    expect(promoHidden({ ...card, screen: "plan", cta: { label: "Go", to: "sql" } }, screens, on)).toEqual(["plan is not on, so learners do not see this card.", "sql (where the button goes) is not on, so learners do not see this card."]);
+  });
+
+  it("(TP1 L5a) stops at six cards", async () => {
+    show(stub());
+    const promos = await screen.findByRole("region", { name: "Promo cards" });
+    for (let i = 0; i < 6; i += 1) await userEvent.click(within(promos).getByRole("button", { name: "Add a card" }));
+    expect(within(promos).getByRole("button", { name: "Add a card" })).toBeDisabled();
+    expect(within(promos).getByText("6 cards is the most.")).toBeInTheDocument();
+  });
+
+  it("(TP1 L5a) orders popular topics, says what is wrong with one, lets Learn pick again, and saves them", async () => {
+    const client = stub();
+    show(client);
+    const topics = await screen.findByRole("region", { name: "Popular topics" });
+    const t = within(topics);
+    await userEvent.click(t.getByRole("button", { name: "Add a topic" }));
+    await userEvent.click(t.getByRole("button", { name: "Add a topic" }));
+    expect(within(screen.getByRole("alert")).getAllByText(/popularTopics\[\d\]\.tag/)).toHaveLength(2);
+    await userEvent.type(t.getByLabelText("Topic 1: tag"), "Arrays");
+    await userEvent.type(t.getByLabelText("Topic 1: shown as"), "Arrays");
+    await userEvent.type(t.getByLabelText("Topic 2: tag"), "dp");
+    await userEvent.type(t.getByLabelText("Topic 2: shown as"), "Dynamic programming");
+    await userEvent.click(t.getByRole("button", { name: "Move topic 2 up" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save Learn settings" }));
+    await waitFor(() => expect(client.saveLearnSettings).toHaveBeenCalledTimes(1));
+    expect(client.saveLearnSettings.mock.calls[0]![0].popularTopics).toEqual([
+      { tag: "dp", label: "Dynamic programming" },
+      { tag: "arrays", label: "Arrays" },
+    ]);
+    await userEvent.click(t.getByRole("button", { name: "Let Learn pick" }));
+    expect(t.queryByLabelText("Topic 1: tag")).not.toBeInTheDocument();
+  });
+
+  it("(TP1 L5a) edits a pattern's name and words, adds one, and goes back to the default list", async () => {
+    const client = stub();
+    show(client);
+    const patterns = await screen.findByRole("region", { name: "Patterns" });
+    const p = within(patterns);
+    expect(p.getByText("17 of 40")).toBeInTheDocument();
+    expect(p.getByRole("button", { name: "Back to the default list" })).toBeDisabled();
+    await userEvent.click(p.getByRole("button", { name: "Edit the patterns" }));
+    expect(p.getByLabelText("Pattern 1: name")).toHaveValue("Two pointers");
+    expect(p.getByLabelText("Pattern 1: tag words")).toHaveValue("two-pointers, two-pointer");
+    await userEvent.click(p.getByRole("button", { name: "Add a pattern" }));
+    await userEvent.type(p.getByLabelText("Pattern 18: name"), "Matrix");
+    await userEvent.type(p.getByLabelText("Pattern 18: tag words"), "matrix, Grid, ");
+    await userEvent.tab();
+    expect(p.getByLabelText("Pattern 18: tag words")).toHaveValue("matrix, grid");
+    await userEvent.click(screen.getByRole("button", { name: "Save Learn settings" }));
+    await waitFor(() => expect(client.saveLearnSettings).toHaveBeenCalledTimes(1));
+    expect(client.saveLearnSettings.mock.calls[0]![0].patterns.at(-1)).toEqual({ name: "Matrix", words: ["matrix", "grid"] });
+    await userEvent.click(p.getByRole("button", { name: "Back to the default list" }));
+    expect(p.getByText("17 of 40")).toBeInTheDocument();
   });
 });
