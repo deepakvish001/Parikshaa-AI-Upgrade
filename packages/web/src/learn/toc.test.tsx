@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
@@ -138,5 +140,29 @@ describe("goTo", () => {
     expect(window.location.hash).toBe("#h-9");
     goTo("nowhere");
     expect(window.location.hash).toBe("#h-9");
+  });
+});
+
+describe("the CSS around \"On this page\" after the move to toc.css", () => {
+  const read = (file: string) => readFileSync(join(__dirname, file), "utf8");
+  const allCss = readdirSync(__dirname)
+    .filter((f) => f.endsWith(".css"))
+    .map(read)
+    .join("\n");
+
+  it("leaves no class the editorial draws without its rule (the brief's step numbers among them)", () => {
+    const used = new Set([...read("LearnEditorial.tsx").matchAll(/className="([^"]+)"/g)].flatMap((m) => m[1]!.split(" ")).filter((c) => c.startsWith("le-")));
+    // A name only to find the card by (no rule before the move either).
+    const hooks = new Set(["le-toc"]);
+    expect(used.has("le-num")).toBe(true);
+    expect([...used].filter((c) => !hooks.has(c) && !new RegExp(`\\.${c}(?![\\w-])`).test(allCss))).toEqual([]);
+  });
+
+  it("hides the lesson's wide card on a narrow page with a rule the card's own display cannot outweigh", () => {
+    const css = read("learn-lesson.css");
+    // `.ll-card { display: flex }` comes later in the file: a bare `.ll-toc-wide` rule of the same weight loses to it.
+    expect(css).not.toMatch(/^\s*\.ll-toc-wide\s*[{,]/m);
+    expect(css).toMatch(/\.ll-rail \.ll-toc-wide\s*\{\s*display: none;/);
+    expect(css).toMatch(/@container ll \(min-width: 880px\) \{[^@]*\.ll-rail \.ll-toc-wide\s*\{\s*display: flex;/);
   });
 });
