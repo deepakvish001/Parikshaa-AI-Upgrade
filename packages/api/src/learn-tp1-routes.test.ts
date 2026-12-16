@@ -282,18 +282,20 @@ describe("a problem's page and engagement", () => {
     expect((await call("POST", null, `${S}/problems/${slug}/predict`, { choice: 4 })).statusCode).toBe(400);
     expect((await call("PUT", null, `${S}/problems/${slug}/reaction`, { value: 1 })).statusCode).toBe(401);
     const asha = await signUp();
-    expect((await call("PUT", asha, `${S}/problems/${slug}/reaction`, { value: 1 })).statusCode).toBe(501);
-    expect((await call("PUT", asha, `${S}/lessons/anything/reaction`, { value: -1 })).statusCode).toBe(501);
+    // Lane L4a: a like is kept, its count shown only above the site's floor; no such lesson is 404.
+    expect(await ok("PUT", asha, `${S}/problems/${slug}/reaction`, { value: 1 })).toEqual({ up: null, mine: 1 });
+    expect((await call("PUT", asha, `${S}/lessons/anything/reaction`, { value: -1 })).statusCode).toBe(404);
     expect((await call("PUT", asha, `${S}/problems/${slug}/reaction`, { value: 2 })).statusCode).toBe(400);
     // Off by default (DPDP): every peer-solution route says so.
     expect((await call("GET", null, `${S}/problems/${slug}/solutions`)).json()).toMatchObject({ error: "off" });
     expect((await call("POST", asha, `${S}/problems/${slug}/solutions`, { submissionId: "s-1" })).statusCode).toBe(403);
     expect((await call("DELETE", asha, `${S}/problems/${slug}/solutions/x`)).statusCode).toBe(403);
     await ok("PUT", owner, "/practice-admin/learn-config", { config: { ...DEFAULT_LEARN_CONFIG, peerSolutions: "on" }, version: 0 });
-    expect((await call("GET", null, `${S}/problems/${slug}/solutions`)).statusCode).toBe(501);
+    expect((await call("GET", null, `${S}/problems/${slug}/solutions`)).json()).toMatchObject({ error: "editorial_locked" });
     expect((await call("GET", viewer, "/practice-admin/solutions?problem=x")).statusCode).toBe(403);
-    expect((await call("GET", owner, "/practice-admin/solutions?problem=x")).statusCode).toBe(501);
-    expect((await call("PUT", owner, "/practice-admin/solutions/x", { hidden: true })).statusCode).toBe(501);
+    expect((await call("GET", owner, "/practice-admin/solutions?problem=x")).statusCode).toBe(404);
+    expect(await ok("GET", owner, `/practice-admin/solutions?problem=${slug}`)).toEqual({ solutions: [] });
+    expect((await call("PUT", owner, "/practice-admin/solutions/x", { hidden: true })).statusCode).toBe(404);
   });
 });
 

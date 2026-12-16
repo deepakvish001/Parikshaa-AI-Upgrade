@@ -77,6 +77,8 @@ const lessonView = z.object({
   visuals: visualListSchema.describe("The lesson's dry runs and other visuals ([[visual:<key>]] in its body), each a doc at …/visuals/<key>. Empty while locked."),
   media: mediaListSchema.describe("The lesson's pictures ([[img:<key>]] in its body), each at a signed address: a lesson's are never open (its Plus lock moves with the track). Empty while locked."),
   seo: pageSeo,
+  // TP1 L4a (migration 0100).
+  reactions: z.object({ up: z.number().nullable().describe("Likes; null below the site's floor."), mine: z.union([z.literal(-1), z.literal(0), z.literal(1)]) }).describe("Its likes, and the learner's own (PUT …/reaction)."),
   ...servedText,
 });
 const lessonRunBody = z.object({
