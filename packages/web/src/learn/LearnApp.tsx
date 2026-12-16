@@ -218,7 +218,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
   const { signedIn, arrived, client } = useLearnData();
   const read = useLearnConfig(forced === null);
   // The site's `reading.hinglish`, read once for the whole page: off, every content read asks for English and no switch shows (TP1 L3).
-  useReadingGate();
+  useReadingGate(forced);
   const config = forced ?? read.config;
   const settled = forced !== null || read.settled;
   const launch = config.launch;

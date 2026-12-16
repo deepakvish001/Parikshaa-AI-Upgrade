@@ -567,9 +567,10 @@ export const useCatalogWhen = (enabled: boolean): UseQueryResult<CatalogIndex> =
  * Taken in during the render (`primeReadingOn`), so a content read drawn after it asks in English the first time;
  * told to the rest of the page in an effect. Here, not in TextLang.tsx, so the shell can call it once without that chunk.
  */
-export function useReadingGate(): boolean {
-  const { config } = useLearnConfig();
-  const on = readingOn(config);
+export function useReadingGate(forced: LearnConfig | null = null): boolean {
+  // The shell's forced settings (`?learn_full=1`, launch mode) stand in for the site's, and nothing is read then.
+  const read = useLearnConfig(forced === null);
+  const on = readingOn(forced ?? read.config);
   primeReadingOn(on);
   useEffect(() => setReadingOn(on), [on]);
   return on;
