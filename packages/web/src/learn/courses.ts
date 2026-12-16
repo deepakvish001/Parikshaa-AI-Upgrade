@@ -1,201 +1,151 @@
+import type { CardBadge, CatalogStats, CourseCard, CourseDetail, CoverMotif, CoverTone } from "@parikshaa/core/browser";
 import type { TrackItem, TrackView } from "../practice/client.ts";
 import type { CodeLang } from "./code-language.ts";
 import type { FlagStore } from "./flag.ts";
 import { LAUNCH_TRACK } from "./launch.ts";
-import { LAUNCH_STAGES, type LaunchStage } from "./launch-course.ts";
 import type { Tri } from "./screens.ts";
 
 /**
- * Learn's courses (owner, 1 Dec 2026: "DSA ka course alag, CPP ka alag, JAVA
- * ka alag, CP ka course, and ek track alag se ... merge karke"): eight views
- * of the one launch track (`dsa-cp`, launch.ts), each a range of its 13
- * stages in one code language.
+ * Learn's courses, as the catalog has them (TP1 L2a; migration 0099, `GET /practice/<site>/catalog…`): each course
+ * is a view of one track, a range of its curriculum's stages (the course's sections) in one code language. The
+ * courses themselves, their order, their covers and which one is the default are the site's catalog (built in, or
+ * the staff's own from the console), read through catalog.ts; nothing here lists them.
  *
- * - C++ and Java: S0–S3, each with its own language's code only.
- * - DSA in C++ and DSA in Java: S4–S8. CP in C++ and CP in Java: S9–S12.
- * - The two tracks: S0–S12, in C++ or in Java.
- *
- * Written by hand: the courses are the owner's product decision, not part of
- * the curriculum (courses.test.ts ties them to launch-course.ts and
- * dsa-cp.json). A course is a filter, so there is no content of its own, and
- * progress is the items' own: a chapter done in one course is done in every
- * course that has it. The Courses page shows only a course with something
- * published in its stages and its language; the rest appear by themselves
- * when their content is imported. A course's page lays it out as the launch
- * Course screen does (LearnCourse.tsx); a lesson or a problem opened in a
- * course shows only that course's code (code-language.ts).
+ * What is here is the layout, pure: how a course lays a track's modules out in its stages (`courseOf`), the course a
+ * device follows (`rememberCourse`, `pickCourse`), and where an item opens in a course (`itemPath`). A course is a
+ * filter, so there is no content of its own, and progress is the items' own: a chapter done in one course is done in
+ * every course that has it. A lesson or a problem opened in a course shows only that course's code (code-language.ts).
  */
 
 export { forLanguage, inLanguageQuiz, type CodeLang } from "./code-language.ts";
 
-export type CourseKind = "track" | "lang" | "dsa" | "cp";
+/** The chip a course falls under on the Courses page: the catalog's `group` ("track", "lang", "dsa", "cp" or the staff's own). */
+export type CourseKind = string;
+
+/** One stage of a course, as its catalog section plans it: its id (S0…), its title, and the chapters it plans in the course's language, in order. */
+export interface CourseStageDef {
+  readonly id: string;
+  readonly title: Tri;
+  readonly chapters: readonly string[];
+}
 
 export interface CourseDef {
-  /** Its address, course/<id>; `cpp`, `java`, or ending in `-cpp`/`-java` (launch.ts `langOfCourse`). */
+  /** Its address, course/<id>. */
   readonly id: string;
   readonly track: string;
   /** The chip it falls under on the Courses page. */
   readonly kind: CourseKind;
-  readonly lang: CodeLang;
-  /** Its first stage's id, and its last's (both in the course). */
-  readonly from: string;
-  readonly to: string;
+  /** Its one code language, or null for every language. */
+  readonly lang: CodeLang | null;
+  /** Its first stage's id, and its last's (both in the course); null for a course filled by hand. */
+  readonly from: string | null;
+  readonly to: string | null;
   readonly title: Tri;
   /** The line under the course page's title. */
   readonly sub: Tri;
-  /** The cover's colour, by kind: tracks pen, language courses coin, DSA teal, CP ai. */
-  readonly tone: "pen" | "teal" | "coin" | "ai";
-  /** The cover's pattern, by language: C++ grid, Java dots. */
-  readonly motif: "grid" | "dots";
+  /** The cover's colour and pattern (DESIGN-SYSTEM tokens only). */
+  readonly tone: CoverTone;
+  readonly motif: CoverMotif;
   /** The cover's corner text (Latin; upper case by CSS). */
   readonly label: string;
+  readonly badge: CardBadge | null;
+  /** The catalog's default course: the one Aaj follows before this device has opened one. */
+  readonly default: boolean;
+  /** Has something published in it (the API's `live`). */
+  readonly live: boolean;
+  /** Its size, as the API counts it; null for a course known only from the built-in catalog. */
+  readonly stats: CatalogStats | null;
+  /** The language its words were served in (content: `lang` on what shows them). */
+  readonly textLanguage: string;
+  /** Its stages, from the catalog's sections (empty until its page is read). */
+  readonly stages: readonly CourseStageDef[];
+  /** Chapters written in one code language: only in that language's courses. */
+  readonly langOnly: Readonly<Record<string, CodeLang>>;
+  /** Whether it spans every stage of its track: then a module that is no curriculum chapter shows in it, after the stages. */
+  readonly everyStage: boolean;
 }
 
-const course = (c: Omit<CourseDef, "track">): CourseDef => ({ ...c, track: LAUNCH_TRACK });
+/** The code languages a course page filters code by (code-language.ts); any other is every language. */
+const codeLang = (lang: string | null | undefined): CodeLang | null => (lang === "cpp" || lang === "java" ? lang : null);
 
-/** In the Courses page's order: the two tracks, the language courses, DSA and CP, C++ before Java in each pair. */
-export const COURSES: readonly CourseDef[] = [
-  course({
-    id: "track-cpp",
-    kind: "track",
-    lang: "cpp",
-    from: "S0",
-    to: "S12",
-    title: ["C++, DSA and CP"],
-    sub: ["All 13 stages in C++: from your first program to interviews, contests and ICPC."],
-    tone: "pen",
-    motif: "grid",
-    label: "C++ · DSA · CP",
-  }),
-  course({
-    id: "track-java",
-    kind: "track",
-    lang: "java",
-    from: "S0",
-    to: "S12",
-    title: ["Java, DSA and CP"],
-    sub: ["All 13 stages in Java: from your first program to interviews, contests and ICPC."],
-    tone: "pen",
-    motif: "dots",
-    label: "Java · DSA · CP",
-  }),
-  course({
-    id: "cpp",
-    kind: "lang",
-    lang: "cpp",
-    from: "S0",
-    to: "S3",
-    title: ["C++ from zero"],
-    sub: ["From your first program to STL, complexity and a first contest, with C++ code only."],
-    tone: "coin",
-    motif: "grid",
-    label: "C++",
-  }),
-  course({
-    id: "java",
-    kind: "lang",
-    lang: "java",
-    from: "S0",
-    to: "S3",
-    title: ["Java from zero"],
-    sub: ["From your first program to Collections, complexity and a first contest, with Java code only."],
-    tone: "coin",
-    motif: "dots",
-    label: "Java",
-  }),
-  course({
-    id: "dsa-cpp",
-    kind: "dsa",
-    lang: "cpp",
-    from: "S4",
-    to: "S8",
-    title: ["DSA in C++"],
-    sub: ["Array techniques to trees, graphs, DP and interview rounds, in C++."],
-    tone: "teal",
-    motif: "grid",
-    label: "DSA · C++",
-  }),
-  course({
-    id: "dsa-java",
-    kind: "dsa",
-    lang: "java",
-    from: "S4",
-    to: "S8",
-    title: ["DSA in Java"],
-    sub: ["Array techniques to trees, graphs, DP and interview rounds, in Java."],
-    tone: "teal",
-    motif: "dots",
-    label: "DSA · Java",
-  }),
-  course({
-    id: "cp-cpp",
-    kind: "cp",
-    lang: "cpp",
-    from: "S9",
-    to: "S12",
-    title: ["CP in C++"],
-    sub: ["Codeforces 1300 to 2200, contest craft and ICPC, in C++."],
-    tone: "ai",
-    motif: "grid",
-    label: "CP · C++",
-  }),
-  course({
-    id: "cp-java",
-    kind: "cp",
-    lang: "java",
-    from: "S9",
-    to: "S12",
-    title: ["CP in Java"],
-    sub: ["Codeforces 1300 to 2200, contest craft and ICPC, in Java."],
-    tone: "ai",
-    motif: "dots",
-    label: "CP · Java",
-  }),
-];
+const langOnlyOf = (map: Readonly<Record<string, string>>): Readonly<Record<string, CodeLang>> =>
+  Object.fromEntries(Object.entries(map).flatMap(([slug, lang]) => {
+    const one = codeLang(lang);
+    return one === null ? [] : [[slug, one] as const];
+  }));
 
-/** What Aaj and the bare /course follow while this device has opened no course. */
-export const DEFAULT_COURSE = "track-cpp";
-
-export const KIND_NAMES: Readonly<Record<CourseKind, Tri>> = {
-  track: ["Full track"],
-  lang: ["Language basics"],
-  dsa: ["DSA"],
-  cp: ["CP"],
-};
-
-export const LANG_NAMES: Readonly<Record<CodeLang, string>> = { cpp: "C++", java: "Java" };
+/** A course as the catalog's card has it; its stages come with its page (`courseFromDetail`). */
+export function courseFromCard(card: CourseCard): CourseDef {
+  return {
+    id: card.slug,
+    track: card.track ?? LAUNCH_TRACK,
+    kind: card.group,
+    lang: codeLang(card.codeLang),
+    from: card.from,
+    to: card.to,
+    title: [card.title],
+    sub: [card.subtitle],
+    tone: card.tone,
+    motif: card.motif,
+    label: card.label,
+    badge: card.badge,
+    default: card.default,
+    live: card.live,
+    stats: card.stats,
+    textLanguage: card.textLanguage,
+    stages: [],
+    langOnly: {},
+    everyStage: false,
+  };
+}
 
 /**
- * The curriculum's chapters written in one language ("Ye (poora) chapter
- * C++/Java ka hai"): each is only in that language's courses. "C++ for Java
- * learners" (S9) is in CP in C++ and the C++ track, for a learner moving
- * from DSA in Java to CP in C++; "Java for C++ learners" (S8) in the Java ones.
+ * A course with its stages, from its page (`GET catalog/courses/<slug>`). `everyStage`: whether it spans its track's
+ * every stage (catalog.ts tells from the other courses of the track).
  */
-export const LANGUAGE_CHAPTERS: Readonly<Record<string, CodeLang>> = {
-  "cpp-interview-deep-dive": "cpp",
-  "java-interview-deep-dive": "java",
-  "java-for-cpp-learners": "java",
-  "cpp-for-java-learners": "cpp",
-};
-
-export const courseById = (id: string | null): CourseDef | undefined => (id === null ? undefined : COURSES.find((c) => c.id === id));
-
-const stageIndex = (id: string): number => LAUNCH_STAGES.findIndex((s) => s.id === id);
-
-/** A course's stages, by index in LAUNCH_STAGES: every one for no course. */
-function rangeOf(course: CourseDef | null): readonly [number, number] {
-  return course === null ? [0, LAUNCH_STAGES.length - 1] : [stageIndex(course.from), stageIndex(course.to)];
+export function courseFromDetail(detail: CourseDetail, everyStage: boolean): CourseDef {
+  return {
+    ...courseFromCard(detail),
+    stages: detail.sections.map((s, i) => ({ id: s.stage ?? String(i + 1), title: [s.title], chapters: s.plannedChapters })),
+    langOnly: langOnlyOf(detail.langOnly),
+    everyStage,
+  };
 }
 
-/** A course's stages, in order. */
-export const stagesOf = (course: CourseDef): readonly LaunchStage[] => {
-  const [from, to] = rangeOf(course);
-  return LAUNCH_STAGES.slice(from, to + 1);
+/**
+ * What Aaj shows as its course on a site whose catalog has no course at all (LearnToday's last fallback): no stages,
+ * nothing in it, so the page says the courses are on their way. Never a page's course otherwise.
+ */
+const NO_COURSE: CourseDef = {
+  id: "",
+  track: LAUNCH_TRACK,
+  kind: "",
+  lang: null,
+  from: null,
+  to: null,
+  title: ["Courses"],
+  sub: [""],
+  tone: "pen",
+  motif: "grid",
+  label: "",
+  badge: null,
+  default: true,
+  live: false,
+  stats: null,
+  textLanguage: "en",
+  stages: [],
+  langOnly: {},
+  everyStage: false,
 };
 
-/** A stage's chapters as a course in `lang` plans them: without the other language's own chapters. */
-export const plannedChapters = (stage: LaunchStage, lang: CodeLang | null): readonly string[] =>
-  stage.chapters.filter((slug) => lang === null || (LANGUAGE_CHAPTERS[slug] ?? lang) === lang);
+/**
+ * Aaj's fallback course's id. The catalog names its default itself (`CatalogIndex.default`; course-parts.tsx
+ * `useCourse` lists it for Aaj even before it is live), so this is only the site with no course at all.
+ */
+export const DEFAULT_COURSE: string = NO_COURSE.id;
+
+/** Aaj's fallback (`DEFAULT_COURSE`); nothing else: courses are the catalog's (catalog.ts). */
+export const courseById = (id: string | null): CourseDef | undefined => (id === NO_COURSE.id ? NO_COURSE : undefined);
 
 /** Whether a course in `lang` shows an item: a lesson always, a problem when it is offered in `lang` (or names no language). */
 export const inLanguage = (item: Pick<TrackItem, "kind" | "languages">, lang: CodeLang | null): boolean =>
@@ -219,13 +169,13 @@ export interface CourseModule {
 }
 
 export interface CourseStage {
-  readonly stage: LaunchStage;
+  readonly stage: CourseStageDef;
   readonly modules: readonly CourseModule[];
   readonly done: number;
   readonly total: number;
   /** How many of the stage's planned chapters have their lesson here. */
   readonly chapters: number;
-  /** How many chapters the stage plans in the course's language (`plannedChapters`). */
+  /** How many chapters the stage plans in the course's language. */
   readonly planned: number;
   /** Nothing published yet, some of its chapters, or all of them. */
   readonly state: "soon" | "partial" | "full";
@@ -240,11 +190,11 @@ export interface CourseNext {
 }
 
 export interface CourseView {
-  /** The course this is, or null for the whole track in both languages. */
+  /** The course this is, or null for the whole track in every language (no stages: every module is "more"). */
   readonly course: CourseDef | null;
   /** The course's own stages. */
   readonly stages: readonly CourseStage[];
-  /** Modules none of whose lessons is a curriculum chapter, after the stages: only in a course of every stage. */
+  /** Modules none of whose lessons is one of the course's chapters, after the stages: only in a course of every stage. */
   readonly other: readonly CourseModule[];
   readonly done: number;
   readonly total: number;
@@ -253,17 +203,17 @@ export interface CourseView {
   readonly next: CourseNext | null;
 }
 
-/** A track module in a course: its stage (by index; null when none of its lessons is a curriculum chapter) and the items the course shows. */
+/** A track module in a course: its stage (by index in the course; null when none of its lessons is one of the course's chapters) and the items the course shows. */
 export interface PlacedModule {
   readonly title: string;
   readonly stage: number | null;
   readonly items: readonly TrackItem[];
 }
 
-/** Every curriculum chapter's place: its stage and its position in the whole course. */
-export const CHAPTER_AT: ReadonlyMap<string, { readonly stage: number; readonly at: number }> = new Map(
-  LAUNCH_STAGES.flatMap((s, stage) => s.chapters.map((slug) => [slug, { stage }] as const)).map(([slug, place], at) => [slug, { ...place, at }]),
-);
+/** Every planned chapter's place in a course: its stage (by index) and its position in the whole course. */
+export function chapterPlaces(stages: readonly CourseStageDef[]): ReadonlyMap<string, { readonly stage: number; readonly at: number }> {
+  return new Map(stages.flatMap((s, stage) => s.chapters.map((slug) => [slug, { stage }] as const)).map(([slug, place], at) => [slug, { ...place, at }]));
+}
 
 const isDone = (item: TrackItem) => item.status === "done";
 const count = (items: readonly TrackItem[]) => ({ done: items.filter(isDone).length, total: items.length });
@@ -281,35 +231,33 @@ export function chaptersOf(items: readonly TrackItem[]): readonly Chapter[] {
 
 export const chapterItems = (chapter: Chapter): readonly TrackItem[] => (chapter.lesson === null ? chapter.problems : [chapter.lesson, ...chapter.problems]);
 
-/** The items a course in `lang` shows: its language's problems, and no chapter written in the other language (its lesson and the problems after it). */
-function itemsIn(items: readonly TrackItem[], lang: CodeLang | null): readonly TrackItem[] {
+/** The items a course in `lang` shows: its language's problems, and no chapter written in another language (its lesson and the problems after it). */
+export function itemsIn(items: readonly TrackItem[], lang: CodeLang | null, langOnly: Readonly<Record<string, CodeLang>> = {}): readonly TrackItem[] {
   if (lang === null) return items;
   const out: TrackItem[] = [];
   let skipping = false;
   for (const item of items) {
-    if (item.kind === "lesson") skipping = (LANGUAGE_CHAPTERS[item.slug] ?? lang) !== lang;
+    if (item.kind === "lesson") skipping = (langOnly[item.slug] ?? lang) !== lang;
     if (!skipping && inLanguage(item, lang)) out.push(item);
   }
   return out;
 }
 
 /**
- * The track's modules a course holds, in the curriculum's order. A module is
- * placed by its first lesson that is a curriculum chapter (its stage decided
- * before anything is left out); one outside the course's stages is left out,
- * and one that cannot be placed only shows in a course of every stage. Its
- * items are those of the course's language; a module left with none is left out.
+ * The track's modules a course holds, in its stages' order. A module is placed by its first lesson that is one of
+ * the course's planned chapters; one that cannot be placed only shows in a course of every stage (`everyStage`), or
+ * with no course. Its items are those of the course's language; a module left with none is left out.
  */
 export function courseModules(view: TrackView | null, course: CourseDef | null): readonly PlacedModule[] {
-  const [from, to] = rangeOf(course);
-  const everyStage = from === 0 && to === LAUNCH_STAGES.length - 1;
+  const places = chapterPlaces(course?.stages ?? []);
+  const everyStage = course === null || course.everyStage;
   const lang = course?.lang ?? null;
   const placed: { module: PlacedModule; at: number; index: number }[] = [];
   const other: PlacedModule[] = [];
   (view?.modules ?? []).forEach((m, index) => {
-    const place = m.items.flatMap((item) => (item.kind === "lesson" ? (CHAPTER_AT.get(item.slug) ?? []) : []))[0];
-    if (place === undefined ? !everyStage : place.stage < from || place.stage > to) return;
-    const items = itemsIn(m.items, lang);
+    const place = m.items.flatMap((item) => (item.kind === "lesson" ? (places.get(item.slug) ?? []) : []))[0];
+    if (place === undefined && !everyStage) return;
+    const items = itemsIn(m.items, lang, course?.langOnly);
     if (items.length === 0) return;
     const module: PlacedModule = { title: m.title, stage: place?.stage ?? null, items };
     if (place === undefined) other.push(module);
@@ -320,19 +268,17 @@ export function courseModules(view: TrackView | null, course: CourseDef | null):
 }
 
 /**
- * A course laid out in its stages; with no track (not published yet), every
- * stage is coming soon. With no course, the whole track in both languages.
+ * A course laid out in its stages; with no track (not published yet), every stage is coming soon. With no course,
+ * the whole track in every language, every module under "more".
  */
 export function courseOf(view: TrackView | null, course: CourseDef | null = null): CourseView {
-  const [from, to] = rangeOf(course);
-  const lang = course?.lang ?? null;
+  const places = chapterPlaces(course?.stages ?? []);
   const placed = courseModules(view, course).map((m) => ({ placed: m, module: { title: m.title, chapters: chaptersOf(m.items), ...count(m.items) } as CourseModule }));
-  const stages = LAUNCH_STAGES.slice(from, to + 1).map((stage, k): CourseStage => {
-    const i = from + k;
+  const stages = (course?.stages ?? []).map((stage, i): CourseStage => {
     const here = placed.filter((p) => p.placed.stage === i);
     const modules = here.map((p) => p.module);
-    const chapters = new Set(here.flatMap((p) => p.placed.items.filter((item) => item.kind === "lesson" && CHAPTER_AT.get(item.slug)?.stage === i).map((item) => item.slug))).size;
-    const planned = plannedChapters(stage, lang).length;
+    const chapters = new Set(here.flatMap((p) => p.placed.items.filter((item) => item.kind === "lesson" && places.get(item.slug)?.stage === i).map((item) => item.slug))).size;
+    const planned = stage.chapters.length;
     const done = modules.reduce((n, m) => n + m.done, 0);
     const total = modules.reduce((n, m) => n + m.total, 0);
     return { stage, modules, done, total, chapters, planned, state: modules.length === 0 ? "soon" : chapters < planned ? "partial" : "full" };
@@ -377,23 +323,31 @@ export interface LiveCourse {
   readonly view: CourseView;
 }
 
-/** The courses with something published in their stages and their language, in order: what the Courses page shows. */
-export function liveCourses(view: TrackView | null): readonly LiveCourse[] {
+/** A track's view with the catalog's courses of it (course-parts.tsx `useCourse`): what Aaj lays out. */
+export interface CoursesTrackView extends TrackView {
+  readonly courses?: readonly CourseDef[];
+}
+
+/** The courses with something published (the catalog's `live`), in the catalog's order, each laid out on the track: what Aaj picks from. */
+export function liveCourses(view: CoursesTrackView | null): readonly LiveCourse[] {
   if (view === null) return [];
-  return COURSES.map((course) => ({ course, view: courseOf(view, course) })).filter((c) => c.view.total > 0);
+  return (view.courses ?? []).filter((course) => course.live).map((course) => ({ course, view: courseOf(view, course) }));
 }
 
 /** Where an item opens in a course: a lesson in Learn's reader with the track and the course, a problem in its workspace with the course. */
-export function itemPath(item: Pick<TrackItem, "kind" | "slug">, courseId: string | null): string {
+export function itemPath(item: Pick<TrackItem, "kind" | "slug">, courseId: string | null, track: string = LAUNCH_TRACK): string {
   const slug = encodeURIComponent(item.slug);
   const inCourse = courseId === null ? "" : `course=${encodeURIComponent(courseId)}`;
-  return item.kind === "lesson" ? `lessons/${slug}?track=${LAUNCH_TRACK}${inCourse === "" ? "" : `&${inCourse}`}` : `problems/${slug}${inCourse === "" ? "" : `?${inCourse}`}`;
+  return item.kind === "lesson" ? `lessons/${slug}?track=${encodeURIComponent(track)}${inCourse === "" ? "" : `&${inCourse}`}` : `problems/${slug}${inCourse === "" ? "" : `?${inCourse}`}`;
 }
 
 /* ---------------- the course this device follows ---------------- */
 
 /** Where this device keeps the course it last opened on a site. */
 export const courseKey = (site: string): string => `parikshaa.learn.${site}.course`;
+
+/** What a course's slug may be (the catalog's, core CATALOG_SLUG). */
+const SLUG = /^[a-z0-9][a-z0-9-]{0,40}$/;
 
 export function rememberCourse(store: FlagStore | null, site: string, id: string): void {
   try {
@@ -403,17 +357,17 @@ export function rememberCourse(store: FlagStore | null, site: string, id: string
   }
 }
 
-/** The course this device last opened on the site, if it is one. */
+/** The course this device last opened on the site, if what is kept could be one (the catalog decides whether it still is: `pickCourse`). */
 export function rememberedCourse(store: FlagStore | null, site: string): string | null {
   try {
     const id = store?.getItem(courseKey(site)) ?? null;
-    return courseById(id) === undefined ? null : id;
+    return id !== null && SLUG.test(id) ? id : null;
   } catch {
     return null;
   }
 }
 
-/** The course Aaj follows: the one last opened here if it is live, else the default if live, else the first live one. */
+/** The course Aaj follows: the one last opened here if it is live, else the catalog's default if live, else the first live one. */
 export function pickCourse(remembered: string | null, live: readonly CourseDef[]): CourseDef | null {
-  return live.find((c) => c.id === remembered) ?? live.find((c) => c.id === DEFAULT_COURSE) ?? live[0] ?? null;
+  return live.find((c) => c.id === remembered) ?? live.find((c) => c.default) ?? live[0] ?? null;
 }

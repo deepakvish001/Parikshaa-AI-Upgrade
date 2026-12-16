@@ -1,82 +1,36 @@
 #!/usr/bin/env node
-// Writes packages/web/src/learn/launch-course.ts from the curriculum
-// (docs/content/curriculum/dsa-cp.json): the launch course's 13 stages, in
-// order, each with its title in Learn's three languages, how many modules
-// it plans and the slugs of its chapters. Learn's Course screen groups the
-// track's published modules into stages by these chapter slugs (a chapter's
-// lesson has the chapter's slug), so a stage with nothing published yet
-// still shows, as "coming soon".
+// Writes packages/core/src/learn-catalog-default.ts (TP1, migration 0099)
+// from the curriculum (docs/content/curriculum/dsa-cp.json): the built-in
+// launch catalog Learn serves a site with no catalog rows, and the console's
+// "use the launch courses" copies: hub `learn`, roadmap `dsa-cp` with four
+// steps, the eight launch courses with a section per stage of their range,
+// and the sheet `dsa-cp`. English and Hinglish only (no Devanagari); the
+// courses' words are here, the stages' Hinglish is the curriculum's. Learn
+// reads it through the API (TP1 L2a): it has no course list of its own.
 //
 //   node scripts/learn-launch-course.mjs
-//
-// The Hinglish titles are the curriculum's own; English and Hindi are here.
-// packages/web/src/learn/launch-course.test.ts fails when the two disagree.
-//
-// It also writes packages/core/src/learn-catalog-default.ts (TP1, migration
-// 0099): the built-in launch catalog Learn serves a site with no catalog rows,
-// and the console's "use the launch courses" copies: hub `learn`, roadmap
-// `dsa-cp` with four steps, the eight launch courses (slugs = today's course
-// ids, web courses.ts COURSES) with a section per stage of their range, and
-// the sheet `dsa-cp`. English and Hinglish only (no Devanagari); the courses'
-// words are here, the stages' Hinglish is the curriculum's.
 
 import { readFileSync, writeFileSync } from "node:fs";
 
-/** Each stage's title in English and Hindi; the Hinglish comes from the curriculum. */
+/** Each stage's title in English; the Hinglish comes from the curriculum. */
 const TITLES = {
-  S0: ["Getting started: from zero to your first program", "शुरुआत: शून्य से पहला प्रोग्राम"],
-  S1: ["Foundations 1: variables, input, decisions and loops", "नींव 1: वेरिएबल, इनपुट, फ़ैसले और लूप"],
-  S2: ["Foundations 2: functions, arrays, strings and a first taste of recursion", "नींव 2: फ़ंक्शन, ऐरे, स्ट्रिंग और रिकर्शन की पहली झलक"],
-  S3: ["The language's power: complexity, STL and Collections, and a first contest", "भाषा की ताक़त: कॉम्प्लेक्सिटी, STL और Collections, और पहला कॉन्टेस्ट"],
-  S4: ["DSA 1: array techniques, hashing, binary search, bits and maths", "DSA 1: ऐरे की तकनीकें, हैशिंग, बाइनरी सर्च, बिट्स और गणित"],
-  S5: ["DSA 2: recursion, backtracking, linked lists, stacks and queues, heaps and greedy", "DSA 2: रिकर्शन, बैकट्रैकिंग, लिंक्ड लिस्ट, स्टैक और क्यू, हीप और ग्रीडी"],
-  S6: ["DSA 3: trees, BST, trie and graphs", "DSA 3: ट्री, BST, ट्राई और ग्राफ़"],
-  S7: ["Dynamic programming: from recursion to a table", "डायनामिक प्रोग्रामिंग: रिकर्शन से टेबल तक"],
-  S8: ["Interview mastery: design rounds, patterns, OA and mocks (the job path)", "इंटरव्यू में महारत: डिज़ाइन राउंड, पैटर्न, OA और मॉक (नौकरी का रास्ता)"],
-  S9: ["CP 1: Pupil to Specialist (CF 1300-1600)", "CP 1: Pupil से Specialist (CF 1300-1600)"],
-  S10: ["CP 2: Specialist to Expert (CF 1600-1900)", "CP 2: Specialist से Expert (CF 1600-1900)"],
-  S11: ["CP 3: Expert to Candidate Master (CF 1900-2200)", "CP 3: Expert से Candidate Master (CF 1900-2200)"],
-  S12: ["Contest craft and ICPC: team, notebook and regionals", "कॉन्टेस्ट का हुनर और ICPC: टीम, नोटबुक और रीजनल"],
+  S0: "Getting started: from zero to your first program",
+  S1: "Foundations 1: variables, input, decisions and loops",
+  S2: "Foundations 2: functions, arrays, strings and a first taste of recursion",
+  S3: "The language's power: complexity, STL and Collections, and a first contest",
+  S4: "DSA 1: array techniques, hashing, binary search, bits and maths",
+  S5: "DSA 2: recursion, backtracking, linked lists, stacks and queues, heaps and greedy",
+  S6: "DSA 3: trees, BST, trie and graphs",
+  S7: "Dynamic programming: from recursion to a table",
+  S8: "Interview mastery: design rounds, patterns, OA and mocks (the job path)",
+  S9: "CP 1: Pupil to Specialist (CF 1300-1600)",
+  S10: "CP 2: Specialist to Expert (CF 1600-1900)",
+  S11: "CP 3: Expert to Candidate Master (CF 1900-2200)",
+  S12: "Contest craft and ICPC: team, notebook and regionals",
 };
 
-/** The stages as Learn holds them, from the curriculum's JSON. */
-export function launchStages(curriculum) {
-  return curriculum.levels.map((level) => {
-    const titles = TITLES[level.id];
-    if (titles === undefined) throw new Error(`No English and Hindi title for stage ${level.id}: add one to scripts/learn-launch-course.mjs`);
-    return {
-      id: level.id,
-      title: [titles[0], level.title, titles[1]],
-      modules: level.modules.length,
-      chapters: level.modules.flatMap((m) => m.chapters.map((c) => c.slug)),
-    };
-  });
-}
-
-/** The TypeScript file's text. */
-export function launchCourseSource(curriculum) {
-  const stages = launchStages(curriculum);
-  const lines = stages.map((s) => `  { id: ${JSON.stringify(s.id)}, title: ${JSON.stringify(s.title)}, modules: ${s.modules}, chapters: ${JSON.stringify(s.chapters)} },`);
-  return `// Generated by scripts/learn-launch-course.mjs from docs/content/curriculum/dsa-cp.json. Do not edit by hand.
-import type { Tri } from "./screens.ts";
-
-/** One stage of the launch course (DSA-CP.md §3): its title, how many modules it plans, and its chapters' slugs in order. */
-export interface LaunchStage {
-  readonly id: string;
-  readonly title: Tri;
-  readonly modules: number;
-  readonly chapters: readonly string[];
-}
-
-/** The curriculum's ${curriculum.id} v${curriculum.version}: ${stages.length} stages, ${stages.reduce((n, s) => n + s.modules, 0)} modules, ${stages.reduce((n, s) => n + s.chapters.length, 0)} chapters. */
-export const LAUNCH_STAGES: readonly LaunchStage[] = [
-${lines.join("\n")}
-];
-`;
-}
-
 /**
- * The launch courses (web courses.ts COURSES, owner 1 Dec 2026), in the Courses page's order: [slug, group, codeLang,
+ * The launch courses (owner 1 Dec 2026; before TP1 web courses.ts COURSES), in the Courses page's order: [slug, group, codeLang,
  * from, to, English title, Hinglish title, English line, Hinglish line, tone, motif, label].
  */
 const COURSES = [
@@ -90,7 +44,7 @@ const COURSES = [
   ["cp-java", "cp", "java", "S9", "S12", "CP in Java", "CP, Java me", "Codeforces 1300 to 2200, contest craft and ICPC, in Java.", "Codeforces 1300 se 2200, contest craft aur ICPC, Java me.", "ai", "dots", "CP · Java"],
 ];
 
-/** What Aaj and the bare /course follow while a device has opened no course (courses.ts DEFAULT_COURSE). */
+/** What Aaj and the bare /course follow while a device has opened no course (the catalog's default course). */
 const DEFAULT_COURSE = "track-cpp";
 
 /** The roadmap's steps: [English title, Hinglish title, English line, Hinglish line, cards (course or sheet slugs)]. */
@@ -102,7 +56,7 @@ const STEPS = [
 ];
 
 /**
- * The curriculum's chapters written in one code language (courses.ts LANGUAGE_CHAPTERS): each is only in that
+ * The curriculum's chapters written in one code language (the catalog's `langOnly`): each is only in that
  * language's courses. "C++ for Java learners" (S9) is in CP in C++ and the C++ track; "Java for C++ learners" (S8)
  * in the Java ones.
  */
@@ -118,9 +72,9 @@ const BY = "built-in";
 /** The built-in launch catalog, as rows (ids are stable: the seed writes them as they are). */
 export function launchCatalog(curriculum) {
   const stages = curriculum.levels.map((level) => {
-    const titles = TITLES[level.id];
-    if (titles === undefined) throw new Error(`No English title for stage ${level.id}: add one to scripts/learn-launch-course.mjs`);
-    return { id: level.id, en: titles[0], hg: level.title };
+    const en = TITLES[level.id];
+    if (en === undefined) throw new Error(`No English title for stage ${level.id}: add one to scripts/learn-launch-course.mjs`);
+    return { id: level.id, en, hg: level.title };
   });
   const index = (id) => stages.findIndex((s) => s.id === id);
   for (const slug of Object.keys(LANG_ONLY)) {
@@ -241,9 +195,6 @@ ${catalog.cards.map((c) => `    ${json(c)},`).join("\n")}
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const curriculum = JSON.parse(readFileSync(new URL("../docs/content/curriculum/dsa-cp.json", import.meta.url), "utf8"));
-  const out = new URL("../packages/web/src/learn/launch-course.ts", import.meta.url);
-  writeFileSync(out, launchCourseSource(curriculum));
-  console.log(`Wrote ${out.pathname}`);
   const catalog = new URL("../packages/core/src/learn-catalog-default.ts", import.meta.url);
   writeFileSync(catalog, launchCatalogSource(curriculum));
   console.log(`Wrote ${catalog.pathname}`);

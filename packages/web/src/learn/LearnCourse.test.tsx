@@ -4,14 +4,16 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TrackItem, TrackView } from "../practice/client.ts";
-import { chaptersOf, courseKey, courseOf } from "./courses.ts";
+import { catalogKey } from "./catalog.ts";
+import { forgetCourses } from "./catalog-id.ts";
+import { chaptersOf, courseFromDetail, courseKey, courseOf } from "./courses.ts";
 import { bilingual, fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { DEFAULT_LEARN_CONFIG } from "@parikshaa/core/browser";
 import { LAUNCH_SCREENS, LEARN_FULL_KEY } from "./launch.ts";
-import { LAUNCH_STAGES } from "./launch-course.ts";
+import { courseDetail, serveLaunchCatalog, STAGES } from "./fixtures-courses.ts";
 import { C, CS } from "./LearnCourse.tsx";
 import { LW } from "./LearnWorkspace.tsx";
-import { LEARN_SCREENS } from "./screens.ts";
+import { COURSE_SCREEN, LEARN_SCREENS } from "./screens.ts";
 import { chooseTextLang, TEXT_KEY } from "./text-lang.ts";
 import { A, AI, D, T } from "./text.ts";
 
@@ -83,10 +85,13 @@ const TRACK: TrackView = {
 /** S4's first module, published later. */
 const S4: TrackView["modules"][number] = { title: "Prefix sums", done: 0, items: [lesson("prefix-sums", "Prefix sums"), problem("range-totals", "Range totals")] };
 
-describe("the whole track, from the track (no course)", () => {
+/** The whole track in both code languages: the C++ track's stages, with no language of its own. */
+const WHOLE = { ...courseFromDetail(courseDetail("track-cpp"), true), lang: null };
+
+describe("the whole track, from the track", () => {
   it("puts each module in its curriculum stage and order, says which stages are whole, partial or coming, and finds the next thing", () => {
-    const course = courseOf(TRACK);
-    expect(course.stages.map((s) => s.stage.id)).toEqual(LAUNCH_STAGES.map((s) => s.id));
+    const course = courseOf(TRACK, WHOLE);
+    expect(course.stages.map((s) => s.stage.id)).toEqual(STAGES.map((s) => s.id));
     const [s0, s1, s2] = course.stages;
     expect(s0!.modules.map((m) => m.title)).toEqual(["How to learn", "First program and first mistakes"]);
     expect([s0!.state, s0!.chapters, s0!.done, s0!.total]).toEqual(["full", 5, 4, 10]);
@@ -110,9 +115,9 @@ describe("the whole track, from the track (no course)", () => {
   });
 
   it("skips what is locked, and with no track has every stage coming and nothing next", () => {
-    const locked = courseOf({ ...TRACK, modules: [{ title: "How to learn", done: 0, items: [lesson("how-to-learn-coding", "How to learn coding"), problem("p", "P", null, FIVE, true)] }].map((m) => ({ ...m, items: m.items.map((x) => ({ ...x, locked: true })) })) });
+    const locked = courseOf({ ...TRACK, modules: [{ title: "How to learn", done: 0, items: [lesson("how-to-learn-coding", "How to learn coding"), problem("p", "P", null, FIVE, true)] }].map((m) => ({ ...m, items: m.items.map((x) => ({ ...x, locked: true })) })) }, WHOLE);
     expect(locked.next).toBeNull();
-    const none = courseOf(null);
+    const none = courseOf(null, WHOLE);
     expect(none.stages.every((s) => s.state === "soon")).toBe(true);
     expect([none.next, none.total, none.other]).toEqual([null, 0, []]);
   });
@@ -126,8 +131,11 @@ beforeEach(() => {
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   media(() => false);
   localStorage.setItem(SESSION, "pl_good");
+  forgetCourses();
   api = fakeApi();
   api.routes["GET /practice/demo/tracks/dsa-cp"] = () => ({ body: TRACK });
+  // The built-in launch catalog, counted on whatever the track's route answers (as the API counts it).
+  serveLaunchCatalog(api, () => localStorage.getItem(SESSION) !== null);
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(2026, 10, 30, 19, 0));
 });
@@ -153,17 +161,20 @@ describe("the Courses page", () => {
     // A card: its title first, what it holds so far, the stages here, and the learner's progress.
     const cpp = screen.getByRole("link", { name: /^C\+\+ from zero/ });
     expect(cpp).toHaveAttribute("href", `/practice/${SITE}/course/cpp`);
-    expect(cpp).toHaveTextContent("6 lessons · 5 problems");
-    expect(cpp).toHaveTextContent("Stages S0–S3 · 2 of 4 stages here so far");
+    expect(cpp).toHaveTextContent("3 modules · 6 lessons · 5 problems · 4.8 h");
+    expect(cpp).toHaveTextContent("Stages S0–S3");
     // The bar is for the eye, in the cover's colour; the percent says it, so the link's name has no bare value in it.
     const bar = within(cpp).getByRole("progressbar", { hidden: true, name: "C++ from zero: 4 of 11 done" });
     expect(bar).toHaveClass("kit-tone-coin");
     expect(within(cpp).queryByRole("progressbar")).not.toBeInTheDocument();
     expect(cpp).toHaveTextContent("36%");
     expect(cpp).toHaveAccessibleName(/36%$/);
-    expect(cpp).not.toHaveAccessibleName(/\d\s*36%$/);
+    expect(cpp).toHaveAccessibleName(/Stages S0–S3 36%$/);
     expect(within(screen.getByRole("link", { name: /^C\+\+, DSA and CP/ })).getByRole("progressbar", { hidden: true })).toHaveClass("kit-tone-pen");
-    expect(screen.getByRole("link", { name: /^C\+\+, DSA and CP/ })).toHaveTextContent("Stages S0–S12 · 2 of 13 stages here so far");
+    expect(screen.getByRole("link", { name: /^C\+\+, DSA and CP/ })).toHaveTextContent("4 modules · 6 lessons · 6 problems · 5 h");
+    expect(screen.getByRole("link", { name: /^C\+\+, DSA and CP/ })).toHaveTextContent("Stages S0–S12");
+    // The site's real counts beside the title: only those the API gives (none of its learners below the floor).
+    expect(await screen.findByRole("list", { name: en(C.countsLabel) })).toHaveTextContent("120 problems60 lessons");
     expect(container.querySelector(".lc-cover.lc-tone-coin.lc-m-grid")).toHaveAttribute("aria-hidden", "true");
     expect(container.querySelector(".lc-cover.lc-tone-coin.lc-m-dots")).toHaveTextContent("Java");
     expect(screen.queryByText(en(CS.signedOut))).not.toBeInTheDocument();
@@ -181,7 +192,7 @@ describe("the Courses page", () => {
     // Nothing done in it yet: the way to start.
     const dsa = screen.getByRole("link", { name: /^DSA in C\+\+/ });
     expect(dsa).toHaveAttribute("href", `/practice/${SITE}/course/dsa-cpp`);
-    expect(dsa).toHaveTextContent(en(CS.start));
+    expect(dsa).toHaveTextContent(en(C.startCard));
     expect(within(dsa).queryByRole("progressbar")).not.toBeInTheDocument();
   });
 
@@ -204,6 +215,32 @@ describe("the Courses page", () => {
     expect(cards()).toHaveLength(6);
   });
 
+  it("offers the staff's own groups and code languages as chips, in the catalog's order", async () => {
+    at("/courses");
+    const base = courseDetail("cpp", TRACK);
+    const { body: _b, faq: _f, sections: _s, langOnly: _l, ...card } = base;
+    api.routes["GET /practice/demo/catalog"] = () => ({
+      body: {
+        hubs: [],
+        sheets: [],
+        default: "py",
+        courses: [
+          { ...card, slug: "py", title: "Python from zero", codeLang: "python", group: "lang" },
+          { ...card, slug: "sql-zero", title: "SQL basics", codeLang: null, group: "Databases", motif: "waves" },
+          { ...card, slug: "go", title: "Go from zero", codeLang: null, group: "lang", live: false },
+        ],
+      },
+    });
+    const { container } = renderLearn(SITE, { launch: true });
+    await screen.findByRole("heading", { level: 1, name: en(CS.title) });
+    const chips = within(screen.getByRole("group", { name: en(CS.filter) })).getAllByRole("button");
+    expect(chips.map((c) => c.textContent)).toEqual(["All", "Python", "Language basics", "Databases"]);
+    expect(cardTitles()).toEqual(["Python from zero", "SQL basics"]);
+    await userEvent.click(screen.getByRole("button", { name: "Databases" }));
+    expect(cardTitles()).toEqual(["SQL basics"]);
+    expect(container.querySelector(".lc-cover.lc-m-waves")).not.toBeNull();
+  });
+
   it("keeps the chip on this tab: back from a course, the same courses show; a chip with nothing live shows them all", async () => {
     at("/courses");
     api.routes["GET /practice/demo/tracks/dsa-cp"] = () => ({ body: { ...TRACK, modules: [...TRACK.modules, S4] } });
@@ -222,6 +259,7 @@ describe("the Courses page", () => {
 
     // DSA is kept, but with S4 not published it has no live course: every course shows.
     api.routes["GET /practice/demo/tracks/dsa-cp"] = () => ({ body: TRACK });
+    localStorage.removeItem(catalogKey(SITE));
     at("/courses");
     renderLearn(SITE, { launch: true });
     await screen.findByRole("heading", { level: 1, name: en(CS.title) });
@@ -237,7 +275,7 @@ describe("the Courses page", () => {
     expect(await screen.findByText(en(CS.signedOut))).toBeInTheDocument();
     expect(screen.queryByText(en(C.signedOut))).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: en(C.signIn) })).toHaveAttribute("href", `/practice/${SITE}/signin?next=courses`);
-    for (const card of cards()) expect(card).toHaveTextContent(en(CS.start));
+    for (const card of cards()) expect(card).toHaveTextContent(en(C.startCard));
   });
 
   it("before anything is published: says the courses are on their way", async () => {
@@ -264,8 +302,8 @@ describe("the Courses page", () => {
     at("/courses");
     api.routes["GET /practice/demo/tracks/dsa-cp"] = () => new Promise(() => undefined);
     const loading = renderLearn(SITE, { launch: true });
-    expect(await screen.findByText(en(D.loading))).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1, name: "Courses" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Courses" })).toBeInTheDocument();
+    expect(screen.getByText(en(D.loading))).toBeInTheDocument();
     loading.unmount();
 
     api.routes["GET /practice/demo/tracks/dsa-cp"] = () => ({ status: 500, body: { error: "internal" } });
@@ -276,7 +314,13 @@ describe("the Courses page", () => {
     expect(await screen.findByRole("heading", { level: 1, name: en(CS.title) })).toBeInTheDocument();
     failed.unmount();
 
+    // Offline, the courses this device read last show; with nothing read yet, it waits.
     onlineManager.setOnline(false);
+    const kept = renderLearn(SITE, { launch: true });
+    expect(await screen.findByRole("heading", { level: 1, name: en(CS.title) })).toBeInTheDocument();
+    expect(cardTitles()).toEqual(["C++, DSA and CP", "Java, DSA and CP", "C++ from zero", "Java from zero"]);
+    kept.unmount();
+    localStorage.removeItem(catalogKey(SITE));
     renderLearn(SITE, { launch: true });
     expect(await screen.findByText(en(D.offlineWait))).toBeInTheDocument();
   });
@@ -299,7 +343,7 @@ describe("a course's page", () => {
     expect(within(next).getByRole("link", { name: /Solve the problem/ })).toHaveAttribute("href", `/practice/${SITE}/problems/hello-two-lines?course=track-cpp`);
     // Thirteen stages, in order; S0 open, S1 folded, S2 on coming soon.
     const stages = within(screen.getByRole("region", { name: en(C.stages) })).getAllByRole("heading", { level: 2 });
-    expect(stages.map((h) => h.textContent?.split(" ")[0])).toEqual(LAUNCH_STAGES.map((s) => s.id));
+    expect(stages.map((h) => h.textContent?.split(" ")[0])).toEqual(STAGES.map((s) => s.id));
     const s0 = screen.getByRole("button", { name: /^S0/ });
     expect(s0).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("button", { name: /^S1/ })).toHaveAttribute("aria-expanded", "false");
@@ -406,11 +450,37 @@ describe("a course's page", () => {
     expect(await violations(container)).toEqual([]);
   });
 
+  it("shows the About and the questions the staff wrote for it, as content in the language it came in", async () => {
+    at("/course/cpp");
+    api.routes["GET /practice/demo/catalog/courses/cpp"] = () => ({
+      body: { ...courseDetail("cpp", TRACK), body: "Four stages, **one** language.", faq: [{ q: "Do I need a laptop?", a: "A phone works for reading; code on a laptop." }], textLanguages: ["en", "hi-Latn"] },
+    });
+    const { container } = renderLearn(SITE, { launch: true });
+    const about = await screen.findByRole("region", { name: en(CS.about) });
+    expect(within(about).getByText("one")).toBeInTheDocument();
+    expect(about.querySelector("[data-content]")).toHaveAttribute("lang", "en");
+    const question = within(about).getByText("Do I need a laptop?");
+    expect(question.tagName).toBe("SUMMARY");
+    expect(within(about).getByRole("list", { name: en(CS.faq) })).toBeInTheDocument();
+    // The catalog's words are content: the title too, with the switch for the reading language.
+    expect(screen.getByRole("heading", { level: 1, name: "C++ from zero" })).toHaveAttribute("data-content");
+    expect(screen.getByRole("radiogroup", { name: "Reading language" })).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("has no About when the staff wrote none", async () => {
+    at("/course/cpp");
+    renderLearn(SITE, { launch: true });
+    await screen.findByRole("heading", { level: 1, name: "C++ from zero" });
+    expect(screen.queryByRole("region", { name: en(CS.about) })).not.toBeInTheDocument();
+  });
+
   it("while loading shows the page's shape and says so", async () => {
     at("/course/track-cpp");
     api.routes["GET /practice/demo/tracks/dsa-cp"] = () => new Promise(() => undefined);
     renderLearn(SITE, { launch: true });
-    expect(await screen.findByRole("heading", { level: 1, name: "C++, DSA and CP" })).toBeInTheDocument();
+    // The course's name comes with its page: until then the page says what it is.
+    expect(await screen.findByRole("heading", { level: 1, name: en(COURSE_SCREEN.title) })).toBeInTheDocument();
     expect(await screen.findByText(en(D.loading))).toBeInTheDocument();
   });
 
@@ -419,7 +489,7 @@ describe("a course's page", () => {
     delete api.routes["GET /practice/demo/tracks/dsa-cp"];
     const { container } = renderLearn(SITE, { launch: true });
     expect(await screen.findByRole("heading", { name: en(C.emptyTitle) })).toBeInTheDocument();
-    expect(screen.getAllByText(en(C.soon))).toHaveLength(LAUNCH_STAGES.length);
+    expect(screen.getAllByText(en(C.soon))).toHaveLength(STAGES.length);
     expect(screen.queryByRole("region", { name: en(C.next) })).not.toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
   });
@@ -485,7 +555,7 @@ describe("Aaj in launch mode", () => {
     expect(within(chapters).getByRole("link", { name: "Errors are friends" })).toHaveAttribute("href", `/practice/${SITE}/lessons/errors-are-friends?track=dsa-cp&course=track-cpp`);
     expect(within(chapters).getByText("1 of 3 problems")).toBeInTheDocument();
     const course = screen.getByRole("region", { name: "Your course: C++, DSA and CP" });
-    expect(within(course).getAllByRole("listitem")).toHaveLength(LAUNCH_STAGES.length);
+    expect(within(course).getAllByRole("listitem")).toHaveLength(STAGES.length);
     expect(within(course).getByRole("progressbar", { name: /^S0 .*: 4 of 9 done$/ })).toBeInTheDocument();
     expect(within(course).getByRole("link", { name: /Open the whole course/ })).toHaveAttribute("href", `/practice/${SITE}/course/track-cpp`);
     expect(within(course).getByRole("link", { name: en(C.change) })).toHaveAttribute("href", `/practice/${SITE}/courses`);
