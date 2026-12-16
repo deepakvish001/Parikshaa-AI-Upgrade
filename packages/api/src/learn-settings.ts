@@ -82,5 +82,11 @@ export function changes(before: LearnConfig, after: LearnConfig): readonly strin
   if (before.freezesPerMonth !== after.freezesPerMonth) out.push(`freezesPerMonth: ${before.freezesPerMonth} → ${after.freezesPerMonth}`);
   for (const key of Object.keys(after.coins) as (keyof LearnConfig["coins"])[]) if (before.coins[key] !== after.coins[key]) out.push(`coins.${key}: ${before.coins[key]} → ${after.coins[key]}`);
   if (before.socialProofFloor !== after.socialProofFloor) out.push(`socialProofFloor: ${before.socialProofFloor} → ${after.socialProofFloor}`);
+  // TP1's keys: a scalar says from and to; a list or a group only that it changed.
+  if (before.reading.hinglish !== after.reading.hinglish) out.push(`reading.hinglish: ${before.reading.hinglish} → ${after.reading.hinglish}`);
+  for (const key of ["easy", "medium", "hard"] as const) if (before.levelNames[key] !== after.levelNames[key]) out.push(`levelNames.${key}: ${before.levelNames[key]} → ${after.levelNames[key]}`);
+  if (before.peerSolutions !== after.peerSolutions) out.push(`peerSolutions: ${before.peerSolutions} → ${after.peerSolutions}`);
+  if (before.supportEmail !== after.supportEmail) out.push(`supportEmail: ${before.supportEmail ?? "none"} → ${after.supportEmail ?? "none"}`);
+  for (const key of ["patterns", "promos", "popularTopics", "video"] as const) if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) out.push(key);
   return out;
 }

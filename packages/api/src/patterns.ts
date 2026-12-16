@@ -1,3 +1,5 @@
+import { DEFAULT_PATTERNS } from "@parikshaa/core";
+
 /**
  * Patterns (Prep blueprint F14, S5): what a problem is really about, from
  * the free-form tags authors give it. "prefix sums", "Prefix-Sum" and
@@ -6,25 +8,8 @@
  * out; a problem may have several patterns.
  */
 
-export const PATTERNS: readonly { readonly name: string; readonly words: readonly string[] }[] = [
-  { name: "Two pointers", words: ["two-pointers", "two-pointer"] },
-  { name: "Sliding window", words: ["sliding-window", "window"] },
-  { name: "Binary search", words: ["binary-search", "binary-search-on-answer"] },
-  { name: "Prefix sums", words: ["prefix-sums", "prefix-sum", "prefix", "difference-array", "range-queries", "sparse-table", "fenwick-tree", "segment-tree"] },
-  { name: "Hashing and counting", words: ["hashing", "hash", "hash-map", "hashmap", "counting", "frequency"] },
-  { name: "Stacks and queues", words: ["stack", "monotonic-stack", "queue", "deque", "monotonic-queue"] },
-  { name: "Heaps", words: ["heap", "heaps", "priority-queue", "median"] },
-  { name: "Sorting", words: ["sorting", "sort", "merge-sort", "intervals"] },
-  { name: "Greedy", words: ["greedy"] },
-  { name: "Dynamic programming", words: ["dynamic-programming", "dp", "knapsack", "kadane", "memoization"] },
-  { name: "Graphs", words: ["graphs", "graph", "bfs", "dfs", "dijkstra", "shortest-paths", "topological-sort", "union-find", "grids"] },
-  { name: "Trees", words: ["trees", "tree", "binary-tree", "bst", "trie"] },
-  { name: "Recursion and backtracking", words: ["recursion", "backtracking"] },
-  { name: "Linked lists", words: ["linked-list", "linked-lists"] },
-  { name: "Math", words: ["math", "number-theory", "gcd", "modular-arithmetic", "combinatorics"] },
-  { name: "Bit manipulation", words: ["bit-manipulation", "bits", "bitmask"] },
-  { name: "Strings", words: ["strings", "string"] },
-];
+/** The default list (Learn's settings `patterns`, @parikshaa/core learn-config.ts, owns it since TP1). */
+export const PATTERNS: readonly { readonly name: string; readonly words: readonly string[] }[] = DEFAULT_PATTERNS;
 
 const slug = (tag: string) =>
   tag
