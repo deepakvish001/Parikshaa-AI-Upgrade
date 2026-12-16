@@ -397,7 +397,8 @@ const sameEntries = (a: readonly TocEntry[], b: readonly TocEntry[]): boolean =>
  * The lesson's `##` sections as "On this page" reads them: the `h2`s the brand's renderer drew at the top level of the
  * text (not one inside a callout), each given an id here (`ll-s-<n>`, the same in either reading language), its words
  * read from the page. Read again whenever the text is drawn again (the reading language, "Run" arriving with its
- * chunk), so the ids stay on the headings on show.
+ * chunk, a lesson opened after a locked one), so the ids stay on the headings on show. `box` is the paper, which is
+ * always drawn.
  */
 export function useSections(box: RefObject<HTMLElement | null>): readonly TocEntry[] {
   const [entries, setEntries] = useState<readonly TocEntry[]>([]);
@@ -405,7 +406,7 @@ export function useSections(box: RefObject<HTMLElement | null>): readonly TocEnt
     const root = box.current;
     if (root === null) return undefined;
     const read = () => {
-      const text = root.querySelector(".markdown");
+      const text = root.querySelector(".ll-body > .markdown");
       const found = text === null ? [] : [...text.querySelectorAll<HTMLElement>(":scope > h2")];
       const next = found.map((h, i): TocEntry => {
         const id = `ll-s-${i + 1}`;
@@ -462,7 +463,6 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
   }, [lesson.slug, lesson.title, lesson.locked, setHere]);
   const online = useOnline();
   const paper = useRef<HTMLElement>(null);
-  const text = useRef<HTMLDivElement>(null);
   const [read, setRead] = useState(0);
   const [contents, setContents] = useState(false);
   // Read in a course: its language only, and its own contents and neighbours.
@@ -479,7 +479,7 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
   const place = held === undefined ? null : placeOf(held, lesson.slug);
   const problems = place === null ? [] : ideaProblems(place.items, lesson.slug);
   const practise = problems.find((p) => p.status !== "done" && !p.locked) ?? problems[0];
-  const sections = useSections(text);
+  const sections = useSections(paper);
   // The content's language, on the content only: the menus and buttons around it are Learn's own words.
   const lang = langOf(lesson.textLanguage);
   // Where signing in comes back to: this lesson, in the sheet and the course it is read in.
@@ -575,7 +575,7 @@ function Reader({ lesson, refetch }: { readonly lesson: Lesson; readonly refetch
                 </a>
               </section>
             ) : (
-              <div className="ln-md ll-body" data-content lang={lang} ref={text}>
+              <div className="ln-md ll-body" data-content lang={lang}>
                 <LessonText slug={lesson.slug} body={body} next={next} />
               </div>
             )}
