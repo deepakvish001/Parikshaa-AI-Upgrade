@@ -282,11 +282,25 @@ describe("the stopwatch", () => {
     expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual({ elapsed: 0, running: true });
   });
 
-  it("with reduced motion shows whole minutes; on a phone it is not in the bar", async () => {
+  it("with reduced motion shows whole minutes", async () => {
     window.matchMedia = media(["(prefers-reduced-motion: reduce)"]);
     localStorage.setItem(KEY, JSON.stringify({ elapsed: 125_000, running: false }));
     await workspace();
     expect((await screen.findByRole("timer", { name: PX.timer })).textContent).toBe("2 min");
+  });
+
+  it("on a phone: no stopwatch in the bar; the Problem tab has the chips, predict, the closing sections and the foot; passes axe", async () => {
+    window.matchMedia = media(["(max-width: 860px)"]);
+    renderLearn();
+    await screen.findByRole("heading", { level: 1, name: PROBLEM_EXTRAS.title });
+    await userEvent.click(screen.getByRole("tab", { name: "Problem" }));
+    const statement = document.querySelector<HTMLElement>(".lw-stmt")!;
+    expect(await within(statement).findByRole("list", { name: PX.chips })).toBeInTheDocument();
+    expect(within(statement).getByRole("region", { name: PREDICT.title })).toBeInTheDocument();
+    expect(within(statement).getByText(PX.doubts)).toBeInTheDocument();
+    expect(await within(statement).findByRole("button", { name: /^Like/ })).toBeInTheDocument();
+    expect(screen.queryByRole("timer")).toBeNull();
+    expect(await violations(document.body)).toEqual([]);
   });
 
   it("writes the time as m:ss, and h:mm:ss past an hour", () => {
