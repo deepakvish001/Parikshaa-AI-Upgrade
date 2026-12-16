@@ -45,7 +45,13 @@ export default defineConfig(({ command }) => ({
           // this group, rolldown cuts the entry into nine pieces rather than share core's modules across those chunks.
           // The visual core (visual.ts, visual-layout.ts, visuals.ts) stays the dry-run player's own, loaded only with a
           // dry run (src/learn/chunks.test.ts): in this group it would put about 7 KB on every page's first load.
-          groups: [{ name: "core", test: (id: string) => /packages[\\/]core[\\/]src[\\/]/.test(id) && !/[\\/]visual(?:s|-layout)?\.ts$/.test(id) }],
+          groups: [
+            { name: "core", test: (id: string) => /packages[\\/]core[\\/]src[\\/]/.test(id) && !/[\\/]visual(?:s|-layout)?\.ts$/.test(id) },
+            // Learn's shared modules every screen reads (TP1 S0c): its data hooks, words, screens and launch settings in
+            // one chunk the shell loads with itself (`data-*.js`), so a new import between Learn's screens does not
+            // reshuffle them into the shell's chunk or pieces of their own. Nothing here imports a screen.
+            { name: "data", test: (id: string) => /packages[\\/]web[\\/]src[\\/]learn[\\/](data\.tsx|text\.ts|screens\.ts|launch\.ts)$/.test(id), includeDependenciesRecursively: false },
+          ],
         },
       },
     },
