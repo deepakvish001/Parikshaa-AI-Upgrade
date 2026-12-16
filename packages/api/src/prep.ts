@@ -1,6 +1,6 @@
 import { fitsRole, ROLE_SLUGS, type PrepRole } from "./prep-roles.js";
 import { randomBytes } from "node:crypto";
-import { candidateQuestion, DEFAULT_LEARN_CONFIG, scoreDeterministic, type LearnConfig, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { candidateQuestion, DEFAULT_LEARN_CONFIG, scoreDeterministic, socialProof, type LearnConfig, type OrgId, type TextLanguage } from "@parikshaa/core";
 import {
   practiceLearner,
   practiceStaff,
@@ -469,8 +469,21 @@ export class PrepService {
       visuals,
       media: media.list,
       seo: seoOf(found),
+      // TP1 L4a (migration 0100): its likes through the site's floor, and the learner's own.
+      reactions: await this.#lessonReactions(site, learner, lesson.id),
       ...(localized === null ? {} : { textLanguage: localized.served, textLanguages: localized.available }),
     };
+  }
+
+  /** A lesson's likes through the site's floor (null below it; a dislike count is never shown), and the learner's own (TP1 L4a). */
+  async #lessonReactions(site: PracticeSite, learner: Learner | null, lessonId: string): Promise<{ readonly up: number | null; readonly mine: -1 | 0 | 1 }> {
+    const reactions = this.#practice.reactions;
+    const [likes, mine, config] = await Promise.all([
+      reactions.likes(site.orgId, "lesson", lessonId),
+      learner === null ? (0 as const) : reactions.mine(site.orgId, learner.id, "lesson", lessonId),
+      this.#learnConfig(site.orgId),
+    ]);
+    return { up: socialProof(likes, config), mine };
   }
 
   /** An owner's pictures on a lesson's page (content-view.ts `LearnMedia.page`); none without pictures set up. */
@@ -1501,10 +1514,15 @@ export class PrepService {
   async sharedCode(site: PracticeSite, id: string) {
     const share = /^[A-Za-z0-9_-]{10,24}$/.test(id) ? await this.#store.share(site.orgId, id) : null;
     if (share === null) throw new PracticeError("not_found", "No such shared solution");
-    const [[problem], author] = await Promise.all([this.#practice.problemsByIds(practiceStaff(site.orgId), [share.problemId]), this.#practice.learnerById(site.orgId, share.learnerId)]);
+    const [[problem], author, people] = await Promise.all([
+      this.#practice.problemsByIds(practiceStaff(site.orgId), [share.problemId]),
+      this.#practice.learnerById(site.orgId, share.learnerId),
+      share.listed ? this.#people(site.orgId, [share.learnerId]) : null,
+    ]);
     return {
       problem: problem === undefined || !problem.published ? null : { slug: problem.slug, title: problem.title },
-      author: author?.name ?? "A learner",
+      // A listed (peer) solution names its author as the peer list does: the public username, else the name (TP1 L4a).
+      author: people?.get(share.learnerId)?.username ?? author?.name ?? "A learner",
       language: share.language,
       source: share.source,
       createdAt: share.createdAt,

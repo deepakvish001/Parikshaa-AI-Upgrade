@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { isTextLanguage, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { EMPTY_PROBLEM_EXTRAS, isTextLanguage, type OrgId, type TextLanguage } from "@parikshaa/core";
 import { RunnerTimedOut, RunnerUnavailable, type RunRequest } from "@parikshaa/runner";
 import {
   ContentChanged,
@@ -1706,6 +1706,9 @@ class SiteWriter {
       published: true,
       textLanguage,
       translations,
+      // Its level and extras (migration 0100, TP1 L4a), in the same write: an MCQ's or a lesson's problem has none.
+      level: p.level ?? null,
+      extras: p.extras ?? EMPTY_PROBLEM_EXTRAS,
     };
     try {
       if (current !== undefined && id !== null) {

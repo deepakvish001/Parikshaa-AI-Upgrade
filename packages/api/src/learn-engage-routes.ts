@@ -1,8 +1,7 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, RawReplyDefaultExpression, RawRequestDefaultExpression, RawServerDefault } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
-import type { LearnConfig, OrgId } from "@parikshaa/core";
-import { NOT_BUILT } from "./learn-catalog-routes.js";
+import { TEXT_LANGUAGES, type LearnConfig, type OrgId } from "@parikshaa/core";
 import type { PracticeService } from "./practice.js";
 import { RateLimiter } from "./rate-limit.js";
 import * as S from "./schemas.js";
@@ -23,7 +22,7 @@ const ADMIN = ["Practice (staff)"];
 const OPEN: { learnerAuth: never[] }[] = [];
 const LEARNER = [{ learnerAuth: [] }];
 const STAFF = [{ staffAuth: [] }];
-const refusals = { 400: S.errorResponse, 401: S.errorResponse, 403: S.errorResponse, 404: S.errorResponse, 409: S.errorResponse, 422: S.errorResponse, 429: S.errorResponse, 501: S.errorResponse } as const;
+const refusals = { 400: S.errorResponse, 401: S.errorResponse, 403: S.errorResponse, 404: S.errorResponse, 409: S.errorResponse, 422: S.errorResponse, 429: S.errorResponse } as const;
 const siteParams = z.object({ site: z.string().min(1).max(40) });
 const problemParams = siteParams.extend({ problem: z.string().min(1).max(80) });
 const lessonParams = siteParams.extend({ lesson: z.string().min(1).max(80) });
@@ -47,14 +46,17 @@ const staffSolution = z.object({ id: z.string(), problem: z.string(), learner: z
 const OFF = { error: "off", message: "Peer solutions are not open on this site" } as const;
 const NO_PREDICT = { error: "no_predict", message: "This problem has no predict question" } as const;
 const SIGN_IN = { error: "sign_in_required", message: "Sign in to do that" } as const;
+const CONTEST_RUNNING = { error: "contest_running", message: "Not while a contest that includes this problem runs" } as const;
+const EDITORIAL_LOCKED = { error: "editorial_locked", message: "Other learners' solutions open with the editorial: solve it, or try it a few times" } as const;
+const NOT_PASSED = { error: "not_passed", message: "List one of your own accepted submissions of this problem" } as const;
+const textLang = z.enum(TEXT_LANGUAGES).optional().describe("The reading language of the answer's why; else the problem's own.");
 
 /**
  * A problem's and a lesson's engagement (TUF-PARITY-PLAN §2 items 40, 43, 45 and 48; migration 0100): predict the
  * output, like or dislike, peer solutions and their moderation.
  *
- * Seam (S0b): every route with its final shapes, permissions and refusals; the work behind them is lane L4a's (a
- * predict question 404s `no_predict` until problems carry one, a like 501s, peer solutions answer 403 `off` while the
- * site has them off, as it does by default, and 501 once on).
+ * Shapes, permissions and refusals from the seam (S0b); the work behind them is practice.ts's (lane L4a). Peer
+ * solutions answer 403 `off` while the site has them off, as it does by default.
  */
 export function registerLearnEngageRoutes(routes: Routes, deps: LearnEngageRouteDeps): void {
   const { practice, settings, staff, bearer } = deps;
@@ -81,6 +83,7 @@ export function registerLearnEngageRoutes(routes: Routes, deps: LearnEngageRoute
         description: "Open, limited per address. Answers whether `choice` (0-3) is right, then the answer and why; records nothing. 404 `no_predict`; 403 `contest_running` while a contest it is in runs.",
         security: OPEN,
         params: problemParams,
+        querystring: z.object({ textLang }),
         body: z.object({ choice: z.number().int().min(0).max(3), contest: z.string().max(80).optional() }),
         response: { 200: z.object({ correct: z.boolean(), answer: z.number(), why: z.string() }), ...refusals },
       },
@@ -88,8 +91,12 @@ export function registerLearnEngageRoutes(routes: Routes, deps: LearnEngageRoute
     async (request, reply) => {
       const allowed = predicts.take(request.ip);
       if (!allowed.ok) return reply.code(429).header("retry-after", String(allowed.retryAfterSeconds)).send({ error: "rate_limited", message: `Too many requests; try again in ${allowed.retryAfterSeconds}s` });
-      await siteOf(request);
+      const site = await siteOf(request);
       // ---- TP1 L4a ----
+      const learner = await practice.learner(site, bearer(request) ?? undefined);
+      const answer = await practice.predict(site, request.params.problem, request.body.choice, learner, { contest: request.body.contest, textLang: request.query.textLang });
+      if (answer.kind === "contest_running") return reply.code(403).send(CONTEST_RUNNING);
+      if (answer.kind === "checked") return reply.send({ correct: answer.correct, answer: answer.answer, why: answer.why });
       // ---- end L4a ----
       return reply.code(404).send(NO_PREDICT);
     },
@@ -115,7 +122,8 @@ export function registerLearnEngageRoutes(routes: Routes, deps: LearnEngageRoute
       async (request, reply) => {
         const who = await signedIn(request, reply);
         if (who === null) return;
-        return reply.code(501).send(NOT_BUILT);
+        const params = request.params as { problem?: string; lesson?: string };
+        return reply.send(await practice.react(who.site, who.learner, kind, (kind === "problem" ? params.problem : params.lesson) ?? "", request.body.value));
       },
     );
 
@@ -136,7 +144,10 @@ export function registerLearnEngageRoutes(routes: Routes, deps: LearnEngageRoute
     async (request, reply) => {
       const site = await siteOf(request);
       if (!(await peerOn(site.orgId))) return reply.code(403).send(OFF);
-      return reply.code(501).send(NOT_BUILT);
+      const learner = await practice.learner(site, bearer(request) ?? undefined);
+      const page = await practice.peerSolutions(site, request.params.problem, learner, request.query);
+      if (page.kind === "editorial_locked") return reply.code(403).send(EDITORIAL_LOCKED);
+      return reply.header("cache-control", "private, no-store").send({ solutions: page.solutions, next: page.next });
     },
   );
 
@@ -157,7 +168,10 @@ export function registerLearnEngageRoutes(routes: Routes, deps: LearnEngageRoute
       const who = await signedIn(request, reply);
       if (who === null) return;
       if (!(await peerOn(who.site.orgId))) return reply.code(403).send(OFF);
-      return reply.code(501).send(NOT_BUILT);
+      const listed = await practice.listSolution(who.site, who.learner, request.params.problem, request.body.submissionId);
+      if (listed.kind === "contest_running") return reply.code(403).send(CONTEST_RUNNING);
+      if (listed.kind === "not_passed") return reply.code(422).send(NOT_PASSED);
+      return reply.code(201).send(listed.solution);
     },
   );
 
@@ -177,7 +191,8 @@ export function registerLearnEngageRoutes(routes: Routes, deps: LearnEngageRoute
       const who = await signedIn(request, reply);
       if (who === null) return;
       if (!(await peerOn(who.site.orgId))) return reply.code(403).send(OFF);
-      return reply.code(501).send(NOT_BUILT);
+      await practice.unlistSolution(who.site, who.learner, request.params.problem, request.params.id);
+      return reply.code(204).send(null);
     },
   );
 
@@ -196,7 +211,7 @@ export function registerLearnEngageRoutes(routes: Routes, deps: LearnEngageRoute
     async (request, reply) => {
       const actor = await staff(request, reply, "content:review");
       if (actor === null) return;
-      return reply.code(501).send(NOT_BUILT);
+      return reply.send({ solutions: await practice.staffSolutions(actor.orgId, request.query.problem) });
     },
   );
 
@@ -216,7 +231,7 @@ export function registerLearnEngageRoutes(routes: Routes, deps: LearnEngageRoute
     async (request, reply) => {
       const actor = await staff(request, reply, "content:review");
       if (actor === null) return;
-      return reply.code(501).send(NOT_BUILT);
+      return reply.send(await practice.hideSolution(actor, request.params.id, request.body.hidden));
     },
   );
 }

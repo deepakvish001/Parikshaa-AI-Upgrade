@@ -11,8 +11,14 @@ import {
   sampleTests,
   scoreDeterministic,
   similarPairs,
+  checkPredict,
+  DEFAULT_LEARN_CONFIG,
   EMPTY_PROBLEM_EXTRAS,
   publicExtras,
+  socialProof,
+  type LearnConfig,
+  type PatternSetting,
+  type ProblemExtras,
   type CandidateQuestion,
   type CodeAnswer,
   type ProblemApproach,
@@ -32,6 +38,7 @@ import {
   type Difficulty,
   type Learner,
   type PageSeo,
+  type PeerSolution,
   type PracticeProblem,
   type PracticeSite,
   type PracticeStore,
@@ -64,7 +71,7 @@ import { editorialPrograms } from "./editorial-code.js";
 import { isEmailAddress } from "./linear-text.js";
 import { patternsOf } from "./patterns.js";
 import { RateLimiter } from "./rate-limit.js";
-import { digest, hashPassword } from "./staff-auth.js";
+import { digest, hashPassword, type Actor } from "./staff-auth.js";
 import { TestSets } from "./test-sets.js";
 
 /**
@@ -190,6 +197,66 @@ export interface ReadingOptions {
    * that draws them (Learn v2). Unset, each marker comes as its alt text, so no other reader ever shows one.
    */
   readonly embeds?: boolean | undefined;
+}
+
+/** Likes through the site's floor (null below it), and the learner's own: 1, -1 or 0. */
+export interface ReactionCount {
+  readonly up: number | null;
+  readonly mine: -1 | 0 | 1;
+}
+
+/** A predict-the-output answer (`PracticeService.predict`). */
+export type PredictAnswer =
+  | { readonly kind: "checked"; readonly correct: boolean; readonly answer: 0 | 1 | 2 | 3; readonly why: string }
+  | { readonly kind: "no_predict" }
+  | { readonly kind: "contest_running" };
+
+/** Another learner's listed solution, as learners see it. */
+export interface PeerSolutionView {
+  readonly id: string;
+  readonly author: string;
+  readonly language: string;
+  readonly source: string;
+  readonly createdAt: string;
+  /** Likes of a solution: none are counted yet. */
+  readonly up: number | null;
+}
+
+/** A listed solution as staff's moderation page shows it. */
+export interface StaffPeerSolution {
+  readonly id: string;
+  /** The problem's slug. */
+  readonly problem: string;
+  /** The learner's name. */
+  readonly learner: string;
+  readonly language: string;
+  readonly source: string;
+  readonly createdAt: string;
+  readonly hiddenAt: string | null;
+  readonly hiddenBy: string | null;
+}
+
+/**
+ * Shares a learner may make in a day, listed peer solutions among them: prep.ts `SHARES_PER_DAY`, the same number
+ * (practice.ts cannot import prep.ts, which imports it; a test holds them equal).
+ */
+export const SHARES_PER_DAY = 20;
+
+/** Similar problems on a problem's page, at most. */
+export const SIMILAR_MAX = 6;
+
+/** A tag or pattern label as the patterns' words are written: lower case, words joined by `-` ("Prefix Sum" → prefix-sum). */
+const tagSlug = (tag: string) =>
+  tag
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/** The patterns of a site's list (Learn's settings `patterns`) that some tags or labels name, by name. */
+function patternNames(tags: readonly string[], patterns: readonly PatternSetting[]): readonly string[] {
+  const slugs = new Set(tags.map(tagSlug));
+  return patterns.filter((p) => p.words.some((w) => slugs.has(w))).map((p) => p.name);
 }
 
 export interface ProblemView {
@@ -441,6 +508,12 @@ export class PracticeService {
   #potdToday: (site: PracticeSite) => Promise<string | null> = async () => null;
   /** Whether the site serves the author's hints: its tutor switch (Plus settings), on by default as there. */
   #hintsOn: (site: PracticeSite) => Promise<boolean> = async () => true;
+  /** The site's Learn settings (TP1 L4a: likes' floor), until `useLearnConfig`: the defaults. */
+  #learnConfig: (orgId: OrgId) => Promise<LearnConfig> = async () => DEFAULT_LEARN_CONFIG;
+  /** Staff's moderation's audit (TP1 L4a), until `useAudit`: none. */
+  #audit: (actor: Actor, action: string, target: string) => Promise<void> = async () => undefined;
+  /** The published problems as briefs, per site, while their titles' stamp holds (`#publishedBriefs`). */
+  readonly #briefs = new Map<OrgId, { readonly stamp: string; readonly briefs: Promise<readonly ProblemBrief[]> }>();
   readonly #now: () => number;
   /** Where a problem's tests are, when they are not in its row (test-sets.ts). */
   readonly #tests: TestSets;
@@ -627,7 +700,7 @@ export class PracticeService {
     site: PracticeSite,
     slug: string,
     contestSlug: string | undefined,
-    read: { readonly withTranslations?: boolean; readonly withSeo?: boolean } = {},
+    read: { readonly withTranslations?: boolean; readonly withSeo?: boolean; readonly withExtras?: boolean } = {},
   ): Promise<{ problem: PracticeProblem; contest: Contest | null }> {
     const open = await this.#store.problemBySlug(practiceLearner(site.orgId, null), slug, read);
     let contest: Contest | null = null;
@@ -651,39 +724,32 @@ export class PracticeService {
    * A problem as a learner may see it. With a reading language (`textLang`, plan P21), its texts in that language
    * when it has them, and which was served: put through content-view.ts first, so the editorial's lock below and
    * candidateQuestion's are the same code in every language. Without, exactly as before.
+   *
+   * Its extras (migration 0100, TP1 L4a), through one rule (core `publicExtras`): every authored hint (free, where the
+   * site's tutor switch serves hints), the predict question without its answer, doubts and facts; follow-up answers,
+   * approaches and the video once the editorial is open; none of them, nor its companies, similar problems or the
+   * problem of the day's tag, while a contest that includes it runs. Its likes through the site's floor.
    */
   async problem(site: PracticeSite, slug: string, learner: Learner | null, contestSlug?: string, reading: ReadingOptions = {}): Promise<ProblemView> {
-    const want = reading.textLang;
-    const found = await this.#find(site, slug, contestSlug, { withTranslations: want !== undefined, withSeo: true });
-    const localized = want === undefined ? null : localizeProblem(found.problem, want);
-    const problem = localized?.value ?? found.problem;
-    const contest = found.contest;
-    const [stats, mine, companies, potd, inContest, hintsOn] = await Promise.all([
-      this.#store.problemStats(site.orgId),
-      this.#mine(site, learner, problem),
-      this.#companies(site, learner),
-      this.#potdToday(site).catch(() => null),
-      this.#inRunningContest(site, problem),
-      this.#hintsOn(site),
-    ]);
+    // What does not depend on the problem, asked for at once.
+    const siteWide = Promise.all([this.#store.problemStats(site.orgId), this.#companies(site, learner), this.#potdToday(site).catch(() => null), this.#learnConfig(site.orgId)]);
+    siteWide.catch(() => undefined);
+    const opened = await this.#opened(site, slug, learner, contestSlug, reading.textLang, true);
+    const { found, localized, problem, contest, running, closed, editorialOpen, mine } = opened;
+    const [stats, companies, potd, config] = await siteWide;
     const s = stats.find((x) => x.problemId === problem.id);
-    const running = this.#running(contest);
-    // The extras close while ANY contest that includes the problem runs, opened from it or not: the tutor's rule
-    // (sahayak.ts #problem), so the problem page is no way round it.
-    const closed = running || inContest;
-    const editorialOpen = this.#editorialOpen(problem, contest, mine);
     const editorial = editorialOpen ? problem.editorial : null;
     const question = candidateQuestion(problem.question);
     const lang = localized?.served ?? problem.textLanguage ?? "en";
     // The editorial's dry runs and pictures open with it (F2-A1, F3 §3.5): none listed while it is shut. The
     // statement's pictures come with the problem.
-    const [visuals, media] = await Promise.all([
+    const [visuals, media, similar, reactions] = await Promise.all([
       editorialOpen ? this.#visuals.list(site.orgId, { kind: "problem", id: problem.id }) : [],
       this.#pictures(site, problem, [...questionTexts(question), editorial], questionFigures(question), problemMediaAccess(problem, editorialOpen), learner, lang),
+      closed ? [] : this.#similar(site, learner, problem, opened.extras, reading.textLang, config),
+      this.#reactionsOf(site, learner, "problem", problem.id, config),
     ]);
-    // The author's hint is served only where tutor/hint would give it: the site's tutor switch on (`hintsOn`).
-    const hint = hintsOn && problem.hint.trim() !== "" ? [problem.hint] : [];
-    const extras = publicExtras({ ...EMPTY_PROBLEM_EXTRAS, hints: hint }, { editorialOpen, contestRunning: closed });
+    const extras = publicExtras(opened.extras, { editorialOpen, contestRunning: closed });
     // Last, after every lock (D9): the markers of what is listed for a reader that draws them, else each one's alt.
     const served = (md: string) => servedMarkdown(md, { visuals, media }, lang, reading.embeds === true);
     return {
@@ -701,9 +767,7 @@ export class PracticeService {
       solvedBy: s?.solvedBy ?? 0,
       status: mine.some((m) => m.status === "passed") ? "solved" : mine.length > 0 ? "attempted" : null,
       contest: running && contest !== null ? { slug: contest.slug, title: contest.title, endsAt: contest.endsAt } : null,
-      // Seam (S0b): the author's first hint as the only rung, nothing else yet. Lane L4a projects the extras at
-      // publish (0100) and serves them here through publicExtras, with similar problems and reactions.
-      level: null,
+      level: problem.level ?? null,
       companies: closed ? [] : (companies.get(problem.id)?.companies ?? []),
       hints: extras.hints,
       hintCount: extras.hintCount,
@@ -713,11 +777,234 @@ export class PracticeService {
       followUps: extras.followUps,
       approaches: extras.approaches,
       video: extras.video,
-      similar: [],
-      reactions: { up: null, mine: 0 },
+      similar,
+      reactions,
       isPotd: !closed && potd === problem.id,
       ...(localized === null ? {} : { textLanguage: localized.served, textLanguages: localized.available }),
     };
+  }
+
+  /**
+   * A problem as a learner opened it, with what its locks need: found as `#find` finds it (with its extras), in the
+   * reading language asked for; the contest it was opened from and whether that runs; `closed` while ANY contest that
+   * includes it runs, opened from it or not (the tutor's rule, sahayak.ts `#problem`, so the problem page is no way
+   * round it); the editorial's lock; and its extras in that language, their hints as the site serves them (its tutor
+   * switch; a problem published before 0100 has its one authored hint).
+   */
+  async #opened(site: PracticeSite, slug: string, learner: Learner | null, contestSlug: string | undefined, want: TextLanguage | undefined, withSeo: boolean) {
+    const found = await this.#find(site, slug, contestSlug, { withTranslations: want !== undefined, withSeo, withExtras: true });
+    const localized = want === undefined ? null : localizeProblem(found.problem, want);
+    const problem = localized?.value ?? found.problem;
+    const contest = found.contest;
+    const [mine, inContest, hintsOn] = await Promise.all([this.#mine(site, learner, problem), this.#inRunningContest(site, problem), this.#hintsOn(site)]);
+    const running = this.#running(contest);
+    const closed = running || inContest;
+    const editorialOpen = this.#editorialOpen(problem, contest, mine);
+    const own = problem.extras ?? EMPTY_PROBLEM_EXTRAS;
+    // The author's hints are served only where tutor/hint would give them: the site's tutor switch on (`hintsOn`).
+    const authored = own.hints.length > 0 ? own.hints : problem.hint.trim() !== "" ? [problem.hint] : [];
+    const extras: ProblemExtras = { ...own, hints: hintsOn ? authored : [] };
+    return { found, localized, problem, contest, running, closed, editorialOpen, mine, extras };
+  }
+
+  /**
+   * Published problems like this one, at most SIMILAR_MAX: the ones its content names (`related`), in its order, that
+   * are published; else those sharing most with it, the most first, then by place. What counts as shared: a pattern of
+   * the site's list (`config.patterns`, staff's) that its authored pattern labels or its tags name, and each authored
+   * label itself among the other's tags (publishing puts an item's labels in its tags). Each with the learner's
+   * standing on just those (one small read), its title in the reading language where it has one.
+   */
+  async #similar(site: PracticeSite, learner: Learner | null, problem: PracticeProblem, extras: ProblemExtras, want: TextLanguage | undefined, config: LearnConfig) {
+    const [briefs, titles] = await Promise.all([this.#publishedBriefs(site.orgId), want === undefined ? null : this.#titles.of(site.orgId)]);
+    const others = briefs.filter((b) => b.id !== problem.id);
+    const bySlug = new Map(others.map((b) => [b.slug, b]));
+    let picked = [...new Set(extras.related)].flatMap((slug) => {
+      const b = bySlug.get(slug);
+      return b === undefined ? [] : [b];
+    });
+    if (picked.length === 0) {
+      const labels = new Set(extras.patterns.map(tagSlug).filter((l) => l !== ""));
+      const names = new Set(patternNames([...extras.patterns, ...problem.tags], config.patterns));
+      picked =
+        labels.size === 0 && names.size === 0
+          ? []
+          : others
+              .map((b, i) => {
+                const slugs = b.tags.map(tagSlug);
+                const shared = patternNames(slugs, config.patterns).filter((n) => names.has(n)).length + new Set(slugs.filter((t) => labels.has(t))).size;
+                return { b, i, shared };
+              })
+              .filter((x) => x.shared > 0)
+              .sort((x, y) => y.shared - x.shared || x.i - y.i)
+              .map((x) => x.b);
+    }
+    picked = picked.slice(0, SIMILAR_MAX);
+    const status = learner === null ? null : await this.#store.statusOf(practiceLearner(site.orgId, learner.id), picked.map((b) => b.id));
+    return picked.map((b) => ({
+      slug: b.slug,
+      title: want === undefined ? b.title : titleIn(titles?.get(b.id), b.title, want),
+      difficulty: b.difficulty,
+      status: status?.get(b.id) ?? null,
+    }));
+  }
+
+  /** The published problems as briefs, kept while their titles' stamp stays the same (as `#titles`): read once a change, not once a page. */
+  async #publishedBriefs(orgId: OrgId): Promise<readonly ProblemBrief[]> {
+    const scope = practiceLearner(orgId, null);
+    const stamp = await this.#store.problemTitleStamp(scope);
+    const kept = this.#briefs.get(orgId);
+    if (kept !== undefined && kept.stamp === stamp) return kept.briefs;
+    const briefs = this.#store.problemBriefs(scope);
+    this.#briefs.set(orgId, { stamp, briefs });
+    if (this.#briefs.size > 64) this.#briefs.delete(this.#briefs.keys().next().value!);
+    briefs.catch(() => {
+      if (this.#briefs.get(orgId)?.briefs === briefs) this.#briefs.delete(orgId);
+    });
+    return briefs;
+  }
+
+  /** A problem's or a lesson's likes through the site's floor (null below it; a dislike count is never shown), and the learner's own. */
+  async #reactionsOf(site: PracticeSite, learner: Learner | null, kind: "problem" | "lesson", refId: string, config?: LearnConfig): Promise<ReactionCount> {
+    const reactions = this.#store.reactions;
+    const [likes, mine, floor] = await Promise.all([reactions.likes(site.orgId, kind, refId), learner === null ? (0 as const) : reactions.mine(site.orgId, learner.id, kind, refId), config ?? this.#learnConfig(site.orgId)]);
+    return { up: socialProof(likes, floor), mine };
+  }
+
+  // --- a problem's engagement (TP1 L4a: TUF-PARITY-PLAN §2 items 40, 43, 45, 48; migration 0100) ---------------
+
+  /**
+   * A predict-the-output answer checked: right or not, then the answer and why (in the reading language asked for).
+   * Records nothing. `no_predict` for a problem without one; `contest_running` while a contest that includes it runs.
+   */
+  async predict(site: PracticeSite, slug: string, choice: number, learner: Learner | null, options: { readonly contest?: string | undefined; readonly textLang?: TextLanguage | undefined } = {}): Promise<PredictAnswer> {
+    const opened = await this.#opened(site, slug, learner, options.contest, options.textLang, false);
+    if (opened.closed) return { kind: "contest_running" };
+    const predict = opened.extras.predict;
+    if (predict === null) return { kind: "no_predict" };
+    return { kind: "checked", ...checkPredict(predict, choice) };
+  }
+
+  /**
+   * A learner's like (1) or dislike (-1) of a published problem or lesson, or 0 to take it back; then its likes
+   * through the site's floor and the learner's own. Not found: no such published problem or lesson.
+   */
+  async react(site: PracticeSite, learner: Learner, kind: "problem" | "lesson", slug: string, value: -1 | 0 | 1): Promise<ReactionCount> {
+    const reactions = this.#store.reactions;
+    const refId = await reactions.refOf(site.orgId, kind, slug);
+    if (refId === null) throw new PracticeError("not_found", kind === "problem" ? "No such problem" : "No such lesson");
+    await reactions.set(site.orgId, learner.id, kind, refId, value);
+    return this.#reactionsOf(site, learner, kind, refId);
+  }
+
+  /**
+   * Other learners' listed solutions of a problem, newest first (20 a page; `before`: the last one's `createdAt`): only
+   * once the viewer's editorial is open (solved, or tried enough), never while a contest that includes it runs
+   * (`editorial_locked`); a visitor who has not signed in has no editorial open. Shown under their public username,
+   * else their name; never their id. The site's switch (`peerSolutions`) is the routes'.
+   */
+  async peerSolutions(
+    site: PracticeSite,
+    slug: string,
+    learner: Learner | null,
+    options: { readonly language?: string | undefined; readonly before?: string | undefined; readonly limit?: number | undefined } = {},
+  ): Promise<{ readonly kind: "editorial_locked" } | { readonly kind: "listed"; readonly solutions: readonly PeerSolutionView[]; readonly next: string | null }> {
+    const opened = await this.#opened(site, slug, learner, undefined, undefined, false);
+    if (learner === null || opened.closed || !opened.editorialOpen) return { kind: "editorial_locked" };
+    const before = options.before === undefined || Number.isNaN(Date.parse(options.before)) ? undefined : new Date(options.before).toISOString();
+    const limit = Math.min(50, Math.max(1, options.limit ?? 20));
+    const rows = await this.#store.peerSolutions.listed(site.orgId, opened.problem.id, { ...(options.language === undefined ? {} : { language: options.language }), ...(before === undefined ? {} : { before }), limit });
+    const solutions = await this.#peerViews(site.orgId, rows);
+    return { kind: "listed", solutions, next: rows.length < limit ? null : (rows[rows.length - 1]?.createdAt ?? null) };
+  }
+
+  /**
+   * Lists one of the learner's own passed submissions of a problem for other learners (a share of its code, counted
+   * toward the day's share limit; listing the same one again gives it back and costs nothing). `contest_running` while
+   * a contest that includes it runs; `not_passed` for a submission that is not theirs, not this problem's, or not
+   * accepted; only code.
+   */
+  async listSolution(site: PracticeSite, learner: Learner, slug: string, submissionId: string): Promise<{ readonly kind: "contest_running" } | { readonly kind: "not_passed" } | { readonly kind: "listed"; readonly solution: PeerSolutionView }> {
+    const opened = await this.#opened(site, slug, learner, undefined, undefined, false);
+    if (opened.closed) return { kind: "contest_running" };
+    if (opened.problem.question.kind !== "code") throw new PracticeError("invalid", "Only code is shared");
+    const submission = opened.mine.find((m) => m.id === submissionId);
+    if (submission === undefined || submission.status !== "passed" || submission.answer.trim() === "") return { kind: "not_passed" };
+    const decoded = decodeCodeAnswer(submission.answer, opened.problem.question);
+    const source = decoded.source;
+    if (source.trim() === "" || source.length > 65_536) return { kind: "not_passed" };
+    const store = this.#store.peerSolutions;
+    const now = this.#now();
+    if (!(await store.listedFrom(site.orgId, learner.id, submission.id)) && (await store.sharesSince(site.orgId, learner.id, new Date(now - 86_400_000))) >= SHARES_PER_DAY) {
+      throw new PracticeError("too_many_runs", `Share up to ${SHARES_PER_DAY} solutions a day`);
+    }
+    const language = (submission.language ?? decoded.language).slice(0, 40);
+    const row = await store.list(site.orgId, { id: randomBytes(9).toString("base64url"), learnerId: learner.id, problemId: opened.problem.id, language, source, submissionId: submission.id }, new Date(now));
+    const [solution] = await this.#peerViews(site.orgId, [row]);
+    return { kind: "listed", solution: solution! };
+  }
+
+  /** Takes down a solution the learner listed of this problem. Not found: none of theirs. */
+  async unlistSolution(site: PracticeSite, learner: Learner, slug: string, id: string): Promise<void> {
+    const problem = await this.#store.problemBySlug(practiceLearner(site.orgId, learner.id), slug);
+    if (problem === null || !(await this.#store.peerSolutions.unlist(site.orgId, learner.id, problem.id, id))) throw new PracticeError("not_found", "No such listed solution");
+  }
+
+  /** A problem's listed solutions, hidden ones too, for staff (by its slug, or its id). Not found: no such problem. */
+  async staffSolutions(orgId: OrgId, problem: string): Promise<readonly StaffPeerSolution[]> {
+    const found = (await this.#store.problemBySlug(practiceStaff(orgId), problem)) ?? (await this.#store.problemsByIds(practiceStaff(orgId), [problem]))[0] ?? null;
+    if (found === null) throw new PracticeError("not_found", "No such problem");
+    const rows = await this.#store.peerSolutions.forStaff(orgId, found.id);
+    return this.#staffViews(orgId, rows, new Map([[found.id, found.slug]]));
+  }
+
+  /** Hides a listed solution from learners, or shows it again; audited (`prep.solution_hidden` / `prep.solution_shown`). Not found: no such listed solution. */
+  async hideSolution(actor: Actor, id: string, hidden: boolean): Promise<StaffPeerSolution> {
+    const by = actor.kind === "user" ? actor.name : actor.id;
+    if (!(await this.#store.peerSolutions.setHidden(actor.orgId, id, hidden, by))) throw new PracticeError("not_found", "No such listed solution");
+    await this.#audit(actor, hidden ? "prep.solution_hidden" : "prep.solution_shown", id);
+    const row = await this.#store.peerSolutions.byId(actor.orgId, id);
+    if (row === null) throw new PracticeError("not_found", "No such listed solution");
+    const [problem] = await this.#store.problemsByIds(practiceStaff(actor.orgId), [row.problemId]);
+    const [view] = await this.#staffViews(actor.orgId, [row], new Map(problem === undefined ? [] : [[problem.id, problem.slug]]));
+    return view!;
+  }
+
+  /** Listed solutions as learners see them: the author's public username, else their name. */
+  async #peerViews(orgId: OrgId, rows: readonly PeerSolution[]): Promise<readonly PeerSolutionView[]> {
+    const ids = [...new Set(rows.map((r) => r.learnerId))];
+    const [people, names] = await Promise.all([this.#people(orgId, ids), this.#store.learnerNames(orgId, ids)]);
+    return rows.map((r) => ({
+      id: r.id,
+      author: people.get(r.learnerId)?.username ?? names.get(r.learnerId) ?? "A learner",
+      language: r.language,
+      source: r.source,
+      createdAt: r.createdAt,
+      up: null,
+    }));
+  }
+
+  async #staffViews(orgId: OrgId, rows: readonly PeerSolution[], slugs: ReadonlyMap<string, string>): Promise<readonly StaffPeerSolution[]> {
+    const names = await this.#store.learnerNames(orgId, [...new Set(rows.map((r) => r.learnerId))]);
+    return rows.map((r) => ({
+      id: r.id,
+      problem: slugs.get(r.problemId) ?? r.problemId,
+      learner: names.get(r.learnerId) ?? "A learner",
+      language: r.language,
+      source: r.source,
+      createdAt: r.createdAt,
+      hiddenAt: r.hiddenAt,
+      hiddenBy: r.hiddenBy,
+    }));
+  }
+
+  /** Where the site's Learn settings come from (learn-settings.ts): the floor likes are shown above. Until set, the defaults. */
+  useLearnConfig(config: (orgId: OrgId) => Promise<LearnConfig>): void {
+    this.#learnConfig = config;
+  }
+
+  /** Where staff's moderation of peer solutions is audited (the service's audit log). Until set, nowhere. */
+  useAudit(audit: (actor: Actor, action: string, target: string) => Promise<void>): void {
+    this.#audit = audit;
   }
 
   /** A problem's pictures on its page (content-view.ts `LearnMedia.page`); none without pictures set up. */

@@ -1606,6 +1606,10 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       }
       // ---- end L1 ----
       // ---- TP1 L4a ----
+      // A problem's and a lesson's likes show above the site's floor (its Learn settings); staff's hiding of a peer
+      // solution is audited like the rest.
+      if (learnSettings !== undefined) options.practice.useLearnConfig((orgId) => learnSettings.config(orgId));
+      options.practice.useAudit((actor, action, target) => service.recordAudit(actor, action, target));
       // ---- end L4a ----
       // ---- TP1 L5a ----
       // ---- end L5a ----

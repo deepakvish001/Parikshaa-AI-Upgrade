@@ -41,6 +41,18 @@ export class LearnReactionStore {
     );
   }
 
+  /**
+   * A published problem's or lesson's id by its slug, as a visitor may read it (row-level security: published only);
+   * null when there is none (TP1 L4a: a like is only for what a learner can open).
+   */
+  async refOf(orgId: OrgId, kind: ReactionKind, slug: string): Promise<string | null> {
+    const table = kind === "problem" ? "practice_problems" : "prep_lessons";
+    const rows = await learnScoped(this.#sql, { orgId, actor: "learner", learnerId: null }, (tx) =>
+      tx.query<{ id: string }>(`SELECT id FROM ${table} WHERE org_id = $1 AND slug = $2 AND published`, [orgId, slug]),
+    );
+    return rows[0]?.id ?? null;
+  }
+
   /** Everyone's likes of one problem or lesson (staff scope). */
   async likes(orgId: OrgId, kind: ReactionKind, refId: string): Promise<number> {
     const rows = await learnScoped(this.#sql, { orgId, actor: "staff" }, (tx) =>

@@ -1,5 +1,6 @@
 import type { ContentType } from "@parikshaa/store";
 import type { ContentFile, DesignItem, DsaItem, LessonItem, McqItem, ProjectItem, SqlItem } from "./content/types.js";
+import { extrasRules } from "./content-extras.js";
 import { mediaRefProblems } from "./content-media-refs.js";
 import { textProblems } from "./content-text.js";
 import { editorialVisualMarkers, visualProblems } from "./content-visual-rules.js";
@@ -496,6 +497,8 @@ export function ruleGates(type: ContentType, item: unknown, context: RuleContext
   else if (type === "lesson") lesson(item as LessonItem, r);
   else if (type === "project") project(item as ProjectItem, r);
   else design(item as DesignItem, r);
+  // v1.2 (TP1 L4a): a problem's extras, as publishing projects them (content-extras.ts).
+  extrasRules(type, item, r);
   visualProblems(type, item, r, context);
   mediaRefProblems(type, item, r, context);
   const language: RuleReport = { errors: [], warnings: [] };

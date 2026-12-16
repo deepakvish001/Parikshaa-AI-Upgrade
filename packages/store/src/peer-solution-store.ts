@@ -7,8 +7,8 @@ import type { SqlExecutor } from "./sql.js";
  * (prep_code_shares, 0046) that they listed for other learners, unless staff hid it. Off on a site until the owner
  * turns learn-config `peerSolutions` on; read through the editorial's lock by the API.
  *
- * Seam (S0b): the reads and staff's hide. Listing one (from a passed submission, within the day's share limit) is
- * lane L4a's, with the routes.
+ * The reads and staff's hide (S0b); listing one from a passed submission, within the day's share limit, and taking
+ * it down (lane L4a). Every write here is the server's, in the staff scope: the API checks whose it is.
  */
 
 export interface PeerSolution {
@@ -93,5 +93,55 @@ export class PeerSolutionStore {
   }
 
   // ---- TP1 L4a ----
+  /**
+   * Lists a learner's accepted submission's code for other learners: a share of theirs (prep_code_shares, 0046)
+   * with `listed` and the submission it is from. The same submission listed again gives back the one listed before.
+   */
+  async list(orgId: OrgId, share: { readonly id: string; readonly learnerId: string; readonly problemId: string; readonly language: string; readonly source: string; readonly submissionId: string }, at: Date): Promise<PeerSolution> {
+    return learnScoped(this.#sql, { orgId, actor: "staff" }, async (tx) => {
+      const before = await tx.query<Row>(`SELECT ${COLUMNS} FROM prep_code_shares WHERE org_id = $1 AND learner_id = $2 AND submission_id = $3 AND listed ORDER BY created_at LIMIT 1`, [
+        orgId,
+        share.learnerId,
+        share.submissionId,
+      ]);
+      if (before[0] !== undefined) return toSolution(before[0]);
+      const rows = await tx.query<Row>(
+        `INSERT INTO prep_code_shares (org_id, id, learner_id, problem_id, language, source, created_at, listed, submission_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, true, $8) RETURNING ${COLUMNS}`,
+        [orgId, share.id, share.learnerId, share.problemId, share.language, share.source, at, share.submissionId],
+      );
+      return toSolution(rows[0]!);
+    });
+  }
+
+  /** Whether the same submission is listed already (a listing again costs nothing of the day's limit). */
+  async listedFrom(orgId: OrgId, learnerId: string, submissionId: string): Promise<boolean> {
+    const rows = await learnScoped(this.#sql, { orgId, actor: "staff" }, (tx) =>
+      tx.query<{ id: string }>(`SELECT id FROM prep_code_shares WHERE org_id = $1 AND learner_id = $2 AND submission_id = $3 AND listed LIMIT 1`, [orgId, learnerId, submissionId]),
+    );
+    return rows.length > 0;
+  }
+
+  /** Takes down a solution the learner listed (their share, deleted as one); false when they have no such listed one for the problem. */
+  async unlist(orgId: OrgId, learnerId: string, problemId: string, id: string): Promise<boolean> {
+    const rows = await learnScoped(this.#sql, { orgId, actor: "staff" }, (tx) =>
+      tx.query<{ id: string }>(`DELETE FROM prep_code_shares WHERE org_id = $1 AND learner_id = $2 AND problem_id = $3 AND id = $4 AND listed RETURNING id`, [orgId, learnerId, problemId, id]),
+    );
+    return rows.length > 0;
+  }
+
+  /** One listed solution, hidden or not (staff's answer after hiding it); null for none. */
+  async byId(orgId: OrgId, id: string): Promise<PeerSolution | null> {
+    const rows = await learnScoped(this.#sql, { orgId, actor: "staff" }, (tx) => tx.query<Row>(`SELECT ${COLUMNS} FROM prep_code_shares WHERE org_id = $1 AND id = $2 AND listed`, [orgId, id]));
+    return rows[0] === undefined ? null : toSolution(rows[0]);
+  }
+
+  /** How many shares, listed or not, a learner made since a moment: they count against one day's limit (prep.ts SHARES_PER_DAY). */
+  async sharesSince(orgId: OrgId, learnerId: string, since: Date): Promise<number> {
+    const rows = await learnScoped(this.#sql, { orgId, actor: "staff" }, (tx) =>
+      tx.query<{ n: number }>(`SELECT count(*)::int AS n FROM prep_code_shares WHERE org_id = $1 AND learner_id = $2 AND created_at >= $3`, [orgId, learnerId, since]),
+    );
+    return rows[0]?.n ?? 0;
+  }
   // ---- end L4a ----
 }

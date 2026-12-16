@@ -1,4 +1,4 @@
-import { splitMarkers, TEXT_LANGUAGES, withMarkerAlt, type CandidateQuestion, type CodeTest, type MarkerSources, type OrgId, type Question, type TextLanguage } from "@parikshaa/core";
+import { overlayProblemExtras, splitMarkers, TEXT_LANGUAGES, withMarkerAlt, type CandidateQuestion, type CodeTest, type MarkerSources, type OrgId, type Question, type TextLanguage } from "@parikshaa/core";
 import {
   ContentMediaStore,
   STORED_VISUAL_KINDS,
@@ -103,7 +103,7 @@ export function localizeQuestion(question: Question, text: ProblemTextOverlay): 
 }
 
 /**
- * A problem in the language asked for: its title, statement, editorial, author's hint and examples' explanations in
+ * A problem in the language asked for: its title, statement, editorial, author's hint, examples' explanations and extras in
  * it when it has them, else as it is. Read with `withTranslations`; a problem read without them is its own language
  * only. The answer key, the tests and the code are never touched.
  */
@@ -113,7 +113,15 @@ export function localizeProblem(problem: PracticeProblem, want: TextLanguage): L
   const text = overlayOf(base, problem.translations, want);
   if (text === null) return { value: problem, served: base, available };
   return {
-    value: { ...problem, title: text.title, editorial: text.editorial, hint: text.hint, question: localizeQuestion(problem.question, text) },
+    value: {
+      ...problem,
+      title: text.title,
+      editorial: text.editorial,
+      hint: text.hint,
+      question: localizeQuestion(problem.question, text),
+      // Its extras (migration 0100) where read: each text from the overlay where it has one at the same place.
+      ...(problem.extras === undefined ? {} : { extras: overlayProblemExtras(problem.extras, text.extras) }),
+    },
     served: want,
     available,
   };
