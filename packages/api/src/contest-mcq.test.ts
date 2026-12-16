@@ -108,7 +108,7 @@ describe("MCQs in a proctored contest", () => {
     expect(set.mcqs[2]).toMatchObject({ stem: "Pick B in pick-b.", correct: [1] });
     for (const m of set.mcqs) expect(m.id).toMatch(/^q_[A-Za-z0-9_-]{22}$/);
     // Kept by id, in a new order: the ids stay.
-    const reordered = await ok<{ mcqs: { id: string }[] }>("PUT", `/contests/${contestId}/mcqs`, owner, { mcqs: [set.mcqs[2], set.mcqs[0], set.mcqs[1]].map((m) => ({ id: m.id })) });
+    const reordered = await ok<{ mcqs: { id: string }[] }>("PUT", `/contests/${contestId}/mcqs`, owner, { mcqs: [set.mcqs[2], set.mcqs[0], set.mcqs[1]].map((m) => ({ id: m!.id })) });
     expect(reordered.mcqs.map((m) => m.id)).toEqual([set.mcqs[2]!.id, set.mcqs[0]!.id, set.mcqs[1]!.id]);
 
     const view = await ok<{ checklist: { item: string; ok: boolean; message: string }[] }>("GET", `/contests/${contestId}`, owner);
