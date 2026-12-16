@@ -80,14 +80,19 @@ test("a bundle uploaded in the console is checked on the runner, published by a 
   await expect(items).toHaveCount(4);
   for (const title of ["Total of a list", "What each customer spent", "Two piles of mangoes", "What a process is"]) {
     const row = items.filter({ hasText: title });
-    await expect(row.locator(".pill")).toHaveText("Draft");
+    await expect(row.locator(".content-state")).toHaveText("Draft");
     await expect(row).toContainText("Learn shows it once it is published");
+    // P26: its languages, and a missing Hinglish said in words.
+    await expect(row.locator(".lang-pills")).toContainText("Hinglish missing");
   }
   // What the gates did not check yet is said, for the reviewer.
   await items.filter({ hasText: "Total of a list" }).getByText(/notes? for the reviewer/).click();
   await expect(items.filter({ hasText: "Total of a list" })).toContainText("not checked yet: mutation (gate 10)");
   await report.getByRole("button", { name: "Failed 0" }).click();
   await expect(report).toContainText("No item failed.");
+  // P26: none of them has Hinglish yet.
+  await report.getByRole("button", { name: "Missing a language 4" }).click();
+  await expect(items).toHaveCount(4);
   await report.getByRole("button", { name: "All 4" }).click();
   expect(await seriousOrCritical(page)).toEqual([]);
 
@@ -99,7 +104,7 @@ test("a bundle uploaded in the console is checked on the runner, published by a 
   await report.getByRole("button", { name: "Publish all passed (4)" }).click();
   await expect(report.getByText("Published 4 items.")).toBeVisible();
   for (const title of ["Total of a list", "What each customer spent", "Two piles of mangoes", "What a process is"]) {
-    await expect(items.filter({ hasText: title }).locator(".pill")).toHaveText("Published");
+    await expect(items.filter({ hasText: title }).locator(".content-state")).toHaveText("Published");
   }
   await expect(report.getByRole("button", { name: /Publish/ })).toHaveCount(0);
   const history = page.getByRole("region", { name: "Uploads" });

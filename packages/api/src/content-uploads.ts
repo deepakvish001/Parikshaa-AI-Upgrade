@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { isTextLanguage, type OrgId, type TextLanguage } from "@parikshaa/core";
 import { RunnerTimedOut, RunnerUnavailable, type RunRequest } from "@parikshaa/runner";
 import {
+  ContentChanged,
   IntakeFull,
   namespaceOf,
   type BlobStore,
@@ -27,12 +28,26 @@ import {
   type TrackTextOverlay,
   type Translations,
   type UploadDetail,
+  type UploadDraft,
   type UploadItemDraft,
   type UploadSource,
   type UploadSummary,
   type VisualInput,
 } from "@parikshaa/store";
-import { BundleRefused, canonicalJson, checkpointSlugs, contentHash, type Bundle, contentTypeOf, manifestLanguages, readBundle, schemaProblems, unknownCheckpointSlug } from "./content-bundle.js";
+import {
+  BundleRefused,
+  canonicalJson,
+  checkpointSlugs,
+  contentHash,
+  type Bundle,
+  contentTypeOf,
+  manifestLanguages,
+  manifestProblems,
+  readBundle,
+  schemaProblems,
+  unknownCheckpointSlug,
+} from "./content-bundle.js";
+import { notEditable } from "./content-manager.js";
 import { MEDIA_PIPELINE, MediaRefused, type MediaEncoder } from "./content-media-encode.js";
 import { inspectPicture } from "./content-media-inspect.js";
 import { bundleMediaProblems, chapterMediaProblems, collectMedia, libraryProblems, REPO_IMPORT_MAX_PICTURE_BYTES, type LibraryPicture } from "./content-media-refs.js";
@@ -231,6 +246,52 @@ const mayBeTheItem = (error: RunnerUnavailable): boolean =>
  * as they hold the same runner.
  */
 export const INTAKE_LIMITS = { waiting: 3_000, uploadsPerHour: 60 } as const;
+
+/** What the console's editor read an item at (TP1 L6): its address, version and hash. */
+export interface EditExpect {
+  readonly namespace: ContentNamespace;
+  readonly slug: string;
+  readonly version: number;
+  readonly hash: string;
+}
+
+/** An editor's save: its one-item upload and that item's report so far (`pending` until the runner's gates have run). */
+export interface EditSaved {
+  readonly namespace: ContentNamespace;
+  readonly slug: string;
+  readonly version: number;
+  readonly hash: string;
+  /** The upload to read its report from, and to publish it from; for `unchanged`, the kept version's. */
+  readonly uploadId: string;
+  /** `unchanged`: the same content is kept already, so nothing was uploaded. */
+  readonly status: "pending" | "checking" | "passed" | "failed" | "skipped" | "unchanged";
+  readonly problems: readonly GateProblem[];
+  readonly warnings: readonly string[];
+}
+
+export interface EditCheck {
+  readonly ok: boolean;
+  readonly problems: readonly GateProblem[];
+  readonly warnings: readonly string[];
+}
+
+/** An editor's save or check refused before intake: the routes' 409 and 422 codes. */
+export class ContentEditRefused extends Error {
+  constructor(
+    readonly code: "stale" | "slug_taken" | "slug_fixed" | "type_fixed" | "invalid" | "not_editable",
+    message: string,
+  ) {
+    super(message);
+    this.name = "ContentEditRefused";
+  }
+}
+
+/** A new item's licence and originality when no upload is behind it: the console's words, its author the person saving. */
+const EDITOR_LICENCE = { owner: "Parikshaa", terms: "All rights reserved; written for Parikshaa in its console." } as const;
+const EDITOR_ORIGINALITY = {
+  statement: "Written in Parikshaa's console content editor by the person saving it: our own words, examples, tests and solutions, nothing copied from another site or book.",
+  checks: ["Console editor: format, rules and duplicate check", "Reviewer read before publishing"],
+} as const;
 
 /**
  * What one item's check came to: its report written, its claim found gone,
@@ -513,6 +574,150 @@ export class ContentUploads {
     return this.#intake(actor, bundle, file, { source: "repo", gates: options.gates, caps: null });
   }
 
+  // --- the console's editor (TP1 L6, plan P29a-lite) -----------------------------------------
+
+  /**
+   * Save one item from the console's editor as a draft: a one-item console upload (bundle `editor-<ns>-<slug>`, its
+   * author the person saving, its licence, originality, languages and tracks carried on from the manifests the site
+   * keeps) through the same intake, gates and report as any upload, held to the same caps. `expect`: the version and hash
+   * the editor read (null for a new item), checked again as the upload is recorded (409 `stale`, `slug_taken`). Its slug
+   * and type stay what they were (422 `slug_fixed`, `type_fixed`). Its version is raised past a live one by itself, so
+   * the editor never has to: an unchanged item is not uploaded at all. Publishing stays `publish` (a reviewer's).
+   */
+  async editItem(actor: ContentActor, edit: { readonly item: unknown; readonly expect: EditExpect | null }): Promise<EditSaved> {
+    const prepared = await this.#prepareEdit(actor, edit.item, edit.expect === null ? { kind: "new" } : { kind: "edit", expect: edit.expect });
+    if (prepared.unchanged !== null) return prepared.unchanged;
+    const since = new Date(this.#now() - 3_600_000);
+    const intake = await this.#store.intake(actor.orgId, since);
+    if (intake.uploads >= this.#limits.uploadsPerHour) throw this.#busy(actor.orgId, new IntakeFull("uploads", intake.waiting, intake.uploads));
+    const { namespace, slug } = prepared;
+    let upload: UploadDetail;
+    try {
+      upload = await this.#intake(
+        actor,
+        prepared.bundle,
+        { name: `${slug}.json`, bytes: Buffer.byteLength(JSON.stringify(prepared.bundle.items[0]?.item ?? null)) },
+        {
+          source: "console",
+          gates: "full",
+          caps: { waiting: this.#limits.waiting, uploadsPerHour: this.#limits.uploadsPerHour, since },
+          expect: { namespace, slug, current: edit.expect === null ? null : { version: edit.expect.version, hash: edit.expect.hash } },
+        },
+      );
+    } catch (error) {
+      if (error instanceof ContentChanged) throw new ContentEditRefused(error.reason === "taken" ? "slug_taken" : "stale", error.message);
+      throw error;
+    }
+    const report = upload.items[0]!;
+    return {
+      namespace,
+      slug,
+      version: report.version,
+      hash: report.hash,
+      uploadId: upload.id,
+      status: report.status,
+      problems: [...upload.problems, ...report.problems],
+      warnings: report.warnings,
+    };
+  }
+
+  /**
+   * What a save of this item would find at intake (gates 1 and 2, the duplicate check, the version rule, its pictures),
+   * keeping nothing and not counted against the caps: `ok` when it would go on to the runner's gates (or is unchanged).
+   */
+  async checkItem(actor: ContentActor, item: unknown): Promise<EditCheck> {
+    const prepared = await this.#prepareEdit(actor, item, { kind: "check" });
+    if (prepared.unchanged !== null) return { ok: true, problems: [], warnings: prepared.unchanged.warnings };
+    const { problems, drafts } = await this.#assess(actor, prepared.bundle, { source: "console" });
+    const d = drafts[0]!;
+    const all = [...problems, ...d.problems];
+    return { ok: all.length === 0 && d.status !== "failed", problems: all, warnings: d.warnings };
+  }
+
+  /**
+   * The one-item bundle an editor's save or check sends to intake. `check` takes the slug's kept version as the one it
+   * would edit, if there is one. Refused (ContentEditRefused) when the item names no content type, or changes an edited
+   * item's slug or type.
+   */
+  async #prepareEdit(
+    actor: ContentActor,
+    input: unknown,
+    mode: { readonly kind: "new" | "check" } | { readonly kind: "edit"; readonly expect: EditExpect },
+  ): Promise<{ readonly unchanged: EditSaved } | { readonly unchanged: null; readonly namespace: ContentNamespace; readonly slug: string; readonly bundle: Bundle }> {
+    const type = contentTypeOf(input);
+    if (type === null || !isObject(input)) throw new ContentEditRefused("invalid", `"schema" must name a content type: parikshaa.content/dsa-problem@1, sql-problem, mcq, lesson, project or system-design`);
+    const namespace = namespaceOf(type);
+    const slug = typeof input.slug === "string" ? input.slug : "";
+    // Files and stored tests cannot come through the editor: say so now, not as a failed save (an untouched one too).
+    const cannot = notEditable(type, input);
+    if (cannot !== null) throw new ContentEditRefused("not_editable", cannot);
+    if (mode.kind === "edit") {
+      if (slug !== mode.expect.slug || namespace !== mode.expect.namespace) throw new ContentEditRefused("slug_fixed", `This item's address is ${mode.expect.slug}: it stays what it is. To make another item, start a new one.`);
+    }
+    const kept = slug === "" || mode.kind === "new" ? null : await this.#store.detail(actor.orgId, namespace, slug);
+    if (mode.kind === "edit") {
+      if (kept === null || kept.version !== mode.expect.version || kept.hash !== mode.expect.hash) throw new ContentEditRefused("stale", new ContentChanged("changed").message);
+    }
+    if (kept !== null && kept.type !== type) throw new ContentEditRefused("type_fixed", `This item is a ${kept.type}: its type stays what it is. To make another kind of item, start a new one.`);
+
+    // Its version: past the live one (a published version cannot change), else the draft's own (replaced in place).
+    const asked = typeof input.version === "number" && Number.isInteger(input.version) && input.version >= 1 ? input.version : 1;
+    let item: Record<string, unknown> = input;
+    if (kept !== null) {
+      if (contentHash({ ...input, version: kept.version }) === kept.hash) {
+        const unchanged: EditSaved = { namespace, slug, version: kept.version, hash: kept.hash, uploadId: kept.uploadId, status: "unchanged", problems: [], warnings: [] };
+        return { unchanged };
+      }
+      const live = kept.publishedVersion !== null && kept.publishedVersion === kept.version;
+      item = { ...input, version: Math.max(asked, live ? kept.version + 1 : kept.version) };
+    }
+    const manifest = await this.#editorManifest(actor, type, item, kept?.manifest ?? null);
+    const bundle: Bundle = {
+      manifest,
+      problems: manifestProblems({ schema: "parikshaa.content/bundle@1", manifest, items: [item] }),
+      assets: new Map(),
+      items: [{ file: "items[0]", item, problems: [] }],
+    };
+    return { unchanged: null, namespace, slug, bundle };
+  }
+
+  /**
+   * The manifest of an editor's one-item bundle: the person saving as its author, the licence, originality, languages
+   * and track language of the upload the item last came from, and each track it is placed in as the latest manifest that
+   * declares it (so publishing keeps the track's titles and modules; its checkpoints are left out, as the item does not
+   * change them). A new item with no upload behind it gets the console's own licence and originality words.
+   */
+  async #editorManifest(actor: ContentActor, type: ContentType, item: Record<string, unknown>, kept: unknown): Promise<Record<string, unknown>> {
+    const from = isObject(kept) ? kept : {};
+    const placed = new Set(Array.isArray(item.placement) ? item.placement.flatMap((p) => (isObject(p) && typeof p.track === "string" ? [p.track] : [])) : []);
+    const tracks: Record<string, unknown>[] = [];
+    if (placed.size > 0) {
+      const manifests = [...(await this.#store.latestManifests(actor.orgId)), from];
+      for (const slug of placed) {
+        const declared = manifests.flatMap((m) => (isObject(m) && Array.isArray(m.tracks) ? m.tracks : [])).find((t): t is Record<string, unknown> => isObject(t) && t.slug === slug);
+        if (declared === undefined) continue;
+        const { checkpoints: _, ...track } = declared;
+        tracks.push(track);
+      }
+    }
+    const name = actor.name.trim().length >= 2 ? actor.name.trim() : `Editor ${actor.name.trim()}`.trim();
+    const slug = typeof item.slug === "string" ? item.slug : "item";
+    const title = typeof item.title === "string" && item.title.trim() !== "" ? item.title.trim() : slug;
+    return {
+      bundle_id: `editor-${namespaceOf(type)}-${slug}`.slice(0, 80),
+      version: typeof item.version === "number" ? item.version : 1,
+      title: `Edited: ${title}`.slice(0, 200),
+      author: { name },
+      created_on: new Date(this.#now()).toISOString().slice(0, 10),
+      generated_with: "The console's content editor",
+      licence: isObject(from.licence) ? from.licence : EDITOR_LICENCE,
+      originality: isObject(from.originality) ? from.originality : EDITOR_ORIGINALITY,
+      ...(typeof from.text_language === "string" ? { text_language: from.text_language } : {}),
+      ...(Array.isArray(from.languages) && from.languages.length > 0 ? { languages: from.languages } : {}),
+      ...(tracks.length > 0 ? { tracks } : {}),
+    };
+  }
+
   /**
    * `origin.caps`: what the upload is held to as it is recorded; null for
    * the repository's import, which the caps do not hold (see `INTAKE_LIMITS`).
@@ -521,9 +726,49 @@ export class ContentUploads {
     actor: ContentActor,
     bundle: Bundle,
     file: { readonly name: string; readonly bytes: number },
-    origin: { readonly source: UploadSource; readonly gates: GateMode; readonly caps: IntakeCaps | null },
+    origin: { readonly source: UploadSource; readonly gates: GateMode; readonly caps: IntakeCaps | null; readonly expect?: UploadDraft["expect"] },
   ): Promise<UploadDetail> {
     if (origin.gates === "produce" && origin.source !== "repo") throw new PracticeError("invalid", "Produce-only gates are for the repository's content import only");
+    const { manifest, problems, drafts, files, kept } = await this.#assess(actor, bundle, origin);
+
+    let id: string;
+    try {
+      id = await this.#store.createUpload(
+        actor.orgId,
+        {
+          bundleId: typeof manifest?.bundle_id === "string" ? manifest.bundle_id.slice(0, 80) : "(no bundle_id)",
+          bundleVersion: typeof manifest?.version === "number" && Number.isInteger(manifest.version) && manifest.version >= 1 ? manifest.version : 1,
+          title: typeof manifest?.title === "string" && manifest.title.trim() !== "" ? manifest.title.trim().slice(0, 200) : file.name.slice(0, 200) || "Upload",
+          fileName: file.name.slice(0, 200) || "upload",
+          bytes: file.bytes,
+          manifest: manifest ?? {},
+          problems,
+          createdBy: { id: actor.id, name: actor.name },
+          items: drafts.map(({ docs: _, ...d }) => d),
+          source: origin.source,
+          gates: origin.gates,
+          files: [...files].filter(([sha]) => kept.has(sha)).map(([sourceSha256, bytes]) => ({ sourceSha256, bytes })),
+          ...(origin.expect === undefined ? {} : { expect: origin.expect }),
+        },
+        this.#at(),
+        origin.caps ?? undefined,
+      );
+    } catch (error) {
+      if (error instanceof IntakeFull) throw this.#busy(actor.orgId, error, drafts.filter((d) => d.status === "pending").length);
+      throw error;
+    }
+    // An earlier import of this bundle that was cut off: its waiting items are this upload's to check now.
+    if (origin.source === "repo") await this.#store.supersedeWaiting(actor.orgId, id, this.#at());
+    this.kick(actor.orgId);
+    return (await this.#store.upload(actor.orgId, id))!;
+  }
+
+  /**
+   * What intake finds before anything is kept (gates 1 and 2, a slug and a title once per bundle, one item per place,
+   * the duplicate check, the version rule, checkpoints, pictures): each item's draft report and the bundle's problems,
+   * with the picture files its waiting items name. Reads the site; writes nothing (`check` answers with it alone).
+   */
+  async #assess(actor: ContentActor, bundle: Bundle, origin: { readonly source: UploadSource }) {
     const manifest = isObject(bundle.manifest) ? bundle.manifest : null;
     const problems: GateProblem[] = [...bundle.problems];
     if (manifest === null) problems.push({ gate: "manifest", message: "The bundle has no manifest: give bundle_id, version, title, author, created_on, licence and originality" });
@@ -676,36 +921,7 @@ export class ContentUploads {
     // A bundle-level problem stops every item: nothing goes to the runner.
     if (problems.length > 0) for (const d of drafts) if (d.status === "pending") fail(d, "manifest", "the bundle's manifest has problems (above); fix them and upload again");
     const kept = pictureFiles();
-
-    let id: string;
-    try {
-      id = await this.#store.createUpload(
-        actor.orgId,
-        {
-          bundleId: typeof manifest?.bundle_id === "string" ? manifest.bundle_id.slice(0, 80) : "(no bundle_id)",
-          bundleVersion: typeof manifest?.version === "number" && Number.isInteger(manifest.version) && manifest.version >= 1 ? manifest.version : 1,
-          title: typeof manifest?.title === "string" && manifest.title.trim() !== "" ? manifest.title.trim().slice(0, 200) : file.name.slice(0, 200) || "Upload",
-          fileName: file.name.slice(0, 200) || "upload",
-          bytes: file.bytes,
-          manifest: manifest ?? {},
-          problems,
-          createdBy: { id: actor.id, name: actor.name },
-          items: drafts.map(({ docs: _, ...d }) => d),
-          source: origin.source,
-          gates: origin.gates,
-          files: [...files].filter(([sha]) => kept.has(sha)).map(([sourceSha256, bytes]) => ({ sourceSha256, bytes })),
-        },
-        this.#at(),
-        origin.caps ?? undefined,
-      );
-    } catch (error) {
-      if (error instanceof IntakeFull) throw this.#busy(actor.orgId, error, drafts.filter((d) => d.status === "pending").length);
-      throw error;
-    }
-    // An earlier import of this bundle that was cut off: its waiting items are this upload's to check now.
-    if (origin.source === "repo") await this.#store.supersedeWaiting(actor.orgId, id, this.#at());
-    this.kick(actor.orgId);
-    return (await this.#store.upload(actor.orgId, id))!;
+    return { manifest, problems, drafts, files, kept };
   }
 
   /**

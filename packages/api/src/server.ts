@@ -72,6 +72,7 @@ import { registerMediaAdminRoutes } from "./media-admin-routes.js";
 // ---- TP1 L5b ----
 // ---- end L5b ----
 // ---- TP1 L6 ----
+import { registerContentEditRoutes } from "./content-manager-routes.js";
 // ---- end L6 ----
 // ---- TP1 L7 ----
 // ---- end L7 ----
@@ -238,6 +239,8 @@ export interface ServerOptions {
   // ---- TP1 L5b ----
   // ---- end L5b ----
   // ---- TP1 L6 ----
+  /** Whether a read of a content item's page goes in the audit log; one in 20 when absent (tests pass their own). */
+  readonly contentReadAudited?: () => boolean;
   // ---- end L6 ----
   // ---- TP1 L7 ----
   // ---- end L7 ----
@@ -1609,6 +1612,16 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       // ---- TP1 L5b ----
       // ---- end L5b ----
       // ---- TP1 L6 ----
+      // The item page and the editor: through the upload intake, audited.
+      if (options.contentManager !== undefined && options.contentUploads !== undefined) {
+        registerContentEditRoutes(routes, {
+          manager: options.contentManager,
+          uploads: options.contentUploads,
+          service,
+          staff,
+          ...(options.contentReadAudited === undefined ? {} : { sampleRead: options.contentReadAudited }),
+        });
+      }
       // ---- end L6 ----
       // ---- TP1 L7 ----
       // ---- end L7 ----
