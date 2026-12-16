@@ -165,6 +165,10 @@ export function registerContentEditRoutes(routes: Routes, deps: ContentEditRoute
               .nullable()
               .describe("The slug's last report: an upload or save after the kept version (one that failed, or still waits) shows here."),
             places: z.array(z.object({ track: z.string(), module: z.string(), position: z.number().nullable() })).readonly(),
+            notEditable: z
+              .string()
+              .nullable()
+              .describe("Why the JSON editor cannot save it as it is kept (a picture named by its upload's file, or hands-on tests kept in storage); a save of such an item is 422 `not_editable`. Null: it can."),
           }),
           ...refusals,
         },
@@ -187,7 +191,7 @@ export function registerContentEditRoutes(routes: Routes, deps: ContentEditRoute
       schema: {
         tags: ADMIN,
         summary: "Check an item against the format and the gates, saving nothing",
-        description: "`content:edit`. What a save would find before the code runner: the format, the rules, the duplicate check, the version rule, its pictures. Not counted as an upload.",
+        description: "`content:edit`. What a save would find before the code runner: the format, the rules, the duplicate check, the version rule, its pictures. Not counted as an upload. 422 `not_editable` for a picture named by a file or hands-on tests kept in storage.",
         security: STAFF,
         body: z.object({ item: z.unknown() }),
         response: { 200: z.object({ ok: z.boolean(), problems: z.array(gateProblem).readonly(), warnings: z.array(z.string()).readonly() }), ...refusals },
@@ -211,7 +215,7 @@ export function registerContentEditRoutes(routes: Routes, deps: ContentEditRoute
       schema: {
         tags: ADMIN,
         summary: "Save a new item as a draft",
-        description: `\`content:edit\`, people only. Through the gates, as a one-item upload; 409 \`slug_taken\` when its address is kept already. ${caps} Audit \`content.item_drafted\`.`,
+        description: `\`content:edit\`, people only. Through the gates, as a one-item upload; 409 \`slug_taken\` when its address is kept already; 422 \`not_editable\` for a picture named by a file. ${caps} Audit \`content.item_drafted\`.`,
         security: STAFF,
         body: z.object({ item: z.unknown() }),
         response: { 201: draftView, ...refusals },
@@ -236,7 +240,7 @@ export function registerContentEditRoutes(routes: Routes, deps: ContentEditRoute
       schema: {
         tags: ADMIN,
         summary: "Save a new draft version of an item",
-        description: `\`content:edit\`, people only. \`expect\`: the version and hash it was read at, else 409 \`stale\` (also while another save of it is being checked). Its address and type stay (422 \`slug_fixed\`, \`type_fixed\`). Through the gates, as a one-item upload; its version goes past a live one by itself. ${caps} Publishing stays a reviewer's (POST /practice-admin/content/publish with \`uploadId\`). Audit \`content.item_drafted\`.`,
+        description: `\`content:edit\`, people only. \`expect\`: the version and hash it was read at, else 409 \`stale\` (also while another save of it is being checked). Its address and type stay (422 \`slug_fixed\`, \`type_fixed\`); a picture named by a file or hands-on tests kept in storage cannot come through the editor (422 \`not_editable\`). Through the gates, as a one-item upload; its version goes past a live one by itself. ${caps} Publishing stays a reviewer's (POST /practice-admin/content/publish with \`uploadId\`). Audit \`content.item_drafted\`.`,
         security: STAFF,
         params: key,
         body: z.object({ item: z.unknown(), expect: z.object({ version: z.number().int().min(1), hash: z.string().min(1).max(128) }) }),

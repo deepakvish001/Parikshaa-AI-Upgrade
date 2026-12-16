@@ -1,5 +1,6 @@
 import type { OrgId } from "@parikshaa/core";
 import type { ContentNamespace, ContentStore, ContentType, GateProblem } from "@parikshaa/store";
+import { collectMedia } from "./content-media-refs.js";
 
 /**
  * The console's content manager (plans P17, P26 and P29a-lite; TUF-PARITY-PLAN §4 TP1 lane L6;
@@ -94,6 +95,7 @@ export class ContentManager {
       publishedBy: d.publishedBy?.name ?? null,
       report: d.report === null ? null : { uploadId: d.report.uploadId, version: d.report.version, hash: d.report.hash, status: d.report.status },
       places: placesOf(d.item),
+      notEditable: notEditable(d.type, d.item),
     };
   }
   // ---- end L6 ----
@@ -137,6 +139,28 @@ export interface ContentItemDetail extends ContentItemRow {
   readonly report: { readonly uploadId: string; readonly version: number; readonly hash: string; readonly status: string } | null;
   /** Where its placement puts it: track, module, position. */
   readonly places: readonly { readonly track: string; readonly module: string; readonly position: number | null }[];
+  /** Why the editor cannot save it as it is kept (see `notEditable`); null when it can. */
+  readonly notEditable: string | null;
+}
+
+/**
+ * Why an item cannot go through the JSON editor as it is, or null when it can. The editor sends one item with no files
+ * beside it, so a picture named by its `file` (one a bundle carried) cannot be read again, and a lesson whose hands-on
+ * tests were moved to storage (`storedTests`) no longer holds the tests its format asks for. Either would fail at
+ * intake, an untouched save too (its hash was taken over the files and the inline tests). The way out: name each
+ * picture from the library by its `media` id, and upload a lesson with stored tests again as a bundle.
+ */
+export function notEditable(type: ContentType, item: unknown): string | null {
+  const files = collectMedia(type, item).entries.filter((e) => e.file !== undefined);
+  if (files.length > 0) {
+    return `${files.map((e) => e.label).join(", ")} ${files.length === 1 ? "names its picture" : "name their pictures"} by a file from its upload, which the editor cannot send: name ${files.length === 1 ? "it" : "each"} from the picture library by its "media" id instead, or upload the item again as a bundle`;
+  }
+  const handsOn = isObject(item) && Array.isArray(item.hands_on) ? item.hands_on : [];
+  const stored = handsOn.flatMap((task, i) => (isObject(task) && "storedTests" in task ? [`hands_on[${i}]`] : []));
+  if (stored.length > 0) {
+    return `${stored.join(", ")} keeps its tests in storage, not in the item, so the editor cannot send them: upload this lesson again as a bundle to change it`;
+  }
+  return null;
 }
 
 const FIELD = /^(\(item\)|[A-Za-z_$][\w$-]*(?:\[\d+\])*(?:\.[\w$-]+(?:\[\d+\])*)*): /;

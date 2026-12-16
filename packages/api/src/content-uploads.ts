@@ -47,6 +47,7 @@ import {
   schemaProblems,
   unknownCheckpointSlug,
 } from "./content-bundle.js";
+import { notEditable } from "./content-manager.js";
 import { MEDIA_PIPELINE, MediaRefused, type MediaEncoder } from "./content-media-encode.js";
 import { inspectPicture } from "./content-media-inspect.js";
 import { bundleMediaProblems, chapterMediaProblems, collectMedia, libraryProblems, REPO_IMPORT_MAX_PICTURE_BYTES, type LibraryPicture } from "./content-media-refs.js";
@@ -277,7 +278,7 @@ export interface EditCheck {
 /** An editor's save or check refused before intake: the routes' 409 and 422 codes. */
 export class ContentEditRefused extends Error {
   constructor(
-    readonly code: "stale" | "slug_taken" | "slug_fixed" | "type_fixed" | "invalid",
+    readonly code: "stale" | "slug_taken" | "slug_fixed" | "type_fixed" | "invalid" | "not_editable",
     message: string,
   ) {
     super(message);
@@ -647,6 +648,9 @@ export class ContentUploads {
     if (type === null || !isObject(input)) throw new ContentEditRefused("invalid", `"schema" must name a content type: parikshaa.content/dsa-problem@1, sql-problem, mcq, lesson, project or system-design`);
     const namespace = namespaceOf(type);
     const slug = typeof input.slug === "string" ? input.slug : "";
+    // Files and stored tests cannot come through the editor: say so now, not as a failed save (an untouched one too).
+    const cannot = notEditable(type, input);
+    if (cannot !== null) throw new ContentEditRefused("not_editable", cannot);
     if (mode.kind === "edit") {
       if (slug !== mode.expect.slug || namespace !== mode.expect.namespace) throw new ContentEditRefused("slug_fixed", `This item's address is ${mode.expect.slug}: it stays what it is. To make another item, start a new one.`);
     }

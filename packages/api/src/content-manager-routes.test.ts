@@ -6,6 +6,7 @@ import type { IdentityStore } from "@parikshaa/store";
 import { pgliteExecutor } from "@parikshaa/store";
 import { locate } from "./content-manager.js";
 import { INTAKE_LIMITS, type ContentUploads } from "./content-uploads.js";
+import { KEYS_UPLOAD_INSTEAD } from "./staff-auth.js";
 import { BILINGUAL_MANIFEST, bilingualMcq, withHinglish } from "./testing/bilingual-fixtures.js";
 import { bundleJson, fakeRunner, lessonItem, MANIFEST, mcqItem, storyMcq } from "./testing/content-fixtures.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
@@ -22,6 +23,8 @@ let uploads: ContentUploads;
 let identity: IdentityStore;
 let owner: string;
 let viewer: string;
+/** Whether the next read of an item's page is one the audit samples (one in 20 in the server). */
+let sampled = false;
 
 type Method = "GET" | "POST" | "PUT";
 const call = (method: Method, token: string | null, url: string, payload?: object) =>
@@ -45,7 +48,8 @@ const uploadCount = async () => (await ok("GET", "/practice-admin/content/upload
 beforeEach(async () => {
   db = await freshDatabase();
   const fake = fakeRunner();
-  ({ app, identity, contentUploads: uploads } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, runner: { run: fake.run } }));
+  ({ app, identity, contentUploads: uploads } = await wire(pgliteExecutor(db), { client: {} as unknown as Anthropic, runner: { run: fake.run }, server: { contentReadAudited: () => sampled } }));
+  sampled = false;
   const org = await addOrganisation(identity, "org-a", "Parikshaa");
   await addStaff(identity, org, "owner@parikshaa.test", "owner", "Asha Rao");
   await addStaff(identity, org, "viewer@parikshaa.test", "viewer");
@@ -99,6 +103,7 @@ describe("an item's page", () => {
     const id = await upload([lessonItem()]);
     const page = await ok("GET", "/practice-admin/content/items/lesson/os-what-a-process-is");
     expect(page).toMatchObject({
+      notEditable: null,
       slug: "os-what-a-process-is",
       type: "lesson",
       state: "draft",
@@ -233,6 +238,87 @@ describe("the editor", () => {
     await db.exec(`SET ROLE parikshaa_app`);
     const busy = await call("PUT", owner, "/practice-admin/content/items/problem/apt-quant-two-numbers/draft", { item: { ...read.item, title: "Two piles, busy" }, expect: { version: read.version, hash: read.hash } });
     expect(busy.statusCode).toBe(429);
+  });
+});
+
+describe("who may, and what is audited", () => {
+  const apiKey = async (role: string) => {
+    const made = await call("POST", owner, "/api-keys", { name: `${role} key`, role });
+    expect(made.statusCode, made.payload).toBe(201);
+    return (made.json() as { secret: string }).secret;
+  };
+  const actions = async () => ((await ok("GET", "/audit")).entries as { action: string }[]).map((e) => e.action);
+
+  it("keeps an API key to the check: no key reads the bank, and a key uploads bundles to save", async () => {
+    await upload([mcqItem()]);
+    const read = await ok("GET", "/practice-admin/content/items/problem/apt-quant-two-numbers");
+    const key = await apiKey("content_editor");
+    // A key has content:edit only (D31): the list, the counts and the page (answer keys) are not its.
+    expect((await call("GET", key, "/practice-admin/content/items")).statusCode).toBe(403);
+    expect((await call("GET", key, "/practice-admin/content/items/summary")).statusCode).toBe(403);
+    expect((await call("GET", key, "/practice-admin/content/items/problem/apt-quant-two-numbers")).statusCode).toBe(403);
+    expect((await call("POST", key, "/practice-admin/content/check", { item: storyMcq(5) })).statusCode).toBe(200);
+    const before = await uploadCount();
+    for (const res of [
+      await call("POST", key, "/practice-admin/content/items", { item: storyMcq(6) }),
+      await call("PUT", key, "/practice-admin/content/items/problem/apt-quant-two-numbers/draft", { item: { ...read.item, title: "By a key" }, expect: { version: read.version, hash: read.hash } }),
+    ]) {
+      expect(res.statusCode, res.payload).toBe(403);
+      expect(res.json()).toEqual(KEYS_UPLOAD_INSTEAD);
+    }
+    expect(await uploadCount()).toBe(before);
+  });
+
+  it("audits a sampled read of a page, and each save that makes an upload, not an unchanged one", async () => {
+    await upload([mcqItem()]);
+    const url = "/practice-admin/content/items/problem/apt-quant-two-numbers";
+    const read = await ok("GET", url);
+    expect(await actions()).not.toContain("content.item_viewed");
+    sampled = true;
+    await ok("GET", url);
+    expect((await actions()).filter((a) => a === "content.item_viewed")).toHaveLength(1);
+    sampled = false;
+
+    const drafted = async () => (await actions()).filter((a) => a === "content.item_drafted").length;
+    await ok("PUT", `${url}/draft`, { item: read.item, expect: { version: read.version, hash: read.hash } });
+    expect(await drafted()).toBe(0);
+    await ok("PUT", `${url}/draft`, { item: { ...read.item, title: "Two piles, audited" }, expect: { version: read.version, hash: read.hash } });
+    expect(await drafted()).toBe(1);
+    await ok("POST", "/practice-admin/content/items", { item: storyMcq(7) });
+    expect(await drafted()).toBe(2);
+    await idle();
+  });
+});
+
+describe("what the editor cannot send", () => {
+  it("says so on the page and refuses a save or check of a picture named by a file, or of stored hands-on tests", async () => {
+    await upload([mcqItem(), lessonItem()]);
+    await db.exec(`RESET ROLE`);
+    await db.query(`UPDATE content_items SET item = jsonb_set(item, '{images}', '[{"file": "piles.png", "alt": "Two piles of mangoes on a table"}]') WHERE slug = 'apt-quant-two-numbers'`);
+    await db.query(`UPDATE content_items SET item = jsonb_set(item, '{hands_on}', '[{"title": "Count", "storedTests": {"count": 3}}]') WHERE slug = 'os-what-a-process-is'`);
+    await db.exec(`SET ROLE parikshaa_app`);
+
+    const mcq = await ok("GET", "/practice-admin/content/items/problem/apt-quant-two-numbers");
+    expect(mcq.notEditable).toMatch(/^images\[0\] names its picture by a file/);
+    const lesson = await ok("GET", "/practice-admin/content/items/lesson/os-what-a-process-is");
+    expect(lesson.notEditable).toMatch(/^hands_on\[0\] keeps its tests in storage/);
+    const before = await uploadCount();
+
+    // An untouched save too: it would fail at intake, so it is refused before it.
+    for (const [url, page] of [
+      ["/practice-admin/content/items/problem/apt-quant-two-numbers/draft", mcq],
+      ["/practice-admin/content/items/lesson/os-what-a-process-is/draft", lesson],
+    ] as const) {
+      const res = await call("PUT", owner, url, { item: page.item, expect: { version: page.version, hash: page.hash } });
+      expect(res.statusCode, res.payload).toBe(422);
+      expect(res.json()).toMatchObject({ error: "not_editable" });
+    }
+    expect((await call("POST", owner, "/practice-admin/content/check", { item: mcq.item })).json()).toMatchObject({ error: "not_editable" });
+    expect(await uploadCount()).toBe(before);
+
+    // Named from the library instead, the picture is no longer in the way (its check names what else is wrong, if anything).
+    const fromLibrary = { ...mcq.item, images: [{ media: "0".repeat(64), alt: "Two piles of mangoes on a table" }] };
+    expect((await call("POST", owner, "/practice-admin/content/check", { item: fromLibrary })).statusCode).toBe(200);
   });
 });
 
