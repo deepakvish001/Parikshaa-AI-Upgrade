@@ -6,7 +6,7 @@ import { Empty, PHONE_QUERY, useMedia } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
 import { LearnProvider, ScreenLink, useLearn, type LearnState, type Notice, type SahayakAbout } from "./context.tsx";
 import { DEFAULT_LEARN_CONFIG, type LearnConfig } from "@parikshaa/core/browser";
-import { LearnDataProvider, Loading, SignedOut, SoonTag, useAiSoon, useLearnConfig, useLearnData, useMe, useReadingGate, useSignInOptions } from "./data.tsx";
+import { ForcedConfig, LearnDataProvider, Loading, SignedOut, SoonTag, useAiSoon, useLearnConfig, useLearnData, useMe, useReadingGate, useSignInOptions } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { Search, Sparkles, Target } from "./icons.tsx";
 import { useCourseIdValid } from "./catalog-id.ts";
@@ -185,7 +185,9 @@ export function LearnApp({ site, launch }: { readonly site: string; readonly lau
   const [forced] = useState<LearnConfig | null>(() => (launch === undefined ? (learnFullOn(window.location.search, deviceStore()) ? FULL_CONFIG : null) : launch ? DEFAULT_LEARN_CONFIG : FULL_CONFIG));
   return (
     <LearnDataProvider site={site}>
-      <Shell site={site} forced={forced} />
+      <ForcedConfig value={forced}>
+        <Shell site={site} forced={forced} />
+      </ForcedConfig>
     </LearnDataProvider>
   );
 }
@@ -218,7 +220,7 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
   const { signedIn, arrived, client } = useLearnData();
   const read = useLearnConfig(forced === null);
   // The site's `reading.hinglish`, read once for the whole page: off, every content read asks for English and no switch shows (TP1 L3).
-  useReadingGate(forced);
+  useReadingGate();
   const config = forced ?? read.config;
   const settled = forced !== null || read.settled;
   const launch = config.launch;

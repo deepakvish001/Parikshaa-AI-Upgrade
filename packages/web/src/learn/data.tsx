@@ -561,14 +561,20 @@ export const useCatalogWhen = (enabled: boolean): UseQueryResult<CatalogIndex> =
 // ---- TP1 L2b ----
 // ---- end L2b ----
 // ---- TP1 L3 ----
+/** The settings the shell forces (`?learn_full=1`, or a test's `launch`), null when the site's own apply. */
+const ForcedConfigContext = createContext<LearnConfig | null>(null);
+export const ForcedConfig = ForcedConfigContext.Provider;
+
 /**
  * Read the site's `reading.hinglish` (learn-config, admin) into the reading-language store (text-lang.ts), and follow
  * it: off, every content read on the page asks for English and no switch shows. Returns whether Hinglish is on.
  * Taken in during the render (`primeReadingOn`), so a content read drawn after it asks in English the first time;
  * told to the rest of the page in an effect. Here, not in TextLang.tsx, so the shell can call it once without that chunk.
  */
-export function useReadingGate(forced: LearnConfig | null = null): boolean {
-  // The shell's forced settings (`?learn_full=1`, launch mode) stand in for the site's, and nothing is read then.
+export function useReadingGate(): boolean {
+  // The shell's forced settings (`?learn_full=1`, launch mode; ForcedConfig) stand in for the site's for every
+  // caller, so the shell, the lesson and the switch agree on one value, and nothing is read then.
+  const forced = useContext(ForcedConfigContext);
   const read = useLearnConfig(forced === null);
   const on = readingOn(forced ?? read.config);
   primeReadingOn(on);

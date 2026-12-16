@@ -809,7 +809,8 @@ describe("three panes: the contents, the lesson with its video and foot, and \"O
     api.routes["GET /practice/demo/lessons/binary-search"] = (url) => ({ body: inTextLang(url, LESSON, { title: "Sorted array me dhoondhna" }) });
     localStorage.setItem(TEXT_KEY, "hi-Latn");
     at("/lessons/binary-search?track=dsa");
-    const { container } = renderLearn();
+    // The site's own settings (no forced full app): its reading.hinglish holds.
+    const { container } = renderLearn(SITE, { launch: "switch" });
     expect(await screen.findByRole("heading", { level: 1, name: LESSON.title })).toHaveAttribute("lang", "en");
     expect(within(container.querySelector(".ll-head") as HTMLElement).queryByRole("radiogroup")).not.toBeInTheDocument();
     expect(vi.mocked(fetch).mock.calls.map(([url]) => String(url)).filter((u) => u.includes("/lessons/binary-search?")).at(-1)).toContain("textLang=en");
@@ -821,11 +822,27 @@ describe("three panes: the contents, the lesson with its video and foot, and \"O
     localStorage.setItem("parikshaa.learn.config.demo", JSON.stringify(off));
     localStorage.setItem(TEXT_KEY, "hi-Latn");
     at("/lessons/binary-search?track=dsa");
-    renderLearn();
+    renderLearn(SITE, { launch: "switch" });
     await screen.findByRole("heading", { level: 1, name: LESSON.title });
     const asked = vi.mocked(fetch).mock.calls.map(([url]) => String(url)).filter((u) => u.includes("/lessons/binary-search?"));
     expect(asked.length).toBeGreaterThan(0);
     expect(asked.filter((u) => u.includes("textLang=hi-Latn"))).toEqual([]);
+  });
+
+  it("with the full app forced (?learn_full=1), the forced settings are the one reading gate: the shell and the lesson agree", async () => {
+    // The site has Hinglish off, but the forced full app has it on: every gate on the page says on, the switch
+    // shows (so the learner can leave Hinglish), and the lesson is asked for in the learner's choice.
+    api.routes["GET /practice/demo/learn-config"] = config({ reading: { hinglish: false } });
+    api.routes["GET /practice/demo/lessons/binary-search"] = (url) => ({ body: inTextLang(url, LESSON, { title: "Sorted array me dhoondhna" }) });
+    localStorage.setItem(TEXT_KEY, "hi-Latn");
+    at("/lessons/binary-search?track=dsa");
+    const { container } = renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: "Sorted array me dhoondhna" })).toBeInTheDocument();
+    // Let the site's answer (read by the lesson for its other settings) come: it does not turn the gate off.
+    await waitFor(() => expect(api.calls.some((c) => c.path === "/practice/demo/learn-config")).toBe(true));
+    await act(async () => undefined);
+    expect(within(container.querySelector(".ll-head") as HTMLElement).getByRole("radiogroup")).toBeInTheDocument();
+    expect(vi.mocked(fetch).mock.calls.map(([url]) => String(url)).filter((u) => u.includes("/lessons/binary-search?")).every((u) => u.includes("textLang=hi-Latn"))).toBe(true);
   });
 
   it("shows no contents, sections or foot of its own while locked", async () => {
