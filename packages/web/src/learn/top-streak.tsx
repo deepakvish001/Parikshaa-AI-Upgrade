@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ScreenLink } from "./context.tsx";
-import { useHome, useLearnData } from "./data.tsx";
+import { useLearnData, useLearnQuery } from "./data.tsx";
 import { Flame } from "./icons.tsx";
 import { screenOn, useShownConfig } from "./screen-on.ts";
 import "./top-streak.css";
@@ -17,7 +17,8 @@ export function TopStreak(): ReactNode {
   const { signedIn } = useLearnData();
   const config = useShownConfig();
   const to = screenOn(config, "potd") ? "potd" : screenOn(config, "plan") ? "plan" : null;
-  const home = useHome();
+  // The learner's day (GET /home, shared with Aaj's), read only where the streak is shown.
+  const home = useLearnQuery(["home"], (client) => client.home(), { enabled: to !== null });
   if (!signedIn || to === null || home.data === undefined) return null;
   const days = home.data.streak;
   const label = `Streak: ${days} ${days === 1 ? "day" : "days"}. Open ${to === "potd" ? "the problem of the day" : "your plan"}`;

@@ -9,8 +9,10 @@ import { FULL_CONFIG, learnFullOn } from "./launch.ts";
  * panel (TP1 L5b). The shell's own `forced` choice is not passed down; this reads the same address and device flag.
  */
 export function useShownConfig(): LearnConfig {
-  const { config } = useLearnConfig();
-  return learnFullOn(window.location.search, deviceStore()) ? FULL_CONFIG : config;
+  // Under the flag the site's settings are not read at all, as the shell does not read them.
+  const full = learnFullOn(window.location.search, deviceStore());
+  const { config } = useLearnConfig(!full);
+  return full ? FULL_CONFIG : config;
 }
 
 /** Whether a screen is on (not Soon, not off) in these settings. */
