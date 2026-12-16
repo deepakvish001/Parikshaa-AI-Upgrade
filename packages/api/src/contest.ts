@@ -689,6 +689,11 @@ export class ContestService {
     add("reviewers", !contest.rated || reviewers.ready >= reviewers.min, `${reviewers.ready} of ${reviewers.min} reviewer(s) with two-step sign-in`);
     add("judge", this.#o.exams.judgeStats() !== null, this.#o.exams.judgeStats() !== null ? "The judge is set up" : "No code runner is set up on this server");
     add("feedback", !(contest.rated && contest.feedback === "all_verdicts"), contest.rated && contest.feedback === "all_verdicts" ? "A rated contest does not tell every test's letter" : "What a Submit tells is safe");
+    // A start PIN is one code for the whole contest: without the room's network it can be texted out of the room.
+    if (exam.policy.proctoring?.startPin === true) {
+      const lab = await this.#o.lab.settingsOf(orgId, contest.examId);
+      add("room_network", lab.networks.length > 0, lab.networks.length > 0 ? "Entry only from the room's network" : "Add the room's network: the start PIN alone can be shared outside the room");
+    }
     return items;
   }
 

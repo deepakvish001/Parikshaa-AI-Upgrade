@@ -834,6 +834,11 @@ describe("a proctored contest, from its draft to its published results", () => {
     expect(made.preset).toBe("classroom");
     expect(made.proctoring).toMatchObject({ startPin: true, shuffle: true });
     await ok("POST", `/contests/${made.id}/problems`, owner, { problems: [{ problemId: problems["A"], letter: "A", points: 100 }] });
+    // The start PIN alone could be texted out of the room: the room's network is asked for first.
+    const before = await ok<{ updatedAt: string; checklist: { item: string; ok: boolean; message: string }[] }>("GET", `/contests/${made.id}`, owner);
+    expect(before.checklist.find((c) => c.item === "room_network")).toMatchObject({ ok: false, message: expect.stringMatching(/^Add the room's network/) });
+    await refused("POST", `/contests/${made.id}/schedule`, owner, undefined, 409, "not_ready");
+    await ok("PUT", `/contests/${made.id}`, owner, { seen: before.updatedAt, labNetworks: ["127.0.0.0/8"] });
     await ok("POST", `/contests/${made.id}/schedule`, owner);
     const pin = await ok<{ pin: string; required: boolean }>("GET", `/contests/${made.id}/start-pin`, invigilator);
     expect(pin.required).toBe(true);
