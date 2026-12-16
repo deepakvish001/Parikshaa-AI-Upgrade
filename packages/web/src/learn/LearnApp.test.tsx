@@ -269,7 +269,8 @@ describe("Learn v2's shell", () => {
   it("searches with Ctrl+K: the list filters as you type, arrows choose, Enter goes, Escape closes", async () => {
     renderLearn();
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
-    const dialog = screen.getByRole("dialog", { name: en(T.searchDialog) });
+    // Search is a chunk of its own, loaded when it first opens.
+    const dialog = await screen.findByRole("dialog", { name: en(T.searchDialog) });
     const box = within(dialog).getByRole("combobox", { name: en(T.searchField) });
     expect(box).toHaveFocus();
     expect(within(dialog).getAllByRole("option")).toHaveLength(LEARN_SCREENS.length);
@@ -303,13 +304,13 @@ describe("Learn v2's shell", () => {
     // The side bar's button opens it too; Escape closes it and gives the focus back.
     const opener = within(sideNav()).getByRole("button", { name: en(T.search) });
     await userEvent.click(opener);
-    expect(screen.getByRole("dialog", { name: en(T.searchDialog) })).toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: en(T.searchDialog) })).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(opener).toHaveFocus();
     // Ctrl+K again closes it as well as opening it.
     fireEvent.keyDown(window, { key: "K", metaKey: true });
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
@@ -419,6 +420,7 @@ describe("axe", () => {
   it("finds nothing with search, the ⋯ menu, and on paper", async () => {
     const { container } = renderLearn();
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    await screen.findByRole("combobox");
     expect(await violations(container)).toEqual([]);
     await userEvent.type(screen.getByRole("combobox"), "zzz");
     expect(await violations(container)).toEqual([]);

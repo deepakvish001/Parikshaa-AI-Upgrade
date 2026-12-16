@@ -12,7 +12,6 @@ import { Search, Sparkles, Target } from "./icons.tsx";
 import { courseIdValid } from "./catalog-id.ts";
 import { courseFromAddress, FULL_CONFIG, homeOf, LAUNCH_HOME, launchRoute, launchShows, learnFullOn, placeQuery, screenSetting } from "./launch.ts";
 import { EDITORIAL_ROUTE, LEARN_GROUPS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen, type Tri } from "./screens.ts";
-import { SearchDialog } from "./search.tsx";
 import { A, AI, D, fill, T, useLearnLang } from "./text.ts";
 import { TopStreak } from "./top-streak.tsx";
 import "./learn.css";
@@ -53,6 +52,8 @@ const SahayakPanel = lazy(() => import("./LearnSahayak.tsx").then((m) => ({ defa
 // shows it too (LAUNCH_SCREENS, §8.4 #2; owner, 15 Dec 2026); a contest's own pages (`contest/…`) are the contest app's.
 // Roadmaps (TP1): the hub, the timeline of a roadmap's steps and their cards (LearnHub.tsx; lane L2a).
 const Hub = lazy(() => import("./LearnHub.tsx").then((m) => ({ default: m.Hub })));
+// Search (Ctrl+K; lane L5b): its own chunk, loaded when it first opens.
+const SearchDialog = lazy(() => import("./search.tsx").then((m) => ({ default: m.SearchDialog })));
 // ---- TP1 L2a ----
 // ---- end L2a ----
 // ---- TP1 L2b ----
@@ -426,7 +427,11 @@ function Shell({ site, forced }: { readonly site: string; readonly forced: Learn
         {ai ? <SahayakPane phone={phone} about={about ?? here} onClose={() => setAi(false)} /> : null}
         {phone ? <BottomTabs route={place} launch={launch} nav={nav} ai={ai} toggleAi={() => setAi((open) => !open)} more={more} openMore={() => setMore(true)} /> : null}
         {more ? <MoreSheet route={place} nav={nav} onClose={() => setMore(false)} /> : null}
-        {search ? <SearchDialog nav={nav} onClose={() => setSearch(false)} /> : null}
+        {search ? (
+          <Suspense fallback={null}>
+            <SearchDialog nav={nav} onClose={() => setSearch(false)} />
+          </Suspense>
+        ) : null}
       </div>
     </LearnProvider>
   );

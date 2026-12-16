@@ -613,7 +613,7 @@ describe("the shell in launch mode", () => {
   it("searches only Aaj, Courses and Contests with Ctrl+K", async () => {
     renderLearn(SITE, { launch: true });
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
-    const dialog = screen.getByRole("dialog", { name: en(T.searchDialog) });
+    const dialog = await screen.findByRole("dialog", { name: en(T.searchDialog) });
     expect(within(dialog).getAllByRole("option").map((o) => o.querySelector("b")?.textContent)).toEqual(["Today", "Courses", "Contests"]);
     await userEvent.type(within(dialog).getByRole("combobox"), "sql");
     expect(within(dialog).queryByRole("option")).not.toBeInTheDocument();
