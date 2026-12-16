@@ -716,14 +716,12 @@ export class PracticeService {
    * problem of the day's tag, while a contest that includes it runs. Its likes through the site's floor.
    */
   async problem(site: PracticeSite, slug: string, learner: Learner | null, contestSlug?: string, reading: ReadingOptions = {}): Promise<ProblemView> {
+    // What does not depend on the problem, asked for at once.
+    const siteWide = Promise.all([this.#store.problemStats(site.orgId), this.#companies(site, learner), this.#potdToday(site).catch(() => null), this.#learnConfig(site.orgId)]);
+    siteWide.catch(() => undefined);
     const opened = await this.#opened(site, slug, learner, contestSlug, reading.textLang, true);
     const { found, localized, problem, contest, running, closed, editorialOpen, mine } = opened;
-    const [stats, companies, potd, config] = await Promise.all([
-      this.#store.problemStats(site.orgId),
-      this.#companies(site, learner),
-      this.#potdToday(site).catch(() => null),
-      this.#learnConfig(site.orgId),
-    ]);
+    const [stats, companies, potd, config] = await siteWide;
     const s = stats.find((x) => x.problemId === problem.id);
     const editorial = editorialOpen ? problem.editorial : null;
     const question = candidateQuestion(problem.question);
