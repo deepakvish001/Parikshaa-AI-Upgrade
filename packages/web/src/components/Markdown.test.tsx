@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { Markdown, linkHref, loadCodeView, type Embeds } from "@parikshaa/brand/markdown";
+import { Markdown, linkHref, loadCodeView, type CodeAction, type CodeText, type Embeds } from "@parikshaa/brand/markdown";
 import { family } from "../../../brand/src/code-languages.ts";
 import { highlight } from "../../../brand/src/highlight.ts";
 
@@ -696,6 +696,130 @@ describe("code tabs", () => {
   });
 });
 
+// STAGING-FINISH 3D: a page may put its own button beside each fenced block, for that code (a lesson's Run), next to the
+// copy button; a block the page gives nothing for is drawn as it was.
+describe("a page's own button beside code (codeAction)", () => {
+  const CPP = "int main() {\n  return 0;\n}";
+  const JAVA = "class Main {}";
+  const PY = "print(1 + 2)";
+  const copy = { label: "Copy", done: "Copied" };
+  const tabs = `\`\`\`cpp\n${CPP}\n\`\`\`\n\`\`\`java\n${JAVA}\n\`\`\`\n\`\`\`python\n${PY}\n\`\`\``;
+  /** A Run for every block in a language the judge runs, saying whose code it got; nothing for any other. */
+  const asked: CodeText[] = [];
+  const run: CodeAction = (code) => {
+    asked.push(code);
+    return /^(c|cpp|c\+\+|java|python|py)$/.test(code.language) ? (
+      <button type="button" className="run" data-code={code.text}>
+        Run
+      </button>
+    ) : null;
+  };
+  /** What a bar holds, in order: Run and Copy in their group (`md-tabs-acts`) in a set of tabs given a button, as "[Run, Copy]". */
+  const bar = (box: Element): string[] =>
+    [...box.querySelector(".md-tabs-bar")!.children].map((e) => (e.getAttribute("role") === "tablist" ? "[tabs]" : e.classList.contains("md-tabs-acts") ? `[${[...e.children].map((b) => b.textContent).join(", ")}]` : e.textContent!));
+  // The ids useId gives differ from one render to the next: what is compared is the rest.
+  const same = (html: string) => html.replace(/ (id|aria-controls|aria-labelledby)="[^"]*"/g, "");
+
+  it("puts it in a bar over a lone block, after the code's language and before the copy button, with the code as it is", () => {
+    asked.length = 0;
+    const out = dom(`Then:\n\n\`\`\`c++\n${CPP}\n\`\`\``, { codeLines: true, copy, codeAction: run });
+    const box = out.querySelector(".markdown > .md-code-box")!;
+    expect(box.className).toBe("md-tabs md-code-box");
+    expect(bar(box)).toEqual(["C++", "Run", "Copy"]);
+    // The code is drawn as it is without the button: numbered and toned, its text exactly the block's.
+    const pre = box.querySelector(":scope > pre")!;
+    expect(pre.className).toBe("md-code md-lines");
+    expect(pre.textContent).toBe(CPP);
+    expect(box.querySelector(".run")).toHaveAttribute("data-code", CPP);
+    // The page is asked with the block's language as written, and its code.
+    expect(new Set(asked.map((c) => JSON.stringify(c)))).toEqual(new Set([JSON.stringify({ language: "c++", text: CPP })]));
+    // No corner copy button: in the bar, it does not cover the code's first line on a phone.
+    expect(out.querySelector(".md-code-wrap")).toBeNull();
+  });
+
+  it("gives a statement's lone block (no numbers, no copy) the bar too, with only the page's button", () => {
+    const box = dom(`\`\`\`python\n${PY}\n\`\`\``, { codeAction: run }).querySelector(".md-code-box")!;
+    expect(bar(box)).toEqual(["Python", "Run"]);
+    expect(box.querySelector("pre")!.outerHTML).toBe(`<pre class="md-code" data-language="python"><code>${PY}</code></pre>`);
+  });
+
+  it("draws a block as it was where the page gives nothing for its code", () => {
+    for (const source of ["```text\n1 2 3\n```", "```\nplain\n```", "```sql\nSELECT 1;\n```", "Output:\n\n```text\n3\n```"]) {
+      for (const props of [{}, { codeLines: true }, { codeLines: true, copy }]) {
+        expect(dom(source, { ...props, codeAction: run }).innerHTML, source).toBe(dom(source, props).innerHTML);
+      }
+    }
+    // A set of tabs whose languages the page gives nothing for: the tabs as they were.
+    const none: CodeAction = () => null;
+    expect(same(dom(tabs, { copy, codeAction: none }).innerHTML)).toBe(same(dom(tabs, { copy }).innerHTML));
+  });
+
+  it("asks a set of tabs for the chosen tab's code, and puts its button in the bar beside the copy button, outside the tab list", async () => {
+    const user = userEvent.setup();
+    const out = dom(tabs, { copy, codeAction: run });
+    const set = out.querySelector(".markdown > .md-tabs")!;
+    expect(set.classList.contains("md-code-box")).toBe(false);
+    // Run and Copy a group, so a narrow page can put the two under the tabs together (code-run.css).
+    expect(bar(set)).toEqual(["[tabs]", "[Run, Copy]"]);
+    expect(within(screen.getByRole("tablist")).queryByRole("button", { name: "Run" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Run" })).toHaveAttribute("data-code", CPP);
+    await user.click(screen.getByRole("tab", { name: "Python" }));
+    expect(screen.getByRole("button", { name: "Run" })).toHaveAttribute("data-code", PY);
+    await user.click(screen.getByRole("tab", { name: "Java" }));
+    expect(screen.getAllByRole("button", { name: "Run" })).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Run" })).toHaveAttribute("data-code", JAVA);
+    // A tab whose language the page gives nothing for has only the copy button.
+    const sql = dom("```cpp\na\n```\n```sql\nb\n```", { copy, codeAction: run });
+    await user.click(within(sql).getByRole("tab", { name: "SQL" }));
+    expect(bar(sql.querySelector(".md-tabs")!)).toEqual(["[tabs]", "Copy"]);
+  });
+
+  it("gives each block its own button until the code view's chunk is here, then the set one", async () => {
+    vi.resetModules();
+    const fresh = await import("@parikshaa/brand/markdown");
+    const out = render(<fresh.Markdown source={`${tabs}\n\n\`\`\`cpp\nint lone;\n\`\`\``} codeLines copy={copy} codeAction={run} />).container;
+    expect(within(out).getAllByRole("button", { name: "Run" }).map((b) => b.getAttribute("data-code"))).toEqual([CPP, JAVA, PY, "int lone;"]);
+    expect([...out.querySelectorAll(".md-code-box")].map((box) => box.querySelector(".md-code-name")!.textContent)).toEqual(["C++", "Java", "Python", "C++"]);
+    await act(() => fresh.loadCodeView());
+    expect(within(out).getAllByRole("button", { name: "Run" }).map((b) => b.getAttribute("data-code"))).toEqual([CPP, "int lone;"]);
+  });
+
+  it("tells the page the input the text gives just after a block (as a lesson does: past its caption, before its output)", () => {
+    /** The input the page is told for each C++ block, in order. */
+    const given = (source: string) => {
+      asked.length = 0;
+      dom(source, { codeLines: true, copy, codeAction: run });
+      return asked.filter((c) => c.language === "cpp").map((c) => c.input);
+    };
+    const code = `\`\`\`cpp\n${CPP}\n\`\`\``;
+    const input = "Input:\n\n```text\n7\n3 4\n```";
+    const output = "Output:\n\n```text\n49\n```";
+    // As publishing writes it (content-publish.ts lessonBody): the code, its caption, its input, its output.
+    expect(given(`${code}\n\n*Example 1, C++.*\n\n${input}\n\n${output}`)).toEqual(["7\n3 4"]);
+    // With no caption; in a block of no language; for the second of two blocks one after the other, the one it follows.
+    expect(given(`${code}\n\n${input}`)).toEqual(["7\n3 4"]);
+    expect(given(`${code}\n\nInput:\n\n\`\`\`\n5\n\`\`\``)).toEqual(["5"]);
+    expect(given(`\`\`\`cpp\nint a;\n\`\`\`\n\`\`\`cpp\n${CPP}\n\`\`\`\n\n${input}`)).toEqual([undefined, "7\n3 4"]);
+    // None where the text gives none, or gives it otherwise: an output only, two paragraphs before it, a block in a
+    // language, the word in bold on a line with the input.
+    expect(given(`${code}\n\n*Caption.*\n\n${output}`)).toEqual([undefined]);
+    expect(given(`${code}\n\n*Caption.*\n\nMore words.\n\n${input}`)).toEqual([undefined]);
+    expect(given(`${code}\n\nInput:\n\n\`\`\`cpp\n7\n\`\`\``)).toEqual([undefined, undefined]);
+    expect(given(`${code}\n\n**Input:** 7`)).toEqual([undefined]);
+    // Not for a set of tabs: the input after it is one program's, and the set holds several.
+    expect(given(`${tabs}\n\n${input}`)).toEqual([undefined]);
+    // The page is told only what is there: a block with no input is asked about with its language and code alone.
+    expect(Object.keys(asked[0]!)).toEqual(["language", "text"]);
+  });
+
+  it("finds nothing for axe with the buttons in a lesson's code", async () => {
+    const source = `## Code\n\n\`\`\`cpp\n${CPP}\n\`\`\`\n\n*Example 1, C++.*\n\nOutput:\n\n\`\`\`text\n0\n\`\`\`\n\n${tabs}`;
+    const out = dom(source, { headingBase: 1, codeLines: true, copy, codeAction: run });
+    expect(out.querySelectorAll(".run")).toHaveLength(2);
+    expect(await violations(out)).toEqual([]);
+  });
+});
+
 describe("headings", () => {
   const tags = (source: string, headingBase?: number) => [...dom(source, headingBase === undefined ? {} : { headingBase }).querySelectorAll("h1, h2, h3, h4, h5, h6")].map((h) => h.tagName);
 
@@ -742,6 +866,52 @@ describe("pictures and dry runs", () => {
 
   it("draws a dry run's marker as text where the page draws only pictures", () => {
     expect(dom("[[visual:walk]]", { embeds: { media: () => <img alt="" /> } }).innerHTML).toBe('<div class="markdown"><p>[[visual:walk]]</p></div>');
+  });
+});
+
+// Plan D8: withMarkerAlt splices an alt in for a marker with a backslash before each of ` * _ [ ] ( ) < > # ! |. The
+// page draws that character, no backslash, and it opens and closes nothing (marker-alt.test.tsx draws real alts).
+describe("escapes", () => {
+  const p = (source: string, props: Omit<Parameters<typeof Markdown>[0], "source"> = {}) => dom(source, props).querySelector("p")!.innerHTML;
+
+  it("draws each escaped character as itself, with no backslash, and lets it open nothing", () => {
+    const media = vi.fn(() => <img alt="" />);
+    expect(p("\\*not em\\* \\_nor this\\_ \\[no link\\](https://example.org/x) \\`no code\\` \\[\\[img:k\\]\\] \\# \\! \\< \\> \\( \\) \\|", { embeds: { media } })).toBe(
+      "*not em* _nor this_ [no link](https://example.org/x) `no code` [[img:k]] # ! &lt; &gt; ( ) |",
+    );
+    expect(media).not.toHaveBeenCalled();
+  });
+
+  it("keeps an escaped character from closing: bold, italics and a link's label run on past it", () => {
+    expect(p("**a \\* b** and *c \\* d* and _e\\_f_ and [g \\] h](https://example.org/l)")).toBe(
+      '<strong>a * b</strong> and <em>c * d</em> and <em>e_f</em> and <a href="https://example.org/l" target="_blank" rel="noopener noreferrer">g ] h</a>',
+    );
+  });
+
+  it("reads code as written: a backslash in code is a backslash, and an escaped backtick opens no span", () => {
+    expect(p("`a\\*b` and \\`x` y")).toBe("<code>a\\*b</code> and `x` y");
+  });
+
+  it("leaves a backslash before anything else as it is: a lesson's escape sequences, a backslash before a backslash", () => {
+    const text = 'Escape sequences: \\n, \\t, \\" and \\\\ print a newline, a tab, a quote and a backslash (C:\\\\Temp).';
+    expect(dom(text).querySelector("p")!.textContent).toBe(text);
+  });
+
+  it("draws a power's base and a label shown as text without their escapes", () => {
+    expect(p("O\\(n^2\\) and [a\\_b](javascript:x)")).toBe("O(n<sup>2</sup>) and a_b");
+  });
+
+  it("draws an escaped # or > at a line's start as text, not a heading or a quote", () => {
+    expect(dom("\\# not a heading\n\n\\> not a quote").innerHTML).toBe('<div class="markdown"><p># not a heading</p><p>&gt; not a quote</p></div>');
+  });
+
+  it("draws the S0 keyboard lesson's backslash key in bold, as code (it wrote `**Shift + \\**`, which escapes a star now)", () => {
+    for (const file of ["s06-keyboard.md", "s06-keyboard.hg.md"]) {
+      const source = readFileSync(join(__dirname, "../../../../content/launch/S0/hello-world-in-studio/lesson", file), "utf8");
+      const out = dom(source);
+      expect(out.innerHTML, file).toContain("<strong>Shift + <code>\\</code></strong>");
+      expect(out.textContent, file).not.toContain("*");
+    }
   });
 });
 

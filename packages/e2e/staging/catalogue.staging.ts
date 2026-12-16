@@ -53,7 +53,7 @@ const CHECKS: readonly { name: string; title: string }[] = [
   { name: "problems", title: "every problem has its question, and its editorial locked to a signed-out reader" },
   { name: "viz", title: "no dry-run marker line is left in any text" },
   { name: "hinglish", title: "every item is served in Hinglish when asked" },
-  { name: "visuals", title: "every lesson serves its dry-run and table documents" },
+  { name: "visuals", title: "every lesson serves its dry-run documents (a table stays a table)" },
   { name: "media", title: "every picture answers" },
 ];
 

@@ -7,9 +7,14 @@ import {
   ChevronRight,
   ClipboardList,
   Gauge,
-  GraduationCap,
+  BookOpen,
+  MessageSquare,
+  Settings,
+  ShoppingBag,
+  Cpu,
   School,
   TrendingUp,
+  Trophy,
   BriefcaseBusiness,
   KeyRound,
   KeySquare,
@@ -53,8 +58,9 @@ import { ThemeSwitch, useTheme, type Theme } from "./components/ThemeSwitch.tsx"
 import { useConsoleLanguage } from "./language.ts";
 import { OrgSignInPanel, TwoFactorPanel } from "./components/Security.tsx";
 // A type only: the content kit itself loads with the practice chunk (F4-A11).
-import type { Allowed } from "./components/content-kit.tsx";
+import type { Allowed } from "./components/admin-kit.tsx";
 import { remembered, SignIn } from "./components/SignIn.tsx";
+import { groupTabs, LEARN_GROUPS, type LearnGroup } from "./learn-nav.ts";
 
 /** The practice site's admin is opened by few, so it loads when opened. */
 /** The tour, taken once or twice by each account, likewise. */
@@ -70,6 +76,8 @@ const InterviewsPanel = lazy(() => import("./components/Interviews.tsx").then((m
 const PlacementPanel = lazy(() => import("./components/Placement.tsx").then((m) => ({ default: m.PlacementPanel })));
 const JobTestDrawer = lazy(() => import("./components/JobTest.tsx").then((m) => ({ default: m.JobTestDrawer })));
 const PracticePanel = lazy(() => import("./components/Practice.tsx").then((m) => ({ default: m.PracticePanel })));
+/** Proctored contests (docs/learn/CONTEST.md §3.3): their own chunk, with their client. */
+const ContestsPanel = lazy(() => import("./components/Contests.tsx").then((m) => ({ default: m.ContestsPanel })));
 
 type View =
   | { readonly name: "home" }
@@ -80,7 +88,8 @@ type View =
   | { readonly name: "questions"; readonly examId: string }
   | { readonly name: "review"; readonly examId: string; readonly attemptId: string }
   | { readonly name: "bank" }
-  | { readonly name: "practice" }
+  | { readonly name: "practice"; readonly group?: LearnGroup }
+  | { readonly name: "contests" }
   | { readonly name: "insights" }
   | { readonly name: "placement" }
   | { readonly name: "interviews" }
@@ -253,6 +262,8 @@ function Console({
     if (cameBySso && me.data !== undefined) remembered.setSsoOrg({ id: me.data.organisation.id, name: me.data.organisation.name });
   }, [cameBySso, me.data]);
   const can = (permission: string) => me.data?.permissions.includes(permission) ?? false;
+  // Who sees which of the practice site's pages (learn-nav.ts), as the panel itself decides.
+  const learnCan = { content: can("content:read"), read: can("exam:read"), manage: can("org:manage"), learners: can("attempt:read") };
   // A Learn-content step (P06): given; waiting on a confirmed address, or on
   // two-step sign-in (D32): turning it on, or signing in again with it when it
   // is on but this session never used it; or not this role's.
@@ -454,11 +465,12 @@ function Console({
   useCommandKey(useCallback(() => setSearching(true), []));
   const actionFailure = [grade.error, assess.error, voidAttempt.error].find((e) => e !== null);
 
+  const learnSeen = can("content:read") && LEARN_GROUPS.some((g) => groupTabs(g.id, learnCan).length > 0);
   const tabs: readonly {
     readonly view: View;
     readonly label: string;
     readonly permission: string;
-    readonly group: "assess" | "org";
+    readonly group: "assess" | "learn" | "org";
     readonly icon: LucideIcon;
   }[] = [
     { view: { name: "bank" }, label: "Question bank", permission: "exam:read_key", group: "assess", icon: Library },
@@ -468,8 +480,17 @@ function Console({
     { view: { name: "interviews" }, label: "Interviews", permission: "attempt:review", group: "assess", icon: Video },
     { view: { name: "ai-interviews" }, label: "AI interviews", permission: "attempt:review", group: "assess", icon: Bot },
     { view: { name: "classes" }, label: "Classes", permission: "exam:read", group: "assess", icon: School },
-    // Learn content has its own permissions (P06): its writers and reviewers see the practice site, and nothing of the exams.
-    { view: { name: "practice" }, label: "Practice", permission: "content:read", group: "assess", icon: GraduationCap },
+    // The practice site's admin, grouped as ADMIN-PANEL §2 (learn-nav.ts). Learn content has its own
+    // permissions (P06): its writers and reviewers see these, and nothing of the exams; a group shows
+    // when one of its pages is theirs. Proctored contests (CONTEST.md §5.1) keep their own page.
+    // The proctored contests sit under Learn only beside a Learn page this person sees; an
+    // invigilator or viewer, with contest:read and no content:read, keeps them under Assess.
+    ...LEARN_GROUPS.flatMap((g) => [
+      ...(g.id === "contests" ? [{ view: { name: "contests" } as View, label: "Contests", permission: "contest:read", group: learnSeen ? ("learn" as const) : ("assess" as const), icon: Trophy }] : []),
+      ...(groupTabs(g.id, learnCan).length === 0
+        ? []
+        : [{ view: { name: "practice", group: g.id } as View, label: g.label, permission: "content:read", group: "learn" as const, icon: LEARN_ICON[g.id] }]),
+    ]),
     { view: { name: "staff" }, label: "Staff", permission: "staff:manage", group: "org", icon: Users },
     { view: { name: "keys" }, label: "API keys", permission: "apikey:manage", group: "org", icon: KeySquare },
     { view: { name: "usage" }, label: "Spend", permission: "usage:read", group: "org", icon: Gauge },
@@ -481,6 +502,8 @@ function Console({
   ];
 
   const section = SECTION_OF[view.name];
+  /** The sidebar entry a view is under: for the practice site, its group's too. */
+  const isSection = (target: View) => section === target.name && (target.name !== "practice" || (view.name === "practice" && view.group === target.group));
   // An exam with unsaved changes asks before it is left.
   const [editorDirty, setEditorDirty] = useState(false);
   const [leaving, setLeaving] = useState<View | null>(null);
@@ -496,8 +519,8 @@ function Console({
     <button
       key={label}
       type="button"
-      className={`nav-item${section === target.name ? " active" : ""}`}
-      aria-current={section === target.name ? "page" : undefined}
+      className={`nav-item${isSection(target) ? " active" : ""}`}
+      aria-current={isSection(target) ? "page" : undefined}
       data-tour={target.name}
       onClick={() => go(target)}
     >
@@ -563,6 +586,8 @@ function Console({
             <p className="nav-group">{t("Assess")}</p>
             {navItem({ name: "exams" }, "Exams", ClipboardList)}
             {visible.filter((tab) => tab.group === "assess").map((tab) => navItem(tab.view, tab.label, tab.icon))}
+            {visible.some((tab) => tab.group === "learn") ? <p className="nav-group">{t("Learn")}</p> : null}
+            {visible.filter((tab) => tab.group === "learn").map((tab) => navItem(tab.view, tab.label, tab.icon))}
             {visible.some((tab) => tab.group === "org") ? <p className="nav-group">{t("Organisation")}</p> : null}
             {visible.filter((tab) => tab.group === "org").map((tab) => navItem(tab.view, tab.label, tab.icon))}
             {me.data?.operator === true ? (
@@ -603,7 +628,7 @@ function Console({
                 Exams
               </button>
             ) : (
-              <span>{visible.find((tab) => tab.view.name === section)?.label ?? OTHER_PAGES[section] ?? ""}</span>
+              <span>{t(visible.find((tab) => isSection(tab.view))?.label ?? OTHER_PAGES[section] ?? "")}</span>
             )}
             {onExam ? (
               <>
@@ -693,7 +718,7 @@ function Console({
 
         <main className="content">
           {me.data?.emailVerified === false && me.data.email !== null && emailVerified !== "done" ? <ConfirmEmail client={client} email={me.data.email} /> : null}
-          <PageFrame title={t(pageTitle(view, examTitle))} note={t(PAGE_NOTE[view.name])}>
+          <PageFrame title={t(pageTitle(view, examTitle))} note={t(view.name === "practice" && view.group !== undefined ? PRACTICE_NOTE[view.group] : PAGE_NOTE[view.name])}>
             {view.name === "home" ? (
               <Home
                 dashboard={dashboard.data}
@@ -991,7 +1016,11 @@ function Console({
             {view.name === "practice" ? (
               <Suspense fallback={<SkeletonRows rows={5} columns={3} label="Loading the practice site…" />}>
                 <PracticePanel
+                  key={view.group}
                   client={client}
+                  t={t}
+                  {...(view.group === undefined ? {} : { group: view.group })}
+                  {...(can("contest:read") ? { onProctoredContests: () => go({ name: "contests" }) } : {})}
                   can={{
                     manage: can("org:manage"),
                     write: can("exam:write"),
@@ -1002,6 +1031,11 @@ function Console({
                     content: { read: can("content:read"), edit: contentStep("content:edit"), publish: contentStep("content:publish") },
                   }}
                 />
+              </Suspense>
+            ) : null}
+            {view.name === "contests" ? (
+              <Suspense fallback={<SkeletonRows rows={5} columns={5} label="Loading contests…" />}>
+                <ContestsPanel client={client} />
               </Suspense>
             ) : null}
             {view.name === "staff" && me.data !== undefined ? <StaffPanel client={client} selfId={me.data.id} /> : null}
@@ -1077,6 +1111,17 @@ function Console({
   );
 }
 
+const LEARN_ICON: Record<LearnGroup, LucideIcon> = {
+  content: BookOpen,
+  learners: Users,
+  commerce: ShoppingBag,
+  community: MessageSquare,
+  contests: Trophy,
+  ai: Cpu,
+  analytics: TrendingUp,
+  system: Settings,
+};
+
 /** Which sidebar entry a view belongs under. */
 const SECTION_OF: Record<View["name"], View["name"]> = {
   home: "home",
@@ -1092,6 +1137,7 @@ const SECTION_OF: Record<View["name"], View["name"]> = {
   report: "exams",
   bank: "bank",
   practice: "practice",
+  contests: "contests",
   insights: "insights",
   placement: "placement",
   interviews: "interviews",
@@ -1134,7 +1180,9 @@ function pageTitle(view: View, examTitle: (id: string) => string): string {
     case "bank":
       return "Question bank";
     case "practice":
-      return "Practice";
+      return LEARN_GROUPS.find((g) => g.id === view.group)?.label ?? "Practice";
+    case "contests":
+      return "Contests";
     case "insights":
       return "Insights";
     case "placement":
@@ -1173,6 +1221,18 @@ function pageTitle(view: View, examTitle: (id: string) => string): string {
 const PAGE_FALLBACK = { candidates: "Schedule and invite", results: "Results and exports", live: "Live sitting" } as const;
 
 /** One line under each page's title: what the page is for. */
+/** Each Learn group's own note (learn-nav.ts), under its title. */
+const PRACTICE_NOTE: Record<LearnGroup, string> = {
+  content: "Problems, tracks, lessons and the problem of the day: drafted, reviewed, then published to learners.",
+  learners: "Who is learning on your site, and how far each has got.",
+  commerce: "Plus, coupons and sales, campus seats and the coin store.",
+  community: "Discussion, interview experiences, companies and success stories.",
+  contests: "Practice contests on your site: open to every learner, not proctored.",
+  ai: "How well Sahayak, the AI tutor, answers: scored against set cases.",
+  analytics: "From sign-up to purchase on your site, who comes back, and each day's numbers.",
+  system: "Your site's address, its welcome, who may sign up, how they sign in, Learn's screens and the banner above its pages.",
+};
+
 /** Breadcrumb labels for the pages not in the sidebar's permission-gated list. */
 const OTHER_PAGES: Partial<Record<View["name"], string>> = { home: "Home", gallery: "Design system", account: "Account" };
 
@@ -1190,6 +1250,7 @@ const PAGE_NOTE: Record<View["name"], string> = {
   report: "One candidate's result, sections, standing and answers, with the follow-ups apart. Ready to print or save as a PDF.",
   bank: "Questions filed by topic and difficulty, to draw exams from. Import from a spreadsheet or a Word paper.",
   practice: "A practice site for your learners: problems from the bank, contests, and their progress. Nothing there is an exam.",
+  contests: "Proctored coding contests: set one up, watch it live, review what proctoring recorded, publish the results, and download every detail.",
   insights: "Candidates across every test, lined up by roll number, and the questions worth a second look.",
   placement: "Your students, entered once, and every company's drive: who is eligible, the test, each round and the offers.",
   interviews: "Interviews with a video call and a shared code editor: watch the candidate type, keep notes, score it.",

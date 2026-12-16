@@ -21,8 +21,10 @@
  *   packages/api/dist/starter-packs.js. Run "npm run build" first, and again after changing a pack;
  * - titles, per content type, ignoring case, in English and in each translation.
  *
- * It prints every clash with the files involved (and the pack, for a pack's address) and exits 1 when there is one,
- * 2 when it cannot read the content or the build, and 0 when every slug and title is used once.
+ * Stage folders and the folders in them may be symbolic links (a scratch copy that links the stages it does not
+ * change): they are followed. It prints every clash with the files involved (and the pack, for a pack's address) and
+ * exits 1 when there is one, 2 when it cannot read the content or the build or finds no item at all (the wrong
+ * folder is never a pass), and 0 when every slug and title is used once.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
@@ -42,12 +44,23 @@ export function childSlug(lesson, suffix) {
 /** "parikshaa.content/dsa-problem@1" → "dsa-problem". */
 const typeOf = (schema) => /^parikshaa\.content\/([a-z-]+)@\d+$/.exec(String(schema ?? ""))?.[1] ?? null;
 
+/** A folder entry is a folder, or a symbolic link to one. */
+function isFolder(dir, entry) {
+  if (entry.isDirectory()) return true;
+  if (!entry.isSymbolicLink()) return false;
+  try {
+    return statSync(join(dir, entry.name)).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
 /** Every item.json under a stage folder, in a stable order (test folders hold no items). */
 function itemFiles(dir) {
   const out = [];
   for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) {
+    if (isFolder(dir, entry)) {
       if (entry.name === "tests" || entry.name === "node_modules" || entry.name.startsWith(".")) continue;
       out.push(...itemFiles(path));
     } else if (entry.name === "item.json") out.push(path);
@@ -64,7 +77,7 @@ function itemFiles(dir) {
  */
 export function findDuplicates(root, options = {}) {
   const stages = readdirSync(root, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && !e.name.startsWith("."))
+    .filter((e) => isFolder(root, e) && !e.name.startsWith("."))
     .map((e) => e.name)
     .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
   /** @type {Map<string, { kind: string, key: string, uses: { stage: string, file: string, what: string }[] }>} */
@@ -155,6 +168,10 @@ async function main(argv) {
   const summary = `${found.items} items in ${found.stages.join(", ") || "no stages"}, and ${addresses} addresses of the starter packs ${packs.map((p) => p.name).join(", ")}: ${found.clashes.length} duplicate${found.clashes.length === 1 ? "" : "s"}`;
   if (found.unreadable.length > 0) {
     console.error(`${summary}, ${found.unreadable.length} unreadable`);
+    return 2;
+  }
+  if (found.items === 0) {
+    console.error(`${summary}: no item found, so nothing was checked. Give the folder that holds the stage folders (content/launch).`);
     return 2;
   }
   if (found.clashes.length > 0) {

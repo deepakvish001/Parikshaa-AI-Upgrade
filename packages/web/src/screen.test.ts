@@ -30,6 +30,8 @@ describe("sharing the screen", () => {
     const ask = stubDisplay(async () => stream);
     const share = await shareScreen();
     expect(currentShare()).toBe(share);
+    // A contest's screen pictures read the stream (proctor/screen-snapshots.ts); a hiring exam never does.
+    expect(share.stream).toBe(stream);
     expect(ask).toHaveBeenCalledWith(expect.objectContaining({ audio: false, selfBrowserSurface: "exclude", video: expect.objectContaining({ displaySurface: "monitor" }) }));
   });
 

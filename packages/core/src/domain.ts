@@ -199,13 +199,13 @@ export type CodeChecker =
 
 /** How long and how much memory a program may take on each test. */
 export interface CodeLimits {
-  /** Per test; the judge's for every language (the largest of `timeMsByLanguage`, for a published content item). */
+  /** Per test; the judge's for a language without its own in `timeMsByLanguage` (for a published content item, the largest of them). */
   readonly timeMs?: number;
   readonly memoryMb?: number;
   /**
    * Each language's own time limit per test (plan P35g: a content item's `limits.time_ms`, one for each language it
-   * offers), what Learn shows for the language a learner chose (P35u). Only languages the question offers. `timeMs`
-   * stays the largest, which the judge uses until it reads these.
+   * offers): what the judge runs that language with (`limitsFor`, code.ts) and Learn shows for the language a learner
+   * chose (P35u). Only languages the question offers. `timeMs` stays the largest.
    */
   readonly timeMsByLanguage?: Readonly<Record<string, number>>;
 }
@@ -299,6 +299,13 @@ export interface ExamPolicy {
    * person reads.
    */
   readonly cutoff?: ExamCutoff;
+  /**
+   * "contest": a proctored coding contest's exam (docs/learn/CONTEST.md §1.1), made and changed only from the console's
+   * Contests section (exam_contests, migration 0091). Its code is run and submitted through the contest's own routes,
+   * which judge its stored tests fairly, count durably and keep its board; the older candidate code routes refuse it,
+   * and so does every exam-side change. Absent: "exam", every other exam, which nothing here changes.
+   */
+  readonly mode?: "exam" | "contest";
 }
 
 /**
@@ -334,8 +341,10 @@ export interface ProctoringPolicy {
   /**
    * Secure mode (docs/LAUNCH-PLAN.md, F1 Hire): the candidate shares their
    * whole screen for the whole sitting, and a second screen connected is
-   * recorded. Nothing of the screen is captured or kept: only that sharing
-   * stopped or started, and when.
+   * recorded. On its own nothing of the screen is captured or kept: only that
+   * sharing stopped or started, and when. With {@link screenSnapshotEverySeconds}
+   * (a contest's Strict and Maximum presets, docs/learn/CONTEST.md §6.5), a
+   * picture of the shared screen is taken too, and the candidate's notice says so.
    */
   readonly screenShare?: boolean;
   /**
@@ -344,6 +353,32 @@ export interface ProctoringPolicy {
    * that it was heard, and when.
    */
   readonly audio?: boolean;
+  // --- a proctored contest's (docs/learn/CONTEST.md §4.2, §6.1-§6.3; presets in contest.ts) ---------------------
+  /**
+   * Ask for full screen and record leaving it. `autoSubmitAfter`: the attempt is submitted at this many counted exits
+   * (contest.ts countedExit: an exit the page expected, a permission prompt's, is not counted); null for never. The
+   * candidate's notice says so, and an invigilator may reopen it.
+   */
+  readonly fullscreen?: { readonly enforce: boolean; readonly autoSubmitAfter: number | null };
+  /** "record": copies and pastes are recorded; "block_outside": a paste of anything not copied inside the page is refused. */
+  readonly clipboard?: "record" | "block_outside";
+  /** Refuse right-click, drag and drop, print and the developer-tools keys, and record each try. */
+  readonly blockKeys?: boolean;
+  /** Record developer tools opened, as the window's size gives it away in full screen. */
+  readonly devtools?: boolean;
+  /**
+   * Check the webcam's picture on the candidate's own device for no face, more than one, or one turned away; a photo
+   * is taken when it finds one. No frame leaves the device for the check.
+   */
+  readonly faceCheck?: boolean;
+  /** A picture of the shared screen every this many seconds, and on leaving the page; needs {@link screenShare}. Null: none. */
+  readonly screenSnapshotEverySeconds?: number | null;
+  /** A second screen: "flag" records it; "require" also keeps the contest from starting while one is connected. */
+  readonly singleScreen?: "flag" | "require";
+  /** One device at a time (the session lock): a second is refused, or takes over on the record. */
+  readonly singleDevice?: boolean;
+  /** A phone as a second camera on the desk, a photo every this many seconds; null or absent: none. */
+  readonly thirdEye?: { readonly everySeconds: number } | null;
 }
 
 /**
@@ -594,6 +629,23 @@ export type ExamEvent =
       readonly attemptId: AttemptId;
       readonly noticeVersion: number;
       readonly noticeHash: string;
+    }
+  | {
+      /**
+       * A parent or guardian agreed, by a one-time link sent to them, to a
+       * learner under 18 taking a proctored contest (DPDP Act, s.9; owner,
+       * 8 Dec 2026; docs/learn/CONTEST.md §12.2). Recorded when the lobby
+       * makes the attempt, before anything the candidate does. `noticeHash`
+       * is the SHA-256 of the guardian's notice exactly as shown to them;
+       * `channel` is how their link reached them. Their name and contact stay
+       * off the chain: they are personal data, erasable, kept with staff.
+       */
+      readonly type: "guardian_consent_given";
+      readonly attemptId: AttemptId;
+      readonly noticeVersion: number;
+      readonly noticeHash: string;
+      readonly channel: "email" | "phone";
+      readonly agreedAt: Timestamp;
     }
   | {
       /**

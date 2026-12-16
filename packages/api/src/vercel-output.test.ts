@@ -28,12 +28,13 @@ function route(routes: readonly VercelRoute[], path: string, files: ReadonlySet<
     if (m === null) continue;
     Object.assign(headers, r.headers ?? {});
     if (r.continue === true) continue;
+    if (r.status !== undefined) return { headers, dest: null, status: r.status };
     return { headers, dest: r.dest!.replace("$1", m[1] ?? ""), afterFiles: filesystem };
   }
   return { headers, dest: null };
 }
 
-const FILES = new Set(["/index.html", "/assets/app-1a2b.js", "/sw.js", "/console/index.html", "/console/assets/console-9f.js"]);
+const FILES = new Set(["/index.html", "/assets/app-1a2b.js", "/sw.js", "/console/index.html", "/console/assets/console-9f.js", "/proctor-model/tiny_face_detector_model.bin"]);
 
 describe("the Vercel routes", () => {
   const { routes } = vercelConfig(API);
@@ -55,6 +56,19 @@ describe("the Vercel routes", () => {
     expect(JSON.stringify(vercelConfig(API))).not.toMatch(/[0-9a-f]{64}/);
   });
 
+  it("let the CDN keep one API answer, a Learn picture at its open address, and no signed one (plan P23, F3-A5)", () => {
+    const sha = "0123456789abcdef".repeat(4);
+    for (const name of [`${sha}.webp`, `${sha}-800.webp`]) {
+      const open = routes.find((r) => r.dest !== undefined && new RegExp(r.src!).test(`/api/learn-media/${name}`))!;
+      expect(route(routes, `/api/learn-media/${name}`, FILES).dest).toBe(`${API}/api/learn-media/${name}`);
+      expect(open.headers).toEqual({ "x-vercel-enable-rewrite-caching": "1" });
+      expect(open.transforms).toEqual([{ type: "request.headers", op: "set", target: { key: EDGE_HEADER }, args: `$${EDGE_SECRET_ENV}`, env: [EDGE_SECRET_ENV] }]);
+    }
+    for (const path of [`/api/learn-media/s/${sha}.webp`, `/api/learn-media/${sha}.png`, `/api/learn-media/${sha.toUpperCase()}.webp`, `/api/learn-media/${sha}.webp/x`, "/api/learn-media/"]) {
+      expect(route(routes, path, FILES), path).toMatchObject({ dest: `${API}${path}`, headers: { "x-vercel-enable-rewrite-caching": "0" } });
+    }
+  });
+
   it("serve built files, and each client's shell for its deep links", () => {
     expect(route(routes, "/assets/app-1a2b.js", FILES).dest).toBe("/assets/app-1a2b.js");
     expect(route(routes, "/console/assets/console-9f.js", FILES).dest).toBe("/console/assets/console-9f.js");
@@ -74,6 +88,13 @@ describe("the Vercel routes", () => {
     expect(route(routes, "/practice/nit", FILES).headers["content-security-policy"]).toContain("https://*.razorpay.com");
     expect(route(routes, "/console/assets/console-9f.js", FILES).headers["cache-control"]).toBe("public, max-age=31536000, immutable");
     expect(route(routes, "/index.html", FILES).headers["cache-control"]).toBeUndefined();
+  });
+
+  it("serve the face check's model as files kept a year, and a missing one as a 404, never the page's shell", () => {
+    const found = route(routes, "/proctor-model/tiny_face_detector_model.bin", FILES);
+    expect(found.dest).toBe("/proctor-model/tiny_face_detector_model.bin");
+    expect(found.headers["cache-control"]).toBe("public, max-age=31536000, immutable");
+    expect(route(routes, "/proctor-model/no-such-weights.bin", FILES)).toMatchObject({ dest: null, status: 404 });
   });
 
   it("keep staging out of search engines on every response, pages, files and the API alike, and leave production indexed", () => {

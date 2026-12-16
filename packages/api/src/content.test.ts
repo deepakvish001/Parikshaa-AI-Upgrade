@@ -95,7 +95,6 @@ describe("taking a pack in", () => {
   it("adds the SQL track once, and a learner's query is judged on SQLite", async () => {
     const before = (await call("GET", owner, "/practice-admin/starter-packs")).json().packs;
     expect(before.map((p: { name: string; imported: boolean }) => [p.name, p.imported])).toEqual([
-      ["cs-fundamentals", false],
       ["sql-starter", false],
       ["dsa-starter", false],
     ]);
@@ -163,19 +162,10 @@ describe("taking a pack in", () => {
     expect(editorial).toContain("## Optimal");
   }, 120_000);
 
-  it("adds CS fundamentals as lessons, questions and a track by subject", async () => {
-    const added = await call("POST", owner, "/practice-admin/starter-packs/cs-fundamentals");
-    expect(added.statusCode, added.payload).toBe(201);
-    expect(added.json()).toMatchObject({ track: "cs-fundamentals", problems: 80 });
-    const track = (await call("GET", null, "/practice/nit-practice/tracks/cs-fundamentals")).json();
-    expect(track.modules.map((m: { title: string }) => m.title)).toEqual(CS_FUNDAMENTALS.subjects.map((s) => s.name));
-    const first = track.modules[0].items[0];
-    expect(first.kind).toBe("lesson");
-    const lesson = (await call("GET", null, `/practice/nit-practice/lessons/${first.slug}`)).json();
-    expect(lesson.body).toContain("## What is a process in operating systems?");
-    const problem = track.modules[0].items[1];
-    const view = (await call("GET", null, `/practice/nit-practice/problems/${problem.slug}`)).json();
-    expect(view.question.kind).toBe("mcq");
-    expect(view.question.options).toHaveLength(4);
+  it("no longer offers CS fundamentals' theory MCQs: only coding packs and the chapters' own MCQs (15 Dec 2026)", async () => {
+    const packs = (await call("GET", owner, "/practice-admin/starter-packs")).json().packs as { name: string }[];
+    expect(packs.map((p) => p.name)).not.toContain("cs-fundamentals");
+    expect((await call("POST", owner, "/practice-admin/starter-packs/cs-fundamentals")).statusCode).toBe(400);
+    expect((await call("GET", null, "/practice/nit-practice/tracks/cs-fundamentals")).statusCode).toBe(404);
   }, 60_000);
 });

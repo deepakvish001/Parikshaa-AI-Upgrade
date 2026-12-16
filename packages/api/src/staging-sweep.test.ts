@@ -120,10 +120,10 @@ describe("staging sweep: Hinglish, asked for on every item (?textLang=hi-Latn)",
   });
 });
 
-describe("staging sweep: visual documents (1,798 in the launch course)", () => {
-  it("counts the repository's: a lesson's section visuals, and a problem's with its editorial", async () => {
+describe("staging sweep: dry-run documents (112 lessons' and one a problem's in the launch course)", () => {
+  it("counts the repository's: a lesson's section dry runs (a table stays a table, with no document), and a problem's with its editorial", async () => {
     const check = await checkOf({ textLang: false });
-    expect(check("visuals").numbers).toMatchObject({ repoLessonVisuals: 2, repoProblemVisuals: 1, repoVisuals: 3 });
+    expect(check("visuals").numbers).toMatchObject({ repoLessonVisuals: 1, repoProblemVisuals: 1, repoVisuals: 2 });
   });
 
   it("waits while no lesson serves visuals (before lane 3A), and fails then when they are required", async () => {
@@ -135,13 +135,13 @@ describe("staging sweep: visual documents (1,798 in the launch course)", () => {
     expect((await checkOf({ textLang: false, lessonVisuals: 0 }))("visuals")).toMatchObject({ state: "waiting", failures: [] });
     const required = (await checkOf({ textLang: false, lessonVisuals: 0 }, { expectVisuals: true }))("visuals");
     expect(required.state).toBe("fail");
-    expect(required.failures).toEqual(["hello: 0 visuals served, the repository has 2"]);
+    expect(required.failures).toEqual(["hello: 0 visuals served, the repository has 1"]);
   });
 
-  it("passes a lesson serving as many as its sections have, and fails one serving fewer", async () => {
-    expect((await checkOf({ textLang: false, lessonVisuals: 2 }))("visuals").state).toBe("pass");
-    const short = (await checkOf({ textLang: false, lessonVisuals: 1 }))("visuals");
-    expect(short.state).toBe("fail");
-    expect(short.failures).toEqual(["hello: 1 visuals served, the repository has 2"]);
+  it("passes a lesson serving as many as its sections have dry runs, and fails one serving another count (its table as one too)", async () => {
+    expect((await checkOf({ textLang: false, lessonVisuals: 1 }))("visuals").state).toBe("pass");
+    const extra = (await checkOf({ textLang: false, lessonVisuals: 2 }))("visuals");
+    expect(extra.state).toBe("fail");
+    expect(extra.failures).toEqual(["hello: 2 visuals served, the repository has 1"]);
   });
 });

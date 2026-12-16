@@ -1,4 +1,4 @@
-import type { CodeChecker, CodeQuestion, CodeTest } from "./domain.js";
+import type { CodeChecker, CodeLimits, CodeQuestion, CodeTest } from "./domain.js";
 import { functionChecker, programFor, RESULT_MARKER, starterFor } from "./signature.js";
 
 /**
@@ -63,6 +63,21 @@ export const languagesOf = (question: CodeQuestion): readonly string[] =>
  * whether the question keeps its tests inline or in storage (`storedTests`).
  */
 export const sampleTests = (question: CodeQuestion): readonly CodeTest[] => question.storedTests?.samples ?? (question.tests ?? []).filter((t) => !t.hidden);
+
+/**
+ * The limits a program in `language` runs with (plan P35g): that language's own time per test when the question gives
+ * one (`timeMsByLanguage`, a content item's `limits.time_ms`), else `timeMs`; the memory as given. Only what is set:
+ * the runner's defaults hold for the rest. From a question or from its limits; the judge's request for the practice
+ * and exam paths, and the time limit Learn shows for the language chosen (P35u).
+ */
+export function limitsFor(source: CodeQuestion | CodeLimits | undefined, language: string): Pick<CodeLimits, "timeMs" | "memoryMb"> {
+  const limits = source !== undefined && "kind" in source ? source.limits : source;
+  if (limits === undefined) return {};
+  const byLanguage = limits.timeMsByLanguage;
+  const own = byLanguage !== undefined && Object.hasOwn(byLanguage, language) ? byLanguage[language] : undefined;
+  const timeMs = typeof own === "number" ? own : limits.timeMs;
+  return { ...(timeMs === undefined ? {} : { timeMs }), ...(limits.memoryMb === undefined ? {} : { memoryMb: limits.memoryMb }) };
+}
 
 /** Whether a code question has tests to judge by, inline or in storage. */
 export const hasTests = (question: CodeQuestion): boolean => (question.tests ?? []).length > 0 || (question.storedTests?.count ?? 0) > 0;

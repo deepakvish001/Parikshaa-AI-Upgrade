@@ -47,7 +47,7 @@ describe("pictures (F3 §3.2)", () => {
     expect(schemaProblems("mcq", mcqItem({ media: Array.from({ length: 21 }, (_, i) => ({ ...picture, key: `fig-${i}` })) }))).toEqual(["media: must NOT have more than 20 items"]);
   });
 
-  it("takes an MCQ's images as bundle files or library pictures, never both, at most 4; the upload still refuses them (MCQ_IMAGES_PASS)", () => {
+  it("takes an MCQ's images as bundle files or library pictures, never both, at most 4; gate 2 passes them since the upload keeps pictures (P18)", () => {
     const alt = "Sales of the stall by month, as bars.";
     expect(schemaProblems("mcq", mcqItem({ images: [{ file: "chart.png", alt }] }))).toEqual([]);
     expect(schemaProblems("mcq", mcqItem({ images: [{ media: LIBRARY_PICTURE(9), alt }] }))).toEqual([]);
@@ -55,7 +55,7 @@ describe("pictures (F3 §3.2)", () => {
     expect(schemaProblems("mcq", mcqItem({ images: [{ alt }] })).join("\n")).toMatch(/images\[0\]: must match exactly one schema in oneOf/);
     expect(schemaProblems("mcq", mcqItem({ images: Array.from({ length: 5 }, (_, i) => ({ file: `c${i}.png`, alt })) }))).toEqual(["images: must NOT have more than 4 items"]);
     for (const image of [{ file: "chart.png", alt }, { media: LIBRARY_PICTURE(9), alt }]) {
-      expect(ruleProblems("mcq", mcqItem({ images: [image] })).errors).toEqual([expect.stringMatching(/^images: pictures in an upload are not taken yet/)]);
+      expect(ruleProblems("mcq", mcqItem({ images: [image] })).errors).toEqual([]);
     }
   });
 

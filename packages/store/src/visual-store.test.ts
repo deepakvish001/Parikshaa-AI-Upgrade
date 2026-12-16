@@ -158,6 +158,20 @@ describe("VisualStore (migration 0081)", () => {
     ]);
   });
 
+  it("leaves the rows it is asked to keep as they are, doc and version, and removes the rest the set does not give", async () => {
+    await store.replaceFor(sql, A, PROBLEM, ITEM, [visual("walk"), visual("old"), visual("drop")], at());
+    const before = Object.fromEntries((await rows()).map((r) => [r.visual_key, r]));
+    // Re-projecting v1 with walk's doc not built for what it holds now: walk is kept, old written, drop gone.
+    expect(await store.replaceFor(sql, A, PROBLEM, ITEM, [visual("old", { hash: HASH(8) })], at(), ["walk"])).toEqual({ written: ["old"], removed: ["drop"], unchanged: [] });
+    const after = Object.fromEntries((await rows()).map((r) => [r.visual_key, r]));
+    expect(Object.keys(after).sort()).toEqual(["old", "walk"]);
+    expect(after.walk).toEqual(before.walk);
+    expect((await store.one(A, PROBLEM, "walk"))?.doc).toEqual(visual("walk").doc);
+    // A key both given and kept is a caller's bug: refused before anything is written.
+    await expect(store.replaceFor(sql, A, PROBLEM, ITEM, [visual("walk")], at(), ["walk"])).rejects.toThrow(/"walk" is both given and kept/);
+    expect(Object.keys(Object.fromEntries((await rows()).map((r) => [r.visual_key, r]))).sort()).toEqual(["old", "walk"]);
+  });
+
   it("runs in the caller's transaction: a publish that fails later, or a visual the database refuses, leaves the live version as it was", async () => {
     await store.replaceFor(sql, A, PROBLEM, ITEM, [visual("walk"), visual("old")], at());
     const before = await rows();

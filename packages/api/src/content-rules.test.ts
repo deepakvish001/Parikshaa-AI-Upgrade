@@ -59,12 +59,9 @@ describe("gate 2 after the visual and picture rules moved out", () => {
     });
   });
 
-  it("still refuses an MCQ with pictures (MCQ_IMAGES_PASS), after its other problems", () => {
+  it("takes an MCQ with pictures since the upload keeps them (P18), and names its other problems", () => {
     expect(ruleProblems("mcq", mcqItem({ correct: 4, images: [{ file: "chart.png", alt: "Sales of the stall by month." }] }))).toEqual({
-      errors: [
-        "correct is past the last option",
-        "images: pictures in an upload are not taken yet (the platform does not store them from a bundle); write the question without one, or add it in the console after publishing",
-      ],
+      errors: ["correct is past the last option"],
       warnings: [ONE_LANGUAGE],
     });
   });

@@ -151,7 +151,8 @@ describe("Learn v2's shell", () => {
     expect(window.location.pathname).toBe(`/practice/${SITE}/roadmap`);
     expect(screen.getByRole("heading", { level: 1, name: "Roadmaps" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Role roadmap you can follow" })).toBeInTheDocument();
-    expect(screen.getByText("Step 2 connects this to real data.")).toBeInTheDocument();
+    expect(screen.getByText("This part opens soon. Until then, Today has your next step.")).toBeInTheDocument();
+    expect(screen.queryByText(/Step 2 connects/)).toBeNull();
     expect(screen.getByRole("main")).toHaveFocus();
     expect(within(sideNav()).getByRole("link", { name: "Roadmaps" })).toHaveAttribute("aria-current", "page");
     expect(screen.queryByRole("complementary", { name: en(T.rail) })).not.toBeInTheDocument();
@@ -163,6 +164,17 @@ describe("Learn v2's shell", () => {
 
     await userEvent.click(screen.getByRole("link", { name: en(T.toToday) }));
     expect(await screen.findByRole("heading", { level: 1, name: /Good evening/ })).toBeInTheDocument();
+  });
+
+  it("draws the proctored contests in the contests screen, inside the shell (CONTEST.md §8.4 #1)", async () => {
+    at(`/practice/${SITE}/contests`);
+    const { container } = renderLearn();
+    expect(await screen.findByRole("heading", { level: 1, name: "Proctored contests" })).toBeInTheDocument();
+    expect(await screen.findByText("No contest is coming up yet")).toBeInTheDocument();
+    // In Learn's shell: its menu stays, and the contest app's own frame does not come.
+    expect(sideNav()).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Contest pages" })).not.toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
   });
 
   it("says when an address is not in Learn yet, and links to it on the current site", () => {

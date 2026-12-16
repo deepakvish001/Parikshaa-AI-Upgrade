@@ -1,0 +1,246 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowDown, ArrowUp } from "lucide-react";
+import { learnConfigProblems, type CoinRules, type LearnConfig, type LearnScreenId, type ScreenState } from "@parikshaa/core/browser";
+import { ConsoleError, type ConsoleClient } from "../api.ts";
+import { SkeletonRows } from "./kit.tsx";
+
+/**
+ * Learn settings (migration 0097, TUF-PARITY-PLAN §4 TP0 lane D): which of Learn's screens a learner sees (on, off
+ * or Soon), in what order, which need a signed-in learner, and the launch shell; and the streak, coin and
+ * social-proof rules. Read by every learner's Learn from `GET /practice/<site>/learn-config` (kept up to 30 s).
+ * An owner's to change (org:manage); every save is in the audit log with what changed.
+ */
+
+/** Learn's screens as staff know them (web `screens.ts` LEARN_SCREENS, in English): name and side-bar group. */
+const SCREENS: Readonly<Record<LearnScreenId, readonly [name: string, group: string]>> = {
+  aaj: ["Today (Aaj)", "Today"],
+  plan: ["My plan", "Today"],
+  revision: ["Revision", "Today"],
+  daily: ["Daily 10", "Today"],
+  courses: ["Courses", "Learn"],
+  roadmap: ["Roadmaps", "Learn"],
+  "ai-track": ["Working with AI", "Learn"],
+  practice: ["Practice", "Practice"],
+  sheet: ["DSA sheet", "Practice"],
+  sql: ["SQL", "Practice"],
+  aptitude: ["Aptitude", "Practice"],
+  potd: ["Problem of the day", "Practice"],
+  "ai-drill": ["Catch the AI", "Practice"],
+  contests: ["Contests", "Practice"],
+  companies: ["Companies", "Career"],
+  experiences: ["Interview experiences", "Career"],
+  build: ["Build", "Career"],
+  interview: ["Mock interview", "Career"],
+  pramaan: ["Pramaan", "Career"],
+  profile: ["Profile", "Career"],
+  jobs: ["Jobs & resume", "Career"],
+  lists: ["My lists", "Mine"],
+  notes: ["Notes", "Mine"],
+  community: ["Community", "Mine"],
+};
+
+const STATE_NAME: Readonly<Record<ScreenState, string>> = { on: "On", soon: "Soon", off: "Off" };
+
+const COIN_FIELDS: readonly (readonly [keyof CoinRules, string])[] = [
+  ["checkin", "Daily check-in"],
+  ["solveEasy", "Easy problem solved"],
+  ["solveMedium", "Medium problem solved"],
+  ["solveHard", "Hard problem solved"],
+  ["potd", "Problem of the day, extra"],
+  ["lesson", "Lesson finished"],
+  ["quiz", "Sprint quiz passed"],
+  ["module", "Module finished (milestone)"],
+  ["track", "Track finished (milestone)"],
+  ["dailyCap", "Most in a day (milestones aside)"],
+];
+
+const failure = (error: unknown, fallback: string) =>
+  error instanceof ConsoleError ? (error.code === "stale" ? "Someone else saved these settings since you opened them. Reload to see theirs, then make your change again." : (error.detail ?? fallback)) : fallback;
+
+const whole = (value: string) => (value.trim() === "" ? Number.NaN : Number(value));
+
+export function LearnSettings({ client, canManage }: { readonly client: ConsoleClient; readonly canManage: boolean }) {
+  const queryClient = useQueryClient();
+  const current = useQuery({ queryKey: ["practice", "learn-settings"], queryFn: () => client.learnSettings() });
+  const [draft, setDraft] = useState<LearnConfig | null>(null);
+  useEffect(() => {
+    if (current.data !== undefined) setDraft(current.data.config);
+  }, [current.data]);
+  const save = useMutation({
+    mutationFn: (config: LearnConfig) => client.saveLearnSettings(config, current.data?.version ?? 0),
+    onSuccess: (view) => queryClient.setQueryData(["practice", "learn-settings"], view),
+  });
+
+  if (current.isError) {
+    return (
+      <section className="card" aria-label="Learn settings">
+        <p className="error" role="alert">
+          {failure(current.error, "Learn's settings could not be read.")}
+        </p>
+        <button type="button" onClick={() => void current.refetch()}>
+          Try again
+        </button>
+      </section>
+    );
+  }
+  if (draft === null || current.data === undefined) {
+    return (
+      <section className="card">
+        <SkeletonRows rows={6} columns={4} label="Loading Learn's settings…" />
+      </section>
+    );
+  }
+
+  const problems = learnConfigProblems(draft);
+  const changed = JSON.stringify(draft) !== JSON.stringify(current.data.config);
+  const setScreen = (id: LearnScreenId, change: Partial<{ state: ScreenState; signIn: boolean }>) =>
+    setDraft({ ...draft, screens: draft.screens.map((s) => (s.id === id ? { ...s, ...change } : s)) });
+  const move = (index: number, by: -1 | 1) => {
+    const screens = [...draft.screens];
+    const [screen] = screens.splice(index, 1);
+    screens.splice(index + by, 0, screen!);
+    setDraft({ ...draft, screens });
+  };
+  const on = draft.screens.filter((s) => s.state !== "off").length;
+
+  return (
+    <form
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault();
+        save.mutate(draft);
+      }}
+    >
+      <fieldset disabled={!canManage || save.isPending}>
+        <section className="card" aria-label="Learn's screens">
+          <div className="bar">
+            <strong>Learn's screens</strong>
+            <span className="pill">{on} shown</span>
+          </div>
+          <p className="notice">
+            What a learner sees in Learn's side bar, the phone's menu and search. On: shown and opens. Soon: shown with a "Soon" mark; its page says it is coming.
+            Off: not shown, and its address opens the home screen. The side bar keeps its groups; within a group, screens follow this order. A lesson, a problem
+            and a course always open. Learners see a change within a minute.
+          </p>
+          <label className="check">
+            <input type="checkbox" checked={draft.launch} onChange={(e) => setDraft({ ...draft, launch: e.target.checked })} /> Launch layout: Today shows the course
+            the learner follows, Courses is home, and the account card has no profile link
+          </label>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Screen</th>
+                <th scope="col">Group</th>
+                <th scope="col">Shown</th>
+                <th scope="col">Needs sign-in</th>
+                <th scope="col">Order</th>
+              </tr>
+            </thead>
+            <tbody>
+              {draft.screens.map((screen, i) => {
+                const [name, group] = SCREENS[screen.id];
+                return (
+                  <tr key={screen.id}>
+                    <th scope="row">{name}</th>
+                    <td>{group}</td>
+                    <td>
+                      <select aria-label={`${name}: shown`} value={screen.state} onChange={(e) => setScreen(screen.id, { state: e.target.value as ScreenState })}>
+                        {(["on", "soon", "off"] as const).map((state) => (
+                          <option key={state} value={state}>
+                            {STATE_NAME[state]}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td>
+                      <input type="checkbox" aria-label={`${name}: needs sign-in`} checked={screen.signIn} onChange={(e) => setScreen(screen.id, { signIn: e.target.checked })} />
+                    </td>
+                    <td>
+                      <span className="row">
+                        <button type="button" className="quiet icon" aria-label={`Move ${name} up`} title="Move up" disabled={i === 0} onClick={() => move(i, -1)}>
+                          <ArrowUp aria-hidden="true" className="inline-icon" />
+                        </button>
+                        <button type="button" className="quiet icon" aria-label={`Move ${name} down`} title="Move down" disabled={i === draft.screens.length - 1} onClick={() => move(i, 1)}>
+                          <ArrowDown aria-hidden="true" className="inline-icon" />
+                        </button>
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </section>
+
+        <section className="card" aria-label="Streak, coins and public counts">
+          <div className="bar">
+            <strong>Streak, coins and public counts</strong>
+          </div>
+          <p className="notice">
+            Coins are paid once per thing done. Milestones (a module or a track finished, a streak reached) are paid outside the daily most. A public count, such as
+            learners online or plans made, stays hidden while it is below the floor.
+          </p>
+          <div className="row">
+            <label>
+              Days off a month that keep the streak
+              <input type="number" min={0} max={31} step={1} value={Number.isNaN(draft.freezesPerMonth) ? "" : draft.freezesPerMonth} onChange={(e) => setDraft({ ...draft, freezesPerMonth: whole(e.target.value) })} />
+            </label>
+            <label>
+              Public counts shown from
+              <input type="number" min={0} max={1000000} step={1} value={Number.isNaN(draft.socialProofFloor) ? "" : draft.socialProofFloor} onChange={(e) => setDraft({ ...draft, socialProofFloor: whole(e.target.value) })} />
+            </label>
+          </div>
+          <div className="row">
+            {COIN_FIELDS.map(([key, label]) => (
+              <label key={key}>
+                {label}
+                <input
+                  type="number"
+                  min={0}
+                  max={100000}
+                  step={1}
+                  value={Number.isNaN(draft.coins[key]) ? "" : draft.coins[key]}
+                  onChange={(e) => setDraft({ ...draft, coins: { ...draft.coins, [key]: whole(e.target.value) } })}
+                />
+              </label>
+            ))}
+          </div>
+        </section>
+
+        <section className="card" aria-label="Save Learn's settings">
+          {problems.length > 0 ? (
+            <ul className="error" role="alert">
+              {problems.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          ) : null}
+          {save.isError ? (
+            <p className="error" role="alert">
+              {failure(save.error, "The settings were not saved.")}
+            </p>
+          ) : null}
+          {save.isSuccess && !changed ? (
+            <p className="notice" role="status">
+              Saved. Learners see it within a minute.
+            </p>
+          ) : null}
+          <div className="row">
+            <button type="submit" disabled={!changed || problems.length > 0}>
+              Save Learn settings
+            </button>
+            <button type="button" className="secondary" disabled={!changed} onClick={() => setDraft(current.data.config)}>
+              Undo changes
+            </button>
+          </div>
+          <p className="notice">
+            {current.data.version === 0
+              ? "Never saved: Learn shows its launch default (Today, Courses and Contests)."
+              : `Last saved by ${current.data.updatedBy ?? "someone"}${current.data.updatedAt === null ? "" : ` on ${new Date(current.data.updatedAt).toLocaleString("en-IN")}`}.`}
+          </p>
+        </section>
+      </fieldset>
+      {canManage ? null : <p className="notice">Only an owner can change Learn's settings.</p>}
+    </form>
+  );
+}

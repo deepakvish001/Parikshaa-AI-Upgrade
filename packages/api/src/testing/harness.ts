@@ -25,6 +25,8 @@ import {
   ProctorStore,
   PracticeStore,
   PrepStore,
+  LearnSettingsStore,
+  LearnAnnouncementStore,
   PrepCommunityStore,
   PrepPlusStore,
   PrepEngageStore,
@@ -48,6 +50,7 @@ import {
   ReportStore,
   LibraryStore,
   ContentStore,
+  ContentMediaStore,
   staffScope,
   migrate,
   pgliteExecutor,
@@ -75,6 +78,7 @@ import { DepartmentService } from "../departments.js";
 import { AttemptTokens } from "../auth.js";
 import { InviteCodes } from "../invite-codes.js";
 import { InvigilationService } from "../invigilation.js";
+import { contestServices, contestStores, examContestOptions, type ContestServices } from "../contest-wiring.js";
 import { InvitationService } from "../invitation-service.js";
 import { PrivacyService } from "../privacy.js";
 import { BillingService } from "../billing.js";
@@ -85,13 +89,17 @@ import { buildIntegrations } from "../integrations.js";
 import type { SafeHttpOptions } from "../safe-http.js";
 import { ResultsService } from "../results.js";
 import { PracticeService } from "../practice.js";
+import { LearnMedia } from "../content-view.js";
 import { PrepService } from "../prep.js";
+import { LearnSettings } from "../learn-settings.js";
+import { LearnAnnouncements } from "../learn-announcements.js";
 import { PrepPlus } from "../prep-plus.js";
 import { PrepCommunity } from "../prep-community.js";
 import { PrepEngage } from "../prep-engage.js";
 import { PrepCampus } from "../prep-campus.js";
 import { StarterPacks } from "../starter-packs.js";
 import { ContentUploads } from "../content-uploads.js";
+import { MediaEncoder } from "../content-media-encode.js";
 import { TestSets } from "../test-sets.js";
 import { Sahayak } from "../sahayak.js";
 import { PracticeIdentity } from "../practice-identity.js";
@@ -178,6 +186,8 @@ export interface Wiring {
   readonly prepEngage: PrepEngage;
   /** The bulk content upload: a test waits on its worker with `idle`. */
   readonly contentUploads: ContentUploads;
+  /** A proctored contest's services as the server has them (contest-wiring.ts): a test can tick their sweep. */
+  readonly contests: ContestServices;
 }
 
 export async function wire(
@@ -232,6 +242,8 @@ export async function wire(
      * sold. Off unless asked, so the tutor's own tests reach the model; a test of the "coming soon" refusals asks for it.
      */
     readonly tutorSoon?: boolean;
+    /** Learn's pictures (content-view.ts), when a test needs a bucket or a CDN purge of its own. */
+    readonly learnMedia?: LearnMedia;
   },
 ): Promise<Wiring> {
   const store = new LedgerStore(sql, { keys: new DataKeys(DATA_KEY), ...(options.now === undefined ? {} : { clock: options.now }) });
@@ -239,6 +251,8 @@ export async function wire(
   let billing: BillingService | undefined;
   let examReviews: ExamReviewService | undefined;
   let departments: DepartmentService | undefined;
+  // A proctored contest's tables, and what the exam service is given for contest mode (contest-wiring.ts).
+  const contestStoreSet = contestStores(sql);
   const service = new ExamService({
     departments: (actor) => departments!.scope(actor),
     store,
@@ -249,6 +263,7 @@ export async function wire(
     ...(options.now === undefined ? {} : { now: options.now }),
     ...(options.newId === undefined ? {} : { newId: options.newId }),
     ...(options.runner === undefined ? {} : { runner: options.runner }),
+    ...examContestOptions(contestStoreSet),
   });
   examReviews = new ExamReviewService({ reviews: new ReviewStore(sql), ledger: store, exams: service, ...(options.now === undefined ? {} : { now: options.now }) });
   const razorpay = new FakeRazorpay();
@@ -364,10 +379,13 @@ export async function wire(
     ...(options.testSleep === undefined ? {} : { sleep: options.testSleep }),
     ...(options.testCacheBytes === undefined ? {} : { cacheBytes: options.testCacheBytes }),
   });
+  // Learn's pictures (plan P23), signed with a key made from the test secret; a test may bring its own (a bucket, a purge).
+  const learnMedia = options.learnMedia ?? LearnMedia.on(sql, { serverSecret: TOKEN_SECRET });
   const practice = new PracticeService({
     store: new PracticeStore(sql),
     bank: new QuestionBank(sql),
     tests: testSets,
+    media: learnMedia,
     ...(options.runner === undefined ? {} : { runner: options.runner }),
     ...(options.judge === undefined ? {} : { judge: options.judge }),
     ...(options.now === undefined ? {} : { now: options.now }),
@@ -384,13 +402,16 @@ export async function wire(
   const prepCommunity = new PrepCommunity({ practice: new PracticeStore(sql), prep: new PrepStore(sql), store: new PrepCommunityStore(sql), plus: prepPlus, publicUrl: PUBLIC_URL, ...(options.now === undefined ? {} : { now: options.now }) });
   practice.usePeople((orgId, ids) => prepCommunity.people(orgId, ids));
   practice.useCompanies((site, learner) => prepCommunity.problemCompanies(site, learner));
+  const learnSettings = new LearnSettings({ store: new LearnSettingsStore(sql) });
   const prepService = new PrepService({
     practice: new PracticeStore(sql),
     store: new PrepStore(sql),
     plus: prepPlus,
+    settings: (orgId) => learnSettings.config(orgId),
     companyProblems: (site, learner) => prepCommunity.targetProblems(site, learner),
     planLate: (site, learner, plan) => prepEngage.queueLate(site, learner, plan),
     warn: (line) => app.log.warn(line),
+    media: learnMedia,
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   prepService.usePeople((orgId, ids) => prepCommunity.people(orgId, ids));
@@ -454,6 +475,8 @@ export async function wire(
     exams: service,
     secret: TOKEN_SECRET,
     labbed: async (orgId, examId) => (await labStore.get(staffScope(orgId), examId)).networks.length > 0,
+    // As assemble.ts: a proctored contest's photos never go to AI photo compare (409 not_for_contests).
+    contestExam: async (orgId, examId) => (await contestStoreSet.integrity.contestOfExam(staffScope(orgId), examId)) !== null,
     ...(options.now === undefined ? {} : { now: options.now }),
   });
   const operator = new OperatorService({
@@ -490,10 +513,49 @@ export async function wire(
     store: new ContentStore(sql),
     practice: new PracticeStore(sql),
     prep: new PrepStore(sql),
+    // Pictures as assemble.ts has them where no bucket is set up: their bytes in the library's rows (development, CI),
+    // none at all where large files must be stored (`requireTestStorage`, production's refusal).
+    media: options.requireTestStorage === true ? null : { store: new ContentMediaStore(sql), blobs: null, encoder: new MediaEncoder() },
     run: practice.contentJudging ? (request) => practice.judgeRun(request, "content") : null,
     inFlight: practice.contentConcurrency,
     tests: testSets,
     ...(options.now === undefined ? {} : { now: options.now }),
+  });
+  const invigilation = new InvigilationService({
+    store,
+    proctor: new ProctorStore(sql, new DataKeys(DATA_KEY), { blobs: options.blobs ?? null }),
+    invitations: invitationStore,
+    invigilation: new InvigilationStore(sql),
+    exams: service,
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
+  const contests = contestServices({
+    stores: contestStoreSet,
+    exams: service,
+    ledger: store,
+    identity,
+    invitations,
+    invitationStore,
+    lab,
+    proctor: new ProctorStore(sql, new DataKeys(DATA_KEY), { blobs: options.blobs ?? null }),
+    proctoring: proctorService,
+    invigilation,
+    privacy,
+    results,
+    practice,
+    practiceStore: new PracticeStore(sql),
+    tests: testSets,
+    mailer: options.mailer ?? null,
+    sms: null,
+    blobs: options.blobs ?? null,
+    keys: new DataKeys(DATA_KEY),
+    secret: TOKEN_SECRET,
+    publicUrl: PUBLIC_URL,
+    ...(options.now === undefined ? {} : { now: options.now }),
+    ...(options.newId === undefined ? {} : { newId: options.newId }),
+    // A test reads the board right after the verdict it waited for: computed again at once (5 s still the bound).
+    boardChangedMs: 0,
+    warn: (line) => app.log.warn(line),
   });
   const app = buildServer({
     service,
@@ -503,14 +565,7 @@ export async function wire(
     greenhouse: integrations.greenhouse,
     ats: integrations.ats,
     lti: integrations.lti,
-    invigilation: new InvigilationService({
-      store,
-      proctor: new ProctorStore(sql, new DataKeys(DATA_KEY), { blobs: options.blobs ?? null }),
-      invitations: invitationStore,
-      invigilation: new InvigilationStore(sql),
-      exams: service,
-      ...(options.now === undefined ? {} : { now: options.now }),
-    }),
+    invigilation,
     privacy,
     billing,
     proctor: proctorService,
@@ -574,6 +629,8 @@ export async function wire(
     contentUploads,
     prepCommunity,
     prepEngage,
+    learnSettings,
+    learnAnnouncements: new LearnAnnouncements({ store: new LearnAnnouncementStore(sql) }),
     prepCampus,
     prepPlus: {
       plus: prepPlus,
@@ -587,6 +644,7 @@ export async function wire(
         soon: options.tutorSoon ?? false,
       }),
     },
+    contests,
     ...options.server,
   });
   await app.ready();
@@ -602,6 +660,7 @@ export async function wire(
     app,
     prepEngage,
     contentUploads,
+    contests,
     results,
     rechecks,
     handlers: { ...integrations.handlers, staff_email: (item) =>

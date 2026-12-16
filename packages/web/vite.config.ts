@@ -18,7 +18,7 @@ function buildMeta(): Plugin {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [react(), buildMeta()],
   server: {
     // The API is a separate service; in development it is proxied so the client
@@ -28,6 +28,26 @@ export default defineConfig({
   resolve: {
     alias: {
       "@parikshaa/core/browser": fileURLToPath(new URL("../core/src/browser.ts", import.meta.url)),
+      // The dry-run player's own core (P25a), from source as the console reads it: no build of core needed first.
+      "@parikshaa/core/visual": fileURLToPath(new URL("../core/src/visuals.ts", import.meta.url)),
+      // Core's marker helpers (Learn's visuals.tsx): from source while serving and testing; a build takes the built
+      // module (package exports), a module apart from the browser barrel's own, which keeps the entry whole
+      // (src/learn/chunks.test.ts).
+      ...(command === "serve" ? { "@parikshaa/core/markers": fileURLToPath(new URL("../core/src/content-markers.ts", import.meta.url)) } : {}),
+    },
+  },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          // Core's source in one chunk of its own (docs/learn/CONTEST.md §6.8, lane C3). The entry takes core's browser
+          // barrel, and the lazy contest and workspace chunks take a few of its values (contest.ts, code.ts): without
+          // this group, rolldown cuts the entry into nine pieces rather than share core's modules across those chunks.
+          // The visual core (visual.ts, visual-layout.ts, visuals.ts) stays the dry-run player's own, loaded only with a
+          // dry run (src/learn/chunks.test.ts): in this group it would put about 7 KB on every page's first load.
+          groups: [{ name: "core", test: (id: string) => /packages[\\/]core[\\/]src[\\/]/.test(id) && !/[\\/]visual(?:s|-layout)?\.ts$/.test(id) }],
+        },
+      },
     },
   },
   test: {
@@ -35,4 +55,4 @@ export default defineConfig({
     setupFiles: ["./src/test-setup.ts"],
     include: ["src/**/*.test.tsx", "src/**/*.test.ts"],
   },
-});
+}));

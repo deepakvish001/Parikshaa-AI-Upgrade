@@ -1,7 +1,8 @@
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Empty } from "@parikshaa/brand/kit";
-import { inline, Markdown } from "@parikshaa/brand/markdown";
+import { inline } from "@parikshaa/brand/markdown";
+import { splitMarkers } from "@parikshaa/core/markers";
 import { ApiError } from "../api.ts";
 import type { Difficulty, Problem, TrackItem } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
@@ -13,6 +14,7 @@ import { editorialPath, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf, servedIn, useTextLang } from "./text-lang.ts";
 import { A, fill } from "./text.ts";
+import { draftLanguage, RichSourcesProvider, RichText, sourcesOf, useRichSources } from "./visuals.tsx";
 import "./learn-editorial.css";
 
 /**
@@ -38,7 +40,9 @@ import "./learn-editorial.css";
  * - Sahayak: "Ask about this editorial" opens its pane, which says "Coming soon in paid plan" while AI is.
  *
  * Not drawn (no data behind them yet): the mock's "Reviewed by an expert" badge, "Did this help?" and the margin pen
- * notes (F-21). Dry runs and pictures are the brand Markdown's to draw once their wave wires them (3C).
+ * notes (F-21).
+ * - Dry runs and pictures (P25a, P25b, lane 3C): the editorial's markers are drawn by `RichText` (visuals.tsx), the
+ *   player's code line in the course's language, else the language of the learner's draft of the problem.
  *
  * `EditorialBrief` is the editorial's short form for the workspace's Editorial tab: its steps, the solution's code
  * and the way to this page.
@@ -75,6 +79,7 @@ export const LE = {
   readEditorial: ["Read the editorial", "Editorial padho", "हल पढ़ें"],
   steps: ["Its steps", "Iske kadam", "इसके कदम"],
   solution: ["The solution's code", "Hal ka code", "हल का कोड"],
+  watch: ["Watch it run", "Chalte hue dekho", "चलते हुए देखें"],
 } as const satisfies Record<string, Tri>;
 
 /* ---------------- the editorial's shape ---------------- */
@@ -294,7 +299,7 @@ function goTo(id: string) {
 export function EditorialPage({ slug }: { readonly slug: string }) {
   const { t } = useLearn();
   const problem = useProblem(slug);
-  if (problem.data !== undefined) return <Loaded problem={problem.data} />;
+  if (problem.data !== undefined) return <Loaded problem={problem.data} refetch={problem.refetch} />;
   if (waitingForNetwork(problem)) return <Offline waiting />;
   if (problem.isPending) return <Loading shape="doc" />;
   if (problem.error instanceof ApiError && problem.error.status === 404) {
@@ -317,9 +322,14 @@ export function EditorialPage({ slug }: { readonly slug: string }) {
   return <Failed error={problem.error} onRetry={() => void problem.refetch()} retrying={problem.isFetching} />;
 }
 
-function Loaded({ problem }: { readonly problem: Problem }) {
-  const { t, openSahayak, setHere } = useLearn();
+function Loaded({ problem, refetch }: { readonly problem: Problem; readonly refetch: () => unknown }) {
+  const { t, site, openSahayak, setHere } = useLearn();
   const { lang, query } = useCourse();
+  // The player's code line: the course's language, else the one the learner writes this problem in.
+  const sources = useMemo(
+    () => sourcesOf({ kind: "problem", slug: problem.slug }, problem, { codeLang: lang ?? draftLanguage(site, problem.slug), refetch: () => void refetch() }),
+    [problem, lang, site, refetch],
+  );
   const la = langOf(problem.textLanguage);
   // Text only while the API opens it (a server that left the field out has none either).
   const text = useMemo(() => (typeof problem.editorial === "string" ? forLanguage(problem.editorial, lang) : null), [problem.editorial, lang]);
@@ -422,7 +432,7 @@ function Loaded({ problem }: { readonly problem: Problem }) {
         ))}
       </nav>
     );
-  return (
+  const page = (
     <div className="le">
       {head}
       <div className="le-grid">
@@ -459,6 +469,7 @@ function Loaded({ problem }: { readonly problem: Problem }) {
       </div>
     </div>
   );
+  return <RichSourcesProvider value={sources}>{page}</RichSourcesProvider>;
 }
 
 /** Some of the editorial's Markdown: drawn again only when it changes (the page re-draws as the reading moves on). */
@@ -466,7 +477,7 @@ const Body = memo(function Body({ source, la, small = false }: { readonly source
   const { t } = useLearn();
   return (
     <div className={`ln-md le-md${small ? " le-md-sm" : ""}`} data-content lang={la}>
-      <Markdown source={source} headingBase={1} codeLines copy={{ label: t(LE.copy), done: t(LE.copied) }} />
+      <RichText source={source} headingBase={1} codeLines copy={{ label: t(LE.copy), done: t(LE.copied) }} />
     </div>
   );
 });
@@ -706,13 +717,21 @@ function Around({ problem, query }: { readonly problem: Problem; readonly query:
 
 /* ---------------- the workspace's short form ---------------- */
 
+/** The dry runs an editorial's text names, in order, each once (markers in code are code). */
+export function dryRunsOf(markdown: string): readonly string[] {
+  return [...new Set(splitMarkers(markdown).flatMap((part) => (part.kind === "visual" ? [part.id] : [])))];
+}
+
 /**
  * The editorial in the workspace's Editorial tab (decision 22: the page is the editorial's home): the way to the
- * page, its steps (each a link to its place on the page), and the solution's code to set beside one's own. An
- * editorial with no steps is short: it shows whole.
+ * page, its steps (each a link to its place on the page), its dry runs ("Watch it run", P25a: beside the learner's
+ * own code, its line in the Code pane's language) and the solution's code to set beside one's own. An editorial with
+ * no steps is short: it shows whole.
  */
 export function EditorialBrief({ problem, editorial }: { readonly problem: Problem; readonly editorial: string }) {
   const { t } = useLearn();
+  const sources = useRichSources();
+  const runs = useMemo(() => dryRunsOf(editorial).filter((id) => sources?.visuals.some((v) => v.key === id) === true), [editorial, sources]);
   const { query, lang } = useCourse();
   const la = langOf(problem.textLanguage);
   const doc = useMemo(() => editorialDoc(editorial), [editorial]);
@@ -754,6 +773,14 @@ export function EditorialBrief({ problem, editorial }: { readonly problem: Probl
               ))}
             </ol>
           </nav>
+          {runs.length === 0 ? null : (
+            <section className="le-brief-dry" aria-label={t(LE.watch)}>
+              <h3 className="le-brief-h">{t(LE.watch)}</h3>
+              {runs.map((id) => (
+                <Body key={id} source={`[[visual:${id}]]`} la={la} />
+              ))}
+            </section>
+          )}
           {code === null ? null : (
             <section className="le-brief-code" aria-label={t(LE.solution)}>
               <h3 className="le-brief-h">{t(LE.solution)}</h3>

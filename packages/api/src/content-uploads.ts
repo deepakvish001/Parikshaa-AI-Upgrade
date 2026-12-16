@@ -4,6 +4,10 @@ import { RunnerTimedOut, RunnerUnavailable, type RunRequest } from "@parikshaa/r
 import {
   IntakeFull,
   namespaceOf,
+  type BlobStore,
+  type ContentMediaStore,
+  type MediaUseInput,
+  type UploadPicture,
   practiceStaff,
   versionDecision,
   type ClaimedItem,
@@ -26,8 +30,12 @@ import {
   type UploadItemDraft,
   type UploadSource,
   type UploadSummary,
+  type VisualInput,
 } from "@parikshaa/store";
 import { BundleRefused, canonicalJson, checkpointSlugs, contentHash, type Bundle, contentTypeOf, manifestLanguages, readBundle, schemaProblems, unknownCheckpointSlug } from "./content-bundle.js";
+import { MEDIA_PIPELINE, MediaRefused, type MediaEncoder } from "./content-media-encode.js";
+import { inspectPicture } from "./content-media-inspect.js";
+import { bundleMediaProblems, chapterMediaProblems, collectMedia, libraryProblems, REPO_IMPORT_MAX_PICTURE_BYTES, type LibraryPicture } from "./content-media-refs.js";
 import { NOT_CHECKED, runGates, type Built, type GateOutcome, type Run } from "./content-gates.js";
 import { ContentLaneBusy, JudgeBusy } from "./judge-queue.js";
 import {
@@ -45,12 +53,15 @@ import {
   storeHandsOn,
   trackSpecs,
   trackTexts,
+  visualsOf,
+  type ItemMedia,
   type ProblemProjection,
   type Projection,
   type RowTexts,
   type TrackSpec,
 } from "./content-publish.js";
 import { publishRefusal, type PublishRefusalCode } from "./content-publish-rules.js";
+import { buildItemVisuals, currentVisuals, isTraced, withVisuals, type VisualBuild } from "./content-visuals.js";
 import { CURRICULA } from "./content/curricula.js";
 import { ruleGates, shingles, TextIndex } from "./content-rules.js";
 import { duplicateProblems, inLanguage, languageDocs, LEARN_TYPES, textKept, type LanguageDoc } from "./content-text.js";
@@ -269,6 +280,28 @@ function neverTaken(looks: number, waited: number, error: RunnerUnavailable): Ga
 }
 
 /** The worker's claim on an item went to another worker: it stops, and drops what it found. */
+/**
+ * Where the upload keeps pictures (plan P18, P11): the library, the bucket its bytes go to (`learn-media`; null: in
+ * the library's rows, development and CI only) and the encoder. Null: this server keeps none, and an item with a
+ * picture fails at intake (production without its bucket: the owner's O28).
+ */
+export interface UploadMedia {
+  readonly store: ContentMediaStore;
+  readonly blobs: BlobStore | null;
+  readonly encoder: Pick<MediaEncoder, "encode">;
+}
+
+/** Who a picture the upload's worker put in the library was added by. */
+const UPLOAD_AUTHOR = { id: "content-upload", name: "Content upload" } as const;
+
+/** Why an item with a picture is refused where the server keeps none. */
+const NO_PICTURES = "pictures: this server keeps no pictures yet (its learn-media storage is not set up); upload the item without them for now";
+
+/** The runner where none is configured: every request refused, as a runner that is down. */
+const NO_RUNNER: Run = async () => {
+  throw new RunnerUnavailable("No runner is configured");
+};
+
 class ClaimLost extends Error {
   constructor() {
     super("Another worker has this item now");
@@ -369,11 +402,12 @@ export class ContentUploads {
   readonly #prep: PrepStore;
   readonly #run: Run | null;
   readonly #tests: TestSets;
+  readonly #media: UploadMedia | null;
   readonly #now: () => number;
   readonly #staleMs: number;
   readonly #touchMs: number;
   readonly #inFlight: number;
-  readonly #limits: { readonly waiting: number; readonly uploadsPerHour: number };
+  readonly #limits: { readonly waiting: number; readonly uploadsPerHour: number; readonly repoPictureBytes: number };
   readonly #sleep: (ms: number) => Promise<void>;
   readonly #onError: (error: unknown) => void;
   readonly #log: (line: string) => void;
@@ -392,11 +426,14 @@ export class ContentUploads {
     run: Run | null;
     /** Where tests over 64 KiB are kept (test-sets.ts). Absent: no storage, so they stay inline, as before. */
     tests?: TestSets;
+    /** Where pictures are kept (plan P18). Absent or null: none, and an item with a picture fails at intake. */
+    media?: UploadMedia | null;
     now?: () => number;
     staleMs?: number;
     /** Items checked at once per organisation (the content lane's concurrency). */
     inFlight?: number;
-    limits?: { readonly waiting?: number; readonly uploadsPerHour?: number };
+    /** The intake caps (`INTAKE_LIMITS`), and the picture bytes one repository import keeps (`REPO_IMPORT_MAX_PICTURE_BYTES`). */
+    limits?: { readonly waiting?: number; readonly uploadsPerHour?: number; readonly repoPictureBytes?: number };
     /** How the worker waits between tries (tests pass one that moves their clock). */
     sleep?: (ms: number) => Promise<void>;
     /** An error the worker could not put in any item's report (the database went away), or why its loop stopped. */
@@ -409,11 +446,16 @@ export class ContentUploads {
     this.#prep = options.prep;
     this.#run = options.run;
     this.#tests = options.tests ?? new TestSets({ blobs: null });
+    this.#media = options.media ?? null;
     this.#now = options.now ?? (() => Date.now());
     this.#staleMs = options.staleMs ?? STALE_MS;
     this.#touchMs = Math.max(1, Math.floor(this.#staleMs / 5));
     this.#inFlight = Math.max(1, Math.floor(options.inFlight ?? IN_FLIGHT));
-    this.#limits = { waiting: options.limits?.waiting ?? INTAKE_LIMITS.waiting, uploadsPerHour: options.limits?.uploadsPerHour ?? INTAKE_LIMITS.uploadsPerHour };
+    this.#limits = {
+      waiting: options.limits?.waiting ?? INTAKE_LIMITS.waiting,
+      uploadsPerHour: options.limits?.uploadsPerHour ?? INTAKE_LIMITS.uploadsPerHour,
+      repoPictureBytes: options.limits?.repoPictureBytes ?? REPO_IMPORT_MAX_PICTURE_BYTES,
+    };
     this.#sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms).unref?.()));
     this.#onError = options.onError ?? (() => undefined);
     this.#log = options.log ?? (() => undefined);
@@ -445,7 +487,7 @@ export class ContentUploads {
       if (error instanceof BundleRefused) throw new PracticeError(error.code === "too_large" ? "too_large" : "invalid", error.message);
       throw error;
     }
-    return this.#intake(actor, bundle, { name: file.name, bytes: file.bytes.length }, { source: "console", gates: "full", caps: { ...this.#limits, since } });
+    return this.#intake(actor, bundle, { name: file.name, bytes: file.bytes.length }, { source: "console", gates: "full", caps: { waiting: this.#limits.waiting, uploadsPerHour: this.#limits.uploadsPerHour, since } });
   }
 
   /** A console upload refused by the intake caps, as the 429 says it; the organisation's worker is woken first. */
@@ -604,8 +646,36 @@ export class ContentUploads {
       for (const n of missing.slice(0, MAX_CHECKPOINT_MESSAGES)) problems.push({ gate: "manifest", message: unknownCheckpointSlug(n, true) });
       if (missing.length > MAX_CHECKPOINT_MESSAGES) problems.push({ gate: "manifest", message: `manifest: … and ${missing.length - MAX_CHECKPOINT_MESSAGES} more checkpoint slugs like these` });
     }
+    // Pictures (plan P18; F3 §3.3, F3-A8): the bundle's together, then each waiting item's against the library. The
+    // limits are a console upload's, one ZIP; the repository's import reads a whole stage folder, so it is held to them
+    // a chapter at a time (as the console takes a stage: one ZIP a chapter folder), and a chapter over them fails alone.
+    const typed = bundle.items.flatMap((b, at) => {
+      const type = contentTypeOf(b.item);
+      return type === null ? [] : [{ type, item: b.item, file: b.file, at }];
+    });
+    if (origin.source === "repo") {
+      for (const over of chapterMediaProblems(typed, bundle.assets)) {
+        for (const t of over.items) {
+          const d = drafts[t.at];
+          if (d?.status === "pending") for (const message of over.problems) fail(d, "media", message);
+        }
+      }
+    } else for (const message of bundleMediaProblems(typed, bundle.assets)) problems.push({ gate: "media", message });
+    const files = await this.#pictures(actor.orgId, bundle, drafts);
+    // The files the waiting items name, kept with the upload for the worker phase (migration 0096), in this one
+    // transaction: a console upload's are at most its limit; a repository import's are held to their own.
+    const pictureFiles = () => new Set(drafts.flatMap((d) => (d.status === "pending" ? Object.values(d.media ?? {}).flatMap((m) => ("source_sha256" in m ? [m.source_sha256] : [])) : [])));
+    if (origin.source === "repo") {
+      const waiting = pictureFiles();
+      const bytes = [...files].reduce((n, [sha, b]) => n + (waiting.has(sha) ? b.length : 0), 0);
+      const most = this.#limits.repoPictureBytes;
+      if (bytes > most) {
+        problems.push({ gate: "media", message: `the folder's new pictures are ${(bytes / 1048576).toFixed(1)} MiB together; one import keeps at most ${(most / 1048576).toFixed(1)} MiB until they are encoded: upload its chapters from the console (Content, Uploads), one ZIP each` });
+      }
+    }
     // A bundle-level problem stops every item: nothing goes to the runner.
     if (problems.length > 0) for (const d of drafts) if (d.status === "pending") fail(d, "manifest", "the bundle's manifest has problems (above); fix them and upload again");
+    const kept = pictureFiles();
 
     let id: string;
     try {
@@ -623,6 +693,7 @@ export class ContentUploads {
           items: drafts.map(({ docs: _, ...d }) => d),
           source: origin.source,
           gates: origin.gates,
+          files: [...files].filter(([sha]) => kept.has(sha)).map(([sourceSha256, bytes]) => ({ sourceSha256, bytes })),
         },
         this.#at(),
         origin.caps ?? undefined,
@@ -635,6 +706,55 @@ export class ContentUploads {
     if (origin.source === "repo") await this.#store.supersedeWaiting(actor.orgId, id, this.#at());
     this.kick(actor.orgId);
     return (await this.#store.upload(actor.orgId, id))!;
+  }
+
+  /**
+   * Each waiting item's pictures, at intake (plan P18; F3 §3.3 steps 2 and 5): read by their headers only (gate 2 did,
+   * M1-M5) and hashed; a library picture must be there and not retired or taken down (M10), a file must not have been
+   * taken down (M2b): else the item fails, gate `media`. What it names goes with it to the worker (`media`, by key),
+   * which encodes the files, read from the copies kept with the upload: the files are given back, by their hash. On a
+   * server that keeps no pictures, an item with one fails.
+   */
+  async #pictures(orgId: OrgId, bundle: Bundle, drafts: (UploadItemDraft & { media?: Record<string, UploadPicture> })[]): Promise<Map<string, Uint8Array>> {
+    const files = new Map<string, Uint8Array>();
+    for (const [i, d] of drafts.entries()) {
+      const b = bundle.items[i];
+      const type = b === undefined ? null : contentTypeOf(b.item);
+      if (d.status !== "pending" || b === undefined || type === null) continue;
+      const { entries } = collectMedia(type, b.item, { file: b.file });
+      if (entries.length === 0) continue;
+      if (this.#media === null) {
+        fail(d, "media", NO_PICTURES);
+        continue;
+      }
+      const media: Record<string, UploadPicture> = {};
+      const library = new Map<string, LibraryPicture>();
+      const sources = new Map<string, string>();
+      const found = new Map<string, Uint8Array>();
+      for (const e of entries) {
+        if (e.media !== undefined) {
+          const kept = library.has(e.media) ? null : await this.#media.store.get(orgId, e.media);
+          if (kept !== null) library.set(e.media, { retired: kept.retired !== null, blocked: kept.blocked !== null });
+          media[e.key] = { sha256: e.media };
+          continue;
+        }
+        const bytes = e.path === undefined ? undefined : bundle.assets.get(e.path);
+        const read = bytes === undefined ? null : inspectPicture(bytes);
+        // Not in the bundle, or not a picture: gate 2 failed the item for it already (M1-M5).
+        if (bytes === undefined || read === null || !read.ok) continue;
+        sources.set(e.label, read.header.sha256);
+        found.set(read.header.sha256, bytes);
+        media[e.key] = { source_sha256: read.header.sha256, width: read.header.width, height: read.header.height };
+      }
+      const blocked = new Set<string>();
+      for (const sha of new Set(sources.values())) if ((await this.#media.store.blockedSource(orgId, sha)) !== null) blocked.add(sha);
+      const refused = libraryProblems(entries, library, blocked, sources);
+      for (const message of refused) fail(d, "media", message);
+      if (refused.length > 0 || d.status !== "pending") continue;
+      d.media = media;
+      for (const [sha, bytes] of found) files.set(sha, bytes);
+    }
+    return files;
   }
 
   /**
@@ -863,6 +983,11 @@ export class ContentUploads {
     let probe: ProbeOutcome | null = null;
     try {
       gates = (await this.#reused(orgId, claim)) ?? (await runGates(type, claim.item, run, { mode: claim.gates, heartbeat: touch }));
+      // Its traced dry runs, as the visuals command builds them, so an item uploaded from the console gets its player
+      // as the repository's import does (lane 3A).
+      if (gates.problems.length === 0) gates = await this.#traced(claim.item, gates, run);
+      // Its pictures, encoded and put in the library (plan P18), so a draft names each by its hash.
+      if (gates.problems.length === 0) gates = await this.#encode(orgId, claim, gates, touch);
     } catch (error) {
       failure = error;
       // The item's fault or the runner's, asked while the claim is still kept fresh (the check may wait in a lane).
@@ -907,6 +1032,8 @@ export class ContentUploads {
       // And in every other language it has, as its rows would keep it (plan H3).
       if (result.problems.length === 0) result.problems.push(...overlayProblems(type, claim.item, result.built));
       if (projection.kind === "none") result.warnings.push(`not published to Learn: ${projection.reason}`);
+      // A lesson's hand-written dry run that Learn shows as text, and why (a DSA problem's are #traced's).
+      if (type === "lesson") result.warnings.push(...visualsOf(type, claim.item, result.built).asText);
     }
     if (result.problems.length === 0) {
       // A set over 64 KiB goes to storage before any row is written; the draft keeps its reference. A lesson's
@@ -931,7 +1058,7 @@ export class ContentUploads {
         draft:
           result.problems.length > 0
             ? null
-            : { namespace: claim.namespace, slug: claim.slug, type, title, version: claim.version, hash: claim.hash, item, built, uploadId: claim.uploadId, warnings: result.warnings },
+            : { namespace: claim.namespace, slug: claim.slug, type, title, version: claim.version, hash: claim.hash, item, built, uploadId: claim.uploadId, warnings: result.warnings, media: picturesOf(built) },
       },
       this.#at(),
     );
@@ -964,6 +1091,91 @@ export class ContentUploads {
     const reuse = `${GATES_REUSED} the runner ran nothing: version ${kept.version} passed the runner's gates (${mode}) with the same references, generators, tests, starters and limits, and its tests and outputs stand for this version`;
     const warnings = new Set([reuse, ...(kept.gates === "produce" ? [NOT_CHECKED.produce] : []), ...kept.warnings.filter(gateWarning)]);
     return { problems: [], warnings: [...warnings], built };
+  }
+
+  /**
+   * A DSA problem's traced dry runs (content-visuals.ts; F2 §3.4 step 5) in its built, as the visuals command builds
+   * them after an import: each one built for what the item holds now is kept as it is (the text-only path keeps the
+   * version before's, lane 2A) and the runner runs nothing for it; the rest are built on the runner, two harness runs
+   * each, through the item's own way to it (its retries and heartbeats). A dry run that does not build is a warning,
+   * never a problem: the item passes, and Learn shows its alt text in its place (publishing marks only a dry run its
+   * built holds a doc for: content-publish.ts `visualsOf`). Its built says so (`visualFailures`), and a later version
+   * with the same inputs to it is not run again (the visuals command runs it). A runner that takes none of them is a
+   * warning too: the ones built already are kept. An item with no traced dry run is given back as it came.
+   */
+  async #traced(item: unknown, gates: GateOutcome, run: Run | null): Promise<GateOutcome> {
+    if (!isTraced(item)) return gates;
+    const notBuilt = (why: string) => `dry run not built (Learn shows its alt text until it is): ${why}`;
+    let build: VisualBuild;
+    try {
+      build = await buildItemVisuals(item, run ?? NO_RUNNER, { built: gates.built, knownFailures: true });
+    } catch (error) {
+      if (error instanceof ClaimLost) throw error;
+      const kept = currentVisuals(item, gates.built);
+      return {
+        ...gates,
+        warnings: [...gates.warnings, notBuilt(`the runner did not take its trace (${messageOf(error)}); upload the item again, or run the visuals command`)],
+        built: withVisuals(gates.built, item, kept) as Built,
+      };
+    }
+    return {
+      problems: gates.problems,
+      warnings: [...gates.warnings, ...build.problems.map(notBuilt), ...build.warnings],
+      built: withVisuals(gates.built, item, build.visuals, build.failed) as Built,
+    };
+  }
+
+  /**
+   * An item's pictures in the worker phase (plan P18; F3 §3.3 steps 3 and 4, F3-A8): each file the intake hashed is
+   * the library's already when the same file went through the same pipeline (no encode), else it is encoded here,
+   * one at a time per organisation, in the encoder's child process, and put in the library (its bucket, or its rows
+   * without one); a library picture must still be there and not taken down. Its built names each by key
+   * (`built.media`: hash and size), which publishing reads. A picture the encoder refuses (M6) fails the item and
+   * names the picture; a heartbeat between pictures keeps the claim. An item with no picture keeps no `media`.
+   */
+  async #encode(orgId: OrgId, claim: ClaimedItem, gates: GateOutcome, touch: () => Promise<void>): Promise<GateOutcome> {
+    const named = Object.entries(claim.media);
+    if (named.length === 0) {
+      const { media: _, ...built } = gates.built as Built & { media?: unknown };
+      return { ...gates, built: built as Built };
+    }
+    const m = this.#media;
+    if (m === null) return { ...gates, problems: [...gates.problems, { gate: "media", message: NO_PICTURES }] };
+    const problems: GateProblem[] = [];
+    const warnings: string[] = [];
+    const media: Record<string, { sha256: string; width: number; height: number }> = {};
+    for (const [key, picture] of named) {
+      await touch();
+      const taken = `${key}: this picture was taken down`;
+      if ("sha256" in picture) {
+        const kept = await m.store.get(orgId, picture.sha256);
+        if (kept === null || kept.blocked !== null) problems.push({ gate: "media", message: kept === null ? `${key}: no picture with that hash in the library; include the file` : taken });
+        else media[key] = { sha256: kept.sha256, width: kept.width, height: kept.height };
+        continue;
+      }
+      let kept = await m.store.bySource(orgId, picture.source_sha256, MEDIA_PIPELINE);
+      if (kept === null) {
+        const bytes = await this.#store.uploadFile(orgId, claim.uploadId, picture.source_sha256);
+        if (bytes === null) {
+          problems.push({ gate: "media", message: `${key}: its file is no longer kept with the upload; upload the item again` });
+          continue;
+        }
+        try {
+          const encoded = await m.encoder.encode(orgId, bytes);
+          warnings.push(...encoded.warnings.map((w) => `${key}: ${w}`));
+          await touch();
+          kept = (await m.store.add(orgId, { sourceSha256: encoded.sourceSha256, pipeline: encoded.pipeline, large: encoded.large, small: encoded.small, name: key, firstUploadId: claim.uploadId, by: UPLOAD_AUTHOR }, m.blobs)).record;
+        } catch (error) {
+          if (!(error instanceof MediaRefused)) throw error;
+          problems.push({ gate: "media", message: `${key}: ${error.message}` });
+          continue;
+        }
+      }
+      if (kept.blocked !== null) problems.push({ gate: "media", message: taken });
+      else media[key] = { sha256: kept.sha256, width: kept.width, height: kept.height };
+    }
+    if (problems.length > 0) return { problems: [...gates.problems, ...problems], warnings: [...gates.warnings, ...warnings], built: gates.built };
+    return { problems: gates.problems, warnings: [...gates.warnings, ...warnings], built: { ...gates.built, media } as Built };
   }
 
   /**
@@ -1040,7 +1252,7 @@ export class ContentUploads {
         : only.map((k) => upload.items.find((i) => i.namespace === k.namespace && i.slug === k.slug) ?? { ...k, status: "missing" as const, version: 0, hash: "" });
     const published: { namespace: ContentNamespace; slug: string; version: number }[] = [];
     const refused: { namespace: ContentNamespace; slug: string; message: string; code?: PublishRefusalCode }[] = [];
-    const site = new SiteWriter(actor.orgId, this.#practice, this.#prep, this.#store);
+    const site = new SiteWriter(actor.orgId, this.#practice, this.#prep, this.#store, this.#log);
     for (const want of wanted) {
       const refuse = (message: string, code?: PublishRefusalCode) => refused.push({ namespace: want.namespace, slug: want.slug, message, ...(code === undefined ? {} : { code }) });
       if (want.status !== "passed") {
@@ -1116,9 +1328,20 @@ export class ContentUploads {
         refuse(`Its texts in other languages do not fit the site (${unfit.map((p) => p.message).join("; ")}); upload a new version`);
         continue;
       }
+      // Its pictures, as their uses will be written (plan P20b): each still in the library and not taken down since its
+      // check, else nothing of it is written (a use refused after the row is would leave the version live, each such
+      // picture as its alt text).
+      const unusable = await this.#unusablePictures(actor.orgId, projection.media);
+      if (unusable !== null) {
+        refuse(`Its pictures cannot be shown (${unusable}); upload a new version without that picture, or with another one`);
+        continue;
+      }
       const texts: RowTexts | null = overlaysOf(kept.type, kept.item, built);
+      // With dry runs to draw, the row is written first with each as text (no marker), and the markers go in with
+      // their rows after, in one write (SiteWriter): a text never marks a dry run that has no row.
+      const plain = projection.visuals.length === 0 ? null : { projection: project(kept.type, kept.item, built, "before-3a"), texts: overlaysOf(kept.type, kept.item, built, "before-3a") };
       try {
-        const where = await site.write(projection, kept, upload.manifest, texts);
+        const where = await site.write(projection, kept, upload.manifest, texts, plain);
         const key = { namespace: kept.namespace, slug: kept.slug, version: kept.version, hash: kept.hash };
         // The published version's built is its tests' reference from now on: the bytes stay in storage alone.
         if (await this.#store.markPublished(actor.orgId, key, where, { id: actor.id, name: actor.name }, this.#at(), built === draft ? undefined : built)) {
@@ -1132,7 +1355,34 @@ export class ContentUploads {
     await site.saveTracks();
     return { published, refused };
   }
+
+  /**
+   * Why an item's pictures cannot be written now (plan P20b), or null when each can: a picture its check found that
+   * the library no longer has, or that was taken down since (`ContentMediaStore.replaceUses` refuses both), or any on
+   * a server that keeps no pictures.
+   */
+  async #unusablePictures(orgId: OrgId, media: ItemMedia): Promise<string | null> {
+    const uses = [media.uses, ...Object.values(media.children)].flat();
+    if (uses.length === 0) return null;
+    if (this.#media === null) return NO_PICTURES;
+    for (const sha of new Set(uses.map((u) => u.sha256))) {
+      const key = uses.find((u) => u.sha256 === sha)!.key;
+      const kept = await this.#media.store.get(orgId, sha);
+      if (kept === null) return `the picture ${key} is no longer in the library`;
+      if (kept.blocked !== null) return `the picture ${key} was taken down since its check`;
+    }
+    return null;
+  }
 }
+
+/** The pictures a built names (`built.media`, the worker phase's), by their hash: what the draft keeps them by (`content_items.media`). */
+function picturesOf(built: unknown): string[] {
+  const media = isObject(built) && isObject(built.media) ? built.media : {};
+  return [...new Set(Object.values(media).flatMap((m) => (isObject(m) && typeof m.sha256 === "string" ? [m.sha256] : [])))];
+}
+
+/** Whether a lesson shows a picture anywhere (its own text, or its quiz's and hands-on tasks'). */
+const hasPictures = (media: ItemMedia) => media.uses.length > 0 || Object.values(media.children).some((u) => u.length > 0);
 
 function fail(d: { status: string; problems: readonly GateProblem[]; item: unknown }, gate: string, message: string): void {
   Object.assign(d, { status: "failed", item: null, problems: [...d.problems, { gate, message }] });
@@ -1175,6 +1425,7 @@ class SiteWriter {
   readonly #practice: PracticeStore;
   readonly #prep: PrepStore;
   readonly #content: ContentStore;
+  readonly #log: (line: string) => void;
   #problems: Map<string, { id: string; position: number }> | null = null;
   #next = 0;
   #tracks: Map<
@@ -1200,11 +1451,12 @@ class SiteWriter {
   /** Each track's module titles as the site had them before this publish (a new track: none). */
   readonly #stored = new Map<string, readonly string[]>();
 
-  constructor(orgId: OrgId, practice: PracticeStore, prep: PrepStore, content: ContentStore) {
+  constructor(orgId: OrgId, practice: PracticeStore, prep: PrepStore, content: ContentStore, log: (line: string) => void = () => undefined) {
     this.#orgId = orgId;
     this.#practice = practice;
     this.#prep = prep;
     this.#content = content;
+    this.#log = log;
   }
 
   async #problemsBySlug() {
@@ -1256,13 +1508,29 @@ class SiteWriter {
 
   /**
    * Write an item's projection to the site, with its texts in its other languages (`texts`, plan H3: its own language
-   * first, then each translation's, as `overlaysOf` makes them; null, none).
+   * first, then each translation's, as `overlaysOf` makes them; null, none), and its dry runs (lane 3A).
+   *
+   * A projection with dry runs to draw comes with `plain`, the same in `before-3a` (each dry run as text, no marker):
+   * the row is written with that first, and then its `content_visuals` rows and the text that marks them in one
+   * transaction (`#embeds`), so no reader ever finds a marker without its row. Should that write fail, the version
+   * is still published, each dry run as its alt text, the rows of the version before as they were; the log says so,
+   * and re-projecting (content-reproject.ts) writes them, as it does for a row an earlier server published.
    */
   async write(
     projection: Exclude<Projection, { kind: "none" }>,
-    kept: { readonly type: ContentType; readonly problemId: string | null; readonly lessonId: string | null; readonly children: Readonly<Record<string, string>>; readonly item: unknown; readonly uploadId: string },
+    kept: {
+      readonly type: ContentType;
+      readonly slug: string;
+      readonly version: number;
+      readonly problemId: string | null;
+      readonly lessonId: string | null;
+      readonly children: Readonly<Record<string, string>>;
+      readonly item: unknown;
+      readonly uploadId: string;
+    },
     manifest: unknown,
     texts: RowTexts | null = null,
+    plain: { readonly projection: Projection; readonly texts: RowTexts | null } | null = null,
   ) {
     const placement = ((kept.item as { placement?: Placement[] }).placement ?? []) as Placement[];
     // The item's own language: its lesson's quiz and hands-on problems are in it too.
@@ -1270,16 +1538,21 @@ class SiteWriter {
     const textLanguage: TextLanguage = isTextLanguage(own) ? own : "en";
     // Its page's search fields (migration 0090): the item's, or none, in place of the version before's.
     const seo = pageSeo(kept.type, kept.item);
+    // What the row gets first: with dry runs to draw, the text without their markers (`plain`), else the text itself.
+    const first = plain === null ? { projection, texts } : plain;
     if (projection.kind === "problem") {
-      const problemId = await this.#problem(projection.problem, kept.problemId, textLanguage, (texts?.main ?? {}) as Translations<ProblemTextOverlay>);
+      const shown = first.projection.kind === "problem" ? first.projection.problem : projection.problem;
+      const problemId = await this.#problem({ ...projection.problem, editorial: shown.editorial }, kept.problemId, textLanguage, (first.texts?.main ?? {}) as Translations<ProblemTextOverlay>);
       await this.#content.setSeo(this.#orgId, { namespace: "problem", id: problemId, seo });
+      await this.#embeds(kept, { namespace: "problem", id: problemId }, projection.visuals, projection.media.uses, plain === null ? null : { text: projection.problem.editorial, translations: texts?.main ?? {} });
       await this.#place(placement, manifest, [{ problemId }]);
       return { problemId };
     }
     const l = projection.lesson;
+    const body = first.projection.kind === "lesson" ? first.projection.lesson.body : l.body;
     let lesson;
     try {
-      const draft = { slug: l.slug, title: l.title, body: l.body, videoUrl: l.videoUrl, estMinutes: l.estMinutes, published: true, textLanguage, translations: (texts?.main ?? {}) as Translations<LessonTextOverlay> };
+      const draft = { slug: l.slug, title: l.title, body, videoUrl: l.videoUrl, estMinutes: l.estMinutes, published: true, textLanguage, translations: (first.texts?.main ?? {}) as Translations<LessonTextOverlay> };
       lesson = await this.#prep.saveLesson(this.#orgId, kept.lessonId, draft);
       if (lesson === null) lesson = await this.#prep.saveLesson(this.#orgId, null, draft);
     } catch (error) {
@@ -1287,11 +1560,56 @@ class SiteWriter {
       throw error;
     }
     await this.#content.setSeo(this.#orgId, { namespace: "lesson", id: lesson!.id, seo });
+    await this.#embeds(kept, { namespace: "lesson", id: lesson!.id }, projection.visuals, projection.media.uses, plain === null ? null : { text: l.body, translations: texts?.main ?? {} });
     const children: Record<string, string> = {};
-    for (const p of [...projection.quiz, ...projection.handsOn]) children[p.slug] = await this.#problem(p, kept.children[p.slug] ?? null, textLanguage, texts?.children[p.slug] ?? {});
+    const pictured = hasPictures(projection.media);
+    for (const p of [...projection.quiz, ...projection.handsOn]) {
+      children[p.slug] = await this.#problem(p, kept.children[p.slug] ?? null, textLanguage, texts?.children[p.slug] ?? {});
+      // Its pictures, with the lesson's lock: only for a lesson with pictures, so a lesson without any writes no more.
+      if (pictured) await this.#embeds({ ...kept, slug: p.slug }, { namespace: "problem", id: children[p.slug]! }, null, projection.media.children[p.slug] ?? [], null);
+    }
     await this.#prep.setLessonQuiz(this.#orgId, lesson!.id, projection.quiz.map((q) => children[q.slug]!));
     await this.#place(placement, manifest, [{ lessonId: lesson!.id }, ...projection.handsOn.map((h) => ({ problemId: children[h.slug]! }))]);
     return { lessonId: lesson!.id, children };
+  }
+
+  /**
+   * A row's dry runs and pictures: its `content_visuals` rows made exactly `visuals` (a DSA problem's or a lesson's;
+   * null for a quiz or hands-on problem, which has none), with `marked`, the text and texts in other languages that mark
+   * them, in one transaction (ContentStore.setLiveText); then, in a write of their own, its `content_media_uses` made
+   * exactly `uses` (plan P20b). A new version without one removes the version before's. Each write that fails is
+   * logged and leaves the row as `write` wrote it, the other one done: each dry run as its alt text, or each picture's
+   * marker without its use (a reader gets its alt). Re-projecting (content-reproject.ts) writes either.
+   */
+  async #embeds(
+    kept: { readonly type: ContentType; readonly slug: string; readonly version: number },
+    owner: { readonly namespace: ContentNamespace; readonly id: string },
+    visuals: readonly VisualInput[] | null,
+    uses: readonly MediaUseInput[],
+    marked: { readonly text: string; readonly translations: RowTexts["main"] } | null,
+  ): Promise<void> {
+    const item = { slug: kept.slug, version: kept.version };
+    const withVisuals = visuals !== null && (kept.type === "dsa-problem" || kept.type === "lesson");
+    const what = `${owner.namespace} ${kept.slug} v${kept.version}`;
+    const remedy = "re-projecting writes them (the content import's reproject)";
+    if (withVisuals || marked !== null) {
+      try {
+        const written = await this.#content.setLiveText(this.#orgId, {
+          ...owner,
+          ...(marked === null ? {} : { text: marked.text, translations: marked.translations }),
+          ...(withVisuals ? { visuals: { item, list: visuals } } : {}),
+        });
+        if (!written) this.#log(`${this.#orgId}: ${what}: its row went before its dry runs were written`);
+      } catch (error) {
+        this.#log(`${this.#orgId}: ${what}: its ${visuals?.length ?? 0} dry runs could not be written (${messageOf(error)}); published with each as its alt text: ${remedy}`);
+      }
+    }
+    try {
+      const written = await this.#content.setLiveText(this.#orgId, { ...owner, media: { item, list: uses } });
+      if (!written) this.#log(`${this.#orgId}: ${what}: its row went before its pictures were written`);
+    } catch (error) {
+      this.#log(`${this.#orgId}: ${what}: its ${uses.length} pictures could not be written (${messageOf(error)}); published with each as its alt text: ${remedy}`);
+    }
   }
 
   /** Put an item (and what follows it: a lesson's hands-on tasks) in each track and module its placement names. */

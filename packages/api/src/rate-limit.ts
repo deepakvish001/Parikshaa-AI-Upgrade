@@ -42,6 +42,15 @@ export class RateLimiter {
     return { ok: true };
   }
 
+  /**
+   * Give back a token `take` spent for `key`: the request turned out to cost nothing (a picture's 304, media-routes.ts),
+   * so it is charged before its work and refunded after. Never above `burst`.
+   */
+  refund(key: string): void {
+    const bucket = this.#buckets.get(key);
+    if (bucket !== undefined) bucket.tokens = Math.min(this.#limit.burst, bucket.tokens + 1);
+  }
+
   /** Forget buckets that have refilled: they hold nothing a fresh one would not. */
   #sweep(now: number): void {
     const { perSecond, burst } = this.#limit;

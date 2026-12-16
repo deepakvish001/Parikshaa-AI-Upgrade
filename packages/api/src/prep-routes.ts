@@ -2,7 +2,7 @@ import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest, 
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { Learner, PracticeSite } from "@parikshaa/store";
-import { pageSeo, sendVisual, servedText, textLang, VISUAL_DOC_LIMIT, visualDocSchema, visualListSchema } from "./content-view.js";
+import { embedsQuery, mediaListSchema, pageSeo, sendVisual, servedText, textLang, VISUAL_DOC_LIMIT, visualDocSchema, visualListSchema, wantsEmbeds } from "./content-view.js";
 import { OWN_CODE_LIMITS, type PracticeService } from "./practice.js";
 import type { PrepService } from "./prep.js";
 import { drawPlacement, markPlacement } from "./level-quiz.js";
@@ -64,13 +64,17 @@ const trackView = z.object({
 const lessonView = z.object({
   slug: z.string(),
   title: z.string(),
-  body: z.string().describe("Markdown; empty while locked."),
+  body: z.string().describe("Markdown; empty while locked. Its markers as `embeds` says."),
   videoUrl: z.string().nullable(),
   estMinutes: z.number(),
   done: z.boolean(),
   locked: z.boolean().describe("Needs Plus, which this learner does not hold."),
-  quiz: z.array(z.object({ slug: z.string(), title: z.string(), question: S.candidateQuestion })).readonly().describe("The lesson's quiz, as a candidate sees questions: no answers. Empty while locked."),
+  quiz: z
+    .array(z.object({ slug: z.string(), title: z.string(), question: S.candidateQuestion, media: mediaListSchema.describe("The question's pictures, signed, open with the lesson.") }))
+    .readonly()
+    .describe("The lesson's quiz, as a candidate sees questions: no answers. Empty while locked."),
   visuals: visualListSchema.describe("The lesson's dry runs and other visuals ([[visual:<key>]] in its body), each a doc at …/visuals/<key>. Empty while locked."),
+  media: mediaListSchema.describe("The lesson's pictures ([[img:<key>]] in its body), each at a signed address: a lesson's are never open (its Plus lock moves with the track). Empty while locked."),
   seo: pageSeo,
   ...servedText,
 });
@@ -80,6 +84,8 @@ const lessonRunBody = z.object({
   input: z.string().max(1024 * 1024).optional().describe("What the program reads on standard input; nothing when left out."),
 });
 const readingQuery = z.object({ textLang: textLang.optional() });
+/** A page's reading options: its language, and whether its Markdown keeps the markers of what it lists (D9). */
+const pageQuery = readingQuery.extend({ embeds: embedsQuery });
 const IN_A_LANGUAGE = "With `textLang`, its title, description, and its modules' and items' titles in that language where they have one, and the track's languages.";
 
 const taskView = z.object({
@@ -385,16 +391,18 @@ export function registerPrepRoutes(routes: Routes, deps: PrepRouteDeps): void {
       schema: {
         tags: PREP,
         summary: "A lesson",
-        description: "With `textLang`, its title, body and quiz in that language where they have one (an option keeps its position), and which language was served. A lesson that needs Plus is blanked in every language.",
+        description:
+          "With `textLang`, its title, body and quiz in that language where they have one (an option keeps its position), and which language was served. A lesson that needs Plus is blanked in every language. With `embeds=1`, its Markdown keeps a marker for each visual and picture listed; without, each marker comes as its alt text.",
         security: OPEN,
         params: slugParam("lesson"),
-        querystring: readingQuery,
+        querystring: pageQuery,
         response: { 200: lessonView, ...refusals },
       },
     },
     async (request, reply) => {
       const site = await siteOf(request);
-      return reply.send(await prep.lesson(site, (request.params as { lesson: string }).lesson, await maybeLearner(site, request), { textLang: request.query.textLang }));
+      const reading = { textLang: request.query.textLang, embeds: wantsEmbeds(request.query.embeds) };
+      return reply.send(await prep.lesson(site, (request.params as { lesson: string }).lesson, await maybeLearner(site, request), reading));
     },
   );
 

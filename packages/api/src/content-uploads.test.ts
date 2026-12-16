@@ -2,7 +2,6 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import type { FastifyInstance } from "fastify";
-import { strToU8, zipSync, type Zippable } from "fflate";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { OrgId } from "@parikshaa/core";
 import { ContentStore, pgliteExecutor, practiceStaff, PracticeStore, type IdentityStore } from "@parikshaa/store";
@@ -13,7 +12,7 @@ import { GATES_REUSED, gateWarning, INTAKE_LIMITS, type ContentUploads } from ".
 import { TWO_FACTOR_MESSAGE } from "./staff-auth.js";
 import { bundleJson, dsaItem, fakeRunner, lessonItem, MANIFEST, mcqItem, sqlItem } from "./testing/content-fixtures.js";
 import { BILINGUAL_MANIFEST, bilingualDsa, bilingualItems, bilingualLesson } from "./testing/bilingual-fixtures.js";
-import { DSA_CP_TRACK, DSA_CP_TRACK_V11, FIGURE_FILES, MANIFEST_CHECKPOINTS, pictureMcq } from "./testing/content-v11-fixtures.js";
+import { DSA_CP_TRACK, DSA_CP_TRACK_V11, MANIFEST_CHECKPOINTS, pictureMcq } from "./testing/content-v11-fixtures.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, PASSWORD, signIn, wire } from "./testing/harness.js";
 
 /**
@@ -540,19 +539,22 @@ describe("v1.1 at intake and publish (plan P02b)", () => {
   });
 
   it("refuses at publish what Learn cannot show yet and a premium problem, with a code each, and publishes the rest", async () => {
+    // Pictures publish since P20b (lane 3A): this server keeps them in the library's rows (development, CI), and an
+    // item naming library pictures it does not have fails at intake (M10). A server that keeps none (production until
+    // the learn-media bucket, O28) refuses any picture there instead; content-pictures.test.ts has both and the rest.
     const u = await upload([pictureMcq("media"), mcqItem({ tier: "premium" }), dsaItem({ reserved: true }), sqlItem()]);
     expect(statuses(u)).toEqual([
-      ["apt-logical-next-figure-media", "passed"],
+      ["apt-logical-next-figure-media", "failed"],
       ["apt-quant-two-numbers", "passed"],
       ["list-total", "passed"],
       ["sql-customer-totals", "passed"],
     ]);
+    expect(u.items[0].problems).toEqual(["series", "opt-a", "opt-b", "opt-c", "opt-d"].map((key) => ({ gate: "media", message: `media[${key}]: no picture with that hash in the library; include the file` })));
     const res = await call("POST", owner, "/practice-admin/content/publish", { upload: u.id });
     expect(res.statusCode, res.payload).toBe(200);
     expect(res.json()).toEqual({
       published: [{ namespace: "problem", slug: "sql-customer-totals", version: 1 }],
       refused: [
-        { namespace: "problem", slug: "apt-logical-next-figure-media", code: "needs_platform", message: "this item has pictures (media); Learn cannot show it yet: publish it without them, or wait for the slice that shows them" },
         { namespace: "problem", slug: "apt-quant-two-numbers", code: "premium_unsupported", message: "premium problems are not locked yet: publish it as public, or wait for the problem lock (P40)" },
         { namespace: "problem", slug: "list-total", code: "needs_platform", message: "this item has a reserved flag (reserved: true, for checkpoints); Learn cannot show it yet: publish it without them, or wait for the slice that shows them" },
       ],
@@ -593,29 +595,6 @@ describe("v1.1 at intake and publish (plan P02b)", () => {
     expect((await call("GET", null, "/practice/learn/problems/sql-customer-totals")).statusCode).toBe(200);
     const after = (await call("GET", owner, `/practice-admin/content/uploads/${u.id}`)).json();
     expect(after.items[0].current).toMatchObject({ state: "draft", publishedVersion: null });
-  });
-
-  it("hashes each picture file into its item: the same JSON with another picture is new content, the same one is skipped", async () => {
-    const zip = (pictures: Record<string, Uint8Array>) =>
-      Buffer.from(
-        zipSync({
-          "bundle/manifest.json": strToU8(JSON.stringify({ schema: "parikshaa.content/bundle@1", manifest: MANIFEST })),
-          "bundle/aptitude/next.json": strToU8(JSON.stringify(pictureMcq("file"))),
-          ...Object.fromEntries(Object.entries(pictures).map(([p, b]) => [`bundle/aptitude/${p}`, b])),
-        } as Zippable),
-      ).toString("base64");
-    const put = async (pictures: Record<string, Uint8Array>) => {
-      const res = await call("POST", owner, "/practice-admin/content/uploads", { name: "figures.zip", file: zip(pictures) });
-      expect(res.statusCode, res.payload).toBe(201);
-      await uploads.idle("org-a" as never);
-      return (await call("GET", owner, `/practice-admin/content/uploads/${res.json().id}`)).json();
-    };
-    const first = await put(FIGURE_FILES);
-    expect(statuses(first)).toEqual([["apt-logical-next-figure-file", "passed"]]);
-    expect(statuses(await put(FIGURE_FILES))).toEqual([["apt-logical-next-figure-file", "skipped"]]);
-    const redrawn = await put({ ...FIGURE_FILES, "media/next-figure-opt-c.png": new Uint8Array([0x89, 0x50, 0x4e, 0x47, 42]) });
-    expect(statuses(redrawn)).toEqual([["apt-logical-next-figure-file", "passed"]]);
-    expect(redrawn.items[0].hash).not.toBe(first.items[0].hash);
   });
 });
 

@@ -1,5 +1,6 @@
-import type { CandidateQuestion } from "@parikshaa/core/browser";
+import type { CandidateQuestion, LiveAnnouncement } from "@parikshaa/core/browser";
 import { ApiError, type RunOutcome, type SubmitOutcome } from "../api.ts";
+import type { ContestCard } from "../contest/client.ts";
 import { keepQueued, ownerOf, queuedAnswers, queuedOffline } from "./offline-queue.ts";
 
 /**
@@ -64,6 +65,8 @@ export interface Problem {
   readonly editorialLocked: boolean;
   /** The editorial's dry runs and other visuals: only while the editorial is open. Absent from a server that predates them. */
   readonly visuals?: readonly VisualSummary[];
+  /** Its pictures: the statement's (and its MCQ figures), and the editorial's while that is open. Absent from a server that predates them. */
+  readonly media?: readonly LearnMedia[];
   /** The page's search fields; null when it has none. Absent from a server that predates them. */
   readonly seo?: PageSeo | null;
   readonly acceptance: number | null;
@@ -108,6 +111,23 @@ export interface VisualSummary {
   readonly takenDown: boolean;
 }
 
+/**
+ * A picture as a problem, a lesson or a lesson's quiz question lists it (`[[img:<key>]]` in the Markdown, or an MCQ's
+ * figure under its stem as `stem-<i+1>`; the API's `MediaView`, content-view.ts, plan P23): only those whose lock is
+ * open, never one staff hid. `url` is the large copy (at most 1600 px a side), open or signed for this reader (a signed
+ * one lasts 6 to 12 hours: read the page again for a new one); `small` the 800 px copy for `srcset`, null when the
+ * picture is no larger. Alt and caption are in the language served.
+ */
+export interface LearnMedia {
+  readonly key: string;
+  readonly url: string;
+  readonly width: number;
+  readonly height: number;
+  readonly small: { readonly url: string; readonly width: number; readonly height: number } | null;
+  readonly alt: string;
+  readonly caption: string | null;
+}
+
 /** A visual's doc: `parikshaa.visual/frames@1`, for the player (whose guard checks it). */
 export interface VisualDoc {
   readonly key: string;
@@ -120,6 +140,11 @@ export interface VisualDoc {
 /** How to read a problem or lesson: `textLang` asks for that reading language; unset, the server picks. */
 export interface ReadingOptions {
   readonly textLang?: TextLanguage;
+  /**
+   * The problem's or lesson's Markdown with its `[[visual:<id>]]` and `[[img:<key>]]` markers kept, for a page that
+   * draws them (`embeds=1`, plan P20a/P25a; Learn v2's only). Unset, each marker comes as its alt text.
+   */
+  readonly embeds?: boolean;
 }
 
 export interface Verdict {
@@ -130,6 +155,12 @@ export interface Verdict {
   readonly timeMs: number | null;
   readonly memoryKb: number | null;
   readonly cases: Extract<SubmitOutcome, { compiled: true }>["cases"];
+  /**
+   * Why the judge stopped before the last test: `failures` at the first failing test (the cases are the tests that
+   * ran), `wall` once the submission's time budget ran out, every test before passed (the last case, a time limit,
+   * did not run). Null when every test ran; absent from a server before it.
+   */
+  readonly stopped?: "failures" | "wall" | null;
   readonly submissionId: string;
   readonly firstSolve: boolean;
   /** Coins paid for this submission, where the site keeps them. */
@@ -198,6 +229,9 @@ export interface ContestSummary {
   readonly problems: number;
   readonly state: ContestState;
 }
+
+/** A proctored contest as the site's list gives it (contest/client.ts ContestCard), the fields Learn reads. */
+export type ProctoredContestCard = Pick<ContestCard, "slug" | "title" | "state" | "startsAt" | "endsAt" | "mine">;
 
 export interface Contest {
   readonly slug: string;
@@ -324,6 +358,21 @@ export class PracticeClient {
     return this.#request("");
   }
 
+  /** Learn's settings (migration 0097): screens on, off or Soon, streak and coin rules. Open; as stored, unchecked (normalizeLearnConfig reads it). */
+  learnConfig(): Promise<unknown> {
+    return this.#request("/learn-config");
+  }
+
+  /** Learn's announcement to show now (migration 0098), for this learner; null when none. Open. */
+  async announcement(): Promise<LiveAnnouncement | null> {
+    return (await this.#request<{ announcement: LiveAnnouncement | null }>("/announcement")).announcement;
+  }
+
+  /** This learner closes it, on every device (signed in only; signed out, Learn keeps it on the device). */
+  async dismissAnnouncement(id: string): Promise<void> {
+    await this.#post(`/announcements/${encodeURIComponent(id)}/dismiss`);
+  }
+
   signInOptions(): Promise<SignInOptions> {
     return this.#request("/sign-in-options");
   }
@@ -373,7 +422,7 @@ export class PracticeClient {
   }
 
   problem(slug: string, contest?: string, options: ReadingOptions = {}): Promise<Problem> {
-    return this.#request(`/problems/${encodeURIComponent(slug)}${query({ contest, textLang: options.textLang })}`);
+    return this.#request(`/problems/${encodeURIComponent(slug)}${query({ contest, textLang: options.textLang, embeds: embedsQuery(options) })}`);
   }
 
   run(slug: string, language: string, source: string, input?: string, contest?: string): Promise<RunOutcome> {
@@ -456,6 +505,14 @@ export class PracticeClient {
     return this.#request(`/contests/${encodeURIComponent(slug)}`);
   }
 
+  /**
+   * The site's proctored contests (docs/learn/CONTEST.md §3.1, the contest app's list), each with this learner's
+   * registration when signed in: Learn's Aaj shows the next one they registered for (§8.4 #4).
+   */
+  async proctoredContests(): Promise<readonly ProctoredContestCard[]> {
+    return (await this.#request<{ contests: ProctoredContestCard[] }>("/proctored-contests")).contests;
+  }
+
   // --- prep (ROADMAP §16) ------------------------------------------------------------------
 
   home(): Promise<Home> {
@@ -471,7 +528,7 @@ export class PracticeClient {
   }
 
   lesson(slug: string, options: ReadingOptions = {}): Promise<Lesson> {
-    return this.#request(`/lessons/${encodeURIComponent(slug)}${query({ textLang: options.textLang })}`);
+    return this.#request(`/lessons/${encodeURIComponent(slug)}${query({ textLang: options.textLang, embeds: embedsQuery(options) })}`);
   }
 
   lessonDone(slug: string): Promise<Reward> {
@@ -832,6 +889,8 @@ export class PracticeClient {
   }
 }
 
+/** The `embeds` query's value: "1" when asked, else nothing (ReadingOptions). */
+const embedsQuery = (options: ReadingOptions): string | undefined => (options.embeds === true ? "1" : undefined);
 const contestQuery = (contest: string | undefined) => (contest === undefined ? "" : `?contest=${encodeURIComponent(contest)}`);
 /** `?a=1&b=2` from the values that are set, in the order given; "" when none is. */
 const query = (params: Readonly<Record<string, string | undefined>>): string => {
@@ -901,10 +960,15 @@ export interface Lesson {
   readonly estMinutes: number;
   readonly done: boolean;
   readonly locked: boolean;
-  /** Questions checked at once, asked without their answers. */
-  readonly quiz: readonly { readonly slug: string; readonly title: string; readonly question: CandidateQuestion }[];
+  /**
+   * Questions checked at once, asked without their answers. `media`: the question's own pictures, under its own keys
+   * (not the lesson's). Absent from a server that predates them.
+   */
+  readonly quiz: readonly { readonly slug: string; readonly title: string; readonly question: CandidateQuestion; readonly media?: readonly LearnMedia[] }[];
   /** Its dry runs and other visuals: none while locked. Absent from a server that predates them. */
   readonly visuals?: readonly VisualSummary[];
+  /** Its pictures: none while locked. Absent from a server that predates them. */
+  readonly media?: readonly LearnMedia[];
   /** The page's search fields; null when it has none. Absent from a server that predates them. */
   readonly seo?: PageSeo | null;
   /** The reading language this lesson was served in. */

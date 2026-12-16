@@ -368,6 +368,8 @@ File takraav ki jaanch (har wave me ek file ek lane): `content-publish.ts` / `co
 1B, 2C. `docs/STAGING.md` → 1H (1A ke reproject notes 1H ya coordinator ko); `CONTENT-FORMAT.md` → 1G (1A/1D ke format
 notes 1G ko).
 
+Migration number (8 Dec, seam): proctored contest `0091`–`0095` rakhta hai; wave 3 lanes ko chahiye to `0096` se aage.
+
 ## 6. Editorials: lambai, brief, pilot, bulk
 
 ### 6.1 Niyam (owner: "8–10k shabd ya usse bhi zyada ... sab ek jaise", LH:478)

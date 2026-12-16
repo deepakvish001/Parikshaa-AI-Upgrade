@@ -4,8 +4,9 @@ import type { FastifyInstance } from "fastify";
 import type { CodeRunner } from "@parikshaa/runner";
 import type { JudgeOptions } from "./judge-queue.js";
 import { attemptId, examId, orgId, type OrgId } from "@parikshaa/core";
-import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, ContentStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+import { BillingStore, DataKeys, IdentityStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, OutboxStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, LearnSettingsStore, LearnAnnouncementStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, FeedbackStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, staffScope, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, ContentStore, ContentMediaStore, type BlobStore, type SqlExecutor } from "@parikshaa/store";
+import { MediaEncoder } from "./content-media-encode.js";
 import { ContentUploads } from "./content-uploads.js";
 import { TestSets } from "./test-sets.js";
 import { LabService } from "./lab.js";
@@ -29,6 +30,7 @@ import { buildIntegrations } from "./integrations.js";
 import type { AtsBaseUrls } from "./ats.js";
 import type { SafeHttpOptions } from "./safe-http.js";
 import { InvigilationService } from "./invigilation.js";
+import { contestServices, contestStores, examContestOptions, type ContestServices } from "./contest-wiring.js";
 import { InviteCodes } from "./invite-codes.js";
 import { InvitationService } from "./invitation-service.js";
 import { PrivacyService } from "./privacy.js";
@@ -38,7 +40,10 @@ import type { BankDetails, Supplier } from "./gst.js";
 import type { PaymentGateway } from "./razorpay.js";
 import { ResultsService } from "./results.js";
 import { PracticeService } from "./practice.js";
+import { LearnMedia, type MediaPurge } from "./content-view.js";
 import { PrepService } from "./prep.js";
+import { LearnSettings } from "./learn-settings.js";
+import { LearnAnnouncements } from "./learn-announcements.js";
 import { PrepEngage } from "./prep-engage.js";
 import { PrepCampus } from "./prep-campus.js";
 import { PrepPlus } from "./prep-plus.js";
@@ -119,8 +124,21 @@ export interface AssembleOptions {
   readonly testBlobs?: BlobStore | null;
   /** Production: a large test set is never kept in the database (NODE_ENV=production). */
   readonly requireTestStorage?: boolean;
+  /**
+   * The bucket for Learn's pictures (Supabase Storage, `learn-media`; plan P11). Absent: their bytes go in the
+   * library's rows, in development and CI only: where `requireMediaStorage` (else `requireTestStorage`, production),
+   * an upload with a picture is refused until the bucket is set up (the owner's O28). The uploads write to it and the
+   * learner's picture routes read from it: both must be given this one store.
+   */
+  readonly learnMediaBlobs?: BlobStore | null;
+  readonly requireMediaStorage?: boolean;
   /** The judge's cache of stored test sets, in bytes (256 MiB unless set). */
   readonly testsCacheBytes?: number;
+  /**
+   * Empties the CDN's copies of Learn's open pictures at a takedown (media-routes.ts `mediaPurgeFromEnv`, plan O34).
+   * Absent or null: the CDN keeps no picture, so nothing taken down is served from it.
+   */
+  readonly learnMediaPurge?: MediaPurge | null;
   /** Parikshaa's operators by address (PARIKSHAA_OPERATORS): the operator panel is theirs alone. */
   readonly operators?: readonly string[];
   /** Parikshaa's grievance officer, named in Hire's notice (S8). Absent or null: Hire takes no applications. */
@@ -146,6 +164,8 @@ export function assemble(o: AssembleOptions): {
   candidates: Candidates;
   /** The content upload's worker, for the sweep that takes up items left waiting (P16). */
   contentUploads: ContentUploads;
+  /** A proctored contest's services: main.ts runs `contests.sweep` every 15 s (contest-wiring.ts). */
+  contests: ContestServices;
 } {
   const keys = new DataKeys(o.dataKey);
   const proctorStore = new ProctorStore(o.sql, keys, { blobs: o.blobs ?? null });
@@ -157,6 +177,8 @@ export function assemble(o: AssembleOptions): {
   // A paper with its reviewer, or approved, is locked (CL60): bound late, as the review service audits through the exam service.
   let examReviews: ExamReviewService | undefined;
   let departments: DepartmentService | undefined;
+  // A proctored contest's tables, and what the exam service is given for contest mode (contest-wiring.ts).
+  const contestStoreSet = contestStores(o.sql);
   const service = new ExamService({
     departments: (actor) => departments!.scope(actor),
     store,
@@ -165,6 +187,7 @@ export function assemble(o: AssembleOptions): {
     locked: (org, exam) => examReviews?.locked(org, exam) ?? Promise.resolve(null),
     ...(o.runner === undefined ? {} : { runner: o.runner }),
     meter: { consume: (org, attempt) => billing!.consume(org, attempt), refund: (org, attempt) => billing!.refund(org, attempt) },
+    ...examContestOptions(contestStoreSet, o.judge),
   });
   const billingStore = new BillingStore(o.sql);
   billing = new BillingService({
@@ -304,7 +327,12 @@ export function assemble(o: AssembleOptions): {
   const practiceStore = new PracticeStore(o.sql);
   // One set of stored tests for the judge and the content worker: one cache, one bucket.
   const testSets = new TestSets({ blobs: o.testBlobs ?? null, requireStorage: o.requireTestStorage ?? false, ...(o.testsCacheBytes === undefined ? {} : { cacheBytes: o.testsCacheBytes }) });
-  const practice = new PracticeService({ store: practiceStore, bank, tests: testSets, ...(o.runner === undefined ? {} : { runner: o.runner }), ...(o.judge === undefined ? {} : { judge: o.judge }) });
+  // Learn's pictures (plan P23): a page's list behind its locks, and the two picture routes. They read the same bucket
+  // the uploads write (`learnMediaBlobs`). None yet: bytes stay in their rows (development, CI) until the learn-media
+  // bucket is set up (plan O28). The CDN keeps open ones only with a purge (O34).
+  const learnMediaBlobs = o.learnMediaBlobs ?? null;
+  const learnPictures = LearnMedia.on(o.sql, { serverSecret: o.secret, blobs: learnMediaBlobs, purge: o.learnMediaPurge ?? null, warn: (line) => app.log.warn(line) });
+  const practice = new PracticeService({ store: practiceStore, bank, tests: testSets, media: learnPictures, ...(o.runner === undefined ? {} : { runner: o.runner }), ...(o.judge === undefined ? {} : { judge: o.judge }) });
   const prepCampus = new PrepCampus({ store: new PrepCampusStore(o.sql), plus: new PrepPlusStore(o.sql) });
   const practiceIdentity = new PracticeIdentity({
     store: practiceStore,
@@ -316,13 +344,15 @@ export function assemble(o: AssembleOptions): {
     onVerified: (orgId, learner) => prepCampus.claim(orgId, learner),
   });
   const prepStore = new PrepStore(o.sql);
+  // Learn's settings (0097): screens on, off or Soon, and the streak and coin rules Prep pays by.
+  const learnSettings = new LearnSettings({ store: new LearnSettingsStore(o.sql) });
   // Credits are sold only while the tutor can spend them: Plus is told what Sahayak is told (tutorSoon).
   const prepPlus = new PrepPlus({ store: new PrepPlusStore(o.sql), practice: practiceStore, gateway: o.gateway ?? null, supplier: o.supplier ?? null, ...(o.tutorSoon === undefined ? {} : { aiSoon: o.tutorSoon }) });
   const prepCommunity = new PrepCommunity({ practice: practiceStore, prep: prepStore, store: new PrepCommunityStore(o.sql), plus: prepPlus, publicUrl: o.publicUrl });
   const people = (orgId: Parameters<PrepCommunity["people"]>[0], ids: readonly string[]) => prepCommunity.people(orgId, ids);
   practice.usePeople(people);
   practice.useCompanies((site, learner) => prepCommunity.problemCompanies(site, learner));
-  const prepService = new PrepService({ practice: practiceStore, store: prepStore, plus: prepPlus, companyProblems: (site, learner) => prepCommunity.targetProblems(site, learner), planLate: (site, learner, plan) => prepEngage.queueLate(site, learner, plan), warn: (line) => app.log.warn(line) });
+  const prepService = new PrepService({ practice: practiceStore, store: prepStore, plus: prepPlus, settings: (orgId) => learnSettings.config(orgId), companyProblems: (site, learner) => prepCommunity.targetProblems(site, learner), planLate: (site, learner, plan) => prepEngage.queueLate(site, learner, plan), warn: (line) => app.log.warn(line), media: learnPictures });
   prepService.usePeople(people);
   const prepEngage = new PrepEngage({
     store: new PrepEngageStore(o.sql),
@@ -345,17 +375,53 @@ export function assemble(o: AssembleOptions): {
     exams: service,
     secret: o.secret,
     labbed: async (orgId, examId) => (await labStore.get(staffScope(orgId), examId)).networks.length > 0,
+    // A proctored contest's photos never go to AI photo compare (409 not_for_contests, docs/learn/CONTEST.md §9.3).
+    contestExam: async (orgId, examId) => (await contestStoreSet.integrity.contestOfExam(staffScope(orgId), examId)) !== null,
   });
+  // Learn's pictures (plan P18): the library, its bucket or (development, CI) its rows, and the encoder's child process.
+  const mediaInRows = !(o.requireMediaStorage ?? o.requireTestStorage ?? false);
   const contentUploads = new ContentUploads({
     store: new ContentStore(o.sql),
     practice: practiceStore,
     prep: prepStore,
+    media: learnMediaBlobs !== null || mediaInRows ? { store: new ContentMediaStore(o.sql), blobs: learnMediaBlobs, encoder: new MediaEncoder() } : null,
     // The judge's content lane (P16): behind learners, on the own runner, as many items at once as it runs.
     run: practice.contentJudging ? (request) => practice.judgeRun(request, "content") : null,
     inFlight: practice.contentConcurrency,
     tests: testSets,
     onError: (error) => app.log.error({ err: error }, "The content upload's worker stopped"),
     log: (line) => app.log.warn(`The content upload's worker: ${line}`),
+  });
+  const invigilation = new InvigilationService({
+    store,
+    invitations: invitationStore,
+    invigilation: new InvigilationStore(o.sql),
+    exams: service,
+    proctor: proctorStore,
+  });
+  const contests = contestServices({
+    stores: contestStoreSet,
+    exams: service,
+    ledger: store,
+    identity,
+    invitations,
+    invitationStore,
+    lab,
+    proctor: proctorStore,
+    proctoring: proctorService,
+    invigilation,
+    privacy,
+    results,
+    practice,
+    practiceStore,
+    tests: testSets,
+    mailer: o.mailer ?? null,
+    sms: o.sms ?? null,
+    blobs: o.blobs ?? null,
+    keys,
+    secret: o.secret,
+    publicUrl: o.publicUrl,
+    warn: (line) => app.log.warn(line),
   });
   const app = buildServer({
     service,
@@ -365,13 +431,7 @@ export function assemble(o: AssembleOptions): {
     greenhouse: integrations.greenhouse,
     ats: integrations.ats,
     lti: integrations.lti,
-    invigilation: new InvigilationService({
-      store,
-      invitations: invitationStore,
-      invigilation: new InvigilationStore(o.sql),
-      exams: service,
-      proctor: proctorStore,
-    }),
+    invigilation,
     privacy,
     billing,
     proctor: proctorService,
@@ -411,8 +471,12 @@ export function assemble(o: AssembleOptions): {
     contentUploads,
     prepCommunity,
     prepEngage,
+    learnSettings,
+    // Learn's announcements (0098): the banner at the top of Learn's pages.
+    learnAnnouncements: new LearnAnnouncements({ store: new LearnAnnouncementStore(o.sql) }),
     prepCampus,
     prepPlus: { plus: prepPlus, tutor: new Sahayak({ client: o.client, ...(o.tutorModel === undefined ? {} : { model: o.tutorModel }), ...(o.tutorSoon === undefined ? {} : { soon: o.tutorSoon }), practice: practiceStore, prep: prepStore, plus: prepPlus, lessonOpen: async (site, learner, slug) => !(await prepService.lesson(site, slug, learner)).locked }) },
+    contests,
     ...o.server,
   });
 
@@ -451,5 +515,5 @@ export function assemble(o: AssembleOptions): {
     return deleted;
   };
 
-  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, contentUploads };
+  return { app, worker, privacy, billing, identity, dailyReport, prepEngage, sweepMedia, library, candidates, contentUploads, contests };
 }

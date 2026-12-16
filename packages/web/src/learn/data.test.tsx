@@ -297,11 +297,17 @@ describe("content in the reading language (tracker row 142q, H5)", () => {
     localStorage.removeItem(TEXT_KEY);
   });
 
-  it("asks every content read in English until the learner picks, so each answer says which languages it has", async () => {
+  it("asks every content read in English until the learner picks, so each answer says which languages it has; a problem and a lesson with their markers (embeds=1)", async () => {
     const { result } = renderHook(() => ({ lesson: useLesson("stack-lifo"), problem: useProblem("two-sum"), problems: useProblems(), tracks: useTracks(), track: useTrack("dsa") }), { wrapper: wrapper() });
     await waitFor(() => expect(result.current.track.isSuccess && result.current.lesson.isSuccess && result.current.problem.isSuccess).toBe(true));
     expect(calls.map((c, i) => `${c.path}${queries[i]!}`).sort()).toEqual(
-      ["/practice/demo/lessons/stack-lifo", "/practice/demo/problems", "/practice/demo/problems/two-sum", "/practice/demo/tracks", "/practice/demo/tracks/dsa"].map((p) => `${p}?textLang=en`).sort(),
+      [
+        "/practice/demo/lessons/stack-lifo?textLang=en&embeds=1",
+        "/practice/demo/problems?textLang=en",
+        "/practice/demo/problems/two-sum?textLang=en&embeds=1",
+        "/practice/demo/tracks?textLang=en",
+        "/practice/demo/tracks/dsa?textLang=en",
+      ].sort(),
     );
     expect(result.current.lesson.data).toMatchObject({ title: "Stack: the LIFO idea", textLanguage: "en", textLanguages: ["en", "hi-Latn"] });
     expect(result.current.problem.data).toMatchObject({ textLanguage: "en", textLanguages: ["en"] });
@@ -311,7 +317,7 @@ describe("content in the reading language (tracker row 142q, H5)", () => {
     localStorage.setItem(TEXT_KEY, "hi-Latn");
     const { result } = renderHook(() => useLesson("stack-lifo"), { wrapper: wrapper() });
     await waitFor(() => expect(result.current.data?.title).toBe(HG.title));
-    expect(queries).toEqual(["?textLang=hi-Latn"]);
+    expect(queries).toEqual(["?textLang=hi-Latn&embeds=1"]);
     expect(learnKey(SITE, "lesson", "stack-lifo", "hi-Latn", null)).toEqual(["practice", SITE, "lesson", "stack-lifo", "hi-Latn", null]);
   });
 
@@ -322,7 +328,7 @@ describe("content in the reading language (tracker row 142q, H5)", () => {
     // The fake answers at once; the test holds the answer back to look at the page in between.
     routes["GET /practice/demo/lessons/stack-lifo"] = (url) => new Promise<Answer>((resolve) => (release = () => resolve(answer(url))));
     act(() => chooseTextLang("hi-Latn"));
-    await waitFor(() => expect(queries.at(-1)).toBe("?textLang=hi-Latn"));
+    await waitFor(() => expect(queries.at(-1)).toBe("?textLang=hi-Latn&embeds=1"));
     expect(result.current.isPending).toBe(false);
     expect(result.current.isPlaceholderData).toBe(true);
     expect(result.current.data?.title).toBe(LESSON.title);
@@ -350,7 +356,7 @@ describe("content in the reading language (tracker row 142q, H5)", () => {
     const from = seen.length;
     act(() => chooseTextLang("hi-Latn"));
     await waitFor(() => expect(localStorage.getItem(TEXT_KEY)).toBe("en"));
-    expect(queries).toEqual(["?textLang=en", "?textLang=hi-Latn"]);
+    expect(queries).toEqual(["?textLang=en&embeds=1", "?textLang=hi-Latn&embeds=1"]);
     expect(notify).toHaveBeenCalledTimes(1);
     expect(notify).toHaveBeenCalledWith({ tone: "error", text: TEXT_MISSED["hi-Latn"][0] });
     expect(new Set(seen.slice(from))).toEqual(new Set([LESSON.title]));
@@ -383,7 +389,7 @@ describe("content in the reading language (tracker row 142q, H5)", () => {
       await waitFor(() => expect(result.current.data?.title).toBe(title));
       expect(result.current.isPlaceholderData).toBe(false);
     }
-    expect(queries).toEqual(["?textLang=en", "?textLang=hi-Latn"]);
+    expect(queries).toEqual(["?textLang=en&embeds=1", "?textLang=hi-Latn&embeds=1"]);
   });
 
   it("never shows one lesson's text for another while it loads", async () => {

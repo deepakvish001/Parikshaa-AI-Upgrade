@@ -316,10 +316,19 @@ describe("projectIn and textOf: what a learner reads in each language", () => {
 
   it("translates a lesson's dry-run captions and alt, numbered as in English, with the same code", () => {
     const item = framesLesson();
-    const en = lessonOf(projectIn("lesson", item, {}, "en"));
-    const hi = lessonOf(projectIn("lesson", item, {}, "hi-Latn"));
+    // Drawn (lane 3A): its marker in both languages, one doc with both languages' words.
+    const drawn = { en: lessonOf(projectIn("lesson", item, {}, "en")), hi: lessonOf(projectIn("lesson", item, {}, "hi-Latn")) };
+    for (const p of [drawn.en, drawn.hi]) expect(p.lesson.body).toContain("\n\n[[visual:two-runs]]\n\n");
+    expect(drawn.hi.visuals).toEqual(drawn.en.visuals);
+    const doc = drawn.en.visuals[0]!.doc as { alt: unknown; frames: { caption: unknown }[] };
+    expect(doc.alt).toEqual({ en: "Two runs of one program, each with its own memory.", "hi-Latn": "Ek program ke do run, har ek ki apni memory." });
+    expect(doc.frames[1]!.caption).toEqual({ en: "A second run starts: a second process, its own x.", "hi-Latn": "Doosra run shuru: doosra process, apna x." });
+    // As text, where it is not drawn: numbered as in English.
+    const en = lessonOf(projectIn("lesson", item, {}, "en", "before-3a"));
+    const hi = lessonOf(projectIn("lesson", item, {}, "hi-Latn", "before-3a"));
     expect(en.lesson.body).toContain("*Two runs of one program, each with its own memory.*\n\n1. The shell starts the program: one process.\n2. A second run starts: a second process, its own x.");
     expect(hi.lesson.body).toContain("*Ek program ke do run, har ek ki apni memory.*\n\n1. Shell program shuru karta hai: ek process.\n2. Doosra run shuru: doosra process, apna x.");
+    expect(en.lesson.body.replace("*Two runs of one program, each with its own memory.*\n\n1. The shell starts the program: one process.\n2. A second run starts: a second process, its own x.", "[[visual:two-runs]]")).toBe(drawn.en.lesson.body);
     expect(hi.lesson.body).toContain("*Program chalao.*");
     expect(fences(hi.lesson.body)).toEqual(fences(en.lesson.body));
     expect(hi.lesson).toMatchObject({ slug: en.lesson.slug, title: "Process kya hai", estMinutes: en.lesson.estMinutes, videoUrl: en.lesson.videoUrl });
@@ -528,7 +537,7 @@ describe("the repository's content in both languages", () => {
   // content/launch S0-S5 (3 Dec 2026): 1,672 DSA problems and 120 lessons, each in English with its Hinglish.
   it("projects every content/launch item in English and Hinglish: the same code, tests and keys, the texts translated", () => {
     const stages = readdirSync(LAUNCH).filter((s) => /^S\d+$/.test(s)).sort();
-    const counts = { items: 0, problems: 0, lessons: 0, quiz: 0, handsOn: 0, captions: 0, states: 0, tables: 0, callouts: 0, samples: 0, secrets: 0, overlays: 0 };
+    const counts = { items: 0, problems: 0, lessons: 0, quiz: 0, handsOn: 0, captions: 0, states: 0, tables: 0, callouts: 0, samples: 0, secrets: 0, overlays: 0, drawn: 0 };
     for (const stage of stages) {
       for (const b of readFolder(join(LAUNCH, stage)).bundle.items) {
         const type = contentTypeOf(b.item)!;
@@ -595,9 +604,11 @@ describe("the repository's content in both languages", () => {
           expect(fences(hi.lesson.body), where).toEqual(fences(en.lesson.body));
           expect(hi.lesson.body, where).not.toBe(en.lesson.body);
           expect([hi.lesson.slug, hi.lesson.estMinutes], where).toEqual([en.lesson.slug, en.lesson.estMinutes]);
-          // Each authored dry run's Hinglish captions, numbered, in the body; a step that holds the loop's state (plan
-          // 142r) first gives it, as the item has it, in both languages.
+          // Each authored dry run is drawn (lane 3A): its marker in its place in both languages, its doc a row with its
+          // captions in both. As text (before lane 3A, and for a reader without the player) its Hinglish captions,
+          // numbered; a step that holds the loop's state (plan 142r) first gives it, as the item has it, in both.
           const item = b.item as LessonItem;
+          const [enText, hiText] = (["en", "hi-Latn"] as const).map((l) => (projectIn(type, b.item, built, l, "before-3a") as Extract<Projection, { kind: "lesson" }>).lesson.body);
           const hiSections = (item.translations?.["hi-Latn"] as { sections: { visual?: { data?: { frames?: { caption?: string }[]; headers?: string[] } } }[] }).sections;
           for (const [s, section] of item.sections.entries()) {
             if (section.visual?.kind === "table") {
@@ -605,15 +616,25 @@ describe("the repository's content in both languages", () => {
               const head = (h: readonly string[]) => `| ${h.map(pipesEscaped).join(" | ")} |\n| ${h.map(() => "---").join(" | ")} |`;
               expect(en.lesson.body, where).toContain(head(section.visual.data.headers as string[]));
               expect(hi.lesson.body, where).toContain(head(hiSections[s]!.visual!.data!.headers!));
+              // Coordinator, 8 Dec 2026: a table stays a table, with no row.
+              expect(en.visuals.map((v) => v.key), where).not.toContain(section.visual.id);
               counts.tables++;
             }
             if (section.visual?.data.schema !== FRAMES) continue;
+            const marker = `\n\n[[visual:${section.visual.id}]]\n\n`;
+            expect([en.lesson.body.includes(marker), hi.lesson.body.includes(marker)], where).toEqual([true, true]);
+            const row = en.visuals.find((v) => v.key === section.visual!.id);
+            expect(row, where).toMatchObject({ kind: "dry-run", source: "authored", lockedWith: "lesson", alt: { en: section.visual.alt } });
+            expect(JSON.stringify(hi.visuals), where).toBe(JSON.stringify(en.visuals));
+            const doc = row!.doc as { frames: { caption: { en: string; "hi-Latn"?: string } }[] };
+            counts.drawn++;
             const steps = section.visual.data.frames as { step?: string }[];
             for (const [n, f] of (hiSections[s]!.visual?.data?.frames ?? []).entries()) {
               const step = steps[n]!.step ?? "";
               const state = step.includes("=") ? `\`${step}\`: ` : "";
-              expect(hi.lesson.body, where).toContain(`${n + 1}. ${state}${f.caption!.trim().replace(/\s*\n\s*/g, " ")}`);
-              if (state !== "") expect(en.lesson.body, where).toContain(`${n + 1}. ${state}`);
+              expect(hiText, where).toContain(`${n + 1}. ${state}${f.caption!.trim().replace(/\s*\n\s*/g, " ")}`);
+              if (state !== "") expect(enText, where).toContain(`${n + 1}. ${state}`);
+              expect(doc.frames[n]!.caption["hi-Latn"], where).toBe(f.caption);
               counts.captions++;
               if (state !== "") counts.states++;
             }
@@ -641,6 +662,8 @@ describe("the repository's content in both languages", () => {
     expect(counts).toMatchObject({ problems: 1672, lessons: 120, quiz: 841, handsOn: 198 });
     expect(counts.items).toBe(1792);
     expect(counts.captions).toBe(909);
+    // Lane 3A: every one of the 112 authored dry runs is drawn, its doc built with its Hinglish.
+    expect(counts.drawn).toBe(112);
     // Plan 142r: the loop's state in 144 steps; plan 1A: 14 tables, and the 120 lessons' 360 callout sections.
     expect([counts.states, counts.tables, counts.callouts]).toEqual([144, 14, 360]);
     // What the rows get (plan H3): 1,672 problems, 120 lessons, 841 + 198 children: 2,711 problems in all.

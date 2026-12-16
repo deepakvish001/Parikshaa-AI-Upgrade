@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient, type QueryObserverPlaceholderResult, type UseQueryResult } from "@tanstack/react-query";
 import { ErrorState, OfflineBanner, Skeleton, Empty, type SkeletonShape } from "@parikshaa/brand/kit";
+import { DEFAULT_LEARN_CONFIG, normalizeLearnConfig, type LearnConfig } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
 import {
   loadToken,
@@ -10,6 +11,7 @@ import {
   type CompanyCard,
   type CompanyTarget,
   type ContestSummary,
+  type ProctoredContestCard,
   type Credits,
   type Home,
   type Learner,
@@ -31,6 +33,7 @@ import {
   type TrackSummary,
   type TrackView,
   type TutorHistory,
+  type VisualDoc,
 } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { screenById } from "./screens.ts";
@@ -173,7 +176,8 @@ export function LearnDataProvider({ site, baseUrl = "/api", children }: { readon
   const signOut = useCallback(async () => {
     await client.signOut().catch(() => undefined);
     forget();
-    queryClient.removeQueries({ queryKey: ["practice", site] });
+    // Everything the learner read goes, but not the site's Learn settings, which are the same for everyone.
+    queryClient.removeQueries({ queryKey: ["practice", site], predicate: (query) => query.queryKey[2] !== "learn-config" });
   }, [client, forget, queryClient, site]);
   const value = useMemo<LearnData>(() => ({ site, client, token, signedIn: token !== null, arrived, signIn, signOut, forget }), [site, client, token, arrived, signIn, signOut, forget]);
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
@@ -241,6 +245,10 @@ export const useTargets = (): UseQueryResult<readonly CompanyTarget[]> => useLea
 /** The site's contests: upcoming, running and past. Open to anyone. */
 export const useContests = (): UseQueryResult<readonly ContestSummary[]> => useLearnQuery(["contests"], (client) => client.contests(), { session: false });
 
+/** The site's proctored contests, with the learner's registration in each (Aaj's next contest, CONTEST.md §8.4 #4). */
+export const useProctoredContests = (): UseQueryResult<readonly ProctoredContestCard[]> =>
+  useLearnQuery(["proctored-contests"], (client) => client.proctoredContests(), { staleTime: 60_000 });
+
 /** A problem's submissions by this learner, newest first; nothing is read without a problem. */
 export const useSubmissions = (slug: string | null): UseQueryResult<readonly Submission[]> =>
   useLearnQuery(["submissions", slug], (client) => client.submissions(slug ?? ""), { enabled: slug !== null });
@@ -250,6 +258,44 @@ export const useSite = (enabled = true): UseQueryResult<Site> => useLearnQuery([
 
 /** The API's answer for an address it does not have: a closed or missing site, or a missing thing on one. */
 export const isNotFound = (error: unknown): boolean => error instanceof ApiError && error.status === 404 && error.code === "not_found";
+
+/** Where this device keeps the last settings it read for a site, to offer the same screens at once on the next visit. */
+const configKey = (site: string) => `parikshaa.learn.config.${site}`;
+
+function keptConfig(site: string): LearnConfig | undefined {
+  try {
+    const kept = localStorage.getItem(configKey(site));
+    return kept === null ? undefined : normalizeLearnConfig(JSON.parse(kept) as unknown);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Learn's settings (launch.ts; migration 0097), read once a while (the API lets them be kept 30 s). They are the
+ * same for every learner, so their key has no session: signing in or out keeps them. Until they come, the last ones
+ * this device read for the site (so the side bar does not jump; offline they stay), else the default: exactly launch
+ * mode as it was before the setting; and the default when the API answers with an error (down, or from before them).
+ * `settled`: the site's answer is in, or will not come now (the kept copy does not count); until then a page the
+ * shown settings hide waits rather than being sent home.
+ */
+export function useLearnConfig(enabled = true): { readonly config: LearnConfig; readonly settled: boolean } {
+  const { site, client } = useLearnData();
+  const [kept] = useState(() => keptConfig(site));
+  const query = useQuery({ queryKey: learnKey(site, "learn-config"), queryFn: () => client.learnConfig(), enabled, staleTime: 30_000, placeholderData: kept });
+  const real = query.isPlaceholderData ? undefined : query.data;
+  const shown = real ?? (query.isError ? undefined : query.data);
+  const config = useMemo(() => (shown === undefined ? DEFAULT_LEARN_CONFIG : normalizeLearnConfig(shown)), [shown]);
+  useEffect(() => {
+    if (real === undefined) return;
+    try {
+      localStorage.setItem(configKey(site), JSON.stringify(normalizeLearnConfig(real)));
+    } catch {
+      // Not kept: the next visit starts from the default.
+    }
+  }, [real, site]);
+  return { config, settled: real !== undefined || query.isError || query.fetchStatus === "paused" };
+}
 
 /** How learners may sign in here (Google or not), and whether an address must be confirmed first. Open to anyone. */
 export const useSignInOptions = (enabled = true): UseQueryResult<SignInOptions> => useLearnQuery(["sign-in-options"], (client) => client.signInOptions(), { session: false, enabled });
@@ -327,14 +373,35 @@ export const useTracks = (): UseQueryResult<readonly TrackSummary[]> => useReadi
 export const useTrack = (slug: string | null): UseQueryResult<TrackView> =>
   useReading(["track", slug], (client, reading) => client.track(slug ?? "", reading), { session: false, enabled: slug !== null });
 
-/** A lesson in the reading language: its Markdown, video link, quiz (without answers) and whether the learner has done it (K2-4). Open to anyone. */
-export const useLesson = (slug: string): UseQueryResult<Lesson> => useReading(["lesson", slug], (client, reading) => client.lesson(slug, reading), { session: false });
+/**
+ * A lesson in the reading language: its Markdown, video link, quiz (without answers) and whether the learner has done it
+ * (K2-4). Read with its `[[visual:]]` and `[[img:]]` markers kept (`embeds=1`, P25a): Learn draws them (visuals.tsx).
+ * Open to anyone.
+ */
+export const useLesson = (slug: string): UseQueryResult<Lesson> => useReading(["lesson", slug], (client, reading) => client.lesson(slug, { ...reading, embeds: true }), { session: false });
 
 /** The site's problems, each with the learner's standing (K2-4), titled in the reading language. The API gives them all at once. Open to anyone. */
 export const useProblems = (): UseQueryResult<readonly ProblemSummary[]> => useReading(["problems"], (client, reading) => client.problems(reading), { session: false });
 
-/** One problem (K2-5) in the reading language: its statement, samples and starters, the editorial once it opens, and the learner's standing. Open to anyone. */
-export const useProblem = (slug: string): UseQueryResult<Problem> => useReading(["problem", slug], (client, reading) => client.problem(slug, undefined, reading), { session: false });
+/**
+ * One problem (K2-5) in the reading language: its statement, samples and starters, the editorial once it opens, and the
+ * learner's standing. With its markers kept (`embeds=1`), as a lesson. Open to anyone.
+ */
+export const useProblem = (slug: string): UseQueryResult<Problem> => useReading(["problem", slug], (client, reading) => client.problem(slug, undefined, { ...reading, embeds: true }), { session: false });
+
+/** Whose dry run: a problem's (its editorial's) or a lesson's. */
+export interface VisualOwner {
+  readonly kind: "problem" | "lesson";
+  readonly slug: string;
+}
+
+/**
+ * One dry run's doc (P25a), read only when `enabled` (the player is near the screen). Keyed by its hash: a new hash is
+ * a new doc, and a doc never changes under its hash, so it is read once and kept for the page's life. The API opens it
+ * by the same lock as the text that names it (the editorial's, or the lesson's).
+ */
+export const useVisual = (owner: VisualOwner, key: string, hash: string, enabled: boolean): UseQueryResult<VisualDoc> =>
+  useLearnQuery(["visual", owner.kind, owner.slug, key, hash], (client) => (owner.kind === "problem" ? client.problemVisual(owner.slug, key) : client.lessonVisual(owner.slug, key)), { session: false, enabled, staleTime: Infinity });
 
 /** What Sahayak has said to the learner about a problem, and the next hint with its cost (K2-5's hints); signed in only. */
 export const useTutor = (slug: string, enabled = true): UseQueryResult<TutorHistory> => useLearnQuery(["prep", "tutor", slug], (client) => client.tutor(slug), { enabled });

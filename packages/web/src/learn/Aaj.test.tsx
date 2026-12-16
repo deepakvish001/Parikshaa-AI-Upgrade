@@ -3,7 +3,7 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { daysBetween, failing, greeting, istDay, longDay, nextContest, taskScreen } from "./Aaj.tsx";
+import { daysBetween, failing, greeting, istDay, longDay, nextContest, nextRegistered, taskScreen } from "./Aaj.tsx";
 import { CONTESTS, fakeApi, HOME, renderLearn, SESSION, SITE, TODAY, WRONG, type FakeApi } from "./fake-api.tsx";
 import { A, D } from "./text.ts";
 
@@ -143,6 +143,8 @@ describe("Today, signed in", () => {
     expect(within(ahead).getByText("Sprint 2 test")).toBeInTheDocument();
     expect(within(ahead).getByText(/3 of 12 tasks done/)).toBeInTheDocument();
     expect(await within(ahead).findByText("Weekly Round 13")).toBeInTheDocument();
+    // A practice contest's page is the practice site's: the contests screen lists the proctored ones.
+    expect(within(ahead).getByRole("link", { name: "Open: Weekly Round 13" })).toHaveAttribute("href", "/practice/demo/contests/weekly-13?learn_v2=0");
     expect(within(ahead).queryByText("Weekly Round 14")).not.toBeInTheDocument();
     expect(within(ahead).queryByText("Weekly Round 12")).not.toBeInTheDocument();
     // What has no backend yet is not shown as if it were real (Kadam 3).
@@ -150,6 +152,30 @@ describe("Today, signed in", () => {
     expect(within(page).queryByText(/Catch the AI/)).not.toBeInTheDocument();
     expect(within(page).queryByText(/Semester/)).not.toBeInTheDocument();
     expect(within(page).queryByRole("note")).not.toBeInTheDocument();
+  });
+
+  it("puts first the proctored contest the learner registered for, live first, linked to its own page (CONTEST.md §8.4 #4)", async () => {
+    const card = (slug: string, state: "scheduled" | "live" | "published", startsAt: string, mine: "registered" | "withdrawn" | null) => ({
+      slug,
+      title: `Proctored ${slug}`,
+      state,
+      startsAt,
+      endsAt: startsAt,
+      mine: mine === null ? null : { state: mine },
+    });
+    const soon = card("soon", "scheduled", "2026-10-30T14:30:00Z", "registered");
+    const later = card("later", "scheduled", "2026-11-06T14:30:00Z", "registered");
+    expect(nextRegistered([later, soon, card("open", "scheduled", "2026-10-28T14:30:00Z", null), card("left", "scheduled", "2026-10-28T14:30:00Z", "withdrawn")])?.slug).toBe("soon");
+    expect(nextRegistered([soon, card("now", "live", "2026-10-27T13:00:00Z", "registered")])?.slug).toBe("now");
+    expect(nextRegistered([card("done", "published", "2026-10-20T14:30:00Z", "registered")])).toBeNull();
+
+    api.routes["GET /practice/demo/proctored-contests"] = () => ({ body: { contests: [later, soon] } });
+    renderLearn();
+    await day();
+    const ahead = within(rail()).getByRole("region", { name: "Coming up" });
+    expect(await within(ahead).findByRole("link", { name: "Open: Proctored soon" })).toHaveAttribute("href", "/practice/demo/contest/soon");
+    // One contest in the list: the registered one, not the practice round.
+    expect(within(ahead).queryByText("Weekly Round 13")).not.toBeInTheDocument();
   });
 
   it("names the learner in the side bar, as a link to their profile", async () => {
@@ -244,8 +270,8 @@ describe("Aaj's other states", () => {
     const nav = screen.getByRole("navigation", { name: "Learn menu" });
     expect(within(nav).getByRole("link", { name: /Sign in/ })).toHaveAttribute("href", "/practice/demo/signin");
     await act(async () => undefined);
-    // Open to anyone: the contests, and whether AI is on (its "Soon").
-    expect(api.calls.filter((c) => c.path !== "/practice/demo/contests" && c.path !== "/practice/demo/plus")).toEqual([]);
+    // Open to anyone: the contests, whether AI is on (its "Soon"), and the announcement (asked without a session).
+    expect(api.calls.filter((c) => c.path !== "/practice/demo/contests" && c.path !== "/practice/demo/plus" && !(c.path === "/practice/demo/announcement" && c.auth === null))).toEqual([]);
     expect(await violations(container)).toEqual([]);
   });
 

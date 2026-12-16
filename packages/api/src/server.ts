@@ -26,7 +26,7 @@ import {
   validatorCompiler,
   type ZodTypeProvider,
 } from "fastify-type-provider-zod";
-import { attemptId, candidateId, examId, questionId, vivaId, type CodeQuestion, type Exam } from "@parikshaa/core";
+import { DEVICE_HEADER, attemptId, candidateId, examId, questionId, vivaId, type CodeQuestion, type Exam } from "@parikshaa/core";
 import { RunnerUnavailable } from "@parikshaa/runner";
 import { JudgeBusy } from "./judge-queue.js";
 import { TestsUnavailable } from "./test-sets.js";
@@ -39,6 +39,8 @@ import { PracticeError, type PracticeService } from "./practice.js";
 import { registerPracticeRoutes } from "./practice-routes.js";
 import type { PrepService } from "./prep.js";
 import { registerPrepRoutes } from "./prep-routes.js";
+// Learn's pictures (plan P23), served when the practice service has them set up.
+import { registerMediaRoutes } from "./media-routes.js";
 import type { PrepPlus } from "./prep-plus.js";
 import type { PrepCommunity } from "./prep-community.js";
 import { registerPrepCommunityRoutes } from "./prep-community-routes.js";
@@ -47,6 +49,10 @@ import { registerContentRoutes } from "./content-routes.js";
 import type { ContentUploads } from "./content-uploads.js";
 import { registerPrepPlusRoutes } from "./prep-plus-routes.js";
 import { registerPrepEngageRoutes } from "./prep-engage-routes.js";
+import type { LearnSettings } from "./learn-settings.js";
+import { registerLearnSettingsRoutes } from "./learn-settings-routes.js";
+import type { LearnAnnouncements } from "./learn-announcements.js";
+import { registerLearnAnnouncementRoutes } from "./learn-announcement-routes.js";
 import { registerPrepCampusRoutes } from "./prep-campus-routes.js";
 import type { PrepCampus } from "./prep-campus.js";
 import type { PrepEngage } from "./prep-engage.js";
@@ -107,6 +113,18 @@ import { registerProctoringRoutes } from "./proctoring-routes.js";
 import { GatewayUnavailable } from "./razorpay.js";
 import { registerPrivacyRoutes } from "./privacy-routes.js";
 import { registerSecurityRoutes, securityStatus } from "./security-routes.js";
+import { CONTEST_ATTEMPT_STATUS, ContestError } from "./contest-errors.js";
+import { contestStaff } from "./contest-access.js";
+import type { ContestServices } from "./contest-wiring.js";
+import { registerContestRoutes } from "./contest-routes.js";
+import { registerContestLiveRoutes } from "./contest-live-routes.js";
+import { registerContestReviewRoutes } from "./contest-review-routes.js";
+import { registerContestExportRoutes } from "./contest-export-routes.js";
+import { registerContestExportJobRoutes } from "./contest-export-job-routes.js";
+import { registerContestLearnerRoutes } from "./contest-learner-routes.js";
+import { registerContestAttemptRoutes } from "./contest-attempt-routes.js";
+import { registerContestEyeRoutes } from "./contest-eye-routes.js";
+import { registerIntegrityLearnerRoutes } from "./integrity-learner-routes.js";
 import { AtsError, type AtsService } from "./ats.js";
 import { SecurityError, type StaffSecurity } from "./staff-security.js";
 import { AttemptTokens, type AttemptClaims } from "./auth.js";
@@ -177,6 +195,10 @@ export interface ServerOptions {
   readonly prepPlus?: { readonly plus: PrepPlus; readonly tutor: Sahayak };
   /** Daily reminders and the console's analytics. */
   readonly prepEngage?: PrepEngage;
+  /** Learn's settings (migration 0097): screens on, off or Soon, streak and coin rules. Needs `practice`. */
+  readonly learnSettings?: LearnSettings;
+  /** Learn's announcements (migration 0098): the banner, closed per learner, written in the console. Needs `practice`. */
+  readonly learnAnnouncements?: LearnAnnouncements;
   readonly prepCampus?: PrepCampus;
   /** Companies, interview experiences, the coin store and ratings (ROADMAP §16). Needs `practice`. */
   readonly prepCommunity?: PrepCommunity;
@@ -243,6 +265,12 @@ export interface ServerOptions {
   /** A job's pipeline for the company: moving, rejecting, restoring, notes and messages (H2c). Absent: none of its routes. */
   readonly hirePipeline?: HirePipeline;
   /**
+   * A proctored contest's services (contest-wiring.ts), given to every contest route; its session lock (§5.9) is asked
+   * on every attempt request after the lab's check. Absent, or a service absent: its routes answer 501 not_built, and
+   * no lock is asked, as for every exam that is not a contest's.
+   */
+  readonly contests?: ContestServices;
+  /**
    * Send Cross-Origin-Opener-Policy: same-origin, so no other site that
    * opened a page of ours can reach into it. On unless set false, which only
    * the browser suite does: Playwright's Firefox loses a new tab's first
@@ -293,6 +321,24 @@ export interface ServerOptions {
   /** Per-organisation and per-attempt request rates; `false` turns limiting off. */
   readonly rateLimits?: { readonly organisation: RateLimit; readonly attempt: RateLimit } | false;
 }
+
+/**
+ * The hook a proctored contest's session lock fills (docs/learn/CONTEST.md §5.9; lane C1b's `SessionLock`): given an
+ * attempt's claims, the tab's device id (the `x-parikshaa-device` header), the address and the browser, null to go
+ * on, or the refusal to send: 403 disqualified, 409 session_superseded. An attempt that is not a contest's goes on at
+ * once.
+ */
+export interface AttemptSessionLock {
+  check(
+    claims: AttemptClaims,
+    device: string | undefined,
+    ip: string,
+    userAgent: string | undefined,
+  ): Promise<{ readonly status: 403 | 409; readonly error: string; readonly message: string } | null>;
+}
+
+/** One value of a header, however the client sent it. */
+const headerValue = (value: string | readonly string[] | undefined): string | undefined => (typeof value === "string" ? value : value?.[0]);
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -410,6 +456,11 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         { name: "LTI", description: "Moodle and other LMSs through LTI 1.3: registering the LMS, the launch, and grades back to its grade book." },
         { name: "Proctoring", description: "Camera proctoring an exam's author turns on: identity photos, webcam photos, browser events. Observations, never verdicts." },
         {
+          name: "Contests",
+          description:
+            "Proctored coding contests, run from the console: the setup, the live wall, review of similarity and integrity cases, and every download. What proctoring records are observations; a person decides, a second countersigns, and a learner may appeal.",
+        },
+        {
           name: "Greenhouse",
           description: "Greenhouse's Assessment Partner API, called by Greenhouse with the organisation's key as the Basic-auth username.",
         },
@@ -424,6 +475,11 @@ export function buildServer(options: ServerOptions): FastifyInstance {
           attemptToken: { type: "http", scheme: "bearer", description: "A candidate's attempt-scoped token." },
           learnerAuth: { type: "http", scheme: "bearer", description: "A practice learner's session token (`pl_…`), for one site." },
           candidateAuth: { type: "http", scheme: "bearer", description: "A Hire candidate's session token (`pc_…`), from signing in with a mailed code." },
+          eyeToken: {
+            type: "http",
+            scheme: "bearer",
+            description: "A phone's token for one contest attempt's second camera, from claiming the code its laptop shows (`POST /eye/{code}/claim`).",
+          },
           greenhouseKey: {
             type: "http",
             scheme: "basic",
@@ -523,6 +579,10 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       return null;
     }
     if (await limited(reply, "organisation", actor.orgId)) return null;
+    // A route that names an exam or an attempt reaches a proctored contest's only for a person who may see contests
+    // (CONTEST.md §5.1): never a key, never a recruiter. ContestError 403 through the error handler.
+    const params = request.params as { readonly examId?: unknown; readonly attemptId?: unknown } | undefined;
+    if (params !== undefined && params !== null && (params.examId !== undefined || params.attemptId !== undefined)) await service.contestRuleFor(actor, params);
     return actor;
   };
 
@@ -553,6 +613,13 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         return null;
       }
     }
+    if (options.contests?.sessionLock !== undefined) {
+      const refusal = await options.contests.sessionLock.check(claims, headerValue(request.headers[DEVICE_HEADER]), request.ip, headerValue(request.headers["user-agent"]));
+      if (refusal !== null) {
+        await reply.code(refusal.status).send({ error: refusal.error, message: refusal.message });
+        return null;
+      }
+    }
     return claims;
   };
 
@@ -576,6 +643,7 @@ export function buildServer(options: ServerOptions): FastifyInstance {
         sign_in_failed: 401,
         too_many_runs: 429,
         contest_not_started: 403,
+        in_live_contest: 403,
         email_not_verified: 403,
         plus_required: 402,
         no_credits: 402,
@@ -595,6 +663,13 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       }[error.code];
       if (error.code === "busy") reply.header("retry-after", "600");
       return reply.code(status).send({ error: error.code, message: error.message });
+    }
+    // A proctored contest's refusal: its own status and code, with what the page needs beside them (contest-errors.ts).
+    if (error instanceof ContestError) {
+      return reply.code(error.status).send({ ...error.detail, error: error.code, message: error.message });
+    }
+    if (error instanceof AttemptError && CONTEST_ATTEMPT_STATUS[error.code] !== undefined) {
+      return reply.code(CONTEST_ATTEMPT_STATUS[error.code]!).send({ error: error.code, message: error.message });
     }
     if (error instanceof AttemptError) {
       // 410 for an expired attempt: the window is gone, not merely a bad
@@ -1456,9 +1531,12 @@ export function buildServer(options: ServerOptions): FastifyInstance {
       const identity = options.practiceIdentity;
       const prep = options.prep;
       registerPracticeRoutes(routes, { practice: options.practice, service, staff, bearer, throttle, ...(identity === undefined ? {} : { identity }), ...(prep === undefined ? {} : { prep }) });
+      if (options.practice.media !== null) registerMediaRoutes(routes, { media: options.practice.media });
       if (prep !== undefined) registerPrepRoutes(routes, { practice: options.practice, prep, service, staff, bearer });
       if (options.prepPlus !== undefined) registerPrepPlusRoutes(routes, { practice: options.practice, ...options.prepPlus, service, staff, bearer });
       if (options.prepEngage !== undefined) registerPrepEngageRoutes(routes, { practice: options.practice, engage: options.prepEngage, staff, bearer });
+      if (options.learnSettings !== undefined) registerLearnSettingsRoutes(routes, { practice: options.practice, settings: options.learnSettings, service, staff });
+      if (options.learnAnnouncements !== undefined) registerLearnAnnouncementRoutes(routes, { practice: options.practice, announcements: options.learnAnnouncements, service, staff, bearer });
       if (options.prepCampus !== undefined) registerPrepCampusRoutes(routes, { campus: options.prepCampus, service, staff });
       if (options.prepCommunity !== undefined) registerPrepCommunityRoutes(routes, { practice: options.practice, community: options.prepCommunity, packs: options.starterPacks, service, staff, bearer });
       if (options.contentUploads !== undefined) registerContentRoutes(routes, { uploads: options.contentUploads, service, staff });
@@ -1511,6 +1589,20 @@ export function buildServer(options: ServerOptions): FastifyInstance {
     if (options.hireApplications !== undefined && options.candidates !== undefined) {
       registerHireApplyRoutes(routes, { applications: options.hireApplications, candidates: options.candidates, bearer });
     }
+
+    // Proctored contests (docs/learn/CONTEST.md §5.2): the contract in place, each route answering 501 not_built until
+    // its lane's service is in contest-wiring.ts. Their staff routes are a person's with contest:read (contest-access.ts).
+    const contests = options.contests ?? {};
+    const contestStaffGate = contestStaff(staff);
+    registerContestRoutes(routes, { staff: contestStaffGate, contests });
+    registerContestLiveRoutes(routes, { staff: contestStaffGate, contests });
+    registerContestReviewRoutes(routes, { staff: contestStaffGate, contests });
+    registerContestExportRoutes(routes, { staff: contestStaffGate, contests });
+    registerContestExportJobRoutes(routes, { staff: contestStaffGate, contests });
+    registerContestLearnerRoutes(routes, { ...(options.practice === undefined ? {} : { practice: options.practice }), bearer, candidate: requireAttempt, contests });
+    registerContestAttemptRoutes(routes, { candidate: requireAttempt, contests });
+    registerContestEyeRoutes(routes, { candidate: requireAttempt, bearer, contests });
+    if (options.practice !== undefined) registerIntegrityLearnerRoutes(routes, { practice: options.practice, bearer, contests });
   });
 
   if (options.clients !== undefined) {

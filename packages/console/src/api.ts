@@ -1,4 +1,4 @@
-import type { Exam, ExamProblem, Question, TimelineOp } from "@parikshaa/core/browser";
+import type { Announcement as LearnAnnouncement, AnnouncementDraft, Exam, ExamProblem, LearnConfig, Question, TimelineOp } from "@parikshaa/core/browser";
 
 export interface ExamSummary {
   readonly id: string;
@@ -1170,7 +1170,7 @@ export class ConsoleClient {
     return `${baseUrl.replace(/\/$/, "")}/auth/sso/${encodeURIComponent(orgId.trim())}/start${query}`;
   }
 
-  async #request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  async #request<T>(path: string, init: RequestInit = {}, emptyOk = false): Promise<T> {
     const response = await fetch(`${this.#baseUrl}${path}`, {
       ...init,
       headers: {
@@ -1183,6 +1183,8 @@ export class ConsoleClient {
         error?: string;
         message?: string;
         problems?: (ExamProblem | { row: number; message: string } | { question: number; written: number | null; message: string })[];
+        /** A contest not ready to schedule: what is missing, item by item (CONTEST.md §5.2 #10). */
+        missing?: { item: string; ok: boolean; message: string }[];
       };
       const problems = body.problems ?? [];
       throw new ConsoleError(
@@ -1197,12 +1199,33 @@ export class ConsoleClient {
               path: p.question === 0 ? "the file" : `question ${p.question}${p.written === null || p.written === p.question ? "" : ` (numbered ${p.written})`}`,
               message: p.message,
             })),
+          ...(body.missing ?? []).filter((m) => !m.ok).map((m) => ({ path: m.item, message: m.message })),
         ],
         body.message,
         problems.filter((p): p is { row: number; message: string } => "row" in p),
       );
     }
+    // A route that answers 204 has no body to read.
+    if (emptyOk && response.status === 204) return undefined as T;
     return (await response.json()) as T;
+  }
+
+  /**
+   * A request by its path, for a section's own client (contest-api.ts): the session, JSON and refusals as every call
+   * here; a 204 answers undefined.
+   */
+  request<T>(path: string, init: RequestInit = {}): Promise<T> {
+    return this.#request<T>(path, init, true);
+  }
+
+  /** A file to save, by its path: a refusal throws as every call here does, with the server's code and message. */
+  async download(path: string): Promise<Blob> {
+    const response = await fetch(`${this.#baseUrl}${path}`, { headers: { authorization: `Bearer ${this.#token}` } });
+    if (!response.ok) {
+      const body = (await response.json().catch(() => ({}))) as { error?: string; message?: string };
+      throw new ConsoleError(response.status, body.error ?? "request_failed", [], body.message);
+    }
+    return response.blob();
   }
 
   // --- the session ------------------------------------------------------------
@@ -1411,6 +1434,34 @@ export class ConsoleClient {
 
   savePracticeSite(site: PracticeSiteSettings): Promise<PracticeSiteSettings> {
     return this.#request("/practice-admin/site", { method: "PUT", body: JSON.stringify(site) });
+  }
+
+  /** Learn's settings (migration 0097): screens on, off or Soon, order, sign-in, and the streak and coin rules. */
+  learnSettings(): Promise<LearnSettingsView> {
+    return this.#request("/practice-admin/learn-config");
+  }
+
+  /** An owner's: the whole setting, with the version it was read at (409 `stale` when someone saved since). */
+  saveLearnSettings(config: LearnConfig, version: number): Promise<LearnSettingsView> {
+    return this.#request("/practice-admin/learn-config", { method: "PUT", body: JSON.stringify({ config, version }) });
+  }
+
+  /** Learn's announcements (migration 0098), newest saved first. */
+  async learnAnnouncements(): Promise<readonly LearnAnnouncement[]> {
+    return (await this.#request<{ announcements: LearnAnnouncement[] }>("/practice-admin/announcements")).announcements;
+  }
+
+  createLearnAnnouncement(announcement: AnnouncementDraft): Promise<LearnAnnouncement> {
+    return this.#request("/practice-admin/announcements", { method: "POST", body: JSON.stringify({ announcement }) });
+  }
+
+  /** The whole announcement, with the version it was read at (409 `stale` when someone saved since). */
+  saveLearnAnnouncement(id: string, announcement: AnnouncementDraft, version: number): Promise<LearnAnnouncement> {
+    return this.#request(`/practice-admin/announcements/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify({ announcement, version }) });
+  }
+
+  async deleteLearnAnnouncement(id: string): Promise<void> {
+    await this.#request(`/practice-admin/announcements/${encodeURIComponent(id)}`, { method: "DELETE" }, true);
   }
 
   async practiceProblems(): Promise<readonly PracticeProblem[]> {
@@ -2550,6 +2601,14 @@ export interface BillingOrder {
 
 // --- practice sites (ROADMAP §15) ---------------------------------------------------
 
+export interface LearnSettingsView {
+  readonly config: LearnConfig;
+  /** 0: never saved, the default. */
+  readonly version: number;
+  readonly updatedAt: string | null;
+  readonly updatedBy: string | null;
+}
+
 export interface PracticeSiteSettings {
   readonly slug: string;
   readonly title: string;
@@ -2810,7 +2869,7 @@ export interface PrepAnalytics {
 }
 
 export interface StarterPack {
-  readonly name: "cs-fundamentals" | "sql-starter" | "dsa-starter";
+  readonly name: "sql-starter" | "dsa-starter";
   readonly title: string;
   readonly description: string;
   readonly lessons: number;

@@ -183,11 +183,17 @@ export class VisualStore {
    * caller, whose transaction then writes none of the publish. Given the
    * store's own executor, it is a transaction of its own. A key twice in
    * `visuals` is refused before anything is written.
+   *
+   * `keep`: keys whose rows stay as they are, doc and all, though `visuals`
+   * does not give them (re-projecting a live row whose doc is no longer built
+   * for what its item holds now: content-reproject.ts). Not in the result.
    */
-  async replaceFor(tx: SqlExecutor, orgId: OrgId, owner: VisualOwner, item: VisualFrom, visuals: readonly VisualInput[], at: Date = new Date()): Promise<VisualReplace> {
+  async replaceFor(tx: SqlExecutor, orgId: OrgId, owner: VisualOwner, item: VisualFrom, visuals: readonly VisualInput[], at: Date = new Date(), keep: readonly string[] = []): Promise<VisualReplace> {
     const keys = visuals.map((v) => v.key);
     const twice = keys.find((k, i) => keys.indexOf(k) !== i);
     if (twice !== undefined) throw new Error(`Visual "${twice}" is given twice for one ${owner.kind}`);
+    const both = keep.find((k) => keys.includes(k));
+    if (both !== undefined) throw new Error(`Visual "${both}" is both given and kept for one ${owner.kind}`);
     const badKey = keys.find((k) => !KEY.test(k));
     if (badKey !== undefined) throw new Error(`Visual key "${badKey}" is not a visual id (a-z, 0-9 and -, at most 40)`);
     const column = OWNER_COLUMN[owner.kind];
@@ -195,7 +201,7 @@ export class VisualStore {
     return tx.transaction(async (scoped) => {
       const removed = await scoped.query<{ visual_key: string }>(
         `DELETE FROM content_visuals WHERE org_id = $1 AND ${column} = $2 AND visual_key <> ALL($3::text[]) RETURNING visual_key`,
-        [orgId, owner.id, keys],
+        [orgId, owner.id, [...keys, ...keep]],
       );
       const rows = visuals.map((v) => ({
         id: this.#newId(),

@@ -66,13 +66,16 @@ test("a code problem on a laptop: run, a wrong answer, a hint, the right answer,
   const result = page.getByRole("tabpanel", { name: "Result" });
   await expect(result.getByText("1 of 2 examples pass")).toBeVisible({ timeout: 30_000 });
 
-  // Submit wrong: the judge's verdict, the first failing test (visible, so its input and the expected output).
+  // Submit wrong: the judge's verdict, the first failing test (visible, so its input and the expected output). The
+  // judge stops there (practice.ts SUBMIT_STOP): test 2, which -1 would pass, is not run, so none of the 4 pass.
   await page.getByRole("button", { name: "Submit", exact: true }).click();
   await expect(result.getByText("Wrong answer", { exact: true })).toBeVisible({ timeout: 30_000 });
-  await expect(result.getByText("1 of 4 tests pass")).toBeVisible();
+  await expect(result.getByText("0 of 4 tests pass")).toBeVisible();
   const failing = result.getByRole("region", { name: "The first failing test: test 1" });
   await expect(failing.getByLabel("Expected")).toHaveText("2 3");
   await expect(failing.getByLabel("Yours")).toHaveText("-1");
+  // And it says so (the verdict's `stopped`), so "0 of 4" does not read as four failures.
+  await expect(failing.getByText("The judge stops at the first failing test: the tests after it were not run.")).toBeVisible();
   expect(await seriousOrCritical(page)).toEqual([]);
 
   // The editorial is still shut; the author's first hint opens free.

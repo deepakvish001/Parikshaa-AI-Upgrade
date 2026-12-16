@@ -160,7 +160,8 @@ BACKUP_UPLOAD="$(value BACKUP_UPLOAD)"
 OPTIONAL=(MSG91_AUTH_KEY MSG91_TEMPLATE_ID WHATSAPP_TOKEN WHATSAPP_PHONE_NUMBER_ID WHATSAPP_LANGUAGE WHATSAPP_API_URL
   RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET
   PARIKSHAA_SUPPLIER_NAME PARIKSHAA_SUPPLIER_GSTIN PARIKSHAA_SUPPLIER_ADDRESS PARIKSHAA_SUPPLIER_SAC PARIKSHAA_BANK_ACCOUNT_NAME PARIKSHAA_BANK_ACCOUNT PARIKSHAA_BANK_IFSC PARIKSHAA_BANK_NAME LEVER_API_URL
-  SUPABASE_URL SUPABASE_SECRET_KEY MEDIA_BUCKET LEARN_TESTS_BUCKET TESTS_CACHE_MB PARIKSHAA_OPERATORS RUNNER_BACKEND JUDGE0_URL JUDGE0_TOKEN)
+  SUPABASE_URL SUPABASE_SECRET_KEY MEDIA_BUCKET LEARN_TESTS_BUCKET TESTS_CACHE_MB PARIKSHAA_OPERATORS RUNNER_BACKEND JUDGE0_URL JUDGE0_TOKEN
+  EXPORT_PART_MB EXPORT_TMP_DIR)
 for name in "${OPTIONAL[@]}"; do
   printf -v "$name" '%s' "$(value "$name")"
   [[ "${!name}" != *"'"* && "${!name}" != *$'\n'* ]] || die "$name cannot contain a single quote or a line break."
@@ -327,6 +328,8 @@ if ! command -v runsc >/dev/null; then
   apt-get update -q
   apt-get install -y -q runsc
 fi
+# Docker starts at boot, so the containers (restart: unless-stopped) come back after a reboot.
+systemctl enable docker containerd >/dev/null 2>&1 || true
 if ! docker info --format '{{json .Runtimes}}' | grep -q runsc; then
   runsc install
   systemctl restart docker

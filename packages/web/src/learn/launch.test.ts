@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_LEARN_CONFIG, LEARN_SCREEN_IDS, type LearnConfig } from "@parikshaa/core/browser";
 import type { FlagStore } from "./flag.ts";
-import { courseFromAddress, LAUNCH_HOME, LAUNCH_MODE, LAUNCH_SCREENS, langOfCourse, LEARN_FULL_KEY, launchModeOn, launchRoute, launchShows, learnFullOn, placeQuery } from "./launch.ts";
+import { courseFromAddress, deviceConfig, FULL_CONFIG, homeOf, LAUNCH_HOME, LAUNCH_SCREENS, langOfCourse, LEARN_FULL_KEY, launchRoute, launchShows, learnFullOn, placeQuery } from "./launch.ts";
 import { routeOf } from "./LearnApp.tsx";
 import { COURSE_SCREEN, LEARN_SCREENS, navScreens, screenOfRoute, tabOf } from "./screens.ts";
 
 /**
- * Learn's launch mode (launch.ts): the one switch, the device's `learn_full`
- * choice, which addresses it shows and where it sends the rest.
+ * Learn's launch mode (launch.ts): Learn's settings (migration 0097) and their default, the device's `learn_full`
+ * choice, which addresses they show and where they send the rest.
  */
 
 function memory(start: Record<string, string> = {}): FlagStore & { readonly data: Record<string, string> } {
@@ -14,15 +15,38 @@ function memory(start: Record<string, string> = {}): FlagStore & { readonly data
   return { data, getItem: (key) => data[key] ?? null, setItem: (key, value) => void (data[key] = value) };
 }
 
-describe("the switch", () => {
-  it("is on, so the launch preview is what a learner sees", () => {
-    expect(LAUNCH_MODE).toBe(true);
-    expect(launchModeOn("", memory())).toBe(true);
+const set = (config: LearnConfig, id: string, state: "on" | "off" | "soon"): LearnConfig => ({ ...config, screens: config.screens.map((s) => (s.id === id ? { ...s, state } : s)) });
+
+describe("the settings", () => {
+  it("default to launch mode, so the launch preview is what a learner sees", () => {
+    expect(DEFAULT_LEARN_CONFIG.launch).toBe(true);
+    expect(deviceConfig(DEFAULT_LEARN_CONFIG, "", memory())).toBe(DEFAULT_LEARN_CONFIG);
   });
 
-  it("off, Learn is the full app whatever the device asked", () => {
-    expect(launchModeOn("", memory(), false)).toBe(false);
-    expect(launchModeOn("?learn_full=0", memory(), false)).toBe(false);
+  it("every screen on and no launch shell is the full app; the device's choice does not narrow it", () => {
+    expect(FULL_CONFIG.launch).toBe(false);
+    expect(FULL_CONFIG.screens.map((s) => s.id)).toEqual([...LEARN_SCREEN_IDS]);
+    expect(deviceConfig(FULL_CONFIG, "?learn_full=0", memory())).toBe(FULL_CONFIG);
+    for (const route of ["plan", "sheet/dsa", "aptitude/misses", "onboarding", "profile"]) expect(launchRoute(route, FULL_CONFIG)).toBe(route);
+  });
+
+  it("a screen turned on opens, one marked Soon is shown (its page says so), one off goes home", () => {
+    const config = set(set(DEFAULT_LEARN_CONFIG, "plan", "on"), "sheet", "soon");
+    expect(launchRoute("plan", config)).toBe("plan");
+    expect(launchRoute("onboarding", config)).toBe("onboarding");
+    expect(launchRoute("sheet", config)).toBe("sheet");
+    expect(launchRoute("sheet/dsa", config)).toBe("sheet/dsa");
+    expect(launchRoute("revision", config)).toBe("courses");
+    // Soon is not on: onboarding makes a plan only while the plan is on.
+    expect(launchRoute("onboarding", set(DEFAULT_LEARN_CONFIG, "plan", "soon"))).toBe("courses");
+  });
+
+  it("home is Courses in the launch shell and Aaj out of it, while that is on; else the first screen on", () => {
+    expect(homeOf(DEFAULT_LEARN_CONFIG)).toBe("courses");
+    expect(homeOf({ ...DEFAULT_LEARN_CONFIG, launch: false })).toBe("aaj");
+    expect(homeOf(set(DEFAULT_LEARN_CONFIG, "courses", "off"))).toBe("aaj");
+    expect(homeOf(set(set({ ...DEFAULT_LEARN_CONFIG, launch: false }, "aaj", "off"), "courses", "soon"))).toBe("contests");
+    expect(launchRoute("plan", set(DEFAULT_LEARN_CONFIG, "courses", "off"))).toBe("aaj");
   });
 });
 
@@ -32,11 +56,11 @@ describe("?learn_full", () => {
     expect(learnFullOn("?learn_full=1", store)).toBe(true);
     expect(store.data[LEARN_FULL_KEY]).toBe("1");
     // A later page without it keeps the choice.
-    expect(launchModeOn("", store)).toBe(false);
-    expect(launchModeOn("?learn_v2=1", store)).toBe(false);
-    expect(launchModeOn("?learn_full=0", store)).toBe(true);
+    expect(deviceConfig(DEFAULT_LEARN_CONFIG, "", store)).toBe(FULL_CONFIG);
+    expect(deviceConfig(DEFAULT_LEARN_CONFIG, "?learn_v2=1", store)).toBe(FULL_CONFIG);
+    expect(deviceConfig(DEFAULT_LEARN_CONFIG, "?learn_full=0", store)).toBe(DEFAULT_LEARN_CONFIG);
     expect(store.data[LEARN_FULL_KEY]).toBe("0");
-    expect(launchModeOn("", store)).toBe(true);
+    expect(deviceConfig(DEFAULT_LEARN_CONFIG, "", store)).toBe(DEFAULT_LEARN_CONFIG);
   });
 
   it("ignores any other value, and storage that is missing or refuses", () => {
@@ -56,8 +80,8 @@ describe("?learn_full", () => {
 });
 
 describe("the addresses", () => {
-  it("shows Aaj, Courses, a course, a lesson, a problem's workspace and its editorial, and signing in and up", () => {
-    for (const route of ["aaj", "courses", "course", "course/cpp", "course/track-java", "lessons/what-is-a-program", "problems/hello-name", "problems/hello-name/editorial", "signin", "signup"]) {
+  it("shows Aaj, Courses, Contests, a course, a lesson, a problem's workspace and its editorial, and signing in and up", () => {
+    for (const route of ["aaj", "courses", "contests", "course", "course/cpp", "course/track-java", "lessons/what-is-a-program", "problems/hello-name", "problems/hello-name/editorial", "signin", "signup"]) {
       expect(launchShows(route), route).toBe(true);
       expect(launchRoute(route)).toBe(route);
     }
@@ -65,8 +89,9 @@ describe("the addresses", () => {
 
   it("sends every other screen, their sub-addresses and onboarding to the Courses page", () => {
     expect(LAUNCH_HOME).toBe("courses");
-    const hidden = LEARN_SCREENS.map((s) => s.id).filter((id) => id !== "aaj" && id !== "courses");
-    expect(hidden).toEqual(expect.arrayContaining(["plan", "roadmap", "ai-track", "sheet", "sql", "aptitude", "potd", "ai-drill", "contests", "companies", "experiences", "build", "interview", "revision", "daily", "lists", "notes", "profile"]));
+    const hidden = LEARN_SCREENS.map((s) => s.id).filter((id) => !LAUNCH_SCREENS.includes(id));
+    expect(hidden).not.toContain("contests");
+    expect(hidden).toEqual(expect.arrayContaining(["plan", "roadmap", "ai-track", "practice", "sheet", "sql", "aptitude", "potd", "ai-drill", "companies", "experiences", "build", "interview", "revision", "daily", "lists", "notes", "profile"]));
     for (const route of [...hidden, "onboarding", "sheet/dsa", "aptitude/percentages", "aptitude/misses", "problems/hello-name/notes"]) {
       expect(launchShows(route), route).toBe(false);
       expect(launchRoute(route)).toBe("courses");
@@ -82,11 +107,20 @@ describe("the addresses", () => {
 });
 
 describe("the screens it offers", () => {
-  it("are Aaj and Courses, in that order; the full app's list is every screen, without a course's page", () => {
-    expect(LAUNCH_SCREENS).toEqual(["aaj", "courses"]);
-    expect(navScreens(true).map((s) => s.id)).toEqual(["aaj", "courses"]);
-    expect(navScreens(false)).toBe(LEARN_SCREENS);
+  it("are Aaj, Courses and Contests (owner, 15 Dec 2026), in that order; the full app's list is every screen, without a course's page", () => {
+    expect(LAUNCH_SCREENS).toEqual(["aaj", "courses", "contests"]);
+    expect(navScreens(DEFAULT_LEARN_CONFIG).map((s) => s.id)).toEqual(["aaj", "courses", "contests"]);
+    expect(navScreens(FULL_CONFIG)).toEqual(LEARN_SCREENS);
     expect(LEARN_SCREENS.some((s) => s.id === "course")).toBe(false);
+  });
+
+  it("follow the settings' order, and carry the Soon mark", () => {
+    const config: LearnConfig = { ...DEFAULT_LEARN_CONFIG, screens: [{ id: "contests", state: "on", signIn: false }, { id: "plan", state: "soon", signIn: true }, ...DEFAULT_LEARN_CONFIG.screens.filter((s) => s.id !== "contests" && s.id !== "plan")] };
+    expect(navScreens(config).map((s) => [s.id, s.soon === true])).toEqual([["contests", false], ["plan", true], ["aaj", false], ["courses", false]]);
+  });
+
+  it("are Learn's own: core's list of screens is LEARN_SCREENS, in its order", () => {
+    expect(LEARN_SCREEN_IDS).toEqual(LEARN_SCREENS.map((s) => s.id));
   });
 
   it("a course's page has an address of its own, under Courses in Seekho", () => {

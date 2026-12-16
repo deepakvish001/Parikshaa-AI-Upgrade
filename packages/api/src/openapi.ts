@@ -7,7 +7,7 @@ import { HirePipeline } from "./hire-pipeline.js";
 import { HireApplications } from "./hire-apply.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { BillingStore, FeedbackStore, IdentityStore, LabStore, RecheckStore, MarkingStore, PlacementStore, SeatStore, ShortlistStore, InterviewStore, AiInterviewStore,
-  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, PracticeStore, PrepCampusStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, ContentStore, DataKeys, type SqlExecutor } from "@parikshaa/store";
+  AccommodationStore, ProxyStore, ReviewStore, DepartmentStore, ProctorStore, InvigilationStore, InvitationStore, LedgerStore, PracticeStore, PrepCampusStore, LearnSettingsStore, LearnAnnouncementStore, ClassStore, PrepCommunityStore, PrepEngageStore, PrepPlusStore, PrepStore, PrivacyStore, QuestionBank, QuestionMedia, ReportStore, LibraryStore, CandidateStore, HireStore, HireApplicationStore, HirePipelineStore, ContentStore, DataKeys, type SqlExecutor } from "@parikshaa/store";
 import { LabService } from "./lab.js";
 import { RecheckService } from "./rechecks.js";
 import { MarkingService } from "./marking.js";
@@ -32,6 +32,7 @@ import { InvitationService } from "./invitation-service.js";
 import { buildIntegrations } from "./integrations.js";
 import { ResultsService } from "./results.js";
 import { PracticeService } from "./practice.js";
+import { LearnMedia } from "./content-view.js";
 import { PrepService } from "./prep.js";
 import { PrepPlus } from "./prep-plus.js";
 import { PrepEngage } from "./prep-engage.js";
@@ -42,6 +43,8 @@ import { ContentUploads } from "./content-uploads.js";
 import { Sahayak } from "./sahayak.js";
 import { PracticeIdentity } from "./practice-identity.js";
 import { buildServer } from "./server.js";
+import { LearnSettings } from "./learn-settings.js";
+import { LearnAnnouncements } from "./learn-announcements.js";
 import { ExamService } from "./service.js";
 import { StaffAuth } from "./staff-auth.js";
 import { StaffSecrets } from "./staff-secrets.js";
@@ -85,7 +88,8 @@ export async function specDocument(): Promise<Record<string, unknown>> {
     publicUrl: "https://example.invalid",
   });
   const secrets = new StaffSecrets("x".repeat(40));
-  const practice = new PracticeService({ store: new PracticeStore(unusable), bank: new QuestionBank(unusable) });
+  // With Learn's pictures, so their two routes (media-routes.ts) are in the contract.
+  const practice = new PracticeService({ store: new PracticeStore(unusable), bank: new QuestionBank(unusable), media: LearnMedia.on(unusable, { serverSecret: "x".repeat(40) }) });
   const auth = new StaffAuth(identity, { secrets });
   const results = new ResultsService({ store, invitations: invitationStore, exams: service });
   const app = buildServer({
@@ -159,6 +163,8 @@ export async function specDocument(): Promise<Record<string, unknown>> {
       secret: "x".repeat(40),
       publicUrl: "https://example.invalid",
     }),
+    learnSettings: new LearnSettings({ store: new LearnSettingsStore(unusable) }),
+    learnAnnouncements: new LearnAnnouncements({ store: new LearnAnnouncementStore(unusable) }),
     prepCampus: new PrepCampus({ store: new PrepCampusStore(unusable), plus: new PrepPlusStore(unusable) }),
     prepPlus: (() => {
       const plus = new PrepPlus({ store: new PrepPlusStore(unusable), practice: new PracticeStore(unusable) });

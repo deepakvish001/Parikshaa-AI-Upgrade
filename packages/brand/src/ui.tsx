@@ -56,15 +56,40 @@ export function Dialog({ label, onClose, children, variant = "center", className
 
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // The dialog or drawer this one opened from, if any: where focus goes when the opener itself is gone.
+    const under = opener?.closest<HTMLElement>('[role="dialog"]') ?? null;
     (initialFocus?.current ?? box.current)?.focus();
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = overflow;
-      if (opener?.isConnected === true) opener.focus();
+      if (opener?.isConnected === true && !(opener as HTMLButtonElement).disabled) opener.focus();
+      if (under?.isConnected === true && !under.contains(document.activeElement)) under.focus();
     };
     // Once per opening: later renders must not steal focus back.
   }, []);
+
+  // Focus lost to the page (what had it was removed: a button that a step it opened took away), Escape still closes
+  // the dialog on top, and Tab goes back into it.
+  useEffect(() => {
+    const onTop = () => {
+      const open = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      return open[open.length - 1] === box.current;
+    };
+    const lost = () => document.activeElement === null || document.activeElement === document.body;
+    const onKey = (event: KeyboardEvent) => {
+      if (!lost() || !onTop() || box.current === null) return;
+      if (event.key === "Escape" && dismissable) {
+        event.preventDefault();
+        close.current();
+      } else if (event.key === "Tab") {
+        event.preventDefault();
+        box.current.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [dismissable]);
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape" && dismissable) {

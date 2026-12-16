@@ -54,8 +54,9 @@ export function expectedFromRepo(root, track = "dsa-cp") {
       const lessonFile = join(base, chapter, "lesson/item.json");
       if (existsSync(lessonFile)) {
         const item = JSON.parse(readFileSync(lessonFile, "utf8"));
-        // A section's visual (a dry run or a table) is a document the lesson serves in its `visuals` (lane 3A).
-        const visuals = (item.sections ?? []).filter((s) => s?.visual !== undefined && s.visual !== null).length;
+        // A section's dry run is a document the lesson serves in its `visuals` (lane 3A); a table stays a table in the
+        // body, with no document (coordinator, 8 Dec 2026): 112 of S0-S5's 126 section visuals.
+        const visuals = (item.sections ?? []).filter((s) => s?.visual !== undefined && s.visual !== null && s.visual.kind !== "table").length;
         lessons.push({ stage, slug: item.slug, quiz: (item.quiz ?? []).length, visuals });
         for (const h of item.hands_on ?? []) handsOn.push({ stage, slug: `${item.slug}-${h.id}` });
       }
@@ -65,7 +66,9 @@ export function expectedFromRepo(root, track = "dsa-cp") {
         const file = join(dir, name, "item.json");
         if (!existsSync(file)) continue;
         const item = JSON.parse(readFileSync(file, "utf8"));
-        // Its dry runs come with the editorial, which a signed-out reader never gets (T4 checks they stay away).
+        // Its dry runs come with the editorial, which a signed-out reader never gets (T4 checks they stay away). Each is
+        // served once its trace builds (the visuals command; T3 checks the ones it opens): ~28 of S0-S5's 1,672 do not
+        // yet (CONTENT-TODO Kaam 3, the owner's), and show their alt text.
         problems.push({ stage, slug: item.slug, visuals: Array.isArray(item.visuals) ? item.visuals.length : 0 });
       }
     }
@@ -244,9 +247,10 @@ export async function sweep(options) {
     });
   }
 
-  // --- dry-run and table documents (3A): every lesson serves its sections' visuals ------------
-  // §9 T1: 1,798 visual docs = each lesson section's (112 dry runs + 14 tables) + each problem's (1,672 dry runs). A
-  // problem's come with its editorial, locked here (T4 holds them back, T3 sees them once solved): counted from the repo.
+  // --- dry-run documents (3A): every lesson serves its sections' dry runs ----------------------
+  // §9 T1 (coordinator, 8 Dec 2026): 112 lesson dry runs (the 14 tables stay tables, with no document) + one a problem
+  // whose trace builds (~1,644 of 1,672). A problem's come with its editorial, locked here (T4 holds them back, T3
+  // sees them once solved): counted from the repo.
   const visualsOf = new Map(expected.lessons.map((l) => [l.slug, l.visuals]));
   const repoLessonVisuals = expected.lessons.reduce((sum, l) => sum + l.visuals, 0);
   const repoProblemVisuals = expected.problems.reduce((sum, p) => sum + p.visuals, 0);

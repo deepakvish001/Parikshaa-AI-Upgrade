@@ -1,10 +1,16 @@
-import { TEXT_LANGUAGES, type CodeTest, type OrgId, type Question, type TextLanguage } from "@parikshaa/core";
+import { splitMarkers, TEXT_LANGUAGES, withMarkerAlt, type CandidateQuestion, type CodeTest, type MarkerSources, type OrgId, type Question, type TextLanguage } from "@parikshaa/core";
 import {
+  ContentMediaStore,
   STORED_VISUAL_KINDS,
+  type BlobStore,
   type Lesson,
+  type MediaOwner,
+  type MediaText,
+  type MediaUse,
   type PageSeo,
   type PracticeProblem,
   type ProblemTextOverlay,
+  type SqlExecutor,
   type StoredVisualKind,
   type TextTitles,
   type Track,
@@ -18,6 +24,7 @@ import {
 } from "@parikshaa/store";
 import type { FastifyReply } from "fastify";
 import { z } from "zod";
+import { mediaKey, MediaSigner, openMediaUrl, readerOf } from "./media-url.js";
 
 /**
  * What a learner reads, in the reading language they ask for (plan P21; docs/learn/launch/F1-bilingual.md §3.7,
@@ -373,3 +380,308 @@ export class VisualDocs {
     return { docs: this.#kept.size, bytes: this.#bytes };
   }
 }
+
+// --- what a page serves in place of its markers (plan D8, D9's last step; F2-A13, VF17) ---------------------------
+
+/** What a page lists beside its Markdown: the visuals and the pictures its markers may name. */
+export interface PageEmbeds {
+  readonly visuals: readonly VisualView[];
+  readonly media: PageMedia;
+}
+
+/** A page with nothing for its markers: each becomes its alt text where one is known, else nothing. */
+export const NO_EMBEDS: PageEmbeds = { visuals: [], media: { list: [], alts: [] } };
+
+/**
+ * Whether the marker at `[start, end)` is alone in its paragraph: its line holds nothing else, and the lines around it
+ * (if any) are blank. The only place the brand Markdown draws a dry run (`Embeds.visual`); anywhere else (inside text,
+ * a list, a table, a callout) it would show the marker as written.
+ */
+function aloneInParagraph(md: string, start: number, end: number): boolean {
+  const lineStart = md.lastIndexOf("\n", start - 1) + 1;
+  const next = md.indexOf("\n", end);
+  const lineEnd = next === -1 ? md.length : next;
+  if (md.slice(lineStart, start).trim() !== "" || md.slice(end, lineEnd).trim() !== "") return false;
+  const before = lineStart === 0 ? "" : md.slice(md.lastIndexOf("\n", lineStart - 2) + 1, lineStart - 1);
+  const afterEnd = next === -1 ? -1 : md.indexOf("\n", next + 1);
+  const after = next === -1 ? "" : md.slice(next + 1, afterEnd === -1 ? md.length : afterEnd);
+  return before.trim() === "" && after.trim() === "";
+}
+
+/**
+ * A page's Markdown as it is served, after its locks (plan D9: "… → embeds → marker fallback, unless embeds=1").
+ *
+ * - Without `embeds` (every reader but Learn v2: the old practice pages, a cached Learn, a console preview), each
+ *   `[[visual:…]]` and `[[img:…]]` outside code becomes its alt in `lang`, escaped (`withMarkerAlt`): no raw marker.
+ * - With `embeds`, a marker stays for each visual and picture the page lists (a visual alone in its paragraph, where
+ *   the brand Markdown draws it), and every other marker becomes its alt, or nothing when none is known: a picture
+ *   staff hid, one whose lock is shut, a marker that names nothing. So a reader that draws markers is never handed one
+ *   it cannot draw.
+ */
+export function servedMarkdown(md: string, page: PageEmbeds, lang: TextLanguage, embeds: boolean): string {
+  if (!md.includes("[[")) return md;
+  const sources: MarkerSources = { visuals: page.visuals, media: page.media.alts };
+  if (!embeds) return withMarkerAlt(md, sources, lang);
+  const visuals = new Set(page.visuals.map((v) => v.key));
+  const media = new Set(page.media.list.map((m) => m.key));
+  let at = 0;
+  return splitMarkers(md)
+    .map((part) => {
+      const start = at;
+      at += part.text.length;
+      const keep = part.kind === "visual" ? visuals.has(part.id) && aloneInParagraph(md, start, at) : part.kind === "img" ? media.has(part.key) : true;
+      return keep ? part.text : withMarkerAlt(part.text, sources, lang);
+    })
+    .join("");
+}
+
+/**
+ * A candidate's question with each Markdown text put through `served`: its stem, passage, options, statement sections
+ * and examples' explanations, and the stems and options of its exam translations. Nothing else (code, starters, limits,
+ * a picture's own alt) holds markers.
+ */
+export function servedQuestion(question: CandidateQuestion, served: (md: string) => string): CandidateQuestion {
+  const translations = Object.fromEntries(
+    Object.entries(question.translations).map(([locale, t]) => [locale, { ...t, stem: served(t.stem), ...(t.options === undefined ? {} : { options: t.options.map(served) }) }]),
+  );
+  const base = { ...question, stem: served(question.stem), translations, passage: question.passage === null ? null : { ...question.passage, text: served(question.passage.text) } };
+  switch (question.kind) {
+    case "mcq":
+      return { ...base, kind: "mcq", options: question.options.map(served) } as CandidateQuestion;
+    case "code":
+      return {
+        ...base,
+        kind: "code",
+        inputFormat: question.inputFormat === null ? null : served(question.inputFormat),
+        outputFormat: question.outputFormat === null ? null : served(question.outputFormat),
+        constraints: question.constraints === null ? null : served(question.constraints),
+        samples: question.samples.map((s) => (s.explanation === null ? s : { ...s, explanation: served(s.explanation) })),
+      } as CandidateQuestion;
+    default:
+      return base as CandidateQuestion;
+  }
+}
+
+/** A question's Markdown texts, as `servedQuestion` reads them: for `namesPicture`. */
+export function questionTexts(question: CandidateQuestion): string[] {
+  const texts = [question.stem, ...(question.passage === null ? [] : [question.passage.text])];
+  for (const t of Object.values(question.translations)) texts.push(t.stem, ...(t.options ?? []));
+  if (question.kind === "mcq") texts.push(...question.options);
+  if (question.kind === "code") {
+    for (const t of [question.inputFormat, question.outputFormat, question.constraints, ...question.samples.map((s) => s.explanation)]) if (t !== null) texts.push(t);
+  }
+  return texts;
+}
+
+// --- pictures (plan P23; docs/learn/launch/F3-media.md §3.5 with F3-A1 and F3-A2) ---------------------------------------
+
+/**
+ * A picture as a page lists it, behind the same lock as the text it is in: its address (open, or signed for this
+ * reader), its size, and its alt and caption in the language served. `small` is the 800 px copy for `srcset`, when
+ * the picture has one (F3-A15).
+ */
+export interface MediaView {
+  readonly key: string;
+  readonly url: string;
+  readonly width: number;
+  readonly height: number;
+  readonly small: { readonly url: string; readonly width: number; readonly height: number } | null;
+  readonly alt: string;
+  readonly caption: string | null;
+}
+
+/**
+ * An owner's pictures on a page: those it shows (`list`), and the alt of every use it has, shown or not (`alts`), so a
+ * marker the page does not show becomes its alt text (`servedMarkdown`).
+ */
+export interface PageMedia {
+  readonly list: readonly MediaView[];
+  readonly alts: readonly { readonly key: string; readonly alt: MediaText }[];
+}
+
+/** How a use is shown to this reader: at its open address, at a signed one, or not at all. */
+export type MediaAccess = "open" | "signed" | null;
+
+/**
+ * The lock table of a problem's pictures on its own page (F3 §3.5 as amended by F3-A1, A2; plan P23):
+ *
+ * | use | shown | address |
+ * |---|---|---|
+ * | statement, public, problem published | always | open |
+ * | statement, public, contest-only (not published) | through its contest | signed (`content_media_open` serves only a published problem's) |
+ * | editorial | only while the editorial is open in the same answer | signed |
+ * | lesson (a lesson's quiz or hands-on problem) | on its lesson's page only | none here |
+ * | premium, or hidden by staff | never: the marker is its alt | none |
+ */
+export const problemMediaAccess =
+  (problem: { readonly published: boolean }, editorialOpen: boolean) =>
+  (use: MediaUse): MediaAccess => {
+    if (use.hidden !== null || use.tier !== "public") return null;
+    if (use.lockedWith === "statement") return problem.published ? "open" : "signed";
+    if (use.lockedWith === "editorial") return editorialOpen ? "signed" : null;
+    return null;
+  };
+
+/**
+ * The lock table of a lesson's pictures, and of its quiz's (F3-A1, A2): never open, since a lesson's Plus lock moves
+ * with `freeModules` and the track's order; signed, and listed only while the lesson is open to this reader. A quiz
+ * question's editorial (its explanation) comes back with the answers, as alt text.
+ */
+export const lessonMediaAccess =
+  (lessonOpen: boolean) =>
+  (use: MediaUse): MediaAccess =>
+    !lessonOpen || use.hidden !== null || use.lockedWith === "editorial" || (use.lockedWith === "statement" && use.tier !== "public") ? null : "signed";
+
+/** What the learner routes read pictures with: a picture's uses, its library row, and the two serving functions (store media-store.ts). */
+export type MediaLibrary = Pick<ContentMediaStore, "usesFor" | "get" | "open" | "signed">;
+
+/** Empties the CDN's copies of pictures that may no longer be open (media-routes.ts `VercelMediaPurge`). */
+export interface MediaPurge {
+  purge(sha256s: readonly string[]): Promise<void>;
+}
+
+/** Whether any of these Markdown texts names a picture outside code: only then are its uses read. */
+export const namesPicture = (texts: readonly (string | null | undefined)[]): boolean =>
+  texts.some((t) => typeof t === "string" && t.includes("[[img:") && splitMarkers(t).some((p) => p.kind === "img"));
+
+/**
+ * The pictures a question shows under its stem or passage (`images[]`, F3 §3.5: `{media: sha256, alt}`): an MCQ's are
+ * its uses `stem-1`..`stem-4`, listed in `media` like any other though no marker names them, so a screen finds each
+ * `question.images[i]` there (key `stem-<i+1>`, the same hash in its address).
+ */
+export const questionFigures = (question: CandidateQuestion): readonly string[] => [...question.images, ...(question.passage?.images ?? [])].map((image) => image.media);
+
+/** A text in `lang`, else English, else the other; null when none has words. */
+const textIn = (text: MediaText, lang: TextLanguage): string | null =>
+  [text[lang], text.en, text["hi-Latn"]].find((t): t is string => typeof t === "string" && t.trim() !== "") ?? null;
+
+/**
+ * Learn's pictures for the learner routes: a page's list behind its lock (the tables above), and what the serving
+ * routes need (media-routes.ts): the library's two functions, the signer, the bucket and the CDN purge.
+ *
+ * Without a signer, a picture that needs a signed address is not listed; its marker is its alt.
+ */
+export class LearnMedia {
+  readonly store: MediaLibrary;
+  readonly signer: MediaSigner | null;
+  /** The `learn-media` bucket; null keeps bytes in the rows (development and CI, F3-A14). */
+  readonly blobs: BlobStore | null;
+  readonly #purge: MediaPurge | null;
+  readonly #warn: (line: string) => void;
+
+  /**
+   * Whether the CDN may keep an open picture: only when a takedown can empty its copy (a purge set up, plan O34).
+   * Without one the CDN keeps none (media-routes.ts `sendMedia`), so a picture taken down is gone there at once too.
+   */
+  get cdnPurged(): boolean {
+    return this.#purge !== null;
+  }
+
+  constructor(options: { readonly store: MediaLibrary; readonly signer: MediaSigner | null; readonly blobs?: BlobStore | null; readonly purge?: MediaPurge | null; readonly warn?: (line: string) => void }) {
+    this.store = options.store;
+    this.signer = options.signer;
+    this.blobs = options.blobs ?? null;
+    this.#purge = options.purge ?? null;
+    this.#warn = options.warn ?? (() => undefined);
+  }
+
+  /**
+   * Learn's pictures on this database (migration 0082, `ContentMediaStore`), their addresses signed with a key made
+   * from the server's own secret for this purpose (media-url.ts), so the owner keeps no new key.
+   */
+  static on(sql: SqlExecutor, options: { readonly serverSecret: string; readonly blobs?: BlobStore | null; readonly purge?: MediaPurge | null; readonly warn?: (line: string) => void }): LearnMedia {
+    return new LearnMedia({
+      store: new ContentMediaStore(sql),
+      signer: new MediaSigner(mediaKey(options.serverSecret)),
+      blobs: options.blobs ?? null,
+      purge: options.purge ?? null,
+      ...(options.warn === undefined ? {} : { warn: options.warn }),
+    });
+  }
+
+  /**
+   * An owner's pictures as a page shows them to `learnerId` (null: a visitor): each use `access` lets through whose
+   * picture is not taken down, with its address, and the alt of every use. Read only when `texts` name a picture or
+   * the question has `figures` (`questionFigures`: an MCQ's `images[]`, uses `stem-<n>` that no marker names), so a
+   * page with neither costs no query.
+   */
+  async page(
+    orgId: OrgId,
+    owner: MediaOwner,
+    texts: readonly (string | null | undefined)[],
+    access: (use: MediaUse) => MediaAccess,
+    learnerId: string | null,
+    lang: TextLanguage,
+    figures: readonly string[] = [],
+  ): Promise<PageMedia> {
+    if (figures.length === 0 && !namesPicture(texts)) return { list: [], alts: [] };
+    const uses = await this.store.usesFor(orgId, owner);
+    const shown = uses
+      .map((use) => ({ use, how: access(use) }))
+      .filter((u): u is { use: MediaUse; how: "open" | "signed" } => u.how === "open" || (u.how === "signed" && this.signer !== null));
+    const records = new Map(await Promise.all([...new Set(shown.map((s) => s.use.sha256))].map(async (sha) => [sha, await this.store.get(orgId, sha)] as const)));
+    const reader = readerOf(learnerId);
+    const list = shown.flatMap(({ use, how }): MediaView[] => {
+      const record = records.get(use.sha256);
+      if (record === null || record === undefined || record.blocked !== null) return [];
+      const url = (small: boolean) => (how === "open" ? openMediaUrl(use.sha256, small) : this.signer!.sign(use.sha256, reader, small));
+      return [
+        {
+          key: use.key,
+          url: url(false),
+          width: record.width,
+          height: record.height,
+          small: record.small === null ? null : { url: url(true), width: record.small.width, height: record.small.height },
+          alt: textIn(use.alt, lang) ?? "",
+          caption: textIn(use.caption, lang),
+        },
+      ];
+    });
+    return { list, alts: uses.map((u) => ({ key: u.key, alt: u.alt })) };
+  }
+
+  /**
+   * Pictures that may no longer be open (a use hidden or dropped, a problem unpublished, a picture blocked): their CDN
+   * copies deleted by tag. Without a purge set up (plan O34) the CDN keeps none (`cdnPurged`), so there is nothing to
+   * empty. When the purge fails, a warning: the CDN keeps an open copy at most a day (its `Vercel-CDN-Cache-Control`),
+   * while the API itself answers 404 at once.
+   */
+  async takenDown(sha256s: readonly string[]): Promise<boolean> {
+    if (sha256s.length === 0 || this.#purge === null) return true;
+    try {
+      await this.#purge.purge(sha256s);
+      return true;
+    } catch (error) {
+      this.#warn(`learn-media: the CDN purge failed for ${sha256s.length} picture(s): ${error instanceof Error ? error.message : String(error)}`);
+      return false;
+    }
+  }
+}
+
+const mediaViewSchema = z.object({
+  key: z.string().describe("Its key in the Markdown: [[img:<key>]]."),
+  url: z
+    .string()
+    .describe("The picture, at most 1600 px a side: /api/learn-media/<sha>.webp for one anyone may see, else a signed /api/learn-media/s/… address for this reader, good for 6 to 12 hours (read the page again for a new one)."),
+  width: z.number(),
+  height: z.number(),
+  small: z.object({ url: z.string(), width: z.number(), height: z.number() }).nullable().describe("The 800 px copy, for srcset; null when the picture is 800 px or less."),
+  alt: z.string().describe("In the language served."),
+  caption: z.string().nullable(),
+});
+
+export const mediaListSchema = z
+  .array(mediaViewSchema)
+  .readonly()
+  .describe(
+    "Its pictures, each behind the same lock as the text it is in: a statement's with the problem, an editorial's with the editorial, a lesson's with the lesson. One staff hid, or behind a shut lock, is not listed: its marker is its alt text. An MCQ's figures under its stem (`question.images[i]`, no marker) are listed too, key `stem-<i+1>`.",
+  );
+
+/** The `embeds` query of a page's route (D9, F2-A13): `1` keeps the markers the page lists; left out, each is its alt. */
+export const embedsQuery = z
+  .enum(["0", "1"])
+  .optional()
+  .describe("1: the Markdown keeps a [[visual:<key>]] or [[img:<key>]] marker for each visual and picture listed, for a reader that draws them. Left out (or 0): every marker comes as its alt text.");
+
+/** Whether a route's `embeds` query asks for the markers. */
+export const wantsEmbeds = (value: "0" | "1" | undefined): boolean => value === "1";
