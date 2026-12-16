@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import type { EditorView } from "@codemirror/view";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty, FocusBar, PaneHead, Panes, PHONE_QUERY, useMedia, usePanes, type KitLink } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
@@ -18,6 +19,7 @@ import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
 import { AI, fill, T } from "./text.ts";
 import { QuestionFigures, RichSourcesProvider, RichText, sourcesOf } from "./visuals.tsx";
+import { CodeTabStrip, CopyButton, ED, EditorSettingsButton, FullscreenButton, ReindentButton, TestsPanel, useCodeTabs, useEditorSettings, type CodeTabs } from "./editor-tools.tsx";
 import "./learn-workspace.css";
 
 /**
@@ -49,8 +51,14 @@ import "./learn-workspace.css";
  * in place of the editor. The kit's panes (Problem | Code | Sahayak) resize
  * with the keyboard and turn into tabs on a phone; Sahayak's own panel comes
  * with K2-6 ("Fail kyun? Poochho" opens its pane already). Not shown (no
- * backend yet): the mock's smallest failing test, faster-than percentages,
- * the task timer, likes, and "report a mistake".
+ * backend yet): the mock's smallest failing test and faster-than percentages.
+ *
+ * TP1 L4b: the problem's extras (problem-extras.tsx, a chunk of its own: the
+ * chip row, predict the output, every authored hint, doubts, follow-ups, good
+ * to know, similar problems, likes, "Report a mistake", previous and next in
+ * the course, a stopwatch, the Solutions tab) and the code pane's tools
+ * (editor-tools.tsx: code tabs, copy, re-indent, settings, full screen, the
+ * Tests tab, "Guide me").
  *
  * An SQL problem (K2-7: a code problem in the language `sql`) opens in the
  * same panes: its tables (columns and types) and each example's rows, the
@@ -288,13 +296,6 @@ export function loadDraft(site: string, slug: string): string {
     return "";
   }
 }
-function saveDraft(site: string, slug: string, value: string): void {
-  try {
-    localStorage.setItem(draftKey(site, slug), value);
-  } catch {
-    // A private window: the draft lasts this page.
-  }
-}
 
 /**
  * The code language of the course the problem was opened in (`?course=`,
@@ -398,12 +399,11 @@ function Loaded({
   const panes = usePanes<"stmt" | "code">({ stmt: true, code: true });
   const [phoneTab, setPhoneTab] = useState<Pane>("code");
   const [side, setSide] = useState<Side>("statement");
-  const [value, setValue] = useState(() => loadDraft(site, problem.slug));
+  // The draft on this device: code tabs, each its own (editor-tools.tsx); one tab is the draft as it always was.
+  const tabs = useCodeTabs(site, problem.slug);
+  const value = tabs.value;
+  const change = tabs.change;
   const preferred = useCourseLang();
-  const change = (next: string) => {
-    setValue(next);
-    saveDraft(site, problem.slug, next);
-  };
   // "Fail kyun? Poochho": Sahayak opens on the learner's last verdict, until its pane closes.
   const [why, setWhy] = useState(false);
   const open = { ...panes.open, ai };
@@ -414,6 +414,12 @@ function Loaded({
   const toggle = (id: Pane) => (id === "ai" ? (ai ? closeAi() : setAi(true)) : panes.toggle(id));
   const openAi = () => {
     setWhy(true);
+    setAi(true);
+    setPhoneTab("ai");
+  };
+  // "Guide me": Sahayak on the problem as it stands, not on a verdict.
+  const guide = () => {
+    setWhy(false);
     setAi(true);
     setPhoneTab("ai");
   };
@@ -496,7 +502,16 @@ function Loaded({
             weight: 0.42,
             min: 380,
             content: code ? (
-              <CodePane problem={problem} question={problem.question as CandidateCodeQuestion} preferred={preferred} value={value} onChange={change} onClose={() => panes.toggle("code")} onAskWhy={openAi} onEditorial={() => setSide("editorial")} />
+              <CodePane
+                problem={problem}
+                question={problem.question as CandidateCodeQuestion}
+                preferred={preferred}
+                tabs={tabs}
+                onClose={() => panes.toggle("code")}
+                onAskWhy={openAi}
+                onGuide={guide}
+                onEditorial={() => setSide("editorial")}
+              />
             ) : (
               <AnswerPane problem={problem} value={value} onChange={change} onClose={() => panes.toggle("code")} onAskWhy={openAi} onEditorial={() => setSide("editorial")} />
             ),
@@ -1044,23 +1059,26 @@ function CodePane({
   problem,
   question,
   preferred,
-  value,
-  onChange,
+  tabs,
   onClose,
   onAskWhy,
+  onGuide,
   onEditorial,
 }: {
   readonly problem: Problem;
   readonly question: CandidateCodeQuestion;
   /** The language to open in with no draft: the course's (`useCourseLang`), when the problem offers it. */
   readonly preferred: string | null;
-  readonly value: string;
-  readonly onChange: (value: string) => void;
+  /** The code tabs; Run and Submit take the one in front. */
+  readonly tabs: CodeTabs;
   readonly onClose: () => void;
   readonly onAskWhy: () => void;
+  readonly onGuide: () => void;
   readonly onEditorial: () => void;
 }) {
   const { t, theme, site } = useLearn();
+  const value = tabs.value;
+  const onChange = tabs.change;
   const { signedIn, client } = useLearnData();
   const online = useOnline();
   const queryClient = useQueryClient();
@@ -1069,7 +1087,13 @@ function CodePane({
   const sql = isSql(question);
   // The time limit of the language chosen (P35u): its own, else the problem's (limitsFor, as the judge reads it).
   const tl = limitsFor(question.limits, language).timeMs;
-  const [tab, setTab] = useState<"testcase" | "result">("testcase");
+  const [tab, setTab] = useState<"testcase" | "result" | "tests">("testcase");
+  // The Tests tab: the last Run on the examples, the last Submit's verdict.
+  const [lastRun, setLastRun] = useState<RunOutcome | null>(null);
+  const [lastVerdict, setLastVerdict] = useState<Verdict | null>(null);
+  const editorView = useRef<EditorView | null>(null);
+  const editorBox = useRef<HTMLDivElement>(null);
+  const [settings, setSettings] = useEditorSettings();
   const [picked, setPicked] = useState<number | "custom">(question.samples.length > 0 ? 0 : "custom");
   const [custom, setCustom] = useState(question.samples[0]?.input ?? "");
   const [shown, setShown] = useState<Shown | null>(null);
@@ -1079,13 +1103,17 @@ function CodePane({
   const run = useMutation({
     mutationFn: () => client.run(problem.slug, language, source, picked === "custom" ? custom : undefined),
     onMutate: () => setTab("result"),
-    onSuccess: (outcome) => setShown({ kind: "run", outcome, custom: picked === "custom" }),
+    onSuccess: (outcome) => {
+      setShown({ kind: "run", outcome, custom: picked === "custom" });
+      if (picked !== "custom") setLastRun(outcome);
+    },
   });
   const submit = useMutation({
     mutationFn: () => client.submit(problem.slug, source, language),
     onMutate: () => setTab("result"),
     onSuccess: async (verdict) => {
       setShown({ kind: "submit", verdict });
+      setLastVerdict(verdict);
       await queryClient.invalidateQueries({ queryKey: ["practice", site] });
     },
   });
@@ -1118,9 +1146,10 @@ function CodePane({
   const plain = (
     <textarea className="lw-plain" aria-label={t(sql ? LW.queryEditor : LW.editor)} spellCheck={false} value={source} onChange={(event) => write({ language, source: event.target.value })} />
   );
-  const tabs = [
-    ["testcase", LW.testcase],
-    ["result", LW.result],
+  const consoleTabs = [
+    ["testcase", t(LW.testcase)],
+    ["result", t(LW.result)],
+    ["tests", ED.tests],
   ] as const;
   const trouble_ = failed === null ? null : trouble(failed);
   return (
@@ -1151,17 +1180,38 @@ function CodePane({
         <button type="button" className="ln-icon-btn ln-sm" onClick={reset} aria-label={t(LW.reset)} title={t(LW.reset)}>
           <RotateCcw aria-hidden="true" />
         </button>
+        <CopyButton source={source} />
+        {sql ? null : <ReindentButton view={editorView} />}
+        <EditorSettingsButton settings={settings} onChange={setSettings} />
+        <FullscreenButton inside={editorBox} />
       </PaneHead>
-      <div className="lw-editor" data-content>
+      {/* SQL keeps its one query (K2-7); code gets tabs, each a draft of its own. */}
+      {sql ? null : <CodeTabStrip tabs={tabs} panel={`${id}-editor`} />}
+      <div className="lw-editor" data-content ref={editorBox} id={`${id}-editor`} {...(sql ? {} : { role: "tabpanel", "aria-label": fill(ED.tabN, { n: tabs.active + 1 }) })}>
         <Suspense fallback={plain}>
-          <CodeEditor value={source} language={language} label={t(sql ? LW.queryEditor : LW.editor)} disabled={false} onChange={(next) => write({ language, source: next })} dark={theme === "dark"} completion onRunShortcut={doRun} onSubmitShortcut={doSubmit} />
+          <CodeEditor
+            value={source}
+            language={language}
+            label={t(sql ? LW.queryEditor : LW.editor)}
+            disabled={false}
+            onChange={(next) => write({ language, source: next })}
+            dark={theme === "dark"}
+            completion
+            onRunShortcut={doRun}
+            onSubmitShortcut={doSubmit}
+            fontSize={settings.fontSize}
+            {...(settings.tabSize === undefined ? {} : { tabSize: settings.tabSize })}
+            onReady={(view) => {
+              editorView.current = view;
+            }}
+          />
         </Suspense>
       </div>
       <section className="lw-console" aria-label={t(LW.console)}>
         <div className="lw-console-tabs" role="tablist" aria-label={t(LW.console)}>
-          {tabs.map(([name, label]) => (
+          {consoleTabs.map(([name, label]) => (
             <button key={name} type="button" role="tab" id={`${id}-${name}`} aria-selected={tab === name} aria-controls={`${id}-console`} className={tab === name ? "lw-tab lw-on" : "lw-tab"} onClick={() => setTab(name)}>
-              {t(label)}
+              {label}
             </button>
           ))}
         </div>
@@ -1188,6 +1238,8 @@ function CodePane({
               )}
               <p className="ln-faint lw-small">{t(sql ? LW.sqlRunNote : LW.runNote)}</p>
             </>
+          ) : tab === "tests" ? (
+            <TestsPanel samples={question.samples.length} run={lastRun} verdict={lastVerdict} word={(status) => t(verdictWord(status, sql))} />
           ) : busy ? (
             <p className="ln-faint" role="status">
               {run.isPending ? t(LW.running) : t(LW.judging)}
@@ -1221,6 +1273,11 @@ function CodePane({
         {signedIn ? (
           <>
             <span className="ln-faint lw-small lw-keys">{t(LW.shortcuts)}</span>
+            <button type="button" className="ln-btn ln-btn-sm ln-btn-ai" onClick={onGuide} aria-keyshortcuts="Control+J">
+              <Sparkles aria-hidden="true" />
+              {ED.guide}
+              <SoonTag />
+            </button>
             <button type="button" className="ln-btn ln-btn-sm" disabled={!canAct} onClick={doRun} aria-keyshortcuts="Control+Enter">
               <Play aria-hidden="true" />
               {run.isPending ? t(LW.running) : t(LW.run)}
