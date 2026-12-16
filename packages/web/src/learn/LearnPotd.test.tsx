@@ -4,8 +4,10 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PotdView } from "../practice/client.ts";
+import { minutesToIstMidnight } from "./dash.ts";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { dayKind, istMonth, monthGrid, PD, shiftMonth } from "./LearnPotd.tsx";
+import { leftText } from "./potd-card.tsx";
 
 /**
  * Learn's problem of the day (tracker row 140, K2-4) against a fake of the
@@ -72,6 +74,9 @@ describe("the problem of the day", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Koko eating bananas" })).toBeInTheDocument();
     expect(months[0]).toBe("2026-10");
     expect(screen.getByRole("link", { name: /Solve now/ })).toHaveAttribute("href", `/practice/${SITE}/problems/koko`);
+    // The time left until a new one, at midnight in India (TP1 L5a), and the level in the site's words.
+    expect(screen.getByText(leftText(minutesToIstMidnight(Date.now())))).toBeInTheDocument();
+    expect(screen.getByText("Medium")).toHaveClass("lpd-lvl");
     expect(await screen.findByText("12 days")).toBeInTheDocument();
     expect(screen.getByText("1 days off left this month")).toBeInTheDocument();
     expect(screen.getByText("1 of 4 solved on their day")).toBeInTheDocument();
